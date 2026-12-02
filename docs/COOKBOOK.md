@@ -28,6 +28,12 @@ Every recipe below links to one canonical complete Rust program and its expected
 | [Construct a negative Schur witness](guide/11-canonical-schur.md#construct-a-negative-schur-witness) | `canonical-schur-witness` |
 | [Convolve finite divisor weights](guide/12-finite-arithmetic.md#convolve-finite-divisor-weights-and-split-a-möbius-sum) | `finite-divisor-arithmetic` |
 | [Compress a polynomial kernel](guide/12-finite-arithmetic.md#compress-a-polynomial-kernel-and-verify-the-finite-grid-budget) | `supplied-polynomial-kernel` |
+| [Prove a finite divisor defect](guide/divisor-defects.md#compute-the-defect-energy-of-an-explicitly-padded-coefficient-family) | `finite-divisor-defects` |
+| [Verify a signed product kernel](guide/product-kernel.md#verify-the-signed-alias-and-preserve-the-corner-compensation) | `compensated-product-kernel` |
+| [Construct a monic Laguerre polynomial](guide/13-weighted-finite-forms.md#construct-a-monic-laguerre-polynomial) | `monic-laguerre` |
+| [Coalesce finite signed atoms](guide/13-weighted-finite-forms.md#coalesce-finite-signed-atoms) | `finite-jordan-mass` |
+| [Build a signed Pick form](guide/13-weighted-finite-forms.md#build-a-signed-pick-form) | `real-signed-pick` |
+| [Check a periodic Abel-tail bound](guide/periodic-abel-tail.md#compute-the-rational-four-column-upper-bound) | `periodic-abel-tail` |
 
 For deeper mathematical assumptions and source correspondence, see [API](API.md) and [Mathematical foundations](MATHEMATICAL_FOUNDATIONS.md). For caller buffers and numerical failures, start with [errors and resources](guide/08-errors-and-resources.md).
 

@@ -1,0 +1,408 @@
+//! Exact Sylvester separation for verified finite generalized eigenvalue pairs.
+
+use core::fmt;
+
+use crate::elimination::{
+    check_rank_certificate, rank_with_certificate, rank_workspace_size, EliminationError,
+    RankCertificate, RankVerdict, RankWorkspace, RankWorkspaceSize,
+};
+use crate::pencil::GeneralizedPair;
+use crate::wide::{Rational128, Rational128Matrix, WideError};
+
+/// Caller-owned exact rational or index storage measured in entries.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SylvesterScratch {
+    Output,
+    Application,
+    DenseOperator,
+    KernelWitness,
+    RankIntegers,
+    RankIndices,
+    RankRationals,
+}
+
+/// A shape, bounded resource, arithmetic, or construction failure.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SylvesterError {
+    DimensionMismatch,
+    SizeOverflow,
+    DenseOrderLimit {
+        requested: usize,
+        maximum: usize,
+    },
+    InsufficientWorkspace {
+        scratch: SylvesterScratch,
+        required: usize,
+        available: usize,
+    },
+    Arithmetic(WideError),
+    Rank(EliminationError),
+    Invariant,
+}
+
+impl From<WideError> for SylvesterError {
+    fn from(error: WideError) -> Self {
+        Self::Arithmetic(error)
+    }
+}
+
+impl From<EliminationError> for SylvesterError {
+    fn from(error: EliminationError) -> Self {
+        Self::Rank(error)
+    }
+}
+
+impl fmt::Display for SylvesterError {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::DimensionMismatch => out.write_str("Sylvester argument has the wrong shape"),
+            Self::SizeOverflow => out.write_str("Sylvester coordinate size overflow"),
+            Self::DenseOrderLimit { requested, maximum } => {
+                write!(
+                    out,
+                    "dense order {requested} exceeds the caller limit {maximum}"
+                )
+            }
+            Self::InsufficientWorkspace {
+                scratch,
+                required,
+                available,
+            } => {
+                write!(
+                    out,
+                    "{scratch:?} requires {required} entries, got {available}"
+                )
+            }
+            Self::Arithmetic(error) => write!(out, "Sylvester arithmetic failed: {error}"),
+            Self::Rank(error) => write!(out, "Sylvester rank failed: {error}"),
+            Self::Invariant => out.write_str("Sylvester certificate construction invariant failed"),
+        }
+    }
+}
+
+impl core::error::Error for SylvesterError {}
+
+/// Workspace counts for a dense separation decision and its certificate.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SeparationWorkspaceSize {
+    /// Product of domain and codomain dimensions, the order of the dense operator.
+    pub order: usize,
+    pub dense: usize,
+    pub kernel: usize,
+    pub rank: RankWorkspaceSize,
+}
+
+/// Caller-owned areas for the dense separation decision. The returned rank
+/// or kernel certificate borrows its corresponding area from this workspace.
+pub struct SeparationWorkspace<'a> {
+    pub dense: &'a mut [Rational128],
+    pub rank: RankWorkspace<'a>,
+    pub kernel: &'a mut [Rational128],
+}
+
+/// A finite certificate in original physical coordinates.
+#[derive(Clone, Copy, Debug)]
+pub enum SeparationCertificate<'a> {
+    /// Exact full rank of the row-major dense linear operator.
+    Separated(RankCertificate<'a>),
+    /// A nonzero rectangular matrix annihilated by the Sylvester operator.
+    Collision(Rational128Matrix<'a>),
+}
+
+/// Outcome of an independent original-coordinate kernel witness check.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum KernelVerdict {
+    Verified,
+    ZeroWitness,
+    NonzeroResidual { row: usize, column: usize },
+}
+
+fn extent(rows: usize, columns: usize) -> Result<usize, SylvesterError> {
+    rows.checked_mul(columns)
+        .ok_or(SylvesterError::SizeOverflow)
+}
+
+fn dense_order(domain: usize, codomain: usize, maximum: usize) -> Result<usize, SylvesterError> {
+    let order = extent(domain, codomain)?;
+    if order > maximum {
+        return Err(SylvesterError::DenseOrderLimit {
+            requested: order,
+            maximum,
+        });
+    }
+    Ok(order)
+}
+
+fn require_space(
+    kind: SylvesterScratch,
+    need: usize,
+    available: usize,
+) -> Result<(), SylvesterError> {
+    if available < need {
+        return Err(SylvesterError::InsufficientWorkspace {
+            scratch: kind,
+            required: need,
+            available,
+        });
+    }
+    Ok(())
+}
+
+/// Compute sufficient scratch before allocating caller-owned dense areas. The
+/// explicit maximum bounds the coordinate order of all dense entry points.
+pub fn separation_workspace_size(
+    domain: usize,
+    codomain: usize,
+    max_dense_order: usize,
+) -> Result<SeparationWorkspaceSize, SylvesterError> {
+    let order = dense_order(domain, codomain, max_dense_order)?;
+    Ok(SeparationWorkspaceSize {
+        order,
+        dense: extent(order, order)?,
+        kernel: order,
+        rank: rank_workspace_size(order, order)?,
+    })
+}
+
+fn value(matrix: Rational128Matrix<'_>, row: usize, col: usize) -> Rational128 {
+    matrix
+        .get(row, col)
+        .expect("index inside the logical matrix")
+}
+
+fn check_value_shape(
+    matrix: Rational128Matrix<'_>,
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+) -> Result<(), SylvesterError> {
+    if matrix.rows() != codomain.dimension() || matrix.cols() != domain.dimension() {
+        return Err(SylvesterError::DimensionMismatch);
+    }
+    Ok(())
+}
+
+fn left_multiply(
+    left: Rational128Matrix<'_>,
+    x: Rational128Matrix<'_>,
+    work: &mut [Rational128],
+) -> Result<(), WideError> {
+    let width = x.cols();
+    for (row, entries) in work.chunks_exact_mut(width).enumerate() {
+        for (column, entry) in entries.iter_mut().enumerate() {
+            let mut sum = Rational128::ZERO;
+            for k in 0..x.rows() {
+                sum = sum.checked_add(value(left, row, k).checked_mul(value(x, k, column))?)?;
+            }
+            *entry = sum;
+        }
+    }
+    Ok(())
+}
+
+fn right_product_entry(
+    work_row: &[Rational128],
+    right: Rational128Matrix<'_>,
+    column: usize,
+) -> Result<Rational128, WideError> {
+    let mut sum = Rational128::ZERO;
+    for (k, &entry) in work_row.iter().enumerate() {
+        sum = sum.checked_add(entry.checked_mul(value(right, k, column))?)?;
+    }
+    Ok(sum)
+}
+
+/// Apply `H_codomain V G_domain - G_codomain V H_domain` without forming the
+/// dense coordinate operator. `V`, output, and scratch all have `n_o*n_e`
+/// elements, with rows in codomain and columns in domain coordinates. Output
+/// is row-major. The outputs may be partially written after arithmetic error.
+pub fn sylvester_apply_into(
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+    v: Rational128Matrix<'_>,
+    output: &mut [Rational128],
+    scratch: &mut [Rational128],
+) -> Result<(), SylvesterError> {
+    check_value_shape(v, domain, codomain)?;
+    let width = v.cols();
+    let needed = extent(v.rows(), width)?;
+    require_space(SylvesterScratch::Output, needed, output.len())?;
+    require_space(SylvesterScratch::Application, needed, scratch.len())?;
+    if needed == 0 {
+        return Ok(());
+    }
+    let output = &mut output[..needed];
+    let scratch = &mut scratch[..needed];
+    left_multiply(codomain.form(), v, scratch)?;
+    for (entries, work) in output
+        .chunks_exact_mut(width)
+        .zip(scratch.chunks_exact(width))
+    {
+        for (column, cell) in entries.iter_mut().enumerate() {
+            *cell = right_product_entry(work, domain.metric(), column)?;
+        }
+    }
+    left_multiply(codomain.metric(), v, scratch)?;
+    for (entries, work) in output
+        .chunks_exact_mut(width)
+        .zip(scratch.chunks_exact(width))
+    {
+        for (column, cell) in entries.iter_mut().enumerate() {
+            *cell = cell.checked_sub(right_product_entry(work, domain.form(), column)?)?;
+        }
+    }
+    Ok(())
+}
+
+/// Materialize the exact operator with the flattening `(i,j) -> i*n_e+j`.
+/// Both its input and its output are expressed in the supplied coordinates.
+/// The caller controls the maximum dense coordinate order independently of
+/// the supplied output buffer. Checked errors can leave a partial output.
+pub fn sylvester_matrix_into<'a>(
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+    max_dense_order: usize,
+    output: &'a mut [Rational128],
+) -> Result<Rational128Matrix<'a>, SylvesterError> {
+    let width = domain.dimension();
+    let order = dense_order(width, codomain.dimension(), max_dense_order)?;
+    let need = extent(order, order)?;
+    require_space(SylvesterScratch::DenseOperator, need, output.len())?;
+    let output = &mut output[..need];
+    if order == 0 {
+        return Ok(Rational128Matrix::new(0, 0, output)?);
+    }
+    for (r, entries) in output.chunks_exact_mut(order).enumerate() {
+        let (i, j) = (r / width, r % width);
+        for (c, entry) in entries.iter_mut().enumerate() {
+            let (k, l) = (c / width, c % width);
+            let first = value(codomain.form(), i, k).checked_mul(value(domain.metric(), l, j))?;
+            let second = value(codomain.metric(), i, k).checked_mul(value(domain.form(), l, j))?;
+            *entry = first.checked_sub(second)?;
+        }
+    }
+    Ok(Rational128Matrix::new(order, order, output)?)
+}
+
+/// Check a nonzero annihilated matrix directly in original physical
+/// coordinates. Direct contraction uses no scratch or dense operator.
+pub fn check_sylvester_kernel_witness(
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+    witness: Rational128Matrix<'_>,
+) -> Result<KernelVerdict, SylvesterError> {
+    check_value_shape(witness, domain, codomain)?;
+    if witness.cols() == 0
+        || !(0..witness.rows())
+            .any(|i| (0..witness.cols()).any(|j| value(witness, i, j) != Rational128::ZERO))
+    {
+        return Ok(KernelVerdict::ZeroWitness);
+    }
+    for i in 0..witness.rows() {
+        for j in 0..witness.cols() {
+            let mut residual = Rational128::ZERO;
+            for k in 0..witness.rows() {
+                for l in 0..witness.cols() {
+                    let entry = value(witness, k, l);
+                    let first = value(codomain.form(), i, k)
+                        .checked_mul(entry)?
+                        .checked_mul(value(domain.metric(), l, j))?;
+                    let second = value(codomain.metric(), i, k)
+                        .checked_mul(entry)?
+                        .checked_mul(value(domain.form(), l, j))?;
+                    residual = residual.checked_add(first.checked_sub(second)?)?;
+                }
+            }
+            if residual != Rational128::ZERO {
+                return Ok(KernelVerdict::NonzeroResidual { row: i, column: j });
+            }
+        }
+    }
+    Ok(KernelVerdict::Verified)
+}
+
+/// Independently re-create the original operator, verify full rank and check
+/// its supplied original-coordinate rank certificate. Scratch for checking the
+/// selected minor requires `d*d` rationals for a claimed full rank of order `d`.
+pub fn check_separation_certificate(
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+    max_dense_order: usize,
+    certificate: RankCertificate<'_>,
+    dense: &mut [Rational128],
+    checker_scratch: &mut [Rational128],
+) -> Result<bool, SylvesterError> {
+    let order = dense_order(domain.dimension(), codomain.dimension(), max_dense_order)?;
+    if certificate.rank() != order
+        || certificate.column_indices.len() != order
+        || !certificate.coefficients.is_empty()
+    {
+        return Ok(false);
+    }
+    require_space(
+        SylvesterScratch::RankRationals,
+        extent(order, order)?,
+        checker_scratch.len(),
+    )?;
+    let operator = sylvester_matrix_into(domain, codomain, max_dense_order, dense)?;
+    Ok(check_rank_certificate(operator, certificate, checker_scratch)? == RankVerdict::Verified)
+}
+
+/// Decide generalized spectral separation under the checked symmetric form and
+/// positive metric premises. An empty side implies vacuous separation. A
+/// collision result carries an original-coordinate kernel witness and checks
+/// that witness by direct contraction independently of the dense solve.
+pub fn separation_certificate<'a>(
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+    max_dense_order: usize,
+    workspace: SeparationWorkspace<'a>,
+) -> Result<SeparationCertificate<'a>, SylvesterError> {
+    let size =
+        separation_workspace_size(domain.dimension(), codomain.dimension(), max_dense_order)?;
+    require_space(
+        SylvesterScratch::DenseOperator,
+        size.dense,
+        workspace.dense.len(),
+    )?;
+    require_space(
+        SylvesterScratch::KernelWitness,
+        size.kernel,
+        workspace.kernel.len(),
+    )?;
+    require_space(
+        SylvesterScratch::RankIntegers,
+        size.rank.integers,
+        workspace.rank.integers.len(),
+    )?;
+    require_space(
+        SylvesterScratch::RankIndices,
+        size.rank.indices,
+        workspace.rank.indices.len(),
+    )?;
+    require_space(
+        SylvesterScratch::RankRationals,
+        size.rank.rationals,
+        workspace.rank.rationals.len(),
+    )?;
+    let operator = sylvester_matrix_into(domain, codomain, max_dense_order, workspace.dense)?;
+    let rank = rank_with_certificate(operator, workspace.rank)?;
+    if rank.rank() == size.order {
+        return Ok(SeparationCertificate::Separated(rank));
+    }
+    let free_count = size.order - rank.rank();
+    let first_free = (0..size.order)
+        .find(|i| !rank.column_indices.contains(i))
+        .ok_or(SylvesterError::Invariant)?;
+    let kernel = &mut workspace.kernel[..size.kernel];
+    kernel.fill(Rational128::ZERO);
+    // Choosing -1 in the free coordinate avoids negating a possible i128::MIN.
+    kernel[first_free] = Rational128::from_i128(-1);
+    for (i, &column) in rank.column_indices.iter().enumerate() {
+        kernel[column] = rank.coefficients[i * free_count];
+    }
+    let witness = Rational128Matrix::new(codomain.dimension(), domain.dimension(), kernel)?;
+    if check_sylvester_kernel_witness(domain, codomain, witness)? != KernelVerdict::Verified {
+        return Err(SylvesterError::Invariant);
+    }
+    Ok(SeparationCertificate::Collision(witness))
+}

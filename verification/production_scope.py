@@ -235,6 +235,21 @@ def check_inherited_floor(repo, before, documents, scope):
             "base changes inherited recipe ownership")
 
 
+def check_predecessor_bytes(repo, before, scope):
+    protected = set(scope["frozen_files"])
+    protected.update(name for name in before.files if name.startswith(PROTECTED_ROOTS))
+    if SELECTION in before.files:
+        expected = scope["frozen_files"]
+        actual = {name: before.files[name][1] for name in protected if name in before.files}
+        require(actual == expected, "base differs from its selected protected paths")
+    else:
+        initial_tree = inherited.git(repo, "rev-parse", f"{INITIAL}^{{tree}}").decode("ascii").strip()
+        original = git_tree(repo, initial_tree)
+        expected = {name: original[name] for name in protected if name in original}
+        actual = {name: before.files[name] for name in protected if name in before.files}
+        require(actual == expected, "base changes protected files before the first production selection")
+
+
 def historical_fragments(tree):
     authorities, profiles, algorithms = {}, set(), set()
     for file in sorted(tree.files):
@@ -541,6 +556,7 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
     documents = {name: inherited.parse(original_raw[registry(name)], registry(name)) for name in REGISTRIES}
     scope = inherited.parse(original_raw[RELEASE_SCOPE], RELEASE_SCOPE)
     check_inherited_floor(repo, before, originals, scope)
+    check_predecessor_bytes(repo, before, scope)
     templates = {(name, field): " ".join(originals[name][field][0])
                  for name, sections in REGISTRIES.items() for field, identity in sections.items() if identity is not None}
     recipes = authored_recipe_paths(before)

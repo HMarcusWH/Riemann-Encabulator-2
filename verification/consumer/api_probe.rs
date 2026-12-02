@@ -486,3 +486,86 @@ fn p19_exported_signatures() {
     // API_SIGNATURE riemann_encabulator::hermite::normalized_confluent_det
     let _: fn(&[Rational128], &[usize]) -> Result<Rational128, WideError> = hermite::normalized_confluent_det;
 }
+
+#[test]
+fn p20b_exported_signatures_and_types() {
+    use riemann_encabulator::{
+        elimination::{EliminationError, RankCertificate},
+        solve::{self, LinearSystem, SolveError, SolveOutcome},
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+
+    // API_SIGNATURE riemann_encabulator::solve::prepare_linear_system
+    let _: for<'a> fn(
+        Rational128Matrix<'a>,
+        RankCertificate<'a>,
+        &'a mut [Rational128],
+        &'a mut [usize],
+    ) -> Result<LinearSystem<'a>, SolveError> = solve::prepare_linear_system;
+    // API_SIGNATURE riemann_encabulator::solve::LinearSystem::rank
+    let _: fn(&LinearSystem<'static>) -> usize = LinearSystem::rank;
+    const fn rank(plan: &LinearSystem<'_>) -> usize {
+        plan.rank()
+    }
+    let _: fn(&LinearSystem<'_>) -> usize = rank;
+    // API_SIGNATURE riemann_encabulator::solve::solve_into
+    let _: fn(
+        &LinearSystem<'_>,
+        &[Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+    ) -> Result<SolveOutcome, SolveError> = solve::solve_into;
+    // API_SIGNATURE riemann_encabulator::solve::check_solution
+    let _: fn(Rational128Matrix<'_>, &[Rational128], &[Rational128]) -> Result<bool, SolveError> =
+        solve::check_solution;
+    // API_SIGNATURE riemann_encabulator::solve::check_inconsistency_witness
+    let _: fn(Rational128Matrix<'_>, &[Rational128], &[Rational128]) -> Result<bool, SolveError> =
+        solve::check_inconsistency_witness;
+    // API_SIGNATURE riemann_encabulator::solve::nullspace_basis_into
+    let _: fn(&LinearSystem<'_>, &mut [Rational128]) -> Result<(), SolveError> =
+        solve::nullspace_basis_into;
+    // API_SIGNATURE riemann_encabulator::solve::check_kernel_basis
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &mut [Rational128],
+        &mut [usize],
+    ) -> Result<bool, SolveError> = solve::check_kernel_basis;
+
+    // API_TRAIT riemann_encabulator::solve::SolveError [Clone]
+    { fn check<T: Clone>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [Copy]
+    { fn check<T: Copy>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [Debug]
+    { fn check<T: core::fmt::Debug>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [Eq]
+    { fn check<T: Eq>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [PartialEq]
+    { fn check<T: PartialEq>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [core::error::Error]
+    { fn check<T: core::error::Error>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [core::fmt::Display]
+    { fn check<T: core::fmt::Display>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [From<WideError>]
+    { fn check<T: From<WideError>>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveError [From<EliminationError>]
+    { fn check<T: From<EliminationError>>() {} check::<SolveError>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveOutcome [Clone]
+    { fn check<T: Clone>() {} check::<SolveOutcome>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveOutcome [Copy]
+    { fn check<T: Copy>() {} check::<SolveOutcome>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveOutcome [Debug]
+    { fn check<T: core::fmt::Debug>() {} check::<SolveOutcome>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveOutcome [Eq]
+    { fn check<T: Eq>() {} check::<SolveOutcome>(); }
+    // API_TRAIT riemann_encabulator::solve::SolveOutcome [PartialEq]
+    { fn check<T: PartialEq>() {} check::<SolveOutcome>(); }
+
+    let _: SolveOutcome = SolveOutcome::Consistent;
+    let _: SolveOutcome = SolveOutcome::Inconsistent;
+    let _: SolveError = SolveError::DimensionMismatch;
+    let _: SolveError = SolveError::RankCertificateRejected;
+    let _: fn(WideError) -> SolveError = SolveError::Arithmetic;
+    let _: fn(EliminationError) -> SolveError = SolveError::Elimination;
+}

@@ -100,7 +100,11 @@ pub fn hyperbola_terms(
     Ok(HyperbolaTerms { cutoff, u, e, t })
 }
 
-fn add_signed(total: Rational128, value: Rational128, sign: i8) -> Result<Rational128, WideError> {
+pub(crate) fn add_signed(
+    total: Rational128,
+    value: Rational128,
+    sign: i8,
+) -> Result<Rational128, WideError> {
     match sign {
         -1 => total.checked_sub(value),
         1 => total.checked_add(value),

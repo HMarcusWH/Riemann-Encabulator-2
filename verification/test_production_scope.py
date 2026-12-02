@@ -213,6 +213,19 @@ class ProductionScopeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different or stale base"):
             self.generate()
 
+    def test_base_cannot_hide_changes_to_inherited_protected_files(self):
+        self.git("read-tree", "--reset", self.base)
+        self.stage("tests/regression.rs", b"// changed before the production proposal\n")
+        base_tree = self.tree()
+        stale = self.git("-c", "user.name=Scope test", "-c", "user.email=scope@example.test",
+                         "commit-tree", base_tree, "-p", scope.INITIAL,
+                         data=b"Changed predecessor\n").decode().strip()
+        self.selection, self.fragment = self.build_candidate()
+        self.selection["base"].update(commit=stale, tree=base_tree)
+        self.select()
+        with self.assertRaisesRegex(ValueError, "base changes protected files before"):
+            scope.materialize(self.repo, self.tree(), stale)
+
     def test_cyclic_fragments(self):
         self.fragment["prerequisites"] = ["scope-probe"]
         with self.assertRaisesRegex(ValueError, "cyclic fragment prerequisites"):

@@ -1,0 +1,229 @@
+//! Pole-cancelled floor cells and an exact one-sided Abel-tail bound.
+
+use core::fmt;
+
+use crate::wide::{common_denominator_gcd, Rational128, WideError};
+
+/// One signed coefficient at a positive integer modulus.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PeriodicCoefficient {
+    /// The positive divisor used by the floor term.
+    pub modulus: usize,
+    /// The exact signed coefficient of this floor term.
+    pub coefficient: Rational128,
+}
+
+/// Errors while building a certified period or bounding its energy.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PeriodicError {
+    /// The supplied period limit is below the required common multiple.
+    PeriodLimit,
+    /// The supplied prefix limit is below the requested finite prefix length.
+    PrefixLimit,
+    /// An exact arithmetic, domain, or dimension failure.
+    Arithmetic(WideError),
+}
+
+impl fmt::Display for PeriodicError {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::PeriodLimit => out.write_str("period limit exceeded"),
+            Self::PrefixLimit => out.write_str("prefix limit exceeded"),
+            Self::Arithmetic(error) => error.fmt(out),
+        }
+    }
+}
+
+impl core::error::Error for PeriodicError {}
+
+impl From<WideError> for PeriodicError {
+    fn from(error: WideError) -> Self {
+        Self::Arithmetic(error)
+    }
+}
+
+/// A checked full period of signed floor cells beginning at residue class zero.
+///
+/// The immutable slice can only be obtained from exact pole cancellation and
+/// evaluation of all residue classes by [`periodic_cells_into`].
+#[derive(Clone, Copy, Debug)]
+pub struct PeriodicCells<'a> {
+    cells: &'a [Rational128],
+}
+
+impl<'a> PeriodicCells<'a> {
+    /// Borrow the certified signed values for residue classes `0..period`.
+    pub const fn cells(&self) -> &'a [Rational128] {
+        self.cells
+    }
+
+    /// Evaluate the periodic cell at the given nonnegative integer index.
+    ///
+    /// Index zero supplies the residue class used at positive multiples
+    /// of the period. The energy series itself begins at index one.
+    pub fn cell(&self, index: usize) -> Rational128 {
+        self.cells[index % self.cells.len()]
+    }
+}
+
+/// Exact data for the weighted squared-cell energy and its Abel-tail bound.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct AbelTailCertificate {
+    /// Length of the checked common period.
+    pub period: usize,
+    /// First index of the infinite tail.
+    pub tail_start: usize,
+    /// Tail start reduced modulo the period.
+    pub phase: usize,
+    /// Mean of all squared cells in one period.
+    pub mean_square: Rational128,
+    /// Largest centered prefix of the rotated squared period, including zero.
+    pub centered_prefix_upper: Rational128,
+    /// Exact weighted energy from index one up to the tail start, exclusive.
+    pub prefix_energy: Rational128,
+    /// Upper bound for the tail starting at `tail_start`, inclusive.
+    pub tail_upper: Rational128,
+    /// Exact prefix energy plus the certified tail upper bound.
+    pub total_upper: Rational128,
+}
+
+/// Check pole cancellation and return the least common multiple of the moduli.
+///
+/// Each modulus must be positive, and `sum coefficient/modulus` must be
+/// exactly zero. The least common multiple includes every supplied
+/// modulus. The empty family has period one. Every partial LCM is
+/// checked for integer overflow and against `period_limit`.
+/// Work is linear in the coefficient count, up to exact scalar costs.
+pub fn periodic_cell_period(
+    coefficients: &[PeriodicCoefficient],
+    period_limit: usize,
+) -> Result<usize, PeriodicError> {
+    if period_limit == 0 {
+        return Err(PeriodicError::PeriodLimit);
+    }
+    let mut period = 1;
+    let mut pole = Rational128::ZERO;
+    for term in coefficients {
+        if term.modulus == 0 {
+            return Err(WideError::InvalidDomain.into());
+        }
+        let modulus = integer(term.modulus)?;
+        let gcd = common_denominator_gcd(integer(period)?.numerator(), modulus.numerator())?;
+        let gcd = usize::try_from(gcd).map_err(|_| WideError::Overflow)?;
+        period = (period / gcd)
+            .checked_mul(term.modulus)
+            .ok_or(WideError::Overflow)?;
+        if period > period_limit {
+            return Err(PeriodicError::PeriodLimit);
+        }
+        pole = pole.checked_add(term.coefficient.checked_div(modulus)?)?;
+    }
+    if pole != Rational128::ZERO {
+        return Err(WideError::InvalidDomain.into());
+    }
+    Ok(period)
+}
+
+/// Fill one period with `c(n) = 1 - sum a(j)*floor(n/j)`, starting at zero.
+///
+/// Pole cancellation and the positive moduli imply periodicity with the
+/// checked LCM. The output must have precisely that many entries.
+/// Invalid moduli, capacity during preflight, an uncancelled pole, a
+/// period limit failure, and a shape error leave the output untouched.
+/// A subsequent arithmetic failure invalidates the output.
+///
+/// The floor uses nonnegative integer positions and positive divisors.
+/// With `L` period cells and `M` terms, work is O(L(M + 1)) checked
+/// operations with constant space beyond the caller's output.
+pub fn periodic_cells_into<'a>(
+    coefficients: &[PeriodicCoefficient],
+    period_limit: usize,
+    out: &'a mut [Rational128],
+) -> Result<PeriodicCells<'a>, PeriodicError> {
+    if out.len() != periodic_cell_period(coefficients, period_limit)? {
+        return Err(WideError::DimensionMismatch.into());
+    }
+    for (n, cell) in out.iter_mut().enumerate() {
+        let mut value = Rational128::ONE;
+        for term in coefficients {
+            let floor = integer(n / term.modulus)?;
+            value = value.checked_sub(term.coefficient.checked_mul(floor)?)?;
+        }
+        *cell = value;
+    }
+    Ok(PeriodicCells { cells: out })
+}
+
+/// Bound `sum_{n>=1} c(n)^2/[n(n+1)]` by exact finite Abel data.
+///
+/// For tail start `N >= 1`, the prefix ends at `N - 1` and uses at most
+/// `prefix_limit` terms. Compute the period mean `mu` and the largest
+/// centered prefix `B` of the full period rotated to `N` modulo its
+/// length. Centered prefixes repeat because the centered period sums
+/// to zero. Abel summation with decreasing telescoping weights then
+/// bounds the infinite tail by `mu/N + B/[N(N+1)]`.
+///
+/// Work is O(period + N) checked operations with constant storage. A failed
+/// check returns an error. This bounds the arithmetic cell series.
+pub fn certify_abel_tail(
+    period: PeriodicCells<'_>,
+    tail_start: usize,
+    prefix_limit: usize,
+) -> Result<AbelTailCertificate, PeriodicError> {
+    let prefix_len = tail_start.checked_sub(1).ok_or(WideError::InvalidDomain)?;
+    if prefix_len > prefix_limit {
+        return Err(PeriodicError::PrefixLimit);
+    }
+    let length = period.cells.len();
+    let mut sum = Rational128::ZERO;
+    for &cell in period.cells {
+        sum = sum.checked_add(square(cell)?)?;
+    }
+    let mean_square = sum.checked_div(integer(length)?)?;
+
+    let phase = tail_start % length;
+    let mut centered = Rational128::ZERO;
+    let mut centered_prefix_upper = Rational128::ZERO;
+    for &cell in period.cells[phase..].iter().chain(&period.cells[..phase]) {
+        centered = centered.checked_add(square(cell)?.checked_sub(mean_square)?)?;
+        centered_prefix_upper = centered_prefix_upper.max(centered);
+    }
+    if centered != Rational128::ZERO {
+        return Err(WideError::InvalidDomain.into());
+    }
+
+    let mut prefix_energy = Rational128::ZERO;
+    for n in 1..tail_start {
+        prefix_energy = prefix_energy.checked_add(weighted(square(period.cell(n))?, n)?)?;
+    }
+    let tail_upper = mean_square
+        .checked_div(integer(tail_start)?)?
+        .checked_add(weighted(centered_prefix_upper, tail_start)?)?;
+    let total_upper = prefix_energy.checked_add(tail_upper)?;
+    Ok(AbelTailCertificate {
+        period: length,
+        tail_start,
+        phase,
+        mean_square,
+        centered_prefix_upper,
+        prefix_energy,
+        tail_upper,
+        total_upper,
+    })
+}
+
+fn integer(value: usize) -> Result<Rational128, WideError> {
+    Ok(Rational128::from_i128(
+        i128::try_from(value).map_err(|_| WideError::Overflow)?,
+    ))
+}
+
+fn square(value: Rational128) -> Result<Rational128, WideError> {
+    value.checked_mul(value)
+}
+
+fn weighted(value: Rational128, index: usize) -> Result<Rational128, WideError> {
+    let index = integer(index)?;
+    let next = index.checked_add(Rational128::ONE)?;
+    value.checked_div(index)?.checked_div(next)
+}

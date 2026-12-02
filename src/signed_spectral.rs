@@ -71,37 +71,13 @@ pub fn group_residues_into(
     if atoms.len() != out.len() {
         return Err(SpectralError::DimensionMismatch);
     }
-    out.copy_from_slice(atoms);
-    out.sort_unstable_by_key(|atom| (atom.pole, atom.residue));
-
-    let mut start = 0;
-    let mut written = 0;
-    while start < out.len() {
-        let pole = out[start].pole;
-        let count = out[start..]
-            .iter()
-            .take_while(|atom| atom.pole == pole)
-            .count();
-        let end = start + count;
-        let mut group = &out[start..end];
-        let mut residue = ZERO;
-        // Equal poles arrive in signed residue order. Add from the end opposite
-        // to the current sum to cancel large terms before taking same-sign sums.
-        while let Some((first, rest)) = group.split_first() {
-            let (atom, remaining) = if residue < ZERO {
-                let last = group.len() - 1;
-                (&group[last], &group[..last])
-            } else {
-                (first, rest)
-            };
-            residue = residue.checked_add(atom.residue)?;
-            group = remaining;
-        }
-        out[written] = SpectralAtom { pole, residue };
-        written += 1;
-        start = end;
-    }
-    Ok(written)
+    Ok(crate::atom_group::coalesce(
+        atoms,
+        out,
+        |atom| (atom.pole, atom.residue),
+        |pole, residue| SpectralAtom { pole, residue },
+        true,
+    )?)
 }
 
 fn evaluate(

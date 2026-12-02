@@ -108,3 +108,29 @@ run_p20b_reference(root)
 from p23c_reference import run as run_p23c_reference
 
 run_p23c_reference()
+
+from x16_reference import run as run_x16_reference
+
+run_x16_reference()
+
+from x04_reference import run as run_x04_reference
+
+run_x04_reference(root)
+
+from x19_reference import run as run_x19_reference
+
+run_x19_reference(root)
+
+from p22c_reference import run as run_p22c_reference
+from x18_reference import run as run_x18_reference
+
+run_p22c_reference()
+run_x18_reference()
+
+from x03_reference import run as run_x03_reference
+
+run_x03_reference()
+
+from x17_reference import run as run_x17_reference
+
+run_x17_reference()

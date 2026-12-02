@@ -22,7 +22,8 @@ pub fn convolve_into(
     }
 
     out.fill(Rational128::ZERO);
-    visit_pairs(left, right, |index, product| {
+    visit_pairs(limit, |i, j, index| {
+        let product = left[i].checked_mul(right[j])?;
         out[index] = out[index].checked_add(product)?;
         Ok(())
     })
@@ -45,24 +46,22 @@ pub fn weighted_convolution(
     }
 
     let mut total = Rational128::ZERO;
-    visit_pairs(left, right, |index, product| {
+    visit_pairs(limit, |i, j, index| {
+        let product = left[i].checked_mul(right[j])?;
         total = total.checked_add(product.checked_mul(weights[index])?)?;
         Ok(())
     })?;
     Ok(total)
 }
 
-fn visit_pairs(
-    left: &[Rational128],
-    right: &[Rational128],
-    mut add: impl FnMut(usize, Rational128) -> Result<(), WideError>,
+pub(crate) fn visit_pairs(
+    limit: usize,
+    mut add: impl FnMut(usize, usize, usize) -> Result<(), WideError>,
 ) -> Result<(), WideError> {
-    for (i, &f) in left.iter().enumerate() {
-        let a = i + 1;
+    for a in 1..=limit {
         // The quotient bounds b so a*b fits and indexes the supplied support.
-        for (j, &g) in right[..left.len() / a].iter().enumerate() {
-            let b = j + 1;
-            add(a * b - 1, f.checked_mul(g)?)?;
+        for b in 1..=limit / a {
+            add(a - 1, b - 1, a * b - 1)?;
         }
     }
     Ok(())

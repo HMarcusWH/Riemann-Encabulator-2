@@ -18,6 +18,9 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 | [10. Linear systems](guide/10-linear-systems.md) | Verified rank, solve, complete nullspace and inconsistency |
 | [11. Canonical Schur operations](guide/11-canonical-schur.md) | Canonical symmetric response and full target witnesses |
 | [12. Finite arithmetic](guide/12-finite-arithmetic.md) | Dirichlet convolution, Möbius sums and moment compression |
+| [Divisor defects](guide/divisor-defects.md) | Defect energy and exact squarefree omission certificates |
+| [Product kernels](guide/product-kernel.md) | Signed alias terms, rank-one correction and corner compensation |
+| [13. Weighted finite forms](guide/13-weighted-finite-forms.md) | Laguerre moments, finite Jordan mass and real signed Pick forms |
 
 ## Look up a detail
 
@@ -30,6 +33,8 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 For a cloned development repository, run `cargo +1.85.1 doc --offline --locked --no-deps` and open `target/doc/riemann_encabulator/index.html`. The Rustdoc pages provide the actual compiler-facing signatures. No additional documentation generator is required.
 
 ## Release and qualification
+
+The [2.0 release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/production/finite-core/docs/RELEASE_STATUS.md) tracks the full scope and exact hosted evidence.
 
 The selected 1.0 mathematics is feature-complete. The immutable [onboarding baseline](https://github.com/HMarcusWH/Riemann-Encabulator/tree/4988a726410124a037d005a7b83b5af9e299c7a8) passed [integrated technical qualification](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46516158352) (13 jobs). This is historical evidence for that exact revision, not acceptance of another commit. Independent admission and publication remain pending; see the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/RELEASE_CHECKLIST.md) and [independent review procedure](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/INDEPENDENT_REVIEW.md). The latest candidate's identity and results must be checked separately.
 

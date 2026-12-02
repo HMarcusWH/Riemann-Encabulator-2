@@ -8,13 +8,13 @@ use crate::{
 
 type Q = Rational128;
 
-fn dot(left: &[Q], right: &[Q]) -> Result<Q, WideError> {
+pub(crate) fn dot(left: &[Q], right: &[Q]) -> Result<Q, WideError> {
     left.iter()
         .zip(right)
         .try_fold(Q::ZERO, |sum, (&a, &b)| sum.checked_add(a.checked_mul(b)?))
 }
 
-fn check_target(
+pub(crate) fn check_target(
     system: &LinearSystem<'_>,
     full: Rational128Matrix<'_>,
     coupling: &[Q],
