@@ -1,0 +1,2150 @@
+{
+  "cases": {
+    "confluent-hermite-10": {
+      "fixture_sha256": "ce731006457e3c1ab76669671be7aa31c74861c64c054fdae19cddcc8bfe4108",
+      "iterations": 8,
+      "lanes": {
+        "dixon": {
+          "instrumented_cells": null,
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 68719,
+              "min": 57982,
+              "p50": 59934,
+              "p90": 67528
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 33956,
+              "min": 26799,
+              "p50": 28342,
+              "p90": 31098
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 481971,
+              "common_recheck_ns": 232134,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 549745,
+              "common_recheck_ns": 226734,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 467220,
+              "common_recheck_ns": 248780,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 540219,
+              "common_recheck_ns": 214916,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 482702,
+              "common_recheck_ns": 215039,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 463853,
+              "common_recheck_ns": 215721,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 465467,
+              "common_recheck_ns": 230561,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 481412,
+              "common_recheck_ns": 214388,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 479469,
+              "common_recheck_ns": 230520,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 484838,
+              "common_recheck_ns": 271641,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 467613,
+              "common_recheck_ns": 231431,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 476162,
+              "common_recheck_ns": 215217,
+              "iterations": 8
+            }
+          ]
+        },
+        "fixed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 1696,
+            "reserved_cell_bytes": 63360,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 715778,
+              "min": 655177,
+              "p50": 663572,
+              "p90": 712759
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 29365,
+              "min": 26835,
+              "p50": 27072,
+              "p90": 28759
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 5241413,
+              "common_recheck_ns": 230069,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5402009,
+              "common_recheck_ns": 216771,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5285857,
+              "common_recheck_ns": 223919,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5702072,
+              "common_recheck_ns": 216782,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5460186,
+              "common_recheck_ns": 215687,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5533063,
+              "common_recheck_ns": 216569,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5308571,
+              "common_recheck_ns": 216870,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5289732,
+              "common_recheck_ns": 216289,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5281340,
+              "common_recheck_ns": 234917,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5726218,
+              "common_recheck_ns": 216120,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5633852,
+              "common_recheck_ns": 214675,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5245329,
+              "common_recheck_ns": 215850,
+              "iterations": 8
+            }
+          ]
+        },
+        "packed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 1696,
+            "reserved_cell_bytes": 8640,
+            "shifted_slab_words": 10421
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 720662,
+              "min": 683276,
+              "p50": 691027,
+              "p90": 720239
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 28838,
+              "min": 26955,
+              "p50": 27043,
+              "p90": 27190
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 5489811,
+              "common_recheck_ns": 215798,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5761908,
+              "common_recheck_ns": 216862,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5528215,
+              "common_recheck_ns": 216151,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5466204,
+              "common_recheck_ns": 216582,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5513824,
+              "common_recheck_ns": 217513,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5487608,
+              "common_recheck_ns": 230701,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5578321,
+              "common_recheck_ns": 216289,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5571450,
+              "common_recheck_ns": 215638,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5494416,
+              "common_recheck_ns": 217181,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5720790,
+              "common_recheck_ns": 216500,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5611108,
+              "common_recheck_ns": 215799,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5765296,
+              "common_recheck_ns": 216340,
+              "iterations": 8
+            }
+          ]
+        },
+        "strided": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 1696,
+            "reserved_cell_bytes": 18240,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 726603,
+              "min": 675153,
+              "p50": 689598,
+              "p90": 719306
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 30602,
+              "min": 26809,
+              "p50": 26958,
+              "p90": 28590
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 5812817,
+              "common_recheck_ns": 214928,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5447667,
+              "common_recheck_ns": 244812,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5607692,
+              "common_recheck_ns": 217813,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5541387,
+              "common_recheck_ns": 215677,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5544391,
+              "common_recheck_ns": 216230,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5516777,
+              "common_recheck_ns": 216199,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5413727,
+              "common_recheck_ns": 215008,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5533695,
+              "common_recheck_ns": 215659,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5401218,
+              "common_recheck_ns": 214468,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5500797,
+              "common_recheck_ns": 228717,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5442459,
+              "common_recheck_ns": 215377,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5754448,
+              "common_recheck_ns": 215078,
+              "iterations": 8
+            }
+          ]
+        }
+      },
+      "parsed_input_value_extent_bytes": 63360,
+      "returned_rational_value_extent_bytes": 21120,
+      "shape": [
+        10,
+        10,
+        2
+      ],
+      "shared_fixture_parse_ns": 79728,
+      "solution_sha256": "53debcf2944ed6829097b3ba8e4c99f9914e8d76f3c638e4faa1914ce3324a14"
+    },
+    "hilbert-13-solve": {
+      "fixture_sha256": "c652c6c3917fcdc9c5cc80f2d7bf81afeef07f18414aed5388f875cb193e63eb",
+      "iterations": 4,
+      "lanes": {
+        "dixon": {
+          "instrumented_cells": null,
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 275695,
+              "min": 103008,
+              "p50": 107654,
+              "p90": 152458
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 53492,
+              "min": 22538,
+              "p50": 22739,
+              "p90": 28187
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 430616,
+              "common_recheck_ns": 90152,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1102779,
+              "common_recheck_ns": 112747,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 418158,
+              "common_recheck_ns": 90643,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 468711,
+              "common_recheck_ns": 90875,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 447650,
+              "common_recheck_ns": 90774,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 424555,
+              "common_recheck_ns": 213966,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 440381,
+              "common_recheck_ns": 91285,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 420771,
+              "common_recheck_ns": 90955,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 417356,
+              "common_recheck_ns": 90754,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 412029,
+              "common_recheck_ns": 108751,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 609830,
+              "common_recheck_ns": 92166,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 447021,
+              "common_recheck_ns": 91354,
+              "iterations": 4
+            }
+          ]
+        },
+        "fixed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 1800,
+            "reserved_cell_bytes": 96096,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 812263,
+              "min": 391589,
+              "p50": 479306,
+              "p90": 710032
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 110849,
+              "min": 22529,
+              "p50": 22694,
+              "p90": 80144
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 1806458,
+              "common_recheck_ns": 90113,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1719450,
+              "common_recheck_ns": 443394,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1956680,
+              "common_recheck_ns": 166676,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2840126,
+              "common_recheck_ns": 91605,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2098320,
+              "common_recheck_ns": 90613,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1989087,
+              "common_recheck_ns": 90773,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 3249050,
+              "common_recheck_ns": 320574,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1632602,
+              "common_recheck_ns": 91316,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1670076,
+              "common_recheck_ns": 90773,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1566353,
+              "common_recheck_ns": 90385,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1917223,
+              "common_recheck_ns": 91275,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2387928,
+              "common_recheck_ns": 90323,
+              "iterations": 4
+            }
+          ]
+        },
+        "packed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 1800,
+            "reserved_cell_bytes": 13104,
+            "shifted_slab_words": 10500
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 852447,
+              "min": 453242,
+              "p50": 468149,
+              "p90": 646856
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 72332,
+              "min": 22486,
+              "p50": 22619,
+              "p90": 46885
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 1872084,
+              "common_recheck_ns": 107939,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2510107,
+              "common_recheck_ns": 146667,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 3409787,
+              "common_recheck_ns": 289327,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1812968,
+              "common_recheck_ns": 90254,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2443571,
+              "common_recheck_ns": 91274,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2227119,
+              "common_recheck_ns": 187539,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1849201,
+              "common_recheck_ns": 89994,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1860186,
+              "common_recheck_ns": 90013,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1882372,
+              "common_recheck_ns": 89942,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1819717,
+              "common_recheck_ns": 90474,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2587423,
+              "common_recheck_ns": 90584,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1872594,
+              "common_recheck_ns": 90364,
+              "iterations": 4
+            }
+          ]
+        },
+        "strided": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 1800,
+            "reserved_cell_bytes": 27664,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 954192,
+              "min": 433132,
+              "p50": 488442,
+              "p90": 881558
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 39160,
+              "min": 22346,
+              "p50": 22616,
+              "p90": 27917
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 1747301,
+              "common_recheck_ns": 90172,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1741343,
+              "common_recheck_ns": 90293,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 3816767,
+              "common_recheck_ns": 95682,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 3526229,
+              "common_recheck_ns": 111665,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2922787,
+              "common_recheck_ns": 89382,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2255252,
+              "common_recheck_ns": 90464,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1953767,
+              "common_recheck_ns": 92475,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1811836,
+              "common_recheck_ns": 156640,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1910803,
+              "common_recheck_ns": 90213,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1732528,
+              "common_recheck_ns": 90483,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2131850,
+              "common_recheck_ns": 89782,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2188394,
+              "common_recheck_ns": 90854,
+              "iterations": 4
+            }
+          ]
+        }
+      },
+      "parsed_input_value_extent_bytes": 96096,
+      "returned_rational_value_extent_bytes": 13728,
+      "shape": [
+        13,
+        13,
+        1
+      ],
+      "shared_fixture_parse_ns": 137153,
+      "solution_sha256": "977daefbaf6827ef28256dd1f82b1fe44247fd9e772bdd7b8ef1cf2e40649c33"
+    },
+    "hilbert-32-solve": {
+      "fixture_sha256": "e951912fbda6a68de7cc509e69fb25311b86376169dc7e6fa1827a6f155549e2",
+      "iterations": 3,
+      "lanes": {
+        "dixon": {
+          "instrumented_cells": null,
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 1365176,
+              "min": 1136809,
+              "p50": 1158956,
+              "p90": 1232554
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 292479,
+              "min": 110891,
+              "p50": 113081,
+              "p90": 122010
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3433591,
+              "common_recheck_ns": 350449,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 4095528,
+              "common_recheck_ns": 877437,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3444546,
+              "common_recheck_ns": 333033,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3523865,
+              "common_recheck_ns": 334143,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3697661,
+              "common_recheck_ns": 341644,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3410426,
+              "common_recheck_ns": 366030,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3436415,
+              "common_recheck_ns": 352410,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3484045,
+              "common_recheck_ns": 349696,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3464237,
+              "common_recheck_ns": 337279,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3546688,
+              "common_recheck_ns": 339242,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3476866,
+              "common_recheck_ns": 335614,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3487342,
+              "common_recheck_ns": 332672,
+              "iterations": 3
+            }
+          ]
+        },
+        "fixed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 35072,
+            "reserved_cell_bytes": 557568,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 76119632,
+              "min": 61336757,
+              "p50": 63339960,
+              "p90": 71337739
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 133100,
+              "min": 111615,
+              "p50": 116729,
+              "p90": 130837
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 190298299,
+              "common_recheck_ns": 353081,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 214013217,
+              "common_recheck_ns": 349856,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 189793384,
+              "common_recheck_ns": 334844,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 186826381,
+              "common_recheck_ns": 399300,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 212870880,
+              "common_recheck_ns": 350187,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 190019878,
+              "common_recheck_ns": 356697,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 184153373,
+              "common_recheck_ns": 350487,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 184010271,
+              "common_recheck_ns": 339400,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 228358895,
+              "common_recheck_ns": 372150,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 191992343,
+              "common_recheck_ns": 345319,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 200271508,
+              "common_recheck_ns": 392510,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 188920787,
+              "common_recheck_ns": 335105,
+              "iterations": 3
+            }
+          ]
+        },
+        "packed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 35072,
+            "reserved_cell_bytes": 76032,
+            "shifted_slab_words": 6349931
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 72801976,
+              "min": 63244348,
+              "p50": 64124616,
+              "p90": 69300510
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 149187,
+              "min": 111492,
+              "p50": 116058,
+              "p90": 142984
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 198632570,
+              "common_recheck_ns": 352750,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 190439859,
+              "common_recheck_ns": 346261,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 207901530,
+              "common_recheck_ns": 428952,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 204655205,
+              "common_recheck_ns": 447561,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 202490718,
+              "common_recheck_ns": 376887,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 192373846,
+              "common_recheck_ns": 339362,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 189733044,
+              "common_recheck_ns": 338311,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 190474622,
+              "common_recheck_ns": 348174,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 190976454,
+              "common_recheck_ns": 356035,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 191793670,
+              "common_recheck_ns": 334474,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 218405926,
+              "common_recheck_ns": 372339,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 206836129,
+              "common_recheck_ns": 338261,
+              "iterations": 3
+            }
+          ]
+        },
+        "strided": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 35072,
+            "reserved_cell_bytes": 160512,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 88584394,
+              "min": 61832057,
+              "p50": 63354194,
+              "p90": 75125392
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 140995,
+              "min": 110991,
+              "p50": 117033,
+              "p90": 124327
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 190062581,
+              "common_recheck_ns": 351099,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 217020080,
+              "common_recheck_ns": 422984,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 188074145,
+              "common_recheck_ns": 335606,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 192710362,
+              "common_recheck_ns": 338329,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 265753180,
+              "common_recheck_ns": 352260,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 190864992,
+              "common_recheck_ns": 344158,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 187009792,
+              "common_recheck_ns": 349376,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 186152546,
+              "common_recheck_ns": 372981,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 185496169,
+              "common_recheck_ns": 332971,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 189560653,
+              "common_recheck_ns": 362406,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 206329501,
+              "common_recheck_ns": 354883,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 225376174,
+              "common_recheck_ns": 369426,
+              "iterations": 3
+            }
+          ]
+        }
+      },
+      "parsed_input_value_extent_bytes": 557568,
+      "returned_rational_value_extent_bytes": 33792,
+      "shape": [
+        32,
+        32,
+        1
+      ],
+      "shared_fixture_parse_ns": 2524569,
+      "solution_sha256": "17cd1cdb75bec5c964a8e9e46ac0581e949fb0fe01a901dfd6b7c22c554f2a24"
+    },
+    "rational-metric-pencil-two-rhs": {
+      "fixture_sha256": "4c7f4fb8f11014d5a6669611655efe757692005541ccfa6d5d12d44985ad5a03",
+      "iterations": 64,
+      "lanes": {
+        "dixon": {
+          "instrumented_cells": null,
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 13539,
+              "min": 9836,
+              "p50": 10028,
+              "p90": 10535
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 3782,
+              "min": 2557,
+              "p50": 2575,
+              "p90": 3268
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 645499,
+              "common_recheck_ns": 242036,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 629524,
+              "common_recheck_ns": 164754,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 656815,
+              "common_recheck_ns": 164319,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 629591,
+              "common_recheck_ns": 163600,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 866445,
+              "common_recheck_ns": 165855,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 641735,
+              "common_recheck_ns": 164038,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 674191,
+              "common_recheck_ns": 165409,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 644172,
+              "common_recheck_ns": 186898,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 629446,
+              "common_recheck_ns": 163906,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 643333,
+              "common_recheck_ns": 165731,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 631041,
+              "common_recheck_ns": 209143,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 632648,
+              "common_recheck_ns": 163938,
+              "iterations": 64
+            }
+          ]
+        },
+        "fixed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 64,
+            "reserved_cell_bytes": 4224,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 11380,
+              "min": 7070,
+              "p50": 7232,
+              "p90": 7924
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 2900,
+              "min": 2562,
+              "p50": 2568,
+              "p90": 2796
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 452534,
+              "common_recheck_ns": 164104,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 453073,
+              "common_recheck_ns": 178887,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 469812,
+              "common_recheck_ns": 164192,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 467000,
+              "common_recheck_ns": 164307,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 452714,
+              "common_recheck_ns": 164004,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 469625,
+              "common_recheck_ns": 168629,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 465002,
+              "common_recheck_ns": 165125,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 452462,
+              "common_recheck_ns": 164085,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 462785,
+              "common_recheck_ns": 164880,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 453941,
+              "common_recheck_ns": 163923,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 507117,
+              "common_recheck_ns": 185573,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 728281,
+              "common_recheck_ns": 165794,
+              "iterations": 64
+            }
+          ]
+        },
+        "packed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 64,
+            "reserved_cell_bytes": 576,
+            "shifted_slab_words": 3
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 11119,
+              "min": 7390,
+              "p50": 7609,
+              "p90": 8298
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 3413,
+              "min": 2502,
+              "p50": 2539,
+              "p90": 2774
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 475991,
+              "common_recheck_ns": 175049,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 492454,
+              "common_recheck_ns": 160108,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 472941,
+              "common_recheck_ns": 160105,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 531053,
+              "common_recheck_ns": 163624,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 486960,
+              "common_recheck_ns": 162252,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 499719,
+              "common_recheck_ns": 162486,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 477614,
+              "common_recheck_ns": 218391,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 474251,
+              "common_recheck_ns": 173587,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 488933,
+              "common_recheck_ns": 161341,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 475009,
+              "common_recheck_ns": 177534,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 711609,
+              "common_recheck_ns": 162660,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 498906,
+              "common_recheck_ns": 161918,
+              "iterations": 64
+            }
+          ]
+        },
+        "strided": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 64,
+            "reserved_cell_bytes": 1216,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 8762,
+              "min": 7360,
+              "p50": 7571,
+              "p90": 7822
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 2771,
+              "min": 2507,
+              "p50": 2519,
+              "p90": 2754
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 471991,
+              "common_recheck_ns": 160435,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 471608,
+              "common_recheck_ns": 161961,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 484924,
+              "common_recheck_ns": 160535,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 500579,
+              "common_recheck_ns": 161157,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 482592,
+              "common_recheck_ns": 160665,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 474243,
+              "common_recheck_ns": 161621,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 470997,
+              "common_recheck_ns": 173375,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 485234,
+              "common_recheck_ns": 176239,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 489465,
+              "common_recheck_ns": 160769,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 495104,
+              "common_recheck_ns": 177284,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 484504,
+              "common_recheck_ns": 161190,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 560732,
+              "common_recheck_ns": 162674,
+              "iterations": 64
+            }
+          ]
+        }
+      },
+      "parsed_input_value_extent_bytes": 4224,
+      "returned_rational_value_extent_bytes": 4224,
+      "shape": [
+        2,
+        2,
+        2
+      ],
+      "shared_fixture_parse_ns": 6870,
+      "solution_sha256": "69215b6da6658f4cae6b03838ab57247a1a8b83148ea31d5486fabf573b44e5a"
+    },
+    "seeded-banded-12": {
+      "fixture_sha256": "0c3c462a0e77006f0b4b9a82baf231b9343177a41a79ba1462d6b56b5e73d8d0",
+      "iterations": 8,
+      "lanes": {
+        "dixon": {
+          "instrumented_cells": null,
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 70353,
+              "min": 61288,
+              "p50": 62919,
+              "p90": 67965
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 34156,
+              "min": 30613,
+              "p50": 31438,
+              "p90": 33914
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 562823,
+              "common_recheck_ns": 271310,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 522432,
+              "common_recheck_ns": 251501,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 523211,
+              "common_recheck_ns": 246234,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 503174,
+              "common_recheck_ns": 246604,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 494604,
+              "common_recheck_ns": 246421,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 503345,
+              "common_recheck_ns": 260955,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 510484,
+              "common_recheck_ns": 254276,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 490304,
+              "common_recheck_ns": 244902,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 505927,
+              "common_recheck_ns": 245485,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 543713,
+              "common_recheck_ns": 273244,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 493000,
+              "common_recheck_ns": 259273,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 492587,
+              "common_recheck_ns": 260853,
+              "iterations": 8
+            }
+          ]
+        },
+        "fixed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 664,
+            "reserved_cell_bytes": 88704,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 399069,
+              "min": 335153,
+              "p50": 346862,
+              "p90": 386325
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 38795,
+              "min": 30602,
+              "p50": 31926,
+              "p90": 37954
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3090593,
+              "common_recheck_ns": 245233,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3068843,
+              "common_recheck_ns": 267916,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2693218,
+              "common_recheck_ns": 245823,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2693438,
+              "common_recheck_ns": 245443,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2720500,
+              "common_recheck_ns": 259312,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2774890,
+              "common_recheck_ns": 255406,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2683923,
+              "common_recheck_ns": 258832,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3023475,
+              "common_recheck_ns": 246645,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2809730,
+              "common_recheck_ns": 265062,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2842118,
+              "common_recheck_ns": 310357,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2681220,
+              "common_recheck_ns": 244812,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3192545,
+              "common_recheck_ns": 303629,
+              "iterations": 8
+            }
+          ]
+        },
+        "packed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 664,
+            "reserved_cell_bytes": 12096,
+            "shifted_slab_words": 971
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 414898,
+              "min": 369943,
+              "p50": 391804,
+              "p90": 408881
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 38458,
+              "min": 30565,
+              "p50": 30935,
+              "p90": 35389
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3204855,
+              "common_recheck_ns": 259943,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3174509,
+              "common_recheck_ns": 266133,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3212145,
+              "common_recheck_ns": 246856,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2959540,
+              "common_recheck_ns": 258393,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2992439,
+              "common_recheck_ns": 244514,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3271043,
+              "common_recheck_ns": 260186,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3082944,
+              "common_recheck_ns": 246304,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3134430,
+              "common_recheck_ns": 307662,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3046939,
+              "common_recheck_ns": 246075,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3319183,
+              "common_recheck_ns": 247474,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3091535,
+              "common_recheck_ns": 244583,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3134861,
+              "common_recheck_ns": 283107,
+              "iterations": 8
+            }
+          ]
+        },
+        "strided": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 664,
+            "reserved_cell_bytes": 25536,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 438387,
+              "min": 367159,
+              "p50": 387554,
+              "p90": 418035
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 37968,
+              "min": 30535,
+              "p50": 30783,
+              "p90": 33910
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3191574,
+              "common_recheck_ns": 271279,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3219355,
+              "common_recheck_ns": 246021,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3100429,
+              "common_recheck_ns": 245303,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3000092,
+              "common_recheck_ns": 244661,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3344280,
+              "common_recheck_ns": 259554,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2943928,
+              "common_recheck_ns": 261577,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 2937270,
+              "common_recheck_ns": 247466,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3085818,
+              "common_recheck_ns": 245974,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3174789,
+              "common_recheck_ns": 246876,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3118677,
+              "common_recheck_ns": 244280,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3070516,
+              "common_recheck_ns": 246264,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3507091,
+              "common_recheck_ns": 303738,
+              "iterations": 8
+            }
+          ]
+        }
+      },
+      "parsed_input_value_extent_bytes": 88704,
+      "returned_rational_value_extent_bytes": 25344,
+      "shape": [
+        12,
+        12,
+        2
+      ],
+      "shared_fixture_parse_ns": 94690,
+      "solution_sha256": "68984672eb9ac81852b7b1cfe7f3b35a27e88ba13e464be50eb4d3ba4c1a055b"
+    },
+    "seeded-dense-16": {
+      "fixture_sha256": "c074d6f325bed7f3a10ec935625ccf4d8f8f8b915659c75305cb701b40a4ada4",
+      "iterations": 4,
+      "lanes": {
+        "dixon": {
+          "instrumented_cells": null,
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 157325,
+              "min": 109740,
+              "p50": 115040,
+              "p90": 156895
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 97567,
+              "min": 61672,
+              "p50": 66353,
+              "p90": 84059
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 611013,
+              "common_recheck_ns": 390267,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 629300,
+              "common_recheck_ns": 262147,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 454712,
+              "common_recheck_ns": 246686,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 438959,
+              "common_recheck_ns": 318450,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 460159,
+              "common_recheck_ns": 265933,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 442283,
+              "common_recheck_ns": 265411,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 477005,
+              "common_recheck_ns": 252142,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 444065,
+              "common_recheck_ns": 274826,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 627578,
+              "common_recheck_ns": 251960,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 447110,
+              "common_recheck_ns": 336235,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 475683,
+              "common_recheck_ns": 251271,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 552615,
+              "common_recheck_ns": 269027,
+              "iterations": 4
+            }
+          ]
+        },
+        "fixed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 7528,
+            "reserved_cell_bytes": 152064,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 8806363,
+              "min": 7548265,
+              "p50": 7705147,
+              "p90": 8361246
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 69555,
+              "min": 61674,
+              "p50": 62946,
+              "p90": 68406
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 30653599,
+              "common_recheck_ns": 253374,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 33439724,
+              "common_recheck_ns": 248829,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30476596,
+              "common_recheck_ns": 248587,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31859460,
+              "common_recheck_ns": 250210,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30420133,
+              "common_recheck_ns": 246694,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30820588,
+              "common_recheck_ns": 252101,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30660798,
+              "common_recheck_ns": 278220,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30193060,
+              "common_recheck_ns": 273624,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 32451675,
+              "common_recheck_ns": 251782,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 35225452,
+              "common_recheck_ns": 249519,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31401914,
+              "common_recheck_ns": 253294,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 33444982,
+              "common_recheck_ns": 273573,
+              "iterations": 4
+            }
+          ]
+        },
+        "packed": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 7528,
+            "reserved_cell_bytes": 20736,
+            "shifted_slab_words": 292542
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 14913714,
+              "min": 7700680,
+              "p50": 8233360,
+              "p90": 8796456
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 100980,
+              "min": 62380,
+              "p50": 62908,
+              "p90": 76649
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 32991152,
+              "common_recheck_ns": 249848,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 59654855,
+              "common_recheck_ns": 403917,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31559017,
+              "common_recheck_ns": 249519,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 32933437,
+              "common_recheck_ns": 306594,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 32553174,
+              "common_recheck_ns": 251312,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30802719,
+              "common_recheck_ns": 250469,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 33165790,
+              "common_recheck_ns": 253345,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 35185823,
+              "common_recheck_ns": 273244,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 33915234,
+              "common_recheck_ns": 251851,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31928862,
+              "common_recheck_ns": 251631,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 34535543,
+              "common_recheck_ns": 284381,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31579597,
+              "common_recheck_ns": 249878,
+              "iterations": 4
+            }
+          ]
+        },
+        "strided": {
+          "instrumented_cells": {
+            "peak_cell_payload_bytes": 7528,
+            "reserved_cell_bytes": 43776,
+            "shifted_slab_words": 0
+          },
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 9421589,
+              "min": 7613143,
+              "p50": 7887809,
+              "p90": 8747729
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 79570,
+              "min": 62626,
+              "p50": 65652,
+              "p90": 78879
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 30452571,
+              "common_recheck_ns": 262608,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 37686353,
+              "common_recheck_ns": 265442,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31671381,
+              "common_recheck_ns": 297029,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 34990915,
+              "common_recheck_ns": 268226,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31238418,
+              "common_recheck_ns": 251671,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31426321,
+              "common_recheck_ns": 260866,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 33360387,
+              "common_recheck_ns": 250501,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31591282,
+              "common_recheck_ns": 254987,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31551235,
+              "common_recheck_ns": 253275,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 31128109,
+              "common_recheck_ns": 315516,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 34315176,
+              "common_recheck_ns": 318279,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 30932306,
+              "common_recheck_ns": 264881,
+              "iterations": 4
+            }
+          ]
+        }
+      },
+      "parsed_input_value_extent_bytes": 152064,
+      "returned_rational_value_extent_bytes": 33792,
+      "shape": [
+        16,
+        16,
+        2
+      ],
+      "shared_fixture_parse_ns": 105065,
+      "solution_sha256": "6b90d5d78f5fc79aa5a437d307d2440aa4fcfc2d03a4133496e2241d6d20ee0b"
+    }
+  },
+  "commit": "d4d62ea886486ecd4725905793cb910989bcb5af",
+  "compiler": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "dry_controls": [],
+  "host": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "worker_cpu": 0
+  },
+  "implementation_sha256": "f06061d6ec3ec95db4a2196e1bafd1390e49963bbd43c21b84b7eb5839e5a6ca",
+  "measured": true,
+  "protocol": {
+    "acceptance": {
+      "choice": "Use the simplest qualifying path where measured costs and resource tradeoffs are unresolved. Use and log a required more complex path as heavy when the supported operation needs it and no cheaper measured qualifying alternative is available.",
+      "comparability": "Timing distributions cover identical cold checked solves. Report instrumented storage by extent. Overlapping samples, conflicting resource tradeoffs and unmeasured total memory leave cost ordering unresolved. The protocol sets no percentage target or universal dispatch threshold.",
+      "owner_rule": "If the more complex arithmetic does the job and no cheaper alternative (for the same operation) is available, implement it and log it as heavy.",
+      "qualifying_result": "Each trial must produce the independently specified unique rational solution on the same row-cleared input, pass the shared original-coordinate verifier, and stay within the pinned D1 arithmetic and cell or lift budgets."
+    },
+    "capacity_commit": "d4d62ea886486ecd4725905793cb910989bcb5af",
+    "capacity_protocol_sha256": "d701554dca465febeced624c4044ab15549bfe82b69528fe2f5b627525cc26ab",
+    "lanes": [
+      "fixed",
+      "strided",
+      "packed",
+      "dixon"
+    ],
+    "measured_trials": 12,
+    "opt_level": 3,
+    "order": "rotate first lane by one per warmup and measured trial",
+    "purpose": "Matched exact cold solve comparison",
+    "rust": "1.85.1",
+    "schema": 1,
+    "selected_stream_sha256": "2df5bfbcddb86a59d5a713bddd21b144f347c0ba13b7c500685d6eef00f72687",
+    "target": "x86_64-unknown-linux-gnu",
+    "warmup_trials": 4,
+    "worker_cpu": "single lowest allowed logical CPU",
+    "workloads": [
+      {
+        "id": "rational-metric-pencil-two-rhs",
+        "iterations_per_trial": 64
+      },
+      {
+        "id": "confluent-hermite-10",
+        "iterations_per_trial": 8
+      },
+      {
+        "id": "seeded-banded-12",
+        "iterations_per_trial": 8
+      },
+      {
+        "id": "seeded-dense-16",
+        "iterations_per_trial": 4
+      },
+      {
+        "id": "hilbert-13-solve",
+        "iterations_per_trial": 4
+      },
+      {
+        "id": "hilbert-32-solve",
+        "iterations_per_trial": 3
+      }
+    ]
+  },
+  "protocol_sha256": "4f0fd6f9af0551ccf9f395168fada057a8766d7a00ddb0888184c50e6e89ef7d",
+  "source_sha256": {
+    "verification/d1/bareiss.rs": "3197aa3c76daad7570662e87c6b6f47829cf2d6d296e2fa7800fbaf5943bdf8f",
+    "verification/d1/determinant.rs": "34988cff4c7b38bb7a1a09168ea48c2f352b75b9a799d95209035697d582c0b5",
+    "verification/d1/dixon.rs": "31246251419394509ec1f39031c995a35134bc58e2f98b03980e4258a66019b4",
+    "verification/d1/integer.rs": "84ce466aa9f03f20744b8a02bc6b7dc0f14df93fd398d84f97e67a4e1bc0bf49",
+    "verification/d1/main.rs": "59c786ea4ad5cc43b95806d9b4dcef5d4362d5b0eb228a9bd545d7d57bc1cc78",
+    "verification/d1/scalar.rs": "c3a42de9dbded7bf46c9d621c5ae19cfa01f203f97c641fad28224f314fa9ada",
+    "verification/d1/small.rs": "95c2c2becd3e4d72eb35f8c7caa985f0ff81cfb03204f63d48d3d773e96059e8",
+    "verification/d1/storage.rs": "f38b3970ba17adc5d4326fe4a2e706951247ab63a9b359cec5921742637b2de5",
+    "verification/d1/timing.rs": "e343baf477eb21de9c1c150b2ca7aebc28e4c58bc440a422686a9f711e8eb06c",
+    "verification/d1_fixtures.py": "b3954741ca29fb5e45032124e334afa4611c77baba3b8faae2666de5a8c79724",
+    "verification/d1_preview.py": "9ad9c7065aba583394bf45171844233868a7dc6e9e7096e9a634a08d51e638f9",
+    "verification/generate_scope.py": "3553e150a30ad92c067a9b6f9e54d71a38542b34a7a63ac67cb2fe1d3dc5d303",
+    "verification/run_d1.py": "b93798d3b56fb89baceb49321c3a57df58f025d26d2c137913acd53a6a3ddbfe",
+    "verification/run_d1_timing.py": "18468428308d7e86afe92082aa9170df865d06775b01d1cf2ef06ab904fbac24"
+  },
+  "tree": "846dc7fc33612fb4cfb34606840d77e84be60c00"
+}

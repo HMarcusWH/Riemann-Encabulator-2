@@ -47,3 +47,129 @@ Before timing, review the exact fixture and oracle identities, target and compil
 - Include controls for incorrectly cleared RHS, failed exact division, insufficient working space, bad primes, reconstruction, signed ranges, and stale handles if an arena layout is tested. For each implementation, measure multiplication and update scratch as well as retained entries. An arena candidate must account for both slabs, descriptor tables, persistent data and explicit result storage.
 
 D1 closes with reviewed capacity evidence and a selected storage, scratch, output and error policy. P16b.2 requires its own E0/E1 review before production implementation. See master specification v1.8 §§6.2–6.11, 14.4, 15.6–15.8, 16.1 and Appendix B.
+
+## Rust capacity replay
+
+The executable [D1 protocol](../../verification/d1_protocol.json) pins both
+fixture streams and the experimental capacities. The standard-library
+[reference generator](../../verification/d1_fixtures.py) computes results on
+the original rational inputs, including the row scales. The
+[replay driver](../../verification/run_d1.py) checks that normal and optimized
+Python produce the pinned streams and requires matching debug and optimized
+output from Rust 1.85.1.
+
+```sh
+python3 -B verification/run_d1.py --json target/d1-capacity.json
+rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib \
+  --edition=2021 -D warnings -o target/libd1_embedded.rlib verification/d1/embedded.rs
+```
+
+The host replay on `x86_64-unknown-linux-gnu` checked 53 systems across all
+three layouts, 45 applicable Dixon solves and six shifted-factor certificates.
+The portfolio covers H1 through H32, both the intended and deliberately
+alternate H13/H32 right-hand sides, rational polynomial and confluent
+interpolation, repeated right-hand sides, a rational metric pencil, singular
+and inconsistent systems and bad primes. Unique solutions pass an exact
+residual check and match the independent expected coordinates. Rank,
+augmented rank and normalized determinants are compared with the reference.
+The three H13 residuals exactly match the anti-diagonal reference. Reduction after each rational addition reaches 69, 67 and 70 bits, and the shared-denominator alternative
+reaches 73, 72 and 71 bits, in shift order. The addition control reduces a
+253-bit intermediate to 127 bits using the common GCD. The corresponding
+multiplication control reduces 129 bits to 126 with cross-cancellation.
+
+| Exact workload | Cleared coefficient and RHS input | Retained elimination cells | Raw product | Signed update | Reduced determinant | Reduced solution | Exact solution verifier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| H32 determinant only | 85 | 470 | 888 | 884 | 1,966 | — | — |
+| H32 solve with row-scaled ones | 89 | 492 | 910 | 908 | 1,966 | 79 | 162 |
+| H32 alternate RHS | 85 | 474 | 893 | 892 | 1,966 | 94 | 207 |
+| Seeded dense order 16 | 62 | 747 | 1,484 | 1,436 | 86 | 8 | 62 |
+
+Each entry is an observed magnitude-bit width. The H32 scale product reaches
+2,130 bits. Dixon uses the same row-cleared coefficient and RHS data and exact
+solution verifier. With prime $2^{31}-1$ the intended H13/H32 systems verify
+after 2/6 lifts at 62/186 modulus bits. The alternate RHS systems verify after
+3/7 lifts at 93/217 modulus bits and have different exact solutions. The replay
+rejects mutations to a solution coordinate, rank, determinant and factor
+scaling, along with a duplicate fixture ID. The Rust tests include unsuccessful modular reconstruction within
+its lift budget and insufficient storage.
+
+| H32 augmented elimination cells | Reserved bytes on this host | Peak magnitude payload bytes |
+| --- | ---: | ---: |
+| Fixed active-length integer per cell | 557,568 | 35,072 |
+| Caller-owned strided slice and descriptors | 160,512 | 35,072 |
+| Caller-owned packed slice and descriptors | 76,032 | 35,072 |
+
+These are per-layout matrix-cell buffers with identical elimination arithmetic
+and pivoting. The packed layout moved millions of magnitude words during H32
+compaction. The counts cover words shifted within the slab, while assignment,
+input, outputs, modular lifting, independent verification, interpreter and
+stack costs are excluded from these counts. The strided layout reserves 16 words per
+cell and the packed layout reserves one shared pool of six words per cell plus
+its descriptors. Untimed development checks found an eight-word stride too
+small for the seeded dense fixture and a four-word shared allocation too small
+for H31. The fixed-capacity arithmetic kernel itself uses 64 64-bit limb slots and builds as a separate `no_std` library for
+`thumbv7em-none-eabi`.
+The `Vec`-backed host experiment provides cell capacity evidence for these
+fixtures. Production stack, scratch, allocation and work limits still require
+qualification.
+
+The owner requested an operation-by-operation decision. Use a cheaper path
+when it returns the same independently verified result and fits the required
+capacity. When a more expensive path is required, record the operation, the
+workload that requires it and the resource cost. The decision uses the staged
+D1 results and the E0/E1 review of the proposed production contracts.
+[P16b.2 arithmetic contract proposal](p16b2-arithmetic-contract.md)
+
+## Checked alternatives and heavy operations
+
+Checked signed `i128` returned the same rational H13 residuals as the limb
+kernel. All six exact shifted-factor fixtures matched the reference. Direct
+integer norm evaluation exceeded signed `i128` product capacity in the three
+H13 cases. Checking the integer clearing equations and transporting the strict
+comparison through the positive scale gave the same verdict within `i128`.
+The residual timing comparison measured about 18 µs with checked `i128`
+against 378–392 µs with fixed 4,096-bit limbs across the three shifts. It
+measured the same exact residual operation on prepared inputs. The complete
+certificate has a separate verifier, and returning the larger scaled norm
+has its own output-capacity requirement. [Matched residual timing](d1-scalar-timing.md)
+
+Determinant recovery can cancel each positive row scale against the current
+numerator before multiplying it into the denominator. Each step maintains a
+reduced fraction, and subsequent divisions of the numerator preserve its
+coprimality with the denominator already accumulated. This recovers the
+same determinant on the entire square fixture set. In H32 the peak retained
+component in recovery is 1,966 bits, compared with the 2,130-bit raw scale
+product. A regression case recovers the exact reduced answer after the raw
+scale product would exceed the prototype's 4,096-bit bound.
+
+| Operation | Current disposition |
+| --- | --- |
+| H13 exact residual and shifted-factor verdict | Use the checked `i128` candidate for this envelope. Keep each capacity failure distinct from a verdict. |
+| H32 reduced determinant | **Heavy.** The exact canonical denominator alone requires 1,966 bits. Use row-by-row cancellation to avoid the extra raw scale product. |
+| Larger exact square solves | Assess Dixon in P20m against the exact fallback and the measured end-to-end resource envelope. |
+
+The correctness replay also exercises 32-bit limbs with 64-bit intermediate
+products, keeping the same 4,096-bit capacity and slab byte budgets. Both limb
+widths match the identical exact fixtures on Rust 1.85.1. The 32-bit Thumb
+probe compiles and links on the pinned minimum compiler. Hardware runtime
+and a production stack budget still require their own measurements.
+
+The [matched solve timing protocol](d1-timing.md) compares identical verified
+outputs on an x86-64 Linux host. Dixon was faster than all three fraction-free
+layouts on five larger fixtures. The small metric pencil favored fraction-free
+elimination by median time, with overlapping sample ranges. The experiment
+recorded matrix-cell storage and verifier times. Total solver and fallback
+memory, reusable preparation cost and embedded timing remain open.
+
+The bounded 2,048-bit trial compiled with both limb widths. It reproduced all
+53 systems across the three layouts, all 45 Dixon solves and all six
+shifted-factor certificates in both Rust profiles. The trial uses only the
+row-by-row recovery path in Rust. Python independently accounts for the raw
+scale-product width. On the tested host, each fixed integer slot took 272
+bytes with this budget and 528 bytes with the 4,096-bit budget. The observed
+capacity covers this portfolio and its rejection controls.
+
+```sh
+python3 -B verification/run_d1.py --integer-bits 2048
+python3 -B verification/run_d1.py --integer-bits 2048 --u32-limbs
+```

@@ -1,0 +1,26 @@
+Zeta23.ExceptionalZero.gramDet.{u_1} {d : Type u_1} [Fintype d] (x y : d → ℂ) : ℂ
+'Zeta23.ExceptionalZero.gramDet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.ExceptionalZero.orthoWitness.{u_1} {d : Type u_1} [Fintype d] (x y : d → ℂ) : d → ℂ
+'Zeta23.ExceptionalZero.orthoWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.ExceptionalZero.pairBlock.{u_1} {d : Type u_1} (c : ℝ) (x y : d → ℂ) : Matrix d d ℂ
+'Zeta23.ExceptionalZero.pairBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.ExceptionalZero.dotProduct_orthoWitness_left.{u_1} {d : Type u_1} [Fintype d] (x y : d → ℂ) :
+  x ⬝ᵥ Zeta23.ExceptionalZero.orthoWitness x y = 0
+'Zeta23.ExceptionalZero.dotProduct_orthoWitness_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.ExceptionalZero.dotProduct_orthoWitness_right.{u_1} {d : Type u_1} [Fintype d] (x y : d → ℂ) :
+  y ⬝ᵥ Zeta23.ExceptionalZero.orthoWitness x y = Zeta23.ExceptionalZero.gramDet x y
+'Zeta23.ExceptionalZero.dotProduct_orthoWitness_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness.{u_1} {d : Type u_1} [Fintype d] {x y : d → ℂ}
+  (hx : star x = x) (hy : star y = y) (c : ℝ) :
+  star (Zeta23.ExceptionalZero.orthoWitness x y) ⬝ᵥ
+      (Zeta23.ExceptionalZero.pairBlock c x y).mulVec (Zeta23.ExceptionalZero.orthoWitness x y) =
+    -↑c * (Zeta23.ExceptionalZero.gramDet x y * Zeta23.ExceptionalZero.gramDet x y)
+'Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness_neg.{u_1} {d : Type u_1} [Fintype d] {x y : d → ℂ}
+  (hx : star x = x) (hy : star y = y) {c : ℝ} (hc : 0 < c) (hindep : Zeta23.ExceptionalZero.gramDet x y ≠ 0) :
+  (star (Zeta23.ExceptionalZero.orthoWitness x y) ⬝ᵥ
+        (Zeta23.ExceptionalZero.pairBlock c x y).mulVec (Zeta23.ExceptionalZero.orthoWitness x y)).re <
+    0
+'Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness_neg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

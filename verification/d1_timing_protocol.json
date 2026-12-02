@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "purpose": "Matched exact cold solve comparison",
+  "capacity_commit": "d4d62ea886486ecd4725905793cb910989bcb5af",
+  "capacity_protocol_sha256": "d701554dca465febeced624c4044ab15549bfe82b69528fe2f5b627525cc26ab",
+  "selected_stream_sha256": "2df5bfbcddb86a59d5a713bddd21b144f347c0ba13b7c500685d6eef00f72687",
+  "rust": "1.85.1",
+  "target": "x86_64-unknown-linux-gnu",
+  "opt_level": 3,
+  "worker_cpu": "single lowest allowed logical CPU",
+  "lanes": ["fixed", "strided", "packed", "dixon"],
+  "warmup_trials": 4,
+  "measured_trials": 12,
+  "order": "rotate first lane by one per warmup and measured trial",
+  "workloads": [
+    {"id": "rational-metric-pencil-two-rhs", "iterations_per_trial": 64},
+    {"id": "confluent-hermite-10", "iterations_per_trial": 8},
+    {"id": "seeded-banded-12", "iterations_per_trial": 8},
+    {"id": "seeded-dense-16", "iterations_per_trial": 4},
+    {"id": "hilbert-13-solve", "iterations_per_trial": 4},
+    {"id": "hilbert-32-solve", "iterations_per_trial": 3}
+  ],
+  "acceptance": {
+    "owner_rule": "If the more complex arithmetic does the job and no cheaper alternative (for the same operation) is available, implement it and log it as heavy.",
+    "qualifying_result": "Each trial must produce the independently specified unique rational solution on the same row-cleared input, pass the shared original-coordinate verifier, and stay within the pinned D1 arithmetic and cell or lift budgets.",
+    "choice": "Use the simplest qualifying path where measured costs and resource tradeoffs are unresolved. Use and log a required more complex path as heavy when the supported operation needs it and no cheaper measured qualifying alternative is available.",
+    "comparability": "Timing distributions cover identical cold checked solves. Report instrumented storage by extent. Overlapping samples, conflicting resource tradeoffs and unmeasured total memory leave cost ordering unresolved. The protocol sets no percentage target or universal dispatch threshold."
+  }
+}

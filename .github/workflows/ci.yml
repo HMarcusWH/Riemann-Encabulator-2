@@ -4,6 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: macOS runner for the existing qualification lanes
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-15-intel
 permissions:
   contents: read
 jobs:
@@ -12,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'macos-latest' && inputs.macos_runner == 'macos-15-intel') && 'macos-15-intel' || matrix.os }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -83,6 +91,15 @@ jobs:
         run: python3 -B verification/reference.py
       - name: Reference optimized
         run: python3 -B -O verification/reference.py
+      - name: Verify experimental exact capacity
+        run: |
+          python3 -B verification/run_d1.py
+          python3 -B verification/run_d1.py --u32-limbs
+          python3 -B verification/run_d1.py --integer-bits 2048
+          python3 -B verification/run_d1_timing.py
+          python3 -B verification/run_d1_scalar_timing.py
+          rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib --edition=2021 -D warnings -o target/libd1_embedded.rlib verification/d1/embedded.rs
+          rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib --edition=2021 -D warnings --cfg d1_u32_limbs -o target/libd1_embedded_u32.rlib verification/d1/embedded.rs
       - name: Dependency policy
         run: |
           cargo tree --offline --locked
@@ -305,7 +322,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'macos-latest' && inputs.macos_runner == 'macos-15-intel') && 'macos-15-intel' || matrix.os }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
