@@ -123,7 +123,7 @@ pub fn run(
         width: shape.width,
         values: vec![Int::zero(); len],
     };
-    run_in(matrix, rhs, shape, work, &mut cells)
+    run_in(matrix, rhs, shape, work, &mut cells, true)
 }
 
 pub fn run_with(
@@ -132,7 +132,18 @@ pub fn run_with(
     work: &mut Metrics,
     cells: &mut impl Cells,
 ) -> Result<ResultData, String> {
-    run_in(matrix, rhs, shape(matrix, rhs)?, work, cells)
+    run_in(matrix, rhs, shape(matrix, rhs)?, work, cells, true)
+}
+
+pub fn solve_with(
+    matrix: &[Vec<Int>],
+    rhs: &[Vec<Int>],
+    work: &mut Metrics,
+    cells: &mut impl Cells,
+) -> Result<Vec<Vec<Rational>>, String> {
+    run_in(matrix, rhs, shape(matrix, rhs)?, work, cells, false)?
+        .solution
+        .ok_or_else(|| "D1 solve-only trial requires a unique solution".into())
 }
 
 fn run_in(
@@ -141,6 +152,7 @@ fn run_in(
     shape: Shape,
     work: &mut Metrics,
     cells: &mut impl Cells,
+    determinant_requested: bool,
 ) -> Result<ResultData, String> {
     let Shape {
         rows,
@@ -219,7 +231,7 @@ fn run_in(
         }
     }
 
-    let determinant = if rows != cols {
+    let determinant = if !determinant_requested || rows != cols {
         None
     } else if rows == 0 {
         Some(Int::one())

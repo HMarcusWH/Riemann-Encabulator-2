@@ -75,7 +75,9 @@ fn exact<T, E: fmt::Debug>(result: Result<T, E>) -> Result<T, DixonError> {
 }
 
 fn integer(value: u32) -> Result<Int, DixonError> {
-    exact(Int::from_magnitude(&[u64::from(value)], false))
+    #[cfg(not(d1_u32_limbs))]
+    let value = u64::from(value);
+    exact(Int::from_magnitude(&[value], false))
 }
 
 fn prime(value: u32) -> bool {

@@ -113,7 +113,47 @@ The `Vec`-backed host experiment provides cell capacity evidence for these
 fixtures. Production stack, scratch, allocation and work limits still require
 qualification.
 
-Performance thresholds and the timing protocol remain open. The next backend
-decision requires measured total resources and verified throughput under that
-protocol, followed by E0/E1 review of the proposed production contracts.
+The owner requested an operation-by-operation decision. Use a cheaper path
+when it returns the same independently verified result and fits the required
+capacity. When a more expensive path is required, record the operation, the
+workload that requires it and the resource cost. The decision uses the staged
+D1 results and the E0/E1 review of the proposed production contracts.
 [P16b.2 arithmetic contract proposal](p16b2-arithmetic-contract.md)
+
+## Checked alternatives and heavy operations
+
+Checked signed `i128` returned the same rational H13 residuals as the limb
+kernel. All six exact shifted-factor fixtures matched the reference. Direct
+integer norm evaluation exceeded signed `i128` product capacity in the three
+H13 cases. Checking the integer clearing equations and transporting the strict
+comparison through the positive scale gave the same verdict within `i128`.
+This is the smaller candidate for a verdict on these inputs. A contract that
+returns the larger scaled norm has a separate output-capacity requirement.
+
+Determinant recovery can cancel each positive row scale against the current
+numerator before multiplying it into the denominator. Each step maintains a
+reduced fraction, and subsequent divisions of the numerator preserve its
+coprimality with the denominator already accumulated. This recovers the
+same determinant on the entire square fixture set. In H32 the peak retained
+component in recovery is 1,966 bits, compared with the 2,130-bit raw scale
+product. A regression case recovers the exact reduced answer after the raw
+scale product would exceed the prototype's 4,096-bit bound.
+
+| Operation | Current disposition |
+| --- | --- |
+| H13 exact residual and shifted-factor verdict | Use the checked `i128` candidate for this envelope. Keep each capacity failure distinct from a verdict. |
+| H32 reduced determinant | **Heavy.** The exact canonical denominator alone requires 1,966 bits. Use row-by-row cancellation to avoid the extra raw scale product. |
+| Larger exact square solves | Assess Dixon in P20m against the exact fallback and the measured end-to-end resource envelope. |
+
+The correctness replay also exercises 32-bit limbs with 64-bit intermediate
+products, keeping the same 4,096-bit capacity and slab byte budgets. Both limb
+widths match the identical exact fixtures on Rust 1.85.1. The 32-bit Thumb
+probe compiles and links on the pinned minimum compiler. Hardware runtime
+and a production stack budget still require their own measurements.
+
+The [matched solve timing protocol](d1-timing.md) compares identical verified
+outputs on an x86-64 Linux host. Dixon was faster than all three fraction-free
+layouts on five larger fixtures. The small metric pencil favored fraction-free
+elimination by median time, with overlapping sample ranges. The experiment
+recorded matrix-cell storage and verifier times. Total solver and fallback
+memory, reusable preparation cost and embedded timing remain open.

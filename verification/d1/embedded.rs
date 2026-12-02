@@ -5,4 +5,4 @@
 
 mod integer;
 
-pub use integer::{Error, Int, MAX_BITS, MAX_WORDS};
+pub use integer::{Error, Int, Word, MAX_BITS, MAX_WORDS, WORD_BITS};

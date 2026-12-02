@@ -1,0 +1,32 @@
+Zeta23.CCM.codimOneRealPairing_basisDiff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ)
+  (p i j : ι) :
+  Zeta23.CCM.codimOneRealPairing A (Zeta23.CCM.codimOneBasisDiff p i) (Zeta23.CCM.codimOneBasisDiff p j) =
+    A i j - A i p - A p j + A p p
+'Zeta23.CCM.codimOneRealPairing_basisDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.codimOne_entry_identity_of_basisDiff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ)
+  (p : ι)
+  (hprobe :
+    ∀ (i j : ι),
+      Zeta23.CCM.codimOneRealPairing A (Zeta23.CCM.codimOneBasisDiff p i) (Zeta23.CCM.codimOneBasisDiff p j) = 0)
+  (i j : ι) : A i j = A i p + A p j - A p p
+'Zeta23.CCM.codimOne_entry_identity_of_basisDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.codimOneCompletionVector.{u_1} {ι : Type u_1} (A : Matrix ι ι ℂ) (p : ι) : ι → ℂ
+'Zeta23.CCM.codimOneCompletionVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.codimOneMatrixCompletion_of_basisDiff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ)
+  (p : ι) (hA : ∀ (i j : ι), A i j = A j i)
+  (hprobe :
+    ∀ (i j : ι),
+      Zeta23.CCM.codimOneRealPairing A (Zeta23.CCM.codimOneBasisDiff p i) (Zeta23.CCM.codimOneBasisDiff p j) = 0) :
+  A =
+    Matrix.vecMulVec (fun x => 1) (Zeta23.CCM.codimOneCompletionVector A p) +
+      Matrix.vecMulVec (Zeta23.CCM.codimOneCompletionVector A p) fun x => 1
+'Zeta23.CCM.codimOneMatrixCompletion_of_basisDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.rank_codimOneMatrixCompletion_of_basisDiff_le_two.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  (A : Matrix ι ι ℂ) (p : ι) (hA : ∀ (i j : ι), A i j = A j i)
+  (hprobe :
+    ∀ (i j : ι),
+      Zeta23.CCM.codimOneRealPairing A (Zeta23.CCM.codimOneBasisDiff p i) (Zeta23.CCM.codimOneBasisDiff p j) = 0) :
+  A.rank ≤ 2
+'Zeta23.CCM.rank_codimOneMatrixCompletion_of_basisDiff_le_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

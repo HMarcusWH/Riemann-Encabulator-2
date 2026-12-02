@@ -18,7 +18,7 @@ DRIVER = VERIFICATION / "d1/main.rs"
 PROTOCOL = VERIFICATION / "d1_protocol.json"
 WIDTHS = ("input", "stored", "product", "update", "quotient", "output", "verification")
 BAREISS_FIELDS = WIDTHS + (
-    "determinant_scale", "reduced_determinant", "reduced_solution", "reserved_cell_bytes", "peak_cell_payload_bytes",
+    "determinant_scale", "reduced_determinant", "determinant_folded_peak", "reduced_solution", "reserved_cell_bytes", "peak_cell_payload_bytes",
     "packed_moved_words",
 )
 DIXON_FIELDS = ("prime", "skipped_bad_primes", "lifts", "reconstruction_attempts", "modulus") + WIDTHS
@@ -134,14 +134,15 @@ def report_rows(raw, certificates, systems, preview, protocol):
         measurements = bareiss[name]
         require(measurements.keys() == set(LAYOUTS), f"incomplete storage comparison {name}")
         values = m * (n + k)
+        limb_bytes = protocol["limb_bits"] // 8
         reserves = {
             "fixed": int_bytes,
-            "strided": descriptor_bytes + 8 * protocol["storage"]["strided_words_per_cell"],
-            "packed": descriptor_bytes + 8 * protocol["storage"]["packed_words_per_cell_budget"],
+            "strided": descriptor_bytes + limb_bytes * protocol["storage"]["strided_words_per_cell"],
+            "packed": descriptor_bytes + limb_bytes * protocol["storage"]["packed_words_per_cell_budget"],
         }
         for layout, measured in measurements.items():
             require(measured["reserved_cell_bytes"] == values * reserves[layout], f"cell reservation mismatch: {name} {layout}")
-            for field in WIDTHS + ("determinant_scale", "reduced_determinant", "reduced_solution", "peak_cell_payload_bytes"):
+            for field in WIDTHS + ("determinant_scale", "reduced_determinant", "determinant_folded_peak", "reduced_solution", "peak_cell_payload_bytes"):
                 require(measured[field] == measurements["fixed"][field], f"storage changed {field}: {name} {layout}")
     require(dixon.keys() == expected_dixon, "incomplete Dixon coverage")
     for name, skipped, selected in (("bad-prime-2", 1, 3), ("bad-prime-3", 0, 2), ("bad-primes-2-and-3", 2, 2147483647)):
@@ -152,6 +153,7 @@ def report_rows(raw, certificates, systems, preview, protocol):
     observed = bareiss["hilbert-32-determinant"]["fixed"]
     require(observed["determinant_scale"] == h32["determinant_scale_product"], "H32 scaling width")
     require(observed["reduced_determinant"] == h32["determinant_denominator"], "H32 determinant output width")
+    require(observed["determinant_folded_peak"] == observed["reduced_determinant"], "H32 rowwise cancellation peak")
     solve = bareiss["hilbert-32-solve"]["fixed"]
     require(solve["reduced_solution"] == h32["solution_component_max"], "H32 fraction-free output width")
     for key, reference in (("stored", "stored_elimination_max"), ("product", "unreduced_product_max"), ("update", "unreduced_update_max")):
@@ -175,6 +177,49 @@ def check_certificate_report(raw, report):
     report["certificates"] = observed
 
 
+def i128_rows(raw):
+    result = {}
+    for line in raw.decode().splitlines():
+        kind, name, value, bound, retained, scratch, outcome = line.split("\t")
+        retained, scratch = int(retained), int(scratch)
+        require(kind == "i128" and name not in result, f"unexpected signed i128 row: {name}")
+        require(0 <= retained <= 128 and 0 <= scratch <= 128, f"invalid signed i128 width: {name}")
+        result[name] = dict(value=value, bound=bound, retained_bits=retained, scratch_bits=scratch, outcome=outcome)
+    return result
+
+
+def check_i128_report(raw, certificate_raw, preview, report):
+    scalar = i128_rows(raw)
+    half_minimum = str(-(1 << 126))
+    maximum = (1 << 127) - 1
+    expected = {
+        "i128-min-subtract-self": ("0", "0", "Exact"),
+        "i128-min-negation": ("-", "-", "Capacity(Negate)"),
+        "i128-min-multiply-half": (half_minimum, half_minimum, "Exact"),
+        "i128-compare-without-cross-products": (
+            str(Fraction(maximum - 2, maximum - 1)), str(Fraction(maximum - 1, maximum)), "Exact",
+        ),
+    }
+    for row in preview["hilbert_13_residuals"]:
+        name = f"h13-residual-shift-{row['shift'].replace('/', '-')}"
+        expected[name] = (row["residual_squared"], row["threshold_squared"], "Exact")
+        peak = row["largest_reduced_component_bits"]
+        require(scalar[name]["retained_bits"] == peak, f"signed i128 H13 retained width: {name}")
+    require(scalar["i128-min-subtract-self"]["retained_bits"] == 128, "signed i128 minimum was not retained")
+    actual = {name: (row["value"], row["bound"], row["outcome"]) for name, row in scalar.items()}
+    require(actual == expected, "signed i128 outputs differ from exact references")
+
+    certificates = i128_rows(certificate_raw)
+    require(certificates.keys() == report["certificates"].keys(), "incomplete signed i128 certificate replay")
+    for name, row in certificates.items():
+        reference = report["certificates"][name]  # Already checked against Python Fraction.
+        expected_outcome = "ExactByScalingIdentity(Product)" if name.startswith("certificate-hilbert-13-") else "Exact"
+        require((row["value"], row["bound"], row["outcome"]) == (
+            reference["value"], reference["bound"], expected_outcome,
+        ), f"signed i128 certificate result mismatch: {name}")
+    report["i128"] = dict(scalar=scalar, certificates=certificates)
+
+
 def run_negative_controls(binary, systems, certificates):
     lines = systems.splitlines(keepends=True)
     header, first = lines[:2]
@@ -196,16 +241,32 @@ def run_negative_controls(binary, systems, certificates):
     header, first = lines[:2]
     values = first.rstrip(b"\n").split(b"\t")
     values[9] = b"1"
-    result = subprocess.run([binary, "--certificates"], input=header + b"\t".join(values) + b"\n", capture_output=True, cwd=ROOT)
+    wrong_scale = header + b"\t".join(values) + b"\n"
+    result = subprocess.run([binary, "--certificates"], input=wrong_scale, capture_output=True, cwd=ROOT)
     require(result.returncode == 1 and b"scal" in result.stderr, "incorrectly scaled certificate was accepted")
-    return [name for name, *_ in controls] + ["wrong_certificate_scale"]
+
+    boundary = next(line for line in lines[1:] if line.startswith(b"strict-boundary\t"))
+    boundary = boundary.rstrip(b"\n").split(b"\t")
+    boundary[12] = b"Certified"
+    overflow = first.rstrip(b"\n").split(b"\t")
+    overflow[9] = str(1 << 127).encode("ascii")
+    i128_controls = [
+        ("i128_wrong_certificate_scale", wrong_scale, b"incorrect A or shift scaling"),
+        ("i128_nonstrict_certificate_claim", header + b"\t".join(boundary) + b"\n", b"original verdict mismatch"),
+        ("i128_input_capacity", header + b"\t".join(overflow) + b"\n", b"Capacity(Input)"),
+    ]
+    for name, data, expected in i128_controls:
+        result = subprocess.run([binary, "--i128-certificates"], input=data, capture_output=True, cwd=ROOT)
+        require(result.returncode == 1 and expected in result.stderr, f"unexpected signed i128 negative control: {name}")
+    return [name for name, *_ in controls] + ["wrong_certificate_scale"] + [name for name, *_ in i128_controls]
 
 
 def replay(protocol, system_stream, certificate_stream, systems, certificates, preview):
     rustc = ("rustc", f"+{protocol['rust']}")
     compiler = command(*rustc, "-vV", capture_output=True, text=True)
     require(f"release: {protocol['rust']}\n" in compiler, "unexpected Rust toolchain")
-    common = (*rustc, "--edition=2021", "-D", "warnings", str(DRIVER))
+    backend = ("--cfg", "d1_u32_limbs") if protocol["limb_bits"] == 32 else ()
+    common = (*rustc, "--edition=2021", "-D", "warnings", *backend, str(DRIVER))
     require(protocol["correctness_profiles"] == ["debug", "release"], "need both Rust correctness profiles")
     with tempfile.TemporaryDirectory(prefix="encabulator-d1-") as temp_dir:
         binary = Path(temp_dir) / "d1.exe"
@@ -220,6 +281,9 @@ def replay(protocol, system_stream, certificate_stream, systems, certificates, p
             report = report_rows(raw, certificates, systems, preview, protocol)
             certificate_report = command(binary, "--certificates", input=certificate_stream, capture_output=True)
             check_certificate_report(certificate_report, report)
+            i128_report = command(binary, "--i128", capture_output=True)
+            i128_certificates = command(binary, "--i128-certificates", input=certificate_stream, capture_output=True)
+            check_i128_report(i128_report, i128_certificates, preview, report)
             report["negative_controls"] = run_negative_controls(binary, system_stream, certificate_stream)
             reports.append(report)
         require(all(report == reports[0] for report in reports), "Rust profiles disagreed")
@@ -229,8 +293,13 @@ def replay(protocol, system_stream, certificate_stream, systems, certificates, p
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path, help="write the deterministic comparison report")
+    parser.add_argument("--u32-limbs", action="store_true", help="use the experimental 32-bit limb backend")
     args = parser.parse_args()
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
+    if args.u32_limbs:
+        protocol["limb_bits"] = 32
+        for field in ("strided_words_per_cell", "packed_words_per_cell_budget"):
+            protocol["storage"][field] *= 2
     system_stream, systems = fixture_stream(protocol, "systems", ())
     certificate_stream, certificates = fixture_stream(protocol, "certificates", ("--certificates",))
     preview = json.loads(command(sys.executable, "-B", str(VERIFICATION / "d1_preview.py"), capture_output=True))
@@ -238,7 +307,7 @@ def main():
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps({"protocol": protocol, "compiler": compiler, **report}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"D1 Exact replay passed on Rust {protocol['rust']} debug and release. "
+    print(f"D1 Exact replay passed on Rust {protocol['rust']} debug and release with {protocol['limb_bits']}-bit limbs. "
           f"{len(systems)} systems across three storage layouts, {len(report['dixon'])} Dixon solves, "
           f"{len(certificates)} shifted-factor certificates, {len(report['negative_controls'])} rejection controls.")
 

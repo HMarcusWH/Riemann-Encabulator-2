@@ -1,0 +1,99 @@
+{
+  "blobs": {
+    "Zeta23.Assembly.Inputs": "f07e04a2a9f636874853c5b4769662d6882d3ca5",
+    "Zeta23.Defs": "8024700cbfefb54d763b487afa84c03fef58a550",
+    "Zeta23.ExceptionalZero.Defs": "7dabf95b6783dd742b2b2364f47b41bbde2fb053",
+    "Zeta23.ExceptionalZero.ProbeGramNegativity": "ecc4b574a657c3e90331440a18cbfdefe32faa70",
+    "Zeta23.Hypotheses": "9f5b868e26ecc1e9d33afd56b11b123c931c3638",
+    "Zeta23.Hypotheses.GzGp": "1d2f4b6cb9a60cd0a1a29c4c32fe8f2ed9d804b8",
+    "Zeta23.LinAlg": "bbf60ec4d0141d4619db0cbb8ed2040dd3734bec",
+    "Zeta23.LinAlg.HermitianPosPart": "bbbd2f1cf33c599984ca27e5c0072000ca51319b",
+    "Zeta23.LinAlg.Inertia": "838c397bdd080f8c01128c9942b789b3955585e6",
+    "Zeta23.LinAlg.PosIndex": "0617aeb0c424d43a4e449b819bef4a18e6030083",
+    "Zeta23.LinAlg.RankTrace": "987231791483dc7626c30f78ba83ee3244894cde",
+    "Zeta23.LinAlg.Sylvester": "a8a662e47dc8adf7442e41bc58e732f0bba70d04",
+    "Zeta23.LinAlg.VonNeumann": "5ef8c701b65ada5ecdfd8d1fe0842e482d6c7981",
+    "Zeta23.LinAlg.Weyl": "ed92ad7b79ba030ecb9b1625edc8ebb1cda1ec42",
+    "Zeta23.ZeroSide": "6314b10374daf4ea5582a3010bce0fb4ec4813d5"
+  },
+  "external": [
+    "Mathlib.Algebra.BigOperators.Finprod",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Algebra.Order.Rearrangement",
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.Calculus.ContDiff.Defs",
+    "Mathlib.Analysis.Convex.Birkhoff",
+    "Mathlib.Analysis.Matrix.PosDef",
+    "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Complex",
+    "Mathlib.Data.Matrix.Basic",
+    "Mathlib.Data.Set.Card",
+    "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+    "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+    "Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+    "Mathlib.MeasureTheory.Measure.Haar.NormedSpace",
+    "Mathlib.MeasureTheory.Measure.Lebesgue.Basic",
+    "Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt",
+    "Mathlib.Topology.Algebra.InfiniteSum.Order"
+  ],
+  "local": {
+    "Zeta23.Assembly.Inputs": [
+      "Zeta23.LinAlg",
+      "Zeta23.Defs"
+    ],
+    "Zeta23.Defs": [],
+    "Zeta23.ExceptionalZero.Defs": [],
+    "Zeta23.ExceptionalZero.ProbeGramNegativity": [
+      "Zeta23.ZeroSide",
+      "Zeta23.ExceptionalZero.Defs"
+    ],
+    "Zeta23.Hypotheses": [
+      "Zeta23.Defs"
+    ],
+    "Zeta23.Hypotheses.GzGp": [
+      "Zeta23.Hypotheses"
+    ],
+    "Zeta23.LinAlg": [
+      "Zeta23.LinAlg.HermitianPosPart",
+      "Zeta23.LinAlg.Inertia",
+      "Zeta23.LinAlg.PosIndex",
+      "Zeta23.LinAlg.RankTrace",
+      "Zeta23.LinAlg.Sylvester",
+      "Zeta23.LinAlg.VonNeumann",
+      "Zeta23.LinAlg.Weyl"
+    ],
+    "Zeta23.LinAlg.HermitianPosPart": [
+      "Zeta23.LinAlg.PosIndex"
+    ],
+    "Zeta23.LinAlg.Inertia": [
+      "Zeta23.LinAlg.Sylvester"
+    ],
+    "Zeta23.LinAlg.PosIndex": [],
+    "Zeta23.LinAlg.RankTrace": [
+      "Zeta23.LinAlg.PosIndex",
+      "Zeta23.LinAlg.VonNeumann",
+      "Zeta23.LinAlg.HermitianPosPart"
+    ],
+    "Zeta23.LinAlg.Sylvester": [
+      "Zeta23.LinAlg.HermitianPosPart"
+    ],
+    "Zeta23.LinAlg.VonNeumann": [
+      "Zeta23.LinAlg.PosIndex"
+    ],
+    "Zeta23.LinAlg.Weyl": [
+      "Zeta23.LinAlg.PosIndex",
+      "Zeta23.LinAlg.Sylvester"
+    ],
+    "Zeta23.ZeroSide": [
+      "Zeta23.LinAlg",
+      "Zeta23.Defs",
+      "Zeta23.Assembly.Inputs",
+      "Zeta23.Hypotheses.GzGp"
+    ]
+  },
+  "revision": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "root_module": "Zeta23.ExceptionalZero.ProbeGramNegativity"
+}

@@ -30,7 +30,8 @@ the individual contracts before consuming them in Rust. Review optional
 arithmetic and analysis profiles individually before adding them to the
 selected scope. Proposed specifications record the current source, exact
 proofs and controls for [P16b.2 arithmetic](adr/p16b2-arithmetic-contract.md),
-[P17a Gram witnesses](adr/p17a-gram-contract.md) and
+[P17a Gram witnesses](adr/p17a-gram-contract.md),
+[P17b codimension-one completion](adr/p17b-completion-contract.md) and
 [P20a rank and determinant](adr/p20a-contract.md).
 
 The [1.x build plan](BUILD_PLAN.md) and [1.x qualification workflow](COMPLETE_QUALIFICATION.md)

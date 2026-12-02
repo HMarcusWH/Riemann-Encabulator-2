@@ -5,11 +5,24 @@
 
 use core::{cmp::Ordering, fmt};
 
-pub const MAX_WORDS: usize = 64;
-const WORD_BITS: usize = u64::BITS as usize;
-pub const MAX_BITS: usize = MAX_WORDS * WORD_BITS;
-const DECIMAL_BASE: u64 = 10_000_000_000_000_000_000;
-const DECIMAL_CHUNKS: usize = MAX_BITS.div_ceil(63);
+#[cfg(not(d1_u32_limbs))]
+pub type Word = u64;
+#[cfg(not(d1_u32_limbs))]
+type Wide = u128;
+#[cfg(d1_u32_limbs)]
+pub type Word = u32;
+#[cfg(d1_u32_limbs)]
+type Wide = u64;
+
+pub const WORD_BITS: usize = Word::BITS as usize;
+pub const MAX_BITS: usize = 4096;
+pub const MAX_WORDS: usize = MAX_BITS / WORD_BITS;
+#[cfg(not(d1_u32_limbs))]
+const DECIMAL_DIGITS: usize = 19;
+#[cfg(d1_u32_limbs)]
+const DECIMAL_DIGITS: usize = 9;
+const DECIMAL_BASE: Word = Word::pow(10, DECIMAL_DIGITS as u32);
+const DECIMAL_CHUNKS: usize = MAX_BITS.div_ceil(DECIMAL_BASE.ilog2() as usize);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
@@ -34,7 +47,7 @@ impl core::error::Error for Error {}
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Int {
-    words: [u64; MAX_WORDS],
+    words: [Word; MAX_WORDS],
     used: usize,
     negative: bool,
 }
@@ -55,7 +68,7 @@ impl Int {
         result
     }
 
-    pub fn from_magnitude(words: &[u64], negative: bool) -> Result<Self, Error> {
+    pub fn from_magnitude(words: &[Word], negative: bool) -> Result<Self, Error> {
         if words.len() > MAX_WORDS {
             return Err(Error::Overflow);
         }
@@ -78,19 +91,19 @@ impl Int {
         }
         let mut result = Self::zero();
         for digit in digits {
-            let mut carry = u128::from(digit - b'0');
+            let mut carry = Wide::from(digit - b'0');
             for word in &mut result.words[..result.used] {
-                let part = u128::from(*word) * 10 + carry;
-                *word = part as u64;
+                let part = Wide::from(*word) * 10 + carry;
+                *word = part as Word;
                 carry = part >> WORD_BITS;
             }
-            result.push_carry(carry as u64)?;
+            result.push_carry(carry as Word)?;
         }
         result.negative = negative && !result.is_zero();
         Ok(result)
     }
 
-    pub fn magnitude(&self) -> &[u64] {
+    pub fn magnitude(&self) -> &[Word] {
         &self.words[..self.used]
     }
 
@@ -145,8 +158,8 @@ impl Int {
             let mut carry = 0;
             for (j, &rhs) in other.magnitude().iter().enumerate() {
                 let word = &mut product.words[i + j];
-                let part = u128::from(lhs) * u128::from(rhs) + u128::from(*word) + carry;
-                *word = part as u64;
+                let part = Wide::from(lhs) * Wide::from(rhs) + Wide::from(*word) + carry;
+                *word = part as Word;
                 carry = part >> WORD_BITS;
             }
             if carry != 0 {
@@ -154,7 +167,7 @@ impl Int {
                     .words
                     .get_mut(i + other.used)
                     .ok_or(Error::Overflow)?;
-                *word = carry as u64;
+                *word = carry as Word;
             }
         }
         product.used = (self.used + other.used).min(MAX_WORDS);
@@ -233,8 +246,8 @@ impl Int {
         assert!(modulus > 0, "modulus must be positive");
         let mut remainder = 0;
         for &word in self.magnitude().iter().rev() {
-            let part = (u128::from(remainder) << WORD_BITS) | u128::from(word);
-            remainder = (part % u128::from(modulus)) as u32;
+            let part = (Wide::from(remainder) << WORD_BITS) | Wide::from(word);
+            remainder = (part % Wide::from(modulus)) as u32;
         }
         if self.negative && remainder != 0 {
             modulus - remainder
@@ -250,11 +263,11 @@ impl Int {
             result.negative = self.negative;
             let mut carry = 0;
             for (index, word) in result.words[..result.used].iter_mut().enumerate() {
-                let part = u128::from(self.words[index]) + u128::from(other.words[index]) + carry;
-                *word = part as u64;
+                let part = Wide::from(self.words[index]) + Wide::from(other.words[index]) + carry;
+                *word = part as Word;
                 carry = part >> WORD_BITS;
             }
-            result.push_carry(carry as u64)?;
+            result.push_carry(carry as Word)?;
             result.normalize();
             return Ok(result);
         }
@@ -269,7 +282,7 @@ impl Int {
         Ok(larger)
     }
 
-    fn push_carry(&mut self, carry: u64) -> Result<(), Error> {
+    fn push_carry(&mut self, carry: Word) -> Result<(), Error> {
         if carry != 0 {
             *self.words.get_mut(self.used).ok_or(Error::Overflow)? = carry;
             self.used += 1;
@@ -288,7 +301,7 @@ impl Int {
         let mut borrow = false;
         for (i, lhs) in self.words[..self.used].iter_mut().enumerate() {
             let (difference, first) = lhs.overflowing_sub(other.words[i]);
-            let (word, second) = difference.overflowing_sub(u64::from(borrow));
+            let (word, second) = difference.overflowing_sub(Word::from(borrow));
             *lhs = word;
             borrow = first || second;
         }
@@ -296,16 +309,16 @@ impl Int {
         self.normalize();
     }
 
-    fn div_word(&mut self, divisor: u64) -> u64 {
-        let divisor = u128::from(divisor);
+    fn div_word(&mut self, divisor: Word) -> Word {
+        let divisor = Wide::from(divisor);
         let mut remainder = 0;
         for word in self.words[..self.used].iter_mut().rev() {
-            let part = (remainder << WORD_BITS) | u128::from(*word);
-            *word = (part / divisor) as u64;
+            let part = (remainder << WORD_BITS) | Wide::from(*word);
+            *word = (part / divisor) as Word;
             remainder = part % divisor;
         }
         self.normalize();
-        remainder as u64
+        remainder as Word
     }
 
     fn trailing_zeros_nonzero(&self) -> usize {
@@ -331,9 +344,9 @@ impl Int {
         let whole = distance / WORD_BITS;
         let offset = distance % WORD_BITS;
         for (index, &word) in self.magnitude().iter().enumerate() {
-            let part = u128::from(word) << offset;
-            let carry = (part >> WORD_BITS) as u64;
-            result.words[index + whole] |= part as u64;
+            let part = Wide::from(word) << offset;
+            let carry = (part >> WORD_BITS) as Word;
+            result.words[index + whole] |= part as Word;
             if carry != 0 {
                 result.words[index + whole + 1] = carry;
             }
@@ -393,7 +406,7 @@ impl fmt::Display for Int {
         }
         write!(out, "{}", digits[used - 1])?;
         for chunk in digits[..used - 1].iter().rev() {
-            write!(out, "{chunk:019}")?;
+            write!(out, "{chunk:0width$}", width = DECIMAL_DIGITS)?;
         }
         Ok(())
     }
@@ -487,7 +500,7 @@ mod tests {
 
     #[test]
     fn exact_capacity_boundary() {
-        let max = Int::from_magnitude(&[u64::MAX; MAX_WORDS], false).unwrap();
+        let max = Int::from_magnitude(&[Word::MAX; MAX_WORDS], false).unwrap();
         assert_eq!(max.bits(), MAX_BITS);
         assert_eq!(Int::parse(&max.to_string()), Ok(max.clone()));
         assert_eq!(max.add(&Int::one()), Err(Error::Overflow));

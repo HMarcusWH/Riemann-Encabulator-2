@@ -3,7 +3,7 @@
 use std::mem::{size_of, size_of_val};
 
 use super::bareiss::Cells;
-use super::integer::{Int, MAX_WORDS};
+use super::integer::{Int, Word, MAX_WORDS};
 
 #[derive(Default)]
 pub struct StorageUse {
@@ -33,7 +33,7 @@ impl<'a> Fixed<'a> {
     pub fn usage(&self) -> StorageUse {
         StorageUse {
             reserved_bytes: size_of_val(self.values),
-            peak_payload_bytes: self.peak * size_of::<u64>(),
+            peak_payload_bytes: self.peak * size_of::<Word>(),
             moved_payload_words: 0,
         }
     }
@@ -70,7 +70,7 @@ pub struct Slab<'a> {
     columns: usize,
     layout: Layout,
     table: &'a mut [Descriptor],
-    words: &'a mut [u64],
+    words: &'a mut [Word],
     live: usize,
     peak: usize,
     moved: usize,
@@ -82,7 +82,7 @@ impl<'a> Slab<'a> {
         columns: usize,
         layout: Layout,
         table: &'a mut [Descriptor],
-        words: &'a mut [u64],
+        words: &'a mut [Word],
     ) -> Result<Self, String> {
         let count = rows.checked_mul(columns).ok_or("cell count overflow")?;
         if count != table.len() {
@@ -117,7 +117,7 @@ impl<'a> Slab<'a> {
     pub fn usage(&self) -> StorageUse {
         StorageUse {
             reserved_bytes: size_of_val(self.table) + size_of_val(self.words),
-            peak_payload_bytes: self.peak * size_of::<u64>(),
+            peak_payload_bytes: self.peak * size_of::<Word>(),
             moved_payload_words: self.moved,
         }
     }

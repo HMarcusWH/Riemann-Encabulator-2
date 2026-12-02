@@ -3,10 +3,13 @@
 #![forbid(unsafe_code)]
 
 mod bareiss;
+mod determinant;
 mod dixon;
 mod integer;
 mod scalar;
+mod small;
 mod storage;
+mod timing;
 
 use std::io::{self, BufRead};
 use std::mem::size_of;
@@ -20,14 +23,16 @@ const HEADER: &str =
 const MAX_ROWS: usize = 64;
 const MAX_COLS: usize = 64;
 const MAX_RHS: usize = 8;
-const STRIDED_WORDS: usize = 16;
-const PACKED_WORDS_PER_CELL: usize = 6;
+// Keep the strided and packed payload reservations at 128 and 48 bytes per cell.
+const STRIDED_WORDS: usize = 128 / size_of::<integer::Word>();
+const PACKED_WORDS_PER_CELL: usize = 48 / size_of::<integer::Word>();
 const BAD_PRIME_SCHEDULE: &[u32] = &[2, 3, 2_147_483_647];
 const MAX_LIFTS: usize = 32;
 
 struct OutputWidths {
     scale: usize,
     determinant: usize,
+    determinant_folded_peak: usize,
     solution: usize,
 }
 
@@ -114,9 +119,9 @@ impl<'a> Fixture<'a> {
     fn determinant_text(
         &self,
         determinant: Option<&Int>,
-    ) -> Result<(String, usize, usize), String> {
+    ) -> Result<(String, usize, usize, usize), String> {
         let Some(value) = determinant else {
-            return Ok(("-".into(), 0, 0));
+            return Ok(("-".into(), 0, 0, 0));
         };
         let mut scale = Int::one();
         for row_scale in &self.scales {
@@ -135,11 +140,21 @@ impl<'a> Fixture<'a> {
             .div_exact(&divisor)
             .map_err(|error| format!("determinant denominator: {error:?}"))?;
         let width = numerator.bits().max(denominator.bits());
-        Ok((fraction_text(&numerator, &denominator), scale_bits, width))
+        let (folded, folded_peak) = determinant::recover(value, &self.scales)
+            .map_err(|error| format!("determinant recovery: {error:?}"))?;
+        if folded.numerator != numerator || folded.denominator != denominator {
+            return Err("row-by-row cancellation changed determinant".into());
+        }
+        Ok((
+            fraction_text(&numerator, &denominator),
+            scale_bits,
+            width,
+            folded_peak,
+        ))
     }
 
     fn verify_bareiss(&self, result: &ResultData) -> Result<OutputWidths, String> {
-        let (determinant, scale_bits, det_bits) =
+        let (determinant, scale_bits, det_bits, folded_peak) =
             self.determinant_text(result.determinant.as_ref())?;
         if result.rank != self.rank || result.augmented_rank != self.augmented_rank {
             return Err(format!("rank mismatch on {}", self.id));
@@ -159,6 +174,7 @@ impl<'a> Fixture<'a> {
         Ok(OutputWidths {
             scale: scale_bits,
             determinant: det_bits,
+            determinant_folded_peak: folded_peak,
             solution: solution_bits,
         })
     }
@@ -200,7 +216,7 @@ fn report_bareiss(
     widths: OutputWidths,
 ) {
     println!(
-        "bareiss\t{}\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+        "bareiss\t{}\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
         fixture.id,
         metrics.input_bits,
         metrics.stored_bits,
@@ -211,6 +227,7 @@ fn report_bareiss(
         metrics.verification_bits,
         widths.scale,
         widths.determinant,
+        widths.determinant_folded_peak,
         widths.solution,
         storage.reserved_bytes,
         storage.peak_payload_bytes,
@@ -295,7 +312,7 @@ fn run() -> Result<(), String> {
     println!("d1\t1\t{}\t{}", size_of::<Int>(), size_of::<Descriptor>());
     println!(
         "limits\t{}\t{}\t{MAX_ROWS}\t{MAX_COLS}\t{MAX_RHS}\t{STRIDED_WORDS}\t{PACKED_WORDS_PER_CELL}\t{MAX_LIFTS}\t{}\t{}",
-        u64::BITS,
+        integer::WORD_BITS,
         integer::MAX_BITS,
         schedule_text(BAD_PRIME_SCHEDULE),
         schedule_text(dixon::PRIMES)
@@ -340,11 +357,33 @@ fn report_scalar(row: &scalar::ScalarRow) {
     );
 }
 
+fn run_i128(certificates: bool) -> Result<(), String> {
+    let rows = if certificates {
+        let input = io::read_to_string(io::stdin()).map_err(|error| error.to_string())?;
+        small::check_certificates(&input)?
+    } else {
+        small::run()?
+    };
+    for row in rows {
+        println!(
+            "i128\t{}\t{}\t{}\t{}\t{}\t{:?}",
+            row.id, row.value, row.bound, row.retained_bits, row.scratch_bits, row.outcome
+        );
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let arguments = std::env::args().skip(1).collect::<Vec<_>>();
     match arguments.as_slice() {
         [] => run(),
         [mode] if mode == "--certificates" => run_certificates(),
-        _ => Err("usage: d1 [--certificates]".into()),
+        [mode] if mode == "--i128" => run_i128(false),
+        [mode] if mode == "--i128-certificates" => run_i128(true),
+        [mode] if mode == "--timing-dry-run" => timing::run(0, 1, false),
+        [mode, warmups, trials] if mode == "--timing" => {
+            timing::run(size(warmups, 32)?, size(trials, 32)?, true)
+        }
+        _ => Err("usage: d1 [--certificates|--i128|--i128-certificates|--timing-dry-run|--timing WARMUPS TRIALS]".into()),
     }
 }

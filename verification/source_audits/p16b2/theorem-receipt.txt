@@ -1,0 +1,14 @@
+Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor.{u_1, u_2} {n : Type u_1}
+  {m : Type u_2} [Fintype n] [Fintype m] [DecidableEq n] (A : Matrix n n ℝ) (R : Matrix n m ℝ) {τ : ℝ} (hτ : 0 < τ)
+  (hfro : Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.froSq (A - τ • 1 - R * R.transpose) < τ ^ 2)
+  {x : n → ℝ} (hx : x ≠ 0) : 0 < Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad A x
+'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.shifted_factor_requires_positive_shift :
+  ∃ A R τ,
+    Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.froSq (A - τ • 1 - R * R.transpose) < τ ^ 2 ∧
+      (Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad A fun x => 1) < 0
+'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.shifted_factor_requires_positive_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
