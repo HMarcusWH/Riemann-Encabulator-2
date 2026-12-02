@@ -19,6 +19,7 @@ count. The raw receipt records those sums, the prepared rational slot sizes and
 observed component widths. The two kernels count their arithmetic temporary
 widths separately. A slot size is the size of one prepared rational's inline
 representation. The timing interval covers residual arithmetic.
+The recorded source hashes match commit `6114b55`.
 [Raw measurements](../../verification/d1/receipts/scalar-linux-x86_64.json)
 
 | Shift | Checked i128 median [range], μs | Fixed 4,096-bit median [range], μs |

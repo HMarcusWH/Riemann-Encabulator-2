@@ -32,7 +32,7 @@ selected scope. Proposed specifications record the current source, exact
 proofs and controls for [P16b.2 arithmetic](adr/p16b2-arithmetic-contract.md),
 [P17a Gram witnesses](adr/p17a-gram-contract.md),
 [P17b codimension-one completion](adr/p17b-completion-contract.md) and
-[P20a rank and determinant](adr/p20a-contract.md).
+[P20a rank and determinant](adr/p20a-contract.md). The [P18a selector replay](../verification/p18a/source.md) records its source audit and experimental checks.
 
 The [1.x build plan](BUILD_PLAN.md) and [1.x qualification workflow](COMPLETE_QUALIFICATION.md)
 describe the historical implementation and evidence. The successor repository
