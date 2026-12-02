@@ -71,3 +71,17 @@ This evidence is ready for source review. Approval of the finite specialization,
 [paper-lean]: https://github.com/HMarcusWH/zeta-23-lean/blob/317958bb495e2fe603c047480342d24fb0932519/Zeta23/CCM/CodimOneMatrixCompletion.lean
 [historical-lean]: https://github.com/HMarcusWH/zeta-23-lean/blob/d649f57310bb05a306d3d488ba019e4ab45b0b20/Zeta23/CCM/CodimOneMatrixCompletion.lean
 [archive-lean]: https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/Zeta23/CCM/CodimOneMatrixCompletion.lean
+
+## Experimental Rust replay
+
+The standalone prototype checks all basis-difference entries, stages the
+canonical vector in caller scratch, and verifies the full reconstruction before
+writing the caller's output. The independent replay covers 2,254 exact cases
+and five targeted Rust controls, including arithmetic failure after partial
+scratch work. Both Rust 1.85.0 and 1.85.1 passed debug and release. Production
+capacity and contract admission remain open.
+[Replay guide](../../verification/p17b/README.md)
+
+```sh
+python3 -B verification/p17b/verify.py
+```

@@ -86,3 +86,19 @@ The audited source directly imports `Zeta23.ZeroSide` and `Zeta23.ExceptionalZer
 [paper-lean]: https://github.com/HMarcusWH/zeta-23-lean/blob/a47095149377aeec01a0335945fcdcde311f0444/Zeta23/ExceptionalZero/ProbeGramNegativity.lean
 [legacy-lean]: https://github.com/HMarcusWH/zeta-23-lean/blob/d649f57310bb05a306d3d488ba019e4ab45b0b20/Zeta23/ExceptionalZero/ProbeGramNegativity.lean
 [archive-lean]: https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/Zeta23/ExceptionalZero/ProbeGramNegativity.lean
+
+## Experimental Rust replay
+
+The standalone Rust prototype uses the existing checked rational arithmetic
+and caller-owned output and scratch. It replays 2,472 independent `Fraction`
+fixtures in debug and release. Controls cover canonical-witness substitution,
+strict Frobenius equality, actual masking energy, and bounded overflow.
+For the signed rank-two energy, multiplying by the weight before the second
+projection product can preserve an exact result when its unweighted square
+would overflow. The direct background contraction also has a separate path
+that avoids calculating the full Frobenius norm. Production capacity and
+contract admission remain open. [Replay driver](../../verification/p17a/replay.py)
+
+```sh
+python3 -B verification/p17a/replay.py
+```
