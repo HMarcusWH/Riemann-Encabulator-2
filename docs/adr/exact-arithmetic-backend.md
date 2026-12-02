@@ -15,6 +15,20 @@ The [verification-only preview](../../verification/d1_preview.py) uses the Pytho
 
 The first H13 component outside the modeled legacy storage range is the partial sum at zero-based row 11, column 3 for shift 1, and column 4 for the other shifts. Peak component sizes are 69, 67 and 70 bits respectively. The exact sufficient criterion returns `Inconclusive` for each supplied empty factor.
 
+The [legacy verifier probe](../../verification/diagnostics/hilbert_legacy.rs)
+also exercises the actual Rust 1.x API for the same three shifts, with orders
+1 through 13. All three first return `Overflow` at order 13 under Rust
+1.85.1. The input is the synthetic Hilbert family above.
+
+```sh
+cargo +1.85.1 build --offline --locked --lib
+rustc +1.85.1 --edition=2021 \
+  --extern riemann_encabulator=target/debug/libriemann_encabulator.rlib \
+  -L dependency=target/debug/deps \
+  -o target/hilbert-legacy-probe verification/diagnostics/hilbert_legacy.rs
+./target/hilbert-legacy-probe
+```
+
 The H32 reference gives a 79-bit largest solution component and a 1,966-bit determinant denominator. The augmented input, stored elimination entry, raw product, raw update and determinant scale product reach 89, 492, 910, 908 and 2,130 bits respectively in the row-cleared calculation. These are fixture observations from exact Python arithmetic. Reserved memory and arithmetic throughput require measurements on the Rust candidates.
 
 ## Proposed comparison
