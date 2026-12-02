@@ -1,11 +1,10 @@
 # P16b.2 checked i128 scalar candidate
 
-This verification-only scope starts from `7a2bb3f`. The D1 host fixture code
-now uses the same arithmetic module as the standalone `no_std` build.
-The proposal adds canonical construction, signed comparison, checked
-addition, subtraction, multiplication, division and negation as candidate
-operations. Production source and the qualification registries stay at the
-pinned baseline. [Arithmetic contract](../../docs/adr/p16b2-arithmetic-contract.md)
+The D1 host fixtures, standalone `no_std` build and production Rust library
+use the same checked i128 kernel. The scalar replay covers canonical
+construction, signed comparison, checked addition, subtraction,
+multiplication, division and negation.
+[Arithmetic contract](../../docs/adr/p16b2-arithmetic-contract.md)
 
 ## Domain and widths
 
@@ -49,6 +48,8 @@ rustc +1.85.0 --edition=2021 --target thumbv7em-none-eabi \
 python3 -B verification/run_d1.py
 python3 -B verification/run_d1_scalar_timing.py
 python3 -B verification/run_d1_timing.py
+cargo +1.85.0 test --offline --locked --test wide_arithmetic
+cargo +1.85.0 check --offline --locked --target thumbv7em-none-eabi --lib
 ```
 
 The independent Python `Fraction` replay checks 671 exact results and typed
@@ -60,6 +61,6 @@ The timing commands above perform only dry checks. Both timing inventories
 bind the extracted module bytes. Earlier measured receipts stay bound to
 their original implementation digests.
 
-The scalar proposal leaves the additive production API, accumulator and
-certificate interfaces, registry admission and integrated qualification
-for a reviewed successor increment.
+The Rust integration tests exercise the public wide arithmetic, accumulator,
+matrix, and certificate APIs, including the three H13 shifts, the strict
+certificate boundary and incorrect scaling.

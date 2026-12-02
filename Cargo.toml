@@ -1,11 +1,11 @@
 [package]
 name = "riemann-encabulator"
-version = "1.0.0-rc.1"
+version = "2.0.0-alpha.1"
 edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
 description = "Checked finite mathematical operations and exact-data certificates"
-repository = "https://github.com/HMarcusWH/Riemann-Encabulator"
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 readme = "README.md"
 publish = false
 include = [

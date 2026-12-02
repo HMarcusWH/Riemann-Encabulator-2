@@ -17,7 +17,7 @@ D1 = ROOT / "verification/d1"
 ORACLE = ROOT / "verification/d1_preview.py"
 PROTOCOL = ROOT / "verification/d1_scalar_timing_protocol.json"
 DRIVER = D1 / "scalar_timing_main.rs"
-RATIONAL = ROOT / "verification/p16b2/rational128.rs"
+RATIONAL = ROOT / "src/arithmetic/rational128.rs"
 ADAPTERS = {"scalar.rs": "limb_trials", "small.rs": "native_trials"}
 SOURCE_FILES = (PROTOCOL, DRIVER, D1 / "integer.rs", *(D1 / path for path in ADAPTERS), RATIONAL, ORACLE,
                 Path(__file__))
@@ -76,10 +76,10 @@ def compile_driver(temp, protocol):
     require(f"host: {protocol['target']}" in compiler and f"commit-hash: {COMMIT}" in compiler
             and f"release: {protocol['rust']}" in compiler and protocol["opt_level"] == 3,
             "unexpected scalar timing compiler, target, or profile")
-    driver_dir = temp / "d1"
-    rational_dir = temp / RATIONAL.parent.name
-    driver_dir.mkdir()
-    rational_dir.mkdir()
+    driver_dir = temp / "verification" / "d1"
+    rational_dir = temp / "src" / "arithmetic"
+    driver_dir.mkdir(parents=True)
+    rational_dir.mkdir(parents=True)
     (rational_dir / RATIONAL.name).write_bytes(RATIONAL.read_bytes())
     for source in (DRIVER, D1 / "integer.rs"):
         (driver_dir / source.name).write_bytes(source.read_bytes())

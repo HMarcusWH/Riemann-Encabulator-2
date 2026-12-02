@@ -62,7 +62,7 @@ fn magnitude_bits(value: u128) -> u32 {
     u128::BITS - value.leading_zeros()
 }
 
-fn gcd(mut a: u128, mut b: u128) -> u128 {
+pub(super) fn gcd(mut a: u128, mut b: u128) -> u128 {
     while b != 0 {
         (a, b) = (b, a % b);
     }
@@ -70,10 +70,11 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
 }
 
 // Every second operand is a strictly positive i128. The gcd cannot exceed it.
-fn denominator_gcd(a: i128, d: i128, widths: &mut Widths) -> i128 {
-    let common = gcd(a.unsigned_abs(), d as u128) as i128;
+fn denominator_gcd(a: i128, d: i128, widths: &mut Widths) -> Checked<i128> {
+    let common = i128::try_from(gcd(a.unsigned_abs(), d.unsigned_abs()))
+        .map_err(|_| Failure::Capacity(Operation::Product))?;
     widths.observe(common);
-    common
+    Ok(common)
 }
 
 fn signed_magnitude(value: u128, negative: bool) -> Option<i128> {
@@ -98,7 +99,7 @@ impl Rational128 {
         if d <= 0 {
             return Err(Failure::NonPositiveDenominator);
         }
-        let common = denominator_gcd(n, d, widths);
+        let common = denominator_gcd(n, d, widths)?;
         Ok(widths.retain(Self {
             n: n / common,
             d: d / common,
@@ -114,7 +115,7 @@ impl Rational128 {
     }
 
     pub fn bits(self) -> u32 {
-        magnitude_bits(self.n.unsigned_abs()).max(magnitude_bits(self.d as u128))
+        magnitude_bits(self.n.unsigned_abs()).max(magnitude_bits(self.d.unsigned_abs()))
     }
 
     pub fn neg(self, widths: &mut Widths) -> Checked<Self> {
@@ -131,7 +132,7 @@ impl Rational128 {
     }
 
     fn add_sub(self, other: Self, subtract: bool, widths: &mut Widths) -> Checked<Self> {
-        let common = denominator_gcd(self.d, other.d, widths);
+        let common = denominator_gcd(self.d, other.d, widths)?;
         let lhs_scale = other.d / common;
         let rhs_scale = self.d / common;
         let lhs = widths.checked(self.n.checked_mul(lhs_scale), Operation::Product)?;
@@ -141,7 +142,7 @@ impl Rational128 {
         } else {
             widths.checked(lhs.checked_add(rhs), Operation::Sum)?
         };
-        let remaining_factor = denominator_gcd(sum, common, widths);
+        let remaining_factor = denominator_gcd(sum, common, widths)?;
         let denominator = widths.checked(
             rhs_scale.checked_mul(other.d / remaining_factor),
             Operation::Product,
@@ -153,8 +154,8 @@ impl Rational128 {
     }
 
     pub fn mul(self, other: Self, widths: &mut Widths) -> Checked<Self> {
-        let lhs_common = denominator_gcd(self.n, other.d, widths);
-        let rhs_common = denominator_gcd(other.n, self.d, widths);
+        let lhs_common = denominator_gcd(self.n, other.d, widths)?;
+        let rhs_common = denominator_gcd(other.n, self.d, widths)?;
         let numerator = widths.checked(
             (self.n / lhs_common).checked_mul(other.n / rhs_common),
             Operation::Product,
@@ -177,9 +178,9 @@ impl Rational128 {
             return Ok(widths.retain(Self::ZERO));
         }
         let a = self.n.unsigned_abs();
-        let b = self.d as u128;
+        let b = self.d.unsigned_abs();
         let c = other.n.unsigned_abs();
-        let d = other.d as u128;
+        let d = other.d.unsigned_abs();
         // The numerator gcd may itself equal 2^127, so keep it unsigned.
         let numerators = gcd(a, c);
         let denominators = gcd(b, d);
@@ -210,9 +211,9 @@ impl Rational128 {
             };
         }
         let a = self.n.unsigned_abs();
-        let b = self.d as u128;
+        let b = self.d.unsigned_abs();
         let c = other.n.unsigned_abs();
-        let d = other.d as u128;
+        let d = other.d.unsigned_abs();
         let left = a
             .checked_mul(d)
             .and_then(|value| i128::try_from(value).ok());

@@ -28,7 +28,7 @@ def key(kind, symbol):
     return kind + "|" + symbol
 
 
-def scan(path, raw):
+def scan(path, raw, *, production=False):
     """Extract source-authored declarations, explicit derives and trait impls.
 
     The whole-file blob binding covers signatures and bodies beyond the
@@ -41,6 +41,8 @@ def scan(path, raw):
     owner = None
     variant = None
     pending = []
+    private_traits = set()
+    lifetimes = r"(?:<'[A-Za-z_]\w*(?:, '[A-Za-z_]\w*)*>)?" if production else ""
 
     def add(kind, name):
         k = key(kind, name)
@@ -55,6 +57,32 @@ def scan(path, raw):
             require(not pending, "unexpected adjacent derives: " + path)
             pending = [v.strip() for v in match[1].split(",")]
             continue
+        if production:
+            match = re.match(r"^trait ([A-Za-z_]\w*)\b", line)
+            if match:
+                private_traits.add(match[1])
+                pending = []
+                continue
+            if re.match(r"^(?:pub\((?:crate|super|self)\) )?(?:struct|enum) \w+", line):
+                pending = []
+                continue
+            match = re.fullmatch(r"pub struct (\w+)\(([\w:]+)\);", line)
+            if match:
+                opaque = prefix + "::" + match[1]
+                add("struct", opaque)
+                for trait in pending:
+                    add("trait", opaque + " [" + trait + "]")
+                pending = []
+                continue
+            match = re.fullmatch(r"impl ([\w:]+(?:<[A-Za-z_]\w*>)?) for (\w+) (?:\{|\{\})", line)
+            if match:
+                if match[1] not in private_traits:
+                    trait = {"fmt::Display": "core::fmt::Display"}.get(match[1], match[1])
+                    add("trait", prefix + "::" + match[2] + " [" + trait + "]")
+                context, owner = "trait", None
+                continue
+            if re.match(r"^\s*pub\((?:crate|super|self)\) ", line):
+                continue
         match = re.match(r"^pub (struct|enum) (\w+)(?:<[^>]+>)? \{", line)
         if match:
             context = match[1]
@@ -74,6 +102,16 @@ def scan(path, raw):
             context, owner = "trait", None
             continue
         if context == "enum":
+            if production:
+                match = re.fullmatch(r"    ([A-Z]\w*) \{ (.+) \},?", line)
+                if match:
+                    variant = owner + "::" + match[1]
+                    add("variant", variant)
+                    for field in match[2].split(", "):
+                        name = re.fullmatch(r"(\w+): [A-Za-z_]\w*", field)
+                        require(name is not None, "unsupported inline enum field: " + path)
+                        add("field", variant + "::" + name[1])
+                    continue
             match = re.match(r"^    ([A-Z]\w*)(?:\([^)]*\)| \{)?,?$", line)
             if match:
                 variant = owner + "::" + match[1]
@@ -89,7 +127,7 @@ def scan(path, raw):
             require(context == "struct", "unowned public field")
             add("field", owner + "::" + match[1])
             continue
-        match = re.match(r"^    pub (?:const )?fn (\w+)\(", line)
+        match = re.match(r"^    pub (?:const )?fn (\w+)" + lifetimes + r"\(", line)
         if match:
             require(context == "inherent", "unowned public method")
             add("method", owner + "::" + match[1])
@@ -99,7 +137,7 @@ def scan(path, raw):
             require(context == "inherent", "unowned associated constant")
             add("constant", owner + "::" + match[1])
             continue
-        match = re.match(r"^pub (?:const )?fn (\w+)\(", line)
+        match = re.match(r"^pub (?:const )?fn (\w+)" + lifetimes + r"\(", line)
         if match:
             add("function", prefix + "::" + match[1])
             continue
@@ -129,7 +167,7 @@ def load(root=ROOT):
     return inventory, registry, sources
 
 
-def validate(inventory, registry, sources):
+def validate(inventory, registry, sources, *, production=False):
     require(set(inventory) == {"schema_version", "review_basis", "authority", "files", "items"}
             and type(inventory["schema_version"]) is int and inventory["schema_version"] == 1, "inventory schema")
     require(re.fullmatch(r"[0-9a-f]{40}", inventory["review_basis"]) is not None, "review basis")
@@ -143,11 +181,16 @@ def validate(inventory, registry, sources):
     seen = set()
     primary = set()
     scanned = set()
+    exported_modules = {"src/" + row["symbol"].rsplit("::", 1)[-1] + ".rs"
+                        for row in inventory["items"] if row["kind"] == "module"}
     for path, raw in sources.items():
         entry = files[path]
         require(set(entry) == {"blob_sha1", "module_id"} and entry["module_id"] == implemented[path], "file owner: " + path)
         require(entry["blob_sha1"] == blob_sha(raw), "stale reviewed bytes: " + path)
-        scanned.update((path, item) for item in scan(path, raw))
+        # Candidate private files still require exact reviewed blob and module
+        # ownership. The independent compiler census checks actual visibility.
+        if not production or path in exported_modules | {"src/lib.rs", "src/error.rs"}:
+            scanned.update((path, item) for item in scan(path, raw, production=production))
     for row in inventory["items"]:
         require(set(row) == {"path", "kind", "symbol", "module_id", "contract_id"}, "item schema")
         path, kind, symbol, mid, cid = (row[k] for k in ("path", "kind", "symbol", "module_id", "contract_id"))

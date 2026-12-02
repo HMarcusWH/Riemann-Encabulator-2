@@ -277,3 +277,212 @@ fn non_static_borrows() {
     m.mul_into(RationalMatrix::new(1, 1, &b).unwrap(), &mut out).unwrap();
     assert_eq!(out, a);
 }
+
+use riemann_encabulator::{
+    accumulate::Rational128Accumulator,
+    scaled_certificate::{verify_scaled_wide_positive_factor, verify_wide_positive_factor},
+    wide::{Rational128, Rational128Matrix, WideError},
+};
+
+#[test]
+fn p16_exported_signatures() {
+    // API_SIGNATURE riemann_encabulator::accumulate::Rational128Accumulator::add
+    let _: fn(&mut Rational128Accumulator, Rational128) -> Result<(), WideError> =
+        Rational128Accumulator::add;
+    // API_SIGNATURE riemann_encabulator::accumulate::Rational128Accumulator::denominator
+    let _: fn(Rational128Accumulator) -> i128 = Rational128Accumulator::denominator;
+    // API_SIGNATURE riemann_encabulator::accumulate::Rational128Accumulator::finish
+    let _: fn(Rational128Accumulator) -> Result<Rational128, WideError> =
+        Rational128Accumulator::finish;
+    // API_SIGNATURE riemann_encabulator::accumulate::Rational128Accumulator::new
+    let _: fn() -> Rational128Accumulator = Rational128Accumulator::new;
+    // API_SIGNATURE riemann_encabulator::accumulate::Rational128Accumulator::sub
+    let _: fn(&mut Rational128Accumulator, Rational128) -> Result<(), WideError> =
+        Rational128Accumulator::sub;
+    // API_SIGNATURE riemann_encabulator::accumulate::Rational128Accumulator::with_denominator
+    let _: fn(i128) -> Result<Rational128Accumulator, WideError> =
+        Rational128Accumulator::with_denominator;
+    // API_SIGNATURE riemann_encabulator::scaled_certificate::verify_scaled_wide_positive_factor
+    let _: fn(
+        Rational128Matrix<'_>,
+        Rational128Matrix<'_>,
+        Rational128,
+        i128,
+        Rational128Matrix<'_>,
+        Rational128Matrix<'_>,
+        i128,
+    ) -> Result<Verdict, WideError> = verify_scaled_wide_positive_factor;
+    // API_SIGNATURE riemann_encabulator::scaled_certificate::verify_wide_positive_factor
+    let _: fn(Rational128Matrix<'_>, Rational128Matrix<'_>, Rational128) -> Result<Verdict, WideError> =
+        verify_wide_positive_factor;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::checked_add
+    let _: fn(Rational128, Rational128) -> Result<Rational128, WideError> = Rational128::checked_add;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::checked_div
+    let _: fn(Rational128, Rational128) -> Result<Rational128, WideError> = Rational128::checked_div;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::checked_mul
+    let _: fn(Rational128, Rational128) -> Result<Rational128, WideError> = Rational128::checked_mul;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::checked_neg
+    let _: fn(Rational128) -> Result<Rational128, WideError> = Rational128::checked_neg;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::checked_sub
+    let _: fn(Rational128, Rational128) -> Result<Rational128, WideError> = Rational128::checked_sub;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::denominator
+    let _: fn(Rational128) -> i128 = Rational128::denominator;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::from_i128
+    let _: fn(i128) -> Rational128 = Rational128::from_i128;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::new
+    let _: fn(i128, i128) -> Result<Rational128, WideError> = Rational128::new;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::numerator
+    let _: fn(Rational128) -> i128 = Rational128::numerator;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128::try_into_rational
+    let _: fn(Rational128) -> Result<Rational, WideError> = Rational128::try_into_rational;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::cols
+    let _: fn(Rational128Matrix<'static>) -> usize = Rational128Matrix::cols;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::get
+    let _: fn(Rational128Matrix<'static>, usize, usize) -> Option<Rational128> =
+        Rational128Matrix::get;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::is_symmetric
+    let _: fn(Rational128Matrix<'static>) -> bool = Rational128Matrix::is_symmetric;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::new
+    let _: fn(usize, usize, &'static [Rational128])
+        -> Result<Rational128Matrix<'static>, WideError> = Rational128Matrix::new;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::quadratic
+    let _: fn(Rational128Matrix<'static>, &[Rational128]) -> Result<Rational128, WideError> =
+        Rational128Matrix::quadratic;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::rows
+    let _: fn(Rational128Matrix<'static>) -> usize = Rational128Matrix::rows;
+    // API_SIGNATURE riemann_encabulator::wide::Rational128Matrix::transpose
+    let _: fn(Rational128Matrix<'static>) -> Rational128Matrix<'static> = Rational128Matrix::transpose;
+}
+
+#[test]
+fn p16_exported_traits() {
+    fn clone<T: Clone>() {}
+    fn copy<T: Copy>() {}
+    fn debug<T: core::fmt::Debug>() {}
+    fn default<T: Default>() {}
+    fn display<T: core::fmt::Display>() {}
+    fn eq<T: Eq>() {}
+    fn error<T: core::error::Error>() {}
+    fn from_legacy<T: From<Rational>>() {}
+    fn ord<T: Ord>() {}
+    fn partial_eq<T: PartialEq>() {}
+    fn partial_ord<T: PartialOrd>() {}
+
+    // API_TRAIT riemann_encabulator::accumulate::Rational128Accumulator [Clone]
+    clone::<Rational128Accumulator>();
+    // API_TRAIT riemann_encabulator::accumulate::Rational128Accumulator [Copy]
+    copy::<Rational128Accumulator>();
+    // API_TRAIT riemann_encabulator::accumulate::Rational128Accumulator [Debug]
+    debug::<Rational128Accumulator>();
+    // API_TRAIT riemann_encabulator::accumulate::Rational128Accumulator [Default]
+    default::<Rational128Accumulator>();
+    // API_TRAIT riemann_encabulator::accumulate::Rational128Accumulator [Eq]
+    eq::<Rational128Accumulator>();
+    // API_TRAIT riemann_encabulator::accumulate::Rational128Accumulator [PartialEq]
+    partial_eq::<Rational128Accumulator>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [Clone]
+    clone::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [Copy]
+    copy::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [Debug]
+    debug::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [Eq]
+    eq::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [From<Rational>]
+    from_legacy::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [Ord]
+    ord::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [PartialEq]
+    partial_eq::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [PartialOrd]
+    partial_ord::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128 [core::fmt::Display]
+    display::<Rational128>();
+    // API_TRAIT riemann_encabulator::wide::Rational128Matrix [Clone]
+    clone::<Rational128Matrix<'static>>();
+    // API_TRAIT riemann_encabulator::wide::Rational128Matrix [Copy]
+    copy::<Rational128Matrix<'static>>();
+    // API_TRAIT riemann_encabulator::wide::Rational128Matrix [Debug]
+    debug::<Rational128Matrix<'static>>();
+    // API_TRAIT riemann_encabulator::wide::WideError [Clone]
+    clone::<WideError>();
+    // API_TRAIT riemann_encabulator::wide::WideError [Copy]
+    copy::<WideError>();
+    // API_TRAIT riemann_encabulator::wide::WideError [Debug]
+    debug::<WideError>();
+    // API_TRAIT riemann_encabulator::wide::WideError [Eq]
+    eq::<WideError>();
+    // API_TRAIT riemann_encabulator::wide::WideError [PartialEq]
+    partial_eq::<WideError>();
+    // API_TRAIT riemann_encabulator::wide::WideError [core::error::Error]
+    error::<WideError>();
+    // API_TRAIT riemann_encabulator::wide::WideError [core::fmt::Display]
+    display::<WideError>();
+}
+
+#[test]
+fn p16_exported_constants_and_variants() {
+    const ZERO: Rational128 = Rational128::ZERO;
+    const ONE: Rational128 = Rational128::ONE;
+    const COMPONENTS: (i128, i128, i128, i128) = (
+        ZERO.numerator(),
+        ZERO.denominator(),
+        ONE.numerator(),
+        ONE.denominator(),
+    );
+    assert_eq!(COMPONENTS, (0, 1, 1, 1));
+    let _ = match WideError::Overflow {
+        WideError::DimensionMismatch => 0,
+        WideError::DivisionByZero => 1,
+        WideError::InvalidDomain => 2,
+        WideError::InvalidScaling => 3,
+        WideError::NonPositiveDenominator => 4,
+        WideError::Overflow => 5,
+    };
+}
+
+#[test]
+fn p16_non_static_borrows() -> Result<(), WideError> {
+    let entries = [Rational128::ONE, Rational128::ZERO];
+    let row = Rational128Matrix::new(1, 2, &entries)?;
+    let column = row.transpose();
+    assert_eq!((column.rows(), column.cols()), (2, 1));
+    assert_eq!(column.get(0, 0), Some(entries[0]));
+    let square_entries = [Rational128::from_i128(3)];
+    let square = Rational128Matrix::new(1, 1, &square_entries)?;
+    assert_eq!(square.quadratic(&[Rational128::ONE])?, square_entries[0]);
+    Ok(())
+}
+
+#[test]
+fn p19_exported_signatures() {
+    use riemann_encabulator::{
+        hermite, jets, moments,
+        wide::{Rational128, WideError},
+    };
+
+    // API_SIGNATURE riemann_encabulator::moments::centered_moment
+    let _: fn(&[Rational128], usize) -> Result<Rational128, WideError> = moments::centered_moment;
+    // API_SIGNATURE riemann_encabulator::moments::moments_into
+    let _: fn(&[Rational128], &mut [Rational128]) -> Result<(), WideError> = moments::moments_into;
+    // API_SIGNATURE riemann_encabulator::moments::boundary_flat_project_into
+    let _: fn(&[Rational128], &mut [Rational128]) -> Result<(), WideError> = moments::boundary_flat_project_into;
+    // API_SIGNATURE riemann_encabulator::moments::check_boundary_flat
+    let _: fn(&[Rational128]) -> Result<bool, WideError> = moments::check_boundary_flat;
+    // API_SIGNATURE riemann_encabulator::moments::check_projection_result
+    let _: fn(&[Rational128], &[Rational128]) -> Result<bool, WideError> = moments::check_projection_result;
+    // API_SIGNATURE riemann_encabulator::jets::normalized_jets_into
+    let _: fn(&[Rational128], Rational128, &mut [Rational128]) -> Result<(), WideError> = jets::normalized_jets_into;
+    // API_SIGNATURE riemann_encabulator::jets::jet_product_into
+    let _: fn(&[Rational128], &[Rational128], &mut [Rational128]) -> Result<(), WideError> = jets::jet_product_into;
+    // API_SIGNATURE riemann_encabulator::jets::ordinary_derivative_to_jet
+    let _: fn(Rational128, usize) -> Result<Rational128, WideError> = jets::ordinary_derivative_to_jet;
+    // API_SIGNATURE riemann_encabulator::hermite::hermite_interpolate_into
+    let _: fn(&[Rational128], &[usize], &[Rational128], &mut [Rational128], &mut [Rational128]) -> Result<(), WideError> =
+        hermite::hermite_interpolate_into;
+    // API_SIGNATURE riemann_encabulator::hermite::check_hermite_interpolation
+    let _: fn(&[Rational128], &[usize], &[Rational128], &[Rational128], &mut [Rational128]) -> Result<bool, WideError> =
+        hermite::check_hermite_interpolation;
+    // API_SIGNATURE riemann_encabulator::hermite::normalized_confluent_det
+    let _: fn(&[Rational128], &[usize]) -> Result<Rational128, WideError> = hermite::normalized_confluent_det;
+}

@@ -36,3 +36,21 @@ typed elimination stages and the success envelope remain review items. The
 observer is compiled through `d1_rank_skeleton` for this probe. The D1 receipt
 remains associated with its own recorded source digest.
 [Proposed P20a contract](../../docs/adr/p20a-contract.md)
+
+## Production replay
+
+The production probe links the library and drives its public caller-workspace
+API. It checks all 1,625 matrices above against the independent `Fraction`
+results, rechecks each rank certificate with fresh workspace, and compares
+native square nonsingularity to the independently checked rank. Square
+cases also exercise both determinant capacities. For the order-32 Hilbert
+matrix, the checker computes the independent factorial formula and checks
+the entire exact determinant, whose reduced denominator has 1,966 bits.
+The native backend reports capacity on that case.
+
+```sh
+python3 -B verification/p20a/verify_production.py
+python3 -B -O verification/p20a/verify_production.py --release
+cargo +1.85.1 test --offline --locked --test test_exact_elimination
+cargo +1.85.1 check --offline --locked --lib --target thumbv7em-none-eabi
+```

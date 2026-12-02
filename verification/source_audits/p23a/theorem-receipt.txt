@@ -1,0 +1,25 @@
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value : Observations → ℕ → ℝ
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover (limit : ℝ) : Observations → ℕ → Prop
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath (limit : ℝ) : Observations → ℕ → Prop
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover (t : Observations) (limit : ℝ)
+  (k : ℕ) : t.value k ≤ limit ↔ Observations.canCover limit t k
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath (t : Observations) (limit : ℝ)
+  (k : ℕ) : limit < t.value k ↔ Observations.hasHighPath limit t k
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.no_cover_iff_highPath (t : Observations) (limit : ℝ)
+  (k : ℕ) : ¬Observations.canCover limit t k ↔ Observations.hasHighPath limit t k
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.no_cover_iff_highPath' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Charges.total : Charges → ℤ
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Charges.highBranch (b : ℤ) (k : ℕ) : Charges → Prop
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Charges.branch_of_total (t : Charges) (b : ℤ) (k : ℕ)
+  (h : b ≤ 2 ^ k * t.total) : Charges.highBranch b k t
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Charges.branch_of_total' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

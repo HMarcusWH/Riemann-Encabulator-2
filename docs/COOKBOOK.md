@@ -22,6 +22,12 @@ Every recipe below links to one canonical complete Rust program and its expected
 | [Verify a supplied Schur identity](guide/06-blocks-and-schur.md#verify-a-supplied-response-and-complement) | `schur-identities` |
 | [Evaluate finite tree thresholds](guide/07-finite-trees.md#evaluate-values-and-threshold-predicates) | `finite-tree` |
 | [Handle errors and exact workspaces](guide/08-errors-and-resources.md#handle-invalid-buffers-and-bounded-arithmetic) | `error-and-workspace` |
+| [Project a centered window](guide/09-moments-and-jets.md#project-a-centered-window) | `boundary-flat-moments` |
+| [Recover a polynomial from jets](guide/09-moments-and-jets.md#recover-a-polynomial-from-jets) | `repeated-node-hermite` |
+| [Solve an exact system](guide/10-linear-systems.md#solve-with-and-without-a-consistent-right-hand-side) | `exact-system-with-obstruction` |
+| [Construct a negative Schur witness](guide/11-canonical-schur.md#construct-a-negative-schur-witness) | `canonical-schur-witness` |
+| [Convolve finite divisor weights](guide/12-finite-arithmetic.md#convolve-finite-divisor-weights-and-split-a-möbius-sum) | `finite-divisor-arithmetic` |
+| [Compress a polynomial kernel](guide/12-finite-arithmetic.md#compress-a-polynomial-kernel-and-verify-the-finite-grid-budget) | `supplied-polynomial-kernel` |
 
 For deeper mathematical assumptions and source correspondence, see [API](API.md) and [Mathematical foundations](MATHEMATICAL_FOUNDATIONS.md). For caller buffers and numerical failures, start with [errors and resources](guide/08-errors-and-resources.md).
 

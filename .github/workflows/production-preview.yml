@@ -1,0 +1,37 @@
+name: Finite core production preview
+on:
+  push:
+    branches: [production/finite-core]
+permissions:
+  contents: read
+jobs:
+  preview:
+    name: Finite core preview (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - name: Host and staged external consumer replay
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
+      - name: Docs, lint, MSRV and bare-metal checks
+        if: runner.os == 'Linux'
+        run: |
+          cargo +1.85.1 fmt --all -- --check
+          cargo +1.85.1 clippy --offline --locked --all-targets -- -D warnings
+          RUSTDOCFLAGS="-D warnings" cargo +1.85.1 doc --offline --locked --no-deps
+          rustup toolchain install 1.85.0 --profile minimal
+          cargo +1.85.0 test --offline --locked --all-targets
+          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+          cargo +1.85.1 check --offline --locked --lib --target thumbv7em-none-eabi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/production-preview.json
+          if-no-files-found: error

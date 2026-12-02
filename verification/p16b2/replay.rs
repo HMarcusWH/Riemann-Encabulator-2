@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 #[allow(dead_code)]
+#[path = "../../src/arithmetic/rational128.rs"]
 mod rational128;
 
 use rational128::{Checked, Rational128, Widths};

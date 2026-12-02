@@ -115,7 +115,20 @@ def singleton(obj):
     return next(iter(obj.items()))
 
 
-def audit(doc, inventory, spec):
+def approved_nominal_paths(inventory):
+    """Use only nominal exports already named by the reviewed inventory."""
+    paths = dict(LOCAL_PATHS)
+    for row in inventory["items"]:
+        symbol = row["symbol"]
+        if row["kind"] in {"struct", "enum"} and symbol != PREFIX + "::Error":
+            require(re.fullmatch(r"riemann_encabulator(?:::[A-Za-z_]\w*){2,}", symbol),
+                    "unsupported nominal type identity: " + symbol)
+            paths[symbol] = symbol.rsplit("::", 1)[-1]
+    require(len(paths) == len(set(paths.values())), "ambiguous approved nominal type names")
+    return paths
+
+
+def audit(doc, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
     validate_spec(spec)
     require(type(doc.get("format_version")) is int and doc["format_version"] == spec["rustdoc_format_version"],
             f"unsupported Rustdoc schema: expected {spec['rustdoc_format_version']}; observed {doc.get('format_version')!r}")
@@ -125,6 +138,7 @@ def audit(doc, inventory, spec):
     found, actual_functions, actual_fields, actual_constants, actual_variants = {}, {}, {}, {}, {}
     compiler_generated = []
     signatures = {}
+    declared_conversions, linked_conversions = set(), set()
 
     def item(ident):
         require(str(ident) in index, "missing rustdoc item: " + str(ident))
@@ -151,13 +165,18 @@ def audit(doc, inventory, spec):
             return "(" + ",".join(shape(x, owner) for x in data) + ")"
         if kind == "slice":
             return "[" + shape(data, owner) + "]"
+        if production and kind == "array":
+            length = data["len"]
+            require(isinstance(length, str) and re.fullmatch(r"(?:0|[1-9][0-9]*)", length),
+                    "unreviewed array length")
+            return "[" + shape(data["type"], owner) + ";" + length + "]"
         if kind == "borrowed_ref":
             return "&" + ("mut" if data["is_mutable"] else "") + shape(data["type"], owner)
         if kind == "resolved_path":
             full = path_name(data)
-            require(full in LOCAL_PATHS or full in {"core::result::Result", "core::option::Option"},
+            require(full in nominal_paths or full in {"core::result::Result", "core::option::Option"},
                     "unreviewed type path: " + full)
-            name = LOCAL_PATHS.get(full, full.rsplit("::", 1)[-1])
+            name = nominal_paths.get(full, full.rsplit("::", 1)[-1])
             args = []
             if data["args"] is not None:
                 require(isinstance(data["args"], dict) and set(data["args"]) == {"angle_bracketed"},
@@ -212,9 +231,12 @@ def audit(doc, inventory, spec):
         add(kind, symbol, ident)
         if kind == "struct":
             k, v = singleton(data["kind"])
-            require(k == "plain", "unreviewed struct shape")
-            for f in v["fields"]:
-                field(f, symbol)
+            if k == "plain":
+                for f in v["fields"]:
+                    field(f, symbol)
+            else:
+                require(production and k == "tuple" and v and all(x is None for x in v),
+                        "unreviewed struct shape: " + symbol)
         else:
             require(not data["has_stripped_variants"], "stripped public enum variants")
             for vid in data["variants"]:
@@ -269,8 +291,28 @@ def audit(doc, inventory, spec):
                                                "blanket": impl["blanket_impl"] is not None,
                                                "negative": impl["is_negative"], "classification": reason})
                     continue
-                require(not impl["is_negative"] and full in TRAITS, "unexpected explicit trait: " + full)
-                add("trait", symbol + " [" + TRAITS[full] + "]", iid)
+                require(not impl["is_negative"], "unexpected negative explicit trait: " + full)
+                name = TRAITS.get(full)
+                if production and full == "core::default::Default":
+                    name = "Default"
+                if production and full in {"core::convert::From", "core::convert::TryFrom"}:
+                    # Rustdoc 42 can attach a conversion to both its owner
+                    # and the other nominal type named in its arguments.
+                    # Require the owner entry before accepting either link.
+                    kind, target = singleton(impl["for"])
+                    require(kind == "resolved_path", "unsupported conversion trait owner: " + full)
+                    if str(target["id"]) != str(ident):
+                        linked_conversions.add(str(iid))
+                        continue
+                    declared_conversions.add(str(iid))
+                    kind, args = singleton(trait["args"])
+                    require(kind == "angle_bracketed" and not args["constraints"] and len(args["args"]) == 1,
+                            "unsupported conversion trait arguments: " + full)
+                    kind, arg = singleton(args["args"][0])
+                    require(kind == "type", "unsupported conversion trait argument kind: " + full)
+                    name = full.rsplit("::", 1)[-1] + "<" + shape(arg, symbol) + ">"
+                require(name is not None, "unexpected explicit trait: " + full)
+                add("trait", symbol + " [" + name + "]", iid)
 
     def module(ident, symbol):
         k, data = inner(ident)
@@ -305,6 +347,7 @@ def audit(doc, inventory, spec):
 
     require(item(doc["root"])["name"] == PREFIX, "wrong crate root")
     module(doc["root"], PREFIX)
+    require(linked_conversions <= declared_conversions, "conversion trait link is missing its public owner")
     expected = {(x["kind"], x["symbol"]) for x in inventory["items"]}
     require(len(expected) == len(inventory["items"]), "duplicate source inventory entry")
     require(set(found) == expected, "compiler API mismatch; missing=" + repr(sorted(expected - set(found))) +
@@ -331,14 +374,14 @@ def parse_rustdoc(raw):
     return doc
 
 
-def build_evidence(raw, inventory, spec, identity):
-    result = audit(parse_rustdoc(raw), inventory, spec)
+def build_evidence(raw, inventory, spec, identity, *, nominal_paths=LOCAL_PATHS, production=False):
+    result = audit(parse_rustdoc(raw), inventory, spec, nominal_paths=nominal_paths, production=production)
     result.update(identity, rustdoc_sha256=q.sha256(raw), rustdoc_json=raw.decode("utf-8"))
     validate_evidence_identity(result, spec)
     return result
 
 
-def verify_raw_evidence(record, inventory, spec):
+def verify_raw_evidence(record, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
     """Re-audit the exact compiler output carried in the same one-member ZIP."""
     validate_evidence_identity(record, spec)
     raw = record.get("rustdoc_json")
@@ -346,7 +389,7 @@ def verify_raw_evidence(record, inventory, spec):
     raw = raw.encode("utf-8")
     require(0 < len(raw) <= MAX_RUSTDOC_BYTES and q.sha256(raw) == record["rustdoc_sha256"],
             "Rustdoc evidence digest mismatch")
-    result = audit(bundle.parse(raw), inventory, spec)
+    result = audit(bundle.parse(raw), inventory, spec, nominal_paths=nominal_paths, production=production)
     require(all(record.get(key) == value for key, value in result.items()), "raw Rustdoc and reported API differ")
     return result
 

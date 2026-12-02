@@ -94,3 +94,17 @@ run_tree_reference(root)
 from benchmark_reference import run as run_benchmark_reference
 
 run_benchmark_reference(root)
+
+
+# Production finite-polynomial contracts supplement the inherited inventory.
+from p19_reference import run as run_p19_reference
+
+run_p19_reference(root)
+
+from p20b_reference import run as run_p20b_reference
+
+run_p20b_reference(root)
+
+from p23c_reference import run as run_p23c_reference
+
+run_p23c_reference()

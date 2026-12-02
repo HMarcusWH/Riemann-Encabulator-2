@@ -131,4 +131,66 @@ from candidate-controlled files. A named external review of the exact scope,
 transition, validator and workflow remains required before widening the
 scope or accepting successor evidence for release.
 
+## Additive production epochs
+
+`production_scope.py` derives the expected production registries and scope
+graph from the historical registries and selected successor fragments.
+The historical registries, recipe ownership and compiler policy remain
+pinned through the original Git objects. The production selection records
+the exact predecessor commit, predecessor tree and inherited scope digest.
+Each selected fragment names its epoch, package and predecessor scope
+digest. It also declares its prerequisites and the exact records it adds.
+
+Author the contracts, sources, API and compiler shapes, fixture ownership,
+controls and recipes before comparing them with candidate execution. Use
+the existing registry row schemas inside `registries`. Record the authority
+for every new source separately from the contract’s relation to that source.
+For local justifications, the source path and blob identify the proof in the
+candidate tree. The commit field is the display or predecessor anchor.
+List added Cargo payload paths and identify protected changes by old and new
+Git blob, affected contracts and rationale. New protected files use `null`
+for the old blob. A shared file has one ledger owner, with all affected
+contracts on that owner's row. Schema 1 admits additive records. Changes to
+an existing proposition or arithmetic range require a distinct contract ID.
+
+Set `base` to the intended predecessor commit and stage the candidate sources
+and authored fragments. Pass one `--fragment` option for each selected
+fragment.
+
+```sh
+tool=verification/production_scope.py
+python3 -B -I "$tool" prepare --base-commit "$base" --candidate-tree "$(git write-tree)" \
+  --fragment p19-finite-jets > verification/epochs/production-selection.json
+git add verification/epochs/production-selection.json
+generated=$(mktemp -d)
+python3 -B -I "$tool" generate --base-commit "$base" --candidate-tree "$(git write-tree)" \
+  --output-dir "$generated/registries"
+cp "$generated"/registries/verification/*.json verification/
+git add verification/{acceptance_gates,api_inventory,compiler_api_contract,counterexamples,module_contracts,receipt_schema,release_scope,theorem_map}.json
+tree=$(git write-tree)
+python3 -B -I "$tool" proposal --base-commit "$base" --candidate-tree "$tree" > "$generated/proposal.json"
+```
+
+The proposal includes the complete memberships, exact registry digests,
+derived graph and digest, package paths, candidate input digests and Git
+path changes. Draft CI can reproduce it and compare it with actual compiler,
+fixture, control, consumer and packaging results. Its status is `PROPOSED`.
+
+The repository owner or independent reviewer controls the approval channel.
+They provide canonical UTF-8 JSON with `schema_version` 1, an attributable
+`review_ref`, `trusted_verifier_sha256` for `verification/production_scope.py`
+and `verification/generate_scope.py`, and the reviewed `expected` proposal
+object. The invoking review process authenticates the channel and exact
+approval SHA-256 separately from the candidate. Run the approved verifier
+from the trusted revision and give it the external expectation and pin.
+
+```sh
+python3 -B -I "$trusted_tool" check --repo . --base-commit "$base" --candidate-tree "$tree" \
+  --approval "$external_approval" --approval-sha256 "$authenticated_approval_digest"
+```
+
+Matching that expectation admits the scope to the qualification runner.
+Independent reproduction, the hosted workflow evidence and release
+authorization have their own acceptance gates.
+
 [legacy-run]: https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46586608279

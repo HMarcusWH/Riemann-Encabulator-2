@@ -42,18 +42,42 @@
 //! library does not implement general solvers or analytic approximation or
 //! convergence guarantees. The public API is a pre-release candidate.
 
+pub mod abel;
+pub mod accumulate;
 pub mod basis;
 pub mod block;
+pub mod calibration;
+pub mod canonical_response;
 pub mod certificate;
+pub mod charges;
+pub mod completion;
+pub mod dirichlet;
+pub mod elimination;
 pub mod energy;
 pub mod gram;
+pub mod gram_witness;
+pub mod hermite;
+pub mod inertia;
+pub mod integer2048;
 pub mod interval;
+pub mod jets;
 pub mod matrix;
+pub mod mobius;
+pub mod moment_kernel;
+pub mod moments;
 pub mod numeric;
 pub mod polynomial;
 pub mod rational;
+pub mod scaled_certificate;
 pub mod schur;
+pub mod schur_construct;
+pub mod selector;
+pub mod signed_spectral;
+pub mod solve;
+pub mod survivor;
 pub mod tree;
+pub mod tree_construct;
+pub mod wide;
 
 mod error;
 pub use error::Error;

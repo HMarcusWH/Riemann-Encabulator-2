@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [five-minute example](../README.md#quick-start) or [Getting started](GETTING_STARTED.md). The crate is an unpublished 1.0.0-rc.1 candidate. The guides describe its existing finite mathematics, not features of an unimplemented future version.
+Start with the [five-minute example](../README.md#quick-start) or [Getting started](GETTING_STARTED.md). This unpublished 2.0 preview adds checked wide arithmetic, constructive linear algebra and polynomial tools to the original finite core.
 
 ## Learn by task
 
@@ -14,6 +14,10 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 | [6. Blocks and Schur complements](guide/06-blocks-and-schur.md) | Assembly, extraction and supplied equations |
 | [7. Finite trees](guide/07-finite-trees.md) | Topology, delay, cover and high-path predicates |
 | [8. Errors and resources](guide/08-errors-and-resources.md) | Result states, buffer sizes, overflow and no_std integration |
+| [9. Moments and jets](guide/09-moments-and-jets.md) | Centered projection, normalized jets and repeated-node interpolation |
+| [10. Linear systems](guide/10-linear-systems.md) | Verified rank, solve, complete nullspace and inconsistency |
+| [11. Canonical Schur operations](guide/11-canonical-schur.md) | Canonical symmetric response and full target witnesses |
+| [12. Finite arithmetic](guide/12-finite-arithmetic.md) | Dirichlet convolution, Möbius sums and moment compression |
 
 ## Look up a detail
 
@@ -31,6 +35,6 @@ The selected 1.0 mathematics is feature-complete. The immutable [onboarding base
 
 ## For contributors and independent reviewers
 
-The [development repository](https://github.com/HMarcusWH/Riemann-Encabulator) retains the full host-only verification tools, frozen contracts and qualification guides. A consumer package intentionally need not include all of those tools. Immutable proof links in the foundations index point to their reviewed sources.
+The [development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) retains the full host-only verification tools, frozen contracts and qualification guides. A consumer package intentionally need not include all of those tools. Immutable proof links in the foundations index point to their reviewed sources.
 
 [Back to the README](../README.md)

@@ -26,7 +26,13 @@ The block and Schur API verifies supplied ordinary finite matrix identities, not
 
 ## Finite tree boundary
 
-The tree API evaluates exact scalar properties of supplied static finite binary trees only. It requires root-zero parent-before-child indexing and rejects shared children and disconnected topology. Boolean threshold results do not return a cover, path, or decision policy. No source-specific graph construction, optional integer Charges extension, arbitrary DAG representation, adaptive observation processing or infinite/cofinal theorem transfer is implemented. See [finite tree contracts](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/soundness/tree.md).
+The tree APIs accept supplied static finite binary trees with root-zero,
+parent-before-child indexing. They reject shared children and disconnected
+topology. Threshold predicates and constructive cover/path checks use the
+same topology and delay convention. The signed integer Charges branch
+returns checked finite witnesses. Adaptive observation processing and
+analytic cofinal results are outside these contracts. See the [finite
+tree guide](guide/07-finite-trees.md).
 
 ## Qualification and measurement boundary
 

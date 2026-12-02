@@ -8,9 +8,9 @@
 
 ## Install from a local checkout
 
-Follow the [quick start](../README.md#quick-start) to clone the pinned onboarding baseline and create a separate edition-2021 binary package. Keep the two directories as siblings. Add the dependency to the existing Cargo.toml dependencies table; do not create a second dependencies table. Check the printed Git commit. The first clone and toolchain installation require network access; the subsequent local-path lockfile and execution can use the offline commands in the README.
+Follow the [quick start](../README.md#quick-start) to clone the 2.0 repository at an exact preview commit and create a separate edition-2021 binary package. Keep the two directories as siblings. Add the dependency to the existing Cargo.toml dependencies table; do not create a second dependencies table. Check the printed Git commit. The first clone and toolchain installation require network access; the subsequent local-path lockfile and execution can use the offline commands in the README.
 
-If you already have an application, point the path at your local Encabulator checkout instead. The path is relative to that application's manifest, not to the current shell directory. The version requirement `=1.0.0-rc.1` ensures that Cargo rejects a different declared package version. It does not authenticate the checked-out Git source: separately verify its commit. If the application has other dependencies, provision those dependencies too; an offline build of this crate alone does not populate their caches. Keep your application's lockfile and review any dependency-resolution changes.
+If you already have an application, point the path at your local Encabulator checkout instead. The path is relative to that application's manifest, not to the current shell directory. The version requirement `=2.0.0-alpha.1` ensures that Cargo rejects a different declared package version. It does not authenticate the checked-out Git source: separately verify its commit. If the application has other dependencies, provision those dependencies too; an offline build of this crate alone does not populate their caches. Keep your application's lockfile and review any dependency-resolution changes.
 
 ## Install from a pinned Git dependency
 
@@ -24,7 +24,7 @@ cd encabulator-git-demo
 Add the following to its existing `[dependencies]` table instead of the local-path entry:
 
 ```toml
-riemann-encabulator = { git = "https://github.com/HMarcusWH/Riemann-Encabulator.git", rev = "4988a726410124a037d005a7b83b5af9e299c7a8", version = "=1.0.0-rc.1" }
+riemann-encabulator = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "<preview-commit>", version = "=2.0.0-alpha.1" }
 ```
 
 Save the same complete [first-calculation program](../README.md#your-first-exact-calculation) in `src/main.rs`. The initial lockfile generation and fetch require network access. Then execute the offline, locked build:
@@ -37,7 +37,8 @@ cargo +1.85.1 run --offline --locked
 
 Expected first calculation: `5/6`. Retain Cargo.lock and check that its Git source revision matches the requested pin; the exact version alone is not a source identity. Do not mix the local-path and Git entries. For an existing application, review its resolved dependency graph and fetch its other dependencies as needed.
 
-Both routes intentionally use the same [integrated onboarding baseline](https://github.com/HMarcusWH/Riemann-Encabulator/tree/4988a726410124a037d005a7b83b5af9e299c7a8), with [technical qualification](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46516158352) for that exact source. The pin contains the user documentation, but its own README is a historical snapshot; continue with the guide you selected. For a release-candidate reproduction or cold-start review, substitute the exact commit identified by the external candidate qualification record in both routes as applicable, and read that candidate's documentation. When selecting a different revision, check its version and qualification independently. There is no crates.io installation instruction until actual publication.
+Replace `<preview-commit>` with the same full commit hash in either route.
+The development snapshot is distributed from source with publication disabled.
 
 ## Your first program
 
@@ -59,7 +60,7 @@ cargo +1.85.1 test --offline --locked
 cargo +1.85.1 doc --offline --locked --no-deps
 ```
 
-The [cookbook](COOKBOOK.md) includes additional complete programs covering all twelve public modules. Copy a recipe's Rust block into the consumer's src/main.rs and run the consumer again. The subsequent text block is its expected stdout, not part of the Rust program.
+The [cookbook](COOKBOOK.md) includes additional complete programs covering the inherited and successor finite operations. Copy a recipe's Rust block into the consumer's src/main.rs and run the consumer again. The subsequent text block is its expected stdout, not part of the Rust program.
 
 ## Troubleshooting
 
