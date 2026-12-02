@@ -5,6 +5,7 @@ are technical evidence, not independent review or release authorization.
 """
 from collections import Counter
 import hashlib
+from http.client import HTTPException, IncompleteRead
 import io
 import json
 import os
@@ -12,7 +13,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from urllib.error import HTTPError, URLError
+from time import sleep
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
@@ -36,6 +38,7 @@ CHECK_JOBS = {"ARCHIVE-RECONCILIATION": ["Archive reconciliation"],
               "EXTERNAL-CONSUMER": sorted(CONSUMERS),
               "CLEAN-REPRODUCTION": ["Clean reproduction"]}
 LIMIT = 16 * 1024 * 1024
+ARCHIVE_ATTEMPTS = 3
 COLLAPSED_MATRICES = {"test": sorted(replay.JOBS.values()), "consumer": sorted(CONSUMERS)}
 
 
@@ -49,6 +52,12 @@ class QualificationBlocked(ValueError):
 
     def diagnostic(self):
         return {"code": self.code, "details": self.details}
+
+
+class ActionsRequestError(ValueError):
+    def __init__(self, message, *, retryable):
+        super().__init__(message)
+        self.retryable = retryable
 
 
 def job_observation(job):
@@ -180,6 +189,10 @@ def read_limited(response):
     return data
 
 
+def http_failure(stage, status):
+    return ActionsRequestError(f"{stage} HTTP {status}", retryable=status in {408, 429} or 500 <= status < 600)
+
+
 def api_request(path, archive=False):
     """Only authenticated API requests; signed blob redirects never receive token."""
     require(path.startswith("/actions/"), "unsupported API scope")
@@ -191,6 +204,7 @@ def api_request(path, archive=False):
                                     "X-GitHub-Api-Version": "2022-11-28",
                                     "User-Agent": "Encabulator release qualification"})
     opener = build_opener(NoRedirect())
+    stage = "Actions API"
     try:
         try:
             with opener.open(request, timeout=60) as response:
@@ -198,17 +212,27 @@ def api_request(path, archive=False):
         except HTTPError as exc:
             with exc:
                 if not archive or exc.code not in {301, 302, 303, 307, 308}:
-                    raise ValueError(f"Actions API HTTP {exc.code}") from None
+                    raise http_failure(stage, exc.code) from None
                 location = exc.headers.get("Location", "")
-            parsed = urlsplit(location)
-            require(parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password,
-                    "unsafe signed archive URL")
+            try:
+                parsed = urlsplit(location)
+                safe = (parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password
+                        and not any(ord(ch) <= 32 or ord(ch) == 127 for ch in location))
+            except ValueError:
+                raise ValueError("unsafe signed archive URL") from None
+            require(safe, "unsafe signed archive URL")
             # No credentials on redirected request, no further redirects. Do
             # not print signed URLs or HTTP exception representations.
+            stage = "Signed artifact download"
             with opener.open(Request(location, headers={"User-Agent": "Encabulator archive download"}), timeout=60) as response:
                 return read_limited(response)
-    except (HTTPError, URLError, OSError) as exc:
-        raise ValueError("Actions transport failed: " + type(exc).__name__) from None
+    except HTTPError as exc:
+        with exc:
+            raise http_failure(stage, exc.code) from None
+    except (OSError, IncompleteRead) as exc:
+        raise ActionsRequestError(f"{stage} transport failed: {type(exc).__name__}", retryable=True) from None
+    except HTTPException as exc:
+        raise ActionsRequestError(f"{stage} transport failed: {type(exc).__name__}", retryable=False) from None
 
 
 def verify_provider_run(ctx):
@@ -278,8 +302,19 @@ def metadata(ctx, expected):
 
 
 def download(row):
-    raw = api_request(f"/actions/artifacts/{row['id']}/zip", archive=True)
-    require("sha256:" + sha256(raw) == row["digest"], "provider ZIP digest mismatch: " + row["name"])
+    artifact_id, digest = row["id"], row["digest"]
+    require(type(artifact_id) is int and artifact_id > 0 and isinstance(digest, str)
+            and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None, "invalid artifact download identity")
+    for attempt in range(1, ARCHIVE_ATTEMPTS + 1):
+        try:
+            raw = api_request(f"/actions/artifacts/{artifact_id}/zip", archive=True)
+        except ActionsRequestError as exc:
+            if not exc.retryable or attempt == ARCHIVE_ATTEMPTS:
+                raise ValueError(f"artifact {artifact_id} download failed after {attempt} attempt(s): {exc}") from None
+            sleep(2 ** (attempt - 1))
+        else:
+            break
+    require("sha256:" + sha256(raw) == digest, f"provider ZIP digest mismatch: artifact {artifact_id}")
     return raw
 
 

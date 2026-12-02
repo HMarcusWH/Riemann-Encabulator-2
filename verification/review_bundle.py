@@ -151,7 +151,11 @@ def review(metadata, archives, checkout, run, attempt):
         folder = Path(directory)
         for name in ("run-outcomes.json", *sorted(n for n in members if re.fullmatch(r"(?:linux|windows|macos)-(?:debug|release)\.json|reference-(?:normal|optimized)\.json", n))):
             (folder / name).write_bytes(members[name])
-        p = subprocess.run([sys.executable, "-B", "-E", *(["-O"] if sys.flags.optimize else []), str(checkout / "verification/reconcile_evidence.py"), "reconcile", "--directory", str(folder), "--run-id", str(run), "--attempt", str(attempt)], cwd=checkout, check=True, capture_output=True, text=True, encoding="utf-8")
+        p = subprocess.run([sys.executable, "-B", "-E", *(["-O"] if sys.flags.optimize else []), str(checkout / "verification/reconcile_evidence.py"), "reconcile", "--directory", str(folder), "--run-id", str(run), "--attempt", str(attempt)], cwd=checkout, check=False, capture_output=True, text=True, encoding="utf-8")
+        if p.returncode:
+            lines = p.stderr.strip().splitlines()
+            cause = lines[-1][:512] if lines else "no diagnostic"
+            raise ValueError(f"Exact-run reconciliation failed (exit {p.returncode}): {cause!r}")
         result = parse(p.stdout)
     require(result["source"] == source and result["graph_sha256"] == digest and result["run_id"] == run and result["run_attempt"] == attempt and result["coverage"] == "STRUCTURALLY_RECONCILED", "reconciler context mismatch")
     require(result["authentication"] == "NOT_AUTHENTICATED" and result["release_state"] == "BLOCKED" and result["publication_authorized"] is False, "reconciler authority mismatch")

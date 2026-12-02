@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import check_graph as g
 import qualification_support as q
+import report_run as reporter
 import review_bundle as bundle
 
 
@@ -23,8 +24,10 @@ class ProviderDiagnostics(unittest.TestCase):
         self.jobs = {"total_count": len(names), "jobs": [
             {"name": name, "id": index + 1, "status": "in_progress" if name == q.FINAL_JOB else "completed",
              "conclusion": None if name == q.FINAL_JOB else "success",
-             "run_id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"], "run_url": self.run_url}
+             "run_id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"], "run_url": self.run_url,
+             "html_url": f"https://github.com/{g.EVIDENCE_REPO}/actions/runs/123/job/{index + 1}"}
             for index, name in enumerate(names)]}
+        self.needs = {name: {"result": "success"} for name in reporter.PRIMARY_NEEDS}
         self.primary = bundle.expected_members(123, 1)
         self.expected_artifacts = set(self.primary) | set(q.artifact_names(self.ctx))
         self.artifacts = {"total_count": len(self.expected_artifacts), "artifacts": [
@@ -55,6 +58,73 @@ class ProviderDiagnostics(unittest.TestCase):
         raw["artifacts"] = [a for a in raw["artifacts"] if a["name"] != "rekg-replay-macOS-123-1"]
         raw["total_count"] = len(raw["artifacts"])
         return raw
+
+    def pending_primary(self):
+        raw = copy.deepcopy(self.jobs)
+        self.job(raw, "reference-and-portability").update(status="in_progress", conclusion=None)
+        self.job(raw, "test (windows-latest)").update(status="queued", conclusion=None)
+        return raw
+
+    def test_primary_report_retries_stale_pending_provider_status(self):
+        ready = {**self.jobs, "jobs": list(reversed(self.jobs["jobs"]))}
+        snapshots = [q.canonical(self.pending_primary()), q.canonical(ready)]
+        with patch.object(q, "api_request", side_effect=snapshots) as read, patch.object(reporter, "sleep") as pause:
+            jobs, problems = reporter.primary_jobs(self.ctx, self.needs)
+        self.assertEqual(problems, [])
+        self.assertEqual({job["name"] for job in jobs}, q.PRIMARY)
+        self.assertEqual([call.args for call in read.call_args_list],
+                         [("/actions/runs/123/attempts/1/jobs?per_page=100",)] * 2)
+        pause.assert_called_once_with(reporter.STATUS_RETRY_DELAYS[0])
+
+    def test_primary_report_timeout_has_no_final_sleep(self):
+        pending = q.canonical(self.pending_primary())
+        with patch.object(reporter, "STATUS_RETRY_DELAYS", (2, 5)), \
+                patch.object(q, "api_request", return_value=pending) as read, patch.object(reporter, "sleep") as pause:
+            _, problems = reporter.primary_jobs(self.ctx, self.needs)
+        self.assertEqual(problems, ["PRIMARY_JOB_STATUS_TIMEOUT"])
+        self.assertEqual(read.call_count, 3)
+        self.assertEqual([call.args for call in pause.call_args_list], [(2,), (5,)])
+
+    def test_primary_report_rejects_ineligible_retries(self):
+        pending = self.pending_primary()
+        failed = copy.deepcopy(pending)
+        self.job(failed, "test (windows-latest)").update(status="completed", conclusion="failure")
+        incomplete = copy.deepcopy(pending)
+        incomplete["jobs"].remove(self.job(incomplete, "traceability"))
+        incomplete["total_count"] -= 1
+        unsuccessful_needs = {**self.needs, "test": {"result": "failure"}}
+        for raw, needs, expected in (
+            (pending, unsuccessful_needs, ["PRIMARY_PREREQUISITE_NOT_SUCCESSFUL", "PRIMARY_JOB_NOT_SUCCESSFUL"]),
+            (pending, {"test": self.needs["test"]}, ["PRIMARY_PREREQUISITE_NOT_SUCCESSFUL", "PRIMARY_JOB_NOT_SUCCESSFUL"]),
+            (failed, self.needs, ["PRIMARY_JOB_NOT_SUCCESSFUL"]),
+            (incomplete, self.needs, ["PRIMARY_JOB_INVENTORY_MISMATCH"]),
+        ):
+            with self.subTest(expected=expected), patch.object(q, "api_request", return_value=q.canonical(raw)) as read, \
+                    patch.object(reporter, "sleep") as pause:
+                _, problems = reporter.primary_jobs(self.ctx, needs)
+            self.assertEqual(problems, expected)
+            self.assertEqual(read.call_count, 1)
+            pause.assert_not_called()
+
+    def test_primary_report_rejects_job_identity_changes(self):
+        for replacement in ({"id": 99}, {"head_sha": self.ctx["source"]["checked_commit"]}):
+            changed = copy.deepcopy(self.jobs)
+            self.job(changed, "reference-and-portability").update(replacement)
+            snapshots = [q.canonical(self.pending_primary()), q.canonical(changed)]
+            with self.subTest(replacement=replacement), patch.object(q, "api_request", side_effect=snapshots) as read, \
+                    patch.object(reporter, "sleep") as pause:
+                _, problems = reporter.primary_jobs(self.ctx, self.needs)
+            self.assertEqual(problems, ["PRIMARY_JOB_IDENTITY_CHANGED"])
+            self.assertEqual(read.call_count, 2)
+            pause.assert_called_once()
+
+    def test_primary_report_rejects_wrong_attempt_before_retry(self):
+        pending = self.pending_primary()
+        self.job(pending, "reference-and-portability").update(run_attempt=2)
+        with patch.object(q, "api_request", return_value=q.canonical(pending)), patch.object(reporter, "sleep") as pause:
+            with self.assertRaisesRegex(ValueError, "stale job"):
+                reporter.primary_jobs(self.ctx, self.needs)
+        pause.assert_not_called()
 
     def test_exact_complete_inventories(self):
         result = q.validate_provider_jobs(self.ctx, self.expected_jobs, self.jobs)
