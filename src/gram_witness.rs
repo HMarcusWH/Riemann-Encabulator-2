@@ -105,7 +105,7 @@ pub struct CheckedWitness<'a> {
     direction: &'a [Rational128],
 }
 
-/// Exact inertia of a verified transverse block, ordered by sign.
+/// Exact inertia counts of a symmetric block.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct BlockInertia {
     /// Number of positive directions in the inertia.
@@ -114,6 +114,17 @@ pub struct BlockInertia {
     pub negative: usize,
     /// Dimension of the zero subspace.
     pub zero: usize,
+}
+
+/// A checked negative direction on the rank-one degenerate branch.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RankOneWitness<'a> {
+    /// The nonzero spanning vector borrowed from the supplied block.
+    pub direction: &'a [Rational128],
+    /// Its exact strict negative block energy.
+    pub energy: Rational128,
+    /// The isolated block's inertia.
+    pub inertia: BlockInertia,
 }
 
 /// Exact normalized negativity margin of the canonical direction.
@@ -296,6 +307,40 @@ impl<'a> SignedBlock<'a> {
             direction,
         })
     }
+
+    /// Check the degenerate rank-one branch and borrow its negative direction.
+    ///
+    /// A zero Gram determinant makes the two input vectors dependent. The
+    /// constructor tests their resulting one-dimensional form on a nonzero
+    /// spanning vector. This includes `x=0`, `y≠0`, `c>0`. A strictly
+    /// negative block with zero Gram determinant returns `Some`. Other
+    /// verified branches return `None`. This uses constant auxiliary storage.
+    pub fn negative_rank_one_witness(self) -> Result<Option<RankOneWitness<'a>>, GramWitnessError> {
+        if self.weight == Rational128::ZERO {
+            return Ok(None);
+        }
+        let gram = self.gram()?;
+        if gram.determinant()? != Rational128::ZERO {
+            return Ok(None);
+        }
+        let direction = if gram.aa > Rational128::ZERO {
+            self.x
+        } else if gram.bb > Rational128::ZERO {
+            self.y
+        } else {
+            return Ok(None);
+        };
+        let energy = self.energy(direction)?;
+        Ok((energy < Rational128::ZERO).then_some(RankOneWitness {
+            direction,
+            energy,
+            inertia: BlockInertia {
+                positive: 0,
+                negative: 1,
+                zero: direction.len() - 1,
+            },
+        }))
+    }
 }
 
 impl CheckedWitness<'_> {
@@ -311,6 +356,31 @@ impl CheckedWitness<'_> {
             .weight
             .checked_mul(self.summary.determinant)?
             .checked_div(self.summary.gram.aa)
+    }
+
+    fn checked_margin(&self, positive: &[Rational128]) -> Result<Margin, GramWitnessError> {
+        let norm = inner_product(self.direction, self.direction)?;
+        let norm_formula = self.summary.gram.aa.checked_mul(self.summary.determinant)?;
+        let positive_energy = self.block.energy(positive)?;
+        if norm != norm_formula
+            || positive_energy <= Rational128::ZERO
+            || positive_energy != self.summary.energy.checked_neg()?
+        {
+            return Err(GramWitnessError::WitnessMismatch);
+        }
+        Ok(Margin {
+            squared_norm: norm,
+            magnitude: self.magnitude()?,
+            inertia: BlockInertia {
+                positive: 1,
+                negative: 1,
+                zero: self
+                    .direction
+                    .len()
+                    .checked_sub(2)
+                    .ok_or(GramWitnessError::MissingStrictWitness)?,
+            },
+        })
     }
 
     /// Write `bx − gy` and return the strict margin and isolated-block inertia.
@@ -332,27 +402,78 @@ impl CheckedWitness<'_> {
             .get_mut(..n)
             .ok_or(GramWitnessError::InsufficientScratch)?;
         self.require_strict()?;
-        let zero = n
-            .checked_sub(2)
-            .ok_or(GramWitnessError::MissingStrictWitness)?;
         let gram = self.summary.gram;
-        let margin = Margin {
-            squared_norm: gram.aa.checked_mul(self.summary.determinant)?,
-            magnitude: self.magnitude()?,
-            inertia: BlockInertia {
-                positive: 1,
-                negative: 1,
-                zero,
-            },
-        };
         for ((entry, &xi), &yi) in scratch.iter_mut().zip(self.block.x).zip(self.block.y) {
             *entry = gram
                 .bb
                 .checked_mul(xi)?
                 .checked_sub(gram.ab.checked_mul(yi)?)?;
         }
+        let margin = self.checked_margin(scratch)?;
         out.copy_from_slice(scratch);
         Ok(margin)
+    }
+
+    /// Check a supplied positive companion, the actual transverse norm, and
+    /// the companion's strict positive energy before returning the margin.
+    ///
+    /// ```
+    /// use riemann_encabulator::{gram_witness::SignedBlock, wide::Rational128 as Q};
+    ///
+    /// let x = [1, 0].map(Q::from_i128);
+    /// let y = [1, 2].map(Q::from_i128);
+    /// let block = SignedBlock::new(&x, &y, Q::ONE)?;
+    /// let mut negative = [Q::ZERO; 2];
+    /// let claim = block.witness_into(&mut negative)?;
+    /// let checked = block.check_witness(claim, &negative)?;
+    /// let mut positive = [Q::ZERO; 2];
+    /// let margin = checked.positive_into(&mut positive, &mut [Q::ZERO; 2])?;
+    /// assert_eq!(checked.check_positive(&positive)?, margin);
+    /// assert_eq!(margin.magnitude, Q::from_i128(4));
+    /// # Ok::<(), riemann_encabulator::gram_witness::GramWitnessError>(())
+    /// ```
+    pub fn check_positive(&self, positive: &[Rational128]) -> Result<Margin, GramWitnessError> {
+        if positive.len() != self.direction.len() {
+            return Err(GramWitnessError::DimensionMismatch);
+        }
+        self.require_strict()?;
+        let gram = self.summary.gram;
+        for ((&value, &x), &y) in positive.iter().zip(self.block.x).zip(self.block.y) {
+            if value
+                != gram
+                    .bb
+                    .checked_mul(x)?
+                    .checked_sub(gram.ab.checked_mul(y)?)?
+            {
+                return Err(GramWitnessError::WitnessMismatch);
+            }
+        }
+        self.checked_margin(positive)
+    }
+
+    fn check_matrix(
+        &self,
+        matrix: Rational128Matrix<'_>,
+        asymmetry: GramWitnessError,
+    ) -> Result<(), GramWitnessError> {
+        let n = self.direction.len();
+        if matrix.rows() != n || matrix.cols() != n {
+            return Err(GramWitnessError::DimensionMismatch);
+        }
+        if !matrix.is_symmetric() {
+            return Err(asymmetry);
+        }
+        Ok(())
+    }
+
+    /// Evaluate the checked canonical direction against a supplied full,
+    /// symmetric target. The returned sign concerns this target's own entries.
+    pub fn full_target_energy(
+        &self,
+        matrix: Rational128Matrix<'_>,
+    ) -> Result<Rational128, GramWitnessError> {
+        self.check_matrix(matrix, WideError::InvalidDomain.into())?;
+        Ok(matrix.quadratic(self.direction)?)
     }
 
     /// Return the exact background and target energies along the verified direction.
@@ -364,13 +485,7 @@ impl CheckedWitness<'_> {
         &self,
         matrix: Rational128Matrix<'_>,
     ) -> Result<(Rational128, Rational128), GramWitnessError> {
-        let n = self.direction.len();
-        if matrix.rows() != n || matrix.cols() != n {
-            return Err(GramWitnessError::DimensionMismatch);
-        }
-        if !matrix.is_symmetric() {
-            return Err(GramWitnessError::AsymmetricBackground);
-        }
+        self.check_matrix(matrix, GramWitnessError::AsymmetricBackground)?;
         self.require_strict()?;
         let background = matrix.quadratic(self.direction)?;
         Ok((background, self.summary.energy.checked_add(background)?))

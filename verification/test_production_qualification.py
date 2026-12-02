@@ -81,8 +81,9 @@ impl Number {
                          {"function|" + prefix + "same_module_only"})
 
     def test_inline_enum_fields_use_the_selected_variant(self):
-        source = b"""pub enum Shape {
+        source = b"""pub enum Shape<'a> {
     Point { row: usize, column: usize },
+    Vector { entries: &'a [Rational128] },
 }
 """
         prefix = "riemann_encabulator::grid::Shape"
@@ -91,6 +92,8 @@ impl Number {
             "variant|" + prefix + "::Point",
             "field|" + prefix + "::Point::row",
             "field|" + prefix + "::Point::column",
+            "variant|" + prefix + "::Vector",
+            "field|" + prefix + "::Vector::entries",
         })
 
     def test_reviewed_nominal_types_only(self):

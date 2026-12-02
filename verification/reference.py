@@ -134,3 +134,49 @@ run_x03_reference()
 from x17_reference import run as run_x17_reference
 
 run_x17_reference()
+
+from s03_reference import run as run_s03_reference
+
+run_s03_reference(root)
+
+from x02_reference import run as run_x02_reference
+from x05_reference import run as run_x05_reference
+
+run_x02_reference()
+run_x05_reference(root)
+
+from x09_reference import run as run_x09_reference
+
+run_x09_reference(root)
+
+from x06_reference import run as run_x06_reference
+
+run_x06_reference()
+
+from s04_reference import run as run_s04_reference
+from x14_reference import run as run_x14_reference
+
+run_s04_reference()
+run_x14_reference()
+
+from s07_reference import run as run_s07_reference
+
+run_s07_reference(root)
+
+from s01_reference import run as run_s01_reference
+
+run_s01_reference(root)
+
+from x07_reference import run as run_x07_reference
+
+run_x07_reference()
+
+from s02_reference import run as run_s02_reference
+from s09_reference import run as run_s09_reference
+
+run_s02_reference()
+run_s09_reference()
+
+from s08_reference import run as run_s08_reference
+
+run_s08_reference(root)

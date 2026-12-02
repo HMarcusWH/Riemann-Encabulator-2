@@ -227,3 +227,57 @@ fn weighted(value: Rational128, index: usize) -> Result<Rational128, WideError> 
     let next = index.checked_add(Rational128::ONE)?;
     value.checked_div(index)?.checked_div(next)
 }
+
+/// The exact right-continuous fractional part, including negative values.
+pub fn frac(x: Rational128) -> Result<Rational128, WideError> {
+    Rational128::new(x.numerator().rem_euclid(x.denominator()), x.denominator())
+}
+
+/// First three Bernoulli polynomials evaluated on the right-continuous
+/// fractional coordinate. `b1` jumps at each integer.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Bernoulli {
+    pub b1: Rational128,
+    pub b2: Rational128,
+    pub b3: Rational128,
+}
+
+/// Evaluate the periodic first, second, and third Bernoulli polynomials.
+pub fn bernoulli(x: Rational128) -> Result<Bernoulli, WideError> {
+    let u = frac(x)?;
+    let half = Rational128::new(1, 2)?;
+    let b1 = u.checked_sub(half)?;
+    let seam = u.checked_mul(u.checked_sub(Rational128::ONE)?)?;
+    let b2 = seam.checked_add(Rational128::new(1, 6)?)?;
+    let b3 = seam.checked_mul(b1)?;
+    Ok(Bernoulli { b1, b2, b3 })
+}
+
+/// Scaled floor and completion values in the exact rational convention.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ScaledFejer {
+    pub integer: i128,
+    pub fraction: Rational128,
+    pub floor: Rational128,
+    pub completion: Rational128,
+}
+
+/// Evaluate `u(1-u)` and `floor(x)(1-u)` for `x >= 1`.
+/// At an integer the fraction is zero and the completion jumps to `x`.
+/// Physical scaling by `x^(-3/2)` is a separate numerical operation.
+pub fn scaled_fejer(x: Rational128) -> Result<ScaledFejer, WideError> {
+    if x < Rational128::ONE {
+        return Err(WideError::InvalidDomain);
+    }
+    let integer = x.numerator().div_euclid(x.denominator());
+    let fraction = frac(x)?;
+    let complement = Rational128::ONE.checked_sub(fraction)?;
+    let floor = fraction.checked_mul(complement)?;
+    let completion = Rational128::from_i128(integer).checked_mul(complement)?;
+    Ok(ScaledFejer {
+        integer,
+        fraction,
+        floor,
+        completion,
+    })
+}

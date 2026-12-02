@@ -3,7 +3,7 @@
 - Pre-release only; no stable public API or released crate.
 - Bounded exact integer and rational arithmetic, not arbitrary-precision, arbitrary real or complex arithmetic.
 - Exact rational intervals only; no floating-point rounding, interval matrix certificate, discretization, continuous-integral or sampled-data guarantees.
-- No automated factor generation, general eigensolver, analytic-germ evaluation or singular operator solver.
+- Finite matrix factors, singular linear responses and certified eigenvalue brackets use bounded exact data. General eigensolvers and analytic-germ evaluation are outside this scope.
 - No generalization of source-specific number-theory theorems is asserted.
 - A theorem about exact mathematical objects does not automatically verify a Rust implementation.
 - No performance, hardware or application-specific certification claims.
@@ -18,11 +18,21 @@ The rational certificate API checks strict positive definiteness of the represen
 
 ## Ordinary polynomial boundary
 
-The polynomial API operates on supplied exact finite ascending-degree rational coefficients, not unknown analytic functions. Distinct rational nodes imply existence and uniqueness of the abstract degree-bounded interpolant, but bounded intermediate arithmetic can still fail. The constraint checker verifies a supplied polynomial; it does not solve general constraints or minimize an objective. The induced coordinate metric is the squared Euclidean norm of the monomial coefficient image, not a continuous function norm, and dependent columns can have a nonzero null direction. No projection, analytic convergence, Fourier-carrier approximation, sampled-data error or orthogonality claim is admitted. See [polynomial contracts](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/soundness/polynomial.md).
+Polynomial operations take exact ascending finite coefficients. Ordinary
+and repeated-node interpolation produce degree-bounded rational polynomials.
+The centered moment projection acts on its supplied finite coefficient window.
+The coefficient metric measures a monomial coordinate image. Physical
+metrics and rational-cell integration each have their own guides and exact
+premises. [Moments and jets](guide/09-moments-and-jets.md) · [Rational cells](guide/14-piecewise-energy-and-laplace.md)
 
 ## Abstract block-matrix boundary
 
-The block and Schur API verifies supplied ordinary finite matrix identities, not the existence or uniqueness of an unsupplied solution. A successful equality does not establish invertibility, orthogonality, positive definiteness, or a canonical response. Failed input premises or unrepresentable intermediates are errors. There is no singular operator solver, inverse, application-specific operator, analytic theorem transfer, or continuous approximation guarantee. See [block-matrix contracts](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/soundness/block_schur.md).
+The inherited block checks verify the specific supplied finite equality.
+The successor profiles construct exact rank, range and kernel witnesses,
+and separately verify a canonical response for a symmetric singular matrix.
+Positive definiteness, invertibility and complete eigenvalue information
+require their own checks. Arithmetic and resource errors carry no mathematical
+verdict. [Linear systems](guide/10-linear-systems.md) · [Canonical Schur operations](guide/11-canonical-schur.md)
 
 ## Finite tree boundary
 

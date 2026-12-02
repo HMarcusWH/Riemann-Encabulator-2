@@ -318,9 +318,16 @@ pub fn nullspace_basis_into(
     system: &LinearSystem<'_>,
     out: &mut [Rational128],
 ) -> Result<(), SolveError> {
-    let n = system.matrix.cols();
-    let r = system.rank();
-    let free = n - r;
+    nullspace_from_rank_into(system.matrix.cols(), system.rank, out)
+}
+
+// The caller must pass the complete rank certificate verified for these columns.
+pub(crate) fn nullspace_from_rank_into(
+    n: usize,
+    rank: RankCertificate<'_>,
+    out: &mut [Rational128],
+) -> Result<(), SolveError> {
+    let free = n - rank.rank();
     if out.len() != product(n, free)? {
         return Err(SolveError::DimensionMismatch);
     }
@@ -328,12 +335,12 @@ pub fn nullspace_basis_into(
         return Ok(());
     }
     out.fill(Q::ZERO);
-    let pivot = system.rank.column_indices;
+    let pivot = rank.column_indices;
     for (position, column) in (0..n).filter(|col| !pivot.contains(col)).enumerate() {
         out[column * free + position] = Q::ONE;
         for (i, &dependent) in pivot.iter().enumerate() {
             out[dependent * free + position] =
-                system.rank.coefficients[i * free + position].checked_neg()?;
+                rank.coefficients[i * free + position].checked_neg()?;
         }
     }
     Ok(())

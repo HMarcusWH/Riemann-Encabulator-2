@@ -193,4 +193,51 @@ Matching that expectation admits the scope to the qualification runner.
 Independent reproduction, the hosted workflow evidence and release
 authorization have their own acceptance gates.
 
+## Independent review inputs and local report replay
+
+Before a production selection exists, `production_review.py inventory`
+lists added and missing predecessor declarations and every changed source
+blob from exact Git objects. This helps authors complete the fragments. The
+census does not supply contract ownership or expected compiler types.
+
+From a clean trusted verifier checkout, `production_review.py inspect`
+creates a review-input file outside both checkouts. It reads the exact
+candidate commit and tree, reports the proposed membership and digests, and
+checks external source paths and blobs against their pinned Git objects when
+you provide local research checkouts. Missing research checkouts are recorded
+as unresolved source inputs. A pinned source blob still requires human review
+of its declaration, hypotheses, applicability and licensing.
+
+```sh
+review=/trusted/path/verification/production_review.py
+python3 -B -I "$review" inspect --repo "$repo" --candidate-commit "$candidate" \
+  --base-commit "$base" --trusted-commit "$trusted" --output "$review_inputs" \
+  --source-repo "HMarcusWH/zeta-23-lean=$research_checkout"
+```
+
+The review input contains the proposed `expected` object and trusted scope
+validator digests. The reviewer supplies the approval and communicates its
+authenticated SHA-256 through the independent review channel after review.
+
+After running `production_qualification.py` on each supported host, supply
+the three exact external reports and their independently obtained file
+digests. The reconciler replays the original-coordinate Rust case ownership,
+both Python modes, all staged recipes, the package member inventory and raw
+Rustdoc. The legacy Rustdoc verifier keeps its 4 MiB limit. The bounded
+production mode admits up to 8 MiB after the expanded source produced a
+5.6 MB schema-42 file on the same inspection compiler.
+
+```sh
+python3 -B -I "$review" reconcile-local --repo "$repo" --candidate-commit "$candidate" \
+  --base-commit "$base" --trusted-commit "$trusted" --output "$review_result" \
+  --approval-file "$external_approval" --approval-sha256 "$authenticated_approval_digest" \
+  --receipt "linux=$linux_sha256=$linux_report" \
+  --receipt "macos=$macos_sha256=$macos_report" \
+  --receipt "windows=$windows_sha256=$windows_report"
+```
+
+The reconciled file records local technical agreement. GitHub run, attempt,
+job and artifact authenticity and the independent release decision still
+need their own exact records.
+
 [legacy-run]: https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46586608279

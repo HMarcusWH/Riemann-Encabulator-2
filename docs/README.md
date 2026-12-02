@@ -21,6 +21,15 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 | [Divisor defects](guide/divisor-defects.md) | Defect energy and exact squarefree omission certificates |
 | [Product kernels](guide/product-kernel.md) | Signed alias terms, rank-one correction and corner compensation |
 | [13. Weighted finite forms](guide/13-weighted-finite-forms.md) | Laguerre moments, finite Jordan mass and real signed Pick forms |
+| [Laurent prefixes](guide/laurent-prefixes.md) | Signed exponents, unknown tails, inversion and affine correction |
+| [Symbolic prime weights](guide/symbolic-prime-weights.md) | Exact Dirichlet inversion and finite prime-log expressions |
+| [14. Piecewise energy and Laplace](guide/14-piecewise-energy-and-laplace.md) | Cell integrals, Laplace determinants, and guarded powers |
+| [Higher poles](guide/higher-poles.md) | Exact real pole jets and checked squared-radius isolation |
+| [15. Residual iteration](guide/15-residual-iteration.md) | Metric adjoints, checked finite descent and obstruction floors |
+| [Population ledger](guide/population-ledger.md) | Complete fingerprint bins, verified removal and survivor budgets |
+| [16. Constructive certificates](guide/16-construct-and-check.md) | Gram witnesses, codimension-one completion and ordinary cubic Schur response |
+| [Algebra certificates](guide/algebra-certificates.md) | Signed selection, exact inertia and physical metric adjoints |
+| [Krylov spans](guide/krylov-starts.md) | Exact cyclicity and explicit starting power |
 
 ## Look up a detail
 

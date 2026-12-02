@@ -1,0 +1,5 @@
+'S06.level_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S06.level_coefficient_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S06.parity_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S06.centered_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S06.sharp_radius_le_outer' depends on axioms: [propext, Classical.choice, Quot.sound]

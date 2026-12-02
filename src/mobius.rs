@@ -80,6 +80,19 @@ pub fn hyperbola_terms(
         u = add_signed(u, weight, sign)?;
     }
     let mut t = Rational128::ZERO;
+    visit_hyperbola_triples(table, |index, sign| -> Result<(), WideError> {
+        t = add_signed(t, weights[index], sign)?;
+        Ok(())
+    })?;
+    Ok(HyperbolaTerms { cutoff, u, e, t })
+}
+
+pub(crate) fn visit_hyperbola_triples<E>(
+    table: &[i8],
+    mut add: impl FnMut(usize, i8) -> Result<(), E>,
+) -> Result<(), E> {
+    let limit = table.len();
+    let cutoff = limit.isqrt();
     for a in 1..=cutoff {
         let left = table[a - 1];
         if left == 0 {
@@ -93,11 +106,11 @@ pub fn hyperbola_terms(
             }
             let pair = a * b;
             for n in (pair..=limit).step_by(pair) {
-                t = add_signed(t, weights[n - 1], sign)?;
+                add(n - 1, sign)?;
             }
         }
     }
-    Ok(HyperbolaTerms { cutoff, u, e, t })
+    Ok(())
 }
 
 pub(crate) fn add_signed(

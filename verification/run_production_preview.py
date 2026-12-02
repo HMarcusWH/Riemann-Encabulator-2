@@ -11,7 +11,7 @@ import check_docs as docs
 import check_policy as policy
 from generate_scope import parse
 import qualification_support as qualification
-from reconcile_evidence import MARKER, TEST, parse_reference
+from reconcile_evidence import MARKER, TEST, expected_plan, parse_reference, parse_rust
 import run_consumer as consumer_checks
 
 
@@ -52,21 +52,39 @@ def markers(output, kind):
     return result
 
 
-def inherited_cases(env):
-    raw = run(["git", "show", FLOOR + ":verification/module_contracts.json"], ROOT, env)
-    contracts = parse(raw.encode(), "inherited contract registry")["contracts"]
-    cases = {case["id"] for contract in contracts if contract["state"] == "implemented"
-             for case in contract["reference_cases"]}
-    policy.require(len(cases) == 279, "inherited fixture floor changed")
-    return cases
+def inherited_plan(env):
+    def frozen(path):
+        raw = run(["git", "show", FLOOR + ":verification/" + path], ROOT, env)
+        return parse(raw.encode(), "inherited " + path)
+
+    contracts = [c for c in frozen("module_contracts.json")["contracts"]
+                 if c["state"] == "implemented"]
+    controls = frozen("counterexamples.json")["controls"]
+    cases, control_map, targets = expected_plan(contracts, controls)
+    policy.require(len(contracts) == 63 and len(cases) == 279 and len(control_map) == 65,
+                   "inherited contract, fixture, or counterexample floor changed")
+    return cases, control_map, targets
 
 
-def reference(env):
+def inherited_controls(root, env, profile, plan):
+    _, controls, targets = plan
+    options = ["--release"] if profile == "release" else []
+    passed = set()
+    for path in sorted({path for path, _ in controls.values()}):
+        output = run(["cargo", "+1.85.1", "test", "--offline", "--locked", *options,
+                      "--test", Path(path).stem, "--", "--nocapture", "--test-threads=1"], root, env)
+        names = parse_rust(output, targets[path])
+        passed.update((path, name) for name in names)
+    policy.require(set(controls.values()) <= passed, "missing inherited control result")
+    return sorted(controls)
+
+
+def reference(env, inherited_cases):
     plain = run([sys.executable, "-B", "verification/reference.py"], ROOT, env)
     optimized = run([sys.executable, "-B", "-O", "verification/reference.py"], ROOT, env)
     policy.require(plain == optimized, "normal and optimized Python outputs differ")
     keys = markers(plain, "REFERENCE_CASE")
-    policy.require(inherited_cases(env) <= keys.keys(), "missing inherited Python fixture")
+    policy.require(inherited_cases.keys() <= keys.keys(), "missing inherited Python fixture")
     policy.require(parse_reference(plain, keys) == keys.keys(), "incomplete Python fixture replay")
     return keys
 
@@ -88,7 +106,8 @@ def main():
         p for p in paths if p.startswith(("src/", "tests/", "examples/", "docs/guide/"))
     }
     policy.source_policy(ROOT, version, expected_paths=package_paths, env=env)
-    expected = reference(env)
+    plan = inherited_plan(env)
+    expected = reference(env, plan[0])
     host = HOSTS[sys.platform]
     toolchain = run(["rustc", "+1.85.1", "-vV"], ROOT, env)
     commit, tree = run(["git", "rev-parse", "HEAD", "HEAD^{tree}"], ROOT, env).splitlines()
@@ -125,6 +144,8 @@ def main():
                 "profile": profile,
                 "candidate_test_sha256": rust(ROOT, candidate_env, profile, expected),
                 "external_test_sha256": rust(app, consumer_env, profile, expected),
+                "candidate_inherited_controls": inherited_controls(ROOT, candidate_env, profile, plan),
+                "external_inherited_controls": inherited_controls(app, consumer_env, profile, plan),
                 "recipes": docs.run_recipes(library, app, consumer_env, profile, recipe_loader=recipes),
             })
         report["privacy"] = consumer_checks.privacy_controls(app, consumer_env)

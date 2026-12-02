@@ -34,6 +34,21 @@ Every recipe below links to one canonical complete Rust program and its expected
 | [Coalesce finite signed atoms](guide/13-weighted-finite-forms.md#coalesce-finite-signed-atoms) | `finite-jordan-mass` |
 | [Build a signed Pick form](guide/13-weighted-finite-forms.md#build-a-signed-pick-form) | `real-signed-pick` |
 | [Check a periodic Abel-tail bound](guide/periodic-abel-tail.md#compute-the-rational-four-column-upper-bound) | `periodic-abel-tail` |
+| [Multiply a Laurent prefix](guide/laurent-prefixes.md#multiply-a-prefix-by-a-negative-power) | `truncated-laurent-product` |
+| [Compute symbolic prime weights](guide/symbolic-prime-weights.md#compute-the-finite-inverse-and-materialize-an-exact-prime-log-form) | `symbolic-prime-weights` |
+| [Integrate a rational cell product](guide/14-piecewise-energy-and-laplace.md#integrate-two-polynomials-on-rational-cells) | `rational-cell-product` |
+| [Build a grouped Laplace Gram](guide/14-piecewise-energy-and-laplace.md#build-a-confluent-laplace-gram) | `grouped-laplace-gram` |
+| [Check a weighted moment inequality](guide/14-piecewise-energy-and-laplace.md#compare-an-exact-weighted-power-moment) | `weighted-jensen` |
+| [Evaluate a higher pole and verify isolation](guide/higher-poles.md#compute-a-normalized-jet-and-verify-a-capped-disk) | `higher-pole-jet-and-isolation` |
+| [Take an adaptive residual step](guide/15-residual-iteration.md#take-an-exact-adaptive-residual-step) | `metric-residual-step` |
+| [Verify a complete population and removal ledger](guide/population-ledger.md#verify-a-removal-pair-and-preserve-the-missing-fingerprint-bins) | `finite-population-ledger` |
+| [Construct a signed Gram witness](guide/16-construct-and-check.md#construct-a-signed-gram-witness) | `construct-gram-witness` |
+| [Recover a codimension-one completion](guide/16-construct-and-check.md#recover-a-codimension-one-completion) | `construct-completion` |
+| [Verify an ordinary cubic Schur coefficient](guide/16-construct-and-check.md#verify-the-ordinary-cubic-schur-coefficient) | `ordinary-schur-cubic` |
+| [Compare signed selector and survivor energy](guide/algebra-certificates.md#compare-selected-energy-and-transfer) | `signed-selector-and-transfer` |
+| [Verify exact symmetric inertia](guide/algebra-certificates.md#verify-inertia-with-an-exact-factor) | `exact-inertia-with-zero-block` |
+| [Build a physical metric adjoint](guide/algebra-certificates.md#build-physical-metrics-and-an-adjoint) | `physical-metric-adjoint` |
+| [Check the complete Krylov span](guide/krylov-starts.md#compare-an-initial-vector-and-its-image) | `krylov-start-ranks` |
 
 For deeper mathematical assumptions and source correspondence, see [API](API.md) and [Mathematical foundations](MATHEMATICAL_FOUNDATIONS.md). For caller buffers and numerical failures, start with [errors and resources](guide/08-errors-and-resources.md).
 

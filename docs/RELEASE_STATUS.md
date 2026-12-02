@@ -2,8 +2,7 @@
 
 The finite core preview is version `2.0.0-alpha.1`. The first hosted
 preview commit is `4b7ee779ef69e93f182330b00c7c5839cfacf8a2`, tree
-`63a250aee060c6bc02e8689c32d7e04d40292da0`. The tables track the
-remaining scope of build specification v1.8. The historical 1.x baseline
+`63a250aee060c6bc02e8689c32d7e04d40292da0`. The tables track implementation and admission for the finite scope of build specification v1.8. The historical 1.x baseline
 and its receipts have their own [qualification epoch](../verification/epochs/README.md).
 
 ## Mathematical and engineering scope
@@ -37,38 +36,38 @@ cannot deliver the same operation.
 
 | Card | Completion required |
 |---|---|
-| X01 | Extend the P17 witness foundation with the robust signed-margin and equal-diagonal two-translate contracts, source comparison and exact checks. |
-| X02 | Build general moment filtration, centered embedding and cubic charts on the accepted P22a bases. |
+| X01 | Implemented robust witnesses and real equal-diagonal blocks with independent shipped checks and an exact Lean source replay. Complete admission. |
+| X02 | Implemented general finite moment filtration, centered embedding and explicit cubic charts. Complete native source and admission review. |
 | X03 | Scaled ordinary moment-jet coefficients and finite Riesz and seam ledgers have code and exact fixtures. Complete admission. |
 | X04 | Monic Laguerre, exact factorial moments and rational shifted monic norm factors have code, exact fixtures and a recipe. Complete admission. |
-| X05 | Add truncated Laurent operations and the affine correction ledger. |
-| X06 | Add metric projection, exact least squares and Gram innovation after P20b, P21a/P21b and P22a. |
-| X07 | Add the primal, dual and three-channel transport residual budgets and certificate checks. |
-| X08 | Add minimum-norm recovery, verified amplification and complete blind-kernel certificates. |
-| X09 | Add grouped confluent Laplace/Cauchy Gram and dual innovation checks. |
-| X10 | Add ground, first-birth and shifted inertia brackets on the accepted Schur and physical-metric primitives. |
-| X11 | Add rank-one spectral transport with whole eigenspace and tie handling. |
-| X12 | The regular shift and exact characteristic-polynomial baseline is implemented. Complete sparse formal frequencies and admission. |
-| X13 | Add stationary second response, compressed first jets and finite contact checks. |
-| X14 | Add filtered half-aperture forms, Cauchy–Binet checks and finite Poincaré bounds. |
+| X05 | Implemented signed-precision Laurent operations and paired affine correction with exact fixtures and a recipe. Complete admission. |
+| X06 | Implemented verified metric projection, exact least squares and complete Gram innovation. Complete admission. |
+| X07 | Implemented exact primal, dual and three-channel residual certificate checks. Complete admission. |
+| X08 | Implemented verified minimum-norm recovery, amplification and complete blind kernels. Complete admission. |
+| X09 | Implemented grouped real Laplace Gram and determinant and checked complete bordered target innovation. Complete admission. |
+| X10 | Implemented ground, first-birth and shifted inertia brackets on the actual Schur and physical-metric primitives. Complete admission. |
+| X11 | Implemented finite rank-one spectral transport, verified whole eigenspaces and tie-safe determinant identities. Complete admission. |
+| X12 | Implemented exact regular shifts, characteristic-polynomial certificates and checked sparse formal frequencies. Complete admission. |
+| X13 | Implemented verified stationary curvature and compressed first jets with finite contact checks. Complete admission. |
+| X14 | Implemented filtered exact half-aperture forms, structured signed minors and finite Poincaré checks. Complete native source and admission review. |
 | X15 | The real finite Stieltjes, resolvent and signed Pick implementation checks complete sampled entries and exact signed inertia. Complete admission. |
 | X16 | The bounded implementation `1bbd471c888a934ca9e8d1d82dfbe021ad24baad` supplies finite Möbius divisor defects and squarefree omission checks, with an independent fixture generator. Qualify its exact selected contract, API, cases, controls and recipe. |
 | X17 | Periodic fractional-part arithmetic with exact Abel-tail certificates has code, exact fixtures and a recipe. Complete admission. |
 | X18 | The finite rank-one, alias, diagonal and compensated corner decomposition has code, exact fixtures and a recipe. Complete admission. |
 | X19 | Canonical signed atoms and Jordan tables with weighted variation have code, exact fixtures and a recipe. Complete admission. |
-| X20 | Add finite integer-power, concentration and matched horizon/index energy budgets. |
+| X20 | Implemented guarded exact moments, selected-part Young, disk and same-horizon comparison, and bipolar survivor budgets. The S02 operator specialization has its own composition. |
 
 | Card | Completion required |
 |---|---|
-| S01 | Add metric-aware residual iteration with a verified selected trace or obstruction. |
-| S02 | Add signed exchange and whole-operator concentration, tied to the accepted X20 bounds. |
-| S03 | Add exact rational cells, tents, integrals and periodic Bernoulli algebra. |
-| S04 | Add a general finite Dirichlet inverse and symbolic prime-power weights on P23c and X16. |
-| S05 | Add norm-first, power and terminal budgets with common parameters and exact comparisons. |
-| S06 | Add one-level certification, the opposite floor and the sharp shifted Gram radius. |
-| S07 | Add the real and supplied-rational higher-order pole coefficient and isolation contracts. |
-| S08 | Add complete real Krylov span and cyclicity checks. |
-| S09 | Extend the survivor transfer implementation with the complete finite fingerprint and removal ledger. |
+| S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
+| S02 | Implemented actual metric exchange, whole-operator concentration, and complete matched old/late ledgers. Complete native source and admission review. |
+| S03 | Implemented exact rational cells, tents, integrals and periodic Bernoulli algebra. The whole weighted Gram uses a sufficient Bernstein certificate for its weight. Complete admission. |
+| S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
+| S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
+| S06 | Implemented one-level certification, the whole opposite floor, checked parity transport and the sharp shifted Gram radius. Complete admission. |
+| S07 | Implemented real higher-pole coefficients and supplied rational-coordinate isolation with checked cap and margins. Complete admission. |
+| S08 | Implemented complete real Krylov spans with explicit starts and exact Gram and closure checks. Complete admission. |
+| S09 | Implemented the complete supplied population, fingerprint and removal ledger with the bipolar shared budget and exact fixtures. Complete admission. |
 
 ## Optional scope
 
@@ -94,7 +93,16 @@ passed all three host jobs. The three downloaded report archives matched their
 provider digests and recorded the same 894 exact case IDs, 24 recipes per
 debug/release profile, and identical staged Cargo archive SHA-256
 `1ef6ffee6745bfbcf609a10afb7b1b0e3e568fdf665de8df5db9f3a8962a09b9`.
-These observations apply to the first preview commit above. Scope admission requires
+These observations apply to the first preview commit above.
+
+The [second hosted preview run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46984434798)
+checked commit `b2986f1b8ef89ad9daf234851df1b8dc07487221`, tree
+`f13e488dd52ad5945bcabfafd00762e1fe8b4cff`. Its three downloaded reports
+matched provider digests and each recorded 1,094 exact cases and 30 recipes
+per Rust profile, with identical staged package SHA-256
+`a746aa469f4d6579549d449166a4adcfdfe0a9ea452b6c68f2bf87bdd007feaf`.
+
+Scope admission requires
 an expectation controlled by the owner or an independent reviewer and bound
 to the exact candidate tree and validator. Independent review then records
 the disposition of the mathematical arguments, implementation, portability,
@@ -108,3 +116,5 @@ decision are open for the preview. See the [production epoch procedure](../verif
 | H32-class exact determinant | The checked native i128 result cannot contain the reduced 1,966-bit denominator. Explicit fixed 2,048-bit caller scratch covers the measured case. Native widths remain the ordinary determinant path. |
 | Complete dense Sylvester separation certificate | Matrix-free application uses one output grid. The bounded proof path materializes a square operator of order `n_left*n_right` with an explicit caller cap. A separately reviewed cheaper deterministic structured certificate is still pending. |
 | Exact characteristic-polynomial coefficient proof | The baseline independently evaluates enough exact determinants to bind every coefficient. Sampling uses caller-bounded degree and checked workspace. Modular or structured speedups require their own equivalence evidence. |
+
+| Signed Cauchy–Binet expansion | Subset verification is explicitly capped. The ordinary dense Gram path provides the independent determinant. The complete submitted minor comparison visits every selected subset. |

@@ -24,6 +24,7 @@ TRAITS = {
 }
 SUPPORTED_FORMAT = 42
 MAX_RUSTDOC_BYTES = 4 * 1024 * 1024
+MAX_PRODUCTION_RUSTDOC_BYTES = 8 * 1024 * 1024
 LOCAL_PATHS = {
     PREFIX + "::" + module + "::" + name: name
     for module, name in (
@@ -366,8 +367,9 @@ def audit(doc, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
             "scope": "Nominal signature shapes and actual exports; lifetime metadata retained, external typed probes complement this inspection."}
 
 
-def parse_rustdoc(raw):
-    require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_RUSTDOC_BYTES, "invalid or oversized Rustdoc JSON")
+def parse_rustdoc(raw, *, production=False):
+    limit = MAX_PRODUCTION_RUSTDOC_BYTES if production else MAX_RUSTDOC_BYTES
+    require(isinstance(raw, bytes) and 0 < len(raw) <= limit, "invalid or oversized Rustdoc JSON")
     doc = bundle.parse(raw)
     require(isinstance(doc, dict), "invalid Rustdoc root")
     print(f"RUSTDOC_SCHEMA_OBSERVED: format_version={doc.get('format_version')!r}; includes_private={doc.get('includes_private')!r}; sha256={q.sha256(raw)}")
@@ -375,7 +377,8 @@ def parse_rustdoc(raw):
 
 
 def build_evidence(raw, inventory, spec, identity, *, nominal_paths=LOCAL_PATHS, production=False):
-    result = audit(parse_rustdoc(raw), inventory, spec, nominal_paths=nominal_paths, production=production)
+    result = audit(parse_rustdoc(raw, production=production), inventory, spec,
+                   nominal_paths=nominal_paths, production=production)
     result.update(identity, rustdoc_sha256=q.sha256(raw), rustdoc_json=raw.decode("utf-8"))
     validate_evidence_identity(result, spec)
     return result
@@ -387,7 +390,8 @@ def verify_raw_evidence(record, inventory, spec, *, nominal_paths=LOCAL_PATHS, p
     raw = record.get("rustdoc_json")
     require(isinstance(raw, str), "missing raw Rustdoc evidence")
     raw = raw.encode("utf-8")
-    require(0 < len(raw) <= MAX_RUSTDOC_BYTES and q.sha256(raw) == record["rustdoc_sha256"],
+    limit = MAX_PRODUCTION_RUSTDOC_BYTES if production else MAX_RUSTDOC_BYTES
+    require(0 < len(raw) <= limit and q.sha256(raw) == record["rustdoc_sha256"],
             "Rustdoc evidence digest mismatch")
     result = audit(bundle.parse(raw), inventory, spec, nominal_paths=nominal_paths, production=production)
     require(all(record.get(key) == value for key, value in result.items()), "raw Rustdoc and reported API differ")

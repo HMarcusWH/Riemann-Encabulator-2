@@ -6,6 +6,9 @@ use riemann_encabulator::charpoly::{
 use riemann_encabulator::elimination::{determinant_with_workspace, RankWorkspace};
 use riemann_encabulator::inertia::{congruence_workspace_size, CongruenceOutput, PivotBlock};
 use riemann_encabulator::pencil::{check_generalized_pair, GeneralizedPair};
+use riemann_encabulator::sylvester::{
+    check_sylvester_kernel_witness, sylvester_matrix_into, KernelVerdict,
+};
 use riemann_encabulator::wide::{Rational128, Rational128Matrix};
 
 fn integer(value: i128) -> Rational128 {
@@ -187,8 +190,16 @@ fn preserves_actual_metric_polynomial_and_verified_bezout() {
     let h = [integer(2)];
     let ge = [integer(1)];
     let go = [integer(2)];
-    let pe = ShiftedForm::PhysicalMetric(generalized(1, &h, &ge));
-    let po = ShiftedForm::PhysicalMetric(generalized(1, &h, &go));
+    let domain = generalized(1, &h, &ge);
+    let codomain = generalized(1, &h, &go);
+    let mut dense = [integer(0)];
+    let sylvester = sylvester_matrix_into(domain, codomain, 1, &mut dense).unwrap();
+    assert_eq!(
+        determinant_with_workspace(sylvester, &mut [0; 2]),
+        Ok(integer(-2))
+    );
+    let pe = ShiftedForm::PhysicalMetric(domain);
+    let po = ShiftedForm::PhysicalMetric(codomain);
     let mut left = [integer(0); 2];
     let mut right = [integer(0); 2];
     let points = [0, 2].map(integer);
@@ -204,9 +215,16 @@ fn preserves_actual_metric_polynomial_and_verified_bezout() {
     );
 
     let shared = [0, 1, 1, 1].map(integer);
+    let metric = [1, 0, 0, 1].map(integer);
+    let pair = generalized(2, &shared, &metric);
+    let witness = Rational128Matrix::new(2, 2, &metric).unwrap();
+    assert_eq!(
+        check_sylvester_kernel_witness(pair, pair, witness),
+        Ok(KernelVerdict::Verified)
+    );
     let mut output = [integer(0); 3];
     let irrational = characteristic(
-        shift_matrix(2, &shared),
+        ShiftedForm::PhysicalMetric(pair),
         &[-1, 0, 1].map(integer),
         &mut output,
     );

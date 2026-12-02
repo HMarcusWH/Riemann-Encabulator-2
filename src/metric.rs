@@ -372,29 +372,13 @@ pub fn metric_adjoint_into(
     let factors = domain.factors.certificate();
     let work = &mut scratch[..n];
     for column in 0..m {
-        // Forward solve with P^T T^T G_codomain as the right-hand side.
-        for (i, &original) in factors.permutation.iter().enumerate() {
-            let mut value = rhs_entry(operator, codomain.original, original, column)?;
-            for (j, &solved) in work[..i].iter().enumerate() {
-                value = value.checked_sub(factors.lower[i * n + j].checked_mul(solved)?)?;
-            }
-            work[i] = value;
-        }
-        for (value, factor) in work.iter_mut().zip(factors.pivots) {
-            let PivotBlock::Scalar(diagonal) = *factor else {
-                return Err(MetricError::NotPositiveDefinite);
-            };
-            *value = value.checked_div(diagonal)?;
-        }
-        // Undo the transposed factor and the permutation to original coordinates.
-        for i in (0..n).rev() {
-            let mut value = work[i];
-            for (offset, &solved) in work[i + 1..].iter().enumerate() {
-                let j = i + 1 + offset;
-                value = value.checked_sub(factors.lower[j * n + i].checked_mul(solved)?)?;
-            }
-            work[i] = value;
-            out[factors.permutation[i] * m + column] = value;
+        solve_metric_factors(
+            domain,
+            |row| rhs_entry(operator, codomain.original, row, column),
+            work,
+        )?;
+        for (&original, &value) in factors.permutation.iter().zip(work.iter()) {
+            out[original * m + column] = value;
         }
     }
     let adjoint = Rational128Matrix::new(n, m, out)?;
@@ -402,6 +386,84 @@ pub fn metric_adjoint_into(
         return Err(MetricError::AdjointVerification);
     }
     Ok(())
+}
+
+fn solve_metric_factors(
+    metric: PreparedMetric<'_>,
+    rhs: impl Fn(usize) -> Result<Q, WideError>,
+    work: &mut [Q],
+) -> Result<(), MetricError> {
+    let factors = metric.factors.certificate();
+    let n = factors.permutation.len();
+    for (i, &original) in factors.permutation.iter().enumerate() {
+        let mut value = rhs(original)?;
+        for (j, &solved) in work[..i].iter().enumerate() {
+            value = value.checked_sub(factors.lower[i * n + j].checked_mul(solved)?)?;
+        }
+        work[i] = value;
+    }
+    for (value, factor) in work.iter_mut().zip(factors.pivots) {
+        let PivotBlock::Scalar(diagonal) = *factor else {
+            return Err(MetricError::NotPositiveDefinite);
+        };
+        *value = value.checked_div(diagonal)?;
+    }
+    for i in (0..n).rev() {
+        let mut value = work[i];
+        for (offset, &solved) in work[i + 1..].iter().enumerate() {
+            let j = i + 1 + offset;
+            value = value.checked_sub(factors.lower[j * n + i].checked_mul(solved)?)?;
+        }
+        work[i] = value;
+    }
+    Ok(())
+}
+
+pub(crate) fn solve_metric_vector(
+    metric: PreparedMetric<'_>,
+    rhs: &[Q],
+    output: &mut [Q],
+    scratch: &mut [Q],
+) -> Result<bool, MetricError> {
+    let n = metric.original.rows();
+    if rhs.len() != n || output.len() != n || scratch.len() < n {
+        return Err(WideError::DimensionMismatch.into());
+    }
+    let work = &mut scratch[..n];
+    solve_metric_factors(metric, |row| Ok(rhs[row]), work)?;
+    for (&original, &value) in metric
+        .factors
+        .certificate()
+        .permutation
+        .iter()
+        .zip(work.iter())
+    {
+        output[original] = value;
+    }
+    Ok(check_metric_vector(metric, rhs, output)?)
+}
+
+pub(crate) fn check_metric_vector(
+    metric: PreparedMetric<'_>,
+    rhs: &[Q],
+    candidate: &[Q],
+) -> Result<bool, WideError> {
+    let order = metric.original.rows();
+    if rhs.len() != order || candidate.len() != order {
+        return Err(WideError::DimensionMismatch);
+    }
+    for (row, &expected) in rhs.iter().enumerate() {
+        let actual = candidate
+            .iter()
+            .enumerate()
+            .try_fold(Q::ZERO, |sum, (column, &value)| {
+                sum.checked_add(entry(metric.original, row, column).checked_mul(value)?)
+            })?;
+        if actual != expected {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Caller-owned buffers to check a whole-slice physical lower bound.

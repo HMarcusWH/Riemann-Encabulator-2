@@ -33,6 +33,9 @@ ROOT = Path(__file__).resolve().parents[1]
 INHERITED_COMMIT = "f9c3d7afac9c94215509c7768f016b300a28c037"
 INHERITED_TREE = "80ada07cf022557ec0629cdd10e317ea905893cb"
 HOSTS = {"linux": "linux", "win32": "windows", "darwin": "macos"}
+RUST_RELEASES = {"1.85.1": ("4eb161250e340c8f48f66e2b929ef4a5bed7c181", "2025-03-15"),
+                 "1.85.0": ("4d91de4e48198da2e33413efdcd9cd2cc0c46688", "2025-02-17")}
+RUST_TARGETS = {"linux": "unknown-linux-gnu", "windows": "pc-windows-msvc", "macos": "apple-darwin"}
 PROFILES = ("debug", "release")
 PROBE_TESTS = {"exported_signatures", "exported_traits", "exported_fields_and_variants", "non_static_borrows"}
 EXAMPLES = ("rational_arithmetic", "matrix_algebra", "polynomial_interpolation",
@@ -126,6 +129,40 @@ def recorded(argv, root, env):
 
 def cargo(command, args=(), *, toolchain="1.85.1"):
     return ["cargo", "+" + toolchain, command, "--offline", "--locked", *args]
+
+
+def host_command_plan():
+    commands = [cargo("check", ["--lib"]), cargo("doc", ["--no-deps"]), cargo("test", ["--doc"])]
+    commands.extend(cargo("run", ["--example", example, *(["--", "--smoke"] if example == "math_benchmark" else [])])
+                    for example in EXAMPLES)
+    return commands
+
+
+def staged_command_plan():
+    return [cargo(step, [flag]) for step, flag in (("check", "--lib"), ("check", "--all-targets"), ("test", "--doc"))]
+
+
+def portability_command_plan(nightly):
+    return [cargo("test", ["--all-targets"], toolchain="1.85.0"),
+            cargo("check", ["--lib", "--target", "thumbv7em-none-eabi"]),
+            cargo("clippy", ["--all-targets", "--", "-D", "warnings"]),
+            ["cargo", "+1.85.1", "fmt", "--all", "--", "--check"], cargo("tree"),
+            cargo("rustdoc", ["--lib", "--", "-Z", "unstable-options", "--output-format", "json"], toolchain=nightly)]
+
+
+def validate_rustc(version_output, host, release="1.85.1"):
+    commit, date = RUST_RELEASES[release]
+    lines = version_output.splitlines()
+    require(lines and lines[0] == f"rustc {release} ({commit[:9]} {date})", "unexpected stable rustc header")
+    fields = {}
+    for line in lines[1:]:
+        key, sep, value = line.partition(": ")
+        require(sep and key and key not in fields, "invalid or duplicate stable rustc field")
+        fields[key] = value
+    require(all(fields.get(key) == value for key, value in (("commit-hash", commit), ("commit-date", date),
+                ("release", release), ("binary", "rustc"))), "wrong pinned stable rustc identity")
+    require(fields.get("host") in {arch + "-" + RUST_TARGETS[host] for arch in ("x86_64", "aarch64")},
+            "wrong stable rustc host")
 
 
 def recipe_scope(root, package_paths, selected):
@@ -236,24 +273,19 @@ def consumer(root, env, library, work, plan, package_paths, version, inventory, 
 
 def linux_checks(root, env, work, inventory, spec):
     stable = qualification.command(["rustc", "+1.85.0", "-vV"], cwd=root, env=env).stdout
-    require(stable.startswith("rustc 1.85.0 ") and "\nrelease: 1.85.0\n" in stable, "wrong MSRV toolchain")
-    commands = [
-        cargo("test", ["--all-targets"], toolchain="1.85.0"),
-        cargo("check", ["--lib", "--target", "thumbv7em-none-eabi"]),
-        cargo("clippy", ["--all-targets", "--", "-D", "warnings"]),
-        ["cargo", "+1.85.1", "fmt", "--all", "--", "--check"],
-        cargo("tree"),
-    ]
-    steps = [recorded(command, root, env) for command in commands]
+    validate_rustc(stable, "linux", "1.85.0")
+    commands = portability_command_plan(spec["nightly"])
+    steps = [recorded(command, root, env) for command in commands[:-1]]
     original = parse((ROOT / "verification/compiler_api_contract.json").read_bytes(), "trusted compiler spec")
     toolchain_keys = ("nightly", "compiler_commit", "compiler_commit_date", "compiler_release",
                       "compiler_hosts", "rustdoc_format_version")
     require(all(spec[key] == original[key] for key in toolchain_keys), "inspection toolchain differs from trusted schema adapter")
     identity = compiler.inspection_identity(spec, env)
     doc_env = {**env, "CARGO_TARGET_DIR": str(work / "rustdoc-target")}
-    steps.append(recorded(cargo("rustdoc", ["--lib", "--", "-Z", "unstable-options", "--output-format", "json"],
-                               toolchain=spec["nightly"]), root, doc_env))
-    raw = (work / "rustdoc-target/doc/riemann_encabulator.json").read_bytes()
+    steps.append(recorded(commands[-1], root, doc_env))
+    rustdoc = work / "rustdoc-target/doc/riemann_encabulator.json"
+    require(rustdoc.stat().st_size <= compiler.MAX_PRODUCTION_RUSTDOC_BYTES, "oversized production Rustdoc JSON")
+    raw = rustdoc.read_bytes()
     nominal_paths = compiler.approved_nominal_paths(inventory)
     compiled = compiler.build_evidence(raw, inventory, spec, identity, nominal_paths=nominal_paths, production=True)
     compiler.verify_raw_evidence(compiled, inventory, spec, nominal_paths=nominal_paths, production=True)
@@ -271,18 +303,14 @@ def production(root, approved, tracked, work, env, host):
     version = approved["candidate_version"]
     policy.source_policy(root, version, expected_paths=package_paths, env=env)
     rustc = qualification.command(["rustc", "+1.85.1", "-vV"], cwd=root, env=env).stdout
-    evidence.validate_toolchain(rustc, host + "-debug")
+    validate_rustc(rustc, host)
     profiles = rust_profiles(root, env, plan)
-    commands = [cargo("check", ["--lib"]), cargo("doc", ["--no-deps"]), cargo("test", ["--doc"])]
-    commands.extend(cargo("run", ["--example", example, *(["--", "--smoke"] if example == "math_benchmark" else [])])
-                    for example in EXAMPLES)
-    host_steps = [recorded(command, root, env) for command in commands]
+    host_steps = [recorded(command, root, env) for command in host_command_plan()]
     library = work / "library"
     library.mkdir()
     package = policy.stage_package(library, env, root=root, version=version, expected_paths=package_paths,
                                    recipe_loader=recipes)
-    stage_steps = [recorded(cargo(step, [flag]), library, env) for step, flag in
-                   (("check", "--lib"), ("check", "--all-targets"), ("test", "--doc"))]
+    stage_steps = [recorded(command, library, env) for command in staged_command_plan()]
     external = consumer(root, env, library, work, plan, package_paths, version, inventory, recipes,
                         sorted(row["id"] for row in approved["membership"]["contracts"]))
     report = {"rustc": rustc, "profiles": profiles, "host_commands": host_steps,

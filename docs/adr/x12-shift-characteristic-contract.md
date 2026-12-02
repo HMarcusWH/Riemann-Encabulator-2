@@ -50,6 +50,8 @@ The independent oracle expands principal minors for 128 three-by-three
 matrices. Other controls cover repeated roots, nonsymmetric inputs, the
 empty polynomial, stale coefficients and proof points, identity versus
 all-ones shifts, physical metric scaling, and a shared irrational root.
+The physical separation and collision examples are compared with the dense
+Sylvester determinant and original-coordinate kernel checker.
 The mathematical result applies to supplied finite rational data and exact
 samples. The analytic log-cover and prime-phase source arguments have
 separate hypotheses and review. [Research source map](../RESEARCH_EXTRACTION_MAP.md)

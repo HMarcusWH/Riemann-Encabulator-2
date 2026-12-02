@@ -108,7 +108,7 @@ def scan(path, raw, *, production=False):
                     variant = owner + "::" + match[1]
                     add("variant", variant)
                     for field in match[2].split(", "):
-                        name = re.fullmatch(r"(\w+): [A-Za-z_]\w*", field)
+                        name = re.fullmatch(r"(\w+): .+", field)
                         require(name is not None, "unsupported inline enum field: " + path)
                         add("field", variant + "::" + name[1])
                     continue
