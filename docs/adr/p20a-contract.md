@@ -78,3 +78,15 @@ Use independent `Fraction` row reduction for rank and rational determinants, a d
 | Invalid certificates and execution state | Exercise a rank exceeding $\min(m,n)$, duplicate and out-of-range indices, incomplete $Y$, wrong dimensions, recovered minor sign, corrupted exact quotient, and separately exhausted verifier scratch. |
 
 E0 review approves the logical input, successful result, failure and mutation contract, capabilities and capacity assumptions. E1 review independently checks the row-clearing and bordered-minor proof, the implemented pivot order, sign convention, and both directions of the exact rank certificate. Before implementation enters the selected successor scope, bind the reviewed operation IDs, source classification, fixture/control ownership and toolchain evidence to the exact fragment. Production exit also requires independent constructor/checker checks, measured capacity, documentation and integrated technical qualification. [Qualification epochs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md)
+
+## Experimental rank certificate replay
+
+The prototype uses the fraction-free pivot sequence to choose the original
+row and column indices of a minor. It computes the free-column dependencies
+from the same transformed system. A separate checker recomputes invertibility
+of the selected minor and reconstructs each original free column. The replay
+compares 1,625 matrix cases with independent `Fraction` results and checks
+tampered evidence. The host producer reserves matrix buffers during
+elimination. The checker takes caller-provided storage for the minor.
+Production memory and error contracts remain open.
+[Experimental replay](../../verification/p20a/README.md)

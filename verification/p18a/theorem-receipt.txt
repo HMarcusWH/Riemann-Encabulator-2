@@ -1,0 +1,47 @@
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.posSq_sub_le (u v H : ℝ) (hu : |u| ≤ H) (hv : |v| ≤ H) :
+  |max u 0 ^ 2 - max v 0 ^ 2| ≤ 2 * H * |u - v|
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.posSq_sub_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.signed_weight_energy_comparison.{u_1} {ι : Type u_1}
+  (s : Finset ι) (w u v H : ι → ℝ) (pol : ℝ) (hpol : |pol| = 1) (hu : ∀ i ∈ s, |u i| ≤ H i)
+  (hv : ∀ i ∈ s, |v i| ≤ H i) :
+  |∑ i ∈ s, w i * max (pol * u i) 0 ^ 2 - ∑ i ∈ s, w i * max (pol * v i) 0 ^ 2| ≤
+    ∑ i ∈ s, |w i| * (2 * H i * |u i - v i|)
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.signed_weight_energy_comparison' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.weighted_energy_comparison.{u_1} {ι : Type u_1} (s : Finset ι)
+  (w u v H : ι → ℝ) (pol : ℝ) (hpol : |pol| = 1) (hw : ∀ i ∈ s, 0 ≤ w i) (hu : ∀ i ∈ s, |u i| ≤ H i)
+  (hv : ∀ i ∈ s, |v i| ≤ H i) :
+  |∑ i ∈ s, w i * max (pol * u i) 0 ^ 2 - ∑ i ∈ s, w i * max (pol * v i) 0 ^ 2| ≤ ∑ i ∈ s, w i * (2 * H i * |u i - v i|)
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.weighted_energy_comparison' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.weighted_sq_distance_le.{u_1} {ι : Type u_1} (s : Finset ι)
+  (w u v : ι → ℝ) (pol : ℝ) (hpol : |pol| = 1) (hw : ∀ i ∈ s, 0 ≤ w i) :
+  ∑ i ∈ s, w i * (max (pol * u i) 0 - max (pol * v i) 0) ^ 2 ≤ ∑ i ∈ s, w i * (u i - v i) ^ 2
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.weighted_sq_distance_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.quadrant_remainder (e o : ℝ) :
+  0 ≤ max (e - o) 0 ^ 2 - 4 * max e 0 * max (-o) 0 ∧ max (e - o) 0 ^ 2 - 4 * max e 0 * max (-o) 0 ≤ (e + o) ^ 2
+'Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.quadrant_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.weighted_absolute_remainder.{u_1} {ι : Type u_1} (s : Finset ι)
+  (e o w : ι → ℝ) (hw : ∀ i ∈ s, 0 ≤ w i) :
+  ∑ i ∈ s, w i * |max (e i - o i) 0 ^ 2 - 4 * max (e i) 0 * max (-o i) 0| ≤ ∑ i ∈ s, w i * (e i + o i) ^ 2
+'Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.weighted_absolute_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.forced_coefficient (c : ℝ)
+  (h :
+    ∀ (e o : ℝ),
+      0 ≤ max (e - o) 0 ^ 2 - c * max e 0 * max (-o) 0 ∧ max (e - o) 0 ^ 2 - c * max e 0 * max (-o) 0 ≤ (e + o) ^ 2) :
+  c = 4
+'Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.forced_coefficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+P18aAudit.opposed_product_eq (e o : ℝ) : 4 * max e 0 * max (-o) 0 = max (max (e - o) 0 ^ 2 - (e + o) ^ 2) 0
+'P18aAudit.opposed_product_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

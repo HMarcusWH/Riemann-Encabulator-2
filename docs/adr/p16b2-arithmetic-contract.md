@@ -84,3 +84,14 @@ Also exercise deterministic seeded signed fractions with full output comparison,
 - Validate shape, count-to-byte arithmetic, conversions, typed buffer sizes, permitted aliasing and any scratch lifetime constraints before exposing a result. Distinguish invalid mathematical domain, invalid shape, unrepresentable arithmetic intermediates or outputs, and insufficient caller workspace. Nonexact primitive division is a failed prerequisite. Define failure mutation for each operation. A rejected preflight can leave output untouched. Later failure requires an invalidated result or a documented staging guarantee. A multi-limb operation is allowed to fail even when the final reduced value would fit its output extent.
 - Keep the bounded production path accessible through the allocator-free default core. Review fixed stack frames and check the actual `no_std` build and applicable link evidence at the pinned MSRV and supported profiles. Measure the selected resource envelopes on actual Rust. The host oracle and D1 prototype are maintainer evidence.
 - Complete independent E0/E1 disposition of domain, mathematical conclusions, source and local proof, then bind the selected capacity, stable contract identities and exact candidate evidence. The proposal is an authored proof and fixture plan. Independent verification and technical integration use the successor qualification process. [Successor execution plan](../NEXT_EXTRACTION_PLAN.md) · [Qualification epoch guide](../../verification/epochs/README.md)
+
+## Experimental native-width kernel
+
+The checked `i128` kernel uses a single `no_std` implementation for the D1
+scalar replay and the new primitive replay. Its 671 independent exact cases
+cover canonical normalization, addition, subtraction, multiplication, division
+and comparison, including signed minimum and distinct invalid-domain and
+capacity outcomes. The kernel also compiles for `thumbv7em-none-eabi` at both
+Rust 1.85.0 and 1.85.1. The measured H13 residual fits the checked native-width
+profile. Other domains require their own width and workspace evidence.
+[Primitive replay](../../verification/p16b2/replay.py)

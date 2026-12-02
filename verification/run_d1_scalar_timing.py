@@ -17,8 +17,10 @@ D1 = ROOT / "verification/d1"
 ORACLE = ROOT / "verification/d1_preview.py"
 PROTOCOL = ROOT / "verification/d1_scalar_timing_protocol.json"
 DRIVER = D1 / "scalar_timing_main.rs"
+RATIONAL = ROOT / "verification/p16b2/rational128.rs"
 ADAPTERS = {"scalar.rs": "limb_trials", "small.rs": "native_trials"}
-SOURCE_FILES = (PROTOCOL, DRIVER, D1 / "integer.rs", *(D1 / path for path in ADAPTERS), ORACLE, Path(__file__))
+SOURCE_FILES = (PROTOCOL, DRIVER, D1 / "integer.rs", *(D1 / path for path in ADAPTERS), RATIONAL, ORACLE,
+                Path(__file__))
 HEADER = b"id\tshift_denominator\titerations\texpected_squared_residual\tretained_bits"
 LANES = ("checked-i128", "fixed-limbs")
 COMMIT = "4eb161250e340c8f48f66e2b929ef4a5bed7c181"
@@ -74,14 +76,19 @@ def compile_driver(temp, protocol):
     require(f"host: {protocol['target']}" in compiler and f"commit-hash: {COMMIT}" in compiler
             and f"release: {protocol['rust']}" in compiler and protocol["opt_level"] == 3,
             "unexpected scalar timing compiler, target, or profile")
+    driver_dir = temp / "d1"
+    rational_dir = temp / RATIONAL.parent.name
+    driver_dir.mkdir()
+    rational_dir.mkdir()
+    (rational_dir / RATIONAL.name).write_bytes(RATIONAL.read_bytes())
     for source in (DRIVER, D1 / "integer.rs"):
-        (temp / source.name).write_bytes(source.read_bytes())
+        (driver_dir / source.name).write_bytes(source.read_bytes())
     for path, adapter in ADAPTERS.items():
         # Append one macro invocation inside each untouched backend's scope.
-        (temp / path).write_bytes((D1 / path).read_bytes() + f"\n{adapter}!();\n".encode("ascii"))
+        (driver_dir / path).write_bytes((D1 / path).read_bytes() + f"\n{adapter}!();\n".encode("ascii"))
     binary = temp / "scalar-timing"
     subprocess.run([*rustc, "--edition=2021", "--target", protocol["target"], "-C", "opt-level=3",
-                    "-D", "warnings", str(temp / DRIVER.name), "-o", str(binary)], check=True)
+                    "-D", "warnings", str(driver_dir / DRIVER.name), "-o", str(binary)], check=True)
     return binary, compiler
 
 

@@ -53,6 +53,16 @@ pub trait Cells {
     fn set(&mut self, row: usize, col: usize, value: Int) -> Result<(), String>;
 }
 
+#[cfg(d1_rank_skeleton)]
+pub struct PivotStep {
+    pub position: usize,
+    pub active_row: usize,
+    pub column: usize,
+}
+
+#[cfg(d1_rank_skeleton)]
+type PivotObserver<'a> = &'a mut dyn FnMut(PivotStep);
+
 #[cfg(test)]
 struct FixedCells {
     width: usize,
@@ -123,7 +133,16 @@ pub fn run(
         width: shape.width,
         values: vec![Int::zero(); len],
     };
-    run_in(matrix, rhs, shape, work, &mut cells, true)
+    run_in(
+        matrix,
+        rhs,
+        shape,
+        work,
+        &mut cells,
+        true,
+        #[cfg(d1_rank_skeleton)]
+        None,
+    )
 }
 
 pub fn run_with(
@@ -132,7 +151,16 @@ pub fn run_with(
     work: &mut Metrics,
     cells: &mut impl Cells,
 ) -> Result<ResultData, String> {
-    run_in(matrix, rhs, shape(matrix, rhs)?, work, cells, true)
+    run_in(
+        matrix,
+        rhs,
+        shape(matrix, rhs)?,
+        work,
+        cells,
+        true,
+        #[cfg(d1_rank_skeleton)]
+        None,
+    )
 }
 
 pub fn solve_with(
@@ -141,9 +169,38 @@ pub fn solve_with(
     work: &mut Metrics,
     cells: &mut impl Cells,
 ) -> Result<Vec<Vec<Rational>>, String> {
-    run_in(matrix, rhs, shape(matrix, rhs)?, work, cells, false)?
-        .solution
-        .ok_or_else(|| "D1 solve-only trial requires a unique solution".into())
+    run_in(
+        matrix,
+        rhs,
+        shape(matrix, rhs)?,
+        work,
+        cells,
+        false,
+        #[cfg(d1_rank_skeleton)]
+        None,
+    )?
+    .solution
+    .ok_or_else(|| "D1 solve-only trial requires a unique solution".into())
+}
+
+/// Expose coefficient pivot positions to the separate rank-certificate prototype.
+#[cfg(d1_rank_skeleton)]
+pub fn rank_with(
+    matrix: &[Vec<Int>],
+    work: &mut Metrics,
+    cells: &mut impl Cells,
+    observer: PivotObserver<'_>,
+) -> Result<usize, String> {
+    Ok(run_in(
+        matrix,
+        &[],
+        shape(matrix, &[])?,
+        work,
+        cells,
+        false,
+        Some(observer),
+    )?
+    .rank)
 }
 
 fn run_in(
@@ -153,6 +210,7 @@ fn run_in(
     work: &mut Metrics,
     cells: &mut impl Cells,
     determinant_requested: bool,
+    #[cfg(d1_rank_skeleton)] mut observer: Option<PivotObserver<'_>>,
 ) -> Result<ResultData, String> {
     let Shape {
         rows,
@@ -178,6 +236,14 @@ fn run_in(
         else {
             continue;
         };
+        #[cfg(d1_rank_skeleton)]
+        if let Some(observe_pivot) = &mut observer {
+            observe_pivot(PivotStep {
+                position: augmented_rank,
+                active_row: pivot_row,
+                column: col,
+            });
+        }
         if pivot_row != augmented_rank {
             for entry in 0..width {
                 let top = cells.get(augmented_rank, entry);
