@@ -83,6 +83,10 @@ jobs:
         run: python3 -B verification/reference.py
       - name: Reference optimized
         run: python3 -B -O verification/reference.py
+      - name: Verify experimental exact capacity
+        run: |
+          python3 -B verification/run_d1.py
+          rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib --edition=2021 -D warnings -o target/libd1_embedded.rlib verification/d1/embedded.rs
       - name: Dependency policy
         run: |
           cargo tree --offline --locked

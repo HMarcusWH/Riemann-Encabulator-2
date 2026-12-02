@@ -47,3 +47,73 @@ Before timing, review the exact fixture and oracle identities, target and compil
 - Include controls for incorrectly cleared RHS, failed exact division, insufficient working space, bad primes, reconstruction, signed ranges, and stale handles if an arena layout is tested. For each implementation, measure multiplication and update scratch as well as retained entries. An arena candidate must account for both slabs, descriptor tables, persistent data and explicit result storage.
 
 D1 closes with reviewed capacity evidence and a selected storage, scratch, output and error policy. P16b.2 requires its own E0/E1 review before production implementation. See master specification v1.8 §§6.2–6.11, 14.4, 15.6–15.8, 16.1 and Appendix B.
+
+## Rust capacity replay
+
+The executable [D1 protocol](../../verification/d1_protocol.json) pins both
+fixture streams and the experimental capacities. The standard-library
+[reference generator](../../verification/d1_fixtures.py) computes results on
+the original rational inputs, including the row scales. The
+[replay driver](../../verification/run_d1.py) checks that normal and optimized
+Python produce the pinned streams and requires matching debug and optimized
+output from Rust 1.85.1.
+
+```sh
+python3 -B verification/run_d1.py --json target/d1-capacity.json
+rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib \
+  --edition=2021 -D warnings -o target/libd1_embedded.rlib verification/d1/embedded.rs
+```
+
+The host replay on `x86_64-unknown-linux-gnu` checked 53 systems across all
+three layouts, 45 applicable Dixon solves and six shifted-factor certificates.
+The portfolio covers H1 through H32, both the intended and deliberately
+alternate H13/H32 right-hand sides, rational polynomial and confluent
+interpolation, repeated right-hand sides, a rational metric pencil, singular
+and inconsistent systems and bad primes. Unique solutions pass an exact
+residual check and match the independent expected coordinates. Rank,
+augmented rank and normalized determinants are compared with the reference.
+The three H13 residuals exactly match the anti-diagonal reference. Reduction after each rational addition reaches 69, 67 and 70 bits, and the shared-denominator alternative
+reaches 73, 72 and 71 bits, in shift order. The addition control reduces a
+253-bit intermediate to 127 bits using the common GCD. The corresponding
+multiplication control reduces 129 bits to 126 with cross-cancellation.
+
+| Exact workload | Cleared coefficient and RHS input | Retained elimination cells | Raw product | Signed update | Reduced determinant | Reduced solution | Exact solution verifier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| H32 determinant only | 85 | 470 | 888 | 884 | 1,966 | — | — |
+| H32 solve with row-scaled ones | 89 | 492 | 910 | 908 | 1,966 | 79 | 162 |
+| H32 alternate RHS | 85 | 474 | 893 | 892 | 1,966 | 94 | 207 |
+| Seeded dense order 16 | 62 | 747 | 1,484 | 1,436 | 86 | 8 | 62 |
+
+Each entry is an observed magnitude-bit width. The H32 scale product reaches
+2,130 bits. Dixon uses the same row-cleared coefficient and RHS data and exact
+solution verifier. With prime $2^{31}-1$ the intended H13/H32 systems verify
+after 2/6 lifts at 62/186 modulus bits. The alternate RHS systems verify after
+3/7 lifts at 93/217 modulus bits and have different exact solutions. The replay
+rejects mutations to a solution coordinate, rank, determinant and factor
+scaling, along with a duplicate fixture ID. The Rust tests include unsuccessful modular reconstruction within
+its lift budget and insufficient storage.
+
+| H32 augmented elimination cells | Reserved bytes on this host | Peak magnitude payload bytes |
+| --- | ---: | ---: |
+| Fixed active-length integer per cell | 557,568 | 35,072 |
+| Caller-owned strided slice and descriptors | 160,512 | 35,072 |
+| Caller-owned packed slice and descriptors | 76,032 | 35,072 |
+
+These are per-layout matrix-cell buffers with identical elimination arithmetic
+and pivoting. The packed layout moved millions of magnitude words during H32
+compaction. The counts cover words shifted within the slab, while assignment,
+input, outputs, modular lifting, independent verification, interpreter and
+stack costs are excluded from these counts. The strided layout reserves 16 words per
+cell and the packed layout reserves one shared pool of six words per cell plus
+its descriptors. Untimed development checks found an eight-word stride too
+small for the seeded dense fixture and a four-word shared allocation too small
+for H31. The fixed-capacity arithmetic kernel itself uses 64 64-bit limb slots and builds as a separate `no_std` library for
+`thumbv7em-none-eabi`.
+The `Vec`-backed host experiment provides cell capacity evidence for these
+fixtures. Production stack, scratch, allocation and work limits still require
+qualification.
+
+Performance thresholds and the timing protocol remain open. The next backend
+decision requires measured total resources and verified throughput under that
+protocol, followed by E0/E1 review of the proposed production contracts.
+[P16b.2 arithmetic contract proposal](p16b2-arithmetic-contract.md)

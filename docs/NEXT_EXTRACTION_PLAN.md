@@ -15,7 +15,7 @@ Integrated Master Build and Qualification Specification*, v1.8, dated
 | --- | --- |
 | P16a.1 | Check the exact import and propose the historical and successor qualification epochs with an independent review mechanism. |
 | P16a.2 | Integrate the reviewed successor scope, strict registry generation, compiler inspection and hosted artifact checks at the inherited mathematical scope. |
-| P16b.1 | Compare exact arithmetic capacity strategies against agreed workloads and record the backend decision. |
+| P16b.1 | Replay the [Rust and Python capacity comparison](adr/exact-arithmetic-backend.md), then complete performance trials and review the backend decision. |
 | P16b.2 | Implement and qualify the selected arithmetic and accumulation strategy. |
 | P17–P24, X01–X20, S01–S09 | Admit and implement the selected finite contracts in dependency order, then qualify the integrated candidate. |
 
@@ -28,7 +28,10 @@ The [source map](RESEARCH_EXTRACTION_MAP.md) records the historical and
 archive research pins. Review source authority and proof correspondence for
 the individual contracts before consuming them in Rust. Review optional
 arithmetic and analysis profiles individually before adding them to the
-selected scope.
+selected scope. Proposed specifications record the current source, exact
+proofs and controls for [P16b.2 arithmetic](adr/p16b2-arithmetic-contract.md),
+[P17a Gram witnesses](adr/p17a-gram-contract.md) and
+[P20a rank and determinant](adr/p20a-contract.md).
 
 The [1.x build plan](BUILD_PLAN.md) and [1.x qualification workflow](COMPLETE_QUALIFICATION.md)
 describe the historical implementation and evidence. The first legacy replay

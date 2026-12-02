@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "purpose": "Verification-only exact capacity comparison",
+  "rust": "1.85.1",
+  "limb_bits": 64,
+  "arithmetic_capacity_bits": 4096,
+  "input_limits": {"rows": 64, "columns": 64, "rhs_columns": 8},
+  "storage": {"strided_words_per_cell": 16, "packed_words_per_cell_budget": 6},
+  "max_lifts": 32,
+  "bad_prime_schedule": [2, 3, 2147483647],
+  "standard_prime_schedule": [2147483647, 2147483629, 2147483587, 2147483579],
+  "systems": {
+    "count": 53,
+    "sha256": "5058d327ca982bc32135c0c1d584b8d7d7ee970a35e00e6163afbdfee4a22406"
+  },
+  "certificates": {
+    "count": 6,
+    "sha256": "df2d4ff4b0b9696cb895d06797807ab7762a124d018c380b7f1bc46ae7fdeacc"
+  },
+  "correctness_profiles": ["debug", "release"],
+  "performance": {
+    "status": "pending owner thresholds",
+    "preregistered_timings": false
+  }
+}
