@@ -239,9 +239,35 @@ python3 -B -I "$review" reconcile-local --repo "$repo" --candidate-commit "$cand
   --receipt "windows=$windows_sha256=$windows_report"
 ```
 
-The reconciled file records local technical agreement. GitHub run, attempt,
-job and artifact authenticity and the independent release decision still
-need their own exact records.
+The reconciled file records local technical agreement.
+
+## Hosted production qualification v1
+
+Dispatch the production qualification workflow on an independently reviewed,
+protected verifier revision. Pin the candidate, predecessor, approval Git
+commit, and externally authenticated approval digest as dispatch inputs.
+The three host jobs retain all six Rust host and profile lanes, both Python
+modes on Linux, the compiler and portability lanes, and the staged consumer
+checks. The final job downloads and replays the three exact host archives
+from the current attempt and emits its own archive.
+
+After the run completes, replay it from the pinned verifier with read-only
+Actions access. Export `GITHUB_REPOSITORY=HMarcusWH/Riemann-Encabulator-2`
+and supply the read-only token through `REKG_READ_TOKEN`.
+
+```sh
+python3 -B -I "$trusted/verification/production_hosted.py" verify \
+  --repo "$repo" --candidate-commit "$candidate" --base-commit "$base" \
+  --trusted-commit "$trusted_commit" --approval-file "$external_approval" \
+  --approval-sha256 "$authenticated_approval_digest" --run-id "$run" \
+  --run-attempt "$attempt" --repository-id 1481027583 --output "$review_result"
+```
+
+The verifier requires all four successful jobs and their four exact archives
+from one attempt. It checks the provider archive digests and raw report
+evidence, then compares the final archive against the independently
+reconstructed report. The resulting evidence retains release status `BLOCKED`
+until the independent E6 dispositions and the owner's decision are recorded.
 
 ## Compiler preview observations
 

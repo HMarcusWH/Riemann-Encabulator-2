@@ -1,0 +1,501 @@
+{
+  "archive": {
+    "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "repository": "HMarcusWH/zeta-23-lean",
+    "tree": "8ede84c302a7e312f4dc4d6f4de965b57c5ed7e2"
+  },
+  "audit_candidate_commit": "fe9ddf4c391ae79bc470cdefdf5f33f3a8e191fe",
+  "audit_candidate_tree": "ee45a3257cb174e426c070a592e7627c7da70154",
+  "current": [
+    {
+      "git_blob_sha1": "641ee42c8e1b431b21693b8f97670eeceb49a760",
+      "label": "A01",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-21/Paper_XXVII_Prime_Phase_Noncollision_Source_Packet_FINAL_v1_0.pdf",
+      "sha256": "9041c6992164612a317a184d7c15944aa6d7fb19fb4a786a333292e8df2f0023",
+      "size_bytes": 680209
+    },
+    {
+      "git_blob_sha1": "4d27c9c70d691179526e22c70ec6027ab4d04ec7",
+      "label": "A02",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XIX_Grouped_Signed_Spectral_Residues_Source_Visibility_2026-10-29_v0_2_PROOFREAD.pdf",
+      "sha256": "f9bd6c133a1ebcb1c416b48afbdaf9c75523426e00ea8bb873eadc708ed51553",
+      "size_bytes": 487729
+    },
+    {
+      "git_blob_sha1": "2c0bad68898c18afbfd117bd1e728830662cdbce",
+      "label": "A03",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XX_Exact_Chebyshev_Discrepancy_Concentration_Source_Tests_2026-10-30_v0_2_PROOFREAD.pdf",
+      "sha256": "80a27d27c3423d6a8219725b9d207afa4dd34e399c01dbc204b4b547f92b3e53",
+      "size_bytes": 377595
+    },
+    {
+      "git_blob_sha1": "ff23ad08b7b12e77190093f1e1c9c28435c1792f",
+      "label": "A04",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-21/Paper_XXVI_Regular_Quartic_Spectral_Flow_Schur_Inertia_FINAL_v1_0.pdf",
+      "sha256": "78eea2338bdad8f4ce0a9a80818d483a12c710675b0d40fc7c450fb7b01fb4e8",
+      "size_bytes": 665399
+    },
+    {
+      "git_blob_sha1": "1be6c7fe15f921d2f8e103e52998b55f536ff1ed",
+      "label": "A05",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-21/Paper_XXV_Signed_Mobius_Mellin_Moment_Compression_FINAL_v1_0.pdf",
+      "sha256": "b74de200082a06faf357dcfa2e747ad3dbf793b1103f8809eba5c9f40a8b5a5b",
+      "size_bytes": 613101
+    },
+    {
+      "git_blob_sha1": "327748ad6b5d777cdc821d4bc33184a891580b88",
+      "label": "A06",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XXIII_Joint_Quartic_Ground_Source_Rigidity_FINAL_v1_0.pdf",
+      "sha256": "311dc9c1a60ac12e127999e129167d6802522f62b7ee930509ea332e6034beb8",
+      "size_bytes": 685629
+    },
+    {
+      "git_blob_sha1": "215b0a375c4f352f71ac1a2c8ca51f0719cfd5b6",
+      "label": "A07",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XXII_Exact_Ground_Arithmetic_Branch_Complete_Source_Rigidity_v0_1.pdf",
+      "sha256": "0b6f02463cb9a19cd203e94ef46a55db687e93381ddeeaea916d618552e462b7",
+      "size_bytes": 413735
+    },
+    {
+      "git_blob_sha1": "07e0e31d6d8bb87ce8534d125c827966b9841f77",
+      "label": "A08",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XXI_Complete_Finite_to_Smooth_Schur_Transport_FINAL.pdf",
+      "sha256": "c8b538c32e8c18c25da7422de9f4299d47baa6062b4729da137f837d64aac0b0",
+      "size_bytes": 359537
+    },
+    {
+      "git_blob_sha1": "0f9ad82b921057fb2690c735fedb488d32b48e7b",
+      "label": "A09",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XVIII_Cofinal_Two_Parity_Instability_2026-10-29_v0_2_PROOFREAD.pdf",
+      "sha256": "878971626c790b90a899c2bc3cd77661c8ba8cf60a015101306186e251daf618",
+      "size_bytes": 429638
+    },
+    {
+      "git_blob_sha1": "fa7fcf871f49eb987f51c3bcd6e466d4945c8941",
+      "label": "A10",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XVII_Confluent_Laplace_Jets_Conjugate_Pair_Bounds_v0_2_PROOFREAD.pdf",
+      "sha256": "d7668e47c2c5a0dafd560c0053612445c4ad5ade7b23d2258d5abcde61c49b10",
+      "size_bytes": 505893
+    },
+    {
+      "git_blob_sha1": "aebe2da91bd9e259233493802d52c947aa428f40",
+      "label": "A11",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XVI_Finite_Prefix_Rigidity_Raw_Filtered_Separation_v0_2_PROOFREAD.pdf",
+      "sha256": "d186a304592581c4651c1f2bd3a98800b6e6e7521671a36403368f920a558dad",
+      "size_bytes": 488761
+    },
+    {
+      "git_blob_sha1": "b027e557aa2621cee13837b2496d93bfb1a5c9a0",
+      "label": "A12",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XV_Fixed_Causal_Filter_Four_Column_Certificate_v0_2_PROOFREAD.pdf",
+      "sha256": "00b179b6af09ebd079375737d5b23b51a451b8cc89fd652bd5a9ae72370031b1",
+      "size_bytes": 419953
+    },
+    {
+      "git_blob_sha1": "e6fafe887dc3aaa24aa660ccf49f0440f3db5704",
+      "label": "A13",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XIV_Critical_Boundary_Multiplicity_Source_Visibility_Causal_Zeta_2026-10-27_v0_2_PROOFREAD.pdf",
+      "sha256": "469808beb79380fb6e8ba0922ddb8b2caf68699ca1b99feadf52c423c9f31cef",
+      "size_bytes": 542882
+    },
+    {
+      "git_blob_sha1": "8003e60cd6069c102696fd585892363d3528b9e6",
+      "label": "A14",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XIII_Native_Causal_Probes_Finite_Gram_Certified_Regional_Exclusion_2026-10-27_v0_2_PROOFREAD.pdf",
+      "sha256": "3ead069eb1c495a81375bf431af3f2b90aeed5836c2b915379d3250a1a57fe49",
+      "size_bytes": 640570
+    },
+    {
+      "git_blob_sha1": "8d9cc885afaede706e259753741c3e771bc0bf07",
+      "label": "A15",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XII_Multiplicity_Sensitive_CoPoisson_Zero_Jets_Finite_Span_Sign_Rigidity_2026-10-27_v0_2_PROOFREAD.pdf",
+      "sha256": "87b028ebeae55685fe640d3cc26f07c1db96b786d22ce66da45a476468d06ac3",
+      "size_bytes": 638589
+    },
+    {
+      "git_blob_sha1": "f74d4bc3480e017ffdb456734f7cf8fc0375bafa",
+      "label": "A16",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_XI_Finite_Quadratic_Rigidity_Lattice_NonRepair_2026-10-27_v0_2_PROOFREAD.pdf",
+      "sha256": "023f612df1496151d0c92f7a0c20571dbddbff4f1ef922bd2d09059ea48893f5",
+      "size_bytes": 502986
+    },
+    {
+      "git_blob_sha1": "7a85bfcc709d4df135d0ec300ba237a21c48fc40",
+      "label": "A17",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_X_Exact_Native_Logarithmic_Window_Rates_2026-10-27_v0_2_PROOFREAD.pdf",
+      "sha256": "8e00c941fb992820dcb144765d6f4adff0954ab3833c510c094e236ce829b49b",
+      "size_bytes": 605193
+    },
+    {
+      "git_blob_sha1": "f20e7d6bb3167fbe65f329c6fea1ccadd630b73f",
+      "label": "A18",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_IX_Multiplicity_Sensitive_Native_Residual_Terminal_Memory_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "a70ba4141dd9c28c3d19f808242621f299969d192eb136b15ff0695889ceaa4b",
+      "size_bytes": 463400
+    },
+    {
+      "git_blob_sha1": "e484b37e986a90002802fa6a1952f05ff086b363",
+      "label": "A19",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_VIII_Nonlinear_Fourier_Duality_Defects_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "4d4ce9114ac981f1c1481f2c0edd14b743cd4afe66389bb213f0aec50e353368",
+      "size_bytes": 499970
+    },
+    {
+      "git_blob_sha1": "a5aa162fc16d3da3a26a1624d7c8304eafac7e64",
+      "label": "A20",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Paper_VII_Arithmetic_Sawtooth_Stieltjes_Spectral_Sampling_2026-10-24_v0_2.pdf",
+      "sha256": "9389bcf4746dc70bbbbd8f7adad518b0331e843922dc936ec5a2bd4bc2cf244d",
+      "size_bytes": 733954
+    },
+    {
+      "git_blob_sha1": "3a2a1ab74a6e1bd55c6c0a048057aa748dcae3a5",
+      "label": "A21",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Corrected_Native_Source_Transforms_Double_Exponential_Localization_Weil_OPICA_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "f4767539f90951fc7ebcfa18bd347b7110f0f99fda8df9d0c4f275b899075ce0",
+      "size_bytes": 731955
+    },
+    {
+      "git_blob_sha1": "62ba034efa6b817b3ed9037b145759a84bdca5c2",
+      "label": "A22",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Actual_Zero_CoPoisson_Measures_Self_Dual_Profiles_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "3c50fa75474f7477a48798bb9377a667d32609f90d2fab262c2f66a7633f85df",
+      "size_bytes": 684644
+    },
+    {
+      "git_blob_sha1": "ade1f5663f1130c9a26cdbc11b5d48d98eff2f5c",
+      "label": "A23",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Controlled_Near_Sharp_Fourier_Gaps_Distributional_Escape_Weil_CCM_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "a93bf496bc2d849ab42c40adab85c6f5a2e54c65c6fef506c8a4ba646b300355",
+      "size_bytes": 670466
+    },
+    {
+      "git_blob_sha1": "b9d2b82e093e8916891b0dd42cff4249ed5b01df",
+      "label": "A24",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Signed_Fourier_Gap_Rigidity_Weighted_Arithmetic_Mixing_Weil_CCM_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "aec283afbadf95ed6e12dc8bac61a818a04d4a758015831f8eb1d26dce7fdf59",
+      "size_bytes": 658847
+    },
+    {
+      "git_blob_sha1": "91c8d1d06f2453383fd05deff7d7945869d9f6b9",
+      "label": "A25",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Exact_Parity_Inertia_Moment_Filtration_Finite_Sign_Rigidity_Weil_CCM_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "36eef993f2742c672ddfab2a00c6bc79b5605cf3b1747a9c5484def1a08ea9e5",
+      "size_bytes": 648228
+    },
+    {
+      "git_blob_sha1": "76c3a8c4efc2bd29068685dc69dfa6ac6ca10a2d",
+      "label": "A26",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Global_Arithmetic_Derivative_Transport_Canonical_Weil_CCM_2026-10-24_v0_2_PROOFREAD.pdf",
+      "sha256": "5bd810d37f3b350217e3246ac5249be6f73ace0b443ac256c9731169818160d1",
+      "size_bytes": 589895
+    },
+    {
+      "git_blob_sha1": "cda74b1dd568d582162e3d49bd3c3f4232b6ff90",
+      "label": "A27",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Inherited_Stationarity_Optimized_Schur_Curvature_Weil_CCM_2026-10-10_v0_3_MERGE_VERIFIED.pdf",
+      "sha256": "3074d0e2f34dc367a80def9a78176fd4a86db617c5e5b3f1e097410d446ab9d5",
+      "size_bytes": 603390
+    },
+    {
+      "git_blob_sha1": "a3d53dadfae1a916b8bb038a242a7ccacefc95da",
+      "label": "A28",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Second_Order_Prime_Seam_Regularity_Weil_CCM_2026-10-09_v0_2_PROOFREAD.pdf",
+      "sha256": "7f8c289bc0bdcd2035302ff99df7a618a238a015392d1e809c2bc2b31902bbb8",
+      "size_bytes": 536409
+    },
+    {
+      "git_blob_sha1": "4c739b561d3c3cf64d9545cdf148de18feabc55a",
+      "label": "A29",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Retained_Real_Cross_Parity_Gamma_Escape_Weil_CCM_2026-09-24_v0_2_PROOFREAD.pdf",
+      "sha256": "b8d9400f151a6a971cb339126952a7c31737e2c40b1ebcc4e1c5ec01ca50bf50",
+      "size_bytes": 430949
+    },
+    {
+      "git_blob_sha1": "07b53e513231a645381733c52157d447a60db962",
+      "label": "A30",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Fixed_Dimension_Ground_Contact_Weil_CCM_2026-09-30_v0_2_PROOFREAD.pdf",
+      "sha256": "ed6cabdf31463a2069dfcb9a8cbd2c8762d4a1677b7188e7bf91751a9cfd69ac",
+      "size_bytes": 425309
+    },
+    {
+      "git_blob_sha1": "e456ad37891bf49c073eddcaa6fd1daecd48ebdf",
+      "label": "A31",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Canonical_First_Crossing_Shell_Rigidity_Weil_CCM_2026-10-01_v0_2_PROOFREAD.pdf",
+      "sha256": "db216ab5162eecd099c8b9194747152b4a25a2455c76b33eaf0fa09782bb8dfe",
+      "size_bytes": 431507
+    },
+    {
+      "git_blob_sha1": "f040bf454b70b52d37f1e10f9e0869ea25a472dd",
+      "label": "A32",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/True_Ground_Source_Arithmetic_Rigidity_Weil_CCM_2026-09-26_v0_2_PROOFREAD.pdf",
+      "sha256": "12739362ce4107797f219258129f81cd71827be512fe0cec6cdb2aba44818a5f",
+      "size_bytes": 529571
+    },
+    {
+      "git_blob_sha1": "b9a2774d50fc78060d482831aeab9a9b1f3b84ef",
+      "label": "A33",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/One_Coefficient_Cross_Parity_Rigidity_Weil_CCM_2026-09-23_FINAL.pdf",
+      "sha256": "228d580259c9e674d0385341478683a6873cbf5cb2a99985babe4672a9705b0d",
+      "size_bytes": 594258
+    },
+    {
+      "git_blob_sha1": "448fb88f6608f3ac879de48cb61c5eb29c22b3cb",
+      "label": "A34",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Cross_Parity_Source_Secular_Rigidity_Weil_CCM_2026-09-19_v0_2.pdf",
+      "sha256": "d220f4b94619c069a559471afbc96029a5cbf58242c7180a9884e3a0860e3ab0",
+      "size_bytes": 570059
+    },
+    {
+      "git_blob_sha1": "c6573e6dc4d76a468b66b80c9a13b68ac235e12b",
+      "label": "A35",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Moment_Jet_Rigidity_Weil_CCM_2026-09-19_v0_2.pdf",
+      "sha256": "0f96d7a940940f3723471f46a861953e46b20ebcf7161da18b2fbcfa8df857ec",
+      "size_bytes": 518933
+    },
+    {
+      "git_blob_sha1": "4c238915d4da0994c1afc4b07d2890142d3e21e7",
+      "label": "A36",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Log_Cover_Determinant_Rigidity_Weil_CCM_2026-09-12_v0_6.pdf",
+      "sha256": "f2ad32c63b6cfee11a861eeda5f34d976270110e833ed2939a58061e2a5b57f2",
+      "size_bytes": 511809
+    },
+    {
+      "git_blob_sha1": "5ce1cb01b24c077c84ad210eaabb14fdfe825c06",
+      "label": "A37",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Zero_Shift_Source_Rigidity_Weil_CCM_2026-09-10_v0_3.pdf",
+      "sha256": "97e9bb826b42a058980e9f106b8fdabca9403802700b3556fa4fc97dcd16f7c3",
+      "size_bytes": 466401
+    },
+    {
+      "git_blob_sha1": "aa5711f6b70ca93237b138150524bb6a18d01aba",
+      "label": "A38",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/First_Bad_Cubic_Rigidity_Weil_CCM_2026-09-08_v0_2.pdf",
+      "sha256": "fe18d9cca3a0d40a9c50fcc07630d2bf17d5ba686ee5d89683edc7c4c8ffa4b9",
+      "size_bytes": 648414
+    },
+    {
+      "git_blob_sha1": "4d9a19bc10145a78072e7b456b922c6137e764ae",
+      "label": "A39",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Complete_Two_Translate_Detectors_Theorem_Core_v0_3_PROOFREAD.pdf",
+      "sha256": "b5022ef10481a11edfb12510bcad2bd15dfc03da25324c6a2b383ea4e6d29933",
+      "size_bytes": 705471
+    },
+    {
+      "git_blob_sha1": "28d9b8c56b728f16a640e92a7de87135f88c1162",
+      "label": "A40",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Persistent_Finite_Detection_Off_Critical_Zeros_Weil_CCM_2026-09-03_v0_2.pdf",
+      "sha256": "9719f0e020dcaf6325ab1d814bedabe2ac8c29bdf3b0f4c3c8e828f6f41abf66",
+      "size_bytes": 402389
+    },
+    {
+      "git_blob_sha1": "93d85a744a69e0bce589dfa3c7e757e5342a2994",
+      "label": "A41",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Exact_Normalization_Reconciliation_Finite_Weil_CCM_2026-08-31_v0_1_PROOFREAD.pdf",
+      "sha256": "8966fbe43330e925d2966f55c8cc8c8ff65359ab82469fed1f42c82f1968690e",
+      "size_bytes": 439133
+    },
+    {
+      "git_blob_sha1": "c5415765e8a657647fba9b175bad7030ca1d88eb",
+      "label": "A42",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Scalar_Defect_Reduction_Finite_Weil_CCM_Dictionaries_2026-08-30_v0_1_PROOFREAD.pdf",
+      "sha256": "b859a396294e9f0bed880d87de651a8122a79e2060068388910fc9d931cd974b",
+      "size_bytes": 425210
+    },
+    {
+      "git_blob_sha1": "3fd1a9f739d9456335d76648fce18eb0a3e708c4",
+      "label": "A43",
+      "mounted_source_match": true,
+      "path": "papers/2026-11-21/Explicit_Gram_Witnesses_Off_Critical_Pair_Blocks_2026-08-25_v1_2_PROOFREAD.pdf",
+      "sha256": "c6c56d41cb4a0d2460175488b4f4776b3a9f206f3cf225c13a0bb7a7f8bae338",
+      "size_bytes": 409206
+    },
+    {
+      "git_blob_sha1": "da9306882e06b48cf6453d08c15e3151155a8da3",
+      "label": "XXIV",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXIV_Exact_Native_Mobius_Hyperbola_Discrete_Hankel_Criteria_v0_2_PROOFREAD.pdf",
+      "sha256": "80c43538fd5d7db249018e01e903bc3ba8394816c6e25059309600efd1c9f10a",
+      "size_bytes": 607567
+    },
+    {
+      "git_blob_sha1": "59bb224968252e0b572d856d713c7f6482271058",
+      "label": "XXVIII",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXVIII_Exact_Moment_Slice_Parity_Sequences_Cofinal_RH_Criteria_v0_2_PROOFREAD.pdf",
+      "sha256": "a39dc83eac891093e587ea9ee12887d607dcf3f3459f5610c52acd761a01545a",
+      "size_bytes": 660096
+    },
+    {
+      "git_blob_sha1": "e215aaa56ff5a643e6ffdcf20202dc9309575496",
+      "label": "XXIX",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXIX_Signed_Mobius_Survivor_Energies_Opposed_Parity_Stopping_Covers_v0_2_PROOFREAD.pdf",
+      "sha256": "08d47ae8fd69a73d8eba8fae873c7cbe8c3f08cd2114d6179a2a36efc9b25dac",
+      "size_bytes": 886121
+    },
+    {
+      "git_blob_sha1": "6a868f326ed4fbdd80412ac0c91b05a00cc84f49",
+      "label": "XXX",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-29/Paper_XXX_Literal_Prime_Ramp_Normalization_Positive_Energy_Localization_v0_3_1_PROOFREAD.pdf",
+      "sha256": "5c335b4ef8efaa5404aa26aaf48b8deec0f0678e81e97965877ac7e8262263ae",
+      "size_bytes": 762467
+    },
+    {
+      "git_blob_sha1": "5c47431e964e5013f16786674ea82cb2ccce270d",
+      "label": "XXXI",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-29/Paper_XXXI_Both_Parity_Power_Comparison_Cofinal_Moment_Slice_Closure_v0_3_1_PROOFREAD.pdf",
+      "sha256": "cfec2062f42a3ca8362afbc324e784801d43882d6da6046f76190477d0cc1d24",
+      "size_bytes": 584514
+    },
+    {
+      "git_blob_sha1": "e967744e3e584a830afe46c6b966bba89e857e36",
+      "label": "XXXII",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-29/Paper_XXXII_Principal_Character_Arithmetic_Supply_Terminal_Composition_v0_3_1_PROOFREAD_CANDIDATE.pdf",
+      "sha256": "7847ad601635148fcc57fbc5f9804399d04b7ad39e67aa8984c3e30ec89b2200",
+      "size_bytes": 771088
+    },
+    {
+      "git_blob_sha1": "3a00aaca006709aaa3400e8c51310d1a6824000b",
+      "label": "XXXIII",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-29/Paper_XXXIII_Compact_Arithmetic_and_Native_Terminal_Closure_v0_2_1_PROOFREAD_CANDIDATE.pdf",
+      "sha256": "a06c66b33b20263d46c7e2f9bfa8295c93827e709876bdf17c5214a9b1f8050f",
+      "size_bytes": 561294
+    },
+    {
+      "git_blob_sha1": "0e421191eaf4459e258aa98ba44b89db98d65a4d",
+      "label": "XXXIV",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-29/Paper_XXXIV_Fixed_Twist_Positive_Energy_Zero_Confinement_v1_0_1_PROOFREAD.pdf",
+      "sha256": "42862200420e88bc52009d87ca94b4f5475c481ec78c1b1aba648de9cff53e5a",
+      "size_bytes": 703674
+    },
+    {
+      "git_blob_sha1": "5b6d10cc0f63391bb5043582f90b11908b7bbd75",
+      "label": "XXXV",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-29/Paper_XXXV_Compact_Weil_Tests_Weighted_Literal_Rate_Transfer_v1_0_1_PROOFREAD.pdf",
+      "sha256": "7ff14e99658ddd3b6643ff84892c49d6acee9b2a019addca51b72efdb1441c91",
+      "size_bytes": 790522
+    }
+  ],
+  "current_mounted_pdf_matches": 40,
+  "current_pdf_count": 52,
+  "historical": [
+    {
+      "git_blob_sha1": "bb4c7414c47dec06e616eb16c34c36d73ea4fe46",
+      "label": "XXX v0.2",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXX_Literal_Prime_Ramp_Normalization_Positive_Energy_Localization_v0_2_PROOFREAD.pdf",
+      "sha256": "0d90d57a8edce540e2a609d673228a023927a4a09d53f599b4fe380c6c1136fe",
+      "size_bytes": 692342
+    },
+    {
+      "git_blob_sha1": "96d73e7a37b95c960081578b5cb968a7d075fe4f",
+      "label": "XXXI v0.2",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXXI_Both_Parity_Power_Comparison_Cofinal_Moment_Slice_Closure_v0_2_PROOFREAD.pdf",
+      "sha256": "43c580855c012fd05b967342b4eef09f7a52a26d74c5ab6f3ea2c95b0bb3f01e",
+      "size_bytes": 668808
+    },
+    {
+      "git_blob_sha1": "bd5bb19f1dcac55c8523c07cc010cb2ec3d47e4f",
+      "label": "XXXII v0.2",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXXII_Principal_Character_Arithmetic_Supply_Terminal_Composition_v0_2_PROOFREAD_CANDIDATE.pdf",
+      "sha256": "295e8c7e65088c84b39d40b681bdfe1d578bc2347b46156697533a44216f1e82",
+      "size_bytes": 692950
+    },
+    {
+      "git_blob_sha1": "1bd9712a44ca084fa88125f857a9da2b4dd03374",
+      "label": "XXXIII v0.1",
+      "mounted_source_match": false,
+      "path": "papers/2026-11-26/Paper_XXXIII_Compact_Arithmetic_and_Native_Terminal_Closure_v0_1.md",
+      "sha256": "00c3a879f4be2958aeddd3b386942dcd375f4df6f4115ea4af5be98ac7095011",
+      "size_bytes": 19701
+    }
+  ],
+  "historical_count": 4,
+  "kind": "source-byte-reconciliation",
+  "m53": {
+    "drive_file_id": "1MFM8gMGF0y6FKUoGjBnpMv-mAl1fG1QT",
+    "filename": "RH_Full_Master_v0_9_4.pdf",
+    "git_blob_sha1": "1ff3e3fb6496a3a1357055e5841101b544005818",
+    "pdf_pages": 278,
+    "provider_sha256_match": true,
+    "sha256": "edc7f6566c5478975c1d6e1cd7627a75112da012872bae5995bab59f02459142",
+    "size_bytes": 2850245
+  },
+  "manifests": [
+    {
+      "entries": 43,
+      "git_blob_sha1": "e9852a30387ed0c98418659261ec8e49772510df",
+      "path": "papers/MANIFEST_2026-11-21.json",
+      "sha256": "142dfff5f015c8e6ce0bf2903f0fcab8c18fbb17d9d5ecd331d868d8ec78ff55",
+      "size_bytes": 20670
+    },
+    {
+      "entries": 6,
+      "git_blob_sha1": "a819b90a425305cc4688cafcb16a6e4301a4c078",
+      "path": "papers/2026-11-26/MANIFEST.json",
+      "sha256": "d4a568858c4da6743310718cc472cd394d707add70d40e3ba3e431264deb531b",
+      "size_bytes": 3237
+    },
+    {
+      "entries": 6,
+      "git_blob_sha1": "c8199d6331af00eb9018da9b43928362c2bfefbb",
+      "path": "papers/2026-11-29/MANIFEST.json",
+      "sha256": "e93d15e06b1f43ef43df65972b288005fd72794b1999567e234cc8f5aff1d9d8",
+      "size_bytes": 4199
+    }
+  ],
+  "master_build_spec_sha256": "205393939c74a3c75bad5eeb479f1299a17460d7ef3426f58562823954dd7d93",
+  "mathematical_admission": "PENDING_INDEPENDENT_REVIEW",
+  "owner_corpus_and_permission": "PENDING",
+  "schema_version": 1
+}

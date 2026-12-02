@@ -246,6 +246,7 @@ def verify_provider_run(ctx):
             and result["head_repository"]["id"] == workflow["head_repository_id"]
             and result["head_sha"] == ctx["head_sha"] and result["event"] == workflow["event"]
             and result["path"] == workflow["path"], "provider workflow identity mismatch")
+    return result
 
 
 def verify_job_identity(ctx, job):

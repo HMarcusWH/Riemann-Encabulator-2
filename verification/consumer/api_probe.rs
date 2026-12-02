@@ -569,3 +569,227 @@ fn p20b_exported_signatures_and_types() {
     let _: fn(WideError) -> SolveError = SolveError::Arithmetic;
     let _: fn(EliminationError) -> SolveError = SolveError::Elimination;
 }
+
+#[test]
+fn p20a_exported_signatures() {
+    use riemann_encabulator::{
+        elimination::{
+            self, Determinant2048, EliminationError, RankCertificate, RankVerdict, RankWorkspace,
+            RankWorkspaceSize,
+        },
+        integer2048::Integer2048,
+        wide::{Rational128, Rational128Matrix},
+    };
+    // API_SIGNATURE riemann_encabulator::elimination::determinant_workspace_size
+    let _: fn(usize) -> Result<usize, EliminationError> = elimination::determinant_workspace_size;
+    // API_SIGNATURE riemann_encabulator::elimination::determinant_with_workspace
+    let _: fn(Rational128Matrix<'_>, &mut [i128]) -> Result<Rational128, EliminationError> =
+        elimination::determinant_with_workspace;
+    // API_SIGNATURE riemann_encabulator::elimination::determinant_2048_with_workspace
+    let _: fn(
+        Rational128Matrix<'_>,
+        &mut [Integer2048],
+    ) -> Result<Determinant2048, EliminationError> = elimination::determinant_2048_with_workspace;
+    // API_SIGNATURE riemann_encabulator::elimination::is_nonsingular_with_workspace
+    let _: fn(Rational128Matrix<'_>, &mut [i128]) -> Result<bool, EliminationError> =
+        elimination::is_nonsingular_with_workspace;
+    // API_SIGNATURE riemann_encabulator::elimination::rank_workspace_size
+    let _: fn(usize, usize) -> Result<RankWorkspaceSize, EliminationError> =
+        elimination::rank_workspace_size;
+    // API_SIGNATURE riemann_encabulator::elimination::rank_with_certificate
+    let _: for<'a, 'b> fn(
+        Rational128Matrix<'a>,
+        RankWorkspace<'b>,
+    ) -> Result<RankCertificate<'b>, EliminationError> = elimination::rank_with_certificate;
+    // API_SIGNATURE riemann_encabulator::elimination::check_rank_certificate
+    let _: fn(
+        Rational128Matrix<'_>,
+        RankCertificate<'_>,
+        &mut [Rational128],
+    ) -> Result<RankVerdict, EliminationError> = elimination::check_rank_certificate;
+    // API_SIGNATURE riemann_encabulator::elimination::RankCertificate::rank
+    let _: fn(RankCertificate<'static>) -> usize = RankCertificate::rank;
+    // API_SIGNATURE riemann_encabulator::elimination::Determinant2048::denominator
+    let _: fn(&Determinant2048) -> &Integer2048 = Determinant2048::denominator;
+    // API_SIGNATURE riemann_encabulator::elimination::Determinant2048::numerator
+    let _: fn(&Determinant2048) -> &Integer2048 = Determinant2048::numerator;
+    // API_SIGNATURE riemann_encabulator::integer2048::Integer2048::bits
+    let _: fn(&Integer2048) -> usize = Integer2048::bits;
+    // API_SIGNATURE riemann_encabulator::integer2048::Integer2048::from_i128
+    let _: fn(i128) -> Integer2048 = Integer2048::from_i128;
+    // API_SIGNATURE riemann_encabulator::integer2048::Integer2048::is_negative
+    let _: fn(&Integer2048) -> bool = Integer2048::is_negative;
+    // API_SIGNATURE riemann_encabulator::integer2048::Integer2048::is_zero
+    let _: fn(&Integer2048) -> bool = Integer2048::is_zero;
+    // API_SIGNATURE riemann_encabulator::integer2048::Integer2048::magnitude_words
+    let _: fn(&Integer2048) -> &[u64] = Integer2048::magnitude_words;
+    // API_SIGNATURE riemann_encabulator::integer2048::Integer2048::to_i128
+    let _: fn(&Integer2048) -> Option<i128> = Integer2048::to_i128;
+}
+
+#[test]
+fn p20a_non_static_fields_and_constants() {
+    use riemann_encabulator::{
+        elimination::{
+            self, EliminationError, RankCertificate, RankRejection, RankVerdict, RankWorkspace,
+            RankWorkspaceSize, Scratch,
+        },
+        integer2048::Integer2048,
+        wide::{Rational128, Rational128Matrix},
+    };
+    const BITS: usize = Integer2048::BITS;
+    const ZERO: Integer2048 = Integer2048::ZERO;
+    const ONE: Integer2048 = Integer2048::ONE;
+    const MIN: Integer2048 = Integer2048::from_i128(i128::MIN);
+    assert_eq!(BITS, 2048);
+    assert!(MIN.is_negative() && ZERO.is_zero());
+    assert_eq!(ONE.to_i128(), Some(1));
+    let input = [Rational128::ONE];
+    let matrix = Rational128Matrix::new(1, 1, &input).unwrap();
+    let RankWorkspaceSize {
+        integers,
+        indices,
+        rationals,
+    } = elimination::rank_workspace_size(1, 1).unwrap();
+    let _: (usize, usize, usize) = (integers, indices, rationals);
+    let mut ints = [0_i128];
+    let mut rows = [0_usize; 2];
+    let mut values = [Rational128::ZERO];
+    let cert = elimination::rank_with_certificate(
+        matrix,
+        RankWorkspace {
+            integers: &mut ints,
+            indices: &mut rows,
+            rationals: &mut values,
+        },
+    )
+    .unwrap();
+    let RankCertificate {
+        row_indices,
+        column_indices,
+        coefficients,
+    } = cert;
+    let _: (&[usize], &[usize], &[Rational128]) = (row_indices, column_indices, coefficients);
+    let err = EliminationError::InsufficientWorkspace {
+        scratch: Scratch::Rational,
+        required: 1,
+        available: 0,
+    };
+    if let EliminationError::InsufficientWorkspace {
+        scratch,
+        required,
+        available,
+    } = err
+    {
+        let _: (Scratch, usize, usize) = (scratch, required, available);
+    }
+    let err = RankVerdict::Rejected(RankRejection::ColumnSpan { row: 0, column: 0 });
+    if let RankVerdict::Rejected(RankRejection::ColumnSpan { row, column }) = err {
+        let _: (usize, usize) = (row, column);
+    }
+}
+
+#[test]
+fn p20a_exported_traits() {
+    fn require_clone<T: Clone>() {}
+    fn require_copy<T: Copy>() {}
+    fn require_debug<T: core::fmt::Debug>() {}
+    fn require_eq<T: Eq>() {}
+    fn require_partial_eq<T: PartialEq>() {}
+    fn require_display<T: core::fmt::Display>() {}
+    fn require_error<T: core::error::Error>() {}
+    // API_TRAIT riemann_encabulator::elimination::Stage [Clone]
+    require_clone::<riemann_encabulator::elimination::Stage>();
+    // API_TRAIT riemann_encabulator::elimination::Stage [Copy]
+    require_copy::<riemann_encabulator::elimination::Stage>();
+    // API_TRAIT riemann_encabulator::elimination::Stage [Debug]
+    require_debug::<riemann_encabulator::elimination::Stage>();
+    // API_TRAIT riemann_encabulator::elimination::Stage [Eq]
+    require_eq::<riemann_encabulator::elimination::Stage>();
+    // API_TRAIT riemann_encabulator::elimination::Stage [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::Stage>();
+    // API_TRAIT riemann_encabulator::elimination::Scratch [Clone]
+    require_clone::<riemann_encabulator::elimination::Scratch>();
+    // API_TRAIT riemann_encabulator::elimination::Scratch [Copy]
+    require_copy::<riemann_encabulator::elimination::Scratch>();
+    // API_TRAIT riemann_encabulator::elimination::Scratch [Debug]
+    require_debug::<riemann_encabulator::elimination::Scratch>();
+    // API_TRAIT riemann_encabulator::elimination::Scratch [Eq]
+    require_eq::<riemann_encabulator::elimination::Scratch>();
+    // API_TRAIT riemann_encabulator::elimination::Scratch [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::Scratch>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [Clone]
+    require_clone::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [Copy]
+    require_copy::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [Debug]
+    require_debug::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [Eq]
+    require_eq::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [core::fmt::Display]
+    require_display::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::EliminationError [core::error::Error]
+    require_error::<riemann_encabulator::elimination::EliminationError>();
+    // API_TRAIT riemann_encabulator::elimination::Determinant2048 [Clone]
+    require_clone::<riemann_encabulator::elimination::Determinant2048>();
+    // API_TRAIT riemann_encabulator::elimination::Determinant2048 [Debug]
+    require_debug::<riemann_encabulator::elimination::Determinant2048>();
+    // API_TRAIT riemann_encabulator::elimination::Determinant2048 [Eq]
+    require_eq::<riemann_encabulator::elimination::Determinant2048>();
+    // API_TRAIT riemann_encabulator::elimination::Determinant2048 [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::Determinant2048>();
+    // API_TRAIT riemann_encabulator::elimination::Determinant2048 [core::fmt::Display]
+    require_display::<riemann_encabulator::elimination::Determinant2048>();
+    // API_TRAIT riemann_encabulator::elimination::RankWorkspaceSize [Clone]
+    require_clone::<riemann_encabulator::elimination::RankWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::elimination::RankWorkspaceSize [Copy]
+    require_copy::<riemann_encabulator::elimination::RankWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::elimination::RankWorkspaceSize [Debug]
+    require_debug::<riemann_encabulator::elimination::RankWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::elimination::RankWorkspaceSize [Eq]
+    require_eq::<riemann_encabulator::elimination::RankWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::elimination::RankWorkspaceSize [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::RankWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::elimination::RankCertificate [Clone]
+    require_clone::<riemann_encabulator::elimination::RankCertificate<'static>>();
+    // API_TRAIT riemann_encabulator::elimination::RankCertificate [Copy]
+    require_copy::<riemann_encabulator::elimination::RankCertificate<'static>>();
+    // API_TRAIT riemann_encabulator::elimination::RankCertificate [Debug]
+    require_debug::<riemann_encabulator::elimination::RankCertificate<'static>>();
+    // API_TRAIT riemann_encabulator::elimination::RankCertificate [Eq]
+    require_eq::<riemann_encabulator::elimination::RankCertificate<'static>>();
+    // API_TRAIT riemann_encabulator::elimination::RankCertificate [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::RankCertificate<'static>>();
+    // API_TRAIT riemann_encabulator::elimination::RankRejection [Clone]
+    require_clone::<riemann_encabulator::elimination::RankRejection>();
+    // API_TRAIT riemann_encabulator::elimination::RankRejection [Copy]
+    require_copy::<riemann_encabulator::elimination::RankRejection>();
+    // API_TRAIT riemann_encabulator::elimination::RankRejection [Debug]
+    require_debug::<riemann_encabulator::elimination::RankRejection>();
+    // API_TRAIT riemann_encabulator::elimination::RankRejection [Eq]
+    require_eq::<riemann_encabulator::elimination::RankRejection>();
+    // API_TRAIT riemann_encabulator::elimination::RankRejection [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::RankRejection>();
+    // API_TRAIT riemann_encabulator::elimination::RankVerdict [Clone]
+    require_clone::<riemann_encabulator::elimination::RankVerdict>();
+    // API_TRAIT riemann_encabulator::elimination::RankVerdict [Copy]
+    require_copy::<riemann_encabulator::elimination::RankVerdict>();
+    // API_TRAIT riemann_encabulator::elimination::RankVerdict [Debug]
+    require_debug::<riemann_encabulator::elimination::RankVerdict>();
+    // API_TRAIT riemann_encabulator::elimination::RankVerdict [Eq]
+    require_eq::<riemann_encabulator::elimination::RankVerdict>();
+    // API_TRAIT riemann_encabulator::elimination::RankVerdict [PartialEq]
+    require_partial_eq::<riemann_encabulator::elimination::RankVerdict>();
+    // API_TRAIT riemann_encabulator::integer2048::Integer2048 [Clone]
+    require_clone::<riemann_encabulator::integer2048::Integer2048>();
+    // API_TRAIT riemann_encabulator::integer2048::Integer2048 [Debug]
+    require_debug::<riemann_encabulator::integer2048::Integer2048>();
+    // API_TRAIT riemann_encabulator::integer2048::Integer2048 [Eq]
+    require_eq::<riemann_encabulator::integer2048::Integer2048>();
+    // API_TRAIT riemann_encabulator::integer2048::Integer2048 [PartialEq]
+    require_partial_eq::<riemann_encabulator::integer2048::Integer2048>();
+    // API_TRAIT riemann_encabulator::integer2048::Integer2048 [core::fmt::Display]
+    require_display::<riemann_encabulator::integer2048::Integer2048>();
+}

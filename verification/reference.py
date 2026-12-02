@@ -101,6 +101,10 @@ from p19_reference import run as run_p19_reference
 
 run_p19_reference(root)
 
+from p20a_production_reference import run as run_p20a_production_reference
+
+run_p20a_production_reference()
+
 from p20b_reference import run as run_p20b_reference
 
 run_p20b_reference(root)

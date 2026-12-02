@@ -24,6 +24,7 @@ Every recipe below links to one canonical complete Rust program and its expected
 | [Handle errors and exact workspaces](guide/08-errors-and-resources.md#handle-invalid-buffers-and-bounded-arithmetic) | `error-and-workspace` |
 | [Project a centered window](guide/09-moments-and-jets.md#project-a-centered-window) | `boundary-flat-moments` |
 | [Recover a polynomial from jets](guide/09-moments-and-jets.md#recover-a-polynomial-from-jets) | `repeated-node-hermite` |
+| [Checked determinants and rank](guide/exact-elimination.md#checked-determinants-and-rank) | `checked-determinants-and-rank` |
 | [Solve an exact system](guide/10-linear-systems.md#solve-with-and-without-a-consistent-right-hand-side) | `exact-system-with-obstruction` |
 | [Construct a negative Schur witness](guide/11-canonical-schur.md#construct-a-negative-schur-witness) | `canonical-schur-witness` |
 | [Convolve finite divisor weights](guide/12-finite-arithmetic.md#convolve-finite-divisor-weights-and-split-a-möbius-sum) | `finite-divisor-arithmetic` |

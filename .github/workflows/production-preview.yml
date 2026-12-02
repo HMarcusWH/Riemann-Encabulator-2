@@ -59,6 +59,8 @@ jobs:
           python3 -B -O verification/test_production_compiler_preview.py
           python3 -B verification/test_production_draft.py
           python3 -B -O verification/test_production_draft.py
+          python3 -B verification/test_production_hosted.py
+          python3 -B -O verification/test_production_hosted.py
       - name: Capture actual Rustdoc and reconcile inherited shapes
         run: |
           mkdir -p target

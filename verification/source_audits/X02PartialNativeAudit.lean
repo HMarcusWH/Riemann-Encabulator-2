@@ -1,0 +1,16 @@
+import Zeta23.CCM.BoundaryFlatProjection
+import Zeta23.CCM.CubicShellIncidence
+
+open Zeta23.CCM
+
+#check @boundaryFlatProject_boundaryFlat
+#check @boundaryFlatProject_idempotent
+#check @oddCubicCompressionVector_rightOuter_ne_zero
+#check @euclideanIndexLinearMap_centeredZeroExtend
+#check @intrinsicCubicShellPart_ne_zero
+
+#print axioms boundaryFlatProject_boundaryFlat
+#print axioms boundaryFlatProject_idempotent
+#print axioms oddCubicCompressionVector_rightOuter_ne_zero
+#print axioms euclideanIndexLinearMap_centeredZeroExtend
+#print axioms intrinsicCubicShellPart_ne_zero

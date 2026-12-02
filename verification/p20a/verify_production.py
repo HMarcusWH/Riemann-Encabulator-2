@@ -8,7 +8,10 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from oracle import check_output, fixtures
+if __package__:
+    from .oracle import check_output, fixtures
+else:
+    from oracle import check_output, fixtures
 
 
 ROOT = Path(__file__).resolve().parents[2]

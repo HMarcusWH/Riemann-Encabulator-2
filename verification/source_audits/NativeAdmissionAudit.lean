@@ -1,0 +1,69 @@
+import Zeta23.OPICARound5.ParityMomentBridge
+import Zeta23.CCM.CrossParityCubicCorrectionCollapse
+import Zeta23.CCM.SourceMomentVandermondeFiltration
+import Zeta23.CCM.BoundaryFlatProjection
+import Zeta23.CCM.CubicShellIncidence
+import Zeta23.CCM.SourceMomentFilteredInertia
+import Zeta23.CCM.CanonicalAndreiefInertia
+import Zeta23.CCM.CanonicalCenteredIndexPoincare
+
+open Zeta23.OPICARound4.ArithmeticFrontier
+open Zeta23.CCM
+
+#check @spec_chart_eq_fixedSeedDiagonalEntry
+#check @mem_fixedEvenMomentSeed_iff
+#check @mem_fixedOddMomentSeed_iff
+#check @fixedSeedGram_re_eq
+#check @fixedSeedGram_re_ge
+#check @fixedSeedGram_re_le
+#check @centeredMoment_shift
+#check @oddToEvenMomentShift_injective
+#check @oddToEvenMomentShift_range_eq_center_ker
+#check @evenMomentCenterEval_surjective
+#check @fixedMomentParityShortExact
+#check @centeredMomentShift_fixedSeedDiagonal
+#check @centeredMomentMatrix_det_ne_zero
+#check @momentPrefixMap_surjective
+#check @finrank_momentFiltration
+#check @finrank_momentFiltration_succ
+#check @boundaryFlatProject_boundaryFlat
+#check @boundaryFlatProject_idempotent
+#check @oddCubicCompressionVector_rightOuter_ne_zero
+#check @euclideanIndexLinearMap_centeredZeroExtend
+#check @intrinsicCubicShellPart_ne_zero
+#check @cubicProjectionResidual_eq_oddCubicProjectionSlope_smul
+#check @oddCubicGeneratorPredecessorPart_eq_neg_kappa_smul
+#check @evenFilteredCarrier_sourceHalf_split
+#check @oddFilteredCarrier_sourceHalf_split
+#check @jacobi_alternating_split
+#check @sum_normSq_le_four_mul
+#check @sum_normSq_lt_four_mul
+
+#print axioms spec_chart_eq_fixedSeedDiagonalEntry
+#print axioms mem_fixedEvenMomentSeed_iff
+#print axioms mem_fixedOddMomentSeed_iff
+#print axioms fixedSeedGram_re_eq
+#print axioms fixedSeedGram_re_ge
+#print axioms fixedSeedGram_re_le
+#print axioms centeredMoment_shift
+#print axioms oddToEvenMomentShift_injective
+#print axioms oddToEvenMomentShift_range_eq_center_ker
+#print axioms evenMomentCenterEval_surjective
+#print axioms fixedMomentParityShortExact
+#print axioms centeredMomentShift_fixedSeedDiagonal
+#print axioms centeredMomentMatrix_det_ne_zero
+#print axioms momentPrefixMap_surjective
+#print axioms finrank_momentFiltration
+#print axioms finrank_momentFiltration_succ
+#print axioms boundaryFlatProject_boundaryFlat
+#print axioms boundaryFlatProject_idempotent
+#print axioms oddCubicCompressionVector_rightOuter_ne_zero
+#print axioms euclideanIndexLinearMap_centeredZeroExtend
+#print axioms intrinsicCubicShellPart_ne_zero
+#print axioms cubicProjectionResidual_eq_oddCubicProjectionSlope_smul
+#print axioms oddCubicGeneratorPredecessorPart_eq_neg_kappa_smul
+#print axioms evenFilteredCarrier_sourceHalf_split
+#print axioms oddFilteredCarrier_sourceHalf_split
+#print axioms jacobi_alternating_split
+#print axioms sum_normSq_le_four_mul
+#print axioms sum_normSq_lt_four_mul

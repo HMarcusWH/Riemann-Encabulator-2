@@ -124,3 +124,29 @@ The production replay checks both determinant capacities and verifies both
 rank bounds on 1,625 independent `Fraction` fixtures. It also checks the
 heavy order-32 Hilbert determinant against the independent exact factorial
 formula. [Production replay](../../verification/p20a/README.md#production-replay)
+
+## Proposed production qualification
+
+The proposed `p20a-certified-elimination` fragment owns native and fixed
+width determinants, square nonsingularity, independent rank certificates and
+the `Integer2048` representation. The ordinary and optimized Python replay
+regenerates one committed exact matrix fixture and one integer word fixture.
+The Rust integration target exercises matching case identities on both
+profiles and the original elimination target supplies malformed-witness,
+size, row-scale and arithmetic-capacity controls. The standalone production
+probe additionally checks actual returned row/column indices and every exact
+free-column dependency from Python. The Hilbert-32 case binds the complete
+reduced decimal fraction as well as native capacity, the 1,966-bit
+fixed-width result, and the explicit 1,056-entry heavy workspace.
+
+`Integer2048` represents zero with no active magnitude words and a clear
+sign. For a nonzero signed input, widening takes the unsigned magnitude so
+`i128::MIN` is representable, then places successive 64-bit words in order
+of increasing weight. The active prefix ends at the highest nonzero word.
+Narrowing uses the active length, sign and exact primitive bounds. A result
+whose magnitude occupies higher words gives `None`; it does not clamp or
+wrap. These invariants suffice for the exposed canonical representation,
+word slice, magnitude width and signed display contracts. The heavy
+determinant is the current verified route for the order-32 fixture when the
+native width cannot represent the same operation. The scope, resource
+evidence and compiler observations await independent admission.
