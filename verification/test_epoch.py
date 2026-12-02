@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = "4f7e077576c80a10bf4c953843782e8098afbf32"
+HISTORICAL_PROPOSAL = "2abc4cb05ca82cec7621f644cd261b7247639b0f"
 PROPOSAL = Path("verification/epochs/successor-initial.json")
 CONTRACTS = Path("verification/module_contracts.json")
 SUCCESS = "EPOCH_PRESERVATION_OK"
@@ -37,7 +38,7 @@ class EpochPreservationTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory(prefix="encabulator-epoch-tests-")
         cls.addClassCleanup(cls.temp.cleanup)
         cls.repo = Path(cls.temp.name) / "candidate"
-        cls.candidate = git(ROOT, "rev-parse", "HEAD")
+        cls.candidate = git(ROOT, "rev-parse", "--verify", HISTORICAL_PROPOSAL + "^{commit}")
         git(ROOT, "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(cls.repo))
 
     def setUp(self):

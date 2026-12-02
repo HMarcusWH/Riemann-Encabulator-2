@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,13 @@ def expected_members(run, attempt):
     return result
 
 
+def safe_zip_member(entry, limit):
+    # Archives can encode regular file permissions or leave the mode unset.
+    # Reject links and special files even though members are read in memory.
+    file_type = stat.S_IFMT(entry.external_attr >> 16)
+    return not entry.is_dir() and entry.file_size <= limit and file_type in {0, stat.S_IFREG}
+
+
 def read_archives(metadata, directory, run, attempt):
     """Metadata must be obtained separately from the CI provider."""
     require(type(run) is int and run > 0 and type(attempt) is int and attempt > 0, "invalid run/attempt")
@@ -72,7 +80,7 @@ def read_archives(metadata, directory, run, attempt):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             entries = archive.infolist()
             require(len(entries) == len(expected[name]) and {x.filename for x in entries} == expected[name], "ZIP member inventory: " + name)
-            require(all(not x.is_dir() and x.file_size <= MAX_MEMBER for x in entries), "unsafe ZIP member")
+            require(all(safe_zip_member(x, MAX_MEMBER) for x in entries), "unsafe ZIP member")
             for entry in entries:
                 require(entry.filename not in members, "duplicate cross-archive member")
                 members[entry.filename] = archive.read(entry)
