@@ -11,7 +11,7 @@ The [verification-only preview](../../verification/d1_preview.py) uses the Pytho
 | H13 residual | $H_{ij}=1/(i+j+1)$ for zero-based indices, zero-column factor, shifts $1$, $1/2$ and $1/13$ | `Inconclusive` for each strict comparison. Check the entrywise rational sum against anti-diagonal multiplicities and the diagonal trace correction. Record the first reduced component outside the legacy `i64` storage domain and the largest component width. |
 | H32 solve | The order-32 Hilbert matrix and an all-ones right-hand side | Compare exact row-cleared elimination and back substitution with the closed-form integer solution. Verify every original equation $Hx=1$. |
 | H32 determinant | The order-32 Hilbert coefficient matrix | Divide the row-cleared determinant by the product of row scales. Compare with the factorial product for the Hilbert determinant. |
-| Small controls | A representable integer reached through an oversized intermediate, and a one-dimensional rational shifted-factor input | Check intermediate capacity separately from final width. Compare the correct factor scaling with uniform scaling, which gives a false certificate for the control input. |
+| Small controls | A representable integer reached through an oversized intermediate, and a one-dimensional rational shifted-factor input | Check intermediate capacity separately from final width. Verify that uniform scaling changes the strict-test outcome for the supplied factor and shift. |
 
 The first H13 component outside the modeled legacy storage range is the partial sum at zero-based row 11, column 3 for shift 1, and column 4 for the other shifts. Peak component sizes are 69, 67 and 70 bits respectively. The exact sufficient criterion returns `Inconclusive` for each supplied empty factor.
 
