@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import sys
-from urllib.request import Request, urlopen
 
 import check_graph as g
 import qualification_support as qualification
@@ -17,12 +16,10 @@ import qualification_support as qualification
 def main():
     co = g.Checkout(Path.cwd())
     env = os.environ
-    run_id = int(env["GITHUB_RUN_ID"])
-    attempt = int(env["GITHUB_RUN_ATTEMPT"])
-    if env["GITHUB_REPOSITORY"] != g.REPO or co.source["checked_commit"] != env["GITHUB_SHA"]:
-        raise RuntimeError("Reporter checked-source identity mismatch")
+    event = g.parse(Path(env["GITHUB_EVENT_PATH"]).read_bytes(), "workflow event")
+    ctx = qualification.run_context(co.source, env, event)
+    run_id, attempt = ctx["run_id"], ctx["run_attempt"]
     need_results = json.loads(env["REKG_NEEDS"])
-    event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     pr = event.get("pull_request")
     expected = need_results["traceability"]["outputs"].get("graph_sha256", "")
     actual = None
@@ -39,12 +36,11 @@ def main():
         print(f"Graph reconstruction: {exc}", file=sys.stderr)
     jobs = []
     try:
-        url = f"https://api.github.com/repos/{g.REPO}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
-        req = Request(url, headers={"Authorization": "Bearer " + env["REKG_READ_TOKEN"], "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", "User-Agent":"REKG-Lite CI reporter"})
-        with urlopen(req, timeout=20) as response:
-            inventory = json.load(response)
-        if inventory["total_count"] != len(inventory["jobs"]):
-            raise ValueError("incomplete job inventory")
+        qualification.verify_provider_run(ctx)
+        path = f"/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
+        inventory = g.parse(qualification.api_request(path), "provider jobs")
+        qualification.require(type(inventory["total_count"]) is int and isinstance(inventory["jobs"], list)
+                              and inventory["total_count"] == len(inventory["jobs"]), "incomplete job inventory")
         # Keep the primary evidence bundle independent of downstream jobs.
         # They may already be visible as queued/waiting jobs in the Actions API.
         for job in inventory["jobs"]:
@@ -53,14 +49,12 @@ def main():
                 continue
             if name not in qualification.PRIMARY and name != "test":
                 raise ValueError("unexpected job in primary report")
-            if job["run_id"] != run_id or job["head_sha"] not in {env["GITHUB_SHA"], pr["head"]["sha"] if pr else env["GITHUB_SHA"]}:
-                raise ValueError("job source/run mismatch")
-            if "run_attempt" in job and job["run_attempt"] != attempt:
-                raise ValueError("wrong run attempt")
-            jobs.append({k: job.get(k) for k in ("id","name","status","conclusion","head_sha","html_url","run_id","run_attempt")})
+            qualification.verify_job_identity(ctx, job)
+            jobs.append({k: job[k] for k in ("id","name","status","conclusion","head_sha","html_url","run_id","run_attempt")})
             observed = qualification.job_observation(job)
             if observed["classification"] != "SUCCESS":
                 print("PRIMARY_JOB_BLOCKED:", json.dumps(observed, sort_keys=True))
+        qualification.require(len({job["id"] for job in jobs}) == len(jobs), "duplicate primary job id")
         diff = qualification.name_differences([job["name"] for job in jobs], qualification.PRIMARY)
         if any(diff.values()):
             problems.append("PRIMARY_JOB_INVENTORY_MISMATCH")
@@ -74,7 +68,7 @@ def main():
         print(f"Job inventory unavailable: {type(exc).__name__}", file=sys.stderr)
     report = {"schema_version":1, "source":co.source, "run_id":run_id, "run_attempt":attempt,
               "pr_head":pr["head"]["sha"] if pr else None, "pr_base":pr["base"]["sha"] if pr else None,
-              "workflow_commit":env.get("GITHUB_WORKFLOW_SHA"), "graph_sha256_expected":expected or None,
+              "workflow_commit":ctx["workflow"]["commit"], "graph_sha256_expected":expected or None,
               "graph_sha256_reconstructed":actual,
               "prerequisite_results":{k:v["result"] for k,v in sorted(need_results.items())},
               "jobs":sorted(jobs,key=lambda j:j["id"]), "problems":problems,
@@ -84,6 +78,7 @@ def main():
     out=d/"run-outcomes.json"
     if out.is_symlink():
         raise RuntimeError("unsafe report output")
+    qualification.require(co.identity() == co.source, "checkout changed during outcome collection")
     out.write_bytes(g.canonical(report))
     for name, result in report["prerequisite_results"].items():
         if result != "success":

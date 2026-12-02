@@ -3,26 +3,34 @@ import copy
 import unittest
 from unittest.mock import patch
 
+import check_graph as g
 import qualification_support as q
 import review_bundle as bundle
 
 
 class ProviderDiagnostics(unittest.TestCase):
     def setUp(self):
-        self.ctx = {"source": {"checked_commit": "a" * 40}, "head_sha": "b" * 40,
-                    "run_id": 123, "run_attempt": 1}
+        self.ctx = {"source": {"repo": g.EVIDENCE_REPO, "checked_commit": "a" * 40},
+                    "head_sha": "b" * 40, "run_id": 123, "run_attempt": 1,
+                    "workflow": {"path": q.WORKFLOW_PATH, "event": "pull_request",
+                                 "repository_id": 12, "head_repository_id": 13}}
+        self.run_url = f"https://api.github.com/repos/{g.EVIDENCE_REPO}/actions/runs/123"
+        self.run = {"id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"],
+                    "repository": {"id": 12, "full_name": g.EVIDENCE_REPO},
+                    "head_repository": {"id": 13}, "event": "pull_request", "path": q.WORKFLOW_PATH}
         self.expected_jobs = q.PRIMARY | {q.REPORT_JOB} | set(q.DOWNSTREAM)
         names = sorted(self.expected_jobs | {q.FINAL_JOB})
         self.jobs = {"total_count": len(names), "jobs": [
             {"name": name, "id": index + 1, "status": "in_progress" if name == q.FINAL_JOB else "completed",
              "conclusion": None if name == q.FINAL_JOB else "success",
-             "run_id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"]}
+             "run_id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"], "run_url": self.run_url}
             for index, name in enumerate(names)]}
         self.primary = bundle.expected_members(123, 1)
         self.expected_artifacts = set(self.primary) | set(q.artifact_names(self.ctx))
         self.artifacts = {"total_count": len(self.expected_artifacts), "artifacts": [
             {"name": name, "id": index + 1, "expired": False, "digest": "sha256:" + "c" * 64,
-             "workflow_run": {"id": 123, "head_sha": self.ctx["head_sha"]}}
+             "workflow_run": {"id": 123, "head_sha": self.ctx["head_sha"],
+                              "repository_id": 12, "head_repository_id": 13}}
             for index, name in enumerate(sorted(self.expected_artifacts))]}
 
     def job(self, raw, name):
@@ -35,7 +43,8 @@ class ProviderDiagnostics(unittest.TestCase):
         self.job(raw, "test (macos-latest)").update(conclusion="cancelled")
         raw["jobs"] = [j for j in raw["jobs"] if j["name"] not in q.CONSUMERS]
         raw["jobs"].append({"name": "consumer", "id": 100, "status": "completed", "conclusion": "skipped",
-                            "run_id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"]})
+                            "run_id": 123, "run_attempt": 1, "head_sha": self.ctx["head_sha"],
+                            "run_url": self.run_url})
         for name in ("Archive reconciliation", "Compiler API audit", "Clean reproduction"):
             self.job(raw, name).update(conclusion="skipped")
         raw["total_count"] = len(raw["jobs"])
@@ -72,7 +81,7 @@ class ProviderDiagnostics(unittest.TestCase):
             raw["jobs"] = [j for j in raw["jobs"] if j["name"] not in q.COLLAPSED_MATRICES["test"]]
             raw["jobs"].append({"name": "test", "id": 100, "status": "completed",
                                 "conclusion": conclusion, "run_id": 123, "run_attempt": 1,
-                                "head_sha": self.ctx["head_sha"]})
+                                "head_sha": self.ctx["head_sha"], "run_url": self.run_url})
             raw["total_count"] = len(raw["jobs"])
             with self.subTest(conclusion=conclusion), self.assertRaises(q.QualificationBlocked) as cm:
                 q.validate_provider_jobs(self.ctx, self.expected_jobs, raw)
@@ -118,10 +127,15 @@ class ProviderDiagnostics(unittest.TestCase):
         raw_jobs, raw_artifacts = self.interrupted(), self.missing_macos()
         def api(path, archive=False):
             self.assertFalse(archive)
-            return q.canonical(raw_jobs if "/jobs?" in path else raw_artifacts)
+            if "/jobs?" in path:
+                return q.canonical(raw_jobs)
+            if "/artifacts?" in path:
+                return q.canonical(raw_artifacts)
+            self.assertEqual(path, "/actions/runs/123/attempts/1")
+            return q.canonical(self.run)
         with patch.object(q, "api_request", side_effect=api) as mock, self.assertRaises(q.QualificationBlocked) as cm:
             q.final_inputs(self.ctx, self.expected_jobs, self.expected_artifacts)
-        self.assertEqual(mock.call_count, 2)
+        self.assertEqual(mock.call_count, 3)
         d = cm.exception.details
         self.assertEqual(cm.exception.code, "FINAL_QUALIFICATION_BLOCKED")
         self.assertEqual([x["code"] for x in d["blockers"]],

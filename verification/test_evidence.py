@@ -140,8 +140,10 @@ class EvidenceControls(unittest.TestCase):
 class FrozenCheckoutControls(unittest.TestCase):
     def test_frozen_bytes_survive_autocrlf_checkout(self):
         """Exercise the actual frozen inventory under Windows-style Git checkout."""
+        import check_graph as graph
+
         scope = json.loads((e.ROOT / "verification/release_scope.json").read_text(encoding="utf-8"))
-        frozen = scope["frozen_files"]
+        frozen = e.transitioned_frozen_files(scope["frozen_files"], graph.Checkout(e.ROOT))
         self.assertTrue(frozen)
         self.assertIn("LICENSE", frozen)
         self.assertIn("NOTICE", frozen)
@@ -175,6 +177,18 @@ class FrozenCheckoutControls(unittest.TestCase):
             for path, blob in sorted(frozen.items()):
                 with self.subTest(path=path):
                     self.assertEqual(e.blob_sha((root / path).read_bytes()), blob)
+
+    def test_infrastructure_delta_cannot_change_arithmetic(self):
+        import check_graph as graph
+        from unittest.mock import Mock
+
+        scope = json.loads((e.ROOT / "verification/release_scope.json").read_text(encoding="utf-8"))
+        transition = graph.parse((e.ROOT / e.TRANSITION).read_bytes(), e.TRANSITION)
+        transition["changed_paths"]["src/rational.rs"] = {"old_blob": "a" * 40, "new_blob": "b" * 40}
+        checkout = Mock()
+        checkout.regular.return_value.read_bytes.return_value = graph.canonical(transition)
+        with self.assertRaisesRegex(ValueError, "qualification infrastructure paths"):
+            e.transitioned_frozen_files(scope["frozen_files"], checkout)
 
 
 class ArchiveControls(unittest.TestCase):
@@ -222,6 +236,18 @@ class ArchiveControls(unittest.TestCase):
                 archive.writestr("../outside", b"fixture")
             metadata["artifacts"][0]["digest"] = "sha256:" + bundle.sha256(p.read_bytes())
             with self.assertRaises(ValueError):
+                bundle.read_archives(metadata, directory, 10, 2)
+
+            name = metadata["artifacts"][0]["name"]
+            members = sorted(expected[name])
+            with zipfile.ZipFile(p, "w") as archive:
+                link = zipfile.ZipInfo(members[0])
+                link.external_attr = 0o120777 << 16
+                archive.writestr(link, b"link target")
+                for member in members[1:]:
+                    archive.writestr(member, b"fixture")
+            metadata["artifacts"][0]["digest"] = "sha256:" + bundle.sha256(p.read_bytes())
+            with self.assertRaisesRegex(ValueError, "unsafe ZIP member"):
                 bundle.read_archives(metadata, directory, 10, 2)
 
 

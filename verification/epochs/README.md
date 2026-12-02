@@ -100,4 +100,34 @@ pinned Rust, Rustdoc, platform, package and evidence checks. Keep the two
 epochs' provider receipts distinct even when their mathematical selections
 match.
 
+## Successor technical replay (P16a.2)
+
+`p16a2-selection.json` binds the only initial fragment, the exact 1.x
+registries, and the proposed qualification-infrastructure transition. It
+records exact memberships and ownership for the inherited source bindings,
+contracts, API, compiler shapes, cases, controls, and recipes. The checker
+reads the expected bytes from the pinned historical Git tree. Candidate
+compiler output and test markers come from the separate execution lanes.
+
+```sh
+python3 -B verification/generate_scope.py check
+python3 -B -O verification/generate_scope.py check
+python3 -B verification/test_generate_scope.py
+python3 -B -O verification/test_generate_scope.py
+python3 -B verification/reconcile_evidence.py scope
+```
+
+The successor graph and its technical evidence bind the checked commit and
+tree to the successor repository, scope epoch, and selection digest. The
+transition declares the original and successor blob IDs of the migrated
+graph checker. The historical scope file still records the original blob.
+Git history must include both the original baseline and the P16a.1 proposal
+for replay. The hosted workflow separately checks the original checkout and
+the current successor checkout.
+
+The initial selection is a proposal. These checks do not read an approval
+from candidate-controlled files. A named external review of the exact scope,
+transition, validator and workflow remains required before widening the
+scope or accepting successor evidence for release.
+
 [legacy-run]: https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46586608279

@@ -18,6 +18,9 @@ import sys
 import tempfile
 
 REPO = "HMarcusWH/Riemann-Encabulator"
+EVIDENCE_REPO = "HMarcusWH/Riemann-Encabulator-2"
+SCOPE_EPOCH = "successor-initial"
+SCOPE_SELECTION = "verification/epochs/p16a2-selection.json"
 UPSTREAM = "HMarcusWH/zeta-23-lean"
 PIN = "d649f57310bb05a306d3d488ba019e4ab45b0b20"
 INPUTS = tuple(sorted("verification/" + x for x in (
@@ -194,7 +197,10 @@ class Checkout:
 
     def identity(self):
         root = self.root
-        return {"repo": REPO, "checked_commit": git(root, "rev-parse", "HEAD").stdout.decode().strip(),
+        selection = self.regular(SCOPE_SELECTION, "successor scope").read_bytes()
+        return {"repo": EVIDENCE_REPO, "scope_epoch": SCOPE_EPOCH,
+                "scope_sha256": digest(selection),
+                "checked_commit": git(root, "rev-parse", "HEAD").stdout.decode().strip(),
                 "checked_tree": git(root, "rev-parse", "HEAD^{tree}").stdout.decode().strip(),
                 "dirty": bool(git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all").stdout)}
 
@@ -572,7 +578,7 @@ def check_receipt(reg, receipt, where):
     typed_id(rid, "ev", where)
     need(rid not in reg.controls, "RECEIPT_ID_COLLISION", rid)
     gate = reference(receipt["gate_id"], reg.gates, rid)
-    need(receipt["repo"] == REPO, "RECEIPT_REPO", rid)
+    need(receipt["repo"] == reg.co.source["repo"], "RECEIPT_REPO", rid)
     for name in ("checked_commit", "checked_tree"):
         pattern(receipt[name], SHA1, rid)
     pattern(receipt["graph_sha256"], SHA256, rid)

@@ -25,7 +25,7 @@ def verify_details(details, ctx, reg, plan, primary_rows):
               and r["coverage"] == "STRUCTURALLY_RECONCILED"
               and r["authentication"] == "NOT_AUTHENTICATED" and r["release_state"] == "BLOCKED"
               and r["publication_authorized"] is False, "archive context")
-    q.require(r["reference_case_count"] == len(cases) == 279 and r["negative_control_count"] == len(controls) == 65,
+    q.require(r["reference_case_count"] == len(cases) and r["negative_control_count"] == len(controls),
               "primary reference/control scope")
     q.require([x["lane"] for x in r["lanes"]] == list(replay.LANES), "wrong lane order or inventory")
     for row in r["lanes"]:
@@ -37,7 +37,7 @@ def verify_details(details, ctx, reg, plan, primary_rows):
     compiler = details["compiler-api"]
     api.validate_evidence_identity(compiler, spec)
     q.require([(x["kind"], x["symbol"]) for x in compiler["entries"]] == expected_api
-              and len(expected_api) == 161 and compiler["function_shapes"] == spec["functions"]
+              and compiler["function_shapes"] == spec["functions"]
               and compiler["field_types"] == spec["fields"] and compiler["constant_types"] == spec["constants"]
               and compiler["variant_shapes"] == spec["variants"] and compiler["format_version"] == spec["rustdoc_format_version"]
               and compiler["nightly"] == spec["nightly"], "compiler API scope")
@@ -60,7 +60,7 @@ def verify_details(details, ctx, reg, plan, primary_rows):
         q.require([x["profile"] for x in c["profiles"]] == ["debug", "release"], "consumer profiles")
         for p in c["profiles"]:
             q.require(p["recipes"] == expected_recipes, "consumer documentation recipe evidence differs")
-            q.require(p["contract_ids"] == sorted(reg.contracts) and len(p["contract_ids"]) == 63
+            q.require(p["contract_ids"] == sorted(reg.contracts)
                       and p["reference_ids"] == sorted(cases) and p["control_ids"] == sorted(controls),
                       "consumer case/contract coverage")
             tests = {tuple(t) for t in p["tests"]}
@@ -72,7 +72,7 @@ def verify_details(details, ctx, reg, plan, primary_rows):
     replay.validate_toolchain(reproduction["rustc"], "linux-debug")
     q.require(reproduction["reference_modes"] == ["normal", "optimized"] and
               reproduction["graph_sha256"] == ctx["graph_sha256"]
-              and reproduction["checks"] == ["api", "graph", "source", "package", "library", "doctests"]
+              and reproduction["checks"] == ["api", "graph", "source", "package", "library", "doctests", "scope", "legacy"]
               and [x["profile"] for x in reproduction["profiles"]] == ["debug", "release"], "reproduction scope")
     for p in reproduction["profiles"]:
         original = next(row for row in r["lanes"] if row["lane"] == "linux-" + p["profile"])

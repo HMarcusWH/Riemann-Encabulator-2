@@ -17,10 +17,12 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
 
+import check_graph as g
 import reconcile_evidence as replay
 import review_bundle as bundle
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW_PATH = ".github/workflows/ci.yml"
 PRIMARY = {*replay.JOBS.values(), "reference-and-portability", "traceability"}
 CONSUMERS = {"consumer (ubuntu-latest)": "consumer-linux",
              "consumer (windows-latest)": "consumer-windows",
@@ -110,18 +112,46 @@ def local_env():
     return env
 
 
+def run_context(source, env, event):
+    repo = source["repo"]
+    require(repo == env["GITHUB_REPOSITORY"] == g.EVIDENCE_REPO
+            and env["GITHUB_SHA"] == source["checked_commit"], "wrong checkout/run identity")
+    run, attempt = int(env["GITHUB_RUN_ID"]), int(env["GITHUB_RUN_ATTEMPT"])
+    repo_id = int(env["GITHUB_REPOSITORY_ID"])
+    require(run > 0 and attempt > 0 and repo_id > 0, "invalid run identity")
+    require(event["repository"]["full_name"] == repo
+            and type(event["repository"]["id"]) is int and event["repository"]["id"] == repo_id,
+            "wrong event repository")
+    event_name = env["GITHUB_EVENT_NAME"]
+    pr = event.get("pull_request")
+    require(event_name in {"push", "pull_request", "workflow_dispatch"}
+            and (event_name == "pull_request") == (pr is not None), "wrong workflow event")
+    checked = source["checked_commit"]
+    head = checked
+    head_repo_id = repo_id
+    workflow_commits = {checked}
+    if pr is not None:
+        require(pr["base"]["repo"]["full_name"] == repo
+                and pr["base"]["repo"]["id"] == repo_id, "wrong PR base repository")
+        head = pr["head"]["sha"]
+        head_repo_id = pr["head"]["repo"]["id"]
+        require(type(head_repo_id) is int and head_repo_id > 0
+                and re.fullmatch(r"[0-9a-f]{40}", head) is not None, "invalid PR head")
+        workflow_commits.update({head, pr["base"]["sha"]})
+    workflow_commit = env["GITHUB_WORKFLOW_SHA"]
+    require(env["GITHUB_WORKFLOW_REF"] == f"{repo}/{WORKFLOW_PATH}@{env['GITHUB_REF']}"
+            and workflow_commit in workflow_commits, "wrong workflow identity")
+    return {"source": source, "run_id": run, "run_attempt": attempt, "head_sha": head,
+            "workflow": {"path": WORKFLOW_PATH, "commit": workflow_commit, "event": event_name,
+                         "repository_id": repo_id, "head_repository_id": head_repo_id}}
+
+
 def context():
     co, reg, identity, plan = replay.load_context()
     source, graph = identity
-    run, attempt = int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"])
-    require(run > 0 and attempt > 0 and os.environ["GITHUB_REPOSITORY"] == source["repo"]
-            and os.environ["GITHUB_SHA"] == source["checked_commit"], "wrong checkout/run identity")
-    event = bundle.parse(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
-    pr = event.get("pull_request")
-    head = pr["head"]["sha"] if pr else source["checked_commit"]
-    require(re.fullmatch(r"[0-9a-f]{40}", head) is not None, "invalid PR head")
-    return co, reg, plan, {"source": source, "graph_sha256": graph, "run_id": run,
-                           "run_attempt": attempt, "head_sha": head}
+    env = os.environ
+    event = bundle.parse(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
+    return co, reg, plan, {**run_context(source, env, event), "graph_sha256": graph}
 
 
 def record(ctx, kind, details):
@@ -154,7 +184,7 @@ def api_request(path, archive=False):
     """Only authenticated API requests; signed blob redirects never receive token."""
     require(path.startswith("/actions/"), "unsupported API scope")
     repo = os.environ["GITHUB_REPOSITORY"]
-    require(repo == "HMarcusWH/Riemann-Encabulator", "unexpected repository")
+    require(repo == g.EVIDENCE_REPO, "unexpected repository")
     url = f"https://api.github.com/repos/{repo}{path}"
     request = Request(url, headers={"Authorization": "Bearer " + os.environ["REKG_READ_TOKEN"],
                                     "Accept": "application/vnd.github+json",
@@ -181,6 +211,29 @@ def api_request(path, archive=False):
         raise ValueError("Actions transport failed: " + type(exc).__name__) from None
 
 
+def verify_provider_run(ctx):
+    run, attempt = ctx["run_id"], ctx["run_attempt"]
+    result = bundle.parse(api_request(f"/actions/runs/{run}/attempts/{attempt}"))
+    workflow = ctx["workflow"]
+    require(type(result["id"]) is int and result["id"] == run
+            and type(result["run_attempt"]) is int and result["run_attempt"] == attempt
+            and result["repository"]["id"] == workflow["repository_id"]
+            and result["repository"]["full_name"] == ctx["source"]["repo"]
+            and result["head_repository"]["id"] == workflow["head_repository_id"]
+            and result["head_sha"] == ctx["head_sha"] and result["event"] == workflow["event"]
+            and result["path"] == workflow["path"], "provider workflow identity mismatch")
+
+
+def verify_job_identity(ctx, job):
+    run = ctx["run_id"]
+    require(type(job["id"]) is int and job["id"] > 0
+            and type(job["run_id"]) is int and job["run_id"] == run
+            and type(job["run_attempt"]) is int and job["run_attempt"] == ctx["run_attempt"]
+            and job["head_sha"] in {ctx["head_sha"], ctx["source"]["checked_commit"]}
+            and job["run_url"] == f"https://api.github.com/repos/{ctx['source']['repo']}/actions/runs/{run}",
+            "stale job: " + job["name"])
+
+
 def artifact_names(ctx):
     suffix = f"-{ctx['run_id']}-{ctx['run_attempt']}"
     return {f"qualification-{kind}{suffix}": kind + ".json" for kind in DOWNSTREAM.values()}
@@ -204,10 +257,13 @@ def validate_metadata(ctx, expected, result):
             "action": "Use a fresh complete workflow run; never combine attempts.",
         })
     require(len({r["id"] for r in rows}) == len(rows), "duplicate artifact id")
+    workflow = ctx["workflow"]
     for row in rows:
         wr = row["workflow_run"]
         require(type(row["id"]) is int and row["id"] > 0 and row["expired"] is False
-                and wr["id"] == run and wr["head_sha"] == ctx["head_sha"]
+                and type(wr["id"]) is int and wr["id"] == run and wr["head_sha"] == ctx["head_sha"]
+                and wr["repository_id"] == workflow["repository_id"]
+                and wr["head_repository_id"] == workflow["head_repository_id"]
                 and isinstance(row["digest"], str)
                 and re.fullmatch(r"sha256:[0-9a-f]{64}", row["digest"]) is not None,
                 "artifact identity mismatch: " + row["name"])
@@ -216,6 +272,7 @@ def validate_metadata(ctx, expected, result):
 
 def metadata(ctx, expected):
     run = ctx["run_id"]
+    verify_provider_run(ctx)
     result = bundle.parse(api_request(f"/actions/runs/{run}/artifacts?per_page=100"))
     return validate_metadata(ctx, expected, result)
 
@@ -231,7 +288,7 @@ def read_single(row, member):
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         entries = archive.infolist()
         require(len(entries) == 1 and entries[0].filename == member
-                and not entries[0].is_dir() and entries[0].file_size <= LIMIT, "qualification ZIP scope")
+                and bundle.safe_zip_member(entries[0], LIMIT), "qualification ZIP scope")
         return bundle.parse(archive.read(entries[0]))
 
 
@@ -254,12 +311,9 @@ def validate_provider_jobs(ctx, expected, raw):
     diff = name_differences([j["name"] for j in rows], names)
     # Check actual row identities before interpreting any status. A collapsed
     # matrix is an observation, never a substitute for its constituent jobs.
-    require(all(type(j["id"]) is int and j["id"] > 0 for j in rows), "invalid job id")
-    require(len({j["id"] for j in rows}) == len(rows), "duplicate job id")
     for j in rows:
-        require(j["run_id"] == ctx["run_id"] and j["run_attempt"] == ctx["run_attempt"]
-                and j["head_sha"] in {ctx["head_sha"], ctx["source"]["checked_commit"]},
-                "stale job: " + j["name"])
+        verify_job_identity(ctx, j)
+    require(len({j["id"] for j in rows}) == len(rows), "duplicate job id")
     blocked = [job_observation(j) for j in rows if j["name"] != FINAL_JOB
                and (j["status"] != "completed" or j["conclusion"] != "success")]
     collapsed = {name: [job for job in COLLAPSED_MATRICES[name] if job in names]

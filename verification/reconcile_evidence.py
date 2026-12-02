@@ -16,6 +16,7 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+TRANSITION = "verification/epochs/p16a2-transition.json"
 RUST_LANES = tuple(f"{os_name}-{profile}" for os_name in ("linux", "windows", "macos")
                    for profile in ("debug", "release"))
 EXCLUSIONS = (
@@ -226,16 +227,37 @@ def reconcile(records, identity, run_id, attempt, plan, outcomes):
 
 
 def load_context():
-    # Import the existing validator without replacing or weakening it.
     import check_graph as g
     import check_api
+    import generate_scope
     co = g.Checkout(ROOT)
     require(not co.source["dirty"], "dirty checkout")
+    require(generate_scope.validate(ROOT) == co.source["scope_sha256"], "wrong successor scope digest")
     reg = g.Registry(co)
     check_api.validate(*check_api.load(ROOT))
     scope = g.parse(co.regular("verification/release_scope.json", "release scope").read_bytes(), "release scope")
     validate_scope(scope, reg, co)
     return co, reg, (co.source, g.digest(g.canonical(reg.graph))), expected_plan(reg.contracts.values(), reg.controls.values())
+
+
+def transitioned_frozen_files(frozen, co):
+    import check_graph as g
+
+    raw = co.regular(TRANSITION, "qualification infrastructure delta").read_bytes()
+    delta = g.parse(raw, TRANSITION)
+    exact_keys(delta, "schema_version scope_epoch status changed_paths", "qualification infrastructure delta")
+    require(raw == g.canonical(delta), "noncanonical qualification infrastructure delta")
+    require(type(delta["schema_version"]) is int and delta["schema_version"] == 1
+            and delta["scope_epoch"] == g.SCOPE_EPOCH and delta["status"] == "PROPOSED",
+            "wrong qualification infrastructure delta identity")
+    exact_keys(delta["changed_paths"], "verification/check_graph.py", "qualification infrastructure paths")
+    path = "verification/check_graph.py"
+    change = delta["changed_paths"][path]
+    exact_keys(change, "old_blob new_blob", "qualification infrastructure change")
+    require(change["old_blob"] == frozen[path] and change["new_blob"] != frozen[path]
+            and re.fullmatch(r"[0-9a-f]{40}", change["new_blob"]) is not None,
+            "wrong qualification infrastructure path identity")
+    return {**frozen, path: change["new_blob"]}
 
 
 def validate_scope(scope, reg, co):
@@ -252,7 +274,7 @@ def validate_scope(scope, reg, co):
     mandatory = {p for p in co.tracked if p.startswith(("src/", "examples/", "verification/soundness/")) or p.startswith("tests/")}
     mandatory.update({"docs/BUILD_PLAN.md", "verification/module_contracts.json", "verification/theorem_map.json", "verification/counterexamples.json", "verification/api_inventory.json", "verification/check_graph.py", "verification/receipt_schema.json", "LICENSE", "NOTICE"})
     require(set(frozen) == mandatory, "frozen file inventory mismatch")
-    for path, blob in frozen.items():
+    for path, blob in transitioned_frozen_files(frozen, co).items():
         require(blob_sha(co.regular(path, "frozen scope").read_bytes()) == blob, "frozen bytes changed: " + path)
     require(scope["excluded_operations"] == list(EXCLUSIONS), "changed exclusion inventory")
 

@@ -88,6 +88,13 @@ class GraphControls(unittest.TestCase):
     def unit(self, report, gid="gate:EXACT-REFERENCE", cid="ctr:CERT-INT-PD-001"):
         return next(u for u in report["units"] if u["gate_id"] == gid and u["contract_id"] == cid)
 
+    def test_legacy_receipt_cannot_bind_successor_graph(self):
+        reg = self.reg()
+        legacy = self.receipt(reg)
+        legacy["repo"] = g.REPO
+        with self.assertRaisesRegex(g.Invalid, "RECEIPT_REPO"):
+            g.overlay(reg, [legacy], [])
+
     def test_actual_seed_migration_and_inventory(self):
         r = self.reg()
         self.assertEqual(len([m for m in r.modules.values() if m["state"]=="implemented"]), 14)

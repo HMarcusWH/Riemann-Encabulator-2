@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install pinned toolchain
         run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
       - name: Checkout and toolchain identity
@@ -58,6 +59,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install pinned toolchain
         run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
       - name: Checkout and toolchain identity
@@ -95,6 +97,10 @@ jobs:
           python3 -B -O verification/test_benchmark_report.py
       - name: Release scope and replay controls
         run: |
+          python3 -B verification/generate_scope.py check
+          python3 -B -O verification/generate_scope.py check
+          python3 -B verification/test_generate_scope.py
+          python3 -B -O verification/test_generate_scope.py
           python3 -B verification/reconcile_evidence.py scope
           python3 -B -O verification/reconcile_evidence.py scope
           python3 -B verification/test_evidence.py
@@ -174,6 +180,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Checkout and Python identity
         run: |
           git rev-parse HEAD
@@ -220,6 +227,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Record actual preceding job outcomes
         env:
           REKG_NEEDS: ${{ toJSON(needs) }}
@@ -246,6 +254,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Verify actual seven primary archives and both Python modes
         env:
           REKG_READ_TOKEN: ${{ github.token }}
@@ -263,6 +272,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install inspection-only pinned nightly
         run: rustup toolchain install nightly-2025-03-20 --profile minimal
       - name: Exercise compiler API and qualification adapter controls
@@ -300,6 +310,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install pinned stable compiler
         run: rustup toolchain install 1.85.1 --profile minimal
       - name: External package consumer and compile-fail probes
@@ -317,6 +328,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install pinned stable compiler
         run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
       - name: Reproduce with fresh offline build directories
@@ -340,6 +352,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Join actual completed jobs and exact evidence records
         env:
           REKG_READ_TOKEN: ${{ github.token }}
