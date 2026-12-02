@@ -67,15 +67,16 @@ digest checks across both streams before admitting a larger scope.
 
 ## Local validation and legacy replay
 
-Run the bootstrap validator with the legacy commit and a committed successor
-candidate, from the repository root. Validation checks preservation and
+Run the bootstrap validator with the legacy commit and the preserved P16a.1
+proposal, from the repository root. Validation checks preservation and
 proposal structure. Any acceptance claim requires the separate approval and
 qualification steps described above.
 
 ```sh
 legacy=4f7e077576c80a10bf4c953843782e8098afbf32
-python3 -B verification/check_epoch.py "$legacy" HEAD
-python3 -B -O verification/check_epoch.py "$legacy" HEAD
+p16a1=2abc4cb05ca82cec7621f644cd261b7247639b0f
+python3 -B verification/check_epoch.py "$legacy" "$p16a1"
+python3 -B -O verification/check_epoch.py "$legacy" "$p16a1"
 ```
 
 Replay the original checks from a clean detached legacy worktree so the
