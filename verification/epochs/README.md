@@ -1,0 +1,103 @@
+# Qualification epochs
+
+P16a.1 records the imported 1.x evidence and proposes the initial 2.0 scope.
+The successor proposal keeps the same mathematics, public API, package policy,
+fixtures, controls and recipes. Its scope awaits review and P16a.2 integration.
+
+## Historical baseline
+
+`legacy-1x.json` binds the import to commit
+`4f7e077576c80a10bf4c953843782e8098afbf32` and tree
+`2975d3eb160f1546cc1ef7a83371a2d639477ded`. The commit includes the P15
+consumer documentation changes. The preceding qualification candidate
+`4988a726410124a037d005a7b83b5af9e299c7a8` and the original frozen-file basis
+`89d0620a5e47176509239c91b1a048cc924157da` retain their own identities.
+
+Git supplies the original file bytes, path modes and history. The legacy
+registries retain the exact selections of 63 contracts, 161 source API items,
+279 reference cases, 65 negative controls and 18 recipes, with their original
+ownership and dispositions. Preserve the source authority, expected compiler
+shape, package allowlist and bounded arithmetic errors in replay. In
+particular, the historical package remains `riemann-encabulator`
+`1.0.0-rc.1` with publication disabled, MSRV 1.85 and the original inspection
+nightly and Rustdoc JSON format.
+
+The successful original [integrated run][legacy-run] records technical
+qualification for its own repository, commit, workflow and attempt.
+Independent review and release authorization remain open. Provider receipts
+from that repository stay bound to the legacy epoch. The imported hosted
+workflow still enforces the original repository identity for its evidence
+jobs. P16a.2 owns the successor hosted workflow and receipt changes.
+
+## Review authority and scope transitions
+
+`successor-initial.json` proposes inheriting the pinned 1.x scope with an
+empty mathematical delta. The legacy source anchor and the manuscript
+archive pin have distinct roles. Later research commits require their own
+source reconciliation, and source-specific code requires E0 and E1 review.
+
+For P16a.2, keep the reviewed selection on a protected base controlled by the
+repository owner. An attributable owner or independent reviewer record must
+identify that base and the exact SHA-256 digests of the approved selection,
+each selected fragment, the schema, validator, generator, workflow and any
+inputs they use to determine expected results. Treat the record as eligible
+only when its authority can be checked outside the candidate. A candidate
+change to any byte covered by the record invalidates its approval until
+reviewed again. The initial successor proposal carries no such record.
+
+Verification runs the approved validator from the trusted revision and
+checks the candidate and provider evidence against the approved identities.
+Candidate-controlled CI may produce technical evidence. Independent review
+authenticates the evidence and remains a separate release requirement.
+
+Write successor fragments as strict versioned UTF-8 JSON with LF line endings
+and deterministic canonical encoding. Give each stable record ID one owner.
+Check member identities and ownership against the approved selection in
+addition to derived counts. Reject duplicate keys or IDs, undeclared deletes,
+supersessions and protected-path changes, stale base digests, and mismatched
+source or toolchain identities. Any later change to a protected legacy path
+requires an explicit reviewed old/new identity and affected-contract list.
+
+Keep authored expected artifacts and actual compiler, fixture and provider
+observations independently derived. Reviewed fragments own the proposed
+contracts and expected shapes. The pinned compiler supplies actual shapes,
+the fixture oracles supply independent expected values, and GitHub supplies
+the actual job and artifact identities. P16a.2 will exercise exact set and
+digest checks across both streams before admitting a larger scope.
+
+## Local validation and legacy replay
+
+Run the bootstrap validator with the legacy commit and a committed successor
+candidate, from the repository root. Validation checks preservation and
+proposal structure. Any acceptance claim requires the separate approval and
+qualification steps described above.
+
+```sh
+legacy=4f7e077576c80a10bf4c953843782e8098afbf32
+python3 -B verification/check_epoch.py "$legacy" HEAD
+python3 -B -O verification/check_epoch.py "$legacy" HEAD
+```
+
+Replay the original checks from a clean detached legacy worktree so the
+validators, inputs and package identity all come from the original commit.
+
+```sh
+git worktree add --detach ../encabulator-legacy-replay "$legacy"
+cd ../encabulator-legacy-replay
+python3 -B verification/check_graph.py validate
+python3 -B verification/check_api.py
+python3 -B verification/check_docs.py
+python3 -B verification/reference.py
+python3 -B -O verification/check_graph.py validate
+python3 -B -O verification/check_api.py
+python3 -B -O verification/check_docs.py
+python3 -B -O verification/reference.py
+```
+
+The Python replay exercises structure, authored API, documentation and the
+exact reference cases. The original hosted workflow specifies the additional
+pinned Rust, Rustdoc, platform, package and evidence checks. Keep the two
+epochs' provider receipts distinct even when their mathematical selections
+match.
+
+[legacy-run]: https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46586608279
