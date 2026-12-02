@@ -11,8 +11,10 @@ The source archive is commit `24895bed922d8a24ed8937c1cac56547260d4ddf`, tree
 | [CanonicalAndreiefInertia.lean][andreief] | `6f8ce9984f1745f97bfca613cf24ef31a63f4178` | `jacobi_alternating_split`, with the continuous integral identity kept in the source context. |
 | [CanonicalCenteredIndexPoincare.lean][poincare] | `978bdb9640417df8d076693343a815da3ed42710` | `sum_normSq_le_four_mul`, `sum_normSq_lt_four_mul` for zero-sum centered coefficients. |
 
-The pinned theorem statements and relevant proof text were inspected.
-A fresh native compiled proof closure and axiom receipt remain open.
+The [fresh Lean wrapper](X14Audit.lean) ran against the locally rebuilt
+pinned source closure. Its default and zero-trust [receipts](theorem-receipt.txt)
+match byte for byte. The six selected native declarations report
+`propext`, `Classical.choice` and `Quot.sound`.
 The implemented Cauchy–Binet identity is the classical finite matrix
 identity for `Cᵀ diag(w) C`; the second determinant on a selected row
 set is multiplied by the product of those row weights. It preserves
@@ -37,7 +39,19 @@ half-aperture sign and the physical basis chart.
 
 ## Replay
 
-Run from the Rust repository root.
+Run from the Rust repository root. The native replay uses the
+exact archive and cached Mathlib roots given in the [source review](../source_audits/V18_ADMISSION.md).
+
+```bash
+python3 -B verification/source_audits/replay_native_admission.py \
+  --archive "$ENCABULATOR_PINNED_RESEARCH_CHECKOUT" \
+  --mathlib "$ENCABULATOR_PINNED_MATHLIB" \
+  --lean "$ENCABULATOR_PINNED_LEAN" --subset x14 \
+  --output "$ENCABULATOR_X14_REPLAY_DIRECTORY"
+cmp verification/x14/theorem-receipt.txt "$ENCABULATOR_X14_REPLAY_DIRECTORY/theorem-types-and-axioms.txt"
+```
+
+Replay the finite comparison separately.
 
 ```bash
 python3 -B verification/x14_reference.py

@@ -155,7 +155,13 @@ fn off_diagonal_pivot_uses_original_coordinates_and_checker_rejects_forgeries() 
     )
     .unwrap();
     let certificate = certified.certificate();
-    assert_eq!(certified.inertia(), inertia(1, 1, 1));
+    let actual = certified.inertia();
+    let encoded = format!("{},{},{}", actual.positive, actual.negative, actual.zero);
+    assert_eq!(
+        include_str!("fixtures/p21b.tsv").trim_end(),
+        format!("REF-P21B-PAIR-AND-NULL|{encoded}")
+    );
+    println!("RUST_REFERENCE_CASE REF-P21B-PAIR-AND-NULL: PASS");
     assert_eq!(certificate.permutation, &[0, 2, 1]);
     assert_eq!(
         certificate.pivots,

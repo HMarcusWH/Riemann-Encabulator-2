@@ -46,3 +46,8 @@ assert!(bound.certifies_response_below_one);
 
 The [source and oracle replay](../../verification/p23b/README.md) records the
 pinned Lean declarations, local proofs, and independent production controls.
+The [independent Fraction oracle](../../verification/p23b_reference.py) uses
+a common denominator and quotient derivative for the response, an exhaustive
+unit-box vertex maximum for the positive residue budget, and a direct dot
+product for the Abel terms. The proposed finite scope includes these exact
+fixture and runtime ownership records.

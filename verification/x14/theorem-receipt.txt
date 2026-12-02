@@ -1,0 +1,42 @@
+Zeta23.CCM.evenFilteredCarrier_sourceHalf_split (m s : ℕ) (hs : 1 ≤ s) :
+  have P := (evenFilteredEvenIndexMap m s).range;
+  have Nn := (evenFilteredOddIndexMap m s).range;
+  P ⊔ Nn = evenFilteredCarrier (m + s) s ∧
+    Module.finrank ℂ ↥P = m / 2 + 1 ∧
+      Module.finrank ℂ ↥Nn = (m + 1) / 2 ∧
+        (∀ u ∈ P, ∀ v ∈ Nn, sourceSesq (1 / 2) (m + s) u v = 0 ∧ sourceSesq (1 / 2) (m + s) v u = 0) ∧
+          (∀ u ∈ P, u ≠ 0 → 0 < (sourceSesq (1 / 2) (m + s) u u).re) ∧
+            ∀ u ∈ Nn, u ≠ 0 → (sourceSesq (1 / 2) (m + s) u u).re < 0
+'Zeta23.CCM.evenFilteredCarrier_sourceHalf_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.oddFilteredCarrier_sourceHalf_split (m s : ℕ) :
+  have P := (oddFilteredOddIndexMap m s).range;
+  have Nn := (oddFilteredEvenIndexMap m s).range;
+  P ⊔ Nn = oddFilteredCarrier (m + s + 1) s ∧
+    Module.finrank ℂ ↥P = (m + 1) / 2 ∧
+      Module.finrank ℂ ↥Nn = m / 2 + 1 ∧
+        (∀ u ∈ P, ∀ v ∈ Nn, sourceSesq (1 / 2) (m + s + 1) u v = 0 ∧ sourceSesq (1 / 2) (m + s + 1) v u = 0) ∧
+          (∀ u ∈ P, u ≠ 0 → 0 < (sourceSesq (1 / 2) (m + s + 1) u u).re) ∧
+            ∀ u ∈ Nn, u ≠ 0 → (sourceSesq (1 / 2) (m + s + 1) u u).re < 0
+'Zeta23.CCM.oddFilteredCarrier_sourceHalf_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.jacobi_alternating_split.{u_1} {E : Type u_1} [AddCommGroup E] [Module ℂ E] {Bl : E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ}
+  {g : ℕ → ℕ → ℝ} {e : ℕ → E} {n : ℕ} [FiniteDimensional ℂ E]
+  (hg : ∀ (i j : ℕ), i < n → j < n → (Bl (e i)) (e j) = ↑(g i j)) (hsym : ∀ (i j : ℕ), i < n → j < n → g i j = g j i)
+  (hsign : ∀ k < n, 0 < (-1) ^ k * (leadMinor g k * leadMinor g (k + 1))) (V : Submodule ℂ E)
+  (hV : Module.finrank ℂ ↥V = n) (he : ∀ k < n, e k ∈ V) :
+  ∃ P N,
+    P ⊔ N = V ∧
+      Module.finrank ℂ ↥P = (n + 1) / 2 ∧
+        Module.finrank ℂ ↥N = n / 2 ∧
+          (∀ p ∈ P, ∀ q ∈ N, (Bl p) q = 0 ∧ (Bl q) p = 0) ∧
+            (∀ p ∈ P, p ≠ 0 → 0 < ((Bl p) p).re) ∧ ∀ q ∈ N, q ≠ 0 → ((Bl q) q).re < 0
+'Zeta23.CCM.jacobi_alternating_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.sum_normSq_le_four_mul {K : ℕ} (z : Fin (2 * K + 1) → ℂ) (h0 : ∑ i, z i = 0) :
+  ∑ i, Complex.normSq (z i) ≤ 4 * ∑ i, ↑(centeredIndex K i) ^ 2 * Complex.normSq (z i)
+'Zeta23.CCM.sum_normSq_le_four_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.sum_normSq_lt_four_mul {K : ℕ} (z : Fin (2 * K + 1) → ℂ) (h0 : ∑ i, z i = 0) (hz : z ≠ 0) :
+  ∑ i, Complex.normSq (z i) < 4 * ∑ i, ↑(centeredIndex K i) ^ 2 * Complex.normSq (z i)
+'Zeta23.CCM.sum_normSq_lt_four_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.norm_sq_le_four_mul_norm_index_sq (K : ℕ) (x : EuclideanSpace ℂ (Fin (2 * K + 1)))
+  (h0 : centeredMoment K 0 ((EuclideanSpace.equiv (Fin (2 * K + 1)) ℂ) x) = 0) :
+  ‖x‖ ^ 2 ≤ 4 * ‖(euclideanIndexLinearMap K) x‖ ^ 2
+'Zeta23.CCM.norm_sq_le_four_mul_norm_index_sq' depends on axioms: [propext, Classical.choice, Quot.sound]

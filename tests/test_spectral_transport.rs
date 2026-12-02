@@ -6,10 +6,9 @@ use riemann_encabulator::spectral_transport::{
     check_below_spectrum_response, check_complementary_transport, check_rank_one_transport,
     check_self_adjoint_operator, check_spectral_inventory, check_transport_determinants,
     check_transport_resolvent, evaluate_transport_residues, grouped_transport_residues_into,
-    normalized_affine_transfer, project_eigenspace_into, transport_resolvent_into,
-    AffineTransferCoefficients, Eigenspace, GroupedResidue, RankOneTransportInput,
-    SpectralProjectionWorkspace, TransportDeterminants, TransportError, TransportRejection,
-    TransportResolvent,
+    normalized_affine_transfer, project_eigenspace_into, transport_resolvent_into, Eigenspace,
+    GroupedResidue, RankOneTransportInput, SpectralProjectionWorkspace, TransportError,
+    TransportRejection, TransportResolvent,
 };
 use riemann_encabulator::wide::{Rational128, Rational128Matrix, WideError};
 
@@ -19,6 +18,23 @@ fn integer(value: i128) -> Rational128 {
 
 fn rational(numerator: i128, denominator: i128) -> Rational128 {
     Rational128::new(numerator, denominator).unwrap()
+}
+
+fn reference(identity: &str, observed: &[Rational128]) {
+    let rows = include_str!("fixtures/x11_production.tsv");
+    let expected: Vec<_> = rows
+        .lines()
+        .find_map(|row| row.split_once('\t').filter(|(id, _)| *id == identity))
+        .unwrap()
+        .1
+        .split(',')
+        .map(|value| {
+            let (n, d) = value.split_once('/').unwrap_or((value, "1"));
+            rational(n.parse().unwrap(), d.parse().unwrap())
+        })
+        .collect();
+    assert_eq!(observed, expected);
+    println!("RUST_REFERENCE_CASE {identity}: PASS");
 }
 
 fn matrix(rows: usize, cols: usize, entries: &[Rational128]) -> Rational128Matrix<'_> {
@@ -147,6 +163,10 @@ fn repeated_eigenspace_uses_the_full_metric_projector_and_keeps_invisible_poles(
             };
             let transport = check_rank_one_transport(data, &mut [0; 9]).unwrap();
             assert_eq!(transport.defect_rank(), 1);
+            reference(
+                "REF-X11-ORIGINAL-DEFECT",
+                &[integer(transport.defect_rank() as i128)],
+            );
             assert!(matches!(
                 check_rank_one_transport(
                     RankOneTransportInput {
@@ -197,6 +217,12 @@ fn repeated_eigenspace_uses_the_full_metric_projector_and_keeps_invisible_poles(
             ];
             let mut rank = RankStorage::new(3, 3);
             let spectrum = check_spectral_inventory(codomain, &levels, rank.workspace()).unwrap();
+            let multiplicities: Vec<_> = spectrum
+                .levels()
+                .iter()
+                .map(|level| integer(level.basis.cols() as i128))
+                .collect();
+            reference("REF-X11-COMPLETE-TIED-SPACE", &multiplicities);
             assert!(matches!(
                 check_spectral_inventory(codomain, &levels[..1], rank.workspace()),
                 Err(TransportError::Rejected(
@@ -261,6 +287,9 @@ fn repeated_eigenspace_uses_the_full_metric_projector_and_keeps_invisible_poles(
                     },
                 ]
             );
+            let expected_values: Vec<_> =
+                residues.groups().iter().map(|group| group.value).collect();
+            reference("REF-X11-COMPLETE-RESIDUES", &expected_values);
             assert_eq!(
                 evaluate_transport_residues(residues, integer(0)),
                 Ok(rational(1, 2))
@@ -277,6 +306,14 @@ fn repeated_eigenspace_uses_the_full_metric_projector_and_keeps_invisible_poles(
             .unwrap();
             assert_eq!(response, [rational(1, 2), integer(0), integer(0)]);
             assert_eq!(strict.source_response, rational(1, 2));
+            reference(
+                "REF-X11-STRICT-RESOLVENT",
+                &[
+                    strict.source_response,
+                    strict.domain_determinant,
+                    strict.codomain_determinant,
+                ],
+            );
             assert_eq!(
                 evaluate_transport_residues(residues, integer(4)),
                 Err(TransportError::AtPole)
@@ -506,22 +543,19 @@ fn bordered_determinant_proves_the_identity_at_a_visible_tie() {
             check_transport_resolvent(transport, integer(2), &one, &mut [integer(0)], &mut [0; 2]),
             Err(TransportError::AtPole)
         );
-        assert_eq!(
-            check_transport_determinants(transport, integer(2), &mut [integer(0); 4], &mut [0; 6]),
-            Ok(TransportDeterminants {
-                domain: integer(-1),
-                codomain: integer(0),
-                adjugate_contraction: integer(1)
-            })
-        );
-        assert_eq!(
-            check_transport_determinants(transport, integer(0), &mut [integer(0); 4], &mut [0; 6]),
-            Ok(TransportDeterminants {
-                domain: integer(1),
-                codomain: integer(2),
-                adjugate_contraction: integer(1)
-            })
-        );
+        for shift in [0, 2] {
+            let result = check_transport_determinants(
+                transport,
+                integer(shift),
+                &mut [integer(0); 4],
+                &mut [0; 6],
+            )
+            .unwrap();
+            reference(
+                &format!("REF-X11-BORDERED-{shift}"),
+                &[result.domain, result.codomain, result.adjugate_contraction],
+            );
+        }
     });
 }
 
@@ -530,12 +564,12 @@ fn normalized_affine_relation_checks_actual_denominator_free_vector_premise() {
     let delta = [2, 4].map(integer);
     let correction = [-1, -2].map(integer);
     let functional = [1, -1].map(integer);
-    assert_eq!(
-        normalized_affine_transfer(2, &delta, &correction, &functional),
-        Ok(Some(AffineTransferCoefficients {
-            alpha: integer(3),
-            gamma: integer(0)
-        }))
+    let result = normalized_affine_transfer(2, &delta, &correction, &functional)
+        .unwrap()
+        .unwrap();
+    reference(
+        "REF-X11-NORMALIZED-COEFFICIENTS",
+        &[result.alpha, result.gamma],
     );
     // Adding (1,1) leaves the scalar pairing unchanged but breaks collinearity.
     let false_correction = [0, -1].map(integer);
@@ -640,19 +674,21 @@ fn complementary_response_preserves_the_physical_dual_source_normalization() {
             };
             let reverse = check_rank_one_transport(reverse_data, &mut [0]).unwrap();
             assert_eq!(check_complementary_transport(forward, reverse), Ok(true));
-            assert_eq!(
-                check_transport_resolvent(
-                    reverse,
-                    integer(0),
-                    &reverse_g,
-                    &mut [integer(0)],
-                    &mut [0; 2]
-                ),
-                Ok(TransportResolvent {
-                    source_response: integer(-1),
-                    domain_determinant: integer(2),
-                    codomain_determinant: integer(1)
-                })
+            let result = check_transport_resolvent(
+                reverse,
+                integer(0),
+                &reverse_g,
+                &mut [integer(0)],
+                &mut [0; 2],
+            )
+            .unwrap();
+            reference(
+                "REF-X11-COMPLEMENTARY-RESPONSE",
+                &[
+                    result.source_response,
+                    result.domain_determinant,
+                    result.codomain_determinant,
+                ],
             );
             let altered_g = [rational(-4, 3)];
             let altered_f = [rational(5, 2)];

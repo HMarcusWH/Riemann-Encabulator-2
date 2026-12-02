@@ -17,6 +17,22 @@ use riemann_encabulator::{
     wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError},
 };
 
+fn reference(id: &str) -> Vec<&'static str> {
+    let line = include_str!("fixtures/p21c.tsv")
+        .lines()
+        .find(|line| line.split('|').next() == Some(id))
+        .unwrap();
+    line.split('|').skip(1).collect()
+}
+
+fn comma_separated<T: ToString>(values: impl IntoIterator<Item = T>) -> String {
+    values
+        .into_iter()
+        .map(|value| value.to_string())
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
 const fn q(value: i128) -> Q {
     Q::from_i128(value)
 }
@@ -240,7 +256,9 @@ fn scalar_shells_match_principal_minors_and_independent_congruence() {
             }
         });
     }
-    assert_eq!(totals, [72, 190, 62, 12]);
+    let expected = reference("REF-P21C-SCALAR-CLASSIFICATION");
+    assert_eq!(expected, [comma_separated(totals)]);
+    println!("RUST_REFERENCE_CASE REF-P21C-SCALAR-CLASSIFICATION: PASS");
 }
 
 #[test]
@@ -448,9 +466,20 @@ fn regular_ledger_matches_independent_prefix_determinants_and_inertia() {
     let mut output = [EMPTY; 3];
     let mut scratch = [Q::ZERO; 12];
     regular_shell_ledger(full, &mut output, &mut scratch).unwrap();
-    assert_eq!(output.map(|entry| entry.scalar), [q(2), q(-3), q(-5)]);
-    assert_eq!(output.map(|entry| entry.determinant), [q(2), q(-6), q(30)]);
-    assert_eq!(output[2].inertia, inertia(1, 2, 0));
+    let expected = reference("REF-P21C-REGULAR-LEDGER");
+    let inertias = output.map(|entry| {
+        let value = entry.inertia;
+        comma_separated([value.positive, value.negative, value.zero])
+    });
+    assert_eq!(
+        expected,
+        [
+            comma_separated(output.map(|entry| entry.scalar)),
+            comma_separated(output.map(|entry| entry.determinant)),
+            inertias.join(";"),
+        ]
+    );
+    println!("RUST_REFERENCE_CASE REF-P21C-REGULAR-LEDGER: PASS");
     for order in 1..=3 {
         let mut entries = Vec::new();
         for i in 0..order {

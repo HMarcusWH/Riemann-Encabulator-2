@@ -308,12 +308,20 @@ fn old_late_control_covers_labels_threshold_context_and_constants() {
         },
     ];
     let actual = old_late_exchange_budget(inventory(), &terms, domain, codomain).unwrap();
+    let encoded = [
+        actual.old_mass,
+        actual.late_mass,
+        actual.total_mass,
+        actual.concentration.value,
+        actual.concentration.budget,
+    ]
+    .map(|entry| entry.to_string())
+    .join("\t");
     assert_eq!(
-        (actual.old_mass, actual.late_mass, actual.total_mass),
-        (integer(2), integer(3), integer(5))
+        encoded,
+        include_str!("fixtures/s02_old_late.tsv").trim_end()
     );
-    assert_eq!(actual.concentration.value, integer(7));
-    assert_eq!(actual.concentration.budget, integer(7));
+    println!("RUST_REFERENCE_CASE REF-S02-OLD-LATE: PASS");
     for corrupted in [
         ClassifiedExchange {
             regime: ExchangeRegime::Old,

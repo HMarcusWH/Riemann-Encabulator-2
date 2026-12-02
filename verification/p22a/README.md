@@ -14,11 +14,15 @@ before auditing these statements and the Paper XXVIII fixture.
 The finite implementation uses exact rational coefficients and supplied
 positive `beta`. The source declares complex carrier spaces, and its
 normalization depends on an actual aperture. The source definitions and
-proof bodies were inspected. A separate [native audit wrapper](NativeMomentAudit.lean)
-is provided for a compiled archive, but the native import closure was not
-rebuilt in this run. The dependency walk lists 563 archive modules for the
-bridge, including the native source chain. An actual default and trust-zero
-native compiler receipt remains an open source gate.
+proof bodies were inspected. The [native audit wrapper](NativeMomentAudit.lean)
+was replayed against the pinned archive and locked Mathlib after completing
+the shared 567-module import closure. The default and trust-zero
+[native receipts](native-theorem-receipt.txt) are byte-identical with SHA-256
+`824f375d4053a63afe18a278791064c225cad7a43ca11cd5b39cf14b70237fb8`.
+All 12 declarations depend on `propext`, `Classical.choice` and `Quot.sound`.
+The receipt establishes the types and axioms of the pinned native statements.
+Independent review of their specialization and the complete production
+candidate remains pending.
 
 ## Local formulas and arithmetic replay
 
@@ -69,11 +73,11 @@ cmp "$work/default.txt" "$work/trust-zero.txt"
 cmp "$work/default.txt" local-theorem-receipt.txt
 ```
 
-To close the native proof gate, use the same locked Lean and dependencies
+To reproduce the native proof receipt, use the same locked Lean and dependencies
 from the pinned archive and build `Zeta23.OPICARound5.ParityMomentBridge`,
 then run `lake env lean` on the native wrapper at default trust and with
-`--trust=0`. Record the exact types and transitive axiom receipt before
-marking native source replay complete.
+`--trust=0`. Compare the resulting exact types and transitive axioms with the
+receipt above.
 
 [xxviii]: https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-26/Paper_XXVIII_Exact_Moment_Slice_Parity_Sequences_Cofinal_RH_Criteria_v0_2_PROOFREAD.pdf
 [xxxi]: https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXI_Both_Parity_Power_Comparison_Cofinal_Moment_Slice_Closure_v0_3_1_PROOFREAD.pdf

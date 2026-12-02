@@ -1,0 +1,13 @@
+[package]
+name = "riemann-encabulator-finite-combinatorics"
+version = "2.0.0-alpha.1"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Checked threshold determinants and bounded finite sphere counts"
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+readme = "README.md"
+publish = false
+
+[dependencies]
+riemann-encabulator = { path = "../..", default-features = false }

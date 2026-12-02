@@ -1,0 +1,9 @@
+# case	operation	arguments	expected
+REF-P17B-FRACTIONAL-0	completion	3;0;1,-1,7/6,-1,-3,-5/6,7/6,-5/6,4/3;2,-1,3	Complete;1/2,-3/2,2/3;2;36
+REF-P17B-FRACTIONAL-1	completion	3;1;1,-1,7/6,-1,-3,-5/6,7/6,-5/6,4/3;2,-1,3	Complete;1/2,-3/2,2/3;2;36
+REF-P17B-FRACTIONAL-2	completion	3;2;1,-1,7/6,-1,-3,-5/6,7/6,-5/6,4/3;2,-1,3	Complete;1/2,-3/2,2/3;2;36
+REF-P17B-CONSTANT	completion	3;0;-3/2,-3/2,-3/2,-3/2,-3/2,-3/2,-3/2,-3/2,-3/2;1,1,1	Complete;-3/4,-3/4,-3/4;1;-27/2
+REF-P17B-ZERO	completion	2;1;0,0,0,0;3,1	Complete;0,0;0;0
+REF-P17B-SINGLETON	completion	1;0;1;3	Complete;1/2;1;9
+REF-P17B-IDENTITY-REJECTED	completion	2;0;1,0,0,1;1,-1	Nonmatching;1,1,2
+REF-P17B-PIVOT-FENCE	completion	3;2;2,1,0,1,0,-1,0,-1,-2;1,-2,1	Complete;1,0,-1;2;0

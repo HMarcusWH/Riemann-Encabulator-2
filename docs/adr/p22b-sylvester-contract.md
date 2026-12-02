@@ -70,8 +70,13 @@ cargo +1.85.1 check --offline --locked --lib --target thumbv7em-none-eabi
 ```
 
 This standalone contract uses the classical self-adjoint Sylvester argument
-above. The Paper XXVII and upstream Lean coordinate bridges retain separate
-review, including the paper's order-three fixture. A prospective structured
+above. The exact limiting fixture in Paper XXVII §3.3 uses the even frame
+`(5, -8, 3)` and the odd frame `(5, -16, 9)` in coordinates `1, 2, 3`.
+Compressing `diag(1, 4, 9)` and the Euclidean metric gives `(H_e,G_e)=(362,98)`
+and `(H_o,G_o)=(1778,362)`. The independent Fraction replay and Rust
+certificate recover `181/49` and `889/181` and verify disjointness for these
+two limiting pencils. Upstream Lean coordinate bridges retain separate review.
+A prospective structured
 characteristic-polynomial route needs exact verification of both pencil
 polynomials and their degrees, original-coordinate metric premises, a sound
 coprimality certificate, and comparison with this dense reference. Resource

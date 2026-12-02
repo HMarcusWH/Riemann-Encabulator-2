@@ -29,6 +29,84 @@ fn atom(pole: i128, residue: i128) -> SpectralAtom {
     }
 }
 
+fn fixture_values(field: &str) -> Vec<Rational128> {
+    field
+        .split(',')
+        .filter(|value| !value.is_empty())
+        .map(|value| match value.split_once('/') {
+            Some((numerator, denominator)) => {
+                fraction(numerator.parse().unwrap(), denominator.parse().unwrap())
+            }
+            None => integer(value.parse().unwrap()),
+        })
+        .collect()
+}
+
+fn fixture_atoms(values: &[Rational128]) -> Vec<SpectralAtom> {
+    assert_eq!(values.len() % 2, 0);
+    values
+        .chunks_exact(2)
+        .map(|pair| SpectralAtom {
+            pole: pair[0],
+            residue: pair[1],
+        })
+        .collect()
+}
+
+#[test]
+fn exact_spectral_and_abel_fixtures() {
+    let bit = |value| integer(i128::from(value));
+    for row in include_str!("fixtures/p23b.tsv").lines() {
+        let fields: Vec<_> = row.split('|').collect();
+        let [id, family, left, right, expected] = fields.as_slice() else {
+            panic!("wrong fixture row: {row}");
+        };
+        let left = fixture_values(left);
+        let right = fixture_values(right);
+        let observed = match *family {
+            "ABEL" => {
+                let result = prefix_abel(&left, &right).unwrap();
+                vec![
+                    result.direct_sum,
+                    result.final_prefix,
+                    result.terminal_term,
+                    result.difference_sum,
+                    result.reconstructed_sum,
+                    bit(result.identity_holds),
+                    bit(result.all_prefixes_nonnegative),
+                    bit(result.kernel_nonincreasing),
+                    bit(result.terminal_nonnegative),
+                    bit(result.certifies_nonnegative),
+                ]
+            }
+            "GROUP" => {
+                let atoms = fixture_atoms(&left);
+                let mut out = vec![atom(0, 0); atoms.len()];
+                let count = group_residues_into(&atoms, &mut out).unwrap();
+                out[..count]
+                    .iter()
+                    .flat_map(|atom| [atom.pole, atom.residue])
+                    .collect()
+            }
+            "RESPONSE" => vec![response(&fixture_atoms(&left), right[0]).unwrap()],
+            "DERIVATIVE" => vec![response_derivative(&fixture_atoms(&left), right[0]).unwrap()],
+            "BUDGET" => {
+                let result = signed_gap_budget(&fixture_atoms(&left), right[0], right[1]).unwrap();
+                vec![
+                    result.gap,
+                    result.scaled_response,
+                    result.positive_mass,
+                    bit(result.within_budget),
+                    bit(result.certifies_response_below_one),
+                ]
+            }
+            _ => panic!("unknown P23b fixture family: {family}"),
+        };
+        assert_eq!(observed, fixture_values(expected), "{id}");
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+}
+
 #[test]
 fn grouping_retains_every_pole_and_cancels_signed_residues() {
     let input = [

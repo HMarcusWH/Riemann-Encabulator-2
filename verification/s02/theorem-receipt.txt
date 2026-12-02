@@ -1,0 +1,35 @@
+Zeta23.OPICARound4.native_source_energy_eq_exchange_difference (K : ℕ) {ω : ℝ} (hω0 : 0 ≤ ω) (hω1 : ω ≤ 1)
+  (u : EuclideanSpace ℂ (Fin (2 * K + 1))) :
+  Zeta23.CCM.matrixRealEnergy (Zeta23.CCM.sourceMatrix ω K) u = sourceExchangePlus K ω u - sourceExchangeMinus K ω u
+'Zeta23.OPICARound4.native_source_energy_eq_exchange_difference' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound4.native_source_mixed_concentration_bound (K : ℕ) {ω : ℝ} (hω0 : 0 ≤ ω) (hω1 : ω ≤ 1)
+  (h u : EuclideanSpace ℂ (Fin (2 * K + 1))) :
+  ‖Zeta23.CCM.sourceAtomPairing K h u ω‖ ≤ √(sourceConcentration K ω h * sourceConcentration K ω u)
+'Zeta23.OPICARound4.native_source_mixed_concentration_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound4.native_source_square_concentration_full (K : ℕ) {ω : ℝ} (hω0 : 0 ≤ ω) (hω1 : ω ≤ 1)
+  (u : EuclideanSpace ℂ (Fin (2 * K + 1))) :
+  ‖(Matrix.toEuclideanLin (Zeta23.CCM.sourceMatrix ω K)) u‖ ^ 2 ≤ 2 * sourceConcentration K ω u
+'Zeta23.OPICARound4.native_source_square_concentration_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound4.native_source_square_concentration_half (K : ℕ) {ω : ℝ} (hω0 : 0 ≤ ω) (hhalf : ω ≤ 1 / 2)
+  (u : EuclideanSpace ℂ (Fin (2 * K + 1))) :
+  ‖(Matrix.toEuclideanLin (Zeta23.CCM.sourceMatrix ω K)) u‖ ^ 2 ≤ sourceConcentration K ω u
+'Zeta23.OPICARound4.native_source_square_concentration_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound4.native_prime_concentration_budget {L : ℝ} (hL : 0 < L) (K : ℕ)
+  (h u : EuclideanSpace ℂ (Fin (2 * K + 1))) :
+  ‖inner ℂ h ((Matrix.toEuclideanLin (Zeta23.CCM.canonicalPrimeMatrix L K)) u)‖ ≤ nativePrimeConcentrationBudget L K h u
+'Zeta23.OPICARound4.native_prime_concentration_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound4.native_prime_power_regime_partition.{u_1} (L : ℝ) {M : Type u_1} [AddCommMonoid M] (f : ℕ → M) :
+  ∑ q ∈ nativeLatePrimePowers L, f q + ∑ q ∈ nativeOldPrimePowers L, f q = ∑ q ∈ Finset.Icc 2 ⌊Real.exp L⌋₊, f q
+'Zeta23.OPICARound4.native_prime_power_regime_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound4.native_prime_concentration_budget_regime_fallback {L : ℝ} (hL : 0 < L) (K : ℕ)
+  (h u : EuclideanSpace ℂ (Fin (2 * K + 1))) :
+  nativePrimeConcentrationBudget L K h u ≤
+    (∑ q ∈ nativeLatePrimePowers L, ‖Zeta23.CCM.primeSourceWeight q‖ +
+          2 * ∑ q ∈ nativeOldPrimePowers L, ‖Zeta23.CCM.primeSourceWeight q‖) *
+        ‖h‖ *
+      ‖u‖
+'Zeta23.OPICARound4.native_prime_concentration_budget_regime_fallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

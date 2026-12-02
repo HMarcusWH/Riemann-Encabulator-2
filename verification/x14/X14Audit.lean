@@ -1,0 +1,18 @@
+import Zeta23.CCM.SourceMomentFilteredInertia
+import Zeta23.CCM.CanonicalAndreiefInertia
+import Zeta23.CCM.CanonicalCenteredIndexPoincare
+
+open Zeta23.CCM
+
+#check evenFilteredCarrier_sourceHalf_split
+#print axioms evenFilteredCarrier_sourceHalf_split
+#check oddFilteredCarrier_sourceHalf_split
+#print axioms oddFilteredCarrier_sourceHalf_split
+#check jacobi_alternating_split
+#print axioms jacobi_alternating_split
+#check sum_normSq_le_four_mul
+#print axioms sum_normSq_le_four_mul
+#check sum_normSq_lt_four_mul
+#print axioms sum_normSq_lt_four_mul
+#check norm_sq_le_four_mul_norm_index_sq
+#print axioms norm_sq_le_four_mul_norm_index_sq

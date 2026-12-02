@@ -20,6 +20,17 @@ fn atom(pole: i128, residue: i128) -> SpectralAtom {
     }
 }
 
+fn exact_case(id: &str, observed: impl IntoIterator<Item = Q>) {
+    let (_, values) = include_str!("fixtures/x15.tsv")
+        .lines()
+        .filter_map(|line| line.split_once('|'))
+        .find(|(case, _)| *case == id)
+        .unwrap();
+    let actual: Vec<_> = observed.into_iter().map(|x| x.to_string()).collect();
+    assert_eq!(actual, values.split('|').collect::<Vec<_>>(), "{id}");
+    println!("RUST_REFERENCE_CASE {id}: PASS");
+}
+
 #[test]
 fn x15_divided_difference_matches_independent_cauchy_products() {
     for a in -3..=3 {
@@ -66,11 +77,15 @@ fn x15_divided_difference_matches_independent_cauchy_products() {
             assert!(
                 check_signed_pick_gram(&table, &samples, Matrix::new(4, 4, &out).unwrap()).unwrap()
             );
+            exact_case(
+                &format!("REF-X15-SAMPLE-{}-{}", a + 3, b + 3),
+                c.into_iter().chain(out),
+            );
         }
     }
 }
 
-fn check_indices(samples: &[Q; 3], expected: Inertia, surjective: bool) {
+fn check_indices(id: &str, samples: &[Q; 3], expected: Inertia, surjective: bool) {
     let atoms = [atom(0, 3), atom(2, -2), atom(5, 0)];
     let table = RealPoleTable::new(&atoms).unwrap();
     let mut gram = [Q::ZERO; 9];
@@ -108,6 +123,18 @@ fn check_indices(samples: &[Q; 3], expected: Inertia, surjective: bool) {
     assert_eq!(result.inertia, expected);
     assert_eq!(result.evaluation_surjective, surjective);
     assert_eq!((result.positive_residues, result.negative_residues), (1, 1));
+    exact_case(
+        id,
+        [
+            result.inertia.positive,
+            result.inertia.negative,
+            result.inertia.zero,
+            result.positive_residues,
+            result.negative_residues,
+            usize::from(result.evaluation_surjective),
+        ]
+        .map(|value| q(i128::try_from(value).unwrap())),
+    );
     let zero = Matrix::new(3, 3, &[Q::ZERO; 9]).unwrap();
     assert!(check_pick_inertia(
         &table,
@@ -127,6 +154,7 @@ fn check_indices(samples: &[Q; 3], expected: Inertia, surjective: bool) {
 #[test]
 fn x15_signed_index_bounds_and_surjective_equality() {
     check_indices(
+        "REF-X15-INERTIA-SURJECTIVE",
         &[q(-1), q(1), q(3)],
         Inertia {
             positive: 1,
@@ -136,6 +164,7 @@ fn x15_signed_index_bounds_and_surjective_equality() {
         true,
     );
     check_indices(
+        "REF-X15-INERTIA-REPEATED",
         &[q(-1); 3],
         Inertia {
             positive: 1,
@@ -163,7 +192,10 @@ fn x15_retained_zero_poles_and_checked_spacing() {
         }))
     );
     assert_eq!(values, [Q::ONE]);
-    assert_eq!(stieltjes_response(&table, q(3)), Ok(q(3)));
+    exact_case(
+        "REF-X15-SAMPLE-RETAINED-ZERO",
+        [stieltjes_response(&table, q(3)).unwrap()],
+    );
     let signed = [atom(4, -3)];
     let table = RealPoleTable::new(&signed).unwrap();
     assert_eq!(
@@ -176,5 +208,5 @@ fn x15_retained_zero_poles_and_checked_spacing() {
         signed_pick_gram_into(&empty, &[Q::ZERO], &mut values, &mut []),
         Ok(())
     );
-    assert_eq!(values, [Q::ZERO]);
+    exact_case("REF-X15-SAMPLE-EMPTY", values);
 }

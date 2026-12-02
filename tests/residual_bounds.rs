@@ -232,6 +232,17 @@ fn full_operator_allowance_and_true_energy() {
         ),
         Err(ResidualBoundError::InsufficientAllowance)
     );
+    let candidate_id = "REF-X07-CANDIDATE-INTERVAL";
+    let candidate_expected = fixture(candidate_id);
+    assert_eq!(exact_energy(actual, &c), Ok(candidate_expected[0]));
+    assert_eq!(
+        checked_perturbed_energy_interval(actual, nominal, &c, data, Q::ONE),
+        Ok(EnergyBounds {
+            lower: candidate_expected[1],
+            upper: candidate_expected[2],
+        })
+    );
+    println!("RUST_REFERENCE_CASE {candidate_id}: PASS");
     println!("RUST_REFERENCE_CASE {id}: PASS");
 }
 

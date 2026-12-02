@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 FIXTURE = Path(__file__).parent.parent / "tests/fixtures/s02_exchange.tsv"
+LEDGER_FIXTURE = FIXTURE.with_name("s02_old_late.tsv")
 G = [[3, 1], [1, 2]]
 W = [[2, 1], [1, 2]]
 WEIGHTS = [Fraction(-3, 2), Fraction(2, 3)]
@@ -93,15 +94,29 @@ def cases():
                vector(combined),combined_norm]
 
 
+def old_late_record():
+    threshold = Fraction(1)
+    terms = [(Fraction(0), Fraction(2), Fraction(2)),
+             (Fraction(1), Fraction(3), Fraction(1))]
+    old = sum(weight for coordinate, weight, _ in terms if coordinate < threshold)
+    late = sum(weight for coordinate, weight, _ in terms if coordinate >= threshold)
+    actual = sum(weight * constant for _, weight, constant in terms)
+    return "\t".join(map(str, (old, late, old + late, actual, 2 * old + late))) + "\n"
+
+
 def run(write=False):
     generated="".join("\t".join(map(str,case))+"\n" for case in cases())
+    ledger = old_late_record()
     if write:
         FIXTURE.write_text(generated,encoding="ascii")
-    elif generated != FIXTURE.read_text(encoding="ascii"):
-        raise SystemExit("S02 matrix controls differ from the committed fixture")
+        LEDGER_FIXTURE.write_text(ledger, encoding="ascii")
+    elif (generated != FIXTURE.read_text(encoding="ascii")
+          or ledger != LEDGER_FIXTURE.read_text(encoding="ascii")):
+        raise SystemExit("S02 matrix or ledger controls differ from the committed fixture")
     for i, _ in enumerate(generated.splitlines()):
         print(f"REFERENCE_CASE REF-S02-{i:03d}: PASS")
-    print(f"S02 exact controls: {len(generated.splitlines())}")
+    print("REFERENCE_CASE REF-S02-OLD-LATE: PASS")
+    print(f"S02 exact controls: {len(generated.splitlines()) + 1}")
 
 
 def main():

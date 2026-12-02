@@ -120,6 +120,7 @@ fn cubic_chart_and_normalized_shells_match_independent_moment_equations() {
         assert_eq!(slope, rational(fields[2]), "K={cutoff}");
         assert_eq!(cubic, vector(fields[3]));
         assert!(check_cubic_chart(cutoff, &cubic).unwrap());
+        println!("RUST_REFERENCE_CASE REF-X02-CUBIC-{id:03}: PASS");
         let mut even_shell = vec![Q::ZERO; cubic.len()];
         let mut odd_shell = even_shell.clone();
         let mut a = even_shell.clone();
@@ -143,6 +144,59 @@ fn cubic_chart_and_normalized_shells_match_independent_moment_equations() {
         assert_eq!(*a.last().unwrap(), Q::ZERO);
         assert_eq!(delta[0], Q::ZERO);
         assert_eq!(*delta.last().unwrap(), Q::ZERO);
+        println!("RUST_REFERENCE_CASE REF-X02-{id:03}: PASS");
+    }
+}
+
+#[test]
+fn centered_embeddings_match_exact_vectors_moments_and_quadratics() {
+    for (id, line) in include_str!("fixtures/x02_moments.tsv")
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| line.starts_with("embedding\t"))
+    {
+        let fields: Vec<_> = line.split('\t').collect();
+        let large_width: usize = fields[1].parse().unwrap();
+        let input = vector(fields[2]);
+        let width = input.len();
+        let offset = (large_width - width) / 2;
+        let mut lifted = vec![Q::ONE; large_width];
+        centered_zero_extend(&input, &mut lifted).unwrap();
+        assert_eq!(lifted, vector(fields[3]));
+        for (order, expected) in vector(fields[4]).into_iter().enumerate() {
+            assert_eq!(centered_moment(&input, order), Ok(expected));
+            assert_eq!(centered_moment(&lifted, order), Ok(expected));
+        }
+
+        let mut small_form = vec![Q::ZERO; width * width];
+        let mut small_metric = small_form.clone();
+        let mut large_form = vec![integer(17); large_width * large_width];
+        let mut large_metric = vec![integer(-7); large_width * large_width];
+        for i in 0..width {
+            for j in 0..width {
+                let small_index = i * width + j;
+                let large_index = (i + offset) * large_width + j + offset;
+                let sign = if (i + j) % 2 == 0 { 1 } else { -1 };
+                let value = integer(sign * (i + j + 1) as i128);
+                let weight = integer(if i == j { (i + 2) as i128 } else { 0 });
+                small_form[small_index] = value;
+                small_metric[small_index] = weight;
+                large_form[large_index] = value;
+                large_metric[large_index] = weight;
+            }
+        }
+        let small = Matrix::new(width, width, &small_form).unwrap();
+        let large = Matrix::new(large_width, large_width, &large_form).unwrap();
+        let metric = Matrix::new(width, width, &small_metric).unwrap();
+        let lifted_metric = Matrix::new(large_width, large_width, &large_metric).unwrap();
+        assert!(check_centered_principal_block(small, large).unwrap());
+        assert!(
+            check_centered_energy_embedding(small, large, Some((metric, lifted_metric))).unwrap()
+        );
+        assert_eq!(small.quadratic(&input), Ok(rational(fields[5])));
+        assert_eq!(large.quadratic(&lifted), Ok(rational(fields[5])));
+        assert_eq!(metric.quadratic(&input), Ok(rational(fields[6])));
+        assert_eq!(lifted_metric.quadratic(&lifted), Ok(rational(fields[6])));
         println!("RUST_REFERENCE_CASE REF-X02-{id:03}: PASS");
     }
 }
@@ -195,6 +249,28 @@ fn zero_extension_preserves_moments_and_uses_actual_form_and_metric_blocks() {
         !check_centered_energy_embedding(small, Matrix::new(7, 7, &big_form).unwrap(), None)
             .unwrap()
     );
+}
+
+#[test]
+fn shell_preflight_preserves_buffers_on_inconsistent_shape() {
+    let mut even_shell = [Q::ONE; 5];
+    let mut odd_shell = [Q::ONE; 3];
+    let mut cubic_correction = [Q::ONE; 5];
+    let mut transport_correction = [Q::ONE; 5];
+    let result = cubic_shell_corrections_into(
+        1,
+        CubicShellOutput {
+            even_shell: &mut even_shell,
+            odd_shell: &mut odd_shell,
+            cubic_correction: &mut cubic_correction,
+            transport_correction: &mut transport_correction,
+        },
+    );
+    assert_eq!(result, Err(WideError::DimensionMismatch));
+    assert_eq!(even_shell, [Q::ONE; 5]);
+    assert_eq!(odd_shell, [Q::ONE; 3]);
+    assert_eq!(cubic_correction, [Q::ONE; 5]);
+    assert_eq!(transport_correction, [Q::ONE; 5]);
 }
 
 #[test]

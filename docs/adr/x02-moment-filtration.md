@@ -29,6 +29,49 @@ independently checks the product of the actual constraints and every returned
 reduced basis column. Lifting mirrors coefficients with the selected sign.
 The canonical free order is ascending reduced coordinate order.
 
+## Finite correctness justification
+
+Each reduced parity coordinate is an injective even or odd lift. Evaluating
+an even-order moment on an even pair contributes twice the positive-node
+power, with the center contributing only to order zero. Evaluating an
+odd-order moment on an odd pair also contributes twice the positive-node
+power. Opposite-parity rows vanish. In consecutive mode the surviving
+rows are indexed by consecutive powers of the squared nodes, with a
+nonzero coordinate factor in every retained column. Vandermonde
+independence therefore gives their rank up to the carrier dimension and
+justifies the computed output capacity. For arbitrary rows, a nonzero
+selected minor and exact spans for all free columns determine rank.
+The verified free-coordinate identity gives independent kernel columns.
+The checked matrix product places all columns in the actual kernel, and
+their count equals its nullity.
+
+For embedding, each column of the padding operator is a distinct coordinate
+unit vector. Restricting a larger form by this operator selects exactly the
+centered principal block, so equality of those supplied blocks proves
+the corresponding quadratic identity for every smaller vector. This applies
+independently to a supplied metric. Moments agree because the nonzero vector
+entries retain their signed integer indices after padding.
+
+The ratio of the two centered power sums gives the cubic slope in closed
+form. The exterior cubic value is `K(K−1)(2K−1)/5`, which also isolates the
+degenerate case `K=1`. For the one-step shell, the odd predecessor polynomial
+is fixed by the order-one moment, and the even polynomial is fixed by the
+order-zero and order-two moments. The latter linear system is nonsingular
+because the squared index takes at least two distinct values for `N>=1`.
+Its quadratic coefficient is `−6/(2N−1)`. The two predecessor corrections
+are odd cubics, and their cubic coefficients are respectively one and
+`−6/(2N−1)`. After scaling, their difference is a linear index vector with
+vanishing first moment and hence is zero. Both corrections vanish outside
+the predecessor by the exterior normalization.
+
+The proposed contracts use this finite justification. The pinned
+[native source audit](../../verification/source_audits/V18_ADMISSION.md#native-proof-replay-for-p22a-x02-and-x14)
+covers boundary-flat repair, cubic exterior nonzero, index transport
+through zero extension, and cubic shell incidence. Native parity sequence
+and normalized predecessor collapse retain separate source review. The
+local formulas and fixtures certify their supplied rational inputs and
+carry no native analytic form or manuscript admission.
+
 ## Compare a centered embedding
 
 `centered_zero_extend` pads a smaller centered vector with exact zeros.

@@ -126,9 +126,11 @@ from x19_reference import run as run_x19_reference
 run_x19_reference(root)
 
 from p22c_reference import run as run_p22c_reference
+from p22_reference import run as run_p22_reference
 from x18_reference import run as run_x18_reference
 
 run_p22c_reference()
+run_p22_reference()
 run_x18_reference()
 
 from x03_reference import run as run_x03_reference
@@ -152,6 +154,10 @@ run_x05_reference(root)
 from x09_reference import run as run_x09_reference
 
 run_x09_reference(root)
+
+from x10_x11_reference import run as run_x10_x11_reference
+
+run_x10_x11_reference()
 
 from x06_reference import run as run_x06_reference
 
@@ -188,3 +194,28 @@ run_s08_reference(root)
 from p16b2_production_reference import run as run_p16b2_production_reference
 
 run_p16b2_production_reference()
+
+from p17_x01_scope_reference import run as run_p17_x01_scope_reference
+from p18_production_reference import run as run_p18_production_reference
+
+run_p17_x01_scope_reference()
+run_p18_production_reference(root)
+from p21_reference import run as run_p21_reference
+
+run_p21_reference()
+
+from s06_reference import run as run_s06_reference
+
+run_s06_reference(root)
+
+from p23b_reference import run as run_p23b_reference
+
+run_p23b_reference(root)
+
+from x20_s05_reference import run as run_x20_s05_reference
+
+run_x20_s05_reference(root)
+
+from x15_reference import run as run_x15_reference
+
+run_x15_reference(root)

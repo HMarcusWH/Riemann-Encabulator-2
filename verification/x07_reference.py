@@ -42,6 +42,8 @@ def fixture_bytes():
          nominal_energy+candidate_err, nominal_energy-candidate_err-nominal_true_gradient**2),
         ('REF-X07-TRANSPORT-THREE', force, direct, mass, force+direct+mass, abs(after-before)),
         ('REF-X07-ZERO-DIMENSION', -3, -3),
+        ('REF-X07-CANDIDATE-INTERVAL', actual_energy, nominal_energy-candidate_err,
+         nominal_energy+candidate_err),
     )
     return ('\n'.join('\t'.join(map(str,row)) for row in rows)+'\n').encode('ascii')
 

@@ -53,11 +53,21 @@ def empty_dependencies(obj, location="Cargo.toml"):
 
 def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env=None):
     files = inventory(root)
+    manifests = {p for p in files if p.endswith("Cargo.toml")}
     if expected_paths is None:
         documentation.package_paths(root, files)
+        require(manifests == {"Cargo.toml"}, "not a single manifest")
     else:
         require(set(expected_paths) <= files, "reviewed package contains untracked paths")
-    require({p for p in files if p.endswith("Cargo.toml")} == {"Cargo.toml"}, "not a single manifest")
+        require("Cargo.toml" in manifests and manifests <= {
+            "Cargo.toml",
+            "profiles/exact-complex/Cargo.toml",
+            "profiles/finite-combinatorics/Cargo.toml",
+            "profiles/integer-lattice/Cargo.toml",
+            "profiles/validated-real/Cargo.toml",
+        }, "unexpected companion manifest")
+        require(not any(p.startswith("profiles/") for p in expected_paths),
+                "companion files in the core package")
     require(not any(Path(p).name == "build.rs" for p in files), "unexpected build.rs")
     m = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
     empty_dependencies(m)

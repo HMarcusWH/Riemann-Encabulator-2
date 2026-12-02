@@ -12,9 +12,13 @@ The source archive is commit `24895bed922d8a24ed8937c1cac56547260d4ddf`, tree
 The native source uses Fourier window restrictions in a continuous shared
 metric and determines the exact active prime history. The executable
 finite specialization works with supplied rational matrices, exact checked
-positive-definite metrics, and a complete declared finite inventory. A
-fresh compiled native theorem closure and transitive axiom receipt remain
-open for the above source declarations.
+positive-definite metrics, and a complete declared finite inventory. The
+[Lean wrapper](S02Audit.lean) ran against the locally rebuilt pinned
+source closure. Its default and zero-trust [receipts](theorem-receipt.txt)
+match byte for byte. Each selected native declaration reports
+`propext`, `Classical.choice` and `Quot.sound`. The finite Rational128
+correspondence is supported by the derivation below and exact executable
+comparisons.
 
 ## Finite derivation
 
@@ -41,7 +45,19 @@ inventory's completeness relative to that declared context.
 
 ## Replay
 
-Run from the root of the Rust repository.
+Run from the root of the Rust repository. The native replay uses the
+exact archive and cached Mathlib roots given in the [source review](../source_audits/V18_ADMISSION.md).
+
+```bash
+python3 -B verification/source_audits/replay_native_admission.py \
+  --archive "$ENCABULATOR_PINNED_RESEARCH_CHECKOUT" \
+  --mathlib "$ENCABULATOR_PINNED_MATHLIB" \
+  --lean "$ENCABULATOR_PINNED_LEAN" --subset s02 \
+  --output "$ENCABULATOR_S02_REPLAY_DIRECTORY"
+cmp verification/s02/theorem-receipt.txt "$ENCABULATOR_S02_REPLAY_DIRECTORY/theorem-types-and-axioms.txt"
+```
+
+Replay the finite comparison separately.
 
 ```bash
 python3 -B verification/s02_reference.py
@@ -57,7 +73,9 @@ forms the inverse of the small source metric via its independent cofactor
 formula. It checks signed aggregate actions in two non-diagonal SPD
 metrics. The `32` fixtures in `tests/fixtures/s02_exchange.tsv` have
 SHA-256 `4e015db29de4f494a8f41add3d2dc3294f6703fe0fa2a0b7a76168f21e20db3d`.
-The Rust controls also reject a globally insufficient overlapping pair,
+The old/late fixture independently checks threshold equality, the two
+masses, the exact weighted concentration and its budget. The Rust controls
+also reject a globally insufficient overlapping pair,
 a residual with nonnegative diagonals and a negative direction, unequal
 metrics at zero weight, bad/incomplete inventory, and negative constants
 on a zero-dimensional domain.

@@ -43,6 +43,28 @@ jobs:
           name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-preview.json
           if-no-files-found: error
+  companion-preview:
+    name: Optional companion preview (${{ matrix.profile }})
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [exact-complex, finite-combinatorics, integer-lattice, validated-real]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - run: rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+      - name: Test companion separately from the default package
+        env:
+          PROFILE_MANIFEST: profiles/${{ matrix.profile }}/Cargo.toml
+        run: |
+          cargo +1.85.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
+          cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked
+          cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked --release
+          cargo +1.85.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
+          cargo +1.85.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
   compiler-preview:
     name: Finite core compiler preview
     runs-on: ubuntu-latest

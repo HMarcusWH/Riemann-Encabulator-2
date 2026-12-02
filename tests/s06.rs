@@ -3,10 +3,10 @@ use riemann_encabulator::{
     ground::{check_ground, GroundClaim},
     inertia::{CongruenceOutput, PivotBlock},
     metric::prepare_metric,
-    spectral_bounds::{SpectralPencil, SpectralWorkspace},
+    spectral_bounds::{SpectralBoundError, SpectralPencil, SpectralWorkspace},
     spectral_source::{
         centered_parity_gap_source, one_negative_level, parity_gap_source, shifted_gram_radius,
-        CenteredParityMaps, ParityTransport, ShiftedGramClaim,
+        CenteredParityMaps, ParityGap, ParityTransport, ShiftedGramClaim, ShiftedGramRadius,
     },
     wide::{Rational128 as Q, Rational128Matrix as Matrix},
 };
@@ -17,6 +17,43 @@ const fn q(value: i128) -> Q {
 
 fn matrix(rows: usize, cols: usize, entries: &[Q]) -> Matrix<'_> {
     Matrix::new(rows, cols, entries).unwrap()
+}
+
+fn exact_case(id: &str, observed: &[Q]) {
+    let (_, values) = include_str!("fixtures/s06.tsv")
+        .lines()
+        .filter_map(|line| line.split_once('|'))
+        .find(|(case, _)| *case == id)
+        .unwrap();
+    let expected: Vec<_> = values.split('|').collect();
+    assert_eq!(observed.len(), expected.len());
+    for (value, wanted) in observed.iter().zip(expected) {
+        assert_eq!(value.to_string(), wanted, "{id}");
+    }
+    println!("RUST_REFERENCE_CASE {id}: PASS");
+}
+
+fn parity_values(result: ParityGap) -> [Q; 6] {
+    [
+        result.gap,
+        result.transported_squared,
+        result.source,
+        result.fourth_moment,
+        result.lower_bound,
+        result.source_pairing,
+    ]
+}
+
+fn radius_values(result: ShiftedGramRadius) -> [Q; 7] {
+    [
+        result.response_pairing,
+        result.response_metric_squared,
+        result.predecessor_energy,
+        result.shell_energy,
+        result.coupling,
+        result.sharp_squared,
+        result.loose_squared,
+    ]
 }
 
 struct Scratch {
@@ -92,11 +129,16 @@ fn repeated_negative_level_uses_the_actual_metric_source_relation() {
         let checked = one_negative_level(ground, q(-3), &input, &source, &mut scratch.work())
             .unwrap()
             .unwrap();
-        assert_eq!(checked.level, q(-2));
-        assert_eq!(checked.multiplicity, 2);
-        assert_eq!(checked.source_pairing, q(19));
-        assert_eq!(checked.lower_bound, q(-38));
-        assert_eq!(checked.source_energy, q(22));
+        exact_case(
+            "REF-S06-NEGATIVE-REPEATED",
+            &[
+                checked.level,
+                q(i128::try_from(checked.multiplicity).unwrap()),
+                checked.source_pairing,
+                checked.lower_bound,
+                checked.source_energy,
+            ],
+        );
         let at_level = one_negative_level(
             ground,
             q(-2),
@@ -106,11 +148,23 @@ fn repeated_negative_level_uses_the_actual_metric_source_relation() {
         )
         .unwrap()
         .unwrap();
-        assert_eq!(at_level.lower_bound, Q::ZERO);
-        assert_eq!(at_level.source_energy, q(32));
+        exact_case(
+            "REF-S06-NEGATIVE-AT-LEVEL",
+            &[
+                at_level.level,
+                q(i128::try_from(at_level.multiplicity).unwrap()),
+                at_level.source_pairing,
+                at_level.lower_bound,
+                at_level.source_energy,
+            ],
+        );
         assert_eq!(
             one_negative_level(ground, q(-1), &input, &source, &mut scratch.work()),
             Ok(None)
+        );
+        assert_eq!(
+            one_negative_level(ground, q(-3), &input[1..], &source, &mut scratch.work()),
+            Err(SpectralBoundError::DimensionMismatch)
         );
         // This is the dual source Gg rather than g itself.
         assert_eq!(
@@ -199,17 +253,12 @@ fn parity_gap_checks_the_whole_floor_and_the_full_oriented_transport() {
             let checked = parity_gap_source(ground, opposite, q(1), transport, &mut scratch.work())
                 .unwrap()
                 .unwrap();
-            assert_eq!(checked.gap, q(3));
-            assert_eq!(checked.transported_squared, q(2));
-            assert_eq!(checked.source, q(3));
-            assert_eq!(checked.fourth_moment, q(2));
-            assert_eq!(checked.source_pairing, q(6));
-            assert_eq!(checked.lower_bound, q(6));
+            exact_case("REF-S06-PARITY-EXACT-FLOOR", &parity_values(checked));
             let weaker =
                 parity_gap_source(ground, opposite, Q::ZERO, transport, &mut scratch.work())
                     .unwrap()
                     .unwrap();
-            assert_eq!(weaker.lower_bound, q(4));
+            exact_case("REF-S06-PARITY-LOWER-FLOOR", &parity_values(weaker));
             for floor in [q(2), q(-2), q(-3)] {
                 assert_eq!(
                     parity_gap_source(ground, opposite, floor, transport, &mut scratch.work()),
@@ -301,11 +350,13 @@ fn centered_bounds_check_complete_physical_frames_and_fourth_moment() {
             )
             .unwrap()
             .unwrap();
-            assert_eq!(checked.parity.source_pairing, q(120));
-            assert_eq!(checked.parity.transported_squared, q(40));
-            assert_eq!(checked.norm_squared, q(70));
-            assert_eq!(checked.bound_squared, q(210 * 210));
-            assert_eq!(checked.source_squared, q(480 * 480));
+            let mut observed = parity_values(checked.parity).to_vec();
+            observed.extend([
+                checked.norm_squared,
+                checked.bound_squared,
+                checked.source_squared,
+            ]);
+            exact_case("REF-S06-CENTERED-STRICT", &observed);
             assert_eq!(centered, even);
             let nonstrict = centered_parity_gap_source(
                 ground,
@@ -318,7 +369,25 @@ fn centered_bounds_check_complete_physical_frames_and_fourth_moment() {
             )
             .unwrap()
             .unwrap();
-            assert_eq!(nonstrict.bound_squared, q(0));
+            let mut observed = parity_values(nonstrict.parity).to_vec();
+            observed.extend([
+                nonstrict.norm_squared,
+                nonstrict.bound_squared,
+                nonstrict.source_squared,
+            ]);
+            exact_case("REF-S06-CENTERED-AT-LEVEL", &observed);
+            assert_eq!(
+                centered_parity_gap_source(
+                    ground,
+                    opposite,
+                    q(1),
+                    transport,
+                    maps,
+                    &mut centered[..4],
+                    &mut scratch.work(),
+                ),
+                Err(SpectralBoundError::DimensionMismatch)
+            );
             let reversed = [2, -4, 0, 4, -2].map(q);
             let invalid = CenteredParityMaps {
                 odd: matrix(5, 1, &reversed),
@@ -377,12 +446,7 @@ fn sharp_gram_radius_keeps_the_shift_and_rejects_the_loose_countermodel() {
         let result = shifted_gram_radius(claim, &mut scratch.work())
             .unwrap()
             .unwrap();
-        assert_eq!(result.response_pairing, q(3));
-        assert_eq!(result.response_metric_squared, Q::ONE);
-        assert_eq!(result.predecessor_energy, q(2));
-        assert_eq!(result.coupling, q(2));
-        assert_eq!(result.sharp_squared, q(4));
-        assert_eq!(result.loose_squared, q(6));
+        exact_case("REF-S06-RADIUS-SHARP", &radius_values(result));
         let too_large = Q::new(9, 4).unwrap();
         assert!(too_large.checked_mul(too_large).unwrap() < result.loose_squared);
         let indefinite = [q(2), too_large, too_large, q(2)];
@@ -454,9 +518,7 @@ fn shifted_radius_checks_nonidentity_metric_and_empty_predecessor() {
         let result = shifted_gram_radius(claim, &mut scratch.work())
             .unwrap()
             .unwrap();
-        assert_eq!(result.response_metric_squared, q(2));
-        assert_eq!(result.response_pairing, q(4));
-        assert_eq!(result.sharp_squared, Q::ZERO);
+        exact_case("REF-S06-RADIUS-METRIC", &radius_values(result));
     });
     with_pencil(0, &[], &[], |predecessor| {
         let mut scratch = Scratch::new();
@@ -474,7 +536,6 @@ fn shifted_radius_checks_nonidentity_metric_and_empty_predecessor() {
         let result = shifted_gram_radius(claim, &mut scratch.work())
             .unwrap()
             .unwrap();
-        assert_eq!(result.sharp_squared, Q::ZERO);
-        assert_eq!(result.coupling, Q::ZERO);
+        exact_case("REF-S06-RADIUS-EMPTY", &radius_values(result));
     });
 }

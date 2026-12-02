@@ -793,3 +793,3465 @@ fn p20a_exported_traits() {
     // API_TRAIT riemann_encabulator::integer2048::Integer2048 [core::fmt::Display]
     require_display::<riemann_encabulator::integer2048::Integer2048>();
 }
+
+#[test]
+fn x02_moment_filtration_signatures() {
+    use riemann_encabulator::moment_filtration::{self as x, CubicShellOutput, FiltrationError,
+        FiltrationWorkspace, FiltrationWorkspaceSize, MomentFiltration, MomentRows};
+    use riemann_encabulator::moment_space::Parity;
+    use riemann_encabulator::wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError};
+
+    // API_SIGNATURE riemann_encabulator::moment_filtration::filtration_workspace_size
+    let _: fn(usize, Option<Parity>, MomentRows<'_>) -> Result<FiltrationWorkspaceSize, FiltrationError> = x::filtration_workspace_size;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::moment_filtration_into
+    let _: for<'a, 'b, 'c> fn(usize, Option<Parity>, MomentRows<'a>, &'b mut [Q], FiltrationWorkspace<'c>)
+        -> Result<MomentFiltration<'b>, FiltrationError> = x::moment_filtration_into;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::centered_zero_extend
+    let _: fn(&[Q], &mut [Q]) -> Result<(), WideError> = x::centered_zero_extend;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::check_centered_principal_block
+    let _: fn(Matrix<'_>, Matrix<'_>) -> Result<bool, WideError> = x::check_centered_principal_block;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::check_centered_energy_embedding
+    let _: fn(Matrix<'_>, Matrix<'_>, Option<(Matrix<'_>, Matrix<'_>)>) -> Result<bool, WideError> = x::check_centered_energy_embedding;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::cubic_chart_into
+    let _: fn(usize, &mut [Q]) -> Result<Q, WideError> = x::cubic_chart_into;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::check_cubic_chart
+    let _: fn(usize, &[Q]) -> Result<bool, WideError> = x::check_cubic_chart;
+    // API_SIGNATURE riemann_encabulator::moment_filtration::cubic_shell_corrections_into
+    let _: fn(usize, CubicShellOutput<'_>) -> Result<Q, WideError> = x::cubic_shell_corrections_into;
+}
+
+#[test]
+fn x02_moment_filtration_traits() {
+    use riemann_encabulator::elimination::EliminationError;
+    use riemann_encabulator::moment_filtration::{FiltrationError, FiltrationWorkspaceSize, MomentFiltration, MomentRows};
+    use riemann_encabulator::solve::SolveError;
+    use riemann_encabulator::wide::WideError;
+
+    fn require_clone<T: Clone>() {}
+    fn require_copy<T: Copy>() {}
+    fn require_debug<T: core::fmt::Debug>() {}
+    fn require_display<T: core::fmt::Display>() {}
+    fn require_eq<T: Eq>() {}
+    fn require_error<T: core::error::Error>() {}
+    fn require_from<T: From<E>, E>() {}
+    fn require_partial_eq<T: PartialEq>() {}
+
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [Clone]
+    require_clone::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [Copy]
+    require_copy::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [Debug]
+    require_debug::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [Eq]
+    require_eq::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [From<EliminationError>]
+    require_from::<FiltrationError, EliminationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [From<SolveError>]
+    require_from::<FiltrationError, SolveError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [From<WideError>]
+    require_from::<FiltrationError, WideError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [PartialEq]
+    require_partial_eq::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [core::fmt::Display]
+    require_display::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationError [core::error::Error]
+    require_error::<FiltrationError>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationWorkspaceSize [Clone]
+    require_clone::<FiltrationWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationWorkspaceSize [Copy]
+    require_copy::<FiltrationWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationWorkspaceSize [Debug]
+    require_debug::<FiltrationWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationWorkspaceSize [Eq]
+    require_eq::<FiltrationWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::moment_filtration::FiltrationWorkspaceSize [PartialEq]
+    require_partial_eq::<FiltrationWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentFiltration [Clone]
+    require_clone::<MomentFiltration<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentFiltration [Copy]
+    require_copy::<MomentFiltration<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentFiltration [Debug]
+    require_debug::<MomentFiltration<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentRows [Clone]
+    require_clone::<MomentRows<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentRows [Copy]
+    require_copy::<MomentRows<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentRows [Debug]
+    require_debug::<MomentRows<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentRows [Eq]
+    require_eq::<MomentRows<'static>>();
+    // API_TRAIT riemann_encabulator::moment_filtration::MomentRows [PartialEq]
+    require_partial_eq::<MomentRows<'static>>();
+}
+
+#[test]
+fn bounded_schur_and_inertia_signatures() {
+    use riemann_encabulator::{
+        canonical_response::{self, CanonicalWorkspace},
+        elimination::{EliminationError, RankWorkspace},
+        inertia::{
+            self, CertifiedCongruence, CongruenceCertificate, CongruenceOutput,
+            CongruenceRejection, CongruenceScratch, CongruenceVerdict, CongruenceWorkspaceSize,
+            Inertia, InertiaError, PivotBlock,
+        },
+        schur_classify::{
+            self, RegularShellEntry, ShellBranch, ShellClassification, ShellError, ShellEvidence,
+            ShellOutput,
+        },
+        schur_construct,
+        solve::{LinearSystem, SolveError, SolveOutcome},
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+    // API_SIGNATURE riemann_encabulator::canonical_response::canonical_response_into
+    let _: fn(
+        &LinearSystem<'_>,
+        &[Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+        CanonicalWorkspace<'_>,
+    ) -> Result<SolveOutcome, SolveError> = canonical_response::canonical_response_into;
+    // API_SIGNATURE riemann_encabulator::canonical_response::canonical_workspace_size
+    let _: fn(usize, usize) -> Result<(usize, usize), SolveError> =
+        canonical_response::canonical_workspace_size;
+    // API_SIGNATURE riemann_encabulator::canonical_response::check_canonical_response
+    let _: fn(
+        &LinearSystem<'_>,
+        &[Rational128],
+        &[Rational128],
+        &[Rational128],
+    ) -> Result<bool, SolveError> = canonical_response::check_canonical_response;
+    // API_SIGNATURE riemann_encabulator::schur_construct::check_negative_witness
+    let _: fn(Rational128Matrix<'_>, &[Rational128]) -> Result<bool, SolveError> =
+        schur_construct::check_negative_witness;
+    // API_SIGNATURE riemann_encabulator::schur_construct::regular_witness_into
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &[Rational128],
+        &[Rational128],
+        &[Rational128],
+        &mut [Rational128],
+    ) -> Result<Option<Rational128>, SolveError> = schur_construct::regular_witness_into;
+    // API_SIGNATURE riemann_encabulator::schur_construct::resonant_witness_into
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &[Rational128],
+        &[Rational128],
+        &mut [Rational128],
+    ) -> Result<Rational128, SolveError> = schur_construct::resonant_witness_into;
+    // API_SIGNATURE riemann_encabulator::schur_construct::schur_complement_into
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &[Rational128],
+        &[Rational128],
+        &[Rational128],
+        &mut [Rational128],
+    ) -> Result<(), SolveError> = schur_construct::schur_complement_into;
+    // API_SIGNATURE riemann_encabulator::schur_construct::schur_scalar
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &[Rational128],
+        &[Rational128],
+        &[Rational128],
+    ) -> Result<Rational128, SolveError> = schur_construct::schur_scalar;
+    // API_SIGNATURE riemann_encabulator::inertia::CertifiedCongruence::certificate
+    let _: fn(CertifiedCongruence<'static>) -> CongruenceCertificate<'static> =
+        inertia::CertifiedCongruence::certificate;
+    const fn certificate(value: CertifiedCongruence<'_>) -> CongruenceCertificate<'_> {
+        value.certificate()
+    }
+    let _: fn(CertifiedCongruence<'_>) -> CongruenceCertificate<'_> = certificate;
+    // API_SIGNATURE riemann_encabulator::inertia::CertifiedCongruence::inertia
+    let _: fn(CertifiedCongruence<'static>) -> Inertia = inertia::CertifiedCongruence::inertia;
+    const fn inertia(value: CertifiedCongruence<'_>) -> Inertia {
+        value.inertia()
+    }
+    let _: fn(CertifiedCongruence<'_>) -> Inertia = inertia;
+    // API_SIGNATURE riemann_encabulator::inertia::check_congruence
+    let _: fn(
+        Rational128Matrix<'_>,
+        CongruenceCertificate<'_>,
+        RankWorkspace<'_>,
+    ) -> Result<CongruenceVerdict, InertiaError> = inertia::check_congruence;
+    // API_SIGNATURE riemann_encabulator::inertia::congruence_workspace_size
+    let _: fn(usize) -> Result<CongruenceWorkspaceSize, InertiaError> =
+        inertia::congruence_workspace_size;
+    // API_SIGNATURE riemann_encabulator::inertia::inertia_from_certificate
+    let _: fn(
+        Rational128Matrix<'_>,
+        CongruenceCertificate<'_>,
+        RankWorkspace<'_>,
+    ) -> Result<Inertia, InertiaError> = inertia::inertia_from_certificate;
+    // API_SIGNATURE riemann_encabulator::inertia::symmetric_congruence_into
+    let _: for<'a, 'b, 'c> fn(
+        Rational128Matrix<'a>,
+        CongruenceOutput<'b>,
+        RankWorkspace<'c>,
+    ) -> Result<CertifiedCongruence<'b>, InertiaError> = inertia::symmetric_congruence_into;
+    // API_TRAIT riemann_encabulator::inertia::CertifiedCongruence [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CertifiedCongruence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CertifiedCongruence [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CertifiedCongruence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CertifiedCongruence [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CertifiedCongruence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CertifiedCongruence [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CertifiedCongruence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CertifiedCongruence [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CertifiedCongruence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceCertificate [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CongruenceCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceCertificate [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CongruenceCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceCertificate [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CongruenceCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceCertificate [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CongruenceCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceCertificate [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CongruenceCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceRejection [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CongruenceRejection>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceRejection [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CongruenceRejection>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceRejection [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CongruenceRejection>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceRejection [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CongruenceRejection>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceRejection [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CongruenceRejection>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceScratch [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CongruenceScratch>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceScratch [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CongruenceScratch>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceScratch [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CongruenceScratch>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceScratch [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CongruenceScratch>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceScratch [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CongruenceScratch>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceVerdict [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CongruenceVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceVerdict [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CongruenceVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceVerdict [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CongruenceVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceVerdict [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CongruenceVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceVerdict [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CongruenceVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceWorkspaceSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CongruenceWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceWorkspaceSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CongruenceWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceWorkspaceSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CongruenceWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceWorkspaceSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CongruenceWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::CongruenceWorkspaceSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CongruenceWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::Inertia [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<Inertia>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::Inertia [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<Inertia>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::Inertia [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<Inertia>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::Inertia [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<Inertia>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::Inertia [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<Inertia>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [From<EliminationError>]
+    {
+        fn check<T: From<EliminationError>>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::InertiaError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<InertiaError>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::PivotBlock [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<PivotBlock>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::PivotBlock [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<PivotBlock>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::PivotBlock [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<PivotBlock>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::PivotBlock [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<PivotBlock>();
+    }
+    // API_TRAIT riemann_encabulator::inertia::PivotBlock [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<PivotBlock>();
+    }
+    // API_SIGNATURE riemann_encabulator::schur_classify::check_regular_shell_ledger
+    let _: fn(
+        Rational128Matrix<'_>,
+        &[RegularShellEntry],
+        &mut [Rational128],
+    ) -> Result<bool, ShellError> = schur_classify::check_regular_shell_ledger;
+    // API_SIGNATURE riemann_encabulator::schur_classify::check_shell_classification
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &[Rational128],
+        CongruenceCertificate<'_>,
+        RankWorkspace<'_>,
+        ShellEvidence<'_>,
+    ) -> Result<Option<ShellClassification>, ShellError> =
+        schur_classify::check_shell_classification;
+    // API_SIGNATURE riemann_encabulator::schur_classify::classify_psd_shell
+    let _: fn(
+        &LinearSystem<'_>,
+        Rational128Matrix<'_>,
+        &[Rational128],
+        CongruenceCertificate<'_>,
+        RankWorkspace<'_>,
+        ShellOutput<'_>,
+        CanonicalWorkspace<'_>,
+    ) -> Result<ShellClassification, ShellError> = schur_classify::classify_psd_shell;
+    // API_SIGNATURE riemann_encabulator::schur_classify::regular_shell_ledger
+    let _: fn(
+        Rational128Matrix<'_>,
+        &mut [RegularShellEntry],
+        &mut [Rational128],
+    ) -> Result<(), ShellError> = schur_classify::regular_shell_ledger;
+    // API_SIGNATURE riemann_encabulator::schur_classify::regular_shell_workspace_size
+    let _: fn(usize) -> Result<usize, ShellError> = schur_classify::regular_shell_workspace_size;
+    // API_TRAIT riemann_encabulator::schur_classify::RegularShellEntry [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<RegularShellEntry>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::RegularShellEntry [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<RegularShellEntry>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::RegularShellEntry [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<RegularShellEntry>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::RegularShellEntry [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<RegularShellEntry>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::RegularShellEntry [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<RegularShellEntry>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellBranch [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ShellBranch>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellBranch [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ShellBranch>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellBranch [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ShellBranch>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellBranch [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ShellBranch>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellBranch [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ShellBranch>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellClassification [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ShellClassification>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellClassification [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ShellClassification>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellClassification [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ShellClassification>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellClassification [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ShellClassification>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellClassification [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ShellClassification>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [From<InertiaError>]
+    {
+        fn check<T: From<InertiaError>>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [From<SolveError>]
+    {
+        fn check<T: From<SolveError>>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<ShellError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellEvidence [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ShellEvidence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellEvidence [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ShellEvidence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellEvidence [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ShellEvidence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellEvidence [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ShellEvidence<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_classify::ShellEvidence [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ShellEvidence<'static>>();
+    }
+}
+
+#[test]
+fn s06_spectral_source_signatures() {
+    use riemann_encabulator::{
+        ground::CertifiedGround,
+        spectral_bounds::{SpectralBoundError, SpectralPencil, SpectralWorkspace},
+        spectral_source::{
+            self, CenteredParityGap, CenteredParityMaps, OneNegativeLevel, ParityGap,
+            ParityTransport, ShiftedGramClaim, ShiftedGramRadius,
+        },
+        wide::Rational128,
+    };
+
+    // API_SIGNATURE riemann_encabulator::spectral_source::one_negative_level
+    let _: fn(
+        CertifiedGround<'_>,
+        Rational128,
+        &[Rational128],
+        &[Rational128],
+        &mut SpectralWorkspace<'_>,
+    ) -> Result<Option<OneNegativeLevel>, SpectralBoundError> = spectral_source::one_negative_level;
+    // API_SIGNATURE riemann_encabulator::spectral_source::parity_gap_source
+    let _: fn(
+        CertifiedGround<'_>,
+        SpectralPencil<'_>,
+        Rational128,
+        ParityTransport<'_>,
+        &mut SpectralWorkspace<'_>,
+    ) -> Result<Option<ParityGap>, SpectralBoundError> = spectral_source::parity_gap_source;
+    // API_SIGNATURE riemann_encabulator::spectral_source::centered_parity_gap_source
+    let _: fn(
+        CertifiedGround<'_>,
+        SpectralPencil<'_>,
+        Rational128,
+        ParityTransport<'_>,
+        CenteredParityMaps<'_>,
+        &mut [Rational128],
+        &mut SpectralWorkspace<'_>,
+    ) -> Result<Option<CenteredParityGap>, SpectralBoundError> =
+        spectral_source::centered_parity_gap_source;
+    // API_SIGNATURE riemann_encabulator::spectral_source::shifted_gram_radius
+    let _: fn(
+        ShiftedGramClaim<'_>,
+        &mut SpectralWorkspace<'_>,
+    ) -> Result<Option<ShiftedGramRadius>, SpectralBoundError> = spectral_source::shifted_gram_radius;
+
+    fn borrowed<T: Clone + Copy + core::fmt::Debug>() {}
+    fn outcome<T: Clone + Copy + core::fmt::Debug + Eq + PartialEq>() {}
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityMaps [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityMaps [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityMaps [Debug]
+    borrowed::<CenteredParityMaps<'_>>();
+    // API_TRAIT riemann_encabulator::spectral_source::ParityTransport [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::ParityTransport [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::ParityTransport [Debug]
+    borrowed::<ParityTransport<'_>>();
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramClaim [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramClaim [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramClaim [Debug]
+    borrowed::<ShiftedGramClaim<'_>>();
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityGap [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityGap [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityGap [Debug]
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityGap [Eq]
+    // API_TRAIT riemann_encabulator::spectral_source::CenteredParityGap [PartialEq]
+    outcome::<CenteredParityGap>();
+    // API_TRAIT riemann_encabulator::spectral_source::OneNegativeLevel [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::OneNegativeLevel [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::OneNegativeLevel [Debug]
+    // API_TRAIT riemann_encabulator::spectral_source::OneNegativeLevel [Eq]
+    // API_TRAIT riemann_encabulator::spectral_source::OneNegativeLevel [PartialEq]
+    outcome::<OneNegativeLevel>();
+    // API_TRAIT riemann_encabulator::spectral_source::ParityGap [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::ParityGap [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::ParityGap [Debug]
+    // API_TRAIT riemann_encabulator::spectral_source::ParityGap [Eq]
+    // API_TRAIT riemann_encabulator::spectral_source::ParityGap [PartialEq]
+    outcome::<ParityGap>();
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramRadius [Clone]
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramRadius [Copy]
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramRadius [Debug]
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramRadius [Eq]
+    // API_TRAIT riemann_encabulator::spectral_source::ShiftedGramRadius [PartialEq]
+    outcome::<ShiftedGramRadius>();
+}
+
+#[test]
+fn bounded_signed_exchange_signatures() {
+    use riemann_encabulator::{
+        energy_exchange::{
+            self, CertifiedExchange, ClassifiedExchange, ExchangeCertificationWorkspace,
+            ExchangeComponents, ExchangeError, ExchangeIndex, ExchangeInventory,
+            ExchangeMixedBound, ExchangeNormBound, ExchangeRegime, ExchangeWindows,
+            ExchangeWorkspaceSize, OldLateExchangeBudget, WeightedExchange, WeightedExchangeBudget,
+        },
+        inertia::InertiaError,
+        metric::{MetricError, PreparedMetric},
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+    // API_SIGNATURE riemann_encabulator::energy_exchange::CertifiedExchange::constant
+    let _: fn(CertifiedExchange<'static>) -> Rational128 =
+        energy_exchange::CertifiedExchange::constant;
+    const fn constant(value: CertifiedExchange<'_>) -> Rational128 {
+        value.constant()
+    }
+    let _: fn(CertifiedExchange<'_>) -> Rational128 = constant;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::ExchangeWindows::codomain_size
+    let _: fn(ExchangeWindows<'static>) -> usize = energy_exchange::ExchangeWindows::codomain_size;
+    const fn codomain_size(value: ExchangeWindows<'_>) -> usize {
+        value.codomain_size()
+    }
+    let _: fn(ExchangeWindows<'_>) -> usize = codomain_size;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::ExchangeWindows::domain_size
+    let _: fn(ExchangeWindows<'static>) -> usize = energy_exchange::ExchangeWindows::domain_size;
+    const fn domain_size(value: ExchangeWindows<'_>) -> usize {
+        value.domain_size()
+    }
+    let _: fn(ExchangeWindows<'_>) -> usize = domain_size;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::ExchangeWindows::new
+    let _: fn(
+        Rational128Matrix<'static>,
+        Rational128Matrix<'static>,
+        PreparedMetric<'static>,
+    ) -> Result<ExchangeWindows<'static>, WideError> = energy_exchange::ExchangeWindows::new;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::certify_exchange
+    let _: for<'a, 'b> fn(
+        ExchangeWindows<'a>,
+        PreparedMetric<'a>,
+        Rational128,
+        ExchangeCertificationWorkspace<'b>,
+    ) -> Result<CertifiedExchange<'a>, ExchangeError> = energy_exchange::certify_exchange;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::exchange_components
+    let _: fn(
+        ExchangeWindows<'_>,
+        &[Rational128],
+        &mut [Rational128],
+    ) -> Result<ExchangeComponents, ExchangeError> = energy_exchange::exchange_components;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::exchange_mixed_bound
+    let _: fn(
+        ExchangeWindows<'_>,
+        &[Rational128],
+        &[Rational128],
+        &mut [Rational128],
+    ) -> Result<ExchangeMixedBound, ExchangeError> = energy_exchange::exchange_mixed_bound;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::exchange_norm_bound
+    let _: fn(
+        CertifiedExchange<'_>,
+        &[Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+    ) -> Result<ExchangeNormBound, ExchangeError> = energy_exchange::exchange_norm_bound;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::exchange_workspace_size
+    let _: fn(ExchangeWindows<'_>) -> Result<ExchangeWorkspaceSize, ExchangeError> =
+        energy_exchange::exchange_workspace_size;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::old_late_exchange_budget
+    let _: fn(
+        ExchangeInventory<'_>,
+        &[ClassifiedExchange<'_>],
+        PreparedMetric<'_>,
+        PreparedMetric<'_>,
+    ) -> Result<OldLateExchangeBudget, ExchangeError> = energy_exchange::old_late_exchange_budget;
+    // API_SIGNATURE riemann_encabulator::energy_exchange::weighted_exchange_budget
+    let _: fn(
+        &[WeightedExchange<'_>],
+        PreparedMetric<'_>,
+        PreparedMetric<'_>,
+        &[Rational128],
+        &[Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+    ) -> Result<WeightedExchangeBudget, ExchangeError> = energy_exchange::weighted_exchange_budget;
+    // API_TRAIT riemann_encabulator::energy_exchange::CertifiedExchange [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CertifiedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::CertifiedExchange [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CertifiedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::CertifiedExchange [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CertifiedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ClassifiedExchange [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ClassifiedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ClassifiedExchange [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ClassifiedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ClassifiedExchange [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ClassifiedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeComponents [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeComponents>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeComponents [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeComponents>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeComponents [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeComponents>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeComponents [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeComponents>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeComponents [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeComponents>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [From<InertiaError>]
+    {
+        fn check<T: From<InertiaError>>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [From<MetricError>]
+    {
+        fn check<T: From<MetricError>>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<ExchangeError>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeIndex [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeIndex>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeIndex [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeIndex>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeIndex [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeIndex>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeIndex [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeIndex>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeIndex [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeIndex>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeMixedBound [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeMixedBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeMixedBound [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeMixedBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeMixedBound [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeMixedBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeMixedBound [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeMixedBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeMixedBound [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeMixedBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeNormBound [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeNormBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeNormBound [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeNormBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeNormBound [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeNormBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeNormBound [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeNormBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeNormBound [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeNormBound>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeRegime [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeRegime>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeRegime [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeRegime>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeRegime [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeRegime>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeRegime [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeRegime>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeRegime [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeRegime>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWindows [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeWindows<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWindows [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeWindows<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWindows [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeWindows<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWorkspaceSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ExchangeWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWorkspaceSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ExchangeWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWorkspaceSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ExchangeWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWorkspaceSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ExchangeWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::ExchangeWorkspaceSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ExchangeWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::OldLateExchangeBudget [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<OldLateExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::OldLateExchangeBudget [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<OldLateExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::OldLateExchangeBudget [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<OldLateExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::OldLateExchangeBudget [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<OldLateExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::OldLateExchangeBudget [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<OldLateExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchange [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<WeightedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchange [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<WeightedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchange [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<WeightedExchange<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchangeBudget [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<WeightedExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchangeBudget [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<WeightedExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchangeBudget [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<WeightedExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchangeBudget [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<WeightedExchangeBudget>();
+    }
+    // API_TRAIT riemann_encabulator::energy_exchange::WeightedExchangeBudget [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<WeightedExchangeBudget>();
+    }
+}
+
+#[test]
+fn finite_p22_signatures_and_traits() {
+    use riemann_encabulator::{
+        core_certificate::*,
+        elimination::{EliminationError, RankCertificate, RankWorkspace},
+        inertia::{CongruenceOutput, Inertia, InertiaError},
+        metric::*,
+        moment_space::*,
+        pencil::*,
+        schur_jets::*,
+        sylvester::*,
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+    // API_SIGNATURE riemann_encabulator::metric::PreparedMetric::original
+    let _: fn(PreparedMetric<'static>) -> Rational128Matrix<'static> =
+        riemann_encabulator::metric::PreparedMetric::original;
+    // API_SIGNATURE riemann_encabulator::metric::chart_norm_bounds
+    let _: fn(usize, Rational128, Rational128) -> Result<(Rational128, Rational128), WideError> =
+        riemann_encabulator::metric::chart_norm_bounds;
+    // API_SIGNATURE riemann_encabulator::metric::check_metric_adjoint
+    let _: fn(
+        Rational128Matrix<'static>,
+        PreparedMetric<'static>,
+        PreparedMetric<'static>,
+        Rational128Matrix<'static>,
+    ) -> Result<bool, WideError> = riemann_encabulator::metric::check_metric_adjoint;
+    // API_SIGNATURE riemann_encabulator::metric::compress_form_into
+    let _: fn(
+        MomentBasis<'static>,
+        Rational128,
+        Rational128Matrix<'static>,
+        &'static mut [Rational128],
+    ) -> Result<(), WideError> = riemann_encabulator::metric::compress_form_into;
+    // API_SIGNATURE riemann_encabulator::metric::metric_adjoint_into
+    let _: fn(
+        Rational128Matrix<'static>,
+        PreparedMetric<'static>,
+        PreparedMetric<'static>,
+        &'static mut [Rational128],
+        &'static mut [Rational128],
+    ) -> Result<(), MetricError> = riemann_encabulator::metric::metric_adjoint_into;
+    // API_SIGNATURE riemann_encabulator::metric::physical_gram_apply_into
+    let _: fn(
+        MomentBasis<'static>,
+        Rational128,
+        &'static [Rational128],
+        &'static mut [Rational128],
+    ) -> Result<(), WideError> = riemann_encabulator::metric::physical_gram_apply_into;
+    // API_SIGNATURE riemann_encabulator::metric::physical_gram_into
+    let _: fn(
+        MomentBasis<'static>,
+        Rational128,
+        &'static mut [Rational128],
+    ) -> Result<(), WideError> = riemann_encabulator::metric::physical_gram_into;
+    // API_SIGNATURE riemann_encabulator::metric::physical_lower_bound_into
+    let _: fn(
+        MomentBasis<'static>,
+        Rational128,
+        Rational128Matrix<'static>,
+        Rational128,
+        PhysicalBoundWorkspace<'static>,
+    ) -> Result<bool, MetricError> = riemann_encabulator::metric::physical_lower_bound_into;
+    // API_SIGNATURE riemann_encabulator::metric::physical_to_seed_tolerance
+    let _: fn(usize, Rational128, Rational128) -> Result<Rational128, WideError> =
+        riemann_encabulator::metric::physical_to_seed_tolerance;
+    // API_SIGNATURE riemann_encabulator::metric::prepare_metric
+    let _: fn(
+        Rational128Matrix<'static>,
+        CongruenceOutput<'static>,
+        RankWorkspace<'static>,
+    ) -> Result<PreparedMetric<'static>, MetricError> = riemann_encabulator::metric::prepare_metric;
+    // API_SIGNATURE riemann_encabulator::metric::seed_to_physical_tolerance
+    let _: fn(Rational128, Rational128) -> Result<Rational128, WideError> =
+        riemann_encabulator::metric::seed_to_physical_tolerance;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::ambient_len
+    let _: fn(MomentBasis<'static>) -> usize =
+        riemann_encabulator::moment_space::MomentBasis::ambient_len;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::anchor_coefficients
+    let _: fn(MomentBasis<'static>, usize) -> Option<[Rational128; 4]> =
+        riemann_encabulator::moment_space::MomentBasis::anchor_coefficients;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::column_into
+    let _: fn(MomentBasis<'static>, usize, &'static mut [Rational128]) -> Result<(), WideError> =
+        riemann_encabulator::moment_space::MomentBasis::column_into;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::cutoff
+    let _: fn(MomentBasis<'static>) -> usize =
+        riemann_encabulator::moment_space::MomentBasis::cutoff;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::dimension
+    let _: fn(MomentBasis<'static>) -> usize =
+        riemann_encabulator::moment_space::MomentBasis::dimension;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::free_node
+    let _: fn(MomentBasis<'static>, usize) -> Option<usize> =
+        riemann_encabulator::moment_space::MomentBasis::free_node;
+    // API_SIGNATURE riemann_encabulator::moment_space::MomentBasis::parity
+    let _: fn(MomentBasis<'static>) -> Parity =
+        riemann_encabulator::moment_space::MomentBasis::parity;
+    // API_SIGNATURE riemann_encabulator::moment_space::apply_parity_shift
+    let _: fn(&'static [Rational128], &'static mut [Rational128]) -> Result<(), WideError> =
+        riemann_encabulator::moment_space::apply_parity_shift;
+    // API_SIGNATURE riemann_encabulator::moment_space::apply_seed_chart
+    let _: fn(
+        &'static [Rational128],
+        Rational128,
+        &'static mut [Rational128],
+    ) -> Result<(), WideError> = riemann_encabulator::moment_space::apply_seed_chart;
+    // API_SIGNATURE riemann_encabulator::moment_space::basis_dimension
+    let _: fn(usize, Parity) -> Result<usize, WideError> =
+        riemann_encabulator::moment_space::basis_dimension;
+    // API_SIGNATURE riemann_encabulator::moment_space::build_moment_basis_into
+    let _: fn(
+        usize,
+        Parity,
+        &'static mut [[Rational128; 4]],
+    ) -> Result<MomentBasis<'static>, WideError> =
+        riemann_encabulator::moment_space::build_moment_basis_into;
+    // API_SIGNATURE riemann_encabulator::moment_space::centered_len
+    let _: fn(usize) -> Result<usize, WideError> = riemann_encabulator::moment_space::centered_len;
+    // API_SIGNATURE riemann_encabulator::moment_space::check_parity_sequence
+    let _: fn(MomentBasis<'static>, MomentBasis<'static>) -> Result<bool, WideError> =
+        riemann_encabulator::moment_space::check_parity_sequence;
+    // API_SIGNATURE riemann_encabulator::moment_space::check_seed_vector
+    let _: fn(&'static [Rational128], Parity) -> Result<bool, WideError> =
+        riemann_encabulator::moment_space::check_seed_vector;
+    // API_SIGNATURE riemann_encabulator::moment_space::invert_parity_shift
+    let _: fn(&'static [Rational128], &'static mut [Rational128]) -> Result<(), WideError> =
+        riemann_encabulator::moment_space::invert_parity_shift;
+    // API_SIGNATURE riemann_encabulator::moment_space::invert_seed_chart
+    let _: fn(
+        &'static [Rational128],
+        Rational128,
+        &'static mut [Rational128],
+    ) -> Result<(), WideError> = riemann_encabulator::moment_space::invert_seed_chart;
+    // API_TRAIT riemann_encabulator::metric::MetricError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [From<InertiaError>]
+    {
+        fn check<T: From<InertiaError>>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::MetricError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<MetricError>();
+    }
+    // API_TRAIT riemann_encabulator::metric::PreparedMetric [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<PreparedMetric<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::metric::PreparedMetric [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<PreparedMetric<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::metric::PreparedMetric [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<PreparedMetric<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::MomentBasis [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<MomentBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::MomentBasis [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<MomentBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::MomentBasis [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<MomentBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::MomentBasis [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<MomentBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::MomentBasis [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<MomentBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::Parity [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<Parity>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::Parity [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<Parity>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::Parity [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<Parity>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::Parity [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<Parity>();
+    }
+    // API_TRAIT riemann_encabulator::moment_space::Parity [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<Parity>();
+    }
+    // API_SIGNATURE riemann_encabulator::pencil::GeneralizedPair::dimension
+    let _: fn(GeneralizedPair<'static>) -> usize =
+        riemann_encabulator::pencil::GeneralizedPair::dimension;
+    // API_SIGNATURE riemann_encabulator::pencil::GeneralizedPair::form
+    let _: fn(GeneralizedPair<'static>) -> Rational128Matrix<'static> =
+        riemann_encabulator::pencil::GeneralizedPair::form;
+    // API_SIGNATURE riemann_encabulator::pencil::GeneralizedPair::metric
+    let _: fn(GeneralizedPair<'static>) -> Rational128Matrix<'static> =
+        riemann_encabulator::pencil::GeneralizedPair::metric;
+    // API_SIGNATURE riemann_encabulator::pencil::check_generalized_pair
+    let _: fn(
+        Rational128Matrix<'static>,
+        Rational128Matrix<'static>,
+        CongruenceOutput<'static>,
+        RankWorkspace<'static>,
+    ) -> Result<GeneralizedPair<'static>, PencilError> =
+        riemann_encabulator::pencil::check_generalized_pair;
+    // API_SIGNATURE riemann_encabulator::sylvester::check_separation_certificate
+    let _: fn(
+        GeneralizedPair<'static>,
+        GeneralizedPair<'static>,
+        usize,
+        RankCertificate<'static>,
+        &'static mut [Rational128],
+        &'static mut [Rational128],
+    ) -> Result<bool, SylvesterError> =
+        riemann_encabulator::sylvester::check_separation_certificate;
+    // API_SIGNATURE riemann_encabulator::sylvester::check_sylvester_kernel_witness
+    let _: fn(
+        GeneralizedPair<'static>,
+        GeneralizedPair<'static>,
+        Rational128Matrix<'static>,
+    ) -> Result<KernelVerdict, SylvesterError> =
+        riemann_encabulator::sylvester::check_sylvester_kernel_witness;
+    // API_SIGNATURE riemann_encabulator::sylvester::separation_certificate
+    let _: fn(
+        GeneralizedPair<'static>,
+        GeneralizedPair<'static>,
+        usize,
+        SeparationWorkspace<'static>,
+    ) -> Result<SeparationCertificate<'static>, SylvesterError> =
+        riemann_encabulator::sylvester::separation_certificate;
+    // API_SIGNATURE riemann_encabulator::sylvester::separation_workspace_size
+    let _: fn(usize, usize, usize) -> Result<SeparationWorkspaceSize, SylvesterError> =
+        riemann_encabulator::sylvester::separation_workspace_size;
+    // API_SIGNATURE riemann_encabulator::sylvester::sylvester_apply_into
+    let _: fn(
+        GeneralizedPair<'static>,
+        GeneralizedPair<'static>,
+        Rational128Matrix<'static>,
+        &'static mut [Rational128],
+        &'static mut [Rational128],
+    ) -> Result<(), SylvesterError> = riemann_encabulator::sylvester::sylvester_apply_into;
+    // API_SIGNATURE riemann_encabulator::sylvester::sylvester_matrix_into
+    let _: fn(
+        GeneralizedPair<'static>,
+        GeneralizedPair<'static>,
+        usize,
+        &'static mut [Rational128],
+    ) -> Result<Rational128Matrix<'static>, SylvesterError> =
+        riemann_encabulator::sylvester::sylvester_matrix_into;
+    // API_TRAIT riemann_encabulator::pencil::GeneralizedPair [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<GeneralizedPair<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::GeneralizedPair [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<GeneralizedPair<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::GeneralizedPair [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<GeneralizedPair<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::pencil::PencilError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<PencilError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::KernelVerdict [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<KernelVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::KernelVerdict [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<KernelVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::KernelVerdict [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<KernelVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::KernelVerdict [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<KernelVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::KernelVerdict [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<KernelVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationCertificate [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SeparationCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationCertificate [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SeparationCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationCertificate [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SeparationCertificate<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationWorkspaceSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SeparationWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationWorkspaceSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SeparationWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationWorkspaceSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SeparationWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationWorkspaceSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SeparationWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SeparationWorkspaceSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SeparationWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [From<EliminationError>]
+    {
+        fn check<T: From<EliminationError>>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<SylvesterError>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterScratch [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SylvesterScratch>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterScratch [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SylvesterScratch>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterScratch [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SylvesterScratch>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterScratch [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SylvesterScratch>();
+    }
+    // API_TRAIT riemann_encabulator::sylvester::SylvesterScratch [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SylvesterScratch>();
+    }
+    // API_SIGNATURE riemann_encabulator::core_certificate::CoreShiftEvidence::core_inertia
+    let _: fn(CoreShiftEvidence) -> Inertia =
+        riemann_encabulator::core_certificate::CoreShiftEvidence::core_inertia;
+    // API_SIGNATURE riemann_encabulator::core_certificate::CoreShiftEvidence::leakage_squared
+    let _: fn(CoreShiftEvidence) -> Rational128 =
+        riemann_encabulator::core_certificate::CoreShiftEvidence::leakage_squared;
+    // API_SIGNATURE riemann_encabulator::core_certificate::core_shift_certificate
+    let _: fn(
+        CoreShiftInput<'static>,
+        CoreShiftWorkspace<'static>,
+    ) -> Result<CoreShiftVerdict, CoreShiftError> =
+        riemann_encabulator::core_certificate::core_shift_certificate;
+    // API_SIGNATURE riemann_encabulator::core_certificate::core_shift_workspace_size
+    let _: fn(usize, usize) -> Result<CoreShiftWorkspaceSize, CoreShiftError> =
+        riemann_encabulator::core_certificate::core_shift_workspace_size;
+    // API_SIGNATURE riemann_encabulator::schur_jets::check_schur_series
+    let _: fn(
+        SchurSeries<'static>,
+        &'static [Rational128],
+        &'static [Rational128],
+        &'static mut [Rational128],
+        &'static mut [usize],
+    ) -> Result<bool, SchurSeriesError> = riemann_encabulator::schur_jets::check_schur_series;
+    // API_SIGNATURE riemann_encabulator::schur_jets::cubic_schur_response
+    let _: fn(
+        Rational128Matrix<'static>,
+        Rational128Matrix<'static>,
+        &'static [Rational128],
+        &'static [Rational128],
+        &'static [Rational128],
+        Rational128,
+        SchurSeriesWorkspace<'static>,
+    ) -> Result<Rational128, SchurSeriesError> =
+        riemann_encabulator::schur_jets::cubic_schur_response;
+    // API_SIGNATURE riemann_encabulator::schur_jets::schur_series_into
+    let _: fn(
+        SchurSeries<'static>,
+        &'static mut [Rational128],
+        &'static mut [Rational128],
+        SchurSeriesWorkspace<'static>,
+    ) -> Result<(), SchurSeriesError> = riemann_encabulator::schur_jets::schur_series_into;
+    // API_SIGNATURE riemann_encabulator::schur_jets::schur_series_workspace_size
+    let _: fn(usize) -> Result<SchurSeriesWorkspaceSize, SchurSeriesError> =
+        riemann_encabulator::schur_jets::schur_series_workspace_size;
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [From<InertiaError>]
+    {
+        fn check<T: From<InertiaError>>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<CoreShiftError>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftEvidence [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftEvidence>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftEvidence [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftEvidence>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftEvidence [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftEvidence>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftEvidence [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CoreShiftEvidence>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftEvidence [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CoreShiftEvidence>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftInput [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftInput<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftInput [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftInput<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftInput [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftInput<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftRejection [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftRejection>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftRejection [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftRejection>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftRejection [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftRejection>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftRejection [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CoreShiftRejection>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftRejection [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CoreShiftRejection>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftScratch [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftScratch>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftScratch [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftScratch>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftScratch [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftScratch>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftScratch [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CoreShiftScratch>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftScratch [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CoreShiftScratch>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftVerdict [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftVerdict [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftVerdict [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftVerdict [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CoreShiftVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftVerdict [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CoreShiftVerdict>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftWorkspaceSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CoreShiftWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftWorkspaceSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CoreShiftWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftWorkspaceSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CoreShiftWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftWorkspaceSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CoreShiftWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::core_certificate::CoreShiftWorkspaceSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CoreShiftWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeries [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SchurSeries<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeries [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SchurSeries<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeries [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SchurSeries<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<SchurSeriesError>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesWorkspaceSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SchurSeriesWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesWorkspaceSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SchurSeriesWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesWorkspaceSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SchurSeriesWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesWorkspaceSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SchurSeriesWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::schur_jets::SchurSeriesWorkspaceSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SchurSeriesWorkspaceSize>();
+    }
+}
+
+#[test]
+fn p23b_signed_spectral_abel_signatures() {
+    use riemann_encabulator::{
+        abel::{self, AbelSum},
+        signed_spectral::{self, GapBudget, SpectralAtom, SpectralError},
+        wide::{Rational128, WideError},
+    };
+
+    // API_SIGNATURE riemann_encabulator::abel::prefix_abel
+    let _: fn(&[Rational128], &[Rational128]) -> Result<AbelSum, WideError> = abel::prefix_abel;
+    // API_SIGNATURE riemann_encabulator::signed_spectral::group_residues_into
+    let _: fn(&[SpectralAtom], &mut [SpectralAtom]) -> Result<usize, SpectralError> =
+        signed_spectral::group_residues_into;
+    // API_SIGNATURE riemann_encabulator::signed_spectral::response
+    let _: fn(&[SpectralAtom], Rational128) -> Result<Rational128, SpectralError> =
+        signed_spectral::response;
+    // API_SIGNATURE riemann_encabulator::signed_spectral::response_derivative
+    let _: fn(&[SpectralAtom], Rational128) -> Result<Rational128, SpectralError> =
+        signed_spectral::response_derivative;
+    // API_SIGNATURE riemann_encabulator::signed_spectral::signed_gap_budget
+    let _: fn(&[SpectralAtom], Rational128, Rational128) -> Result<GapBudget, SpectralError> =
+        signed_spectral::signed_gap_budget;
+
+    fn record<T: Clone + Copy + core::fmt::Debug + Eq + PartialEq>() {}
+    fn error<T: core::error::Error + core::fmt::Display + From<WideError>>() {}
+    // API_TRAIT riemann_encabulator::abel::AbelSum [Clone]
+    // API_TRAIT riemann_encabulator::abel::AbelSum [Copy]
+    // API_TRAIT riemann_encabulator::abel::AbelSum [Debug]
+    // API_TRAIT riemann_encabulator::abel::AbelSum [Eq]
+    // API_TRAIT riemann_encabulator::abel::AbelSum [PartialEq]
+    record::<AbelSum>();
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralAtom [Clone]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralAtom [Copy]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralAtom [Debug]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralAtom [Eq]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralAtom [PartialEq]
+    record::<SpectralAtom>();
+    // API_TRAIT riemann_encabulator::signed_spectral::GapBudget [Clone]
+    // API_TRAIT riemann_encabulator::signed_spectral::GapBudget [Copy]
+    // API_TRAIT riemann_encabulator::signed_spectral::GapBudget [Debug]
+    // API_TRAIT riemann_encabulator::signed_spectral::GapBudget [Eq]
+    // API_TRAIT riemann_encabulator::signed_spectral::GapBudget [PartialEq]
+    record::<GapBudget>();
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [Clone]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [Copy]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [Debug]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [Eq]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [PartialEq]
+    record::<SpectralError>();
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [core::error::Error]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [core::fmt::Display]
+    // API_TRAIT riemann_encabulator::signed_spectral::SpectralError [From<WideError>]
+    error::<SpectralError>();
+}
+
+#[test]
+fn finite_laguerre_signatures() {
+    use riemann_encabulator::{
+        orthogonal_poly,
+        wide::{Rational128, WideError},
+    };
+    // API_SIGNATURE riemann_encabulator::orthogonal_poly::factorial_moment
+    let _: fn(usize) -> Result<Rational128, WideError> = orthogonal_poly::factorial_moment;
+    // API_SIGNATURE riemann_encabulator::orthogonal_poly::monic_laguerre_into
+    let _: fn(&mut [Rational128], &mut [Rational128]) -> Result<(), WideError> =
+        orthogonal_poly::monic_laguerre_into;
+    // API_SIGNATURE riemann_encabulator::orthogonal_poly::check_monic_laguerre
+    let _: fn(&[Rational128]) -> Result<bool, WideError> = orthogonal_poly::check_monic_laguerre;
+    // API_SIGNATURE riemann_encabulator::orthogonal_poly::factorial_inner_product
+    let _: fn(&[Rational128], &[Rational128]) -> Result<Rational128, WideError> =
+        orthogonal_poly::factorial_inner_product;
+    // API_SIGNATURE riemann_encabulator::orthogonal_poly::scaled_monic_norm_squared
+    let _: fn(usize, Rational128) -> Result<Rational128, WideError> =
+        orthogonal_poly::scaled_monic_norm_squared;
+}
+
+#[test]
+fn bounded_filtered_half_and_minor_signatures() {
+    use riemann_encabulator::{
+        elimination::{EliminationError, RankWorkspace},
+        filtered_half::{self, FilteredHalfBasis, FilteredHalfSize, Poincare},
+        inertia::{CongruenceOutput, Inertia, InertiaError},
+        moment_space::Parity,
+        structured_minors::{
+            self, CauchyBinet, CauchyBinetWorkspace, Jacobi, JacobiOutput, StructuredError,
+        },
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+    // API_SIGNATURE riemann_encabulator::filtered_half::FilteredHalfBasis::cutoff
+    let _: fn(FilteredHalfBasis<'static>) -> usize = filtered_half::FilteredHalfBasis::cutoff;
+    const fn cutoff(value: FilteredHalfBasis<'_>) -> usize {
+        value.cutoff()
+    }
+    let _: fn(FilteredHalfBasis<'_>) -> usize = cutoff;
+    // API_SIGNATURE riemann_encabulator::filtered_half::FilteredHalfBasis::expected_inertia
+    let _: fn(FilteredHalfBasis<'static>) -> Inertia =
+        filtered_half::FilteredHalfBasis::expected_inertia;
+    const fn expected_inertia(value: FilteredHalfBasis<'_>) -> Inertia {
+        value.expected_inertia()
+    }
+    let _: fn(FilteredHalfBasis<'_>) -> Inertia = expected_inertia;
+    // API_SIGNATURE riemann_encabulator::filtered_half::FilteredHalfBasis::matrix
+    let _: fn(FilteredHalfBasis<'static>) -> Rational128Matrix<'static> =
+        filtered_half::FilteredHalfBasis::matrix;
+    const fn matrix(value: FilteredHalfBasis<'_>) -> Rational128Matrix<'_> {
+        value.matrix()
+    }
+    let _: fn(FilteredHalfBasis<'_>) -> Rational128Matrix<'_> = matrix;
+    // API_SIGNATURE riemann_encabulator::filtered_half::centered_index_poincare
+    let _: fn(&[Rational128]) -> Result<Poincare, WideError> =
+        filtered_half::centered_index_poincare;
+    // API_SIGNATURE riemann_encabulator::filtered_half::filtered_half_basis_into
+    let _: for<'a, 'b> fn(
+        usize,
+        usize,
+        Parity,
+        &'a mut [Rational128],
+        &'b mut [Rational128],
+    ) -> Result<FilteredHalfBasis<'a>, StructuredError> = filtered_half::filtered_half_basis_into;
+    // API_SIGNATURE riemann_encabulator::filtered_half::filtered_half_workspace_size
+    let _: fn(usize, usize, Parity) -> Result<FilteredHalfSize, WideError> =
+        filtered_half::filtered_half_workspace_size;
+    // API_SIGNATURE riemann_encabulator::filtered_half::half_aperture_form_into
+    let _: fn(FilteredHalfBasis<'_>, &mut [Rational128]) -> Result<(), WideError> =
+        filtered_half::half_aperture_form_into;
+    // API_SIGNATURE riemann_encabulator::filtered_half::half_aperture_inertia_into
+    let _: fn(
+        FilteredHalfBasis<'_>,
+        &mut [Rational128],
+        CongruenceOutput<'_>,
+        RankWorkspace<'_>,
+    ) -> Result<Inertia, StructuredError> = filtered_half::half_aperture_inertia_into;
+    // API_SIGNATURE riemann_encabulator::structured_minors::diagonal_cauchy_binet
+    let _: fn(
+        Rational128Matrix<'_>,
+        &[Rational128],
+        usize,
+        CauchyBinetWorkspace<'_>,
+    ) -> Result<CauchyBinet, StructuredError> = structured_minors::diagonal_cauchy_binet;
+    // API_SIGNATURE riemann_encabulator::structured_minors::jacobi_split_into
+    let _: fn(
+        Rational128Matrix<'_>,
+        JacobiOutput<'_>,
+        CongruenceOutput<'_>,
+        RankWorkspace<'_>,
+    ) -> Result<Jacobi, StructuredError> = structured_minors::jacobi_split_into;
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfBasis [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<FilteredHalfBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfBasis [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<FilteredHalfBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfBasis [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<FilteredHalfBasis<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<FilteredHalfSize>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<FilteredHalfSize>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<FilteredHalfSize>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<FilteredHalfSize>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::FilteredHalfSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<FilteredHalfSize>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::Poincare [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<Poincare>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::Poincare [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<Poincare>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::Poincare [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<Poincare>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::Poincare [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<Poincare>();
+    }
+    // API_TRAIT riemann_encabulator::filtered_half::Poincare [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<Poincare>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::CauchyBinet [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CauchyBinet>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::CauchyBinet [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CauchyBinet>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::CauchyBinet [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CauchyBinet>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::CauchyBinet [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<CauchyBinet>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::CauchyBinet [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<CauchyBinet>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::Jacobi [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<Jacobi>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::Jacobi [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<Jacobi>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::Jacobi [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<Jacobi>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::Jacobi [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<Jacobi>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::Jacobi [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<Jacobi>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [From<EliminationError>]
+    {
+        fn check<T: From<EliminationError>>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [From<InertiaError>]
+    {
+        fn check<T: From<InertiaError>>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<StructuredError>();
+    }
+    // API_TRAIT riemann_encabulator::structured_minors::StructuredError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<StructuredError>();
+    }
+}
+
+#[test]
+fn x07_residual_and_transport_signatures() {
+    use riemann_encabulator::{metric::PreparedMetric, residual_bounds::*, transport_budget::*, wide::{Rational128, Rational128Matrix, WideError}};
+    // API_SIGNATURE riemann_encabulator::residual_bounds::VerifiedCoercivity::lower
+    let _: fn(VerifiedCoercivity<'static>) -> Rational128 = riemann_encabulator::residual_bounds::VerifiedCoercivity::lower;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::VerifiedCoercivity::original
+    let _: fn(VerifiedCoercivity<'static>) -> Rational128Matrix<'static> = riemann_encabulator::residual_bounds::VerifiedCoercivity::original;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::check_data_error_bounds
+    let _: fn(EnergyProblem<'static>, EnergyProblem<'static>, DataErrorBounds) -> Result<bool,WideError> = riemann_encabulator::residual_bounds::check_data_error_bounds;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::checked_perturbed_energy_interval
+    let _: fn(EnergyProblem<'static>, EnergyProblem<'static>, &'static [Rational128], DataErrorBounds, Rational128) -> Result<EnergyBounds,ResidualBoundError> = riemann_encabulator::residual_bounds::checked_perturbed_energy_interval;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::checked_perturbed_optimum_interval
+    let _: fn(EnergyProblem<'static>, EnergyProblem<'static>, VerifiedCoercivity<'static>, &'static [Rational128], NominalResidualBounds) -> Result<EnergyBounds,ResidualBoundError> = riemann_encabulator::residual_bounds::checked_perturbed_optimum_interval;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::conditional_energy_interval
+    let _: fn(EnergyProblem<'static>, &'static [Rational128], DataErrorBounds, Rational128) -> Result<EnergyBounds,ResidualBoundError> = riemann_encabulator::residual_bounds::conditional_energy_interval;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::conditional_optimum_interval
+    let _: fn(EnergyProblem<'static>, &'static [Rational128], NominalResidualBounds, Rational128) -> Result<EnergyBounds,ResidualBoundError> = riemann_encabulator::residual_bounds::conditional_optimum_interval;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::conditional_true_lower
+    let _: fn(VerifiedCoercivity<'static>, Rational128) -> Result<Rational128,ResidualBoundError> = riemann_encabulator::residual_bounds::conditional_true_lower;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::exact_energy
+    let _: fn(EnergyProblem<'static>, &'static [Rational128]) -> Result<Rational128,WideError> = riemann_encabulator::residual_bounds::exact_energy;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::true_optimum_gap_upper
+    let _: fn(EnergyProblem<'static>, VerifiedCoercivity<'static>, &'static [Rational128]) -> Result<Rational128,ResidualBoundError> = riemann_encabulator::residual_bounds::true_optimum_gap_upper;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::true_optimum_interval
+    let _: fn(EnergyProblem<'static>, VerifiedCoercivity<'static>, &'static [Rational128]) -> Result<EnergyBounds,ResidualBoundError> = riemann_encabulator::residual_bounds::true_optimum_interval;
+    // API_SIGNATURE riemann_encabulator::residual_bounds::verify_coercivity
+    let _: fn(Rational128Matrix<'static>, Rational128, CoercivityWorkspace<'static>) -> Result<VerifiedCoercivity<'static>,ResidualBoundError> = riemann_encabulator::residual_bounds::verify_coercivity;
+    // API_SIGNATURE riemann_encabulator::transport_budget::VerifiedTransportOperator::norm_upper
+    let _: fn(VerifiedTransportOperator<'static>) -> Rational128 = riemann_encabulator::transport_budget::VerifiedTransportOperator::norm_upper;
+    // API_SIGNATURE riemann_encabulator::transport_budget::VerifiedTransportOperator::original
+    let _: fn(VerifiedTransportOperator<'static>) -> Rational128Matrix<'static> = riemann_encabulator::transport_budget::VerifiedTransportOperator::original;
+    // API_SIGNATURE riemann_encabulator::transport_budget::verify_transport_budget
+    let _: fn(TransportSide<'static>, TransportSide<'static>, VerifiedTransportOperator<'static>, PreparedMetric<'static>, TransportAllowances, &'static mut [Rational128]) -> Result<TransportBudget,ResidualBoundError> = riemann_encabulator::transport_budget::verify_transport_budget;
+    // API_SIGNATURE riemann_encabulator::transport_budget::verify_transport_inverse
+    let _: fn(Rational128Matrix<'static>, Rational128Matrix<'static>, Rational128) -> Result<VerifiedTransportOperator<'static>,ResidualBoundError> = riemann_encabulator::transport_budget::verify_transport_inverse;
+    // API_SIGNATURE riemann_encabulator::transport_budget::verify_transport_operator
+    let _: fn(Rational128Matrix<'static>, Rational128) -> Result<VerifiedTransportOperator<'static>,ResidualBoundError> = riemann_encabulator::transport_budget::verify_transport_operator;
+}
+
+#[test]
+fn x07_residual_and_transport_traits() {
+    use riemann_encabulator::{inertia::InertiaError, residual_bounds::*, transport_budget::*, wide::WideError};
+    fn require_clone<T: Clone>() {}
+    fn require_copy<T: Copy>() {}
+    fn require_debug<T: core::fmt::Debug>() {}
+    fn require_eq<T: Eq>() {}
+    fn require_partial_eq<T: PartialEq>() {}
+    fn require_display<T: core::fmt::Display>() {}
+    fn require_error<T: core::error::Error>() {}
+    fn require_from<T: From<E>, E>() {}
+    // API_TRAIT riemann_encabulator::residual_bounds::DataErrorBounds [Clone]
+    require_clone::<DataErrorBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::DataErrorBounds [Copy]
+    require_copy::<DataErrorBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::DataErrorBounds [Debug]
+    require_debug::<DataErrorBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::DataErrorBounds [Eq]
+    require_eq::<DataErrorBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::DataErrorBounds [PartialEq]
+    require_partial_eq::<DataErrorBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyBounds [Clone]
+    require_clone::<EnergyBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyBounds [Copy]
+    require_copy::<EnergyBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyBounds [Debug]
+    require_debug::<EnergyBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyBounds [Eq]
+    require_eq::<EnergyBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyBounds [PartialEq]
+    require_partial_eq::<EnergyBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyProblem [Clone]
+    require_clone::<EnergyProblem<'static>>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyProblem [Copy]
+    require_copy::<EnergyProblem<'static>>();
+    // API_TRAIT riemann_encabulator::residual_bounds::EnergyProblem [Debug]
+    require_debug::<EnergyProblem<'static>>();
+    // API_TRAIT riemann_encabulator::residual_bounds::NominalResidualBounds [Clone]
+    require_clone::<NominalResidualBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::NominalResidualBounds [Copy]
+    require_copy::<NominalResidualBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::NominalResidualBounds [Debug]
+    require_debug::<NominalResidualBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::NominalResidualBounds [Eq]
+    require_eq::<NominalResidualBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::NominalResidualBounds [PartialEq]
+    require_partial_eq::<NominalResidualBounds>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [Clone]
+    require_clone::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [Copy]
+    require_copy::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [Debug]
+    require_debug::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [Eq]
+    require_eq::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [From<InertiaError>]
+    require_from::<ResidualBoundError, InertiaError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [From<WideError>]
+    require_from::<ResidualBoundError, WideError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [PartialEq]
+    require_partial_eq::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [core::error::Error]
+    require_error::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::ResidualBoundError [core::fmt::Display]
+    require_display::<ResidualBoundError>();
+    // API_TRAIT riemann_encabulator::residual_bounds::VerifiedCoercivity [Clone]
+    require_clone::<VerifiedCoercivity<'static>>();
+    // API_TRAIT riemann_encabulator::residual_bounds::VerifiedCoercivity [Copy]
+    require_copy::<VerifiedCoercivity<'static>>();
+    // API_TRAIT riemann_encabulator::residual_bounds::VerifiedCoercivity [Debug]
+    require_debug::<VerifiedCoercivity<'static>>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportAllowances [Clone]
+    require_clone::<TransportAllowances>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportAllowances [Copy]
+    require_copy::<TransportAllowances>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportAllowances [Debug]
+    require_debug::<TransportAllowances>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportAllowances [Eq]
+    require_eq::<TransportAllowances>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportAllowances [PartialEq]
+    require_partial_eq::<TransportAllowances>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportBudget [Clone]
+    require_clone::<TransportBudget>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportBudget [Copy]
+    require_copy::<TransportBudget>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportBudget [Debug]
+    require_debug::<TransportBudget>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportBudget [Eq]
+    require_eq::<TransportBudget>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportBudget [PartialEq]
+    require_partial_eq::<TransportBudget>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportSide [Clone]
+    require_clone::<TransportSide<'static>>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportSide [Copy]
+    require_copy::<TransportSide<'static>>();
+    // API_TRAIT riemann_encabulator::transport_budget::TransportSide [Debug]
+    require_debug::<TransportSide<'static>>();
+    // API_TRAIT riemann_encabulator::transport_budget::VerifiedTransportOperator [Clone]
+    require_clone::<VerifiedTransportOperator<'static>>();
+    // API_TRAIT riemann_encabulator::transport_budget::VerifiedTransportOperator [Copy]
+    require_copy::<VerifiedTransportOperator<'static>>();
+    // API_TRAIT riemann_encabulator::transport_budget::VerifiedTransportOperator [Debug]
+    require_debug::<VerifiedTransportOperator<'static>>();
+}
+
+#[test]
+fn x06_projection_and_gram_signatures() {
+    use riemann_encabulator::{elimination::RankCertificate, metric::PreparedMetric, projection::*, least_squares::*, wide::{Rational128, Rational128Matrix, WideError}};
+    // API_SIGNATURE riemann_encabulator::projection::PreparedProjection::rank
+    let _: fn(&'static PreparedProjection<'static>) -> usize = riemann_encabulator::projection::PreparedProjection::rank;
+    // API_SIGNATURE riemann_encabulator::projection::check_least_squares
+    let _: fn(Rational128Matrix<'static>, PreparedMetric<'static>, &'static [Rational128], &'static [Rational128], &'static [Rational128], Rational128, &'static mut [Rational128]) -> Result<bool,WideError> = riemann_encabulator::projection::check_least_squares;
+    // API_SIGNATURE riemann_encabulator::projection::least_squares_into
+    let _: fn(&'static PreparedProjection<'static>, &'static [Rational128], &'static mut [Rational128], &'static mut [Rational128], &'static mut [Rational128]) -> Result<Rational128,ProjectionError> = riemann_encabulator::projection::least_squares_into;
+    // API_SIGNATURE riemann_encabulator::projection::prepare_projection
+    let _: fn(Rational128Matrix<'static>, PreparedMetric<'static>, RankCertificate<'static>, &'static mut [Rational128], &'static mut [usize], &'static mut [Rational128]) -> Result<PreparedProjection<'static>,ProjectionError> = riemann_encabulator::projection::prepare_projection;
+    // API_SIGNATURE riemann_encabulator::projection::project_into
+    let _: fn(&'static PreparedProjection<'static>, &'static [Rational128], &'static mut [Rational128], &'static mut [Rational128]) -> Result<(),ProjectionError> = riemann_encabulator::projection::project_into;
+    // API_SIGNATURE riemann_encabulator::projection::projection_workspace_size
+    let _: fn(usize, usize) -> Result<ProjectionWorkspaceSize,WideError> = riemann_encabulator::projection::projection_workspace_size;
+    // API_SIGNATURE riemann_encabulator::least_squares::check_gram_innovation
+    let _: fn(PreparedMetric<'static>, GramTarget<'static>, GramColumn<'static>, &'static [Rational128], &'static [Rational128], GramInnovation) -> Result<bool,GramFitError> = riemann_encabulator::least_squares::check_gram_innovation;
+    // API_SIGNATURE riemann_encabulator::least_squares::check_gram_least_squares
+    let _: fn(PreparedMetric<'static>, GramTarget<'static>, &'static [Rational128], Rational128) -> Result<bool,GramFitError> = riemann_encabulator::least_squares::check_gram_least_squares;
+    // API_SIGNATURE riemann_encabulator::least_squares::gram_innovation_into
+    let _: fn(PreparedMetric<'static>, GramTarget<'static>, GramColumn<'static>, &'static mut [Rational128], &'static mut [Rational128], &'static mut [Rational128]) -> Result<GramInnovation,GramFitError> = riemann_encabulator::least_squares::gram_innovation_into;
+    // API_SIGNATURE riemann_encabulator::least_squares::gram_least_squares_into
+    let _: fn(PreparedMetric<'static>, GramTarget<'static>, &'static mut [Rational128], &'static mut [Rational128]) -> Result<Rational128,GramFitError> = riemann_encabulator::least_squares::gram_least_squares_into;
+}
+
+#[test]
+fn x06_projection_and_gram_traits() {
+    use riemann_encabulator::{elimination::EliminationError, metric::MetricError, projection::*, least_squares::*, wide::WideError};
+    fn require_clone<T: Clone>() {}
+    fn require_copy<T: Copy>() {}
+    fn require_debug<T: core::fmt::Debug>() {}
+    fn require_eq<T: Eq>() {}
+    fn require_partial_eq<T: PartialEq>() {}
+    fn require_display<T: core::fmt::Display>() {}
+    fn require_error<T: core::error::Error>() {}
+    fn require_from<T: From<E>, E>() {}
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [Clone]
+    require_clone::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [Copy]
+    require_copy::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [Debug]
+    require_debug::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [Eq]
+    require_eq::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [From<EliminationError>]
+    require_from::<ProjectionError, EliminationError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [From<WideError>]
+    require_from::<ProjectionError, WideError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [PartialEq]
+    require_partial_eq::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [core::error::Error]
+    require_error::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionError [core::fmt::Display]
+    require_display::<ProjectionError>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionWorkspaceSize [Clone]
+    require_clone::<ProjectionWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionWorkspaceSize [Copy]
+    require_copy::<ProjectionWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionWorkspaceSize [Debug]
+    require_debug::<ProjectionWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionWorkspaceSize [Eq]
+    require_eq::<ProjectionWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::projection::ProjectionWorkspaceSize [PartialEq]
+    require_partial_eq::<ProjectionWorkspaceSize>();
+    // API_TRAIT riemann_encabulator::least_squares::GramColumn [Clone]
+    require_clone::<GramColumn<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramColumn [Copy]
+    require_copy::<GramColumn<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramColumn [Debug]
+    require_debug::<GramColumn<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramColumn [Eq]
+    require_eq::<GramColumn<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramColumn [PartialEq]
+    require_partial_eq::<GramColumn<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [Clone]
+    require_clone::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [Copy]
+    require_copy::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [Debug]
+    require_debug::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [Eq]
+    require_eq::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [From<MetricError>]
+    require_from::<GramFitError, MetricError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [From<WideError>]
+    require_from::<GramFitError, WideError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [PartialEq]
+    require_partial_eq::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [core::error::Error]
+    require_error::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramFitError [core::fmt::Display]
+    require_display::<GramFitError>();
+    // API_TRAIT riemann_encabulator::least_squares::GramInnovation [Clone]
+    require_clone::<GramInnovation>();
+    // API_TRAIT riemann_encabulator::least_squares::GramInnovation [Copy]
+    require_copy::<GramInnovation>();
+    // API_TRAIT riemann_encabulator::least_squares::GramInnovation [Debug]
+    require_debug::<GramInnovation>();
+    // API_TRAIT riemann_encabulator::least_squares::GramInnovation [Eq]
+    require_eq::<GramInnovation>();
+    // API_TRAIT riemann_encabulator::least_squares::GramInnovation [PartialEq]
+    require_partial_eq::<GramInnovation>();
+    // API_TRAIT riemann_encabulator::least_squares::GramTarget [Clone]
+    require_clone::<GramTarget<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramTarget [Copy]
+    require_copy::<GramTarget<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramTarget [Debug]
+    require_debug::<GramTarget<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramTarget [Eq]
+    require_eq::<GramTarget<'static>>();
+    // API_TRAIT riemann_encabulator::least_squares::GramTarget [PartialEq]
+    require_partial_eq::<GramTarget<'static>>();
+}
+
+#[test]
+fn x15_s07_atomic_spectral_signatures() {
+    use riemann_encabulator::{
+        atomic_spectral::{
+            self, AtomicError, GroupedPoleTerms, Isolation, IsolationDisk, IsolationRequest,
+            PickInertia, PoleError, PolePoint, PoleTerm, RealPoleTable,
+        },
+        elimination::RankWorkspace,
+        inertia::{CongruenceCertificate, InertiaError},
+        signed_spectral::{SpectralAtom, SpectralError},
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+
+    fn new_table(atoms: &[SpectralAtom]) -> Result<RealPoleTable<'_>, AtomicError> {
+        RealPoleTable::new(atoms)
+    }
+    const fn table_atoms<'a>(table: &RealPoleTable<'a>) -> &'a [SpectralAtom] {
+        table.atoms()
+    }
+    const fn original_terms(terms: GroupedPoleTerms<'_>) -> &[PoleTerm] {
+        terms.original()
+    }
+    const fn grouped_terms(terms: GroupedPoleTerms<'_>) -> &[PoleTerm] {
+        terms.groups()
+    }
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::RealPoleTable::new
+    let _: for<'a> fn(&'a [SpectralAtom]) -> Result<RealPoleTable<'a>, AtomicError> = new_table;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::RealPoleTable::atoms
+    let _: for<'a, 'b> fn(&'b RealPoleTable<'a>) -> &'a [SpectralAtom] = table_atoms;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::stieltjes_response
+    let _: fn(&RealPoleTable<'_>, Rational128) -> Result<Rational128, AtomicError> =
+        atomic_spectral::stieltjes_response;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::signed_divided_difference
+    let _: fn(&RealPoleTable<'_>, Rational128, Rational128) -> Result<Rational128, AtomicError> =
+        atomic_spectral::signed_divided_difference;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::cauchy_samples_into
+    let _: fn(&RealPoleTable<'_>, &[Rational128], &mut [Rational128]) -> Result<(), AtomicError> =
+        atomic_spectral::cauchy_samples_into;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::signed_pick_gram_into
+    let _: fn(
+        &RealPoleTable<'_>,
+        &[Rational128],
+        &mut [Rational128],
+        &mut [Rational128],
+    ) -> Result<(), AtomicError> = atomic_spectral::signed_pick_gram_into;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::check_signed_pick_gram
+    let _: fn(
+        &RealPoleTable<'_>,
+        &[Rational128],
+        Rational128Matrix<'_>,
+    ) -> Result<bool, AtomicError> = atomic_spectral::check_signed_pick_gram;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::check_pick_inertia
+    let _: fn(
+        &RealPoleTable<'_>,
+        &[Rational128],
+        Rational128Matrix<'_>,
+        CongruenceCertificate<'_>,
+        RankWorkspace<'_>,
+    ) -> Result<Option<PickInertia>, AtomicError> = atomic_spectral::check_pick_inertia;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::GroupedPoleTerms::original
+    let _: for<'a> fn(GroupedPoleTerms<'a>) -> &'a [PoleTerm] = original_terms;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::GroupedPoleTerms::groups
+    let _: for<'a> fn(GroupedPoleTerms<'a>) -> &'a [PoleTerm] = grouped_terms;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::group_pole_terms_into
+    let _: for<'a> fn(
+        &'a [PoleTerm],
+        &'a mut [PoleTerm],
+    ) -> Result<GroupedPoleTerms<'a>, PoleError> = atomic_spectral::group_pole_terms_into;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::rational_pole_jets
+    let _: fn(GroupedPoleTerms<'_>, Rational128, &mut [Rational128]) -> Result<(), PoleError> =
+        atomic_spectral::rational_pole_jets;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::ordinary_pole_derivative
+    let _: fn(Rational128, usize) -> Result<Rational128, PoleError> =
+        atomic_spectral::ordinary_pole_derivative;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::signed_laplace_coefficient
+    let _: fn(Rational128, usize) -> Result<Rational128, PoleError> =
+        atomic_spectral::signed_laplace_coefficient;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::isolated_pole
+    let _: fn(&[PolePoint], IsolationRequest) -> Result<Isolation, PoleError> =
+        atomic_spectral::isolated_pole;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::verify_isolation
+    let _: fn(&[PolePoint], IsolationRequest, Isolation) -> Result<bool, PoleError> =
+        atomic_spectral::verify_isolation;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::verify_isolation_radius
+    let _: fn(
+        &[PolePoint],
+        IsolationRequest,
+        usize,
+        Rational128,
+        Rational128,
+    ) -> Result<bool, PoleError> = atomic_spectral::verify_isolation_radius;
+    // API_SIGNATURE riemann_encabulator::atomic_spectral::rational_isolation_radius
+    let _: fn(
+        &[PolePoint],
+        IsolationRequest,
+        IsolationDisk,
+        usize,
+    ) -> Result<Option<Rational128>, PoleError> = atomic_spectral::rational_isolation_radius;
+
+    fn record<T: Clone + Copy + core::fmt::Debug + Eq + PartialEq>() {}
+    fn error<T: core::error::Error + core::fmt::Display>() {}
+    fn converts<F, T: From<F>>() {}
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [PartialEq]
+    record::<AtomicError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [core::error::Error]
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [core::fmt::Display]
+    error::<AtomicError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [From<InertiaError>]
+    converts::<InertiaError, AtomicError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [From<SpectralError>]
+    converts::<SpectralError, AtomicError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::AtomicError [From<WideError>]
+    converts::<WideError, AtomicError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::GroupedPoleTerms [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::GroupedPoleTerms [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::GroupedPoleTerms [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::GroupedPoleTerms [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::GroupedPoleTerms [PartialEq]
+    record::<GroupedPoleTerms<'_>>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::Isolation [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::Isolation [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::Isolation [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::Isolation [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::Isolation [PartialEq]
+    record::<Isolation>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationDisk [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationDisk [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationDisk [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationDisk [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationDisk [PartialEq]
+    record::<IsolationDisk>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationRequest [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationRequest [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationRequest [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationRequest [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::IsolationRequest [PartialEq]
+    record::<IsolationRequest>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::PickInertia [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PickInertia [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PickInertia [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PickInertia [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PickInertia [PartialEq]
+    record::<PickInertia>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [PartialEq]
+    record::<PoleError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [core::error::Error]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [core::fmt::Display]
+    error::<PoleError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleError [From<WideError>]
+    converts::<WideError, PoleError>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::PolePoint [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PolePoint [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PolePoint [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PolePoint [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PolePoint [PartialEq]
+    record::<PolePoint>();
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleTerm [Clone]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleTerm [Copy]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleTerm [Debug]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleTerm [Eq]
+    // API_TRAIT riemann_encabulator::atomic_spectral::PoleTerm [PartialEq]
+    record::<PoleTerm>();
+}
+
+#[test]
+fn finite_x10_x11_signatures_and_traits() {
+    use riemann_encabulator::{
+        elimination::{EliminationError, RankWorkspace},
+        ground::*,
+        inertia::{CongruenceCertificate, Inertia, InertiaError},
+        metric::PreparedMetric,
+        projection::ProjectionError,
+        spectral_bounds::*,
+        spectral_transport::*,
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+    // API_SIGNATURE riemann_encabulator::ground::CertifiedGround::evidence
+    let _: fn(CertifiedGround<'static>) -> GroundClaim<'static> =
+        riemann_encabulator::ground::CertifiedGround::evidence;
+    // API_SIGNATURE riemann_encabulator::ground::CertifiedGround::multiplicity
+    let _: fn(CertifiedGround<'static>) -> usize =
+        riemann_encabulator::ground::CertifiedGround::multiplicity;
+    // API_SIGNATURE riemann_encabulator::ground::CertifiedGround::pencil
+    let _: fn(CertifiedGround<'static>) -> SpectralPencil<'static> =
+        riemann_encabulator::ground::CertifiedGround::pencil;
+    // API_SIGNATURE riemann_encabulator::ground::FirstBirth::negative_index
+    let _: fn(FirstBirth<'static>) -> usize =
+        riemann_encabulator::ground::FirstBirth::negative_index;
+    // API_SIGNATURE riemann_encabulator::ground::FirstBirth::successor
+    let _: fn(FirstBirth<'static>) -> SpectralPencil<'static> =
+        riemann_encabulator::ground::FirstBirth::successor;
+    // API_SIGNATURE riemann_encabulator::ground::FirstBirth::witness
+    let _: fn(FirstBirth<'static>) -> &'static [Rational128] =
+        riemann_encabulator::ground::FirstBirth::witness;
+    // API_SIGNATURE riemann_encabulator::ground::FirstBirth::witness_energy
+    let _: fn(FirstBirth<'static>) -> Rational128 =
+        riemann_encabulator::ground::FirstBirth::witness_energy;
+    // API_SIGNATURE riemann_encabulator::ground::check_first_birth
+    let _: fn(
+        SpectralPencil<'static>,
+        SpectralPencil<'static>,
+        Rational128Matrix<'static>,
+        &'static [Rational128],
+        &'static mut SpectralWorkspace,
+    ) -> Result<Option<FirstBirth<'static>>, SpectralBoundError> =
+        riemann_encabulator::ground::check_first_birth;
+    // API_SIGNATURE riemann_encabulator::ground::check_ground
+    let _: fn(
+        SpectralPencil<'static>,
+        GroundClaim<'static>,
+        &'static mut SpectralWorkspace,
+    ) -> Result<Option<CertifiedGround<'static>>, SpectralBoundError> =
+        riemann_encabulator::ground::check_ground;
+    // API_SIGNATURE riemann_encabulator::ground::check_kernel_step
+    let _: fn(
+        SpectralPencil<'static>,
+        SpectralPencil<'static>,
+        Rational128Matrix<'static>,
+        Rational128Matrix<'static>,
+        &'static mut SpectralWorkspace,
+    ) -> Result<Option<KernelStep>, SpectralBoundError> =
+        riemann_encabulator::ground::check_kernel_step;
+    // API_SIGNATURE riemann_encabulator::ground::check_negative_complement
+    let _: fn(
+        SpectralPencil<'static>,
+        ComplementLine<'static>,
+        Rational128Matrix<'static>,
+        &'static mut SpectralWorkspace,
+    ) -> Result<bool, SpectralBoundError> = riemann_encabulator::ground::check_negative_complement;
+    // API_SIGNATURE riemann_encabulator::ground::check_negative_two_plane
+    let _: fn(
+        SpectralPencil<'static>,
+        Rational128Matrix<'static>,
+        Rational128,
+        &'static mut [Rational128],
+    ) -> Result<Option<NegativePlane>, SpectralBoundError> =
+        riemann_encabulator::ground::check_negative_two_plane;
+    // API_SIGNATURE riemann_encabulator::ground::metric_normalized_shell_scalar
+    let _: fn(
+        SpectralPencil<'static>,
+        SpectralPencil<'static>,
+        Rational128Matrix<'static>,
+        &'static mut SpectralWorkspace,
+    ) -> Result<Option<Rational128>, SpectralBoundError> =
+        riemann_encabulator::ground::metric_normalized_shell_scalar;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::ShiftedInertia::inertia
+    let _: fn(ShiftedInertia) -> Inertia =
+        riemann_encabulator::spectral_bounds::ShiftedInertia::inertia;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::ShiftedInertia::position
+    let _: fn(ShiftedInertia, usize) -> Result<EigenvaluePosition, SpectralBoundError> =
+        riemann_encabulator::spectral_bounds::ShiftedInertia::position;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::ShiftedInertia::threshold
+    let _: fn(ShiftedInertia) -> Rational128 =
+        riemann_encabulator::spectral_bounds::ShiftedInertia::threshold;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::SpectralPencil::form
+    let _: fn(SpectralPencil<'static>) -> Rational128Matrix<'static> =
+        riemann_encabulator::spectral_bounds::SpectralPencil::form;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::SpectralPencil::metric
+    let _: fn(SpectralPencil<'static>) -> Rational128Matrix<'static> =
+        riemann_encabulator::spectral_bounds::SpectralPencil::metric;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::SpectralPencil::new
+    let _: fn(
+        Rational128Matrix<'static>,
+        PreparedMetric<'static>,
+    ) -> Result<SpectralPencil<'static>, SpectralBoundError> =
+        riemann_encabulator::spectral_bounds::SpectralPencil::new;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::SpectralPencil::order
+    let _: fn(SpectralPencil<'static>) -> usize =
+        riemann_encabulator::spectral_bounds::SpectralPencil::order;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::bracket_eigenvalue
+    let _: fn(
+        SpectralPencil<'static>,
+        usize,
+        Rational128,
+        Rational128,
+        usize,
+        &'static mut SpectralWorkspace,
+    ) -> Result<EigenvalueBracket, SpectralBoundError> =
+        riemann_encabulator::spectral_bounds::bracket_eigenvalue;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::check_shifted_inertia
+    let _: fn(
+        SpectralPencil<'static>,
+        Rational128,
+        CongruenceCertificate<'static>,
+        &'static mut [Rational128],
+        RankWorkspace<'static>,
+    ) -> Result<ShiftedInertia, SpectralBoundError> =
+        riemann_encabulator::spectral_bounds::check_shifted_inertia;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::shifted_inertia
+    let _: fn(
+        SpectralPencil<'static>,
+        Rational128,
+        &'static mut SpectralWorkspace,
+    ) -> Result<ShiftedInertia, SpectralBoundError> =
+        riemann_encabulator::spectral_bounds::shifted_inertia;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::spectral_workspace_size
+    let _: fn(usize) -> Result<SpectralWorkspaceSize, SpectralBoundError> =
+        riemann_encabulator::spectral_bounds::spectral_workspace_size;
+    // API_TRAIT riemann_encabulator::ground::CertifiedGround [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<CertifiedGround<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::CertifiedGround [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<CertifiedGround<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::CertifiedGround [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<CertifiedGround<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::ComplementLine [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ComplementLine<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::ComplementLine [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ComplementLine<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::ComplementLine [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ComplementLine<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::FirstBirth [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<FirstBirth<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::FirstBirth [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<FirstBirth<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::FirstBirth [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<FirstBirth<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::GroundClaim [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<GroundClaim<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::GroundClaim [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<GroundClaim<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::GroundClaim [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<GroundClaim<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::ground::KernelStep [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<KernelStep>();
+    }
+    // API_TRAIT riemann_encabulator::ground::KernelStep [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<KernelStep>();
+    }
+    // API_TRAIT riemann_encabulator::ground::KernelStep [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<KernelStep>();
+    }
+    // API_TRAIT riemann_encabulator::ground::KernelStep [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<KernelStep>();
+    }
+    // API_TRAIT riemann_encabulator::ground::KernelStep [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<KernelStep>();
+    }
+    // API_TRAIT riemann_encabulator::ground::NegativePlane [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<NegativePlane>();
+    }
+    // API_TRAIT riemann_encabulator::ground::NegativePlane [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<NegativePlane>();
+    }
+    // API_TRAIT riemann_encabulator::ground::NegativePlane [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<NegativePlane>();
+    }
+    // API_TRAIT riemann_encabulator::ground::NegativePlane [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<NegativePlane>();
+    }
+    // API_TRAIT riemann_encabulator::ground::NegativePlane [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<NegativePlane>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueBracket [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<EigenvalueBracket>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueBracket [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<EigenvalueBracket>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueBracket [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<EigenvalueBracket>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueBracket [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<EigenvalueBracket>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueBracket [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<EigenvalueBracket>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvaluePosition [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<EigenvaluePosition>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvaluePosition [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<EigenvaluePosition>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvaluePosition [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<EigenvaluePosition>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvaluePosition [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<EigenvaluePosition>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvaluePosition [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<EigenvaluePosition>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueTie [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<EigenvalueTie>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueTie [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<EigenvalueTie>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueTie [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<EigenvalueTie>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueTie [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<EigenvalueTie>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::EigenvalueTie [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<EigenvalueTie>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::ShiftedInertia [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<ShiftedInertia>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::ShiftedInertia [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<ShiftedInertia>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::ShiftedInertia [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<ShiftedInertia>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::ShiftedInertia [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<ShiftedInertia>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::ShiftedInertia [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<ShiftedInertia>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [From<EliminationError>]
+    {
+        fn check<T: From<EliminationError>>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [From<InertiaError>]
+    {
+        fn check<T: From<InertiaError>>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralBoundError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<SpectralBoundError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralPencil [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SpectralPencil<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralPencil [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SpectralPencil<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralPencil [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SpectralPencil<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralWorkspaceSize [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SpectralWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralWorkspaceSize [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SpectralWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralWorkspaceSize [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SpectralWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralWorkspaceSize [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<SpectralWorkspaceSize>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_bounds::SpectralWorkspaceSize [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<SpectralWorkspaceSize>();
+    }
+    // API_SIGNATURE riemann_encabulator::spectral_transport::RankOneTransport::defect_rank
+    let _: fn(RankOneTransport<'static>) -> usize =
+        riemann_encabulator::spectral_transport::RankOneTransport::defect_rank;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::RankOneTransport::input
+    let _: fn(RankOneTransport<'static>) -> RankOneTransportInput<'static> =
+        riemann_encabulator::spectral_transport::RankOneTransport::input;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::SelfAdjointOperator::metric
+    let _: fn(SelfAdjointOperator<'static>) -> PreparedMetric<'static> =
+        riemann_encabulator::spectral_transport::SelfAdjointOperator::metric;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::SelfAdjointOperator::operator
+    let _: fn(SelfAdjointOperator<'static>) -> Rational128Matrix<'static> =
+        riemann_encabulator::spectral_transport::SelfAdjointOperator::operator;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::SpectralInventory::levels
+    let _: fn(SpectralInventory<'static>) -> &'static [Eigenspace<'static>] =
+        riemann_encabulator::spectral_transport::SpectralInventory::levels;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::TransportResidues::groups
+    let _: fn(TransportResidues<'static>) -> &'static [GroupedResidue] =
+        riemann_encabulator::spectral_transport::TransportResidues::groups;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_below_spectrum_response
+    let _: fn(
+        RankOneTransport<'static>,
+        SpectralInventory<'static>,
+        Rational128,
+        &'static [Rational128],
+        &'static mut [Rational128],
+        &'static mut [i128],
+    ) -> Result<TransportResolvent, TransportError> =
+        riemann_encabulator::spectral_transport::check_below_spectrum_response;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_complementary_transport
+    let _: fn(
+        RankOneTransport<'static>,
+        RankOneTransport<'static>,
+    ) -> Result<bool, TransportError> =
+        riemann_encabulator::spectral_transport::check_complementary_transport;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_rank_one_transport
+    let _: fn(
+        RankOneTransportInput<'static>,
+        &'static mut [i128],
+    ) -> Result<RankOneTransport<'static>, TransportError> =
+        riemann_encabulator::spectral_transport::check_rank_one_transport;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_self_adjoint_operator
+    let _: fn(
+        Rational128Matrix<'static>,
+        PreparedMetric<'static>,
+    ) -> Result<SelfAdjointOperator<'static>, TransportError> =
+        riemann_encabulator::spectral_transport::check_self_adjoint_operator;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_spectral_inventory
+    let _: fn(
+        SelfAdjointOperator<'static>,
+        &'static [Eigenspace<'static>],
+        RankWorkspace<'static>,
+    ) -> Result<SpectralInventory<'static>, TransportError> =
+        riemann_encabulator::spectral_transport::check_spectral_inventory;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_transport_determinants
+    let _: fn(
+        RankOneTransport<'static>,
+        Rational128,
+        &'static mut [Rational128],
+        &'static mut [i128],
+    ) -> Result<TransportDeterminants, TransportError> =
+        riemann_encabulator::spectral_transport::check_transport_determinants;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::check_transport_resolvent
+    let _: fn(
+        RankOneTransport<'static>,
+        Rational128,
+        &'static [Rational128],
+        &'static mut [Rational128],
+        &'static mut [i128],
+    ) -> Result<TransportResolvent, TransportError> =
+        riemann_encabulator::spectral_transport::check_transport_resolvent;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::evaluate_transport_residues
+    let _: fn(TransportResidues<'static>, Rational128) -> Result<Rational128, TransportError> =
+        riemann_encabulator::spectral_transport::evaluate_transport_residues;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::grouped_transport_residues_into
+    let _: fn(
+        RankOneTransport<'static>,
+        SpectralInventory<'static>,
+        &'static mut [GroupedResidue],
+        &'static mut [Rational128],
+        SpectralProjectionWorkspace<'static>,
+    ) -> Result<TransportResidues<'static>, TransportError> =
+        riemann_encabulator::spectral_transport::grouped_transport_residues_into;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::normalized_affine_transfer
+    let _: fn(
+        usize,
+        &'static [Rational128],
+        &'static [Rational128],
+        &'static [Rational128],
+    ) -> Result<Option<AffineTransferCoefficients>, TransportError> =
+        riemann_encabulator::spectral_transport::normalized_affine_transfer;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::project_eigenspace_into
+    let _: fn(
+        SpectralInventory<'static>,
+        usize,
+        &'static [Rational128],
+        &'static mut [Rational128],
+        SpectralProjectionWorkspace<'static>,
+    ) -> Result<(), TransportError> =
+        riemann_encabulator::spectral_transport::project_eigenspace_into;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::transport_resolvent_into
+    let _: fn(
+        RankOneTransport<'static>,
+        Rational128,
+        &'static mut [Rational128],
+        &'static mut [Rational128],
+        &'static mut [i128],
+        &'static mut [usize],
+    ) -> Result<TransportResolvent, TransportError> =
+        riemann_encabulator::spectral_transport::transport_resolvent_into;
+    // API_TRAIT riemann_encabulator::spectral_transport::AffineTransferCoefficients [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<AffineTransferCoefficients>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::AffineTransferCoefficients [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<AffineTransferCoefficients>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::AffineTransferCoefficients [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<AffineTransferCoefficients>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::AffineTransferCoefficients [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<AffineTransferCoefficients>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::AffineTransferCoefficients [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<AffineTransferCoefficients>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::Eigenspace [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<Eigenspace<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::Eigenspace [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<Eigenspace<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::Eigenspace [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<Eigenspace<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::GroupedResidue [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<GroupedResidue>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::GroupedResidue [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<GroupedResidue>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::GroupedResidue [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<GroupedResidue>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::GroupedResidue [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<GroupedResidue>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::GroupedResidue [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<GroupedResidue>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::RankOneTransport [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<RankOneTransport<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::RankOneTransport [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<RankOneTransport<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::RankOneTransport [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<RankOneTransport<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::RankOneTransportInput [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<RankOneTransportInput<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::RankOneTransportInput [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<RankOneTransportInput<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::RankOneTransportInput [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<RankOneTransportInput<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::SelfAdjointOperator [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SelfAdjointOperator<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::SelfAdjointOperator [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SelfAdjointOperator<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::SelfAdjointOperator [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SelfAdjointOperator<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::SpectralInventory [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<SpectralInventory<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::SpectralInventory [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<SpectralInventory<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::SpectralInventory [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<SpectralInventory<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportDeterminants [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<TransportDeterminants>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportDeterminants [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<TransportDeterminants>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportDeterminants [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<TransportDeterminants>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportDeterminants [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<TransportDeterminants>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportDeterminants [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<TransportDeterminants>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [From<EliminationError>]
+    {
+        fn check<T: From<EliminationError>>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [From<ProjectionError>]
+    {
+        fn check<T: From<ProjectionError>>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [From<WideError>]
+    {
+        fn check<T: From<WideError>>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [core::error::Error]
+    {
+        fn check<T: core::error::Error>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportError [core::fmt::Display]
+    {
+        fn check<T: core::fmt::Display>() {}
+        check::<TransportError>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportRejection [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<TransportRejection>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportRejection [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<TransportRejection>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportRejection [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<TransportRejection>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportRejection [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<TransportRejection>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportRejection [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<TransportRejection>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResidues [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<TransportResidues<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResidues [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<TransportResidues<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResidues [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<TransportResidues<'static>>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResolvent [Clone]
+    {
+        fn check<T: Clone>() {}
+        check::<TransportResolvent>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResolvent [Copy]
+    {
+        fn check<T: Copy>() {}
+        check::<TransportResolvent>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResolvent [Debug]
+    {
+        fn check<T: core::fmt::Debug>() {}
+        check::<TransportResolvent>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResolvent [Eq]
+    {
+        fn check<T: Eq>() {}
+        check::<TransportResolvent>();
+    }
+    // API_TRAIT riemann_encabulator::spectral_transport::TransportResolvent [PartialEq]
+    {
+        fn check<T: PartialEq>() {}
+        check::<TransportResolvent>();
+    }
+}

@@ -26,6 +26,23 @@ fn square(order: usize, entries: &[Q]) -> Matrix<'_> {
     matrix(order, order, entries)
 }
 
+fn reference(identity: &str, observed: &[Q]) {
+    let rows = include_str!("fixtures/x10_production.tsv");
+    let expected: Vec<_> = rows
+        .lines()
+        .find_map(|row| row.split_once('\t').filter(|(id, _)| *id == identity))
+        .unwrap()
+        .1
+        .split(',')
+        .map(|value| {
+            let (n, d) = value.split_once('/').unwrap_or((value, "1"));
+            Q::new(n.parse().unwrap(), d.parse().unwrap()).unwrap()
+        })
+        .collect();
+    assert_eq!(observed, expected);
+    println!("RUST_REFERENCE_CASE {identity}: PASS");
+}
+
 struct Scratch {
     shifted: Vec<Q>,
     lower: Vec<Q>,
@@ -134,6 +151,13 @@ fn ground_requires_actual_positivity_eigenvector_and_complete_tied_kernel() {
                 .unwrap()
                 .is_none());
         }
+        reference(
+            "REF-X10-TIED-GROUND",
+            &[
+                certified.evidence().level,
+                q(certified.multiplicity() as i128),
+            ],
+        );
     });
 }
 
@@ -167,6 +191,10 @@ fn bracket_irrational_levels_without_approximating_inertia() {
         assert_eq!(
             bracket_eigenvalue(pencil, 0, q(-2), q(2), 3, &mut work),
             Err(SpectralBoundError::InvalidIndex)
+        );
+        reference(
+            "REF-X10-IRRATIONAL-BRACKET",
+            &[bracket.lower, bracket.upper, negative.lower, negative.upper],
         );
     });
 }
@@ -300,6 +328,17 @@ fn first_birth_distinguishes_eigenline_and_form_orthogonal_complements() {
                     .unwrap()
                     .is_none()
             );
+            reference(
+                "REF-X10-ONE-SHELL-BIRTH",
+                &[birth.witness_energy(), q(birth.negative_index() as i128)],
+            );
+            reference(
+                "REF-X10-FORM-COMPLEMENT",
+                &[
+                    new.form().quadratic(&euclidean).unwrap(),
+                    new.form().quadratic(&actual_form).unwrap(),
+                ],
+            );
         });
     });
 }
@@ -390,16 +429,21 @@ fn nested_psd_steps_recheck_the_full_inherited_kernel() {
             (bad, None),
         ] {
             with_pencil(3, &form, &gram, |new| {
-                assert_eq!(
-                    check_kernel_step(
-                        old,
-                        new,
-                        matrix(3, 2, &embedding),
-                        matrix(2, 1, &[q(1), q(0)]),
-                        &mut storage.work()
-                    ),
-                    Ok(expected),
-                );
+                let observed = check_kernel_step(
+                    old,
+                    new,
+                    matrix(3, 2, &embedding),
+                    matrix(2, 1, &[q(1), q(0)]),
+                    &mut storage.work(),
+                )
+                .unwrap();
+                assert_eq!(observed, expected);
+                if let Some(step) = observed {
+                    reference(
+                        "REF-X10-KERNEL-RETENTION",
+                        &[q(step.inherited as i128), q(step.successor_nullity as i128)],
+                    );
+                }
                 assert_eq!(
                     check_kernel_step(
                         old,
@@ -438,6 +482,10 @@ fn joint_plane_margin_pays_for_all_actual_cross_pairings() {
             check_negative_two_plane(pencil, matrix(3, 2, &dependent), q(1), &mut scratch),
             Ok(None)
         );
+        reference(
+            "REF-X10-NEGATIVE-PLANE-MARGIN",
+            &[plane.margin, plane.metric_cross, plane.form_cross],
+        );
     });
     with_pencil(2, &[-1, 0, 0, 1].map(q), &[1, 0, 0, 1].map(q), |pencil| {
         let columns = [2, -2, 1, 1].map(q);
@@ -462,10 +510,11 @@ fn normalized_shell_scalar_checks_nesting_and_the_gram_determinant_ratio() {
     let embedding = [1, 0].map(q);
     with_pencil(1, &[q(8)], &[q(4)], |old| {
         with_pencil(2, &[8, 0, 0, -75].map(q), &[4, 0, 0, 25].map(q), |new| {
-            assert_eq!(
-                metric_normalized_shell_scalar(old, new, matrix(2, 1, &embedding), &mut work),
-                Ok(Some(q(-3)))
-            );
+            let shell =
+                metric_normalized_shell_scalar(old, new, matrix(2, 1, &embedding), &mut work)
+                    .unwrap()
+                    .unwrap();
+            reference("REF-X10-NORMALIZED-SHELL", &[shell]);
             assert_eq!(
                 metric_normalized_shell_scalar(old, new, matrix(2, 1, &[q(0), q(1)]), &mut work),
                 Ok(None)
@@ -520,6 +569,7 @@ fn shifted_counts_match_an_independent_nonunitary_pencil_family() {
     let metric = transformed([1, 1, 1]);
     let possible = [-2, -1, 0, 3];
     let mut covered = 0;
+    let mut positive_total = 0;
     for mut ordinal in 0..64 {
         let known: [i128; 3] = std::array::from_fn(|_| {
             let level = possible[ordinal % 4];
@@ -550,8 +600,12 @@ fn shifted_counts_match_an_independent_nonunitary_pencil_family() {
                         .count()
                 );
                 covered += 1;
+                positive_total += counts.positive;
             }
         });
     }
-    assert_eq!(covered, 448);
+    reference(
+        "REF-X10-NONUNITARY-INERTIA",
+        &[q(covered), q(positive_total as i128)],
+    );
 }

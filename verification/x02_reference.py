@@ -88,6 +88,21 @@ def vector(values):
     return ",".join(map(str, values)) or "-"
 
 
+def embedding_cases():
+    for data, width in [([Fraction(7, 3)], 1), ([0], 5), ([-2, 1, 3], 7),
+                        ([Fraction(1, 2), 0, -1, 2, Fraction(-5, 3)], 9)]:
+        radius = (width - 1) // 2
+        inner = len(data) // 2
+        padded = [data[i + inner] if abs(i) <= inner else 0
+                  for i in range(-radius, radius + 1)]
+        moments = [sum(x * i**order for i, x in zip(range(-radius, radius + 1), padded))
+                   for order in range(5)]
+        form = sum(a * b * (i + j + 1) * (-1)**(i + j)
+                   for i, a in enumerate(data) for j, b in enumerate(data))
+        metric = sum((i + 2) * q*q for i, q in enumerate(data))
+        yield ["embedding", width, vector(data), vector(padded), vector(moments), form, metric]
+
+
 def cases():
     for k in range(5):
         for parity in ("full", "even", "odd"):
@@ -105,6 +120,13 @@ def cases():
     for k in range(1, 13):
         slope, cubic, even_shell, odd_shell, a, delta = shell_reference(k)
         yield ["shell", k, slope, vector(cubic), vector(even_shell), vector(odd_shell), vector(a), vector(delta)]
+    yield from embedding_cases()
+
+
+def case_ids(row_number, row):
+    yield f"REF-X02-{row_number:03d}"
+    if row.startswith("shell\t"):
+        yield f"REF-X02-CUBIC-{row_number:03d}"
 
 
 def run(write=False):
@@ -113,13 +135,14 @@ def run(write=False):
         FIXTURE.write_text(generated, encoding="ascii")
     elif generated != FIXTURE.read_text(encoding="ascii"):
         raise SystemExit("X02 moment and cubic controls differ from the committed fixture")
-    for i, _ in enumerate(generated.splitlines()):
-        print(f"REFERENCE_CASE REF-X02-{i:03d}: PASS")
-    print(f"X02 exact controls: {len(generated.splitlines())}")
+    seen = [case for i, row in enumerate(generated.splitlines()) for case in case_ids(i, row)]
+    for case in seen:
+        print(f"REFERENCE_CASE {case}: PASS")
+    print(f"X02 exact cases: {len(seen)}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate the committed fixture")
     run(parser.parse_args().write)
 

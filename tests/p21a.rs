@@ -8,6 +8,22 @@ use riemann_encabulator::{
     wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError},
 };
 
+fn reference(id: &str) -> Vec<&'static str> {
+    let line = include_str!("fixtures/p21a.tsv")
+        .lines()
+        .find(|line| line.split('|').next() == Some(id))
+        .unwrap();
+    line.split('|').skip(1).collect()
+}
+
+fn rational_field(values: &[Q]) -> String {
+    values
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
 fn int(n: i128) -> Q {
     Q::from_i128(n)
 }
@@ -89,7 +105,9 @@ fn exact_schur_scalar_and_resonant_energy_use_full_target() {
     let b = [int(4), Q::ZERO];
     let (kind, x, weights, _) = canonical(&plan, &b).unwrap();
     assert_eq!(kind, SolveOutcome::Consistent);
-    assert_eq!(x, [int(2), Q::ZERO]);
+    let expected = reference("REF-P21A-KERNEL-ROW-RANGE");
+    assert_eq!(expected, [rational_field(&x)]);
+    println!("RUST_REFERENCE_CASE REF-P21A-KERNEL-ROW-RANGE: PASS");
     assert!(!check_canonical_response(&plan, &b, &[int(2), int(7)], &weights).unwrap());
     let regular = [
         int(2),
@@ -104,10 +122,9 @@ fn exact_schur_scalar_and_resonant_energy_use_full_target() {
     ];
     let mut w = [Q::ZERO; 3];
     let full = Matrix::new(3, 3, &regular).unwrap();
-    assert_eq!(
-        regular_witness_into(&plan, full, &b, &x, &weights, &mut w),
-        Ok(Some(int(-8)))
-    );
+    let regular_energy = regular_witness_into(&plan, full, &b, &x, &weights, &mut w)
+        .unwrap()
+        .unwrap();
     assert_eq!(w, [int(-2), Q::ZERO, Q::ONE]);
     assert!(check_negative_witness(full, &w).unwrap());
 
@@ -130,10 +147,13 @@ fn exact_schur_scalar_and_resonant_energy_use_full_target() {
         Q::ZERO,
     ];
     let full = Matrix::new(3, 3, &resonant).unwrap();
+    let resonant_energy = resonant_witness_into(&plan, full, &b, &z, &mut w).unwrap();
+    let expected = reference("REF-P21A-WITNESS-ENERGIES");
     assert_eq!(
-        resonant_witness_into(&plan, full, &b, &z, &mut w),
-        Ok(int(-4))
+        expected,
+        [regular_energy.to_string(), resonant_energy.to_string()]
     );
+    println!("RUST_REFERENCE_CASE REF-P21A-WITNESS-ENERGIES: PASS");
     assert_eq!(w, [Q::ZERO, int(-1), int(2)]);
 }
 
@@ -163,6 +183,8 @@ fn exact_block_complement_uses_verified_responses() {
     let full = Matrix::new(3, 3, &target).unwrap();
     let mut s = [Q::ZERO; 4];
     schur_complement_into(&plan, full, &b, &b, &b, &mut s).unwrap();
-    assert_eq!(s, [Q::ONE, Q::ONE, Q::ONE, int(-1)]);
+    let expected = reference("REF-P21A-BLOCK-COMPLEMENT");
+    assert_eq!(expected, [rational_field(&s)]);
+    println!("RUST_REFERENCE_CASE REF-P21A-BLOCK-COMPLEMENT: PASS");
     assert!(schur_complement_into(&plan, full, &b, &or_zero(), &b, &mut s).is_err());
 }

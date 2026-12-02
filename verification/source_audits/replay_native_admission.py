@@ -18,6 +18,8 @@ TREE = '8ede84c302a7e312f4dc4d6f4de965b57c5ed7e2'
 VERSION = 'version 4.33.0-rc2, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17'
 WRAPPERS = {
     'all': Path(__file__).with_name('NativeAdmissionAudit.lean'),
+    's02': Path(__file__).parent.parent / 's02' / 'S02Audit.lean',
+    'x14': Path(__file__).parent.parent / 'x14' / 'X14Audit.lean',
     'x02-geometry': Path(__file__).with_name('X02PartialNativeAudit.lean'),
 }
 IMPORT = re.compile(r'^(?:public |private )?import\s+([A-Za-z0-9._]+)', re.MULTILINE)

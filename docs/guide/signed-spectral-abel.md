@@ -1,0 +1,41 @@
+# Evaluate a signed resolvent and an Abel sum
+
+Pass the supplied rational poles and signed residues directly. A regular
+shift differs from every supplied pole. For an Abel sum, supply one more
+kernel sample than residue so the terminal contribution is included.
+
+### Check a strict response budget and the Abel endpoint
+
+<!-- recipe: signed-resolvent-and-abel -->
+```rust
+use riemann_encabulator::{
+    abel::prefix_abel,
+    signed_spectral::{signed_gap_budget, SpectralAtom, SpectralError as Error},
+    wide::Rational128 as Q,
+};
+
+fn main() -> Result<(), Error> {
+    let two = Q::from_i128(2);
+    let three = Q::from_i128(3);
+    let atoms = [
+        SpectralAtom { pole: two, residue: Q::ONE },
+        SpectralAtom { pole: three, residue: Q::from_i128(-3) },
+    ];
+    let budget = signed_gap_budget(&atoms, Q::ZERO, two)?;
+    assert!(budget.certifies_response_below_one);
+    println!("scaled response = {}", budget.scaled_response);
+
+    let abel = prefix_abel(&[Q::ONE], &[three, two])?;
+    assert!(abel.certifies_nonnegative);
+    assert_eq!(abel.reconstructed_sum, three);
+    println!("Abel endpoint = {}", abel.terminal_term);
+    Ok(())
+}
+```
+
+Expected output:
+
+```text
+scaled response = -1
+Abel endpoint = 2
+```

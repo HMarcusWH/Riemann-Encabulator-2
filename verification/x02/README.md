@@ -16,8 +16,13 @@ linear algebra on centered windows.
 | [CrossParityCubicCorrectionCollapse.lean][xc] | `7a08f9e0e66c126228b9c46d5ba62925ed4081f4` | `cubicProjectionResidual_eq_oddCubicProjectionSlope_smul`, `oddCubicGeneratorPredecessorPart_eq_neg_kappa_smul`. |
 
 The paper corpus matched these Git hashes. The corresponding exact Lean
-module blobs and declaration bodies were inspected. Native compiled theorem
-closure and a fresh transitive axiom receipt remain open for these modules.
+module blobs and declaration bodies were inspected. A fresh default and
+trust-zero replay covers the two boundary-flat declarations and three
+cubic-incidence declarations. The
+[native audit](../source_audits/V18_ADMISSION.md#native-proof-replay-for-p22a-x02-and-x14)
+records that result and the open native filtration and normalized collapse
+roots. The X02 fragment proposes the independently justified rational
+contracts without claiming native source admission.
 The local finite argument for arbitrary rows uses the verified shared rank
 certificate and an independently checked original matrix product. It requires
 no extension of the paper's consecutive-row dimension theorem.
@@ -40,14 +45,17 @@ Run from the root of the Rust repository.
 python3 -B verification/x02_reference.py
 python3 -BO verification/x02_reference.py
 cargo test --locked --test moment_filtration
+cargo test --locked --release --test moment_filtration
 ```
 
 The independent [Fraction reference](../x02_reference.py) uses ordinary
 rational RREF of direct centered powers of lifted basis vectors. It solves
 the two even shell moment equations without using the production formula
-for the quadratic coefficient. The `120` exact controls are committed in
+for the quadratic coefficient, and derives exact moments and paired form
+and metric evaluations for centered embeddings. The 124 fixture rows bind
+136 separate case IDs, including 12 cubic chart and 12 shell cases, in
 `tests/fixtures/x02_moments.tsv` with SHA-256
-`8a175814be67a3b24902479fb1a749fe81aa02fa2dc71cf01c05fd9ea2ee3c3f`.
+`36ea75304fd9fba60aafeea7aecc926abf7e7120b0dce09faf20679c6719b8de`.
 Production tests also check energy and metric block mutations, low cutoffs,
 empty axes, parity cancellation at large orders, and the difference between
 the orthogonal cubic and the oblique three-slot repair.

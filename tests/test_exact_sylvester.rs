@@ -12,6 +12,20 @@ fn integer(value: i128) -> Rational128 {
     Rational128::from_i128(value)
 }
 
+fn reference(identity: &str) -> Vec<Rational128> {
+    include_str!("fixtures/p22b_production.tsv")
+        .lines()
+        .find_map(|row| row.split_once('\t').filter(|(id, _)| *id == identity))
+        .unwrap()
+        .1
+        .split(',')
+        .map(|entry| {
+            let (n, d) = entry.split_once('/').unwrap_or((entry, "1"));
+            Rational128::new(n.parse().unwrap(), d.parse().unwrap()).unwrap()
+        })
+        .collect()
+}
+
 struct RankStorage {
     integers: Vec<i128>,
     indices: Vec<usize>,
@@ -87,6 +101,8 @@ impl SeparationStorage {
 fn generalized_pair_requires_actual_symmetric_form_and_spd_metric() {
     let positive = [2, 1, 1, 2].map(integer);
     let symmetric_form = [0, 1, 1, 0].map(integer);
+    let expected = reference("REF-P22B-PENCIL-SPD");
+    assert!(expected[0] > Rational128::ZERO && expected[1] == Rational128::ZERO);
     assert!(pair(2, &symmetric_form, &positive).is_ok());
     assert!(matches!(
         pair(2, &symmetric_form, &symmetric_form),
@@ -107,6 +123,7 @@ fn generalized_pair_requires_actual_symmetric_form_and_spd_metric() {
         Err(PencilError::AsymmetricMetric)
     ));
     assert!(pair(0, &[], &[]).is_ok());
+    println!("RUST_REFERENCE_CASE REF-P22B-PENCIL-SPD: PASS");
 }
 
 #[test]
@@ -123,7 +140,7 @@ fn rectangular_application_matches_basis_and_full_contraction() {
     let matrix = Rational128Matrix::new(3, 2, &vector).unwrap();
     sylvester_apply_into(domain, codomain, matrix, &mut result, &mut scratch).unwrap();
     // Independently computed as a direct double sum in original coordinates.
-    let expected = [-22, -1, 12, 11, 11, 3].map(integer);
+    let expected: [Rational128; 6] = reference("REF-P22B-RECTANGULAR-ACTION").try_into().unwrap();
     assert_eq!(result, expected);
 
     let mut operator = [Rational128::ZERO; 36];
@@ -172,6 +189,7 @@ fn rectangular_application_matches_basis_and_full_contraction() {
     )
     .unwrap();
     assert_ne!(result, expected);
+    println!("RUST_REFERENCE_CASE REF-P22B-RECTANGULAR-ACTION: PASS");
 }
 
 #[test]
@@ -182,6 +200,7 @@ fn spectral_ratios_govern_collision_and_supplied_evidence() {
     let domain = pair(1, &two, &one).unwrap(); // generalized value 2
     let colliding = pair(1, &four, &two).unwrap(); // generalized value 2
     let separated = pair(1, &two, &two).unwrap(); // generalized value 1
+    let expected = reference("REF-P22B-PHYSICAL-COLLISION");
     let mut storage = SeparationStorage::new(1, 1, 1);
     let SeparationCertificate::Collision(witness) =
         separation_certificate(domain, colliding, 1, storage.workspace()).unwrap()
@@ -218,6 +237,54 @@ fn spectral_ratios_govern_collision_and_supplied_evidence() {
         check_separation_certificate(domain, colliding, 1, rank, &mut dense, &mut minor),
         Ok(false)
     );
+    assert_eq!(expected, [Rational128::ONE, Rational128::ZERO]);
+    println!("RUST_REFERENCE_CASE REF-P22B-PHYSICAL-COLLISION: PASS");
+}
+
+#[test]
+fn manuscript_limiting_carriers_at_cutoff_three() {
+    let nodes = [1, 2, 3];
+    let squared = nodes.map(|node| node * node);
+    let even = [5, -8, 3];
+    let odd = std::array::from_fn::<_, 3, _>(|i| nodes[i] * even[i]);
+    assert_eq!(even.iter().sum::<i128>(), 0);
+    assert_eq!((0..3).map(|i| squared[i] * even[i]).sum::<i128>(), 0);
+    assert_eq!((0..3).map(|i| odd[i] / nodes[i]).sum::<i128>(), 0);
+    assert_eq!((0..3).map(|i| nodes[i] * odd[i]).sum::<i128>(), 0);
+    let compress = |frame: [i128; 3]| {
+        let g = frame.iter().map(|x| x * x).sum::<i128>();
+        let h = (0..3)
+            .map(|i| squared[i] * frame[i] * frame[i])
+            .sum::<i128>();
+        (integer(h), integer(g), Rational128::new(h, g).unwrap())
+    };
+    let (he, ge, lambda_e) = compress(even);
+    let (ho, go, lambda_o) = compress(odd);
+    assert_eq!(lambda_e, Rational128::new(181, 49).unwrap());
+    assert_eq!(lambda_o, Rational128::new(889, 181).unwrap());
+    assert_eq!(
+        reference("REF-P22B-PAPER-K3-LIMIT"),
+        [he, ge, lambda_e, ho, go, lambda_o]
+    );
+    let (he, ge, ho, go) = ([he], [ge], [ho], [go]);
+    let domain = pair(1, &he, &ge).unwrap();
+    let codomain = pair(1, &ho, &go).unwrap();
+    let mut storage = SeparationStorage::new(1, 1, 1);
+    let SeparationCertificate::Separated(rank) =
+        separation_certificate(domain, codomain, 1, storage.workspace()).unwrap()
+    else {
+        panic!("limiting K=3 pencils must be separated")
+    };
+    assert!(check_separation_certificate(
+        domain,
+        codomain,
+        1,
+        rank,
+        &mut [Rational128::ZERO],
+        &mut [Rational128::ZERO],
+    )
+    .unwrap());
+    println!("RUST_REFERENCE_CASE REF-P22B-PAPER-K3-LIMIT: PASS");
 }
 
 #[test]

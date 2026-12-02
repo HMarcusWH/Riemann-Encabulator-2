@@ -11,18 +11,15 @@ and its receipts have their own [qualification epoch](../verification/epochs/REA
 |---|---|
 | P16a.1, P16a.2 | The imported epoch preserves the original 1.x contracts, API, compiler policy, fixtures, controls and recipes. The additive verifier derives the production scope from named fragments. Complete the selected-fragment inventory, authenticated external approval, and provider receipt reconciliation for the production epoch. |
 | P16b.1, P16b.2 | D1 measurements and the native i128 profile support the bounded rational backend. The preview includes checked rational arithmetic, fixed-width integer storage, denominator-aware sums and scaled shifted-factor checks. Complete the reviewed capacity and resource envelope, per-operation selected contracts, and exact candidate receipts. |
-| P17a, P17b | Explicit Gram witnesses and codimension-one completion have production modules and Rust tests. Complete their authored API and compiler shapes, exact source and fixture ownership, source and arithmetic review, and integrated qualification. |
-| P18a, P18b | Selector checks, conservation, survivor energy and calibration have production implementations and controls. Complete the exact scope rows and formal or local sources, benchmark the selected ranges, and replay their defining equations for the production candidate. |
+| P17a, P17b | The proposed Gram and completion fragment binds constructive witnesses, independent exact cases and pinned formal and local sources. The proposed scope also covers X01 real two-translate blocks. Integrated admission is pending. |
+| P18a, P18b | The proposed selector and transfer fragment binds conservation, survivor energy and calibration to independently regenerated exact cases. Source and arithmetic review and selected-range capacity evidence remain open. |
 | P19a–P19c | The centered-moment, jet and grouped Hermite fragment records six contract families, 113 independently regenerated cases, eight controls, two recipes and 11 exact function signatures. Local Rust tests, both Python oracle modes and external typed probes passed. Review the selected contracts and rerun them as part of the approved integrated candidate. |
 | P20a | The elimination fragment proposes five contracts for bounded determinants, square nonsingularity, independent rank certificates and the fixed-width integer representation. Both Python modes regenerated 1,979 paired cases. Pinned compiler comparison matched 116 API entries, and the standalone Rust probe checked 1,625 matrices and the full Hilbert-32 determinant in both build profiles. Review the selected contracts and measured resource envelope for integrated qualification. |
 | P20b | The exact-system fragment records the original-coordinate system contract family, 432 independent cases, two controls, one recipe and seven function signatures. Local Rust tests, both Python oracle modes and external typed probes passed. Review the selected contract and rerun it in the approved integrated candidate. |
-| P21a, P21b | Canonical singular response, Schur witness construction and exact inertia have preview implementations. Complete the source, algorithm and workspace review, exact registry membership, independent fixture evidence and integrated replay for each operation. |
-| P21c | The exact verified-PSD predecessor and scalar-shell classification, soundness checker and regular nested ledger are implemented. Depend on the verified P21a and P21b primitives and qualify the strict negative and zero-boundary cases separately. |
-| P22a | Centered parity moment-slice bases and charts, physical metrics, compression and metric adjoints are implemented. Review each finite source specialization and qualify dimension, shape and exact metric obligations. |
-| P22b | The bounded baseline `c8d7b4b40048f08f2f5e1a186fc942826f072ee4` implements generalized-pair checks and verified Sylvester separation. Independently review the exact metric, coordinate ordering and checked dense-coordinate capacity before admitting the full selected card. |
-| P22c | The finite Schur jet response and coefficient verifier, cubic specialization, and full core/complement leakage verifier are implemented. Review normalized versus ordinary derivatives and the separately paid leakage bounds. |
+| P21a–P21c | Three proposed scope fragments bind canonical response, Schur witnesses, exact inertia and the shell ledger to typed external probes and independent exact fixtures. The finite strict-negative and zero-boundary cases have distinct coverage. Integrated admission is pending. |
+| P22a–P22c | Three proposed scope fragments bind physical metrics and moment charts, verified Sylvester separation, Schur coefficient jets and whole-complement leakage to 61 exact cases. The native P22a declarations have a pinned replay. Independent specialization and resource review remain open. |
 | P23a | Stopping cover, strict high path and signed charge branch operations are in the preview. Complete exact fixture ownership, exhaustive witness checks, capacity review and approval of the selected Rust signatures and package. |
-| P23b | Grouped signed spectral responses and Abel sums have production code and tests. Complete source correspondence, exact oracle ownership and review of pole, cancellation and terminal-endpoint controls. |
+| P23b | The proposed signed spectral and Abel fragment adds 59 exact cases and covers poles, cancellation, strict gaps and terminal endpoints. The pinned Lean source replays under both trust settings. Integrated admission is pending. |
 | P23c | Finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression are in the preview. Complete the source audit and selected finite contract records, including the exact separation of kernel approximation, rank-one and corner terms. |
 | P24 | Freeze and independently review one complete candidate. Reconcile hosted job and archive identities, replay raw compiler and independent fixture evidence, check the extracted package on supported hosts, and record independent E6 dispositions and the owner's release decision. |
 
@@ -37,7 +34,7 @@ cannot deliver the same operation.
 | Card | Completion required |
 |---|---|
 | X01 | Implemented robust witnesses and real equal-diagonal blocks with independent shipped checks and an exact Lean source replay. Complete admission. |
-| X02 | Implemented general finite moment filtration, centered embedding and explicit cubic charts. Complete native source and admission review. |
+| X02 | The proposed finite fragment covers moment filtration, centered embedding and cubic charts with 136 exact cases. The native source audit leaves normalized predecessor collapse and full native filtration correspondence open. |
 | X03 | Scaled ordinary moment-jet coefficients and finite Riesz and seam ledgers have code and exact fixtures. Complete admission. |
 | X04 | Monic Laguerre, exact factorial moments and rational shifted monic norm factors have code, exact fixtures and a recipe. Complete admission. |
 | X05 | Implemented signed-precision Laurent operations and paired affine correction with exact fixtures and a recipe. Complete admission. |
@@ -54,17 +51,17 @@ cannot deliver the same operation.
 | X16 | The bounded implementation `1bbd471c888a934ca9e8d1d82dfbe021ad24baad` supplies finite Möbius divisor defects and squarefree omission checks, with an independent fixture generator. Qualify its exact selected contract, API, cases, controls and recipe. |
 | X17 | Periodic fractional-part arithmetic with exact Abel-tail certificates has code, exact fixtures and a recipe. Complete admission. |
 | X18 | The finite rank-one, alias, diagonal and compensated corner decomposition has code, exact fixtures and a recipe. Complete admission. |
-| X19 | Canonical signed atoms and Jordan tables with weighted variation have code, exact fixtures and a recipe. Complete admission. |
+| X19 | The proposed signed-atom fragment maps 72 exact cases to canonical Jordan tables, weighted variation and endpoint handling. Integrated admission is pending. |
 | X20 | Implemented guarded exact moments, selected-part Young, disk and same-horizon comparison, and bipolar survivor budgets. The S02 operator specialization has its own composition. |
 
 | Card | Completion required |
 |---|---|
 | S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
-| S02 | Implemented actual metric exchange, whole-operator concentration, and complete matched old/late ledgers. Complete native source and admission review. |
+| S02 | The proposed signed-window fragment binds metric exchange, whole-operator bounds and matched windows to 33 exact cases. Seven native declarations have a pinned Lean replay. Independent specialization and admission remain open. |
 | S03 | Implemented exact rational cells, tents, integrals and periodic Bernoulli algebra. The whole weighted Gram uses a sufficient Bernstein certificate for its weight. Complete admission. |
 | S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
 | S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
-| S06 | Implemented one-level certification, the whole opposite floor, checked parity transport and the sharp shifted Gram radius. Complete admission. |
+| S06 | The proposed spectral source fragment adds exact cases for one-level certification, the opposite floor, centered parity transport and the sharp Gram radius. Integrated admission is pending. |
 | S07 | Implemented real higher-pole coefficients and supplied rational-coordinate isolation with checked cap and margins. Complete admission. |
 | S08 | Implemented complete real Krylov spans with explicit starts and exact Gram and closure checks. Complete admission. |
 | S09 | Implemented the complete supplied population, fingerprint and removal ledger with the bipolar shared budget and exact fixtures. Complete admission. |
@@ -76,10 +73,21 @@ cannot deliver the same operation.
 | S10 | Validated analytic adapter kernels require the C22b numerical profile and the accepted S03, S07 and X04 contracts. |
 | S11 | Optional integer-lattice and modular normal forms require an accepted arithmetic and capacity profile. |
 | S12 | Optional multivariate and residue-ring operations build on verified S11 units and valuation. |
-| S13 | Optional interlacing determinants and bounded sphere/count constructions build on exact elimination and X14. |
-| G22 | C22a exact complex, C22b validated interval, and C22c native analytic-source companions each require separate scope, dependency, proof, resource and licensing review. Complex S07c and S08c require C22a alongside their accepted real finite contracts. |
+| S13 | The opt-in finite-combinatorics companion implements the interlacing determinant, checked sphere counts, independent table verification and lexicographic enumeration. Separate profile admission is pending. |
+| G22 | The opt-in exact-complex companion implements bounded Gaussian rationals and Hermitian realification. The validated-real companion implements exact rational box solves with uniform weighted error bounds. Complex S07c/S08c, the broader validated-analysis scope and C22c authenticated native adapters remain open. |
 
 ## Evidence required for admission
+
+Recovery checkpoint [`a76809a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a76809a7fb892ea11ec065aaf7d66a7c2f195de8),
+tree `4974fbab0d2e4630d3401bf4ad6f13231347999c`, passed all four jobs in
+[preview run 46992435554](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46992435554).
+The downloaded ZIP digests matched provider metadata. Linux, macOS and
+Windows agreed on 4,756 exact cases, 47 recipes in each Rust profile and
+staged Cargo archive SHA-256
+`3137c3d01d32c2c233f8fc5c0a3274ebb1f7c051b570641036e2dc81a2bcb3f1`.
+The pinned schema-42 compiler archive also replayed successfully. Those
+receipts apply to this checkpoint. The [production qualification workflow](../verification/epochs/README.md#hosted-production-qualification-v1)
+requires a complete proposal and an external exact-tree approval before use.
 
 The local P19 and P20b replay of the reference preview used Linux
 `x86_64-unknown-linux-gnu`, Rust `1.85.1` commit

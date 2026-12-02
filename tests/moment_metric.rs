@@ -18,6 +18,19 @@ fn integer(n: i128) -> Q {
 fn fraction(n: i128, d: i128) -> Q {
     Q::new(n, d).unwrap()
 }
+fn reference(identity: &str) -> Vec<Q> {
+    let rows = include_str!("fixtures/p22a_production.tsv");
+    rows.lines()
+        .find_map(|row| row.split_once('\t').filter(|(id, _)| *id == identity))
+        .unwrap()
+        .1
+        .split(',')
+        .map(|value| {
+            let (n, d) = value.split_once('/').unwrap_or((value, "1"));
+            fraction(n.parse().unwrap(), d.parse().unwrap())
+        })
+        .collect()
+}
 fn add(a: Q, b: Q) -> Q {
     a.checked_add(b).unwrap()
 }
@@ -85,6 +98,13 @@ fn sparse_basis_matches_direct_constraints_and_independent_rank() {
     for k in 0..=20 {
         for parity in [Parity::Even, Parity::Odd] {
             let dimension = basis_dimension(k, parity).unwrap();
+            let label = if parity == Parity::Even {
+                "EVEN"
+            } else {
+                "ODD"
+            };
+            let identity = format!("REF-P22A-KERNEL-{label}-{k:02}");
+            assert_eq!(reference(&identity), [integer(dimension as i128)]);
             let reduced = if parity == Parity::Even { k + 1 } else { k };
             assert_eq!(dimension, reduced - rank_of_reduced_constraints(k, parity));
             let mut rows = vec![[Q::ZERO; 4]; dimension];
@@ -112,6 +132,7 @@ fn sparse_basis_matches_direct_constraints_and_independent_rank() {
                     assert_eq!(column[k + node], if i == j { Q::ONE } else { Q::ZERO });
                 }
             }
+            println!("RUST_REFERENCE_CASE {identity}: PASS");
         }
     }
     assert_eq!(centered_len(usize::MAX), Err(WideError::Overflow));
@@ -148,6 +169,10 @@ fn actual_k5_paper_frame_and_gram_polynomials_are_reproduced() {
     );
     assert_eq!(v[5..], [0, 42, -48, 27, -8, 1].map(integer));
     apply_parity_shift(&v, &mut t).unwrap();
+    assert_eq!(
+        reference("REF-P22A-K5-PARITY"),
+        [e, v, t].into_iter().flatten().collect::<Vec<_>>()
+    );
     let mut recovered = [Q::ZERO; 11];
     invert_parity_shift(&t, &mut recovered).unwrap();
     assert_eq!(recovered, v);
@@ -167,6 +192,7 @@ fn actual_k5_paper_frame_and_gram_polynomials_are_reproduced() {
     for (i, (&a, &b)) in charted_odd.iter().zip(&charted_even).enumerate() {
         assert_eq!(mul(a, integer(i as i128 - 5)), b);
     }
+    println!("RUST_REFERENCE_CASE REF-P22A-K5-PARITY: PASS");
 
     // In the paper's order (t, e), t is five times the canonical free-node-5
     // even column. Five distinct beta values determine the quartic exactly.
@@ -175,13 +201,16 @@ fn actual_k5_paper_frame_and_gram_polynomials_are_reproduced() {
             .rev()
             .fold(Q::ZERO, |value, &term| add(mul(value, b), integer(term)))
     };
-    for beta in [
+    for (index, beta) in [
         fraction(1, 7),
         fraction(2, 3),
         Q::ONE,
         integer(2),
         integer(5),
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let mut canonical = [Q::ZERO; 4];
         physical_gram_into(even, beta, &mut canonical).unwrap();
         let [g22, c12, c21, c11] = canonical;
@@ -200,6 +229,8 @@ fn actual_k5_paper_frame_and_gram_polynomials_are_reproduced() {
             mul(fraction(33, 2450), polynomial(beta, &[640, 416, 195]))
         );
         let determinant = sub(mul(g11, g22), mul(g12, g12));
+        let identity = format!("REF-P22A-PAPER-GRAM-{index}");
+        assert_eq!(reference(&identity), [g11, g12, g22, determinant]);
         assert_eq!(
             determinant,
             mul(
@@ -208,6 +239,7 @@ fn actual_k5_paper_frame_and_gram_polynomials_are_reproduced() {
             )
         );
         assert!(determinant > Q::ZERO && g12 < Q::ZERO);
+        println!("RUST_REFERENCE_CASE {identity}: PASS");
     }
 }
 
@@ -217,6 +249,7 @@ fn chart_transport_is_an_inverse_and_preserves_exact_moment_formulas() {
     let beta = fraction(2, 3);
     let mut charted = [Q::ZERO; 7];
     apply_seed_chart(&input, beta, &mut charted).unwrap();
+    assert_eq!(reference("REF-P22A-CENTERED-CHART"), charted);
     for order in 0..=7 {
         assert_eq!(
             direct_moment(&charted, order),
@@ -241,10 +274,11 @@ fn chart_transport_is_an_inverse_and_preserves_exact_moment_formulas() {
     assert_eq!(uncharted, input);
     let (lo, hi) = chart_norm_bounds(3, beta, dot(&input, &input)).unwrap();
     assert!(lo <= dot(&charted, &charted) && dot(&charted, &charted) <= hi);
-    assert_eq!(seed_to_physical_tolerance(beta, Q::ONE), Ok(fraction(9, 4)));
+    let tolerances = reference("REF-P22A-PHYSICAL-TOLERANCE");
+    assert_eq!(seed_to_physical_tolerance(beta, Q::ONE), Ok(tolerances[0]));
     assert_eq!(
         physical_to_seed_tolerance(3, beta, Q::ONE),
-        Ok(fraction(841, 9))
+        Ok(tolerances[1])
     );
     assert_eq!(
         seed_to_physical_tolerance(beta, integer(-1)),
@@ -258,6 +292,8 @@ fn chart_transport_is_an_inverse_and_preserves_exact_moment_formulas() {
         check_parity_sequence(small_even, small_odd),
         Err(WideError::InvalidDomain)
     );
+    println!("RUST_REFERENCE_CASE REF-P22A-CENTERED-CHART: PASS");
+    println!("RUST_REFERENCE_CASE REF-P22A-PHYSICAL-TOLERANCE: PASS");
 }
 
 #[test]
@@ -372,8 +408,8 @@ fn rectangular_metric_adjoint_satisfies_the_original_pairing() {
         &mut [Q::ZERO; 2],
     )
     .unwrap();
-    let expected = [4, 11, 17, 7, -2, -4].map(|n| fraction(n, 5));
-    assert_eq!(adjoint, expected);
+    let expected = reference("REF-P22A-RECTANGULAR-ADJOINT");
+    assert_eq!(adjoint.as_slice(), expected);
     let x = [integer(-2), Q::ONE];
     let y = [Q::ONE, integer(3), integer(-1)];
     let mapped: Vec<_> = map.chunks_exact(2).map(|row| dot(row, &x)).collect();
@@ -418,6 +454,7 @@ fn rectangular_metric_adjoint_satisfies_the_original_pairing() {
         dependent_buffers.metric(Matrix::new(2, 2, &dependent).unwrap()),
         Err(MetricError::NotPositiveDefinite)
     ));
+    println!("RUST_REFERENCE_CASE REF-P22A-RECTANGULAR-ADJOINT: PASS");
 }
 
 #[test]

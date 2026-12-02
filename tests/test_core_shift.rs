@@ -226,6 +226,8 @@ fn projection_independence_zero_bounds_and_empty_axes() {
 fn all_accepted_two_by_two_cases_pass_independent_ambient_principal_minors() {
     let axis = [1, 0].map(integer);
     let mut work = Work::new(2, 1);
+    let mut cases = 0;
+    let mut accepted = 0;
     for a in -12..=4 {
         for b in -4..=4 {
             for c in -4..=4 {
@@ -238,7 +240,9 @@ fn all_accepted_two_by_two_cases_pass_independent_ambient_principal_minors() {
                 .unwrap();
                 let verified = matches!(status, CoreShiftVerdict::Verified(_));
                 assert_eq!(verified, expected, "{a} {b} {c}");
+                cases += 1;
                 if verified {
+                    accepted += 1;
                     assert!(
                         a + 12 >= 0 && c + 12 >= 0 && (a + 12) * (c + 12) - b * b >= 0,
                         "{a} {b} {c}"
@@ -247,6 +251,11 @@ fn all_accepted_two_by_two_cases_pass_independent_ambient_principal_minors() {
             }
         }
     }
+    assert_eq!(
+        format!("REF-P22C-CORE-SHIFT-GRID\t{cases},{accepted}\n"),
+        include_str!("fixtures/p22c_production.tsv")
+    );
+    println!("RUST_REFERENCE_CASE REF-P22C-CORE-SHIFT-GRID: PASS");
 }
 
 #[test]
