@@ -8,9 +8,71 @@ import json
 import os
 from pathlib import Path
 import sys
+from time import sleep
 
 import check_graph as g
 import qualification_support as qualification
+
+
+PRIMARY_NEEDS = {"test", "reference-and-portability", "traceability"}
+PENDING = {"queued", "in_progress", "waiting", "pending", "requested"}
+STATUS_RETRY_DELAYS = (3, 6, 12, 24, 30)
+
+
+def primary_jobs(ctx, needs):
+    run, attempt = ctx["run_id"], ctx["run_attempt"]
+    path = f"/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100"
+    prerequisites_passed = set(needs) == PRIMARY_NEEDS and all(
+        job["result"] == "success" for job in needs.values()
+    )
+    skipped = {qualification.REPORT_JOB, qualification.FINAL_JOB, *qualification.DOWNSTREAM, "consumer"}
+    identity = None
+    for delay in (*STATUS_RETRY_DELAYS, None):
+        inventory = g.parse(qualification.api_request(path), "provider jobs")
+        qualification.require(type(inventory["total_count"]) is int and isinstance(inventory["jobs"], list)
+                              and inventory["total_count"] == len(inventory["jobs"]), "incomplete job inventory")
+        jobs = []
+        observations = {}
+        for job in inventory["jobs"]:
+            name = job["name"]
+            if name in skipped:
+                continue
+            qualification.verify_job_identity(ctx, job)
+            jobs.append({k: job[k] for k in ("id", "name", "status", "conclusion", "head_sha",
+                                             "html_url", "run_id", "run_attempt")})
+            observations[name] = qualification.job_observation(job)
+        qualification.require(len({job["id"] for job in jobs}) == len(jobs), "duplicate primary job id")
+        diff = qualification.name_differences([job["name"] for job in jobs], qualification.PRIMARY)
+        if any(diff.values()):
+            print("PRIMARY_JOB_INVENTORY_BLOCKED:", json.dumps({
+                **diff, "collapsed_matrices": {"test": qualification.COLLAPSED_MATRICES["test"]}
+                if "test" in diff["unexpected"] else {},
+            }, sort_keys=True))
+            return jobs, ["PRIMARY_JOB_INVENTORY_MISMATCH"]
+
+        observed = {job["name"]: (job["id"], job["head_sha"], job["html_url"]) for job in jobs}
+        if identity is not None and observed != identity:
+            print("PRIMARY_JOB_IDENTITY_CHANGED:", sorted(name for name in observed if observed[name] != identity[name]))
+            return jobs, ["PRIMARY_JOB_IDENTITY_CHANGED"]
+        identity = observed
+        blocked = [job for job in jobs if (job["status"], job["conclusion"]) != ("completed", "success")]
+        only_pending = bool(blocked) and all(job["status"] in PENDING and job["conclusion"] is None
+                                             for job in blocked)
+        if not (prerequisites_passed and only_pending and delay is not None):
+            break
+        print("PRIMARY_JOB_STATUS_RETRY:", sorted(job["name"] for job in blocked),
+              f"after {delay} seconds", flush=True)
+        sleep(delay)
+
+    problems = []
+    if not prerequisites_passed:
+        problems.append("PRIMARY_PREREQUISITE_NOT_SUCCESSFUL")
+    if blocked:
+        problems.append("PRIMARY_JOB_STATUS_TIMEOUT" if prerequisites_passed and only_pending
+                        else "PRIMARY_JOB_NOT_SUCCESSFUL")
+        for job in blocked:
+            print("PRIMARY_JOB_BLOCKED:", json.dumps(observations[job["name"]], sort_keys=True))
+    return jobs, problems
 
 
 def main():
@@ -37,31 +99,8 @@ def main():
     jobs = []
     try:
         qualification.verify_provider_run(ctx)
-        path = f"/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
-        inventory = g.parse(qualification.api_request(path), "provider jobs")
-        qualification.require(type(inventory["total_count"]) is int and isinstance(inventory["jobs"], list)
-                              and inventory["total_count"] == len(inventory["jobs"]), "incomplete job inventory")
-        # Keep the primary evidence bundle independent of downstream jobs.
-        # They may already be visible as queued/waiting jobs in the Actions API.
-        for job in inventory["jobs"]:
-            name = job["name"]
-            if name in {qualification.REPORT_JOB, qualification.FINAL_JOB, *qualification.DOWNSTREAM, "consumer"}:
-                continue
-            if name not in qualification.PRIMARY and name != "test":
-                raise ValueError("unexpected job in primary report")
-            qualification.verify_job_identity(ctx, job)
-            jobs.append({k: job[k] for k in ("id","name","status","conclusion","head_sha","html_url","run_id","run_attempt")})
-            observed = qualification.job_observation(job)
-            if observed["classification"] != "SUCCESS":
-                print("PRIMARY_JOB_BLOCKED:", json.dumps(observed, sort_keys=True))
-        qualification.require(len({job["id"] for job in jobs}) == len(jobs), "duplicate primary job id")
-        diff = qualification.name_differences([job["name"] for job in jobs], qualification.PRIMARY)
-        if any(diff.values()):
-            problems.append("PRIMARY_JOB_INVENTORY_MISMATCH")
-            print("PRIMARY_JOB_INVENTORY_BLOCKED:", json.dumps({
-                **diff, "collapsed_matrices": {"test": qualification.COLLAPSED_MATRICES["test"]}
-                if "test" in diff["unexpected"] else {},
-            }, sort_keys=True))
+        jobs, provider_problems = primary_jobs(ctx, need_results)
+        problems.extend(provider_problems)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         # Never print authentication headers or exception bodies containing credentials.
         problems.append("JOB_INVENTORY_UNAVAILABLE")

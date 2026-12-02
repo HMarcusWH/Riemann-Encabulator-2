@@ -1,10 +1,12 @@
 """Synthetic negative controls for exact-run transport and downstream joining."""
+from contextlib import contextmanager
 import copy
 import io
 import stat
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 import zipfile
 
 import final_qualification as final
@@ -13,6 +15,101 @@ import check_graph as g
 import qualification_support as q
 import reconcile_evidence as replay
 import review_bundle as bundle
+
+
+class ArchiveTransportControls(unittest.TestCase):
+    api_url = f"https://api.github.com/repos/{g.EVIDENCE_REPO}/actions/artifacts/42/zip"
+    signed_url = "https://archive.example.invalid/file.zip?signature=first-fixture"
+    fresh_url = "https://archive.example.invalid/file.zip?signature=second-fixture"
+    raw = b"archive contents"
+
+    def setUp(self):
+        patcher = patch.dict(q.os.environ, {"GITHUB_REPOSITORY": g.EVIDENCE_REPO,
+                                          "REKG_READ_TOKEN": "fixture-token"}, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.row = {"id": 42, "digest": "sha256:" + q.sha256(self.raw)}
+
+    @staticmethod
+    def http_error(url, status, location=None):
+        headers = {} if location is None else {"Location": location}
+        return HTTPError(url, status, "fixture", headers, io.BytesIO())
+
+    @contextmanager
+    def transport(self, responses):
+        with patch.object(q, "build_opener") as factory, patch.object(q, "sleep") as pause:
+            request = factory.return_value.open
+            request.side_effect = responses
+            yield request, pause
+
+    def test_signed_download_retry_gets_fresh_redirect_without_credentials(self):
+        with self.transport([
+            self.http_error(self.api_url, 302, self.signed_url), self.http_error(self.signed_url, 503),
+            self.http_error(self.api_url, 302, self.fresh_url), io.BytesIO(self.raw),
+        ]) as (request, pause):
+            self.assertEqual(q.download(self.row), self.raw)
+            sent = [call.args[0] for call in request.call_args_list]
+            self.assertEqual([r.full_url for r in sent], [self.api_url, self.signed_url, self.api_url, self.fresh_url])
+            self.assertEqual([r.get_header("Authorization") for r in sent],
+                             ["Bearer fixture-token", None, "Bearer fixture-token", None])
+            pause.assert_called_once_with(1)
+
+    def test_archive_transport_retries_network_errors_and_transient_api_status(self):
+        with self.transport([
+            URLError("fixture timeout"), self.http_error(self.api_url, 429),
+            self.http_error(self.api_url, 302, self.signed_url), io.BytesIO(self.raw),
+        ]) as (request, pause):
+            self.assertEqual(q.download(self.row), self.raw)
+            self.assertEqual([c.args[0].full_url for c in request.call_args_list], [self.api_url] * 3 + [self.signed_url])
+            self.assertEqual([c.args for c in pause.call_args_list], [(1,), (2,)])
+
+    def test_persistent_archive_error_has_bounded_safe_diagnostic(self):
+        responses = []
+        for _ in range(q.ARCHIVE_ATTEMPTS):
+            responses.extend([self.http_error(self.api_url, 302, self.signed_url),
+                              self.http_error(self.signed_url, 408)])
+        with self.transport(responses) as (request, pause):
+            with self.assertRaisesRegex(ValueError, "artifact 42 .*3 attempt.*Signed artifact download HTTP 408") as err:
+                q.download(self.row)
+            self.assertNotIn("fixture-token", str(err.exception))
+            self.assertNotIn(self.signed_url, str(err.exception))
+            self.assertEqual(request.call_count, 2 * q.ARCHIVE_ATTEMPTS)
+            self.assertEqual(pause.call_count, q.ARCHIVE_ATTEMPTS - 1)
+
+    def test_archive_rejects_nontransient_http_errors_and_secondary_redirects(self):
+        for status in (403, 404, 307):
+            with self.subTest(status=status), self.transport([
+                self.http_error(self.api_url, 302, self.signed_url),
+                self.http_error(self.signed_url, status, self.fresh_url),
+            ]) as (request, pause):
+                with self.assertRaisesRegex(ValueError, f"Signed artifact download HTTP {status}"):
+                    q.download(self.row)
+                self.assertEqual(request.call_count, 2)
+                pause.assert_not_called()
+
+    def test_archive_rejects_unsafe_redirect_without_making_signed_request(self):
+        unsafe_url = "https://archive.example.invalid/\tfile.zip?signature=unsafe-fixture"
+        with self.transport([self.http_error(self.api_url, 302, unsafe_url)]) as (request, pause):
+            with self.assertRaisesRegex(ValueError, "unsafe signed archive URL") as err:
+                q.download(self.row)
+            self.assertNotIn("unsafe-fixture", str(err.exception))
+            self.assertEqual(request.call_count, 1)
+            pause.assert_not_called()
+
+    def test_artifact_digest_and_archive_format_errors_are_terminal(self):
+        for invalid_digest in (False, True):
+            row = {**self.row, "digest": "sha256:" + "a" * 64} if invalid_digest else self.row
+            with self.subTest(invalid_digest=invalid_digest), self.transport([
+                self.http_error(self.api_url, 302, self.signed_url), io.BytesIO(self.raw),
+            ]) as (request, pause):
+                if invalid_digest:
+                    with self.assertRaisesRegex(ValueError, "provider ZIP digest mismatch: artifact 42"):
+                        q.read_single(row, "archive.json")
+                else:
+                    with self.assertRaises(zipfile.BadZipFile):
+                        q.read_single(row, "archive.json")
+                self.assertEqual(request.call_count, 2)
+                pause.assert_not_called()
 
 
 class RunControls(unittest.TestCase):
