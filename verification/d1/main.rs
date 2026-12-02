@@ -123,30 +123,36 @@ impl<'a> Fixture<'a> {
         let Some(value) = determinant else {
             return Ok(("-".into(), 0, 0, 0));
         };
-        let mut scale = Int::one();
-        for row_scale in &self.scales {
-            scale = scale
-                .mul(row_scale)
-                .map_err(|error| format!("determinant scale: {error:?}"))?;
-        }
-        let scale_bits = scale.bits();
-        let divisor = value
-            .gcd(&scale)
-            .map_err(|error| format!("determinant gcd: {error:?}"))?;
-        let numerator = value
-            .div_exact(&divisor)
-            .map_err(|error| format!("determinant numerator: {error:?}"))?;
-        let denominator = scale
-            .div_exact(&divisor)
-            .map_err(|error| format!("determinant denominator: {error:?}"))?;
-        let width = numerator.bits().max(denominator.bits());
+        #[cfg(not(d1_compact))]
+        let (scale_bits, numerator, denominator) = {
+            let mut scale = Int::one();
+            for row_scale in &self.scales {
+                scale = scale
+                    .mul(row_scale)
+                    .map_err(|error| format!("determinant scale: {error:?}"))?;
+            }
+            let divisor = value
+                .gcd(&scale)
+                .map_err(|error| format!("determinant gcd: {error:?}"))?;
+            let numerator = value
+                .div_exact(&divisor)
+                .map_err(|error| format!("determinant numerator: {error:?}"))?;
+            let denominator = scale
+                .div_exact(&divisor)
+                .map_err(|error| format!("determinant denominator: {error:?}"))?;
+            (scale.bits(), numerator, denominator)
+        };
+        #[cfg(d1_compact)]
+        let scale_bits = 0; // No raw scale product in this run.
         let (folded, folded_peak) = determinant::recover(value, &self.scales)
             .map_err(|error| format!("determinant recovery: {error:?}"))?;
+        #[cfg(not(d1_compact))]
         if folded.numerator != numerator || folded.denominator != denominator {
             return Err("row-by-row cancellation changed determinant".into());
         }
+        let width = folded.numerator.bits().max(folded.denominator.bits());
         Ok((
-            fraction_text(&numerator, &denominator),
+            fraction_text(&folded.numerator, &folded.denominator),
             scale_bits,
             width,
             folded_peak,
@@ -380,6 +386,9 @@ fn main() -> Result<(), String> {
         [mode] if mode == "--certificates" => run_certificates(),
         [mode] if mode == "--i128" => run_i128(false),
         [mode] if mode == "--i128-certificates" => run_i128(true),
+        [mode, ..] if cfg!(d1_compact) && matches!(mode.as_str(), "--timing" | "--timing-dry-run") => {
+            Err("timing requires the default 4096-bit build".into())
+        }
         [mode] if mode == "--timing-dry-run" => timing::run(0, 1, false),
         [mode, warmups, trials] if mode == "--timing" => {
             timing::run(size(warmups, 32)?, size(trials, 32)?, true)

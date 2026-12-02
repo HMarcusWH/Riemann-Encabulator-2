@@ -35,6 +35,7 @@ proofs and controls for [P16b.2 arithmetic](adr/p16b2-arithmetic-contract.md),
 [P20a rank and determinant](adr/p20a-contract.md).
 
 The [1.x build plan](BUILD_PLAN.md) and [1.x qualification workflow](COMPLETE_QUALIFICATION.md)
-describe the historical implementation and evidence. The first legacy replay
-on the new GitHub repository needs P16a.2's hosted receipt migration, which
-will bind new receipts to the successor provider identity.
+describe the historical implementation and evidence. The successor repository
+has replayed the inherited scope with an exact hosted receipt at `e8da6fb`.
+Independent release review remains open.
+[Inherited scope qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46945396819)

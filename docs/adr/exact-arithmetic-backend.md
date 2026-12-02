@@ -127,8 +127,11 @@ kernel. All six exact shifted-factor fixtures matched the reference. Direct
 integer norm evaluation exceeded signed `i128` product capacity in the three
 H13 cases. Checking the integer clearing equations and transporting the strict
 comparison through the positive scale gave the same verdict within `i128`.
-This is the smaller candidate for a verdict on these inputs. A contract that
-returns the larger scaled norm has a separate output-capacity requirement.
+The residual timing comparison measured about 18 µs with checked `i128`
+against 378–392 µs with fixed 4,096-bit limbs across the three shifts. It
+measured the same exact residual operation on prepared inputs. The complete
+certificate has a separate verifier, and returning the larger scaled norm
+has its own output-capacity requirement. [Matched residual timing](d1-scalar-timing.md)
 
 Determinant recovery can cancel each positive row scale against the current
 numerator before multiplying it into the denominator. Each step maintains a
@@ -157,3 +160,16 @@ layouts on five larger fixtures. The small metric pencil favored fraction-free
 elimination by median time, with overlapping sample ranges. The experiment
 recorded matrix-cell storage and verifier times. Total solver and fallback
 memory, reusable preparation cost and embedded timing remain open.
+
+The bounded 2,048-bit trial compiled with both limb widths. It reproduced all
+53 systems across the three layouts, all 45 Dixon solves and all six
+shifted-factor certificates in both Rust profiles. The trial uses only the
+row-by-row recovery path in Rust. Python independently accounts for the raw
+scale-product width. On the tested host, each fixed integer slot took 272
+bytes with this budget and 528 bytes with the 4,096-bit budget. The observed
+capacity covers this portfolio and its rejection controls.
+
+```sh
+python3 -B verification/run_d1.py --integer-bits 2048
+python3 -B verification/run_d1.py --integer-bits 2048 --u32-limbs
+```

@@ -15,7 +15,10 @@ pub type Word = u32;
 type Wide = u64;
 
 pub const WORD_BITS: usize = Word::BITS as usize;
+#[cfg(not(d1_compact))]
 pub const MAX_BITS: usize = 4096;
+#[cfg(d1_compact)]
+pub const MAX_BITS: usize = 2048;
 pub const MAX_WORDS: usize = MAX_BITS / WORD_BITS;
 #[cfg(not(d1_u32_limbs))]
 const DECIMAL_DIGITS: usize = 19;

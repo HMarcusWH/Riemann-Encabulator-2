@@ -6,6 +6,7 @@ from fractions import Fraction
 import hashlib
 import io
 import json
+from math import prod
 from pathlib import Path
 import subprocess
 import sys
@@ -151,7 +152,21 @@ def report_rows(raw, certificates, systems, preview, protocol):
 
     h32 = preview["hilbert_32_system"]["widths"]
     observed = bareiss["hilbert-32-determinant"]["fixed"]
-    require(observed["determinant_scale"] == h32["determinant_scale_product"], "H32 scaling width")
+    compact = protocol["arithmetic_capacity_bits"] == 2048
+    if compact:
+        raw_scale_widths = {
+            row["id"]: prod(map(int, row["row_scales"].split(","))).bit_length()
+            if row["determinant"] != "-" else 0
+            for row in systems
+        }
+        require(raw_scale_widths["hilbert-32-determinant"] == h32["determinant_scale_product"],
+                "H32 Python scale product width")
+        for layouts in bareiss.values():
+            for measured in layouts.values():
+                require(measured["determinant_scale"] == 0, "compact Rust computed a raw scale product")
+                measured["determinant_scale"] = None
+    else:
+        require(observed["determinant_scale"] == h32["determinant_scale_product"], "H32 scaling width")
     require(observed["reduced_determinant"] == h32["determinant_denominator"], "H32 determinant output width")
     require(observed["determinant_folded_peak"] == observed["reduced_determinant"], "H32 rowwise cancellation peak")
     solve = bareiss["hilbert-32-solve"]["fixed"]
@@ -161,10 +176,13 @@ def report_rows(raw, certificates, systems, preview, protocol):
     require(dixon["hilbert-32-solve"]["output"] == solve["reduced_solution"], "H32 modular output width")
 
     expected_certificates = {f"certificate-{row['id']}": row for row in certificates}
-    return dict(
+    report = dict(
         int_bytes=int_bytes, descriptor_bytes=descriptor_bytes, scalar=scalar, bareiss=bareiss,
         dixon=dixon, expected_certificates=expected_certificates,
     )
+    if compact:
+        report["oracle_raw_determinant_scale_bits"] = raw_scale_widths
+    return report
 
 
 def check_certificate_report(raw, report):
@@ -265,7 +283,11 @@ def replay(protocol, system_stream, certificate_stream, systems, certificates, p
     rustc = ("rustc", f"+{protocol['rust']}")
     compiler = command(*rustc, "-vV", capture_output=True, text=True)
     require(f"release: {protocol['rust']}\n" in compiler, "unexpected Rust toolchain")
-    backend = ("--cfg", "d1_u32_limbs") if protocol["limb_bits"] == 32 else ()
+    backend = []
+    if protocol["limb_bits"] == 32:
+        backend.extend(("--cfg", "d1_u32_limbs"))
+    if protocol["arithmetic_capacity_bits"] == 2048:
+        backend.extend(("--cfg", "d1_compact"))
     common = (*rustc, "--edition=2021", "-D", "warnings", *backend, str(DRIVER))
     require(protocol["correctness_profiles"] == ["debug", "release"], "need both Rust correctness profiles")
     with tempfile.TemporaryDirectory(prefix="encabulator-d1-") as temp_dir:
@@ -290,10 +312,31 @@ def replay(protocol, system_stream, certificate_stream, systems, certificates, p
     return compiler.splitlines(), reports[0]
 
 
+def check_compact_report(compact, reference):
+    oracle_key = "oracle_raw_determinant_scale_bits"
+    require(compact.keys() == reference.keys() | {oracle_key}, "compact report fields differ")
+    require(compact["int_bytes"] < reference["int_bytes"], "fixed integer storage did not shrink")
+    for field in reference.keys() - {"int_bytes", "bareiss"}:
+        require(compact[field] == reference[field], f"compact arithmetic changed {field}")
+    require(compact["bareiss"].keys() == reference["bareiss"].keys(), "compact system inventory changed")
+    for name, layouts in reference["bareiss"].items():
+        for layout, baseline in layouts.items():
+            require(baseline["determinant_scale"] == compact[oracle_key][name],
+                    f"default Rust raw scale differs from Python oracle on {name}")
+            expected = {**baseline, "determinant_scale": None}
+            actual = compact["bareiss"][name][layout]
+            if layout == "fixed":
+                cells = baseline["reserved_cell_bytes"] // reference["int_bytes"]
+                expected["reserved_cell_bytes"] = cells * compact["int_bytes"]
+            require(actual == expected, f"compact observed widths or storage differ on {name}/{layout}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path, help="write the deterministic comparison report")
     parser.add_argument("--u32-limbs", action="store_true", help="use the experimental 32-bit limb backend")
+    parser.add_argument("--integer-bits", type=int, choices=(2048, 4096), default=4096,
+                        help="bound Rust candidate integers to this many magnitude bits")
     args = parser.parse_args()
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     if args.u32_limbs:
@@ -303,7 +346,15 @@ def main():
     system_stream, systems = fixture_stream(protocol, "systems", ())
     certificate_stream, certificates = fixture_stream(protocol, "certificates", ("--certificates",))
     preview = json.loads(command(sys.executable, "-B", str(VERIFICATION / "d1_preview.py"), capture_output=True))
-    compiler, report = replay(protocol, system_stream, certificate_stream, systems, certificates, preview)
+    fixtures = (system_stream, certificate_stream, systems, certificates, preview)
+    compiler, report = replay(protocol, *fixtures)
+    if args.integer_bits == 2048:
+        protocol = {**protocol, "arithmetic_capacity_bits": 2048}
+        compact_compiler, compact = replay(protocol, *fixtures)
+        require(compact_compiler == compiler, "compact replay changed compiler")
+        check_compact_report(compact, report)
+        report = compact
+        print("2,048-bit replay matched the default exact results and shared-operation widths.")
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps({"protocol": protocol, "compiler": compiler, **report}, indent=2, sort_keys=True) + "\n", encoding="utf-8")

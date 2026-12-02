@@ -52,7 +52,8 @@ The protocol addresses the selected solve workloads and host profile. Determinan
 
 The receipt uses Rust 1.85.1 with 64-bit limbs on a single logical CPU of an
 AMD EPYC 9V74 Linux host. The source hash manifest binds the exact measured
-implementation, based on the D1 capacity branch. Each entry is the median
+implementation. The measured files match commit `e104ddc`, which records
+this source snapshot and the receipt. Each entry is the median
 checked solve time in microseconds.
 [Raw trial receipt](../../verification/d1/receipts/solver-linux-x86_64.json)
 

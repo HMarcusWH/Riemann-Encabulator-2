@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "purpose": "Matched H13 exact squared residual",
+  "order": 13,
+  "factor_columns": 0,
+  "fixture_sha256": "7edf74bbde12a7649cacadf4a04c3148c0fa046608a6909730b1ec238a190060",
+  "rust": "1.85.1",
+  "target": "x86_64-unknown-linux-gnu",
+  "opt_level": 3,
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "worker_cpu": "single lowest allowed logical CPU",
+  "i128_bits": 128,
+  "limb_bits": 64,
+  "limb_capacity_bits": 4096,
+  "lanes": ["checked-i128", "fixed-limbs"],
+  "warmup_trials": 4,
+  "measured_trials": 12,
+  "rotation": "alternate the first lane across warmup and measured trials",
+  "workloads": [
+    {"id": "h13-residual-shift-1", "shift_denominator": 1, "iterations_per_trial": 16},
+    {"id": "h13-residual-shift-1-2", "shift_denominator": 2, "iterations_per_trial": 16},
+    {"id": "h13-residual-shift-1-13", "shift_denominator": 13, "iterations_per_trial": 16}
+  ],
+  "acceptance": {
+    "owner_rule": "If the more complex arithmetic does the job and no cheaper alternative (for the same operation) is available, implement it and log it as heavy.",
+    "qualifying_result": "Each repetition must exactly match the independently computed canonical squared residual and its expected retained width on the same row-major H13 trial.",
+    "scope": "Time the exact reduced value of the residual only. Set up equivalent typed inputs and check the canonical output outside the timed interval. Retain observed widths and sizes as instrumented observations.",
+    "choice": "Prefer the simpler, cheaper qualifying path for this supported operation. Where the operation needs a heavier route and no cheaper qualifying path exists, log the required heavy work."
+  }
+}

@@ -1,0 +1,484 @@
+{
+  "cases": {
+    "h13-residual-shift-1": {
+      "fixture": {
+        "expected_squared_residual": "328609057767561326101/27565160480217360000",
+        "id": "h13-residual-shift-1",
+        "iterations_per_trial": 16,
+        "retained_bits": 69,
+        "shift_denominator": 1
+      },
+      "lanes": {
+        "checked-i128": {
+          "instrumentation": {
+            "rational_slot_bytes": 32,
+            "retained_bits": 69,
+            "scratch_bits": 69
+          },
+          "residual_ns_per_iteration": {
+            "max": 21967.5,
+            "median": 17682.09375,
+            "min": 17366.9375
+          },
+          "samples": [
+            {
+              "iterations": 16,
+              "residual_ns": 278121
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282909
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 278120
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 283598
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 294275
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 351480
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 288336
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 283981
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 278321
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282918
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 277871
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282527
+            }
+          ]
+        },
+        "fixed-limbs": {
+          "instrumentation": {
+            "rational_slot_bytes": 1056,
+            "retained_bits": 69,
+            "scratch_bits": 69
+          },
+          "residual_ns_per_iteration": {
+            "max": 409789.4375,
+            "median": 384727.09375,
+            "min": 370066.4375
+          },
+          "samples": [
+            {
+              "iterations": 16,
+              "residual_ns": 6203438
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5921063
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6460138
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6197722
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5928933
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6556631
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6251607
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6101737
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6153356
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6143921
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6157911
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6119147
+            }
+          ]
+        }
+      }
+    },
+    "h13-residual-shift-1-13": {
+      "fixture": {
+        "expected_squared_residual": "1138984775449920048913/358347086242825680000",
+        "id": "h13-residual-shift-1-13",
+        "iterations_per_trial": 16,
+        "retained_bits": 70,
+        "shift_denominator": 13
+      },
+      "lanes": {
+        "checked-i128": {
+          "instrumentation": {
+            "rational_slot_bytes": 32,
+            "retained_bits": 70,
+            "scratch_bits": 70
+          },
+          "residual_ns_per_iteration": {
+            "max": 20944.0625,
+            "median": 17620.09375,
+            "min": 17452.625
+          },
+          "samples": [
+            {
+              "iterations": 16,
+              "residual_ns": 281896
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 335105
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 279373
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282568
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 279242
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 300474
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 279603
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282357
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 279373
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 281947
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 280174
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282138
+            }
+          ]
+        },
+        "fixed-limbs": {
+          "instrumentation": {
+            "rational_slot_bytes": 1056,
+            "retained_bits": 70,
+            "scratch_bits": 70
+          },
+          "residual_ns_per_iteration": {
+            "max": 405461.75,
+            "median": 391950.65625,
+            "min": 368378.3125
+          },
+          "samples": [
+            {
+              "iterations": 16,
+              "residual_ns": 6411539
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6403867
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6469733
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5994429
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6400722
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6275236
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6107349
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6081107
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5894053
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6487388
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6267185
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6059557
+            }
+          ]
+        }
+      }
+    },
+    "h13-residual-shift-1-2": {
+      "fixture": {
+        "expected_squared_residual": "9405076343585733577/2120396960016720000",
+        "id": "h13-residual-shift-1-2",
+        "iterations_per_trial": 16,
+        "retained_bits": 67,
+        "shift_denominator": 2
+      },
+      "lanes": {
+        "checked-i128": {
+          "instrumentation": {
+            "rational_slot_bytes": 32,
+            "retained_bits": 67,
+            "scratch_bits": 67
+          },
+          "residual_ns_per_iteration": {
+            "max": 18735.8125,
+            "median": 17496.1875,
+            "min": 17399.5625
+          },
+          "samples": [
+            {
+              "iterations": 16,
+              "residual_ns": 278583
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 282808
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 278393
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 281526
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 278571
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 299773
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 279092
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 284710
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 278703
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 280786
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 278472
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 283540
+            }
+          ]
+        },
+        "fixed-limbs": {
+          "instrumentation": {
+            "rational_slot_bytes": 1056,
+            "retained_bits": 67,
+            "scratch_bits": 67
+          },
+          "residual_ns_per_iteration": {
+            "max": 461309.875,
+            "median": 378047.875,
+            "min": 363022.0625
+          },
+          "samples": [
+            {
+              "iterations": 16,
+              "residual_ns": 6035179
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6147446
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6020009
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6163551
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5808873
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5808353
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6184292
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 7380958
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6057974
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6039558
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 6368485
+            },
+            {
+              "iterations": 16,
+              "residual_ns": 5977753
+            }
+          ]
+        }
+      }
+    }
+  },
+  "compiler": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "host": {
+    "cpu": 0,
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "implementation_sha256": "398ed577950ef5b33f4bf2c2ac8501b8125505ea4ae326c58551c4e8d2e37006",
+  "measured": true,
+  "protocol": {
+    "acceptance": {
+      "choice": "Prefer the simpler, cheaper qualifying path for this supported operation. Where the operation needs a heavier route and no cheaper qualifying path exists, log the required heavy work.",
+      "owner_rule": "If the more complex arithmetic does the job and no cheaper alternative (for the same operation) is available, implement it and log it as heavy.",
+      "qualifying_result": "Each repetition must exactly match the independently computed canonical squared residual and its expected retained width on the same row-major H13 trial.",
+      "scope": "Time the exact reduced value of the residual only. Set up equivalent typed inputs and check the canonical output outside the timed interval. Retain observed widths and sizes as instrumented observations."
+    },
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "factor_columns": 0,
+    "fixture_sha256": "7edf74bbde12a7649cacadf4a04c3148c0fa046608a6909730b1ec238a190060",
+    "i128_bits": 128,
+    "lanes": [
+      "checked-i128",
+      "fixed-limbs"
+    ],
+    "limb_bits": 64,
+    "limb_capacity_bits": 4096,
+    "measured_trials": 12,
+    "opt_level": 3,
+    "order": 13,
+    "purpose": "Matched H13 exact squared residual",
+    "rotation": "alternate the first lane across warmup and measured trials",
+    "rust": "1.85.1",
+    "schema": 1,
+    "target": "x86_64-unknown-linux-gnu",
+    "warmup_trials": 4,
+    "worker_cpu": "single lowest allowed logical CPU",
+    "workloads": [
+      {
+        "id": "h13-residual-shift-1",
+        "iterations_per_trial": 16,
+        "shift_denominator": 1
+      },
+      {
+        "id": "h13-residual-shift-1-2",
+        "iterations_per_trial": 16,
+        "shift_denominator": 2
+      },
+      {
+        "id": "h13-residual-shift-1-13",
+        "iterations_per_trial": 16,
+        "shift_denominator": 13
+      }
+    ]
+  },
+  "protocol_sha256": "52e70f0171d8bd99d1c24740e85d05fccac5c88b7fd956c4cae8951dc9113880",
+  "source_sha256": {
+    "verification/d1/integer.rs": "f3d00b88e228951d907d26a68294c31ba98ecda8ff109e57ef7a1b5308b4e92d",
+    "verification/d1/scalar.rs": "c3a42de9dbded7bf46c9d621c5ae19cfa01f203f97c641fad28224f314fa9ada",
+    "verification/d1/scalar_timing_main.rs": "499f6ded609860df0692b9f1bd2f43a148a4b0eeb4c01ac855e900291ee916ef",
+    "verification/d1/small.rs": "95c2c2becd3e4d72eb35f8c7caa985f0ff81cfb03204f63d48d3d773e96059e8",
+    "verification/d1_preview.py": "9ad9c7065aba583394bf45171844233868a7dc6e9e7096e9a634a08d51e638f9",
+    "verification/d1_scalar_timing_protocol.json": "52e70f0171d8bd99d1c24740e85d05fccac5c88b7fd956c4cae8951dc9113880",
+    "verification/run_d1_scalar_timing.py": "38cf07e532065b79779d4a2bc03eca0828e341f4e759f1bbbcb95015dc28f827"
+  },
+  "untimed_controls": [
+    "wrong_exact_residual",
+    "duplicate_fixture"
+  ]
+}
