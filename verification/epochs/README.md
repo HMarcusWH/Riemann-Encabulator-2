@@ -133,6 +133,9 @@ scope or accepting successor evidence for release.
 
 ## Additive production epochs
 
+Use the [draft review worklist](draft-review.md) to inventory an exact
+candidate and prepare editable review inputs for the selected fragments.
+
 `production_scope.py` derives the expected production registries and scope
 graph from the historical registries and selected successor fragments.
 The historical registries, recipe ownership and compiler policy remain
@@ -239,5 +242,26 @@ python3 -B -I "$review" reconcile-local --repo "$repo" --candidate-commit "$cand
 The reconciled file records local technical agreement. GitHub run, attempt,
 job and artifact authenticity and the independent release decision still
 need their own exact records.
+
+## Compiler preview observations
+
+The Linux compiler-preview job captures raw Rustdoc from the pinned
+schema-42 nightly. It compares all actual public declarations with a separate
+source census from the candidate's Git blobs and checks the inherited API and
+types against the exact historical registries. It records new function,
+field, constant and variant shapes for independent review. The JSON report
+also carries the exact checkout, workflow, provider-run context, and raw
+Rustdoc digest. Its publication state remains blocked.
+
+Replay a downloaded, separately authenticated report from a trusted checkout:
+
+```sh
+python3 -B -I verification/run_production_compiler_preview.py verify \
+  --repo "$repo" --candidate-commit "$candidate" --report "$compiler_report"
+```
+
+The replay checks the raw JSON and regenerates the source/compiler observations.
+Provider artifact origin and the expected shapes for the selected production
+scope require separate records.
 
 [legacy-run]: https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46586608279

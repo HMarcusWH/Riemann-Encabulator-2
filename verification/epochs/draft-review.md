@@ -1,0 +1,60 @@
+# Prepare the successor scope worklist
+
+The draft worklist gives reviewers one editable row for every observed
+scope member. It binds the inventory to a candidate commit and tree, the
+exact predecessor scope, and the compiler and test evidence collected from
+a detached checkout. The header carries authority `OBSERVED_REVIEW_INPUT`,
+status `PROPOSED`, and `release_authorized: false`.
+
+Run the collector with the pinned Rust toolchains and a new output
+directory. It executes the candidate library and its reference runner
+from the detached checkout.
+
+```sh
+base=f9c3d7afac9c94215509c7768f016b300a28c037
+candidate=fe9ddf4c391ae79bc470cdefdf5f33f3a8e191fe
+out=../production-scope-draft-fe9ddf4
+python3 -B -I verification/prepare_production_draft.py collect \
+  --base-commit "$base" --candidate-commit "$candidate" --out "$out"
+python3 -B -I verification/prepare_production_draft.py check "$out"
+```
+
+The directory contains:
+
+| File | Purpose |
+|---|---|
+| `observation.json` | Exact Git and toolchain identities, member observations, prior authored rows, conflicts, and evidence digests |
+| `review-worklist.json` | Editable selection fields and one review row per observed identity |
+| `rustdoc.json` | Raw output from the pinned Rustdoc JSON schema 42 compiler |
+| `rust-debug.log`, `rust-release.log` | Sequential Rust debug and release logs with the observed test and case ownership |
+| `reference-normal.json`, `reference-optimized.json` | Python stdout and the tracked emitter path and line for every exact case |
+
+Use the observations to locate module and API members, compiler shapes,
+actual Rust tests, Python oracle emitters, fixture rows, recipes, package
+paths and protected blobs. Existing authored contracts, source bindings
+and controls appear as separate review hints. Tests with neither a case
+marker nor an authored control ID still have an editable classification.
+Fixture calls that generate their inputs programmatically retain their
+actual Rust test and Python emitter, with editable fixture-path fields.
+
+Edit `review-worklist.json`. Keep the identity keys and fill the review
+fields with the selected scope, reviewed rationale, expected signatures,
+case ownership and source authority. Use the protected-file rows to record
+the affected contract IDs and old/new object changes. Run `check` again
+after edits. It checks the artifact digests, key coverage and identity
+binding. A fresh `collect` observes another candidate or repeats the
+runtime checks. Review the logical member rows when comparing repeated
+collections, since Cargo logs include execution paths and durations.
+
+For `fe9ddf4`, the collector covers 80 source files, 3,278 exported API
+items, 2,762 exact cases, 324 Rust test locators, 32 fixture files, 87
+previously authored controls, 45 recipes, 215 package paths, and 189
+protected paths. Compiler exports and source-scanned declarations agree.
+One private arithmetic file has a source-scanner exception recorded
+alongside its exact Git identity.
+
+Transfer reviewed choices to canonical authored fragments, then follow
+the [additive production epoch procedure](README.md#additive-production-epochs)
+to generate, compare and independently review the successor selection.
+Approval and release authorization use their own externally supplied
+inputs. The draft collector and its checker always return proposed status.

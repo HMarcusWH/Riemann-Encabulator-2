@@ -181,16 +181,20 @@ def validate(inventory, registry, sources, *, production=False):
     seen = set()
     primary = set()
     scanned = set()
-    exported_modules = {"src/" + row["symbol"].rsplit("::", 1)[-1] + ".rs"
-                        for row in inventory["items"] if row["kind"] == "module"}
     for path, raw in sources.items():
         entry = files[path]
         require(set(entry) == {"blob_sha1", "module_id"} and entry["module_id"] == implemented[path], "file owner: " + path)
         require(entry["blob_sha1"] == blob_sha(raw), "stale reviewed bytes: " + path)
-        # Candidate private files still require exact reviewed blob and module
-        # ownership. The independent compiler census checks actual visibility.
-        if not production or path in exported_modules | {"src/lib.rs", "src/error.rs"}:
-            scanned.update((path, item) for item in scan(path, raw, production=production))
+        if production and path == "src/arithmetic/rational128.rs":
+            # The standalone arithmetic probe also compiles this private
+            # implementation module. Its declarations are not root exports.
+            parent = sources.get("src/wide.rs", b"").splitlines()
+            declaration = [b'#[path = "arithmetic/rational128.rs"]', b"mod rational128;"]
+            require(implemented[path] == "mod:WIDE-SCALAR-KERNEL"
+                    and any(parent[index:index + 2] == declaration for index in range(len(parent))),
+                    "private arithmetic module binding changed")
+            continue
+        scanned.update((path, item) for item in scan(path, raw, production=production))
     for row in inventory["items"]:
         require(set(row) == {"path", "kind", "symbol", "module_id", "contract_id"}, "item schema")
         path, kind, symbol, mid, cid = (row[k] for k in ("path", "kind", "symbol", "module_id", "contract_id"))

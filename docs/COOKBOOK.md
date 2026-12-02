@@ -49,6 +49,7 @@ Every recipe below links to one canonical complete Rust program and its expected
 | [Verify exact symmetric inertia](guide/algebra-certificates.md#verify-inertia-with-an-exact-factor) | `exact-inertia-with-zero-block` |
 | [Build a physical metric adjoint](guide/algebra-certificates.md#build-physical-metrics-and-an-adjoint) | `physical-metric-adjoint` |
 | [Check the complete Krylov span](guide/krylov-starts.md#compare-an-initial-vector-and-its-image) | `krylov-start-ranks` |
+| [Accumulate wide fractions and check a scaled factor](guide/wide-factors.md#accumulate-fractions-and-verify-a-denominator-cleared-factor) | `checked-wide-factors` |
 
 For deeper mathematical assumptions and source correspondence, see [API](API.md) and [Mathematical foundations](MATHEMATICAL_FOUNDATIONS.md). For caller buffers and numerical failures, start with [errors and resources](guide/08-errors-and-resources.md).
 

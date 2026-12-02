@@ -102,6 +102,24 @@ matched provider digests and each recorded 1,094 exact cases and 30 recipes
 per Rust profile, with identical staged package SHA-256
 `a746aa469f4d6579549d449166a4adcfdfe0a9ea452b6c68f2bf87bdd007feaf`.
 
+The [third hosted preview run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46989112556)
+checked commit `d2818dac2863567d5b214a95419db682e0531aed`, tree
+`ee45a3257cb174e426c070a592e7627c7da70154`. Linux, Windows and macOS all passed.
+Their independently downloaded reports matched the provider ZIP digests and
+recorded 2,762 exact cases, 65 inherited controls in both checkout and
+external consumer, and 45 recipes in each Rust profile. The staged Cargo
+archive matched across all hosts at SHA-256
+`0fe400dfd5996977f1a8291af46f20f0b645ee7ee6af94f0af02c3abb214bdf6`.
+Both fresh Linux installation routes, local path and exact pinned Git
+dependency, produced `5/6` from the published preview commit.
+
+The independent Linux compiler diagnostic at local commit
+`fe9ddf4c391ae79bc470cdefdf5f33f3a8e191fe` used the same tree. Schema-42
+Rustdoc agreed with all 3,278 observed source declarations and preserved
+all 161 inherited declarations and their checked shapes. Its raw SHA-256
+was `9fe4d917a89877e47c752b825b806f10ddf60ba3bc92a2e44ca737d905e2147c`.
+Later snapshots have their own compiler receipt and GitHub run.
+
 Scope admission requires
 an expectation controlled by the owner or an independent reviewer and bound
 to the exact candidate tree and validator. Independent review then records
@@ -110,6 +128,10 @@ consumer package and provenance for that same tree. E6 and the owner's release
 decision are open for the preview. See the [production epoch procedure](../verification/epochs/README.md#additive-production-epochs).
 
 ## Heavy arithmetic used in the preview
+
+The [capacity probe](adr/p24-production-capacity.md) independently verifies
+the three heavier production paths on fixed workloads and records their
+caller scratch. Its host timings are informational.
 
 | Operation | Baseline and resource disposition |
 |---|---|

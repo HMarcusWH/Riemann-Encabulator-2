@@ -30,6 +30,7 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 | [16. Constructive certificates](guide/16-construct-and-check.md) | Gram witnesses, codimension-one completion and ordinary cubic Schur response |
 | [Algebra certificates](guide/algebra-certificates.md) | Signed selection, exact inertia and physical metric adjoints |
 | [Krylov spans](guide/krylov-starts.md) | Exact cyclicity and explicit starting power |
+| [Wide rational factors](guide/wide-factors.md) | Checked rational accumulation and exact scaled-factor certificates |
 
 ## Look up a detail
 

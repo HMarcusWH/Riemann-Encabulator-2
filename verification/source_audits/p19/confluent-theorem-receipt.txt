@@ -1,0 +1,48 @@
+Zeta23.OPICAFollowup.OPICAConfluentAudit.normalizedHermite_determinant.{u_1} {K : Type u_1} [CommRing K] {M : ℕ}
+  [Nontrivial K] (node : Fin M → K) :
+  (Zeta23.OPICAFollowup.OPICAConfluentAudit.functionalMatrix
+        (fun j ↦
+          Zeta23.OPICAFollowup.OPICAConfluentAudit.hasseFunctional (node j)
+            (Zeta23.OPICAFollowup.OPICAConfluentAudit.repeatedJetOrder node j))
+        fun i ↦ Polynomial.X ^ ↑i).det =
+    ∏ i, ∏ j ∈ Zeta23.OPICAFollowup.OPICAConfluentAudit.priorNonmatches node (node i) i, (node i - node j)
+'Zeta23.OPICAFollowup.OPICAConfluentAudit.normalizedHermite_determinant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICAFollowup.OPICAConfluentAudit.coordinateHermite_determinant.{u_1} {K : Type u_1} [CommRing K] {M : ℕ}
+  [Nontrivial K] (node : Fin M → K) (hnode : ∀ (i : Fin M), node i ≠ 0) :
+  (Zeta23.OPICAFollowup.OPICAConfluentAudit.functionalMatrix
+        (fun j ↦
+          Zeta23.OPICAFollowup.OPICAConfluentAudit.hasseFunctional (node j)
+            (Zeta23.OPICAFollowup.OPICAConfluentAudit.repeatedJetOrder node j))
+        fun i ↦ Polynomial.X ^ (↑i + 1)).det =
+    (∏ i, node i) *
+      ∏ i, ∏ j ∈ Zeta23.OPICAFollowup.OPICAConfluentAudit.priorNonmatches node (node i) i, (node i - node j)
+'Zeta23.OPICAFollowup.OPICAConfluentAudit.coordinateHermite_determinant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICAFollowup.profile_jet_confluent_determinant {r : ℕ} (κ : Fin r → ℂ) (hκ : Function.Injective κ)
+  (hκ0 : ∀ (j : Fin r), κ j ≠ 0) (m : Fin r → ℕ) :
+  (Zeta23.OPICAFollowup.profileJetMatrix κ m).det =
+    ((-1) ^ ((∑ j, m j) * (∑ j, m j - 1) / 2) * ∏ j, κ j ^ m j) * ∏ j, ∏ i < j, (κ j - κ i) ^ (m i * m j)
+'Zeta23.OPICAFollowup.profile_jet_confluent_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICAFollowup.OPICAConfluentAudit.hasseFunctional_eq_taylor_coeff.{u_1} {K : Type u_1} [CommRing K] (κ : K)
+  (k : ℕ) (p : Polynomial K) :
+  (Zeta23.OPICAFollowup.OPICAConfluentAudit.hasseFunctional κ k) p = ((Polynomial.taylor κ) p).coeff k
+'Zeta23.OPICAFollowup.OPICAConfluentAudit.hasseFunctional_eq_taylor_coeff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICAFollowup.OPICAGroupedConfluent.grouped_gap_product.{u_1} {K : Type u_1} [CommRing K] {r : ℕ} (κ : Fin r → K)
+  (hκ : Function.Injective κ) (m : Fin r → ℕ) :
+  ∏ i,
+      ∏
+        j ∈
+          Zeta23.OPICAFollowup.OPICAConfluentAudit.priorNonmatches
+            (Zeta23.OPICAFollowup.OPICAGroupedConfluent.groupedNode κ m)
+            (Zeta23.OPICAFollowup.OPICAGroupedConfluent.groupedNode κ m i) i,
+        (Zeta23.OPICAFollowup.OPICAGroupedConfluent.groupedNode κ m i -
+          Zeta23.OPICAFollowup.OPICAGroupedConfluent.groupedNode κ m j) =
+    ∏ j, ∏ i < j, (κ j - κ i) ^ (m i * m j)
+'Zeta23.OPICAFollowup.OPICAGroupedConfluent.grouped_gap_product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

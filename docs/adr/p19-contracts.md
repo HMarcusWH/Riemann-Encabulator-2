@@ -94,5 +94,11 @@ monomial coordinates. The [public API tests](../../tests/p19.rs) replay the froz
 reference stream and exercise empty data, bad shapes, duplicate nodes, zero
 multiplicity, strict check mismatches and bounded late failure.
 
+The pinned Lean replay records the original declaration types, their axiom
+lists and exact compiler import closures. It binds the centered correction
+and normalized Hasse determinant to their archive proofs. The Rust
+construction continues to use the rational specialization and local
+arguments above. [Source replay and receipts](../../verification/source_audits/p19/README.md)
+
 [projection]: https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/Zeta23/CCM/BoundaryFlatProjection.lean#L133
 [confluent]: https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/Zeta23/OPICAFollowup/ConfluentProfiles.lean#L163

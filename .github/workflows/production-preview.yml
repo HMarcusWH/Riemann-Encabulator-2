@@ -30,8 +30,42 @@ jobs:
           cargo +1.85.0 test --offline --locked --all-targets
           rustup target add thumbv7em-none-eabi --toolchain 1.85.1
           cargo +1.85.1 check --offline --locked --lib --target thumbv7em-none-eabi
+      - name: Replay public witness, completion and elimination oracles
+        if: runner.os == 'Linux'
+        run: |
+          python3 -B verification/p17-production/replay.py
+          python3 -B -O verification/p17-production/replay.py
+          python3 -B verification/p20a/verify_production.py
+          python3 -B -O verification/p20a/verify_production.py --release
+          python3 -B verification/run_p24_capacity.py --profile release --trials 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-preview.json
+          if-no-files-found: error
+  compiler-preview:
+    name: Finite core compiler preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install inspection nightly
+        run: rustup toolchain install nightly-2025-03-20 --profile minimal
+      - name: Check compiler diagnostic controls
+        run: |
+          python3 -B verification/test_production_compiler_preview.py
+          python3 -B -O verification/test_production_compiler_preview.py
+          python3 -B verification/test_production_draft.py
+          python3 -B -O verification/test_production_draft.py
+      - name: Capture actual Rustdoc and reconcile inherited shapes
+        run: |
+          mkdir -p target
+          python3 -B -I verification/run_production_compiler_preview.py capture \
+            --report target/production-compiler-preview.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-core-preview-compiler-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/production-compiler-preview.json
           if-no-files-found: error

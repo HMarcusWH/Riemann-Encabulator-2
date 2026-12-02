@@ -122,3 +122,21 @@ checked native path accommodates the measured H13 residuals. Capacity for
 other workloads follows from the actual checked intermediates. Replay and
 candidate execution provide maintainer evidence for successor qualification.
 [Primitive replay](../../verification/p16b2/README.md) · [Public API controls](../../tests/wide_arithmetic.rs)
+
+## Wide matrix views and quadratic order
+
+The constructor checks the product of the row and column extents and
+requires the exact row-major slice length. Logical transpose swaps the
+extents and translates each requested index pair back to its original
+coordinates. After validating both logical indices, the linear index is
+within the checked shape. If either extent is zero, every cell lookup
+returns absence. Symmetry requires a square logical shape and equality
+of each corresponding pair.
+
+The quadratic requires a square logical matrix and matching vector.
+For each logical row it first computes the exact row dot product with
+the vector in ascending column order, then multiplies by the row's
+vector coefficient and adds to the total. Distributing this outer sum
+gives the complete quadratic. The empty quadratic is zero. Products
+and sums use checked wide scalar operations with constant auxiliary
+space and no materialized transpose.

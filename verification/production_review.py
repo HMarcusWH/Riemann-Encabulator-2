@@ -95,6 +95,21 @@ def inspect(repo, commit, tree, base, verifier, sources, env):
             "authentication": "NOT_AUTHENTICATED", "release_state": "BLOCKED", "publication_authorized": False}
 
 
+def source_declarations(candidate):
+    """Read the source census from pinned Git blobs, without compiler output."""
+    root = "src/lib.rs"
+    root_items = check_api.scan(root, candidate.read(root), production=True)
+    public = {root, "src/error.rs"} | {
+        "src/" + entry.rsplit("::", 1)[-1] + ".rs" for entry in root_items if entry.startswith("module|")
+    }
+    entries = []
+    for path in sorted(public):
+        for key in sorted(check_api.scan(path, candidate.read(path), production=True)):
+            kind, symbol = key.split("|", 1)
+            entries.append({"path": path, "kind": kind, "symbol": symbol})
+    return entries
+
+
 def inventory(repo, commit, tree, base, verifier, env):
     """List candidate source declarations before any production selection exists."""
     base_tree = runner.git(repo, "rev-parse", base + "^{tree}", env=env)
@@ -104,14 +119,7 @@ def inventory(repo, commit, tree, base, verifier, env):
     prior = scope.inherited.parse(raw, legacy_inventory_path)
     old = {(row["path"], row["kind"], row["symbol"]) for row in prior["items"]}
     require(len(old) == len(prior["items"]), "duplicate predecessor API identity")
-    root = "src/lib.rs"
-    root_items = check_api.scan(root, candidate.read(root), production=True)
-    public = {root, "src/error.rs"} | {
-        "src/" + entry.rsplit("::", 1)[-1] + ".rs" for entry in root_items if entry.startswith("module|")
-    }
-    current = {(path, kind, symbol) for path in sorted(public)
-               for kind, symbol in (entry.split("|", 1)
-                                    for entry in check_api.scan(path, candidate.read(path), production=True))}
+    current = {(row["path"], row["kind"], row["symbol"]) for row in source_declarations(candidate)}
     paths = {path for path in candidate.files.keys() | predecessor.files.keys()
              if path.startswith("src/") and path.endswith(".rs")}
     changes = {path: {"predecessor": predecessor.identity(path), "candidate": candidate.identity(path)}

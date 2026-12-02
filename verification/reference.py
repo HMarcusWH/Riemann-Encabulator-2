@@ -180,3 +180,7 @@ run_s09_reference()
 from s08_reference import run as run_s08_reference
 
 run_s08_reference(root)
+
+from p16b2_production_reference import run as run_p16b2_production_reference
+
+run_p16b2_production_reference()

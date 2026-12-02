@@ -129,7 +129,8 @@ def approved_nominal_paths(inventory):
     return paths
 
 
-def audit(doc, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
+def observe_exports(doc, spec, *, nominal_paths=LOCAL_PATHS, production=False, include_item_ids=False):
+    """Interpret pinned compiler output without admitting an expected API."""
     validate_spec(spec)
     require(type(doc.get("format_version")) is int and doc["format_version"] == spec["rustdoc_format_version"],
             f"unsupported Rustdoc schema: expected {spec['rustdoc_format_version']}; observed {doc.get('format_version')!r}")
@@ -349,22 +350,33 @@ def audit(doc, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
     require(item(doc["root"])["name"] == PREFIX, "wrong crate root")
     module(doc["root"], PREFIX)
     require(linked_conversions <= declared_conversions, "conversion trait link is missing its public owner")
-    expected = {(x["kind"], x["symbol"]) for x in inventory["items"]}
-    require(len(expected) == len(inventory["items"]), "duplicate source inventory entry")
-    require(set(found) == expected, "compiler API mismatch; missing=" + repr(sorted(expected - set(found))) +
-            "; extra=" + repr(sorted(set(found) - expected)))
-    require(actual_functions == spec["functions"], "compiler function signature mismatch: " +
-            repr(sorted(k for k in set(actual_functions) | set(spec["functions"])
-                        if actual_functions.get(k) != spec["functions"].get(k))))
-    require(actual_fields == spec["fields"] and actual_constants == spec["constants"]
-            and actual_variants == spec["variants"], "compiler field/constant/variant type mismatch")
-    return {"entries": [{"kind": k, "symbol": s} for k, s in sorted(found)],
+    entries = [{"kind": kind, "symbol": symbol} for kind, symbol in sorted(found)]
+    if include_item_ids:
+        for row in entries:
+            row["rustdoc_id"] = found[row["kind"], row["symbol"]]
+    return {"entries": entries,
             "function_shapes": actual_functions, "signature_metadata": signatures,
             "field_types": actual_fields, "constant_types": actual_constants,
             "variant_shapes": actual_variants, "compiler_generated_traits": sorted(compiler_generated,
                 key=lambda row: (row["type"], row["trait"], row["synthetic"], row["blanket"], row["negative"])),
             "format_version": doc["format_version"], "includes_private": doc["includes_private"],
             "scope": "Nominal signature shapes and actual exports; lifetime metadata retained, external typed probes complement this inspection."}
+
+
+def audit(doc, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
+    result = observe_exports(doc, spec, nominal_paths=nominal_paths, production=production)
+    actual = {(item["kind"], item["symbol"]) for item in result["entries"]}
+    expected = {(item["kind"], item["symbol"]) for item in inventory["items"]}
+    require(len(expected) == len(inventory["items"]), "duplicate source inventory entry")
+    require(actual == expected, "compiler API mismatch; missing=" + repr(sorted(expected - actual)) +
+            "; extra=" + repr(sorted(actual - expected)))
+    actual_functions = result["function_shapes"]
+    require(actual_functions == spec["functions"], "compiler function signature mismatch: " +
+            repr(sorted(k for k in set(actual_functions) | set(spec["functions"])
+                        if actual_functions.get(k) != spec["functions"].get(k))))
+    require(result["field_types"] == spec["fields"] and result["constant_types"] == spec["constants"]
+            and result["variant_shapes"] == spec["variants"], "compiler field/constant/variant type mismatch")
+    return result
 
 
 def parse_rustdoc(raw, *, production=False):

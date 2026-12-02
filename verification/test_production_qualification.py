@@ -96,6 +96,31 @@ impl Number {
             "field|" + prefix + "::Vector::entries",
         })
 
+    def test_private_arithmetic_source_requires_reviewed_blob_and_module_binding(self):
+        private = "src/arithmetic/rational128.rs"
+        sources = {
+            "src/lib.rs": b"pub mod wide;\n",
+            "src/wide.rs": b'#[path = "arithmetic/rational128.rs"]\nmod rational128;\n',
+            private: b"pub type Checked<T> = Result<T, Error>;\n",
+        }
+        ids = {"src/lib.rs": "mod:ROOT", "src/wide.rs": "mod:WIDE", private: "mod:WIDE-SCALAR-KERNEL"}
+        inventory = {
+            "schema_version": 1, "review_basis": "a" * 40, "authority": "fixture",
+            "files": {p: {"blob_sha1": check_api.blob_sha(raw), "module_id": ids[p]}
+                      for p, raw in sources.items()},
+            "items": [{"path": "src/lib.rs", "kind": "module", "symbol": "riemann_encabulator::wide",
+                       "module_id": "mod:WIDE", "contract_id": None}],
+        }
+        registry = {"modules": [{"id": ids[p], "state": "implemented", "path": p} for p in sources],
+                    "contracts": []}
+        self.assertEqual(check_api.validate(inventory, registry, sources, production=True), (1, 0))
+        with self.assertRaisesRegex(ValueError, "stale reviewed bytes"):
+            check_api.validate(inventory, registry, {**sources, private: b""}, production=True)
+        sources["src/wide.rs"] = sources["src/wide.rs"].replace(b"mod rational128", b"pub mod rational128")
+        inventory["files"]["src/wide.rs"]["blob_sha1"] = check_api.blob_sha(sources["src/wide.rs"])
+        with self.assertRaisesRegex(ValueError, "private arithmetic module binding changed"):
+            check_api.validate(inventory, registry, sources, production=True)
+
     def test_reviewed_nominal_types_only(self):
         x = "riemann_encabulator::number::Number"
         y = "riemann_encabulator::other::Number"
