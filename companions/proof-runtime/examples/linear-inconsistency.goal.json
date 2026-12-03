@@ -1,0 +1,8 @@
+{
+  "type": "linearSystemInconsistent",
+  "system": {
+    "variables": 2,
+    "matrix": [["1/2", "1"], ["1", "2"]],
+    "rhs": ["0", "-1/3"]
+  }
+}

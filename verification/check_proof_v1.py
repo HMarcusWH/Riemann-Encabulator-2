@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact replay for the signed Gram and shifted-factor proof-v1 rules."""
+"""Independent Fraction replay for three closed proof-v1 workflows."""
 
 import argparse
 import json
@@ -23,6 +23,12 @@ PREMISES = {
     "explicitGramWitness": ("signedGramBlock",),
     "negativeQuadraticForm": ("signedGramBlock", "explicitGramWitness"),
     "positiveByShiftedFactor": ("rationalSymmetricMatrix",),
+    "quadraticProblem": (),
+    "affineFeasibility": ("quadraticProblem",),
+    "kernelBasis": ("quadraticProblem",),
+    "positiveOnKernel": ("kernelBasis",),
+    "stationaryOnKernel": ("affineFeasibility", "kernelBasis"),
+    "uniqueGlobalMinimum": ("affineFeasibility", "positiveOnKernel", "stationaryOnKernel"),
 }
 
 
@@ -60,7 +66,12 @@ def unique_object(pairs):
 
 
 def numeric_json(_):
-    raise ReplayError("this proof subset uses rational strings, not JSON numbers")
+    raise ReplayError("only exact bounded integer indices use JSON numbers")
+
+
+def integer_json(text):
+    require(len(text) <= 3, "overlong integer index")
+    return int(text)
 
 
 def read_wire(path):
@@ -71,7 +82,7 @@ def read_wire(path):
         value = json.loads(
             raw.decode("utf-8"),
             object_pairs_hook=unique_object,
-            parse_int=numeric_json,
+            parse_int=integer_json,
             parse_float=numeric_json,
             parse_constant=numeric_json,
         )
@@ -205,12 +216,109 @@ def replay_shifted_factor(nodes, root):
     return {"type": "positiveDefinite", "matrix": wire_matrix(a)}
 
 
+def dot(left, right):
+    return sum(a * b for a, b in zip(left, right, strict=True))
+
+
+def determinant(source):
+    rows = [row.copy() for row in source]
+    value = Fraction(1)
+    for column, row in enumerate(rows):
+        pivot = next((i for i in range(column, len(rows)) if rows[i][column]), None)
+        if pivot is None:
+            return Fraction(0)
+        if pivot != column:
+            rows[pivot], rows[column] = row, rows[pivot]
+            row = rows[column]
+            value = -value
+        scale = row[column]
+        value *= scale
+        for below in rows[column + 1:]:
+            ratio = below[column] / scale
+            for entry in range(column + 1, len(rows)):
+                below[entry] -= ratio * row[entry]
+    return value
+
+
+def indices(values, size, limit):
+    require(isinstance(values, list) and len(values) == size, "wrong minor index count")
+    require(all(type(i) is int and 0 <= i < limit for i in values),
+            "minor index outside bounds")
+    require(len(set(values)) == size, "repeated minor index")
+    return values
+
+
+def replay_affine_minimum(nodes, root):
+    require(root.witness is None, "unexpected final affine witness")
+    feasible_id = root.premises[0]
+    feasible, positive, stationary = (nodes[i] for i in root.premises)
+    problem_id, = feasible.premises
+    basis_id, = positive.premises
+    basis = nodes[basis_id]
+    require(stationary.premises == (feasible_id, basis_id)
+            and basis.premises == (problem_id,) and stationary.witness is None,
+            "inconsistent affine dependencies")
+    problem = fields(nodes[problem_id].witness, "quadratic problem",
+                     "hessian", "linear", "constraints", "rhs")
+    linear = vector(problem["linear"])
+    size = len(linear)
+    hessian = matrix(problem["hessian"], size, size)
+    require(hessian == list(map(list, zip(*hessian, strict=True))), "nonsymmetric Hessian")
+    rows = problem["constraints"]
+    require(isinstance(rows, list) and len(rows) <= MAX_DIMENSION, "too many constraints")
+    constraints = matrix(rows, len(rows), size)
+    rhs = vector(problem["rhs"], len(constraints))
+    point = vector(fields(feasible.witness, "feasibility", "point")["point"], size)
+    require([dot(row, point) for row in constraints] == rhs, "infeasible point")
+
+    witness = fields(basis.witness, "kernel basis", "columns", "constraintRows",
+                     "constraintColumns", "basisRows")
+    columns = witness["columns"]
+    require(isinstance(columns, list) and len(columns) <= size, "invalid basis size")
+    width = len(columns)
+    directions = matrix(columns, width, size)
+    rank = size - width
+    select_rows = indices(witness["constraintRows"], rank, len(constraints))
+    select_cols = indices(witness["constraintColumns"], rank, size)
+    select_basis = indices(witness["basisRows"], width, size)
+    require(determinant([[constraints[i][j] for j in select_cols] for i in select_rows]),
+            "singular constraint minor")
+    require(determinant([[column[i] for column in directions] for i in select_basis]),
+            "singular kernel minor")
+    require(all(not dot(row, direction) for row in constraints for direction in directions),
+            "basis outside constraint kernel")
+
+    restricted = [[dot(left, [dot(row, right) for row in hessian]) for right in directions]
+                  for left in directions]
+    # Independent Sylvester test, alongside replay of the supplied congruence.
+    require(all(determinant([row[:k] for row in restricted[:k]]) > 0
+                for k in range(1, width + 1)), "nonpositive restricted Hessian")
+    factor = fields(positive.witness, "restricted congruence", "lower", "diagonal")
+    lower = matrix(factor["lower"], width, width)
+    diagonal = vector(factor["diagonal"], width)
+    require(all(value > 0 for value in diagonal), "nonpositive congruence diagonal")
+    require(all(lower[i][i] == 1 and not any(lower[i][i + 1:]) for i in range(width)),
+            "non-unit lower factor")
+    require(all(sum(lower[i][k] * diagonal[k] * lower[j][k] for k in range(width))
+                == restricted[i][j] for i in range(width) for j in range(width)),
+            "wrong restricted congruence")
+
+    applied = [dot(row, point) for row in hessian]
+    gradient = [a + b for a, b in zip(applied, linear, strict=True)]
+    require(all(not dot(direction, gradient) for direction in directions), "nonstationary point")
+    value = dot(point, applied) / 2 + dot(linear, point)
+    return {"type": "uniqueGlobalMinimum", "problem": problem,
+            "point": list(map(str, point)), "value": str(value)}
+
+
 def replay(proof, goal):
     nodes, root = proof_graph(proof)
     if root.rule == "negativeQuadraticForm":
         computed = replay_signed_gram(nodes, root)
     elif root.rule == "positiveByShiftedFactor":
         computed = replay_shifted_factor(nodes, root)
+    elif root.rule == "uniqueGlobalMinimum":
+        computed = replay_affine_minimum(nodes, root)
     else:
         raise ReplayError("unsupported conclusion rule")
     require(proof["statement"] == computed, "declared proposition differs from the exact conclusion")

@@ -1,0 +1,41 @@
+name: WebAssembly proof verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'companions/proof-verifier/**'
+      - 'companions/proof-runtime/**'
+      - 'verification/check_rust_proof_verifier.mjs'
+      - '.github/workflows/proof-wasi.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'companions/proof-verifier/**'
+      - 'companions/proof-runtime/**'
+      - 'verification/check_rust_proof_verifier.mjs'
+      - '.github/workflows/proof-wasi.yml'
+permissions:
+  contents: read
+jobs:
+  wasi:
+    name: Replay the locked WASI verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+      - name: Build with a 64 MiB Wasm memory ceiling
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS: '-C link-arg=--max-memory=67108864'
+        run: cargo +1.85.1 build --release --locked --offline --target wasm32-wasip1 --manifest-path companions/proof-verifier/Cargo.toml
+      - run: node verification/check_rust_proof_verifier.mjs --wasi companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: encabulator-proof-verifier-wasi-${{ github.run_id }}-${{ github.run_attempt }}
+          path: companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+          if-no-files-found: error

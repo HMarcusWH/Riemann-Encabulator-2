@@ -60,6 +60,17 @@ pub struct SmithOutput<'a> {
     pub diagonal: &'a mut [i128],
 }
 
+impl SmithOutput<'_> {
+    pub(crate) fn check_shape(&self, rows: usize, cols: usize) -> Result<(), LatticeError> {
+        self.left.check(rows)?;
+        self.right.check(cols)?;
+        if self.diagonal.len() != rows.min(cols) {
+            return Err(LatticeError::DimensionMismatch);
+        }
+        Ok(())
+    }
+}
+
 /// Construct a bounded Smith form with both unimodular transforms and inverses.
 ///
 /// For an input of shape rows by columns, the left and right transforms have
@@ -75,9 +86,8 @@ pub fn construct_smith(
     transformation_limit: usize,
 ) -> Result<usize, LatticeConstructionError> {
     let (rows, cols) = (matrix.rows, matrix.cols);
-    output.left.check(rows)?;
-    output.right.check(cols)?;
-    if output.diagonal.len() != rows.min(cols) || scratch.len() != matrix.entries.len() {
+    output.check_shape(rows, cols)?;
+    if scratch.len() != matrix.entries.len() {
         return Err(LatticeError::DimensionMismatch.into());
     }
     output.left.set_identity(rows);

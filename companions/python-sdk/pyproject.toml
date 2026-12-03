@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riemann-encabulator-proof"
+version = "2.0.0a1"
+description = "Exact Python client for the standalone Encabulator proof verifier"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+
+[tool.setuptools.packages.find]
+where = ["src"]

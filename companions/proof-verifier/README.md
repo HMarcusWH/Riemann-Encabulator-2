@@ -1,0 +1,53 @@
+# Encabulator Rust proof verifier
+
+The opt-in Rust library and offline command verify `riemann-encabulator/proof-v1`
+certificates against a separately supplied canonical goal and closed policy. The
+verifier replays the finite dependency DAG using checked exact rationals. The
+default Encabulator Rust core retains its allocation-free dependency profile.
+
+```sh
+cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
+bin=companions/proof-verifier/target/debug/encabulator-proof-verifier
+"$bin" policy > policy.json
+"$bin" verify proof.json goal.json policy.json
+```
+
+This command returns an established receipt and exits zero only after exact goal
+matching. A nonzero exit reports invalid input, a rejected claim, an unsupported
+format or rule, a resource limit, or a CLI error. The `verify` library entry point
+accepts immutable UTF-8 byte slices and returns the same typed result.
+
+The closed rules cover affine constrained quadratic minima, signed Gram
+negativity, positive definiteness by LDL and shifted factors, whole-complement
+spectral lower bounds and linear-program certificates.
+The verifier also checks original-coordinate inconsistency from a left-null
+witness, univariate polynomial nonnegativity from an exact sum of squares,
+a resonant singular Schur shell, and finite stopping covers and high paths.
+See the [portable rule contracts](RULES.md) for the accepting conditions.
+The policy specifies an
+explicit rule allowlist and budgets for wire bytes, JSON depth and nodes, proof
+steps, dimensions, rational input digits, intermediate component bits and
+aggregate exact operations. Policies may lower the published limits. Established
+receipts record an empty set of used assumptions and SHA-256 identities for the
+proof, exact goal, policy, rule table and verifier sources with their lockfile.
+
+The standalone package uses a pinned allocation-based arithmetic profile. Online
+dependency retrieval happens at build preparation. The verifier binary can then
+replay completely offline. The project CI also constructs portable fixtures with
+the Node planner and verifies them after extracting the Cargo package.
+
+## Replay through WebAssembly
+
+Build the same checked verifier for Rust's `wasm32-wasip1` target. The supplied
+launcher uses Node's WASI Preview 1 API to run the trusted build with a private
+temporary directory containing only the three input files. Keep the same
+policy work and arithmetic limits, and use the explicit Wasm memory ceiling.
+
+```sh
+rustup target add wasm32-wasip1
+CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
+  cargo build --release --offline --locked --target wasm32-wasip1 \
+  --manifest-path companions/proof-verifier/Cargo.toml
+module=companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+node companions/proof-verifier/wasm.mjs "$module" verify proof.json goal.json policy.json
+```

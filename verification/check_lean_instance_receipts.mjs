@@ -10,6 +10,12 @@ import { generateLeanSignedGramCheckerConsumer } from '../companions/proof-runti
 const receipt = JSON.parse(readFileSync(new URL('./lean_instance_receipts.json', import.meta.url), 'utf8'));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const ids = ['signed-gram', 'shifted-factor'];
+const bridgeReceipts = [
+  ['lean_spectral_instance_receipt.json', 'spectral-core-shift'],
+  ['lean_lp_infeasible_instance_receipt.json', 'linear-program-infeasible'],
+  ['lean_linear_inconsistency_instance_receipt.json', 'linear-inconsistency'],
+  ['lean_affine_quadratic_instance_receipt.json', 'affine-quadratic'],
+];
 const allowedAxioms = new Set(['Classical.choice', 'Quot.sound', 'propext']);
 const compiler = /^Lean \(version ([^,]+), [^,]+, commit ([a-f0-9]{40}), Release\)$/.exec(receipt.compilerVersion);
 assert.equal(receipt.schemaVersion, 1);
@@ -65,35 +71,59 @@ function checkRefinement(fixtures) {
   checkAxioms(kernel, instance.declaration, instance.conclusionAxioms);
 }
 
+function checkInstance(row, fixtures) {
+  const read = filename => readFileSync(join(fixtures, row.id, filename));
+  const manifest = JSON.parse(read('manifest.json'));
+  assert.equal(manifest.lean.toolchain, `leanprover/lean4:v${compiler[1]}`);
+  assert.equal(manifest.lean.commit, receipt.leanCompilerCommit);
+  assert.equal(manifest.mathlibCommit, receipt.mathlibExpectedCommit);
+  assert.equal(manifest.zetaCommit, receipt.zetaCommit);
+  for (const key of ['rule', 'source', 'declaration', 'expectedType', 'proofSha256', 'goalSha256']) {
+    assert.deepEqual(row[key], manifest[key], `${row.id}: stale ${key}`);
+  }
+  const hashes = {
+    proofSha256: 'proof.json',
+    goalSha256: 'goal.json',
+    expectedSourceSha256: 'EncabulatorExpected.lean',
+    consumerSourceSha256: 'EncabulatorConsumer.lean',
+  };
+  for (const [key, file] of Object.entries(hashes)) {
+    assert.equal(row[key], sha256(read(file)), `${row.id}: changed ${file}`);
+  }
+  const report = readReport(row.id, row.kernelOutputSha256);
+  checkAxioms(report, row.declaration, row.axioms);
+  if (manifest.bridge) {
+    const { module, theorem } = manifest.bridge;
+    const path = `companions/proof-runtime/lean/${module}.lean`;
+    assert.deepEqual([row.bridge.module, row.bridge.theorem, row.bridge.path], [module, theorem, path]);
+    const source = readFileSync(new URL(`../${path}`, import.meta.url));
+    assert.equal(row.bridge.sourceSha256, sha256(source), `${row.id}: changed bridge source`);
+    checkAxioms(report, theorem, row.bridge.axioms);
+  } else {
+    assert.equal(row.bridge, undefined);
+  }
+}
+
+function checkBridgeReceipt(filename, id, fixtures) {
+  const document = JSON.parse(readFileSync(new URL(`./${filename}`, import.meta.url), 'utf8'));
+  for (const key of ['schemaVersion', 'evidenceKind', 'trust', 'compilerVersion',
+    'leanCompilerCommit', 'mathlibExpectedCommit', 'zetaCommit']) {
+    assert.equal(document[key], receipt[key], `${id}: stale ${key}`);
+  }
+  assert.deepEqual(document.instances.map(instance => instance.id), [id]);
+  assert.ok(document.instances[0].bridge, `${id}: expected a checked Lean bridge`);
+  checkInstance(document.instances[0], fixtures);
+}
+
 const scratch = mkdtempSync(join(tmpdir(), 'encab-lean-instances-'));
 try {
   const fixtures = join(scratch, 'instances');
   const script = fileURLToPath(new URL('./lean_adapter_fixtures.mjs', import.meta.url));
   execFileSync(process.execPath, [script, fixtures], { stdio: 'inherit' });
-  for (const row of receipt.instances) {
-    const read = filename => readFileSync(join(fixtures, row.id, filename));
-    const manifest = JSON.parse(read('manifest.json'));
-    assert.equal(manifest.lean.toolchain, `leanprover/lean4:v${compiler[1]}`);
-    assert.equal(manifest.lean.commit, receipt.leanCompilerCommit);
-    assert.equal(manifest.mathlibCommit, receipt.mathlibExpectedCommit);
-    assert.equal(manifest.zetaCommit, receipt.zetaCommit);
-    for (const key of ['rule', 'source', 'declaration', 'expectedType', 'proofSha256', 'goalSha256']) {
-      assert.deepEqual(row[key], manifest[key], `${row.id}: stale ${key}`);
-    }
-    const hashes = {
-      proofSha256: 'proof.json',
-      goalSha256: 'goal.json',
-      expectedSourceSha256: 'EncabulatorExpected.lean',
-      consumerSourceSha256: 'EncabulatorConsumer.lean',
-    };
-    for (const [key, file] of Object.entries(hashes)) {
-      assert.equal(row[key], sha256(read(file)), `${row.id}: changed ${file}`);
-    }
-
-    checkAxioms(readReport(row.id, row.kernelOutputSha256), row.declaration, row.axioms);
-  }
+  for (const row of receipt.instances) checkInstance(row, fixtures);
+  for (const [filename, id] of bridgeReceipts) checkBridgeReceipt(filename, id, fixtures);
   checkRefinement(fixtures);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log(`Checked ${ids.length} Lean instance receipts and the executable signed Gram checker receipt.`);
+console.log(`Checked ${ids.length + bridgeReceipts.length} Lean instance receipts and the executable signed Gram checker receipt.`);

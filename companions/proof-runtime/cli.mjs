@@ -26,7 +26,14 @@ function readText(path) {
 
 async function main(args) {
   const [operation, first, second] = args;
-  if (operation === 'verify' && (args.length === 2 || args.length === 3)) {
+  if (operation === 'machine' && args.length === 1) {
+    const { machineResponses } = await import('./machine.mjs');
+    for await (const result of machineResponses(process.stdin)) {
+      await new Promise((resolve, reject) => {
+        process.stdout.write(`${JSON.stringify(result)}\n`, error => error ? reject(error) : resolve());
+      });
+    }
+  } else if (operation === 'verify' && (args.length === 2 || args.length === 3)) {
     const proof = decodeProof(readText(first));
     const expected = second === undefined ? undefined : JSON.parse(readText(second));
     process.stdout.write(`${JSON.stringify(verifyProof(proof, expected), null, 2)}\n`);
@@ -39,7 +46,7 @@ async function main(args) {
     const { planProof } = await import('./planner.mjs');
     process.stdout.write(encodeProof(planProof(first, JSON.parse(readText(second)))));
   } else {
-    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs admit <proof.json> <canonical-goal.json>\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift|linear-program> <input.json>');
+    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs admit <proof.json> <canonical-goal.json>\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift|linear-program|linear-inconsistency|sum-of-squares|singular-schur|stopping-cover|strict-high-path> <input.json>\nnode cli.mjs machine');
   }
 }
 

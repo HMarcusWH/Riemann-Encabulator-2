@@ -1,0 +1,232 @@
+"""Run the standalone verifier and check bindings in its returned receipt."""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
+
+from ._wire import MAX_WIRE_BYTES, canonical_bytes, decode_canonical_object
+
+
+_RECEIPT_FORMAT = "riemann-encabulator/verification-receipt-v1"
+_POLICY_FORMAT = "riemann-encabulator/rust-proof-policy-v1"
+_RECEIPT_KEYS = {
+    "format", "status", "statement", "usedAssumptions", "work",
+    "proofSha256", "goalSha256", "policySha256", "registrySha256", "verifierSourceSha256",
+}
+_HEX_DIGEST = re.compile(r"[0-9a-f]{64}")
+_MAX_TIMEOUT_SECONDS = 2_147_483  # Whole seconds within a signed 32-bit millisecond limit.
+
+
+class VerificationStatus(str, Enum):
+    """Structured outcomes emitted by the standalone verifier."""
+
+    ESTABLISHED = "established"
+    INVALID_INPUT = "invalid_input"
+    REJECTED = "rejected"
+    UNSUPPORTED = "unsupported"
+    RESOURCE_LIMIT = "resource_limit"
+    INPUT_ERROR = "input_error"
+
+
+_REPLAY_ERRORS = frozenset({
+    VerificationStatus.INVALID_INPUT,
+    VerificationStatus.REJECTED,
+    VerificationStatus.UNSUPPORTED,
+    VerificationStatus.RESOURCE_LIMIT,
+})
+
+
+class VerifierError(RuntimeError):
+    """The verifier could not supply a usable result."""
+
+
+class VerifierInvocationError(VerifierError):
+    """The executable or a local input/output resource could not be opened."""
+
+
+class VerifierTimeout(VerifierError):
+    """The verifier exceeded the configured time limit and was stopped."""
+
+
+class VerifierProtocolError(VerifierError):
+    """The subprocess response or one of its exact receipt bindings failed."""
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _is_digest(value: object) -> bool:
+    return isinstance(value, str) and _HEX_DIGEST.fullmatch(value) is not None
+
+
+@dataclass(frozen=True, slots=True)
+class VerificationReceipt:
+    """An established receipt with its original bytes and checked bindings."""
+
+    canonical_bytes: bytes
+    statement_bytes: bytes
+    proof_sha256: str
+    goal_sha256: str
+    policy_sha256: str
+    registry_sha256: str
+    verifier_source_sha256: str
+    work: int
+
+    @property
+    def receipt_sha256(self) -> str:
+        return _sha256(self.canonical_bytes)
+
+    @property
+    def statement(self) -> dict:
+        return json.loads(self.statement_bytes)
+
+
+@dataclass(frozen=True, slots=True)
+class VerificationResult:
+    """One typed verifier outcome, with a receipt only on establishment."""
+
+    status: VerificationStatus
+    receipt: VerificationReceipt | None = None
+    phase: str | None = None
+    message: str | None = None
+
+
+class ProofVerifier:
+    """A client for one trusted local verifier executable."""
+
+    def __init__(
+        self,
+        executable: str | os.PathLike[str] = "encabulator-proof-verifier",
+        *,
+        timeout_seconds: int = 30,
+        expected_registry_sha256: str | None = None,
+        expected_verifier_source_sha256: str | None = None,
+    ):
+        self._executable = os.fspath(executable)
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= _MAX_TIMEOUT_SECONDS:
+            raise ValueError("timeout_seconds must be a positive integer within the process limit")
+        self._timeout_seconds = timeout_seconds
+        for expected in (expected_registry_sha256, expected_verifier_source_sha256):
+            if expected is not None and not _is_digest(expected):
+                raise ValueError("expected a lowercase SHA-256 identity")
+        self._registry_pin = expected_registry_sha256
+        self._source_pin = expected_verifier_source_sha256
+
+    def policy(self) -> bytes:
+        """Retrieve canonical default policy bytes for explicit caller use."""
+        code, raw, value = self._run("policy")
+        if code != 0 or value.get("format") != _POLICY_FORMAT:
+            raise VerifierProtocolError("unexpected verifier policy response")
+        return raw
+
+    def verify(self, proof: bytes, *, goal: bytes, policy: bytes) -> VerificationResult:
+        """Replay the exact proof against separately supplied goal and policy bytes."""
+        documents = (proof, goal, policy)
+        for data in documents:
+            if type(data) is not bytes:
+                raise TypeError("proof, goal and policy must be bytes")
+            if len(data) > MAX_WIRE_BYTES:
+                raise ValueError("input exceeds the verifier's hard wire ceiling")
+
+        try:
+            with tempfile.TemporaryDirectory(prefix="encabulator-proof-") as directory:
+                paths = [Path(directory) / f"{name}.json" for name in ("proof", "goal", "policy")]
+                for path, data in zip(paths, documents, strict=True):
+                    path.write_bytes(data)
+                code, raw, value = self._run("verify", *paths)
+        except OSError as exc:
+            raise VerifierInvocationError("could not stage verifier inputs") from exc
+
+        if code == 0:
+            receipt = self._check_receipt(raw, value, proof, goal, policy)
+            return VerificationResult(VerificationStatus.ESTABLISHED, receipt=receipt)
+        return self._check_failure(code, value)
+
+    def _run(self, *args: str | os.PathLike[str]) -> tuple[int, bytes, dict]:
+        try:
+            with tempfile.TemporaryFile() as output:
+                completed = subprocess.run(
+                    [self._executable, *(os.fspath(argument) for argument in args)],
+                    stdin=subprocess.DEVNULL,
+                    stdout=output,
+                    stderr=subprocess.DEVNULL,
+                    timeout=self._timeout_seconds,
+                    check=False,
+                )
+                output.seek(0)
+                data = output.read(MAX_WIRE_BYTES + 1)
+        except subprocess.TimeoutExpired as exc:
+            raise VerifierTimeout(
+                f"proof verifier exceeded {self._timeout_seconds} seconds"
+            ) from exc
+        except OSError as exc:
+            raise VerifierInvocationError("could not run the proof verifier") from exc
+        try:
+            value = decode_canonical_object(data)
+        except (ValueError, TypeError, RecursionError) as exc:
+            raise VerifierProtocolError(
+                f"verifier exit {completed.returncode} did not return a canonical response"
+            ) from exc
+        return completed.returncode, data, value
+
+    def _check_receipt(self, raw, value, proof, goal, policy) -> VerificationReceipt:
+        if (
+            value.keys() != _RECEIPT_KEYS
+            or value["format"] != _RECEIPT_FORMAT
+            or value["status"] != VerificationStatus.ESTABLISHED
+            or value["usedAssumptions"] != []
+            or type(value["work"]) is not int
+            or value["work"] < 0
+            or type(value["statement"]) is not dict
+        ):
+            raise VerifierProtocolError("unexpected established receipt structure")
+
+        proof_digest, goal_digest, policy_digest = map(_sha256, (proof, goal, policy))
+        if (value["proofSha256"], value["goalSha256"], value["policySha256"]) != (
+            proof_digest, goal_digest, policy_digest
+        ):
+            raise VerifierProtocolError("receipt digest does not match the submitted inputs")
+        if canonical_bytes(value["statement"]) != goal:
+            raise VerifierProtocolError("receipt statement does not match the submitted goal")
+
+        registry, source = value["registrySha256"], value["verifierSourceSha256"]
+        if not _is_digest(registry) or not _is_digest(source):
+            raise VerifierProtocolError("malformed registry or verifier identity")
+        if self._registry_pin is not None and registry != self._registry_pin:
+            raise VerifierProtocolError("receipt rule registry does not match the expected identity")
+        if self._source_pin is not None and source != self._source_pin:
+            raise VerifierProtocolError("receipt verifier source does not match the expected identity")
+        return VerificationReceipt(
+            canonical_bytes=raw,
+            statement_bytes=goal,
+            proof_sha256=proof_digest,
+            goal_sha256=goal_digest,
+            policy_sha256=policy_digest,
+            registry_sha256=registry,
+            verifier_source_sha256=source,
+            work=value["work"],
+        )
+
+    @staticmethod
+    def _check_failure(code, value) -> VerificationResult:
+        if value.keys() != {"status", "phase", "message"}:
+            raise VerifierProtocolError("unexpected verifier failure structure")
+        phase, message = value["phase"], value["message"]
+        if any(type(field) is not str for field in (value["status"], phase, message)):
+            raise VerifierProtocolError("missing verifier failure phase or message")
+        try:
+            status = VerificationStatus(value["status"])
+        except ValueError as exc:
+            raise VerifierProtocolError("unrecognized verifier failure status") from exc
+        replay_failure = code == 1 and status in _REPLAY_ERRORS
+        command_failure = code == 2 and status is VerificationStatus.INPUT_ERROR and phase == "cli"
+        if replay_failure or command_failure:
+            return VerificationResult(status, phase=phase, message=message)
+        raise VerifierProtocolError("verifier failure status disagrees with the exit code")

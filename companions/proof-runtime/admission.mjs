@@ -4,8 +4,10 @@ import {
   MAX_RATIONAL_DIGITS, ProofError, divide, problem, readRational, readSymmetricMatrix,
   readVector, record, requireThat, writeRational,
 } from './exact.mjs';
+import { readProofLinearSystem, readProofPolynomial } from './finite-certificate-rules.mjs';
 import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof } from './verify.mjs';
 import { readProofLinearProgram } from './linear-program-rules.mjs';
+import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
 
 // Each exact proof-v1 intermediate component is strictly smaller than 2^16384.
 // The decimal cap bounds parsing work, while divide enforces the actual bit cap.
@@ -70,6 +72,22 @@ function validateGoal(goal) {
     case 'linearProgramUnbounded': {
       const { problem: input } = record(goal, ['type', 'problem'], 'LP disposition goal');
       readProofLinearProgram(input);
+      break;
+    }
+    case 'linearSystemInconsistent': {
+      const { system } = record(goal, ['type', 'system'], 'linear inconsistency goal');
+      readProofLinearSystem(system);
+      break;
+    }
+    case 'polynomialNonnegative': {
+      const { coefficients } = record(goal, ['type', 'coefficients'], 'polynomial nonnegativity goal');
+      readProofPolynomial(coefficients);
+      break;
+    }
+    case 'stoppingCoverExists':
+    case 'strictHighPathExists': {
+      const { problem: tree } = record(goal, ['type', 'problem'], 'stopping tree goal');
+      readStoppingTreeProblem(tree);
       break;
     }
     default:

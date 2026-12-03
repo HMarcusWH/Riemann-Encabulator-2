@@ -15,6 +15,11 @@ Both positive and negative endpoints use exact rational directions. The user sup
 
 `ComplexRectangle` composes real and imaginary enclosures for addition, multiplication, squared modulus and reciprocal. It encloses the complex exponential for imaginary coordinates in `[-1,1]`. `realify_rectangle_matrix` produces the corresponding real block interval matrix. A uniform certificate on that block box applies to the complex family represented inside it.
 
+`ComplexRectangle::sqrt_principal` encloses the principal square root on a
+closed rectangle disjoint from the nonpositive real axis. It evaluates
+provable coordinate extrema using directed real square-root brackets.
+Any contact with the branch cut or zero returns `Ok(None)`.
+
 ## Uniform interval systems
 
 ### Linear solve
@@ -36,3 +41,38 @@ For the generic S10 factorial kernel `u^k exp(-a u) / k!` with `a>0`, `factorial
 `bind_integral` matches pinned source, convention, and evidence identifiers. It checks full finite-window coverage and includes the supplied endpoint corrections and both tails. Its result is conditional on independently authenticating the evidence and justifying its complete range, correction, and tail bounds. Admitting a particular named analytic source requires the corresponding domain, support, permission, and independent source review records. Native Arb comparison and source-specific C22c qualification remain separate release work.
 
 Run the companion's tests with `cargo test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`.
+
+## Finite polynomial dynamics
+
+A `PolynomialMap` borrows a complete list of output components with a
+declared variable order and input width. Each component is a sum of signed
+rational monomials. The map may be rectangular when enclosing its image.
+Trajectory, invariant, and contraction checks use square maps and exact
+closed rational boxes.
+
+`enclose_polynomial_map` bounds all outputs on the whole input box. Powers
+of a coordinate use their endpoint extrema and include the interior zero
+for even powers of intervals crossing zero. Products across variables and
+sums across terms preserve containment. Dependency between terms can widen
+the result.
+
+`check_polynomial_trajectory` checks the image of every supplied box against
+the next one. A zero-step trajectory supplies one box. Closed endpoints may
+match exactly. The boxes describe a finite time horizon. To certify
+invariance for all times, use `check_polynomial_invariant` on a single box.
+
+`certify_polynomial_contraction` checks inclusive self-mapping before
+enclosing the complete Jacobian on that same box. The sum of the suprema
+of the absolute partial derivatives bounds each row. When their maximum is
+strictly below one, the box is a complete metric space in the infinity
+norm and the result certifies a unique fixed point there and convergence
+for every starting point in the box. A sufficiently wide intermediate
+interval can make either inclusion or contraction inconclusive.
+
+A caller-supplied work budget is shared across the full operation. It
+charges each component, visited term and coordinate, endpoint or interval
+arithmetic step, and trajectory box or transition check. Inputs are
+borrowed and the verifier uses constant auxiliary space. The enclosure
+writes only to caller output, which the caller must discard on a late
+capacity or work error. The companion retains its existing rational and
+interval representation and has no new dependencies.

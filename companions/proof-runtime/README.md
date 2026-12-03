@@ -21,10 +21,23 @@ The affine example verifies a unique global minimum at `(1, 2)` with value `-9/2
 | `positive-definite` | Exact symmetric matrix and optional rational `shiftedFactor` | Positive definiteness of that matrix |
 | `spectral-core-shift` | Exact symmetric matrix, core columns, shift `epsilon` and optional leakage bound `eta` | Full-space quadratic lower bound by `-epsilon` times squared Euclidean norm |
 | `linear-program` | Exact objective `objective`, equality matrix `constraints`, and right-hand side `rhs` | An attained minimum and its value, or unboundedness below, when the bounded search finds a witness |
+| `linear-inconsistency` | Exact `system` and supplied `witness.left` | The original system has no solution |
+| `sum-of-squares` | Exact ascending `coefficients` and supplied `witness.squares` | The polynomial is nonnegative on the real line |
+| `singular-schur` | Exact symmetric `matrix` and supplied `witness` with predecessor LDL, kernel vector and scale | A strict negative direction of that matrix |
+| `stopping-cover` | Exact stopping-tree `problem` and supplied `witness.cover` | Each root-to-leaf path has one eligible stopping node at or below the cost limit |
+| `strict-high-path` | Exact stopping-tree `problem` and supplied `witness.path` | An original root-to-leaf path has every eligible cost strictly above the limit |
 
-Each family has an input and independently written expected goal under `examples/`. For `positive-definite`, a supplied shifted factor selects the residual-bound rule. A matrix alone selects constructive exact LDL. Both strategies prove the same typed proposition. A failed search for a supported witness returns `NO_CERTIFICATE`. Parse failures, failed checks and exhausted resource budgets are distinct from a verified proposition. Pass `{ systems }` to `planLinearProgramProof` to set the existing exact solve budget. Call `certifyLinearProgram(input, witness)` to package a supplied primal-dual, Farkas, or improving-ray certificate.
+The `examples/` directory includes input files and independently written expected goals. For `positive-definite`, a supplied shifted factor selects the residual-bound rule. A matrix alone selects constructive exact LDL. Both strategies prove the same typed proposition. A failed search for a supported witness returns `NO_CERTIFICATE`. Parse failures, failed checks and exhausted resource budgets are distinct from a verified proposition. Pass `{ systems }` to `planLinearProgramProof` to set the existing exact solve budget. Call `certifyLinearProgram(input, witness)` to package a supplied primal-dual, Farkas, or improving-ray certificate.
 
 ## What replay checks
+
+**Original-coordinate linear inconsistency.** The object `system` contains `variables`, `matrix` and `rhs`. The rule checks \(A^T y=0\) and \(b^T y\ne0\) for the supplied left vector \(y\). Any solution of \(Ax=b\) would force \(b^T y=0\). Zero rows and zero variables retain their declared dimensions. Call `certifyLinearInconsistency(system, { left })` to package the supplied witness.
+
+**Univariate sum of squares.** Replay compares every coefficient of the declared polynomial with the sum of the supplied squared polynomials. Coefficients are in ascending degree order, with redundant high zeros excluded from the target. The zero polynomial is `["0"]` and admits an empty square list. Call `certifySumOfSquares(coefficients, { squares })` to package the supplied witness.
+
+**Singular Schur witness.** For the full symmetric form \(H=\begin{pmatrix}A&b\\b^T&c\end{pmatrix}\), replay checks that `predecessorLdl` reconstructs the positive semidefinite leading block \(A\), that the supplied vector \(z\) satisfies \(Az=0\), and that \(b^Tz\ne0\). It forms \(w=[sz;1]\) from the supplied scale \(s\) and confirms \(w^THw<0\) by exact arithmetic in the original coordinates. Use `certifySingularSchur(matrix, { predecessorLdl, kernel, scale })`.
+
+**Stopping cover and strict high path.** A stopping-tree `problem` contains `nodes`, `delay` and `limit`. Node zero is the root. A leaf has `kind` and rational `cost`, while a fork also names its two children by index. Each child follows its parent in `nodes` and has one incoming edge. `delay` is an unsigned 32-bit integer. Every leaf is eligible and a fork is eligible from depth `delay` onward. A cover selects exactly one eligible node at or below `limit` on every root-to-leaf path. A strict high path follows actual edges and checks that every eligible node on it has cost above `limit`. Use `certifyStoppingCover(problem, { cover })` or `certifyStrictHighPath(problem, { path })`.
 
 **Affine quadratic.** The problem is to minimize \(f(x)=x^THx/2+c^Tx\) over real \(x\) satisfying \(Ax=b\). The verifier checks the point against the original constraints. It proves that the supplied columns \(Z\) span the entire constraint kernel by checking \(AZ=0\), a nonsingular minor of \(Z\) and a nonsingular minor of \(A\) whose sizes sum to the ambient dimension. It reconstructs \(Z^THZ\) from the supplied unit lower-triangular \(L\) and positive diagonal \(D\), and verifies \(Z^T(Hx+c)=0\). Along any feasible displacement \(h\), the objective difference is then \(h^THh/2\), strictly positive for nonzero \(h\). For a singleton feasible space, the basis and restricted factors are empty.
 
@@ -40,13 +53,15 @@ For a decomposition \(v=p+q\) into the projector range and its orthogonal comple
 
 ## Portable format and trust boundary
 
+The [machine interface](MACHINE.md) accepts streaming NDJSON requests for bounded planning and exact target admission.
+
 `verify.mjs` exports `encodeProof`, `decodeProof` and `verifyProof`. `planner.mjs` exports `planProof` and proof constructors. Verification works without the planner or linear-program search module. The checker recomputes exact arithmetic, premises, and the final proposition. Use [target admission](ADMISSION.md) when the proof must match an independently supplied canonical goal.
 
 The `riemann-encabulator/proof-v1` document contains `format`, `steps`, `conclusion` and `statement`. Each step supplies `id`, `rule`, ordered `premises` referring to earlier steps, and a rule-specific `witness`. Premises must have the rule's expected types and refer to the same checked objects where the mathematical rule requires it. The conclusion must reach every step. New rule modules ship with the verifier and enter its built-in rule table. Replay rejects unrecognized rules and supplied statements that differ from the recomputed result.
 
 The wire encoding uses UTF-8 JSON with lexicographically sorted keys, two-space indentation and one final LF. Use `encodeProof` to write the format, including on Windows. It gives the verifier one portable representation and makes repeated keys and ambiguous numeric spellings invalid. Exact numbers are strings such as `"0"`, `"15"` and `"-3/7"`. Fractions have a positive denominator and are reduced, with `/1` omitted. Dimension limits are 24, rational input numerators and denominators are capped at 256 decimal digits, checked rational intermediates have a 16,384-bit limit, and proofs have at most 64 steps and 1 MiB of encoded text.
 
-These are finitely checkable claims about the explicitly supplied rational data. The mathematical trust base is the arithmetic code and registered rules. The linked Lean declarations document the mathematics behind individual checks. An end-to-end Lean export or formal verification of this JavaScript verifier remains separate work.
+These are finitely checkable claims about the supplied rational data. The arithmetic code and registered rules are the mathematical trust base for JavaScript replay. The [Lean evidence registry](../../docs/LEAN_CHECKS.md) records the available theorem and instance evidence. Refinement of the JavaScript verifier has a separate scope.
 
 ## Exact finite mathematics
 

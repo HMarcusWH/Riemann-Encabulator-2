@@ -26,6 +26,30 @@ The verified Smith form also supplies the image index, compatibility of right-ha
 
 For a modular right-hand side, each diagonal congruence \(d_i y_i=t_i\pmod m\) is compatible when \(g_i=\gcd(d_i,m)\) divides \(t_i\). Dividing by \(g_i\) gives a unit equation modulo \(m/g_i\), whose smallest solution determines the coset within \(\mathbb Z/m\). Residue arithmetic supports the full `u128` modulus range. The checked multiplication path handles small intermediate products directly. Double-and-add computes a remainder when the unbounded product would exceed the integer width. Lifting by the verified right transform maps the complete product of cosets to the original system.
 
+## Integral homology
+
+For two adjacent integer boundaries `A: Z^n → Z^m` and `B: Z^p → Z^n`,
+`construct_homology` checks the full composition `A B = 0`, constructs both
+original-coordinate Smith forms and verifies them before returning
+`ker(A)/im(B)` as a free rank and finite cyclic invariant factors. A second
+caller can replay the returned `HomologyCertificate` with `verify_homology`.
+
+If `U A V = D` and `r = rank(A)`, columns `r..n` of the unimodular
+`V` are an integer basis of the saturated cycle lattice. The first `r`
+rows of `V⁻¹ B` vanish by the chain identity, so its remaining rows are
+the incoming boundary in cycle coordinates. Unimodular row changes and
+zero-row padding preserve the positive Smith factors of that map. The
+positive factors greater than one are the torsion orders and the free rank
+is `n - rank(A) - rank(B)`. Use `cycle_basis_into` for the saturated basis
+in the original chain coordinates.
+
+Supply the Smith output buffers for both original shapes, one scratch
+slice of at least `max(m*n, n*p)` integers, and an elementary-transform
+limit per boundary. The checker recomputes the original chain composition
+with bounded signed dot products. A valid mathematical complex can exceed
+this profile's checked intermediate capacity. Construction checks both
+output shapes and the chain before any writes.
+
 ## Resources
 
 For \(r\) rows and \(c\) columns, the Smith constructor takes \(rc\) scratch entries, \(2r^2+2c^2\) transform entries, and \(\min(r,c)\) diagonal entries. The Hermite constructor takes \(rc\) form entries and \(2r^2\) transform entries. Each charged transformation updates the work matrix and both transform buffers. The supplied limit counts nontrivial transformations. The constructors can also scan columns, pivot rows, and remaining blocks between transformations. Growth in the transforms can exceed the growth in the invariant factors. Capacity or work limit failures carry no mathematical verdict, and callers must discard partial constructor outputs.

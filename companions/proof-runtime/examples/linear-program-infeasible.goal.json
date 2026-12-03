@@ -1,0 +1,8 @@
+{
+  "type": "linearProgramInfeasible",
+  "problem": {
+    "objective": ["0"],
+    "constraints": [["1"]],
+    "rhs": ["-1"]
+  }
+}

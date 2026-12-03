@@ -1,6 +1,6 @@
 # Lean replay for proof-v1 certificates
 
-The adapter supports signed Gram negativity and shifted-factor positive definiteness. It instantiates existing pinned Lean theorems with the exact finite values represented by a proof-v1 certificate. 
+The adapter supports signed Gram negativity, shifted-factor positive definiteness, [spectral core shifts](proof-v1-lean-spectral-core.md), [linear infeasibility with a Farkas multiplier](proof-v1-lean-lp-infeasibility.md), [original-coordinate linear inconsistency](proof-v1-lean-linear-inconsistency.md) and [unique affine quadratic minima](proof-v1-lean-affine-quadratic.md). It checks exact finite values from a proof-v1 certificate against the expected proposition.
 
 ## Generate an instance
 
@@ -43,4 +43,4 @@ Where the package build directories are already prepared, supply them in `LEAN_P
 
 The runner compiles the target modules and checks the corresponding generated consumers with `--trust=0`. It records the actual compiler version, proof and goal hashes, generated source hashes, kernel log hashes, and reported axioms. The receipt scope is the exact reference instances and supplied dependency environment. The existing pinned [Gram source replay](../../verification/source_audits/p17a/README.md) and [shifted-factor source replay](../../verification/source_audits/p16b2/README.md) provide source-declaration evidence. Instance replay and executable checker refinement have separate evidence scopes.
 
-Run `node --test` inside `companions/proof-runtime` to test the adapter generation and expected-goal rejection path.
+Use the linked guides for the separate replay modes and packaged Lean bridges. Run `node --test` inside `companions/proof-runtime` to test adapter generation and expected-goal rejection.

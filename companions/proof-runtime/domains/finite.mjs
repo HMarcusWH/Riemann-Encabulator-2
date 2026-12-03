@@ -1,6 +1,6 @@
 import {
   ONE, ZERO, add, array, dimension, divide, dot, equal, matrixVector, multiply, negate, positive, readMatrix,
-  readRational, readVector, requireThat, sameVector, subtract, writeWireRational, zero,
+  readRational, readVector, record, requireThat, sameVector, subtract, writeWireRational, zero,
 } from '../exact.mjs';
 
 const nonnegative = value => !positive(negate(value));
@@ -9,7 +9,8 @@ const sum = values => values.reduce(add, ZERO);
 const lt = (left, right) => positive(subtract(right, left));
 
 function distribution(probabilities, size) {
-  const values = readVector(probabilities, size, 'probabilities');
+  array(probabilities, size, 'probabilities');
+  const values = Array.from({ length: size }, (_, i) => readRational(probabilities[i], `probabilities[${i}]`));
   requireThat(values.every(nonnegative) && equal(sum(values), ONE), 'invalid probability distribution');
   return values;
 }
@@ -20,12 +21,106 @@ export function expectation(probabilities, outcomes) {
   return writeWireRational(dot(distribution(probabilities, n), readVector(outcomes, n, 'outcomes')));
 }
 
+function transitionRows(transition, size) {
+  return Array.from({ length: size }, (_, i) => distribution(transition[i], size));
+}
+
+function markovImage(probabilities, transition) {
+  return Array.from({ length: transition.length }, (_, j) =>
+    dot(probabilities, transition.map(row => row[j])));
+}
+
 /** Exact distribution after one transition with a row-stochastic matrix. */
 export function markovStep(probabilities, transition) {
-  const n = dimension(transition, 'transition rows', 1);
-  const p = distribution(probabilities, n);
-  const matrix = transition.map(row => distribution(row, n));
-  return Array.from({ length: n }, (_, j) => writeWireRational(dot(p, matrix.map(row => row[j]))));
+  const size = dimension(transition, 'transition rows', 1);
+  return markovImage(distribution(probabilities, size), transitionRows(transition, size))
+    .map(value => writeWireRational(value));
+}
+
+const MARKOV_MAX_POWER = 64;
+const MARKOV_DEFAULT_WORK = 400_000;
+const MARKOV_MAX_WORK = 1_000_000;
+
+function markovBudget(work) {
+  requireThat(Number.isSafeInteger(work) && work >= 0 && work <= MARKOV_MAX_WORK,
+    'invalid Markov work budget');
+  let remaining = work;
+  return amount => {
+    requireThat(amount <= remaining, 'Markov work budget exhausted', 'RESOURCE_LIMIT');
+    remaining -= amount;
+  };
+}
+
+function stationaryCheck(transition, stationary, charge) {
+  const size = dimension(transition, 'transition rows', 1);
+  charge(4 * size ** 2 + 2 * size);
+  const rows = transitionRows(transition, size);
+  const pi = distribution(stationary, size);
+  return { rows, stationary: sameVector(markovImage(pi, rows), pi) };
+}
+
+/** Check the complete stochastic matrix and verify the supplied stationary law. */
+export function verifyStationaryDistribution(transition, stationary, work = MARKOV_DEFAULT_WORK) {
+  return stationaryCheck(transition, stationary, markovBudget(work)).stationary;
+}
+
+/** Verify stationarity and full column rank of the normalized stationary system. */
+export function verifyUniqueStationaryDistribution(transition, stationary, work = MARKOV_DEFAULT_WORK) {
+  const charge = markovBudget(work);
+  const checked = stationaryCheck(transition, stationary, charge);
+  if (!checked.stationary) return false;
+  const rows = checked.rows;
+  const size = rows.length;
+  charge(3 * size ** 2 * (size + 1));
+  const normalized = Array.from({ length: size }, (_, i) =>
+    Array.from({ length: size }, (_, j) => i === j ? subtract(rows[j][i], ONE) : rows[j][i]));
+  normalized.push(Array(size).fill(ONE));
+  return matrixRank(normalized, size) === size;
+}
+
+function multiplyTransition(left, right, charge) {
+  const size = left.length;
+  charge(2 * size ** 3 + size ** 2);
+  const columns = Array.from({ length: size }, (_, j) => right.map(row => row[j]));
+  return left.map(row => columns.map(column => dot(row, column)));
+}
+
+function transitionPower(rows, exponent, charge) {
+  let base = rows;
+  let result;
+  while (exponent > 0) {
+    if (exponent % 2 === 1) result = result === undefined ? base : multiplyTransition(result, base, charge);
+    exponent = Math.floor(exponent / 2);
+    if (exponent > 0) base = multiplyTransition(base, base, charge);
+  }
+  return result;
+}
+
+/** Check a total variation contraction bound for the supplied finite transition power. */
+export function verifyMarkovConvergence(transition, stationary, witness, work = MARKOV_DEFAULT_WORK) {
+  const { power, contraction } = record(witness, ['power', 'contraction'], 'Markov convergence witness');
+  requireThat(Number.isSafeInteger(power) && power > 0, 'invalid Markov transition power');
+  requireThat(power <= MARKOV_MAX_POWER, 'Markov transition power budget exceeded', 'RESOURCE_LIMIT');
+  const rate = readRational(contraction, 'total variation contraction');
+  requireThat(nonnegative(rate) && lt(rate, ONE), 'total variation contraction must be in [0, 1)');
+
+  const charge = markovBudget(work);
+  const checked = stationaryCheck(transition, stationary, charge);
+  if (!checked.stationary) return false;
+  const powered = transitionPower(checked.rows, power, charge);
+  const twiceRate = add(rate, rate);
+  const size = powered.length;
+  for (let i = 0; i < size; i++) {
+    for (let j = i + 1; j < size; j++) {
+      charge(3 * size + 1);
+      let distance = ZERO;
+      for (let k = 0; k < size; k++) {
+        distance = add(distance, abs(subtract(powered[i][k], powered[j][k])));
+      }
+      if (lt(twiceRate, distance)) return false;
+    }
+  }
+  return true;
 }
 
 function point(value) {
