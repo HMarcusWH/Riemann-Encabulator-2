@@ -1,6 +1,6 @@
-# Offline consumption of the six optional Rust profiles
+# Use the optional Rust profiles
 
-The staged-profile workflow packages the finite core and each optional profile
+The staged-profile workflow packages the finite core, six optional profiles and the Rust proof verifier
 with Cargo 1.85.1. On Linux, Windows and macOS, a separate application consumes
 the normalized packages at their exact versions and runs these checks.
 
@@ -18,13 +18,17 @@ and in release mode on 1.85.1. The workflow also checks the extracted core and
 the five fixed-capacity libraries individually for `thumbv7em-none-eabi`. The
 allocation-backed arbitrary-precision profile uses the host target.
 
+## Install one profile from crates.io
+
+Once the alpha is indexed, choose the package for the mathematical operation you need. For example, run `cargo add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.1"` in your application's directory. The profile's library import is `riemann_encabulator_finite_combinatorics`. The [release package table](RELEASE_STATUS.md#rust-packages) lists the exact names of all eight packages.
+
 ## Use one profile from a checkout
 
 If your application and `Riemann-Encabulator-2` are sibling directories, add the chosen profile to the application's `[dependencies]`. For example, the finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml
 [dependencies]
-riemann-encabulator-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.1" }
+riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.1" }
 ```
 
 With the Rust 1.85.1 toolchain installed, put this in the application's `src/main.rs`. From the application directory, run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. The finite example needs no external crates. The first call uses a strictly interlacing pair. The second puts an endpoint on the excluded boundary.
@@ -52,16 +56,16 @@ Python 3.12 or later. Run from the repository root and choose an output path tha
 rustup toolchain install 1.85.0 --profile minimal
 rustup toolchain install 1.85.1 --profile minimal --target thumbv7em-none-eabi
 cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
+cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
-The runner creates a private Cargo directory source from the locked upstream
-dependencies and the extracted Encabulator archives. The external application
+The runner installs the locked proof-verifier package into an isolated consumer, builds its Rust library and native executable, and runs `encabulator-proof-verifier policy`. The six-profile application uses a separate Cargo directory source so each consumer retains its locked upstream dependency versions. The profile consumer source includes the locked dependencies and the extracted Encabulator archives. The external application
 declares version dependencies and resolves everything from that source. Its
 generated lockfile must match the complete expected version and checksum set
 before either build runs.
 
-Each host archives the seven original `.crate` files, the consumer lockfile
+Each host archives the eight original `.crate` files, the consumer lockfile
 and `replay.json`. The report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. A downstream job reads the raw

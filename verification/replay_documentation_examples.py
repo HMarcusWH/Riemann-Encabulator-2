@@ -69,7 +69,7 @@ def runtime_examples(directory):
 def verifier_examples(directory, include_wasi):
     readme = VERIFIER / "README.md"
     sections = [
-        blocks(readme, "sh", "# Encabulator Rust proof verifier"),
+        blocks(readme, "sh", "## Build from source and replay the example"),
         blocks(readme, "sh", "### Inspect a portable proof"),
         blocks(VERIFIER / "CONDITIONAL.md", "sh"),
     ]

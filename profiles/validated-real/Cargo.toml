@@ -1,5 +1,5 @@
 [package]
-name = "riemann-encabulator-validated-real"
+name = "riemann-encabulator-2-validated-real"
 version = "2.0.0-alpha.1"
 edition = "2021"
 rust-version = "1.85"
@@ -7,7 +7,10 @@ license = "Apache-2.0"
 description = "Directed rational enclosures and interval certificates"
 repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 readme = "README.md"
-publish = false
+publish = ["crates-io"]
+
+[lib]
+name = "riemann_encabulator_validated_real"
 
 [dependencies]
-riemann-encabulator = { path = "../..", version = "=2.0.0-alpha.1", default-features = false }
+riemann-encabulator = { package = "riemann-encabulator-2", path = "../..", version = "=2.0.0-alpha.1", default-features = false }

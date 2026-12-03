@@ -55,7 +55,11 @@ class ProductionScopeTest(unittest.TestCase):
         test_file = "tests/scope_probe.rs"
         oracle_file = "verification/scope_probe_reference.py"
         files = {
-            "Cargo.toml": self.floor.read("Cargo.toml").replace(b"1.0.0-rc.1", b"2.0.0-rc.1"),
+            "Cargo.toml": self.floor.read("Cargo.toml")
+                .replace(b'"riemann-encabulator"', b'"riemann-encabulator-2"')
+                .replace(b"1.0.0-rc.1", b"2.0.0-rc.1")
+                .replace(b"publish = false", b'publish = ["crates-io"]')
+                + b'\n[lib]\nname = "riemann_encabulator"\n',
             "src/lib.rs": self.floor.read("src/lib.rs") + b"\npub mod scope_probe;\n",
             source_file: b"pub fn double(n: u8) -> Option<u8> { n.checked_mul(2) }\n",
             spec_file: b"# Checked doubling\n\nFor a `u8`, return twice the input when it fits.\n",
@@ -207,6 +211,16 @@ class ProductionScopeTest(unittest.TestCase):
         self.stage("tests/fixtures/undeclared.tsv", b"extra file\n")
         with self.assertRaisesRegex(ValueError, "package path additions"):
             self.generate()
+
+    def test_candidate_cannot_publish_under_the_historical_name_or_another_registry(self):
+        manifest = scope.Tree(self.repo, self.tree()).read("Cargo.toml")
+        for old, new in ((b'"riemann-encabulator-2"', b'"riemann-encabulator"'),
+                         (b'["crates-io"]', b'["other"]'),
+                         (b'"riemann_encabulator"', b'"changed_lib"')):
+            with self.subTest(change=new):
+                self.stage("Cargo.toml", manifest.replace(old, new))
+                with self.assertRaisesRegex(ValueError, "successor package"):
+                    scope.prepare(self.repo, self.tree(), scope.INITIAL, ["scope-probe"])
 
     def test_stale_base_digest(self):
         self.selection["base"]["scope_sha256"] = "0" * 64

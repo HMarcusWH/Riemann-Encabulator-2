@@ -1,5 +1,5 @@
 [package]
-name = "riemann-encabulator"
+name = "riemann-encabulator-2"
 version = "2.0.0-alpha.1"
 edition = "2021"
 rust-version = "1.85"
@@ -7,7 +7,7 @@ license = "Apache-2.0"
 description = "Checked finite mathematical operations and exact-data certificates"
 repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 readme = "README.md"
-publish = false
+publish = ["crates-io"]
 include = [
     "/Cargo.toml",
     "/Cargo.lock",
@@ -33,6 +33,9 @@ include = [
     "/docs/DEFERRED_OPERATIONS.md",
     "/docs/guide/**",
 ]
+
+[lib]
+name = "riemann_encabulator"
 
 [dependencies]
 

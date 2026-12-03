@@ -256,10 +256,10 @@ def consumer(root, env, library, work, plan, package_paths, version, inventory, 
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(docs.regular(library, path), destination)
     (app / "tests/api_probe.rs").write_bytes(probe)
-    (app / "Cargo.toml").write_text(consumer_checks.MANIFEST.replace("=1.0.0-rc.1", "=" + version), encoding="utf-8")
+    (app / "Cargo.toml").write_text(consumer_checks.consumer_manifest(version, policy.CORE_PACKAGE), encoding="utf-8")
     (app / "src/lib.rs").write_text("// External consumer crate\n", encoding="utf-8")
     qualification.command(["cargo", "+1.85.1", "generate-lockfile", "--offline"], cwd=app, env=env)
-    consumer_checks.check_resolution(app, env, version)
+    consumer_checks.check_resolution(app, env, version, policy.CORE_PACKAGE)
     lock_hash = sha256((app / "Cargo.lock").read_bytes())
     profiles = []
     for profile in PROFILES:

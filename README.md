@@ -4,7 +4,8 @@ Riemann Encabulator computes with exact finite mathematical objects and checks c
 
 **Research origin:** The underlying Zeta23 / RHRC programme has produced [five formally checked proof compositions of the Riemann Hypothesis](#riemann-hypothesis-research-five-formally-checked-proof-compositions), two externally reproduced. See the pinned verification evidence and review boundaries below.
 
-**Version `2.0.0-alpha.1` is available from source.** The three-host release rehearsal passed for the pinned revision below. Stable release still requires independently authenticated scope approval, protected-verifier qualification, independent review and the owner's decision. [2.0 release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
+**The 2.0 alpha uses the Cargo package `riemann-encabulator-2`.** The core, six optional mathematics profiles and the proof verifier each have a separate package name and share version `2.0.0-alpha.1`. Check the release record for public availability, archive checksums and the scope of the alpha. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Prerelease records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
+
 
 To **run an exact calculation**, use the quick start below. To **construct and verify a proof**, follow the worked example from an independent goal through native Rust and Python replay. It includes a deliberately wrong goal that both checkers reject. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)
 
@@ -32,24 +33,19 @@ The core supports Rust 1.85 and uses 1.85.1 for development. It is `no_std`, for
 
 ## Quick start
 
-Install Git, rustup and a working host linker. Run these commands from the directory in which you want to create two sibling folders. The example pins the 2.0 revision that passed the three-host rehearsal on 3 December 2026. [Tested revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e) · [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+Once the alpha appears on crates.io, create an edition-2021 application with a host linker and rustup installed. The [source installation instructions](docs/GETTING_STARTED.md#install-from-a-local-checkout) also work before publication.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
-git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
-git -C Riemann-Encabulator-2 checkout --detach cce9526816dc9e84fabfca98d345925a9939372e
-git -C Riemann-Encabulator-2 rev-parse HEAD
 cargo +1.85.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 ```
 
-Confirm that the printed commit matches the pin. Add this entry to the existing `[dependencies]` table in `encabulator-demo/Cargo.toml`.
+Add the following entry to the existing `[dependencies]` table of the application's `Cargo.toml`, then save the example below as `src/main.rs`. The package exports the Rust library `riemann_encabulator`.
 
 ```toml
-riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
+riemann-encabulator-2 = "=2.0.0-alpha.1"
 ```
-
-The manifest uses a hyphen in the package name. Rust imports use an underscore. Save the following program as `src/main.rs` in the consumer project.
 
 ### Your first exact calculation
 
@@ -75,14 +71,15 @@ Expected output:
 5/6
 ```
 
-Generate the consumer lockfile once, then run the program.
+Generate the consumer lockfile, fetch the exact release, then run the program.
 
 ```sh
-cargo +1.85.1 generate-lockfile --offline
+cargo +1.85.1 generate-lockfile
+cargo +1.85.1 fetch --locked
 cargo +1.85.1 run --offline --locked
 ```
 
-The initial clone and toolchain installation require network access. The local-path build can then run offline. Keep the consumer lockfile. [Existing Rust applications, Git dependencies and troubleshooting](docs/GETTING_STARTED.md)
+The initial registry lookup, fetch and toolchain installation require network access. Keep the consumer lockfile for subsequent offline runs. [Source installation and using both generations](docs/GETTING_STARTED.md)
 
 ## Documentation
 
@@ -110,9 +107,9 @@ documented separately below.
 
 ## Release status and evidence
 
-The pinned 2.0 revision passed 28 jobs across nine workflows. Its bounded-core proposal covers 202 contracts, 5,271 exact cases and 264 controls. The release rehearsal built the staged Cargo package on Linux, Windows and macOS and compared the archive bytes. Check the commit attached to each run when evaluating another revision. [Scope report](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005642) · [Release rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+The 3 December rehearsal at [`cce95268`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e) passed 28 jobs across nine workflows. Its bounded-core proposal covers 202 contracts, 5,271 exact cases and 264 controls. The release rehearsal built the staged Cargo package on Linux, Windows and macOS and compared the archive bytes. Check the commit attached to each run when evaluating another revision. [Scope report](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005642) · [Release rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
 
-The earlier `riemann-encabulator 1.0.0-rc.1` is available on crates.io. The instructions above select this repository's 2.0 development line by Git revision. [1.0.0-rc.1 package](https://crates.io/crates/riemann-encabulator/1.0.0-rc.1) · [1.x publication run](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
+The earlier `riemann-encabulator 1.0.0-rc.1` is available on crates.io. The new root package has a distinct registry identity, `riemann-encabulator-2`. [1.0.0-rc.1 package](https://crates.io/crates/riemann-encabulator/1.0.0-rc.1) · [1.x publication run](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
 ## Development and research
 

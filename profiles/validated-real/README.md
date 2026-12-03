@@ -2,6 +2,12 @@
 
 This opt-in companion implements bounded rational enclosures for elementary functions, interval matrices, and selected integrals. It uses caller-owned storage and the core's `Rational128` for arithmetic. Any unrepresentable result or intermediate is an explicit `WideError::Overflow`.
 
+For the `2.0.0-alpha.1` release, add the following line to your application's `[dependencies]` table once the package is indexed on crates.io. The Rust library name is `riemann_encabulator_validated_real`.
+
+```toml
+riemann-encabulator-2-validated-real = "=2.0.0-alpha.1"
+```
+
 ## Native compact exponential literal ramp
 
 `replay_literal_ramp(x, y, frequency, trusted_record, evidence)` checks the

@@ -5,6 +5,19 @@ certificates against a separately supplied canonical goal and closed policy. The
 verifier replays the finite dependency DAG using checked exact rationals. The
 default Encabulator Rust core retains its allocation-free dependency profile.
 
+## Install the verifier
+
+Once crates.io indexes this alpha, install the locked package and print its default verification policy.
+
+```sh
+cargo install --locked --version "=2.0.0-alpha.1" riemann-encabulator-2-proof-verifier
+encabulator-proof-verifier policy
+```
+
+For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. The command below uses the source checkout and the Node planner to generate a proof and its inputs.
+
+## Build from source and replay the example
+
 From the repository root, use Bash, Node.js 22+ and the pinned Rust toolchain. Build the verifier and check the bundled affine example. The example goal describes the unique minimizer `(1, 2)` with objective `-9/2` and is supplied separately from the proof.
 
 ```sh

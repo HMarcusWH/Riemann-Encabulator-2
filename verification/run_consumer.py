@@ -11,14 +11,17 @@ import check_policy
 import reconcile_evidence as replay
 import review_bundle as bundle
 
-MANIFEST = """[package]
+
+def consumer_manifest(version=check_policy.LEGACY_VERSION, package_name=check_policy.LEGACY_PACKAGE):
+    alias = "" if package_name == check_policy.LEGACY_PACKAGE else f'package = "{package_name}", '
+    return f"""[package]
 name = "encabulator-external-consumer"
 version = "0.0.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-riemann-encabulator = { path = "../library", version = "=1.0.0-rc.1" }
+riemann-encabulator = {{ {alias}path = "../library", version = "={version}" }}
 """
 
 
@@ -36,14 +39,14 @@ def stage(co, library, consumer):
     return sorted(p for p in tests if p.endswith(".rs")), package
 
 
-def check_resolution(consumer, env, version="1.0.0-rc.1"):
+def check_resolution(consumer, env, version=check_policy.LEGACY_VERSION, package_name=check_policy.LEGACY_PACKAGE):
     p = q.command(["cargo", "+1.85.1", "metadata", "--offline", "--locked", "--format-version", "1"],
                   cwd=consumer, env=env)
     metadata = bundle.parse(p.stdout.encode())
     pkgs = {p["name"]: p for p in metadata["packages"]}
     q.require(len(pkgs) == len(metadata["packages"]) == 2 and
-              set(pkgs) == {"encabulator-external-consumer", "riemann-encabulator"}, "unexpected consumer dependencies")
-    lib, app = pkgs["riemann-encabulator"], pkgs["encabulator-external-consumer"]
+              set(pkgs) == {"encabulator-external-consumer", package_name}, "unexpected consumer dependencies")
+    lib, app = pkgs[package_name], pkgs["encabulator-external-consumer"]
     q.require(lib["version"] == version and all(p["source"] is None for p in pkgs.values())
               and not lib["dependencies"] and len(app["dependencies"]) == 1
               and app["dependencies"][0]["name"] == lib["name"], "consumer dependency resolution mismatch")
@@ -104,7 +107,7 @@ def main():
         test_paths, package = stage(co, library, consumer)
         q.require(set(targets) <= set(test_paths), "missing mapped consumer targets")
         (consumer / "tests/api_probe.rs").write_bytes(probe)
-        (consumer / "Cargo.toml").write_text(MANIFEST, encoding="utf-8")
+        (consumer / "Cargo.toml").write_text(consumer_manifest(), encoding="utf-8")
         (consumer / "src/lib.rs").write_text("// external consumer, no private access\n", encoding="utf-8")
         env = q.local_env()
         env.update(CARGO_HOME=str(root / "cargo-home"), CARGO_TARGET_DIR=str(root / "target"),

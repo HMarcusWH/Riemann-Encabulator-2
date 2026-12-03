@@ -1,11 +1,16 @@
 [package]
-name = "riemann-encabulator-arbitrary-precision"
+name = "riemann-encabulator-2-arbitrary-precision"
 version = "2.0.0-alpha.1"
 edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
 description = "Opt-in checked arbitrary-precision arithmetic for Riemann Encabulator"
-publish = false
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+readme = "README.md"
+publish = ["crates-io"]
+
+[lib]
+name = "riemann_encabulator_arbitrary_precision"
 
 [dependencies]
 num-bigint = "=0.4.6"

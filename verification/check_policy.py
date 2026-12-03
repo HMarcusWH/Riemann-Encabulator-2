@@ -18,6 +18,7 @@ import tomllib
 from urllib.parse import unquote, urlsplit
 
 import check_docs as documentation
+from production_scope import CORE_PACKAGE, LEGACY_PACKAGE, check_package_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_VERSION = "1.0.0-rc.1"
@@ -76,8 +77,8 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
     empty_dependencies(m)
     require("workspace" not in m and "patch" not in m and "replace" not in m, "unexpected Cargo workspace/override")
     pkg = m["package"]
-    require(pkg["name"] == "riemann-encabulator" and pkg["version"] == version, "unexpected package identity")
-    require(pkg["publish"] is False and pkg["license"] == "Apache-2.0", "publication/license policy changed")
+    check_package_identity(m, successor=expected_paths is not None)
+    require(pkg["version"] == version and pkg["license"] == "Apache-2.0", "package version or license changed")
     require(pkg.get("rust-version") == "1.85", "MSRV changed")
     require(pkg.get("build", False) is False and m.get("lib", {}).get("proc-macro", False) is False, "build script or proc macro")
     require(not m.get("features", {}), "unexpected feature configuration; review explicitly")
@@ -97,7 +98,7 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
     for path in sorted(p for p in files if p.startswith("src/") and p.endswith(".rs")):
         content = (root / path).read_text(encoding="utf-8")
         require(not re.search(r"\b(?:extern\s+crate\s+(?:std|alloc)|(?:std|alloc)::|global_allocator)\b", content), "core host/allocator reference: " + path)
-    print("POLICY_OK: one package; no external declarations/resolved dependencies; no build/proc-macro targets; publication disabled")
+    print(f"POLICY_OK: {pkg['name']} {version}; dependency-free core; source and registry policy checked")
 
 
 def links():
@@ -145,11 +146,10 @@ def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_
         listed = set(documentation.check_package_list(listed, expected, windows_listing=os.name == "nt"))
         if expected_paths is not None:
             require(".cargo_vcs_info.json" in listed, "missing package candidate identity")
-        # Cargo package is a local operation. Do not enable publish or invoke
-        # cargo publish, even in dry-run mode. Build checks occur on the
-        # inspected, separately extracted bytes below and in consumer CI.
+        # Inspect the local Cargo archive before compiling its extracted contents.
         command("cargo", "+1.85.1", "package", "--offline", "--locked", "--no-verify", cwd=root, env=build_env)
-        name = "riemann-encabulator-" + version
+        package_name = CORE_PACKAGE if expected_paths is not None else LEGACY_PACKAGE
+        name = f"{package_name}-{version}"
         archive = target_dir / "package" / (name + ".crate")
         require(archive.is_file() and not archive.is_symlink() and archive.stat().st_size <= 16 * 1024 * 1024,
                 "missing or oversized local Cargo archive")
@@ -182,8 +182,8 @@ def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_
                     manifest = tomllib.loads(raw.decode("utf-8"))
                     empty_dependencies(manifest)
                     pkg = manifest["package"]
-                    require(pkg["name"] == "riemann-encabulator" and pkg["version"] == version
-                            and pkg.get("publish") in (False, []) and pkg["license"] == "Apache-2.0"
+                    check_package_identity(manifest, successor=expected_paths is not None, normalized=True)
+                    require(pkg["version"] == version and pkg["license"] == "Apache-2.0"
                             and pkg["rust-version"] == "1.85", "normalized archive manifest policy")
                 elif path == "Cargo.lock":
                     require(tomllib.loads(raw.decode("utf-8")) == tomllib.loads((root / path).read_text(encoding="utf-8")),
