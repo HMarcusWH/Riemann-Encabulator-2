@@ -158,6 +158,28 @@ try {
   const signed = planProof('signed-gram', fixture('signed-gram.input'));
   const goal = encodeCanonicalGoal(fixture('signed-gram.goal'));
   const proof = encodeProof(signed);
+  const inspect = (source, policySource = fullPolicy) => {
+    writeFileSync(paths[0], source);
+    writeFileSync(paths[2], policySource);
+    return run(['inspect', paths[0], paths[2]]);
+  };
+  const inspected = inspect(proof);
+  assert.equal(inspected.code, 0);
+  assert.deepEqual(inspected.value, {
+    format: 'riemann-encabulator/proof-inspection-v1', status: 'inspected',
+    proofSha256: hash(proof), policySha256: hash(fullPolicy),
+    graph: {
+      conclusion: signed.conclusion, declaredStatement: signed.statement,
+      steps: signed.steps.map(({ id, rule, premises }) => ({ id, rule, premises })),
+    },
+  });
+  const badTopology = structuredClone(signed);
+  badTopology.steps.at(-1).premises[0] = badTopology.conclusion;
+  assert.equal(inspect(encodeProof(badTopology)).value.status, 'invalid_input');
+  assert.equal(inspect(proof + '\n').value.status, 'invalid_input');
+  assert.equal(inspect(proof, encodeProof({ ...policy, allowedRules: [] })).value.status, 'rejected');
+  const shortPolicy = encodeProof({ ...policy, limits: { ...policy.limits, maxSteps: 1 } });
+  assert.equal(inspect(proof, shortPolicy).value.status, 'resource_limit');
   const reject = (candidate, goalSource, limits, status) => {
     const result = verify(candidate, goalSource, limits);
     assert.equal(result.code, 1, JSON.stringify(result.value));
@@ -214,6 +236,7 @@ try {
 
   const tampered = structuredClone(signed);
   tampered.steps.find(step => step.rule === 'explicitGramWitness').witness.gramDeterminant = '0';
+  assert.equal(inspect(encodeProof(tampered)).value.status, 'inspected');
   reject(encodeProof(tampered), goal, fullPolicy, 'rejected');
   const incompleteKernel = planProof('affine-quadratic', fixture('affine-quadratic.input'));
   incompleteKernel.steps.find(step => step.rule === 'kernelBasis').witness = {

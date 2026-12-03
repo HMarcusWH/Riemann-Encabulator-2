@@ -110,6 +110,23 @@ pub fn default_policy() -> Value {
     wire::default_policy()
 }
 
+/// Inspect a canonical proof's dependency graph and declared target under a caller policy.
+/// Inspection does not evaluate witnesses or issue a verification receipt.
+pub fn inspect(proof: &[u8], policy: &[u8]) -> Result<Value> {
+    let settings = wire::Policy::parse(policy).map_err(|error| error.in_phase("policy"))?;
+    let parsed = wire::parse(proof, settings.limits).map_err(|error| error.in_phase("proof"))?;
+    let mut work = arithmetic::Arithmetic::new(settings.limits);
+    let graph =
+        rules::inspect(&parsed, &settings, &mut work).map_err(|error| error.in_phase("inspect"))?;
+    Ok(json!({
+        "format": "riemann-encabulator/proof-inspection-v1",
+        "status": "inspected",
+        "proofSha256": digest(proof),
+        "policySha256": digest(policy),
+        "graph": graph,
+    }))
+}
+
 /// Replay a closed proof DAG using the supplied canonical goal and policy.
 ///
 /// The returned receipt binds the exact three input byte sequences and the

@@ -84,6 +84,8 @@ class ReviewControls(unittest.TestCase):
         package = {"paths": paths, "archive_paths": [".cargo_vcs_info.json", "Cargo.toml", "Cargo.toml.orig"],
                    "sha256": "3" * 64, "size_bytes": 23}
         self.assertEqual(review.report_package({"package": package}, paths), ("3" * 64, 23))
+        with self.assertRaisesRegex(ValueError, "wrong package receipt"):
+            review.report_package({"package": {**package, "size_bytes": 16 * 1024 * 1024 + 1}}, paths)
         with self.assertRaisesRegex(ValueError, "package inventory mismatch"):
             review.report_package({"package": {**package, "archive_paths": [*package["archive_paths"], "surprise.rs"]}}, paths)
 

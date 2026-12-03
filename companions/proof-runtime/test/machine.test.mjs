@@ -66,8 +66,10 @@ test('unsupported, open, rejected, and resource outcomes remain distinct', () =>
   assert.equal(rejected.status, 'rejected');
   const exhausted = {
     objective: Array(24).fill('0'),
-    constraints: [Array(24).fill('0'), Array(24).fill('0')],
-    rhs: ['1', '0'],
+    // Two independent rows yield 276 possible primal bases. Every basic
+    // point fails the first nonnegative equality before the 256-solve limit.
+    constraints: [Array(24).fill('1'), Array.from({ length: 24 }, (_, i) => String(i % 2))],
+    rhs: ['-1', '0'],
   };
   const limited = request({ ...plan, family: 'linear-program', input: exhausted,
     goal: encodeCanonicalGoal({ type: 'linearProgramInfeasible', problem: exhausted }) });

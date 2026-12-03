@@ -36,17 +36,21 @@ function readRegular(path, cap, phase) {
 }
 
 async function main([module, command, ...sources]) {
-  if (!module || !((command === 'policy' && sources.length === 0) || (command === 'verify' && sources.length === 3))) {
-    throw new Error('usage: node wasm.mjs <verifier.wasm> policy | verify <proof.json> <goal.json> <policy.json>');
+  const layouts = new Map([
+    ['policy', []], ['inspect', ['proof', 'policy']], ['verify', ['proof', 'goal', 'policy']],
+  ]);
+  const phases = layouts.get(command);
+  if (!module || !phases || phases.length !== sources.length) {
+    throw new Error('usage: node wasm.mjs <verifier.wasm> policy | inspect <proof.json> <policy.json> | verify <proof.json> <goal.json> <policy.json>');
   }
   const scratch = mkdtempSync(join(tmpdir(), 'encabulator-wasi-'));
   try {
-    const names = ['proof.json', 'goal.json', 'policy.json'];
+    const names = phases.map(phase => phase + '.json');
     sources.forEach((source, i) => writeFileSync(join(scratch, names[i]),
-      readRegular(source, MAX_WIRE_BYTES, ['proof', 'goal', 'policy'][i]), { flag: 'wx' }));
+      readRegular(source, MAX_WIRE_BYTES, phases[i]), { flag: 'wx' }));
     const wasi = new WASI({
       version: 'preview1',
-      args: ['encabulator-proof-verifier', command, ...names.slice(0, sources.length).map(name => `/input/${name}`)],
+      args: ['encabulator-proof-verifier', command, ...names.map(name => `/input/${name}`)],
       env: {},
       preopens: { '/input': scratch },
       returnOnExit: true,

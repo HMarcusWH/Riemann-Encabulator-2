@@ -44,6 +44,19 @@ test('tensor contraction handles scalars and matrix multiplication', () => {
   assert.throws(() => contractTensors(a, b, [[0, 0], [0, 1]]));
 });
 
+test('tensor contraction distinguishes empty free axes, empty summation and scalar shape', () => {
+  const left = { shape: [2, 0], entries: [] }, right = { shape: [0, 3], entries: [] };
+  assert.deepEqual(contractTensors(left, right, [[1, 0]]), { shape: [2, 3], entries: Array(6).fill('0') });
+  assert.deepEqual(contractTensors(left, right, []), { shape: [2, 0, 0, 3], entries: [] });
+  const vector = { shape: [0], entries: [] };
+  assert.deepEqual(contractTensors(vector, vector, [[0, 0]]), { shape: [], entries: ['0'] });
+  assert.deepEqual(contractTensors(vector, { shape: [], entries: ['9'] }, []), vector);
+  assert.throws(() => contractTensors({ ...left, entries: ['0'] }, right, [[1, 0]]));
+  assert.throws(() => contractTensors(left, right, [[1, 1]]));
+  assert.throws(() => contractTensors({ shape: [24, 24, 24, 0], entries: [] }, vector, [[3, 0]]),
+    { code: 'RESOURCE_LIMIT' });
+});
+
 test('matching certificate requires disjoint edges and complete cover', () => {
   const g = { left: 3, right: 2, edges: [[0, 0], [1, 0], [2, 0], [2, 1]] };
   const witness = { matching: [[0, 0], [2, 1]], leftCover: [false, false, true], rightCover: [true, false] };

@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use encabulator_proof_verifier::{
-    canonical_bytes, default_policy, verify, Status, VerificationError, MAX_WIRE_BYTES,
+    canonical_bytes, default_policy, inspect, verify, Status, VerificationError, MAX_WIRE_BYTES,
 };
 use serde_json::{json, Value};
 use std::error::Error;
@@ -49,23 +49,21 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             emit(&default_policy())?;
             Ok(ExitCode::SUCCESS)
         }
+        [command, proof, policy] if command == "inspect" => {
+            let proof = read_bounded(Path::new(proof), "proof")?;
+            let policy = read_bounded(Path::new(policy), "policy")?;
+            emit(&inspect(&proof, &policy)?)?;
+            Ok(ExitCode::SUCCESS)
+        }
         [command, proof, goal, policy] if command == "verify" => {
             let proof = read_bounded(Path::new(proof), "proof")?;
             let goal = read_bounded(Path::new(goal), "goal")?;
             let policy = read_bounded(Path::new(policy), "policy")?;
-            match verify(&proof, &goal, &policy) {
-                Ok(receipt) => {
-                    emit(&receipt)?;
-                    Ok(ExitCode::SUCCESS)
-                }
-                Err(error) => {
-                    emit(&error.as_json())?;
-                    Ok(ExitCode::from(1))
-                }
-            }
+            emit(&verify(&proof, &goal, &policy)?)?;
+            Ok(ExitCode::SUCCESS)
         }
         _ => {
-            eprintln!("Usage: encabulator-proof-verifier policy\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>");
+            eprintln!("Usage: encabulator-proof-verifier policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>");
             Ok(ExitCode::from(2))
         }
     }

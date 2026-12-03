@@ -67,9 +67,12 @@ test('same-shape problem substitution fails even when the original witness works
   assert.throws(() => replay(proof, optimum), /declared statement differs/);
 });
 
-test('search exhaustion and absence of a supported witness carry no LP conclusion', () => {
+test('bounded construction emits a recheckable Farkas proof and exhaustion stays inconclusive', () => {
   assert.throws(() => planLinearProgramProof(optimal, { systems: 1 }), { code: 'RESOURCE_LIMIT' });
-  assert.throws(() => planLinearProgramProof(infeasible), { code: 'NO_CERTIFICATE' });
+  assert.throws(() => planLinearProgramProof(infeasible, { systems: 1 }), { code: 'RESOURCE_LIMIT' });
+  const proof = planProof('linear-program', infeasible);
+  assert.equal(proof.steps[1].witness.kind, 'infeasible');
+  assert.equal(admit(proof, { type: 'linearProgramInfeasible', problem: infeasible }).status, 'established');
 });
 
 test('a wider checked optimum remains admissible and cannot be reused as a narrow literal', () => {

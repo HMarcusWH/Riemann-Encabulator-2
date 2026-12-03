@@ -17,6 +17,21 @@ matching. A nonzero exit reports invalid input, a rejected claim, an unsupported
 format or rule, a resource limit, or a CLI error. The `verify` library entry point
 accepts immutable UTF-8 byte slices and returns the same typed result.
 
+### Inspect a portable proof
+
+```sh
+"$bin" inspect proof.json policy.json
+```
+
+The `inspect` command and Rust `inspect(proof, policy)` function return the
+declared statement, root ID, ordered rule names and premise IDs, and hashes of
+the proof and policy. They check the canonical wire format, policy allowlist,
+step bounds, premise types, root reachability and declared statement shape.
+Witnesses are opaque during inspection, so a mathematically false proof can
+return `inspected` (exit 0). Use `verify` with an independently supplied
+goal to obtain an `established` receipt. Input and policy failures carry the
+same typed errors as replay.
+
 The closed rules cover affine constrained quadratic minima, signed Gram
 negativity, positive definiteness by LDL and shifted factors, whole-complement
 spectral lower bounds and linear-program certificates.
@@ -85,4 +100,5 @@ CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
   --manifest-path companions/proof-verifier/Cargo.toml
 module=companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
 node companions/proof-verifier/wasm.mjs "$module" verify proof.json goal.json policy.json
+node companions/proof-verifier/wasm.mjs "$module" inspect proof.json policy.json
 ```

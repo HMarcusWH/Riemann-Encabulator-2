@@ -9,13 +9,30 @@ The optional Node companion shares its rational parsing and resource checks with
 | `certificates.mjs` | Check standard-form LP optimality, infeasibility and unboundedness, and convex quadratic optimality by checked KKT conditions. Verify polynomial sums of squares, constrained polynomial bounds and maximum-flow/minimum-cut pairs. |
 | `ideal.mjs` | Verify exact multivariate ideal membership and lexicographic Gröbner bases from supplied polynomial combinations. |
 | `operators.mjs` | Apply and compose [sparse rational operators](operators.md) and check exact adjoint, reconstruction and Gram certificates. |
-| `linear-program.mjs` | Construct exact basic optimality and improving-ray witnesses within an explicit solve budget. |
+| `linear-program.mjs` | Construct exact basic optimality, improving-ray and Farkas infeasibility witnesses within one solve budget. |
 | `source.mjs` | Match an independently pinned SHA-256 source and compute the exact integral of its declared rational polynomial on a specified interval. |
 | `finite.mjs` | Contract rational tensors. Compute finite expectations and check [stationary laws, uniqueness, and convergence for finite Markov chains](markov.md). Check planar predicates, rational Betti numbers, bipartite maximum matching, connectivity, finite affine trajectories and a uniform contraction bound. |
+| `shortest-paths.mjs`, `spanning-trees.mjs` | Construct and verify [exact directed shortest-walk and undirected minimum-spanning certificates](weighted-graphs.md). |
 
 An isolated real root uses a polynomial and an open interval with rational nonroot endpoints. Sturm variation counts establish distinct roots, including roots of polynomials with repeated factors. A calculation that runs out of its subdivision or arithmetic budget throws a resource error.
 
 A checked LP witness is specific to the supplied minimization problem with equality constraints and nonnegative variables. The checkers accept witnesses from any solver. Finite models and chain groups use the exact supplied data.
+
+Tensor axes have extents from 0 to 24 and row-major entries. A shape with a
+zero extent has no entries. Contracting along an empty extent produces an
+exact zero for every output coordinate; a free empty extent gives an empty
+output. Rank-zero shape `[]` holds one scalar. Output shape and storage limits
+apply even when summation is empty.
+
+The LP constructor selects independent original constraint rows for the basic-point
+search and restores every original dual coordinate. If this search finishes without a
+witness, it enumerates dual bases of the auxiliary phase-I problem with one signed
+artificial variable per original equality. Every proposed Farkas multiplier is
+checked against the entire original matrix and right-hand side. Matrix dimensions
+are bounded by 24. Row selection costs at most cubic arithmetic work in this
+dimension. The shared `systems` limit (default 256, maximum 4096) charges every
+attempted square solve, including singular bases and the phase-I dual search.
+Reaching the limit leaves the problem unresolved.
 
 The ideal checkers work over `Q[x₀, …, xₙ₋₁]` with fixed lexicographic order, where the first coordinate has highest priority. A sparse polynomial is an array of `{ exponents, coefficient }` terms in strictly ascending lexicographic order. Each exponent vector has the declared length and uses nonnegative integers. Coefficients are nonzero canonical rational strings. An empty table represents zero.
 
