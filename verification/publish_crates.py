@@ -80,7 +80,11 @@ def gate(args):
     summary = json.loads((args.evidence / "packages/profile-package-summary.json").read_bytes())
     require(summary["commit"] == commit and str(summary["run"]) == args.staging
             and str(summary["attempt"]) == str(staging["run_attempt"]), "staging run identities differ")
-    archives(args.evidence)
+    core = archives(args.evidence)[CORE]
+    require(review["raw_compiler_rechecked"] is True
+            and review["package_sha256"] == core["sha256"]
+            and review["package_size_bytes"] == core["bytes"],
+            "release archive differs from the independently qualified finite core")
 
 
 def archives(evidence):
