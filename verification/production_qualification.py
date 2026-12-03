@@ -231,16 +231,20 @@ def reference_profiles(root, env, cases):
     return rows
 
 
-def consumer(root, env, library, work, plan, package_paths, version, inventory, recipes, contract_ids):
-    cases, controls, targets = plan
-    probe = docs.regular(root, PROBE).read_bytes()
-    text = probe.decode("utf-8")
+def probe_inventory(text, inventory):
     probes = {}
     for label, kinds in (("SIGNATURE", {"function", "method"}), ("TRAIT", {"trait"})):
         matched = re.findall(r"^    // API_" + label + r" (.+)$", text, flags=re.MULTILINE)
         expected = sorted(row["symbol"] for row in inventory["items"] if row["kind"] in kinds)
         require(sorted(matched) == expected, "external compiler probe coverage differs: " + label)
         probes[label.lower()] = expected
+    return probes
+
+
+def consumer(root, env, library, work, plan, package_paths, version, inventory, recipes, contract_ids):
+    cases, controls, targets = plan
+    probe = docs.regular(root, PROBE).read_bytes()
+    probes = probe_inventory(probe.decode("utf-8"), inventory)
     app = work / "consumer"
     (app / "src").mkdir(parents=True)
     test_sources = sorted(path for path in package_paths if path.startswith("tests/"))

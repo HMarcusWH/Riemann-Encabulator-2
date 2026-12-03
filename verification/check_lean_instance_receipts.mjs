@@ -10,6 +10,7 @@ import { generateLeanSignedGramCheckerConsumer } from '../companions/proof-runti
 const receipt = JSON.parse(readFileSync(new URL('./lean_instance_receipts.json', import.meta.url), 'utf8'));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const ids = ['signed-gram', 'shifted-factor'];
+const stoppingIds = ['stopping-cover', 'strict-high-path'];
 const bridgeReceipts = [
   ['lean_spectral_instance_receipt.json', 'spectral-core-shift'],
   ['lean_lp_infeasible_instance_receipt.json', 'linear-program-infeasible'],
@@ -104,14 +105,14 @@ function checkInstance(row, fixtures) {
   }
 }
 
-function checkBridgeReceipt(filename, id, fixtures) {
+function checkSingleReceipt(filename, id, fixtures, requireBridge) {
   const document = JSON.parse(readFileSync(new URL(`./${filename}`, import.meta.url), 'utf8'));
   for (const key of ['schemaVersion', 'evidenceKind', 'trust', 'compilerVersion',
     'leanCompilerCommit', 'mathlibExpectedCommit', 'zetaCommit']) {
     assert.equal(document[key], receipt[key], `${id}: stale ${key}`);
   }
   assert.deepEqual(document.instances.map(instance => instance.id), [id]);
-  assert.ok(document.instances[0].bridge, `${id}: expected a checked Lean bridge`);
+  assert.equal(Boolean(document.instances[0].bridge), requireBridge, `${id}: unexpected bridge disposition`);
   checkInstance(document.instances[0], fixtures);
 }
 
@@ -121,9 +122,12 @@ try {
   const script = fileURLToPath(new URL('./lean_adapter_fixtures.mjs', import.meta.url));
   execFileSync(process.execPath, [script, fixtures], { stdio: 'inherit' });
   for (const row of receipt.instances) checkInstance(row, fixtures);
-  for (const [filename, id] of bridgeReceipts) checkBridgeReceipt(filename, id, fixtures);
+  for (const [filename, id] of bridgeReceipts) checkSingleReceipt(filename, id, fixtures, true);
+  for (const id of stoppingIds) {
+    checkSingleReceipt(`lean_${id.replaceAll('-', '_')}_instance_receipt.json`, id, fixtures, false);
+  }
   checkRefinement(fixtures);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log(`Checked ${ids.length + bridgeReceipts.length} Lean instance receipts and the executable signed Gram checker receipt.`);
+console.log(`Checked ${ids.length + bridgeReceipts.length + stoppingIds.length} Lean instance receipts and the executable signed Gram checker receipt.`);

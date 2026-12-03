@@ -13,6 +13,21 @@ import production_qualification as runner
 
 
 class ProductionQualificationControls(unittest.TestCase):
+    def test_external_probe_coverage_checks_each_selected_identity_once(self):
+        api = {"items": [{"kind": "function", "symbol": "crate::f"},
+                         {"kind": "method", "symbol": "crate::T::m"},
+                         {"kind": "trait", "symbol": "crate::T [Clone]"}]}
+        probes = ("    // API_SIGNATURE crate::f\n"
+                  "    // API_SIGNATURE crate::T::m\n"
+                  "    // API_TRAIT crate::T [Clone]\n")
+        self.assertEqual(runner.probe_inventory(probes, api),
+                         {"signature": ["crate::T::m", "crate::f"], "trait": ["crate::T [Clone]"]})
+        for changed in (probes.replace("crate::f", "crate::T::m"),
+                        probes.replace("API_TRAIT", "API_SIGNATURE"),
+                        probes + "    // API_TRAIT crate::T [Clone]\n"):
+            with self.subTest(probes=changed), self.assertRaisesRegex(ValueError, "probe coverage differs"):
+                runner.probe_inventory(changed, api)
+
     def test_external_approval_location_and_digest(self):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name).resolve()

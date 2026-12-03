@@ -195,7 +195,15 @@ pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
             let [_, matrix, witness, energy] =
                 fields(value, ["type", "matrix", "witness", "quadraticValue"])?;
             let size = a.symmetric(matrix)?.len();
-            a.vector(witness, size)?;
+            let witness = array(witness)?;
+            require(
+                witness.len() == size,
+                Status::InvalidInput,
+                "negative witness dimension mismatch",
+            )?;
+            for component in witness {
+                a.parse_result(component)?;
+            }
             a.parse_result(energy)?;
         }
         "positiveDefinite" => {

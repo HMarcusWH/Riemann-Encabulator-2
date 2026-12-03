@@ -1,12 +1,26 @@
 #!/usr/bin/env python3
-"""Exercise the exact Python oracle against the generated Lean replay fixtures."""
+"""Exercise the exact Python oracle on portable fixtures and independently specified controls."""
 
+import copy
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from check_proof_v1 import ReplayError, read_wire, replay
+
+
+def step(identifier, rule, witness, *parents):
+    return {"id": identifier, "rule": rule, "witness": witness, "premises": list(parents)}
+
+
+def proof(steps, goal):
+    return {"format": "riemann-encabulator/proof-v1", "steps": steps,
+            "conclusion": steps[-1]["id"], "statement": copy.deepcopy(goal)}
+
+
+def certificate(fact, source, rule, witness, goal):
+    return proof([step("source", fact, source), step("root", rule, witness, "source")], goal)
 
 
 class ProofV1OracleTests(unittest.TestCase):
@@ -70,6 +84,117 @@ class ProofV1OracleTests(unittest.TestCase):
             altered.write_bytes(b'{\n  "format": "",' + raw[1:])
             with self.assertRaisesRegex(ReplayError, "duplicate JSON key"):
                 read_wire(altered)
+
+    def test_spectral_shift_uses_the_physical_metric_and_full_complement(self):
+        source = [["1", "1"], ["1", "1"]]
+        goal = {"type": "matrixLowerBound", "matrix": source, "lowerBound": "-12"}
+        core = {"columns": [["1", "1"]], "coordinates": [["1/2", "1/2"]],
+                "projector": [["1/2", "1/2"], ["1/2", "1/2"]]}
+        facts = [step("matrix", "rationalSymmetricMatrix", source),
+                 step("core", "orthogonalCore", core, "matrix"),
+                 step("shift", "rationalScalar", "12"),
+                 step("leak", "wholeComplementLeakage", {"eta": "0"}, "core", "shift"),
+                 step("psd", "shiftedCorePsd", {"lower": [["1"]], "diagonal": ["26"]}, "core", "shift"),
+                 step("root", "spectralCoreShift", None, "leak", "psd")]
+        self.assertEqual(replay(proof(facts, goal), goal), goal)
+        facts[4]["witness"]["diagonal"] = ["15"]
+        with self.assertRaisesRegex(ReplayError, "wrong congruence"):
+            replay(proof(facts, goal), goal)
+        facts[4]["witness"]["diagonal"] = ["26"]
+        # A perturbation entirely in the orthogonal complement preserves the core form.
+        facts[0]["witness"] = [["-4", "6"], ["6", "-4"]]
+        changed_goal = {**goal, "matrix": facts[0]["witness"]}
+        with self.assertRaisesRegex(ReplayError, "whole-complement leakage"):
+            replay(proof(facts, changed_goal), changed_goal)
+        facts[0]["witness"] = source
+        facts.insert(3, step("sameShift", "rationalScalar", "12"))
+        facts[5]["premises"][-1] = "sameShift"
+        with self.assertRaisesRegex(ReplayError, "same core and shift"):
+            replay(proof(facts, goal), goal)
+
+    def test_schur_checks_predecessor_coupling_and_strict_energy(self):
+        source = [["1", "-1", "0"], ["-1", "1", "1"], ["0", "1", "2"]]
+        w = {"predecessorLdl": {"lower": [["1", "0"], ["-1", "1"]], "diagonal": ["1", "0"]},
+             "kernel": ["1", "1"], "scale": "-2"}
+        goal = {"type": "notPositiveSemidefinite", "matrix": source, "witness": ["-2", "-2", "1"],
+                "quadraticValue": "-2"}
+        def replay_shell(witness):
+            return replay(certificate("rationalSymmetricMatrix", source, "singularSchurWitness", witness, goal), goal)
+        self.assertEqual(replay_shell(w), goal)
+        for altered in ({**w, "kernel": ["0", "1"]}, {**w, "scale": "-1"},
+                        {**w, "kernel": ["0", "0"]},
+                        {**w, "predecessorLdl": {**w["predecessorLdl"], "diagonal": ["1", "1"]}}):
+            with self.subTest(altered=altered), self.assertRaises(ReplayError):
+                replay_shell(altered)
+
+    def test_stopping_paths_include_leaves_before_delay_and_require_exact_cover(self):
+        nodes = [{"kind": "fork", "cost": "-1", "left": 1, "right": 2},
+                 {"kind": "fork", "cost": "0", "left": 3, "right": 4},
+                 {"kind": "leaf", "cost": "2"}, {"kind": "leaf", "cost": "3"},
+                 {"kind": "leaf", "cost": "1"}]
+        def tree(delay, limit, rule, witness, kind):
+            problem = {"nodes": nodes, "delay": delay, "limit": limit}
+            target = {"type": kind, "problem": problem}
+            return replay(certificate("stoppingTreeProblem", problem, rule, witness, target), target)
+        cover = lambda chosen, delay=1: tree(delay, "2", "stoppingCover", {"cover": chosen}, "stoppingCoverExists")
+        path = lambda chosen: tree(2**32-1, "2", "strictHighPath", {"path": chosen}, "strictHighPathExists")
+        self.assertEqual(cover([1, 2])["type"], "stoppingCoverExists")
+        self.assertEqual(path([0, 1, 3])["type"], "strictHighPathExists")
+        for check in (lambda: cover([0]), lambda: cover([1]), lambda: cover([1, 2, 4]),
+                      lambda: cover([1, 2], 2), lambda: path([0, 2]), lambda: path([0, 3]),
+                      lambda: path([0, 1]), lambda: path([False, 1, 3])):
+            with self.assertRaises(ReplayError):
+                check()
+        nodes[0]["left"] = 2
+        with self.assertRaises(ReplayError):
+            cover([1, 2])
+
+    def test_original_linear_system_and_type_sensitive_goals(self):
+        system = {"variables": 0, "matrix": [[], []], "rhs": ["0", "-1/2"]}
+        goal = {"type": "linearSystemInconsistent", "system": system}
+        document = certificate("rationalLinearSystem", system, "linearInconsistency", {"left": ["0", "2"]}, goal)
+        self.assertEqual(replay(document, goal), goal)
+        with self.assertRaisesRegex(ReplayError, "independently supplied"):
+            replay(document, {**goal, "system": {**system, "variables": False}})
+        document["steps"][-1]["witness"] = {"left": ["1", "0"]}
+        with self.assertRaisesRegex(ReplayError, "does not contradict"):
+            replay(document, goal)
+
+    def test_sos_replays_complete_polynomial_and_trailing_factor_zero(self):
+        poly = ["1", "-2", "2", "-2", "1"]
+        goal = {"type": "polynomialNonnegative", "coefficients": poly}
+        def check(squares):
+            return replay(certificate("rationalPolynomial", poly, "sumOfSquares", {"squares": squares}, goal), goal)
+        self.assertEqual(check([["1", "-1"], ["0", "1", "-1", "0"]]), goal)
+        with self.assertRaisesRegex(ReplayError, "do not reproduce"):
+            check([["1", "-1"]])
+        with self.assertRaisesRegex(ReplayError, "exceeds target"):
+            check([["1", "-1", "0", "1"]])
+
+    def test_ldl_and_all_standard_form_lp_alternatives(self):
+        source = [["2", "2"], ["2", "3"]]
+        goal = {"type": "positiveDefinite", "matrix": source}
+        w = {"lower": [["1", "0"], ["1", "1"]], "diagonal": ["2", "1"]}
+        self.assertEqual(replay(certificate("rationalSymmetricMatrix", source, "positiveByLdl", w, goal), goal), goal)
+        w["diagonal"][1] = "0"
+        with self.assertRaisesRegex(ReplayError, "congruence diagonal"):
+            replay(certificate("rationalSymmetricMatrix", source, "positiveByLdl", w, goal), goal)
+        for problem, witness, result, forged in [
+                ({"objective": ["2", "3"], "constraints": [["1", "1"], ["2", "2"]], "rhs": ["1", "2"]},
+                 {"kind": "optimal", "primal": ["1", "0"], "dual": ["0", "1"]},
+                 {"type": "linearProgramOptimal", "point": ["1", "0"], "value": "2"}, {"dual": ["0", "0"]}),
+                ({"objective": ["0"], "constraints": [["1"]], "rhs": ["-1"]},
+                 {"kind": "infeasible", "dual": ["3"]}, {"type": "linearProgramInfeasible"}, {"dual": ["-3"]}),
+                ({"objective": ["-1", "1"], "constraints": [], "rhs": []},
+                 {"kind": "unbounded", "primal": ["0", "0"], "ray": ["1", "0"]},
+                 {"type": "linearProgramUnbounded"}, {"ray": ["1", "1"]})]:
+            with self.subTest(result=result):
+                target = {**result, "problem": problem}
+                doc = certificate("linearProgramProblem", problem, "linearProgramCertificate", witness, target)
+                self.assertEqual(replay(doc, target), target)
+                doc["steps"][-1]["witness"] = {**witness, **forged}
+                with self.assertRaises(ReplayError):
+                    replay(doc, target)
 
 
 if __name__ == "__main__":

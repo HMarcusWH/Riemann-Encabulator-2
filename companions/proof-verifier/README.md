@@ -31,6 +31,15 @@ aggregate exact operations. Policies may lower the published limits. Established
 receipts record an empty set of used assumptions and SHA-256 identities for the
 proof, exact goal, policy, rule table and verifier sources with their lockfile.
 
+The decoder charges each JSON value before storing it. The root has depth zero,
+each array or object counts as one value, and object keys count toward the byte
+limit. Byte, depth and node limits apply separately to the proof and goal. The
+policy itself is decoded under the built-in caps. The native and WASI commands
+report `resource_limit` and identify the affected input when it exceeds a cap.
+Computed negative-witness coordinates and objective or energy values in the
+independent goal can exceed the literal digit cap. Each is still bounded by
+the component bit limit and must match the value reconstructed by replay.
+
 The standalone package uses a pinned allocation-based arithmetic profile. Online
 dependency retrieval happens at build preparation. The verifier binary can then
 replay completely offline. The project CI also constructs portable fixtures with

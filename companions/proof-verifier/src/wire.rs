@@ -1,6 +1,8 @@
 use crate::{require, rules, Result, Status, VerificationError};
+use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
+use std::fmt;
 
 pub const MAX_WIRE_BYTES: usize = 1_048_576;
 pub const MAX_STEPS: usize = 64;
@@ -159,15 +161,114 @@ pub(crate) fn parse(bytes: &[u8], limits: Limits) -> Result<Value> {
         Status::ResourceLimit,
         "wire byte budget exceeded",
     )?;
-    let parsed = serde_json::from_slice(bytes)
-        .map_err(|_| VerificationError::new(Status::InvalidInput, "expected UTF-8 JSON"))?;
-    inspect(&parsed, limits)?;
+    let mut budget = ParseBudget {
+        remaining: limits.nodes,
+        max_depth: limits.depth,
+        exceeded: None,
+    };
+    let mut decoder = serde_json::Deserializer::from_slice(bytes);
+    let root = BoundedValue {
+        budget: &mut budget,
+        depth: 0,
+    };
+    let parsed = root.deserialize(&mut decoder).map_err(|_| {
+        budget.exceeded.unwrap_or_else(|| {
+            VerificationError::new(Status::InvalidInput, "expected a supported JSON value")
+        })
+    })?;
+    decoder
+        .end()
+        .map_err(|_| VerificationError::new(Status::InvalidInput, "unexpected trailing data"))?;
     require(
         canonical_bytes(&parsed)? == bytes,
         Status::InvalidInput,
         "wire input is not canonical JSON",
     )?;
     Ok(parsed)
+}
+
+struct ParseBudget {
+    remaining: usize,
+    max_depth: usize,
+    exceeded: Option<VerificationError>,
+}
+
+struct BoundedValue<'a> {
+    budget: &'a mut ParseBudget,
+    depth: usize,
+}
+
+impl<'de> DeserializeSeed<'de> for BoundedValue<'_> {
+    type Value = Value;
+
+    fn deserialize<D: de::Deserializer<'de>>(
+        self,
+        decoder: D,
+    ) -> std::result::Result<Value, D::Error> {
+        let exhausted = if self.depth > self.budget.max_depth {
+            Some("JSON nesting budget exceeded")
+        } else if self.budget.remaining == 0 {
+            Some("JSON node budget exceeded")
+        } else {
+            None
+        };
+        if let Some(message) = exhausted {
+            self.budget.exceeded = Some(VerificationError::new(Status::ResourceLimit, message));
+            return Err(de::Error::custom(message));
+        }
+        self.budget.remaining -= 1;
+        decoder.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for BoundedValue<'_> {
+    type Value = Value;
+
+    fn expecting(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        out.write_str("a bounded Encabulator wire value")
+    }
+
+    fn visit_unit<E: de::Error>(self) -> std::result::Result<Value, E> {
+        Ok(Value::Null)
+    }
+
+    fn visit_i64<E: de::Error>(self, number: i64) -> std::result::Result<Value, E> {
+        Ok(Value::from(number))
+    }
+
+    fn visit_u64<E: de::Error>(self, number: u64) -> std::result::Result<Value, E> {
+        Ok(Value::from(number))
+    }
+
+    fn visit_str<E: de::Error>(self, text: &str) -> std::result::Result<Value, E> {
+        Ok(Value::String(text.to_owned()))
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Value, A::Error> {
+        let mut values = Vec::new();
+        while let Some(value) = seq.next_element_seed(BoundedValue {
+            budget: self.budget,
+            depth: self.depth + 1,
+        })? {
+            values.push(value);
+        }
+        Ok(Value::Array(values))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Value, A::Error> {
+        let mut values = serde_json::Map::new();
+        while let Some(key) = map.next_key::<String>()? {
+            if values.contains_key(&key) {
+                return Err(de::Error::custom("duplicate wire key"));
+            }
+            let value = map.next_value_seed(BoundedValue {
+                budget: self.budget,
+                depth: self.depth + 1,
+            })?;
+            values.insert(key, value);
+        }
+        Ok(Value::Object(values))
+    }
 }
 
 fn inspect(value: &Value, limits: Limits) -> Result<()> {

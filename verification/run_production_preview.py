@@ -10,6 +10,7 @@ import tomllib
 import check_docs as docs
 import check_policy as policy
 from generate_scope import parse
+import production_qualification as production
 import qualification_support as qualification
 from reconcile_evidence import MARKER, TEST, expected_plan, parse_reference, parse_rust
 import run_consumer as consumer_checks
@@ -106,6 +107,8 @@ def main():
         p for p in paths if p.startswith(("src/", "tests/", "examples/", "docs/guide/"))
     }
     policy.source_policy(ROOT, version, expected_paths=package_paths, env=env)
+    api = parse((ROOT / "verification/api_inventory.json").read_bytes(), "candidate API inventory")
+    probes = production.probe_inventory(docs.read(ROOT, production.PROBE), api)
     plan = inherited_plan(env)
     expected = reference(env, plan[0])
     host = HOSTS[sys.platform]
@@ -113,7 +116,7 @@ def main():
     commit, tree = run(["git", "rev-parse", "HEAD", "HEAD^{tree}"], ROOT, env).splitlines()
     report = {"scope": "FINITE_CORE_PREVIEW", "release_admission": "BLOCKED",
               "commit": commit, "tree": tree, "host": host, "version": version,
-              "toolchain": toolchain, "reference_ids": sorted(expected)}
+              "toolchain": toolchain, "reference_ids": sorted(expected), "external_api_probes": probes}
     with tempfile.TemporaryDirectory(prefix="encabulator-production-preview-") as directory:
         root = Path(directory).resolve()
         target, library, app = root / "target", root / "library", root / "consumer"

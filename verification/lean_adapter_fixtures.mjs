@@ -44,6 +44,9 @@ const cases = [
     input: fixture('affine-quadratic.input.json'),
     goal: fixture('affine-quadratic.goal.json'),
   },
+  ...['stopping-cover', 'strict-high-path'].map(mode => ({
+    key: mode, mode, input: fixture(`${mode}.input.json`), goal: fixture(`${mode}.goal.json`),
+  })),
 ];
 
 const [out, selected] = process.argv.slice(2);

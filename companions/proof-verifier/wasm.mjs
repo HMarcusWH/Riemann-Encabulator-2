@@ -6,19 +6,29 @@ import { WASI } from 'node:wasi';
 const MAX_WIRE_BYTES = 1_048_576;
 const MAX_MODULE_BYTES = 16 * MAX_WIRE_BYTES;
 
-function readRegular(path, cap) {
+class WireLimit extends Error {
+  constructor(phase) {
+    super('wire byte budget exceeded');
+    this.phase = phase;
+  }
+}
+
+function readRegular(path, cap, phase) {
   const file = openSync(path, 'r');
   try {
     const metadata = fstatSync(file);
-    if (!metadata.isFile() || metadata.size > cap) throw new RangeError('expected a bounded regular file');
-    const bytes = Buffer.alloc(cap + 1);
+    if (!metadata.isFile()) throw new Error('expected a regular file');
+    const oversized = () => phase ? new WireLimit(phase) : new RangeError('module byte budget exceeded');
+    if (metadata.size > cap) throw oversized();
+    const bytes = Buffer.alloc(Math.min(metadata.size, cap) + 1);
     let length = 0;
     while (length < bytes.length) {
       const count = readSync(file, bytes, length, bytes.length - length);
       if (count === 0) break;
       length += count;
     }
-    if (length > cap) throw new RangeError('file exceeds its byte limit');
+    if (length > cap) throw oversized();
+    if (length === bytes.length) throw new Error('file grew during read');
     return bytes.subarray(0, length);
   } finally {
     closeSync(file);
@@ -32,7 +42,8 @@ async function main([module, command, ...sources]) {
   const scratch = mkdtempSync(join(tmpdir(), 'encabulator-wasi-'));
   try {
     const names = ['proof.json', 'goal.json', 'policy.json'];
-    sources.forEach((source, i) => writeFileSync(join(scratch, names[i]), readRegular(source, MAX_WIRE_BYTES), { flag: 'wx' }));
+    sources.forEach((source, i) => writeFileSync(join(scratch, names[i]),
+      readRegular(source, MAX_WIRE_BYTES, ['proof', 'goal', 'policy'][i]), { flag: 'wx' }));
     const wasi = new WASI({
       version: 'preview1',
       args: ['encabulator-proof-verifier', command, ...names.slice(0, sources.length).map(name => `/input/${name}`)],
@@ -50,6 +61,9 @@ async function main([module, command, ...sources]) {
 try {
   await main(process.argv.slice(2));
 } catch (error) {
-  process.stdout.write(`${JSON.stringify({ status: 'input_error', phase: 'wasm_host', message: error.message })}\n`);
-  process.exitCode = 2;
+  const limited = error instanceof WireLimit;
+  process.stdout.write(`${JSON.stringify({
+    status: limited ? 'resource_limit' : 'input_error', phase: limited ? error.phase : 'wasm_host', message: error.message,
+  })}\n`);
+  process.exitCode = limited ? 1 : 2;
 }

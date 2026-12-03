@@ -1,6 +1,6 @@
 import {
   MAX_DIMENSION, ONE, dimension, dot, matrixVector, multiply, negate, positive, quadratic, readMatrix,
-  readRational, readVector, record, requireThat, writeMatrix, writeRational, writeVector, writeWireRational, zero,
+  readRational, readVector, record, requireThat, writeMatrix, writeRational, writeVector, zero,
 } from './exact.mjs';
 import { verifySumOfSquares } from './domains/certificates.mjs';
 import { verifyLdl } from './ldl-verifier.mjs';
@@ -42,7 +42,7 @@ export function checkSingularSchurWitness(matrix, witness) {
   return {
     type: 'notPositiveSemidefinite',
     matrix: writeMatrix(matrix),
-    witness: direction.map(entry => writeWireRational(entry, 'Schur witness coordinate')),
+    witness: writeVector(direction),
     quadraticValue: writeRational(energy),
   };
 }

@@ -568,6 +568,85 @@ end EncabulatorConsumer
 `;
 }
 
+const stoppingModule = 'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra';
+
+function stoppingExpected(goal) {
+  const { nodes, limit, delay } = goal.problem;
+  // Children always follow their parent in the admitted wire format.
+  const definitions = nodes.map((node, i) => {
+    const children = node.kind === 'fork' ? ` node${node.left} node${node.right}` : '';
+    return `def node${i} : Observations := .${node.kind} ${real(node.cost)}${children}`;
+  }).reverse();
+  const cover = goal.type === 'stoppingCoverExists';
+  return `import ${stoppingModule}
+
+noncomputable section
+open ${stoppingModule}
+namespace EncabulatorExpected
+
+${definitions.join('\n')}
+def limit : ℝ := ${real(limit)}
+def delay : ℕ := ${delay}
+def Statement : Prop :=
+  node0.${cover ? 'canCover' : 'hasHighPath'} limit delay ∧ ${cover ? 'node0.value delay ≤ limit' : 'limit < node0.value delay'}
+
+end EncabulatorExpected
+`;
+}
+
+function stoppingSources(rule, problem, witness, goal) {
+  const cover = rule === 'stoppingCover';
+  const predicate = cover ? 'canCover' : 'hasHighPath';
+  const equivalence = cover ? 'value_le_iff_cover' : 'lt_value_iff_highPath';
+  const selected = new Set(cover ? witness.cover : witness.path);
+  const premises = [];
+  function visit(i, delay) {
+    const node = problem.nodes[i];
+    const compare = 'by norm_num [limit]';
+    let term;
+    if (node.kind === 'leaf') {
+      term = `by norm_num [node${i}, Observations.${predicate}, limit]`;
+    } else if (cover && selected.has(i)) {
+      term = `Or.inl (${compare})`;
+    } else if (cover) {
+      visit(node.left, Math.max(delay - 1, 0));
+      visit(node.right, Math.max(delay - 1, 0));
+      const both = `⟨h${node.left}, h${node.right}⟩`;
+      term = delay === 0 ? `Or.inr ${both}` : both;
+    } else {
+      const left = selected.has(node.left);
+      const child = left ? node.left : node.right;
+      visit(child, Math.max(delay - 1, 0));
+      const branch = `Or.${left ? 'inl' : 'inr'} h${child}`;
+      term = delay === 0 ? `⟨${compare}, ${branch}⟩` : branch;
+    }
+    premises.push(`  have h${i} : node${i}.${predicate} limit ${delay} := ${term}`);
+  }
+  visit(0, problem.delay);
+  return {
+    rule,
+    theorem: {
+      module: stoppingModule,
+      blob: '8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2',
+      declarations: [`${stoppingModule}.Observations.${equivalence}`],
+    },
+    expected: stoppingExpected(goal),
+    consumer: `import EncabulatorExpected
+import Mathlib.Tactic.NormNum
+
+open ${stoppingModule} EncabulatorExpected
+namespace EncabulatorConsumer
+
+theorem checked : EncabulatorExpected.Statement := by
+${premises.join('\n')}
+  exact ⟨h0, (Observations.${equivalence} node0 limit delay).2 h0⟩
+
+end EncabulatorConsumer
+#print axioms EncabulatorConsumer.checked
+`,
+  };
+}
+
 function sources(proof, goal, withGramChecker) {
   const byId = new Map(proof.steps.map(step => [step.id, step]));
   const root = byId.get(proof.conclusion);
@@ -633,6 +712,10 @@ function sources(proof, goal, withGramChecker) {
       expected: affineExpected(goal),
       consumer: affineConsumer(goal.problem, basis.witness, positive.witness),
     };
+  }
+  if (root.rule === 'stoppingCover' || root.rule === 'strictHighPath') {
+    const problem = byId.get(root.premises[0]).witness;
+    return stoppingSources(root.rule, problem, root.witness, goal);
   }
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
 }

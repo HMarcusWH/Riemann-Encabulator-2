@@ -56,6 +56,11 @@ consumer against an independently supplied, exact finite target.
 | Spectral core shift | The Hermitian matrix satisfies the stated lower bound using the supplied projection, leakage bound and shifted core LDL certificate. | [Spectral core replay](../verification/lean_instance_reports/spectral-core-shift-receipt.txt) |
 | Linear infeasibility | The exact equality-form constraints have no solution with nonnegative variables, by the submitted Farkas multiplier. | [Farkas replay](../verification/lean_instance_reports/linear-program-infeasible-receipt.txt) |
 | Affine quadratic optimum | The exact feasible point has the stated objective value and every distinct feasible point has strictly greater value. | [Affine quadratic replay](../verification/lean_instance_reports/affine-quadratic-receipt.txt) |
+| Stopping cover | A complete eligible cover exists for the exact tree, delay and threshold, and the stopping value is at most the threshold. | [Cover replay](../verification/lean_instance_reports/stopping-cover-receipt.txt) |
+| Strict high path | A qualifying path exists for the exact tree, delay and threshold, and its stopping value exceeds the threshold. | [High-path replay](../verification/lean_instance_reports/strict-high-path-receipt.txt) |
+
+The [stopping-tree guide](adr/proof-v1-lean-stopping-tree.md) describes the two
+witness replays and their pinned upstream equivalences.
 
 The [original instance receipts](../verification/lean_instance_receipts.json),
 [spectral receipt](../verification/lean_spectral_instance_receipt.json) and

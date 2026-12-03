@@ -49,9 +49,13 @@ test('reject a false Schur predecessor, kernel vector, coupling, and nonnegative
     assert.throws(() => certifySingularSchur(matrix, { ...schur, scale }), /strictly negative energy/);
   }
   const wide = '1' + '0'.repeat(255);
-  assert.throws(() => certifySingularSchur([['0', '1'], ['1', '0']], {
+  const shell = [['0', '1'], ['1', '0']];
+  const coordinate = -(BigInt(wide) ** 2n);
+  const proof = certifySingularSchur(shell, {
     predecessorLdl: { lower: [['1']], diagonal: ['0'] }, kernel: [wide], scale: `-${wide}`,
-  }), { code: 'RESOURCE_LIMIT' });
+  });
+  assert.equal(admit(proof, { type: 'notPositiveSemidefinite', matrix: shell,
+    witness: [String(coordinate), '1'], quadraticValue: String(2n * coordinate) }).status, 'established');
 });
 
 test('stopping proofs bind the original tree, delay, limit and the distinct disposition', () => {
