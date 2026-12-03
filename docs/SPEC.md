@@ -1,5 +1,7 @@
 # Finite mathematical specification
 
+This page specifies the inherited finite core operations in their original representations. For 2.0 operations on wide fractions, rank and linear systems, finite moment data and constructive witnesses, start with the [cookbook](COOKBOOK.md) and [full API reference](API.md). The [selected contract fragments](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/production-selection.json) identify the exact proposed scope.
+
 The integer finite-algebra and certificate inputs are exact signed 64-bit integers, embedded into the integers and reals. Intermediate arithmetic uses checked signed 128-bit integers. Returning an overflow error is permitted even when an alternate evaluation order could represent a final result.
 
 Matrices are rectangular, row-major, and have precisely rows * cols entries. Dimension multiplication is checked. Empty matrices are representable, but strict-positive-definiteness checks reject zero-dimensional matrices. A factor with n rows and zero columns represents the zero Gram matrix.
@@ -14,7 +16,7 @@ The accepted matrix A is nonempty, square and exactly symmetric. For R with the 
 
 A nonzero supplied vector with x^T A x <= 0 refutes strict positive definiteness. This does not necessarily refute positive semidefiniteness. A failed positive-factor inequality is inconclusive. A positive energy at one supplied vector is also inconclusive.
 
-No factorization, optimization or search is provided. The checker applies only to its exact input matrix. All mathematical domain failures and arithmetic overflows return errors, never a verdict.
+These two checks evaluate a caller-supplied factor or witness against the exact input matrix. A domain or arithmetic failure returns an error. For routines that construct finite witnesses, see [construct and verify exact witnesses](guide/16-construct-and-check.md).
 
 ## Bounded exact fractions
 

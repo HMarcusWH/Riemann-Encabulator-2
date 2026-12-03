@@ -15,7 +15,7 @@ The Node proof runtime represents a tensor in standard rational coordinates as `
 For example, the following rational matrix has CP rank exactly two. Each term proves part of the upper bound. The identity `minor × inverse = I` supplies the lower bound. Every product of one vector per axis flattens to a matrix of rank at most one, so an invertible two-by-two minor requires at least two terms. The same argument applies to higher-order arrays.
 
 ```js
-import { verifyTensorCPDecomposition, verifyTensorRankLowerBound } from './tensors.mjs';
+import { verifyTensorCPDecomposition, verifyTensorRankLowerBound } from '@riemann-encabulator/proof-runtime/domains/tensors';
 const tensor = { shape: [2, 2], entries: ['1', '0', '0', '-1/2'] };
 const terms = [[['1', '0'], ['1', '0']], [['0', '1'], ['0', '-1/2']]];
 const minor = { rowAxes: [0], rows: [0, 1], columns: [0, 1], inverse: [['1', '0'], ['0', '-2']] };

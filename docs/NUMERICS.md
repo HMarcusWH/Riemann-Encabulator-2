@@ -1,6 +1,8 @@
 # Numerical contract
 
-The core has no floating-point operations, approximate elementary functions, rounding modes or implicit conversion from measured data. It uses i64 inputs and checked i128 intermediates, with explicit overflow errors. It does not implement arbitrary-precision arithmetic.
+Choose the arithmetic representation for the operation. `numeric` uses checked signed 128-bit scalars and accepts 64-bit entries for integer dot products. `rational::Rational` stores reduced 64-bit components. `wide::Rational128` stores reduced 128-bit components and reports its own capacity errors. Selected elimination routines also accept the fixed 2,048-bit integer workspace. None of these core paths allocates a wider representation automatically. [Wide fractions](guide/wide-factors.md) · [Elimination workspace](guide/exact-elimination.md)
+
+The rational and interval contracts below describe the inherited 64-bit types. For a separate, allocation-backed arbitrary-precision profile or directed enclosures of elementary functions, use the relevant [optional Rust profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 The proof of the abstract shifted-factor criterion is separate from the Rust representation argument. Successful checked arithmetic evaluates exact integer expressions. Rust's checked operations detect representational overflow. Matrix shape checks guard all indexing arithmetic. Exact integer and rational inputs are the stated mathematical objects, not unverified enclosures of different real objects.
 

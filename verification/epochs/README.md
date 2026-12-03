@@ -1,8 +1,10 @@
 # Qualification epochs
 
-P16a.1 records the imported 1.x evidence and proposes the initial 2.0 scope.
-The successor proposal keeps the same mathematics, public API, package policy,
-fixtures, controls and recipes. Its scope awaits review and P16a.2 integration.
+The [2.0 production selection](production-selection.json) combines the imported
+1.x baseline and named additive fragments. For the current candidate, start
+with the [P24 rehearsal](#bounded-core-p24-rehearsal) and the [production
+qualification procedure](#hosted-production-qualification-v1). The P16a.1
+and P16a.2 records below document the earlier transition to 2.0.
 
 ## Historical baseline
 
@@ -18,14 +20,14 @@ registries retain the exact selections of 63 contracts, 161 source API items,
 279 reference cases, 65 negative controls and 18 recipes, with their original
 ownership and dispositions. Preserve the source authority, expected compiler
 shape, package allowlist and bounded arithmetic errors in replay. In
-particular, the historical package remains `riemann-encabulator`
+particular, the pinned historical manifest identified `riemann-encabulator`
 `1.0.0-rc.1` with publication disabled, MSRV 1.85 and the original inspection
 nightly and Rustdoc JSON format.
 
 The successful original [integrated run][legacy-run] records technical
 qualification for its own repository, commit, workflow and attempt.
-Independent review and release authorization remain open. Provider receipts
-from that repository stay bound to the legacy epoch. The historical verifier
+That run records no independent release authorization for this successor.
+Provider receipts from the original repository stay bound to the legacy epoch. The historical verifier
 retains its original repository and scope expectations. The manually
 dispatched [historical replay](../../.github/workflows/ci.yml) checks out the
 original repository at the pinned commit, checks the tree, and replays its
@@ -42,9 +44,9 @@ path, ref, and commit to the Git checkout it measured.
 The core checks run against the successor tree on Linux, Windows, and macOS.
 The workflow tests the Rust companions in separate jobs. The arbitrary
 precision profile fetches its locked dependencies before its offline tests.
-The proof runtime runs independently with Node 22. During staging, the
-three new companion manifests may arrive later than the workflow. A missing
-manifest fails a pull request or a push outside the staging branch.
+The proof runtime runs independently with Node 22. A separate [staged
+package workflow](../../.github/workflows/profile-packages.yml) builds the
+six profiles and the core for an external Cargo consumer on all three hosts.
 
 Preview results carry their technical evidence and candidate identities.
 Production qualification follows the protected workflow and external review
@@ -83,8 +85,8 @@ Keep authored expected artifacts and actual compiler, fixture and provider
 observations independently derived. Reviewed fragments own the proposed
 contracts and expected shapes. The pinned compiler supplies actual shapes,
 the fixture oracles supply independent expected values, and GitHub supplies
-the actual job and artifact identities. P16a.2 will exercise exact set and
-digest checks across both streams before admitting a larger scope.
+the actual job and artifact identities. The P16a.2 checks compare exact sets
+and digests. Production admission additionally requires the external expectation.
 
 ## Local validation and legacy replay
 
@@ -105,15 +107,16 @@ validators, inputs and package identity all come from the original commit.
 
 ```sh
 git worktree add --detach ../encabulator-legacy-replay "$legacy"
-cd ../encabulator-legacy-replay
-python3 -B verification/check_graph.py validate
-python3 -B verification/check_api.py
-python3 -B verification/check_docs.py
-python3 -B verification/reference.py
-python3 -B -O verification/check_graph.py validate
-python3 -B -O verification/check_api.py
-python3 -B -O verification/check_docs.py
-python3 -B -O verification/reference.py
+(
+  cd ../encabulator-legacy-replay || exit 1
+  set -e
+  for mode in -B -BO; do
+    python3 "$mode" verification/check_graph.py validate
+    python3 "$mode" verification/check_api.py
+    python3 "$mode" verification/check_docs.py
+    python3 "$mode" verification/reference.py
+  done
+)
 ```
 
 The Python replay exercises structure, authored API, documentation and the
@@ -128,15 +131,23 @@ match.
 registries, and the proposed qualification-infrastructure transition. It
 records exact memberships and ownership for the inherited source bindings,
 contracts, API, compiler shapes, cases, controls, and recipes. The checker
-reads the expected bytes from the pinned historical Git tree. Candidate
-compiler output and test markers come from the separate execution lanes.
+reads the expected bytes from the pinned historical Git tree. Run these
+historical commands in the inherited 2.0 worktree below. The current
+candidate already contains expanded registries. Its reproduction command
+is in [Additive production epochs](#additive-production-epochs).
 
 ```sh
-python3 -B verification/generate_scope.py check
-python3 -B -O verification/generate_scope.py check
-python3 -B verification/test_generate_scope.py
-python3 -B -O verification/test_generate_scope.py
-python3 -B verification/reconcile_evidence.py scope
+inherited=f9c3d7afac9c94215509c7768f016b300a28c037
+git worktree add --detach ../encabulator-inherited-replay "$inherited"
+(
+  cd ../encabulator-inherited-replay || exit 1
+  set -e
+  python3 -B verification/generate_scope.py check
+  python3 -B -O verification/generate_scope.py check
+  python3 -B verification/test_generate_scope.py
+  python3 -B -O verification/test_generate_scope.py
+  python3 -B verification/reconcile_evidence.py scope
+)
 ```
 
 The successor graph and its technical evidence bind the checked commit and
@@ -147,10 +158,9 @@ Git history must include both the original baseline and the P16a.1 proposal
 for replay. The hosted workflow separately checks the original checkout and
 the current successor checkout.
 
-The initial selection is a proposal. These checks do not read an approval
-from candidate-controlled files. A named external review of the exact scope,
-transition, validator and workflow remains required before widening the
-scope or accepting successor evidence for release.
+The initial selection is a proposal. A named external review of the exact
+scope, transition, validator and workflow is required to admit successor
+evidence for release.
 
 ## Additive production epochs
 
@@ -177,28 +187,29 @@ for the old blob. A shared file has one ledger owner, with all affected
 contracts on that owner's row. Schema 1 admits additive records. Changes to
 an existing proposition or arithmetic range require a distinct contract ID.
 
-Set `base` to the intended predecessor commit and stage the candidate sources
-and authored fragments. Pass one `--fragment` option for each selected
-fragment.
+To reproduce the committed proposal, run the following Bash commands in a
+full checkout of the candidate. The assembler uses all authored additive
+fragments, reconstructs the selection and registries in a temporary Git
+index, and verifies that the resulting tree equals the committed one. Set
+`base` from the independently identified predecessor for the epoch.
+For the first bounded-core production proposal it is the pin below.
 
 ```sh
-tool=verification/production_scope.py
-python3 -B -I "$tool" prepare --base-commit "$base" --candidate-tree "$(git write-tree)" \
-  --fragment p19-finite-jets > verification/epochs/production-selection.json
-git add verification/epochs/production-selection.json
+base=f9c3d7afac9c94215509c7768f016b300a28c037
+candidate=$(git rev-parse HEAD)
+tree=$(git rev-parse "$candidate^{tree}")
 generated=$(mktemp -d)
-python3 -B -I "$tool" generate --base-commit "$base" --candidate-tree "$(git write-tree)" \
-  --output-dir "$generated/registries"
-cp "$generated"/registries/verification/*.json verification/
-git add verification/{acceptance_gates,api_inventory,compiler_api_contract,counterexamples,module_contracts,receipt_schema,release_scope,theorem_map}.json
-tree=$(git write-tree)
-python3 -B -I "$tool" proposal --base-commit "$base" --candidate-tree "$tree" > "$generated/proposal.json"
+python3 -B -I verification/assemble_production_selection.py \
+  --base-commit "$base" --candidate-commit "$candidate" --out "$generated/registries"
+python3 -B -I verification/production_scope.py proposal \
+  --base-commit "$base" --candidate-tree "$tree" > "$generated/proposal.json"
 ```
 
 The proposal includes the complete memberships, exact registry digests,
 derived graph and digest, package paths, candidate input digests and Git
-path changes. Draft CI can reproduce it and compare it with actual compiler,
-fixture, control, consumer and packaging results. Its status is `PROPOSED`.
+path changes. Draft CI reproduces these records and compares actual compiler,
+fixture, control, consumer and packaging results. The assembler records
+`status: "PROPOSED"` in `registries/PROPOSAL.json`.
 
 The repository owner or independent reviewer controls the approval channel.
 They provide canonical UTF-8 JSON with `schema_version` 1, an attributable
@@ -207,9 +218,13 @@ and `verification/generate_scope.py`, and the reviewed `expected` proposal
 object. The invoking review process authenticates the channel and exact
 approval SHA-256 separately from the candidate. Run the approved verifier
 from the trusted revision and give it the external expectation and pin.
+Below, `trusted_dir` is the path to the clean protected-verifier checkout,
+`repo` is the candidate checkout, and `external_approval` is the approval
+file held outside both checkouts. Set `authenticated_approval_digest` to the
+reviewer's separately authenticated digest.
 
 ```sh
-python3 -B -I "$trusted_tool" check --repo . --base-commit "$base" --candidate-tree "$tree" \
+python3 -B -I "$trusted_dir/verification/production_scope.py" check --repo "$repo" --base-commit "$base" --candidate-tree "$tree" \
   --approval "$external_approval" --approval-sha256 "$authenticated_approval_digest"
 ```
 
@@ -232,10 +247,17 @@ you provide local research checkouts. Missing research checkouts are recorded
 as unresolved source inputs. A pinned source blob still requires human review
 of its declaration, hypotheses, applicability and licensing.
 
+The [historical v1.8 source audit](../source_audits/V18_ADMISSION.md) also
+requires the restricted M53 manuscript, `RH_Full_Master_v0_9_4.pdf`.
+Obtain a copy or read access from the owner. Before running that audit,
+match the PDF's SHA-256 to
+`edc7f6566c5478975c1d6e1cd7627a75112da012872bae5995bab59f02459142`.
+
 ```sh
-review=/trusted/path/verification/production_review.py
+review="$trusted_dir/verification/production_review.py"
+trusted_commit=$(git -C "$trusted_dir" rev-parse HEAD)
 python3 -B -I "$review" inspect --repo "$repo" --candidate-commit "$candidate" \
-  --base-commit "$base" --trusted-commit "$trusted" --output "$review_inputs" \
+  --base-commit "$base" --trusted-commit "$trusted_commit" --output "$review_inputs" \
   --source-repo "HMarcusWH/zeta-23-lean=$research_checkout"
 ```
 
@@ -253,7 +275,7 @@ production mode admits up to 8 MiB after the expanded source produced a
 
 ```sh
 python3 -B -I "$review" reconcile-local --repo "$repo" --candidate-commit "$candidate" \
-  --base-commit "$base" --trusted-commit "$trusted" --output "$review_result" \
+  --base-commit "$base" --trusted-commit "$trusted_commit" --output "$review_result" \
   --approval-file "$external_approval" --approval-sha256 "$authenticated_approval_digest" \
   --receipt "linux=$linux_sha256=$linux_report" \
   --receipt "macos=$macos_sha256=$macos_report" \
@@ -278,30 +300,47 @@ production report also embeds the reviewed scope, whose membership and graph
 alone occupy over 6.3 MB in the report encoding. The staged Cargo archive and
 compressed provider download retain their separate 16 MiB limits.
 
-The `p24-rehearsal-summary` artifact records the package SHA-256, host report
-digests and replay counts. It carries the proposed scope status. Independent
+The `p24-rehearsal-summary-<run-id>-<attempt>` artifact contains
+`rehearsal-summary.json` with the package SHA-256, host report digests and
+replay counts. It carries the proposed scope status. Independent
 approval and the authenticated production run use the procedure below.
 
 ## Hosted production qualification v1
 
-Dispatch the production qualification workflow on an independently reviewed,
-protected verifier revision. Pin the candidate, predecessor, approval Git
-commit, and externally authenticated approval digest as dispatch inputs.
+Dispatch the [production qualification workflow](../../.github/workflows/production-qualification.yml)
+on the independently reviewed protected ref. The ref must point at
+`trusted_commit` and the workflow file must execute from that commit. The
+approval repository must be readable by the workflow and contain `approval.json`
+at its root at `approval_commit`. Supply full 40-character lowercase Git
+commit IDs and the externally authenticated 64-character lowercase SHA-256.
+
+```sh
+export GITHUB_REPOSITORY=HMarcusWH/Riemann-Encabulator-2
+gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" \
+  --ref "$protected_ref" \
+  -f candidate_commit="$candidate" -f predecessor_commit="$base" \
+  -f trusted_commit="$trusted_commit" -f approval_repository="$approval_repo" \
+  -f approval_commit="$approval_commit" -f approval_sha256="$authenticated_approval_digest"
+```
+
+GitHub Actions also accepts these six fields through **Run workflow**.
 The three host jobs retain all six Rust host and profile lanes, both Python
 modes on Linux, the compiler and portability lanes, and the staged consumer
 checks. The final job downloads and replays the three exact host archives
 from the current attempt and emits its own archive.
 
-After the run completes, replay it from the pinned verifier with read-only
-Actions access. Export `GITHUB_REPOSITORY=HMarcusWH/Riemann-Encabulator-2`
-and supply the read-only token through `REKG_READ_TOKEN`.
+After the run completes, record its numeric run ID and attempt. Replay
+it from the same verifier checkout with the repository exported above and
+a read-only Actions token supplied through `REKG_READ_TOKEN`. Use a new
+output file outside both checkouts. Its path must differ from the local
+reconciliation report if you ran that step.
 
 ```sh
-python3 -B -I "$trusted/verification/production_hosted.py" verify \
+python3 -B -I "$trusted_dir/verification/production_hosted.py" verify \
   --repo "$repo" --candidate-commit "$candidate" --base-commit "$base" \
   --trusted-commit "$trusted_commit" --approval-file "$external_approval" \
   --approval-sha256 "$authenticated_approval_digest" --run-id "$run" \
-  --run-attempt "$attempt" --repository-id 1481027583 --output "$review_result"
+  --run-attempt "$attempt" --repository-id 1481027583 --output "$hosted_review_result"
 ```
 
 The verifier requires all four successful jobs and their four exact archives

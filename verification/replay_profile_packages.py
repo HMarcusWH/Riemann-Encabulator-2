@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tarfile
@@ -67,6 +68,32 @@ def stage(archive, vendor, identity, commit):
     return crate
 
 
+def replay_checkout_guide(work, env):
+    guide = (ROOT / "docs/OPTIONAL_PROFILE_PACKAGES.md").read_text(encoding="utf-8")
+    blocks = {}
+    for language in ("rust", "toml"):
+        matches = re.findall(r"^```" + language + r"\n(.*?)^```$", guide, re.MULTILINE | re.DOTALL)
+        require(len(matches) == 1, f"expected one {language} example in the profile consumer guide")
+        blocks[language] = matches[0]
+
+    # Reproduce the documented sibling layout even when the real checkout has another name.
+    snapshot = work / "guide-source.tar"
+    run(["git", "archive", "--format=tar", "--output", snapshot, "HEAD", "--",
+         "Cargo.toml", "Cargo.lock", "README.md", "src", "profiles/finite-combinatorics"], ROOT)
+    with tarfile.open(snapshot, "r:") as source:
+        source.extractall(work / "Riemann-Encabulator-2", filter="data")
+
+    app = work / "guide-consumer"
+    (app / "src").mkdir(parents=True)
+    (app / "src/main.rs").write_text(blocks["rust"], encoding="utf-8")
+    (app / "Cargo.toml").write_text(
+        '[package]\nname = "guide-consumer"\nversion = "0.0.0"\nedition = "2021"\n\n' + blocks["toml"],
+        encoding="utf-8",
+    )
+    run(["cargo", "+" + PINNED, "generate-lockfile", "--offline"], app, env)
+    run(["cargo", "+" + PINNED, "run", "--offline", "--locked"], app, env)
+
+
 def replay(work, evidence):
     vendor = work / "vendor"
     run(["cargo", "+" + PINNED, "vendor", "--manifest-path", ARBITRARY, "--offline",
@@ -126,6 +153,7 @@ def replay(work, evidence):
                      consumer, env, capture=True)
         require(result.strip() == "six staged profile consumers passed", "consumer did not finish")
 
+    replay_checkout_guide(work, env)
     evidence.mkdir(parents=True)
     for archive in archives:
         shutil.copyfile(target / "package" / archive["file"], evidence / archive["file"])

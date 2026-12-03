@@ -1,6 +1,6 @@
 # Changelog
 
-All versions below are **development milestones**, not previously published crates. The current development snapshot is 2.0.0-alpha.1, with publication disabled.
+This repository develops the unpublished `2.0.0-alpha.1` candidate. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
 ## 2.0.0-alpha.1 — Finite core preview
 
@@ -10,6 +10,9 @@ All versions below are **development milestones**, not previously published crat
   projections, and normalized repeated-node interpolation.
 - Construct and verify exact rank certificates, complete nullspaces, left-kernel obstructions,
   canonical symmetric responses, and Schur witnesses.
+- Add six optional Rust profiles, including compact integer-lattice transformation logs and source-specific validated-real adapters. [Profile guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md)
+- Add portable proof construction, independently supplied goals, offline Rust and WebAssembly verification, and an installable Python SDK. Conditional spectral receipts identify the assumptions used by the conclusion. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)
+- Record source audits from `zeta-23-lean`, kernel-replayed proof instances and soundness theorems for all 13 closed terminal cases. The registry identifies the scope of each result. [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md)
 
 ## 1.0.0-rc.1 — Release candidate preparation
 
@@ -53,4 +56,4 @@ All versions below are **development milestones**, not previously published crat
 
 - Add checked integer arithmetic, borrowed matrices, finite weighted Gram/energy operations and exact-data strict-positive-definiteness certificates.
 
-The original detailed incremental record remains in the [historical changelog](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/CHANGELOG.md). No formal Rust proof or prior registry release is claimed.
+The [historical changelog](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/CHANGELOG.md) preserves the incremental record from the original repository.

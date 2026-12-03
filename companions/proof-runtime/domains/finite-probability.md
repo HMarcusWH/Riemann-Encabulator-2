@@ -11,7 +11,7 @@ The `finite` domain accepts canonical rational strings and complete finite distr
 | `verifyMarkovAbsorption(P,classes,witness,work?)` | Independent replay of reachability, boundary data and both systems of first-step equations |
 
 ```js
-import { markovAbsorption, verifyMarkovAbsorption } from './finite.mjs';
+import { markovAbsorption, verifyMarkovAbsorption } from '@riemann-encabulator/proof-runtime/domains/finite';
 
 const P = [['1/2','1/4','1/4'], ['0','1','0'], ['0','0','1']];
 const classes = ['transient', 'target', 'other'];

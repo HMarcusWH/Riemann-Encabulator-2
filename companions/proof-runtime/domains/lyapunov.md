@@ -19,6 +19,8 @@ asymptotically stable. A nonnormal matrix may produce initial growth
 in the Euclidean norm while this weighted energy decays.
 
 ```js
+import { verifyQuadraticLyapunov } from '@riemann-encabulator/proof-runtime/domains/lyapunov';
+
 const target = {
   kind: 'continuous', matrix: [['-1','2'],['0','-1']], offset: ['0','1'],
   equilibrium: ['2','1'], metric: [['1','0'],['0','4']], decayRate: '1',

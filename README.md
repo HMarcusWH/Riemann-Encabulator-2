@@ -1,21 +1,16 @@
-# Riemann Encabulator
+# Riemann Encabulator 2.0
 
-**Exact finite mathematics for Rust.** A small, dependency-free library for checked integer and rational arithmetic, finite linear algebra, polynomial calculations, and verification of supplied mathematical certificates.
+Riemann Encabulator computes with exact finite mathematical objects and checks certificates for claims about them. The core is a dependency-free Rust library for arithmetic, linear algebra, polynomial calculations and finite witnesses. The optional profiles and proof tools support larger arithmetic, additional domains and independently replayable proofs.
 
-**Status** · Unpublished 2.0.0-alpha.1 development snapshot. The exact finite core and its user examples are available for testing while the wider 2.0 contracts and release review proceed.
+**Version `2.0.0-alpha.1` is available from source.** The three-host release rehearsal passed for the pinned revision below. Stable release still requires independently authenticated scope approval, protected-verifier qualification, independent review and the owner's decision. [2.0 release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
 
-To construct a portable certificate, start with the [proof runtime and examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-runtime). To replay one offline against your own mathematical goal and policy, use the [standalone Rust verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier). The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) identifies the exact propositions checked by the kernel. The [build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md) tracks the bounded core, optional mathematical profiles and consumer packages.
+To **run an exact calculation**, use the quick start below. To **construct and verify a proof**, follow the worked example from an independent goal through native Rust and Python replay. It includes a deliberately wrong goal that both checkers reject. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)
 
-- Rust 1.85 minimum; development toolchain pinned to 1.85.1.
-- `no_std`, no unsafe Rust, zero external Rust dependencies, no required heap allocation in the core.
-- Exact results on success; invalid inputs and unrepresentable intermediate results are rejected.
-- No Lean, Python, research runtime, or solver required to consume the library.
+The core supports Rust 1.85 and uses 1.85.1 for development. It is `no_std`, forbids unsafe Rust and works with caller-owned buffers. Exact arithmetic reports invalid inputs and unrepresentable intermediate results through its return types. A Rust compiler and host linker suffice to use the core.
 
 ## Choose a task
 
-The [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) walks through building the core, constructing a proof, checking an independently supplied goal, testing the packaged verifier and reproducing release evidence.
-
-| I want to… | Start here |
+| Task | Start here |
 | --- | --- |
 | Calculate with fractions or exact bounds | [Arithmetic and intervals](docs/guide/01-arithmetic-and-intervals.md) |
 | Work with matrices and quadratic forms | [Matrices](docs/guide/02-matrices.md) |
@@ -28,31 +23,31 @@ The [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/m
 | Solve exact systems and verify nullspaces | [Linear systems](docs/guide/10-linear-systems.md) |
 | Construct a canonical response and Schur witness | [Canonical Schur operations](docs/guide/11-canonical-schur.md) |
 | Understand errors, memory and embedded use | [Errors and resources](docs/guide/08-errors-and-resources.md) |
+| Construct a portable proof for a finite problem | [Node proof runtime and examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-runtime) |
+| Replay a certificate against a caller-supplied goal | [Offline Rust verifier and WASI](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) · [Python SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/python-sdk) |
+| Find additional domains and their bounds | [Mathematical profiles and build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md) |
+| Identify which claims have been checked in Lean | [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 
 ## Quick start
 
-Install Rust with rustup, a working host linker and Git first. Clone the
-[2.0 development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2)
-and check out the exact preview commit you want to test. Record its full commit
-ID before adding the dependency. From the parent of the library directory:
+Install Git, rustup and a working host linker. Run these commands from the directory in which you want to create two sibling folders. The example pins the 2.0 revision that passed the three-host rehearsal on 3 December 2026. [Tested revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e) · [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
 git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
-git -C Riemann-Encabulator-2 checkout --detach "PREVIEW_COMMIT"
+git -C Riemann-Encabulator-2 checkout --detach cce9526816dc9e84fabfca98d345925a9939372e
 git -C Riemann-Encabulator-2 rev-parse HEAD
 cargo +1.85.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 ```
 
-Replace `PREVIEW_COMMIT` with the full commit hash of the snapshot.
-Add this entry to the generated `[dependencies]` table:
+Confirm that the printed commit matches the pin. Add this entry to the existing `[dependencies]` table in `encabulator-demo/Cargo.toml`.
 
 ```toml
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
-The manifest name contains a hyphen; the Rust import name contains an underscore. Save the following complete program as `src/main.rs`.
+The manifest uses a hyphen in the package name. Rust imports use an underscore. Save the following program as `src/main.rs` in the consumer project.
 
 ### Your first exact calculation
 
@@ -78,14 +73,14 @@ Expected output:
 5/6
 ```
 
-Generate the consumer lockfile once, then run:
+Generate the consumer lockfile once, then run the program.
 
 ```sh
 cargo +1.85.1 generate-lockfile --offline
 cargo +1.85.1 run --offline --locked
 ```
 
-For an existing Rust application, a pinned Git dependency, and troubleshooting, see [Getting started](docs/GETTING_STARTED.md). First acquisition of the repository/toolchain requires network access; builds from the local source can be offline once the toolchain and linker are available. Keep the consumer lockfile.
+The initial clone and toolchain installation require network access. The local-path build can then run offline. Keep the consumer lockfile. [Existing Rust applications, Git dependencies and troubleshooting](docs/GETTING_STARTED.md)
 
 ## Documentation
 
@@ -93,12 +88,12 @@ For an existing Rust application, a pinned Git dependency, and troubleshooting, 
 | --- | --- |
 | [Documentation home](docs/README.md) | Reading routes and the user guide |
 | [Cookbook](docs/COOKBOOK.md) | Complete Rust recipes by problem |
-| [API reference](docs/API.md) | Public interface, errors and resource contracts |
+| [API reference](docs/API.md) | Generate the full 2.0 Rust API and look up inherited contracts |
 | [Mathematical specification](docs/SPEC.md) and [numerics](docs/NUMERICS.md) | Exact domains, representation and behavior |
-| [Mathematical foundations](docs/MATHEMATICAL_FOUNDATIONS.md) | Every selected operation's mathematical justification, pinned Lean sources, research papers and fixture IDs |
+| [Mathematical foundations](docs/MATHEMATICAL_FOUNDATIONS.md) | Original 1.x contract-to-source index and navigation to the current Lean evidence registry |
 | [Performance](docs/PERFORMANCE.md) | Fixed benchmark examples and limitations |
 | [Provenance](docs/PROVENANCE.md) | Attribution and source history |
-| [Limitations](docs/LIMITATIONS.md) | When this library is not appropriate |
+| [Limitations](docs/LIMITATIONS.md) | Supported inputs, arithmetic bounds and claim scope |
 
 ## Use the right mathematical object
 
@@ -111,13 +106,13 @@ the exact represented objects and leave the Riemann hypothesis open.
 
 ## Release status and evidence
 
-The selected 1.0 mathematics is feature-complete. The immutable [onboarding baseline](https://github.com/HMarcusWH/Riemann-Encabulator/tree/4988a726410124a037d005a7b83b5af9e299c7a8) passed [integrated technical qualification](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46516158352) (13 jobs). This is historical evidence for that exact revision, not acceptance of another commit. Independent admission and publication remain pending; see the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/RELEASE_CHECKLIST.md) and [independent review procedure](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/INDEPENDENT_REVIEW.md). The latest candidate's identity and results must be checked separately.
+The pinned 2.0 revision passed 28 jobs across nine workflows. Its bounded-core proposal covers 202 contracts, 5,271 exact cases and 264 controls. The release rehearsal built the staged Cargo package on Linux, Windows and macOS and compared the archive bytes. Check the commit attached to each run when evaluating another revision. [Scope report](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005642) · [Release rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+
+The earlier `riemann-encabulator 1.0.0-rc.1` is available on crates.io. The instructions above select this repository's 2.0 development line by Git revision. [1.0.0-rc.1 package](https://crates.io/crates/riemann-encabulator/1.0.0-rc.1) · [1.x publication run](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
 ## Development and research
 
-The source repository also contains qualification tooling, independent review procedures and the original humorous technical demonstration. See the [repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) for maintainer navigation and [the preserved original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
-
-The selected mathematical results are useful independently of the scientific admission status of the original RH research. Formal source correspondence, checked Rust execution and independent review are separate evidence.
+The [research source repository](https://github.com/HMarcusWH/zeta-23-lean) contains the theorems and papers used by the project. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes a source citation from a kernel-checked instance or a soundness proof. The project also preserves the [original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
 
 ## License and citation
 

@@ -1,5 +1,7 @@
 # Mathematical foundations and Lean source index
 
+For the 2.0 selection, use the [current Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) to distinguish pinned declaration references, audited sources, checked proof instances and checker soundness. The tables below preserve the original 1.x mapping.
+
 **Scope:** Riemann Encabulator 1.0.0-rc.1, frozen finite-mathematics inventory. This is a navigation view of the existing mathematical registries, not a new proof of Rust correctness or a release-admission receipt.
 
 ## Start here

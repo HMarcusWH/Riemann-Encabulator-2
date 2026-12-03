@@ -1,9 +1,11 @@
 # Proof runtime machine interface
 
-Use `node cli.mjs machine` for a stream of newline-delimited UTF-8 JSON requests on standard input. The command writes one JSON response per input line in the same order. It also processes a final line that ends at EOF. Planning and admission accept the following request shapes.
+Use `node cli.mjs machine` for a stream of newline-delimited UTF-8 JSON requests on standard input. The command writes one JSON response per input line in the same order. It also processes a final line that ends at EOF. Run the examples from `companions/proof-runtime`. Each request needs the following fields.
 
 | Command | Required fields |
 | --- | --- |
+| `build-goal` | `id`, `command`, `expression` |
+| `show-goal` | `id`, `command`, `goal` |
 | `plan` | `id`, `command`, `family`, `input`, `goal` |
 | `admit` | `id`, `command`, `proof`, `goal` |
 
@@ -26,17 +28,23 @@ A successful plan carries the admitted statement, canonical `proof`, and SHA-256
 
 The `build-goal` command constructs canonical proof-v1 goal bytes from a typed expression. The `show-goal` command displays the exact formula encoded by supplied canonical bytes. The target builder reads the expression alone. Planning and admission require the caller to supply the chosen goal again. Both successful admission routes return the formula of that exact goal.
 
+Save this single-line request as `request.ndjson` and send it with `node cli.mjs machine < request.ndjson`.
+
 ```json
 {"id":"make","command":"build-goal","expression":{"predicate":"positiveDefinite","arguments":{"matrix":{"type":"matrix","rows":2,"columns":2,"entries":[[{"op":"div","args":["9","4"]},"1"],["1","2"]]}}}}
 ```
 
 The response carries `status:"constructed"`, the canonical goal string, its SHA-256 digest and a multiline formula. Send `{id,command:"show-goal",goal}` with the selected canonical goal string to display it independently. Construction and inspection do not assert mathematical truth.
 
+The standalone CLI reads only the inner expression object. These Bash commands extract that object from `request.ndjson`, build the chosen target, and replay the example proof against it. The last command prints `established`.
+
 ```sh
-node cli.mjs build-goal expression.json > goal.json
-node cli.mjs show-goal goal.json
-node cli.mjs plan positive-definite examples/positive-definite.input.json > proof.json
-node cli.mjs admit proof.json goal.json
+work=$(mktemp -d)
+node --input-type=module -e "import {readFileSync} from 'node:fs'; console.log(JSON.stringify(JSON.parse(readFileSync('request.ndjson', 'utf8')).expression));" > "$work/expression.json"
+node cli.mjs build-goal "$work/expression.json" > "$work/goal.json"
+node cli.mjs show-goal "$work/goal.json"
+node cli.mjs plan positive-definite examples/positive-definite.input.json > "$work/proof.json"
+node cli.mjs admit "$work/proof.json" "$work/goal.json"
 ```
 
 All eleven closed proof-v1 predicates are supported. Use the goal's ordinary proposition type as `predicate` and its remaining fields, including any nested `problem` or `system`, inside `arguments`. The [typed target grammar](domains/typed-target.md) covers shapes, arithmetic, domains and limits. The formula viewer renders actual coefficients, dimensions, quantifiers and strict inequalities. Tree goals display their complete indexed tree and eligibility convention.

@@ -1,5 +1,7 @@
 # Release documentation and consumer usability plan
 
+This design record concerns PRs in the original 1.x repository. For the successor's actual consumer instructions, use the [2.0 end-to-end guide](END_TO_END.md).
+
 **Implementation candidate:** PR #14, synchronized with the merged technical qualification branch. The plan below records the design; the new guide, package and verification implementation requires hosted qualification and independent usability review. No release decision or fresh passing receipt is asserted.
 
 **Inspected baseline:** PR #13 head `5715232642c58e092aec90460bb92dbabf36b60d`, tree `4f9aea1c43a04907f253b5c46674c0dc809521b5`. The current documentation branch also contains the [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) introduced by commit `f26cd7802b57a187f8a288c2a2bbb25b918aff98`. Integrate this documentation work only against the actual merged and qualified PR #13 tree. If PR #13 is repaired, reconcile the branch against its final merge; do not carry stale verification scripts forward.

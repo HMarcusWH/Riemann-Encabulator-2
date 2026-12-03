@@ -5,7 +5,7 @@ Import `enclosePinnedSourceIntegral(bytes, admission, request)` and
 `@riemann-encabulator/proof-runtime/domains/source`. Supply the expected
 `{id,sha256}` independently. The entire input byte snapshot must match the
 digest and the canonical UTF-8 JSON encoding. The source schema fixes the
-coordinate conventions. The caller supplies the integration target separately.
+coordinate conventions. Encode each source as the UTF-8 bytes of compact `JSON.stringify` output, using the exact field order below and no terminal newline. For example, `{"schema":"encabulator-rational-cells/v1","id":"demo","knots":["0","1"],"coefficients":[["2"]]}` describes the constant 2 on the unit interval. The caller supplies the integration target separately. Proof-v1 documents and the Python SDK's polynomial-source schema each use their own encoding.
 
 | Contract | Canonical source fields in order | Request |
 | --- | --- | --- |

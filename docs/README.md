@@ -1,10 +1,17 @@
 # Documentation
 
-Start with the [five-minute example](../README.md#quick-start) or [Getting started](GETTING_STARTED.md). This unpublished 2.0 preview adds checked wide arithmetic, constructive linear algebra and polynomial tools to the original finite core.
+This is the documentation for the unpublished `2.0.0-alpha.1` candidate. The Rust core performs checked finite calculations. The companion tools construct certificates and replay them against a mathematical goal and policy supplied by the caller.
+
+| What do you want to do? | Start here |
+| --- | --- |
+| Use the core from a Rust application | [Quick start](../README.md#quick-start) · [Installation and troubleshooting](GETTING_STARTED.md) |
+| Build from a clean checkout and verify an answer | [End-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) |
+| Construct a portable certificate or a typed goal | [Node proof runtime](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-runtime) |
+| Verify a proof in an application | [Rust and WebAssembly verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) · [Python SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/python-sdk) |
+| Choose one of the six optional Rust profiles | [Supported operations and package replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md) |
+| Check which mathematics has been formalized | [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 
 ## Learn by task
-
-Use the [end-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) to build from a pinned checkout, replay the worked example using Rust and Python, and assemble the independent review packet.
 
 | Guide | Topics |
 | --- | --- |
@@ -36,11 +43,11 @@ Use the [end-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulato
 
 ## Look up a detail
 
-- [Cookbook](COOKBOOK.md): complete programs and exact expected outputs, organized by task.
-- [API reference](API.md): all authored public declarations, contract IDs, and error/resource behavior.
-- [Specification](SPEC.md), [numerical model](NUMERICS.md), [limitations](LIMITATIONS.md): precise mathematical and implementation boundaries.
-- [Mathematical foundations](MATHEMATICAL_FOUNDATIONS.md) and [provenance](PROVENANCE.md): proof, definition, manuscript, local argument and exact-case navigation.
-- [Performance](PERFORMANCE.md): how to reproduce fixed host benchmarks, without interpreting a timing as mathematical correctness.
+- The [cookbook](COOKBOOK.md) indexes complete Rust programs and their expected output.
+- The [API reference](API.md) explains the inherited API and points to the 2.0 surface. Generate Rustdoc below to see every public signature for your checkout.
+- The [specification](SPEC.md), [numerical model](NUMERICS.md) and [limitations](LIMITATIONS.md) explain mathematical domains, capacities and error conditions.
+- The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) maps the 63 inherited contracts to their sources. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) tracks declarations, audits, proof instances and soundness results for the successor. The [provenance guide](PROVENANCE.md) explains attribution.
+- The [performance guide](PERFORMANCE.md) describes the fixed benchmark inputs and how to reproduce them.
 
 For a cloned development repository, run `cargo +1.85.1 doc --offline --locked --no-deps` and open `target/doc/riemann_encabulator/index.html`. The Rustdoc pages provide the actual compiler-facing signatures. No additional documentation generator is required.
 
@@ -48,10 +55,10 @@ For a cloned development repository, run `cargo +1.85.1 doc --offline --locked -
 
 The [2.0 release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) tracks the bounded-core selection and its qualification. The [expansion build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md) lists the optional mathematics and proof packages. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) links the checked propositions and their pinned kernel receipts.
 
-The selected 1.0 mathematics is feature-complete. The immutable [onboarding baseline](https://github.com/HMarcusWH/Riemann-Encabulator/tree/4988a726410124a037d005a7b83b5af9e299c7a8) passed [integrated technical qualification](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46516158352) (13 jobs). This is historical evidence for that exact revision, not acceptance of another commit. Independent admission and publication remain pending; see the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/RELEASE_CHECKLIST.md) and [independent review procedure](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/INDEPENDENT_REVIEW.md). The latest candidate's identity and results must be checked separately.
+The predecessor `riemann-encabulator 1.0.0-rc.1` was published from the original repository. Its installation instructions and release evidence apply to that version. [Published 1.x crate](https://crates.io/crates/riemann-encabulator/1.0.0-rc.1) · [Publication and consumer verification](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
 ## For contributors and independent reviewers
 
-The [development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) retains the full host-only verification tools, frozen contracts and qualification guides. A consumer package intentionally need not include all of those tools. Immutable proof links in the foundations index point to their reviewed sources.
+Packaged core guides use relative links to files in the Cargo archive. Links to the proof tools and release procedures open the development repository. For reproducible review, browse those pages at the same commit as the package. Start with the [contributor checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) and the [production qualification procedure](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md#hosted-production-qualification-v1).
 
 [Back to the README](../README.md)

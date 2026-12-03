@@ -109,7 +109,7 @@ For the generic S10 factorial kernel `u^k exp(-a u) / k!` with `a>0`, `factorial
 
 `bind_integral` matches pinned source, convention, and evidence identifiers. It checks full finite-window coverage and includes the supplied endpoint corrections and both tails. Its result is conditional on independently authenticating the evidence and justifying its complete range, correction, and tail bounds. Admitting a particular named analytic source requires the corresponding domain, support, permission, and independent source review records. The project runs an independent [256-bit Arb comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/native_analytic_reference/README.md) for the two native adapters and a [pinned Lean source audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/source_audits/native_analytic/README.md). The external production review decides admission of these source specializations.
 
-Run the companion's tests with `cargo test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`.
+From the repository root, run `cargo +1.85.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ## Finite polynomial dynamics
 

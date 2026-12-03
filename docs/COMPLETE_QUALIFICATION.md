@@ -1,5 +1,7 @@
 # Complete automated release qualification
 
+Run the commands below from the original 1.x checkout at the referenced revision. To qualify a 2.0 candidate, follow the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
+
 **Scope:** technical assurance for version 1.0.0-rc.1 only. No publication or independent admission. The original 52 frozen file identities and all 63 selected mathematical contracts are retained. The new E5 checks supplement the existing gates; no E0–E6 human disposition is waived.
 
 ## Workflow DAG

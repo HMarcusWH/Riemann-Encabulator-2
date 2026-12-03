@@ -2,22 +2,30 @@
 
 `verify-conditional` checks a sequent whose hypotheses and required conclusion the caller supplies separately from the proof. Each hypothesis is a complete, typed proof-v1 goal atom. The policy author explicitly authorizes each one. The verifier derives the conclusion and reports every hypothesis its derivation used. A `conditional` receipt establishes the implication from those hypotheses. The hypotheses themselves can be false.
 
-The shipped example adds the hypotheses `[4] ≥ 2I` and `[-1] ≥ -I` to obtain `[3] ≥ I` and concludes that `[3]` is positive definite. To replay from the verifier crate after building it, use a fresh directory for the two generated policy files.
+The shipped example adds the hypotheses `[4] ≥ 2I` and `[-1] ≥ -I` to obtain `[3] ≥ I` and concludes that `[3]` is positive definite. Run the following Bash commands from the repository root with the pinned Rust toolchain and Python 3. Use `python` wherever your Python 3 interpreter has that name. The commands write both policy files and the native receipt into a fresh temporary directory.
 
 ```sh
-bin=target/debug/encabulator-proof-verifier
-"$bin" conditional-policy > base-policy.json
-python3 - <<'PY'
+cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
+bin=companions/proof-verifier/target/debug/encabulator-proof-verifier
+if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
+conditional_work=$(mktemp -d)
+examples=companions/proof-verifier/examples
+"$bin" conditional-policy > "$conditional_work/base-policy.json"
+python3 - "$conditional_work" <<'PY'
 import json
+import sys
 from pathlib import Path
-policy = json.loads(Path("base-policy.json").read_bytes())
+work = Path(sys.argv[1])
+policy = json.loads((work / "base-policy.json").read_bytes())
 policy["allowedAssumptions"] = [
     {"type": "matrixLowerBound", "matrix": [["4"]], "lowerBound": "2"},
     {"type": "matrixLowerBound", "matrix": [["-1"]], "lowerBound": "-1"},
 ]
-Path("policy.json").write_bytes((json.dumps(policy, indent=2, sort_keys=True) + "\n").encode())
+(work / "policy.json").write_bytes((json.dumps(policy, indent=2, sort_keys=True) + "\n").encode())
 PY
-"$bin" verify-conditional examples/conditional-proof.json examples/conditional-goal.json policy.json
+"$bin" verify-conditional "$examples/conditional-proof.json" "$examples/conditional-goal.json" \
+  "$conditional_work/policy.json" > "$conditional_work/receipt.json"
+cat "$conditional_work/receipt.json"
 ```
 
 The verifier prints `usedAntecedentIndices: [0, 1]` and the two corresponding typed atoms in `usedAssumptions`. The library entry point is `verify_conditional(proof, goal, policy)` over canonical byte slices. Successful replay exits zero for both `conditional` and `established`. Consumers must inspect the receipt's format and status. Closed proof-v1 consumers continue to require their own receipt format.
@@ -30,7 +38,7 @@ The three canonical JSON documents use the existing sorted-key, UTF-8, two-space
 | --- | --- |
 | `riemann-encabulator/conditional-policy-v1` | `allowedAssumptions` contains distinct typed atoms. `allowedRules` selects distinct rule names from the table. `closedPolicy` is a complete closed proof-v1 policy with empty assumptions. |
 | `riemann-encabulator/conditional-goal-v1` | `antecedents` lists distinct, caller-ordered atoms from the policy. `consequent` supplies the exact required result, including every matrix entry, coordinate, or bound in that atom. |
-| `riemann-encabulator/conditional-proof-v1` | `steps` is a nonempty array. Each step has exactly the fields below. Premise indices count from zero and name earlier steps. Every step must contribute to the last step. |
+| `riemann-encabulator/conditional-proof-v1` | `steps` is a nonempty array. Each step contains its `rule` name and exactly the additional fields listed below. Premise indices count from zero and name earlier steps. Every step must contribute to the last step. |
 
 | Rule | Other fields | Derived fact and dependencies |
 | --- | --- | --- |
@@ -46,10 +54,12 @@ Acceptance compares the entire derived atom with the external consequent. The di
 
 Both hypothesis lists are capped at 64 entries. The closed policy limits apply to the sequent, proof, nested proof documents, dimensions and rational components. Every reconstructed atom must fit the typed goal grammar. Outer and inner proof steps share a single step cap and arithmetic work meter. The sum of the canonical byte lengths of stored node results must fit `maxWireBytes`. The parser's depth, node and byte budgets apply per document. Malformed structures, unsupported rules, policy or mathematical rejection, and budget exhaustion retain distinct typed errors.
 
-From the repository root, an independent Python Fraction implementation can replay the same documents and compare the semantic fields and three input digests with the native receipt.
+In the same shell, run the independent Python `Fraction` checker against the example and the native receipt saved above. It compares the semantic fields and three input digests.
 
 ```sh
-python verification/check_conditional_proof.py proof.json goal.json policy.json --native-receipt receipt.json
+python3 verification/check_conditional_proof.py "$examples/conditional-proof.json" \
+  "$examples/conditional-goal.json" "$conditional_work/policy.json" \
+  --native-receipt "$conditional_work/receipt.json"
 ```
 
 The Python implementation supports the standard dimension, digit, component-bit and work ceilings. The Rust verifier applies the actual arithmetic meter and supports narrower caller limits.

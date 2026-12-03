@@ -1,40 +1,33 @@
-# Architecture — bounded finite mathematics and REKG-Lite
+# Architecture
 
-[Documentation home](README.md) · [Contributor guide](../CONTRIBUTING.md) · [Qualification](COMPLETE_QUALIFICATION.md)
+The bounded Rust core supplies exact arithmetic, finite mathematical constructions and certificate checks. Applications can use the core alone, select additional arithmetic profiles, or exchange proofs through the separate proof tools. [Build and replay an exact proof](END_TO_END.md)
 
 ## Runtime library
 
-The single Rust library crate has 14 core source files. Twelve modules are public; lib.rs is the facade and error.rs defines the private module whose Error type is re-exported at the crate root.
-
-| Layer | Modules | Responsibilities |
+| Layer | Entry points | What the caller supplies or receives |
 | --- | --- | --- |
-| Representation | numeric, rational, interval, matrix | Checked scalar arithmetic, canonical exact values, scalar bounds, borrowed finite matrix views |
-| Finite algebra | gram, energy, polynomial, basis | Weighted forms, polynomial expressions and coefficient-space constraints |
-| Exact verification | certificate, block, schur | Supplied-data positivity and nonpositive witnesses, block copies, supplied matrix identities |
-| Finite discrete mathematics | tree | Flat topology, delay, scalar recurrence and threshold predicates |
-| Facade and errors | lib.rs, error.rs | Public imports, Result/Option/verdict boundaries |
+| Bounded Rust core | [Crate modules](../src/lib.rs), [worked recipes](COOKBOOK.md) | Exact scalars or borrowed arrays, caller-owned output and scratch. Supported operations include arithmetic, rank and linear systems, Gram and Schur witnesses, finite moment and spectral certificates, and stopping trees. |
+| Optional Rust profiles | [Profile packages](OPTIONAL_PROFILE_PACKAGES.md) | Select one or more separate crates for arbitrary precision, Gaussian rationals, validated intervals, sparse multivariate polynomials, integer lattices or finite combinatorics. Each profile has its own bounds and errors. |
+| Proof construction and inspection | [Node proof runtime](../companions/proof-runtime/README.md) | Supply a problem or typed goal. The bounded planner can produce a candidate proof or report an open obligation. |
+| Proof verification | [Rust verifier](../companions/proof-verifier/README.md), [Python SDK](../companions/python-sdk/README.md) | Provide the proof, a separately chosen goal and the caller's policy. Native Rust and WASI check the portable rules. The SDK invokes a supplied verifier binary. Conditional spectral receipts also identify the hypotheses used. |
 
-The core has zero external Rust dependencies, no_std, forbidden unsafe code and no required heap allocation. Input views borrow caller-owned data; mutable output and scratch are supplied explicitly. See [API](API.md), [numerics](NUMERICS.md) and [errors and resources](guide/08-errors-and-resources.md). The library does not contain a Lean runtime, Python process, network access, generalized solver or full RH research engine.
+The core has no external Rust dependencies, forbids unsafe code, and uses `no_std` without heap allocation. Its matrix views borrow caller-owned data. The arithmetic representation and workspace depend on the operation. [Numerical contracts](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md)
 
 ## Host-only tooling
 
-REKG-Lite is the structural traceability view specified by the immutable [audited build plan](BUILD_PLAN.md). Its registries bind source declarations, operation contracts, controls, API items and review gates. The validator reads tracked identities, not a compiler call graph. A DIRECT source anchor is mathematical correspondence, not formal verification of Rust.
+The current production proposal combines the imported 1.x registries with selected additive contract fragments. It records source references, exact cases, controls, recipes and the implementation each contract covers. The qualification tools build and replay packages, exercise independent oracles and reconcile the three hosts' archives. [Production selection](../verification/epochs/production-selection.json) · [Qualification procedure](../verification/epochs/README.md)
 
-From a clean development checkout with Python 3.12 or newer:
+To inspect contract-to-Lean mappings in a Git checkout with Python 3.11 or later, run the following from the repository root. The first command checks the registry and prints its coverage summary. The second writes the detailed records.
 
 ```sh
-python3 -B verification/check_graph.py validate
-python3 -B verification/check_graph.py build --out target/traceability
-python3 -B verification/check_graph.py trace ctr:CERT-INT-PD-001
-python3 -B verification/check_graph.py impact src/certificate.rs
-python3 -B verification/check_graph.py status --out target/traceability
-python3 -B verification/test_graph.py
+python3 -B verification/lean_registry.py
+python3 -B verification/lean_registry.py --output target/lean-registry.json
 ```
 
-Generated output is ignored under target/. Structural graph, primary run evidence, actual ZIP reconciliation, compiler inspection, external consumer replay, documentation recipe execution and clean reproduction are distinct checks. The final technical reporter joins completed preceding job outcomes without self-attestation. See [complete qualification](COMPLETE_QUALIFICATION.md).
+A source anchor identifies a mathematical declaration. Its checked premises, connection to the Rust operation and replay evidence determine what it supports. The portable Lean workflow separately checks concrete proof instances and soundness theorems. [Lean evidence registry](LEAN_CHECKS.md)
 
-The graph assumes a trusted local working directory without concurrent malicious filesystem changes. It rejects unsafe paths, symlinks and tracked output, with writer locks and atomic replacement. If a stale lock remains after a crash, confirm the absence of a writer before removing it and rebuilding. A structurally valid claimed receipt remains unauthenticated offline. Do not equate graph validity with independent review or release admission.
+REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's build plan, graph commands and evidence belong to its own checkout. [Historical architecture](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/docs/ARCHITECTURE.md)
 
 ## Distribution boundary
 
-The consumer crate ships source, examples, tests/fixtures, consumer documentation and notices. Host scripts, registries, build plans, historical review records and workflows remain in the development repository. Frozen proof and source files remain available by immutable links. See [consumer package policy](COMPLETE_QUALIFICATION.md) and [development history](HISTORY.md).
+The core Cargo archive includes its source, tests, examples, selected consumer guides, and attribution files. Each optional Rust profile and proof tool has its own package and consumer instructions. Hosted qualification scripts, evidence registries and research-source checks run from the development checkout. [Cargo package manifest](../Cargo.toml) · [Release status](RELEASE_STATUS.md)

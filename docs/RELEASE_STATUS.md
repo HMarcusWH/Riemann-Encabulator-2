@@ -5,25 +5,35 @@ scope has 202 contracts and 3,278 public API entries. The external Rust
 consumer probes 524 function and method signatures and 1,366 trait entries.
 The [P24 rehearsal](../.github/workflows/production-rehearsal.yml) exercises
 the proposed package and checks archive agreement across all three hosts.
-The [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1)
-specifies the protected verifier revision, independently authenticated scope
-approval and post-run review required for stable release. The
-[successor build status](EXPANSION_BUILD_STATUS.md) describes the optional
-proof, mathematics and consumer packages.
+Stable release requires a protected verifier revision, independently authenticated
+scope approval, an independent review of the resulting evidence (E6), and the
+owner's release decision. [Production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1)
 
-## Historical finite-core checkpoints
+## Verified build checkpoint
 
-The first hosted
-preview commit is `4b7ee779ef69e93f182330b00c7c5839cfacf8a2`, tree
-`63a250aee060c6bc02e8689c32d7e04d40292da0`. The tables track implementation and admission for the finite scope of build specification v1.8. The historical 1.x baseline
-and its receipts have their own [qualification epoch](../verification/epochs/README.md).
+On 3 December 2026, all 28 jobs in nine push workflows passed on merged
+commit [`cce95268`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e),
+tree `48066b67a929c4d65e5eb6e30c0682e1dd90f8a7`. The rehearsal reproduced
+5,271 exact cases, 264 controls and 65 recipes per Rust build profile. Linux,
+Windows and macOS produced matching core package bytes. Use each later
+candidate's own commit and workflow attempt when reviewing it.
+[Scope inventory](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005642) ·
+[Three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+
+The [expansion build status](EXPANSION_BUILD_STATUS.md) lists the optional
+proof, mathematics and consumer packages. The [end-to-end guide](END_TO_END.md)
+shows how to build, use, test and review the candidate.
 
 ## Mathematical and engineering scope
 
+These tables map the finite scope of build specification v1.8 to its implementations
+and review obligations. The [authored selection](../verification/epochs/production-selection.json)
+identifies each proposed fragment. Independent admission is open for the entire selection.
+
 | Cards | Preview implementation and remaining work |
 |---|---|
-| P16a.1, P16a.2 | The imported epoch preserves the original 1.x contracts, API, compiler policy, fixtures, controls and recipes. The additive verifier derives the production scope from named fragments. Complete the selected-fragment inventory, authenticated external approval, and provider receipt reconciliation for the production epoch. |
-| P16b.1, P16b.2 | D1 measurements and the native i128 profile support the bounded rational backend. The preview includes checked rational arithmetic, fixed-width integer storage, denominator-aware sums and scaled shifted-factor checks. Complete the reviewed capacity and resource envelope, per-operation selected contracts, and exact candidate receipts. |
+| P16a.1, P16a.2 | The imported epoch preserves the original 1.x contracts, API, compiler policy, fixtures, controls and recipes. The additive verifier reconstructs the committed selection from its named fragments. External approval and reconciliation of the resulting production receipts remain open. |
+| P16b.1, P16b.2 | D1 measurements and the native i128 profile support the bounded rational backend. The authored wide-arithmetic fragment covers checked rational arithmetic, fixed-width integer storage, denominator-aware sums and scaled shifted-factor checks. The independent review covers the selected domains and capacity measurements. |
 | P17a, P17b | The proposed Gram and completion fragment binds constructive witnesses, independent exact cases and pinned formal and local sources. The proposed scope also covers X01 real two-translate blocks. Integrated admission is pending. |
 | P18a, P18b | The proposed selector and transfer fragment binds conservation, survivor energy and calibration to independently regenerated exact cases. Source and arithmetic review and selected-range capacity evidence remain open. |
 | P19a–P19c | The centered-moment, jet and grouped Hermite fragment records six contract families, 113 independently regenerated cases, eight controls, two recipes and 11 exact function signatures. Local Rust tests, both Python oracle modes and external typed probes passed. Review the selected contracts and rerun them as part of the approved integrated candidate. |
@@ -33,7 +43,7 @@ and its receipts have their own [qualification epoch](../verification/epochs/REA
 | P22a–P22c | Three proposed scope fragments bind physical metrics and moment charts, verified Sylvester separation, Schur coefficient jets and whole-complement leakage to 61 exact cases. The native P22a declarations have a pinned replay. Independent specialization and resource review remain open. |
 | P23a | The proposed stopping-tree fragment owns three contracts, 35 independently regenerated cases, three controls and one recipe. The formal source replay covers the stopping cover, high path and signed charge branch principles. Capacity review and integrated admission remain open. |
 | P23b | The proposed signed spectral and Abel fragment adds 59 exact cases and covers poles, cancellation, strict gaps and terminal endpoints. The pinned Lean source replays under both trust settings. Integrated admission is pending. |
-| P23c | Finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression are in the preview. Complete the source audit and selected finite contract records, including the exact separation of kernel approximation, rank-one and corner terms. |
+| P23c | The [finite-arithmetic fragment](../verification/scope_fragments/p23c-finite-arithmetic.json) identifies the contracts, sources and recipes for finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression. Independent source review includes the distinction between kernel approximation, rank-one and corner terms. |
 | P24 | The bounded-core production proposal commits the exact additive selection and generated registries. The collector reports 202 authored contracts and 5,271 exact replay cases. Independent admission and the release decision follow the separately authenticated review track. |
 
 P16v is parallel research. P20m.1 and P20m.2 are conditional acceleration
@@ -92,19 +102,20 @@ cannot deliver the same operation.
 
 ## Portable proof runtime
 
-The optional [proof runtime](../companions/proof-runtime/README.md) runs on
-Node.js 22 or later. It exports portable certificates for exact rational quadratic
-optimality, Gram negativity, positive definiteness, the P22c whole-complement
-spectral lower bound, and linear programming optimality, infeasibility and
-unboundedness. Strict admission requires a separately supplied exact target.
-The portable verifier runs without the planner.
+The optional [Node proof runtime](../companions/proof-runtime/README.md) requires
+Node.js 22 or later. Its deterministic planner constructs witnesses. The native
+Rust verifier and WASI module check proof bytes against a separately supplied
+goal and policy. The 11 closed conclusion rules have 13 terminal cases, including
+the three linear-programming outcomes. The independent Python `Fraction` checker
+replays all 13 reference instances. The conditional spectral verifier additionally
+records which caller-authorized hypotheses a conclusion uses.
+[Closed rules](../companions/proof-verifier/RULES.md) ·
+[Conditional rules](../companions/proof-verifier/CONDITIONAL.md)
 
-The [Lean evidence registry](LEAN_CHECKS.md) links contract declarations to
-source audit receipts and records exact `--trust=0` replays for the signed Gram
-and shifted-factor examples. The first executable checker refinement proves
-the Lean signed Gram Boolean predicate sound for typed rational inputs. CI also
-replays the two portable fixtures with a Python `Fraction` checker. External
-admission follows the production epoch procedure.
+Lean checks all 13 closed reference instances, the general typed checker
+theorems, the conditional calculus, and the normalized signed-Gram terminal
+comparison in the shipped Rust verifier. The full wire parser and Rust verifier
+still have open implementation-refinement obligations. [Lean evidence registry](LEAN_CHECKS.md)
 
 The [finite domain modules](../companions/proof-runtime/domains/README.md)
 supply exact algebraic roots, bounded polynomial factorization, triangular
@@ -113,7 +124,11 @@ geometry, topology, probability, graph, tensor and dynamics operations.
 These packages have separate hosted preview jobs. They are outside the default
 Cargo archive and require their own admission if included in a release.
 
-## Evidence required for admission
+## Historical finite-core checkpoints
+
+The first hosted preview used commit `4b7ee779ef69e93f182330b00c7c5839cfacf8a2`,
+tree `63a250aee060c6bc02e8689c32d7e04d40292da0`. The historical 1.x baseline
+and its receipts have their own [qualification epoch](../verification/epochs/README.md).
 
 Recovery checkpoint [`a76809a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a76809a7fb892ea11ec065aaf7d66a7c2f195de8),
 tree `4974fbab0d2e4630d3401bf4ad6f13231347999c`, passed all four jobs in
@@ -183,5 +198,4 @@ caller scratch. Its host timings are informational.
 | H32-class exact determinant | The checked native i128 result cannot contain the reduced 1,966-bit denominator. Explicit fixed 2,048-bit caller scratch covers the measured case. Native widths remain the ordinary determinant path. |
 | Complete dense Sylvester separation certificate | Matrix-free application uses one output grid. The bounded proof path materializes a square operator of order `n_left*n_right` with an explicit caller cap. A separately reviewed cheaper deterministic structured certificate is still pending. |
 | Exact characteristic-polynomial coefficient proof | The baseline independently evaluates enough exact determinants to bind every coefficient. Sampling uses caller-bounded degree and checked workspace. Modular or structured speedups require their own equivalence evidence. |
-
 | Signed Cauchy–Binet expansion | Subset verification is explicitly capped. The ordinary dense Gram path provides the independent determinant. The complete submitted minor comparison visits every selected subset. |

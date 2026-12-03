@@ -93,6 +93,8 @@ separate contract.
 
 ## Verification
 
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+
 ```bash
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked --release

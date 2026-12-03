@@ -1,6 +1,6 @@
 # Construct a small convex quadratic certificate
 
-`planConvexQuadraticMinimum` searches for a rational KKT witness for the objective \(x^T Hx/2 + c^T x\) under \(Ax=b\) and \(Gx\le h\). Supply the original problem and an LDL factor of its positive-semidefinite Hessian. The search verifies the factor and submits each candidate to `verifyConvexQuadraticMinimum` in the original coordinates.
+`planConvexQuadraticMinimum` searches for a rational KKT witness for the objective $x^T Hx/2 + c^T x$ under $Ax=b$ and $Gx\le h$. Supply the original problem and an LDL factor of its positive-semidefinite Hessian. The search verifies the factor and submits each candidate to `verifyConvexQuadraticMinimum` in the original coordinates.
 
 ```js
 import { planConvexQuadraticMinimum } from '@riemann-encabulator/proof-runtime/domains/quadratic-program';
