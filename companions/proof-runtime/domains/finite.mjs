@@ -2,6 +2,7 @@ import {
   ONE, ZERO, add, array, dimension, divide, dot, equal, matrixVector, multiply, negate, positive, readMatrix,
   readRational, readVector, record, requireThat, sameVector, subtract, writeWireRational, zero,
 } from '../exact.mjs';
+import { solveSquare } from './internal/solve-square.mjs';
 
 const nonnegative = value => !positive(negate(value));
 const abs = value => nonnegative(value) ? value : negate(value);
@@ -23,6 +24,41 @@ export function expectation(probabilities, outcomes) {
 
 function transitionRows(transition, size) {
   return Array.from({ length: size }, (_, i) => distribution(transition[i], size));
+}
+
+/** Population moments under one complete finite probability measure. */
+export function finiteMoments(probabilities, left, right = left) {
+  const n = dimension(probabilities, 'sample space', 1);
+  const weights = distribution(probabilities, n);
+  const a = readVector(left, n, 'left outcomes'), b = readVector(right, n, 'right outcomes');
+  const meanA = dot(weights, a), meanB = dot(weights, b);
+  const centerA = a.map(x => subtract(x, meanA)), centerB = b.map(x => subtract(x, meanB));
+  const moment = (u, v) => writeWireRational(dot(weights, u.map((x, i) => multiply(x, v[i]))));
+  return { meanLeft: writeWireRational(meanA), meanRight: writeWireRational(meanB),
+    varianceLeft: moment(centerA, centerA), varianceRight: moment(centerB, centerB),
+    covariance: moment(centerA, centerB) };
+}
+
+/** Exact joint marginals and the complete cellwise independence test. */
+export function jointMarginals(table) {
+  const rows = dimension(table, 'joint rows', 1), cols = dimension(table[0], 'joint columns', 1);
+  const cells = readMatrix(table, rows, cols, 'joint probability');
+  const left = cells.map(sum);
+  requireThat(cells.every(row => row.every(nonnegative)) && equal(sum(left), ONE), 'invalid joint distribution');
+  const right = Array.from({ length: cols }, (_, j) => sum(cells.map(row => row[j])));
+  return { left: left.map(x => writeWireRational(x)), right: right.map(x => writeWireRational(x)),
+    independent: cells.every((row, i) => row.every((x, j) => equal(x, multiply(left[i], right[j])))) };
+}
+
+/** Retain the original sample-space indexing, setting excluded outcomes to zero. */
+export function conditionDistribution(probabilities, event) {
+  const n = dimension(probabilities, 'sample space', 1);
+  array(event, n, 'event');
+  requireThat(event.every(x => typeof x === 'boolean'), 'event flags must be Boolean');
+  const selected = distribution(probabilities, n).map((w, i) => event[i] ? w : ZERO);
+  const mass = sum(selected);
+  requireThat(positive(mass), 'cannot condition on zero event probability');
+  return selected.map(x => writeWireRational(divide(x, mass)));
 }
 
 function markovImage(probabilities, transition) {
@@ -49,6 +85,74 @@ function markovBudget(work) {
     requireThat(amount <= remaining, 'Markov work budget exhausted', 'RESOURCE_LIMIT');
     remaining -= amount;
   };
+}
+
+function absorptionModel(transition, classes, charge) {
+  const n = dimension(transition, 'transition rows', 1);
+  array(classes, n, 'state classes');
+  requireThat(classes.every(x => ['transient', 'target', 'other'].includes(x)), 'invalid state class');
+  charge(4 * n ** 2 + n ** 3);
+  const rows = transitionRows(transition, n);
+  const reachable = classes.map((kind, i) => {
+    if (kind === 'transient') return false;
+    requireThat(equal(rows[i][i], ONE), 'each declared terminal state must be absorbing');
+    return true;
+  });
+  // Every transient state needs a positive path to *some* terminal outcome.
+  for (let pass = 0; pass < n; pass++) {
+    let changed = false;
+    for (let i = 0; i < n; i++) {
+      if (!reachable[i] && rows[i].some((x, j) => positive(x) && reachable[j])) {
+        reachable[i] = true;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  requireThat(reachable.every(Boolean), 'a closed class cannot reach an absorbing boundary');
+  const transient = Array.from({ length: n }, (_, i) => i).filter(i => classes[i] === 'transient');
+  return { rows, transient, classes };
+}
+
+function checkAbsorption({ rows, classes }, witness) {
+  const n = rows.length;
+  const { targetProbability, meanTimeToBoundary } = record(witness,
+    ['targetProbability', 'meanTimeToBoundary'], 'absorption witness');
+  const u = readVector(targetProbability, n, 'target probability');
+  const t = readVector(meanTimeToBoundary, n, 'time to any terminal state');
+  return rows.every((row, i) => {
+    if (classes[i] !== 'transient') return equal(u[i], classes[i] === 'target' ? ONE : ZERO) && zero(t[i]);
+    return nonnegative(u[i]) && !lt(ONE, u[i]) && nonnegative(t[i])
+      && equal(u[i], dot(row, u)) && equal(t[i], add(ONE, dot(row, t)));
+  });
+}
+
+/** Check boundary reachability, both boundary conditions and every first-step equation. */
+export function verifyMarkovAbsorption(transition, classes, witness, work = MARKOV_DEFAULT_WORK) {
+  const charge = markovBudget(work);
+  const model = absorptionModel(transition, classes, charge);
+  charge(5 * model.rows.length ** 2);
+  return checkAbsorption(model, witness);
+}
+
+/** Solve the transient systems for target probability and time to any absorbing state. */
+export function markovAbsorption(transition, classes, work = MARKOV_DEFAULT_WORK) {
+  const charge = markovBudget(work);
+  const model = absorptionModel(transition, classes, charge);
+  const { rows, transient } = model;
+  const m = transient.length;
+  charge(6 * (m + 1) ** 3 + 5 * rows.length ** 2);
+  const system = transient.map(i => transient.map(j => subtract(i === j ? ONE : ZERO, rows[i][j])));
+  const toTarget = transient.map(i => sum(rows[i].filter((_, j) => classes[j] === 'target')));
+  const probabilities = solveSquare(system, toTarget);
+  const times = solveSquare(system, Array(m).fill(ONE));
+  requireThat(probabilities && times, 'singular transient system');
+  const u = classes.map(x => x === 'target' ? ONE : ZERO), t = classes.map(() => ZERO);
+  transient.forEach((state, i) => { u[state] = probabilities[i]; t[state] = times[i]; });
+  const witness = { targetProbability: u.map(x => writeWireRational(x)),
+    meanTimeToBoundary: t.map(x => writeWireRational(x)) };
+  requireThat(checkAbsorption(model, witness), 'absorption witness failed replay');
+  return witness;
 }
 
 function stationaryCheck(transition, stationary, charge) {
@@ -152,6 +256,101 @@ export function segmentsIntersect(a, b, c, d) {
     || (pqs === 0 && onSegment(s, p, q))
     || (rsp === 0 && onSegment(p, r, s))
     || (rsq === 0 && onSegment(q, r, s));
+}
+
+const comparePoints = (a, b) => sign(subtract(a[0], b[0])) || sign(subtract(a[1], b[1]));
+const turn = (a, b, c) => sign(cross(minus(b, a), minus(c, a)));
+const wirePoint = p => p.map(x => writeWireRational(x));
+
+/** Return the full intersection of two closed segments in canonical order. */
+export function segmentIntersection(a, b, c, d) {
+  const [p, q, r, s] = [a, b, c, d].map(point);
+  const direction = minus(q, p);
+  const other = minus(s, r);
+  const det = cross(direction, other);
+  if (zero(det)) {
+    const shared = [p, q, r, s].filter(x => onSegment(x, p, q) && onSegment(x, r, s)).sort(comparePoints);
+    if (!shared.length) return { kind: 'empty' };
+    const first = shared[0], last = shared.at(-1);
+    if (sameVector(first, last)) return { kind: 'point', point: wirePoint(first) };
+    return { kind: 'overlap', endpoints: [wirePoint(first), wirePoint(last)] };
+  }
+  const offset = minus(r, p);
+  const t = divide(cross(offset, other), det);
+  const u = divide(cross(offset, direction), det);
+  if (lt(t, ZERO) || lt(ONE, t) || lt(u, ZERO) || lt(ONE, u)) return { kind: 'empty' };
+  return { kind: 'point', point: wirePoint(p.map((x, i) => add(x, multiply(t, direction[i])))) };
+}
+
+/** +1 inside, -1 outside and 0 on the circle, independent of winding. */
+export function inCircle(a, b, c, query) {
+  const [p, q, r, x] = [a, b, c, query].map(point);
+  const orientation = turn(p, q, r);
+  requireThat(orientation !== 0, 'a circle requires three noncollinear points');
+  const [u, v, w] = [p, q, r].map(vertex => minus(vertex, x));
+  const determinant = add(add(multiply(dot(u, u), cross(v, w)), multiply(dot(v, v), cross(w, u))),
+    multiply(dot(w, w), cross(u, v)));
+  return orientation * sign(determinant) || 0;
+}
+
+function hullInput(points, mode) {
+  dimension(points, 'hull points');
+  requireThat(mode === 'vertices' || mode === 'boundary', 'unknown collinear boundary convention');
+  const sorted = points.map(point).sort(comparePoints);
+  return sorted.filter((x, i) => !i || !sameVector(x, sorted[i - 1]));
+}
+
+function collinearHull(sorted, mode) {
+  if (sorted.length <= 2) return sorted;
+  if (sorted.every(x => turn(sorted[0], sorted.at(-1), x) === 0)) {
+    return mode === 'boundary' ? sorted : [sorted[0], sorted.at(-1)];
+  }
+}
+
+/** Andrew's monotone chain with deterministic treatment of collinear boundary points. */
+export function convexHull(points, mode = 'vertices') {
+  const sorted = hullInput(points, mode);
+  const degenerate = collinearHull(sorted, mode);
+  if (degenerate) return degenerate.map(wirePoint);
+  function chain(order) {
+    const result = [];
+    for (const x of order) {
+      while (result.length >= 2) {
+        const orientation = turn(result.at(-2), result.at(-1), x);
+        if (orientation > 0 || (orientation === 0 && mode === 'boundary')) break;
+        result.pop();
+      }
+      result.push(x);
+    }
+    return result.slice(0, -1);
+  }
+  return [...chain(sorted), ...chain(sorted.slice().reverse())].map(wirePoint);
+}
+
+/** Independently check membership, order and all supporting halfplanes. */
+export function verifyConvexHull(points, candidate, mode = 'vertices') {
+  const sorted = hullInput(points, mode);
+  dimension(candidate, 'candidate hull');
+  const hull = candidate.map(point);
+  const degenerate = collinearHull(sorted, mode);
+  if (degenerate) return hull.length === degenerate.length && hull.every((x, i) => sameVector(x, degenerate[i]));
+  if (hull.length < 3 || !sameVector(hull[0], sorted[0])) return false;
+  for (const [i, x] of hull.entries()) {
+    if (!sorted.some(p => sameVector(p, x)) || hull.slice(0, i).some(p => sameVector(p, x))) return false;
+  }
+  const boundary = new Set();
+  for (const [i, a] of hull.entries()) {
+    const b = hull[(i + 1) % hull.length], c = hull[(i + 2) % hull.length];
+    const orientation = turn(a, b, c);
+    if (orientation < 0 || (orientation === 0 &&
+      (mode === 'vertices' || !positive(dot(minus(b, a), minus(c, b)))))) return false;
+    for (const [j, x] of sorted.entries()) {
+      const side = turn(a, b, x);
+      if (side < 0) return false;
+      if (side === 0) boundary.add(j);
+    }
+  }
+  return mode === 'vertices' || boundary.size === hull.length;
 }
 
 /** Classify a point by the odd-even fill rule, with an explicit boundary result. */

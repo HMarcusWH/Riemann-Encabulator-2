@@ -2,6 +2,48 @@
 
 This opt-in companion implements bounded rational enclosures for elementary functions, interval matrices, and selected integrals. It uses caller-owned storage and the core's `Rational128` for arithmetic. Any unrepresentable result or intermediate is an explicit `WideError::Overflow`.
 
+## Native compact exponential literal ramp
+
+`replay_literal_ramp(x, y, frequency, trusted_record, evidence)` checks the
+finite arithmetic channels of the literal compact ramp at integer
+`2 ≤ x ≤ 64`, real rational frequency `|r| ≤ 32`, and logarithmic shift
+`u = ±log(y)` with rational `y ≥ 1`. Its source is the
+[test and transforms](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialTest.lean),
+the [half-autocorrelation theorem](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialAutocorrelation.lean)
+and the [literal normalization](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExplicitFormula.lean).
+
+| Output | Real quantity enclosed |
+| --- | --- |
+| `half_autocorrelation` | `max(1 − y/x, 0)/(2 sqrt(y))`. The two translated exponential windows have zero overlap integral at and beyond `y = x`. |
+| `zero_frequency` | `2(1 − 1/sqrt(x))²`. |
+| `real_frequency` | `(1 + 1/x − 2 cos(r log(x))/sqrt(x))/(2(r² + 1/4))` in the paper's Fourier convention. |
+| `pole_sum` | `(1 − 1/x) log(x)`, the sum of the two transform values at the removable poles `±i/2`. |
+| `prime_sum` | `P = Σ log(p)(1/n − 1/x)` over **every** prime power `n = pᵏ ≤ x`, `k ≥ 1`. This is the unsigned arithmetic channel. |
+| `normalized_literal` | `G(x)/x = P − log(x) + 1 + γ`, with the complete linear centering in the arithmetic representation. |
+
+Supply the trusted record from an independent source. For this bounded wire
+format the pin is the exact bytes, compared directly. A record begins with
+`LITERAL_RAMP_PREFIX`, which fixes the source revision, three Git blob IDs and
+the dictionary version. The next byte is the integer window. All following
+bytes form unsigned byte pairs `(n, p)` in strictly increasing order of `n`.
+For example, the suffix for `x = 4` is `04 02 02 03 03 04 02` in hexadecimal.
+The result borrows the matched record. The largest allowed buffer is the
+prefix length plus 127 bytes. Replay independently enumerates the support
+and checks each prime base, including an endpoint prime power whose weight
+is zero. Supplying the same incomplete record twice still fails.
+
+The compact test and its prime terms have exact zero tails beyond their
+support. The elementary functions use rational enclosures. Four atanh terms
+bound each natural logarithm, and square roots use at most 24 bisections.
+The real transform reduces its angle by powers of two to the unit interval,
+checks the cosine Taylor enclosure there and applies the doubling identity
+with directed intervals. Outward dyadic rounding bounds denominator growth.
+For Euler's constant the decreasing-function integral comparison gives
+`H₃₂ − log(33) ≤ γ ≤ H₃₂ − log(32)`. That bracket contributes about 0.031
+to the width of the centered result. Checked representability errors propagate.
+The zero and archimedean spectral channels require their own integral and
+summability evidence.
+
 ## Elementary enclosures
 
 | Operation | Enclosure and domain |

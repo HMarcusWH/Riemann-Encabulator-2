@@ -7,6 +7,7 @@ mod complex_sqrt;
 mod dynamics;
 mod elementary;
 mod integration;
+mod literal_ramp;
 mod positive_definite;
 
 pub use complex_rectangle::{realify_rectangle_matrix, ComplexRectangle};
@@ -17,6 +18,9 @@ pub use dynamics::{
 pub use integration::{
     bind_integral, factorial_kernel_mass, factorial_kernel_tail, factorial_kernel_window,
     integrate_range, BoundIntegralEnclosure, IntegralEvidence, SourceBinding,
+};
+pub use literal_ramp::{
+    replay_literal_ramp, LiteralRampEnclosure, LiteralRampError, LITERAL_RAMP_PREFIX,
 };
 pub use positive_definite::certify_positive_definite;
 pub use riemann_encabulator::wide::{Rational128, WideError};
