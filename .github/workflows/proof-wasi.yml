@@ -6,6 +6,7 @@ on:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
       - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/check_conditional_wasi.mjs'
       - '.github/workflows/proof-wasi.yml'
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
       - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/check_conditional_wasi.mjs'
       - '.github/workflows/proof-wasi.yml'
 permissions:
   contents: read
@@ -34,6 +36,15 @@ jobs:
           CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS: '-C link-arg=--max-memory=67108864'
         run: cargo +1.85.1 build --release --locked --offline --target wasm32-wasip1 --manifest-path companions/proof-verifier/Cargo.toml
       - run: node verification/check_rust_proof_verifier.mjs --wasi companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+        env:
+          ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/wasi-proof-artifacts
+      - name: Build the native verifier for receipt comparison
+        run: cargo +1.85.1 build --release --locked --offline --manifest-path companions/proof-verifier/Cargo.toml
+      - name: Compare conditional native and WASI receipts and rejection boundaries
+        run: >-
+          node verification/check_conditional_wasi.mjs
+          companions/proof-verifier/target/release/encabulator-proof-verifier
+          companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
         env:
           ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/wasi-proof-artifacts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

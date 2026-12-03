@@ -4,6 +4,8 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 
 ## Learn by task
 
+Use the [end-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) to build from a pinned checkout, replay the worked example using Rust and Python, and assemble the independent review packet.
+
 | Guide | Topics |
 | --- | --- |
 | [1. Arithmetic and intervals](guide/01-arithmetic-and-intervals.md) | Integer accumulators, reduced rationals, interval operations |

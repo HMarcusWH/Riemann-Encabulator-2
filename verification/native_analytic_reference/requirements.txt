@@ -1,0 +1,2 @@
+# CPython 3.12, manylinux2014 x86_64 wheel published on PyPI.
+python-flint==0.8.0 --hash=sha256:af60dbed2b0e3bedef2875ff3a2b32afec12f7152595d65fcd674713ac09a208

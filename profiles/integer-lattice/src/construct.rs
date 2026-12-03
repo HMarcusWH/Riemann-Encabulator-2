@@ -1,6 +1,9 @@
 use core::fmt;
 
-use crate::{IntegerMatrix, LatticeError};
+use crate::{
+    ElementaryTransform as Operation, IntegerMatrix, LatticeError, TransformAxis as Axis,
+    TransformLogSummary, TransformStep,
+};
 
 /// A checked construction failure.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -41,6 +44,16 @@ impl TransformOutput<'_> {
             return Err(LatticeError::DimensionMismatch);
         }
         Ok(())
+    }
+
+    fn update(
+        &mut self,
+        order: usize,
+        axis: Axis,
+        operation: Operation,
+    ) -> Result<(), LatticeError> {
+        operation.apply(self.forward, order, order, axis, false)?;
+        operation.apply(self.inverse, order, order, axis.other(), true)
     }
 
     fn set_identity(&mut self, order: usize) {
@@ -92,9 +105,44 @@ pub fn construct_smith(
     }
     output.left.set_identity(rows);
     output.right.set_identity(cols);
-    output.diagonal.fill(0);
-    let mut work = WorkingMatrix::new(matrix, scratch, transformation_limit);
-    for (pivot, factor) in output.diagonal.iter_mut().enumerate() {
+    let record = |axis, operation: Operation| {
+        let (transform, order) = match axis {
+            Axis::Row => (&mut output.left, rows),
+            Axis::Column => (&mut output.right, cols),
+        };
+        transform.update(order, axis, operation)
+    };
+    let mut work = WorkingMatrix::new(matrix, scratch, transformation_limit, record);
+    smith_form(&mut work, output.diagonal)
+}
+
+/// Construct Smith invariant factors and their chronological elementary row/column log.
+/// The diagonal and matrix scratch have the same shapes as for `construct_smith`.
+/// Only `log[..summary.steps]` is evidence. Discard partial outputs on late error.
+pub fn construct_smith_log(
+    matrix: IntegerMatrix<'_>,
+    diagonal: &mut [i128],
+    scratch: &mut [i128],
+    log: &mut [TransformStep],
+    transformation_limit: usize,
+) -> Result<TransformLogSummary, LatticeConstructionError> {
+    if diagonal.len() != matrix.rows.min(matrix.cols) || scratch.len() != matrix.entries.len() {
+        return Err(LatticeError::DimensionMismatch.into());
+    }
+    let mut steps = 0;
+    let record = |axis, operation| append_step(log, &mut steps, axis, operation);
+    let mut work = WorkingMatrix::new(matrix, scratch, transformation_limit, record);
+    let rank = smith_form(&mut work, diagonal)?;
+    Ok(TransformLogSummary { rank, steps })
+}
+
+fn smith_form(
+    work: &mut WorkingMatrix<'_, impl FnMut(Axis, Operation) -> Result<(), LatticeError>>,
+    diagonal: &mut [i128],
+) -> Result<usize, LatticeConstructionError> {
+    let (rows, cols) = (work.rows, work.cols);
+    diagonal.fill(0);
+    for (pivot, factor) in diagonal.iter_mut().enumerate() {
         let next = (pivot..rows).find_map(|row| {
             (pivot..cols)
                 .find(|&col| work.entry(row, col) != 0)
@@ -103,9 +151,21 @@ pub fn construct_smith(
         let Some((row, col)) = next else {
             return Ok(pivot);
         };
-        work.apply(Axis::Row, Operation::Swap(pivot, row), &mut output.left)?;
-        work.apply(Axis::Column, Operation::Swap(pivot, col), &mut output.right)?;
-        *factor = work.smith_pivot(pivot, &mut output.left, &mut output.right)?;
+        work.apply(
+            Axis::Row,
+            Operation::Swap {
+                first: pivot,
+                second: row,
+            },
+        )?;
+        work.apply(
+            Axis::Column,
+            Operation::Swap {
+                first: pivot,
+                second: col,
+            },
+        )?;
+        *factor = work.smith_pivot(pivot)?;
     }
     Ok(rows.min(cols))
 }
@@ -138,6 +198,26 @@ pub fn verify_hermite(
     {
         return Err(LatticeError::DimensionMismatch);
     }
+    let Some(rank) = hermite_rank(form) else {
+        return Ok(None);
+    };
+    if !left.check_right_inverse(left_inverse)? {
+        return Ok(None);
+    }
+    for row in 0..form.rows {
+        for col in 0..form.cols {
+            if left.product_entry(matrix, row, col)? != form.entry(row, col) {
+                return Ok(None);
+            }
+        }
+    }
+    Ok(Some(rank))
+}
+
+pub(crate) fn hermite_rank(form: IntegerMatrix<'_>) -> Option<usize> {
+    if form.cols == 0 {
+        return Some(0);
+    }
     let mut rank = 0;
     let mut next_column = 0;
     for row in 0..form.rows {
@@ -150,22 +230,12 @@ pub fn verify_hermite(
             || value < 0
             || (0..row).any(|above| !(0..value).contains(&form.entry(above, pivot)))
         {
-            return Ok(None);
+            return None;
         }
         rank += 1;
         next_column = pivot + 1;
     }
-    if !left.check_right_inverse(left_inverse)? {
-        return Ok(None);
-    }
-    for row in 0..form.rows {
-        for col in 0..form.cols {
-            if left.product_entry(matrix, row, col)? != form.entry(row, col) {
-                return Ok(None);
-            }
-        }
-    }
-    Ok(Some(rank))
+    Some(rank)
 }
 
 /// Construct the row Hermite form and its left unimodular transformation.
@@ -186,17 +256,60 @@ pub fn construct_hermite(
         return Err(LatticeError::DimensionMismatch.into());
     }
     transform.set_identity(matrix.rows);
-    let mut work = WorkingMatrix::new(matrix, form, transformation_limit);
+    let record = |axis, operation| transform.update(matrix.rows, axis, operation);
+    let mut work = WorkingMatrix::new(matrix, form, transformation_limit, record);
+    hermite_form(&mut work)
+}
+
+/// Construct a row Hermite form and its chronological elementary row log.
+/// The form buffer has the input matrix's exact shape. The log needs one slot
+/// per nontrivial operation. Discard partial outputs on late error.
+pub fn construct_hermite_log(
+    matrix: IntegerMatrix<'_>,
+    form: &mut [i128],
+    log: &mut [TransformStep],
+    transformation_limit: usize,
+) -> Result<TransformLogSummary, LatticeConstructionError> {
+    if form.len() != matrix.entries.len() {
+        return Err(LatticeError::DimensionMismatch.into());
+    }
+    let mut steps = 0;
+    let record = |axis, operation| append_step(log, &mut steps, axis, operation);
+    let mut work = WorkingMatrix::new(matrix, form, transformation_limit, record);
+    let rank = hermite_form(&mut work)?;
+    Ok(TransformLogSummary { rank, steps })
+}
+
+fn append_step(
+    log: &mut [TransformStep],
+    steps: &mut usize,
+    axis: Axis,
+    operation: Operation,
+) -> Result<(), LatticeError> {
+    *log.get_mut(*steps).ok_or(LatticeError::Capacity)? = TransformStep { axis, operation };
+    *steps += 1;
+    Ok(())
+}
+
+fn hermite_form(
+    work: &mut WorkingMatrix<'_, impl FnMut(Axis, Operation) -> Result<(), LatticeError>>,
+) -> Result<usize, LatticeConstructionError> {
     let mut rank = 0;
-    for col in 0..matrix.cols {
-        if rank == matrix.rows {
+    for col in 0..work.cols {
+        if rank == work.rows {
             break;
         }
-        let Some(row) = (rank..matrix.rows).find(|&row| work.entry(row, col) != 0) else {
+        let Some(row) = (rank..work.rows).find(|&row| work.entry(row, col) != 0) else {
             continue;
         };
-        work.apply(Axis::Row, Operation::Swap(rank, row), &mut transform)?;
-        let pivot = work.hermite_pivot(rank, col, &mut transform)?;
+        work.apply(
+            Axis::Row,
+            Operation::Swap {
+                first: rank,
+                second: row,
+            },
+        )?;
+        let pivot = work.hermite_pivot(rank, col)?;
         for above in 0..rank {
             let quotient = work.entry(above, col).div_euclid(pivot);
             work.apply(
@@ -206,18 +319,11 @@ pub fn construct_hermite(
                     source: rank,
                     times: quotient,
                 },
-                &mut transform,
             )?;
         }
         rank += 1;
     }
     Ok(rank)
-}
-
-#[derive(Clone, Copy)]
-enum Axis {
-    Row,
-    Column,
 }
 
 impl Axis {
@@ -236,22 +342,11 @@ impl Axis {
     }
 }
 
-#[derive(Clone, Copy)]
-enum Operation {
-    Swap(usize, usize),
-    Negate(usize),
-    Subtract {
-        target: usize,
-        source: usize,
-        times: i128,
-    },
-}
-
 impl Operation {
     fn is_identity(self) -> bool {
         match self {
-            Self::Swap(first, second) => first == second,
-            Self::Negate(_) => false,
+            Self::Swap { first, second } => first == second,
+            Self::Negate { .. } => false,
             Self::Subtract { times, .. } => times == 0,
         }
     }
@@ -270,12 +365,12 @@ impl Operation {
         };
         let index = |line, offset| axis.index(cols, line, offset);
         match self {
-            Self::Swap(first, second) => {
+            Self::Swap { first, second } => {
                 for offset in 0..extent {
                     matrix.swap(index(first, offset), index(second, offset));
                 }
             }
-            Self::Negate(line) => {
+            Self::Negate { line } => {
                 for offset in 0..extent {
                     let pos = index(line, offset);
                     matrix[pos] = matrix[pos].checked_neg().ok_or(LatticeError::Capacity)?;
@@ -310,21 +405,28 @@ impl Operation {
     }
 }
 
-struct WorkingMatrix<'a> {
+struct WorkingMatrix<'a, F> {
+    record: F,
     entries: &'a mut [i128],
     rows: usize,
     cols: usize,
     remaining: usize,
 }
 
-impl<'a> WorkingMatrix<'a> {
-    fn new(matrix: IntegerMatrix<'_>, entries: &'a mut [i128], remaining: usize) -> Self {
+impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a, F> {
+    fn new(
+        matrix: IntegerMatrix<'_>,
+        entries: &'a mut [i128],
+        remaining: usize,
+        record: F,
+    ) -> Self {
         entries.copy_from_slice(matrix.entries);
         Self {
             entries,
             rows: matrix.rows,
             cols: matrix.cols,
             remaining,
+            record,
         }
     }
 
@@ -332,12 +434,7 @@ impl<'a> WorkingMatrix<'a> {
         self.entries[row * self.cols + col]
     }
 
-    fn apply(
-        &mut self,
-        axis: Axis,
-        operation: Operation,
-        transform: &mut TransformOutput<'_>,
-    ) -> Result<(), LatticeConstructionError> {
+    fn apply(&mut self, axis: Axis, operation: Operation) -> Result<(), LatticeConstructionError> {
         if operation.is_identity() {
             return Ok(());
         }
@@ -345,24 +442,14 @@ impl<'a> WorkingMatrix<'a> {
             .remaining
             .checked_sub(1)
             .ok_or(LatticeConstructionError::WorkLimit)?;
-        let order = match axis {
-            Axis::Row => self.rows,
-            Axis::Column => self.cols,
-        };
         operation.apply(self.entries, self.rows, self.cols, axis, false)?;
-        operation.apply(transform.forward, order, order, axis, false)?;
-        operation.apply(transform.inverse, order, order, axis.other(), true)?;
+        (self.record)(axis, operation)?;
         Ok(())
     }
 
-    fn positive_pivot(
-        &mut self,
-        row: usize,
-        col: usize,
-        left: &mut TransformOutput<'_>,
-    ) -> Result<i128, LatticeConstructionError> {
+    fn positive_pivot(&mut self, row: usize, col: usize) -> Result<i128, LatticeConstructionError> {
         if self.entry(row, col) < 0 {
-            self.apply(Axis::Row, Operation::Negate(row), left)?;
+            self.apply(Axis::Row, Operation::Negate { line: row })?;
         }
         Ok(self.entry(row, col))
     }
@@ -374,7 +461,6 @@ impl<'a> WorkingMatrix<'a> {
         target: usize,
         cross: usize,
         divisor: i128,
-        transform: &mut TransformOutput<'_>,
     ) -> Result<bool, LatticeConstructionError> {
         let entry = |work: &Self| work.entries[axis.index(work.cols, target, cross)];
         let value = entry(self);
@@ -388,30 +474,30 @@ impl<'a> WorkingMatrix<'a> {
                 source,
                 times: value / divisor,
             },
-            transform,
         )?;
         if entry(self) == 0 {
             return Ok(false);
         }
-        self.apply(axis, Operation::Swap(source, target), transform)?;
+        self.apply(
+            axis,
+            Operation::Swap {
+                first: source,
+                second: target,
+            },
+        )?;
         Ok(true)
     }
 
-    fn smith_pivot(
-        &mut self,
-        pivot: usize,
-        left: &mut TransformOutput<'_>,
-        right: &mut TransformOutput<'_>,
-    ) -> Result<i128, LatticeConstructionError> {
+    fn smith_pivot(&mut self, pivot: usize) -> Result<i128, LatticeConstructionError> {
         'reduce: loop {
-            let divisor = self.positive_pivot(pivot, pivot, left)?;
+            let divisor = self.positive_pivot(pivot, pivot)?;
             for row in pivot + 1..self.rows {
-                if self.reduce(Axis::Row, pivot, row, pivot, divisor, left)? {
+                if self.reduce(Axis::Row, pivot, row, pivot, divisor)? {
                     continue 'reduce;
                 }
             }
             for col in pivot + 1..self.cols {
-                if self.reduce(Axis::Column, pivot, col, pivot, divisor, right)? {
+                if self.reduce(Axis::Column, pivot, col, pivot, divisor)? {
                     continue 'reduce;
                 }
             }
@@ -429,7 +515,6 @@ impl<'a> WorkingMatrix<'a> {
                     source: row,
                     times: -1,
                 },
-                left,
             )?;
         }
     }
@@ -438,12 +523,11 @@ impl<'a> WorkingMatrix<'a> {
         &mut self,
         extreme_row: usize,
         col: usize,
-        left: &mut TransformOutput<'_>,
     ) -> Result<i128, LatticeConstructionError> {
         'reduce: loop {
-            let divisor = self.positive_pivot(extreme_row, col, left)?;
+            let divisor = self.positive_pivot(extreme_row, col)?;
             for row in extreme_row + 1..self.rows {
-                if self.reduce(Axis::Row, extreme_row, row, col, divisor, left)? {
+                if self.reduce(Axis::Row, extreme_row, row, col, divisor)? {
                     continue 'reduce;
                 }
             }

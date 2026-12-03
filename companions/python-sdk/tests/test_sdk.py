@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from encabulator_proof import (
+    ConditionalVerificationReceipt,
     ProofVerifier,
     VerificationStatus,
     VerifierInvocationError,
@@ -108,6 +109,58 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(receipt.statement_bytes, self.goal)
         self.assertEqual(receipt.statement, self.statement)
         self.assertEqual(receipt.work, 9)
+
+    def test_conditional_replay_retains_only_used_authorized_antecedents(self):
+        atom = {"type": "matrixLowerBound", "matrix": [["2"]], "lowerBound": "1"}
+        statement = {"type": "positiveDefinite", "matrix": [["2"]]}
+        allowed = [statement, atom]
+        goal = canonical_bytes({"format": "riemann-encabulator/conditional-goal-v1",
+                                "antecedents": allowed, "consequent": statement})
+        proof = canonical_bytes({"format": "riemann-encabulator/conditional-proof-v1",
+                                 "steps": [{"rule": "assume", "hypothesis": 1},
+                                           {"rule": "positiveFromLowerBound", "premise": 0}]})
+        policy = canonical_bytes({"format": "riemann-encabulator/conditional-policy-v1",
+                                  "allowedAssumptions": allowed})
+        value = {**self.value, "format": "riemann-encabulator/conditional-receipt-v1", "status": "conditional",
+                 "statement": statement, "usedAssumptions": [atom], "usedAntecedentIndices": [1],
+                 "proofSha256": digest(proof), "goalSha256": digest(goal), "policySha256": digest(policy)}
+
+        def verify(output, client=self.verifier):
+            def invoke(command, *paths):
+                self.assertEqual(command, "verify-conditional")
+                self.assertEqual([p.read_bytes() for p in paths], [proof, goal, policy])
+                return 0, canonical_bytes(output), output
+            with patch.object(client, "_run", side_effect=invoke):
+                return client.verify_conditional(proof, sequent=goal, policy=policy)
+
+        result = verify(value)
+        self.assertIs(result.status, VerificationStatus.CONDITIONAL)
+        receipt = result.receipt
+        self.assertIsInstance(receipt, ConditionalVerificationReceipt)
+        self.assertIs(receipt.status, VerificationStatus.CONDITIONAL)
+        self.assertEqual(receipt.statement_bytes, canonical_bytes(statement))
+        self.assertEqual(receipt.sequent_bytes, goal)
+        self.assertEqual(receipt.used_assumptions, (atom,))
+        self.assertEqual(receipt.used_antecedent_indices, (1,))
+        for update in (
+            {"status": "established", "usedAssumptions": [], "usedAntecedentIndices": []},
+            {"usedAssumptions": [statement], "usedAntecedentIndices": [0]},
+            {"usedAssumptions": allowed, "usedAntecedentIndices": [0, 1]},
+            {"goalSha256": digest(canonical_bytes(statement))}, {"statement": atom},
+            {"format": "riemann-encabulator/verification-receipt-v1"},
+        ):
+            with self.subTest(update=update), self.assertRaises(VerifierProtocolError):
+                verify({**value, **update})
+        with self.assertRaises(VerifierProtocolError):
+            verify(value, ProofVerifier(expected_registry_sha256="0" * 64))
+        closed = canonical_bytes({"format": "riemann-encabulator/conditional-proof-v1",
+                                  "steps": [{"rule": "closedReplay", "proof": "{}"}]})
+        grounded_value = {**value, "status": "established", "usedAssumptions": [], "usedAntecedentIndices": [],
+                          "proofSha256": digest(closed)}
+        with patch.object(self.verifier, "_run", return_value=(0, canonical_bytes(grounded_value), grounded_value)):
+            grounded = self.verifier.verify_conditional(closed, sequent=goal, policy=policy)
+        self.assertIs(grounded.status, VerificationStatus.ESTABLISHED)
+        self.assertEqual(grounded.receipt.used_assumptions, ())
 
     def test_rejects_mismatched_hashes_statement_and_policy_pins(self):
         for field in ("proofSha256", "goalSha256", "policySha256"):

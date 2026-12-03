@@ -6,16 +6,21 @@
 mod construct;
 mod homology;
 mod modular;
+mod transform_log;
 
 pub use construct::{
-    construct_hermite, construct_smith, verify_hermite, HermiteCertificate,
-    LatticeConstructionError, SmithOutput, TransformOutput,
+    construct_hermite, construct_hermite_log, construct_smith, construct_smith_log, verify_hermite,
+    HermiteCertificate, LatticeConstructionError, SmithOutput, TransformOutput,
 };
 pub use homology::{
     check_chain_boundary, construct_homology, homology_scratch_len, verify_homology,
     HomologyCertificate, HomologyConstructionError, HomologyOutput, VerifiedHomology,
 };
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
+pub use transform_log::{
+    verify_hermite_log, verify_smith_log, ElementaryTransform, TransformAxis, TransformLogSummary,
+    TransformStep,
+};
 
 use core::fmt;
 
@@ -156,14 +161,9 @@ pub fn verify_smith<'a>(
         return Err(LatticeError::DimensionMismatch);
     }
 
-    let rank = diagonal.iter().take_while(|&&d| d > 0).count();
-    if diagonal[rank..].iter().any(|&d| d != 0)
-        || diagonal[..rank]
-            .windows(2)
-            .any(|pair| pair[1] % pair[0] != 0)
-    {
+    let Some(rank) = smith_rank(diagonal) else {
         return Ok(None);
-    }
+    };
     // A square integer matrix with an integer right inverse has determinant ±1.
     if !left.check_right_inverse(left_inverse)? || !right.check_right_inverse(right_inverse)? {
         return Ok(None);
@@ -195,6 +195,18 @@ pub fn verify_smith<'a>(
         diagonal,
         rank,
     }))
+}
+
+fn smith_rank(diagonal: &[i128]) -> Option<usize> {
+    let rank = diagonal.iter().take_while(|&&d| d > 0).count();
+    if diagonal[rank..].iter().any(|&d| d != 0)
+        || diagonal[..rank]
+            .windows(2)
+            .any(|pair| pair[1] % pair[0] != 0)
+    {
+        return None;
+    }
+    Some(rank)
 }
 
 fn gcd(mut a: u128, mut b: u128) -> u128 {

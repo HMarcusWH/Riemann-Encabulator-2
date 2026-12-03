@@ -1,0 +1,93 @@
+name: Native analytic source replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-analytic-source.yml'
+      - 'verification/source_audits/native_analytic/**'
+      - 'profiles/validated-real/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-analytic-source.yml'
+      - 'verification/source_audits/native_analytic/**'
+      - 'profiles/validated-real/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ZETA_PIN: a8f2c5930e79a26657fffeabb6833f68ba0d917b
+      MATHLIB_PIN: 51e6992efd06126df61a496bebf8f49482a4e129
+      AUDITOR: verification/source_audits/native_analytic/audit.py
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Enumerate pinned analytic sources and immutable upstream evidence
+        id: inventory
+        run: |
+          {
+            echo 'paths<<SOURCE_PATHS'
+            python3 -B -I "$AUDITOR" paths
+            echo SOURCE_PATHS
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: HMarcusWH/zeta-23-lean
+          ref: ${{ env.ZETA_PIN }}
+          path: .analytic/zeta
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ steps.inventory.outputs.paths }}
+      - name: Verify the two Rust adapter prefixes against upstream files
+        run: |
+          test "$(git -C .analytic/zeta rev-parse HEAD)" = "$ZETA_PIN"
+          python3 -B -I "$AUDITOR" check --upstream .analytic/zeta
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: leanprover-community/mathlib4
+          ref: ${{ env.MATHLIB_PIN }}
+          path: .analytic/mathlib
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          test "$(git -C .analytic/mathlib rev-parse HEAD)" = "$MATHLIB_PIN"
+          cmp .analytic/zeta/lean-toolchain .analytic/mathlib/lean-toolchain
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o lean-linux.tar.zst \
+            https://github.com/leanprover/lean4/releases/download/v4.33.0-rc2/lean-4.33.0-rc2-linux.tar.zst
+          echo '48010c7d6264dc992574e9b0e09ece1f9c648e8f5106066b2cdb6834a6a60a6c  lean-linux.tar.zst' | sha256sum --check
+          tar --zstd -xf lean-linux.tar.zst
+          rm lean-linux.tar.zst
+          echo "$RUNNER_TEMP/lean-4.33.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Acquire the Mathlib imports required for the finite declarations
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          python3 -B -I "$AUDITOR" cache --upstream .analytic/zeta > "$RUNNER_TEMP/analytic-imports.txt"
+          mapfile -t roots < "$RUNNER_TEMP/analytic-imports.txt"
+          test "${#roots[@]}" -gt 0
+          cd .analytic/mathlib
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/analytic-mathlib-cache"
+          lake exe cache get "${roots[@]}"
+      - name: Replay mapped declarations and check their axioms
+        run: |
+          cd .analytic/mathlib
+          lake env python3 -B -I "$GITHUB_WORKSPACE/$AUDITOR" replay \
+            --upstream ../zeta --mathlib . --work "$RUNNER_TEMP/native-analytic"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-analytic-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/native-analytic/NativeAnalyticAudit.lean
+            ${{ runner.temp }}/native-analytic/kernel.log
+            ${{ runner.temp }}/native-analytic/receipt.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -5,8 +5,11 @@ on:
     paths:
       - '.github/workflows/lean-kernel.yml'
       - 'companions/proof-runtime/**'
+      - 'companions/proof-verifier/src/**'
+      - 'companions/proof-verifier/Cargo.lock'
       - 'verification/*lean*'
       - 'verification/lean/**'
+      - 'verification/formal/**'
       - 'verification/lean_instance_reports/**'
       - 'verification/source_audits/p17a/source-inputs.json'
   push:
@@ -70,6 +73,8 @@ jobs:
           tar --zstd -xf lean-linux.tar.zst
           rm lean-linux.tar.zst
           echo "$RUNNER_TEMP/lean-4.33.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Prove the native signed Gram decision on canonical rational inputs
+        run: python3 -B -I verification/check_lean_rust_gram.py "$RUNNER_TEMP/encab-kernel/native-gram"
       - name: Fetch selective Mathlib module caches and verify dependencies
         shell: bash
         env:
@@ -107,5 +112,6 @@ jobs:
             ${{ runner.temp }}/encab-kernel/evidence
             ${{ runner.temp }}/encab-kernel/mathlib-roots.txt
             ${{ runner.temp }}/encab-kernel/driver.log
+            ${{ runner.temp }}/encab-kernel/native-gram/
           if-no-files-found: warn
           retention-days: 14

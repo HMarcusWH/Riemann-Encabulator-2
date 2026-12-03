@@ -54,6 +54,45 @@ inconsistent response raises `VerifierProtocolError`. The client starts a fresh
 verifier subprocess for each request and stores exact inputs in a private
 temporary directory.
 
+## Conditional spectral proofs
+
+Use `ProofVerifier.verify_conditional(proof, sequent=..., policy=...)` when
+the caller supplies an implication with explicit antecedents and a consequent.
+The default conditional policy authorizes zero antecedents. For example, the
+packaged spectral proof adds the lower bounds 2 and −1 for the one-dimensional
+matrices [4] and [−1], then concludes that their sum [3] is positive definite.
+To reproduce the example from the repository root, use the same `verifier`
+instance as above and supply the two permitted statements independently.
+
+```python
+import json
+from pathlib import Path
+from encabulator_proof import VerificationStatus, canonical_bytes
+
+examples = Path("companions/proof-verifier/examples")
+proof = (examples / "conditional-proof.json").read_bytes()
+sequent = (examples / "conditional-goal.json").read_bytes()
+policy = json.loads(verifier.conditional_policy())
+policy["allowedAssumptions"] = [
+    {"type": "matrixLowerBound", "matrix": [["4"]], "lowerBound": "2"},
+    {"type": "matrixLowerBound", "matrix": [["-1"]], "lowerBound": "-1"},
+]
+outcome = verifier.verify_conditional(proof, sequent=sequent, policy=canonical_bytes(policy))
+if outcome.status is VerificationStatus.CONDITIONAL:
+    receipt = outcome.receipt
+    print(receipt.statement, receipt.used_antecedent_indices, receipt.used_assumptions)
+```
+
+The receipt reports indices `(0, 1)` and the two corresponding typed
+antecedents. A permitted premise that the proof does not use is omitted.
+`ESTABLISHED` on this interface requires an empty actual dependency set.
+A rejected proof has no receipt. The client checks the consequent, input
+digests, used indices and their authorized statements. Conditional and closed
+proof registries have distinct identities. If pinning `expected_registry_sha256`,
+configure the client with the identity for the chosen mode. The same source
+identity covers the native executable's two replay modes.
+[Native conditional format and rules](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/CONDITIONAL.md)
+
 ## Pinned finite polynomial sources
 
 `verify_polynomial_source_integral` checks a rational integral from exact finite
@@ -105,6 +144,21 @@ python -B verification/check_python_proof_sdk.py --unit
 python -B verification/check_python_proof_sdk.py /path/to/encabulator-proof-verifier companions/proof-verifier
 ```
 
-The standalone Rust replay workflow exercises the SDK with both the checkout
-binary and the binary built from the extracted Cargo package, without installing
-Python packages.
+The [three-host package workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/proof-verifier.yml) builds
+the source distribution, builds the universal wheel from that archive and installs
+the wheel into a fresh Python 3.12 environment. Linux also tests a Python 3.10
+consumer. Each installed consumer runs the unit suite, checks its SDK import
+location, and exercises both closed and conditional replay against the executable
+built from the extracted Rust package. The conditional checks cover a spectral
+derivation with two used assumptions, a closed proof with zero dependencies,
+an unauthorized premise and a changed consequent.
+
+The workflow artifact's `python-sdk/` directory contains the wheel, source
+distribution and `replay.json`. The report identifies the tested interpreter
+versions, archive and native executable hashes, and the package modules and
+notices checked against the repository. Both distributions contain the repository
+`LICENSE` and `NOTICE`. From outside the checkout, point pip in a fresh virtual
+environment at the downloaded wheel with
+`python -m pip install --no-index --no-deps path/to/riemann_encabulator_proof-2.0.0a1-py3-none-any.whl`.
+Pass the matching `staged/` executable to `ProofVerifier`.
+[Build, install and replay the delivered artifacts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages)

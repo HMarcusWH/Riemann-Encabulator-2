@@ -1,17 +1,22 @@
 """Replay the exact Python SDK protocol against a hosted verifier executable."""
 
 import hashlib
+import importlib.metadata
 import json
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "companions/python-sdk"
-sys.path.insert(0, str(PACKAGE / "src"))
+INSTALLED = sys.argv[1:2] == ["--installed"]
+if not INSTALLED:
+    sys.path.insert(0, str(PACKAGE / "src"))
 
+import encabulator_proof
 from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
 
@@ -49,7 +54,8 @@ def exact_json(data):
 def verifier_source_digest(source):
     digest = hashlib.sha256(b"encabulator-proof-verifier/source-v1\0")
     for relative in (
-        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/extensions.rs", "src/rules.rs", "src/wire.rs"
+        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/conditional.rs", "src/extensions.rs", "src/gram_energy.rs",
+        "src/rules.rs", "src/wire.rs",
     ):
         contents = (source / relative).read_bytes()
         digest.update(relative.encode())
@@ -101,14 +107,55 @@ def check_native(binary, source):
             f"native rejection did not match {wanted.value}: {result}",
         )
     print("Python SDK replayed one native proof and four structured negative controls.")
+    check_conditional(verifier, source, proof, goal_value)
+
+
+def check_conditional(verifier, source, closed_proof, closed_statement):
+    examples = source / "examples"
+    proof = (examples / "conditional-proof.json").read_bytes()
+    goal = exact_json((examples / "conditional-goal.json").read_bytes())
+    # Authorize one extra antecedent and check that the receipt only attributes
+    # the two actually used to derive this strictly positive spectral result.
+    actual = list(goal["antecedents"])
+    unused = {"type": "positiveDefinite", "matrix": [["7"]]}
+    goal["antecedents"].append(unused)
+    sequent = canonical_bytes(goal)
+    default = verifier.conditional_policy()
+    policy = canonical_bytes({**exact_json(default), "allowedAssumptions": goal["antecedents"]})
+    result = verifier.verify_conditional(proof, sequent=sequent, policy=policy)
+    require(result.status is VerificationStatus.CONDITIONAL and result.receipt is not None, "lost conditionality")
+    receipt = result.receipt
+    require(receipt.status is result.status and receipt.sequent_bytes == sequent, "incorrect sequent receipt")
+    require(receipt.statement == goal["consequent"] and receipt.used_assumptions == tuple(actual)
+            and receipt.used_antecedent_indices == (0, 1), "SDK receipt lost its exact hypothesis bindings")
+    denied = verifier.verify_conditional(proof, sequent=sequent, policy=default)
+    require(denied.status is VerificationStatus.REJECTED and denied.receipt is None, "unauthorized hypothesis accepted")
+    wrong_goal = canonical_bytes({**goal, "consequent": unused})
+    mismatch = verifier.verify_conditional(proof, sequent=wrong_goal, policy=policy)
+    require(mismatch.status is VerificationStatus.REJECTED and mismatch.receipt is None, "wrong consequent accepted")
+    wrapped = canonical_bytes({"format": "riemann-encabulator/conditional-proof-v1",
+                               "steps": [{"rule": "closedReplay", "proof": closed_proof.decode("utf-8")}]})
+    external = canonical_bytes({**goal, "consequent": closed_statement})
+    grounded = verifier.verify_conditional(wrapped, sequent=external, policy=policy)
+    require(grounded.status is VerificationStatus.ESTABLISHED and grounded.receipt.used_assumptions == (),
+            "a closed proof replay acquired an unused premise")
+    print("Python SDK checked conditional and closed sequent results, and rejected two wrong bindings.")
 
 
 def main(argv):
+    if INSTALLED:
+        expected = Path(sysconfig.get_path("purelib")) / "encabulator_proof" / "__init__.py"
+        require(sys.prefix != sys.base_prefix and sys.flags.isolated, "expected an isolated consumer venv")
+        require(Path(encabulator_proof.__file__).resolve() == expected.resolve(), "SDK import escaped site-packages")
+        distribution = importlib.metadata.distribution("riemann-encabulator-proof")
+        require(distribution.locate_file("encabulator_proof/__init__.py").resolve() == expected.resolve(),
+                "SDK distribution and imported package disagree")
+        argv = argv[1:]
     if argv == ["--unit"]:
         suite = unittest.defaultTestLoader.discover(str(PACKAGE / "tests"), pattern="test_*.py")
         return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
     if len(argv) != 2:
-        print("usage: check_python_proof_sdk.py --unit | BINARY VERIFIER_SOURCE", file=sys.stderr)
+        print("usage: check_python_proof_sdk.py [--installed] (--unit | BINARY VERIFIER_SOURCE)", file=sys.stderr)
         return 2
     check_native(*(Path(argument).resolve() for argument in argv))
     return 0

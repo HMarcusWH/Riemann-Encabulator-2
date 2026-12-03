@@ -5,6 +5,14 @@ pinned Lean declarations and committed source-audit receipts. The inherited theo
 map and the successor scope fragments retain contract relations, anchor roles, and
 bridge obligations. The registry follows the actual source IDs across these files.
 
+| What the evidence covers | How to inspect it |
+| --- | --- |
+| A particular portable proof and its independently supplied goal | The instance receipts below record the generated theorem, source and kernel output for the exact inputs. |
+| All inputs satisfying a typed Lean checker's conditions | The [formal checker registry](../verification/formal/README.md) covers 12 terminal cases. Together with the [signed Gram predicate](adr/proof-v1-lean-signed-gram-checker.md), these cover all 13 terminal cases of the 11 portable conclusion rules. LP optimality, infeasibility and unboundedness count separately. |
+| A decision in the shipped Rust verifier | The [signed Gram implementation proof](adr/native-signed-gram-refinement.md) translates the actual terminal comparison and proves its acceptance condition under the normalized rational representation. The wire parser, earlier arithmetic and compiler lie outside this theorem. |
+| Conditional spectral derivations | The [conditional calculus](../verification/formal/conditional/README.md) proves that the used hypotheses are authorized and imply the specified conclusion, assuming soundness of any imported closed replay. Its separate receipt records kernel reduction of valid and invalid examples. |
+| Mathematics used by the two native analytic adapters | The [source audit](../verification/source_audits/native_analytic/README.md) pins the literal-ramp and Euler–Maclaurin declarations to their upstream source and records the finite specializations. The [Arb comparison](../verification/native_analytic_reference/README.md) checks enclosure containment against an independent numerical implementation. |
+
 An audit entry links to the Lean wrapper, its raw receipt, and the replay guide.
 The raw receipt contains the elaborated types and axiom lists that were recorded.
 Registry validation checks those artifact bytes against the declared hashes and
@@ -120,3 +128,5 @@ node verification/check_lean_instance_receipts.mjs
 ```
 
 To export the verified records, run `node verification/check_lean_instance_receipts.mjs --bundle NEW_DIRECTORY`. The resulting `index.json` maps each reference instance to its rule, proposition, proof and goal digests, receipt and kernel report. The bundle includes the generated source and bridge for each instance and a separate entry for the signed Gram checker refinement.
+
+The [typed checker manifest](../verification/formal/registry.json) gives the qualified predicate and theorem names for the general proofs. The hosted Lean archive contains `generic-refinement-receipt.json`, the generated fixture bindings and kernel logs. Match the archive's commit and workflow attempt to the candidate before reusing those results. For the native signed Gram decision, use the separate `native-gram/receipt.json` in the same archive.

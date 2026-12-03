@@ -27,7 +27,7 @@ pub(crate) struct Limits {
 }
 
 impl Limits {
-    const DEFAULT: Self = Self {
+    pub(crate) const DEFAULT: Self = Self {
         bytes: MAX_WIRE_BYTES,
         depth: MAX_DEPTH,
         nodes: MAX_NODES,

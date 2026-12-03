@@ -94,11 +94,13 @@ export function dimension(value, label, min = 0) {
 }
 
 export function readVector(value, size, label) {
-  return array(value, size, label).map((entry, index) => readRational(entry, `${label}[${index}]`));
+  array(value, size, label);
+  return Array.from({ length: size }, (_, i) => readRational(value[i], `${label}[${i}]`));
 }
 
 export function readMatrix(value, rows, columns, label) {
-  return array(value, rows, label).map((row, index) => readVector(row, columns, `${label}[${index}]`));
+  array(value, rows, label);
+  return Array.from({ length: rows }, (_, i) => readVector(value[i], columns, `${label}[${i}]`));
 }
 
 export const writeVector = vector => vector.map(writeRational);

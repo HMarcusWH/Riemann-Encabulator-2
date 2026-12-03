@@ -15,6 +15,10 @@ from ._wire import MAX_WIRE_BYTES, canonical_bytes, decode_canonical_object
 
 _RECEIPT_FORMAT = "riemann-encabulator/verification-receipt-v1"
 _POLICY_FORMAT = "riemann-encabulator/rust-proof-policy-v1"
+_CONDITIONAL_POLICY = "riemann-encabulator/conditional-policy-v1"
+_CONDITIONAL_PROOF = "riemann-encabulator/conditional-proof-v1"
+_CONDITIONAL_GOAL = "riemann-encabulator/conditional-goal-v1"
+_CONDITIONAL_RECEIPT = "riemann-encabulator/conditional-receipt-v1"
 _RECEIPT_KEYS = {
     "format", "status", "statement", "usedAssumptions", "work",
     "proofSha256", "goalSha256", "policySha256", "registrySha256", "verifierSourceSha256",
@@ -27,6 +31,7 @@ class VerificationStatus(str, Enum):
     """Structured outcomes emitted by the standalone verifier."""
 
     ESTABLISHED = "established"
+    CONDITIONAL = "conditional"
     INVALID_INPUT = "invalid_input"
     REJECTED = "rejected"
     UNSUPPORTED = "unsupported"
@@ -67,8 +72,8 @@ def _is_digest(value: object) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
-class VerificationReceipt:
-    """An established receipt with its original bytes and checked bindings."""
+class _Receipt:
+    """Canonical native output and the independently checked input identities."""
 
     canonical_bytes: bytes
     statement_bytes: bytes
@@ -89,11 +94,40 @@ class VerificationReceipt:
 
 
 @dataclass(frozen=True, slots=True)
+class VerificationReceipt(_Receipt):
+    """An established closed proof with its original bytes and checked bindings."""
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalVerificationReceipt(_Receipt):
+    """A sequent receipt. Its status and antecedents qualify the statement."""
+
+    status: VerificationStatus
+    sequent_bytes: bytes
+    used_antecedent_indices: tuple[int, ...]
+
+    @property
+    def used_assumptions(self) -> tuple[dict, ...]:
+        antecedents = json.loads(self.sequent_bytes)["antecedents"]
+        return tuple(antecedents[i] for i in self.used_antecedent_indices)
+
+
+@dataclass(frozen=True, slots=True)
 class VerificationResult:
     """One typed verifier outcome, with a receipt only on establishment."""
 
     status: VerificationStatus
     receipt: VerificationReceipt | None = None
+    phase: str | None = None
+    message: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalVerificationResult:
+    """The result of sequent replay, including the assumptions actually used."""
+
+    status: VerificationStatus
+    receipt: ConditionalVerificationReceipt | None = None
     phase: str | None = None
     message: str | None = None
 
@@ -121,13 +155,36 @@ class ProofVerifier:
 
     def policy(self) -> bytes:
         """Retrieve canonical default policy bytes for explicit caller use."""
-        code, raw, value = self._run("policy")
-        if code != 0 or value.get("format") != _POLICY_FORMAT:
+        return self._policy("policy", _POLICY_FORMAT)
+
+    def conditional_policy(self) -> bytes:
+        """Retrieve the native sequent policy, which initially authorizes no assumptions."""
+        return self._policy("conditional-policy", _CONDITIONAL_POLICY)
+
+    def _policy(self, command, expected_format):
+        code, raw, value = self._run(command)
+        if code != 0 or value.get("format") != expected_format:
             raise VerifierProtocolError("unexpected verifier policy response")
         return raw
 
     def verify(self, proof: bytes, *, goal: bytes, policy: bytes) -> VerificationResult:
         """Replay the exact proof against separately supplied goal and policy bytes."""
+        code, raw, value = self._replay("verify", proof, goal, policy)
+        if code == 0:
+            receipt = self._check_receipt(raw, value, proof, goal, policy)
+            return VerificationResult(VerificationStatus.ESTABLISHED, receipt=receipt)
+        return self._check_failure(code, value)
+
+    def verify_conditional(self, proof: bytes, *, sequent: bytes, policy: bytes) -> ConditionalVerificationResult:
+        """Replay a sequent with the caller's consequent, antecedents and assumption policy."""
+        code, raw, value = self._replay("verify-conditional", proof, sequent, policy)
+        if code == 0:
+            receipt = self._conditional_receipt(raw, value, proof, sequent, policy)
+            return ConditionalVerificationResult(receipt.status, receipt=receipt)
+        failed = self._check_failure(code, value)
+        return ConditionalVerificationResult(failed.status, phase=failed.phase, message=failed.message)
+
+    def _replay(self, command, proof, goal, policy):
         documents = (proof, goal, policy)
         for data in documents:
             if type(data) is not bytes:
@@ -140,14 +197,9 @@ class ProofVerifier:
                 paths = [Path(directory) / f"{name}.json" for name in ("proof", "goal", "policy")]
                 for path, data in zip(paths, documents, strict=True):
                     path.write_bytes(data)
-                code, raw, value = self._run("verify", *paths)
+                return self._run(command, *paths)
         except OSError as exc:
             raise VerifierInvocationError("could not stage verifier inputs") from exc
-
-        if code == 0:
-            receipt = self._check_receipt(raw, value, proof, goal, policy)
-            return VerificationResult(VerificationStatus.ESTABLISHED, receipt=receipt)
-        return self._check_failure(code, value)
 
     def _run(self, *args: str | os.PathLike[str]) -> tuple[int, bytes, dict]:
         try:
@@ -182,20 +234,57 @@ class ProofVerifier:
             or value["format"] != _RECEIPT_FORMAT
             or value["status"] != VerificationStatus.ESTABLISHED
             or value["usedAssumptions"] != []
-            or type(value["work"]) is not int
-            or value["work"] < 0
-            or type(value["statement"]) is not dict
         ):
             raise VerifierProtocolError("unexpected established receipt structure")
 
+        if canonical_bytes(value["statement"]) != goal:
+            raise VerifierProtocolError("receipt statement does not match the submitted goal")
+        return VerificationReceipt(**self._receipt_fields(raw, value, proof, goal, policy))
+
+    def _conditional_receipt(self, raw, value, proof, goal, policy):
+        if value.keys() != _RECEIPT_KEYS | {"usedAntecedentIndices"} or value["format"] != _CONDITIONAL_RECEIPT:
+            raise VerifierProtocolError("unexpected conditional receipt structure")
+        try:
+            sequent = decode_canonical_object(goal)
+            candidate = decode_canonical_object(proof)
+            settings = decode_canonical_object(policy)
+            if (sequent.get("format") != _CONDITIONAL_GOAL or candidate.get("format") != _CONDITIONAL_PROOF
+                    or settings.get("format") != _CONDITIONAL_POLICY):
+                raise ValueError("unexpected input format")
+            antecedents = sequent["antecedents"]
+            steps = candidate["steps"]
+            allowed = settings["allowedAssumptions"]
+            if any(type(items) is not list for items in (antecedents, steps, allowed)):
+                raise ValueError("expected indexed antecedents, steps and authorized assumptions")
+            authorized = {canonical_bytes(atom) for atom in allowed}
+            if any(canonical_bytes(atom) not in authorized for atom in antecedents):
+                raise ValueError("unauthorized antecedent")
+            # Native success requires every top-level step to feed the final node.
+            # Only an assume step introduces a dependency. Nested proofs are closed.
+            references = [step["hypothesis"] for step in steps if step["rule"] == "assume"]
+            if any(type(i) is not int or not 0 <= i < len(antecedents) for i in references):
+                raise ValueError("invalid hypothesis index")
+            indices = sorted(set(references))
+            used = [antecedents[i] for i in indices]
+            status = VerificationStatus.CONDITIONAL if used else VerificationStatus.ESTABLISHED
+            if (value["status"] != status or value["usedAntecedentIndices"] != indices
+                    or value["usedAssumptions"] != used or value["statement"] != sequent["consequent"]):
+                raise ValueError("conditional receipt differs from the submitted sequent or its dependencies")
+        except (ValueError, KeyError, TypeError, RecursionError) as exc:
+            raise VerifierProtocolError("inconsistent native sequent bindings") from exc
+        return ConditionalVerificationReceipt(
+            **self._receipt_fields(raw, value, proof, goal, policy), status=status,
+            sequent_bytes=goal, used_antecedent_indices=tuple(indices),
+        )
+
+    def _receipt_fields(self, raw, value, proof, goal, policy):
+        if type(value["work"]) is not int or value["work"] < 0 or type(value["statement"]) is not dict:
+            raise VerifierProtocolError("unexpected receipt statement or work count")
         proof_digest, goal_digest, policy_digest = map(_sha256, (proof, goal, policy))
         if (value["proofSha256"], value["goalSha256"], value["policySha256"]) != (
             proof_digest, goal_digest, policy_digest
         ):
             raise VerifierProtocolError("receipt digest does not match the submitted inputs")
-        if canonical_bytes(value["statement"]) != goal:
-            raise VerifierProtocolError("receipt statement does not match the submitted goal")
-
         registry, source = value["registrySha256"], value["verifierSourceSha256"]
         if not _is_digest(registry) or not _is_digest(source):
             raise VerifierProtocolError("malformed registry or verifier identity")
@@ -203,9 +292,9 @@ class ProofVerifier:
             raise VerifierProtocolError("receipt rule registry does not match the expected identity")
         if self._source_pin is not None and source != self._source_pin:
             raise VerifierProtocolError("receipt verifier source does not match the expected identity")
-        return VerificationReceipt(
+        return dict(
             canonical_bytes=raw,
-            statement_bytes=goal,
+            statement_bytes=canonical_bytes(value["statement"]),
             proof_sha256=proof_digest,
             goal_sha256=goal_digest,
             policy_sha256=policy_digest,

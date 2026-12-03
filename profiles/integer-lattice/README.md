@@ -8,6 +8,8 @@ This bounded S11 companion constructs and checks Smith and row Hermite normal fo
 | `verify_smith` | A verified Smith form against the original matrix |
 | `construct_hermite` | Row Hermite form \(H=UA\) with \(U,U^{-1}\) |
 | `verify_hermite` | Verified rank, left equivalence, and row Hermite normalization |
+| `construct_smith_log`, `verify_smith_log` | Smith factors and a replayable chronological elementary row/column log |
+| `construct_hermite_log`, `verify_hermite_log` | Row Hermite form and a replayable chronological row log |
 | `VerifiedSmith::solve_integral_into` | A particular integral solution or an exact divisibility or zero-row obstruction |
 | `VerifiedSmith::kernel_basis_into` | A complete saturated basis of the integer kernel |
 | `verify_integral_obstruction` | Independent replay of an obstruction against the original matrix and right-hand side |
@@ -54,7 +56,40 @@ output shapes and the chain before any writes.
 
 For \(r\) rows and \(c\) columns, the Smith constructor takes \(rc\) scratch entries, \(2r^2+2c^2\) transform entries, and \(\min(r,c)\) diagonal entries. The Hermite constructor takes \(rc\) form entries and \(2r^2\) transform entries. Each charged transformation updates the work matrix and both transform buffers. The supplied limit counts nontrivial transformations. The constructors can also scan columns, pivot rows, and remaining blocks between transformations. Growth in the transforms can exceed the growth in the invariant factors. Capacity or work limit failures carry no mathematical verdict, and callers must discard partial constructor outputs.
 
-The companion is heap-free and dependency-free. The constructors provide explicit full transforms. The modular solver uses integer Smith reductions. Compact replay logs and independently constructed Howell forms have separate contracts.
+### Compact transformation certificates
+
+The compact constructors use the same Euclidean reductions as the dense
+constructors. Smith uses one matrix-sized work slice plus the diagonal.
+Hermite uses one matrix-sized output slice. Both write one `TransformStep`
+per nontrivial operation into a caller-owned buffer. Initialize it with
+`TransformStep::PADDING` and submit exactly `&log[..summary.steps]`.
+
+Independent replay copies the original matrix into matrix-sized scratch,
+applies the ordered operations, compares every claimed entry and checks
+normalization. A swap or sign change is self-inverse. A subtraction between
+distinct lines has an integer inverse given by the opposite addition.
+These identities establish the unimodularity of the entire logged change
+of coordinates. Hermite replay permits row steps only. Padding, out-of-range
+indices, and same-line shears are rejected even if they would leave a
+particular zero matrix unchanged.
+
+The transformation limit counts steps. A step touches at most the length
+of its selected row or column. Constructor log storage is proportional
+to the number of steps. A short log buffer yields
+`Lattice(LatticeError::Capacity)`. Exceeding the transformation limit yields
+`WorkLimit`. Arithmetic uses checked signed 128-bit products, sums and
+negations. Discard partial outputs after a late failure. Successful
+verification returns the rank of the claimed normal form. Consumers that
+need explicit changes of basis for solving or kernel extraction can use
+the dense certificate APIs.
+
+For example, the matrix `[1, i128::MIN]` reduces to `[1, 0]` with one
+logged column subtraction using coefficient `i128::MIN`. Its dense forward
+transform would contain positive 2^127, outside this profile's scalar range.
+
+The companion is heap-free and dependency-free. The modular solver uses
+integer Smith reductions. An independently constructed Howell form has a
+separate contract.
 
 ## Verification
 

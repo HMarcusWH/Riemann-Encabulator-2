@@ -2,6 +2,75 @@
 
 This opt-in companion implements bounded rational enclosures for elementary functions, interval matrices, and selected integrals. It uses caller-owned storage and the core's `Rational128` for arithmetic. Any unrepresentable result or intermediate is an explicit `WideError::Overflow`.
 
+## Native compact exponential literal ramp
+
+`replay_literal_ramp(x, y, frequency, trusted_record, evidence)` checks the
+finite arithmetic channels of the literal compact ramp at integer
+`2 ≤ x ≤ 64`, real rational frequency `|r| ≤ 32`, and logarithmic shift
+`u = ±log(y)` with rational `y ≥ 1`. Its source is the
+[test and transforms](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialTest.lean),
+the [half-autocorrelation theorem](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialAutocorrelation.lean)
+and the [literal normalization](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExplicitFormula.lean).
+
+| Output | Real quantity enclosed |
+| --- | --- |
+| `half_autocorrelation` | `max(1 − y/x, 0)/(2 sqrt(y))`. The two translated exponential windows have zero overlap integral at and beyond `y = x`. |
+| `zero_frequency` | `2(1 − 1/sqrt(x))²`. |
+| `real_frequency` | `(1 + 1/x − 2 cos(r log(x))/sqrt(x))/(2(r² + 1/4))` in the paper's Fourier convention. |
+| `pole_sum` | `(1 − 1/x) log(x)`, the sum of the two transform values at the removable poles `±i/2`. |
+| `prime_sum` | `P = Σ log(p)(1/n − 1/x)` over **every** prime power `n = pᵏ ≤ x`, `k ≥ 1`. This is the unsigned arithmetic channel. |
+| `normalized_literal` | `G(x)/x = P − log(x) + 1 + γ`, with the complete linear centering in the arithmetic representation. |
+
+Supply the trusted record from an independent source. For this bounded wire
+format the pin is the exact bytes, compared directly. A record begins with
+`LITERAL_RAMP_PREFIX`, which fixes the source revision, three Git blob IDs and
+the dictionary version. The next byte is the integer window. All following
+bytes form unsigned byte pairs `(n, p)` in strictly increasing order of `n`.
+For example, the suffix for `x = 4` is `04 02 02 03 03 04 02` in hexadecimal.
+The result borrows the matched record. The largest allowed buffer is the
+prefix length plus 127 bytes. Replay independently enumerates the support
+and checks each prime base, including an endpoint prime power whose weight
+is zero. Supplying the same incomplete record twice still fails.
+
+The compact test and its prime terms have exact zero tails beyond their
+support. The elementary functions use rational enclosures. Four atanh terms
+bound each natural logarithm, and square roots use at most 24 bisections.
+The real transform reduces its angle by powers of two to the unit interval,
+checks the cosine Taylor enclosure there and applies the doubling identity
+with directed intervals. Outward dyadic rounding bounds denominator growth.
+For Euler's constant the decreasing-function integral comparison gives
+`H₃₂ − log(33) ≤ γ ≤ H₃₂ − log(32)`. That bracket contributes about 0.031
+to the width of the centered result. Checked representability errors propagate.
+The zero and archimedean spectral channels require their own integral and
+summability evidence.
+
+## Right-endpoint Euler–Maclaurin power sum
+
+`replay_euler_maclaurin(s, x, trusted_record, evidence)` implements the real
+integer-exponent specialization of the A22 expansion. It accepts `2 ≤ s ≤ 6`
+and rational `1 ≤ x ≤ 16` with reduced denominator at most 256. It recomputes
+the exact sum `S = Σ n⁻ˢ` over `1 ≤ n ≤ floor(x)`, including the right integer
+endpoint. It returns that sum, the three Bernoulli values, an enclosure of
+the signed remainder and an enclosure of the real value ζ(s).
+[Pinned expansion and remainder](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean).
+
+Write `t = x − floor(x)`. The source uses `B₁ = t − 1/2`,
+`B₂ = t(t−1) + 1/6` and `B₃ = t(t−1)(t−1/2)`. The enclosure center for the
+remainder is `−s(s+1) B₃ x⁻ˢ⁻²/6`. Because `|B₃| ≤ 1/8` on every cell,
+integrating the remaining positive power weight over the whole half-line gives
+radius `s(s+1) x⁻ˢ⁻²/48`. Subtracting that signed remainder from
+`S + x¹⁻ˢ/(s−1) + B₁ x⁻ˢ + (s/2) B₂ x⁻ˢ⁻¹` gives the ζ enclosure.
+Positive rational powers with integer exponents and all interval endpoints
+in this adapter use exact checked rational arithmetic.
+
+The evidence bytes are `EULER_MACLAURIN_PREFIX`, one unsigned byte for `s`,
+then four signed 128-bit big-endian integers giving the reduced numerator and
+positive denominator of `x` followed by those of `S`. This fixed-length
+record pins the source dictionary and its right-endpoint convention. Replay
+compares it with the independently supplied byte pin and recomputes all four
+numeric fields from the caller's target. A matching pin for an incomplete sum
+fails. Complex exponents and the pole at one fall outside this adapter.
+
 ## Elementary enclosures
 
 | Operation | Enclosure and domain |
@@ -38,7 +107,7 @@ Exact interval products enclose each entry of `F = I - R A` and of `d = R (b - A
 
 For the generic S10 factorial kernel `u^k exp(-a u) / k!` with `a>0`, `factorial_kernel_mass` computes the exact mass `a^(-k-1)`. Integration by parts gives the tail `a^(-k-1) exp(-a T) sum((aT)^j/j!, j=0..k)` for `T>=0`. The tail and finite-window helpers retain the exact polynomial factor and enclose the exponential. The window uses the difference of the two tail enclosures and the known nonnegativity of the integrand.
 
-`bind_integral` matches pinned source, convention, and evidence identifiers. It checks full finite-window coverage and includes the supplied endpoint corrections and both tails. Its result is conditional on independently authenticating the evidence and justifying its complete range, correction, and tail bounds. Admitting a particular named analytic source requires the corresponding domain, support, permission, and independent source review records. Native Arb comparison and source-specific C22c qualification remain separate release work.
+`bind_integral` matches pinned source, convention, and evidence identifiers. It checks full finite-window coverage and includes the supplied endpoint corrections and both tails. Its result is conditional on independently authenticating the evidence and justifying its complete range, correction, and tail bounds. Admitting a particular named analytic source requires the corresponding domain, support, permission, and independent source review records. The project runs an independent [256-bit Arb comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/native_analytic_reference/README.md) for the two native adapters and a [pinned Lean source audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/source_audits/native_analytic/README.md). The external production review decides admission of these source specializations.
 
 Run the companion's tests with `cargo test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`.
 

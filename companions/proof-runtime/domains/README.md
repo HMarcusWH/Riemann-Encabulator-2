@@ -7,11 +7,14 @@ The optional Node companion shares its rational parsing and resource checks with
 | `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots, evaluate signs, and construct exact rational affine images, [sums and products](real-root-arithmetic.md). Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |
 | `factor.mjs` | Construct rational polynomial factors by bounded Kronecker search. Solve and verify rational points in triangular systems with finite nonzero fibers. |
 | `certificates.mjs` | Check standard-form LP optimality, infeasibility and unboundedness, and convex quadratic optimality by checked KKT conditions. Verify polynomial sums of squares, constrained polynomial bounds and maximum-flow/minimum-cut pairs. |
-| `ideal.mjs` | Verify exact multivariate ideal membership and lexicographic Gröbner bases from supplied polynomial combinations. |
+| `ideal.mjs` | Verify exact multivariate ideal membership and [construct or replay lexicographic Gröbner bases](buchberger.md) with combinations in the original generators. |
 | `operators.mjs` | Apply and compose [sparse rational operators](operators.md) and check exact adjoint, reconstruction and Gram certificates. |
 | `linear-program.mjs` | Construct exact basic optimality, improving-ray and Farkas infeasibility witnesses within one solve budget. |
-| `source.mjs` | Match an independently pinned SHA-256 source and compute the exact integral of its declared rational polynomial on a specified interval. |
-| `finite.mjs` | Contract rational tensors. Compute finite expectations and check [stationary laws, uniqueness, and convergence for finite Markov chains](markov.md). Check planar predicates, rational Betti numbers, bipartite maximum matching, connectivity, finite affine trajectories and a uniform contraction bound. |
+| `source.mjs` | Match independently pinned source bytes and replay [piecewise polynomial, higher-pole and Laguerre-tail integrals](source-analytic.md). |
+| `finite.mjs` | Compute [moments, conditioning, joint probabilities and Markov absorption](finite-probability.md). Check [stationarity and convergence](markov.md), [planar intersections, hulls and circle predicates](planar-geometry.md), rational Betti numbers, graph certificates and finite affine trajectories. |
+| `finite.mjs`, `tensors.mjs` | Contract [finite rational tensors](tensors.md), permute axes, apply mode maps and check supplied decomposition and flattening certificates. |
+| `lyapunov.mjs` | Verify [metric contraction and Lyapunov energy bounds](lyapunov.md) for discrete and continuous affine models. |
+| `homology.mjs` | Construct signed boundaries of finite simplicial complexes, classify cycles and check a [rational representative basis](homology.md) modulo boundaries. |
 | `shortest-paths.mjs`, `spanning-trees.mjs` | Construct and verify [exact directed shortest-walk and undirected minimum-spanning certificates](weighted-graphs.md). |
 | `maximum-flow.mjs`, `graph-construction.mjs` | Construct [flow/cut, bipartite matching/cover and connectivity witnesses](graph-construction.md) for the existing graph checkers. |
 

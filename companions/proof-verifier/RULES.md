@@ -3,8 +3,10 @@
 Each step names an earlier checked input of the required rule type. Composite
 rules bind shared inputs by their exact step identities. A successful replay
 recomputes the final proposition, checks the proof's declaration, and compares
-the entire result with the independently supplied goal. All accepted proofs are
-closed. The caller policy can disable any rule or lower a resource limit.
+the entire result with the independently supplied goal. The proof-v1 format
+establishes closed propositions. The caller policy can disable any rule or
+lower a resource limit. The [conditional format](CONDITIONAL.md) can import a
+closed result and derive a new conclusion under explicit caller-authorized hypotheses.
 
 | Rules | Result and accepting check |
 | --- | --- |
@@ -25,6 +27,12 @@ closed. The caller policy can disable any rule or lower a resource limit.
 The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) records pinned source
 declarations, audited bridge evidence, and exact trust-zero instance replays.
 It distinguishes a checked Lean proposition from replay of the Rust executable.
+
+The [native signed Gram scalar check](../../docs/adr/native-signed-gram-refinement.md)
+has a separate implementation refinement. Its complete Rust decision
+expression is translated to Lean and checked for all canonical rational
+inputs. The receipt binds the translation, its Rust call site and the
+checked equivalence theorem.
 
 The same byte, shape, step and rational limits apply to all listed rules. The
 aggregate work budget is charged before rational parsing and arithmetic, proof
