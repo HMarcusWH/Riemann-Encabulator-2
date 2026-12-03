@@ -123,13 +123,3 @@ jobs:
           path: ${{ runner.temp }}/encabulator-production-proposal
           if-no-files-found: error
           retention-days: 7
-      - name: Transfer the initial proposed registry bytes
-        if: steps.proposal.outputs.ready == 'true' && github.ref == 'refs/heads/codex/2.0-production-selection'
-        shell: bash
-        run: |
-          if ! git cat-file -e "$CANDIDATE_COMMIT:verification/epochs/production-selection.json"; then
-            data="$RUNNER_TEMP/encabulator-production-proposal.tar.gz"
-            tar -C "$RUNNER_TEMP/encabulator-production-proposal" -czf "$data" PROPOSAL.json verification
-            printf 'PROPOSAL_TRANSFER_SHA256 %s\n' "$(sha256sum "$data" | cut -d ' ' -f 1)"
-            base64 -w 2048 "$data" | sed 's/^/PROPOSAL_TRANSFER_DATA /'
-          fi

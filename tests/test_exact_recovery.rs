@@ -421,7 +421,11 @@ fn finite_observation_and_recovery_match_exact_reference() {
                 match (outcome, expected.as_slice()) {
                     (RecoveryOutcome::Recovered(amplification), ["recovered", values, squared]) => {
                         assert_eq!(estimator, fixture_values(values), "{case}");
-                        assert_eq!(amplification.squared(), fixture_values(squared)[0], "{case}");
+                        assert_eq!(
+                            amplification.squared(),
+                            fixture_values(squared)[0],
+                            "{case}"
+                        );
                         assert_eq!(
                             check_minimum_norm_recovery(a, &target, &estimator, &coordinates),
                             Ok(Some(amplification)),

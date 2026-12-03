@@ -21,7 +21,7 @@ and its receipts have their own [qualification epoch](../verification/epochs/REA
 | P23a | The proposed stopping-tree fragment owns three contracts, 35 independently regenerated cases, three controls and one recipe. The formal source replay covers the stopping cover, high path and signed charge branch principles. Capacity review and integrated admission remain open. |
 | P23b | The proposed signed spectral and Abel fragment adds 59 exact cases and covers poles, cancellation, strict gaps and terminal endpoints. The pinned Lean source replays under both trust settings. Integrated admission is pending. |
 | P23c | Finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression are in the preview. Complete the source audit and selected finite contract records, including the exact separation of kernel approximation, rank-one and corner terms. |
-| P24 | Freeze and independently review one complete candidate. Reconcile hosted job and archive identities, replay raw compiler and independent fixture evidence, check the extracted package on supported hosts, and record independent E6 dispositions and the owner's release decision. |
+| P24 | The bounded-core production proposal commits the exact additive selection and generated registries. The collector reports 202 authored contracts and 5,271 exact replay cases. Independent admission and the release decision follow the separately authenticated review track. |
 
 P16v is parallel research. P20m.1 and P20m.2 are conditional acceleration
 cards. Keep any selected modular method or Dixon acceleration tied to an

@@ -50,6 +50,8 @@ def assemble(repo, base, candidate, out):
         materialized_tree = git(repo, ["write-tree"], index).decode("ascii")
 
     report = scope.proposal(repo, materialized_tree, base)
+    if scope.SELECTION in current.files:
+        scope.require(materialized_tree == tree, "committed production registries differ from the generated tree")
     files = {scope.SELECTION: raw_selection, **generated}
     out.mkdir()
     for path, raw in files.items():
