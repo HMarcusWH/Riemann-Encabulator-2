@@ -37,11 +37,15 @@ function readRegular(path, cap, phase) {
 
 async function main([module, command, ...sources]) {
   const layouts = new Map([
-    ['policy', []], ['inspect', ['proof', 'policy']], ['verify', ['proof', 'goal', 'policy']],
+    ['policy', []],
+    ['conditional-policy', []],
+    ['inspect', ['proof', 'policy']],
+    ['verify', ['proof', 'goal', 'policy']],
+    ['verify-conditional', ['proof', 'goal', 'policy']],
   ]);
   const phases = layouts.get(command);
   if (!module || !phases || phases.length !== sources.length) {
-    throw new Error('usage: node wasm.mjs <verifier.wasm> policy | inspect <proof.json> <policy.json> | verify <proof.json> <goal.json> <policy.json>');
+    throw new Error('usage: node wasm.mjs <verifier.wasm> policy | conditional-policy | inspect <proof.json> <policy.json> | verify <proof.json> <goal.json> <policy.json> | verify-conditional <proof.json> <sequent.json> <policy.json>');
   }
   const scratch = mkdtempSync(join(tmpdir(), 'encabulator-wasi-'));
   try {

@@ -45,3 +45,11 @@ For each real vector $x$, a matrix lower bound means $x^T A x \ge a\,x^T x$. Add
 Acceptance compares the entire derived atom with the external consequent. The disjoint `riemann-encabulator/conditional-receipt-v1` contains the root statement, sorted indices and corresponding atoms, counted work, exact proof, goal and policy digests, the combined conditional/closed registry digest and the verifier source digest. Unused authorized antecedents contribute no dependency. An empty dependency set gives `established` in this receipt format.
 
 Both hypothesis lists are capped at 64 entries. The closed policy limits apply to the sequent, proof, nested proof documents, dimensions and rational components. Every reconstructed atom must fit the typed goal grammar. Outer and inner proof steps share a single step cap and arithmetic work meter. The sum of the canonical byte lengths of stored node results must fit `maxWireBytes`. The parser's depth, node and byte budgets apply per document. Malformed structures, unsupported rules, policy or mathematical rejection, and budget exhaustion retain distinct typed errors.
+
+From the repository root, an independent Python Fraction implementation can replay the same documents and compare the semantic fields and three input digests with the native receipt.
+
+```sh
+python verification/check_conditional_proof.py proof.json goal.json policy.json --native-receipt receipt.json
+```
+
+The Python implementation supports the standard dimension, digit, component-bit and work ceilings. The Rust verifier applies the actual arithmetic meter and supports narrower caller limits.

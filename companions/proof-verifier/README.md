@@ -106,3 +106,30 @@ module=companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-
 node companions/proof-verifier/wasm.mjs "$module" verify proof.json goal.json policy.json
 node companions/proof-verifier/wasm.mjs "$module" inspect proof.json policy.json
 ```
+
+For conditional spectral proofs, create a policy template, authorize the complete
+typed assumptions in that template, and pass the caller's sequent separately.
+The [conditional proof guide](CONDITIONAL.md) gives the exact policy for the
+shipped example and defines its five rules.
+
+```sh
+node companions/proof-verifier/wasm.mjs "$module" conditional-policy > base-policy.json
+# Save the authorized example policy from CONDITIONAL.md as policy.json.
+node companions/proof-verifier/wasm.mjs "$module" verify-conditional \
+  companions/proof-verifier/examples/conditional-proof.json \
+  companions/proof-verifier/examples/conditional-goal.json policy.json
+```
+
+A successful `verify-conditional` exits zero and returns a
+`riemann-encabulator/conditional-receipt-v1`. Its status is `conditional`
+when the derivation uses hypotheses and `established` when it uses none.
+The receipt identifies each used assumption, the exact conclusion, and the
+proof, sequent, policy, verifier source and rule registry. Verifier rejection
+exits 1. Launcher or file errors exit 2. Each staged document has a 1 MiB cap.
+
+The WASI workflow compares native and WebAssembly receipts byte for byte for
+the shipped proof, an unused assumption and embedded closed replay. It also
+compares rejections for altered goals, missing authorization and a zero lower
+bound at the strict positivity step. Oversized files produce matching typed
+errors for each input role. The workflow saves the case results and binary
+digests in `conditional-wasi-parity.json`.
