@@ -46,17 +46,56 @@ class CompilerPreviewControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate compiler or source declaration"):
             self.compare()
 
-    def test_stale_provider_context_is_rejected(self):
+    def provider_inputs(self, event, ref):
         repo = "HMarcusWH/Riemann-Encabulator-2"
         commit = "1" * 40
         source = {"repository": repo, "commit": commit}
         env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": repo, "GITHUB_REPOSITORY_ID": "7",
                "GITHUB_RUN_ID": "8", "GITHUB_RUN_ATTEMPT": "2", "GITHUB_SHA": commit,
-               "GITHUB_WORKFLOW_REF": f"{repo}/{preview.WORKFLOW}@{preview.BRANCH}",
-               "GITHUB_WORKFLOW_SHA": commit, "GITHUB_JOB": preview.JOB, "GITHUB_EVENT_NAME": "push"}
-        self.assertEqual(preview.provider_context(env, source)["run_attempt"], 2)
-        with self.assertRaisesRegex(ValueError, "stale or different"):
-            preview.provider_context({**env, "GITHUB_SHA": "2" * 40}, source)
+               "GITHUB_WORKFLOW_REF": f"{repo}/{preview.WORKFLOW}@{ref}",
+               "GITHUB_WORKFLOW_SHA": commit, "GITHUB_JOB": preview.JOB, "GITHUB_EVENT_NAME": event}
+        return env, source
+
+    def test_provider_accepts_each_preview_trigger(self):
+        for event, ref in (
+            ("push", "refs/heads/main"),
+            ("push", "refs/heads/production/finite-core"),
+            ("push", "refs/heads/codex/2.0-qualification-and-math"),
+            ("pull_request", "refs/pull/9/merge"),
+        ):
+            with self.subTest(event=event, ref=ref):
+                env, source = self.provider_inputs(event, ref)
+                receipt = preview.provider_context(env, source)
+                self.assertEqual(receipt["run_attempt"], 2)
+                self.assertEqual(receipt["event"], event)
+                self.assertEqual(receipt["head_sha"], source["commit"])
+
+    def test_provider_rejects_mismatched_event_and_ref(self):
+        for event, ref in (
+            ("push", "refs/heads/other"),
+            ("push", "refs/pull/9/merge"),
+            ("pull_request", "refs/heads/main"),
+            ("pull_request", "refs/pull/9/head"),
+            ("pull_request", "refs/pull/abc/merge"),
+            ("pull_request_target", "refs/pull/9/merge"),
+        ):
+            with self.subTest(event=event, ref=ref):
+                env, source = self.provider_inputs(event, ref)
+                with self.assertRaisesRegex(ValueError, "stale or different"):
+                    preview.provider_context(env, source)
+
+    def test_stale_provider_context_is_rejected(self):
+        env, source = self.provider_inputs("pull_request", "refs/pull/9/merge")
+        for key, value in (
+            ("GITHUB_REPOSITORY", "HMarcusWH/Riemann-Encabulator"),
+            ("GITHUB_SHA", "2" * 40),
+            ("GITHUB_WORKFLOW_SHA", "2" * 40),
+            ("GITHUB_WORKFLOW_REF", f"{source['repository']}/.github/workflows/ci.yml@refs/pull/9/merge"),
+            ("GITHUB_JOB", "other-job"),
+        ):
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, "stale or different"):
+                    preview.provider_context({**env, key: value}, source)
         self.assertIsNone(preview.provider_context({}, source))
 
     def test_report_cannot_assert_admission(self):

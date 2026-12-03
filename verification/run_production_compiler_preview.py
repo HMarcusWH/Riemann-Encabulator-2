@@ -7,6 +7,7 @@ scope expectations. A matching report remains technical preview evidence.
 import argparse
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -23,7 +24,12 @@ import qualification_support as qualification
 
 WORKFLOW = ".github/workflows/production-preview.yml"
 JOB = "compiler-preview"
-BRANCH = "refs/heads/production/finite-core"
+PUSH_REFS = {
+    "refs/heads/main",
+    "refs/heads/production/finite-core",
+    "refs/heads/codex/2.0-qualification-and-math",
+}
+PULL_REQUEST_REF = re.compile(r"refs/pull/[1-9][0-9]*/merge")
 INVENTORY_PATH = "verification/api_inventory.json"
 SPEC_PATH = "verification/compiler_api_contract.json"
 SHAPE_FIELDS = {"functions": "function_shapes", "fields": "field_types",
@@ -84,9 +90,17 @@ def validate_provider(provider, source):
     if provider is None:
         return
     review.keys(provider, "repository repository_id run_id run_attempt head_sha workflow_ref workflow_sha job event", "workflow context")
+    prefix = f"{source['repository']}/{WORKFLOW}@"
+    workflow_ref = provider["workflow_ref"]
+    require(isinstance(workflow_ref, str) and workflow_ref.startswith(prefix),
+            "stale or different compiler workflow context")
+    ref = workflow_ref[len(prefix):]
+    event = provider["event"]
+    ref_matches_event = ((event == "push" and ref in PUSH_REFS)
+                         or (event == "pull_request" and PULL_REQUEST_REF.fullmatch(ref) is not None))
     require(provider["repository"] == source["repository"] and provider["head_sha"] == source["commit"]
-            and provider["workflow_sha"] == source["commit"] and provider["event"] == "push" and provider["job"] == JOB
-            and provider["workflow_ref"] == f"{source['repository']}/{WORKFLOW}@{BRANCH}", "stale or different compiler workflow context")
+            and provider["workflow_sha"] == source["commit"] and provider["job"] == JOB and ref_matches_event,
+            "stale or different compiler workflow context")
     require(all(type(provider[key]) is int and provider[key] > 0 for key in ("repository_id", "run_id", "run_attempt")),
             "invalid compiler provider run identity")
 

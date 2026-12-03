@@ -25,9 +25,30 @@ nightly and Rustdoc JSON format.
 The successful original [integrated run][legacy-run] records technical
 qualification for its own repository, commit, workflow and attempt.
 Independent review and release authorization remain open. Provider receipts
-from that repository stay bound to the legacy epoch. The imported hosted
-workflow still enforces the original repository identity for its evidence
-jobs. P16a.2 owns the successor hosted workflow and receipt changes.
+from that repository stay bound to the legacy epoch. The historical verifier
+retains its original repository and scope expectations. The manually
+dispatched [historical replay](../../.github/workflows/ci.yml) checks out the
+original repository at the pinned commit, checks the tree, and replays its
+local contract, reference, and Rust tests.
+
+## Successor preview checks
+
+The [preview workflow](../../.github/workflows/production-preview.yml) runs
+on pull requests into `main` and pushes to `main`, the finite-core branch,
+and the staging branch. Pull requests exercise GitHub's merge commit.
+Push runs record the pushed commit. Each compiler preview binds the workflow
+path, ref, and commit to the Git checkout it measured.
+
+The core checks run against the successor tree on Linux, Windows, and macOS.
+The workflow tests the Rust companions in separate jobs. The arbitrary
+precision profile fetches its locked dependencies before its offline tests.
+The proof runtime runs independently with Node 22. During staging, the
+three new companion manifests may arrive later than the workflow. A missing
+manifest fails a pull request or a push outside the staging branch.
+
+Preview results carry their technical evidence and candidate identities.
+Production qualification follows the protected workflow and external review
+procedure below.
 
 ## Review authority and scope transitions
 

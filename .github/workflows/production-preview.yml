@@ -1,7 +1,9 @@
 name: Finite core production preview
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: [production/finite-core]
+    branches: [main, production/finite-core, codex/2.0-qualification-and-math]
 permissions:
   contents: read
 jobs:
@@ -48,23 +50,93 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [exact-complex, finite-combinatorics, integer-lattice, validated-real]
+        include:
+          - profile: exact-complex
+            embedded: true
+          - profile: finite-combinatorics
+            embedded: true
+          - profile: integer-lattice
+            embedded: true
+          - profile: validated-real
+            embedded: true
+          - profile: multivariate
+            embedded: true
+            staged: true
+          - profile: arbitrary-precision
+            fetch_dependencies: true
+            staged: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
-      - run: rustup target add thumbv7em-none-eabi --toolchain 1.85.1
-      - name: Test companion separately from the default package
+      - name: Require the companion manifest
+        id: profile
         env:
           PROFILE_MANIFEST: profiles/${{ matrix.profile }}/Cargo.toml
+          ALLOW_PENDING: ${{ matrix.staged && github.event_name == 'push' && github.ref == 'refs/heads/codex/2.0-qualification-and-math' }}
+        run: |
+          if git ls-files --error-unmatch "$PROFILE_MANIFEST" >/dev/null 2>&1; then
+            echo "manifest=$PROFILE_MANIFEST" >> "$GITHUB_OUTPUT"
+          elif test "$ALLOW_PENDING" = true; then
+            echo "Companion manifest is pending on the staging branch."
+          else
+            echo "::error::Tracked companion manifest missing at $PROFILE_MANIFEST"
+            exit 1
+          fi
+      - name: Install pinned Rust
+        if: steps.profile.outputs.manifest != ''
+        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - name: Fetch locked dependencies
+        if: steps.profile.outputs.manifest != '' && matrix.fetch_dependencies
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: cargo +1.85.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
+      - name: Test companion separately from the default package
+        if: steps.profile.outputs.manifest != ''
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: |
           cargo +1.85.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
           cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked
           cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked --release
           cargo +1.85.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
+      - name: Check bare-metal compilation
+        if: steps.profile.outputs.manifest != '' && matrix.embedded
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: |
+          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
           cargo +1.85.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
+  proof-runtime-preview:
+    name: Independent proof runtime preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require the proof runtime manifest
+        id: proof
+        env:
+          ALLOW_PENDING: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/2.0-qualification-and-math' }}
+        run: |
+          if git ls-files --error-unmatch companions/proof-runtime/package.json >/dev/null 2>&1; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          elif test "$ALLOW_PENDING" = true; then
+            echo "Proof runtime manifest is pending on the staging branch."
+          else
+            echo "::error::Tracked proof runtime manifest missing."
+            exit 1
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: steps.proof.outputs.present == 'true'
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Replay proof runtime tests
+        if: steps.proof.outputs.present == 'true'
+        working-directory: companions/proof-runtime
+        run: node --test
   compiler-preview:
     name: Finite core compiler preview
     runs-on: ubuntu-latest
