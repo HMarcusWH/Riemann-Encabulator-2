@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { encodeCanonicalGoal } from '../companions/proof-runtime/admission.mjs';
 import { generateLeanConsumer, generateLeanSignedGramCheckerConsumer } from '../companions/proof-runtime/lean-adapter.mjs';
-import { planProof } from '../companions/proof-runtime/planner.mjs';
+import { certifyLinearProgram, planProof } from '../companions/proof-runtime/planner.mjs';
 import { encodeProof } from '../companions/proof-runtime/verify.mjs';
 
 const root = new URL('../companions/proof-runtime/examples/', import.meta.url);
@@ -20,12 +20,25 @@ const cases = [
     input: fixture('positive-definite.input.json'),
     goal: fixture('positive-definite.goal.json'),
   },
+  {
+    key: 'spectral-core-shift',
+    mode: 'spectral-core-shift',
+    input: fixture('spectral-core-shift.input.json'),
+    goal: fixture('spectral-core-shift.goal.json'),
+  },
+  {
+    key: 'linear-program-infeasible',
+    certify: ({ problem, witness }) => certifyLinearProgram(problem, witness),
+    input: fixture('linear-program-infeasible.input.json'),
+    goal: fixture('linear-program-infeasible.goal.json'),
+  },
 ];
 
 if (process.argv.length !== 3) throw new Error('expected a new fixture output directory');
 const out = process.argv[2];
 const generated = cases.map(test => {
-  const proof = Buffer.from(encodeProof(planProof(test.mode, test.input)), 'utf8');
+  const certificate = test.certify ? test.certify(test.input) : planProof(test.mode, test.input);
+  const proof = Buffer.from(encodeProof(certificate), 'utf8');
   const goal = Buffer.from(encodeCanonicalGoal(test.goal), 'utf8');
   return { key: test.key, proof, goal, ...generateLeanConsumer(proof, goal) };
 });

@@ -15,3 +15,4 @@ Cargo.lock text eol=lf
 # Preserve raw Lean audit wrappers and receipt bytes across checkouts.
 verification/**/*.lean text eol=lf
 verification/**/*-receipt.txt text eol=lf
+companions/proof-runtime/lean/*.lean text eol=lf

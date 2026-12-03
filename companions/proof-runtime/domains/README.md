@@ -7,6 +7,7 @@ The optional Node companion shares its rational parsing and resource checks with
 | `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots and evaluate polynomial signs at them. Construct exact rational affine images. Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |
 | `factor.mjs` | Construct rational polynomial factors by bounded Kronecker search. Solve and verify rational points in triangular systems with finite nonzero fibers. |
 | `certificates.mjs` | Check standard-form LP optimality, infeasibility and unboundedness, and convex quadratic optimality by checked KKT conditions. Verify polynomial sums of squares, constrained polynomial bounds and maximum-flow/minimum-cut pairs. |
+| `ideal.mjs` | Verify exact multivariate ideal membership and lexicographic Gröbner bases from supplied polynomial combinations. |
 | `linear-program.mjs` | Construct exact basic optimality and improving-ray witnesses within an explicit solve budget. |
 | `source.mjs` | Match an independently pinned SHA-256 source and compute the exact integral of its declared rational polynomial on a specified interval. |
 | `finite.mjs` | Contract rational tensors. Compute finite expectations and Markov transitions. Check planar predicates, rational Betti numbers, bipartite maximum matching, connectivity, finite affine trajectories and a uniform contraction bound. |
@@ -14,5 +15,12 @@ The optional Node companion shares its rational parsing and resource checks with
 An isolated real root uses a polynomial and an open interval with rational nonroot endpoints. Sturm variation counts establish distinct roots, including roots of polynomials with repeated factors. A calculation that runs out of its subdivision or arithmetic budget throws a resource error.
 
 A checked LP witness is specific to the supplied minimization problem with equality constraints and nonnegative variables. The checkers accept witnesses from any solver. Finite models and chain groups use the exact supplied data.
+
+The ideal checkers work over `Q[x₀, …, xₙ₋₁]` with fixed lexicographic order, where the first coordinate has highest priority. A sparse polynomial is an array of `{ exponents, coefficient }` terms in strictly ascending lexicographic order. Each exponent vector has the declared length and uses nonnegative integers. Coefficients are nonzero canonical rational strings. An empty table represents zero.
+
+- `verifyIdealMembership({ variables, generators, target }, { multipliers }, work?)` checks the exact identity `target = Σ multipliers[i] * generators[i]`.
+- `verifyGroebnerBasis({ variables, generators, basis }, { basisCombinations }, work?)` checks an exact generator combination for every basis polynomial, then reduces every original generator and every unordered basis S-pair to zero. It checks the supplied basis in order and accepts bases with redundant or nonmonic nonzero polynomials.
+
+The checkers return `false` on a failed mathematical check and throw on malformed input or resource exhaustion. They admit at most 8 variables, 16 generators and 16 basis polynomials, with at most 256 sparse terms and total degree 64 per input or intermediate polynomial. Shared exact rational limits apply. The integer work budget defaults to 250,000 and is capped at 1,000,000. It charges for parsing and replay, including leading-term scans, divisor tests and term updates.
 
 Run the domain tests with `node --test domains/*.test.mjs` from this companion, or use `node --test` to exercise the full companion.

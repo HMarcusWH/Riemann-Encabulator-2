@@ -1,0 +1,8 @@
+{
+  "problem": {
+    "objective": ["0"],
+    "constraints": [["1"]],
+    "rhs": ["-1"]
+  },
+  "witness": { "kind": "infeasible", "dual": ["1"] }
+}

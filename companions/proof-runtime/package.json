@@ -25,6 +25,7 @@
     "ldl-verifier.mjs",
     "lean-adapter-cli.mjs",
     "lean-adapter.mjs",
+    "lean/",
     "linear-program-rules.mjs",
     "planner.mjs",
     "spectral-core.mjs",

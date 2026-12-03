@@ -22,6 +22,27 @@ const FACTOR = {
     'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor',
   ],
 };
+const SPECTRAL = {
+  module: 'Zeta23.OPICARound4.ArithmeticFrontier.SourceColumnCore',
+  blob: '6b475df818c67d8f094cbda3dc6c7d129dfda282',
+  declarations: [
+    'Zeta23.OPICARound4.ArithmeticFrontier.core_shift_certificate_of_columns',
+  ],
+};
+const SPECTRAL_BRIDGE = {
+  module: 'EncabulatorSpectralCore',
+  theorem: 'Encabulator.SpectralCore.shift_bound',
+};
+const LINEAR_PROGRAM = {
+  repo: 'leanprover-community/mathlib4',
+  module: 'Mathlib.Data.Matrix.Mul',
+  blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
+  declarations: ['Matrix.dotProduct_mulVec'],
+};
+const LP_BRIDGE = {
+  module: 'EncabulatorLinearProgram',
+  theorem: 'Encabulator.LinearProgram.farkas_infeasible',
+};
 
 function snapshot(bytes, label) {
   if (!(bytes instanceof Uint8Array)) throw new ProofError('INVALID_PROOF', `${label} must be bytes`);
@@ -242,6 +263,144 @@ end EncabulatorConsumer
 `;
 }
 
+function spectralExpected(goal) {
+  const n = goal.matrix.length;
+  return `import Mathlib.Analysis.Matrix.Hermitian
+import Mathlib.LinearAlgebra.Matrix.Notation
+
+noncomputable section
+
+open Matrix
+
+namespace EncabulatorExpected
+
+def targetMatrix : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(goal.matrix, complex)}
+def lowerBound : ℝ := ${real(goal.lowerBound)}
+def Statement : Prop := targetMatrix.IsHermitian ∧
+  ∀ x : EuclideanSpace ℂ (Fin ${n}),
+    lowerBound * ‖x‖ ^ 2 ≤ (inner ℂ (targetMatrix.toEuclideanLin x) x).re
+
+end EncabulatorExpected
+`;
+}
+
+function spectralConsumer(n, core, epsilon, eta, ldl) {
+  const r = core.columns.length;
+  return `import EncabulatorExpected
+import ${SPECTRAL_BRIDGE.module}
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 2000000
+
+open Matrix EncabulatorExpected
+open Encabulator.SpectralCore (frobeniusSquared shift_bound)
+open scoped ComplexOrder BigOperators
+
+namespace EncabulatorConsumer
+
+private def columns : Matrix (Fin ${n}) (Fin ${r}) ℂ := (${matrix(core.columns, complex)})ᵀ
+private def coordinates : Matrix (Fin ${r}) (Fin ${n}) ℂ := ${matrix(core.coordinates, complex)}
+private def projector : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(core.projector, complex)}
+private def factor : Matrix (Fin ${r}) (Fin ${r}) ℂ := ${matrix(ldl.lower, complex)}
+private def pivots : Fin ${r} → ℂ := ${vec(ldl.diagonal, complex)}
+private def epsilon : ℝ := ${real(epsilon)}
+private def eta : ℝ := ${real(eta)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hH : targetMatrix.IsHermitian := by
+    change targetMatrixᴴ = targetMatrix
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [targetMatrix, Matrix.conjTranspose_apply]
+  have hP : projector = columns * coordinates := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [projector, columns, coordinates, Matrix.mul_apply, Fin.sum_univ_succ]
+  have hη : 0 ≤ eta := by norm_num [eta]
+  have hbudget : eta ≤ epsilon / 4 := by norm_num [eta, epsilon]
+  have hleak : frobeniusSquared (targetMatrix - projector * targetMatrix) ≤ eta ^ 2 := by
+    norm_num [frobeniusSquared, targetMatrix, projector, eta, Matrix.sub_apply, Matrix.mul_apply,
+      Fin.sum_univ_succ]
+  have heq : columnsᴴ * targetMatrix * columns +
+      ((11 * epsilon / 12 : ℝ) : ℂ) • (columnsᴴ * columns) = factor * diagonal pivots * factorᴴ := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [columns, targetMatrix, epsilon, factor, pivots, Matrix.add_apply,
+        Matrix.smul_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
+        Matrix.diagonal_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] <;> ring
+  have hdiag : (diagonal pivots).PosSemidef := by
+    apply Matrix.PosSemidef.diagonal
+    intro i
+    fin_cases i <;> norm_num [pivots, Complex.nonneg_iff]
+  have hcore := hdiag.mul_mul_conjTranspose_same factor
+  rw [← heq] at hcore
+  have htarget : lowerBound = -epsilon := by norm_num [lowerBound, epsilon]
+  refine ⟨hH, ?_⟩
+  intro x
+  rw [htarget]
+  exact shift_bound targetMatrix projector columns coordinates hH hP hη hbudget hleak hcore x
+
+end EncabulatorConsumer
+
+#print axioms ${SPECTRAL_BRIDGE.theorem}
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
+function linearInfeasibleExpected(problem) {
+  const n = problem.objective.length;
+  const m = problem.rhs.length;
+  return `import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+
+noncomputable section
+
+open Matrix
+
+namespace EncabulatorExpected
+
+def objective : Fin ${n} → ℝ := ${vec(problem.objective, real)}
+def constraints : Matrix (Fin ${m}) (Fin ${n}) ℝ := ${matrix(problem.constraints, real)}
+def rhs : Fin ${m} → ℝ := ${vec(problem.rhs, real)}
+def Statement : Prop := ¬ ∃ x : Fin ${n} → ℝ, (∀ j, 0 ≤ x j) ∧ constraints *ᵥ x = rhs
+
+end EncabulatorExpected
+`;
+}
+
+function linearInfeasibleConsumer(variables, dual) {
+  return `import EncabulatorExpected
+import ${LP_BRIDGE.module}
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+
+open Matrix EncabulatorExpected
+
+namespace EncabulatorConsumer
+
+private def multiplier : Fin ${dual.length} → ℝ := ${vec(dual, real)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hdual (j : Fin ${variables}) : 0 ≤ (multiplier ᵥ* constraints) j := by
+    fin_cases j
+    all_goals norm_num [multiplier, constraints, Matrix.vecMul, dotProduct, Fin.sum_univ_succ]
+  have hneg : multiplier ⬝ᵥ rhs < 0 := by
+    norm_num [multiplier, rhs, dotProduct, Fin.sum_univ_succ]
+  exact Encabulator.LinearProgram.farkas_infeasible constraints rhs multiplier hdual hneg
+
+end EncabulatorConsumer
+
+#print axioms ${LP_BRIDGE.theorem}
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
 function sources(proof, goal, withGramChecker) {
   const byId = new Map(proof.steps.map(step => [step.id, step]));
   const root = byId.get(proof.conclusion);
@@ -266,6 +425,26 @@ function sources(proof, goal, withGramChecker) {
       theorem: FACTOR,
       expected: factorExpected(goal),
       consumer: factorConsumer(goal.matrix.length, factor, shift),
+    };
+  }
+  if (root.rule === 'spectralCoreShift') {
+    const [leak, psd] = root.premises.map(id => byId.get(id));
+    const [core, shift] = leak.premises.map(id => byId.get(id));
+    return {
+      rule: root.rule,
+      theorem: SPECTRAL,
+      bridge: SPECTRAL_BRIDGE,
+      expected: spectralExpected(goal),
+      consumer: spectralConsumer(goal.matrix.length, core.witness, shift.witness, leak.witness.eta, psd.witness),
+    };
+  }
+  if (root.rule === 'linearProgramCertificate' && root.witness.kind === 'infeasible') {
+    return {
+      rule: root.rule,
+      theorem: LINEAR_PROGRAM,
+      bridge: LP_BRIDGE,
+      expected: linearInfeasibleExpected(goal.problem),
+      consumer: linearInfeasibleConsumer(goal.problem.objective.length, root.witness.dual),
     };
   }
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
@@ -293,6 +472,7 @@ function generate(proofBytes, goalBytes, withGramChecker) {
       mathlibCommit: MATHLIB_COMMIT,
       zetaCommit: ZETA_COMMIT,
       source: { ...rendered.theorem, declarations: [...rendered.theorem.declarations] },
+      ...(rendered.bridge && { bridge: { ...rendered.bridge } }),
       ...(withGramChecker && { refinement: { ...GRAM_CHECKER } }),
       declaration: 'EncabulatorConsumer.checked',
       expectedType: 'EncabulatorExpected.Statement',

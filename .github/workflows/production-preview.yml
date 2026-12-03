@@ -192,9 +192,13 @@ jobs:
           python3 -B verification/test_check_proof_v1.py "$fixtures"
           python3 -B -O verification/test_check_proof_v1.py "$fixtures"
           cp verification/lean_instance_receipts.json verification/lean_checker_refinement_receipt.json "$bundle/"
+          cp verification/lean_spectral_instance_receipt.json verification/lean_lp_infeasible_instance_receipt.json "$bundle/"
           cp -r verification/lean_instance_reports "$bundle/"
           cp verification/lean/EncabulatorSignedGram.lean "$fixtures/signed-gram-checker/"
+          cp companions/proof-runtime/lean/EncabulatorSpectralCore.lean "$fixtures/spectral-core-shift/"
+          cp companions/proof-runtime/lean/EncabulatorLinearProgram.lean "$fixtures/linear-program-infeasible/"
           cp docs/adr/proof-v1-lean-adapter.md docs/adr/proof-v1-lean-signed-gram-checker.md "$bundle/"
+          cp docs/adr/proof-v1-lean-spectral-core.md docs/adr/proof-v1-lean-lp-infeasibility.md "$bundle/"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.proof.outputs.present == 'true'
         with:

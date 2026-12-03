@@ -46,23 +46,24 @@ replay guides to reproduce a source audit with the pinned Lean environment.
 
 ## Check an exact proof instance
 
-The [proof-v1 Lean adapter](adr/proof-v1-lean-adapter.md) supports signed Gram
-negativity and shifted-factor positive definiteness. Its replay runner checks the
-generated consumer against an independently supplied, exact finite target.
+The [proof-v1 Lean adapter](adr/proof-v1-lean-adapter.md) checks each generated
+consumer against an independently supplied, exact finite target.
 
 | Reference instance | Checked conclusion | Kernel report |
 | --- | --- | --- |
 | Signed Gram | The exact block has a witness with strictly negative quadratic energy. | [Signed Gram replay](../verification/lean_instance_reports/signed-gram-receipt.txt) |
 | Shifted factor | The exact matrix is positive definite under the verified residual bound. | [Shifted-factor replay](../verification/lean_instance_reports/shifted-factor-receipt.txt) |
+| Spectral core shift | The Hermitian matrix satisfies the stated lower bound using the supplied projection, leakage bound and shifted core LDL certificate. | [Spectral core replay](../verification/lean_instance_reports/spectral-core-shift-receipt.txt) |
+| Linear infeasibility | The exact equality-form constraints have no solution with nonnegative variables, by the submitted Farkas multiplier. | [Farkas replay](../verification/lean_instance_reports/linear-program-infeasible-receipt.txt) |
 
-The [instance receipt manifest](../verification/lean_instance_receipts.json)
-records both local `--trust=0` replays with their proof, goal, generated source,
-and compiler identities. CI regenerates the proof data and Lean source and
-checks the hashes and axiom lists against the archived outputs. To reproduce a
-kernel check, use the pinned environment and replay command in the adapter guide.
-The CI instance bundle includes the exact proof and goal bytes, generated Lean
-modules, replay guides, receipts and kernel reports for the two reference
-instances and the signed Gram checker variant.
+The [original instance receipts](../verification/lean_instance_receipts.json),
+[spectral receipt](../verification/lean_spectral_instance_receipt.json) and
+[Farkas receipt](../verification/lean_lp_infeasible_instance_receipt.json) record
+local `--trust=0` replays with their proof, goal, generated source and compiler
+identities. CI regenerates the proof data and Lean source and checks the hashes
+and axiom lists against the archived outputs. Reproduce the kernel checks with
+the pinned environment in the adapter, [spectral](adr/proof-v1-lean-spectral-core.md)
+and [Farkas](adr/proof-v1-lean-lp-infeasibility.md) guides.
 
 The [signed Gram checker receipt](../verification/lean_checker_refinement_receipt.json)
 records the [generic soundness theorem](../verification/lean_instance_reports/signed-gram-checker-soundness-receipt.txt)

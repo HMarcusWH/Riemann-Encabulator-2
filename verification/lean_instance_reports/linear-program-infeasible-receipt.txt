@@ -1,0 +1,2 @@
+'Encabulator.LinearProgram.farkas_infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorConsumer.checked' depends on axioms: [propext, Classical.choice, Quot.sound]

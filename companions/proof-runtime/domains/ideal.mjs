@@ -1,0 +1,187 @@
+import {
+  ONE, add, array, divide, equal, multiply, negate, readRational, record, requireThat, zero,
+} from '../exact.mjs';
+
+const MAX_VARIABLES = 8;
+const MAX_POLYNOMIALS = 16;
+const MAX_DEGREE = 64;
+const MAX_TERMS = 256;
+const DEFAULT_WORK = 250_000;
+const MAX_WORK = 1_000_000;
+
+function workBudget(limit) {
+  requireThat(Number.isSafeInteger(limit) && limit >= 0 && limit <= MAX_WORK, 'invalid ideal work budget');
+  let remaining = limit;
+  return () => {
+    requireThat(remaining > 0, 'ideal work budget exhausted', 'RESOURCE_LIMIT');
+    remaining--;
+  };
+}
+
+function variableCount(variables) {
+  requireThat(Number.isSafeInteger(variables) && variables >= 0, 'invalid variable count');
+  requireThat(variables <= MAX_VARIABLES, 'variable budget exceeded', 'RESOURCE_LIMIT');
+  return variables;
+}
+
+function boundedArray(values, maximum, label) {
+  requireThat(Array.isArray(values), `${label} must be an array`);
+  requireThat(values.length <= maximum, `${label} exceeds its size budget`, 'RESOURCE_LIMIT');
+  return array(values, values.length, label);
+}
+
+function compareExponents(left, right) {
+  for (let i = 0; i < left.length; i++) {
+    if (left[i] !== right[i]) return left[i] - right[i];
+  }
+  return 0;
+}
+
+function checkDegree(exponents) {
+  const degree = exponents.reduce((sum, power) => sum + power, 0);
+  requireThat(degree <= MAX_DEGREE, 'polynomial degree budget exceeded', 'RESOURCE_LIMIT');
+}
+
+function readPolynomial(values, variables, charge, label) {
+  charge();
+  let previous;
+  return boundedArray(values, MAX_TERMS, label).map((value, i) => {
+    charge();
+    const term = record(value, ['exponents', 'coefficient'], `${label} term ${i}`);
+    const exponents = array(term.exponents, variables, 'monomial exponents').map(power => {
+      requireThat(Number.isSafeInteger(power) && power >= 0 && !Object.is(power, -0), 'invalid monomial exponent');
+      requireThat(power <= MAX_DEGREE, 'monomial exponent budget exceeded', 'RESOURCE_LIMIT');
+      return power;
+    });
+    checkDegree(exponents);
+    requireThat(previous === undefined || compareExponents(previous, exponents) < 0,
+      'polynomial terms must be in strictly ascending lexicographic order');
+    previous = exponents;
+    const coefficient = readRational(term.coefficient, `${label} coefficient ${i}`);
+    requireThat(!zero(coefficient), 'sparse polynomial terms must have nonzero coefficients');
+    return { exponents, coefficient };
+  });
+}
+
+function readPolynomials(values, variables, charge, label) {
+  return boundedArray(values, MAX_POLYNOMIALS, label).map((value, i) =>
+    readPolynomial(value, variables, charge, `${label}[${i}]`));
+}
+
+function addMultiple(sum, polynomial, shift, scale, charge) {
+  for (const term of polynomial) {
+    charge();
+    const exponents = term.exponents.map((power, i) => power + shift[i]);
+    checkDegree(exponents);
+    const key = exponents.join(',');
+    const old = sum.get(key);
+    let coefficient = multiply(term.coefficient, scale);
+    if (old !== undefined) coefficient = add(old.coefficient, coefficient);
+    if (zero(coefficient)) {
+      sum.delete(key);
+    } else {
+      requireThat(old !== undefined || sum.size < MAX_TERMS,
+        'intermediate polynomial term budget exceeded', 'RESOURCE_LIMIT');
+      sum.set(key, { exponents, coefficient });
+    }
+  }
+}
+
+function isCombination(target, generators, multipliers, charge) {
+  const sum = new Map();
+  for (const [i, generator] of generators.entries()) {
+    for (const term of multipliers[i]) {
+      charge();
+      addMultiple(sum, generator, term.exponents, term.coefficient, charge);
+    }
+  }
+  return sum.size === target.length && target.every(term => {
+    charge();
+    const actual = sum.get(term.exponents.join(','));
+    return actual !== undefined && equal(actual.coefficient, term.coefficient);
+  });
+}
+
+function leadingTerm(polynomial, charge) {
+  let leading;
+  for (const term of polynomial.values()) {
+    charge();
+    if (leading === undefined || compareExponents(leading.exponents, term.exponents) < 0) leading = term;
+  }
+  return leading;
+}
+
+const difference = (upper, lower) => upper.map((power, i) => power - lower[i]);
+
+function reducesToZero(remainder, basis, charge) {
+  while (remainder.size > 0) {
+    const leading = leadingTerm(remainder, charge);
+    const divisor = basis.find(({ lead }) => {
+      charge();
+      return lead.exponents.every((power, i) => power <= leading.exponents[i]);
+    });
+    // An irreducible leading term survives all reductions of smaller terms.
+    if (divisor === undefined) return false;
+    addMultiple(remainder, divisor.polynomial, difference(leading.exponents, divisor.lead.exponents),
+      divide(negate(leading.coefficient), divisor.lead.coefficient), charge);
+  }
+  return true;
+}
+
+function criticalPair(left, right, charge) {
+  charge();
+  const lcm = left.lead.exponents.map((power, i) => Math.max(power, right.lead.exponents[i]));
+  const remainder = new Map();
+  addMultiple(remainder, left.polynomial, difference(lcm, left.lead.exponents),
+    divide(ONE, left.lead.coefficient), charge);
+  addMultiple(remainder, right.polynomial, difference(lcm, right.lead.exponents),
+    divide(negate(ONE), right.lead.coefficient), charge);
+  return remainder;
+}
+
+/** Verify target = sum_i multipliers[i] * generators[i] over Q. */
+export function verifyIdealMembership(problem, witness, work = DEFAULT_WORK) {
+  const input = record(problem, ['variables', 'generators', 'target'], 'ideal membership problem');
+  const { multipliers } = record(witness, ['multipliers'], 'ideal membership witness');
+  const variables = variableCount(input.variables);
+  const charge = workBudget(work);
+  const generators = readPolynomials(input.generators, variables, charge, 'generators');
+  const target = readPolynomial(input.target, variables, charge, 'target');
+  array(multipliers, generators.length, 'membership multipliers');
+  const coefficients = readPolynomials(multipliers, variables, charge, 'membership multipliers');
+  return isCombination(target, generators, coefficients, charge);
+}
+
+/** Verify the supplied lexicographic Gröbner basis of the ideal generated by generators. */
+export function verifyGroebnerBasis(problem, witness, work = DEFAULT_WORK) {
+  const input = record(problem, ['variables', 'generators', 'basis'], 'Gröbner basis problem');
+  const { basisCombinations } = record(witness, ['basisCombinations'], 'Gröbner basis witness');
+  const variables = variableCount(input.variables);
+  const charge = workBudget(work);
+  const generators = readPolynomials(input.generators, variables, charge, 'generators');
+  const basis = readPolynomials(input.basis, variables, charge, 'basis').map(polynomial => {
+    requireThat(polynomial.length > 0, 'a Gröbner basis polynomial must be nonzero');
+    return { polynomial, lead: polynomial.at(-1) };
+  });
+  const combinations = array(basisCombinations, basis.length, 'basis combinations').map((row, i) => {
+    array(row, generators.length, `basis combination ${i}`);
+    return readPolynomials(row, variables, charge, `basis combination ${i}`);
+  });
+
+  if (!basis.every(({ polynomial }, i) => isCombination(polynomial, generators, combinations[i], charge))) {
+    return false;
+  }
+  for (const generator of generators) {
+    const remainder = new Map(generator.map(term => {
+      charge();
+      return [term.exponents.join(','), term];
+    }));
+    if (!reducesToZero(remainder, basis, charge)) return false;
+  }
+  for (const [i, left] of basis.entries()) {
+    for (let j = i + 1; j < basis.length; j++) {
+      if (!reducesToZero(criticalPair(left, basis[j], charge), basis, charge)) return false;
+    }
+  }
+  return true;
+}
