@@ -262,6 +262,20 @@ python3 -B -I "$review" reconcile-local --repo "$repo" --candidate-commit "$cand
 
 The reconciled file records local technical agreement.
 
+## Bounded-core P24 rehearsal
+
+The [rehearsal workflow](../../.github/workflows/production-rehearsal.yml)
+runs on pull requests and on main. Each host reconstructs the committed
+proposal from the selected fragments and executes the same package, compiler
+and consumer checks as production qualification. Linux also replays the
+pinned inherited release checks. The final job reads all three raw host
+reports, checks the candidate tree, proposal digest and run attempt, and
+compares the staged package bytes across hosts.
+
+The `p24-rehearsal-summary` artifact records the package SHA-256, host report
+digests and replay counts. It carries the proposed scope status. Independent
+approval and the authenticated production run use the procedure below.
+
 ## Hosted production qualification v1
 
 Dispatch the production qualification workflow on an independently reviewed,

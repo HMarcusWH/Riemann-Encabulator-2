@@ -208,7 +208,10 @@ def report_authority(row, host, commit, tree, verifier, approved):
             and row["approval_sha256"] == approved["approval_sha256"], "stale or different host report context")
     require(row["authentication"] == "NOT_AUTHENTICATED" and row["release_state"] == "BLOCKED"
             and row["publication_authorized"] is False, "host report asserts release authority")
-    inherited = row["inherited"]
+    check_inherited(row["inherited"], host)
+
+
+def check_inherited(inherited, host):
     require((inherited["commit"], inherited["tree"], inherited["legacy_commit"], inherited["legacy_tree"])
             == (runner.INHERITED_COMMIT, runner.INHERITED_TREE, runner.check_epoch.LEGACY_COMMIT,
                 runner.check_epoch.LEGACY_TREE), "wrong inherited replay identity")
@@ -281,15 +284,20 @@ def check_report(row, host, plan, inventory, spec, recipes, approved):
     return report_package(observed, allowlist)
 
 
+def replay_inputs(candidate, selected):
+    inventory = exact_registry(candidate, selected, "api_inventory")
+    spec = exact_registry(candidate, selected, "compiler_api_contract")
+    contracts = exact_registry(candidate, selected, "module_contracts")["contracts"]
+    controls = exact_registry(candidate, selected, "counterexamples")["controls"]
+    plan = evidence.expected_plan(contracts, controls, target_pattern=TEST_PATH)
+    recipes = derived_recipe_records(candidate, selected)
+    return plan, inventory, spec, recipes
+
+
 def reconcile(repo, commit, tree, verifier, approved, receipts):
     require(set(receipts) == HOSTS, "exact Linux, macOS and Windows report inputs required")
     candidate = scope.Tree(repo, tree)
-    inventory = exact_registry(candidate, approved, "api_inventory")
-    spec = exact_registry(candidate, approved, "compiler_api_contract")
-    contracts = exact_registry(candidate, approved, "module_contracts")["contracts"]
-    controls = exact_registry(candidate, approved, "counterexamples")["controls"]
-    plan = evidence.expected_plan(contracts, controls, target_pattern=TEST_PATH)
-    recipes = derived_recipe_records(candidate, approved)
+    plan, inventory, spec, recipes = replay_inputs(candidate, approved)
     packages = set()
     for host, (path, digest) in sorted(receipts.items()):
         row = read_receipt(path, digest, repo)
