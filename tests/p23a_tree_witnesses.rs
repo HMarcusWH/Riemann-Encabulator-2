@@ -570,3 +570,117 @@ fn charge_witnesses_agree_with_direct_sums_and_scaled_inequalities() {
     }
     assert_eq!(observed, 52_500);
 }
+
+fn fixture_cost(value: &str) -> Q {
+    if let Some((numerator, denominator)) = value.split_once('/') {
+        Q::new(numerator.parse().unwrap(), denominator.parse().unwrap()).unwrap()
+    } else {
+        q(value.parse().unwrap())
+    }
+}
+
+fn fixture_witness(value: &str) -> Vec<usize> {
+    value.split(',').map(|index| index.parse().unwrap()).collect()
+}
+
+#[test]
+fn exact_p23a_fixtures() {
+    for row in include_str!("fixtures/p23a.tsv").lines() {
+        let fields: Vec<_> = row.split('|').collect();
+        let [id, family, inputs, expected] = fields.as_slice() else {
+            panic!("bad P23a row {row}");
+        };
+        let inputs: Vec<_> = inputs.split(',').collect();
+        let mut scratch = [0; 5];
+        let mut out = [usize::MAX; 5];
+        if *family == "CHARGE" {
+            let [first, second, third, threshold, exponent] = inputs.as_slice() else {
+                panic!("bad charge inputs {id}");
+            };
+            let nodes = [
+                ChargeNode::Fork { left: 1, right: 2 },
+                ChargeNode::Fork { left: 3, right: 4 },
+                ChargeNode::Leaf(third.parse().unwrap()),
+                ChargeNode::Leaf(first.parse().unwrap()),
+                ChargeNode::Leaf(second.parse().unwrap()),
+            ];
+            let threshold = threshold.parse().unwrap();
+            let exponent = exponent.parse().unwrap();
+            let mut totals = [0; 5];
+            let result = charge_branch_into(
+                &nodes,
+                threshold,
+                exponent,
+                &mut scratch,
+                &mut totals,
+                &mut out,
+            );
+            match *expected {
+                "overflow" => assert_eq!(result, Err(ChargeError::TotalOverflow), "{id}"),
+                "initial-premise" => assert_eq!(result, Err(ChargeError::InitialPremise), "{id}"),
+                value => {
+                    let witness = &out[..result.unwrap()];
+                    assert_eq!(witness, fixture_witness(value).as_slice(), "{id}");
+                    assert!(
+                        check_charge_branch(
+                            &nodes,
+                            threshold,
+                            exponent,
+                            witness,
+                            &mut scratch,
+                            &mut totals,
+                        )
+                        .unwrap(),
+                        "{id}"
+                    );
+                }
+            }
+        } else {
+            let [root, left, right, first, second, delay, limit] = inputs.as_slice() else {
+                panic!("bad observation inputs {id}");
+            };
+            let nodes = [
+                Node::Fork {
+                    cost: fixture_cost(root),
+                    left: 1,
+                    right: 2,
+                },
+                Node::Fork {
+                    cost: fixture_cost(left),
+                    left: 3,
+                    right: 4,
+                },
+                Node::Leaf(fixture_cost(right)),
+                Node::Leaf(fixture_cost(first)),
+                Node::Leaf(fixture_cost(second)),
+            ];
+            let delay = delay.parse().unwrap();
+            let limit = fixture_cost(limit);
+            type Check = fn(&[Node], Q, usize, &[usize], &mut [usize]) -> Result<bool, Error>;
+            let (count, check): (_, Check) = match *family {
+                "COVER" => (
+                    stopping_cover_into(&nodes, limit, delay, &mut scratch, &mut out).unwrap(),
+                    check_stopping_cover,
+                ),
+                "PATH" => {
+                    let mut values = [q(0); 5];
+                    (
+                        high_path_into(&nodes, limit, delay, &mut scratch, &mut values, &mut out)
+                            .unwrap(),
+                        check_high_path,
+                    )
+                }
+                _ => panic!("unknown P23a fixture family {family}"),
+            };
+            if *expected == "absent" {
+                assert_eq!(count, None, "{id}");
+                assert_eq!(out, [usize::MAX; 5], "{id}");
+            } else {
+                let witness = &out[..count.unwrap()];
+                assert_eq!(witness, fixture_witness(expected).as_slice(), "{id}");
+                assert!(check(&nodes, limit, delay, witness, &mut scratch).unwrap(), "{id}");
+            }
+        }
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+}

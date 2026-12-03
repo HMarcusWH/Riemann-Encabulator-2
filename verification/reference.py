@@ -219,3 +219,7 @@ run_x20_s05_reference(root)
 from x15_reference import run as run_x15_reference
 
 run_x15_reference(root)
+
+from p23a_reference import run as run_p23a_reference
+
+run_p23a_reference(root)
