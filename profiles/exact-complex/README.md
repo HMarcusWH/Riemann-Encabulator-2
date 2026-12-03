@@ -17,6 +17,8 @@ cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline -
 | Construct and verify the Gram of complex columns | `matrix::ComplexMatrix::gram_into`, `check_gram` |
 | Transform symmetric or Hermitian forms | `matrix::SymmetricMatrix::pullback_into`, `HermitianMatrix::pullback_into` |
 | Work in conjugate-pair coordinates | `matrix::conjugate_pair_map_into`, `check_conjugate_pair_coordinates` |
+| Verify a metric fit, energy perturbation, signed Gram witness, or ground level | `certificates` |
+| Check complex samples of a finite signed Stieltjes transform | `signed_pick` |
 | Verify inertia of a Hermitian form | `inertia::check_hermitian_inertia` |
 | Check cyclicity or the complete generated span | `linear::is_cyclic_with_workspace`, `check_krylov_span` |
 | Evaluate confluent Laplace Grams and determinants | `laplace::LaplaceNodes` |
@@ -63,6 +65,20 @@ Pole jets use the convention `sum w/(z-p)^m`. Grouping precedes evaluation
 so that a canceled term can be evaluated at its former pole. The isolation
 constructors are shared with the finite core and take the complete supplied
 finite list of distinct rational-coordinate points.
+
+The metric least-squares check requires positive definiteness verified from
+the metric's own realification and congruence. It then verifies the weighted
+normal residual and its exact energy. The spectral inventory checker
+requires a full orthogonal complex eigenbasis of the actual Hermitian form.
+It accepts real rational eigenvalues and verifies the complete basis and
+its multiplicities from the original entries.
+
+The signed Pick constructor forms `C* diag(weights) C` for the supplied
+real pole table and complex samples. Its checker independently uses the
+signed divided-difference identity, including the derivative when a sample
+equals the conjugate of another sample. The inertia checker reconciles the
+verified positive and negative counts against the actual signed residue
+inventory.
 
 ## Resource limits
 

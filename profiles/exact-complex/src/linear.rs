@@ -293,7 +293,7 @@ pub struct KrylovCertificate<'a> {
 /// Verify all power recurrences, the final closing relation, and the rank
 /// of the realification of the actual basis. An empty basis requires a zero
 /// starting vector. Scratch needs two complex vectors of the operator order,
-/// the realified basis, and a rational minor area of `(2*basis.cols())�`.
+/// the realified basis, and a rational minor area of `(2*basis.cols())^2`.
 pub fn check_krylov_span(
     operator: ComplexMatrix<'_>,
     seed: &[G],

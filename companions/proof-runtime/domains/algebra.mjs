@@ -1,6 +1,6 @@
 import {
-  ONE, ZERO, add, divide, half, multiply, negate, positive, readRational,
-  requireThat, subtract, writeRational, zero,
+  ONE, ZERO, add, array, divide, half, multiply, negate, positive, readRational,
+  requireThat, subtract, writeRational, writeWireRational, zero,
 } from '../exact.mjs';
 
 const MAX_DEGREE = 24;
@@ -17,6 +17,7 @@ function trim(coefficients) {
 function readPolynomial(values) {
   requireThat(Array.isArray(values), 'polynomial coefficients must be an array');
   requireThat(values.length <= MAX_DEGREE + 1, 'polynomial degree budget exceeded', 'RESOURCE_LIMIT');
+  array(values, values.length, 'polynomial coefficients');
   return trim(values.map((value, i) => readRational(value, `coefficient ${i}`)));
 }
 
@@ -108,10 +109,8 @@ function maxSteps(steps) {
 
 function wireRoot(polynomial, lower, upper) {
   const result = {
-    coefficients: polynomial.map(writeRational), lower: writeRational(lower), upper: writeRational(upper),
+    coefficients: polynomial.map(writeRational), lower: writeWireRational(lower), upper: writeWireRational(upper),
   };
-  readRational(result.lower, 'lower endpoint');
-  readRational(result.upper, 'upper endpoint');
   return result;
 }
 
@@ -188,8 +187,7 @@ export function compareRealRoots(leftRoot, rightRoot, splits = 256) {
   }
 }
 
-/** Cancel algebraically while retaining the original denominator's exclusions. */
-export function simplifyRationalFunction(numerator, denominator) {
+function simplifiedFraction(numerator, denominator) {
   const top = readPolynomial(numerator);
   const bottom = readPolynomial(denominator);
   requireThat(bottom.length > 0, 'zero rational function denominator');
@@ -197,23 +195,32 @@ export function simplifyRationalFunction(numerator, denominator) {
   const simplifiedBottom = dividePolynomial(bottom, common).quotient;
   const scale = simplifiedBottom.at(-1);
   return {
-    numerator: dividePolynomial(top, common).quotient.map(value => writeRational(divide(value, scale))),
-    denominator: monic(simplifiedBottom).map(writeRational),
-    nonzero: monic(bottom).map(writeRational),
+    numerator: dividePolynomial(top, common).quotient.map(value => divide(value, scale)),
+    denominator: monic(simplifiedBottom),
+    nonzero: monic(bottom),
   };
+}
+
+/** Cancel algebraically while retaining the original denominator's exclusions. */
+export function simplifyRationalFunction(numerator, denominator) {
+  const result = simplifiedFraction(numerator, denominator);
+  return Object.fromEntries(Object.entries(result).map(([field, entries]) => [field,
+    entries.map(value => writeWireRational(value, field))]));
 }
 
 /** Compare two univariate rational expressions on their common domain. */
 export function equalOnCommonDomain(leftNumerator, leftDenominator, rightNumerator, rightDenominator) {
-  const l = simplifyRationalFunction(leftNumerator, leftDenominator);
-  const r = simplifyRationalFunction(rightNumerator, rightDenominator);
-  return JSON.stringify([l.numerator, l.denominator]) === JSON.stringify([r.numerator, r.denominator]);
+  const l = simplifiedFraction(leftNumerator, leftDenominator);
+  const r = simplifiedFraction(rightNumerator, rightDenominator);
+  return JSON.stringify([l.numerator.map(writeRational), l.denominator.map(writeRational)])
+    === JSON.stringify([r.numerator.map(writeRational), r.denominator.map(writeRational)]);
 }
 
 /** Verify an exact factor product. Each supplied factor keeps its given multiplicity. */
 export function verifyPolynomialFactorization(coefficients, factors) {
   const polynomial = readPolynomial(coefficients);
   requireThat(Array.isArray(factors) && factors.length <= MAX_DEGREE + 1, 'invalid factor list');
+  array(factors, factors.length, 'factors');
   const product = factors.reduce((result, factor) => multiplyPolynomials(result, readPolynomial(factor)), [ONE]);
   return JSON.stringify(polynomial.map(writeRational)) === JSON.stringify(product.map(writeRational));
 }

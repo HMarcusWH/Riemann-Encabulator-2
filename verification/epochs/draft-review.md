@@ -6,7 +6,30 @@ exact predecessor scope, and the compiler and test evidence collected from
 a detached checkout. The header carries authority `OBSERVED_REVIEW_INPUT`,
 status `PROPOSED`, and `release_authorized: false`.
 
-Run the collector with the pinned Rust toolchains and a new output
+The [Production scope draft workflow](../../.github/workflows/production-scope-draft.yml)
+collects this evidence on Linux for pushes to `main` and the staging branch.
+You can also dispatch it with a full candidate SHA and predecessor SHA.
+Otherwise it uses the workflow's commit and the imported 2.0 baseline.
+Each workflow run checks the exact candidate and predecessor Git identities
+before invoking the collector.
+
+Download the `production-scope-draft` archive for the candidate commit and
+run attempt shown in the workflow summary. Compare its SHA-256 with that
+summary and verify the extracted files before editing the worklist.
+
+```sh
+cd /path/to/extracted/draft
+sha256sum --check SHA256SUMS
+python3 -B -I /path/to/encabulator/verification/prepare_production_draft.py check .
+```
+
+The hosted job allows 30 minutes and accepts up to 32 MiB per file and
+64 MiB of draft inputs in total. Archives are kept for seven days.
+The collector only records observations and produces editable review inputs.
+Production scope approval and release authorization follow the separate
+[qualification procedure](README.md#additive-production-epochs).
+
+Run the collector locally with the pinned Rust toolchains and a new output
 directory. It executes the candidate library and its reference runner
 from the detached checkout.
 

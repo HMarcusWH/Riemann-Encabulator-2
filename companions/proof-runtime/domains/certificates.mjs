@@ -1,7 +1,7 @@
 import { multiplyPolynomials, readPolynomial, trim } from './algebra.mjs';
 
 import {
-  ZERO, add, dimension, dot, equal, matrixVector, multiply, negate, positive, readMatrix, readRational, readVector,
+  ZERO, add, array, dimension, dot, equal, matrixVector, multiply, negate, positive, readMatrix, readRational, readVector,
   requireThat, sameVector, subtract, zero,
 } from '../exact.mjs';
 
@@ -65,6 +65,7 @@ export function verifyMaximumFlow(network, certificate) {
   requireThat(Array.isArray(certificate.flows) && certificate.flows.length === edges.length, 'flow dimension mismatch');
   requireThat(Array.isArray(certificate.cut) && certificate.cut.length === vertices
     && certificate.cut.every(value => typeof value === 'boolean'), 'invalid source-side cut');
+  array(certificate.cut, vertices, 'source-side cut');
   const cut = certificate.cut;
   if (!cut[source] || cut[sink]) return false;
   const balance = Array(vertices).fill(ZERO);

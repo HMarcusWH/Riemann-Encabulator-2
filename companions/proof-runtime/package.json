@@ -18,7 +18,9 @@
     "domains/",
     "exact.mjs",
     "examples/",
+    "ldl-verifier.mjs",
     "planner.mjs",
+    "spectral-core.mjs",
     "test/",
     "verify.mjs"
   ],

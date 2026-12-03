@@ -73,3 +73,11 @@ test('constrained polynomial bounds use exact nonnegative multiplier identities'
   assert(verifyPolynomialBound(f, interval, { kind: 'lower', value: '0', multipliers: [[]], remainder: [['0', '1']] }));
   assert(!verifyPolynomialBound(f, interval, { kind: 'upper', value: '1/2', multipliers: [[['1']]], remainder: [] }));
 });
+
+test('reject missing rational entries and non-replayable symbolic output', () => {
+  assert.throws(() => verifyPolynomialFactorization(['1'], Array(1)), /position 0/);
+  assert.throws(() => isolateRealRoots(Array(2)), /position 0/);
+  const large = '9'.repeat(256);
+  assert.throws(() => simplifyRationalFunction([large], [`1/${large}`]), { code: 'RESOURCE_LIMIT' });
+  assert(equalOnCommonDomain([large], [`1/${large}`], [large], [`1/${large}`]));
+});

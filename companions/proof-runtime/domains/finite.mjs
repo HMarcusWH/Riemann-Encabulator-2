@@ -1,6 +1,6 @@
 import {
-  ONE, ZERO, add, dimension, divide, dot, equal, matrixVector, multiply, negate, positive, readMatrix,
-  readRational, readVector, requireThat, sameVector, subtract, writeRational, writeVector, zero,
+  ONE, ZERO, add, array, dimension, divide, dot, equal, matrixVector, multiply, negate, positive, readMatrix,
+  readRational, readVector, requireThat, sameVector, subtract, writeWireRational, zero,
 } from '../exact.mjs';
 
 const nonnegative = value => !positive(negate(value));
@@ -17,7 +17,7 @@ function distribution(probabilities, size) {
 /** Exact expectation for a finite distribution. */
 export function expectation(probabilities, outcomes) {
   const n = dimension(outcomes, 'outcomes', 1);
-  return writeRational(dot(distribution(probabilities, n), readVector(outcomes, n, 'outcomes')));
+  return writeWireRational(dot(distribution(probabilities, n), readVector(outcomes, n, 'outcomes')));
 }
 
 /** Exact distribution after one transition with a row-stochastic matrix. */
@@ -25,7 +25,7 @@ export function markovStep(probabilities, transition) {
   const n = dimension(transition, 'transition rows', 1);
   const p = distribution(probabilities, n);
   const matrix = transition.map(row => distribution(row, n));
-  return writeVector(Array.from({ length: n }, (_, j) => dot(p, matrix.map(row => row[j]))));
+  return Array.from({ length: n }, (_, j) => writeWireRational(dot(p, matrix.map(row => row[j]))));
 }
 
 function point(value) {
@@ -138,6 +138,7 @@ export function verifyAffineContraction(matrix, offset, fixedPoint, rate) {
 
 function shape(value) {
   requireThat(Array.isArray(value) && value.length <= 6, 'invalid tensor rank');
+  array(value, value.length, 'tensor shape');
   requireThat(value.every(n => Number.isSafeInteger(n) && n >= 1 && n <= 24), 'invalid tensor shape');
   return value;
 }
@@ -193,7 +194,7 @@ export function contractTensors(left, right, axes) {
       axes.forEach(([i, j], t) => { ca[i] = by[t]; cb[j] = by[t]; });
       value = add(value, multiply(l[indexOf(ca, a)], r[indexOf(cb, b)]));
     }
-    return writeRational(value);
+    return writeWireRational(value);
   });
   return { shape: dimensions, entries };
 }
@@ -205,11 +206,15 @@ export function verifyBipartiteMatching(graph, witness) {
   const edge = value => Array.isArray(value) && value.length === 2
     && value.every((i, side) => Number.isSafeInteger(i) && i >= 0 && i < (side === 0 ? left : right));
   requireThat(Array.isArray(edges) && edges.length <= 2048 && edges.every(edge), 'invalid edge list');
+  array(edges, edges.length, 'edges');
   const pairs = new Set(edges.map(e => e.join(',')));
   const { matching, leftCover, rightCover } = witness;
   requireThat(Array.isArray(matching) && matching.length <= Math.min(left, right) && matching.every(edge), 'invalid matching');
   requireThat(Array.isArray(leftCover) && leftCover.length === left && leftCover.every(x => typeof x === 'boolean')
     && Array.isArray(rightCover) && rightCover.length === right && rightCover.every(x => typeof x === 'boolean'), 'invalid cover');
+  array(matching, matching.length, 'matching');
+  array(leftCover, left, 'left cover');
+  array(rightCover, right, 'right cover');
   return new Set(matching.map(e => e[0])).size === matching.length
     && new Set(matching.map(e => e[1])).size === matching.length
     && matching.every(e => pairs.has(e.join(',')))

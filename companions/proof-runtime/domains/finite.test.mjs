@@ -51,3 +51,12 @@ test('matching certificate requires disjoint edges and complete cover', () => {
   assert(!verifyBipartiteMatching(g, { ...witness, matching: [[0, 0], [1, 0]] }));
   assert(!verifyBipartiteMatching(g, { ...witness, leftCover: [true, false, false] }));
 });
+
+test('a missing matching edge cannot certify an impossible matching', () => {
+  const graph = { left: 1, right: 1, edges: [] };
+  const witness = { matching: Array(1), leftCover: [true], rightCover: [false] };
+  assert.throws(() => verifyBipartiteMatching(graph, witness), /position 0/);
+  const large = '9'.repeat(256);
+  assert.throws(() => contractTensors({ shape: [], entries: [large] }, { shape: [], entries: [large] }, []),
+    { code: 'RESOURCE_LIMIT' });
+});

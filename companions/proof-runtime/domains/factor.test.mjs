@@ -37,3 +37,19 @@ test('solve finite triangular rational fibers, deduplicating repeated roots', ()
   }), []);
   assert.throws(() => solveTriangularRational({ ...system, equations: [system.equations[1], []] }), /later variable/);
 });
+
+test('reject sparse JS arrays and missing polynomial terms in public calls', () => {
+  const valid = { variables: 1, equations: [[{ coefficient: '1', exponents: [1] }]] };
+  assert.throws(() => factorPolynomial(Array(1)), { code: 'INVALID_PROOF' });
+  assert.throws(() => solveTriangularRational({ ...valid, equations: Array(1) }), { code: 'INVALID_PROOF' });
+  assert.throws(() => solveTriangularRational({ ...valid, equations: [Array(1)] }), { code: 'INVALID_PROOF' });
+  assert.throws(() => solveTriangularRational({
+    ...valid, equations: [[{ coefficient: '1', exponents: Array(1) }]],
+  }), { code: 'INVALID_PROOF' });
+  assert.throws(() => verifyTriangularRationalPoint(valid, Array(1)), { code: 'INVALID_PROOF' });
+});
+
+test('factor output stays within the rational replay limit', () => {
+  const n = '9'.repeat(256);
+  assert.throws(() => factorPolynomial([n, '1/' + n]), { code: 'RESOURCE_LIMIT' });
+});

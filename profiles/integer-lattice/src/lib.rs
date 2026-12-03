@@ -7,8 +7,8 @@ mod construct;
 mod modular;
 
 pub use construct::{
-    construct_hermite, construct_smith, verify_hermite, HermiteCertificate, LatticeConstructionError,
-    SmithOutput, TransformOutput,
+    construct_hermite, construct_smith, verify_hermite, HermiteCertificate,
+    LatticeConstructionError, SmithOutput, TransformOutput,
 };
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
 

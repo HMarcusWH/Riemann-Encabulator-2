@@ -178,7 +178,7 @@ fn s12_prime_power_normalization_agrees_with_stripped_integer_oracle() {
 
 #[test]
 fn s12_monic_product_degree_over_a_ring_with_zero_divisors() {
-    // In Z/8, x� and (x-1)� are comaximal. A nonunit leading
+    // In Z/8, x^2 and (x-1)^2 are comaximal. A nonunit leading
     // coefficient in the quotient does not invalidate monic degree additivity.
     let polynomial = [0, 0, 2, 4, 2, 0];
     let mut scratch = [99; 8];

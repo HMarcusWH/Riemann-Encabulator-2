@@ -4,11 +4,13 @@
 //! Exact Gaussian rational matrices, witnesses and finite forms using the
 //! bounded rational core. Variable-size storage is supplied by the caller.
 
+pub mod certificates;
 pub mod inertia;
 pub mod laplace;
 pub mod linear;
 pub mod matrix;
 pub mod poles;
+pub mod signed_pick;
 
 pub use riemann_encabulator::wide::{Rational128, Rational128Matrix, WideError};
 

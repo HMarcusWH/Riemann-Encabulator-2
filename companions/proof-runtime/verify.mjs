@@ -1,9 +1,11 @@
 import {
-  ONE, ZERO, ProofError, add, array, dimension, divide, dot, equal, explicitGram, half,
+  ZERO, ProofError, add, array, dimension, divide, dot, equal, explicitGram, half,
   matrixVector, multiply, negate, positive, problem, quadratic, readMatrix, readRational, readSymmetricMatrix, readVector,
   record, requireThat, restriction, sameMatrix, sameVector, signedGram, subtract, vectorAdd,
   writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
+import { verifyLdl } from './ldl-verifier.mjs';
+import { spectralCoreRules } from './spectral-core.mjs';
 
 export { ProofError };
 export const FORMAT = 'riemann-encabulator/proof-v1';
@@ -67,29 +69,6 @@ function nonsingularMinor(matrix, rows, columns) {
   return true;
 }
 
-function verifyFactor(matrix, L, D) {
-  for (let i = 0; i < D.length; i++) {
-    requireThat(positive(D[i]), 'restricted factor has a nonpositive pivot');
-    requireThat(equal(L[i][i], ONE), 'restricted factor must have a unit diagonal');
-    for (let j = i + 1; j < D.length; j++) {
-      requireThat(zero(L[i][j]), 'restricted factor must be lower triangular');
-    }
-    for (let j = 0; j <= i; j++) {
-      let sum = ZERO;
-      for (let k = 0; k <= j; k++) sum = add(sum, multiply(D[k], multiply(L[i][k], L[j][k])));
-      requireThat(equal(sum, matrix[i][j]), 'restricted factor does not reconstruct the Hessian');
-    }
-  }
-}
-
-function verifyLdl(matrix, witness) {
-  const { lower, diagonal } = record(witness, ['lower', 'diagonal'], 'LDL factor');
-  const size = matrix.length;
-  const L = readMatrix(lower, size, size, 'lower factor');
-  const D = readVector(diagonal, size, 'diagonal factor');
-  verifyFactor(matrix, L, D);
-}
-
 function verifyShiftedFactor(matrix, witness) {
   const { shift, factor } = record(witness, ['shift', 'factor'], 'shifted factor');
   const size = matrix.length;
@@ -110,6 +89,7 @@ function verifyShiftedFactor(matrix, witness) {
 }
 
 const rules = new Map([
+  ...spectralCoreRules,
   ['quadraticProblem', { inputs: [], check: (_, value) => ({ data: problem(value) }) }],
   ['rationalVector', { inputs: [], check: (_, value) => ({ vector: readVector(value, dimension(value, 'vector', 1), 'vector') }) }],
   ['rationalScalar', { inputs: [], check: (_, value) => ({ scalar: readRational(value, 'scalar') }) }],

@@ -30,7 +30,7 @@ async function main(args) {
     const { planProof } = await import('./planner.mjs');
     process.stdout.write(encodeProof(planProof(first, JSON.parse(readText(second)))));
   } else {
-    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite> <input.json>');
+    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift> <input.json>');
   }
 }
 

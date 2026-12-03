@@ -70,11 +70,27 @@ cannot deliver the same operation.
 
 | Card | Selection and review |
 |---|---|
-| S10 | Validated analytic adapter kernels require the C22b numerical profile and the accepted S03, S07 and X04 contracts. |
-| S11 | Optional integer-lattice and modular normal forms require an accepted arithmetic and capacity profile. |
-| S12 | Optional multivariate and residue-ring operations build on verified S11 units and valuation. |
+| S10 | The validated profile implements checked range integration and factorial kernel mass, tail and finite window enclosures. Source-specific analytic bounds and S03/S07/X04 contract admission remain separate. |
+| S11 | The [integer-lattice companion](../profiles/integer-lattice/README.md) implements constructive Smith and row Hermite forms, integral solution and kernel witnesses, modular lifts and obstruction checks. Compact transform logs and independent profile admission remain open. |
+| S12 | The [multivariate companion](../profiles/multivariate/README.md) implements sparse exact polynomial arithmetic, substitution and independent grid checks, normalized pairings and checked prime-power residue-ring operations. Independent profile admission remains open. |
 | S13 | The opt-in finite-combinatorics companion implements the interlacing determinant, checked sphere counts, independent table verification and lexicographic enumeration. Separate profile admission is pending. |
-| G22 | The opt-in exact-complex companion implements bounded Gaussian rationals and Hermitian realification. The validated-real companion implements exact rational box solves with uniform weighted error bounds. Complex S07c/S08c, the broader validated-analysis scope and C22c authenticated native adapters remain open. |
+| G22 | The [exact-complex companion](../profiles/exact-complex/README.md) adds complex solves, Gram geometry, bilinear and Hermitian transformations, pole jets, Krylov and selected spectral certificates. The [validated-real companion](../profiles/validated-real/README.md) adds rational interval solves, directed elementary enclosures, complex rectangles and uniform positive-definiteness. Native analytic source-specific adapters and independent profile admission remain open. |
+| D1-ALLOC | The [arbitrary-precision companion](../profiles/arbitrary-precision/README.md) provides allocation-backed signed integer and rational operations with a caller-selected bit budget. It is an opt-in heavy profile. |
+
+## Portable proof runtime
+
+The optional [proof runtime](../companions/proof-runtime/README.md) runs on
+Node.js 22 or later. It exports portable certificates for exact rational quadratic
+optimality, Gram negativity, positive definiteness and the P22c whole-complement
+spectral lower bound. The verifier replays the steps against a separately supplied
+target and can be run without the planner.
+
+The [finite domain modules](../companions/proof-runtime/domains/README.md)
+supply exact algebraic roots, bounded polynomial factorization, triangular
+rational systems, rational LP and polynomial bound witnesses, and finite
+geometry, topology, probability, graph, tensor and dynamics operations.
+These packages have separate hosted preview jobs. They are outside the default
+Cargo archive and require their own admission if included in a release.
 
 ## Evidence required for admission
 

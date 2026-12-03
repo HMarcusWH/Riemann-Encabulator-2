@@ -1,6 +1,6 @@
 import {
-  MAX_DIMENSION, ONE, ZERO, add, divide, multiply, negate, readRational, record, requireThat,
-  subtract, writeRational, zero,
+  MAX_DIMENSION, ONE, ZERO, add, array, divide, multiply, negate, readRational, record,
+  requireThat, subtract, writeRational, writeWireRational, zero,
 } from '../exact.mjs';
 import { dividePolynomial, evaluate, monic, multiplyPolynomials, readPolynomial, trim } from './algebra.mjs';
 
@@ -31,7 +31,7 @@ function gcd(a, b) {
   return a;
 }
 
-function primitiveLimit(polynomial) {
+function primitiveInteger(polynomial) {
   const denominator = polynomial.reduce((lcm, [, value]) => bounded(lcm / gcd(lcm, value) * value), 1n);
   const coefficients = polynomial.map(([a, b]) => bounded(denominator / b * a));
   const content = coefficients.reduce(gcd, 0n);
@@ -123,7 +123,7 @@ function factorsOverQ(poly, charge) {
     const polynomial = stack.pop();
     if (polynomial.length <= 1) continue;
     charge(polynomial.length);
-    const primitive = primitiveLimit(polynomial);
+    const primitive = primitiveInteger(polynomial);
     const factor = primitive.length === 2 ? null : properFactor(primitive, charge);
     if (factor === null) {
       factors.push(monic(polynomial));
@@ -136,12 +136,6 @@ function factorsOverQ(poly, charge) {
   return factors;
 }
 
-function writeChecked(value) {
-  const wire = writeRational(value);
-  readRational(wire, 'exact output coefficient');
-  return wire;
-}
-
 function wireCompare(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -151,23 +145,22 @@ export function factorPolynomial(coefficients, maxWork = 500_000) {
   const polynomial = readPolynomial(coefficients);
   requireThat(polynomial.length > 0, 'zero polynomial has no factorization into irreducibles');
   const factors = factorsOverQ(polynomial, budget(maxWork))
-    .map(factor => factor.map(writeChecked))
+    .map(factor => factor.map(value => writeWireRational(value, 'factor coefficient')))
     .sort((left, right) => left.length - right.length || wireCompare(left.join(','), right.join(',')));
-  return { unit: writeChecked(polynomial.at(-1)), factors };
+  return { unit: writeWireRational(polynomial.at(-1), 'factorization unit'), factors };
 }
 
 function readSystem(system, charge) {
   const { variables, equations } = record(system, ['variables', 'equations'], 'triangular system');
   requireThat(Number.isSafeInteger(variables) && variables > 0 && variables <= MAX_DIMENSION,
     'invalid triangular system dimension');
-  requireThat(Array.isArray(equations) && equations.length === variables, 'triangular system must have one equation per variable');
-  return equations.map((terms, row) => {
+  return array(equations, variables, 'triangular equations').map((terms, row) => {
     requireThat(Array.isArray(terms) && terms.length <= MAX_TERMS, 'triangular term limit exceeded', 'RESOURCE_LIMIT');
     const seen = new Set();
-    return terms.map(term => {
+    return Array.from(terms, term => {
       charge(variables + 1);
       const { exponents, coefficient } = record(term, ['exponents', 'coefficient'], 'triangular term');
-      requireThat(Array.isArray(exponents) && exponents.length === variables && exponents.every(
+      requireThat(array(exponents, variables, 'triangular exponents').every(
         (power, i) => Number.isSafeInteger(power) && power >= 0 && power <= 24 && (i <= row || power === 0)),
       'invalid exponent or dependence on a later variable');
       const key = exponents.join(',');
@@ -209,10 +202,19 @@ function fiber(terms, prefix, charge) {
 export function verifyTriangularRationalPoint(system, point, maxWork = 500_000) {
   const charge = budget(maxWork);
   const equations = readSystem(system, charge);
-  requireThat(Array.isArray(point) && point.length === equations.length, 'point dimension does not match the system');
-  const coordinates = point.map(value => readRational(value, 'solution coordinate'));
-  return equations.every((terms, index) =>
-    zero(evaluate(fiber(terms, coordinates.slice(0, index), charge), coordinates[index])));
+  const coordinates = array(point, equations.length, 'solution point')
+    .map(value => readRational(value, 'solution coordinate'));
+  // Evaluate the submitted point directly in each original sparse equation.
+  return equations.every(terms => {
+    let result = ZERO;
+    for (const { exponents, value } of terms) {
+      charge(coordinates.length + 1);
+      const term = coordinates.reduce(
+        (product, coordinate, i) => multiply(product, scalarPower(coordinate, exponents[i], charge)), value);
+      result = add(result, term);
+    }
+    return zero(result);
+  });
 }
 
 /** Enumerate all rational solutions of a triangular system with finite nonzero fibers. */
@@ -230,7 +232,7 @@ export function solveTriangularRational(system, maxWork = 500_000) {
       for (const factor of factorsOverQ(polynomial, charge)) {
         if (factor.length === 2) {
           const root = negate(factor[0]);
-          roots.set(writeChecked(root), root);
+          roots.set(writeWireRational(root, 'rational root'), root);
         }
       }
       for (const [wire, root] of [...roots].sort(([left], [right]) => wireCompare(left, right))) {
@@ -240,5 +242,5 @@ export function solveTriangularRational(system, maxWork = 500_000) {
     }
     prefixes = next;
   }
-  return prefixes.map(point => point.map(writeChecked));
+  return prefixes.map(point => point.map(writeRational));
 }

@@ -129,12 +129,12 @@ test('verification rejects forward edges and unrelated steps', () => {
 
 test('CLI replays a portable proof in a process with no planner files', t => {
   const dir = mkdtempSync(join(tmpdir(), 'encabulator-verifier-'));
-  const files = ['exact.mjs', 'verify.mjs', 'cli.mjs', 'proof.json', 'expected.json'];
+  const files = ['exact.mjs', 'verify.mjs', 'cli.mjs', 'spectral-core.mjs', 'ldl-verifier.mjs', 'proof.json', 'expected.json'];
   t.after(() => {
     for (const name of files) unlinkSync(join(dir, name));
     rmdirSync(dir);
   });
-  for (const name of files.slice(0, 3)) copyFileSync(new URL(`../${name}`, import.meta.url), join(dir, name));
+  for (const name of files.slice(0, 5)) copyFileSync(new URL(`../${name}`, import.meta.url), join(dir, name));
   const proof = planGram(signed);
   writeFileSync(join(dir, 'proof.json'), encodeProof(proof));
   writeFileSync(join(dir, 'expected.json'), JSON.stringify(proof.statement));

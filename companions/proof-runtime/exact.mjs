@@ -70,6 +70,12 @@ export function writeRational([num, den]) {
   return den === 1n ? `${num}` : `${num}/${den}`;
 }
 
+export function writeWireRational(value, label = 'rational output') {
+  const encoded = writeRational(value);
+  readRational(encoded, label);
+  return encoded;
+}
+
 export const zero = value => value[0] === 0n;
 export const positive = value => value[0] > 0n;
 export const equal = (left, right) => left[0] === right[0] && left[1] === right[1];
@@ -83,6 +89,7 @@ export const half = value => divide(value, [2n, 1n]);
 export function dimension(value, label, min = 0) {
   requireThat(Array.isArray(value) && value.length >= min, `${label} has an invalid dimension`);
   requireThat(value.length <= MAX_DIMENSION, `${label} exceeds the dimension budget`, 'RESOURCE_LIMIT');
+  array(value, value.length, label);
   return value.length;
 }
 

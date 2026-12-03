@@ -1,0 +1,102 @@
+name: Production scope draft
+on:
+  push:
+    branches: [main, codex/2.0-qualification-and-math]
+  workflow_dispatch:
+    inputs:
+      candidate_commit:
+        description: Exact candidate commit (defaults to the workflow commit)
+        type: string
+        required: false
+      predecessor_commit:
+        description: Exact scope predecessor (defaults to the imported 2.0 baseline)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: scope-draft-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+jobs:
+  collect:
+    name: Collect provisional scope review inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CANDIDATE_COMMIT: ${{ inputs.candidate_commit || github.sha }}
+      PREDECESSOR_COMMIT: ${{ inputs.predecessor_commit || 'f9c3d7afac9c94215509c7768f016b300a28c037' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate exact candidate and predecessor
+        shell: bash
+        run: |
+          for sha in "$CANDIDATE_COMMIT" "$PREDECESSOR_COMMIT"; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+            test "$(git rev-parse --verify "$sha^{commit}")" = "$sha"
+          done
+          test "$CANDIDATE_COMMIT" != "$PREDECESSOR_COMMIT"
+          git merge-base --is-ancestor "$PREDECESSOR_COMMIT" "$CANDIDATE_COMMIT"
+          printf 'OUTPUT_DIR=%s\n' "$RUNNER_TEMP/encabulator-production-scope" >> "$GITHUB_ENV"
+      - name: Install pinned Rust toolchains and check Python
+        shell: bash
+        run: |
+          python3 -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup toolchain install nightly-2025-03-20 --profile minimal
+      - name: Observe the candidate and check the draft worklist
+        shell: bash
+        run: |
+          python3 -B -I verification/prepare_production_draft.py collect \
+            --base-commit "$PREDECESSOR_COMMIT" --candidate-commit "$CANDIDATE_COMMIT" --out "$OUTPUT_DIR"
+          python3 -B -I verification/prepare_production_draft.py check "$OUTPUT_DIR"
+      - name: Bind and bound the exact provisional artifacts
+        shell: bash
+        working-directory: ${{ env.OUTPUT_DIR }}
+        run: |
+          members=(
+            observation.json
+            review-worklist.json
+            rustdoc.json
+            rust-debug.log
+            rust-release.log
+            reference-normal.json
+            reference-optimized.json
+          )
+          actual=$(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
+          expected=$(printf '%s\n' "${members[@]}" | LC_ALL=C sort)
+          test "$actual" = "$expected"
+          total=0
+          for member in "${members[@]}"; do
+            test -f "$member"
+            test ! -L "$member"
+            bytes=$(stat --format=%s -- "$member")
+            ((bytes > 0 && bytes <= 32 * 1024 * 1024))
+            total=$((total + bytes))
+          done
+          ((total <= 64 * 1024 * 1024))
+          sha256sum -- "${members[@]}" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - name: Upload the checked draft
+        id: draft
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-scope-draft-${{ env.CANDIDATE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUTPUT_DIR }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record the draft archive digest
+        shell: bash
+        env:
+          ARCHIVE_DIGEST: ${{ steps.draft.outputs.artifact-digest }}
+        run: |
+          [[ "$ARCHIVE_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          {
+            printf '### Provisional scope review inputs\n\n'
+            printf 'Candidate `%s`\n\n' "$CANDIDATE_COMMIT"
+            printf 'Predecessor `%s`\n\n' "$PREDECESSOR_COMMIT"
+            printf 'Archive SHA-256 `%s`\n\n' "$ARCHIVE_DIGEST"
+            printf 'Status `PROPOSED`. Review inputs carry no release authorization.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
