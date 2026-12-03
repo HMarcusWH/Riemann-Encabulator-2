@@ -235,3 +235,7 @@ run_x12_sparse_frequency_reference(root)
 from x13_reference import run as run_x13_reference
 
 run_x13_reference(root)
+
+from x08_reference import run as run_x08_reference
+
+run_x08_reference(root)

@@ -19,6 +19,21 @@ fn rational(numerator: i128, denominator: i128) -> Rational128 {
     Rational128::new(numerator, denominator).unwrap()
 }
 
+fn fixture_values(encoded: &str) -> Vec<Rational128> {
+    if encoded == "-" {
+        return Vec::new();
+    }
+    encoded
+        .split(',')
+        .map(|field| match field.split_once('/') {
+            Some((numerator, denominator)) => {
+                rational(numerator.parse().unwrap(), denominator.parse().unwrap())
+            }
+            None => integer(field.parse().unwrap()),
+        })
+        .collect()
+}
+
 fn matrix(rows: usize, cols: usize, values: &[Rational128]) -> Rational128Matrix<'_> {
     Rational128Matrix::new(rows, cols, values).unwrap()
 }
@@ -320,4 +335,116 @@ fn empty_observations_and_failed_preflight_leave_caller_storage_safe() {
     ));
     assert_eq!(output, [integer(0); 4]);
     assert!(observation_workspace_size(usize::MAX, 0, 0).is_err());
+}
+
+#[test]
+fn finite_observation_and_recovery_match_exact_reference() {
+    for row in include_str!("fixtures/x08.tsv").lines() {
+        if row.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<_> = row.split('\t').collect();
+        let [case, operation, arguments, expected] = fields.as_slice() else {
+            panic!("invalid X08 fixture row {row}");
+        };
+        let arguments: Vec<_> = arguments.split(';').collect();
+        let expected: Vec<_> = expected.split(';').collect();
+        match (*operation, arguments.as_slice()) {
+            ("gram" | "kernel", [order, sensors, horizon, transition, observation]) => {
+                let n: usize = order.parse().unwrap();
+                let m: usize = sensors.parse().unwrap();
+                let h: usize = horizon.parse().unwrap();
+                let transition = fixture_values(transition);
+                let observation = fixture_values(observation);
+                let size = observation_workspace_size(n, m, h).unwrap();
+                let mut output = vec![Rational128::ZERO; size.gram];
+                let gram = observation_gram_into(
+                    matrix(n, n, &transition),
+                    matrix(m, n, &observation),
+                    h,
+                    &mut output,
+                    &mut vec![Rational128::ZERO; size.rows],
+                )
+                .unwrap();
+                let values = fixture_values(expected[0]);
+                assert_eq!(values.len(), n * n, "{case}");
+                for (i, value) in values.iter().enumerate() {
+                    assert_eq!(gram.matrix().get(i / n, i % n), Some(*value), "{case}");
+                }
+                let saturated: bool = expected.last().unwrap().parse().unwrap();
+                assert_eq!(gram.horizon(), h, "{case}");
+                assert_eq!(gram.covers_all_powers(), saturated, "{case}");
+
+                if *operation == "kernel" {
+                    let nullity: usize = expected[1].parse().unwrap();
+                    let reference_basis = fixture_values(expected[2]);
+                    let supplied = matrix(n, nullity, &reference_basis);
+                    let mut rank = RankStorage::new(n, n);
+                    assert_eq!(
+                        check_blind_kernel_basis(gram, supplied, rank.workspace()),
+                        Ok(true),
+                        "{case}"
+                    );
+                    let mut result = vec![Rational128::ZERO; size.gram];
+                    let blind =
+                        blind_kernel_basis_into(gram, &mut result, rank.workspace()).unwrap();
+                    assert_eq!(
+                        (blind.basis().rows(), blind.basis().cols()),
+                        (n, nullity),
+                        "{case}"
+                    );
+                    assert_eq!(blind.horizon(), h, "{case}");
+                    assert_eq!(blind.covers_all_powers(), saturated, "{case}");
+                    assert_eq!(
+                        check_blind_kernel_basis(gram, blind.basis(), rank.workspace()),
+                        Ok(true),
+                        "{case}"
+                    );
+                }
+            }
+            ("recovery", [measurements, states, entries, target]) => {
+                let m: usize = measurements.parse().unwrap();
+                let n: usize = states.parse().unwrap();
+                let entries = fixture_values(entries);
+                let a = matrix(m, n, &entries);
+                let target = fixture_values(target);
+                let mut estimator = vec![Rational128::ZERO; m];
+                let mut coordinates = vec![Rational128::ZERO; n];
+                let mut obstruction = vec![Rational128::ZERO; n];
+                let outcome = recover(
+                    a,
+                    &target,
+                    &mut estimator,
+                    &mut coordinates,
+                    &mut obstruction,
+                );
+                match (outcome, expected.as_slice()) {
+                    (RecoveryOutcome::Recovered(amplification), ["recovered", values, squared]) => {
+                        assert_eq!(estimator, fixture_values(values), "{case}");
+                        assert_eq!(amplification.squared(), fixture_values(squared)[0], "{case}");
+                        assert_eq!(
+                            check_minimum_norm_recovery(a, &target, &estimator, &coordinates),
+                            Ok(Some(amplification)),
+                            "{case}"
+                        );
+                    }
+                    (RecoveryOutcome::Unrecoverable, ["unrecoverable", reference]) => {
+                        assert_eq!(
+                            check_recovery_obstruction(a, &target, &obstruction),
+                            Ok(true),
+                            "{case}"
+                        );
+                        assert_eq!(
+                            check_recovery_obstruction(a, &target, &fixture_values(reference)),
+                            Ok(true),
+                            "{case}"
+                        );
+                    }
+                    _ => panic!("unexpected X08 recovery outcome for {case}"),
+                }
+            }
+            _ => panic!("invalid X08 fixture operation {operation}"),
+        }
+        println!("RUST_REFERENCE_CASE {case}: PASS");
+    }
 }

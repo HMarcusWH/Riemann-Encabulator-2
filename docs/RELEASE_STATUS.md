@@ -40,7 +40,7 @@ cannot deliver the same operation.
 | X05 | The proposed Laurent fragment owns signed-precision arithmetic, paired affine corrections, leading coefficients and conditional Cauchy budgets. It binds 230 exact fixtures, seven controls, one recipe and pinned Lean declarations with explicit analytic premises. Integrated admission is pending. |
 | X06 | Implemented verified metric projection, exact least squares and complete Gram innovation. Complete admission. |
 | X07 | Implemented exact primal, dual and three-channel residual certificate checks. Complete admission. |
-| X08 | Implemented verified minimum-norm recovery, amplification and complete blind kernels. Complete admission. |
+| X08 | The proposed recovery and observability fragment binds minimum-norm recovery, observation Grams and complete blind-kernel checks to 14 exact cases. The S08 fragment owns the shared observation module path. Integrated admission is pending. |
 | X09 | The proposed grouped Laplace fragment owns 50 exact Gram cases, nine bordered-innovation cases, two controls and one recipe. The Lean diagonal norm anchors the diagonal formula, with paper and local arguments for the grouped and innovation contracts. Integrated admission is pending. |
 | X10 | Implemented ground, first-birth and shifted inertia brackets on the actual Schur and physical-metric primitives. Complete admission. |
 | X11 | Implemented finite rank-one spectral transport, verified whole eigenspaces and tie-safe determinant identities. Complete admission. |
@@ -63,7 +63,7 @@ cannot deliver the same operation.
 | S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
 | S06 | The proposed spectral source fragment adds exact cases for one-level certification, the opposite floor, centered parity transport and the sharp Gram radius. Integrated admission is pending. |
 | S07 | Implemented real higher-pole coefficients and supplied rational-coordinate isolation with checked cap and margins. Complete admission. |
-| S08 | Implemented complete real Krylov spans with explicit starts and exact Gram and closure checks. Complete admission. |
+| S08 | The proposed Krylov fragment binds complete spans, explicit starts, Gram identities and closure checks to 288 exact cases, six controls and one recipe. Integrated admission is pending. |
 | S09 | Implemented the complete supplied population, fingerprint and removal ledger with the bipolar shared budget and exact fixtures. Complete admission. |
 
 ## Optional scope
