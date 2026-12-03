@@ -11,9 +11,12 @@
     ".": "./verify.mjs",
     "./exact": "./exact.mjs",
     "./planner": "./planner.mjs",
-    "./domains/*": "./domains/*.mjs"
+    "./domains/*": "./domains/*.mjs",
+    "./admission": "./admission.mjs"
   },
   "files": [
+    "ADMISSION.md",
+    "admission.mjs",
     "cli.mjs",
     "domains/",
     "exact.mjs",

@@ -7,6 +7,25 @@ on:
 permissions:
   contents: read
 jobs:
+  lean-registry-preview:
+    name: Lean source evidence registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Export registry from checked-in sources and receipts
+        run: |
+          python3 -B verification/lean_registry.py --output target/lean-registry.json
+          python3 -B -O verification/lean_registry.py --output target/lean-registry-optimized.json
+          cmp target/lean-registry.json target/lean-registry-optimized.json
+          python3 -B verification/test_lean_registry.py
+          python3 -B -O verification/test_lean_registry.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lean-source-registry-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/lean-registry.json
+          if-no-files-found: error
   preview:
     name: Finite core preview (${{ matrix.host }})
     strategy:

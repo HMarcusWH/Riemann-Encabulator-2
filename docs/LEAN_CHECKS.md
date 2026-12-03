@@ -1,0 +1,45 @@
+# Lean evidence registry
+
+The generated Lean registry connects Encabulator contracts to
+pinned Lean declarations and committed source-audit receipts. The inherited theorem
+map and the successor scope fragments retain contract relations, anchor roles, and
+bridge obligations. The registry follows the actual source IDs across these files.
+
+An audit entry links to the Lean wrapper, its raw receipt, and the replay guide.
+The raw receipt contains the elaborated types and axiom lists that were recorded.
+Registry validation checks those artifact bytes against the declared hashes and
+checks the declared names and axioms against the receipt. Each matching source row
+records `exact-pin` or `same-file-blob`. A same-blob match uses the older receipt's
+recorded compiler, dependency lock, source commit, and trust modes.
+
+| Evidence | What it establishes |
+| --- | --- |
+| Declaration anchor | A contract cites a pinned Lean declaration with its stated relation and role. |
+| Source audit receipt | A recorded build checked and audited specified declarations at the recorded source and toolchain pins. |
+| Portable instance replay | A generated Lean proof checks the exact independent target using the submitted finite data and witnesses. Track this at the instance level. |
+| Executable checker refinement | A soundness result connects the accepted executable output to its formal proposition. Track this at the implementation level. |
+
+The source registry indexes the first two evidence types. A source receipt can be
+used for review of a contract's bridge under the existing qualification process.
+Release admission requires its own records.
+
+## Maintain the registry
+
+For a new contract, add any relevant declaration anchors through the existing
+theorem map or additive scope fragment. Preserve each contract's actual source
+role. For a new source replay, check in its audit wrapper, raw textual receipt,
+replay guide, and a row in [the receipt manifest](../verification/lean_source_receipts.json).
+The row records exact file hashes, source records, compiler and Mathlib pins, trust
+modes, and the audited declaration names and axioms.
+
+From the repository root, run these commands with Python 3.11 or later.
+
+```sh
+python3 -B verification/lean_registry.py
+python3 -B verification/lean_registry.py --output target/lean-registry.json
+```
+
+The source records remain in Git. CI generates the canonical view from those inputs and publishes it as a workflow artifact. The summary
+counts contracts, declaration links, and available source audit receipts. Registry
+checks also run in CI with both normal and optimized Python. Use the associated
+replay guides to reproduce a source audit with the pinned Lean environment.

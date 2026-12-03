@@ -11,3 +11,7 @@
 Cargo.lock text eol=lf
 /LICENSE text eol=lf
 /NOTICE text eol=lf
+
+# Preserve raw Lean audit wrappers and receipt bytes across checkouts.
+verification/**/*.lean text eol=lf
+verification/**/*-receipt.txt text eol=lf
