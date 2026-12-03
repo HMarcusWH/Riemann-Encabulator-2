@@ -5,18 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
-  lockfile:
-    name: Generate the initial dependency lock
+  verifier:
+    name: Compile and replay exact Rust certificates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: rustup toolchain install 1.85.1 --profile minimal
-      - working-directory: companions/proof-verifier
+      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Capture the pinned formatter output
+        working-directory: companions/proof-verifier
         run: |
-          cargo +1.85.1 generate-lockfile
-          printf 'CARGO_LOCK_SHA256 %s\n' "$(sha256sum Cargo.lock | cut -d ' ' -f 1)"
-          printf 'CARGO_LOCK_BASE64 '
-          base64 -w 0 Cargo.lock
+          cargo +1.85.1 fmt --all
+          printf 'RUSTFMT_OUTPUT '
+          tar -czf - src/arithmetic.rs src/lib.rs src/main.rs src/rules.rs src/wire.rs | base64 -w 0
           printf '\n'
+      - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+      - run: cargo +1.85.1 build --locked --offline --manifest-path companions/proof-verifier/Cargo.toml
+      - run: node verification/check_rust_proof_verifier.mjs "$PWD/companions/proof-verifier/target/debug/encabulator-proof-verifier"
+      - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings

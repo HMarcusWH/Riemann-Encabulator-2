@@ -1,1 +1,125 @@
 #![forbid(unsafe_code)]
+
+mod arithmetic;
+mod rules;
+mod wire;
+
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::fmt;
+
+pub use wire::{canonical_bytes, MAX_WIRE_BYTES};
+
+/// Wire format shared with the Encabulator proof planner.
+pub const PROOF_FORMAT: &str = "riemann-encabulator/proof-v1";
+
+type Result<T> = std::result::Result<T, VerificationError>;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Status {
+    InvalidInput,
+    Rejected,
+    Unsupported,
+    ResourceLimit,
+}
+
+impl Status {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::InvalidInput => "invalid_input",
+            Self::Rejected => "rejected",
+            Self::Unsupported => "unsupported",
+            Self::ResourceLimit => "resource_limit",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct VerificationError {
+    pub status: Status,
+    pub phase: &'static str,
+    pub message: &'static str,
+}
+
+impl VerificationError {
+    fn new(status: Status, message: &'static str) -> Self {
+        Self { status, phase: "replay", message }
+    }
+
+    fn in_phase(mut self, phase: &'static str) -> Self {
+        self.phase = phase;
+        self
+    }
+
+    pub fn as_json(self) -> Value {
+        json!({"status": self.status.as_str(), "phase": self.phase, "message": self.message})
+    }
+}
+
+impl fmt::Display for VerificationError {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(out, "{} ({}): {}", self.status.as_str(), self.phase, self.message)
+    }
+}
+
+impl std::error::Error for VerificationError {}
+
+fn require(condition: bool, status: Status, message: &'static str) -> Result<()> {
+    condition.then_some(()).ok_or_else(|| VerificationError::new(status, message))
+}
+
+fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn verifier_digest() -> String {
+    let sources: &[(&str, &[u8])] = &[
+        ("Cargo.lock", include_bytes!("../Cargo.lock")),
+        ("src/lib.rs", include_bytes!("lib.rs")),
+        ("src/arithmetic.rs", include_bytes!("arithmetic.rs")),
+        ("src/rules.rs", include_bytes!("rules.rs")),
+        ("src/wire.rs", include_bytes!("wire.rs")),
+    ];
+    let mut hash = Sha256::new();
+    hash.update(b"encabulator-proof-verifier/source-v1\0");
+    for (name, bytes) in sources {
+        hash.update(name.as_bytes());
+        hash.update([0]);
+        hash.update((bytes.len() as u64).to_be_bytes());
+        hash.update(bytes);
+    }
+    format!("{:x}", hash.finalize())
+}
+
+/// Obtain a canonical policy to save and pass explicitly to `verify`.
+pub fn default_policy() -> Value {
+    wire::default_policy()
+}
+
+/// Replay a closed proof DAG using the supplied canonical goal and policy.
+///
+/// The returned receipt binds the exact three input byte sequences and the
+/// executable rule registry. Only an independently matched result is established.
+pub fn verify(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Value> {
+    let settings = wire::Policy::parse(policy).map_err(|error| error.in_phase("policy"))?;
+    let expected = wire::parse(goal, settings.limits).map_err(|error| error.in_phase("goal"))?;
+    let mut work = arithmetic::Arithmetic::new(settings.limits);
+    rules::check_goal(&expected, &mut work).map_err(|error| error.in_phase("goal"))?;
+    let parsed = wire::parse(proof, settings.limits).map_err(|error| error.in_phase("proof"))?;
+    let statement = rules::replay(&parsed, &settings, &mut work)?;
+    require(statement == expected, Status::Rejected, "independent target mismatch")?;
+    let registry = canonical_bytes(&rules::registry())?;
+    let receipt = json!({
+        "format": "riemann-encabulator/verification-receipt-v1",
+        "status": "established",
+        "statement": statement,
+        "usedAssumptions": [],
+        "work": work.used(),
+        "proofSha256": digest(proof),
+        "goalSha256": digest(goal),
+        "policySha256": digest(policy),
+        "registrySha256": digest(&registry),
+        "verifierSourceSha256": verifier_digest(),
+    });
+    Ok(receipt)
+}
