@@ -146,7 +146,9 @@ def replay(work, zeta, mathlib):
     archive = work / "evidence"
     out.mkdir()
     archive.mkdir()
-    results = []
+    report = {"candidate": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "zetaCommit": ZETA, "mathlibCommit": MATHLIB, "leanCompilerCommit": COMPILER,
+              "kernelTrust": 0, "fixtures": sorted(rows), "receipts": [], "status": "incomplete"}
     try:
         for filename, receipt in recorded.items():
             arguments = []
@@ -160,17 +162,15 @@ def replay(work, zeta, mathlib):
                 dest = out / identity
                 source = mathlib if rows[identity]["source"]["module"].startswith("Mathlib.") else zeta
             node("replay_lean_adapter.mjs", *arguments, source, dest, env=env, cwd=ROOT)
-            results.append(compare_receipt(VERIFY / filename, dest / filename))
+            report["receipts"].append(compare_receipt(VERIFY / filename, dest / filename))
         checker = out / "checker"
         node("replay_lean_signed_gram_checker.mjs", out / "base", checker, env=env, cwd=ROOT)
         name = "lean_checker_refinement_receipt.json"
-        results.append(compare_receipt(VERIFY / name, checker / name))
-        report = {"candidate": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-                  "zetaCommit": ZETA, "mathlibCommit": MATHLIB, "leanCompilerCommit": COMPILER,
-                  "kernelTrust": 0, "fixtures": sorted(rows), "receipts": results}
-        (archive / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        report["receipts"].append(compare_receipt(VERIFY / name, checker / name))
+        report["status"] = "passed"
         print(f"Verified {len(ids)} terminal instances and the signed Gram checker.")
     finally:
+        (archive / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         archive_logs(out, archive)
 
 

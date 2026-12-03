@@ -118,3 +118,5 @@ The parser, planner and JavaScript and Rust implementations have their own refin
 ```sh
 node verification/check_lean_instance_receipts.mjs
 ```
+
+To export the verified records, run `node verification/check_lean_instance_receipts.mjs --bundle NEW_DIRECTORY`. The resulting `index.json` maps each reference instance to its rule, proposition, proof and goal digests, receipt and kernel report. The bundle includes the generated source and bridge for each instance and a separate entry for the signed Gram checker refinement.

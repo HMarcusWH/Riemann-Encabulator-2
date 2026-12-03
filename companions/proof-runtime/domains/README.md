@@ -13,6 +13,7 @@ The optional Node companion shares its rational parsing and resource checks with
 | `source.mjs` | Match an independently pinned SHA-256 source and compute the exact integral of its declared rational polynomial on a specified interval. |
 | `finite.mjs` | Contract rational tensors. Compute finite expectations and check [stationary laws, uniqueness, and convergence for finite Markov chains](markov.md). Check planar predicates, rational Betti numbers, bipartite maximum matching, connectivity, finite affine trajectories and a uniform contraction bound. |
 | `shortest-paths.mjs`, `spanning-trees.mjs` | Construct and verify [exact directed shortest-walk and undirected minimum-spanning certificates](weighted-graphs.md). |
+| `maximum-flow.mjs`, `graph-construction.mjs` | Construct [flow/cut, bipartite matching/cover and connectivity witnesses](graph-construction.md) for the existing graph checkers. |
 
 An isolated real root uses a polynomial and an open interval with rational nonroot endpoints. Sturm variation counts establish distinct roots, including roots of polynomials with repeated factors. A calculation that runs out of its subdivision or arithmetic budget throws a resource error.
 

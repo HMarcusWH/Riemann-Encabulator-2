@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -153,10 +153,24 @@ try {
         copyFileSync(join(here, 'lean_instance_reports', file), join(reports, file));
       }
     }
-    const files = ['lean_instance_receipts.json', 'lean_checker_refinement_receipt.json',
-      ...bridgeReceipts.map(([file]) => file),
+    const files = ['lean_instance_receipts.json', ...bridgeReceipts.map(([file]) => file),
       ...directInstanceIds.map(id => `lean_${id.replaceAll('-', '_')}_instance_receipt.json`)];
-    for (const file of files) copyFileSync(join(here, file), join(scratch, file));
+    const instances = [];
+    for (const file of files) {
+      copyFileSync(join(here, file), join(scratch, file));
+      const { instances: rows } = JSON.parse(readFileSync(join(scratch, file)));
+      for (const row of rows) {
+        const goal = JSON.parse(readFileSync(join(fixtures, row.id, 'goal.json')));
+        instances.push({ id: row.id, rule: row.rule, proposition: goal.type, receipt: file,
+          proofSha256: row.proofSha256, goalSha256: row.goalSha256,
+          kernelReport: `lean_instance_reports/${row.id}-receipt.txt` });
+      }
+    }
+    const refinement = 'lean_checker_refinement_receipt.json';
+    copyFileSync(join(here, refinement), join(scratch, refinement));
+    const index = { format: 'encabulator.lean-evidence-index.v1', compilerCommit: receipt.leanCompilerCommit,
+      instances, checkerRefinement: { id: 'signed-gram-checker', receipt: refinement } };
+    writeFileSync(join(scratch, 'index.json'), JSON.stringify(index, null, 2) + '\n');
     mkdirSync(args[1]);
     cpSync(scratch, args[1], { recursive: true, errorOnExist: true, force: false });
   }

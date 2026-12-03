@@ -97,7 +97,7 @@ jobs:
         run: |
           cd .kernel-sources/mathlib
           lake env python3 -B -I "$GITHUB_WORKSPACE/verification/hosted_lean_replay.py" replay \
-            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib .
+            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib . 2>&1 | tee "$RUNNER_TEMP/encab-kernel/driver.log"
       - name: Preserve generated proofs, independent targets, raw logs and receipt comparison
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -106,5 +106,6 @@ jobs:
           path: |
             ${{ runner.temp }}/encab-kernel/evidence
             ${{ runner.temp }}/encab-kernel/mathlib-roots.txt
+            ${{ runner.temp }}/encab-kernel/driver.log
           if-no-files-found: warn
           retention-days: 14
