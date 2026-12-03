@@ -40,6 +40,9 @@ before either build runs.
 Each host archives the seven original `.crate` files, the consumer lockfile
 and `replay.json`. The report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
-lockfile digests, and compiler identities. These are technical preview
+lockfile digests, and compiler identities. A downstream job reads the raw
+archives from all three hosts, rehashes them, checks their internal VCS
+commit and normalized lockfile, and requires identical archives, probe and
+consumer lock for the exact run and attempt. These are technical preview
 receipts for the tested commit. Independent production admission follows the
 [release qualification procedure](RELEASE_QUALIFICATION.md).

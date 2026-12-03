@@ -10,6 +10,7 @@ on:
       - 'Cargo.lock'
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
+      - 'verification/reconcile_profile_packages.py'
   push:
     branches: [main]
     paths:
@@ -20,6 +21,7 @@ on:
       - 'Cargo.lock'
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
+      - 'verification/reconcile_profile_packages.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +35,11 @@ jobs:
       matrix:
         host: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
+      - name: Preserve Git blob bytes on Windows
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
@@ -52,4 +59,28 @@ jobs:
         with:
           name: optional-profile-packages-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/profile-package-evidence
+          if-no-files-found: error
+  reconcile:
+    name: Compare staged archives across hosts
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: optional-profile-packages-*-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/host-archives
+      - name: Validate raw archive identities and lockfile equality
+        run: |
+          python3 -B verification/reconcile_profile_packages.py \
+            --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --out "$RUNNER_TEMP/profile-package-summary.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/profile-package-summary.json
           if-no-files-found: error
