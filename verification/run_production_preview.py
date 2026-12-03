@@ -7,6 +7,7 @@ import sys
 import tempfile
 import tomllib
 
+import check_api
 import check_docs as docs
 import check_policy as policy
 from generate_scope import parse
@@ -107,7 +108,8 @@ def main():
         p for p in paths if p.startswith(("src/", "tests/", "examples/", "docs/guide/"))
     }
     policy.source_policy(ROOT, version, expected_paths=package_paths, env=env)
-    api = parse((ROOT / "verification/api_inventory.json").read_bytes(), "candidate API inventory")
+    api, contracts, sources = check_api.load(ROOT)
+    check_api.validate(api, contracts, sources, production=True)
     probes = production.probe_inventory(docs.read(ROOT, production.PROBE), api)
     plan = inherited_plan(env)
     expected = reference(env, plan[0])
