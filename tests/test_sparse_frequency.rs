@@ -153,7 +153,10 @@ fn fixture_error(encoded: &str) -> FrequencyError {
         "COMPARISON_BUDGET" => FrequencyError::ComparisonBudget,
         "WORKSPACE" => {
             let (required, available) = fixture_indices(fields);
-            FrequencyError::InsufficientWorkspace { required, available }
+            FrequencyError::InsufficientWorkspace {
+                required,
+                available,
+            }
         }
         _ => panic!("unknown sparse-frequency error {encoded}"),
     }

@@ -460,7 +460,13 @@ fn finite_stationary_contact_matches_exact_reference() {
                         "{case}"
                     );
                     assert_eq!(
-                        check_stationary_response(base, jet, cert, &expected[..2], rank.workspace()),
+                        check_stationary_response(
+                            base,
+                            jet,
+                            cert,
+                            &expected[..2],
+                            rank.workspace()
+                        ),
                         Ok(curvature),
                         "{case}"
                     );
@@ -473,8 +479,8 @@ fn finite_stationary_contact_matches_exact_reference() {
                 let basis_values = reference_values(basis);
                 let base = square(n, &base_values);
                 let first = square(n, &first_values);
-                let basis = Rational128Matrix::new(n, basis_values.len() / n, &basis_values)
-                    .unwrap();
+                let basis =
+                    Rational128Matrix::new(n, basis_values.len() / n, &basis_values).unwrap();
                 prepared(base, |system, _, _| {
                     let d = n - system.rank();
                     let expected: bool = expected.parse().unwrap();

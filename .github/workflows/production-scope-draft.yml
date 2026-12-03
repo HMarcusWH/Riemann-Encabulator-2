@@ -100,3 +100,26 @@ jobs:
             printf 'Archive SHA-256 `%s`\n\n' "$ARCHIVE_DIGEST"
             printf 'Status `PROPOSED`. Review inputs carry no release authorization.\n'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Assemble the bounded-core production proposal
+        id: proposal
+        shell: bash
+        run: |
+          python3 -B - "$OUTPUT_DIR/observation.json" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as source:
+              gaps = json.load(source)["review_notes"]["missing_authored_owners"]
+          print("ready=" + ("true" if not any(gaps.values()) else "false"))
+          PY
+          if grep -qx 'ready=true' "$GITHUB_OUTPUT"; then
+            python3 -B -I verification/assemble_production_selection.py \
+              --base-commit "$PREDECESSOR_COMMIT" --candidate-commit "$CANDIDATE_COMMIT" \
+              --out "$RUNNER_TEMP/encabulator-production-proposal"
+          fi
+      - name: Upload the exact materialized proposal
+        if: steps.proposal.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-proposal-${{ env.CANDIDATE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/encabulator-production-proposal
+          if-no-files-found: error
+          retention-days: 7

@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate_scope as inherited
-from production_scope import fields, match, path, require, sequence, text, unique, version
+from production_scope import SELECTION, fields, match, path, require, sequence, text, unique, version
 
 
 BASE_MAP = "verification/theorem_map.json"
@@ -27,11 +27,25 @@ def load(root, relative):
 
 def theorem_maps(root):
     yield BASE_MAP, load(root, BASE_MAP)
+    selected = {}
+    if (root / SELECTION).is_file():
+        proposal = load(root, SELECTION)
+        version(proposal, SELECTION)
+        for item in sequence(proposal["fragments"], "selected fragments"):
+            fields(item, "id path sha256", "selected fragment")
+            name = match(item["id"], r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", "selected fragment ID")
+            relative = f"{FRAGMENTS}/{name}.json"
+            require(item["path"] == relative and relative not in selected, "invalid selected fragment path")
+            selected[relative] = match(item["sha256"], DIGEST, "selected fragment digest")
     for fragment in sorted((root / FRAGMENTS).glob("*.json")):
         relative = fragment.relative_to(root).as_posix()
-        registries = load(root, relative).get("registries", {})
+        raw = inherited.read(root, relative)
+        if relative in selected:
+            require(inherited.sha256(raw) == selected.pop(relative), f"selected fragment digest changed: {relative}")
+        registries = inherited.parse(raw, relative).get("registries", {})
         if "theorem_map" in registries:
             yield relative, registries["theorem_map"]
+    require(not selected, "selected theorem source fragments are missing")
 
 
 def source_identity(source, name):
@@ -106,16 +120,23 @@ def build_registry(root):
     sources = {}
     bindings = {}
     inputs = []
+    materialized = (root / SELECTION).is_file()
     for relative, registry in theorem_maps(root):
         inputs.append(relative)
         for source in registry["sources"]:
             identity = source["id"]
+            if materialized and relative != BASE_MAP:
+                require(sources.get(identity) == source, f"materialized Lean source differs from its fragment: {identity}")
             require(identity not in sources or sources[identity] == source,
                     f"conflicting source identity: {identity}")
             sources[identity] = source
         for binding in registry["bindings"]:
             identity = binding["contract_id"]
-            require(identity not in bindings, f"duplicate Lean registry contract: {identity}")
+            if materialized and relative != BASE_MAP:
+                require(bindings.get(identity) == (BASE_MAP, binding),
+                        f"materialized Lean binding differs from its fragment or has multiple owners: {identity}")
+            else:
+                require(identity not in bindings, f"duplicate Lean registry contract: {identity}")
             bindings[identity] = (relative, binding)
 
     audits = source_audits(root)
@@ -155,7 +176,7 @@ def build_registry(root):
 
     return {
         "schema_version": 1,
-        "inputs": inputs + [AUDIT_MANIFEST],
+        "inputs": inputs + ([SELECTION] if materialized else []) + [AUDIT_MANIFEST],
         "contracts": contracts,
         "lean_sources": lean_sources,
         "source_audits": audits,
