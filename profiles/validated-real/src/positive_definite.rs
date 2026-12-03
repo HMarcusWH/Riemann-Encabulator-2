@@ -34,7 +34,8 @@ pub fn certify_positive_definite(
             let diagonal = row == column;
             let mut reference = if diagonal { shift } else { Rational128::ZERO };
             for index in 0..order {
-                let product = factor[index * order + row].checked_mul(factor[index * order + column])?;
+                let product =
+                    factor[index * order + row].checked_mul(factor[index * order + column])?;
                 reference = reference.checked_add(product)?;
             }
             let entry = lower_triangle[row * (row + 1) / 2 + column];

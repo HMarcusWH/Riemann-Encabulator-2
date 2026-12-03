@@ -134,7 +134,11 @@ fn exp_point(value: Rational128, terms: u16) -> Result<Interval, WideError> {
         return Interval::new(ZERO, Rational128::new(1, 1_i128 << 126)?);
     }
     let negative = value < ZERO;
-    let magnitude = if negative { value.checked_neg()? } else { value };
+    let magnitude = if negative {
+        value.checked_neg()?
+    } else {
+        value
+    };
     let degree = i128::from(terms);
     let ratio = magnitude.checked_div(Rational128::from_i128(degree + 2))?;
     if ratio >= ONE {
@@ -143,7 +147,9 @@ fn exp_point(value: Rational128, terms: u16) -> Result<Interval, WideError> {
     let mut term = ONE;
     let mut sum = ONE;
     for index in 1..=degree {
-        term = term.checked_mul(magnitude)?.checked_div(Rational128::from_i128(index))?;
+        term = term
+            .checked_mul(magnitude)?
+            .checked_div(Rational128::from_i128(index))?;
         sum = sum.checked_add(term)?;
     }
     let first_omitted = term
@@ -176,7 +182,9 @@ fn ln_point(mut value: Rational128, terms: u16) -> Result<Interval, WideError> {
 }
 
 fn ln_reduced(value: Rational128, terms: u16) -> Result<Interval, WideError> {
-    let t = value.checked_sub(ONE)?.checked_div(value.checked_add(ONE)?)?;
+    let t = value
+        .checked_sub(ONE)?
+        .checked_div(value.checked_add(ONE)?)?;
     let ratio = t.checked_mul(t)?;
     let mut power = t;
     let mut sum = ZERO;
@@ -188,7 +196,9 @@ fn ln_reduced(value: Rational128, terms: u16) -> Result<Interval, WideError> {
     }
     let lower = sum.checked_mul(TWO)?;
     let first_omitted = power.checked_div(Rational128::from_i128(2 * degree + 1))?;
-    let tail = first_omitted.checked_mul(TWO)?.checked_div(ONE.checked_sub(ratio)?)?;
+    let tail = first_omitted
+        .checked_mul(TWO)?
+        .checked_div(ONE.checked_sub(ratio)?)?;
     Interval::new(lower, lower.checked_add(tail)?)
 }
 

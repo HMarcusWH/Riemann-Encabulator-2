@@ -20,10 +20,14 @@ pub fn check_hermitian_inertia(
     certificate: CongruenceCertificate<'_>,
     workspace: RankWorkspace<'_>,
 ) -> Result<Option<Inertia>, InertiaError> {
-    if !form.is_realification(realification).map_err(InertiaError::Arithmetic)? {
+    if !form
+        .is_realification(realification)
+        .map_err(InertiaError::Arithmetic)?
+    {
         return Ok(None);
     }
-    let CongruenceVerdict::Verified(real) = check_congruence(realification, certificate, workspace)?
+    let CongruenceVerdict::Verified(real) =
+        check_congruence(realification, certificate, workspace)?
     else {
         return Ok(None);
     };

@@ -46,7 +46,10 @@ fn complex_rectangles_use_the_same_real_enclosure_rules() {
     let minus_one = Interval::point(rational(-1, 1));
     let imaginary_unit = ComplexRectangle::new(zero, one);
     assert_eq!(
-        imaginary_unit.checked_mul(imaginary_unit).unwrap().coordinates(),
+        imaginary_unit
+            .checked_mul(imaginary_unit)
+            .unwrap()
+            .coordinates(),
         (minus_one, zero)
     );
     assert_eq!(
@@ -153,14 +156,24 @@ fn factorial_kernel_checks_exact_mass_and_tail_window() {
     );
     // At aT=1 and degree two the exact polynomial factor is (1+1+1/2)/8.
     let tail = factorial_kernel_tail(two, 2, half, 10).unwrap();
-    strictly_inside(tail, rational(114_962, 1_000_000), rational(114_963, 1_000_000));
+    strictly_inside(
+        tail,
+        rational(114_962, 1_000_000),
+        rational(114_963, 1_000_000),
+    );
     let window = factorial_kernel_window(two, 2, interval(ZERO, half), 10).unwrap();
-    assert_eq!(window, Interval::point(rational(1, 8)).checked_sub(tail).unwrap());
+    assert_eq!(
+        window,
+        Interval::point(rational(1, 8)).checked_sub(tail).unwrap()
+    );
     assert_eq!(
         factorial_kernel_window(two, 2, Interval::point(ONE), 1).unwrap(),
         Interval::point(ZERO)
     );
-    assert_eq!(factorial_kernel_mass(ZERO, 0), Err(WideError::InvalidDomain));
+    assert_eq!(
+        factorial_kernel_mass(ZERO, 0),
+        Err(WideError::InvalidDomain)
+    );
     assert_eq!(
         factorial_kernel_tail(two, 0, rational(-1, 1), 8),
         Err(WideError::InvalidDomain)
@@ -183,7 +196,10 @@ fn range_quadrature_checks_complete_cells_and_exact_source_binding() {
         convention_digest: [2; 32],
         evidence_digest: [3; 32],
     };
-    let ranges = [interval(ZERO, rational(1, 4)), interval(rational(1, 4), ONE)];
+    let ranges = [
+        interval(ZERO, rational(1, 4)),
+        interval(rational(1, 4), ONE),
+    ];
     let evidence = IntegralEvidence {
         binding,
         window: interval(ZERO, ONE),
@@ -198,17 +214,32 @@ fn range_quadrature_checks_complete_cells_and_exact_source_binding() {
     assert_eq!(bound.window(), interval(ZERO, ONE));
     assert_eq!(bound.range(), interval(rational(7, 40), rational(31, 40)));
     assert_eq!(
-        bind_integral(SourceBinding { evidence_digest: [4; 32], ..binding }, evidence),
+        bind_integral(
+            SourceBinding {
+                evidence_digest: [4; 32],
+                ..binding
+            },
+            evidence
+        ),
         Ok(None)
     );
     assert_eq!(
-        bind_integral(binding, IntegralEvidence { ranges: &ranges[..1], ..evidence }),
+        bind_integral(
+            binding,
+            IntegralEvidence {
+                ranges: &ranges[..1],
+                ..evidence
+            }
+        ),
         Err(WideError::InvalidDomain)
     );
     assert_eq!(
         bind_integral(
             binding,
-            IntegralEvidence { window: interval(half, ONE), ..evidence },
+            IntegralEvidence {
+                window: interval(half, ONE),
+                ..evidence
+            },
         ),
         Err(WideError::InvalidDomain)
     );

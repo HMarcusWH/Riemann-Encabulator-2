@@ -1,6 +1,8 @@
 //! Borrowed Gaussian rational matrices and exact finite Gram forms.
 
-use crate::{GaussianRational as G, HermitianMatrix, Rational128 as Q, Rational128Matrix, WideError};
+use crate::{
+    GaussianRational as G, HermitianMatrix, Rational128 as Q, Rational128Matrix, WideError,
+};
 
 /// A borrowed row-major matrix over the Gaussian rationals.
 #[derive(Clone, Copy, Debug)]
@@ -20,7 +22,11 @@ impl<'a> ComplexMatrix<'a> {
         if product(rows, cols)? != entries.len() {
             return Err(WideError::DimensionMismatch);
         }
-        Ok(Self { rows, cols, entries })
+        Ok(Self {
+            rows,
+            cols,
+            entries,
+        })
     }
 
     pub(crate) const fn from_hermitian(matrix: HermitianMatrix<'a>) -> Self {
@@ -71,7 +77,11 @@ impl<'a> ComplexMatrix<'a> {
         for (index, &entry) in self.entries.iter().enumerate() {
             let row = index / self.cols;
             let col = index % self.cols;
-            out[col * self.rows + row] = if conjugate { entry.checked_conj()? } else { entry };
+            out[col * self.rows + row] = if conjugate {
+                entry.checked_conj()?
+            } else {
+                entry
+            };
         }
         Ok(())
     }
@@ -85,10 +95,7 @@ impl<'a> ComplexMatrix<'a> {
 
     /// Write `[[Re(A), -Im(A)], [Im(A), Re(A)]]`.
     /// Shape and negation checks complete before any write.
-    pub fn realification_into(
-        self,
-        out: &mut [Q],
-    ) -> Result<Rational128Matrix<'_>, WideError> {
+    pub fn realification_into(self, out: &mut [Q]) -> Result<Rational128Matrix<'_>, WideError> {
         let (rows, cols, entries) = self.realification_size()?;
         if entries != out.len() {
             return Err(WideError::DimensionMismatch);
@@ -110,9 +117,12 @@ impl<'a> ComplexMatrix<'a> {
     }
 
     pub(crate) fn row_dot(self, row: usize, vector: &[G]) -> Result<G, WideError> {
-        vector.iter().enumerate().try_fold(G::ZERO, |sum, (col, &value)| {
-            sum.checked_add(self.entry(row, col).checked_mul(value)?)
-        })
+        vector
+            .iter()
+            .enumerate()
+            .try_fold(G::ZERO, |sum, (col, &value)| {
+                sum.checked_add(self.entry(row, col).checked_mul(value)?)
+            })
     }
 
     /// Write the exact image of a supplied vector.
@@ -239,7 +249,13 @@ impl HermitianMatrix<'_> {
         candidate: HermitianMatrix<'_>,
         scratch: &mut [G],
     ) -> Result<bool, WideError> {
-        check_pullback(self.as_matrix(), transform, true, candidate.as_matrix(), scratch)
+        check_pullback(
+            self.as_matrix(),
+            transform,
+            true,
+            candidate.as_matrix(),
+            scratch,
+        )
     }
 }
 
@@ -263,11 +279,18 @@ fn pullback_entry(
     conjugate: bool,
     image: &[G],
 ) -> Result<G, WideError> {
-    image.iter().enumerate().try_fold(G::ZERO, |sum, (row, &right)| {
-        let left = transform.entry(row, col);
-        let left = if conjugate { left.checked_conj()? } else { left };
-        sum.checked_add(left.checked_mul(right)?)
-    })
+    image
+        .iter()
+        .enumerate()
+        .try_fold(G::ZERO, |sum, (row, &right)| {
+            let left = transform.entry(row, col);
+            let left = if conjugate {
+                left.checked_conj()?
+            } else {
+                left
+            };
+            sum.checked_add(left.checked_mul(right)?)
+        })
 }
 
 fn pullback_into(
@@ -290,7 +313,11 @@ fn pullback_into(
         for left in 0..=right {
             let value = pullback_entry(transform, left, conjugate, image)?;
             out[left * order + right] = value;
-            out[right * order + left] = if conjugate { value.checked_conj()? } else { value };
+            out[right * order + left] = if conjugate {
+                value.checked_conj()?
+            } else {
+                value
+            };
         }
     }
     Ok(())
@@ -330,7 +357,9 @@ pub fn conjugate_pair_map_into(
     pairs: usize,
     out: &mut [G],
 ) -> Result<ComplexMatrix<'_>, WideError> {
-    let order = leading_real.checked_add(product(2, pairs)?).ok_or(WideError::Overflow)?;
+    let order = leading_real
+        .checked_add(product(2, pairs)?)
+        .ok_or(WideError::Overflow)?;
     if out.len() != product(order, order)? {
         return Err(WideError::DimensionMismatch);
     }
@@ -351,7 +380,6 @@ pub fn conjugate_pair_map_into(
     }
     ComplexMatrix::new(order, order, out)
 }
-
 
 /// Check the declared leading real entries and adjacent conjugate pairs and
 /// verify their exact conversion to rational real/imaginary coordinates.

@@ -255,9 +255,8 @@ pub fn verify_integral_obstruction(
             value % divisor == 0
         }
     };
-    if vanishes(checked_dot(
-        witness.iter().copied().zip(rhs.iter().copied()),
-    )?) {
+    let result = checked_dot(witness.iter().copied().zip(rhs.iter().copied()))?;
+    if vanishes(result) {
         return Ok(false);
     }
     for col in 0..matrix.cols {

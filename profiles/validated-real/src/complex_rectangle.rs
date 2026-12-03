@@ -51,7 +51,9 @@ impl ComplexRectangle {
         };
         Ok(Some(Self::new(
             self.real.checked_mul(scale)?,
-            self.imaginary.checked_scale(MINUS_ONE)?.checked_mul(scale)?,
+            self.imaginary
+                .checked_scale(MINUS_ONE)?
+                .checked_mul(scale)?,
         )))
     }
 
@@ -80,7 +82,9 @@ pub fn realify_rectangle_matrix(
     let cells = rows.checked_mul(columns).ok_or(WideError::Overflow)?;
     let real_rows = rows.checked_mul(2).ok_or(WideError::Overflow)?;
     let real_columns = columns.checked_mul(2).ok_or(WideError::Overflow)?;
-    let real_cells = real_rows.checked_mul(real_columns).ok_or(WideError::Overflow)?;
+    let real_cells = real_rows
+        .checked_mul(real_columns)
+        .ok_or(WideError::Overflow)?;
     if matrix.len() != cells || output.len() != real_cells {
         return Err(WideError::DimensionMismatch);
     }

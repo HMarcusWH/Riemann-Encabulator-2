@@ -193,8 +193,8 @@ pub fn enclose_preconditioned<'a>(
         for column in 0..order {
             let mut defect = Interval::point(if row == column { one } else { zero });
             for middle in 0..order {
-                let entry =
-                    matrix[middle * order + column].checked_scale(preconditioner[row * order + middle])?;
+                let entry = matrix[middle * order + column]
+                    .checked_scale(preconditioner[row * order + middle])?;
                 defect = defect.checked_sub(entry)?;
             }
             let weighted = defect.max_abs()?.checked_mul(weight(weights, column))?;

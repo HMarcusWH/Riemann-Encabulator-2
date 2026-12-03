@@ -4,7 +4,7 @@ import {
   compareRealRoots, equalOnCommonDomain, isolateRealRoots, simplifyRationalFunction,
   verifyPolynomialFactorization, verifyRealRoot,
 } from './algebra.mjs';
-import { verifyLinearProgram, verifyMaximumFlow, verifySumOfSquares } from './certificates.mjs';
+import { verifyLinearProgram, verifyMaximumFlow, verifyPolynomialBound, verifySumOfSquares } from './certificates.mjs';
 
 test('isolate rational, repeated, and irrational roots without floating point', () => {
   const roots = isolateRealRoots(['0', '-1', '0', '1']);
@@ -64,4 +64,12 @@ test('maximum flow requires conservation and equality with a cut', () => {
   assert(verifyMaximumFlow(network, { flows: ['1', '1', '3/2'], cut: [true, true, false] }));
   assert(!verifyMaximumFlow(network, { flows: ['2', '1', '3/2'], cut: [true, true, false] }));
   assert(!verifyMaximumFlow(network, { flows: ['1', '1', '3/2'], cut: [true, false, false] }));
+});
+
+test('constrained polynomial bounds use exact nonnegative multiplier identities', () => {
+  const f = ['0', '0', '1'];
+  const interval = [['1', '0', '-1']];
+  assert(verifyPolynomialBound(f, interval, { kind: 'upper', value: '1', multipliers: [[['1']]], remainder: [] }));
+  assert(verifyPolynomialBound(f, interval, { kind: 'lower', value: '0', multipliers: [[]], remainder: [['0', '1']] }));
+  assert(!verifyPolynomialBound(f, interval, { kind: 'upper', value: '1/2', multipliers: [[['1']]], remainder: [] }));
 });

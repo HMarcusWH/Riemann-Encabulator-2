@@ -36,11 +36,15 @@ impl<'a> LaplaceNodes<'a> {
         for (index, node) in nodes.iter().enumerate() {
             if node.multiplicity == 0
                 || node.frequency.real() <= Q::ZERO
-                || nodes[..index].iter().any(|prior| prior.frequency == node.frequency)
+                || nodes[..index]
+                    .iter()
+                    .any(|prior| prior.frequency == node.frequency)
             {
                 return Err(WideError::InvalidDomain);
             }
-            order = order.checked_add(node.multiplicity).ok_or(WideError::Overflow)?;
+            order = order
+                .checked_add(node.multiplicity)
+                .ok_or(WideError::Overflow)?;
         }
         Ok(Self { nodes, order })
     }
@@ -51,9 +55,9 @@ impl<'a> LaplaceNodes<'a> {
     }
 
     fn expanded(self) -> impl Iterator<Item = (G, usize)> + 'a {
-        self.nodes.iter().flat_map(|node| {
-            (0..node.multiplicity).map(move |power| (node.frequency, power))
-        })
+        self.nodes
+            .iter()
+            .flat_map(|node| (0..node.multiplicity).map(move |power| (node.frequency, power)))
     }
 
     /// Write every entry of the Hermitian Gram in exact-size row-major storage.
@@ -86,10 +90,8 @@ impl<'a> LaplaceNodes<'a> {
         for (index, node) in self.nodes.iter().enumerate() {
             let m = node.multiplicity;
             let twice_real = node.frequency.real().checked_add(node.frequency.real())?;
-            determinant = determinant.checked_mul(power_q(
-                Q::ONE.checked_div(twice_real)?,
-                product(m, m)?,
-            )?)?;
+            determinant = determinant
+                .checked_mul(power_q(Q::ONE.checked_div(twice_real)?, product(m, m)?)?)?;
             if convention == LaplaceBasis::Monomial {
                 let mut factorial = Q::ONE;
                 for k in 2..m {
@@ -99,13 +101,14 @@ impl<'a> LaplaceNodes<'a> {
             }
             for other in &self.nodes[..index] {
                 let difference = node.frequency.checked_sub(other.frequency)?;
-                let sum = node.frequency.checked_add(other.frequency.checked_conj()?)?;
-                let ratio = difference.checked_norm_squared()?
+                let sum = node
+                    .frequency
+                    .checked_add(other.frequency.checked_conj()?)?;
+                let ratio = difference
+                    .checked_norm_squared()?
                     .checked_div(sum.checked_norm_squared()?)?;
-                determinant = determinant.checked_mul(power_q(
-                    ratio,
-                    product(m, other.multiplicity)?,
-                )?)?;
+                determinant =
+                    determinant.checked_mul(power_q(ratio, product(m, other.multiplicity)?)?)?;
             }
         }
         Ok(determinant)
@@ -137,7 +140,9 @@ fn power_q(value: Q, exponent: usize) -> Result<Q, WideError> {
 }
 
 fn integer(value: usize) -> Result<Q, WideError> {
-    Ok(Q::from_i128(i128::try_from(value).map_err(|_| WideError::Overflow)?))
+    Ok(Q::from_i128(
+        i128::try_from(value).map_err(|_| WideError::Overflow)?,
+    ))
 }
 
 fn entry(
@@ -149,12 +154,15 @@ fn entry(
     let power = degree.checked_add(1).ok_or(WideError::Overflow)?;
     let inverse = left.checked_conj()?.checked_add(right)?.checked_recip()?;
     let scale = match convention {
-        LaplaceBasis::Monomial => (2..=degree)
-            .try_fold(Q::ONE, |value, factor| value.checked_mul(integer(factor)?))?,
+        LaplaceBasis::Monomial => {
+            (2..=degree).try_fold(Q::ONE, |value, factor| value.checked_mul(integer(factor)?))?
+        }
         LaplaceBasis::FactorialNormalized => {
             let terms = k.min(l);
             (1..=terms).try_fold(Q::ONE, |value, factor| {
-                value.checked_mul(integer(degree - factor + 1)?)?.checked_div(integer(factor)?)
+                value
+                    .checked_mul(integer(degree - factor + 1)?)?
+                    .checked_div(integer(factor)?)
             })?
         }
     };

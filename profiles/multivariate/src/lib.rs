@@ -36,7 +36,10 @@ struct Work(usize);
 
 impl Work {
     fn take(&mut self, amount: usize) -> Result<(), PolynomialError> {
-        self.0 = self.0.checked_sub(amount).ok_or(PolynomialError::Capacity)?;
+        self.0 = self
+            .0
+            .checked_sub(amount)
+            .ok_or(PolynomialError::Capacity)?;
         Ok(())
     }
 }

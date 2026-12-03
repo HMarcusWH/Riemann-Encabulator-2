@@ -84,7 +84,7 @@ pub fn construct_smith(
     output.right.set_identity(cols);
     output.diagonal.fill(0);
     let mut work = WorkingMatrix::new(matrix, scratch, transformation_limit);
-    for pivot in 0..rows.min(cols) {
+    for (pivot, factor) in output.diagonal.iter_mut().enumerate() {
         let next = (pivot..rows).find_map(|row| {
             (pivot..cols)
                 .find(|&col| work.entry(row, col) != 0)
@@ -95,7 +95,7 @@ pub fn construct_smith(
         };
         work.apply(Axis::Row, Operation::Swap(pivot, row), &mut output.left)?;
         work.apply(Axis::Column, Operation::Swap(pivot, col), &mut output.right)?;
-        output.diagonal[pivot] = work.smith_pivot(pivot, &mut output.left, &mut output.right)?;
+        *factor = work.smith_pivot(pivot, &mut output.left, &mut output.right)?;
     }
     Ok(rows.min(cols))
 }

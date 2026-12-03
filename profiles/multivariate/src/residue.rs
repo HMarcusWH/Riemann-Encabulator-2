@@ -10,7 +10,11 @@ fn add(a: u64, b: u64, modulus: u64) -> u64 {
 }
 
 fn subtract(a: u64, b: u64, modulus: u64) -> u64 {
-    if a >= b { a - b } else { modulus - (b - a) }
+    if a >= b {
+        a - b
+    } else {
+        modulus - (b - a)
+    }
 }
 
 fn multiply(a: u64, b: u64, modulus: u64) -> u64 {
@@ -33,7 +37,10 @@ fn checked_length(coefficients: &[u64], modulus: u64, work: &mut Work) -> Result
 }
 
 fn trimmed_length(coefficients: &[u64]) -> usize {
-    coefficients.iter().rposition(|&value| value != 0).map_or(0, |position| position + 1)
+    coefficients
+        .iter()
+        .rposition(|&value| value != 0)
+        .map_or(0, |position| position + 1)
 }
 
 /// Add ordinary residue polynomials in ascending coefficient order.
@@ -49,7 +56,8 @@ pub fn add_into(
 ) -> Result<usize> {
     require_modulus(modulus)?;
     let mut work = Work(work_budget);
-    let len = checked_length(left, modulus, &mut work)?.max(checked_length(right, modulus, &mut work)?);
+    let len =
+        checked_length(left, modulus, &mut work)?.max(checked_length(right, modulus, &mut work)?);
     if len > out.len() || len.saturating_sub(1) > max_degree {
         return Err(PolynomialError::Capacity);
     }
@@ -82,11 +90,17 @@ pub fn multiply_into(
     if left_len == 0 || right_len == 0 {
         return Ok(0);
     }
-    let len = left_len.checked_add(right_len - 1).ok_or(PolynomialError::Capacity)?;
+    let len = left_len
+        .checked_add(right_len - 1)
+        .ok_or(PolynomialError::Capacity)?;
     if len > out.len() || len - 1 > max_degree {
         return Err(PolynomialError::Capacity);
     }
-    work.take(left_len.checked_mul(right_len).ok_or(PolynomialError::Capacity)?)?;
+    work.take(
+        left_len
+            .checked_mul(right_len)
+            .ok_or(PolynomialError::Capacity)?,
+    )?;
     work.take(len)?;
     out[..len].fill(0);
     for (i, &a) in left[..left_len].iter().enumerate() {
@@ -110,7 +124,9 @@ impl PrimePower {
         if prime < 2 || exponent == 0 || (prime != 2 && prime % 2 == 0) {
             return Err(PolynomialError::InvalidDomain);
         }
-        let modulus = prime.checked_pow(exponent).ok_or(PolynomialError::Capacity)?;
+        let modulus = prime
+            .checked_pow(exponent)
+            .ok_or(PolynomialError::Capacity)?;
         let mut work = Work(work_budget);
         let mut divisor = 3;
         while divisor <= prime / divisor {
@@ -169,7 +185,9 @@ fn factorial_unit(n: u64, ring: PrimePower, work: &mut Work) -> Result<u64> {
 }
 
 fn inverse_unit(value: u64, modulus: u64, work: &mut Work) -> Result<u64> {
-    if !is_residue_unit(i128::from(value), modulus.into()).map_err(|_| PolynomialError::InvalidDomain)? {
+    if !is_residue_unit(i128::from(value), modulus.into())
+        .map_err(|_| PolynomialError::InvalidDomain)?
+    {
         return Err(PolynomialError::InvalidDomain);
     }
     let mut a = i128::from(modulus);
@@ -180,8 +198,14 @@ fn inverse_unit(value: u64, modulus: u64, work: &mut Work) -> Result<u64> {
         work.take(1)?;
         let quotient = a / b;
         (a, b) = (b, a % b);
-        let scaled = quotient.checked_mul(right).ok_or(PolynomialError::Arithmetic)?;
-        (left, right) = (right, left.checked_sub(scaled).ok_or(PolynomialError::Arithmetic)?);
+        let scaled = quotient
+            .checked_mul(right)
+            .ok_or(PolynomialError::Arithmetic)?;
+        (left, right) = (
+            right,
+            left.checked_sub(scaled)
+                .ok_or(PolynomialError::Arithmetic)?,
+        );
     }
     Ok(left.rem_euclid(i128::from(modulus)) as u64)
 }
@@ -201,21 +225,37 @@ pub fn normalized_monomial_weight(
     let mut work = Work(work_budget);
     work.take(exponents.len())?;
     let degree = exponents.iter().try_fold(0u64, |sum, &part| {
-        sum.checked_add(part.into()).ok_or(PolynomialError::Capacity)
+        sum.checked_add(part.into())
+            .ok_or(PolynomialError::Capacity)
     })?;
-    if ring.prime.checked_pow(f).is_some_and(|bound| degree >= bound) {
+    if ring
+        .prime
+        .checked_pow(f)
+        .is_some_and(|bound| degree >= bound)
+    {
         return Err(PolynomialError::InvalidDomain);
     }
     let variables = u64::try_from(exponents.len()).map_err(|_| PolynomialError::Capacity)?;
-    let scale = variables.checked_mul(f.into()).ok_or(PolynomialError::Capacity)?;
+    let scale = variables
+        .checked_mul(f.into())
+        .ok_or(PolynomialError::Capacity)?;
     work.take(64)?;
     let mut valuation = ring.factorial_valuation(degree);
     for &part in exponents {
         work.take(64)?;
-        valuation = valuation.checked_sub(ring.factorial_valuation(part.into())).ok_or(PolynomialError::Arithmetic)?;
+        valuation = valuation
+            .checked_sub(ring.factorial_valuation(part.into()))
+            .ok_or(PolynomialError::Arithmetic)?;
     }
-    let remaining_scale = scale.checked_sub(valuation).ok_or(PolynomialError::InvalidDomain)?;
-    let scale_residue = power(ring.prime % ring.modulus, remaining_scale, ring.modulus, &mut work)?;
+    let remaining_scale = scale
+        .checked_sub(valuation)
+        .ok_or(PolynomialError::InvalidDomain)?;
+    let scale_residue = power(
+        ring.prime % ring.modulus,
+        remaining_scale,
+        ring.modulus,
+        &mut work,
+    )?;
     let mut unit_numerator = 1;
     for &part in exponents {
         let part_unit = factorial_unit(part.into(), ring, &mut work)?;
@@ -223,7 +263,11 @@ pub fn normalized_monomial_weight(
     }
     let unit_denominator = factorial_unit(degree, ring, &mut work)?;
     let inverse = inverse_unit(unit_denominator, ring.modulus, &mut work)?;
-    Ok(multiply(multiply(scale_residue, unit_numerator, ring.modulus), inverse, ring.modulus))
+    Ok(multiply(
+        multiply(scale_residue, unit_numerator, ring.modulus),
+        inverse,
+        ring.modulus,
+    ))
 }
 
 /// The exact degree and total certified multiplicity, plus the quotient extent.
@@ -291,10 +335,14 @@ fn check_roots(
     work: &mut Work,
 ) -> Result<Option<usize>> {
     work.take(roots.len())?;
-    if nonzero_polynomial_len == 0 || multiplicity == 0 || roots.iter().any(|&root| root >= modulus) {
+    if nonzero_polynomial_len == 0 || multiplicity == 0 || roots.iter().any(|&root| root >= modulus)
+    {
         return Err(PolynomialError::InvalidDomain);
     }
-    let total = roots.len().checked_mul(multiplicity).ok_or(PolynomialError::Capacity)?;
+    let total = roots
+        .len()
+        .checked_mul(multiplicity)
+        .ok_or(PolynomialError::Capacity)?;
     if total >= nonzero_polynomial_len {
         return Ok(None);
     }
@@ -302,7 +350,9 @@ fn check_roots(
         for &earlier in &roots[..i] {
             work.take(1)?;
             let difference = i128::from(root) - i128::from(earlier);
-            if !is_residue_unit(difference, modulus.into()).map_err(|_| PolynomialError::InvalidDomain)? {
+            if !is_residue_unit(difference, modulus.into())
+                .map_err(|_| PolynomialError::InvalidDomain)?
+            {
                 return Ok(None);
             }
         }

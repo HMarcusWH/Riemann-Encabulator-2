@@ -75,7 +75,9 @@ pub fn group_complex_poles_into<'a>(
             nonzero += 1;
         }
     }
-    Ok(GroupedComplexPoles { terms: &out[..nonzero] })
+    Ok(GroupedComplexPoles {
+        terms: &out[..nonzero],
+    })
 }
 
 pub(crate) fn checked_power(mut base: G, mut power: usize) -> Result<G, WideError> {
@@ -113,12 +115,16 @@ pub fn complex_pole_jets_into(
     for term in terms.terms {
         let inverse = center.checked_sub(term.pole)?.checked_recip()?;
         let order = usize::try_from(term.order).map_err(|_| WideError::Overflow)?;
-        let mut coefficient = term.coefficient.checked_mul(checked_power(inverse, order)?)?;
+        let mut coefficient = term
+            .coefficient
+            .checked_mul(checked_power(inverse, order)?)?;
         for (index, slot) in out.iter_mut().enumerate() {
             *slot = slot.checked_add(coefficient)?;
             if index < last {
                 let j = i128::try_from(index).map_err(|_| WideError::Overflow)?;
-                let numerator = j.checked_add(i128::from(term.order)).ok_or(WideError::Overflow)?;
+                let numerator = j
+                    .checked_add(i128::from(term.order))
+                    .ok_or(WideError::Overflow)?;
                 let denominator = j.checked_add(1).ok_or(WideError::Overflow)?;
                 let ratio = G::new(Q::new(-numerator, denominator)?, Q::ZERO);
                 coefficient = coefficient.checked_mul(ratio)?.checked_mul(inverse)?;

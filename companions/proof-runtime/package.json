@@ -10,10 +10,12 @@
   "exports": {
     ".": "./verify.mjs",
     "./exact": "./exact.mjs",
-    "./planner": "./planner.mjs"
+    "./planner": "./planner.mjs",
+    "./domains/*": "./domains/*.mjs"
   },
   "files": [
     "cli.mjs",
+    "domains/",
     "exact.mjs",
     "examples/",
     "planner.mjs",

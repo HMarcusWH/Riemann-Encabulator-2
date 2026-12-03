@@ -195,7 +195,11 @@ pub fn multiply_into<const N: usize>(
     if left.terms.is_empty() || right.terms.is_empty() {
         return Ok(0);
     }
-    if left.degree.checked_add(right.degree).is_none_or(|d| d > limits.degree) {
+    if left
+        .degree
+        .checked_add(right.degree)
+        .is_none_or(|d| d > limits.degree)
+    {
         return Err(PolynomialError::Capacity);
     }
     let mut len = 0;
@@ -204,13 +208,19 @@ pub fn multiply_into<const N: usize>(
         for b in right.terms {
             work.take(N.saturating_add(1))?;
             let mut exponents = [0; N];
-            for (slot, (left, right)) in exponents.iter_mut().zip(a.exponents.iter().zip(b.exponents)) {
+            for (slot, (left, right)) in exponents
+                .iter_mut()
+                .zip(a.exponents.iter().zip(b.exponents))
+            {
                 *slot = left.checked_add(right).ok_or(PolynomialError::Capacity)?;
             }
             accumulate(
                 out,
                 &mut len,
-                Term { exponents, coefficient: a.coefficient.checked_mul(b.coefficient)? },
+                Term {
+                    exponents,
+                    coefficient: a.coefficient.checked_mul(b.coefficient)?,
+                },
                 limits.terms,
                 &mut work,
             )?;
@@ -238,8 +248,18 @@ pub fn differentiate_into<const N: usize>(
         if power != 0 {
             let mut exponents = term.exponents;
             exponents[variable] -= 1;
-            let coefficient = term.coefficient.checked_mul(Rational128::from_i128(power.into()))?;
-            push(out, &mut len, Term { exponents, coefficient }, limits.terms)?;
+            let coefficient = term
+                .coefficient
+                .checked_mul(Rational128::from_i128(power.into()))?;
+            push(
+                out,
+                &mut len,
+                Term {
+                    exponents,
+                    coefficient,
+                },
+                limits.terms,
+            )?;
         }
     }
     Ok(len)
@@ -268,7 +288,15 @@ pub fn linear_substitute_into<const N: usize>(
     for term in polynomial.terms {
         work.take(N.saturating_add(1))?;
         let mut len = 0;
-        push(current, &mut len, Term { exponents: [0; N], coefficient: term.coefficient }, limits.terms)?;
+        push(
+            current,
+            &mut len,
+            Term {
+                exponents: [0; N],
+                coefficient: term.coefficient,
+            },
+            limits.terms,
+        )?;
         for (row, &power) in matrix.iter().zip(&term.exponents) {
             for _ in 0..power {
                 work.take(1)?;
@@ -278,11 +306,16 @@ pub fn linear_substitute_into<const N: usize>(
                         work.take(N.saturating_add(1))?;
                         if weight != Rational128::ZERO {
                             let mut exponents = a.exponents;
-                            exponents[variable] = exponents[variable].checked_add(1).ok_or(PolynomialError::Capacity)?;
+                            exponents[variable] = exponents[variable]
+                                .checked_add(1)
+                                .ok_or(PolynomialError::Capacity)?;
                             accumulate(
                                 next,
                                 &mut next_len,
-                                Term { exponents, coefficient: a.coefficient.checked_mul(weight)? },
+                                Term {
+                                    exponents,
+                                    coefficient: a.coefficient.checked_mul(weight)?,
+                                },
                                 limits.terms,
                                 &mut work,
                             )?;
@@ -433,13 +466,19 @@ pub fn verify_normalized_transpose_pairing<const N: usize>(
     if alpha_degree != beta_degree {
         return Ok(true);
     }
-    let beta_term = [Term { exponents: beta, coefficient: Rational128::ONE }];
+    let beta_term = [Term {
+        exponents: beta,
+        coefficient: Rational128::ONE,
+    }];
     let beta_polynomial = Polynomial::new(&beta_term, limits)?;
     let len = linear_substitute_into(
         beta_polynomial,
         matrix,
         out,
-        SubstitutionScratch { first: &mut *scratch.first, second: &mut *scratch.second },
+        SubstitutionScratch {
+            first: &mut *scratch.first,
+            second: &mut *scratch.second,
+        },
         limits,
     )?;
     let left = Polynomial::new(&out[..len], limits)?
@@ -448,7 +487,10 @@ pub fn verify_normalized_transpose_pairing<const N: usize>(
     // Precharge building the dense transpose before copying coefficients.
     Work(limits.work).take(N.checked_mul(N).ok_or(PolynomialError::Capacity)?)?;
     let transpose = core::array::from_fn(|i| core::array::from_fn(|j| matrix[j][i]));
-    let alpha_term = [Term { exponents: alpha, coefficient: Rational128::ONE }];
+    let alpha_term = [Term {
+        exponents: alpha,
+        coefficient: Rational128::ONE,
+    }];
     let alpha_polynomial = Polynomial::new(&alpha_term, limits)?;
     let len = linear_substitute_into(alpha_polynomial, &transpose, out, scratch, limits)?;
     let right = Polynomial::new(&out[..len], limits)?

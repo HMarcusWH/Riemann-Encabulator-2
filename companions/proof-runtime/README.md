@@ -39,3 +39,11 @@ The `riemann-encabulator/proof-v1` document contains `format`, `steps`, `conclus
 The wire encoding uses UTF-8 JSON with lexicographically sorted keys, two-space indentation and one final LF. Use `encodeProof` to write the format, including on Windows. It gives the verifier one portable representation and makes repeated keys and ambiguous numeric spellings invalid. Exact numbers are strings such as `"0"`, `"15"` and `"-3/7"`. Fractions have a positive denominator and are reduced, with `/1` omitted. Dimension limits are 24, rational input numerators and denominators are capped at 256 decimal digits, checked rational intermediates have a 16,384-bit limit, and proofs have at most 64 steps and 1 MiB of encoded text.
 
 These are finitely checkable claims about the explicitly supplied rational data. The format currently covers a fixed set of inference rules. Its mathematical trust base is the arithmetic code and those rules. The two linked Lean declarations document source mathematics for particular rules. An end-to-end Lean export or formal verification of this JavaScript verifier remains separate work.
+
+## Exact finite mathematics
+
+The [domain modules](domains/README.md) provide callable exact algorithms and
+certificate checks for real algebraic roots, rational functions, rational
+polynomial factorization and triangular systems, optimization, graph
+certificates, linear dynamics, finite probability, tensor contraction,
+planar geometry, and rational homology.

@@ -1,3 +1,5 @@
+import { multiplyPolynomials, readPolynomial, trim } from './algebra.mjs';
+
 import {
   ZERO, add, dimension, dot, equal, matrixVector, multiply, negate, positive, readMatrix, readRational, readVector,
   requireThat, sameVector, subtract, zero,
@@ -79,4 +81,33 @@ export function verifyMaximumFlow(network, certificate) {
   }
   return balance.every((value, i) => i === source || i === sink || zero(value))
     && equal(balance[source], cutCapacity) && equal(balance[sink], negate(cutCapacity));
+}
+
+function addPolynomials(left, right) {
+  return trim(Array.from({ length: Math.max(left.length, right.length) },
+    (_, i) => add(left[i] ?? ZERO, right[i] ?? ZERO)));
+}
+
+function sumSquares(parts) {
+  dimension(parts, 'sum-of-squares terms');
+  return parts.reduce((sum, part) => {
+    const polynomial = readPolynomial(part);
+    return addPolynomials(sum, multiplyPolynomials(polynomial, polynomial));
+  }, []);
+}
+
+/** Check a bound via an exact identity on the set where every constraint polynomial is nonnegative. */
+export function verifyPolynomialBound(objective, constraints, certificate) {
+  dimension(constraints, 'constraint polynomials');
+  requireThat(certificate.kind === 'lower' || certificate.kind === 'upper', 'invalid polynomial bound direction');
+  requireThat(Array.isArray(certificate.multipliers) && certificate.multipliers.length === constraints.length,
+    'one sum-of-squares multiplier is required per constraint');
+  const value = readRational(certificate.value, 'objective bound');
+  const f = readPolynomial(objective);
+  const lowerDifference = addPolynomials(f, [negate(value)]);
+  const difference = certificate.kind === 'lower' ? lowerDifference : lowerDifference.map(negate);
+  const decomposition = constraints.reduce((sum, constraint, i) => addPolynomials(sum,
+    multiplyPolynomials(readPolynomial(constraint), sumSquares(certificate.multipliers[i]))),
+  sumSquares(certificate.remainder));
+  return sameVector(difference, decomposition);
 }

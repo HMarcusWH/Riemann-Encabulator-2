@@ -183,16 +183,22 @@ pub fn check_inconsistency(
     if rhs.len() != matrix.rows() || witness.len() != matrix.rows() {
         return Err(WideError::DimensionMismatch);
     }
-    let rhs_value = witness.iter().zip(rhs).try_fold(G::ZERO, |sum, (&w, &value)| {
-        sum.checked_add(w.checked_conj()?.checked_mul(value)?)
-    })?;
+    let rhs_value = witness
+        .iter()
+        .zip(rhs)
+        .try_fold(G::ZERO, |sum, (&w, &value)| {
+            sum.checked_add(w.checked_conj()?.checked_mul(value)?)
+        })?;
     if rhs_value == G::ZERO {
         return Ok(false);
     }
     for column in 0..matrix.cols() {
-        let value = witness.iter().enumerate().try_fold(G::ZERO, |sum, (row, &w)| {
-            sum.checked_add(w.checked_conj()?.checked_mul(matrix.entry(row, column))?)
-        })?;
+        let value = witness
+            .iter()
+            .enumerate()
+            .try_fold(G::ZERO, |sum, (row, &w)| {
+                sum.checked_add(w.checked_conj()?.checked_mul(matrix.entry(row, column))?)
+            })?;
         if value != G::ZERO {
             return Ok(false);
         }
@@ -287,7 +293,7 @@ pub struct KrylovCertificate<'a> {
 /// Verify all power recurrences, the final closing relation, and the rank
 /// of the realification of the actual basis. An empty basis requires a zero
 /// starting vector. Scratch needs two complex vectors of the operator order,
-/// the realified basis, and a rational minor area of `(2*basis.cols())²`.
+/// the realified basis, and a rational minor area of `(2*basis.cols())�`.
 pub fn check_krylov_span(
     operator: ComplexMatrix<'_>,
     seed: &[G],
@@ -319,7 +325,11 @@ pub fn check_krylov_span(
         return Ok(false);
     }
     for column in 0..rank {
-        if current.iter().enumerate().any(|(row, &v)| basis.entry(row, column) != v) {
+        if current
+            .iter()
+            .enumerate()
+            .any(|(row, &v)| basis.entry(row, column) != v)
+        {
             return Ok(false);
         }
         operator.apply_into(current, next)?;
