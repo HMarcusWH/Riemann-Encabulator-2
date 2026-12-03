@@ -31,7 +31,11 @@ function stopping(goal, w, cover) {
     const branch = chosen.has(node.left) ? 'left' : 'right';
     return `(.${branch} ${witness(node[branch])})`;
   }
-  return args('PortableStopping.' + (cover ? 'checkCover' : 'checkPath'), rat(limit), tree(0), delay, witness(0));
+  const treeTerm = tree(0), witnessTerm = witness(0);
+  return {
+    call: args('PortableStopping.' + (cover ? 'checkCover' : 'checkPath'), rat(limit), treeTerm, delay, witnessTerm),
+    theoremArguments: args(treeTerm, rat(limit), delay, witnessTerm),
+  };
 }
 
 function render(goal, proof) {
@@ -83,7 +87,7 @@ function render(goal, proof) {
 
 const registry = JSON.parse(readFileSync(new URL('./registry.json', import.meta.url), 'utf8'));
 const modules = Object.keys(registry.modules);
-const acceptedRules = new Map(Object.values(registry.modules).flat().map(([rule, predicate]) => [rule, predicate]));
+const acceptedRules = new Map(Object.values(registry.modules).flat().map(([rule, predicate, theorem]) => [rule, { predicate, theorem }]));
 const ids = ['affine-quadratic', 'linear-inconsistency', 'linear-program-infeasible', 'linear-program-optimal',
   'linear-program-unbounded', 'positive-ldl', 'shifted-factor', 'singular-schur', 'spectral-core-shift',
   'stopping-cover', 'strict-high-path', 'sum-of-squares'];
@@ -99,15 +103,20 @@ for (const id of ids) {
   if (!acceptedRules.has(rule)) throw new Error(`${id}: terminal rule missing from formal registry`);
   const verdict = admitProof(proofBytes, goalBytes);
   if (verdict.status !== 'established') throw new Error(`${id}: ${verdict.message}`);
-  const call = render(JSON.parse(goalBytes), proof);
-  const predicate = acceptedRules.get(rule);
+  const terms = render(JSON.parse(goalBytes), proof);
+  const call = typeof terms === 'string' ? terms : terms.call;
+  const theoremArguments = typeof terms === 'string' ? terms.slice(terms.indexOf(' ') + 1) : terms.theoremArguments;
+  const { predicate, theorem } = acceptedRules.get(rule);
   if (!call.startsWith(predicate.replace(/^Encabulator\./, '') + ' ')) throw new Error(`${id}: wrong checker`);
   const name = id.replaceAll('-', '_');
-  source.push('', `theorem ${name} : ${call} = true := by decide +kernel`);
-  bindings.push({ id, rule, predicate, declaration: `Encabulator.PortableFixtureControls.${name}`,
+  source.push('', `theorem ${name} : ${call} = true := by decide +kernel`,
+    `def ${name}_conclusion := ${theorem} ${theoremArguments} ${name}`);
+  bindings.push({ id, rule, predicate, theorem, declaration: `Encabulator.PortableFixtureControls.${name}`,
+    conclusion: `Encabulator.PortableFixtureControls.${name}_conclusion`,
     proofSha256: digest(proofBytes), goalSha256: digest(goalBytes) });
 }
 if (new Set(bindings.map(row => row.rule)).size !== acceptedRules.size) throw new Error('missing registered fixture');
-source.push('', 'end Encabulator.PortableFixtureControls', '', ...bindings.map(row => '#print axioms ' + row.declaration));
+source.push('', 'end Encabulator.PortableFixtureControls', '',
+  ...bindings.flatMap(row => [row.declaration, row.conclusion].map(name => '#print axioms ' + name)));
 writeFileSync(join(output, 'PortableFixtureControls.lean'), source.join('\n') + '\n', { flag: 'wx' });
 writeFileSync(join(output, 'portable-checker-bindings.json'), JSON.stringify(bindings, null, 2) + '\n', { flag: 'wx' });

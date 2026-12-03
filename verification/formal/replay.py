@@ -84,7 +84,7 @@ def replay(prior, out):
     subprocess.run(["node", str(HERE / "fixture_controls.mjs"), str(prior.parent / "fixtures"), str(out)], check=True)
     bindings = json.loads((out / "portable-checker-bindings.json").read_bytes())
     report["portableFixtures"] = bindings
-    modules["PortableFixtureControls"] = [row["declaration"] for row in bindings]
+    modules["PortableFixtureControls"] = [row[key] for row in bindings for key in ("declaration", "conclusion")]
     for name, required in modules.items():
         src = out / (name + ".lean")
         if name != "PortableFixtureControls":

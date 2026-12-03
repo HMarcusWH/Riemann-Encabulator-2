@@ -1,0 +1,187 @@
+{
+  "schema": "encabulator.native-analytic-source-map.v1",
+  "repository": "HMarcusWH/zeta-23-lean",
+  "revision": "a8f2c5930e79a26657fffeabb6833f68ba0d917b",
+  "toolchain": "leanprover/lean4:v4.33.0-rc2",
+  "compiler": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlib": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "files": {
+    "lean-toolchain": "c084c7fbe586b0276863b66f16d2955a43bc3fc6",
+    "lakefile.toml": "a0b94fc92bf5bd94cbdcedab56a3673b399f1a29",
+    "lake-manifest.json": "af9ef405e4e292f2e0176b12b6cb66f547575314",
+    "Zeta23/Defs.lean": "8024700cbfefb54d763b487afa84c03fef58a550",
+    "Zeta23/Poisson/PaperFT.lean": "38722cd78fba206f52392800b9708f0f59d24464",
+    "Zeta23/ExplicitFormula.lean": "11119489556113fd419d7b6fb45ccbaa2e493e2a",
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialTest.lean": "86cbdf8328abc88da8f388dd24429cabc9cd1c38",
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialAutocorrelation.lean": "d98805ad85c39092756f31bac33c181a11d02851",
+    "Zeta23/OPICARound6/PrimeDeficit/Source.lean": "9b231cba5c67ad6b4e1a59e4c39a4ecf6191f5fa",
+    "Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean": "3de2243c14159d56ad109b644bcdd487073cb4a7",
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExplicitFormula.lean": "4d61d3a0e77bd1770091d16747e380504637e4a3",
+    "research/RHRC/integration/opica_followup/continuation/2026-10-22/consumers/ExpectedEulerMaclaurin.lean": "d6013d0c2ebace72725e7a324b40d272a64e2ba0",
+    "research/RHRC/integration/opica_followup/continuation/2026-10-22/evidence/current-codex/stage22/runner/ExpectedEulerMaclaurin.log": "a12bfeb8a2d04f140588ee67970454b4ee518d23"
+  },
+  "kernelBuild": [
+    "Zeta23/Defs.lean",
+    "Zeta23/Poisson/PaperFT.lean",
+    "Zeta23/ExplicitFormula.lean",
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialTest.lean",
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialAutocorrelation.lean",
+    "Zeta23/OPICARound6/PrimeDeficit/Source.lean",
+    "Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean"
+  ],
+  "declarationFiles": {
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialTest.lean": [
+      "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest",
+      "Zeta23.OPICATerminal.LiteralRampBound.paperFT_exponentialRampTest_zero_freq",
+      "Zeta23.OPICATerminal.LiteralRampBound.paperFT_exponentialRampTest_real_freq",
+      "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest_pole_sum",
+      "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest_prime_sum"
+    ],
+    "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialAutocorrelation.lean": [
+      "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest_eq_half_autocorrelation"
+    ],
+    "Zeta23/OPICARound6/PrimeDeficit/Source.lean": [
+      "Zeta23.OPICARound6.PrimeDeficit.literalG"
+    ],
+    "Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean": [
+      "Zeta23.OPICAFollowup.rightPowerSum",
+      "Zeta23.OPICAFollowup.bernoulliOneRight",
+      "Zeta23.OPICAFollowup.bernoulliTwo",
+      "Zeta23.OPICAFollowup.bernoulliThree",
+      "Zeta23.OPICAFollowup.eulerMaclaurinRemainder",
+      "Zeta23.OPICAFollowup.eulerMaclaurinRemainder_norm_le",
+      "Zeta23.OPICAFollowup.rightPowerSum_expansion"
+    ],
+    "Audit.lean": [
+      "EncabulatorNativeAnalytic.normalizedLiteral",
+      "EncabulatorNativeAnalytic.bernoulliThreeEighth",
+      "EncabulatorNativeAnalytic.scaledTailRadius"
+    ]
+  },
+  "adapters": [
+    {
+      "entry": "replay_literal_ramp",
+      "source": "profiles/validated-real/src/literal_ramp.rs",
+      "record": "encabulator/literal-ramp-v1",
+      "recordFiles": [
+        "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialTest.lean",
+        "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExponentialAutocorrelation.lean",
+        "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExplicitFormula.lean"
+      ],
+      "assumptions": [
+        "Integer window 2 ≤ x ≤ 64, rational y ≥ 1 denotes exp(|u|), rational real frequency |r| ≤ 32, checked i128 arithmetic succeeds.",
+        "The caller supplies an independent exact-byte pin for all prime powers through x. The verifier checks the complete inclusive support, including the zero-weight endpoint."
+      ],
+      "mappings": [
+        {
+          "output": "half_autocorrelation",
+          "declarations": [
+            "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest",
+            "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest_eq_half_autocorrelation"
+          ],
+          "meaning": "For x ≥ 2 and real shift u the test is half the continuous autocorrelation. Substituting y = exp(|u|) gives max(1−y/x,0)/(2 sqrt(y)), including the boundary."
+        },
+        {
+          "output": "zero_frequency",
+          "declarations": [
+            "Zeta23.OPICATerminal.LiteralRampBound.paperFT_exponentialRampTest_zero_freq"
+          ],
+          "meaning": "At r = 0 the real transform equals 2(1−1/sqrt(x))²."
+        },
+        {
+          "output": "real_frequency",
+          "declarations": [
+            "Zeta23.OPICATerminal.LiteralRampBound.paperFT_exponentialRampTest_real_freq"
+          ],
+          "meaning": "Real transform at r with denominator 2(r²+1/4) and numerator 1+1/x−2 cos(r log(x))/sqrt(x)."
+        },
+        {
+          "output": "pole_sum",
+          "declarations": [
+            "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest_pole_sum"
+          ],
+          "meaning": "The two removable values at +i/2 and −i/2 sum to (1−1/x) log(x). Only the sum is returned."
+        },
+        {
+          "output": "prime_sum",
+          "declarations": [
+            "Zeta23.OPICATerminal.LiteralRampBound.exponentialRampTest_prime_sum"
+          ],
+          "meaning": "Positive finite arithmetic channel P = Σ Λ(n)(1/n−1/x), over 1 ≤ n ≤ floor(x). Every prime power contributes log of its base prime."
+        },
+        {
+          "output": "normalized_literal",
+          "declarations": [
+            "Zeta23.OPICARound6.PrimeDeficit.literalG",
+            "EncabulatorNativeAnalytic.normalizedLiteral"
+          ],
+          "meaning": "The definition of literalG implies literalG(x)/x = P−log(x)+1+EulerGamma for x ≥ 2. The independent wrapper proves this normalization from that definition."
+        }
+      ],
+      "contextOnly": {
+        "file": "Zeta23/OPICATerminal/Analytic/LiteralRampBound/ExplicitFormula.lean",
+        "declaration": "Zeta23.OPICATerminal.LiteralRampBound.literalG_div_eq_exponentialEF",
+        "scope": "This separately pinned identity relates literalG/x to infinite archimedean and zero channels. The native operation evaluates the finite side. Only the source blob and declaration text are checked for this contextual theorem."
+      }
+    },
+    {
+      "entry": "replay_euler_maclaurin",
+      "source": "profiles/validated-real/src/euler_maclaurin.rs",
+      "record": "encabulator/right-power-sum-v1",
+      "recordFiles": [
+        "Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean"
+      ],
+      "assumptions": [
+        "The Lean expansion takes complex s with 0 < Re(s), s ≠ 1 and real x ≥ 1. Its norm bound takes x > 0.",
+        "The native specialization takes integer 2 ≤ s ≤ 6 and reduced rational 1 ≤ x ≤ 16 with denominator ≤ 256, conditional on checked i128 arithmetic. The exact pin includes s, x and the right-continuous partial sum."
+      ],
+      "mappings": [
+        {
+          "output": "partial_sum",
+          "declarations": [
+            "Zeta23.OPICAFollowup.rightPowerSum"
+          ],
+          "meaning": "Inclusive sum of n^(−s) from n=1 through floor(x), including a term at an integer endpoint."
+        },
+        {
+          "output": "bernoulli",
+          "declarations": [
+            "Zeta23.OPICAFollowup.bernoulliOneRight",
+            "Zeta23.OPICAFollowup.bernoulliTwo",
+            "Zeta23.OPICAFollowup.bernoulliThree"
+          ],
+          "meaning": "At f = fract(x), B1=f−1/2, B2=f(f−1)+1/6 and B3=f(f−1)(f−1/2). At integers the three values are −1/2, 1/6 and 0."
+        },
+        {
+          "output": "remainder",
+          "declarations": [
+            "Zeta23.OPICAFollowup.eulerMaclaurinRemainder",
+            "Zeta23.OPICAFollowup.eulerMaclaurinRemainder_norm_le",
+            "EncabulatorNativeAnalytic.bernoulliThreeEighth",
+            "EncabulatorNativeAnalytic.scaledTailRadius"
+          ],
+          "meaning": "Separate signed B3 endpoint −s(s+1)B3(x)x^(−s−2)/6. Native radius s(s+1)x^(−s−2)/48 uses |B3| ≤ 1/8 and integration of the positive tail power. The upstream norm theorem is coarser."
+        },
+        {
+          "output": "zeta",
+          "declarations": [
+            "Zeta23.OPICAFollowup.rightPowerSum_expansion"
+          ],
+          "meaning": "Rearrange the two-term expansion to ζ(s)=S+x^(1−s)/(s−1)+B1 x^(−s)+(s/2)B2 x^(−s−1)−R."
+        }
+      ],
+      "upstreamEvidence": {
+        "source": "research/RHRC/integration/opica_followup/continuation/2026-10-22/consumers/ExpectedEulerMaclaurin.lean",
+        "log": "research/RHRC/integration/opica_followup/continuation/2026-10-22/evidence/current-codex/stage22/runner/ExpectedEulerMaclaurin.log",
+        "declarations": [
+          "Zeta23.OPICAFollowup.finite_sum_euler_maclaurin_uniform",
+          "OPICAEulerMaclaurinIndependent.expected_right_endpoint_jump"
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "kernel": "Replay checks each mapped declaration's axiom set and each wrapper using the pinned compiler. The receipt is written only after every check passes.",
+    "native": "Rust tests exercise checked arithmetic, support, bounds, pin mismatches and enclosures. There is no machine-checked refinement from Rust code or wire parsing to Lean semantics."
+  }
+}

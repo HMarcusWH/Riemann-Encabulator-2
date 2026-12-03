@@ -28,7 +28,8 @@ has its own predicate, generic theorem and concrete instance receipt.
 The [fixture generator](fixture_controls.mjs) also passes each registered portable
 proof and independently supplied goal through the native Node admission interface.
 It renders the target objects and submitted evidence into the registered typed
-Lean predicate. The kernel proves each Boolean acceptance by reduction. The
+Lean predicate. The kernel proves each Boolean acceptance by reduction, then
+applies that rule's registered general theorem to the accepted data. The
 receipt binds the proof bytes, goal bytes, generated Lean declaration and checker
 name for each fixture.
 
