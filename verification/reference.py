@@ -223,3 +223,19 @@ run_x15_reference(root)
 from p23a_reference import run as run_p23a_reference
 
 run_p23a_reference(root)
+
+from x12_characteristic_reference import run as run_x12_characteristic_reference
+
+run_x12_characteristic_reference()
+
+from x12_sparse_frequency_reference import run as run_x12_sparse_frequency_reference
+
+run_x12_sparse_frequency_reference(root)
+
+from x13_reference import run as run_x13_reference
+
+run_x13_reference(root)
+
+from x08_reference import run as run_x08_reference
+
+run_x08_reference(root)

@@ -21,7 +21,7 @@ and its receipts have their own [qualification epoch](../verification/epochs/REA
 | P23a | The proposed stopping-tree fragment owns three contracts, 35 independently regenerated cases, three controls and one recipe. The formal source replay covers the stopping cover, high path and signed charge branch principles. Capacity review and integrated admission remain open. |
 | P23b | The proposed signed spectral and Abel fragment adds 59 exact cases and covers poles, cancellation, strict gaps and terminal endpoints. The pinned Lean source replays under both trust settings. Integrated admission is pending. |
 | P23c | Finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression are in the preview. Complete the source audit and selected finite contract records, including the exact separation of kernel approximation, rank-one and corner terms. |
-| P24 | Freeze and independently review one complete candidate. Reconcile hosted job and archive identities, replay raw compiler and independent fixture evidence, check the extracted package on supported hosts, and record independent E6 dispositions and the owner's release decision. |
+| P24 | The bounded-core production proposal commits the exact additive selection and generated registries. The collector reports 202 authored contracts and 5,271 exact replay cases. Independent admission and the release decision follow the separately authenticated review track. |
 
 P16v is parallel research. P20m.1 and P20m.2 are conditional acceleration
 cards. Keep any selected modular method or Dixon acceleration tied to an
@@ -40,12 +40,12 @@ cannot deliver the same operation.
 | X05 | The proposed Laurent fragment owns signed-precision arithmetic, paired affine corrections, leading coefficients and conditional Cauchy budgets. It binds 230 exact fixtures, seven controls, one recipe and pinned Lean declarations with explicit analytic premises. Integrated admission is pending. |
 | X06 | Implemented verified metric projection, exact least squares and complete Gram innovation. Complete admission. |
 | X07 | Implemented exact primal, dual and three-channel residual certificate checks. Complete admission. |
-| X08 | Implemented verified minimum-norm recovery, amplification and complete blind kernels. Complete admission. |
+| X08 | The proposed recovery and observability fragment binds minimum-norm recovery, observation Grams and complete blind-kernel checks to 14 exact cases. The S08 fragment owns the shared observation module path. Integrated admission is pending. |
 | X09 | The proposed grouped Laplace fragment owns 50 exact Gram cases, nine bordered-innovation cases, two controls and one recipe. The Lean diagonal norm anchors the diagonal formula, with paper and local arguments for the grouped and innovation contracts. Integrated admission is pending. |
 | X10 | Implemented ground, first-birth and shifted inertia brackets on the actual Schur and physical-metric primitives. Complete admission. |
 | X11 | Implemented finite rank-one spectral transport, verified whole eigenspaces and tie-safe determinant identities. Complete admission. |
-| X12 | Implemented exact regular shifts, characteristic-polynomial certificates and checked sparse formal frequencies. Complete admission. |
-| X13 | Implemented verified stationary curvature and compressed first jets with finite contact checks. Complete admission. |
+| X12 | The proposed fragments register exact regular shifts, characteristic and Bézout certificates, and checked sparse frequencies with 106 exact cases and six negative controls. Integrated admission is pending. |
+| X13 | The proposed contact fragment registers stationary curvature, full-kernel first-jet compression and mixed polarization with 11 exact cases. Integrated admission is pending. |
 | X14 | Implemented filtered exact half-aperture forms, structured signed minors and finite Poincaré checks. Complete native source and admission review. |
 | X15 | The real finite Stieltjes, resolvent and signed Pick implementation checks complete sampled entries and exact signed inertia. Complete admission. |
 | X16 | The bounded implementation `1bbd471c888a934ca9e8d1d82dfbe021ad24baad` supplies finite Möbius divisor defects and squarefree omission checks, with an independent fixture generator. Qualify its exact selected contract, API, cases, controls and recipe. |
@@ -56,14 +56,14 @@ cannot deliver the same operation.
 
 | Card | Completion required |
 |---|---|
-| S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
+| S01 | The proposed metric residual iteration contract binds the actual adjoint, finite step and trace checks, and kernel obstruction to 72 exact adaptive cases, three controls, and one recipe. Integrated admission is pending. |
 | S02 | The proposed signed-window fragment binds metric exchange, whole-operator bounds and matched windows to 33 exact cases. Seven native declarations have a pinned Lean replay. Independent specialization and admission remain open. |
 | S03 | The proposed piecewise-cell fragment binds exact refined integrals, one-sided jets, sufficient Bernstein and Lipschitz bounds, and finite tent and Gram formulas. It owns 48 exact integral cases, four controls and one recipe. X17 owns the periodic operations. Integrated admission is pending. |
 | S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
 | S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
 | S06 | The proposed spectral source fragment adds exact cases for one-level certification, the opposite floor, centered parity transport and the sharp Gram radius. Integrated admission is pending. |
 | S07 | Implemented real higher-pole coefficients and supplied rational-coordinate isolation with checked cap and margins. Complete admission. |
-| S08 | Implemented complete real Krylov spans with explicit starts and exact Gram and closure checks. Complete admission. |
+| S08 | The proposed Krylov fragment binds complete spans, explicit starts, Gram identities and closure checks to 288 exact cases, six controls and one recipe. Integrated admission is pending. |
 | S09 | Implemented the complete supplied population, fingerprint and removal ledger with the bipolar shared budget and exact fixtures. Complete admission. |
 
 ## Optional scope

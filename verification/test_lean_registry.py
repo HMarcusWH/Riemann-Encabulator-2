@@ -109,6 +109,25 @@ class LeanRegistryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate Lean registry contract"):
             registry.build_registry(self.root)
 
+    def test_materialized_selection_requires_exact_fragment_binding(self):
+        fragment = f"{registry.FRAGMENTS}/extension.json"
+        self.write_map(fragment, [self.base_source], [self.base_binding])
+        selection = {"schema_version": 1, "fragments": [{
+            "id": "extension", "path": fragment,
+            "sha256": registry.inherited.sha256((self.root / fragment).read_bytes()),
+        }]}
+        self.json(registry.SELECTION, selection)
+        result = registry.build_registry(self.root)
+        self.assertEqual(result["contracts"]["ctr:BASE"]["binding_path"], fragment)
+        self.assertEqual(registry.summarize(result)["contract_bindings"], 1)
+        changed = {**self.base_binding, "relation": "ADAPTED"}
+        self.write_map(registry.BASE_MAP, [self.base_source], [changed])
+        with self.assertRaisesRegex(ValueError, "materialized Lean binding differs"):
+            registry.build_registry(self.root)
+        self.write_map(fragment, [self.base_source], [changed])
+        with self.assertRaisesRegex(ValueError, "selected fragment digest changed"):
+            registry.build_registry(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -302,3 +302,150 @@ fn empty_polynomial_and_preflight() {
     assert_eq!(output, [integer(99); 2]);
     assert_eq!(matrix, [integer(99)]);
 }
+
+struct FixtureForm {
+    order: usize,
+    entries: Vec<Rational128>,
+    metric: Vec<Rational128>,
+    points: Vec<Rational128>,
+}
+
+impl FixtureForm {
+    fn parse(data: &str) -> Self {
+        let fields: Vec<_> = data.split(';').collect();
+        let [order, entries, metric, points] = fields.as_slice() else {
+            panic!("bad X12 pencil fixture");
+        };
+        Self {
+            order: order.parse().unwrap(),
+            entries: fixture_values(entries),
+            metric: fixture_values(metric),
+            points: fixture_values(points),
+        }
+    }
+
+    fn input(&self) -> ShiftedForm<'_> {
+        if self.metric.is_empty() {
+            shift_matrix(self.order, &self.entries)
+        } else {
+            ShiftedForm::PhysicalMetric(generalized(self.order, &self.entries, &self.metric))
+        }
+    }
+}
+
+fn fixture_value(data: &str) -> Rational128 {
+    let (numerator, denominator) = data.split_once('/').unwrap_or((data, "1"));
+    Rational128::new(numerator.parse().unwrap(), denominator.parse().unwrap()).unwrap()
+}
+
+fn fixture_values(data: &str) -> Vec<Rational128> {
+    if data == "-" {
+        return Vec::new();
+    }
+    data.split(',').map(fixture_value).collect()
+}
+
+fn x12_fixture_rows(kind: &str) -> impl Iterator<Item = Vec<&'static str>> + '_ {
+    include_str!("fixtures/x12_characteristic.tsv")
+        .lines()
+        .map(|line| line.split('|').collect::<Vec<_>>())
+        .filter(move |fields| fields[1] == kind)
+}
+
+#[test]
+fn x12_exact_first_regular_shifts() {
+    for row in x12_fixture_rows("shift") {
+        let [id, _, descriptor, expected] = row.as_slice() else {
+            panic!("bad X12 regular-shift row");
+        };
+        let expected: Vec<_> = expected.split(',').collect();
+        let [index, point, status] = expected.as_slice() else {
+            panic!("bad X12 regular-shift expectation");
+        };
+        let form = FixtureForm::parse(descriptor);
+        let mut matrix = vec![Rational128::ZERO; form.order * form.order];
+        let mut integers = vec![0; matrix.len()];
+        let mut rows = vec![0; form.order];
+        let selected = select_regular_shift(
+            form.input(),
+            &form.points,
+            &mut matrix,
+            &mut integers,
+            &mut rows,
+        )
+        .unwrap();
+        assert_eq!(
+            selected,
+            RegularShift {
+                index: index.parse().unwrap(),
+                point: fixture_value(point),
+            },
+            "{id}"
+        );
+        assert_eq!(status.len(), selected.index + 1, "{id}");
+        for (&candidate, expected) in form.points.iter().zip(status.bytes()) {
+            assert_eq!(
+                check_regular_shift(form.input(), candidate, &mut matrix, &mut rows),
+                Ok(expected == b'1'),
+                "{id}"
+            );
+        }
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+}
+
+#[test]
+fn x12_exact_characteristic_coefficients() {
+    for row in x12_fixture_rows("polynomial") {
+        let [id, _, descriptor, expected] = row.as_slice() else {
+            panic!("bad X12 characteristic row");
+        };
+        let form = FixtureForm::parse(descriptor);
+        let expected = fixture_values(expected);
+        let mut output = vec![Rational128::ZERO; form.order + 1];
+        assert_eq!(
+            characteristic(form.input(), &form.points, &mut output).coefficients(),
+            expected.as_slice(),
+            "{id}"
+        );
+        let mut matrix = vec![Rational128::ZERO; form.order * form.order];
+        let mut rows = vec![0; form.order];
+        let replayed = check_characteristic_polynomial(
+            form.input(),
+            &form.points,
+            &expected,
+            &mut matrix,
+            &mut rows,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(replayed.coefficients(), expected.as_slice(), "{id}");
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+}
+
+#[test]
+fn x12_exact_characteristic_bezout() {
+    for row in x12_fixture_rows("bezout") {
+        let [id, _, left, right, a, b, constant, expected] = row.as_slice() else {
+            panic!("bad X12 Bezout row");
+        };
+        let (left, right) = (FixtureForm::parse(left), FixtureForm::parse(right));
+        let mut left_coefficients = vec![Rational128::ZERO; left.order + 1];
+        let mut right_coefficients = vec![Rational128::ZERO; right.order + 1];
+        let p = characteristic(left.input(), &left.points, &mut left_coefficients);
+        let q = characteristic(right.input(), &right.points, &mut right_coefficients);
+        assert_eq!(
+            check_characteristic_bezout(
+                p,
+                q,
+                &fixture_values(a),
+                &fixture_values(b),
+                fixture_value(constant),
+            ),
+            Ok(expected.parse().unwrap()),
+            "{id}"
+        );
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+}

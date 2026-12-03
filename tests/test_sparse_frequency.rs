@@ -114,3 +114,124 @@ fn bounds_and_exponent_overflow_leave_output_untouched() {
     );
     assert_eq!(output, sentinel);
 }
+
+fn fixture_key(encoded: &str) -> Vec<PrimeExponent> {
+    if encoded == "-" {
+        return Vec::new();
+    }
+    encoded
+        .split(',')
+        .map(|pair| {
+            let (base, power) = pair.split_once(':').unwrap();
+            term(base.parse().unwrap(), power.parse().unwrap())
+        })
+        .collect()
+}
+
+fn fixture_indices(encoded: &str) -> (usize, usize) {
+    let (a, b) = encoded.split_once(',').unwrap();
+    (a.parse().unwrap(), b.parse().unwrap())
+}
+
+fn fixture_error(encoded: &str) -> FrequencyError {
+    let (error, fields) = encoded.split_once(':').unwrap_or((encoded, ""));
+    match error {
+        "TERM_LIMIT" => {
+            let (required, maximum) = fixture_indices(fields);
+            FrequencyError::TermLimit { required, maximum }
+        }
+        "ZERO_EXPONENT" => FrequencyError::ZeroExponent {
+            index: fields.parse().unwrap(),
+        },
+        "UNORDERED_PRIME" => FrequencyError::UnorderedPrime {
+            index: fields.parse().unwrap(),
+        },
+        "NON_PRIME" => FrequencyError::NonPrime {
+            index: fields.parse().unwrap(),
+        },
+        "TRIAL_BUDGET" => FrequencyError::TrialBudget,
+        "COMPARISON_BUDGET" => FrequencyError::ComparisonBudget,
+        "WORKSPACE" => {
+            let (required, available) = fixture_indices(fields);
+            FrequencyError::InsufficientWorkspace {
+                required,
+                available,
+            }
+        }
+        _ => panic!("unknown sparse-frequency error {encoded}"),
+    }
+}
+
+#[test]
+fn x12_sparse_frequency_shared_exact_reference() {
+    let mut ids = std::collections::BTreeSet::new();
+    for row in include_str!("fixtures/x12_sparse_frequency.tsv").lines() {
+        if row.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<_> = row.split('\t').collect();
+        let [id, operation, arguments, expected] = fields.as_slice() else {
+            panic!("malformed sparse-frequency fixture");
+        };
+        assert!(ids.insert(*id), "duplicate case {id}");
+        let args: Vec<_> = arguments.split(';').collect();
+        match (*operation, args.as_slice()) {
+            ("V", [key, maximum, budget]) => {
+                let key = fixture_key(key);
+                let mut budget = budget.parse().unwrap();
+                let (result, remaining) = expected.split_once(';').unwrap();
+                let actual = check_sparse_frequency(&key, maximum.parse().unwrap(), &mut budget);
+                if result == "OK" {
+                    assert_eq!(actual.unwrap().terms(), key.as_slice(), "{id}");
+                } else {
+                    assert_eq!(actual, Err(fixture_error(result)), "{id}");
+                }
+                assert_eq!(budget, remaining.parse::<usize>().unwrap(), "{id}");
+            }
+            ("P", [left, right, maximum, capacity]) => {
+                let left = fixture_key(left);
+                let right = fixture_key(right);
+                let sentinel = term(101, -11);
+                let mut output = vec![sentinel; capacity.parse().unwrap()];
+                let actual = multiply_frequencies_into(
+                    checked(&left),
+                    checked(&right),
+                    maximum.parse().unwrap(),
+                    &mut output,
+                );
+                let written = if let Some(encoded) = expected.strip_prefix("OK:") {
+                    let result = actual.unwrap().terms();
+                    assert_eq!(result, fixture_key(encoded).as_slice(), "{id}");
+                    result.len()
+                } else {
+                    assert_eq!(actual, Err(fixture_error(expected)), "{id}");
+                    0
+                };
+                assert!(
+                    output[written..].iter().all(|&value| value == sentinel),
+                    "{id}"
+                );
+            }
+            ("D", [keys, budget]) => {
+                let storage: Vec<_> = if *keys == "~" {
+                    Vec::new()
+                } else {
+                    keys.split('/').map(fixture_key).collect()
+                };
+                let keys: Vec<_> = storage.iter().map(|key| checked(key)).collect();
+                let actual = find_duplicate_frequency(&keys, budget.parse().unwrap());
+                let expected = if let Some(pair) = expected.strip_prefix("PAIR:") {
+                    Ok(Some(fixture_indices(pair)))
+                } else if *expected == "NONE" {
+                    Ok(None)
+                } else {
+                    Err(fixture_error(expected))
+                };
+                assert_eq!(actual, expected, "{id}");
+            }
+            _ => panic!("unknown sparse-frequency fixture operation {id}"),
+        }
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+    assert_eq!(ids.len(), 76);
+}

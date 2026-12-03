@@ -1,0 +1,15 @@
+# case	operation	arguments	expected
+REF-X08-GRAM-RATIONAL	gram	2;2;3;1/2,-2/3,1,1/3;2/5,1,-1/2,0	6913/2880,-691/10800,-691/10800,14561/8100;true
+REF-X08-GRAM-PREFIX	gram	3;1;1;0,1,0,0,0,1,0,0,0;2/3,0,0	4/9,0,0,0,0,0,0,0,0;false
+REF-X08-GRAM-EMPTY-STATE	gram	0;2;0;-;-	-;true
+REF-X08-KERNEL-DEPENDENT-SENSORS	kernel	3;2;3;1/2,0,0,0,1/2,0,0,0,-1;1/2,1,0,1,2,0	105/64,105/32,0,105/32,105/16,0,0,0,0;2;-2,0,1,0,0,1;true
+REF-X08-KERNEL-PREFIX	kernel	3;1;2;0,1,0,0,0,1,0,0,0;2/3,0,0	4/9,0,0,0,4/9,0,0,0,0;1;0,0,1;false
+REF-X08-KERNEL-SATURATED	kernel	3;1;3;0,1,0,0,0,1,0,0,0;2/3,0,0	4/9,0,0,0,4/9,0,0,0,4/9;0;-;true
+REF-X08-KERNEL-NO-SENSORS	kernel	2;0;2;1,0,0,1;-	0,0,0,0;2;1,0,0,1;true
+REF-X08-KERNEL-EMPTY-STATE	kernel	0;2;1;-;-	-;0;-;true
+REF-X08-RECOVERY-RATIONAL	recovery	3;2;1/2,1,0,2/3,3/2,-1;2/3,-1/5	recovered;119/690,1/46,89/230;149/828
+REF-X08-RECOVERY-DUPLICATE	recovery	3;2;1/2,1,1/2,1,1,2;3/2,3	recovered;1/2,1/2,1;3/2
+REF-X08-RECOVERY-INCONSISTENT	recovery	2;2;1/2,1,-1,-2;0,1	unrecoverable;-2,1
+REF-X08-RECOVERY-NO-MEASUREMENTS	recovery	0;2;-;0,1/3	unrecoverable;0,1
+REF-X08-RECOVERY-EMPTY-ZERO-TARGET	recovery	0;2;-;0,0	recovered;-;0
+REF-X08-RECOVERY-EMPTY-STATE	recovery	2;0;-;-	recovered;0,0;0
