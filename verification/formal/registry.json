@@ -1,0 +1,31 @@
+{
+  "schema": "encabulator.typed-rational-refinements.v1",
+  "modules": {
+    "PortableLinearChecks": [
+      ["linearInconsistency", "Encabulator.PortableLinear.checkInconsistency", "Encabulator.PortableLinear.inconsistency_sound"],
+      ["linearProgramCertificate/infeasible", "Encabulator.PortableLinear.checkFarkas", "Encabulator.PortableLinear.farkas_sound"],
+      ["linearProgramCertificate/optimal", "Encabulator.PortableLinear.checkOptimal", "Encabulator.PortableLinear.optimal_sound"],
+      ["linearProgramCertificate/unbounded", "Encabulator.PortableLinear.checkUnbounded", "Encabulator.PortableLinear.unbounded_sound"]
+    ],
+    "PortableStoppingChecks": [
+      ["stoppingCover", "Encabulator.PortableStopping.checkCover", "Encabulator.PortableStopping.cover_sound"],
+      ["strictHighPath", "Encabulator.PortableStopping.checkPath", "Encabulator.PortableStopping.path_sound"]
+    ],
+    "PortableShiftedCheck": [
+      ["positiveByShiftedFactor", "Encabulator.PortableShifted.check", "Encabulator.PortableShifted.check_sound"]
+    ],
+    "PortableLDLCheck": [
+      ["positiveByLdl", "Encabulator.PortableLDL.check", "Encabulator.PortableLDL.check_sound"]
+    ],
+    "PortableSOSCheck": [
+      ["sumOfSquares", "Encabulator.PortableSOS.check", "Encabulator.PortableSOS.check_sound"]
+    ]
+  },
+  "controls": [
+    "Encabulator.PortableControls.linearControls",
+    "Encabulator.PortableControls.treeControls",
+    "Encabulator.PortableControls.shiftedControls",
+    "Encabulator.PortableControls.ldlControls",
+    "Encabulator.PortableControls.sosControls"
+  ]
+}

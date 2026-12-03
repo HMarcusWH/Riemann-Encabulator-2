@@ -575,7 +575,7 @@ fn evaluate<'a>(
             let square = a.mul(determinant, determinant)?;
             let magnitude = a.mul(coefficient, &square)?;
             require(
-                energy.is_negative() && energy == -magnitude,
+                crate::gram_energy::accepts(&energy, &magnitude),
                 Status::Rejected,
                 "Gram energy is not the claimed strict negative value",
             )?;

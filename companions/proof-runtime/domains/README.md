@@ -7,7 +7,7 @@ The optional Node companion shares its rational parsing and resource checks with
 | `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots, evaluate signs, and construct exact rational affine images, [sums and products](real-root-arithmetic.md). Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |
 | `factor.mjs` | Construct rational polynomial factors by bounded Kronecker search. Solve and verify rational points in triangular systems with finite nonzero fibers. |
 | `certificates.mjs` | Check standard-form LP optimality, infeasibility and unboundedness, and convex quadratic optimality by checked KKT conditions. Verify polynomial sums of squares, constrained polynomial bounds and maximum-flow/minimum-cut pairs. |
-| `ideal.mjs` | Verify exact multivariate ideal membership and lexicographic Gröbner bases from supplied polynomial combinations. |
+| `ideal.mjs` | Verify exact multivariate ideal membership and [construct or replay lexicographic Gröbner bases](buchberger.md) with combinations in the original generators. |
 | `operators.mjs` | Apply and compose [sparse rational operators](operators.md) and check exact adjoint, reconstruction and Gram certificates. |
 | `linear-program.mjs` | Construct exact basic optimality, improving-ray and Farkas infeasibility witnesses within one solve budget. |
 | `source.mjs` | Match independently pinned source bytes and replay [piecewise polynomial, higher-pole and Laguerre-tail integrals](source-analytic.md). |

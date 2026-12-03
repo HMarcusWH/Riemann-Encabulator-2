@@ -80,7 +80,7 @@ node companions/proof-verifier/artifact.mjs artifact.json ./encabulator-proof-ve
 ```
 
 The proof receipt's `verifierSourceSha256` is the existing framed digest of
-`Cargo.lock` and the Rust library, arithmetic, extension, rule and wire
+`Cargo.lock` and the Rust library, arithmetic, extension, signed Gram decision, rule and wire
 sources. The executable digest additionally identifies the compiled CLI or
 module bytes. The workflow at the chosen commit records the Rust toolchain,
 target selection and build commands. A digest check relies on the provenance

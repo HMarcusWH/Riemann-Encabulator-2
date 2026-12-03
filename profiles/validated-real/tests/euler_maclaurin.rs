@@ -9,7 +9,12 @@ fn q(n: i128, d: i128) -> Q {
 fn record(exponent: u8, x: Q, sum: Q) -> Vec<u8> {
     let mut result = EULER_MACLAURIN_PREFIX.to_vec();
     result.push(exponent);
-    for v in [x.numerator(), x.denominator(), sum.numerator(), sum.denominator()] {
+    for v in [
+        x.numerator(),
+        x.denominator(),
+        sum.numerator(),
+        sum.denominator(),
+    ] {
         result.extend_from_slice(&v.to_be_bytes());
     }
     result
@@ -56,11 +61,16 @@ fn cubic_bernoulli_endpoint_and_integral_tail_have_separate_roles() {
 fn target_pin_sum_and_budget_mismatches_fail() {
     let pin = record(2, q(4, 1), q(205, 144));
     let incomplete = record(2, q(4, 1), q(49, 36));
-    let verify = |s, x, trusted: &[u8], data: &[u8]| {
-        replay_euler_maclaurin(s, x, trusted, data).map(|_| ())
-    };
-    assert_eq!(verify(2, q(4, 1), &pin, &incomplete), Err(Error::PinMismatch));
-    assert_eq!(verify(2, q(4, 1), &incomplete, &incomplete), Err(Error::InvalidEvidence));
+    let verify =
+        |s, x, trusted: &[u8], data: &[u8]| replay_euler_maclaurin(s, x, trusted, data).map(|_| ());
+    assert_eq!(
+        verify(2, q(4, 1), &pin, &incomplete),
+        Err(Error::PinMismatch)
+    );
+    assert_eq!(
+        verify(2, q(4, 1), &incomplete, &incomplete),
+        Err(Error::InvalidEvidence)
+    );
     assert_eq!(verify(2, q(15, 4), &pin, &pin), Err(Error::InvalidEvidence));
     assert_eq!(verify(1, q(4, 1), &pin, &pin), Err(Error::InvalidDomain));
     assert_eq!(verify(2, q(1, 2), &pin, &pin), Err(Error::InvalidDomain));

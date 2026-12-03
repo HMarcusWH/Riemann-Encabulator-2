@@ -49,7 +49,8 @@ def exact_json(data):
 def verifier_source_digest(source):
     digest = hashlib.sha256(b"encabulator-proof-verifier/source-v1\0")
     for relative in (
-        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/extensions.rs", "src/rules.rs", "src/wire.rs"
+        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/extensions.rs", "src/gram_energy.rs",
+        "src/rules.rs", "src/wire.rs",
     ):
         contents = (source / relative).read_bytes()
         digest.update(relative.encode())

@@ -104,3 +104,44 @@ test('zero-rank identity, vacuous extent and term validation', () => {
   assert.throws(() => verifyTensorCPDecomposition(empty, Array(25)), limited);
   assert.equal(verifyTensorRankLowerBound(empty, { rowAxes: [0], rows: [], columns: [], inverse: [] }), true);
 });
+
+test('all tensor operations use the checked indexed values exactly once', () => {
+  // Dense arrays need only indexed entries. Enumerable accessor fields record
+  // reads so the test covers one snapshot per argument for the whole operation.
+  function indexed(values) {
+    const result = Array(values.length);
+    for (const [i, value] of values.entries()) {
+      singleRead(result, i, Array.isArray(value) ? indexed(value) : value);
+    }
+    return Object.setPrototypeOf(result, null);
+  }
+  function singleRead(object, key, value) {
+    let seen = false;
+    Object.defineProperty(object, key, { enumerable: true, get() {
+      assert.equal(seen, false, `read ${String(key)} more than once`);
+      seen = true;
+      return value;
+    } });
+  }
+  function input(shape, entries) {
+    const result = {};
+    singleRead(result, 'shape', indexed(shape));
+    singleRead(result, 'entries', indexed(entries));
+    return result;
+  }
+  const matrix = () => input([2, 2], ['2', '1', '0', '3']);
+  const transposed = ['2', '0', '1', '3'];
+  assert.deepEqual(reshapeTensor(matrix(), indexed([4])), tensor([4], [2, 1, 0, 3]));
+  assert.deepEqual(permuteTensorAxes(matrix(), indexed([1, 0])), tensor([2, 2], transposed));
+  assert.deepEqual(flattenTensor(matrix(), indexed([1])), { rows: 2, columns: 2, entries: transposed });
+  assert.deepEqual(applyTensorMode(matrix(), 1, input([1, 2], ['1', '2'])), tensor([2, 1], [4, 6]));
+
+  const terms = [[['1', '0'], ['2', '1']], [['0', '1'], ['0', '3']]];
+  assert.equal(verifyTensorCPDecomposition(matrix(), indexed(terms)), true);
+  assert.equal(verifyTensorCPDecomposition(matrix(), indexed(terms.slice(0, 1))), false);
+  function minor(inverse) {
+    return { rowAxes: indexed([0]), rows: indexed([0, 1]), columns: indexed([0, 1]), inverse: indexed(inverse) };
+  }
+  assert.equal(verifyTensorRankLowerBound(matrix(), minor([['1/2', '-1/6'], ['0', '1/3']])), true);
+  assert.equal(verifyTensorRankLowerBound(matrix(), minor([['1/2', '1/6'], ['0', '1/3']])), false);
+});

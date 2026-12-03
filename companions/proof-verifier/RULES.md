@@ -26,6 +26,12 @@ The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/
 declarations, audited bridge evidence, and exact trust-zero instance replays.
 It distinguishes a checked Lean proposition from replay of the Rust executable.
 
+The [native signed Gram scalar check](../../docs/adr/native-signed-gram-refinement.md)
+has a separate implementation refinement. Its complete Rust decision
+expression is translated to Lean and checked for all canonical rational
+inputs. The receipt binds the translation, its Rust call site and the
+checked equivalence theorem.
+
 The same byte, shape, step and rational limits apply to all listed rules. The
 aggregate work budget is charged before rational parsing and arithmetic, proof
 steps and explicit tree witness passes. Both the native command and WASI build

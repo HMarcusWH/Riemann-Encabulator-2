@@ -54,8 +54,9 @@ export function jointMarginals(table) {
 export function conditionDistribution(probabilities, event) {
   const n = dimension(probabilities, 'sample space', 1);
   array(event, n, 'event');
-  requireThat(event.every(x => typeof x === 'boolean'), 'event flags must be Boolean');
-  const selected = distribution(probabilities, n).map((w, i) => event[i] ? w : ZERO);
+  const flags = Array.from({ length: n }, (_, i) => event[i]);
+  requireThat(flags.every(x => typeof x === 'boolean'), 'event flags must be Boolean');
+  const selected = distribution(probabilities, n).map((w, i) => flags[i] ? w : ZERO);
   const mass = sum(selected);
   requireThat(positive(mass), 'cannot condition on zero event probability');
   return selected.map(x => writeWireRational(divide(x, mass)));
@@ -87,9 +88,10 @@ function markovBudget(work) {
   };
 }
 
-function absorptionModel(transition, classes, charge) {
+function absorptionModel(transition, stateClasses, charge) {
   const n = dimension(transition, 'transition rows', 1);
-  array(classes, n, 'state classes');
+  array(stateClasses, n, 'state classes');
+  const classes = Array.from({ length: n }, (_, i) => stateClasses[i]);
   requireThat(classes.every(x => ['transient', 'target', 'other'].includes(x)), 'invalid state class');
   charge(4 * n ** 2 + n ** 3);
   const rows = transitionRows(transition, n);
@@ -136,10 +138,10 @@ export function verifyMarkovAbsorption(transition, classes, witness, work = MARK
 }
 
 /** Solve the transient systems for target probability and time to any absorbing state. */
-export function markovAbsorption(transition, classes, work = MARKOV_DEFAULT_WORK) {
+export function markovAbsorption(transition, stateClasses, work = MARKOV_DEFAULT_WORK) {
   const charge = markovBudget(work);
-  const model = absorptionModel(transition, classes, charge);
-  const { rows, transient } = model;
+  const model = absorptionModel(transition, stateClasses, charge);
+  const { rows, transient, classes } = model;
   const m = transient.length;
   charge(6 * (m + 1) ** 3 + 5 * rows.length ** 2);
   const system = transient.map(i => transient.map(j => subtract(i === j ? ONE : ZERO, rows[i][j])));
@@ -294,9 +296,9 @@ export function inCircle(a, b, c, query) {
 }
 
 function hullInput(points, mode) {
-  dimension(points, 'hull points');
+  const count = dimension(points, 'hull points');
   requireThat(mode === 'vertices' || mode === 'boundary', 'unknown collinear boundary convention');
-  const sorted = points.map(point).sort(comparePoints);
+  const sorted = Array.from({ length: count }, (_, i) => point(points[i])).sort(comparePoints);
   return sorted.filter((x, i) => !i || !sameVector(x, sorted[i - 1]));
 }
 
@@ -330,8 +332,8 @@ export function convexHull(points, mode = 'vertices') {
 /** Independently check membership, order and all supporting halfplanes. */
 export function verifyConvexHull(points, candidate, mode = 'vertices') {
   const sorted = hullInput(points, mode);
-  dimension(candidate, 'candidate hull');
-  const hull = candidate.map(point);
+  const count = dimension(candidate, 'candidate hull');
+  const hull = Array.from({ length: count }, (_, i) => point(candidate[i]));
   const degenerate = collinearHull(sorted, mode);
   if (degenerate) return hull.length === degenerate.length && hull.every((x, i) => sameVector(x, degenerate[i]));
   if (hull.length < 3 || !sameVector(hull[0], sorted[0])) return false;

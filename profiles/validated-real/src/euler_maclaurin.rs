@@ -101,7 +101,9 @@ pub fn replay_euler_maclaurin<'a>(
     let x_s = power(inverse, exponent)?;
     let x_s1 = x_s.checked_mul(inverse)?;
     let x_s2 = x_s1.checked_mul(inverse)?;
-    let endpoint = Q::new(-s * (s + 1), 6)?.checked_mul(b3)?.checked_mul(x_s2)?;
+    let endpoint = Q::new(-s * (s + 1), 6)?
+        .checked_mul(b3)?
+        .checked_mul(x_s2)?;
     // |B3(t)| = t(1-t)|t-1/2| <= 1/8 on [0,1]. Integrating t^(-s-3)
     // from x to infinity cancels the factor s+2 in the source integral.
     let radius = Q::new(s * (s + 1), 48)?.checked_mul(x_s2)?;

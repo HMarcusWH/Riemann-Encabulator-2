@@ -2,6 +2,9 @@
 
 mod arithmetic;
 mod extensions;
+mod gram_energy;
+#[cfg(test)]
+mod gram_energy_tests;
 mod rules;
 mod wire;
 
@@ -91,6 +94,7 @@ fn verifier_digest() -> String {
         ("src/lib.rs", include_bytes!("lib.rs")),
         ("src/arithmetic.rs", include_bytes!("arithmetic.rs")),
         ("src/extensions.rs", include_bytes!("extensions.rs")),
+        ("src/gram_energy.rs", include_bytes!("gram_energy.rs")),
         ("src/rules.rs", include_bytes!("rules.rs")),
         ("src/wire.rs", include_bytes!("wire.rs")),
     ];

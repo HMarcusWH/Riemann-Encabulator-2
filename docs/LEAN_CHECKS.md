@@ -5,6 +5,12 @@ pinned Lean declarations and committed source-audit receipts. The inherited theo
 map and the successor scope fragments retain contract relations, anchor roles, and
 bridge obligations. The registry follows the actual source IDs across these files.
 
+| What the evidence covers | How to inspect it |
+| --- | --- |
+| A particular portable proof and its independently supplied goal | The instance receipts below record the generated theorem, source and kernel output for the exact inputs. |
+| All inputs satisfying a typed Lean checker's conditions | The [formal checker registry](../verification/formal/README.md) lists the acceptance conditions, mathematical conclusions and fresh kernel replay for each supported rule. |
+| A decision in the shipped Rust verifier | The [signed Gram implementation proof](adr/native-signed-gram-refinement.md) translates the actual terminal comparison and proves its acceptance condition under the normalized rational representation. The wire parser, earlier arithmetic and compiler lie outside this theorem. |
+
 An audit entry links to the Lean wrapper, its raw receipt, and the replay guide.
 The raw receipt contains the elaborated types and axiom lists that were recorded.
 Registry validation checks those artifact bytes against the declared hashes and

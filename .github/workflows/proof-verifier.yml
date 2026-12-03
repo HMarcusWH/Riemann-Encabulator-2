@@ -47,6 +47,7 @@ jobs:
       - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
       - run: cargo +1.85.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
       - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
+      - run: cargo +1.85.1 test --locked --offline --lib --manifest-path companions/proof-verifier/Cargo.toml
       - run: node --test companions/proof-verifier/artifact.test.mjs
       - name: Replay checkout and extracted package offline
         env:
