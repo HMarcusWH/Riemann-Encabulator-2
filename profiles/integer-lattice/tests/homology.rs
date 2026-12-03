@@ -168,7 +168,11 @@ fn varied_integral_chains_match_original_coordinate_determinantal_divisors() {
                 assert_eq!(homology.cycle_rank(), 2);
                 assert_eq!(homology.boundary_rank(), rank, "{incoming:?}");
                 assert_eq!(homology.free_rank(), 2 - rank, "{incoming:?}");
-                assert_eq!(homology.torsion_invariants(), torsion.as_slice(), "{incoming:?}");
+                assert_eq!(
+                    homology.torsion_invariants(),
+                    torsion.as_slice(),
+                    "{incoming:?}"
+                );
                 let mut basis = [0; 6];
                 homology.cycle_basis_into(&mut basis).unwrap();
                 assert_eq!(determinantal_divisors(&basis).1, 1);
@@ -275,9 +279,11 @@ fn checker_rejects_forged_transform_inverse_and_invariant_factor() {
         },
     ];
     for certificate in forged {
-        assert!(verify_homology(outgoing, incoming, certificate, &mut scratch)
-            .unwrap()
-            .is_none());
+        assert!(
+            verify_homology(outgoing, incoming, certificate, &mut scratch)
+                .unwrap()
+                .is_none()
+        );
     }
 }
 
@@ -305,9 +311,11 @@ fn valid_individual_forms_do_not_certify_an_invalid_chain() {
     };
     let mut scratch = [SENTINEL; 2];
     assert_eq!(check_chain_boundary(outgoing, incoming), Ok(false));
-    assert!(verify_homology(outgoing, incoming, certificate, &mut scratch)
-        .unwrap()
-        .is_none());
+    assert!(
+        verify_homology(outgoing, incoming, certificate, &mut scratch)
+            .unwrap()
+            .is_none()
+    );
 
     let mut outgoing_storage = SmithStorage::new(1, 2);
     let mut incoming_storage = SmithStorage::new(2, 1);
@@ -363,9 +371,9 @@ fn both_output_shapes_and_scratch_are_checked_before_writes() {
         );
         assert!(matches!(
             result,
-            Err(HomologyConstructionError::Lattice(LatticeConstructionError::Lattice(
-                LatticeError::DimensionMismatch
-            )))
+            Err(HomologyConstructionError::Lattice(
+                LatticeConstructionError::Lattice(LatticeError::DimensionMismatch)
+            ))
         ));
         assert!(outgoing_storage.untouched());
         assert!(incoming_storage.untouched());
@@ -393,7 +401,9 @@ fn the_transformation_limit_applies_to_each_boundary_independently() {
         if limit == 0 {
             assert!(matches!(
                 result,
-                Err(HomologyConstructionError::Lattice(LatticeConstructionError::WorkLimit))
+                Err(HomologyConstructionError::Lattice(
+                    LatticeConstructionError::WorkLimit
+                ))
             ));
         } else {
             let homology = result.unwrap();

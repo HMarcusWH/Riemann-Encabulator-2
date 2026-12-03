@@ -24,7 +24,11 @@ impl<'a> System<'a> {
         })
     }
 
-    pub fn check_inconsistency(&self, witness: &Value, arithmetic: &mut Arithmetic) -> Result<Value> {
+    pub fn check_inconsistency(
+        &self,
+        witness: &Value,
+        arithmetic: &mut Arithmetic,
+    ) -> Result<Value> {
         let [left] = fields(witness, ["left"])?;
         let left = arithmetic.vector(left, self.rhs.len())?;
         let adjoint = arithmetic.transpose_apply(&self.matrix, &left, self.variables)?;
