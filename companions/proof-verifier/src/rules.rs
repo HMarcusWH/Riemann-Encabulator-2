@@ -1,7 +1,7 @@
 use crate::arithmetic::{
     indices, integer, write_matrix, write_vector, Arithmetic, Matrix, Scalar, Vector,
 };
-use crate::extensions::{polynomial, sum_of_squares, System};
+use crate::extensions::{polynomial, singular_schur, sum_of_squares, System, Tree};
 use crate::wire::{array, fields, string, Policy};
 use crate::{require, Result, Status, VerificationError, PROOF_FORMAT};
 use num_traits::{Signed, Zero};
@@ -24,6 +24,7 @@ const CORE_PSD: &str = "shiftedCorePsd";
 const LP: &str = "linearProgramProblem";
 const SYSTEM: &str = "rationalLinearSystem";
 const POLYNOMIAL: &str = "rationalPolynomial";
+const TREE: &str = "stoppingTreeProblem";
 
 pub(crate) const RULES: &[(&str, &[&str])] = &[
     (QUADRATIC, &[]),
@@ -53,6 +54,10 @@ pub(crate) const RULES: &[(&str, &[&str])] = &[
     (POLYNOMIAL, &[]),
     ("linearInconsistency", &[SYSTEM]),
     ("sumOfSquares", &[POLYNOMIAL]),
+    ("singularSchurWitness", &[MATRIX]),
+    (TREE, &[]),
+    ("stoppingCover", &[TREE]),
+    ("strictHighPath", &[TREE]),
 ];
 
 pub(crate) fn rule(name: &str) -> Option<&'static [&'static str]> {
@@ -107,6 +112,7 @@ impl Linear {
 enum Fact<'a> {
     System(System<'a>),
     Polynomial(Vector),
+    Tree(Tree<'a>),
     Quadratic {
         linear: Linear,
         hessian: Matrix,
@@ -219,6 +225,10 @@ pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
         "polynomialNonnegative" => {
             let [_, coefficients] = fields(value, ["type", "coefficients"])?;
             polynomial(coefficients, a)?;
+        }
+        "stoppingCoverExists" | "strictHighPathExists" => {
+            let [_, problem] = fields(value, ["type", "problem"])?;
+            Tree::parse(problem, a)?;
         }
         _ => {
             return Err(VerificationError::new(
@@ -343,6 +353,12 @@ fn evaluate<'a>(
         ("sumOfSquares", [Fact::Polynomial(coefficients)]) => {
             Fact::Statement(sum_of_squares(coefficients, w, a)?)
         }
+        ("singularSchurWitness", [Fact::Matrix(matrix)]) => {
+            Fact::Statement(singular_schur(matrix, w, a)?)
+        }
+        (TREE, []) => Fact::Tree(Tree::parse(w, a)?),
+        ("stoppingCover", [Fact::Tree(tree)]) => Fact::Statement(tree.check_cover(w, a)?),
+        ("strictHighPath", [Fact::Tree(tree)]) => Fact::Statement(tree.check_high_path(w, a)?),
         (QUADRATIC, []) => {
             let (linear, hessian) = Linear::parse(w, true, a)?;
             Fact::Quadratic {

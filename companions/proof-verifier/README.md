@@ -21,7 +21,8 @@ The closed rules cover affine constrained quadratic minima, signed Gram
 negativity, positive definiteness by LDL and shifted factors, whole-complement
 spectral lower bounds and linear-program certificates.
 The verifier also checks original-coordinate inconsistency from a left-null
-witness and univariate polynomial nonnegativity from an exact sum of squares.
+witness, univariate polynomial nonnegativity from an exact sum of squares,
+a resonant singular Schur shell, and finite stopping covers and high paths.
 The policy specifies an
 explicit rule allowlist and budgets for wire bytes, JSON depth and nodes, proof
 steps, dimensions, rational input digits, intermediate component bits and

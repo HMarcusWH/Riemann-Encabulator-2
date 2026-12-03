@@ -3,11 +3,12 @@ import {
   problem, quadratic, readMatrix, readRational, readSymmetricMatrix, readVector, record, requireThat, restriction, signedGram, subtract,
   vectorAdd, writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
-import { readProofLinearSystem, readProofPolynomial, writeProofLinearSystem } from './finite-certificate-rules.mjs';
+import { checkSingularSchurWitness, readProofLinearSystem, readProofPolynomial, writeProofLinearSystem } from './finite-certificate-rules.mjs';
 import { FORMAT, verifyProof } from './verify.mjs';
 import { coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
 import { planLinearProgram } from './domains/linear-program.mjs';
 import { describeLinearProgramCertificate, readProofLinearProgram } from './linear-program-rules.mjs';
+import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
 
 const step = (id, rule, premises, witness = null) => ({ id, rule, premises, witness });
 const noCertificate = (condition, message) => requireThat(condition, message, 'NO_CERTIFICATE');
@@ -211,6 +212,34 @@ export function certifySumOfSquares(input, supplied) {
   ], { type: 'polynomialNonnegative', coefficients });
 }
 
+/** Package a supplied negative direction built from a singular predecessor. */
+export function certifySingularSchur(input, witness) {
+  const matrix = readSymmetricMatrix(input, 'Schur form');
+  const statement = checkSingularSchurWitness(matrix, witness);
+  return checkedProof('negative', [
+    step('matrix', 'rationalSymmetricMatrix', [], statement.matrix),
+    step('negative', 'singularSchurWitness', ['matrix'], witness),
+  ], statement);
+}
+
+function certifyStoppingTree(input, witness, rule, type) {
+  const { problem: tree } = readStoppingTreeProblem(input);
+  return checkedProof('certificate', [
+    step('tree', 'stoppingTreeProblem', [], tree),
+    step('certificate', rule, ['tree'], witness),
+  ], { type, problem: tree });
+}
+
+/** Package a supplied set of stopping nodes for the original tree. */
+export function certifyStoppingCover(input, witness) {
+  return certifyStoppingTree(input, witness, 'stoppingCover', 'stoppingCoverExists');
+}
+
+/** Package a supplied root-to-leaf path for the original tree. */
+export function certifyStrictHighPath(input, witness) {
+  return certifyStoppingTree(input, witness, 'strictHighPath', 'strictHighPathExists');
+}
+
 function planLinearInconsistency(input) {
   const { system, witness } = record(input, ['system', 'witness'], 'linear inconsistency input');
   return certifyLinearInconsistency(system, witness);
@@ -221,6 +250,21 @@ function planSumOfSquares(input) {
   return certifySumOfSquares(coefficients, witness);
 }
 
+function planSingularSchur(input) {
+  const { matrix, witness } = record(input, ['matrix', 'witness'], 'singular Schur input');
+  return certifySingularSchur(matrix, witness);
+}
+
+function planStoppingCover(input) {
+  const { problem: tree, witness } = record(input, ['problem', 'witness'], 'stopping cover input');
+  return certifyStoppingCover(tree, witness);
+}
+
+function planStrictHighPath(input) {
+  const { problem: tree, witness } = record(input, ['problem', 'witness'], 'strict high path input');
+  return certifyStrictHighPath(tree, witness);
+}
+
 const strategies = new Map([
   ['affine-quadratic', planQuadratic],
   ['signed-gram', planGram],
@@ -229,7 +273,12 @@ const strategies = new Map([
   ['linear-program', planLinearProgramProof],
   ['linear-inconsistency', planLinearInconsistency],
   ['sum-of-squares', planSumOfSquares],
+  ['singular-schur', planSingularSchur],
+  ['stopping-cover', planStoppingCover],
+  ['strict-high-path', planStrictHighPath],
 ]);
+
+export const supportsPlanningFamily = kind => strategies.has(kind);
 
 export function planProof(kind, input) {
   const strategy = strategies.get(kind);

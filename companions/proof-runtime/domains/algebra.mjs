@@ -1,10 +1,12 @@
 import {
-  ONE, ZERO, add, array, divide, half, multiply, negate, positive, readRational,
+  ONE, ZERO, add, array, divide, equal, half, multiply, negate, positive, readRational,
   requireThat, subtract, writeRational, writeWireRational, zero,
 } from '../exact.mjs';
 
 const MAX_DEGREE = 24;
 const MAX_SPLITS = 4096;
+const DEFAULT_COMBINATION_WORK = 150_000;
+const MAX_COMBINATION_WORK = 1_000_000;
 const less = (left, right) => left[0] * right[1] < right[0] * left[1];
 const abs = value => positive(value) ? value : negate(value);
 const integer = value => [BigInt(value), 1n];
@@ -16,9 +18,10 @@ function trim(coefficients) {
 
 function readPolynomial(values) {
   requireThat(Array.isArray(values), 'polynomial coefficients must be an array');
-  requireThat(values.length <= MAX_DEGREE + 1, 'polynomial degree budget exceeded', 'RESOURCE_LIMIT');
-  array(values, values.length, 'polynomial coefficients');
-  return trim(values.map((value, i) => readRational(value, `coefficient ${i}`)));
+  const length = values.length;
+  requireThat(length <= MAX_DEGREE + 1, 'polynomial degree budget exceeded', 'RESOURCE_LIMIT');
+  array(values, length, 'polynomial coefficients');
+  return trim(Array.from({ length }, (_, i) => readRational(values[i], `coefficient ${i}`)));
 }
 
 function derivative(polynomial) {
@@ -108,15 +111,16 @@ function maxSteps(steps) {
 }
 
 function wireRoot(polynomial, lower, upper) {
-  const result = {
-    coefficients: polynomial.map(writeRational), lower: writeWireRational(lower), upper: writeWireRational(upper),
+  return {
+    coefficients: polynomial.map(value => writeWireRational(value, 'defining coefficient')),
+    lower: writeWireRational(lower, 'lower endpoint'), upper: writeWireRational(upper, 'upper endpoint'),
   };
-  return result;
 }
 
-function checkedRoot(root) {
+function checkedRoot(root, charge) {
   requireThat(root !== null && typeof root === 'object', 'expected a root object');
   const polynomial = readPolynomial(root.coefficients);
+  charge?.((polynomial.length + 1) ** 3);
   const lower = readRational(root.lower, 'lower endpoint');
   const upper = readRational(root.upper, 'upper endpoint');
   requireThat(less(lower, upper), 'isolating interval must be increasing');
@@ -163,7 +167,8 @@ export function isolateRealRoots(coefficients, splits = 256) {
   return result;
 }
 
-function refine(root) {
+function refine(root, charge) {
+  charge?.(4 * (root.polynomial.length + 1) ** 2);
   const middle = nonrootSplit(root.polynomial, root.lower, root.upper);
   if (count(root.sequence, root.lower, middle)) root.upper = middle;
   else root.lower = middle;
@@ -266,4 +271,158 @@ export function transformRealRoot(root, scale, offset) {
   const result = { coefficients, lower: writeWireRational(positive(a) ? x : y), upper: writeWireRational(positive(a) ? y : x) };
   verifyRealRoot(result);
   return result;
+}
+
+function combinationBudget(work) {
+  requireThat(Number.isSafeInteger(work) && work >= 0 && work <= MAX_COMBINATION_WORK,
+    'invalid real algebraic combination work budget');
+  let remaining = work;
+  return amount => {
+    requireThat(amount <= remaining, 'real algebraic combination work budget exhausted', 'RESOURCE_LIMIT');
+    remaining -= amount;
+  };
+}
+
+function shiftedPolynomial(polynomial, z, charge) {
+  return polynomial.reduceRight((sum, coefficient) => {
+    charge(4 * (sum.length + 1));
+    const next = multiplyPolynomials(sum, [z, negate(ONE)]);
+    if (!next.length) return [coefficient];
+    next[0] = add(next[0], coefficient);
+    return next;
+  }, []);
+}
+
+function reversedScaledPolynomial(polynomial, z, charge) {
+  charge(3 * polynomial.length);
+  const result = Array(polynomial.length);
+  let power = ONE;
+  for (let j = 0; j < polynomial.length; j++) {
+    result[polynomial.length - 1 - j] = multiply(polynomial[j], power);
+    if (j + 1 < polynomial.length) power = multiply(power, z);
+  }
+  return trim(result);
+}
+
+function determinant(matrix) {
+  let value = ONE;
+  for (let i = 0; i < matrix.length; i++) {
+    const pivot = matrix.findIndex((row, j) => j >= i && !zero(row[i]));
+    if (pivot === -1) return ZERO;
+    if (pivot !== i) {
+      [matrix[i], matrix[pivot]] = [matrix[pivot], matrix[i]];
+      value = negate(value);
+    }
+    const diagonal = matrix[i][i];
+    value = multiply(value, diagonal);
+    for (let row = i + 1; row < matrix.length; row++) {
+      if (zero(matrix[row][i])) continue;
+      const factor = divide(matrix[row][i], diagonal);
+      for (let column = i + 1; column < matrix.length; column++) {
+        matrix[row][column] = subtract(matrix[row][column], multiply(factor, matrix[i][column]));
+      }
+    }
+  }
+  return value;
+}
+
+function quotientNorm(monicModulus, multiplier, charge) {
+  const degree = monicModulus.length - 1;
+  charge(4 * monicModulus.length * (multiplier.length + 1) + 2 * (degree + 1) ** 3);
+  const start = dividePolynomial(multiplier, monicModulus).remainder;
+  let column = Array.from({ length: degree }, (_, i) => start[i] ?? ZERO);
+  const columns = [];
+  for (let i = 0; i < degree; i++) {
+    columns.push(column);
+    if (i + 1 < degree) {
+      // Multiply this column by x and replace x^degree using the monic modulus.
+      const leading = column[degree - 1];
+      column = column.map((_, j) =>
+        subtract(column[j - 1] ?? ZERO, multiply(leading, monicModulus[j])));
+    }
+  }
+  // The stored rows are the multiplication matrix's columns. Their determinants agree.
+  return determinant(columns);
+}
+
+function interpolateIntegers(samples, charge) {
+  const length = samples.length;
+  charge(8 * length ** 2);
+  const coefficients = Array(length).fill(ZERO);
+  let binomial = [ONE];
+  for (let k = 0; k < length; k++) {
+    for (let j = 0; j < binomial.length; j++) {
+      coefficients[j] = add(coefficients[j], multiply(samples[0], binomial[j]));
+    }
+    if (k + 1 < length) {
+      for (let j = 0; j + 1 < samples.length; j++) samples[j] = subtract(samples[j + 1], samples[j]);
+      samples.pop();
+      binomial = multiplyPolynomials(binomial, [integer(-k), ONE]).map(value =>
+        divide(value, integer(k + 1)));
+    }
+  }
+  return coefficients;
+}
+
+function combinationPolynomial(left, right, transform, charge) {
+  const degree = (left.length - 1) * (right.length - 1);
+  requireThat(degree <= MAX_DEGREE, 'real algebraic combination degree budget exceeded', 'RESOURCE_LIMIT');
+  // Over the algebraic closure, multiplication by the transformed right polynomial
+  // acts by its value at each distinct root of the square-free left polynomial.
+  // The norm is monic of degree m*n in z. Evaluate it at m*n+1 integers.
+  const samples = Array.from({ length: degree + 1 }, (_, z) =>
+    quotientNorm(left, transform(right, integer(z), charge), charge));
+  const coefficients = interpolateIntegers(samples, charge);
+  requireThat(equal(coefficients[degree], ONE), 'real algebraic combination norm is not monic');
+  return coefficients;
+}
+
+function sumEnclosure(left, right) {
+  return [add(left.lower, right.lower), add(left.upper, right.upper)];
+}
+
+function productEnclosure(left, right) {
+  let lower = multiply(left.lower, right.lower);
+  let upper = lower;
+  for (const [a, b] of [[left.lower, right.upper], [left.upper, right.lower], [left.upper, right.upper]]) {
+    const value = multiply(a, b);
+    if (less(value, lower)) lower = value;
+    if (less(upper, value)) upper = value;
+  }
+  return [lower, upper];
+}
+
+function combineRealRoots(leftRoot, rightRoot, transform, enclosure, work) {
+  const charge = combinationBudget(work);
+  let left = checkedRoot(leftRoot, charge);
+  let right = checkedRoot(rightRoot, charge);
+  if (left.sequence[0].length > right.sequence[0].length) [left, right] = [right, left];
+  const norm = combinationPolynomial(monic(left.sequence[0]), monic(right.sequence[0]), transform, charge);
+  charge((norm.length + 1) ** 3);
+  const sequence = sturm(norm);
+  const polynomial = sequence[0];
+  while (true) {
+    charge(4 * (polynomial.length + 1) ** 2);
+    const [closedLower, closedUpper] = enclosure(left, right);
+    const width = subtract(closedUpper, closedLower);
+    // Pad the closed arithmetic enclosure to bind the target to an open interval.
+    const lower = subtract(closedLower, width);
+    const upper = add(closedUpper, width);
+    if (!zero(evaluate(polynomial, lower)) && !zero(evaluate(polynomial, upper))
+      && count(sequence, lower, upper) === 1) {
+      return wireRoot(polynomial, lower, upper);
+    }
+    refine(left, charge);
+    refine(right, charge);
+  }
+}
+
+/** Construct the isolated real algebraic sum of the two supplied roots. */
+export function addRealRoots(leftRoot, rightRoot, work = DEFAULT_COMBINATION_WORK) {
+  return combineRealRoots(leftRoot, rightRoot, shiftedPolynomial, sumEnclosure, work);
+}
+
+/** Construct the isolated real algebraic product of the two supplied roots. */
+export function multiplyRealRoots(leftRoot, rightRoot, work = DEFAULT_COMBINATION_WORK) {
+  return combineRealRoots(leftRoot, rightRoot, reversedScaledPolynomial, productEnclosure, work);
 }

@@ -1,7 +1,9 @@
 import {
-  MAX_DIMENSION, dimension, dot, readMatrix, readVector, record, requireThat, writeMatrix, writeVector, zero,
+  MAX_DIMENSION, ONE, dimension, dot, matrixVector, multiply, negate, positive, quadratic, readMatrix,
+  readRational, readVector, record, requireThat, writeMatrix, writeRational, writeVector, writeWireRational, zero,
 } from './exact.mjs';
 import { verifySumOfSquares } from './domains/certificates.mjs';
+import { verifyLdl } from './ldl-verifier.mjs';
 
 export function readProofLinearSystem(input) {
   const { variables, matrix, rhs } = record(input, ['variables', 'matrix', 'rhs'], 'linear system');
@@ -25,7 +27,31 @@ export function readProofPolynomial(value) {
   return coefficients;
 }
 
+export function checkSingularSchurWitness(matrix, witness) {
+  const { predecessorLdl, kernel, scale } = record(witness, ['predecessorLdl', 'kernel', 'scale'], 'singular Schur witness');
+  const n = matrix.length - 1;
+  const A = matrix.slice(0, n).map(row => row.slice(0, n));
+  verifyLdl(A, predecessorLdl, true);
+  const z = readVector(kernel, n, 'Schur kernel vector');
+  requireThat(matrixVector(A, z).every(zero), 'Schur vector is outside the predecessor kernel');
+  requireThat(!zero(dot(matrix[n].slice(0, n), z)), 'Schur coupling vanishes on the kernel vector');
+  const factor = readRational(scale, 'Schur scale');
+  const direction = [...z.map(entry => multiply(factor, entry)), ONE];
+  const energy = quadratic(matrix, direction);
+  requireThat(positive(negate(energy)), 'Schur witness does not give strictly negative energy');
+  return {
+    type: 'notPositiveSemidefinite',
+    matrix: writeMatrix(matrix),
+    witness: direction.map(entry => writeWireRational(entry, 'Schur witness coordinate')),
+    quadraticValue: writeRational(energy),
+  };
+}
+
 export const finiteCertificateRules = [
+  ['singularSchurWitness', {
+    inputs: ['rationalSymmetricMatrix'],
+    check: ([source], witness) => ({ statement: checkSingularSchurWitness(source.matrix, witness) }),
+  }],
   ['rationalLinearSystem', {
     inputs: [],
     check: (_, value) => readProofLinearSystem(value),

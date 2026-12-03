@@ -8,6 +8,7 @@ import { finiteCertificateRules } from './finite-certificate-rules.mjs';
 import { verifyLdl } from './ldl-verifier.mjs';
 import { linearProgramRules } from './linear-program-rules.mjs';
 import { spectralCoreRules } from './spectral-core.mjs';
+import { stoppingTreeRules } from './stopping-tree-rules.mjs';
 
 export { ProofError };
 export const FORMAT = 'riemann-encabulator/proof-v1';
@@ -94,6 +95,7 @@ const rules = new Map([
   ...finiteCertificateRules,
   ...linearProgramRules,
   ...spectralCoreRules,
+  ...stoppingTreeRules,
   ['quadraticProblem', { inputs: [], check: (_, value) => ({ data: problem(value) }) }],
   ['rationalVector', { inputs: [], check: (_, value) => ({ vector: readVector(value, dimension(value, 'vector', 1), 'vector') }) }],
   ['rationalScalar', { inputs: [], check: (_, value) => ({ scalar: readRational(value, 'scalar') }) }],

@@ -3,11 +3,16 @@
 #![forbid(unsafe_code)]
 
 mod complex_rectangle;
+mod dynamics;
 mod elementary;
 mod integration;
 mod positive_definite;
 
 pub use complex_rectangle::{realify_rectangle_matrix, ComplexRectangle};
+pub use dynamics::{
+    certify_polynomial_contraction, check_polynomial_invariant, check_polynomial_trajectory,
+    enclose_polynomial_map, DynamicsError, PolynomialContraction, PolynomialMap, PolynomialTerm,
+};
 pub use integration::{
     bind_integral, factorial_kernel_mass, factorial_kernel_tail, factorial_kernel_window,
     integrate_range, BoundIntegralEnclosure, IntegralEvidence, SourceBinding,

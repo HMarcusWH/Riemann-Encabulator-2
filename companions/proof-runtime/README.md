@@ -23,14 +23,21 @@ The affine example verifies a unique global minimum at `(1, 2)` with value `-9/2
 | `linear-program` | Exact objective `objective`, equality matrix `constraints`, and right-hand side `rhs` | An attained minimum and its value, or unboundedness below, when the bounded search finds a witness |
 | `linear-inconsistency` | Exact `system` and supplied `witness.left` | The original system has no solution |
 | `sum-of-squares` | Exact ascending `coefficients` and supplied `witness.squares` | The polynomial is nonnegative on the real line |
+| `singular-schur` | Exact symmetric `matrix` and supplied `witness` with predecessor LDL, kernel vector and scale | A strict negative direction of that matrix |
+| `stopping-cover` | Exact stopping-tree `problem` and supplied `witness.cover` | Each root-to-leaf path has one eligible stopping node at or below the cost limit |
+| `strict-high-path` | Exact stopping-tree `problem` and supplied `witness.path` | An original root-to-leaf path has every eligible cost strictly above the limit |
 
-Each family has an input and independently written expected goal under `examples/`. For `positive-definite`, a supplied shifted factor selects the residual-bound rule. A matrix alone selects constructive exact LDL. Both strategies prove the same typed proposition. A failed search for a supported witness returns `NO_CERTIFICATE`. Parse failures, failed checks and exhausted resource budgets are distinct from a verified proposition. Pass `{ systems }` to `planLinearProgramProof` to set the existing exact solve budget. Call `certifyLinearProgram(input, witness)` to package a supplied primal-dual, Farkas, or improving-ray certificate.
+The `examples/` directory includes input files and independently written expected goals. For `positive-definite`, a supplied shifted factor selects the residual-bound rule. A matrix alone selects constructive exact LDL. Both strategies prove the same typed proposition. A failed search for a supported witness returns `NO_CERTIFICATE`. Parse failures, failed checks and exhausted resource budgets are distinct from a verified proposition. Pass `{ systems }` to `planLinearProgramProof` to set the existing exact solve budget. Call `certifyLinearProgram(input, witness)` to package a supplied primal-dual, Farkas, or improving-ray certificate.
 
 ## What replay checks
 
 **Original-coordinate linear inconsistency.** The object `system` contains `variables`, `matrix` and `rhs`. The rule checks \(A^T y=0\) and \(b^T y\ne0\) for the supplied left vector \(y\). Any solution of \(Ax=b\) would force \(b^T y=0\). Zero rows and zero variables retain their declared dimensions. Call `certifyLinearInconsistency(system, { left })` to package the supplied witness.
 
 **Univariate sum of squares.** Replay compares every coefficient of the declared polynomial with the sum of the supplied squared polynomials. Coefficients are in ascending degree order, with redundant high zeros excluded from the target. The zero polynomial is `["0"]` and admits an empty square list. Call `certifySumOfSquares(coefficients, { squares })` to package the supplied witness.
+
+**Singular Schur witness.** For the full symmetric form \(H=\begin{pmatrix}A&b\\b^T&c\end{pmatrix}\), replay checks that `predecessorLdl` reconstructs the positive semidefinite leading block \(A\), that the supplied vector \(z\) satisfies \(Az=0\), and that \(b^Tz\ne0\). It forms \(w=[sz;1]\) from the supplied scale \(s\) and confirms \(w^THw<0\) by exact arithmetic in the original coordinates. Use `certifySingularSchur(matrix, { predecessorLdl, kernel, scale })`.
+
+**Stopping cover and strict high path.** A stopping-tree `problem` contains `nodes`, `delay` and `limit`. Node zero is the root. A leaf has `kind` and rational `cost`, while a fork also names its two children by index. Each child follows its parent in `nodes` and has one incoming edge. `delay` is an unsigned 32-bit integer. Every leaf is eligible and a fork is eligible from depth `delay` onward. A cover selects exactly one eligible node at or below `limit` on every root-to-leaf path. A strict high path follows actual edges and checks that every eligible node on it has cost above `limit`. Use `certifyStoppingCover(problem, { cover })` or `certifyStrictHighPath(problem, { path })`.
 
 **Affine quadratic.** The problem is to minimize \(f(x)=x^THx/2+c^Tx\) over real \(x\) satisfying \(Ax=b\). The verifier checks the point against the original constraints. It proves that the supplied columns \(Z\) span the entire constraint kernel by checking \(AZ=0\), a nonsingular minor of \(Z\) and a nonsingular minor of \(A\) whose sizes sum to the ambient dimension. It reconstructs \(Z^THZ\) from the supplied unit lower-triangular \(L\) and positive diagonal \(D\), and verifies \(Z^T(Hx+c)=0\). Along any feasible displacement \(h\), the objective difference is then \(h^THh/2\), strictly positive for nonzero \(h\). For a singleton feasible space, the basis and restricted factors are empty.
 
@@ -45,6 +52,8 @@ Each family has an input and independently written expected goal under `examples
 For a decomposition \(v=p+q\) into the projector range and its orthogonal complement, put \(a=\|p\|\), \(b=\|q\|\). The core bound gives the \(p\)-energy estimate and the full leakage bound controls both cross and \(q\)-energy. The shifted energy is at least \(\varepsilon a^2/12-2\eta ab+(\varepsilon-\eta)b^2\), which is at least \(\varepsilon(a-3b)^2/12\). The test with a zero cross block and a negative discarded sector exercises why the verifier must measure all of \((I-P)H\). The Frobenius criterion is sufficient and can fail for a matrix that still satisfies the requested bound. Verification concerns the supplied rational H.
 
 ## Portable format and trust boundary
+
+The [machine interface](MACHINE.md) accepts streaming NDJSON requests for bounded planning and exact target admission.
 
 `verify.mjs` exports `encodeProof`, `decodeProof` and `verifyProof`. `planner.mjs` exports `planProof` and proof constructors. Verification works without the planner or linear-program search module. The checker recomputes exact arithmetic, premises, and the final proposition. Use [target admission](ADMISSION.md) when the proof must match an independently supplied canonical goal.
 

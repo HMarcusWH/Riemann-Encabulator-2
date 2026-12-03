@@ -4,13 +4,14 @@ The optional Node companion shares its rational parsing and resource checks with
 
 | Module | Operations |
 | --- | --- |
-| `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots and evaluate polynomial signs at them. Construct exact rational affine images. Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |
+| `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots, evaluate signs, and construct exact rational affine images, [sums and products](real-root-arithmetic.md). Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |
 | `factor.mjs` | Construct rational polynomial factors by bounded Kronecker search. Solve and verify rational points in triangular systems with finite nonzero fibers. |
 | `certificates.mjs` | Check standard-form LP optimality, infeasibility and unboundedness, and convex quadratic optimality by checked KKT conditions. Verify polynomial sums of squares, constrained polynomial bounds and maximum-flow/minimum-cut pairs. |
 | `ideal.mjs` | Verify exact multivariate ideal membership and lexicographic Gröbner bases from supplied polynomial combinations. |
+| `operators.mjs` | Apply and compose [sparse rational operators](operators.md) and check exact adjoint, reconstruction and Gram certificates. |
 | `linear-program.mjs` | Construct exact basic optimality and improving-ray witnesses within an explicit solve budget. |
 | `source.mjs` | Match an independently pinned SHA-256 source and compute the exact integral of its declared rational polynomial on a specified interval. |
-| `finite.mjs` | Contract rational tensors. Compute finite expectations and Markov transitions. Check planar predicates, rational Betti numbers, bipartite maximum matching, connectivity, finite affine trajectories and a uniform contraction bound. |
+| `finite.mjs` | Contract rational tensors. Compute finite expectations and check [stationary laws, uniqueness, and convergence for finite Markov chains](markov.md). Check planar predicates, rational Betti numbers, bipartite maximum matching, connectivity, finite affine trajectories and a uniform contraction bound. |
 
 An isolated real root uses a polynomial and an open interval with rational nonroot endpoints. Sturm variation counts establish distinct roots, including roots of polynomials with repeated factors. A calculation that runs out of its subdivision or arithmetic budget throws a resource error.
 

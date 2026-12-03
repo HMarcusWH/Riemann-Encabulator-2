@@ -13,7 +13,8 @@
     "./planner": "./planner.mjs",
     "./domains/*": "./domains/*.mjs",
     "./admission": "./admission.mjs",
-    "./lean-adapter": "./lean-adapter.mjs"
+    "./lean-adapter": "./lean-adapter.mjs",
+    "./machine": "./machine.mjs"
   },
   "files": [
     "ADMISSION.md",
@@ -28,8 +29,11 @@
     "lean-adapter.mjs",
     "lean/",
     "linear-program-rules.mjs",
+    "MACHINE.md",
+    "machine.mjs",
     "planner.mjs",
     "spectral-core.mjs",
+    "stopping-tree-rules.mjs",
     "test/",
     "verify.mjs"
   ],

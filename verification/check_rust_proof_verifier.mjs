@@ -106,6 +106,24 @@ try {
   const noVariables = { variables: 0, matrix: [[]], rhs: ['-1'] };
   const vacuous = { type: 'linearSystemInconsistent', system: noVariables };
   established(certificate('rationalLinearSystem', noVariables, 'linearInconsistency', { left: ['1'] }, vacuous), vacuous);
+  const shell = [['0', '1'], ['1', '0']];
+  const shellGoal = { type: 'notPositiveSemidefinite', matrix: shell, witness: ['-1', '1'], quadraticValue: '-2' };
+  const schur = certificate('rationalSymmetricMatrix', shell, 'singularSchurWitness',
+    { predecessorLdl: { lower: [['1']], diagonal: ['0'] }, kernel: ['1'], scale: '-1' }, shellGoal);
+  established(schur, shellGoal);
+  established(planProof('singular-schur', { matrix: shell, witness: schur.steps[1].witness }), shellGoal);
+
+  const nodes = [{ kind: 'fork', cost: '5', left: 1, right: 2 }, { kind: 'leaf', cost: '2' }, { kind: 'leaf', cost: '3' }];
+  const coverProblem = { nodes, delay: 1, limit: '3' };
+  const coverGoal = { type: 'stoppingCoverExists', problem: coverProblem };
+  const cover = certificate('stoppingTreeProblem', coverProblem, 'stoppingCover', { cover: [1, 2] }, coverGoal);
+  established(cover, coverGoal);
+  established(planProof('stopping-cover', { problem: coverProblem, witness: { cover: [1, 2] } }), coverGoal);
+  const pathProblem = { nodes, delay: 1, limit: '2' };
+  const pathGoal = { type: 'strictHighPathExists', problem: pathProblem };
+  const path = certificate('stoppingTreeProblem', pathProblem, 'strictHighPath', { path: [0, 2] }, pathGoal);
+  established(path, pathGoal);
+  established(planProof('strict-high-path', { problem: pathProblem, witness: { path: [0, 2] } }), pathGoal);
 
   const signed = planProof('signed-gram', fixture('signed-gram.input'));
   const goal = encodeCanonicalGoal(fixture('signed-gram.goal'));
@@ -140,6 +158,15 @@ try {
   reject(encodeProof(incompleteSos), encodeProof(polynomial), fullPolicy, 'rejected');
   reject(encodeProof(sos), encodeProof({ ...polynomial, coefficients: ['1', '-2', '5', '0'] }),
     fullPolicy, 'invalid_input');
+  const forgedSchur = structuredClone(schur);
+  forgedSchur.steps[1].witness.predecessorLdl.diagonal = ['1'];
+  reject(encodeProof(forgedSchur), encodeProof(shellGoal), fullPolicy, 'rejected');
+  const missingLeaf = structuredClone(cover);
+  missingLeaf.steps[1].witness.cover = [1];
+  reject(encodeProof(missingLeaf), encodeProof(coverGoal), fullPolicy, 'rejected');
+  const thresholdEquality = structuredClone(path);
+  thresholdEquality.steps[1].witness.path = [0, 1];
+  reject(encodeProof(thresholdEquality), encodeProof(pathGoal), fullPolicy, 'rejected');
   process.stdout.write(`Rust replay verified ${accepted} portable proofs and rejected ${rejected} negative controls.\n`);
 } finally {
   rmSync(temporary, { recursive: true, force: true });

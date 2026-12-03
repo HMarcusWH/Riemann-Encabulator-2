@@ -7,6 +7,7 @@ import {
 import { readProofLinearSystem, readProofPolynomial } from './finite-certificate-rules.mjs';
 import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof } from './verify.mjs';
 import { readProofLinearProgram } from './linear-program-rules.mjs';
+import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
 
 // Each exact proof-v1 intermediate component is strictly smaller than 2^16384.
 // The decimal cap bounds parsing work, while divide enforces the actual bit cap.
@@ -81,6 +82,12 @@ function validateGoal(goal) {
     case 'polynomialNonnegative': {
       const { coefficients } = record(goal, ['type', 'coefficients'], 'polynomial nonnegativity goal');
       readProofPolynomial(coefficients);
+      break;
+    }
+    case 'stoppingCoverExists':
+    case 'strictHighPathExists': {
+      const { problem: tree } = record(goal, ['type', 'problem'], 'stopping tree goal');
+      readStoppingTreeProblem(tree);
       break;
     }
     default:
