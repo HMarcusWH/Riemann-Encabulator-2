@@ -38,6 +38,12 @@ const cases = [
     input: fixture('linear-inconsistency.input.json'),
     goal: fixture('linear-inconsistency.goal.json'),
   },
+  {
+    key: 'affine-quadratic',
+    mode: 'affine-quadratic',
+    input: fixture('affine-quadratic.input.json'),
+    goal: fixture('affine-quadratic.goal.json'),
+  },
 ];
 
 const [out, selected] = process.argv.slice(2);

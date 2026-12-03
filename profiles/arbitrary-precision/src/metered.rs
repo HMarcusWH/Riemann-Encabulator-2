@@ -29,7 +29,10 @@ type MeteredResult<T> = Result<T, MeteredArithmeticError>;
 
 impl MeteredArithmetic {
     pub(super) const fn new(arithmetic: Arithmetic, remaining: u64) -> Self {
-        Self { arithmetic, remaining }
+        Self {
+            arithmetic,
+            remaining,
+        }
     }
 
     pub const fn remaining_work(&self) -> u64 {
@@ -59,14 +62,20 @@ impl MeteredArithmetic {
         dividend: &BigInt,
         divisor: &BigInt,
     ) -> MeteredResult<(BigInt, BigInt)> {
-        self.run(1, |arithmetic| arithmetic.div_rem_integer(dividend, divisor))
+        self.run(1, |arithmetic| {
+            arithmetic.div_rem_integer(dividend, divisor)
+        })
     }
 
     pub fn gcd(&mut self, left: &BigInt, right: &BigInt) -> MeteredResult<BigInt> {
         self.run(1, |arithmetic| arithmetic.gcd(left, right))
     }
 
-    pub fn rational(&mut self, numerator: BigInt, denominator: BigInt) -> MeteredResult<BigRational> {
+    pub fn rational(
+        &mut self,
+        numerator: BigInt,
+        denominator: BigInt,
+    ) -> MeteredResult<BigRational> {
         self.run(1, |arithmetic| arithmetic.rational(numerator, denominator))
     }
 

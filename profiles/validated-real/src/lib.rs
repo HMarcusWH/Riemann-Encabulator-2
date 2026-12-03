@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod complex_rectangle;
+mod complex_sqrt;
 mod dynamics;
 mod elementary;
 mod integration;

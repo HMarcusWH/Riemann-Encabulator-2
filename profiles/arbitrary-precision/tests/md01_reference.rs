@@ -2,7 +2,9 @@ use core::cmp::Ordering;
 
 use num_bigint::BigInt;
 use num_rational::BigRational;
-use riemann_encabulator_arbitrary_precision::{Arithmetic, ArithmeticError, MeteredArithmeticError};
+use riemann_encabulator_arbitrary_precision::{
+    Arithmetic, ArithmeticError, MeteredArithmeticError,
+};
 
 fn show_error(error: ArithmeticError) -> &'static str {
     match error {
@@ -94,7 +96,10 @@ fn check_rationals(arithmetic: Arithmetic, operation: &str, left: &str, right: &
 #[test]
 fn md01_independent_integer_and_fraction_cases() {
     let mut rows = include_str!("fixtures/md01.tsv").lines();
-    assert_eq!(rows.next(), Some("id\toperation\tbits\tleft\tright\texpected"));
+    assert_eq!(
+        rows.next(),
+        Some("id\toperation\tbits\tleft\tright\texpected")
+    );
     let mut ids = std::collections::BTreeSet::new();
     for row in rows {
         let fields: Vec<_> = row.split('\t').collect();

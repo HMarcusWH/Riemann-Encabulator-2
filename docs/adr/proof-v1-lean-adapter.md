@@ -1,6 +1,6 @@
 # Lean replay for proof-v1 certificates
 
-The adapter supports signed Gram negativity, shifted-factor positive definiteness, [spectral core shifts](proof-v1-lean-spectral-core.md), [linear infeasibility with a Farkas multiplier](proof-v1-lean-lp-infeasibility.md) and [original-coordinate linear inconsistency](proof-v1-lean-linear-inconsistency.md). It checks exact finite values from a proof-v1 certificate against the expected proposition.
+The adapter supports signed Gram negativity, shifted-factor positive definiteness, [spectral core shifts](proof-v1-lean-spectral-core.md), [linear infeasibility with a Farkas multiplier](proof-v1-lean-lp-infeasibility.md), [original-coordinate linear inconsistency](proof-v1-lean-linear-inconsistency.md) and [unique affine quadratic minima](proof-v1-lean-affine-quadratic.md). It checks exact finite values from a proof-v1 certificate against the expected proposition.
 
 ## Generate an instance
 

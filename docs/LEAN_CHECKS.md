@@ -55,6 +55,7 @@ consumer against an independently supplied, exact finite target.
 | Shifted factor | The exact matrix is positive definite under the verified residual bound. | [Shifted-factor replay](../verification/lean_instance_reports/shifted-factor-receipt.txt) |
 | Spectral core shift | The Hermitian matrix satisfies the stated lower bound using the supplied projection, leakage bound and shifted core LDL certificate. | [Spectral core replay](../verification/lean_instance_reports/spectral-core-shift-receipt.txt) |
 | Linear infeasibility | The exact equality-form constraints have no solution with nonnegative variables, by the submitted Farkas multiplier. | [Farkas replay](../verification/lean_instance_reports/linear-program-infeasible-receipt.txt) |
+| Affine quadratic optimum | The exact feasible point has the stated objective value and every distinct feasible point has strictly greater value. | [Affine quadratic replay](../verification/lean_instance_reports/affine-quadratic-receipt.txt) |
 
 The [original instance receipts](../verification/lean_instance_receipts.json),
 [spectral receipt](../verification/lean_spectral_instance_receipt.json) and
@@ -70,6 +71,8 @@ records a separate local replay of a left obstruction for a system with unrestri
 Its [replay guide](adr/proof-v1-lean-linear-inconsistency.md) specifies how to regenerate and check
 the exact fixture, and the [kernel report](../verification/lean_instance_reports/linear-inconsistency-receipt.txt)
 records the finite theorem and instance axiom dependencies.
+
+The [affine quadratic receipt](../verification/lean_affine_quadratic_instance_receipt.json) binds the original constraints, exact optimum, finite bridge and kernel output. Its [replay guide](adr/proof-v1-lean-affine-quadratic.md) describes the checked kernel coverage and restricted LDL identities.
 
 The [signed Gram checker receipt](../verification/lean_checker_refinement_receipt.json)
 records the [generic soundness theorem](../verification/lean_instance_reports/signed-gram-checker-soundness-receipt.txt)

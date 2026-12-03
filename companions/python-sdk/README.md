@@ -54,6 +54,50 @@ inconsistent response raises `VerifierProtocolError`. The client starts a fresh
 verifier subprocess for each request and stores exact inputs in a private
 temporary directory.
 
+## Pinned finite polynomial sources
+
+`verify_polynomial_source_integral` checks a rational integral from exact finite
+source bytes. Obtain the source SHA-256 from an approved identity independently
+of the supplied bytes. The SDK recomputes that digest and accepts the specified
+canonical source format.
+
+```python
+from fractions import Fraction
+from pathlib import Path
+
+from encabulator_proof import VerificationStatus, verify_polynomial_source_integral
+
+source = Path("polynomial-source.json").read_bytes()
+result = verify_polynomial_source_integral(
+    source,
+    source_sha256=approved_source_sha256,
+    window=(Fraction(1, 2), 2),
+    enclosure=(Fraction(0), Fraction(7, 4)),
+)
+if result.status is VerificationStatus.ESTABLISHED:
+    print(result.evidence.integral)
+```
+
+Author the source object with `canonical_bytes`. Use format
+`riemann-encabulator/polynomial-source-v1`, coordinate
+`normalized-cell-ascending-power`, strictly increasing `knots` as reduced
+rational strings, and one `polynomials` coefficient array for each consecutive
+knot pair. On a cell `[a,b]`, the ascending coefficients are powers of
+`u = (x-a)/(b-a)`. An empty coefficient array is zero. At internal knots
+the choice of either side does not affect the integral.
+
+The verifier clips every cell to the independently requested window, evaluates
+exact rational antiderivatives, and checks the requested inclusive enclosure.
+A request outside the source partition is rejected because it needs additional
+source or tail evidence. An established finite integral applies to the specified
+source polynomial data and window. Correspondence with a separate analytic
+function or a published mathematical source requires its own evidence.
+
+`SourceIntegralLimits` sets finite bounds for cells, degree, rational digits,
+intermediate bits, and work. Work charges parsed values, visited cells, and
+exact arithmetic. The canonical wire format has its own hard byte and shape
+ceilings. Input and enclosure endpoints accept only `int` or `Fraction`.
+
 ## Checks
 
 ```sh

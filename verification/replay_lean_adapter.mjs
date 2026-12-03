@@ -29,12 +29,20 @@ const modes = new Map([
     directory: 'mathlib',
     usePreparedLibrary: true,
   }],
+  ['--affine-quadratic', {
+    id: 'affine-quadratic',
+    module: 'Mathlib.Data.Matrix.Mul',
+    blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
+    receipt: 'lean_affine_quadratic_instance_receipt.json',
+    directory: 'mathlib',
+    usePreparedLibrary: true,
+  }],
 ]);
 const selected = modes.get(args[0]);
 if (selected) args.shift();
 const [sourceArg, outputArg, lean = 'lean'] = args;
 if (!sourceArg || !outputArg || args.length > 3) {
-  throw new Error('expected: replay_lean_adapter.mjs [--spectral|--lp-infeasible|--linear-inconsistency] <pinned-source-dir> <new-output-dir> [lean-executable]');
+  throw new Error('expected: replay_lean_adapter.mjs [--spectral|--lp-infeasible|--linear-inconsistency|--affine-quadratic] <pinned-source-dir> <new-output-dir> [lean-executable]');
 }
 if (!process.env.LEAN_PATH) throw new Error('prepare the pinned Mathlib package environment and set LEAN_PATH');
 const src = resolve(sourceArg);

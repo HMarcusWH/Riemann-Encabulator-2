@@ -14,7 +14,8 @@
     "./domains/*": "./domains/*.mjs",
     "./admission": "./admission.mjs",
     "./lean-adapter": "./lean-adapter.mjs",
-    "./machine": "./machine.mjs"
+    "./machine": "./machine.mjs",
+    "./providers": "./providers.mjs"
   },
   "files": [
     "ADMISSION.md",
@@ -27,11 +28,14 @@
     "ldl-verifier.mjs",
     "lean-adapter-cli.mjs",
     "lean-adapter.mjs",
+    "lean-affine-witness.mjs",
     "lean/",
     "linear-program-rules.mjs",
     "MACHINE.md",
     "machine.mjs",
     "planner.mjs",
+    "PROVIDERS.md",
+    "providers.mjs",
     "spectral-core.mjs",
     "stopping-tree-rules.mjs",
     "test/",

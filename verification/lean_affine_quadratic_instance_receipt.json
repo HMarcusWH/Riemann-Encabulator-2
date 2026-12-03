@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "affine-quadratic",
+      "rule": "uniqueGlobalMinimum",
+      "source": {
+        "repo": "leanprover-community/mathlib4",
+        "module": "Mathlib.Data.Matrix.Mul",
+        "blob": "35e734e219e8e417d3d3569323aacfe9b2cd160f",
+        "declarations": [
+          "Matrix.dotProduct_mulVec"
+        ]
+      },
+      "bridge": {
+        "module": "EncabulatorAffineQuadratic",
+        "theorem": "Encabulator.AffineQuadratic.strict_minimum",
+        "path": "companions/proof-runtime/lean/EncabulatorAffineQuadratic.lean",
+        "sourceSha256": "bfe2f295921dfc75748812f10445a86c88522f7b8c4849d96ba5dc9326d82be3",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "c4e3ef90fdd496ed1f2100e3e4e5db5e0269967c5d34a1a09192f36ba404c3b5",
+      "goalSha256": "9b33922b1f7382bbe0178316aacabddf985e75b1d80bab383b6bdb1b95543a3c",
+      "expectedSourceSha256": "50b5ed2b37de5d1bf83d5370f642aa445771873995b21bccb4f77534c500cf7c",
+      "consumerSourceSha256": "9e0fce81f1a8e0bfbc66ed4c68a51496161549c06e3488374de64901509e210e",
+      "kernelOutputSha256": "0d3086443c46f429749db5e20eb77eb6b38ada936ca742f1e10223a1c19a3af8",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

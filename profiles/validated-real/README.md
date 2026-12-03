@@ -15,6 +15,11 @@ Both positive and negative endpoints use exact rational directions. The user sup
 
 `ComplexRectangle` composes real and imaginary enclosures for addition, multiplication, squared modulus and reciprocal. It encloses the complex exponential for imaginary coordinates in `[-1,1]`. `realify_rectangle_matrix` produces the corresponding real block interval matrix. A uniform certificate on that block box applies to the complex family represented inside it.
 
+`ComplexRectangle::sqrt_principal` encloses the principal square root on a
+closed rectangle disjoint from the nonpositive real axis. It evaluates
+provable coordinate extrema using directed real square-root brackets.
+Any contact with the branch cut or zero returns `Ok(None)`.
+
 ## Uniform interval systems
 
 ### Linear solve
