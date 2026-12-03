@@ -3,7 +3,7 @@
 The bounded Rust core supplies exact arithmetic and mathematical
 primitives. The optional profiles and proof tools use explicit resource limits
 for their own inputs, arithmetic and aggregate work. Start with the
-[bounded-core selection](../verification/production-selection.json) for the
+[bounded-core selection](../verification/epochs/production-selection.json) for the
 proposed production package and the [release status](RELEASE_STATUS.md) for
 admission. Companion and consumer checks run in the hosted preview.
 

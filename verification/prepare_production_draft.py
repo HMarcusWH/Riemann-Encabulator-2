@@ -285,7 +285,7 @@ def members(before, candidate, root, rustdoc, spec, python, rust):
     protected = {name: {"old": before.identity(name), "new": candidate.identity(name),
                         "change": before.files.get(name) != candidate.files.get(name)}
                  for name in sorted(frozen)}
-    generated = {scope.registry(name) for name in (*scope.REGISTRIES, "receipt_schema")}
+    generated = set(inherited.REGISTRY_PATHS)
     changed = {name for name, row in protected.items() if row["change"]}
     discrepancies["missing_authored_owners"] = {
         "package_paths": sorted(package - base_package - authored["package_additions"]),
