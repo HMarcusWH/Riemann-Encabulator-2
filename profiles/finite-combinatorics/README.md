@@ -2,6 +2,12 @@
 
 This S13 preview implements the sorted threshold determinant and bounded exact sphere counts and enumeration. It uses no heap, floating-point arithmetic, or external dependencies. The threshold determinant reuses the local finite core's rational ordering. The sphere count table and enumeration buffer belong to the caller.
 
+For the `2.0.0-alpha.1` release, add the following line to your application's `[dependencies]` table once the package is indexed on crates.io. The Rust library name is `riemann_encabulator_finite_combinatorics`.
+
+```toml
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.1"
+```
+
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash

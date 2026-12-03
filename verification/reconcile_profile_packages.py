@@ -1,12 +1,13 @@
-"""Reconcile raw staged-profile archives and offline consumer identities across CI hosts."""
+"""Reconcile all eight raw release archives and offline consumer identities across CI hosts."""
 
 import argparse
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import tarfile
 
-from replay_profile_packages import MSRV, PINNED, PROFILES, ROOT, digest, require, toml
+from replay_profile_packages import MSRV, PINNED, ROOT, digest, release_members, require, toml
 
 
 HOSTS = {
@@ -52,19 +53,21 @@ def check_host(path, host, commit, probe, expected):
     return {"archives": sorted(rows, key=lambda row: row["file"]), "consumerLockSha256": lock}
 
 
-def reconcile(directory, commit, run, attempt):
+def reconcile(directory, commit, run, attempt, output):
     dirs = {host: f"optional-profile-packages-{host}-{commit}-{run}-{attempt}" for host in HOSTS}
     require({p.name for p in directory.iterdir()} == set(dirs.values()), "wrong host or run artifact set")
     probe = digest(ROOT / "verification/profile_package_consumer.rs")
     expected = {}
-    for package_root in [ROOT] + [ROOT / "profiles" / profile for profile in PROFILES]:
-        package = toml(package_root / "Cargo.toml")["package"]
-        name, version = package["name"], package["version"]
+    version = toml(ROOT / "Cargo.toml")["package"]["version"]
+    for manifest, name, embedded in release_members():
         expected[f"{name}-{version}.crate"] = (
-            name, version, digest(package_root / "Cargo.lock"), package_root.name != "arbitrary-precision",
+            name, version, digest(manifest.with_name("Cargo.lock")), embedded,
         )
     results = [check_host(directory / label, host, commit, probe, expected) for host, label in dirs.items()]
     require(all(result == results[0] for result in results[1:]), "cross-host package or consumer lock drift")
+    output.mkdir(parents=True, exist_ok=False)
+    for filename in expected:
+        shutil.copyfile(directory / dirs["ubuntu-latest"] / filename, output / filename)
     return {"format": "encabulator-profile-package-reconciliation-v1", "status": "technical-preview",
             "commit": commit, "run": run, "attempt": attempt, "hosts": sorted(HOSTS),
             "consumerSourceSha256": probe, **results[0]}
@@ -76,7 +79,7 @@ if __name__ == "__main__":
     parser.add_argument("--commit", required=True)
     parser.add_argument("--run", required=True)
     parser.add_argument("--attempt", required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True, help="fresh directory for the eight archives and summary")
     args = parser.parse_args()
-    result = reconcile(args.artifacts, args.commit, args.run, args.attempt)
-    args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    result = reconcile(args.artifacts, args.commit, args.run, args.attempt, args.out)
+    (args.out / "profile-package-summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

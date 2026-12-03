@@ -1,9 +1,10 @@
 # Changelog
 
-This repository develops the unpublished `2.0.0-alpha.1` candidate. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
+The `2.0.0-alpha.1` candidate uses eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
 ## 2.0.0-alpha.1 — Finite core preview
 
+- Give the successor its own crates.io package names under `riemann-encabulator-2`. Keep the Rust library imports, `encabulator-proof-verifier` executable and proof formats compatible. [Package names and imports](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#rust-packages)
 - Add checked i128 rational arithmetic, an explicit fixed-capacity 2,048-bit determinant,
   and caller-owned workspaces.
 - Construct and check Gram witnesses, completions, finite transfer budgets, centered

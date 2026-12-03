@@ -2,6 +2,12 @@
 
 This bounded S11 companion constructs and checks Smith and row Hermite normal forms over the integers. It uses checked signed 128-bit arithmetic and caller-owned storage.
 
+For the `2.0.0-alpha.1` release, add the following line to your application's `[dependencies]` table once the package is indexed on crates.io. The Rust library name is `riemann_encabulator_integer_lattice`.
+
+```toml
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.1"
+```
+
 | Operation | Exact result |
 |---|---|
 | `construct_smith` | Rectangular diagonal \(D\) with positive invariant factors and integer transforms \(U,V,U^{-1},V^{-1}\) satisfying \(U A V=D\) |

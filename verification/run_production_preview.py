@@ -137,13 +137,13 @@ def main():
                 shutil.copyfile(library / path, where)
         shutil.copyfile(ROOT / "verification/consumer/api_probe.rs", app / "tests/api_probe.rs")
         (app / "Cargo.toml").write_text(
-            consumer_checks.MANIFEST.replace("=1.0.0-rc.1", "=" + version), encoding="utf-8"
+            consumer_checks.consumer_manifest(version, policy.CORE_PACKAGE), encoding="utf-8"
         )
         (app / "src/lib.rs").write_text("// external crate\n", encoding="utf-8")
         consumer_env = {**env, "CARGO_HOME": str(root / "cargo"),
                         "CARGO_TARGET_DIR": str(root / "consumer-target")}
         run(["cargo", "+1.85.1", "generate-lockfile", "--offline"], app, consumer_env)
-        consumer_checks.check_resolution(app, consumer_env, version)
+        consumer_checks.check_resolution(app, consumer_env, version, policy.CORE_PACKAGE)
         for profile in PROFILES:
             profiles.append({
                 "profile": profile,

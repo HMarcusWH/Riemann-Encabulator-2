@@ -1,6 +1,6 @@
 # Documentation
 
-This is the documentation for the unpublished `2.0.0-alpha.1` candidate. The Rust core performs checked finite calculations. The companion tools construct certificates and replay them against a mathematical goal and policy supplied by the caller.
+This documentation covers the `2.0.0-alpha.1` release candidate. The root Cargo package is `riemann-encabulator-2` and its default library import is `riemann_encabulator`. The Rust core performs checked finite calculations. The companion tools construct certificates and replay them against a mathematical goal and policy supplied by the caller.
 
 | What do you want to do? | Start here |
 | --- | --- |

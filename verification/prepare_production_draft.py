@@ -276,7 +276,7 @@ def members(before, candidate, root, rustdoc, spec, python, rust):
     for test in tests.values():
         test["known_control_ids"] = sorted(set(test.get("known_control_ids", [])))
     pkg, package = scope.package_policy(candidate)
-    _, base_package = scope.package_policy(before)
+    _, base_package = scope.package_policy(before, predecessor=True)
     packaged_recipes = recipes(root)
     previous_scope = inherited.parse(before.read(scope.RELEASE_SCOPE), scope.RELEASE_SCOPE)
     frozen = set(previous_scope["frozen_files"]) | set(inherited.REGISTRY_PATHS) | {

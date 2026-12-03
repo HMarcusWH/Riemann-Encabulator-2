@@ -40,6 +40,9 @@ REGISTRIES = {
 }
 RELEASE_SCOPE = "verification/release_scope.json"
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
+LEGACY_PACKAGE = "riemann-encabulator"
+CORE_PACKAGE = "riemann-encabulator-2"
+CORE_LIB = "riemann_encabulator"
 CANONICAL = inherited.canonical
 SHA256 = inherited.sha256
 
@@ -266,11 +269,23 @@ def historical_fragments(tree):
     return authorities, profiles, algorithms
 
 
-def package_policy(tree):
+def check_package_identity(manifest, *, successor, normalized=False):
+    pkg = manifest["package"]
+    if successor:
+        require(pkg["name"] == CORE_PACKAGE and pkg.get("publish") == ["crates-io"]
+                and manifest.get("lib", {}).get("name") == CORE_LIB,
+                "successor package name, library target or registry policy changed")
+    else:
+        publish = pkg.get("publish")
+        require(pkg["name"] == LEGACY_PACKAGE and (publish is False or normalized and publish == []),
+                "historical package name or publication policy changed")
+
+
+def package_policy(tree, *, predecessor=False):
     manifest = tomllib.loads(tree.read("Cargo.toml").decode("utf-8"))
     pkg = manifest["package"]
-    require(pkg["name"] == "riemann-encabulator" and pkg["publish"] is False and "exclude" not in pkg,
-            "package identity or publication policy changed")
+    check_package_identity(manifest, successor=not (predecessor and pkg["name"] == LEGACY_PACKAGE))
+    require("exclude" not in pkg, "unexpected Cargo package excludes")
     paths = set()
     for pattern in sequence(pkg["include"], "Cargo include rules"):
         require(type(pattern) is str and pattern.startswith("/"), "Cargo include rules must use rooted paths")
@@ -573,7 +588,7 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
             "successor repeats an inherited profile or algorithm ID")
     actual_recipes = authored_recipe_paths(after)
     require(recipes == actual_recipes, "recipe additions or ownership differ from authored selection")
-    base_pkg, base_paths = package_policy(before)
+    base_pkg, base_paths = package_policy(before, predecessor=True)
     candidate_pkg, candidate_paths = package_policy(after)
     require(candidate_pkg["version"] == selection["candidate_version"], "Cargo version differs from candidate scope")
     require(not base_paths & package_additions and base_paths | package_additions == candidate_paths,

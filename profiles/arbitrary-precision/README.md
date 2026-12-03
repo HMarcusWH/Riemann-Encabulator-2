@@ -2,6 +2,12 @@
 
 This opt-in profile provides owned signed integers and reduced rationals for operations that exceed the bounded core's exact capacities. It uses the Rust Num integer and rational representations. Callers set a maximum magnitude in bits through `Arithmetic::new`. The bound applies to operands and checked arithmetic results. Comparison and arithmetic can return a capacity error if a required cross product or least common denominator exceeds the bound. There is no implicit fallback from the core.
 
+For the `2.0.0-alpha.1` release, add the following line to your application's `[dependencies]` table once the package is indexed on crates.io. The Rust library name is `riemann_encabulator_arbitrary_precision`.
+
+```toml
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.1"
+```
+
 Multiplication cancels common factors before forming rational products, and addition scales through the denominator gcd. Euclidean division returns a nonnegative remainder for either nonzero divisor sign. The allocation-backed profile is classified as heavy arithmetic.
 
 Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. Allocator enforcement and wall-clock limits are deployment concerns.

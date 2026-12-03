@@ -5,6 +5,12 @@ bounded exact Rational128 arithmetic and the integer-lattice residue-unit
 predicate. It requires no allocation, floating-point arithmetic, or external
 dependency.
 
+For the `2.0.0-alpha.1` release, add the following line to your application's `[dependencies]` table once the package is indexed on crates.io. The Rust library name is `riemann_encabulator_multivariate`.
+
+```toml
+riemann-encabulator-2-multivariate = "=2.0.0-alpha.1"
+```
+
 ## Exact sparse rational polynomials
 
 Choose the number and order of variables in `Term<N>`. List nonzero terms by

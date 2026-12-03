@@ -5,6 +5,11 @@ on:
     paths:
       - '.github/workflows/profile-packages.yml'
       - 'profiles/**'
+      - 'companions/proof-verifier/**'
+      - 'docs/OPTIONAL_PROFILE_PACKAGES.md'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'README.md'
       - 'src/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
@@ -16,6 +21,11 @@ on:
     paths:
       - '.github/workflows/profile-packages.yml'
       - 'profiles/**'
+      - 'companions/proof-verifier/**'
+      - 'docs/OPTIONAL_PROFILE_PACKAGES.md'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'README.md'
       - 'src/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
@@ -45,8 +55,10 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.85.0 --profile minimal
       - run: rustup toolchain install 1.85.1 --profile minimal --target thumbv7em-none-eabi
-      - name: Fetch the exact locked Num dependencies
-        run: cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
+      - name: Fetch the separately locked profile and proof-verifier dependencies
+        run: |
+          cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
+          cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
       - name: Build archives and replay the isolated consumer offline
         env:
           PROFILE_PACKAGE_OUTPUT: ${{ runner.temp }}/profile-package-evidence
@@ -78,9 +90,9 @@ jobs:
           python3 -B verification/reconcile_profile_packages.py \
             --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            --out "$RUNNER_TEMP/profile-package-summary.json"
+            --out "$RUNNER_TEMP/reconciled-release"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/profile-package-summary.json
+          path: ${{ runner.temp }}/reconciled-release
           if-no-files-found: error

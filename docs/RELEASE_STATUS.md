@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 release status
 
-The finite core is an unpublished `2.0.0-alpha.1` candidate. The selected
+The finite core and seven companions target the `2.0.0-alpha.1` prerelease. The selected
 scope has 202 contracts and 3,278 public API entries. The external Rust
 consumer probes 524 function and method signatures and 1,366 trait entries.
 The [P24 rehearsal](../.github/workflows/production-rehearsal.yml) exercises
@@ -8,6 +8,23 @@ the proposed package and checks archive agreement across all three hosts.
 Stable release requires a protected verifier revision, independently authenticated
 scope approval, an independent review of the resulting evidence (E6), and the
 owner's release decision. [Production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1)
+
+## Rust packages
+
+Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the release commit, verified registry downloads and archive checksums. The candidate uses eight separately installable packages, each with version `2.0.0-alpha.1`.
+
+| Cargo package | Purpose | Rust library |
+| --- | --- | --- |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` |
+
+The proof-verifier package also installs the executable `encabulator-proof-verifier`. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
 ## Verified build checkpoint
 

@@ -1,4 +1,4 @@
-"""Package all six opt-in Rust profiles and replay an independent, offline consumer."""
+"""Package all eight release crates and replay isolated offline Cargo consumers."""
 
 import argparse
 import hashlib
@@ -21,6 +21,9 @@ PROFILES = (
     "multivariate", "validated-real",
 )
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
+VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
+FAMILY = "riemann-encabulator-2"
+REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
 
 
@@ -94,9 +97,10 @@ def replay_checkout_guide(work, env):
     run(["cargo", "+" + PINNED, "run", "--offline", "--locked"], app, env)
 
 
-def replay(work, evidence):
+def offline_source(work, manifest):
+    work.mkdir(parents=True, exist_ok=True)
     vendor = work / "vendor"
-    run(["cargo", "+" + PINNED, "vendor", "--manifest-path", ARBITRARY, "--offline",
+    run(["cargo", "+" + PINNED, "vendor", "--manifest-path", manifest, "--offline",
          "--locked", "--versioned-dirs", vendor], work)
     home = work / "cargo-home"
     home.mkdir()
@@ -104,36 +108,75 @@ def replay(work, evidence):
         '[source.crates-io]\nreplace-with = "extracted"\n[source.extracted]\ndirectory = '
         + json.dumps(vendor.as_posix()) + "\n", encoding="utf-8",
     )
-    target = work / "target"
-    env = {**os.environ, "CARGO_HOME": str(home), "CARGO_TARGET_DIR": str(target),
-           "CARGO_NET_OFFLINE": "true"}
+    return vendor, {**os.environ, "CARGO_HOME": str(home), "CARGO_TARGET_DIR": str(work / "target"),
+                    "CARGO_NET_OFFLINE": "true"}
+
+
+def release_members():
+    return [(ROOT / "Cargo.toml", FAMILY, True), *[
+        (ROOT / "profiles" / profile / "Cargo.toml", FAMILY + "-" + profile, profile != "arbitrary-precision")
+        for profile in PROFILES
+    ], (VERIFIER, FAMILY + "-proof-verifier", False)]
+
+
+def package_release(manifest, name, version, embedded, commit, evidence, work, vendor, env):
+    identity = name + "-" + version
+    run(["cargo", "+" + PINNED, "package", "--manifest-path", manifest,
+         "--offline", "--locked", "--no-verify"], work, env)
+    archive = Path(env["CARGO_TARGET_DIR"]) / "package" / (identity + ".crate")
+    crate = stage(archive, vendor, identity, commit)
+    require((crate / "Cargo.toml.orig").read_bytes() == manifest.read_bytes(),
+            "archived original manifest differs from checkout")
+    normalized = toml(crate / "Cargo.toml")
+    package = normalized["package"]
+    require((package["name"], package["version"], package["repository"], package["license"]) ==
+            (name, version, REPOSITORY, "Apache-2.0"), "normalized release package identity changed")
+    for alias, dependency in normalized.get("dependencies", {}).items():
+        require(not {"git", "path", "registry", "registry-index"} & dependency.keys(),
+                f"dependency {alias} must resolve through crates.io")
+        actual = dependency.get("package", alias)
+        if actual.startswith("riemann-encabulator"):
+            require(actual in {pkg for _, pkg, _ in release_members()} and dependency["version"] == "=" + version,
+                    f"dependency {actual} must select the exact released package")
+    if embedded:
+        run(["cargo", "+" + PINNED, "check", "--manifest-path", crate / "Cargo.toml",
+             "--offline", "--locked", "--lib", "--target", "thumbv7em-none-eabi"], work, env)
+    shutil.copyfile(archive, evidence / archive.name)
+    return {
+        "name": name, "version": version, "file": archive.name, "sha256": digest(archive),
+        "bytes": archive.stat().st_size, "sourceLockSha256": digest(manifest.with_name("Cargo.lock")),
+        "packagedLockSha256": digest(crate / "Cargo.lock"), "embeddedChecked": embedded,
+    }
+
+
+def replay(work, evidence):
+    vendor, env = offline_source(work, ARBITRARY)
+    evidence.mkdir(parents=True)
+    version = toml(ROOT / "Cargo.toml")["package"]["version"]
     commit = run(["git", "rev-parse", "HEAD"], ROOT, capture=True).strip()
     external = toml(ARBITRARY.with_name("Cargo.lock"))["package"]
     expected = {(row["name"], row["version"]): row["checksum"] for row in external if "source" in row}
     archives = []
     dependencies = []
-    roots = [ROOT] + [ROOT / "profiles" / profile for profile in PROFILES]
-    for package_root in roots:
-        manifest = package_root / "Cargo.toml"
-        package = toml(manifest)["package"]
-        name, version = package["name"], package["version"]
-        identity = name + "-" + version
-        run(["cargo", "+" + PINNED, "package", "--manifest-path", manifest,
-             "--offline", "--locked", "--no-verify"], work, env)
-        archive = target / "package" / (identity + ".crate")
-        crate = stage(archive, vendor, identity, commit)
-        require((crate / "Cargo.toml.orig").read_bytes() == manifest.read_bytes(),
-                "archived original manifest differs from checkout")
-        if manifest != ARBITRARY:
-            run(["cargo", "+" + PINNED, "check", "--manifest-path", crate / "Cargo.toml",
-                 "--offline", "--locked", "--lib", "--target", "thumbv7em-none-eabi"], work, env)
-        expected[(name, version)] = digest(archive)
-        archives.append({
-            "name": name, "version": version, "file": archive.name, "sha256": digest(archive),
-            "bytes": archive.stat().st_size, "sourceLockSha256": digest(package_root / "Cargo.lock"),
-            "packagedLockSha256": digest(crate / "Cargo.lock"), "embeddedChecked": manifest != ARBITRARY,
-        })
-        if package_root != ROOT:
+    for manifest, name, embedded in release_members():
+        if manifest == VERIFIER:
+            # The verifier's independently locked Num and autocfg versions differ from the profiles'.
+            verifier_work = work / "verifier"
+            verifier_vendor, verifier_env = offline_source(verifier_work, VERIFIER)
+            archives.append(package_release(manifest, name, version, embedded, commit, evidence,
+                                            verifier_work, verifier_vendor, verifier_env))
+            install = verifier_work / "installed"
+            run(["cargo", "+" + PINNED, "install", "--offline", "--locked", "--root", install,
+                 "--version", "=" + version, "--bin", "encabulator-proof-verifier", name],
+                verifier_work, verifier_env)
+            binary = install / "bin" / ("encabulator-proof-verifier" + (".exe" if os.name == "nt" else ""))
+            policy = json.loads(run([binary, "policy"], verifier_work, capture=True))
+            require(policy["format"] == "riemann-encabulator/rust-proof-policy-v1", "installed CLI policy mismatch")
+            continue
+        record = package_release(manifest, name, version, embedded, commit, evidence, work, vendor, env)
+        expected[(name, version)] = record["sha256"]
+        archives.append(record)
+        if manifest.parent != ROOT:
             dependencies.append(f'{name} = "={version}"')
 
     consumer = work / "consumer"
@@ -154,9 +197,6 @@ def replay(work, evidence):
         require(result.strip() == "six staged profile consumers passed", "consumer did not finish")
 
     replay_checkout_guide(work, env)
-    evidence.mkdir(parents=True)
-    for archive in archives:
-        shutil.copyfile(target / "package" / archive["file"], evidence / archive["file"])
     shutil.copyfile(consumer / "Cargo.lock", evidence / "consumer.Cargo.lock")
     report = {
         "format": "encabulator-profile-package-replay-v1", "status": "technical-preview",
