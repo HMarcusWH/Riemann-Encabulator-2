@@ -1,7 +1,7 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { MAX_WIRE_BYTES, ProofError, decodeProof, encodeProof, verifyProof } from './verify.mjs';
 
-function readText(path) {
+function readBytes(path) {
   const fd = openSync(path, 'r');
   try {
     const info = fstatSync(fd);
@@ -14,10 +14,14 @@ function readText(path) {
       length += received;
     }
     if (length > MAX_WIRE_BYTES) throw new ProofError('RESOURCE_LIMIT', 'file exceeds the wire size budget');
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(content.subarray(0, length));
+    return content.subarray(0, length);
   } finally {
     closeSync(fd);
   }
+}
+
+function readText(path) {
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readBytes(path));
 }
 
 async function main(args) {
@@ -26,11 +30,16 @@ async function main(args) {
     const proof = decodeProof(readText(first));
     const expected = second === undefined ? undefined : JSON.parse(readText(second));
     process.stdout.write(`${JSON.stringify(verifyProof(proof, expected), null, 2)}\n`);
+  } else if (operation === 'admit' && args.length === 3) {
+    const { admitProof } = await import('./admission.mjs');
+    const outcome = admitProof(readBytes(first), readBytes(second));
+    process.stdout.write(`${JSON.stringify(outcome, null, 2)}\n`);
+    if (outcome.status !== 'established') process.exitCode = 1;
   } else if (operation === 'plan' && args.length === 3) {
     const { planProof } = await import('./planner.mjs');
     process.stdout.write(encodeProof(planProof(first, JSON.parse(readText(second)))));
   } else {
-    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift> <input.json>');
+    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs admit <proof.json> <canonical-goal.json>\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift> <input.json>');
   }
 }
 

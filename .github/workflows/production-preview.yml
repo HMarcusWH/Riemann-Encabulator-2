@@ -164,6 +164,16 @@ jobs:
         if: steps.proof.outputs.present == 'true'
         working-directory: companions/proof-runtime
         run: node --test
+      - name: Replay the packed proof companion
+        if: steps.proof.outputs.present == 'true'
+        working-directory: companions/proof-runtime
+        run: |
+          package_dir=$(mktemp -d "$RUNNER_TEMP/encabulator-proof.XXXXXX")
+          archive=$(npm pack --ignore-scripts --pack-destination "$package_dir")
+          tar -xzf "$package_dir/$archive" -C "$package_dir"
+          cd "$package_dir/package"
+          node --test
+          node --input-type=module -e 'import { admitProof } from "@riemann-encabulator/proof-runtime/admission"; import { generateLeanConsumer } from "@riemann-encabulator/proof-runtime/lean-adapter"; if (typeof admitProof !== "function" || typeof generateLeanConsumer !== "function") process.exit(1);'
   compiler-preview:
     name: Finite core compiler preview
     runs-on: ubuntu-latest

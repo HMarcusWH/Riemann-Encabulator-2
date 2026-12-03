@@ -43,3 +43,10 @@ The source records remain in Git. CI generates the canonical view from those inp
 counts contracts, declaration links, and available source audit receipts. Registry
 checks also run in CI with both normal and optimized Python. Use the associated
 replay guides to reproduce a source audit with the pinned Lean environment.
+
+## Check an exact proof instance
+
+The [proof-v1 Lean adapter](adr/proof-v1-lean-adapter.md) supports signed Gram
+negativity and shifted-factor positive definiteness. Its replay runner checks the
+generated consumer against an independently supplied, exact finite target. Keep
+the instance receipt with its proof, goal, source, and compiler identities.

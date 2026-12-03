@@ -1,0 +1,240 @@
+import { admitProof } from './admission.mjs';
+import { decodeProof, MAX_WIRE_BYTES, ProofError } from './verify.mjs';
+
+const ZETA_COMMIT = '24895bed922d8a24ed8937c1cac56547260d4ddf';
+const MATHLIB_COMMIT = '51e6992efd06126df61a496bebf8f49482a4e129';
+const LEAN = {
+  toolchain: 'leanprover/lean4:v4.33.0-rc2',
+  commit: 'd8b18978322de05a8f3dba51ef03cf5461676c17',
+};
+const GRAM = {
+  module: 'Zeta23.ExceptionalZero.ProbeGramNegativity',
+  blob: 'ecc4b574a657c3e90331440a18cbfdefe32faa70',
+  declarations: [
+    'Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness',
+    'Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness_neg',
+  ],
+};
+const FACTOR = {
+  module: 'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness',
+  blob: '85ff4116044517fa16079b2eb07c25f130f3fbc5',
+  declarations: [
+    'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor',
+  ],
+};
+
+function snapshot(bytes, label) {
+  if (!(bytes instanceof Uint8Array)) throw new ProofError('INVALID_PROOF', `${label} must be bytes`);
+  if (bytes.byteLength > MAX_WIRE_BYTES) throw new ProofError('RESOURCE_LIMIT', `${label} exceeds the wire size budget`);
+  return Buffer.from(bytes);
+}
+
+// Only decimal digits and constructor-added punctuation may enter the Lean source.
+function real(value) {
+  const match = /^(-?)(0|[1-9][0-9]*)(?:\/([1-9][0-9]*))?$/.exec(value);
+  if (!match) throw new ProofError('INVALID_PROOF', 'invalid exact literal for Lean');
+  const numerator = `(${match[1]}${match[2]} : ℝ)`;
+  return match[3] ? `(${numerator} / (${match[3]} : ℝ))` : numerator;
+}
+
+const complex = value => `(${real(value)} : ℂ)`;
+const vec = (values, literal) => `![${values.map(literal).join(', ')}]`;
+const matrix = (values, literal) => `Matrix.of ${vec(values, row => vec(row, literal))}`;
+
+function gramExpected(goal) {
+  const n = goal.witness.length;
+  return `import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Data.Complex.Basic
+
+noncomputable section
+
+open Matrix
+
+namespace EncabulatorExpected
+
+def targetMatrix : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(goal.matrix, complex)}
+def targetWitness : Fin ${n} → ℝ := ${vec(goal.witness, real)}
+def targetValue : ℝ := ${real(goal.quadraticValue)}
+
+def liftVector (w : Fin ${n} → ℝ) : Fin ${n} → ℂ := fun i => (w i : ℂ)
+
+def energy (w : Fin ${n} → ℝ) : ℝ :=
+  (star (liftVector w) ⬝ᵥ (targetMatrix *ᵥ liftVector w)).re
+
+def Statement : Prop :=
+  energy targetWitness = targetValue ∧ ¬ (∀ w : Fin ${n} → ℝ, 0 ≤ energy w)
+
+end EncabulatorExpected
+`;
+}
+
+function gramConsumer(n, left, right, coefficient, determinant) {
+  return `import EncabulatorExpected
+import ${GRAM.module}
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+
+open Matrix Zeta23.ExceptionalZero EncabulatorExpected
+
+namespace EncabulatorConsumer
+
+private def leftVector : Fin ${n} → ℂ := liftVector ${vec(left, real)}
+private def rightVector : Fin ${n} → ℂ := liftVector ${vec(right, real)}
+private def weight : ℝ := ${real(coefficient)}
+private def delta : ℝ := ${real(determinant)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hx : star leftVector = leftVector := by
+    funext i
+    simp [leftVector, liftVector]
+  have hy : star rightVector = rightVector := by
+    funext i
+    simp [rightVector, liftVector]
+  have hc : 0 < weight := by norm_num [weight]
+  have hd : gramDet leftVector rightVector = (delta : ℂ) := by
+    norm_num [gramDet, leftVector, rightVector, liftVector, dotProduct, delta, Fin.sum_univ_succ]
+  have hdne : gramDet leftVector rightVector ≠ 0 := by
+    rw [hd]
+    norm_num [delta]
+  have hm : pairBlock weight leftVector rightVector = targetMatrix := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [pairBlock, weight, leftVector, rightVector, liftVector, targetMatrix, vecMulVec]
+  have hw : orthoWitness leftVector rightVector = liftVector targetWitness := by
+    funext i
+    fin_cases i <;>
+      norm_num [orthoWitness, leftVector, rightVector, liftVector, targetWitness,
+        dotProduct, Fin.sum_univ_succ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  have hid := dotProduct_pairBlock_orthoWitness hx hy weight
+  have hneg := dotProduct_pairBlock_orthoWitness_neg hx hy hc hdne
+  refine ⟨?_, ?_⟩
+  · unfold energy
+    rw [← hw, ← hm, hid, hd]
+    norm_num [weight, delta, targetValue]
+  · intro nonnegative
+    have h := nonnegative targetWitness
+    unfold energy at h
+    rw [← hw, ← hm] at h
+    exact (not_lt_of_ge h) hneg
+
+end EncabulatorConsumer
+
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
+function factorExpected(goal) {
+  const n = goal.matrix.length;
+  return `import Mathlib.LinearAlgebra.Matrix.Notation
+import ${FACTOR.module}
+
+noncomputable section
+
+open Matrix
+open Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness
+
+namespace EncabulatorExpected
+
+def targetMatrix : Matrix (Fin ${n}) (Fin ${n}) ℝ := ${matrix(goal.matrix, real)}
+
+def Statement : Prop :=
+  targetMatrixᵀ = targetMatrix ∧ (∀ x : Fin ${n} → ℝ, x ≠ 0 → 0 < quad targetMatrix x)
+
+end EncabulatorExpected
+`;
+}
+
+function factorConsumer(n, factor, shift) {
+  const m = factor[0].length;
+  return `import EncabulatorExpected
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+
+open Matrix EncabulatorExpected
+open Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness
+
+namespace EncabulatorConsumer
+
+private def factor : Matrix (Fin ${n}) (Fin ${m}) ℝ := ${matrix(factor, real)}
+private def shift : ℝ := ${real(shift)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hτ : 0 < shift := by norm_num [shift]
+  have hfro :
+      froSq (targetMatrix - shift • (1 : Matrix (Fin ${n}) (Fin ${n}) ℝ) - factor * factorᵀ)
+        < shift ^ 2 := by
+    norm_num [froSq, targetMatrix, shift, factor, Matrix.sub_apply, Matrix.smul_apply,
+      Matrix.one_apply, Matrix.mul_apply, Matrix.vecMul, Matrix.transpose_apply, dotProduct, Fin.sum_univ_succ]
+  refine ⟨?_, ?_⟩
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [targetMatrix, Matrix.transpose_apply]
+  · intro x hx
+    exact posDef_of_shifted_factor targetMatrix factor hτ hfro hx
+
+end EncabulatorConsumer
+
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
+function sources(proof, goal) {
+  const byId = new Map(proof.steps.map(step => [step.id, step]));
+  const root = byId.get(proof.conclusion);
+  if (root.rule === 'negativeQuadraticForm') {
+    const [block, explicit] = root.premises.map(id => byId.get(id));
+    const [left, right, coefficient] = block.premises.map(id => byId.get(id).witness);
+    return {
+      rule: root.rule,
+      theorem: GRAM,
+      expected: gramExpected(goal),
+      consumer: gramConsumer(goal.witness.length, left, right, coefficient, explicit.witness.gramDeterminant),
+    };
+  }
+  if (root.rule === 'positiveByShiftedFactor') {
+    const { factor, shift } = root.witness;
+    return {
+      rule: root.rule,
+      theorem: FACTOR,
+      expected: factorExpected(goal),
+      consumer: factorConsumer(goal.matrix.length, factor, shift),
+    };
+  }
+  throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
+}
+
+/** Generate an offline consumer of one independently supplied proof-v1 goal. */
+export function generateLeanConsumer(proofBytes, goalBytes) {
+  const proofSnapshot = snapshot(proofBytes, 'proof');
+  const goalSnapshot = snapshot(goalBytes, 'goal');
+  const verdict = admitProof(proofSnapshot, goalSnapshot);
+  if (verdict.status !== 'established') throw new ProofError(verdict.code, verdict.message);
+
+  const proof = decodeProof(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(proofSnapshot));
+  // The target module depends solely on the independently supplied goal bytes.
+  const goal = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(goalSnapshot));
+  const rendered = sources(proof, goal);
+  return {
+    manifest: {
+      format: 'encabulator.lean-consumer.v1',
+      status: 'generated',
+      rule: rendered.rule,
+      proofFormat: verdict.format,
+      proofSha256: verdict.proofSha256,
+      goalSha256: verdict.goalSha256,
+      lean: { ...LEAN },
+      mathlibCommit: MATHLIB_COMMIT,
+      zetaCommit: ZETA_COMMIT,
+      source: { ...rendered.theorem, declarations: [...rendered.theorem.declarations] },
+      declaration: 'EncabulatorConsumer.checked',
+      expectedType: 'EncabulatorExpected.Statement',
+    },
+    expected: rendered.expected,
+    consumer: rendered.consumer,
+  };
+}

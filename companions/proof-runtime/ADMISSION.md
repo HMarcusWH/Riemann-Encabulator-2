@@ -32,3 +32,10 @@ Failure outcomes identify the phase and include a code. Existing proof-v1 inspec
 Proof-v1 input literals allow at most 256 decimal digits per numerator and denominator. Exact quadratic and negative-form results can be wider. The target parser accepts reduced result values when each component fits the existing 16,384-bit magnitude budget. This permits an independently authored goal for a valid result such as a 768-digit minimum value.
 
 Call `checkScalarImport(value)` to check a result for reuse as a literal in a new proof-v1 graph. The `importable` outcome carries the unchanged canonical scalar string. A valid wider result returns `resource_limit` with code `SCALAR_IMPORT_LIMIT`. That outcome describes the next proof's literal profile. The original verified statement remains established.
+
+Use the CLI to check a proof against a canonical goal file and obtain the same
+typed admission outcome as JSON.
+
+```sh
+node cli.mjs admit proof.json canonical-goal.json
+```
