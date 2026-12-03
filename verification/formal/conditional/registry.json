@@ -1,0 +1,25 @@
+{
+  "schema": "encabulator.conditional-spectral-refinements.v1",
+  "rules": {
+    "assume": "Encabulator.ConditionalSpectral.certificate_sound",
+    "closedReplay": "Encabulator.ConditionalSpectral.certificate_sound",
+    "addLowerBounds": "Encabulator.ConditionalSpectral.add_sound",
+    "weakenLowerBound": "Encabulator.ConditionalSpectral.weaken_sound",
+    "positiveFromLowerBound": "Encabulator.ConditionalSpectral.positive_sound"
+  },
+  "certificate": "Encabulator.ConditionalSpectral.certificate_sound",
+  "validGoal": "Encabulator.ConditionalSpectral.checked_goal_valid",
+  "sequent": "Encabulator.ConditionalSpectral.sequent_sound",
+  "controls": [
+    "Encabulator.ConditionalSpectral.Controls.additionControls",
+    "Encabulator.ConditionalSpectral.Controls.implicationControls",
+    "Encabulator.ConditionalSpectral.Controls.premiseControls",
+    "Encabulator.ConditionalSpectral.Controls.sequentControls"
+  ],
+  "assumptions": [
+    "The closedReplay callback establishes its typed goal when it returns true on a valid goal.",
+    "Every distinct allowlisted premise actually used by the accepted certificate holds."
+  ],
+  "conclusion": "The checked target holds for real vectors, and the set of used assumptions is contained in the external allowlist.",
+  "scope": "Typed symmetric rational matrices of dimensions 1 through 24 and finite proof trees. Wire decoding, DAG address resolution and native verifier execution are separate boundaries."
+}

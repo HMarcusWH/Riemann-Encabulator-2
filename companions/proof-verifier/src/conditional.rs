@@ -2,7 +2,9 @@
 
 use crate::arithmetic::{write_matrix, Arithmetic, Scalar};
 use crate::wire::{self, array, fields, index, string, Limits, Policy};
-use crate::{canonical_bytes, digest, require, rules, verifier_digest, Result, Status, VerificationError};
+use crate::{
+    canonical_bytes, digest, require, rules, verifier_digest, Result, Status, VerificationError,
+};
 use num_traits::Signed;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -12,10 +14,19 @@ const GOAL: &str = "riemann-encabulator/conditional-goal-v1";
 const PROOF: &str = "riemann-encabulator/conditional-proof-v1";
 const MAX_HYPOTHESES: usize = u64::BITS as usize;
 const RULES: &[(&str, &str)] = &[
-    ("addLowerBounds", "lower(A,a),lower(B,b) -> lower(A+B,a+b); equal dimensions"),
+    (
+        "addLowerBounds",
+        "lower(A,a),lower(B,b) -> lower(A+B,a+b); equal dimensions",
+    ),
     ("assume", "external authorized antecedent i -> antecedent i"),
-    ("closedReplay", "checked closed proof-v1 -> reconstructed atom"),
-    ("positiveFromLowerBound", "lower(A,a) -> positiveDefinite(A); 0<a"),
+    (
+        "closedReplay",
+        "checked closed proof-v1 -> reconstructed atom",
+    ),
+    (
+        "positiveFromLowerBound",
+        "lower(A,a) -> positiveDefinite(A); 0<a",
+    ),
     ("weakenLowerBound", "lower(A,a) -> lower(A,b); b<=a"),
 ];
 
@@ -68,8 +79,15 @@ struct Settings<'a> {
 
 impl<'a> Settings<'a> {
     fn parse(value: &'a Value) -> Result<Self> {
-        let [tag, hypotheses, names, base] =
-            fields(value, ["format", "allowedAssumptions", "allowedRules", "closedPolicy"])?;
+        let [tag, hypotheses, names, base] = fields(
+            value,
+            [
+                "format",
+                "allowedAssumptions",
+                "allowedRules",
+                "closedPolicy",
+            ],
+        )?;
         format(tag, POLICY)?;
         let closed = Policy::parse(&canonical_bytes(base)?)?;
         let mut allowed = BTreeSet::new();
@@ -129,8 +147,10 @@ fn add_lower_bounds(left: &Value, right: &Value, work: &mut Arithmetic) -> Resul
         }
     }
     let sum = work.add(&a, &b)?;
-    Ok(json!({"type": "matrixLowerBound", "matrix": write_matrix(&matrix),
-              "lowerBound": sum.to_string()}))
+    Ok(
+        json!({"type": "matrixLowerBound", "matrix": write_matrix(&matrix),
+              "lowerBound": sum.to_string()}),
+    )
 }
 
 fn replay(
@@ -144,8 +164,16 @@ fn replay(
     let steps = array(steps)?;
     let limits = settings.closed.limits;
     let mut step_count = steps.len();
-    require(!steps.is_empty(), Status::InvalidInput, "empty conditional proof")?;
-    require(step_count <= limits.steps, Status::ResourceLimit, "conditional step budget exceeded")?;
+    require(
+        !steps.is_empty(),
+        Status::InvalidInput,
+        "empty conditional proof",
+    )?;
+    require(
+        step_count <= limits.steps,
+        Status::ResourceLimit,
+        "conditional step budget exceeded",
+    )?;
     let mut nodes = Vec::with_capacity(step_count);
     let mut referenced = vec![false; step_count];
     let mut retained_bytes = 0;
@@ -163,7 +191,10 @@ fn replay(
                 let [_, hypothesis] = fields(step, ["rule", "hypothesis"])?;
                 let i = index(hypothesis)?;
                 let atom = antecedents.get(i).ok_or_else(|| {
-                    VerificationError::new(Status::Rejected, "hypothesis is absent from external sequent")
+                    VerificationError::new(
+                        Status::Rejected,
+                        "hypothesis is absent from external sequent",
+                    )
                 })?;
                 (atom.clone(), 1u64 << i)
             }
@@ -171,7 +202,11 @@ fn replay(
                 let [_, proof] = fields(step, ["rule", "proof"])?;
                 let inner = wire::parse(string(proof)?.as_bytes(), limits)?;
                 step_count += array(&inner["steps"])?.len();
-                require(step_count <= limits.steps, Status::ResourceLimit, "conditional step budget exceeded")?;
+                require(
+                    step_count <= limits.steps,
+                    Status::ResourceLimit,
+                    "conditional step budget exceeded",
+                )?;
                 (rules::replay(&inner, &settings.closed, work)?, 0)
             }
             "addLowerBounds" => {
@@ -184,14 +219,28 @@ fn replay(
                 let [_, p, new] = fields(step, ["rule", "premise", "lowerBound"])?;
                 let p = parent(p, &nodes, &mut referenced)?;
                 let old = bound(&p.atom, work)?;
-                require(work.parse_scalar(new)? <= old, Status::Rejected, "cannot strengthen a lower bound")?;
-                (json!({"type": "matrixLowerBound", "matrix": p.atom["matrix"], "lowerBound": new}), p.used)
+                require(
+                    work.parse_scalar(new)? <= old,
+                    Status::Rejected,
+                    "cannot strengthen a lower bound",
+                )?;
+                (
+                    json!({"type": "matrixLowerBound", "matrix": p.atom["matrix"], "lowerBound": new}),
+                    p.used,
+                )
             }
             "positiveFromLowerBound" => {
                 let [_, p] = fields(step, ["rule", "premise"])?;
                 let p = parent(p, &nodes, &mut referenced)?;
-                require(bound(&p.atom, work)?.is_positive(), Status::Rejected, "strictly positive lower bound required")?;
-                (json!({"type": "positiveDefinite", "matrix": p.atom["matrix"]}), p.used)
+                require(
+                    bound(&p.atom, work)?.is_positive(),
+                    Status::Rejected,
+                    "strictly positive lower bound required",
+                )?;
+                (
+                    json!({"type": "positiveDefinite", "matrix": p.atom["matrix"]}),
+                    p.used,
+                )
             }
             _ => unreachable!("checked against the conditional registry"),
         };
@@ -224,7 +273,8 @@ pub fn verify_conditional(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Va
     let allowed = atom_set(settings.assumptions, &mut work).map_err(|e| e.in_phase("policy"))?;
     let sequent = wire::parse(goal, limits).map_err(|e| e.in_phase("goal"))?;
     let parse_sequent = |work: &mut Arithmetic| -> Result<_> {
-        let [tag, hypotheses, consequent] = fields(&sequent, ["format", "antecedents", "consequent"])?;
+        let [tag, hypotheses, consequent] =
+            fields(&sequent, ["format", "antecedents", "consequent"])?;
         format(tag, GOAL)?;
         let antecedents = array(hypotheses)?;
         require(
@@ -238,8 +288,14 @@ pub fn verify_conditional(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Va
     let (antecedents, consequent) = parse_sequent(&mut work).map_err(|e| e.in_phase("goal"))?;
     let parsed = wire::parse(proof, limits).map_err(|e| e.in_phase("proof"))?;
     let root = replay(&parsed, antecedents, &settings, &mut work)?;
-    require(root.atom == *consequent, Status::Rejected, "independent consequent mismatch")?;
-    let indices: Vec<_> = (0..antecedents.len()).filter(|i| root.used & (1u64 << i) != 0).collect();
+    require(
+        root.atom == *consequent,
+        Status::Rejected,
+        "independent consequent mismatch",
+    )?;
+    let indices: Vec<_> = (0..antecedents.len())
+        .filter(|i| root.used & (1u64 << i) != 0)
+        .collect();
     let assumptions: Vec<_> = indices.iter().map(|&i| &antecedents[i]).collect();
     let registry = json!({"format": "riemann-encabulator/conditional-registry-v1",
                           "rules": RULES, "closed": rules::registry()});

@@ -81,6 +81,7 @@ def cache_modules(work, zeta):
     files = list((work / "fixtures").glob("*/*.lean"))
     files += list((ROOT / "companions/proof-runtime/lean").glob("*.lean"))
     files += list((VERIFY / "formal").glob("*.lean"))
+    files += list((VERIFY / "formal/conditional").glob("*.lean"))
     files.append(VERIFY / "lean/EncabulatorSignedGram.lean")
     for name, blob in zeta_sources(work).items():
         path = zeta / name
@@ -172,6 +173,10 @@ def replay(work, zeta, mathlib):
         subprocess.run([sys.executable, "-B", "-I", str(VERIFY / "formal/replay.py"), out, generic],
                        check=True, env=env, cwd=ROOT)
         report["genericRefinements"] = load(generic / "generic-refinement-receipt.json")
+        conditional = out / "conditional-spectral"
+        subprocess.run([sys.executable, "-B", "-I", str(VERIFY / "formal/conditional/replay.py"), conditional],
+                       check=True, env=env, cwd=ROOT)
+        report["conditionalSpectral"] = load(conditional / "conditional-spectral-receipt.json")
         report["status"] = "passed"
         print(f"Verified {len(ids)} terminal instances and the signed Gram checker.")
     finally:

@@ -156,7 +156,9 @@ def replay(wheelhouse, binary, verifier_source, output, minimum_python=None):
         "nativeVerifierSha256": digest(binary), "checkedFilesSha256":
             {name: hashlib.sha256(contents).hexdigest() for name, contents in sorted(expected.items())},
         "checks": ["installed-site-packages", "unit-suite", "native-established", "native-rejected",
-                   "native-invalid-input", "native-resource-limit", "native-unsupported"],
+                   "native-invalid-input", "native-resource-limit", "native-unsupported",
+                   "spectral-conditional", "closed-sequent-established", "unauthorized-antecedent-rejected",
+                   "wrong-consequent-rejected"],
     }
     (output / "replay.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 

@@ -1,6 +1,8 @@
 """Exact Python client for the standalone Encabulator proof verifier."""
 
 from ._client import (
+    ConditionalVerificationReceipt,
+    ConditionalVerificationResult,
     ProofVerifier,
     VerificationReceipt,
     VerificationResult,
@@ -19,6 +21,8 @@ from .source_interval import (
 )
 
 __all__ = [
+    "ConditionalVerificationReceipt",
+    "ConditionalVerificationResult",
     "ProofVerifier",
     "SourceIntegralLimits",
     "SourceIntegralResult",

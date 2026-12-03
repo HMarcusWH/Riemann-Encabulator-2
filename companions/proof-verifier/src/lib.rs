@@ -2,6 +2,8 @@
 
 mod arithmetic;
 mod conditional;
+#[cfg(test)]
+mod conditional_tests;
 mod extensions;
 mod gram_energy;
 #[cfg(test)]

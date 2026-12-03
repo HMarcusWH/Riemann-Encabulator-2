@@ -79,6 +79,10 @@ def replay(target, profile, source):
         )
     subprocess.run(["node", str(CLI), str(binary)], cwd=ROOT, env=env, check=True)
     subprocess.run(
+        [sys.executable, "-B", ROOT / "verification/test_check_conditional_proof.py",
+         "--native", str(binary)], cwd=ROOT, check=True,
+    )
+    subprocess.run(
         [sys.executable, "-B", str(PYTHON_SDK), str(binary), str(source)],
         cwd=ROOT, check=True,
     )

@@ -40,7 +40,7 @@ The three canonical JSON documents use the existing sorted-key, UTF-8, two-space
 | `weakenLowerBound` | `premise`, `lowerBound` | Keeps the matrix and accepts a canonical rational bound at most the earlier bound. Carries the premise's dependencies. |
 | `positiveFromLowerBound` | `premise` | A strictly positive bound on a symmetric matrix implies positive definiteness on the same matrix. Carries the premise's dependencies. |
 
-For each real vector (x), a matrix lower bound means (x^T A x \ge a\,x^T x). Adding the two inequalities proves the sum rule. Weakening follows from nonnegativity of (x^T x). When (x\ne0) and (a>0), the lower bound is strictly positive.
+For each real vector $x$, a matrix lower bound means $x^T A x \ge a\,x^T x$. Adding the two inequalities proves the sum rule. Weakening follows from nonnegativity of $x^T x$. When $x\ne0$ and $a>0$, the lower bound is strictly positive.
 
 Acceptance compares the entire derived atom with the external consequent. The disjoint `riemann-encabulator/conditional-receipt-v1` contains the root statement, sorted indices and corresponding atoms, counted work, exact proof, goal and policy digests, the combined conditional/closed registry digest and the verifier source digest. Unused authorized antecedents contribute no dependency. An empty dependency set gives `established` in this receipt format.
 
