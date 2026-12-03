@@ -1,5 +1,14 @@
 name: Production scope draft
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-scope-draft.yml'
+      - 'verification/prepare_production_draft.py'
+      - 'verification/assemble_production_selection.py'
+      - 'verification/production_scope.py'
+      - 'verification/epochs/production-selection.json'
+      - 'verification/scope_fragments/**'
   push:
     branches: [main, codex/2.0-qualification-and-math, codex/2.0-lean-registry, codex/2.0-production-selection]
   workflow_dispatch:
@@ -114,6 +123,9 @@ jobs:
             python3 -B -I verification/assemble_production_selection.py \
               --base-commit "$PREDECESSOR_COMMIT" --candidate-commit "$CANDIDATE_COMMIT" \
               --out "$RUNNER_TEMP/encabulator-production-proposal"
+          elif git cat-file -e "${CANDIDATE_COMMIT}:verification/epochs/production-selection.json"; then
+            echo "::error::Committed production selection has unresolved scope owners."
+            exit 1
           fi
       - name: Upload the exact materialized proposal
         if: steps.proposal.outputs.ready == 'true'
