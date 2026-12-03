@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod arithmetic;
+mod conditional;
 mod extensions;
 mod gram_energy;
 #[cfg(test)]
@@ -12,6 +13,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fmt;
 
+pub use conditional::{default_conditional_policy, verify_conditional};
 pub use wire::{canonical_bytes, MAX_WIRE_BYTES};
 
 /// Wire format shared with the Encabulator proof planner.
@@ -93,6 +95,7 @@ fn verifier_digest() -> String {
         ("Cargo.lock", include_bytes!("../Cargo.lock")),
         ("src/lib.rs", include_bytes!("lib.rs")),
         ("src/arithmetic.rs", include_bytes!("arithmetic.rs")),
+        ("src/conditional.rs", include_bytes!("conditional.rs")),
         ("src/extensions.rs", include_bytes!("extensions.rs")),
         ("src/gram_energy.rs", include_bytes!("gram_energy.rs")),
         ("src/rules.rs", include_bytes!("rules.rs")),

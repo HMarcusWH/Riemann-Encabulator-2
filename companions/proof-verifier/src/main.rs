@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 
 use encabulator_proof_verifier::{
-    canonical_bytes, default_policy, inspect, verify, Status, VerificationError, MAX_WIRE_BYTES,
+    canonical_bytes, default_conditional_policy, default_policy, inspect, verify,
+    verify_conditional, Status, VerificationError, MAX_WIRE_BYTES,
 };
 use serde_json::{json, Value};
 use std::error::Error;
@@ -49,6 +50,10 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             emit(&default_policy())?;
             Ok(ExitCode::SUCCESS)
         }
+        [command] if command == "conditional-policy" => {
+            emit(&default_conditional_policy())?;
+            Ok(ExitCode::SUCCESS)
+        }
         [command, proof, policy] if command == "inspect" => {
             let proof = read_bounded(Path::new(proof), "proof")?;
             let policy = read_bounded(Path::new(policy), "policy")?;
@@ -62,8 +67,15 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             emit(&verify(&proof, &goal, &policy)?)?;
             Ok(ExitCode::SUCCESS)
         }
+        [command, proof, sequent, policy] if command == "verify-conditional" => {
+            let proof = read_bounded(Path::new(proof), "proof")?;
+            let sequent = read_bounded(Path::new(sequent), "goal")?;
+            let policy = read_bounded(Path::new(policy), "policy")?;
+            emit(&verify_conditional(&proof, &sequent, &policy)?)?;
+            Ok(ExitCode::SUCCESS)
+        }
         _ => {
-            eprintln!("Usage: encabulator-proof-verifier policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>");
+            eprintln!("Usage: encabulator-proof-verifier policy | conditional-policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>\n       encabulator-proof-verifier verify-conditional <proof.json> <sequent.json> <policy.json>");
             Ok(ExitCode::from(2))
         }
     }

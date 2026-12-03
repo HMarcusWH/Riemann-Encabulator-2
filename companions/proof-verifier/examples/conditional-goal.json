@@ -1,0 +1,31 @@
+{
+  "antecedents": [
+    {
+      "lowerBound": "2",
+      "matrix": [
+        [
+          "4"
+        ]
+      ],
+      "type": "matrixLowerBound"
+    },
+    {
+      "lowerBound": "-1",
+      "matrix": [
+        [
+          "-1"
+        ]
+      ],
+      "type": "matrixLowerBound"
+    }
+  ],
+  "consequent": {
+    "matrix": [
+      [
+        "3"
+      ]
+    ],
+    "type": "positiveDefinite"
+  },
+  "format": "riemann-encabulator/conditional-goal-v1"
+}

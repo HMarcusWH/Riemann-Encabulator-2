@@ -17,6 +17,10 @@ matching. A nonzero exit reports invalid input, a rejected claim, an unsupported
 format or rule, a resource limit, or a CLI error. The `verify` library entry point
 accepts immutable UTF-8 byte slices and returns the same typed result.
 
+The separate [conditional proof interface](CONDITIONAL.md) checks a caller-supplied
+sequent, replays closed subproofs and reports the exact hypotheses used to
+derive a spectral bound or positive-definiteness result.
+
 ### Inspect a portable proof
 
 ```sh

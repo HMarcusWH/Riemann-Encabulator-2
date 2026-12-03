@@ -33,6 +33,12 @@ async function main(args) {
         process.stdout.write(`${JSON.stringify(result)}\n`, error => error ? reject(error) : resolve());
       });
     }
+  } else if (operation === 'build-goal' && args.length === 2) {
+    const { buildTypedGoal } = await import('./domains/typed-target.mjs');
+    process.stdout.write(buildTypedGoal(JSON.parse(readText(first))).goal);
+  } else if (operation === 'show-goal' && args.length === 2) {
+    const { inspectGoal } = await import('./domains/typed-target.mjs');
+    process.stdout.write(inspectGoal(readBytes(first)).formula + '\n');
   } else if (operation === 'verify' && (args.length === 2 || args.length === 3)) {
     const proof = decodeProof(readText(first));
     const expected = second === undefined ? undefined : JSON.parse(readText(second));
@@ -46,7 +52,7 @@ async function main(args) {
     const { planProof } = await import('./planner.mjs');
     process.stdout.write(encodeProof(planProof(first, JSON.parse(readText(second)))));
   } else {
-    throw new ProofError('USAGE', 'node cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs admit <proof.json> <canonical-goal.json>\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift|linear-program|linear-inconsistency|sum-of-squares|singular-schur|stopping-cover|strict-high-path> <input.json>\nnode cli.mjs machine');
+    throw new ProofError('USAGE', 'node cli.mjs build-goal <expression.json>\nnode cli.mjs show-goal <canonical-goal.json>\nnode cli.mjs verify <proof.json> [expected.json]\nnode cli.mjs admit <proof.json> <canonical-goal.json>\nnode cli.mjs plan <affine-quadratic|signed-gram|positive-definite|spectral-core-shift|linear-program|linear-inconsistency|sum-of-squares|singular-schur|stopping-cover|strict-high-path> <input.json>\nnode cli.mjs machine');
   }
 }
 

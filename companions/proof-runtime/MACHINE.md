@@ -1,6 +1,6 @@
 # Proof runtime machine interface
 
-Use `node cli.mjs machine` for a stream of newline-delimited UTF-8 JSON requests on standard input. The command writes one JSON response per input line in the same order. It also processes a final line that ends at EOF. These are the two request shapes.
+Use `node cli.mjs machine` for a stream of newline-delimited UTF-8 JSON requests on standard input. The command writes one JSON response per input line in the same order. It also processes a final line that ends at EOF. Planning and admission accept the following request shapes.
 
 | Command | Required fields |
 | --- | --- |
@@ -22,10 +22,31 @@ process.stdout.write(JSON.stringify({
 
 A successful plan carries the admitted statement, canonical `proof`, and SHA-256 digests of the proof and goal. The adapter sends the planner’s encoded proof through the same admission path as a submitted proof. An `admit` success carries the checked statement and digests.
 
+## Build and inspect a caller-owned target
+
+The `build-goal` command constructs canonical proof-v1 goal bytes from a typed expression. The `show-goal` command displays the exact formula encoded by supplied canonical bytes. The target builder reads the expression alone. Planning and admission require the caller to supply the chosen goal again. Both successful admission routes return the formula of that exact goal.
+
+```json
+{"id":"make","command":"build-goal","expression":{"predicate":"positiveDefinite","arguments":{"matrix":{"type":"matrix","rows":2,"columns":2,"entries":[[{"op":"div","args":["9","4"]},"1"],["1","2"]]}}}}
+```
+
+The response carries `status:"constructed"`, the canonical goal string, its SHA-256 digest and a multiline formula. Send `{id,command:"show-goal",goal}` with the selected canonical goal string to display it independently. Construction and inspection do not assert mathematical truth.
+
+```sh
+node cli.mjs build-goal expression.json > goal.json
+node cli.mjs show-goal goal.json
+node cli.mjs plan positive-definite examples/positive-definite.input.json > proof.json
+node cli.mjs admit proof.json goal.json
+```
+
+All eleven closed proof-v1 predicates are supported. Use the goal's ordinary proposition type as `predicate` and its remaining fields, including any nested `problem` or `system`, inside `arguments`. The [typed target grammar](domains/typed-target.md) covers shapes, arithmetic, domains and limits. The formula viewer renders actual coefficients, dimensions, quantifiers and strict inequalities. Tree goals display their complete indexed tree and eligibility convention.
+
 Every response includes `id`, `assumptionsUsed` and `openObligations`. `assumptionsUsed` is empty because registered rules check their own premises against the supplied exact data. A request whose ID cannot be read safely receives `id: null`.
 
 | Status | Meaning |
 | --- | --- |
+| `constructed` | Typed input produced canonical caller-owned goal bytes. |
+| `inspected` | The formula and digest were derived from the caller's validated canonical goal bytes. |
 | `established` | Replay checked the exact caller-owned goal. |
 | `open_obligation` | The selected planner completed without a supported certificate. The response carries a `certificateRequired` obligation for that family. |
 | `unsupported` | The command, planner family, proof format or goal type is unsupported. |

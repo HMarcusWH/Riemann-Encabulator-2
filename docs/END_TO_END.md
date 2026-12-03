@@ -72,6 +72,8 @@ The Rust CLI returns exit 1 for a typed verification failure. Its JSON status di
 
 ## 3. Test the checkout and extracted packages
 
+For a caller-authored proposition, use the [typed expression and target builder](../companions/proof-runtime/domains/typed-target.md) to create the canonical bytes and inspect the formula before submitting a proof. For a conclusion that depends on a hypothesis, follow the [conditional spectral example](../companions/proof-verifier/CONDITIONAL.md). That example binds two lower bounds to the caller's policy and returns their indices and propositions in the receipt. An application consuming that receipt must satisfy both hypotheses to use the resulting positivity claim unconditionally.
+
 ```sh
 cargo +1.85.1 test --offline --locked --all-targets
 cargo +1.85.1 test --release --offline --locked --all-targets

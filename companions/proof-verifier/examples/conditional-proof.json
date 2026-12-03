@@ -1,0 +1,22 @@
+{
+  "format": "riemann-encabulator/conditional-proof-v1",
+  "steps": [
+    {
+      "hypothesis": 0,
+      "rule": "assume"
+    },
+    {
+      "hypothesis": 1,
+      "rule": "assume"
+    },
+    {
+      "left": 0,
+      "right": 1,
+      "rule": "addLowerBounds"
+    },
+    {
+      "premise": 2,
+      "rule": "positiveFromLowerBound"
+    }
+  ]
+}

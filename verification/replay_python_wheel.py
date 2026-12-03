@@ -64,6 +64,12 @@ def pip(python, cwd, *args):
                    cwd=cwd, env={**os.environ, "SOURCE_DATE_EPOCH": "315532800"}, check=True)
 
 
+def build(python, source, output, hook):
+    subprocess.run([python, "-I", "-c",
+                    "from setuptools import build_meta; import sys; getattr(build_meta, sys.argv[1])(sys.argv[2])",
+                    hook, output], cwd=source, env={**os.environ, "SOURCE_DATE_EPOCH": "315532800"}, check=True)
+
+
 def check_archives(sdist, wheel, stem):
     source_files = {f"src/encabulator_proof/{name}": (PACKAGE / "src/encabulator_proof" / name).read_bytes()
                     for name in MODULES}
@@ -105,12 +111,13 @@ def replay(wheelhouse, binary, verifier_source, output, minimum_python=None):
         builder = environment(work / "builder")
         pip(builder, work, "install", "--no-index", "--no-deps", *tools)
         stem = project["name"].replace("-", "_") + "-" + project["version"]
-        subprocess.run([builder, "-I", "-c",
-                        "from setuptools.build_meta import build_sdist; import sys; build_sdist(sys.argv[1])",
-                        output], cwd=source, check=True)
-        sdist = output / (stem + ".tar.gz")
-        pip(builder, work, "wheel", "--no-index", "--no-deps", "--no-build-isolation",
-            "--wheel-dir", output, sdist)
+        source_dist = work / "source-dist"
+        source_dist.mkdir()
+        build(builder, source, source_dist, "build_sdist")
+        sdist = source_dist / (stem + ".tar.gz")
+        with tarfile.open(sdist, "r:gz") as archive:
+            archive.extractall(work / "unpacked", filter="data")
+        build(builder, work / "unpacked" / stem, output, "build_wheel")
         [wheel] = output.glob("*.whl")
         expected_name = stem + "-py3-none-any.whl"
         if wheel.name != expected_name:
@@ -139,6 +146,7 @@ def replay(wheelhouse, binary, verifier_source, output, minimum_python=None):
             subprocess.run([*command, "--unit"], cwd=work, check=True)
             subprocess.run([*command, binary, verifier_source], cwd=work, check=True)
             versions.append(version)
+        sdist = Path(shutil.copyfile(sdist, output / sdist.name))
     report = {
         "format": "encabulator-installed-sdk-wheel-v1",
         "candidateCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),

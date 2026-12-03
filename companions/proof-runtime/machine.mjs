@@ -1,8 +1,9 @@
 import { types } from 'node:util';
-import { admitProof, parseCanonicalGoal } from './admission.mjs';
+import { admitProof } from './admission.mjs';
 import { ProofError, requireThat } from './exact.mjs';
 import { planProof, supportsPlanningFamily } from './planner.mjs';
 import { MAX_WIRE_BYTES, encodeProof } from './verify.mjs';
+import { buildTypedGoal, inspectGoal } from './domains/typed-target.mjs';
 
 // A normal JSON envelope can escape both canonical wire documents, each of
 // which can consume the full proof-v1 byte budget.
@@ -64,6 +65,15 @@ function executeLine(bytes) {
   try {
     requireThat(id !== null && typeof request.command === 'string',
       'machine request requires a command and an ID of 1 to 64 characters', 'INVALID_REQUEST');
+    if (request.command === 'build-goal' || request.command === 'show-goal') {
+      const build = request.command === 'build-goal';
+      const arg = build ? 'expression' : 'goal';
+      requireThat(Object.keys(request).length === 3 && Object.hasOwn(request,arg),
+        `machine command requires exactly id, command, ${arg}`, 'INVALID_REQUEST');
+      phase = 'goal';
+      return response(id, build ? { status:'constructed', ...buildTypedGoal(request.expression) }
+        : { status:'inspected', ...inspectGoal(wireBytes(request.goal,'goal')) });
+    }
     if (request.command !== 'plan' && request.command !== 'admit') {
       return failure(id, 'unsupported', 'UNSUPPORTED_COMMAND', phase, 'machine command is unsupported');
     }
@@ -75,10 +85,11 @@ function executeLine(bytes) {
 
     phase = 'goal';
     const goal = wireBytes(request.goal, 'goal');
-    parseCanonicalGoal(goal);
+    const display = inspectGoal(goal);
     if (!planning) {
       phase = 'proof';
-      return response(id, admitProof(wireBytes(request.proof, 'proof'), goal));
+      const admitted = admitProof(wireBytes(request.proof, 'proof'), goal);
+      return response(id, admitted.status === 'established' ? { ...admitted, formula:display.formula } : admitted);
     }
     phase = 'planning';
     if (!supportsPlanningFamily(request.family)) {
@@ -86,7 +97,7 @@ function executeLine(bytes) {
     }
     const proof = encodeProof(planProof(request.family, request.input));
     const admitted = admitProof(Buffer.from(proof, 'utf8'), goal);
-    return response(id, admitted.status === 'established' ? { ...admitted, proof } : admitted);
+    return response(id, admitted.status === 'established' ? { ...admitted, proof, formula:display.formula } : admitted);
   } catch (error) {
     return classifyError(error, id, phase, request?.family);
   }
