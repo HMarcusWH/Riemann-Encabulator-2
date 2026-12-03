@@ -1,0 +1,110 @@
+name: Portable Lean kernel replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/lean-kernel.yml'
+      - 'companions/proof-runtime/**'
+      - 'verification/*lean*'
+      - 'verification/lean/**'
+      - 'verification/lean_instance_reports/**'
+      - 'verification/source_audits/p17a/source-inputs.json'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    name: Rebuild pinned Linux Lean instances and checker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ZETA_PIN: '24895bed922d8a24ed8937c1cac56547260d4ddf'
+      MATHLIB_PIN: '51e6992efd06126df61a496bebf8f49482a4e129'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.16.0'
+      - name: Validate fixture coverage and enumerate pinned formal sources
+        id: inventory
+        shell: bash
+        run: |
+          python3 -B -I verification/hosted_lean_replay.py prepare "$RUNNER_TEMP/encab-kernel" > "$RUNNER_TEMP/lean-source-paths"
+          {
+            echo 'paths<<LEAN_MODULES'
+            cat "$RUNNER_TEMP/lean-source-paths"
+            echo 'LEAN_MODULES'
+          } >> "$GITHUB_OUTPUT"
+      - name: Acquire only the pinned Zeta source closure
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: HMarcusWH/zeta-23-lean
+          ref: ${{ env.ZETA_PIN }}
+          path: .kernel-sources/zeta
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ steps.inventory.outputs.paths }}
+      - name: Acquire pinned Mathlib and its lockfile
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: leanprover-community/mathlib4
+          ref: ${{ env.MATHLIB_PIN }}
+          path: .kernel-sources/mathlib
+          persist-credentials: false
+      - name: Install official pinned Linux Lean
+        shell: bash
+        run: |
+          test "$(git -C .kernel-sources/zeta rev-parse HEAD)" = "$ZETA_PIN"
+          test "$(git -C .kernel-sources/mathlib rev-parse HEAD)" = "$MATHLIB_PIN"
+          test "$(cat .kernel-sources/mathlib/lean-toolchain)" = 'leanprover/lean4:v4.33.0-rc2'
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output lean-linux.tar.zst \
+            https://github.com/leanprover/lean4/releases/download/v4.33.0-rc2/lean-4.33.0-rc2-linux.tar.zst
+          echo '48010c7d6264dc992574e9b0e09ece1f9c648e8f5106066b2cdb6834a6a60a6c  lean-linux.tar.zst' | sha256sum --check
+          tar --zstd -xf lean-linux.tar.zst
+          rm lean-linux.tar.zst
+          echo "$RUNNER_TEMP/lean-4.33.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch selective Mathlib module caches and verify dependencies
+        shell: bash
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lean --version
+          work="$RUNNER_TEMP/encab-kernel"
+          python3 -B -I verification/hosted_lean_replay.py cache-modules "$work" \
+            --zeta .kernel-sources/zeta > "$work/mathlib-roots.txt"
+          mapfile -t roots < "$work/mathlib-roots.txt"
+          test "${#roots[@]}" -gt 0
+          cd .kernel-sources/mathlib
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/encab-mathlib-cache"
+          lake exe cache get "${roots[@]}"
+          python3 -B -I - <<'PY'
+          import json, pathlib, subprocess
+          for package in json.loads(pathlib.Path("lake-manifest.json").read_bytes())["packages"]:
+              directory = pathlib.Path(".lake/packages", package["name"])
+              actual = subprocess.check_output(["git", "-C", directory, "rev-parse", "HEAD"], text=True).strip()
+              if actual != package["rev"]:
+                  raise ValueError(f"{directory} resolved to {actual}, expected {package['rev']}")
+          PY
+      - name: Replay every generated goal and verify exact receipt identities
+        shell: bash
+        run: |
+          cd .kernel-sources/mathlib
+          lake env python3 -B -I "$GITHUB_WORKSPACE/verification/hosted_lean_replay.py" replay \
+            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib .
+      - name: Preserve generated proofs, independent targets, raw logs and receipt comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lean-kernel-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/encab-kernel/evidence
+            ${{ runner.temp }}/encab-kernel/mathlib-roots.txt
+          if-no-files-found: warn
+          retention-days: 14

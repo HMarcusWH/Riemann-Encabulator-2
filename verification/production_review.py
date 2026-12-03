@@ -24,7 +24,8 @@ import qualification_support as qualification
 import reconcile_evidence as evidence
 
 
-MAX_REPORT = 16 * 1024 * 1024
+MAX_REPORT = 32 * 1024 * 1024
+MAX_PACKAGE = 16 * 1024 * 1024
 HOSTS = {"linux", "macos", "windows"}
 TEST_PATH = r"tests/[a-z_][a-z_0-9]*\.rs"
 KINDS = {"signature": {"function", "method"}, "trait": {"trait"}}
@@ -227,7 +228,7 @@ def report_package(observed, allowlist):
     package = observed["package"]
     keys(package, "paths archive_paths sha256 size_bytes", "package")
     require(package["paths"] == allowlist and has_digest(package["sha256"])
-            and type(package["size_bytes"]) is int and 0 < package["size_bytes"] <= MAX_REPORT,
+            and type(package["size_bytes"]) is int and 0 < package["size_bytes"] <= MAX_PACKAGE,
             "wrong package receipt")
     expected = sorted(set(allowlist) | {".cargo_vcs_info.json", "Cargo.toml.orig"})
     require(docs.check_package_list(package["archive_paths"], allowlist) == package["archive_paths"] == expected,
