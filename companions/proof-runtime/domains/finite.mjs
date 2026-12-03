@@ -221,3 +221,34 @@ export function verifyBipartiteMatching(graph, witness) {
     && edges.every(([a, b]) => leftCover[a] || rightCover[b])
     && leftCover.filter(Boolean).length + rightCover.filter(Boolean).length === matching.length;
 }
+
+/** Verify connectivity by a spanning tree, or disconnection by a separating cut. */
+export function verifyUndirectedConnectivity(graph, witness) {
+  const { vertices, edges } = graph;
+  requireThat(Number.isSafeInteger(vertices) && vertices >= 1 && vertices <= 512, 'invalid vertex count');
+  requireThat(Array.isArray(edges) && edges.length <= 2048, 'invalid edge count');
+  array(edges, edges.length, 'edges');
+  for (const edge of edges) {
+    array(edge, 2, 'edge');
+    requireThat(edge.every(i => Number.isSafeInteger(i) && 0 <= i && i < vertices), 'invalid endpoint');
+  }
+  if (witness.kind === 'disconnected') {
+    const side = array(witness.cut, vertices, 'cut');
+    requireThat(side.every(x => typeof x === 'boolean'), 'cut entries must be Boolean');
+    return side.some(x => x) && side.some(x => !x) && edges.every(([a, b]) => side[a] === side[b]);
+  }
+  requireThat(witness.kind === 'connected', 'unknown connectivity witness');
+  const indices = array(witness.tree, vertices - 1, 'tree edge indices');
+  const parent = Array.from({ length: vertices }, (_, i) => i);
+  const root = i => {
+    while (parent[i] !== i) i = parent[i];
+    return i;
+  };
+  for (const index of indices) {
+    requireThat(Number.isSafeInteger(index) && 0 <= index && index < edges.length, 'invalid tree edge index');
+    const [a, b] = edges[index].map(root);
+    if (a === b) return false;
+    parent[a] = b;
+  }
+  return true;
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compareRealRoots, equalOnCommonDomain, isolateRealRoots, simplifyRationalFunction,
-  verifyPolynomialFactorization, verifyRealRoot,
+  verifyPolynomialFactorization, verifyRealRoot, signAtRealRoot, transformRealRoot,
 } from './algebra.mjs';
 import { verifyLinearProgram, verifyMaximumFlow, verifyPolynomialBound, verifySumOfSquares } from './certificates.mjs';
 
@@ -80,4 +80,14 @@ test('reject missing rational entries and non-replayable symbolic output', () =>
   const large = '9'.repeat(256);
   assert.throws(() => simplifyRationalFunction([large], [`1/${large}`]), { code: 'RESOURCE_LIMIT' });
   assert(equalOnCommonDomain([large], [`1/${large}`], [large], [`1/${large}`]));
+});
+
+test('evaluate signs at algebraic roots and compose exact rational affine changes', () => {
+  const root = isolateRealRoots(['-2', '0', '1']).at(-1);
+  assert.equal(signAtRealRoot(root, ['-2', '0', '1']), 0);
+  assert.equal(signAtRealRoot(root, ['-1', '1']), 1);
+  assert.equal(signAtRealRoot(root, ['-2', '1']), -1);
+  const transformed = transformRealRoot(root, '-2', '1');
+  assert.deepEqual(transformed.coefficients, ['-7', '-2', '1']);
+  assert.equal(compareRealRoots(transformed, isolateRealRoots(['-7', '-2', '1'])[0]), 0);
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   contractTensors, expectation, markovStep, planarOrientation, polygonContainment, rationalBetti,
-  segmentsIntersect, verifyAffineContraction, verifyAffineTrajectory, verifyBipartiteMatching,
+  segmentsIntersect, verifyAffineContraction, verifyAffineTrajectory, verifyBipartiteMatching, verifyUndirectedConnectivity,
 } from './finite.mjs';
 
 test('exact stochastic calculation and normalization checks', () => {
@@ -59,4 +59,12 @@ test('a missing matching edge cannot certify an impossible matching', () => {
   const large = '9'.repeat(256);
   assert.throws(() => contractTensors({ shape: [], entries: [large] }, { shape: [], entries: [large] }, []),
     { code: 'RESOURCE_LIMIT' });
+});
+
+test('connectivity and disconnection witnesses bind every graph vertex and edge', () => {
+  const g = { vertices: 3, edges: [[0, 1], [1, 2], [0, 2]] };
+  assert(verifyUndirectedConnectivity(g, { kind: 'connected', tree: [1, 2] }));
+  assert(!verifyUndirectedConnectivity(g, { kind: 'connected', tree: [0, 0] }));
+  assert(!verifyUndirectedConnectivity(g, { kind: 'disconnected', cut: [true, true, false] }));
+  assert(verifyUndirectedConnectivity({ ...g, edges: [[0, 1]] }, { kind: 'disconnected', cut: [true, true, false] }));
 });

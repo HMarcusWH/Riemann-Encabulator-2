@@ -9,8 +9,8 @@ pub use riemann_encabulator::atomic_spectral::RealPoleTable;
 
 use crate::{
     inertia::{check_hermitian_inertia, Inertia},
-    matrix::product, GaussianRational as G, HermitianMatrix, Rational128 as Q, Rational128Matrix,
-    WideError,
+    matrix::product,
+    GaussianRational as G, HermitianMatrix, Rational128 as Q, Rational128Matrix, WideError,
 };
 
 fn real(value: Q) -> G {
@@ -20,7 +20,10 @@ fn real(value: Q) -> G {
 fn check_samples(table: &RealPoleTable<'_>, samples: &[G]) -> Result<(), WideError> {
     for &sample in samples {
         if sample.imaginary() == Q::ZERO
-            && table.atoms().binary_search_by_key(&sample.real(), |atom| atom.pole).is_ok()
+            && table
+                .atoms()
+                .binary_search_by_key(&sample.real(), |atom| atom.pole)
+                .is_ok()
         {
             return Err(WideError::DivisionByZero);
         }
@@ -37,7 +40,11 @@ fn signed_response(table: &RealPoleTable<'_>, sample: G) -> Result<G, WideError>
 fn signed_derivative(table: &RealPoleTable<'_>, sample: G) -> Result<G, WideError> {
     table.atoms().iter().try_fold(G::ZERO, |sum, atom| {
         let factor = real(atom.pole).checked_sub(sample)?.checked_recip()?;
-        sum.checked_add(real(atom.residue).checked_mul(factor)?.checked_mul(factor)?)
+        sum.checked_add(
+            real(atom.residue)
+                .checked_mul(factor)?
+                .checked_mul(factor)?,
+        )
     })
 }
 
@@ -67,7 +74,8 @@ pub fn signed_pick_gram_into<'a>(
             for (row, atom) in table.atoms().iter().enumerate() {
                 let left = scratch[row * n + i].checked_conj()?;
                 let right = scratch[row * n + j];
-                value = value.checked_add(real(atom.residue).checked_mul(left)?.checked_mul(right)?)?;
+                value =
+                    value.checked_add(real(atom.residue).checked_mul(left)?.checked_mul(right)?)?;
             }
             out[i * n + j] = value;
             out[j * n + i] = value.checked_conj()?;
@@ -96,7 +104,8 @@ pub fn check_signed_pick_gram(
             let value = if right == conjugate_left {
                 signed_derivative(table, right)?
             } else {
-                signed_response(table, right)?.checked_sub(left_value)?
+                signed_response(table, right)?
+                    .checked_sub(left_value)?
                     .checked_div(right.checked_sub(conjugate_left)?)?
             };
             if matrix.entry(i, j) != value {
@@ -123,13 +132,26 @@ pub fn check_signed_pick_inertia(
     certificate: PickInertiaCertificate<'_>,
     workspace: RankWorkspace<'_>,
 ) -> Result<Option<Inertia>, InertiaError> {
-    if !check_signed_pick_gram(table, samples, certificate.gram).map_err(InertiaError::Arithmetic)? {
+    if !check_signed_pick_gram(table, samples, certificate.gram)
+        .map_err(InertiaError::Arithmetic)?
+    {
         return Ok(None);
     }
     let counts = check_hermitian_inertia(
-        certificate.gram, certificate.realification, certificate.congruence, workspace,
+        certificate.gram,
+        certificate.realification,
+        certificate.congruence,
+        workspace,
     )?;
-    let positive = table.atoms().iter().filter(|atom| atom.residue > Q::ZERO).count();
-    let negative = table.atoms().iter().filter(|atom| atom.residue < Q::ZERO).count();
+    let positive = table
+        .atoms()
+        .iter()
+        .filter(|atom| atom.residue > Q::ZERO)
+        .count();
+    let negative = table
+        .atoms()
+        .iter()
+        .filter(|atom| atom.residue < Q::ZERO)
+        .count();
     Ok(counts.filter(|counts| counts.positive <= positive && counts.negative <= negative))
 }

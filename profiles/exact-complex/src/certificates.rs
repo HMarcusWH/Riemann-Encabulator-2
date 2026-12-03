@@ -42,9 +42,12 @@ fn exact_real(value: G) -> Result<Q, WideError> {
 }
 
 fn column_pairing(matrix: ComplexMatrix<'_>, column: usize, vector: &[G]) -> Result<G, WideError> {
-    vector.iter().enumerate().try_fold(G::ZERO, |sum, (row, &v)| {
-        sum.checked_add(matrix.entry(row, column).checked_conj()?.checked_mul(v)?)
-    })
+    vector
+        .iter()
+        .enumerate()
+        .try_fold(G::ZERO, |sum, (row, &v)| {
+            sum.checked_add(matrix.entry(row, column).checked_conj()?.checked_mul(v)?)
+        })
 }
 
 /// Evaluate the actual signed rank-two block at a supplied vector,
@@ -101,7 +104,9 @@ impl<'a> PositiveMetric<'a> {
         workspace: RankWorkspace<'_>,
     ) -> Result<Option<Self>, InertiaError> {
         let inertia = check_hermitian_inertia(matrix, realification, evidence, workspace)?;
-        Ok(inertia.filter(|counts| counts.positive == matrix.order()).map(|_| Self(matrix)))
+        Ok(inertia
+            .filter(|counts| counts.positive == matrix.order())
+            .map(|_| Self(matrix)))
     }
 
     /// Borrow the certified metric in its original complex coordinates.
@@ -158,7 +163,8 @@ fn check_residual(
     target: &[G],
     claim: LeastSquaresClaim<'_>,
 ) -> Result<bool, WideError> {
-    if design.rows() != target.len() || claim.residual.len() != target.len()
+    if design.rows() != target.len()
+        || claim.residual.len() != target.len()
         || design.cols() != claim.coefficients.len()
     {
         return Err(WideError::DimensionMismatch);
@@ -201,11 +207,21 @@ pub fn exact_energy(problem: EnergyProblem<'_>, candidate: &[G]) -> Result<Q, Wi
     if candidate.len() != form.rows() || problem.forcing.len() != form.rows() {
         return Err(WideError::DimensionMismatch);
     }
-    let quadratic = candidate.iter().enumerate().try_fold(G::ZERO, |sum, (row, &x)| {
-        sum.checked_add(x.checked_conj()?.checked_mul(form.row_dot(row, candidate)?)?)
-    })?;
+    let quadratic = candidate
+        .iter()
+        .enumerate()
+        .try_fold(G::ZERO, |sum, (row, &x)| {
+            sum.checked_add(
+                x.checked_conj()?
+                    .checked_mul(form.row_dot(row, candidate)?)?,
+            )
+        })?;
     let forcing = inner(problem.forcing, candidate)?.real();
-    problem.scalar.checked_sub(forcing)?.checked_sub(forcing)?.checked_add(exact_real(quadratic)?)
+    problem
+        .scalar
+        .checked_sub(forcing)?
+        .checked_sub(forcing)?
+        .checked_add(exact_real(quadratic)?)
 }
 
 /// Verify supplied nonnegative perturbation allowances against the original
@@ -220,7 +236,10 @@ pub fn check_data_error_bounds(
     if nominal.form.order() != n || actual.forcing.len() != n || nominal.forcing.len() != n {
         return Err(WideError::DimensionMismatch);
     }
-    if [bounds.scalar, bounds.forcing, bounds.operator].iter().any(|&bound| bound < Q::ZERO) {
+    if [bounds.scalar, bounds.forcing, bounds.operator]
+        .iter()
+        .any(|&bound| bound < Q::ZERO)
+    {
         return Err(WideError::InvalidDomain);
     }
     let scalar = actual.scalar.checked_sub(nominal.scalar)?;
@@ -239,7 +258,10 @@ pub fn check_data_error_bounds(
     let b = nominal.form.as_matrix();
     for row in 0..n {
         for col in 0..n {
-            let square = a.entry(row, col).checked_sub(b.entry(row, col))?.checked_norm_squared()?;
+            let square = a
+                .entry(row, col)
+                .checked_sub(b.entry(row, col))?
+                .checked_norm_squared()?;
             frobenius = frobenius.checked_add(square)?;
         }
     }
@@ -262,7 +284,10 @@ pub fn check_eigenbasis(
     scratch: &mut [G],
 ) -> Result<bool, WideError> {
     let n = form.order();
-    if evidence.vectors.rows() != n || evidence.vectors.cols() != n || evidence.eigenvalues.len() != n {
+    if evidence.vectors.rows() != n
+        || evidence.vectors.cols() != n
+        || evidence.eigenvalues.len() != n
+    {
         return Ok(false);
     }
     if scratch.len() < n {
@@ -301,7 +326,12 @@ pub fn check_ground_level(
     scratch: &mut [G],
 ) -> Result<bool, WideError> {
     if evidence.eigenvalues.iter().min() != Some(&level)
-        || evidence.eigenvalues.iter().filter(|&&value| value == level).count() != multiplicity
+        || evidence
+            .eigenvalues
+            .iter()
+            .filter(|&&value| value == level)
+            .count()
+            != multiplicity
     {
         return Ok(false);
     }
@@ -331,11 +361,18 @@ pub fn disk_support_bound(
     {
         return Err(WideError::InvalidDomain);
     }
-    let gap = lower_plane.checked_sub(coefficient.checked_mul(center)?.real())?.max(Q::ZERO);
+    let gap = lower_plane
+        .checked_sub(coefficient.checked_mul(center)?.real())?
+        .max(Q::ZERO);
     let gap_squared = square(gap)?;
-    let support_squared = coefficient.checked_norm_squared()?.checked_mul(radius_squared)?;
+    let support_squared = coefficient
+        .checked_norm_squared()?
+        .checked_mul(radius_squared)?;
     if gap_squared > support_squared {
         return Err(WideError::InvalidDomain);
     }
-    Ok(DiskSupport { gap_squared, support_squared })
+    Ok(DiskSupport {
+        gap_squared,
+        support_squared,
+    })
 }

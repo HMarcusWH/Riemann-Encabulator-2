@@ -226,3 +226,44 @@ export function verifyPolynomialFactorization(coefficients, factors) {
 }
 
 export { readPolynomial, dividePolynomial, evaluate, multiplyPolynomials, trim, monic };
+
+/** Compute the sign of a rational polynomial at an isolated real algebraic root. */
+export function signAtRealRoot(root, coefficients, splits = 256) {
+  let remaining = maxSteps(splits);
+  const isolated = checkedRoot(root);
+  const polynomial = readPolynomial(coefficients);
+  if (!polynomial.length) return 0;
+  const common = sturm(gcd(isolated.polynomial, polynomial));
+  if (count(common, isolated.lower, isolated.upper) === 1) return 0;
+  const sequence = sturm(polynomial);
+  while (true) {
+    const lowerValue = evaluate(polynomial, isolated.lower);
+    const upperValue = evaluate(polynomial, isolated.upper);
+    if (!zero(lowerValue) && !zero(upperValue) && count(sequence, isolated.lower, isolated.upper) === 0) {
+      return positive(lowerValue) ? 1 : -1;
+    }
+    requireThat(remaining-- > 0, 'algebraic sign subdivision budget exhausted', 'RESOURCE_LIMIT');
+    refine(isolated);
+  }
+}
+
+/** Construct the algebraic image y = scale*x + offset for nonzero rational scale. */
+export function transformRealRoot(root, scale, offset) {
+  const isolated = checkedRoot(root);
+  const a = readRational(scale, 'algebraic scale');
+  const b = readRational(offset, 'algebraic offset');
+  requireThat(!zero(a), 'algebraic scale must be nonzero');
+  const substitution = [divide(negate(b), a), divide(ONE, a)];
+  const transformed = isolated.polynomial.reduceRight((sum, coefficient) => {
+    const next = multiplyPolynomials(sum, substitution);
+    if (!next.length) return [coefficient];
+    next[0] = add(next[0], coefficient);
+    return trim(next);
+  }, []);
+  const x = add(multiply(a, isolated.lower), b);
+  const y = add(multiply(a, isolated.upper), b);
+  const coefficients = monic(transformed).map(value => writeWireRational(value, 'transformed coefficient'));
+  const result = { coefficients, lower: writeWireRational(positive(a) ? x : y), upper: writeWireRational(positive(a) ? y : x) };
+  verifyRealRoot(result);
+  return result;
+}
