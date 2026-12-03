@@ -1,0 +1,102 @@
+# Build the core and replay an exact proof
+
+This walkthrough starts from a clean Git checkout, runs an exact Rust calculation, then constructs a portable proof and checks it against a separately supplied goal. The final section describes what an independent reviewer needs to qualify that revision for release.
+
+## 1. Check out the candidate and build the core
+
+Use Git, rustup and a working host linker. The commands below use Bash, including on Windows with Git Bash. Install Node.js 22 or later and Python 3.12 or later for the proof and package steps. Toolchain installation, the initial clone and fetching locked dependencies require network access. Set `CANDIDATE_COMMIT` to the full 40-character commit you intend to test.
+
+```sh
+git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+cd Riemann-Encabulator-2
+git checkout --detach "${CANDIDATE_COMMIT:?set CANDIDATE_COMMIT to the full candidate SHA}"
+test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
+git rev-parse HEAD 'HEAD^{tree}'
+rustup toolchain install 1.85.1 --profile minimal
+cargo +1.85.1 build --lib --offline --locked
+cargo +1.85.1 run --offline --locked --example rational_arithmetic
+```
+
+The last command prints `1/2 + 1/3 = 5/6`. The library also checks that division by zero returns `Error::InvalidDomain` in this example. The root crate is allocation-free, `no_std` and has no external dependencies. To use it from an application next to the checkout, add the following dependency to the application's `Cargo.toml`, generate its lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The public Rust import is `riemann_encabulator`. [Getting started](GETTING_STARTED.md)
+
+```toml
+[dependencies]
+riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
+```
+
+## 2. Construct and independently replay a proof
+
+Run these commands from the repository root in the same shell. The worked problem minimizes a quadratic on an affine space. Its independently written example goal specifies the unique point `(1, 2)` and objective `-9/2`. For another problem, obtain the expected proposition and replay policy from the caller or reviewer before taking a proof from a producer. Use exact rational strings for the mathematical data. On a host where Python 3 is named `python`, substitute that name for `python3`.
+
+```sh
+work=$(mktemp -d)
+runtime=companions/proof-runtime
+manifest=companions/proof-verifier/Cargo.toml
+cargo +1.85.1 fetch --locked --manifest-path "$manifest"
+cargo +1.85.1 build --release --locked --offline --manifest-path "$manifest"
+bin=companions/proof-verifier/target/release/encabulator-proof-verifier
+if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
+```
+
+The packaged-verifier smoke test runs the complete example with a binary of your choice. It writes its proof, canonical targets, policy, inspection, Rust acceptance and rejection, and both Python replay results to a fresh directory. It requires both implementations to reject the same false target with value `-4`. The package workflow runs this command's underlying example on the binary built from the extracted archive on every supported host.
+
+```sh
+python3 -B verification/replay_rust_proof_verifier.py --guide-smoke "$bin" --out "$work/example"
+```
+
+To run the individual operations, start with the verifier's policy and the independently supplied example goal. The example uses the default rule allowlist and budgets. Read the policy before adopting it. Then run the planner on the **problem input**.
+
+```sh
+"$bin" policy > "$work/policy.json"
+node --input-type=module - "$work" <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { encodeCanonicalGoal } from './companions/proof-runtime/admission.mjs';
+const expected = JSON.parse(readFileSync(
+  'companions/proof-runtime/examples/affine-quadratic.goal.json', 'utf8'));
+writeFileSync(join(process.argv[2], 'goal.json'), encodeCanonicalGoal(expected));
+JS
+node "$runtime/cli.mjs" plan affine-quadratic \
+  "$runtime/examples/affine-quadratic.input.json" > "$work/proof.json"
+"$bin" inspect "$work/proof.json" "$work/policy.json" > "$work/inspection.json"
+"$bin" verify "$work/proof.json" "$work/goal.json" "$work/policy.json" > "$work/receipt.json"
+python3 -B verification/check_proof_v1.py "$work/proof.json" "$work/goal.json" > "$work/python-goal.json"
+python3 -B -O verification/check_proof_v1.py "$work/proof.json" "$work/goal.json" > "$work/python-optimized-goal.json"
+cmp "$work/goal.json" "$work/python-goal.json"
+cmp "$work/goal.json" "$work/python-optimized-goal.json"
+```
+
+Inspection reports the rule graph. Successful Rust verification exits zero and writes an `established` receipt containing the checked statement and identities for the proof, goal, policy, registry and verifier sources. The separately implemented Python checker recomputes the mathematical conclusion with `Fraction` and writes canonical goal bytes. Both `cmp` commands should exit zero with no output. Keep the three inputs with the receipt so another operator can replay the result. For an executable obtained from CI, check its bytes against the corresponding trusted host's `artifact.json`. [Verifier and artifact checks](../companions/proof-verifier/README.md)
+
+The Rust CLI returns exit 1 for a typed verification failure. Its JSON status distinguishes `invalid_input`, `rejected`, `unsupported` and `resource_limit`. An invocation or file error returns exit 2. A failed search can leave an open obligation. Only a successful `verify` establishes this goal under the supplied policy. [Rule contracts](../companions/proof-verifier/RULES.md) · [Typed machine interface](../companions/proof-runtime/MACHINE.md)
+
+## 3. Test the checkout and extracted packages
+
+```sh
+cargo +1.85.1 test --offline --locked --all-targets
+cargo +1.85.1 test --release --offline --locked --all-targets
+cargo +1.85.1 test --offline --locked --doc
+(cd companions/proof-runtime && node --test)
+ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust_proof_verifier.py
+```
+
+The last command builds and tests the checkout verifier, packages it, extracts the Cargo archive, builds that copy in release mode, and exercises the Python SDK with both binaries. It saves the executables and their reports under `$work/native/checkout` and `$work/native/staged`. On Linux it also compares direct, manual, planner and pinned-provider routes. The hosted verifier workflow runs on Linux, Windows and macOS. [Native package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
+
+| Optional route | How to run it | What to keep |
+| --- | --- | --- |
+| Six Rust profiles | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision manifest's locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Seven archives (core plus six profiles), the external consumer lockfile and `replay.json`. The profiles cover arbitrary precision, exact complex arithmetic, finite combinatorics, integer lattices, multivariate polynomials and validated real arithmetic. |
+| Python SDK | Install with `python3 -m pip install ./companions/python-sdk` in a virtual environment and pass the native executable path to `ProofVerifier`. [SDK example](../companions/python-sdk/README.md) | The exact input bytes, result and receipt. The SDK invokes Rust. The Python checker in step 2 supplies a separate arithmetic implementation. |
+| WebAssembly | Build the verifier for `wasm32-wasip1` with the documented 64 MiB link-time cap. Run `wasm.mjs` with the module followed by the same `verify proof goal policy` arguments. [Build and launch](../companions/proof-verifier/README.md#replay-through-webassembly) | The module and launcher identities, the policy, and the result for the same goal. |
+| Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |
+
+## 4. Determine what qualifies for release
+
+The 2.0.0-alpha.1 bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
+
+For a reviewer working in a separate repository or clean checkout, assemble the following packet.
+
+1. **Fix the identities.** Supply the repository URL, candidate commit and tree, pinned predecessor, selected fragments, package identities, protected verifier revision and proposed scope digest. List each optional profile included in the decision and the deferred ones. Keep approved goals, policy, scope expectations and their digests under reviewer control.
+2. **Inspect the scope and source.** Run `production_review.py inspect` from the trusted verifier checkout against the candidate and predecessor. Supply the pinned research checkout(s) for source blob comparison. Record the disposition of each statement, its premises and specialization, resource limits, positive and negative controls, and package/licensing evidence. Resolve unidentified sources and missing or mismatched evidence before admission. [Review command and input format](../verification/epochs/README.md#independent-review-inputs-and-local-report-replay)
+3. **Authenticate the expectation and qualify the exact tree.** The reviewer supplies the approval through a separately controlled channel. Dispatch the production qualification workflow on the protected verifier ref with the candidate, predecessor, approval repository and commit, and authenticated digest. Capture the workflow run ID and attempt. The three host jobs produce their reports and the final job reconciles them. [Workflow and required inputs](../.github/workflows/production-qualification.yml)
+4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
+5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. The alpha is unpublished while those decisions are open. Check the candidate's release record for subsequent dispositions. [Release status](RELEASE_STATUS.md)

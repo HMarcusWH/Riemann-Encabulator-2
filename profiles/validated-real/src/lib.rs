@@ -6,6 +6,7 @@ mod complex_rectangle;
 mod complex_sqrt;
 mod dynamics;
 mod elementary;
+mod euler_maclaurin;
 mod integration;
 mod literal_ramp;
 mod positive_definite;
@@ -14,6 +15,9 @@ pub use complex_rectangle::{realify_rectangle_matrix, ComplexRectangle};
 pub use dynamics::{
     certify_polynomial_contraction, check_polynomial_invariant, check_polynomial_trajectory,
     enclose_polynomial_map, DynamicsError, PolynomialContraction, PolynomialMap, PolynomialTerm,
+};
+pub use euler_maclaurin::{
+    replay_euler_maclaurin, EulerMaclaurinError, PowerSumEnclosure, EULER_MACLAURIN_PREFIX,
 };
 pub use integration::{
     bind_integral, factorial_kernel_mass, factorial_kernel_tail, factorial_kernel_window,

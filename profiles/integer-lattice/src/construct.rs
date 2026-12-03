@@ -46,7 +46,12 @@ impl TransformOutput<'_> {
         Ok(())
     }
 
-    fn update(&mut self, order: usize, axis: Axis, operation: Operation) -> Result<(), LatticeError> {
+    fn update(
+        &mut self,
+        order: usize,
+        axis: Axis,
+        operation: Operation,
+    ) -> Result<(), LatticeError> {
         operation.apply(self.forward, order, order, axis, false)?;
         operation.apply(self.inverse, order, order, axis.other(), true)
     }
@@ -146,8 +151,20 @@ fn smith_form(
         let Some((row, col)) = next else {
             return Ok(pivot);
         };
-        work.apply(Axis::Row, Operation::Swap { first: pivot, second: row })?;
-        work.apply(Axis::Column, Operation::Swap { first: pivot, second: col })?;
+        work.apply(
+            Axis::Row,
+            Operation::Swap {
+                first: pivot,
+                second: row,
+            },
+        )?;
+        work.apply(
+            Axis::Column,
+            Operation::Swap {
+                first: pivot,
+                second: col,
+            },
+        )?;
         *factor = work.smith_pivot(pivot)?;
     }
     Ok(rows.min(cols))
@@ -285,7 +302,13 @@ fn hermite_form(
         let Some(row) = (rank..work.rows).find(|&row| work.entry(row, col) != 0) else {
             continue;
         };
-        work.apply(Axis::Row, Operation::Swap { first: rank, second: row })?;
+        work.apply(
+            Axis::Row,
+            Operation::Swap {
+                first: rank,
+                second: row,
+            },
+        )?;
         let pivot = work.hermite_pivot(rank, col)?;
         for above in 0..rank {
             let quotient = work.entry(above, col).div_euclid(pivot);
@@ -391,7 +414,12 @@ struct WorkingMatrix<'a, F> {
 }
 
 impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a, F> {
-    fn new(matrix: IntegerMatrix<'_>, entries: &'a mut [i128], remaining: usize, record: F) -> Self {
+    fn new(
+        matrix: IntegerMatrix<'_>,
+        entries: &'a mut [i128],
+        remaining: usize,
+        record: F,
+    ) -> Self {
         entries.copy_from_slice(matrix.entries);
         Self {
             entries,
@@ -406,11 +434,7 @@ impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a
         self.entries[row * self.cols + col]
     }
 
-    fn apply(
-        &mut self,
-        axis: Axis,
-        operation: Operation,
-    ) -> Result<(), LatticeConstructionError> {
+    fn apply(&mut self, axis: Axis, operation: Operation) -> Result<(), LatticeConstructionError> {
         if operation.is_identity() {
             return Ok(());
         }
@@ -423,11 +447,7 @@ impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a
         Ok(())
     }
 
-    fn positive_pivot(
-        &mut self,
-        row: usize,
-        col: usize,
-    ) -> Result<i128, LatticeConstructionError> {
+    fn positive_pivot(&mut self, row: usize, col: usize) -> Result<i128, LatticeConstructionError> {
         if self.entry(row, col) < 0 {
             self.apply(Axis::Row, Operation::Negate { line: row })?;
         }
@@ -458,14 +478,17 @@ impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a
         if entry(self) == 0 {
             return Ok(false);
         }
-        self.apply(axis, Operation::Swap { first: source, second: target })?;
+        self.apply(
+            axis,
+            Operation::Swap {
+                first: source,
+                second: target,
+            },
+        )?;
         Ok(true)
     }
 
-    fn smith_pivot(
-        &mut self,
-        pivot: usize,
-    ) -> Result<i128, LatticeConstructionError> {
+    fn smith_pivot(&mut self, pivot: usize) -> Result<i128, LatticeConstructionError> {
         'reduce: loop {
             let divisor = self.positive_pivot(pivot, pivot)?;
             for row in pivot + 1..self.rows {

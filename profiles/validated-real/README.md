@@ -44,6 +44,33 @@ to the width of the centered result. Checked representability errors propagate.
 The zero and archimedean spectral channels require their own integral and
 summability evidence.
 
+## Right-endpoint Euler–Maclaurin power sum
+
+`replay_euler_maclaurin(s, x, trusted_record, evidence)` implements the real
+integer-exponent specialization of the A22 expansion. It accepts `2 ≤ s ≤ 6`
+and rational `1 ≤ x ≤ 16` with reduced denominator at most 256. It recomputes
+the exact sum `S = Σ n⁻ˢ` over `1 ≤ n ≤ floor(x)`, including the right integer
+endpoint. It returns that sum, the three Bernoulli values, an enclosure of
+the signed remainder and an enclosure of the real value ζ(s).
+[Pinned expansion and remainder](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean).
+
+Write `t = x − floor(x)`. The source uses `B₁ = t − 1/2`,
+`B₂ = t(t−1) + 1/6` and `B₃ = t(t−1)(t−1/2)`. The enclosure center for the
+remainder is `−s(s+1) B₃ x⁻ˢ⁻²/6`. Because `|B₃| ≤ 1/8` on every cell,
+integrating the remaining positive power weight over the whole half-line gives
+radius `s(s+1) x⁻ˢ⁻²/48`. Subtracting that signed remainder from
+`S + x¹⁻ˢ/(s−1) + B₁ x⁻ˢ + (s/2) B₂ x⁻ˢ⁻¹` gives the ζ enclosure.
+Positive rational powers with integer exponents and all interval endpoints
+in this adapter use exact checked rational arithmetic.
+
+The evidence bytes are `EULER_MACLAURIN_PREFIX`, one unsigned byte for `s`,
+then four signed 128-bit big-endian integers giving the reduced numerator and
+positive denominator of `x` followed by those of `S`. This fixed-length
+record pins the source dictionary and its right-endpoint convention. Replay
+compares it with the independently supplied byte pin and recomputes all four
+numeric fields from the caller's target. A matching pin for an incomplete sum
+fails. Complex exponents and the pole at one fall outside this adapter.
+
 ## Elementary enclosures
 
 | Operation | Enclosure and domain |

@@ -9,8 +9,8 @@ mod modular;
 mod transform_log;
 
 pub use construct::{
-    construct_hermite, construct_hermite_log, construct_smith, construct_smith_log, verify_hermite, HermiteCertificate,
-    LatticeConstructionError, SmithOutput, TransformOutput,
+    construct_hermite, construct_hermite_log, construct_smith, construct_smith_log, verify_hermite,
+    HermiteCertificate, LatticeConstructionError, SmithOutput, TransformOutput,
 };
 pub use homology::{
     check_chain_boundary, construct_homology, homology_scratch_len, verify_homology,
@@ -200,7 +200,9 @@ pub fn verify_smith<'a>(
 fn smith_rank(diagonal: &[i128]) -> Option<usize> {
     let rank = diagonal.iter().take_while(|&&d| d > 0).count();
     if diagonal[rank..].iter().any(|&d| d != 0)
-        || diagonal[..rank].windows(2).any(|pair| pair[1] % pair[0] != 0)
+        || diagonal[..rank]
+            .windows(2)
+            .any(|pair| pair[1] % pair[0] != 0)
     {
         return None;
     }

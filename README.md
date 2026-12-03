@@ -13,6 +13,8 @@ To construct a portable certificate, start with the [proof runtime and examples]
 
 ## Choose a task
 
+The [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) walks through building the core, constructing a proof, checking an independently supplied goal, testing the packaged verifier and reproducing release evidence.
+
 | I want to… | Start here |
 | --- | --- |
 | Calculate with fractions or exact bounds | [Arithmetic and intervals](docs/guide/01-arithmetic-and-intervals.md) |

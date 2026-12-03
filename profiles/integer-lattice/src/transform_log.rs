@@ -1,4 +1,6 @@
-use crate::{construct::hermite_rank, smith_rank, IntegerMatrix, LatticeConstructionError, LatticeError};
+use crate::{
+    construct::hermite_rank, smith_rank, IntegerMatrix, LatticeConstructionError, LatticeError,
+};
 
 /// Whether one elementary transformation acts on rows or columns.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -11,9 +13,18 @@ pub enum TransformAxis {
 /// by `target - times * source`. All other lines are preserved.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ElementaryTransform {
-    Swap { first: usize, second: usize },
-    Negate { line: usize },
-    Subtract { target: usize, source: usize, times: i128 },
+    Swap {
+        first: usize,
+        second: usize,
+    },
+    Negate {
+        line: usize,
+    },
+    Subtract {
+        target: usize,
+        source: usize,
+        times: i128,
+    },
 }
 
 /// A chronologically ordered step of a unimodular equivalence certificate.
@@ -28,7 +39,10 @@ impl TransformStep {
     /// when it is included in the submitted prefix.
     pub const PADDING: Self = Self {
         axis: TransformAxis::Row,
-        operation: ElementaryTransform::Swap { first: 0, second: 0 },
+        operation: ElementaryTransform::Swap {
+            first: 0,
+            second: 0,
+        },
     };
 }
 
@@ -79,7 +93,11 @@ fn replay(
                     *value = value.checked_neg().ok_or(LatticeError::Capacity)?;
                 }
             }
-            ElementaryTransform::Subtract { target, source, times } => {
+            ElementaryTransform::Subtract {
+                target,
+                source,
+                times,
+            } => {
                 if source >= lines || target >= lines || target == source || times == 0 {
                     return Ok(false);
                 }

@@ -66,7 +66,10 @@ fn grid_endpoint(value: Q, grid: i128, up: bool) -> Result<Q, WideError> {
 // Keep denominators bounded as rigorous enclosures from different logarithms are added.
 fn round_out(value: Interval) -> Result<Interval, WideError> {
     let (lo, hi) = value.endpoints();
-    Interval::new(grid_endpoint(lo, GRID, false)?, grid_endpoint(hi, GRID, true)?)
+    Interval::new(
+        grid_endpoint(lo, GRID, false)?,
+        grid_endpoint(hi, GRID, true)?,
+    )
 }
 
 fn logarithm(n: u8) -> Result<Interval, WideError> {

@@ -5,7 +5,7 @@ primitives. The optional profiles and proof tools use explicit resource limits
 for their own inputs, arithmetic and aggregate work. Start with the
 [bounded-core selection](../verification/epochs/production-selection.json) for the
 proposed production package and the [release status](RELEASE_STATUS.md) for
-admission. Companion and consumer checks run in the hosted preview.
+admission. The [end-to-end guide](END_TO_END.md) includes the exact commands for consumers and independent reviewers.
 
 ## Release and proof composition
 
@@ -25,10 +25,10 @@ admission. Companion and consumer checks run in the hosted preview.
 | MD02–03 | Univariate real-root isolation, exact root signs and comparisons, and selected real algebraic arithmetic using quotient-algebra resultants with certified root selection. Small [symmetric rational spectra](../companions/proof-runtime/domains/eigenvalues.md) include all real eigenvalues and multiplicities. [Rational expression DAGs](../companions/proof-runtime/domains/expressions.md) preserve domain exclusions through symbolic simplification. Bounded rational factorization and triangular-system solving use their declared polynomial domains. |
 | MD04–05 | Bounded exact sparse ideal membership and Gröbner-basis checks, including both ideal inclusions and critical pairs. Sparse operators compare complete exact representations and provide adjoints with bounded work. |
 | MD06–07 | Standard-form LP optimum, infeasibility and unboundedness certificates and bounded LP construction. [Bounded active-set QP search](../companions/proof-runtime/domains/QUADRATIC_PROGRAM.md) returns rechecked convex KKT witnesses. The sparse [semialgebraic checker](../companions/proof-runtime/domains/semialgebraic.md) accepts exact multivariate lower and upper bounds from sums of squares and signed equality multiples. |
-| MD08 | Rational interval enclosures for elementary functions, finite integration, polynomial maps and the principal complex square root on branch-safe rectangles. The Python SDK verifies exact source bytes against an independently supplied SHA-256 pin and checks piecewise-polynomial integration over the requested finite window. |
-| MD09–11 | Construct and verify [flow/cut, bipartite matching and connectivity certificates](../companions/proof-runtime/domains/graph-construction.md), [shortest walks and minimum spanning forests](../companions/proof-runtime/domains/weighted-graphs.md). Tensor contraction covers zero extents. Geometry covers planar orientation and closed segment/polygon predicates. |
-| MD12–13 | Rational homology ranks, integral homology with supplied Smith witnesses, finite expectations and exact transition matrices, stationary distribution, uniqueness and finite-chain convergence conditions. |
-| MD14 | Exact affine trajectories and contraction certificates and validated polynomial box invariance, finite trajectories and strict contraction. |
+| MD08 | Rational interval enclosures for elementary functions, finite integration, polynomial maps and the principal complex square root on branch-safe rectangles. See the [native source adapter](../profiles/validated-real/README.md), [pinned source models](../companions/proof-runtime/domains/source-analytic.md) and [Python SDK](../companions/python-sdk) for the accepted inputs and limits of each route. |
+| MD09–11 | Construct and verify [flow/cut, bipartite matching and connectivity certificates](../companions/proof-runtime/domains/graph-construction.md), [shortest walks and minimum spanning forests](../companions/proof-runtime/domains/weighted-graphs.md). [Tensors](../companions/proof-runtime/domains/tensors.md) include mode transforms, permutations, decomposition checks and rank bounds. [Planar geometry](../companions/proof-runtime/domains/planar-geometry.md) constructs complete segment intersections and convex hulls with independent checks and exact circle predicates. |
+| MD12–13 | [Rational cycle representatives and simplicial boundaries](../companions/proof-runtime/domains/homology.md), integral homology with supplied Smith witnesses, [finite moments, conditioning, exact absorption probabilities and mean hitting times](../companions/proof-runtime/domains/finite-probability.md), stationarity, uniqueness and finite-chain convergence conditions. |
+| MD14 | Exact affine trajectories, [discrete metric contraction and continuous Lyapunov certificates](../companions/proof-runtime/domains/lyapunov.md), and validated polynomial box invariance and contraction. |
 
 The [optional package replay](OPTIONAL_PROFILE_PACKAGES.md) exercises the six
 opt-in Rust profiles as an external Cargo consumer on all three supported hosts.
