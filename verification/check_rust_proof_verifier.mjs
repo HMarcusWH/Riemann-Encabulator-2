@@ -8,12 +8,17 @@ import { fileURLToPath } from 'node:url';
 import { encodeCanonicalGoal } from '../companions/proof-runtime/admission.mjs';
 import { planProof } from '../companions/proof-runtime/planner.mjs';
 import { encodeProof } from '../companions/proof-runtime/verify.mjs';
+import { observeArtifact, saveReplayedArtifact } from '../companions/proof-verifier/artifact.mjs';
 
 const [target, module] = process.argv.slice(2);
 assert.ok(target, 'expected the standalone verifier binary');
 const binary = target === '--wasi' ? process.execPath : target;
 const launcher = target === '--wasi' ? [fileURLToPath(new URL('../companions/proof-verifier/wasm.mjs', import.meta.url)), module] : [];
 assert.ok(launcher.every(Boolean), 'expected the exact WebAssembly module');
+const artifactPath = target === '--wasi' ? module : target;
+const launcherPath = launcher[0];
+const evidence = process.env.ENCABULATOR_VERIFIER_EVIDENCE;
+const artifactBefore = evidence && await observeArtifact(artifactPath, launcherPath);
 const oracle = fileURLToPath(new URL('check_proof_v1.py', import.meta.url));
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const fixture = file => JSON.parse(readFileSync(new URL(`../companions/proof-runtime/examples/${file}.json`, import.meta.url), 'utf8'));
@@ -54,7 +59,7 @@ try {
     independent++;
   }
 
-  function established(proof, goal, compare = false) {
+  function established(proof, goal) {
     const proofSource = encodeProof(proof);
     const goalSource = encodeProof(goal);
     const { code, value } = verify(proofSource, goalSource, fullPolicy);
@@ -72,14 +77,13 @@ try {
     registryIdentity ??= value.registrySha256;
     assert.equal(value.verifierSourceSha256, verifierIdentity);
     assert.equal(value.registrySha256, registryIdentity);
-    if (compare) compareOracle(0, goalSource);
+    compareOracle(0, goalSource);
     accepted++;
   }
 
   for (const kind of ['affine-quadratic', 'signed-gram', 'positive-definite', 'spectral-core-shift', 'linear-program',
     'linear-inconsistency', 'sum-of-squares']) {
-    established(planProof(kind, fixture(`${kind}.input`)), fixture(`${kind}.goal`),
-      ['affine-quadratic', 'signed-gram', 'positive-definite'].includes(kind));
+    established(planProof(kind, fixture(`${kind}.input`)), fixture(`${kind}.goal`));
   }
   const positive = fixture('positive-definite.input');
   established(planProof('positive-definite', { matrix: positive.matrix }), fixture('positive-definite.goal'));
@@ -103,7 +107,7 @@ try {
   const problem = { hessian: [[n]], linear: ['0'], constraints: [['1']], rhs: [n] };
   const numerator = String(BigInt(n) ** 3n);
   established(planProof('affine-quadratic', problem),
-    { type: 'uniqueGlobalMinimum', problem, point: [n], value: `${numerator}/2` }, true);
+    { type: 'uniqueGlobalMinimum', problem, point: [n], value: `${numerator}/2` });
 
   const certificate = (factRule, fact, resultRule, witness, statement) => ({
     format: 'riemann-encabulator/proof-v1', conclusion: 'result', statement,
@@ -116,6 +120,7 @@ try {
   const inconsistent = { type: 'linearSystemInconsistent', system };
   const leftWitness = certificate('rationalLinearSystem', system, 'linearInconsistency', { left: ['1', '-1'] }, inconsistent);
   established(leftWitness, inconsistent);
+  established(planProof('linear-inconsistency', { system }), inconsistent);
   const polynomial = { type: 'polynomialNonnegative', coefficients: ['1', '-2', '5'] };
   const sos = certificate('rationalPolynomial', polynomial.coefficients, 'sumOfSquares',
     { squares: [['-1', '1'], ['0', '2']] }, polynomial);
@@ -129,6 +134,12 @@ try {
     { predecessorLdl: { lower: [['1']], diagonal: ['0'] }, kernel: ['1'], scale: '-1' }, shellGoal);
   established(schur, shellGoal);
   established(planProof('singular-schur', { matrix: shell, witness: schur.steps[1].witness }), shellGoal);
+  established(planProof('singular-schur', { matrix: shell }),
+    { ...shellGoal, witness: ['-1/2', '1'], quadraticValue: '-1' });
+  const scaled = -(BigInt(n) ** 2n);
+  const wideShellGoal = { ...shellGoal, witness: [String(scaled), '1'], quadraticValue: String(2n * scaled) };
+  established(certificate('rationalSymmetricMatrix', shell, 'singularSchurWitness',
+    { predecessorLdl: { lower: [['1']], diagonal: ['0'] }, kernel: [n], scale: '-' + n }, wideShellGoal), wideShellGoal);
 
   const nodes = [{ kind: 'fork', cost: '5', left: 1, right: 2 }, { kind: 'leaf', cost: '2' }, { kind: 'leaf', cost: '3' }];
   const coverProblem = { nodes, delay: 1, limit: '3' };
@@ -136,25 +147,49 @@ try {
   const cover = certificate('stoppingTreeProblem', coverProblem, 'stoppingCover', { cover: [1, 2] }, coverGoal);
   established(cover, coverGoal);
   established(planProof('stopping-cover', { problem: coverProblem, witness: { cover: [1, 2] } }), coverGoal);
+  established(planProof('stopping-cover', { problem: coverProblem }), coverGoal);
   const pathProblem = { nodes, delay: 1, limit: '2' };
   const pathGoal = { type: 'strictHighPathExists', problem: pathProblem };
   const path = certificate('stoppingTreeProblem', pathProblem, 'strictHighPath', { path: [0, 2] }, pathGoal);
   established(path, pathGoal);
   established(planProof('strict-high-path', { problem: pathProblem, witness: { path: [0, 2] } }), pathGoal);
+  established(planProof('strict-high-path', { problem: pathProblem }), pathGoal);
 
   const signed = planProof('signed-gram', fixture('signed-gram.input'));
   const goal = encodeCanonicalGoal(fixture('signed-gram.goal'));
   const proof = encodeProof(signed);
-  const reject = (candidate, goalSource, limits, status, compare = false) => {
+  const inspect = (source, policySource = fullPolicy) => {
+    writeFileSync(paths[0], source);
+    writeFileSync(paths[2], policySource);
+    return run(['inspect', paths[0], paths[2]]);
+  };
+  const inspected = inspect(proof);
+  assert.equal(inspected.code, 0);
+  assert.deepEqual(inspected.value, {
+    format: 'riemann-encabulator/proof-inspection-v1', status: 'inspected',
+    proofSha256: hash(proof), policySha256: hash(fullPolicy),
+    graph: {
+      conclusion: signed.conclusion, declaredStatement: signed.statement,
+      steps: signed.steps.map(({ id, rule, premises }) => ({ id, rule, premises })),
+    },
+  });
+  const badTopology = structuredClone(signed);
+  badTopology.steps.at(-1).premises[0] = badTopology.conclusion;
+  assert.equal(inspect(encodeProof(badTopology)).value.status, 'invalid_input');
+  assert.equal(inspect(proof + '\n').value.status, 'invalid_input');
+  assert.equal(inspect(proof, encodeProof({ ...policy, allowedRules: [] })).value.status, 'rejected');
+  const shortPolicy = encodeProof({ ...policy, limits: { ...policy.limits, maxSteps: 1 } });
+  assert.equal(inspect(proof, shortPolicy).value.status, 'resource_limit');
+  const reject = (candidate, goalSource, limits, status) => {
     const result = verify(candidate, goalSource, limits);
     assert.equal(result.code, 1, JSON.stringify(result.value));
     assert.equal(result.value.status, status, JSON.stringify(result.value));
-    if (compare) compareOracle(1, goalSource);
+    if (limits === fullPolicy) compareOracle(1, goalSource);
     rejected++;
   };
   const wrongGoal = fixture('signed-gram.goal');
   wrongGoal.quadraticValue = '-1';
-  reject(proof, encodeCanonicalGoal(wrongGoal), fullPolicy, 'rejected', true);
+  reject(proof, encodeCanonicalGoal(wrongGoal), fullPolicy, 'rejected');
   reject(proof.replace('"conclusion":', '"conclusion": "replaced",\n  "conclusion":'), goal, fullPolicy, 'invalid_input');
   reject(proof + '\n', goal, fullPolicy, 'invalid_input');
   reject(encodeProof({ ...signed, format: 'other-proof' }), goal, fullPolicy, 'unsupported');
@@ -162,15 +197,53 @@ try {
   reject(proof, goal, encodeProof({ ...policy, limits: { ...policy.limits, maxWork: 1 } }), 'resource_limit');
   reject(proof, goal, encodeProof({ ...policy, limits: { ...policy.limits, maxSteps: 1 } }), 'resource_limit');
 
+  // Count wire values independently. Object keys and UTF-8 bytes have separate budgets.
+  const shape = (value, depth = 0) => {
+    const result = { nodes: 1, depth };
+    for (const child of Object.values(value !== null && typeof value === 'object' ? value : {})) {
+      const nested = shape(child, depth + 1);
+      result.nodes += nested.nodes;
+      result.depth = Math.max(result.depth, nested.depth);
+    }
+    return result;
+  };
+  const geometry = [shape(signed), shape(JSON.parse(goal))];
+  const exactLimits = {
+    maxNodes: Math.max(...geometry.map(x => x.nodes)),
+    maxDepth: Math.max(...geometry.map(x => x.depth)),
+    maxWireBytes: Math.max(Buffer.byteLength(proof), Buffer.byteLength(goal)),
+  };
+  const bounded = limits => encodeProof({ ...policy, limits: { ...policy.limits, ...limits } });
+  assert.equal(verify(proof, goal, bounded(exactLimits)).code, 0);
+  for (const [name, value] of Object.entries(exactLimits)) {
+    reject(proof, goal, bounded({ [name]: value - 1 }), 'resource_limit');
+  }
+  // Crossing the policy depth stops decoding before the generic parser recursion ceiling.
+  const nested = '['.repeat(150) + 'null' + ']'.repeat(150);
+  const deep = verify(nested, goal, fullPolicy);
+  assert.equal(deep.code, 1);
+  assert.equal(deep.value.status, 'resource_limit');
+  assert.equal(deep.value.phase, 'proof');
+  const oversized = ' '.repeat(policy.limits.maxWireBytes + 1);
+  for (const [index, phase] of ['proof', 'goal', 'policy'].entries()) {
+    const inputs = [proof, goal, fullPolicy];
+    inputs[index] = oversized;
+    const result = verify(...inputs);
+    assert.equal(result.code, 1);
+    assert.equal(result.value.status, 'resource_limit');
+    assert.equal(result.value.phase, phase);
+  }
+
   const tampered = structuredClone(signed);
   tampered.steps.find(step => step.rule === 'explicitGramWitness').witness.gramDeterminant = '0';
-  reject(encodeProof(tampered), goal, fullPolicy, 'rejected', true);
+  assert.equal(inspect(encodeProof(tampered)).value.status, 'inspected');
+  reject(encodeProof(tampered), goal, fullPolicy, 'rejected');
   const incompleteKernel = planProof('affine-quadratic', fixture('affine-quadratic.input'));
   incompleteKernel.steps.find(step => step.rule === 'kernelBasis').witness = {
     columns: [], constraintRows: [0, 1], constraintColumns: [0, 1], basisRows: [],
   };
   reject(encodeProof(incompleteKernel), encodeProof(fixture('affine-quadratic.goal')),
-    fullPolicy, 'rejected', true);
+    fullPolicy, 'rejected');
   const unrelated = structuredClone(signed);
   unrelated.steps.unshift({ id: 'unused', rule: 'rationalScalar', premises: [], witness: '1' });
   reject(encodeProof(unrelated), goal, fullPolicy, 'rejected');
@@ -193,6 +266,9 @@ try {
   reject(encodeProof(thresholdEquality), encodeProof(pathGoal), fullPolicy, 'rejected');
   process.stdout.write(`Rust replay verified ${accepted} portable proofs and rejected ${rejected} negative controls.\n`);
   if (independent) process.stdout.write(`Independent Fraction replay agreed on ${independent} cases in both Python modes.\n`);
+  if (evidence) {
+    await saveReplayedArtifact(evidence, artifactPath, launcherPath, artifactBefore, verifierIdentity, registryIdentity);
+  }
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

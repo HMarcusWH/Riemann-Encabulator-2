@@ -1,0 +1,83 @@
+name: Bounded-core P24 rehearsal
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    name: P24 rehearsal (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: linux
+            runner: ubuntu-latest
+            python: python3
+          - host: macos
+            runner: macos-15-intel
+            python: python3
+          - host: windows
+            runner: windows-latest
+            python: python
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Preserve Git blob bytes on Windows
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned stable compiler
+        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - name: Install Linux inspection and portability compilers
+        if: runner.os == 'Linux'
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          rustup toolchain install nightly-2025-03-20 --profile minimal
+          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+      - name: Replay the proposed scope and staged package
+        shell: bash
+        run: |
+          ${{ matrix.python }} -B -I verification/rehearse_production.py host \
+            --candidate-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --output "$RUNNER_TEMP/${{ matrix.host }}.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p24-rehearsal-${{ matrix.host }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ matrix.host }}.json
+          if-no-files-found: error
+  reconcile:
+    name: Reconcile P24 rehearsal
+    needs: host
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: p24-rehearsal-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p24-rehearsal-reports
+          merge-multiple: true
+      - name: Check host identities, raw observations and package equality
+        run: |
+          python3 -B verification/test_rehearse_production.py
+          python3 -B -O verification/test_rehearse_production.py
+          python3 -B -I verification/rehearse_production.py join \
+            --candidate-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --reports "$RUNNER_TEMP/p24-rehearsal-reports" --output "$RUNNER_TEMP/rehearsal-summary.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p24-rehearsal-summary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rehearsal-summary.json
+          if-no-files-found: error

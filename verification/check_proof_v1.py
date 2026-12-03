@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Fraction replay for three closed proof-v1 workflows."""
+"""Independently replay closed portable proof-v1 workflows over exact fractions."""
 
 import argparse
 import json
@@ -23,6 +23,21 @@ PREMISES = {
     "explicitGramWitness": ("signedGramBlock",),
     "negativeQuadraticForm": ("signedGramBlock", "explicitGramWitness"),
     "positiveByShiftedFactor": ("rationalSymmetricMatrix",),
+    "positiveByLdl": ("rationalSymmetricMatrix",),
+    "orthogonalCore": ("rationalSymmetricMatrix",),
+    "wholeComplementLeakage": ("orthogonalCore", "rationalScalar"),
+    "shiftedCorePsd": ("orthogonalCore", "rationalScalar"),
+    "spectralCoreShift": ("wholeComplementLeakage", "shiftedCorePsd"),
+    "linearProgramProblem": (),
+    "linearProgramCertificate": ("linearProgramProblem",),
+    "rationalLinearSystem": (),
+    "linearInconsistency": ("rationalLinearSystem",),
+    "rationalPolynomial": (),
+    "sumOfSquares": ("rationalPolynomial",),
+    "singularSchurWitness": ("rationalSymmetricMatrix",),
+    "stoppingTreeProblem": (),
+    "stoppingCover": ("stoppingTreeProblem",),
+    "strictHighPath": ("stoppingTreeProblem",),
     "quadraticProblem": (),
     "affineFeasibility": ("quadraticProblem",),
     "kernelBasis": ("quadraticProblem",),
@@ -70,8 +85,10 @@ def numeric_json(_):
 
 
 def integer_json(text):
-    require(len(text) <= 3, "overlong integer index")
-    return int(text)
+    require(len(text) <= 10, "overlong integer index")
+    value = int(text)
+    require(0 <= value <= 2**32 - 1, "integer outside the portable index range")
+    return value
 
 
 def read_wire(path):
@@ -111,6 +128,20 @@ def vector(values, size=None):
 def matrix(values, rows, columns):
     require(isinstance(values, list) and len(values) == rows, "wrong matrix row count")
     return [vector(row, columns) for row in values]
+
+
+def length(values, minimum=0):
+    require(isinstance(values, list) and minimum <= len(values) <= MAX_DIMENSION,
+            "array dimension outside bounds")
+    return len(values)
+
+
+def symmetric(values):
+    size = length(values, 1)
+    result = matrix(values, size, size)
+    require(all(result[i][j] == result[j][i] for i in range(size) for j in range(i)),
+            "source matrix is not symmetric")
+    return result
 
 
 def wire_matrix(values):
@@ -188,11 +219,8 @@ def replay_signed_gram(nodes, root):
 
 
 def replay_shifted_factor(nodes, root):
-    supplied = nodes[root.premises[0]].witness
-    require(isinstance(supplied, list) and 1 <= len(supplied) <= MAX_DIMENSION, "invalid symmetric matrix size")
-    n = len(supplied)
-    a = matrix(supplied, n, n)
-    require(all(a[i][j] == a[j][i] for i in range(n) for j in range(i)), "source matrix is not symmetric")
+    a = symmetric(nodes[root.premises[0]].witness)
+    n = len(a)
 
     evidence = fields(root.witness, "shifted-factor witness", "factor", "shift")
     tau = rational(evidence["shift"])
@@ -218,6 +246,26 @@ def replay_shifted_factor(nodes, root):
 
 def dot(left, right):
     return sum(a * b for a, b in zip(left, right, strict=True))
+
+
+def check_ldl(source, witness, *, semidefinite):
+    size = len(source)
+    factor = fields(witness, "congruence", "lower", "diagonal")
+    lower = matrix(factor["lower"], size, size)
+    diagonal = vector(factor["diagonal"], size)
+    require(all(value >= 0 if semidefinite else value > 0 for value in diagonal),
+            "invalid congruence diagonal")
+    require(all(row[i] == 1 and not any(row[i + 1:]) for i, row in enumerate(lower)),
+            "non-unit lower factor")
+    for i, row in enumerate(lower):
+        weighted = [pivot * entry for pivot, entry in zip(diagonal, row, strict=True)]
+        require([dot(weighted, other) for other in lower] == source[i], "wrong congruence")
+
+
+def replay_ldl(nodes, root):
+    a = symmetric(nodes[root.premises[0]].witness)
+    check_ldl(a, root.witness, semidefinite=False)
+    return {"type": "positiveDefinite", "matrix": wire_matrix(a)}
 
 
 def determinant(source):
@@ -293,15 +341,7 @@ def replay_affine_minimum(nodes, root):
     # Independent Sylvester test, alongside replay of the supplied congruence.
     require(all(determinant([row[:k] for row in restricted[:k]]) > 0
                 for k in range(1, width + 1)), "nonpositive restricted Hessian")
-    factor = fields(positive.witness, "restricted congruence", "lower", "diagonal")
-    lower = matrix(factor["lower"], width, width)
-    diagonal = vector(factor["diagonal"], width)
-    require(all(value > 0 for value in diagonal), "nonpositive congruence diagonal")
-    require(all(lower[i][i] == 1 and not any(lower[i][i + 1:]) for i in range(width)),
-            "non-unit lower factor")
-    require(all(sum(lower[i][k] * diagonal[k] * lower[j][k] for k in range(width))
-                == restricted[i][j] for i in range(width) for j in range(width)),
-            "wrong restricted congruence")
+    check_ldl(restricted, positive.witness, semidefinite=False)
 
     applied = [dot(row, point) for row in hessian]
     gradient = [a + b for a, b in zip(applied, linear, strict=True)]
@@ -311,18 +351,201 @@ def replay_affine_minimum(nodes, root):
             "point": list(map(str, point)), "value": str(value)}
 
 
+def replay_spectral_shift(nodes, root):
+    leakage, shifted = (nodes[i] for i in root.premises)
+    require(root.witness is None and leakage.premises == shifted.premises,
+            "spectral facts must share the same core and shift")
+    core, scalar = (nodes[i] for i in leakage.premises)
+    original = symmetric(nodes[core.premises[0]].witness)
+    n = len(original)
+    shift = rational(scalar.witness)
+    eta = rational(fields(leakage.witness, "leakage", "eta")["eta"])
+    require(0 <= eta <= shift / 4, "invalid leakage tolerance")
+
+    evidence = fields(core.witness, "core", "columns", "coordinates", "projector")
+    width = length(evidence["columns"])
+    require(width <= n, "core exceeds the ambient dimension")
+    columns = matrix(evidence["columns"], width, n)
+    left = matrix(evidence["coordinates"], width, n)
+    projector = symmetric(evidence["projector"])
+    require(len(projector) == n, "wrong projector dimension")
+    require(all(dot(row, col) == int(i == j) for i, row in enumerate(left)
+                for j, col in enumerate(columns)), "core coordinates are not a left inverse")
+    # P = C B and B C = I imply idempotence and range(P) = range(C).
+    require(all(projector[i][j] == sum(col[i] * row[j] for col, row in zip(columns, left, strict=True))
+                for i in range(n) for j in range(n)), "core does not span the declared projector")
+
+    # Symmetry lets us compute A(I-P) instead of (I-P)A. The norm is identical.
+    error_squared = sum((entry - dot(row, projector[j])) ** 2 for row in original
+                        for j, entry in enumerate(row))
+    require(error_squared <= eta**2, "whole-complement leakage exceeds its tolerance")
+    applied = [[dot(row, col) + Fraction(11, 12) * shift * coordinate
+                for row, coordinate in zip(original, col, strict=True)] for col in columns]
+    restricted = [[dot(col, image) for image in applied] for col in columns]
+    check_ldl(restricted, shifted.witness, semidefinite=True)
+    return {"type": "matrixLowerBound", "matrix": wire_matrix(original), "lowerBound": str(-shift)}
+
+
+def replay_singular_schur(nodes, root):
+    a = symmetric(nodes[root.premises[0]].witness)
+    size = len(a) - 1
+    require(size >= 1, "the predecessor must be nonempty")
+    w = fields(root.witness, "Schur witness", "predecessorLdl", "kernel", "scale")
+    predecessor = [row[:-1] for row in a[:-1]]
+    check_ldl(predecessor, w["predecessorLdl"], semidefinite=True)
+    kernel = vector(w["kernel"], size)
+    scale = rational(w["scale"])
+    require(all(not dot(row, kernel) for row in predecessor), "invalid predecessor kernel direction")
+    coupling = dot(a[-1][:-1], kernel)
+    require(coupling != 0, "shell does not couple to the kernel direction")
+    # The quadratic term on the predecessor vanishes by the checked kernel premise.
+    energy = 2 * scale * coupling + a[-1][-1]
+    require(energy < 0, "Schur witness is not strictly negative")
+    full = [str(scale * value) for value in kernel] + ["1"]
+    return {"type": "notPositiveSemidefinite", "matrix": wire_matrix(a), "witness": full,
+            "quadraticValue": str(energy)}
+
+
+def transpose_apply(rows, values, n):
+    return [sum(row[j] * value for row, value in zip(rows, values, strict=True)) for j in range(n)]
+
+
+def replay_inconsistency(nodes, root):
+    problem = fields(nodes[root.premises[0]].witness, "linear system", "variables", "matrix", "rhs")
+    n = problem["variables"]
+    require(type(n) is int and 0 <= n <= MAX_DIMENSION, "invalid variable count")
+    m = length(problem["matrix"])
+    rows = matrix(problem["matrix"], m, n)
+    rhs = vector(problem["rhs"], m)
+    left = vector(fields(root.witness, "inconsistency", "left")["left"], m)
+    require(not any(transpose_apply(rows, left, n)) and dot(left, rhs) != 0,
+            "left witness does not contradict the original system")
+    return {"type": "linearSystemInconsistent", "system": problem}
+
+
+def replay_lp(nodes, root):
+    problem = fields(nodes[root.premises[0]].witness, "linear program", "objective", "constraints", "rhs")
+    cost = vector(problem["objective"])
+    n, m = len(cost), length(problem["constraints"])
+    rows = matrix(problem["constraints"], m, n)
+    rhs = vector(problem["rhs"], m)
+    w = root.witness
+    require(isinstance(w, dict), "expected an LP certificate")
+    kind = w.get("kind")
+    if kind == "infeasible":
+        fields(w, "infeasibility", "kind", "dual")
+        dual = vector(w["dual"], m)
+        require(all(y >= 0 for y in transpose_apply(rows, dual, n)) and dot(rhs, dual) < 0,
+                "invalid Farkas multiplier")
+        return {"type": "linearProgramInfeasible", "problem": problem}
+    require(kind in ("optimal", "unbounded"), "unknown LP certificate")
+    fields(w, "LP certificate", "kind", "primal", "dual" if kind == "optimal" else "ray")
+    point = vector(w["primal"], n)
+    require(all(x >= 0 for x in point) and [dot(row, point) for row in rows] == rhs,
+            "LP point is infeasible")
+    if kind == "unbounded":
+        ray = vector(w["ray"], n)
+        require(all(x >= 0 for x in ray) and not any(dot(row, ray) for row in rows)
+                and dot(cost, ray) < 0, "invalid improving recession direction")
+        return {"type": "linearProgramUnbounded", "problem": problem}
+    dual = vector(w["dual"], m)
+    slacks = [c - y for c, y in zip(cost, transpose_apply(rows, dual, n), strict=True)]
+    require(all(s >= 0 and s * x == 0 for s, x in zip(slacks, point, strict=True)),
+            "dual feasibility or complementary slackness failed")
+    return {"type": "linearProgramOptimal", "problem": problem, "point": list(map(str, point)),
+            "value": str(dot(cost, point))}
+
+
+def replay_sos(nodes, root):
+    polynomial = vector(nodes[root.premises[0]].witness)
+    require(len(polynomial) == 1 or polynomial[-1] != 0, "polynomial has a redundant leading zero")
+    squares = fields(root.witness, "sum of squares", "squares")["squares"]
+    length(squares)
+    coefficients = [Fraction(0)] * len(polynomial)
+    for square in squares:
+        terms = [(i, value) for i, value in enumerate(vector(square)) if value]
+        for offset, (i, value) in enumerate(terms):
+            require(2 * i < len(polynomial), "square exceeds target degree")
+            coefficients[2*i] += value**2
+            for j, prior in terms[:offset]:
+                coefficients[i+j] += 2 * prior * value
+    require(coefficients == polynomial, "squares do not reproduce the target polynomial")
+    return {"type": "polynomialNonnegative", "coefficients": list(map(str, polynomial))}
+
+
+def replay_tree(nodes, root):
+    problem = fields(nodes[root.premises[0]].witness, "stopping problem", "nodes", "delay", "limit")
+    raw_nodes, delay = problem["nodes"], problem["delay"]
+    size = length(raw_nodes, 1)
+    require(type(delay) is int and 0 <= delay <= 2**32 - 1, "invalid stopping delay")
+    limit = rational(problem["limit"])
+    children, costs = [], []
+    for i, item in enumerate(raw_nodes):
+        require(isinstance(item, dict), "invalid tree node")
+        if item.get("kind") == "fork":
+            fields(item, "fork", "kind", "cost", "left", "right")
+            pair = indices([item["left"], item["right"]], 2, size)
+            require(all(child > i for child in pair), "child must follow its parent")
+            children.append(pair)
+        else:
+            fields(item, "leaf", "kind", "cost")
+            require(item["kind"] == "leaf", "unknown node kind")
+            children.append([])
+        costs.append(rational(item["cost"]))
+    require(sorted(child for pair in children for child in pair) == list(range(1, size)),
+            "each non-root node must have exactly one parent")
+    paths = []
+
+    def visit(path):
+        descendants = children[path[-1]]
+        if descendants:
+            for child in descendants:
+                visit([*path, child])
+        else:
+            paths.append(path)
+
+    visit([0])
+    if root.rule == "stoppingCover":
+        raw = fields(root.witness, "cover", "cover")["cover"]
+        cover = set(indices(raw, length(raw, 1), size))
+        for path in paths:
+            chosen = [(depth, node) for depth, node in enumerate(path) if node in cover]
+            require(len(chosen) == 1, "each full path needs exactly one selected node")
+            depth, node = chosen[0]
+            require((not children[node] or depth >= delay) and costs[node] <= limit,
+                    "cover selects an ineligible or over-limit node")
+        return {"type": "stoppingCoverExists", "problem": problem}
+    raw = fields(root.witness, "high path", "path")["path"]
+    path = indices(raw, length(raw, 1), size)
+    require(path in paths, "high path must be a complete root-to-leaf path")
+    require(all(costs[node] > limit for depth, node in enumerate(path)
+                if not children[node] or depth >= delay), "high path fails strict threshold")
+    return {"type": "strictHighPathExists", "problem": problem}
+
+
+CONCLUSIONS = {
+    "uniqueGlobalMinimum": replay_affine_minimum,
+    "negativeQuadraticForm": replay_signed_gram,
+    "positiveByShiftedFactor": replay_shifted_factor,
+    "positiveByLdl": replay_ldl,
+    "spectralCoreShift": replay_spectral_shift,
+    "singularSchurWitness": replay_singular_schur,
+    "linearInconsistency": replay_inconsistency,
+    "linearProgramCertificate": replay_lp,
+    "sumOfSquares": replay_sos,
+    "stoppingCover": replay_tree,
+    "strictHighPath": replay_tree,
+}
+
+
 def replay(proof, goal):
     nodes, root = proof_graph(proof)
-    if root.rule == "negativeQuadraticForm":
-        computed = replay_signed_gram(nodes, root)
-    elif root.rule == "positiveByShiftedFactor":
-        computed = replay_shifted_factor(nodes, root)
-    elif root.rule == "uniqueGlobalMinimum":
-        computed = replay_affine_minimum(nodes, root)
-    else:
-        raise ReplayError("unsupported conclusion rule")
-    require(proof["statement"] == computed, "declared proposition differs from the exact conclusion")
-    require(goal == computed, "independently supplied goal differs from the exact conclusion")
+    require(root.rule in CONCLUSIONS, "unsupported conclusion rule")
+    computed = CONCLUSIONS[root.rule](nodes, root)
+    # Python equates True with 1; the portable wire format distinguishes them.
+    expected = canonical(computed)
+    require(canonical(proof["statement"]) == expected, "declared proposition differs from the exact conclusion")
+    require(canonical(goal) == expected, "independently supplied goal differs from the exact conclusion")
     return computed
 
 

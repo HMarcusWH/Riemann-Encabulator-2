@@ -63,7 +63,8 @@ def launch_env():
 
 
 def git(root, *args, env):
-    command = ["git", "--no-replace-objects", "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + os.devnull]
+    command = ["git", "--no-replace-objects", "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+               "-c", "core.hooksPath=" + os.devnull]
     return qualification.command([*command, *args], cwd=root, env=env).stdout.strip()
 
 
@@ -231,16 +232,20 @@ def reference_profiles(root, env, cases):
     return rows
 
 
-def consumer(root, env, library, work, plan, package_paths, version, inventory, recipes, contract_ids):
-    cases, controls, targets = plan
-    probe = docs.regular(root, PROBE).read_bytes()
-    text = probe.decode("utf-8")
+def probe_inventory(text, inventory):
     probes = {}
     for label, kinds in (("SIGNATURE", {"function", "method"}), ("TRAIT", {"trait"})):
         matched = re.findall(r"^    // API_" + label + r" (.+)$", text, flags=re.MULTILINE)
         expected = sorted(row["symbol"] for row in inventory["items"] if row["kind"] in kinds)
         require(sorted(matched) == expected, "external compiler probe coverage differs: " + label)
         probes[label.lower()] = expected
+    return probes
+
+
+def consumer(root, env, library, work, plan, package_paths, version, inventory, recipes, contract_ids):
+    cases, controls, targets = plan
+    probe = docs.regular(root, PROBE).read_bytes()
+    probes = probe_inventory(probe.decode("utf-8"), inventory)
     app = work / "consumer"
     (app / "src").mkdir(parents=True)
     test_sources = sorted(path for path in package_paths if path.startswith("tests/"))
@@ -321,18 +326,7 @@ def production(root, approved, tracked, work, env, host):
     return report
 
 
-def qualify(repo, commit, base, approval_file, approval_sha, trusted_commit, host):
-    env = launch_env()
-    verifier = verifier_identity(trusted_commit, env)
-    tree = candidate_identity(repo, commit, base, env)
-    approval = load_approval(approval_file, approval_sha, repo)
-    # The independently trusted checkout supplies the validator. Candidate Git
-    # objects cannot select its code, approval path, or expected approval SHA.
-    from production_scope import validate
-
-    approved = validate(repo, tree, base, approval, approval_sha)
-    require(approved["candidate_tree"] == tree and approved["base"]["commit"] == base,
-            "scope validator returned a different candidate or base")
+def observe_candidate(repo, commit, tree, selected, env, host):
     with tempfile.TemporaryDirectory(prefix="encabulator-production-") as name:
         work = Path(name).resolve()
         require(not work.is_relative_to(repo) and not work.is_relative_to(ROOT), "qualification inside a source tree")
@@ -348,7 +342,23 @@ def qualify(repo, commit, base, approval_file, approval_sha, trusted_commit, hos
                                                             baseline, env)
         current = work / "candidate"
         with worktree(repo, commit, tree, current, env) as tracked:
-            observed = production(current, approved, tracked, work, env, host)
+            observed = production(current, selected, tracked, work, env, host)
+    return inherited, observed
+
+
+def qualify(repo, commit, base, approval_file, approval_sha, trusted_commit, host):
+    env = launch_env()
+    verifier = verifier_identity(trusted_commit, env)
+    tree = candidate_identity(repo, commit, base, env)
+    approval = load_approval(approval_file, approval_sha, repo)
+    # The independently trusted checkout supplies the validator. Candidate Git
+    # objects cannot select its code, approval path, or expected approval SHA.
+    from production_scope import validate
+
+    approved = validate(repo, tree, base, approval, approval_sha)
+    require(approved["candidate_tree"] == tree and approved["base"]["commit"] == base,
+            "scope validator returned a different candidate or base")
+    inherited, observed = observe_candidate(repo, commit, tree, approved, env, host)
     return {"schema_version": 1, "kind": "production-host-technical-evidence", "host": host,
             "candidate_commit": commit, "candidate_tree": tree, "approved_scope": approved,
             "approval_sha256": approval_sha, "trusted_verifier": verifier, "inherited": inherited, "observed": observed,

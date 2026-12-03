@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { encodeCanonicalGoal } from '../admission.mjs';
-import { generateLeanConsumer } from '../lean-adapter.mjs';
+import { generateLeanConsumer, generateLeanSignedGramCheckerConsumer } from '../lean-adapter.mjs';
 import { planProof } from '../planner.mjs';
 import { encodeProof } from '../verify.mjs';
 
@@ -48,14 +48,31 @@ test('shifted-factor export binds the exact target matrix and strictly bounded r
   assert.match(output.consumer, /posDef_of_shifted_factor targetMatrix factor hτ hfro hx/);
 });
 
-test('Lean export rejects changed goal, malformed bytes, and unsupported verdicts', () => {
+test('LDL and shifted factor produce the same independent positive-definiteness target', () => {
+  const matrix = examples('positive-definite.input').matrix;
+  const goal = bytes(encodeCanonicalGoal(examples('positive-definite.goal')));
+  const proof = planProof('positive-definite', { matrix });
+  const ldl = generateLeanConsumer(bytes(encodeProof(proof)), goal);
+  const shifted = generateLeanConsumer(bytes(encodeProof(planProof('positive-definite', examples('positive-definite.input')))), goal);
+  assert.equal(ldl.expected, shifted.expected);
+  assert.equal(ldl.manifest.goalSha256, shifted.manifest.goalSha256);
+  assert.equal(ldl.manifest.rule, 'positiveByLdl');
+  assert.equal(ldl.manifest.bridge.theorem, 'Encabulator.AffineQuadratic.positive_of_ldl');
+  assert.notEqual(ldl.manifest.proofSha256, shifted.manifest.proofSha256);
+  const changed = bytes(encodeCanonicalGoal({ type: 'positiveDefinite', matrix: [['2', '1'], ['1', '2']] }));
+  assert.throws(() => generateLeanConsumer(bytes(encodeProof(proof)), changed), { code: 'TARGET_MISMATCH' });
+  proof.steps.at(-1).witness.diagonal[0] = '0';
+  assert.throws(() => generateLeanConsumer(bytes(encodeProof(proof)), goal), { code: 'INVALID_PROOF' });
+});
+
+test('Lean export rejects changed goals, malformed bytes, and unsupported checker refinements', () => {
   assert.throws(() => generateLeanConsumer(gram(), undefined), { code: 'INVALID_PROOF' });
   assert.throws(() => generateLeanConsumer(gram(), bytes(encodeCanonicalGoal({
     ...examples('signed-gram.goal'), quadraticValue: '-3',
   }))), { code: 'TARGET_MISMATCH' });
   assert.throws(() => generateLeanConsumer(bytes('{"foo":"bad"}'), gramGoal()), { code: 'INVALID_PROOF' });
   const ldl = bytes(encodeProof(planProof('positive-definite', { matrix: examples('positive-definite.input').matrix })));
-  assert.throws(() => generateLeanConsumer(ldl, bytes(encodeCanonicalGoal(examples('positive-definite.goal')))),
+  assert.throws(() => generateLeanSignedGramCheckerConsumer(ldl, bytes(encodeCanonicalGoal(examples('positive-definite.goal')))),
     { code: 'UNSUPPORTED_LEAN_RULE' });
 });
 

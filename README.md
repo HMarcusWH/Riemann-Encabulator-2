@@ -4,6 +4,8 @@
 
 **Status** · Unpublished 2.0.0-alpha.1 development snapshot. The exact finite core and its user examples are available for testing while the wider 2.0 contracts and release review proceed.
 
+To construct a portable certificate, start with the [proof runtime and examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-runtime). To replay one offline against your own mathematical goal and policy, use the [standalone Rust verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier). The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) identifies the exact propositions checked by the kernel. The [build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md) tracks the bounded core, optional mathematical profiles and consumer packages.
+
 - Rust 1.85 minimum; development toolchain pinned to 1.85.1.
 - `no_std`, no unsafe Rust, zero external Rust dependencies, no required heap allocation in the core.
 - Exact results on success; invalid inputs and unrepresentable intermediate results are rejected.

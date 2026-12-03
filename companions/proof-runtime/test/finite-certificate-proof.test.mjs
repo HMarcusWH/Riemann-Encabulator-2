@@ -52,6 +52,21 @@ test('linear facts support zero variables and zero rows and enforce original dim
     { code: 'RESOURCE_LIMIT' });
 });
 
+test('construct a left obstruction in original coordinates, including systems with no variables', () => {
+  for (const system of [
+    { variables: 2, matrix: [['0', '0'], ['0', '2'], ['0', '-3']], rhs: ['0', '2', '4'] },
+    { variables: 0, matrix: [[], []], rhs: ['0', '-1'] },
+  ]) {
+    const proof = planProof('linear-inconsistency', { system });
+    assert.equal(admit(proof, { type: 'linearSystemInconsistent', system }).status, 'established');
+    assert.throws(() => planProof('linear-inconsistency', { system, witness: {} }));
+  }
+  for (const system of [
+    { variables: 0, matrix: [], rhs: [] },
+    { variables: 2, matrix: [['0', '1'], ['0', '2']], rhs: ['3', '6'] },
+  ]) assert.throws(() => planProof('linear-inconsistency', { system }), { code: 'NO_CERTIFICATE' });
+});
+
 test('check all coefficients of a rational SOS identity and admit its exact polynomial goal', () => {
   const proof = certifySumOfSquares(coefficients, { squares });
   assert.deepEqual(proof.steps.map(step => step.rule), ['rationalPolynomial', 'sumOfSquares']);

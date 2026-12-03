@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { types } from 'node:util';
 import {
-  MAX_RATIONAL_DIGITS, ProofError, divide, problem, readRational, readSymmetricMatrix,
+  MAX_RATIONAL_DIGITS, ProofError, array, divide, problem, readRational, readSymmetricMatrix,
   readVector, record, requireThat, writeRational,
 } from './exact.mjs';
 import { readProofLinearSystem, readProofPolynomial } from './finite-certificate-rules.mjs';
@@ -46,7 +46,7 @@ function validateGoal(goal) {
       const { matrix, witness, quadraticValue } = record(goal,
         ['type', 'matrix', 'witness', 'quadraticValue'], 'negative form goal');
       const M = readSymmetricMatrix(matrix, 'goal matrix');
-      readVector(witness, M.length, 'goal witness');
+      array(witness, M.length, 'goal witness').forEach(value => readResultScalar(value, 'goal witness coordinate'));
       readResultScalar(quadraticValue, 'goal quadratic value');
       break;
     }

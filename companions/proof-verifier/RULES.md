@@ -30,3 +30,11 @@ The same byte, shape, step and rational limits apply to all listed rules. The
 aggregate work budget is charged before rational parsing and arithmetic, proof
 steps and explicit tree witness passes. Both the native command and WASI build
 use the same rule table and source-identity construction.
+
+The independent [Python Fraction oracle](../../verification/check_proof_v1.py)
+reconstructs every conclusion in this table from canonical proof and goal
+files. It enumerates complete stopping paths, checks LP complementary
+slackness and reconstructs the physical core restriction from the original
+matrix. Run `python verification/check_proof_v1.py proof.json goal.json` to
+print the recomputed proposition. The Rust executable additionally applies
+the caller's policy and work meter and emits an admission receipt.

@@ -1,5 +1,5 @@
 import { admitProof } from './admission.mjs';
-import { affineLeanWitness } from './lean-affine-witness.mjs';
+import { affineLeanWitness, ldlTransposeInverse } from './lean-affine-witness.mjs';
 import { decodeProof, MAX_WIRE_BYTES, ProofError } from './verify.mjs';
 
 const ZETA_COMMIT = '24895bed922d8a24ed8937c1cac56547260d4ddf';
@@ -410,6 +410,173 @@ end EncabulatorConsumer
 `;
 }
 
+function linearBoundSources(rule, goal, witness) {
+  const { problem } = goal;
+  const n = problem.objective.length;
+  const m = problem.rhs.length;
+  const optimal = witness.kind === 'optimal';
+  const bridge = {
+    module: 'EncabulatorLinearProgramBounds',
+    theorem: optimal ? 'Encabulator.LinearProgramBounds.dual_bound' : 'Encabulator.LinearProgramBounds.unbounded_below',
+  };
+  const statement = optimal ? `def targetPoint : Fin ${n} → ℝ := ${vec(goal.point, real)}
+def targetValue : ℝ := ${real(goal.value)}
+def Statement : Prop :=
+  (∀ j, 0 ≤ targetPoint j) ∧ constraints *ᵥ targetPoint = rhs ∧ objective ⬝ᵥ targetPoint = targetValue ∧
+    ∀ q : Fin ${n} → ℝ, (∀ j, 0 ≤ q j) → constraints *ᵥ q = rhs → targetValue ≤ objective ⬝ᵥ q`
+    : `def Statement : Prop :=
+  ∀ B : ℝ, ∃ q : Fin ${n} → ℝ, (∀ j, 0 ≤ q j) ∧ constraints *ᵥ q = rhs ∧ objective ⬝ᵥ q < B`;
+  const expected = `import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+
+noncomputable section
+open Matrix
+
+namespace EncabulatorExpected
+
+def objective : Fin ${n} → ℝ := ${vec(problem.objective, real)}
+def constraints : Matrix (Fin ${m}) (Fin ${n}) ℝ := ${matrix(problem.constraints, real)}
+def rhs : Fin ${m} → ℝ := ${vec(problem.rhs, real)}
+${statement}
+
+end EncabulatorExpected
+`;
+  const certificate = optimal ? `private def dual : Fin ${m} → ℝ := ${vec(witness.dual, real)}`
+    : `private def ray : Fin ${n} → ℝ := ${vec(witness.ray, real)}`;
+  const finish = optimal ? `  have hdual (j : Fin ${n}) : (dual ᵥ* constraints) j ≤ objective j := by
+    fin_cases j
+    all_goals norm_num [dual, constraints, objective, vecMul, dotProduct, Fin.sum_univ_succ]
+  have hdualValue : dual ⬝ᵥ rhs = targetValue := by
+    norm_num [dual, rhs, targetValue, dotProduct, Fin.sum_univ_succ]
+  have hcost : objective ⬝ᵥ primal = targetValue := by
+    norm_num [objective, primal, targetValue, dotProduct, Fin.sum_univ_succ]
+  have hpoint : targetPoint = primal := rfl
+  exact ⟨hpoint ▸ hx, hpoint ▸ hAx, hpoint ▸ hcost,
+    dual_bound constraints rhs dual objective targetValue hdual hdualValue⟩`
+    : `  have hd (j : Fin ${n}) : 0 ≤ ray j := by
+    fin_cases j
+    all_goals norm_num [ray]
+  have hAd : constraints *ᵥ ray = 0 := by
+    funext i
+    fin_cases i${m ? '\n    all_goals norm_num [constraints, ray, mulVec, dotProduct, Fin.sum_univ_succ]' : ''}
+  have himprove : objective ⬝ᵥ ray < 0 := by
+    norm_num [objective, ray, dotProduct, Fin.sum_univ_succ]
+  exact unbounded_below constraints rhs objective primal ray hx hAx hd hAd himprove`;
+  const consumer = `import EncabulatorExpected
+import EncabulatorLinearProgramBounds
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+open Matrix EncabulatorExpected Encabulator.LinearProgramBounds
+
+namespace EncabulatorConsumer
+
+private def primal : Fin ${n} → ℝ := ${vec(witness.primal, real)}
+${certificate}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hx (j : Fin ${n}) : 0 ≤ primal j := by
+    fin_cases j
+    all_goals norm_num [primal]
+  have hAx : constraints *ᵥ primal = rhs := by
+    funext i
+    fin_cases i${m ? '\n    all_goals norm_num [constraints, primal, rhs, mulVec, dotProduct, Fin.sum_univ_succ]' : ''}
+${finish}
+
+end EncabulatorConsumer
+
+#print axioms ${bridge.theorem}
+#print axioms EncabulatorConsumer.checked
+`;
+  const theorem = optimal ? MATRIX_MULTIPLICATION : {
+    ...MATRIX_MULTIPLICATION,
+    declarations: ['Matrix.mulVec_add', 'Matrix.mulVec_smul', 'dotProduct_add', 'dotProduct_smul'],
+  };
+  return { rule, theorem, bridge, expected, consumer };
+}
+
+const SCHUR_BRIDGE = {
+  module: 'EncabulatorSingularSchur',
+  theorem: 'Encabulator.SingularSchur.resonant_energy',
+};
+
+function schurConsumer({ predecessorLdl, kernel, scale }) {
+  const n = kernel.length;
+  const size = n + 1;
+  const shell = [...Array(n).fill('0'), '1'];
+  return `import EncabulatorExpected
+import EncabulatorSingularSchur
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+
+open Matrix EncabulatorExpected Encabulator.SingularSchur
+
+namespace EncabulatorConsumer
+
+private def predecessor : Matrix (Fin ${n}) (Fin ${n}) ℝ :=
+  fun i j => (targetMatrix i.castSucc j.castSucc).re
+private def lower : Matrix (Fin ${n}) (Fin ${n}) ℝ := ${matrix(predecessorLdl.lower, real)}
+private def pivots : Fin ${n} → ℝ := ${vec(predecessorLdl.diagonal, real)}
+private def k : Fin ${size} → ℂ := ${vec([...kernel, '0'], complex)}
+private def e : Fin ${size} → ℂ := ${vec(shell, complex)}
+private def scale : ℂ := ${complex(scale)}
+private def coupling : ℂ := e ⬝ᵥ (targetMatrix *ᵥ k)
+
+theorem predecessor_checked : predecessor.PosSemidef := by
+  apply predecessor_psd predecessor lower pivots
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [predecessor, targetMatrix, lower, pivots, diagonal_apply, Matrix.mul_apply,
+        transpose_apply, vecMul, dotProduct, Fin.sum_univ_succ]
+  · intro i
+    fin_cases i <;> norm_num [pivots]
+
+theorem coupling_checked : coupling ≠ 0 := by
+  norm_num [coupling, targetMatrix, k, e, mulVec, dotProduct, Fin.sum_univ_succ]
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hsym : targetMatrixᵀ = targetMatrix := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [targetMatrix, transpose_apply]
+  have hk : targetMatrix *ᵥ k = coupling • e := by
+    funext i
+    fin_cases i <;> norm_num [coupling, targetMatrix, k, e, mulVec, dotProduct,
+      Pi.smul_apply, smul_eq_mul, Fin.sum_univ_succ]
+  have hke : k ⬝ᵥ e = 0 := by norm_num [k, e, dotProduct, Fin.sum_univ_succ]
+  have hee : e ⬝ᵥ e = 1 := by norm_num [e, dotProduct, Fin.sum_univ_succ]
+  have hw : liftVector targetWitness = scale • k + e := by
+    funext i
+    fin_cases i <;> norm_num [liftVector, targetWitness, k, e, scale,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  have hfixed : star (liftVector targetWitness) = liftVector targetWitness := by
+    funext i
+    simp [liftVector]
+  have hv : energy targetWitness = targetValue := by
+    unfold energy
+    rw [hfixed, resonant_energy targetMatrix k e _ scale coupling hsym hk hke hee hw]
+    norm_num [targetMatrix, e, k, scale, coupling, targetValue, mulVec, dotProduct, Fin.sum_univ_succ]
+  refine ⟨hv, fun h => ?_⟩
+  have hn := h targetWitness
+  rw [hv] at hn
+  norm_num [targetValue] at hn
+
+end EncabulatorConsumer
+
+#print axioms ${SCHUR_BRIDGE.theorem}
+#print axioms EncabulatorConsumer.predecessor_checked
+#print axioms EncabulatorConsumer.coupling_checked
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
 function linearSystemExpected(system) {
   const n = system.variables;
   const m = system.rhs.length;
@@ -568,6 +735,171 @@ end EncabulatorConsumer
 `;
 }
 
+function ldlConsumer(n, ldl) {
+  const inverse = ldlTransposeInverse(ldl.lower);
+  return `import EncabulatorExpected
+import EncabulatorAffineQuadratic
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 4000000
+open Matrix EncabulatorExpected
+open ${FACTOR.module}
+namespace EncabulatorConsumer
+
+private def lower : Matrix (Fin ${n}) (Fin ${n}) ℝ := ${matrix(ldl.lower, real)}
+private def leftInverse : Matrix (Fin ${n}) (Fin ${n}) ℝ := ${matrix(inverse, real)}
+private def pivots : Fin ${n} → ℝ := ${vec(ldl.diagonal, real)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hfactor : targetMatrix = lower * diagonal pivots * lowerᵀ := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [targetMatrix, lower, pivots, Matrix.diagonal_apply,
+      Matrix.transpose_apply, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ]
+  have hinverse : leftInverse * lowerᵀ = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [leftInverse, lower, Matrix.transpose_apply,
+      Matrix.one_apply, Matrix.mul_apply, Fin.sum_univ_succ]
+  have hpivots (i : Fin ${n}) : 0 < pivots i := by
+    fin_cases i <;> norm_num [pivots]
+  have hpos := Encabulator.AffineQuadratic.positive_of_ldl _ lower leftInverse pivots hfactor hinverse hpivots
+  constructor
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [targetMatrix, Matrix.transpose_apply]
+  · intro x hx
+    simpa only [quad, star_trivial, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc]
+      using hpos.dotProduct_mulVec_pos hx
+
+end EncabulatorConsumer
+#print axioms Encabulator.AffineQuadratic.positive_of_ldl
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
+const stoppingModule = 'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra';
+
+function stoppingExpected(goal) {
+  const { nodes, limit, delay } = goal.problem;
+  // Children always follow their parent in the admitted wire format.
+  const definitions = nodes.map((node, i) => {
+    const children = node.kind === 'fork' ? ` node${node.left} node${node.right}` : '';
+    return `def node${i} : Observations := .${node.kind} ${real(node.cost)}${children}`;
+  }).reverse();
+  const cover = goal.type === 'stoppingCoverExists';
+  return `import ${stoppingModule}
+
+noncomputable section
+open ${stoppingModule}
+namespace EncabulatorExpected
+
+${definitions.join('\n')}
+def limit : ℝ := ${real(limit)}
+def delay : ℕ := ${delay}
+def Statement : Prop :=
+  node0.${cover ? 'canCover' : 'hasHighPath'} limit delay ∧ ${cover ? 'node0.value delay ≤ limit' : 'limit < node0.value delay'}
+
+end EncabulatorExpected
+`;
+}
+
+function stoppingSources(rule, problem, witness, goal) {
+  const cover = rule === 'stoppingCover';
+  const predicate = cover ? 'canCover' : 'hasHighPath';
+  const equivalence = cover ? 'value_le_iff_cover' : 'lt_value_iff_highPath';
+  const selected = new Set(cover ? witness.cover : witness.path);
+  const premises = [];
+  function visit(i, delay) {
+    const node = problem.nodes[i];
+    const compare = 'by norm_num [limit]';
+    let term;
+    if (node.kind === 'leaf') {
+      term = `by norm_num [node${i}, Observations.${predicate}, limit]`;
+    } else if (cover && selected.has(i)) {
+      term = `Or.inl (${compare})`;
+    } else if (cover) {
+      visit(node.left, Math.max(delay - 1, 0));
+      visit(node.right, Math.max(delay - 1, 0));
+      const both = `⟨h${node.left}, h${node.right}⟩`;
+      term = delay === 0 ? `Or.inr ${both}` : both;
+    } else {
+      const left = selected.has(node.left);
+      const child = left ? node.left : node.right;
+      visit(child, Math.max(delay - 1, 0));
+      const branch = `Or.${left ? 'inl' : 'inr'} h${child}`;
+      term = delay === 0 ? `⟨${compare}, ${branch}⟩` : branch;
+    }
+    premises.push(`  have h${i} : node${i}.${predicate} limit ${delay} := ${term}`);
+  }
+  visit(0, problem.delay);
+  return {
+    rule,
+    theorem: {
+      module: stoppingModule,
+      blob: '8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2',
+      declarations: [`${stoppingModule}.Observations.${equivalence}`],
+    },
+    expected: stoppingExpected(goal),
+    consumer: `import EncabulatorExpected
+import Mathlib.Tactic.NormNum
+
+open ${stoppingModule} EncabulatorExpected
+namespace EncabulatorConsumer
+
+theorem checked : EncabulatorExpected.Statement := by
+${premises.join('\n')}
+  exact ⟨h0, (Observations.${equivalence} node0 limit delay).2 h0⟩
+
+end EncabulatorConsumer
+#print axioms EncabulatorConsumer.checked
+`,
+  };
+}
+
+function sosSources(goal, squares) {
+  const polynomial = coefficients => coefficients.reduceRight((rest, coefficient) =>
+    rest === undefined ? real(coefficient) : `(${real(coefficient)} + x * ${rest})`, undefined);
+  return {
+    rule: 'sumOfSquares',
+    theorem: { ...FACTOR, declarations: [`${FACTOR.module}.normSq_pos`] },
+    expected: `import Mathlib.Data.Real.Basic
+
+noncomputable section
+namespace EncabulatorExpected
+
+def target (${goal.coefficients.length > 1 ? 'x' : '_x'} : ℝ) : ℝ := ${polynomial(goal.coefficients)}
+def Statement : Prop := ∀ x : ℝ, 0 ≤ target x
+
+end EncabulatorExpected
+`,
+    consumer: `import EncabulatorExpected
+import ${FACTOR.module}
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.Ring
+
+noncomputable section
+set_option maxHeartbeats 4000000
+open Matrix EncabulatorExpected
+open ${FACTOR.module}
+namespace EncabulatorConsumer
+
+private def components (${squares.some(square => square.length > 1) ? 'x' : '_x'} : ℝ) : Fin ${squares.length} → ℝ := ${vec(squares, polynomial)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  intro x
+  have identity : target x = normSq (components x) := by
+    norm_num [target, normSq, components, Fin.sum_univ_succ] <;> ring
+  rw [identity]
+  by_cases h : components x = 0
+  · simp [h, normSq]
+  · exact (normSq_pos h).le
+
+end EncabulatorConsumer
+#print axioms EncabulatorConsumer.checked
+`,
+  };
+}
+
 function sources(proof, goal, withGramChecker) {
   const byId = new Map(proof.steps.map(step => [step.id, step]));
   const root = byId.get(proof.conclusion);
@@ -614,6 +946,18 @@ function sources(proof, goal, withGramChecker) {
       consumer: linearInfeasibleConsumer(goal.problem.objective.length, root.witness.dual),
     };
   }
+  if (root.rule === 'linearProgramCertificate' && ['optimal', 'unbounded'].includes(root.witness.kind)) {
+    return linearBoundSources(root.rule, goal, root.witness);
+  }
+  if (root.rule === 'singularSchurWitness') {
+    return {
+      rule: root.rule,
+      theorem: MATRIX_MULTIPLICATION,
+      bridge: SCHUR_BRIDGE,
+      expected: gramExpected(goal),
+      consumer: schurConsumer(root.witness),
+    };
+  }
   if (root.rule === 'linearInconsistency') {
     return {
       rule: root.rule,
@@ -634,6 +978,20 @@ function sources(proof, goal, withGramChecker) {
       consumer: affineConsumer(goal.problem, basis.witness, positive.witness),
     };
   }
+  if (root.rule === 'stoppingCover' || root.rule === 'strictHighPath') {
+    const problem = byId.get(root.premises[0]).witness;
+    return stoppingSources(root.rule, problem, root.witness, goal);
+  }
+  if (root.rule === 'positiveByLdl') {
+    return {
+      rule: root.rule,
+      theorem: { ...FACTOR, declarations: [`${FACTOR.module}.quad`] },
+      bridge: { module: 'EncabulatorAffineQuadratic', theorem: 'Encabulator.AffineQuadratic.positive_of_ldl' },
+      expected: factorExpected(goal),
+      consumer: ldlConsumer(goal.matrix.length, root.witness),
+    };
+  }
+  if (root.rule === 'sumOfSquares') return sosSources(goal, root.witness.squares);
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
 }
 

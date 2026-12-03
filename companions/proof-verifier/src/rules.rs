@@ -163,14 +163,20 @@ enum Fact<'a> {
     Statement(Value),
 }
 
-struct Node<'a> {
+struct Step<'a> {
+    id: &'a str,
     rule: &'a str,
     parents: Vec<usize>,
-    fact: Fact<'a>,
 }
 
-fn fact<'a, 'b>(nodes: &'b [Node<'a>], index: usize) -> &'b Fact<'a> {
-    &nodes[index].fact
+struct Graph<'a> {
+    steps: Vec<Step<'a>>,
+    root: usize,
+    declared: &'a Value,
+}
+
+fn fact<'a, 'b>(nodes: &'b [Fact<'a>], index: usize) -> &'b Fact<'a> {
+    &nodes[index]
 }
 
 fn null(value: &Value) -> Result<()> {
@@ -195,7 +201,15 @@ pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
             let [_, matrix, witness, energy] =
                 fields(value, ["type", "matrix", "witness", "quadraticValue"])?;
             let size = a.symmetric(matrix)?.len();
-            a.vector(witness, size)?;
+            let witness = array(witness)?;
+            require(
+                witness.len() == size,
+                Status::InvalidInput,
+                "negative witness dimension mismatch",
+            )?;
+            for component in witness {
+                a.parse_result(component)?;
+            }
             a.parse_result(energy)?;
         }
         "positiveDefinite" => {
@@ -240,7 +254,12 @@ pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn replay(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Result<Value> {
+fn parse_graph<'a>(
+    value: &'a Value,
+    policy: &Policy,
+    a: &mut Arithmetic,
+    mut visit: impl FnMut(&str, &[usize], &'a Value, &mut Arithmetic) -> Result<()>,
+) -> Result<Graph<'a>> {
     let [format, conclusion, steps, declared] =
         fields(value, ["format", "conclusion", "steps", "statement"])?;
     require(
@@ -257,7 +276,7 @@ pub(crate) fn replay(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Resu
     )?;
 
     let mut ids = BTreeMap::<&str, usize>::new();
-    let mut nodes: Vec<Node<'_>> = Vec::with_capacity(steps.len());
+    let mut nodes: Vec<Step<'_>> = Vec::with_capacity(steps.len());
     for step in steps {
         a.tick()?;
         let [id, name, parents, witness] = fields(step, ["id", "rule", "premises", "witness"])?;
@@ -298,24 +317,18 @@ pub(crate) fn replay(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Resu
             )?;
             positions.push(position);
         }
-        let output = evaluate(name, &positions, witness, &nodes, a)?;
+        visit(name, &positions, witness, a)?;
         ids.insert(id, nodes.len());
-        nodes.push(Node {
+        nodes.push(Step {
+            id,
             rule: name,
             parents: positions,
-            fact: output,
         });
     }
 
     let root = *ids.get(string(conclusion)?).ok_or_else(|| {
         VerificationError::new(Status::InvalidInput, "conclusion does not name a step")
     })?;
-    let Fact::Statement(statement) = fact(&nodes, root) else {
-        return Err(VerificationError::new(
-            Status::Rejected,
-            "conclusion is not a checked proposition",
-        ));
-    };
     let mut visited = BTreeSet::new();
     let mut pending = vec![root];
     while let Some(index) = pending.pop() {
@@ -328,8 +341,46 @@ pub(crate) fn replay(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Resu
         Status::Rejected,
         "proof contains steps outside the conclusion",
     )?;
+    Ok(Graph {
+        steps: nodes,
+        root,
+        declared,
+    })
+}
+
+pub(crate) fn inspect(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Result<Value> {
+    let graph = parse_graph(value, policy, a, |_, _, _, _| Ok(()))?;
+    check_goal(graph.declared, a)?;
+    let steps: Vec<_> = graph
+        .steps
+        .iter()
+        .map(|step| {
+            let premises: Vec<_> = step.parents.iter().map(|&i| graph.steps[i].id).collect();
+            json!({"id": step.id, "rule": step.rule, "premises": premises})
+        })
+        .collect();
+    Ok(json!({
+        "conclusion": graph.steps[graph.root].id,
+        "declaredStatement": graph.declared,
+        "steps": steps,
+    }))
+}
+
+pub(crate) fn replay(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Result<Value> {
+    let mut facts = Vec::new();
+    let graph = parse_graph(value, policy, a, |rule, parents, witness, work| {
+        let output = evaluate(rule, parents, witness, &facts, work)?;
+        facts.push(output);
+        Ok(())
+    })?;
+    let Fact::Statement(statement) = &facts[graph.root] else {
+        return Err(VerificationError::new(
+            Status::Rejected,
+            "conclusion is not a checked proposition",
+        ));
+    };
     require(
-        statement == declared,
+        statement == graph.declared,
         Status::Rejected,
         "declared statement differs from the checked result",
     )?;
@@ -340,7 +391,7 @@ fn evaluate<'a>(
     name: &str,
     p: &[usize],
     w: &'a Value,
-    nodes: &[Node<'a>],
+    nodes: &[Fact<'a>],
     a: &mut Arithmetic,
 ) -> Result<Fact<'a>> {
     let inputs: Vec<_> = p.iter().map(|&index| fact(nodes, index)).collect();

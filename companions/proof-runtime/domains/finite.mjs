@@ -234,7 +234,7 @@ export function verifyAffineContraction(matrix, offset, fixedPoint, rate) {
 function shape(value) {
   requireThat(Array.isArray(value) && value.length <= 6, 'invalid tensor rank');
   array(value, value.length, 'tensor shape');
-  requireThat(value.every(n => Number.isSafeInteger(n) && n >= 1 && n <= 24), 'invalid tensor shape');
+  requireThat(value.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 24), 'invalid tensor shape');
   return value;
 }
 

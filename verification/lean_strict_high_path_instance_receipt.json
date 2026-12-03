@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "strict-high-path",
+      "rule": "strictHighPath",
+      "source": {
+        "module": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra",
+        "blob": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2",
+        "declarations": [
+          "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "2d11c665a5d1923c58f4d69919d38ba31ee559659b69caad4a1551ee20be815b",
+      "goalSha256": "a8f1498d9e7441e16854da126b4bf417f6408588bb090832b215867f41c82d8b",
+      "expectedSourceSha256": "20d0670c49e9573e243ef1e8796dc1a711e564066d59c8a84abaf1e5fea25e6e",
+      "consumerSourceSha256": "9cfbed0c6d0e0782a914112197b413f501a294e79fc7c471fd52944f9152b54e",
+      "kernelOutputSha256": "136210ccb4be5c44fa2affddc8a4fb47e62d39ff8915903ea52f651148d9a51b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

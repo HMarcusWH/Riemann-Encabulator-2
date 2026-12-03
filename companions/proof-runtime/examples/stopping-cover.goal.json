@@ -1,0 +1,43 @@
+{
+  "type": "stoppingCoverExists",
+  "problem": {
+    "nodes": [
+      {
+        "kind": "fork",
+        "cost": "-1/2",
+        "left": 1,
+        "right": 2
+      },
+      {
+        "kind": "fork",
+        "cost": "3/2",
+        "left": 3,
+        "right": 4
+      },
+      {
+        "kind": "fork",
+        "cost": "10",
+        "left": 5,
+        "right": 6
+      },
+      {
+        "kind": "leaf",
+        "cost": "5"
+      },
+      {
+        "kind": "leaf",
+        "cost": "-3"
+      },
+      {
+        "kind": "leaf",
+        "cost": "2"
+      },
+      {
+        "kind": "leaf",
+        "cost": "-1/2"
+      }
+    ],
+    "delay": 1,
+    "limit": "2"
+  }
+}

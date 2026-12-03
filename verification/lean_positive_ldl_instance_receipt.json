@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "positive-ldl",
+      "rule": "positiveByLdl",
+      "source": {
+        "module": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness",
+        "blob": "85ff4116044517fa16079b2eb07c25f130f3fbc5",
+        "declarations": [
+          "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad"
+        ]
+      },
+      "bridge": {
+        "module": "EncabulatorAffineQuadratic",
+        "theorem": "Encabulator.AffineQuadratic.positive_of_ldl",
+        "path": "companions/proof-runtime/lean/EncabulatorAffineQuadratic.lean",
+        "sourceSha256": "bfe2f295921dfc75748812f10445a86c88522f7b8c4849d96ba5dc9326d82be3",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "b8deaae8de80583e66b071c8dc41532e20c7f17537245433f352777f8a31ed12",
+      "goalSha256": "4be75b6a1a79cfe7cda21cc11f45738643a5bb3233ef447a88d050136db4b652",
+      "expectedSourceSha256": "bbaf7aef36517f1266b1f30b18488050bcd3bcfede5fd5315927dd3d8d4d6e72",
+      "consumerSourceSha256": "01c64504d0a1aac193d5e71d02519c12c2b481e020d33bcb8fe70efc724e7574",
+      "kernelOutputSha256": "2c752b091e9ef11d7360ca3840772d9d10ded722411db6d50953fb698dd58a99",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

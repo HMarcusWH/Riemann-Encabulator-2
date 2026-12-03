@@ -241,8 +241,23 @@ export function certifyStrictHighPath(input, witness) {
 }
 
 function planLinearInconsistency(input) {
-  const { system, witness } = record(input, ['system', 'witness'], 'linear inconsistency input');
-  return certifyLinearInconsistency(system, witness);
+  const { system, witness } = constructorInput(input, 'system', 'linear inconsistency');
+  if (Object.hasOwn(input, 'witness')) return certifyLinearInconsistency(system, witness);
+  const { matrix, variables, rhs } = readProofLinearSystem(system);
+  const transpose = Array.from({ length: variables }, (_, j) => matrix.map(row => row[j]));
+  const { columns } = homogeneousSpace(transpose, matrix.length);
+  const left = columns.find(vector => !zero(dot(vector, rhs)));
+  noCertificate(left !== undefined, 'system has no left inconsistency witness');
+  return certifyLinearInconsistency(system, { left: writeVector(left) });
+}
+
+function constructorInput(input, field, label) {
+  const fields = input != null && Object.hasOwn(input, 'witness') ? [field, 'witness'] : [field];
+  return record(input, fields, label + ' input');
+}
+
+function homogeneousSpace(matrix, variables) {
+  return affineSpace({ A: matrix, b: matrix.map(() => ZERO), variables });
 }
 
 function planSumOfSquares(input) {
@@ -251,18 +266,48 @@ function planSumOfSquares(input) {
 }
 
 function planSingularSchur(input) {
-  const { matrix, witness } = record(input, ['matrix', 'witness'], 'singular Schur input');
-  return certifySingularSchur(matrix, witness);
+  const { matrix, witness } = constructorInput(input, 'matrix', 'singular Schur');
+  if (Object.hasOwn(input, 'witness')) return certifySingularSchur(matrix, witness);
+  const form = readSymmetricMatrix(matrix, 'Schur form');
+  const shell = form.at(-1);
+  const predecessor = form.slice(0, -1).map(row => row.slice(0, -1));
+  const { L, D } = factorLdl(predecessor, true);
+  const coupling = shell.slice(0, -1);
+  const kernel = homogeneousSpace(predecessor, predecessor.length).columns
+    .find(vector => !zero(dot(coupling, vector)));
+  noCertificate(kernel !== undefined, 'shell has no coupling to the predecessor kernel');
+  // For the direction (s*z, 1) the energy is 2*s*<coupling,z> + shell diagonal.
+  const scale = divide(negate(half(add(shell.at(-1), ONE))), dot(coupling, kernel));
+  return certifySingularSchur(matrix, {
+    predecessorLdl: { lower: writeMatrix(L), diagonal: writeVector(D) },
+    kernel: writeVector(kernel), scale: writeRational(scale),
+  });
 }
 
-function planStoppingCover(input) {
-  const { problem: tree, witness } = record(input, ['problem', 'witness'], 'stopping cover input');
-  return certifyStoppingCover(tree, witness);
-}
-
-function planStrictHighPath(input) {
-  const { problem: tree, witness } = record(input, ['problem', 'witness'], 'strict high path input');
-  return certifyStrictHighPath(tree, witness);
+function planStoppingTree(input, wantCover) {
+  const { problem, witness } = constructorInput(input, 'problem', 'stopping tree');
+  const certify = wantCover ? certifyStoppingCover : certifyStrictHighPath;
+  if (Object.hasOwn(input, 'witness')) return certify(problem, witness);
+  const { problem: tree, parent, eligible, high } = readStoppingTreeProblem(problem);
+  const cover = [];
+  const pending = [0];
+  while (pending.length) {
+    const index = pending.pop();
+    if (eligible[index] && !high[index]) {
+      cover.push(index);
+      continue;
+    }
+    const node = tree.nodes[index];
+    if (node.kind === 'leaf') {
+      noCertificate(!wantCover, 'tree has a strict high path');
+      const path = [];
+      for (let i = index; i !== -1; i = parent[i]) path.push(i);
+      return certify(tree, { path: path.reverse() });
+    }
+    pending.push(node.right, node.left);
+  }
+  noCertificate(wantCover, 'tree has a stopping cover');
+  return certify(tree, { cover });
 }
 
 const strategies = new Map([
@@ -274,8 +319,8 @@ const strategies = new Map([
   ['linear-inconsistency', planLinearInconsistency],
   ['sum-of-squares', planSumOfSquares],
   ['singular-schur', planSingularSchur],
-  ['stopping-cover', planStoppingCover],
-  ['strict-high-path', planStrictHighPath],
+  ['stopping-cover', input => planStoppingTree(input, true)],
+  ['strict-high-path', input => planStoppingTree(input, false)],
 ]);
 
 export const supportsPlanningFamily = kind => strategies.has(kind);

@@ -28,6 +28,13 @@ function placeColumns(matrix, indices, width) {
   return matrix.map(row => Array.from({ length: width }, (_, j) => row[position.get(j)] ?? ZERO));
 }
 
+// Exact candidate left inverse; the generated Lean consumer checks its product.
+export function ldlTransposeInverse(lower) {
+  const size = lower.length;
+  const L = readMatrix(lower, size, size, 'lower factor');
+  return writeMatrix(inverse(transpose(L, size)));
+}
+
 /** Construct candidate exact identities for Lean to check independently. */
 export function affineLeanWitness(problem, basis, ldl) {
   const n = problem.hessian.length;
@@ -35,7 +42,6 @@ export function affineLeanWitness(problem, basis, ldl) {
   const r = basis.columns.length;
   const A = readMatrix(problem.constraints, m, n, 'constraint matrix');
   const Z = transpose(readMatrix(basis.columns, r, n, 'kernel columns'), n);
-  const L = readMatrix(ldl.lower, r, r, 'restricted lower factor');
   const C = placeColumns(inverse(basis.basisRows.map(row => Z[row])), basis.basisRows, n);
 
   // On the kernel, ZC is the identity. Represent the remaining map through
@@ -46,5 +52,5 @@ export function affineLeanWitness(problem, basis, ldl) {
     subtract(identityEntry(i, j), dot(row, C.map(coordinates => coordinates[j])))));
   const minorColumns = transpose(inverseMinor, selected.length);
   const R = placeColumns(residual.map(row => minorColumns.map(column => dot(row, column))), basis.constraintRows, m);
-  return { coordinates: writeMatrix(C), residual: writeMatrix(R), lowerInverse: writeMatrix(inverse(transpose(L, r))) };
+  return { coordinates: writeMatrix(C), residual: writeMatrix(R), lowerInverse: ldlTransposeInverse(ldl.lower) };
 }

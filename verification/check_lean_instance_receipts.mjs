@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +10,14 @@ import { generateLeanSignedGramCheckerConsumer } from '../companions/proof-runti
 const receipt = JSON.parse(readFileSync(new URL('./lean_instance_receipts.json', import.meta.url), 'utf8'));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const ids = ['signed-gram', 'shifted-factor'];
+const directInstanceIds = ['stopping-cover', 'strict-high-path', 'sum-of-squares'];
 const bridgeReceipts = [
+  ['lean_positive_ldl_instance_receipt.json', 'positive-ldl'],
   ['lean_spectral_instance_receipt.json', 'spectral-core-shift'],
   ['lean_lp_infeasible_instance_receipt.json', 'linear-program-infeasible'],
+  ['lean_lp_optimal_instance_receipt.json', 'linear-program-optimal'],
+  ['lean_lp_unbounded_instance_receipt.json', 'linear-program-unbounded'],
+  ['lean_singular_schur_instance_receipt.json', 'singular-schur'],
   ['lean_linear_inconsistency_instance_receipt.json', 'linear-inconsistency'],
   ['lean_affine_quadratic_instance_receipt.json', 'affine-quadratic'],
 ];
@@ -104,26 +109,72 @@ function checkInstance(row, fixtures) {
   }
 }
 
-function checkBridgeReceipt(filename, id, fixtures) {
+function checkSingleReceipt(filename, id, fixtures, requireBridge) {
   const document = JSON.parse(readFileSync(new URL(`./${filename}`, import.meta.url), 'utf8'));
   for (const key of ['schemaVersion', 'evidenceKind', 'trust', 'compilerVersion',
     'leanCompilerCommit', 'mathlibExpectedCommit', 'zetaCommit']) {
     assert.equal(document[key], receipt[key], `${id}: stale ${key}`);
   }
   assert.deepEqual(document.instances.map(instance => instance.id), [id]);
-  assert.ok(document.instances[0].bridge, `${id}: expected a checked Lean bridge`);
+  assert.equal(Boolean(document.instances[0].bridge), requireBridge, `${id}: unexpected bridge disposition`);
   checkInstance(document.instances[0], fixtures);
 }
 
 const scratch = mkdtempSync(join(tmpdir(), 'encab-lean-instances-'));
 try {
+  const args = process.argv.slice(2);
+  assert.ok(!args.length || (args.length === 2 && args[0] === '--bundle'), 'expected [--bundle NEW_DIRECTORY]');
   const fixtures = join(scratch, 'instances');
   const script = fileURLToPath(new URL('./lean_adapter_fixtures.mjs', import.meta.url));
   execFileSync(process.execPath, [script, fixtures], { stdio: 'inherit' });
   for (const row of receipt.instances) checkInstance(row, fixtures);
-  for (const [filename, id] of bridgeReceipts) checkBridgeReceipt(filename, id, fixtures);
+  for (const [filename, id] of bridgeReceipts) checkSingleReceipt(filename, id, fixtures, true);
+  for (const id of directInstanceIds) {
+    checkSingleReceipt(`lean_${id.replaceAll('-', '_')}_instance_receipt.json`, id, fixtures, false);
+  }
   checkRefinement(fixtures);
+  const expectedIds = [...ids, ...directInstanceIds, ...bridgeReceipts.map(([, id]) => id), 'signed-gram-checker'];
+  assert.deepEqual(readdirSync(fixtures).sort(), expectedIds.sort(), 'fixture and receipt membership differ');
+  if (args.length) {
+    const here = fileURLToPath(new URL('.', import.meta.url));
+    const reports = join(scratch, 'lean_instance_reports');
+    mkdirSync(reports);
+    for (const id of expectedIds) {
+      const directory = join(fixtures, id);
+      const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json')));
+      if (manifest.bridge || manifest.refinement) {
+        const module = (manifest.bridge ?? manifest.refinement).module + '.lean';
+        const source = manifest.bridge ? join(here, '../companions/proof-runtime/lean') : join(here, 'lean');
+        copyFileSync(join(source, module), join(directory, module));
+      }
+      const names = id === 'signed-gram-checker' ? [id + '-soundness', id + '-kernel'] : [id];
+      for (const name of names) {
+        const file = name + '-receipt.txt';
+        copyFileSync(join(here, 'lean_instance_reports', file), join(reports, file));
+      }
+    }
+    const files = ['lean_instance_receipts.json', ...bridgeReceipts.map(([file]) => file),
+      ...directInstanceIds.map(id => `lean_${id.replaceAll('-', '_')}_instance_receipt.json`)];
+    const instances = [];
+    for (const file of files) {
+      copyFileSync(join(here, file), join(scratch, file));
+      const { instances: rows } = JSON.parse(readFileSync(join(scratch, file)));
+      for (const row of rows) {
+        const goal = JSON.parse(readFileSync(join(fixtures, row.id, 'goal.json')));
+        instances.push({ id: row.id, rule: row.rule, proposition: goal.type, receipt: file,
+          proofSha256: row.proofSha256, goalSha256: row.goalSha256,
+          kernelReport: `lean_instance_reports/${row.id}-receipt.txt` });
+      }
+    }
+    const refinement = 'lean_checker_refinement_receipt.json';
+    copyFileSync(join(here, refinement), join(scratch, refinement));
+    const index = { format: 'encabulator.lean-evidence-index.v1', compilerCommit: receipt.leanCompilerCommit,
+      instances, checkerRefinement: { id: 'signed-gram-checker', receipt: refinement } };
+    writeFileSync(join(scratch, 'index.json'), JSON.stringify(index, null, 2) + '\n');
+    mkdirSync(args[1]);
+    cpSync(scratch, args[1], { recursive: true, errorOnExist: true, force: false });
+  }
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log(`Checked ${ids.length + bridgeReceipts.length} Lean instance receipts and the executable signed Gram checker receipt.`);
+console.log(`Checked ${ids.length + bridgeReceipts.length + directInstanceIds.length} Lean instance receipts and the executable signed Gram checker receipt.`);

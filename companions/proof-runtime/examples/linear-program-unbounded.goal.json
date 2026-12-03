@@ -1,0 +1,1 @@
+{"type":"linearProgramUnbounded","problem":{"objective":["1","-1"],"constraints":[["1","-1/2"]],"rhs":["2"]}}

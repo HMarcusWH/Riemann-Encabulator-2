@@ -1,6 +1,19 @@
 # Riemann Encabulator 2.0 release status
 
-The finite core preview is version `2.0.0-alpha.1`. The first hosted
+The finite core is an unpublished `2.0.0-alpha.1` candidate. The selected
+scope has 202 contracts and 3,278 public API entries. The external Rust
+consumer probes 524 function and method signatures and 1,366 trait entries.
+The [P24 rehearsal](../.github/workflows/production-rehearsal.yml) exercises
+the proposed package and checks archive agreement across all three hosts.
+The [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1)
+specifies the protected verifier revision, independently authenticated scope
+approval and post-run review required for stable release. The
+[successor build status](EXPANSION_BUILD_STATUS.md) describes the optional
+proof, mathematics and consumer packages.
+
+## Historical finite-core checkpoints
+
+The first hosted
 preview commit is `4b7ee779ef69e93f182330b00c7c5839cfacf8a2`, tree
 `63a250aee060c6bc02e8689c32d7e04d40292da0`. The tables track implementation and admission for the finite scope of build specification v1.8. The historical 1.x baseline
 and its receipts have their own [qualification epoch](../verification/epochs/README.md).

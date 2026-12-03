@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "linear-program-optimal",
+      "rule": "linearProgramCertificate",
+      "source": {
+        "repo": "leanprover-community/mathlib4",
+        "module": "Mathlib.Data.Matrix.Mul",
+        "blob": "35e734e219e8e417d3d3569323aacfe9b2cd160f",
+        "declarations": [
+          "Matrix.dotProduct_mulVec"
+        ]
+      },
+      "bridge": {
+        "module": "EncabulatorLinearProgramBounds",
+        "theorem": "Encabulator.LinearProgramBounds.dual_bound",
+        "path": "companions/proof-runtime/lean/EncabulatorLinearProgramBounds.lean",
+        "sourceSha256": "77695ca562538157df65b0b733d005f5e137cd9ef42f39f59bc0ecb59d387a10",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "8d50d96463b46373fc6bcb20e09f4e9b6fc36ac9189fb51b13a1290e9a961569",
+      "goalSha256": "e1822a3c00d961de2d9a111f7b0234c8c07e92dad811fdb3e5b1b6609647aeea",
+      "expectedSourceSha256": "9d7f69262392391e1635bdeff7f0c3596da0a1587d7b575c6d162c6cc24b0dac",
+      "consumerSourceSha256": "e24c4a45074a0590a4f8761820f68b4f53e5af0132d46c181b00aecb7192be34",
+      "kernelOutputSha256": "9b44decff568f31183c6cb51424a00a8bb25770ac9b5c331049cc70f9bddca0d",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

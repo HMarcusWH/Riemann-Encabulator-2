@@ -1,0 +1,4 @@
+'Encabulator.SingularSchur.resonant_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorConsumer.predecessor_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorConsumer.coupling_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorConsumer.checked' depends on axioms: [propext, Classical.choice, Quot.sound]

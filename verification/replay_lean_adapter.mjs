@@ -21,6 +21,22 @@ const modes = new Map([
     directory: 'mathlib',
     usePreparedLibrary: true,
   }],
+  ...['optimal', 'unbounded'].map(kind => [`--lp-${kind}`, {
+    id: `linear-program-${kind}`,
+    module: 'Mathlib.Data.Matrix.Mul',
+    blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
+    receipt: `lean_lp_${kind}_instance_receipt.json`,
+    directory: 'mathlib',
+    usePreparedLibrary: true,
+  }]),
+  ['--singular-schur', {
+    id: 'singular-schur',
+    module: 'Mathlib.Data.Matrix.Mul',
+    blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
+    receipt: 'lean_singular_schur_instance_receipt.json',
+    directory: 'mathlib',
+    usePreparedLibrary: true,
+  }],
   ['--linear-inconsistency', {
     id: 'linear-inconsistency',
     module: 'Mathlib.Data.Matrix.Mul',
@@ -37,12 +53,26 @@ const modes = new Map([
     directory: 'mathlib',
     usePreparedLibrary: true,
   }],
+  ...['stopping-cover', 'strict-high-path'].map(id => [`--${id}`, {
+    id,
+    module: 'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra',
+    blob: '8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2',
+    receipt: `lean_${id.replaceAll('-', '_')}_instance_receipt.json`,
+    directory: 'zeta',
+  }]),
+  ...['positive-ldl', 'sum-of-squares'].map(id => [`--${id}`, {
+    id,
+    module: 'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness',
+    blob: '85ff4116044517fa16079b2eb07c25f130f3fbc5',
+    receipt: `lean_${id.replaceAll('-', '_')}_instance_receipt.json`,
+    directory: 'zeta',
+  }]),
 ]);
 const selected = modes.get(args[0]);
 if (selected) args.shift();
 const [sourceArg, outputArg, lean = 'lean'] = args;
 if (!sourceArg || !outputArg || args.length > 3) {
-  throw new Error('expected: replay_lean_adapter.mjs [--spectral|--lp-infeasible|--linear-inconsistency|--affine-quadratic] <pinned-source-dir> <new-output-dir> [lean-executable]');
+  throw new Error(`expected: replay_lean_adapter.mjs [${[...modes.keys()].join('|')}] <pinned-source-dir> <new-output-dir> [lean-executable]`);
 }
 if (!process.env.LEAN_PATH) throw new Error('prepare the pinned Mathlib package environment and set LEAN_PATH');
 const src = resolve(sourceArg);
@@ -131,10 +161,10 @@ const instances = ids.map(id => {
   const manifest = JSON.parse(readFileSync(join(cwd, 'manifest.json'), 'utf8'));
   const opts = { cwd, env: leanEnv(cwd, ...imports) };
   let bridge;
-  if (selected) {
-    if (manifest.source.module !== selected.module || manifest.source.blob !== selected.blob) {
-      throw new Error('fixture and source pins disagree');
-    }
+  if (selected && (manifest.source.module !== selected.module || manifest.source.blob !== selected.blob)) {
+    throw new Error('fixture and source pins disagree');
+  }
+  if (selected && manifest.bridge) {
     const bridgePath = `companions/proof-runtime/lean/${manifest.bridge.module}.lean`;
     const bytes = readFileSync(new URL(`../${bridgePath}`, import.meta.url));
     writeFileSync(join(cwd, `${manifest.bridge.module}.lean`), bytes, { flag: 'wx' });

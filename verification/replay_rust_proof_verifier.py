@@ -26,11 +26,27 @@ def cargo(manifest, target, verb, *options):
 def replay(target, profile, source):
     executable = "encabulator-proof-verifier" + (".exe" if os.name == "nt" else "")
     binary = target / profile / executable
-    subprocess.run(["node", str(CLI), str(binary)], cwd=ROOT, check=True)
+    env = os.environ.copy()
+    if "ENCABULATOR_VERIFIER_EVIDENCE" in env:
+        env["ENCABULATOR_VERIFIER_EVIDENCE"] = str(
+            Path(env["ENCABULATOR_VERIFIER_EVIDENCE"]) / target.name
+        )
+    subprocess.run(["node", str(CLI), str(binary)], cwd=ROOT, env=env, check=True)
     subprocess.run(
         [sys.executable, "-B", str(PYTHON_SDK), str(binary), str(source)],
         cwd=ROOT, check=True,
     )
+    if sys.platform == "linux" and profile == "release":
+        comparison = ROOT / "verification/compare_proof_construction.mjs"
+        result = subprocess.run(["node", str(comparison), str(binary)], cwd=ROOT,
+                                capture_output=True, check=False)
+        if result.returncode:
+            sys.stderr.buffer.write(result.stderr)
+            raise RuntimeError("portable proof construction comparison failed")
+        if "ENCABULATOR_VERIFIER_EVIDENCE" in env:
+            report = Path(env["ENCABULATOR_VERIFIER_EVIDENCE"]) / "construction-comparison.json"
+            report.write_bytes(result.stdout)
+        print("Completed the direct, manual, planner and provider comparison.")
 
 
 def main():

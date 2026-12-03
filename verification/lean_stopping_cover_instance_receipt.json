@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "stopping-cover",
+      "rule": "stoppingCover",
+      "source": {
+        "module": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra",
+        "blob": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2",
+        "declarations": [
+          "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "fa9c1c70e6e1a2903332cb75191be0976da1771eb83667e990589b917fa579f7",
+      "goalSha256": "1738f6ababe7d4fc84d1e78beb84dfb31c15f459fa2cc82d3898b2b254501a2f",
+      "expectedSourceSha256": "8bd5a660e77d399901be417d47d96adbf3398ad7dc74534f9d3999a1ba8eb043",
+      "consumerSourceSha256": "262edc68f79044ce6abea01e4607a2a923e2358b1f4b11ce25e731e71e62bc2f",
+      "kernelOutputSha256": "136210ccb4be5c44fa2affddc8a4fb47e62d39ff8915903ea52f651148d9a51b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

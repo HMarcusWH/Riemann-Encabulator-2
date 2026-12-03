@@ -49,9 +49,13 @@ test('reject a false Schur predecessor, kernel vector, coupling, and nonnegative
     assert.throws(() => certifySingularSchur(matrix, { ...schur, scale }), /strictly negative energy/);
   }
   const wide = '1' + '0'.repeat(255);
-  assert.throws(() => certifySingularSchur([['0', '1'], ['1', '0']], {
+  const shell = [['0', '1'], ['1', '0']];
+  const coordinate = -(BigInt(wide) ** 2n);
+  const proof = certifySingularSchur(shell, {
     predecessorLdl: { lower: [['1']], diagonal: ['0'] }, kernel: [wide], scale: `-${wide}`,
-  }), { code: 'RESOURCE_LIMIT' });
+  });
+  assert.equal(admit(proof, { type: 'notPositiveSemidefinite', matrix: shell,
+    witness: [String(coordinate), '1'], quadraticValue: String(2n * coordinate) }).status, 'established');
 });
 
 test('stopping proofs bind the original tree, delay, limit and the distinct disposition', () => {
@@ -118,6 +122,23 @@ test('independent finite controls enumerate every candidate subset and path acro
         return expected;
       });
       assert.notEqual(covers.includes(true), highPaths.includes(true));
+      for (const [family, type, exists] of [
+        ['stopping-cover', 'stoppingCoverExists', covers.includes(true)],
+        ['strict-high-path', 'strictHighPathExists', highPaths.includes(true)],
+      ]) {
+        const build = () => planProof(family, { problem });
+        if (exists) assert.equal(admit(build(), { type, problem }).status, 'established');
+        else assert.throws(build, { code: 'NO_CERTIFICATE' });
+      }
     }
   }
+});
+
+test('Schur construction discovers a coupled null direction and rejects nonresonant cases', () => {
+  const proof = planProof('singular-schur', { matrix });
+  assert.equal(admit(proof, negative).status, 'established');
+  for (const matrix of [[['-1', '1'], ['1', '0']], [['0', '0'], ['0', '1']], [['1']]]) {
+    assert.throws(() => planProof('singular-schur', { matrix }), { code: 'NO_CERTIFICATE' });
+  }
+  assert.throws(() => planProof('singular-schur', { matrix, witness: null }));
 });

@@ -53,9 +53,39 @@ consumer against an independently supplied, exact finite target.
 | --- | --- | --- |
 | Signed Gram | The exact block has a witness with strictly negative quadratic energy. | [Signed Gram replay](../verification/lean_instance_reports/signed-gram-receipt.txt) |
 | Shifted factor | The exact matrix is positive definite under the verified residual bound. | [Shifted-factor replay](../verification/lean_instance_reports/shifted-factor-receipt.txt) |
+| Positive LDL | The same exact matrix is positive definite by its submitted LDL factorization, strictly positive pivots and a checked inverse identity. | [LDL replay](../verification/lean_instance_reports/positive-ldl-receipt.txt) |
 | Spectral core shift | The Hermitian matrix satisfies the stated lower bound using the supplied projection, leakage bound and shifted core LDL certificate. | [Spectral core replay](../verification/lean_instance_reports/spectral-core-shift-receipt.txt) |
 | Linear infeasibility | The exact equality-form constraints have no solution with nonnegative variables, by the submitted Farkas multiplier. | [Farkas replay](../verification/lean_instance_reports/linear-program-infeasible-receipt.txt) |
+| Singular Schur | The original matrix has the stated negative energy in the supplied direction. The consumer also checks its PSD predecessor and nonzero kernel coupling. | [Singular Schur replay](../verification/lean_instance_reports/singular-schur-receipt.txt) |
+| Linear program optimum | The feasible point attains the target value and every feasible point costs at least that value. | [Optimality replay](../verification/lean_instance_reports/linear-program-optimal-receipt.txt) |
+| Linear program unbounded below | For every proposed lower bound the feasible set contains a point with strictly smaller cost. | [Unboundedness replay](../verification/lean_instance_reports/linear-program-unbounded-receipt.txt) |
 | Affine quadratic optimum | The exact feasible point has the stated objective value and every distinct feasible point has strictly greater value. | [Affine quadratic replay](../verification/lean_instance_reports/affine-quadratic-receipt.txt) |
+| Stopping cover | A complete eligible cover exists for the exact tree, delay and threshold, and the stopping value is at most the threshold. | [Cover replay](../verification/lean_instance_reports/stopping-cover-receipt.txt) |
+| Strict high path | A qualifying path exists for the exact tree, delay and threshold, and its stopping value exceeds the threshold. | [High-path replay](../verification/lean_instance_reports/strict-high-path-receipt.txt) |
+| Polynomial SOS | The submitted rational polynomial is nonnegative at every real input by a checked polynomial identity and sum of squares. | [SOS replay](../verification/lean_instance_reports/sum-of-squares-receipt.txt) |
+
+The [stopping-tree guide](adr/proof-v1-lean-stopping-tree.md) describes the two
+witness replays and their pinned upstream equivalences.
+
+The LDL and shifted-factor consumers use identical generated target source for
+the same matrix. The LDL proof applies the existing generic
+`Encabulator.AffineQuadratic.positive_of_ldl` bridge after checking the exact
+factorization, the left-inverse identity for the transposed factor, every pivot
+and the matrix symmetry. The upstream `quad` declaration names the target
+quadratic form. Use the pinned Zeta and Mathlib environment from the
+[adapter guide](adr/proof-v1-lean-adapter.md) to reproduce the
+[LDL receipt](../verification/lean_positive_ldl_instance_receipt.json).
+
+```sh
+node verification/replay_lean_adapter.mjs --positive-ldl /path/to/pinned-zeta /path/to/new-output
+```
+
+For the [univariate sum-of-squares instance](../verification/lean_sum_of_squares_instance_receipt.json),
+the target depends only on the supplied rational coefficients. Lean proves an
+identity in a free real variable equating that polynomial to the squared norm
+of the submitted factor evaluations. The zero vector contributes zero and the
+upstream `normSq_pos` theorem handles every nonzero vector. Reproduce the
+instance with the same pinned environment and the `--sum-of-squares` option.
 
 The [original instance receipts](../verification/lean_instance_receipts.json),
 [spectral receipt](../verification/lean_spectral_instance_receipt.json) and
@@ -65,6 +95,10 @@ identities. CI regenerates the proof data and Lean source and checks the hashes
 and axiom lists against the archived outputs. Reproduce the kernel checks with
 the pinned environment in the adapter, [spectral](adr/proof-v1-lean-spectral-core.md)
 and [Farkas](adr/proof-v1-lean-lp-infeasibility.md) guides.
+
+The [singular Schur replay guide](adr/proof-v1-lean-singular-schur.md) gives the finite-coordinate identity and its independent target and witness checks.
+
+The [linear program bounds replay guide](adr/proof-v1-lean-lp-bounds.md) describes the two remaining LP verdicts and their primal-dual and ray certificates.
 
 The [original-coordinate inconsistency receipt](../verification/lean_linear_inconsistency_instance_receipt.json)
 records a separate local replay of a left obstruction for a system with unrestricted real variables.
@@ -84,3 +118,5 @@ The parser, planner and JavaScript and Rust implementations have their own refin
 ```sh
 node verification/check_lean_instance_receipts.mjs
 ```
+
+To export the verified records, run `node verification/check_lean_instance_receipts.mjs --bundle NEW_DIRECTORY`. The resulting `index.json` maps each reference instance to its rule, proposition, proof and goal digests, receipt and kernel report. The bundle includes the generated source and bridge for each instance and a separate entry for the signed Gram checker refinement.
