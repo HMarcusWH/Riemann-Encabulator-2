@@ -39,8 +39,7 @@ fn interval_power_enclosures_respect_parity_and_interior_zero() {
         let map = PolynomialMap::new(1, &components).unwrap();
 
         let mut output = [Interval::point(Rational128::ZERO)];
-        enclose_polynomial_map(map, &[integer_interval(left, right)], &mut output, WORK)
-            .unwrap();
+        enclose_polynomial_map(map, &[integer_interval(left, right)], &mut output, WORK).unwrap();
         assert_eq!(
             output,
             [integer_interval(expected_left, expected_right)],
@@ -129,10 +128,7 @@ fn two_dimensional_contraction_uses_full_jacobian_row_sums() {
     enclose_polynomial_map(certified.map(), certified.domain(), &mut image, WORK).unwrap();
     assert_eq!(
         image,
-        [
-            interval(q(-3, 4), q(3, 4)),
-            interval(q(-3, 8), q(3, 8)),
-        ]
+        [interval(q(-3, 4), q(3, 4)), interval(q(-3, 8), q(3, 8)),]
     );
 }
 

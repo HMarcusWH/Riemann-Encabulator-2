@@ -6,8 +6,9 @@ on:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
       - 'companions/python-sdk/**'
-      - 'verification/check_python_proof_sdk.py'
       - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/check_proof_v1.py'
+      - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_rust_proof_verifier.py'
       - '.github/workflows/proof-verifier.yml'
   push:
@@ -16,8 +17,9 @@ on:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
       - 'companions/python-sdk/**'
-      - 'verification/check_python_proof_sdk.py'
       - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/check_proof_v1.py'
+      - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_rust_proof_verifier.py'
       - '.github/workflows/proof-verifier.yml'
 permissions:

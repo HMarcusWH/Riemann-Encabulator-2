@@ -1,4 +1,6 @@
-use crate::arithmetic::{indices, integer, write_matrix, write_vector, Arithmetic, Matrix, Scalar, Vector};
+use crate::arithmetic::{
+    indices, integer, write_matrix, write_vector, Arithmetic, Matrix, Scalar, Vector,
+};
 use crate::wire::{array, fields, index, string};
 use crate::{require, Result, Status, VerificationError};
 use num_traits::{Signed, Zero};
@@ -91,14 +93,24 @@ pub(crate) fn singular_schur(
     arithmetic: &mut Arithmetic,
 ) -> Result<Value> {
     let [predecessor_ldl, kernel, scale] = fields(witness, ["predecessorLdl", "kernel", "scale"])?;
-    require(matrix.len() >= 2, Status::InvalidInput, "the Schur shell needs a nonempty predecessor")?;
+    require(
+        matrix.len() >= 2,
+        Status::InvalidInput,
+        "the Schur shell needs a nonempty predecessor",
+    )?;
     let last = matrix.len() - 1;
-    let predecessor: Matrix = matrix[..last].iter().map(|row| row[..last].to_vec()).collect();
+    let predecessor: Matrix = matrix[..last]
+        .iter()
+        .map(|row| row[..last].to_vec())
+        .collect();
     arithmetic.ldl(&predecessor, predecessor_ldl, true)?;
     let kernel = arithmetic.vector(kernel, last)?;
     let scale = arithmetic.parse_scalar(scale)?;
     require(
-        arithmetic.apply(&predecessor, &kernel)?.iter().all(Zero::is_zero),
+        arithmetic
+            .apply(&predecessor, &kernel)?
+            .iter()
+            .all(Zero::is_zero),
         Status::Rejected,
         "direction is outside the predecessor kernel",
     )?;
@@ -107,13 +119,22 @@ pub(crate) fn singular_schur(
         Status::Rejected,
         "shell has zero coupling to the claimed kernel direction",
     )?;
-    let mut full: Vector = kernel.iter().map(|entry| arithmetic.mul(&scale, entry)).collect::<Result<_>>()?;
+    let mut full: Vector = kernel
+        .iter()
+        .map(|entry| arithmetic.mul(&scale, entry))
+        .collect::<Result<_>>()?;
     full.push(integer(1));
     let product = arithmetic.apply(matrix, &full)?;
     let energy = arithmetic.dot(&full, &product)?;
-    require(energy.is_negative(), Status::Rejected, "Schur witness has no strict negative energy")?;
-    Ok(json!({"type": "notPositiveSemidefinite", "matrix": write_matrix(matrix),
-        "witness": write_vector(&full), "quadraticValue": energy.to_string()}))
+    require(
+        energy.is_negative(),
+        Status::Rejected,
+        "Schur witness has no strict negative energy",
+    )?;
+    Ok(
+        json!({"type": "notPositiveSemidefinite", "matrix": write_matrix(matrix),
+        "witness": write_vector(&full), "quadraticValue": energy.to_string()}),
+    )
 }
 
 struct TreeNode {
@@ -135,14 +156,19 @@ impl<'a> Tree<'a> {
         let [nodes, delay, limit] = fields(original, ["nodes", "delay", "limit"])?;
         let length = arithmetic.dimension(nodes, 1)?;
         let delay = index(delay)?;
-        require(delay <= u32::MAX as usize, Status::InvalidInput, "tree delay exceeds the portable integer range")?;
+        require(
+            delay <= u32::MAX as usize,
+            Status::InvalidInput,
+            "tree delay exceeds the portable integer range",
+        )?;
         let limit = arithmetic.parse_scalar(limit)?;
         let mut positions = vec![None; length];
         let mut checked = Vec::with_capacity(length);
         positions[0] = Some((0, 0));
         for (i, node) in array(nodes)?.iter().enumerate() {
-            let (depth, parent) = positions[i]
-                .ok_or_else(|| VerificationError::new(Status::InvalidInput, "tree node is disconnected"))?;
+            let (depth, parent) = positions[i].ok_or_else(|| {
+                VerificationError::new(Status::InvalidInput, "tree node is disconnected")
+            })?;
             let (cost, children) = match string(&node["kind"])? {
                 "leaf" => {
                     let [_, cost] = fields(node, ["kind", "cost"])?;
@@ -152,17 +178,35 @@ impl<'a> Tree<'a> {
                     let [_, cost, left, right] = fields(node, ["kind", "cost", "left", "right"])?;
                     let children = [index(left)?, index(right)?];
                     for child in children {
-                        require(child > i && child < length && positions[child].is_none(),
-                            Status::InvalidInput, "tree children must be distinct and follow their sole parent")?;
+                        require(
+                            child > i && child < length && positions[child].is_none(),
+                            Status::InvalidInput,
+                            "tree children must be distinct and follow their sole parent",
+                        )?;
                         positions[child] = Some((depth + 1, i));
                     }
                     (cost, Some(children))
                 }
-                _ => return Err(VerificationError::new(Status::InvalidInput, "unknown tree node kind")),
+                _ => {
+                    return Err(VerificationError::new(
+                        Status::InvalidInput,
+                        "unknown tree node kind",
+                    ))
+                }
             };
-            checked.push(TreeNode { cost: arithmetic.parse_scalar(cost)?, depth, parent, children });
+            checked.push(TreeNode {
+                cost: arithmetic.parse_scalar(cost)?,
+                depth,
+                parent,
+                children,
+            });
         }
-        Ok(Self { original, nodes: checked, delay, limit })
+        Ok(Self {
+            original,
+            nodes: checked,
+            delay,
+            limit,
+        })
     }
 
     fn eligible(&self, node: &TreeNode) -> bool {
@@ -187,9 +231,17 @@ impl<'a> Tree<'a> {
         for (i, node) in self.nodes.iter().enumerate() {
             arithmetic.tick()?;
             let earlier = i != 0 && covered[node.parent];
-            require(!earlier || !selected[i], Status::Rejected, "cover picks a node and its descendant")?;
+            require(
+                !earlier || !selected[i],
+                Status::Rejected,
+                "cover picks a node and its descendant",
+            )?;
             covered[i] = earlier || selected[i];
-            require(node.children.is_some() || covered[i], Status::Rejected, "cover leaves a root-to-leaf path uncovered")?;
+            require(
+                node.children.is_some() || covered[i],
+                Status::Rejected,
+                "cover leaves a root-to-leaf path uncovered",
+            )?;
         }
         Ok(json!({"type": "stoppingCoverExists", "problem": self.original}))
     }
@@ -198,19 +250,30 @@ impl<'a> Tree<'a> {
         let [path] = fields(witness, ["path"])?;
         let count = arithmetic.dimension(path, 1)?;
         let path = indices(path, count, self.nodes.len())?;
-        require(path[0] == 0, Status::Rejected, "high path must start at the root")?;
+        require(
+            path[0] == 0,
+            Status::Rejected,
+            "high path must start at the root",
+        )?;
         for (i, &position) in path.iter().enumerate() {
             arithmetic.tick()?;
             let node = &self.nodes[position];
             if self.eligible(node) {
-                require(arithmetic.sub(&node.cost, &self.limit)?.is_positive(),
-                    Status::Rejected, "eligible high-path node does not strictly exceed the limit")?;
+                require(
+                    arithmetic.sub(&node.cost, &self.limit)?.is_positive(),
+                    Status::Rejected,
+                    "eligible high-path node does not strictly exceed the limit",
+                )?;
             }
             let next = path.get(i + 1);
-            require(match node.children {
-                None => next.is_none(),
-                Some(children) => next.is_some_and(|next| children.contains(next)),
-            }, Status::Rejected, "high path does not follow complete root-to-leaf edges")?;
+            require(
+                match node.children {
+                    None => next.is_none(),
+                    Some(children) => next.is_some_and(|next| children.contains(next)),
+                },
+                Status::Rejected,
+                "high path does not follow complete root-to-leaf edges",
+            )?;
         }
         Ok(json!({"type": "strictHighPathExists", "problem": self.original}))
     }

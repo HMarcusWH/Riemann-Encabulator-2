@@ -8,6 +8,10 @@ use num_integer::Integer;
 use num_rational::BigRational;
 use num_traits::Zero;
 
+mod metered;
+
+pub use metered::{MeteredArithmetic, MeteredArithmeticError};
+
 /// All operands and individual arithmetic intermediates must fit this bit budget.
 /// The bound controls numeric size, independent of allocator and wall-clock limits.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -33,6 +37,11 @@ impl Arithmetic {
 
     pub const fn max_bits(self) -> u64 {
         self.max_bits
+    }
+
+    /// Add a caller-owned operation and decimal-input budget.
+    pub const fn with_work_limit(self, work_limit: u64) -> MeteredArithmetic {
+        MeteredArithmetic::new(self, work_limit)
     }
 
     pub fn parse_integer(self, input: &str) -> Result<BigInt, ArithmeticError> {
