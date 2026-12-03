@@ -21,7 +21,8 @@ work=$(mktemp -d)
 python3.12 -m venv "$work/venv"
 "$work/venv/bin/python" -m pip install --only-binary=:all: --no-deps --require-hashes -r "$profile/requirements.txt"
 rustup toolchain install 1.85.1 --profile minimal
-cargo +1.85.1 build --release --locked --offline --target-dir "$work/target" --manifest-path "$profile/Cargo.toml"
+"$work/venv/bin/python" -B "$profile/stage.py" "$work/probe"
+cargo +1.85.1 build --release --locked --offline --target-dir "$work/target" --manifest-path "$work/probe/Cargo.toml"
 "$work/venv/bin/python" -B "$profile/check.py" --probe "$work/target/release/native-analytic-reference-probe" --out "$work/reference.json"
 ```
 

@@ -41,8 +41,9 @@ jobs:
             -r verification/native_analytic_reference/requirements.txt
       - name: Compile the public native adapters and compare their exact output
         run: |
+          python -B verification/native_analytic_reference/stage.py "$RUNNER_TEMP/arb-consumer"
           cargo +1.85.1 build --release --locked --offline --target-dir "$RUNNER_TEMP/arb-probe" \
-            --manifest-path verification/native_analytic_reference/Cargo.toml
+            --manifest-path "$RUNNER_TEMP/arb-consumer/Cargo.toml"
           python -B verification/native_analytic_reference/check.py \
             --probe "$RUNNER_TEMP/arb-probe/release/native-analytic-reference-probe" \
             --out "$RUNNER_TEMP/native-analytic-reference.json"

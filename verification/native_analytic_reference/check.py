@@ -229,7 +229,8 @@ def main():
     rows = [verify(case, line) for case, line in zip(test_cases, raw.stdout.splitlines(), strict=True)]
     source_files = [ROOT / "profiles/validated-real/src" / name
                     for name in ("literal_ramp.rs", "euler_maclaurin.rs")]
-    source_files.extend(HERE / name for name in ("check.py", "src/main.rs", "Cargo.lock", "requirements.txt"))
+    source_files.extend(HERE / name for name in
+                        ("check.py", "stage.py", "src/main.rs", "Cargo.toml.in", "Cargo.lock", "requirements.txt"))
     count = sum(len(row.get("enclosures", {})) for row in rows)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     report = {

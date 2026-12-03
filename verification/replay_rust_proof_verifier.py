@@ -101,9 +101,11 @@ def main():
     parser.add_argument("--guide-smoke", type=Path, metavar="BINARY",
                         help="run just the operator guide with the given native executable")
     parser.add_argument("--out", type=Path, help="fresh output directory for --guide-smoke")
+    parser.add_argument("--wheelhouse", type=Path,
+                        help="also build and test the isolated Python wheel using these prepared build tools")
     args = parser.parse_args()
     if args.guide_smoke or args.out:
-        if not (args.guide_smoke and args.out):
+        if not (args.guide_smoke and args.out) or args.wheelhouse:
             parser.error("--guide-smoke and --out are required together")
         replay_guide(args.guide_smoke.resolve(strict=True), args.out)
         return
@@ -126,6 +128,14 @@ def main():
         cargo(staged, staged_target, "build", "--release")
         binary = replay(staged_target, "release", staged.parent)
         replay_guide(binary, work / "guide")
+        if args.wheelhouse:
+            evidence = Path(os.environ.get("ENCABULATOR_VERIFIER_EVIDENCE", work))
+            minimum = os.environ.get("ENCABULATOR_SDK_MINIMUM_PYTHON")
+            subprocess.run([sys.executable, "-I", "-B", ROOT / "verification/replay_python_wheel.py", "replay",
+                            "--wheelhouse", args.wheelhouse.resolve(), "--binary", binary,
+                            "--verifier-source", staged.parent, "--out", evidence.resolve() / "python-sdk",
+                            *(["--minimum-python", minimum] if minimum else [])],
+                           cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

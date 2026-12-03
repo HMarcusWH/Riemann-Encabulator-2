@@ -92,7 +92,8 @@ const ids = ['affine-quadratic', 'linear-inconsistency', 'linear-program-infeasi
   'linear-program-unbounded', 'positive-ldl', 'shifted-factor', 'singular-schur', 'spectral-core-shift',
   'stopping-cover', 'strict-high-path', 'sum-of-squares'];
 const source = [...modules.map(name => 'import ' + name), 'import Mathlib.LinearAlgebra.Matrix.Notation', '',
-  'set_option maxHeartbeats 4000000', 'open Matrix Encabulator', 'namespace Encabulator.PortableFixtureControls'];
+  'set_option maxHeartbeats 4000000', 'open Matrix Encabulator', 'namespace Encabulator.PortableFixtureControls',
+  'private abbrev conclusionOf {p : Prop} (_ : p) : Prop := p'];
 const bindings = [];
 for (const id of ids) {
   const proofBytes = readFileSync(join(fixtures, id, 'proof.json'));
@@ -109,8 +110,9 @@ for (const id of ids) {
   const { predicate, theorem } = acceptedRules.get(rule);
   if (!call.startsWith(predicate.replace(/^Encabulator\./, '') + ' ')) throw new Error(`${id}: wrong checker`);
   const name = id.replaceAll('-', '_');
+  const application = `${theorem} ${theoremArguments} ${name}`;
   source.push('', `theorem ${name} : ${call} = true := by decide +kernel`,
-    `def ${name}_conclusion := ${theorem} ${theoremArguments} ${name}`);
+    `theorem ${name}_conclusion : conclusionOf (${application}) :=\n  ${application}`);
   bindings.push({ id, rule, predicate, theorem, declaration: `Encabulator.PortableFixtureControls.${name}`,
     conclusion: `Encabulator.PortableFixtureControls.${name}_conclusion`,
     proofSha256: digest(proofBytes), goalSha256: digest(goalBytes) });

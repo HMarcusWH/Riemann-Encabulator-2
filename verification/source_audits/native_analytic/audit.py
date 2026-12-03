@@ -95,12 +95,13 @@ def verify_mathlib(mathlib):
 
 
 def replay(upstream, work, mathlib):
+    work.mkdir(parents=True, exist_ok=False)
     if mathlib:
         verify_mathlib(mathlib)
     compiler = subprocess.check_output(["lean", "--githash"], text=True).strip()
     require(compiler == REGISTRY["compiler"], "Incorrect Lean compiler")
     build = work / "olean"
-    build.mkdir(parents=True, exist_ok=True)
+    build.mkdir()
     env = dict(os.environ)
     paths = [str(build), *(str(Path(p).resolve()) for p in env.get("LEAN_PATH", "").split(os.pathsep) if p)]
     env["LEAN_PATH"] = os.pathsep.join(paths)
@@ -130,7 +131,9 @@ def replay(upstream, work, mathlib):
     receipt = {
         "schema": "encabulator.native-analytic-source-replay.v1", "sourceRevision": REGISTRY["revision"],
         "compilerCommit": compiler, "kernelTrust": 0, "mathlibCommitVerified": REGISTRY["mathlib"] if mathlib else None,
-        "registrySha256": sha256((HERE / "registry.json").read_bytes()), "generatedSourceSha256": sha256(goal.read_bytes()),
+        "registrySha256": sha256((HERE / "registry.json").read_bytes()),
+        "nativeSourcesSha256": {a["source"]: sha256((ROOT / a["source"]).read_bytes()) for a in REGISTRY["adapters"]},
+        "generatedSourceSha256": sha256(goal.read_bytes()),
         "kernelLogSha256": sha256((work / "kernel.log").read_bytes()), "declarations": rows,
         "nativeTranslationProof": False,
     }

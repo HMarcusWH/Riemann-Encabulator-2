@@ -77,15 +77,29 @@ cargo +1.85.1 test --offline --locked --all-targets
 cargo +1.85.1 test --release --offline --locked --all-targets
 cargo +1.85.1 test --offline --locked --doc
 (cd companions/proof-runtime && node --test)
-ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust_proof_verifier.py
+python3 -B verification/replay_python_wheel.py prepare --wheelhouse "$work/sdk-build-tools"
+ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust_proof_verifier.py \
+  --wheelhouse "$work/sdk-build-tools"
 ```
 
-The last command builds and tests the checkout verifier, packages it, extracts the Cargo archive, builds that copy in release mode, and exercises the Python SDK with both binaries. It saves the executables and their reports under `$work/native/checkout` and `$work/native/staged`. On Linux it also compares direct, manual, planner and pinned-provider routes. The hosted verifier workflow runs on Linux, Windows and macOS. [Native package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
+The preparation command fetches the three hash-pinned Python build tools. The final replay runs offline. It builds and tests the checkout verifier, packages it, extracts the Cargo archive, and builds that copy in release mode. It builds the SDK wheel in a separate environment, installs the wheel into a fresh consumer environment, verifies the import location, runs the SDK unit suite, and checks a positive proof and four failure outcomes against the extracted verifier. It saves the executables under `$work/native/checkout` and `$work/native/staged`, and the tested wheel and its SHA-256 report under `$work/native/python-sdk`. The hosted workflow exercises Python 3.12 consumers on Linux, Windows and macOS and a second Python 3.10 consumer on Linux. Each successful host report lists its actual interpreter versions in `consumerPythons`. On Linux the verifier also compares direct, manual, planner and pinned-provider routes. [Native and Python package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
+
+The wheel is built from the archived source distribution. Both archives include the original repository `LICENSE` and `NOTICE`. The package check compares the exact notices and four SDK modules in the wheel and installed environment against their repository bytes. To try the delivered wheel in another application, copy the wheel, its `replay.json` and the matching staged native verifier to the consumer machine. Set `delivery` to the downloaded workflow artifact directory. Run these commands from outside the source checkout. The SDK needs Python 3.10 or later. Compare the wheel and executable hashes with the selected workflow's report before installing.
+
+```sh
+python3 -m venv "$work/consumer"
+consumer="$work/consumer/bin/python"
+if [ -f "$work/consumer/Scripts/python.exe" ]; then consumer="$work/consumer/Scripts/python.exe"; fi
+"$consumer" -I -m pip install --no-index --no-deps "$delivery"/python-sdk/*.whl
+"$consumer" -I -c 'from encabulator_proof import ProofVerifier; print(ProofVerifier.__module__)'
+```
+
+The import prints `encabulator_proof._client`. Pass the delivered `staged/encabulator-proof-verifier` executable (with `.exe` on Windows) to `ProofVerifier`, along with the independent goal and policy shown in step 2. [SDK verification example](../companions/python-sdk/README.md)
 
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |
 | Six Rust profiles | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision manifest's locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Seven archives (core plus six profiles), the external consumer lockfile and `replay.json`. The profiles cover arbitrary precision, exact complex arithmetic, finite combinatorics, integer lattices, multivariate polynomials and validated real arithmetic. |
-| Python SDK | Install with `python3 -m pip install ./companions/python-sdk` in a virtual environment and pass the native executable path to `ProofVerifier`. [SDK example](../companions/python-sdk/README.md) | The exact input bytes, result and receipt. The SDK invokes Rust. The Python checker in step 2 supplies a separate arithmetic implementation. |
+| Python SDK | Install the delivered wheel into the fresh environment above and supply the staged native executable. [SDK example](../companions/python-sdk/README.md) | The wheel, its report, exact input bytes and result. The SDK invokes Rust. The Python checker in step 2 supplies a separate arithmetic implementation. |
 | WebAssembly | Build the verifier for `wasm32-wasip1` with the documented 64 MiB link-time cap. Run `wasm.mjs` with the module followed by the same `verify proof goal policy` arguments. [Build and launch](../companions/proof-verifier/README.md#replay-through-webassembly) | The module and launcher identities, the policy, and the result for the same goal. |
 | Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |
 

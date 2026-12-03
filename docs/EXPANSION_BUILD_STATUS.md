@@ -40,7 +40,7 @@ and their bounds are documented alongside the [Node proof runtime](../companions
 | Build card | Entry point |
 | --- | --- |
 | UI01–02 | The [Rust library and offline command](../companions/proof-verifier) inspect a proof DAG or verify its mathematics against a separately supplied goal and policy. The hosted runs archive the exact replayed executables and their independently computed digests. |
-| UI03 | The [Python SDK](../companions/python-sdk) preserves exact fraction/byte representations and can invoke the offline verifier. |
+| UI03 | The [Python SDK](../companions/python-sdk) preserves exact fractions and canonical bytes. The [wheel replay](../verification/replay_python_wheel.py) installs the built wheel in a fresh environment and checks the extracted native verifier through that installation. The hosted jobs test Python 3.12 on all three platforms and Python 3.10 on Linux. |
 | UI04 | The [WASI launcher](../companions/proof-verifier/README.md#replay-through-webassembly) replays the same portable corpus with a 64 MiB Wasm memory ceiling and the verifier's work policy. |
 | UI05 | The [typed NDJSON interface](../companions/proof-runtime/MACHINE.md) admits explicit commands and independently supplied targets. It reports typed results and open obligations. |
 

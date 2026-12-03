@@ -22,10 +22,10 @@ theorem normalizedLiteral {x : ℝ} (hx : 2 ≤ x) :
     intro n hn
     have hn0 : (n : ℝ) ≠ 0 := by
       exact_mod_cast (show n ≠ 0 from Nat.ne_of_gt ((Finset.mem_Icc.mp hn).1))
-    field_simp [hx0, hn0] <;> ring
+    field_simp [hx0, hn0]
   unfold literalG
   rw [add_div, sub_div, hs]
-  field_simp [hx0] <;> ring
+  field_simp [hx0]
 
 /-- Pointwise cubic bound used for the native radius on the positive real tail. -/
 theorem bernoulliThreeEighth (x : ℝ) : |bernoulliThree x| ≤ 1 / 8 := by
@@ -73,6 +73,7 @@ theorem scaledTailRadius {s x : ℝ} (hs : 0 < s) (hx : 0 < x) :
       have h : -(x ^ (-s - 2)) / (-s - 2) = x ^ (-s - 2) / (s + 2) := by
         rw [show -s - 2 = -(s + 2) by ring, div_neg, neg_div, neg_neg]
       rw [h]
-      field_simp [hden] <;> ring
+      field_simp [hden]
+      ring
 
 end EncabulatorNativeAnalytic

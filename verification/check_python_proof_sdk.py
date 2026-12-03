@@ -1,17 +1,22 @@
 """Replay the exact Python SDK protocol against a hosted verifier executable."""
 
 import hashlib
+import importlib.metadata
 import json
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "companions/python-sdk"
-sys.path.insert(0, str(PACKAGE / "src"))
+INSTALLED = sys.argv[1:2] == ["--installed"]
+if not INSTALLED:
+    sys.path.insert(0, str(PACKAGE / "src"))
 
+import encabulator_proof
 from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
 
@@ -105,11 +110,19 @@ def check_native(binary, source):
 
 
 def main(argv):
+    if INSTALLED:
+        expected = Path(sysconfig.get_path("purelib")) / "encabulator_proof" / "__init__.py"
+        require(sys.prefix != sys.base_prefix and sys.flags.isolated, "expected an isolated consumer venv")
+        require(Path(encabulator_proof.__file__).resolve() == expected.resolve(), "SDK import escaped site-packages")
+        distribution = importlib.metadata.distribution("riemann-encabulator-proof")
+        require(distribution.locate_file("encabulator_proof/__init__.py").resolve() == expected.resolve(),
+                "SDK distribution and imported package disagree")
+        argv = argv[1:]
     if argv == ["--unit"]:
         suite = unittest.defaultTestLoader.discover(str(PACKAGE / "tests"), pattern="test_*.py")
         return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
     if len(argv) != 2:
-        print("usage: check_python_proof_sdk.py --unit | BINARY VERIFIER_SOURCE", file=sys.stderr)
+        print("usage: check_python_proof_sdk.py [--installed] (--unit | BINARY VERIFIER_SOURCE)", file=sys.stderr)
         return 2
     check_native(*(Path(argument).resolve() for argument in argv))
     return 0

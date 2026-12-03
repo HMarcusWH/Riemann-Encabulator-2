@@ -105,6 +105,19 @@ python -B verification/check_python_proof_sdk.py --unit
 python -B verification/check_python_proof_sdk.py /path/to/encabulator-proof-verifier companions/proof-verifier
 ```
 
-The standalone Rust replay workflow exercises the SDK with both the checkout
-binary and the binary built from the extracted Cargo package, without installing
-Python packages.
+The [three-host package workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/proof-verifier.yml) builds
+the source distribution, builds the universal wheel from that archive and installs
+the wheel into a fresh Python 3.12 environment. Linux also tests a Python 3.10
+consumer. Each installed consumer runs the unit suite, checks the SDK import
+location and verifies a positive proof and four failure outcomes against the
+executable built from the extracted Rust package.
+
+The workflow artifact's `python-sdk/` directory contains the wheel, source
+distribution and `replay.json`. The report identifies the tested interpreter
+versions, archive and native executable hashes, and the package modules and
+notices checked against the repository. Both distributions contain the repository
+`LICENSE` and `NOTICE`. From outside the checkout, point pip in a fresh virtual
+environment at the downloaded wheel with
+`python -m pip install --no-index --no-deps path/to/riemann_encabulator_proof-2.0.0a1-py3-none-any.whl`.
+Pass the matching `staged/` executable to `ProofVerifier`.
+[Build, install and replay the delivered artifacts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages)
