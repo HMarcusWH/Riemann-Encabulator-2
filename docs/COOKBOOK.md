@@ -68,6 +68,7 @@ Every recipe below links to one canonical complete Rust program and its expected
 | [Verify both window channel energies](guide/signed-window-exchange.md#verify-both-channel-energies) | `signed-window-exchange` |
 | [Check a signed response budget and Abel endpoint](guide/signed-spectral-abel.md#check-a-strict-response-budget-and-the-abel-endpoint) | `signed-resolvent-and-abel` |
 | [Verify exact norm and index norm](guide/centered-index-poincare.md#verify-exact-norm-and-index-norm) | `centered-index-poincare` |
+| [Verify a stopping cover and signed charge branch](guide/stopping-tree-witnesses.md#verify-witnesses-from-the-original-tree) | `finite-stopping-cover-and-charge-branch` |
 
 For deeper mathematical assumptions and source correspondence, see [API](API.md) and [Mathematical foundations](MATHEMATICAL_FOUNDATIONS.md). For caller buffers and numerical failures, start with [errors and resources](guide/08-errors-and-resources.md).
 
