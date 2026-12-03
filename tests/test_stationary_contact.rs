@@ -1,6 +1,7 @@
 use riemann_encabulator::contact::{
     check_inherited_first_jet, check_mixed_polarization, check_stationary_response,
-    stationary_curvature_into, ContactError, ContactRejection, StationaryJet,
+    stationary_curvature_into, stationary_curvature_workspace_size, ContactError, ContactRejection,
+    StationaryJet,
 };
 use riemann_encabulator::elimination::{rank_with_certificate, RankWorkspace, RankWorkspaceSize};
 use riemann_encabulator::inertia::{
@@ -20,6 +21,21 @@ fn integer(value: i128) -> Rational128 {
 
 fn rational(numerator: i128, denominator: i128) -> Rational128 {
     Rational128::new(numerator, denominator).unwrap()
+}
+
+fn reference_values(encoded: &str) -> Vec<Rational128> {
+    if encoded == "-" {
+        return Vec::new();
+    }
+    encoded
+        .split(',')
+        .map(|field| match field.split_once('/') {
+            Some((numerator, denominator)) => {
+                rational(numerator.parse().unwrap(), denominator.parse().unwrap())
+            }
+            None => integer(field.parse().unwrap()),
+        })
+        .collect()
 }
 
 fn square(n: usize, values: &[Rational128]) -> Rational128Matrix<'_> {
@@ -392,4 +408,109 @@ fn supplied_finite_endpoint_uses_the_shared_signed_riesz_ledger() {
         ),
         Ok(false)
     );
+}
+
+#[test]
+fn finite_stationary_contact_matches_exact_reference() {
+    for row in include_str!("fixtures/x13.tsv").lines() {
+        if row.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<_> = row.split('\t').collect();
+        let [case, operation, arguments, expected] = fields.as_slice() else {
+            panic!("invalid X13 fixture row {row}");
+        };
+        let arguments: Vec<_> = arguments.split(';').collect();
+        match (*operation, arguments.as_slice()) {
+            ("curvature", [base, first, second, mode]) => {
+                let base_values = reference_values(base);
+                let base = square(2, &base_values);
+                let first = reference_values(first);
+                let second = reference_values(second);
+                let mode = reference_values(mode);
+                let expected = reference_values(expected);
+                let jet = StationaryJet {
+                    first: square(2, &first),
+                    second: square(2, &second),
+                    mode: &mode,
+                };
+                prepared(base, |system, cert, rank| {
+                    let mut response = [Rational128::ZERO; 2];
+                    let required = stationary_curvature_workspace_size(2).unwrap();
+                    let mut scratch = vec![Rational128::ZERO; required];
+                    let curvature = stationary_curvature_into(
+                        system,
+                        jet,
+                        cert,
+                        &mut response,
+                        &mut scratch,
+                        rank.workspace(),
+                    )
+                    .unwrap();
+                    assert_eq!(response.as_slice(), &expected[..2], "{case}");
+                    assert_eq!(
+                        &[
+                            curvature.mode_squared,
+                            curvature.fixed_second,
+                            curvature.response_cost,
+                            curvature.numerator,
+                            curvature.normalized,
+                        ],
+                        &expected[2..],
+                        "{case}"
+                    );
+                    assert_eq!(
+                        check_stationary_response(base, jet, cert, &expected[..2], rank.workspace()),
+                        Ok(curvature),
+                        "{case}"
+                    );
+                });
+            }
+            ("first-jet", [order, base, first, basis]) => {
+                let n: usize = order.parse().unwrap();
+                let base_values = reference_values(base);
+                let first_values = reference_values(first);
+                let basis_values = reference_values(basis);
+                let base = square(n, &base_values);
+                let first = square(n, &first_values);
+                let basis = Rational128Matrix::new(n, basis_values.len() / n, &basis_values)
+                    .unwrap();
+                prepared(base, |system, _, _| {
+                    let d = n - system.rank();
+                    let expected: bool = expected.parse().unwrap();
+                    assert_eq!(
+                        check_inherited_first_jet(
+                            system,
+                            first,
+                            basis,
+                            &mut vec![Rational128::ZERO; n * d],
+                            &mut vec![0; d],
+                        ),
+                        Ok(expected),
+                        "{case}"
+                    );
+                });
+            }
+            ("polarization", [form, u, v, supplied]) => {
+                let form = reference_values(form);
+                let u = reference_values(u);
+                let v = reference_values(v);
+                let supplied = reference_values(supplied);
+                let expected: bool = expected.parse().unwrap();
+                assert_eq!(
+                    check_mixed_polarization(
+                        square(u.len(), &form),
+                        &u,
+                        &v,
+                        supplied[0],
+                        &mut vec![Rational128::ZERO; u.len()],
+                    ),
+                    Ok(expected),
+                    "{case}"
+                );
+            }
+            _ => panic!("invalid X13 fixture operation {operation}"),
+        }
+        println!("RUST_REFERENCE_CASE {case}: PASS");
+    }
 }

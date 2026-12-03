@@ -44,8 +44,8 @@ cannot deliver the same operation.
 | X09 | The proposed grouped Laplace fragment owns 50 exact Gram cases, nine bordered-innovation cases, two controls and one recipe. The Lean diagonal norm anchors the diagonal formula, with paper and local arguments for the grouped and innovation contracts. Integrated admission is pending. |
 | X10 | Implemented ground, first-birth and shifted inertia brackets on the actual Schur and physical-metric primitives. Complete admission. |
 | X11 | Implemented finite rank-one spectral transport, verified whole eigenspaces and tie-safe determinant identities. Complete admission. |
-| X12 | Implemented exact regular shifts, characteristic-polynomial certificates and checked sparse formal frequencies. Complete admission. |
-| X13 | Implemented verified stationary curvature and compressed first jets with finite contact checks. Complete admission. |
+| X12 | The proposed fragments register exact regular shifts, characteristic and Bézout certificates, and checked sparse frequencies with 106 exact cases and six negative controls. Integrated admission is pending. |
+| X13 | The proposed contact fragment registers stationary curvature, full-kernel first-jet compression and mixed polarization with 11 exact cases. Integrated admission is pending. |
 | X14 | Implemented filtered exact half-aperture forms, structured signed minors and finite Poincaré checks. Complete native source and admission review. |
 | X15 | The real finite Stieltjes, resolvent and signed Pick implementation checks complete sampled entries and exact signed inertia. Complete admission. |
 | X16 | The bounded implementation `1bbd471c888a934ca9e8d1d82dfbe021ad24baad` supplies finite Möbius divisor defects and squarefree omission checks, with an independent fixture generator. Qualify its exact selected contract, API, cases, controls and recipe. |

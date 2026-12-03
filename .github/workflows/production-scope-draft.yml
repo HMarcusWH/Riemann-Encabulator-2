@@ -1,7 +1,7 @@
 name: Production scope draft
 on:
   push:
-    branches: [main, codex/2.0-qualification-and-math, codex/2.0-lean-registry]
+    branches: [main, codex/2.0-qualification-and-math, codex/2.0-lean-registry, codex/2.0-production-selection]
   workflow_dispatch:
     inputs:
       candidate_commit:
