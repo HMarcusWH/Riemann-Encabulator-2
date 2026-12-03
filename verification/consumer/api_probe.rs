@@ -5747,7 +5747,7 @@ fn p24_prime_log_interface() {
     let _: fn(PrimeTable<'static>, &'static mut [PrimeRampPrefix]) -> Result<PrimeRampStream<'static>, PrimeLogError> =
         riemann_encabulator::prime_log::PrimeRampStream::new;
     // API_SIGNATURE riemann_encabulator::prime_log::PrimeRampStream::query
-    let _: fn(&'static mutPrimeRampStream, Rational128, PrimeLogLimits, &'static mut [PrimeRampPrefix], &'static mut [PrimeLogTerm]) -> Result<PrimeLog<'static>, PrimeLogError> =
+    let _: fn(&'static mut PrimeRampStream<'static>, Rational128, PrimeLogLimits, &'static mut [PrimeRampPrefix], &'static mut [PrimeLogTerm]) -> Result<PrimeLog<'static>, PrimeLogError> =
         riemann_encabulator::prime_log::PrimeRampStream::query;
     // API_SIGNATURE riemann_encabulator::prime_log::PrimeTable::horizon
     let _: fn(&'static PrimeTable<'static>) -> usize =
@@ -6154,7 +6154,7 @@ fn p24_sparse_frequency_interface() {
     use riemann_encabulator::sparse_frequency::SparseFrequency;
 
     // API_SIGNATURE riemann_encabulator::sparse_frequency::check_sparse_frequency
-    let _: fn(&'static [PrimeExponent], usize, &'static mutusize) -> Result<SparseFrequency<'static>, FrequencyError> =
+    let _: fn(&'static [PrimeExponent], usize, &'static mut usize) -> Result<SparseFrequency<'static>, FrequencyError> =
         riemann_encabulator::sparse_frequency::check_sparse_frequency;
     // API_SIGNATURE riemann_encabulator::sparse_frequency::find_duplicate_frequency
     let _: fn(&'static [SparseFrequency<'static>], usize) -> Result<Option<(usize, usize)>, FrequencyError> =

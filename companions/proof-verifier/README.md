@@ -45,6 +45,32 @@ dependency retrieval happens at build preparation. The verifier binary can then
 replay completely offline. The project CI also constructs portable fixtures with
 the Node planner and verifies them after extracting the Cargo package.
 
+## Identify the executable used for replay
+
+The three-host Rust workflow archives the exact checkout debug and extracted
+release binaries in separate `checkout` and `staged` directories. The WASI
+workflow archives the module and its `wasm.mjs` launcher. Each directory
+contains an `artifact.json` report. The host hashes the files before replay
+and rechecks the delivered bytes after the corpus passes. The report binds
+those SHA-256 digests and byte lengths to the registry and source identities
+observed during replay.
+
+Use the report from the trusted workflow run for the chosen revision and host.
+To check a local executable or module against that report, run from the project
+checkout (supply the launcher for WASI):
+
+```sh
+node companions/proof-verifier/artifact.mjs artifact.json ./encabulator-proof-verifier
+node companions/proof-verifier/artifact.mjs artifact.json ./encabulator-proof-verifier.wasm ./wasm.mjs
+```
+
+The proof receipt's `verifierSourceSha256` is the existing framed digest of
+`Cargo.lock` and the Rust library, arithmetic, extension, rule and wire
+sources. The executable digest additionally identifies the compiled CLI or
+module bytes. The workflow at the chosen commit records the Rust toolchain,
+target selection and build commands. A digest check relies on the provenance
+of the supplied report.
+
 ## Replay through WebAssembly
 
 Build the same checked verifier for Rust's `wasm32-wasip1` target. The supplied

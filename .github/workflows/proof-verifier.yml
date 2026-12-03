@@ -8,6 +8,7 @@ on:
       - 'companions/python-sdk/**'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_proof_v1.py'
+      - 'verification/compare_proof_construction.mjs'
       - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_rust_proof_verifier.py'
       - '.github/workflows/proof-verifier.yml'
@@ -19,6 +20,7 @@ on:
       - 'companions/python-sdk/**'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_proof_v1.py'
+      - 'verification/compare_proof_construction.mjs'
       - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_rust_proof_verifier.py'
       - '.github/workflows/proof-verifier.yml'
@@ -43,5 +45,13 @@ jobs:
       - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
       - run: cargo +1.85.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
       - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
+      - run: node --test companions/proof-verifier/artifact.test.mjs
       - name: Replay checkout and extracted package offline
+        env:
+          ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/native-proof-artifacts
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_rust_proof_verifier.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: proof-verifier-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-proof-artifacts
+          if-no-files-found: error

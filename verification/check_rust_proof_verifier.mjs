@@ -8,12 +8,17 @@ import { fileURLToPath } from 'node:url';
 import { encodeCanonicalGoal } from '../companions/proof-runtime/admission.mjs';
 import { planProof } from '../companions/proof-runtime/planner.mjs';
 import { encodeProof } from '../companions/proof-runtime/verify.mjs';
+import { observeArtifact, saveReplayedArtifact } from '../companions/proof-verifier/artifact.mjs';
 
 const [target, module] = process.argv.slice(2);
 assert.ok(target, 'expected the standalone verifier binary');
 const binary = target === '--wasi' ? process.execPath : target;
 const launcher = target === '--wasi' ? [fileURLToPath(new URL('../companions/proof-verifier/wasm.mjs', import.meta.url)), module] : [];
 assert.ok(launcher.every(Boolean), 'expected the exact WebAssembly module');
+const artifactPath = target === '--wasi' ? module : target;
+const launcherPath = launcher[0];
+const evidence = process.env.ENCABULATOR_VERIFIER_EVIDENCE;
+const artifactBefore = evidence && await observeArtifact(artifactPath, launcherPath);
 const oracle = fileURLToPath(new URL('check_proof_v1.py', import.meta.url));
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const fixture = file => JSON.parse(readFileSync(new URL(`../companions/proof-runtime/examples/${file}.json`, import.meta.url), 'utf8'));
@@ -238,6 +243,9 @@ try {
   reject(encodeProof(thresholdEquality), encodeProof(pathGoal), fullPolicy, 'rejected');
   process.stdout.write(`Rust replay verified ${accepted} portable proofs and rejected ${rejected} negative controls.\n`);
   if (independent) process.stdout.write(`Independent Fraction replay agreed on ${independent} cases in both Python modes.\n`);
+  if (evidence) {
+    await saveReplayedArtifact(evidence, artifactPath, launcherPath, artifactBefore, verifierIdentity, registryIdentity);
+  }
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

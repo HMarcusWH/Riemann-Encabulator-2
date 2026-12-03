@@ -34,8 +34,10 @@ jobs:
           CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS: '-C link-arg=--max-memory=67108864'
         run: cargo +1.85.1 build --release --locked --offline --target wasm32-wasip1 --manifest-path companions/proof-verifier/Cargo.toml
       - run: node verification/check_rust_proof_verifier.mjs --wasi companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+        env:
+          ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/wasi-proof-artifacts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: encabulator-proof-verifier-wasi-${{ github.run_id }}-${{ github.run_attempt }}
-          path: companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+          path: ${{ runner.temp }}/wasi-proof-artifacts
           if-no-files-found: error
