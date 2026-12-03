@@ -56,7 +56,7 @@ cannot deliver the same operation.
 
 | Card | Completion required |
 |---|---|
-| S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
+| S01 | The proposed metric residual iteration contract binds the actual adjoint, finite step and trace checks, and kernel obstruction to 72 exact adaptive cases, three controls, and one recipe. Integrated admission is pending. |
 | S02 | The proposed signed-window fragment binds metric exchange, whole-operator bounds and matched windows to 33 exact cases. Seven native declarations have a pinned Lean replay. Independent specialization and admission remain open. |
 | S03 | The proposed piecewise-cell fragment binds exact refined integrals, one-sided jets, sufficient Bernstein and Lipschitz bounds, and finite tent and Gram formulas. It owns 48 exact integral cases, four controls and one recipe. X17 owns the periodic operations. Integrated admission is pending. |
 | S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
