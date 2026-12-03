@@ -111,6 +111,11 @@ jobs:
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: cargo +1.85.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
+      - name: Replay finite combinatorics exact references
+        if: steps.profile.outputs.manifest != '' && matrix.profile == 'finite-combinatorics'
+        run: |
+          python3 -B verification/s13_reference.py --check
+          python3 -B -O verification/s13_reference.py --check
       - name: Test companion separately from the default package
         if: steps.profile.outputs.manifest != ''
         env:
@@ -167,6 +172,18 @@ jobs:
       - name: Check recorded Lean instance receipts
         if: steps.proof.outputs.present == 'true'
         run: node verification/check_lean_instance_receipts.mjs
+      - name: Replay the portable instances with exact Python arithmetic
+        if: steps.proof.outputs.present == 'true'
+        run: |
+          fixtures="$RUNNER_TEMP/encabulator-proof-oracle"
+          node verification/lean_adapter_fixtures.mjs "$fixtures"
+          for instance in signed-gram shifted-factor; do
+            data="$fixtures/$instance"
+            python3 -B verification/check_proof_v1.py "$data/proof.json" "$data/goal.json" > "$data/verified.json"
+            cmp "$data/verified.json" "$data/goal.json"
+          done
+          python3 -B verification/test_check_proof_v1.py "$fixtures"
+          python3 -B -O verification/test_check_proof_v1.py "$fixtures"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.proof.outputs.present == 'true'
         with:

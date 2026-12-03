@@ -5,6 +5,7 @@ import {
   readVector, record, requireThat, writeRational,
 } from './exact.mjs';
 import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof } from './verify.mjs';
+import { readProofLinearProgram } from './linear-program-rules.mjs';
 
 // Each exact proof-v1 intermediate component is strictly smaller than 2^16384.
 // The decimal cap bounds parsing work, while divide enforces the actual bit cap.
@@ -56,6 +57,19 @@ function validateGoal(goal) {
       const { matrix, lowerBound } = record(goal, ['type', 'matrix', 'lowerBound'], 'matrix lower bound goal');
       readSymmetricMatrix(matrix, 'goal matrix');
       readRational(lowerBound, 'goal lower bound');
+      break;
+    }
+    case 'linearProgramOptimal': {
+      const { problem: input, point, value } = record(goal, ['type', 'problem', 'point', 'value'], 'LP minimum goal');
+      const { variables } = readProofLinearProgram(input);
+      readVector(point, variables, 'goal minimizer');
+      readResultScalar(value, 'goal minimum value');
+      break;
+    }
+    case 'linearProgramInfeasible':
+    case 'linearProgramUnbounded': {
+      const { problem: input } = record(goal, ['type', 'problem'], 'LP disposition goal');
+      readProofLinearProgram(input);
       break;
     }
     default:

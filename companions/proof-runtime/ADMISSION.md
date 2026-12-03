@@ -14,7 +14,7 @@ const outcome = admitProof(proofBytes, goalBytes);
 
 For interchange, create canonical goal files with `encodeCanonicalGoal` and supply their original bytes directly. `parseCanonicalGoal` validates them without running a proof. Both proof and goal wire use the proof-v1 canonical JSON layout with UTF-8 bytes and a final line feed. Inputs are bounded to 1 MiB each. Duplicate keys, alternative layouts, BOMs, invalid UTF-8, and malformed or extra proposition fields are rejected.
 
-The admitted proposition types are `uniqueGlobalMinimum`, `notPositiveSemidefinite`, `positiveDefinite`, and `matrixLowerBound`. Field and dimension checks use the same domain as the proof-v1 verifier. A success carries the checked statement and SHA-256 digests of the exact copied proof and goal bytes.
+The admitted proposition types are `uniqueGlobalMinimum`, `notPositiveSemidefinite`, `positiveDefinite`, `matrixLowerBound`, `linearProgramOptimal`, `linearProgramInfeasible`, and `linearProgramUnbounded`. Each LP goal includes the original objective, constraint matrix, and right-hand side. An optimality goal also specifies the exact point and value. Field and dimension checks use the same domain as the proof-v1 verifier. A success carries the checked statement and SHA-256 digests of the exact copied proof and goal bytes.
 
 | Status | Meaning |
 | --- | --- |
@@ -29,7 +29,7 @@ Failure outcomes identify the phase and include a code. Existing proof-v1 inspec
 
 ## Large exact scalar results
 
-Proof-v1 input literals allow at most 256 decimal digits per numerator and denominator. Exact quadratic and negative-form results can be wider. The target parser accepts reduced result values when each component fits the existing 16,384-bit magnitude budget. This permits an independently authored goal for a valid result such as a 768-digit minimum value.
+Proof-v1 input literals allow at most 256 decimal digits per numerator and denominator. Exact minimum values and negative-form results can be wider. The target parser accepts reduced result values when each component fits the existing 16,384-bit magnitude budget. This permits an independently authored goal for a valid result such as a 768-digit quadratic minimum value.
 
 Call `checkScalarImport(value)` to check a result for reuse as a literal in a new proof-v1 graph. The `importable` outcome carries the unchanged canonical scalar string. A valid wider result returns `resource_limit` with code `SCALAR_IMPORT_LIMIT`. That outcome describes the next proof's literal profile. The original verified statement remains established.
 

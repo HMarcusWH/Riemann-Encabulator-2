@@ -2,8 +2,8 @@
 
 use riemann_encabulator::{
     periodic::{
-        certify_abel_tail, periodic_cell_period, periodic_cells_into, AbelTailCertificate,
-        PeriodicCoefficient, PeriodicError,
+        bernoulli, certify_abel_tail, frac, periodic_cell_period, periodic_cells_into,
+        scaled_fejer, AbelTailCertificate, PeriodicCoefficient, PeriodicError,
     },
     wide::{Rational128 as Q, WideError},
 };
@@ -87,15 +87,41 @@ fn x17_shared_exact_periodic_reference() {
             continue;
         }
         let fields: Vec<_> = line.split('\t').collect();
-        let [id, "periodic", args, expected] = fields.as_slice() else {
+        let [id, operation, args, expected] = fields.as_slice() else {
             panic!("malformed X17 fixture");
         };
         assert!(cases.insert(*id), "duplicate case {id}");
-        let args: Vec<_> = args.split(';').collect();
-        periodic_fixture(id, &args, expected);
-        println!("RUST_REFERENCE_CASE REF-{id}: PASS");
+        match *operation {
+            "periodic" => {
+                let args: Vec<_> = args.split(';').collect();
+                periodic_fixture(id, &args, expected);
+            }
+            "bernoulli" => {
+                let value = ratio(args);
+                let actual = bernoulli(value).unwrap();
+                let values = [frac(value).unwrap(), actual.b1, actual.b2, actual.b3];
+                assert_eq!(values.as_slice(), list(expected, ratio).as_slice(), "{id}");
+            }
+            "fejer" => {
+                let result = scaled_fejer(ratio(args));
+                if *expected == "InvalidDomain" {
+                    assert_eq!(result, Err(WideError::InvalidDomain), "{id}");
+                } else {
+                    let actual = result.unwrap();
+                    let values = [
+                        Q::from_i128(actual.integer),
+                        actual.fraction,
+                        actual.floor,
+                        actual.completion,
+                    ];
+                    assert_eq!(values.as_slice(), list(expected, ratio).as_slice(), "{id}");
+                }
+            }
+            _ => panic!("unknown X17 fixture operation {id}"),
+        }
+        println!("RUST_REFERENCE_CASE {id}: PASS");
     }
-    assert_eq!(cases.len(), 25);
+    assert_eq!(cases.len(), 35);
 }
 
 #[test]
@@ -162,4 +188,14 @@ fn x17_intermediate_signed_cells_and_squares_can_fail_independently() {
         certify_abel_tail(period, 1, 0),
         Err(PeriodicError::Arithmetic(WideError::Overflow))
     );
+}
+
+#[test]
+fn x17_observables_follow_right_seams_and_reject_a_small_fejer_input() {
+    assert_eq!(frac(Q::from_i128(i128::MIN)), Ok(Q::ZERO));
+    let seam = bernoulli(Q::ONE).unwrap();
+    let before = bernoulli(ratio("999/1000")).unwrap();
+    assert_eq!(seam.b1, ratio("-1/2"));
+    assert!(before.b1 > Q::ZERO);
+    assert_eq!(scaled_fejer(ratio("1/2")), Err(WideError::InvalidDomain));
 }

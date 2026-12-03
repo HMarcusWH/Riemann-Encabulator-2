@@ -5,6 +5,8 @@ import {
 } from './exact.mjs';
 import { FORMAT, verifyProof } from './verify.mjs';
 import { coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
+import { planLinearProgram } from './domains/linear-program.mjs';
+import { describeLinearProgramCertificate, readProofLinearProgram } from './linear-program-rules.mjs';
 
 const step = (id, rule, premises, witness = null) => ({ id, rule, premises, witness });
 const noCertificate = (condition, message) => requireThat(condition, message, 'NO_CERTIFICATE');
@@ -168,11 +170,31 @@ export function planSpectralCoreShift(input) {
   ], { type: 'matrixLowerBound', matrix: ambient, lowerBound: writeRational(negate(shift)) });
 }
 
+/** Package a supplied exact certificate for the standard-form linear program. */
+export function certifyLinearProgram(input, supplied) {
+  const source = readProofLinearProgram(input);
+  const { witness, statement } = describeLinearProgramCertificate(source, supplied);
+  return checkedProof('certificate', [
+    step('problem', 'linearProgramProblem', [], source.program),
+    step('certificate', 'linearProgramCertificate', ['problem'], witness),
+  ], statement);
+}
+
+/** Search under the existing solve budget, then package the verified witness. */
+export function planLinearProgramProof(input, options) {
+  const { program } = readProofLinearProgram(input);
+  const result = planLinearProgram(program, options);
+  requireThat(result.reason !== 'solve-budget', 'linear-program search exhausted the solve budget', 'RESOURCE_LIMIT');
+  noCertificate(result.status === 'verified', 'linear-program search found no supported certificate');
+  return certifyLinearProgram(program, result.witness);
+}
+
 const strategies = new Map([
   ['affine-quadratic', planQuadratic],
   ['signed-gram', planGram],
   ['positive-definite', planPositiveDefinite],
   ['spectral-core-shift', planSpectralCoreShift],
+  ['linear-program', planLinearProgramProof],
 ]);
 
 export function planProof(kind, input) {
