@@ -1,5 +1,7 @@
 # Release qualification inventory (1.0.0-rc.1 candidate)
 
+These inventories and commands describe the recorded 1.x candidate. For 2.0, use the [production selection and hosted qualification guide](../verification/epochs/README.md#hosted-production-qualification-v1).
+
 The selected finite mathematics implementation is frozen. The current qualification procedure covers the full technical workflow and consumer documentation/package checks; independent review and release admission are separate. The authoritative release checklist is [BUILD_PLAN v1.3](BUILD_PLAN.md), section 8.
 
 ## Current-candidate review packet

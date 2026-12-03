@@ -2,9 +2,9 @@
 #![forbid(unsafe_code)]
 //! Checked finite mathematical operations over bounded exact integer and rational data.
 //!
-//! Fallible arithmetic returns errors on invalid inputs or intermediate
-//! overflow. This is not a floating-point interval library or a formally
-//! verified Rust implementation.
+//! The core evaluates finite expressions and constructs and checks certificates
+//! for exact data. Each operation documents its mathematical domain, arithmetic
+//! capacity, output size and workspace requirements.
 //!
 //! # Representation and resource model
 //!
@@ -12,8 +12,11 @@
 //! positive signed 64-bit denominator. Checked arithmetic reduces wide
 //! intermediates before narrowing, but a representable final expression can
 //! still fail if a required intermediate is not representable. The integer
-//! operations use checked signed 128-bit arithmetic. No floating conversion
-//! is implicit.
+//! scalar functions in [`numeric`] use checked signed 128-bit arithmetic.
+//! [`wide::Rational128`] stores bounded fractions with signed 128-bit
+//! components. Selected determinant and elimination paths use
+//! [`integer2048::Integer2048`] for fixed-capacity integer work. Callers
+//! select the representation explicitly.
 //!
 //! Matrices borrow caller slices. Operations that write matrices or polynomial
 //! coefficients require exact-size caller-owned outputs; interpolation and
@@ -37,10 +40,15 @@
 //! example().unwrap();
 //! ```
 //!
-//! The certificate checkers concern supplied exact data. An inconclusive
-//! verdict is not a refutation, and an error is not a numerical result. The
-//! library does not implement general solvers or analytic approximation or
-//! convergence guarantees. The public API is a pre-release candidate.
+//! # Construct and check witnesses
+//!
+//! [`elimination`] checks determinants and rank witnesses. [`solve`] constructs
+//! solutions or obstructions in the original coordinates of a linear system.
+//! [`gram_witness`] constructs and checks finite signed Gram witnesses.
+//! The mathematical conclusion of each successful check applies to its supplied
+//! data and premises. An inconclusive result leaves the question open. A shape,
+//! domain or capacity error indicates that the operation could not complete.
+//! The public API is a pre-release candidate.
 
 pub mod abel;
 pub mod accumulate;

@@ -9,14 +9,36 @@ the normalized packages at their exact versions and runs these checks.
 | Arbitrary precision | Add one to a 129-bit integer with a caller-selected bit limit. |
 | Exact complex | Multiply the imaginary unit by itself over exact rationals. |
 | Finite combinatorics | Distinguish a nonzero interlacing determinant from the equal-coordinate case. |
-| Integer lattice | Verify the Smith certificate of a signed matrix and check compatible and incompatible right-hand sides. |
+| Integer lattice | Verify a signed matrix's Smith certificate and compact log, then check compatible and incompatible right-hand sides. |
 | Multivariate | Evaluate a sparse two-variable monomial at signed integer coordinates. |
-| Validated real | Check both endpoints of an interval product and the reciprocal result for an interval containing zero. |
+| Validated real | Check interval multiplication and reciprocal behavior, then replay the literal-ramp and Euler–Maclaurin source adapters. |
 
 The external application runs in debug mode on the minimum Rust version 1.85.0
 and in release mode on 1.85.1. The workflow also checks the extracted core and
 the five fixed-capacity libraries individually for `thumbv7em-none-eabi`. The
 allocation-backed arbitrary-precision profile uses the host target.
+
+## Use one profile from a checkout
+
+If your application and `Riemann-Encabulator-2` are sibling directories, add the chosen profile to the application's `[dependencies]`. For example, the finite-combinatorics crate re-exports its exact scalar type.
+
+```toml
+[dependencies]
+riemann-encabulator-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.1" }
+```
+
+With the Rust 1.85.1 toolchain installed, put this in the application's `src/main.rs`. From the application directory, run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. The finite example needs no external crates. The first call uses a strictly interlacing pair. The second puts an endpoint on the excluded boundary.
+
+```rust
+use riemann_encabulator_finite_combinatorics::{threshold_determinant, Rational128 as Q};
+
+fn main() {
+    assert_eq!(threshold_determinant(&[Q::ONE], &[Q::ZERO]), Ok(1));
+    assert_eq!(threshold_determinant(&[Q::ONE], &[Q::ONE]), Ok(0));
+}
+```
+
+For another profile, use its manifest's package name and path. The six [profile directories](../profiles) contain the operation and workspace contracts. The arbitrary-precision profile also needs its locked Num dependencies available to Cargo.
 
 ## Reproduce the package check
 
@@ -24,13 +46,13 @@ The [external consumer](../verification/profile_package_consumer.rs) constructs 
 
 Install the two Rust toolchains and the embedded target. Fetch the locked Num
 dependencies, then run the offline build into a fresh output directory with
-Python 3.12 or later.
+Python 3.12 or later. Run from the repository root and choose an output path that does not exist.
 
 ```sh
 rustup toolchain install 1.85.0 --profile minimal
 rustup toolchain install 1.85.1 --profile minimal --target thumbv7em-none-eabi
 cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
-python3 -B verification/replay_profile_packages.py --out /tmp/encabulator-profile-evidence
+python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
 The runner creates a private Cargo directory source from the locked upstream
@@ -47,4 +69,4 @@ archives from all three hosts, rehashes them, checks their internal VCS
 commit and normalized lockfile, and requires identical archives, probe and
 consumer lock for the exact run and attempt. These are technical preview
 receipts for the tested commit. Independent production admission follows the
-[release qualification procedure](RELEASE_QUALIFICATION.md).
+[production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).

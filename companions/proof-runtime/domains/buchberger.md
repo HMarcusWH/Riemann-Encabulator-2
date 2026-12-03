@@ -3,7 +3,7 @@
 `constructGroebnerBasis({ variables, generators }, work?)` in `ideal.mjs` computes a Gröbner basis in the rational polynomial ring with lexicographic order and the first variable highest. It returns the basis and the polynomial multiples that express each basis element in the **original generator order**. Zero generators retain their positions in these multiplier rows. An empty set of generators produces an empty basis.
 
 ```js
-import { constructGroebnerBasis, verifyGroebnerBasis } from './ideal.mjs';
+import { constructGroebnerBasis, verifyGroebnerBasis } from '@riemann-encabulator/proof-runtime/domains/ideal';
 const generators = [
   [{ exponents: [0, 1], coefficient: '-1' }, { exponents: [2, 0], coefficient: '1' }],
   [{ exponents: [0, 0], coefficient: '-1' }, { exponents: [1, 1], coefficient: '1' }],

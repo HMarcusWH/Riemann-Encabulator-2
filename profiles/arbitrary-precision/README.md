@@ -6,6 +6,8 @@ Multiplication cancels common factors before forming rational products, and addi
 
 Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. Allocator enforcement and wall-clock limits are deployment concerns.
 
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+
 ```sh
 cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
 cargo +1.85.1 test --manifest-path profiles/arbitrary-precision/Cargo.toml --offline --locked

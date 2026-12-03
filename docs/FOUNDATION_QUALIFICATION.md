@@ -1,5 +1,7 @@
 # Mathematical and release qualification procedure
 
+This historical procedure describes the 1.x candidate at its recorded revision. The current [2.0 qualification procedure](../verification/epochs/README.md#hosted-production-qualification-v1) uses the successor selection.
+
 **Current scope:** 1.0.0-rc.1, 63 selected contracts, 161 source-authored API entries, 279 mapped reference cases, 65 negative-control records and 31 pinned source records. All review and release-admission requirements remain in force. The immutable [audited BUILD_PLAN v1.3](BUILD_PLAN.md), section 8, remains the underlying checklist. The historical foundation and successor records are preserved in [development history](HISTORY.md).
 
 ## Review procedure

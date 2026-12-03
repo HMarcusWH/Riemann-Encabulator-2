@@ -7,15 +7,17 @@ a detached checkout. The header carries authority `OBSERVED_REVIEW_INPUT`,
 status `PROPOSED`, and `release_authorized: false`.
 
 The [Production scope draft workflow](../../.github/workflows/production-scope-draft.yml)
-collects this evidence on Linux for pushes to `main` and the staging branch.
+collects this evidence on Linux for pushes to `main` and the listed staging
+branches. A pull request into `main` triggers it when the scope tooling,
+workflow, selection or fragments listed in its path filter change.
 You can also dispatch it with a full candidate SHA and predecessor SHA.
 Otherwise it uses the workflow's commit and the imported 2.0 baseline.
 Each workflow run checks the exact candidate and predecessor Git identities
 before invoking the collector.
 
-Download the `production-scope-draft` archive for the candidate commit and
-run attempt shown in the workflow summary. Compare its SHA-256 with that
-summary and verify the extracted files before editing the worklist.
+Download the ZIP for `production-scope-draft-<candidate>-<run-id>-<attempt>`
+from the specific workflow run. Compare the ZIP's SHA-256 with the workflow
+summary. Then verify the seven extracted files before editing the worklist.
 
 ```sh
 cd /path/to/extracted/draft
@@ -35,20 +37,23 @@ The collector only records observations and produces editable review inputs.
 Production scope approval and release authorization follow the separate
 [qualification procedure](README.md#additive-production-epochs).
 
-Run the collector locally with the pinned Rust toolchains and a new output
-directory. It executes the candidate library and its reference runner
-from the detached checkout.
+Run the collector locally from the full Git checkout with Python 3.12 or
+later, Rust 1.85.1, and inspection nightly `nightly-2025-03-20`. Choose a
+new output directory. The collector executes the candidate library and its
+reference runner in a temporary detached worktree.
 
 ```sh
 base=f9c3d7afac9c94215509c7768f016b300a28c037
-candidate=fe9ddf4c391ae79bc470cdefdf5f33f3a8e191fe
-out=../production-scope-draft-fe9ddf4
+candidate=$(git rev-parse HEAD)
+work=$(mktemp -d)
+out="$work/draft"
 python3 -B -I verification/prepare_production_draft.py collect \
   --base-commit "$base" --candidate-commit "$candidate" --out "$out"
 python3 -B -I verification/prepare_production_draft.py check "$out"
 ```
 
-The directory contains:
+The local output contains these seven files. The hosted archive also includes
+`SHA256SUMS`.
 
 | File | Purpose |
 |---|---|

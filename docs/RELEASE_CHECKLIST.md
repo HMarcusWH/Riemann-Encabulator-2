@@ -1,5 +1,7 @@
 # 1.0 release admission checklist
 
+This checklist preserves the 1.x candidate's historical decision state. Use [release status](RELEASE_STATUS.md) and the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1) for the 2.0 decision.
+
 Candidate version: `1.0.0-rc.1`. Status: **BLOCKED / NOT_AUTHENTICATED**. This is a development checklist derived from section 8 of [BUILD_PLAN v1.3](BUILD_PLAN.md), not a completion receipt. The [frozen scope](../verification/release_scope.json) identifies the proposed interface and mathematical bytes. The final candidate identity and review records must be bound externally; this document cannot self-bind to its own future commit hash.
 
 | Requirement | Candidate preparation | Admission evidence still required |

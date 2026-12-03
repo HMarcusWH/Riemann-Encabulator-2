@@ -1,15 +1,20 @@
 # Proof-v1 target admission
 
-Use the admission API when a caller has an exact goal in addition to a proof. The caller supplies its own goal bytes. The verifier derives the candidate conclusion from the proof graph and then compares the result with those goal bytes.
+Use the admission API when a caller has an exact goal in addition to a proof. The caller supplies its own goal bytes. The verifier derives the candidate conclusion from the proof graph and then compares the result with those goal bytes. Run the following JavaScript from `companions/proof-runtime` with `node --input-type=module`. It admits the bundled signed Gram example, then rejects the same proof against a different energy.
 
 ```js
 import { readFileSync } from 'node:fs';
-import { admitProof, encodeCanonicalGoal } from './admission.mjs';
+import { admitProof, encodeCanonicalGoal } from '@riemann-encabulator/proof-runtime/admission';
+import { planProof } from '@riemann-encabulator/proof-runtime/planner';
+import { encodeProof } from '@riemann-encabulator/proof-runtime';
 
-const proofBytes = readFileSync('proof.json');
-const expected = JSON.parse(readFileSync('reviewed-goal.json', 'utf8'));
+const expected = JSON.parse(readFileSync('examples/signed-gram.goal.json', 'utf8'));
 const goalBytes = Buffer.from(encodeCanonicalGoal(expected), 'utf8');
-const outcome = admitProof(proofBytes, goalBytes);
+const input = JSON.parse(readFileSync('examples/signed-gram.input.json', 'utf8'));
+const proofBytes = Buffer.from(encodeProof(planProof('signed-gram', input)), 'utf8');
+console.log(admitProof(proofBytes, goalBytes).status); // established
+const changed = Buffer.from(encodeCanonicalGoal({ ...expected, quadraticValue: '-3' }));
+console.log(admitProof(proofBytes, changed).status); // rejected
 ```
 
 For interchange, create canonical goal files with `encodeCanonicalGoal` and supply their original bytes directly. `parseCanonicalGoal` validates them without running a proof. Both proof and goal wire use the proof-v1 canonical JSON layout with UTF-8 bytes and a final line feed. Inputs are bounded to 1 MiB each. Duplicate keys, alternative layouts, BOMs, invalid UTF-8, and malformed or extra proposition fields are rejected.
@@ -33,9 +38,4 @@ Proof-v1 input literals allow at most 256 decimal digits per numerator and denom
 
 Call `checkScalarImport(value)` to check a result for reuse as a literal in a new proof-v1 graph. The `importable` outcome carries the unchanged canonical scalar string. A valid wider result returns `resource_limit` with code `SCALAR_IMPORT_LIMIT`. That outcome describes the next proof's literal profile. The original verified statement remains established.
 
-Use the CLI to check a proof against a canonical goal file and obtain the same
-typed admission outcome as JSON.
-
-```sh
-node cli.mjs admit proof.json canonical-goal.json
-```
+For files, `node cli.mjs admit <proof-file> <canonical-goal-file>` prints the typed admission outcome as JSON. The [machine guide](MACHINE.md#build-and-inspect-a-caller-owned-target) walks through creating both files and running the check.

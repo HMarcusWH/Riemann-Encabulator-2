@@ -1,5 +1,7 @@
 # Explicit exclusions from the 1.0 release candidate
 
+This is the historical 1.x exclusion register. Several listed operations have implementations in the 2.0 core and optional companions. For a current consumer decision, check the [2.0 limitations](LIMITATIONS.md) and [implementation and scope matrix](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md).
+
 The selected release-candidate scope is the existing 63 contracts, not the entire research program or a promise of future features. The [audited plan](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/docs/BUILD_PLAN.md), especially sections 5, 8 and 9, controls the boundary. The eight entries in [release_scope.json](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/release_scope.json) are exclusions, not planned implementations or positive qualification results.
 
 | Exclusion ID | Disposition |

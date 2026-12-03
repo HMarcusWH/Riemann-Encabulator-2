@@ -1,13 +1,18 @@
 # Exact domain operations
 
-The optional Node companion shares its rational parsing and resource checks with the proof runtime. These are separate exact consumer contracts over canonical rational strings. They support the bounded cases in the table.
+The optional Node companion shares its rational parsing and resource checks with the proof runtime. These are separate exact consumer contracts over canonical rational strings. From a local package installation, import a module as `@riemann-encabulator/proof-runtime/domains/<name>`, omitting `.mjs`. The examples also run from `companions/proof-runtime` with `node --input-type=module`.
 
 | Module | Operations |
 | --- | --- |
 | `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots, evaluate signs, and construct exact rational affine images, [sums and products](real-root-arithmetic.md). Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |
+| `expressions.mjs` | Normalize and compare [rational expression DAGs](expressions.md) while preserving excluded inputs. |
+| `eigenvalues.mjs` | Construct the characteristic polynomial and [isolate every eigenvalue of a small symmetric rational matrix](eigenvalues.md) with its multiplicity. |
 | `factor.mjs` | Construct rational polynomial factors by bounded Kronecker search. Solve and verify rational points in triangular systems with finite nonzero fibers. |
 | `certificates.mjs` | Check standard-form LP optimality, infeasibility and unboundedness, and convex quadratic optimality by checked KKT conditions. Verify polynomial sums of squares, constrained polynomial bounds and maximum-flow/minimum-cut pairs. |
 | `ideal.mjs` | Verify exact multivariate ideal membership and [construct or replay lexicographic Gröbner bases](buchberger.md) with combinations in the original generators. |
+| `ideal.mjs` | Verify [semialgebraic lower and upper bounds](semialgebraic.md) from polynomial identities. |
+| `quadratic-program.mjs` | Search for and check [convex quadratic KKT certificates](QUADRATIC_PROGRAM.md) under a bounded active-set search. |
+| `typed-target.mjs` | Build and inspect [caller-authored typed targets](typed-target.md) for proof admission. |
 | `operators.mjs` | Apply and compose [sparse rational operators](operators.md) and check exact adjoint, reconstruction and Gram certificates. |
 | `linear-program.mjs` | Construct exact basic optimality, improving-ray and Farkas infeasibility witnesses within one solve budget. |
 | `source.mjs` | Match independently pinned source bytes and replay [piecewise polynomial, higher-pole and Laguerre-tail integrals](source-analytic.md). |

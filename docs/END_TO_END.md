@@ -4,12 +4,16 @@ This walkthrough starts from a clean Git checkout, runs an exact Rust calculatio
 
 ## 1. Check out the candidate and build the core
 
-Use Git, rustup and a working host linker. The commands below use Bash, including on Windows with Git Bash. Install Node.js 22 or later and Python 3.12 or later for the proof and package steps. Toolchain installation, the initial clone and fetching locked dependencies require network access. Set `CANDIDATE_COMMIT` to the full 40-character commit you intend to test.
+Use Git, rustup and a working host linker. Run the commands in Bash, including Git Bash on Windows, and keep the same shell through step 3. The core build needs only Rust. For the proof and package steps, use Node.js 22 and Python 3.12 with pip and venv, as in the hosted tests. On systems where that interpreter is named `python`, substitute it for `python3`. Toolchain installation, cloning the repository, and fetching the locked Rust dependencies and Python build tools require network access.
+
+The commands default to the exact candidate from the 3 December 2026 three-host rehearsal. To evaluate another revision, set `CANDIDATE_COMMIT` to its full commit hash before running the block. The commit and tree printed by Git identify the source being tested. [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
 
 ```sh
+set -e
+CANDIDATE_COMMIT=${CANDIDATE_COMMIT:-cce9526816dc9e84fabfca98d345925a9939372e}
 git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
-git checkout --detach "${CANDIDATE_COMMIT:?set CANDIDATE_COMMIT to the full candidate SHA}"
+git checkout --detach "$CANDIDATE_COMMIT"
 test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
 git rev-parse HEAD 'HEAD^{tree}'
 rustup toolchain install 1.85.1 --profile minimal
@@ -17,24 +21,23 @@ cargo +1.85.1 build --lib --offline --locked
 cargo +1.85.1 run --offline --locked --example rational_arithmetic
 ```
 
-The last command prints `1/2 + 1/3 = 5/6`. The library also checks that division by zero returns `Error::InvalidDomain` in this example. The root crate is allocation-free, `no_std` and has no external dependencies. To use it from an application next to the checkout, add the following dependency to the application's `Cargo.toml`, generate its lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The public Rust import is `riemann_encabulator`. [Getting started](GETTING_STARTED.md)
+The last command prints `1/2 + 1/3 = 5/6`. The example also checks that division by zero returns `Error::InvalidDomain`. The root crate is allocation-free, `no_std` and has no external dependencies. For a new Rust application in a sibling directory, add the dependency below to the existing `[dependencies]` table in its `Cargo.toml`. From the application directory, generate the lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The public Rust import is `riemann_encabulator`. [Getting started](GETTING_STARTED.md)
 
 ```toml
-[dependencies]
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
 ## 2. Construct and independently replay a proof
 
-Run these commands from the repository root in the same shell. The worked problem minimizes a quadratic on an affine space. Its independently written example goal specifies the unique point `(1, 2)` and objective `-9/2`. For another problem, obtain the expected proposition and replay policy from the caller or reviewer before taking a proof from a producer. Use exact rational strings for the mathematical data. On a host where Python 3 is named `python`, substitute that name for `python3`.
+Run these commands from the repository root in the same shell. The worked problem minimizes a quadratic on an affine space. Its independently written example goal specifies the unique point `(1, 2)` and objective `-9/2`. For another problem, obtain the expected proposition and replay policy from the caller or reviewer before taking a proof from a producer. Use exact rational strings for the mathematical data.
 
 ```sh
 work=$(mktemp -d)
 runtime=companions/proof-runtime
 manifest=companions/proof-verifier/Cargo.toml
 cargo +1.85.1 fetch --locked --manifest-path "$manifest"
-cargo +1.85.1 build --release --locked --offline --manifest-path "$manifest"
-bin=companions/proof-verifier/target/release/encabulator-proof-verifier
+cargo +1.85.1 build --release --locked --offline --manifest-path "$manifest" --target-dir "$work/verifier-target"
+bin="$work/verifier-target/release/encabulator-proof-verifier"
 if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
 ```
 
@@ -84,19 +87,56 @@ ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust
   --wheelhouse "$work/sdk-build-tools"
 ```
 
-The preparation command fetches the three hash-pinned Python build tools. The final replay runs offline. It builds and tests the checkout verifier, packages it, extracts the Cargo archive, and builds that copy in release mode. It builds the SDK wheel in a separate environment, installs the wheel into a fresh consumer environment, verifies the import location, runs the SDK unit suite, and checks a positive proof and four failure outcomes against the extracted verifier. It saves the executables under `$work/native/checkout` and `$work/native/staged`, and the tested wheel and its SHA-256 report under `$work/native/python-sdk`. The hosted workflow exercises Python 3.12 consumers on Linux, Windows and macOS and a second Python 3.10 consumer on Linux. Each successful host report lists its actual interpreter versions in `consumerPythons`. On Linux the verifier also compares direct, manual, planner and pinned-provider routes. [Native and Python package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
+The preparation command fetches the three hash-pinned Python build tools. The final replay runs offline. It builds and tests the checkout verifier, packages it, extracts the Cargo archive, and builds that copy in release mode. It builds the SDK wheel in a separate environment, installs the wheel into a fresh consumer environment, verifies the import location, runs the SDK unit suite, and checks an established closed proof, four closed failure outcomes and conditional spectral receipts against the extracted verifier. It saves the executables under `$work/native/checkout` and `$work/native/staged`, and the tested wheel and its SHA-256 report under `$work/native/python-sdk`. The hosted workflow exercises Python 3.12 consumers on Linux, Windows and macOS and a second Python 3.10 consumer on Linux. Each successful host report lists its actual interpreter versions in `consumerPythons`. On Linux the verifier also compares direct, manual, planner and pinned-provider routes. [Native and Python package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
 
-The wheel is built from the archived source distribution. Both archives include the original repository `LICENSE` and `NOTICE`. The package check compares the exact notices and four SDK modules in the wheel and installed environment against their repository bytes. To try the delivered wheel in another application, copy the wheel, its `replay.json` and the matching staged native verifier to the consumer machine. Set `delivery` to the downloaded workflow artifact directory. Run these commands from outside the source checkout. The SDK needs Python 3.10 or later. Compare the wheel and executable hashes with the selected workflow's report before installing.
+### Install and verify the delivered wheel
+
+The wheel is built from the archived source distribution. Both archives include the original repository `LICENSE` and `NOTICE`. The package check compares those notices and all four SDK modules with their repository bytes. To try the delivered wheel from outside the checkout, use the local replay's `$work/native` directory as below. For a hosted delivery, set `delivery` to the absolute path of the extracted artifact for the chosen revision and host. Obtain its `replay.json` and `staged/artifact.json` from that trusted run. The installed SDK supports Python 3.10 and later.
 
 ```sh
+delivery=${delivery:-"$work/native"}
+staged="$delivery/staged/encabulator-proof-verifier"
+if [ -f "$staged.exe" ]; then staged="$staged.exe"; fi
+node companions/proof-verifier/artifact.mjs "$delivery/staged/artifact.json" "$staged"
+if [ ! -x "$staged" ]; then chmod u+x "$staged"; fi
 python3 -m venv "$work/consumer"
 consumer="$work/consumer/bin/python"
 if [ -f "$work/consumer/Scripts/python.exe" ]; then consumer="$work/consumer/Scripts/python.exe"; fi
-"$consumer" -I -m pip install --no-index --no-deps "$delivery"/python-sdk/*.whl
-"$consumer" -I -c 'from encabulator_proof import ProofVerifier; print(ProofVerifier.__module__)'
+(
+  cd "$work"
+  "$consumer" -I - "$delivery/python-sdk" "$staged" <<'PY'
+import hashlib, json, subprocess, sys
+from pathlib import Path
+
+directory, binary = map(Path, sys.argv[1:])
+report = json.loads((directory / 'replay.json').read_bytes())
+wheel = directory / report['wheel']
+for path, field in ((wheel, 'wheelSha256'), (binary, 'nativeVerifierSha256')):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != report[field]:
+        raise SystemExit(f'SHA-256 mismatch for {path.name}')
+subprocess.run([sys.executable, "-I", "-m", "pip", "install",
+                "--no-index", "--no-deps", str(wheel)], check=True)
+PY
+  "$consumer" -I - "$staged" <<'PY'
+import sys
+from pathlib import Path
+from encabulator_proof import ProofVerifier, VerificationStatus
+
+example = Path('example')
+verifier = ProofVerifier(Path(sys.argv[1]))
+proof = (example / 'proof.json').read_bytes()
+policy = (example / 'policy.json').read_bytes()
+for name, expected in [('goal', VerificationStatus.ESTABLISHED),
+                       ('wrong-goal', VerificationStatus.REJECTED)]:
+    result = verifier.verify(proof, goal=(example / f'{name}.json').read_bytes(), policy=policy)
+    if result.status is not expected:
+        raise SystemExit(f'{name} returned {result.status.value}')
+    print(f'{name}: {result.status.value}')
+PY
+)
 ```
 
-The import prints `encabulator_proof._client`. Pass the delivered `staged/encabulator-proof-verifier` executable (with `.exe` on Windows) to `ProofVerifier`, along with the independent goal and policy shown in step 2. [SDK verification example](../companions/python-sdk/README.md)
+The installed SDK prints `goal: established` and `wrong-goal: rejected` after pip completes. The subshell returns to the checkout for the remaining commands. [SDK verification example](../companions/python-sdk/README.md)
 
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |

@@ -1,5 +1,7 @@
 # RC adversarial assurance and independent-review handoff
 
+This handoff records the 1.x candidate at the time of its audit. The [2.0 release record](RELEASE_STATUS.md) and [Lean registry](LEAN_CHECKS.md) describe the successor.
+
 Status: author-side technical review only. No independent reviewer sign-off, formal Rust correctness proof, stable API admission, release tag or publication authorization. The 1.0.0-rc.1 scope remains frozen.
 
 ## Historical integrated evidence

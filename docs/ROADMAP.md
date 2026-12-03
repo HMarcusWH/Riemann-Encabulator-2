@@ -6,12 +6,7 @@ preview uses `2.0.0-alpha.1` with Cargo publication disabled. The historical
 
 ## Current release work
 
-Complete the exact finite contract inventory and the separately selected
-companion profiles. Bind the release candidate to its reviewed scope, run
-hosted qualification on that exact tree, and record independent mathematical,
-implementation, cold-start and provenance dispositions. A stable version
-change requires fresh qualification. See [2.0 release status](RELEASE_STATUS.md)
-and [qualification epochs](../verification/epochs/README.md).
+The bounded-core proposal selects 202 contracts. The six optional Rust profiles and the proof tools have separate package checks. The remaining stable-release work is to authenticate the selected scope independently, qualify the exact candidate from a protected verifier revision, complete E6 review and record the owner's release decision. [Current release status](RELEASE_STATUS.md) · [Production epoch procedure](../verification/epochs/README.md) · [Expansion status](EXPANSION_BUILD_STATUS.md)
 
 ## 1.x scope freeze and future research
 
@@ -21,8 +16,7 @@ explicitly reviewed successor scope and fresh candidate evidence.
 
 Any future additional operation needs a separately specified mathematical domain, error and resource contract, source correspondence or independent justification, exact references and adversarial controls. Prioritize actual consumer needs, not a larger API for its own sake.
 
-The [explicit exclusions](DEFERRED_OPERATIONS.md) describe the core package
-boundary. Opt-in companions have their own manifests, resource contracts,
+The [1.x exclusion register](DEFERRED_OPERATIONS.md) records that historical package's boundary. The [2.0 limitations](LIMITATIONS.md) describe the successor core. Opt-in companions have their own manifests, resource contracts,
 qualification lanes and independent admission decisions.
 
 ## History

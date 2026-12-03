@@ -14,6 +14,7 @@ on:
       - 'verification/compare_proof_construction.mjs'
       - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_python_wheel.py'
+      - 'verification/replay_documentation_examples.py'
       - 'verification/replay_rust_proof_verifier.py'
       - '.github/workflows/proof-verifier.yml'
   push:
@@ -30,6 +31,7 @@ on:
       - 'verification/compare_proof_construction.mjs'
       - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_python_wheel.py'
+      - 'verification/replay_documentation_examples.py'
       - 'verification/replay_rust_proof_verifier.py'
       - '.github/workflows/proof-verifier.yml'
 permissions:
@@ -72,6 +74,9 @@ jobs:
           ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/native-proof-artifacts
           ENCABULATOR_SDK_MINIMUM_PYTHON: ${{ steps.minimum.outputs.python-path }}
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_rust_proof_verifier.py --wheelhouse "${{ runner.temp }}/sdk-build-tools"
+      - name: Run the documented proof, machine and installed-wheel examples
+        if: runner.os == 'Linux'
+        run: python3 -B verification/replay_documentation_examples.py --native-delivery "${{ runner.temp }}/native-proof-artifacts"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: proof-verifier-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

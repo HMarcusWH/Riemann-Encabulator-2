@@ -1,5 +1,7 @@
 # Independent release-candidate review
 
+This is the historical 1.x review template. To reproduce and review the current 2.0 candidate, use the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
+
 **Status: independent review pending.** This is a procedure and record template, not a completed review or an attestation by the implementation author. Review the exact checked commit, not a moving branch or a historical green run.
 
 ## Reproduction

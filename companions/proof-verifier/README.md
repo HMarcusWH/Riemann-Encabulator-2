@@ -5,11 +5,22 @@ certificates against a separately supplied canonical goal and closed policy. The
 verifier replays the finite dependency DAG using checked exact rationals. The
 default Encabulator Rust core retains its allocation-free dependency profile.
 
+From the repository root, use Bash, Node.js 22+ and the pinned Rust toolchain. Build the verifier and check the bundled affine example. The example goal describes the unique minimizer `(1, 2)` with objective `-9/2` and is supplied separately from the proof.
+
 ```sh
 cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
 bin=companions/proof-verifier/target/debug/encabulator-proof-verifier
-"$bin" policy > policy.json
-"$bin" verify proof.json goal.json policy.json
+if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
+work=$(mktemp -d)
+runtime=companions/proof-runtime
+node "$runtime/cli.mjs" plan affine-quadratic "$runtime/examples/affine-quadratic.input.json" > "$work/proof.json"
+node --input-type=module - "$runtime/examples/affine-quadratic.goal.json" > "$work/goal.json" <<'JS'
+import { readFileSync } from 'node:fs';
+import { encodeCanonicalGoal } from './companions/proof-runtime/admission.mjs';
+process.stdout.write(encodeCanonicalGoal(JSON.parse(readFileSync(process.argv[2], 'utf8'))));
+JS
+"$bin" policy > "$work/policy.json"
+"$bin" verify "$work/proof.json" "$work/goal.json" "$work/policy.json"
 ```
 
 This command returns an established receipt and exits zero only after exact goal
@@ -24,7 +35,7 @@ derive a spectral bound or positive-definiteness result.
 ### Inspect a portable proof
 
 ```sh
-"$bin" inspect proof.json policy.json
+"$bin" inspect "$work/proof.json" "$work/policy.json"
 ```
 
 The `inspect` command and Rust `inspect(proof, policy)` function return the
@@ -84,8 +95,7 @@ node companions/proof-verifier/artifact.mjs artifact.json ./encabulator-proof-ve
 ```
 
 The proof receipt's `verifierSourceSha256` is the existing framed digest of
-`Cargo.lock` and the Rust library, arithmetic, extension, signed Gram decision, rule and wire
-sources. The executable digest additionally identifies the compiled CLI or
+`Cargo.lock` and the Rust library, arithmetic, conditional replay, extension, signed Gram decision, rule and wire sources. The executable digest additionally identifies the compiled CLI or
 module bytes. The workflow at the chosen commit records the Rust toolchain,
 target selection and build commands. A digest check relies on the provenance
 of the supplied report.
@@ -99,25 +109,21 @@ policy work and arithmetic limits, and use the explicit Wasm memory ceiling.
 
 ```sh
 rustup target add wasm32-wasip1
+cargo fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
 CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
   cargo build --release --offline --locked --target wasm32-wasip1 \
   --manifest-path companions/proof-verifier/Cargo.toml
 module=companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
-node companions/proof-verifier/wasm.mjs "$module" verify proof.json goal.json policy.json
-node companions/proof-verifier/wasm.mjs "$module" inspect proof.json policy.json
+node companions/proof-verifier/wasm.mjs "$module" verify "$work/proof.json" "$work/goal.json" "$work/policy.json"
+node companions/proof-verifier/wasm.mjs "$module" inspect "$work/proof.json" "$work/policy.json"
 ```
 
-For conditional spectral proofs, create a policy template, authorize the complete
-typed assumptions in that template, and pass the caller's sequent separately.
-The [conditional proof guide](CONDITIONAL.md) gives the exact policy for the
-shipped example and defines its five rules.
+For conditional spectral proofs, authorize the complete typed assumptions and pass the caller's sequent separately. Run the native example in the [conditional proof guide](CONDITIONAL.md) in this shell to create `conditional_work` and its `policy.json`. The same inputs replay in WASI.
 
 ```sh
-node companions/proof-verifier/wasm.mjs "$module" conditional-policy > base-policy.json
-# Save the authorized example policy from CONDITIONAL.md as policy.json.
 node companions/proof-verifier/wasm.mjs "$module" verify-conditional \
   companions/proof-verifier/examples/conditional-proof.json \
-  companions/proof-verifier/examples/conditional-goal.json policy.json
+  companions/proof-verifier/examples/conditional-goal.json "$conditional_work/policy.json"
 ```
 
 A successful `verify-conditional` exits zero and returns a

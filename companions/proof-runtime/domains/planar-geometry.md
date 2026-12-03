@@ -3,7 +3,7 @@
 Import these functions from `@riemann-encabulator/proof-runtime/domains/finite`. A point is a pair of reduced rational strings in one Cartesian coordinate system. Counterclockwise orientation is positive.
 
 ```js
-import { segmentIntersection, convexHull, verifyConvexHull, inCircle } from './finite.mjs';
+import { segmentIntersection, convexHull, verifyConvexHull, inCircle } from '@riemann-encabulator/proof-runtime/domains/finite';
 
 const points = [['0', '0'], ['2', '0'], ['0', '2'], ['1', '0']];
 const vertices = convexHull(points);

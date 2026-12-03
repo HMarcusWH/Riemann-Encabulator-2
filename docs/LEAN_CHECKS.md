@@ -5,6 +5,15 @@ pinned Lean declarations and committed source-audit receipts. The inherited theo
 map and the successor scope fragments retain contract relations, anchor roles, and
 bridge obligations. The registry follows the actual source IDs across these files.
 
+At commit [`cce95268`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e),
+108 of 202 contract bindings cited a Lean declaration, including 23 with a
+primary Lean anchor. Fifty-four bindings cited an audited declaration. The
+17 source-audit receipts covered 54 of 93 Lean source rows, including 47 at
+the exact pin. These counts describe the source links for the core. The
+portable checker theorems and concrete proof replays have their own evidence
+below. [Registry workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005611) ·
+[Kernel workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005468)
+
 | What the evidence covers | How to inspect it |
 | --- | --- |
 | A particular portable proof and its independently supplied goal | The instance receipts below record the generated theorem, source and kernel output for the exact inputs. |
@@ -25,7 +34,7 @@ recorded compiler, dependency lock, source commit, and trust modes.
 | Declaration anchor | A contract cites a pinned Lean declaration with its stated relation and role. |
 | Source audit receipt | A recorded build checked and audited specified declarations at the recorded source and toolchain pins. |
 | Portable instance replay | A generated Lean proof checks the exact independent target using the submitted finite data and witnesses. Track this at the instance level. |
-| Executable checker refinement | A soundness result connects an accepted executable result to its formal proposition. The first entry covers the Lean signed Gram Boolean predicate on typed rational premises. |
+| Executable checker refinement | A soundness theorem relates a named decision procedure to its formal proposition under stated premises. The Lean-predicate proofs and the Rust signed-Gram terminal comparison identify their own inputs and covered code. |
 
 The source registry indexes the first two evidence types. A source receipt can be
 used for review of a contract's bridge under the existing qualification process.
@@ -70,6 +79,7 @@ consumer against an independently supplied, exact finite target.
 | Affine quadratic optimum | The exact feasible point has the stated objective value and every distinct feasible point has strictly greater value. | [Affine quadratic replay](../verification/lean_instance_reports/affine-quadratic-receipt.txt) |
 | Stopping cover | A complete eligible cover exists for the exact tree, delay and threshold, and the stopping value is at most the threshold. | [Cover replay](../verification/lean_instance_reports/stopping-cover-receipt.txt) |
 | Strict high path | A qualifying path exists for the exact tree, delay and threshold, and its stopping value exceeds the threshold. | [High-path replay](../verification/lean_instance_reports/strict-high-path-receipt.txt) |
+| Original-coordinate linear inconsistency | No real vector solves the original linear system. The checked left multiplier annihilates its matrix and has nonzero pairing with its right-hand side. | [Linear-inconsistency replay](../verification/lean_instance_reports/linear-inconsistency-receipt.txt) |
 | Polynomial SOS | The submitted rational polynomial is nonnegative at every real input by a checked polynomial identity and sum of squares. | [SOS replay](../verification/lean_instance_reports/sum-of-squares-receipt.txt) |
 
 The [stopping-tree guide](adr/proof-v1-lean-stopping-tree.md) describes the two
@@ -121,7 +131,10 @@ records the [generic soundness theorem](../verification/lean_instance_reports/si
 and the [kernel reduction and typed conclusion](../verification/lean_instance_reports/signed-gram-checker-kernel-receipt.txt)
 for the signed Gram fixture. The [checker guide](adr/proof-v1-lean-signed-gram-checker.md)
 describes the exact Boolean predicate, its rational input boundary and the replay command.
-The parser, planner and JavaScript and Rust implementations have their own refinement obligations.
+The [source-bound Rust comparison](adr/native-signed-gram-refinement.md)
+covers the signed-Gram terminal decision under its normalized rational
+representation. The rest of the Rust verifier, its parser, and the JavaScript
+implementation have separate refinement obligations.
 
 ```sh
 node verification/check_lean_instance_receipts.mjs

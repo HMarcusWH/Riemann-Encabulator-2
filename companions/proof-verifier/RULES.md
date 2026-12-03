@@ -1,6 +1,6 @@
 # Portable rule contracts
 
-Each step names an earlier checked input of the required rule type. Composite
+Literal and problem steps introduce inputs with no premises. Each derived step names earlier checked inputs of the required rule types. Composite
 rules bind shared inputs by their exact step identities. A successful replay
 recomputes the final proposition, checks the proof's declaration, and compares
 the entire result with the independently supplied goal. The proof-v1 format
@@ -28,7 +28,7 @@ The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/
 declarations, audited bridge evidence, and exact trust-zero instance replays.
 It distinguishes a checked Lean proposition from replay of the Rust executable.
 
-The [native signed Gram scalar check](../../docs/adr/native-signed-gram-refinement.md)
+The [native signed Gram scalar check](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/adr/native-signed-gram-refinement.md)
 has a separate implementation refinement. Its complete Rust decision
 expression is translated to Lean and checked for all canonical rational
 inputs. The receipt binds the translation, its Rust call site and the
@@ -39,7 +39,7 @@ aggregate work budget is charged before rational parsing and arithmetic, proof
 steps and explicit tree witness passes. Both the native command and WASI build
 use the same rule table and source-identity construction.
 
-The independent [Python Fraction oracle](../../verification/check_proof_v1.py)
+The independent [Python Fraction oracle](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_proof_v1.py)
 reconstructs every conclusion in this table from canonical proof and goal
 files. It enumerates complete stopping paths, checks LP complementary
 slackness and reconstructs the physical core restriction from the original

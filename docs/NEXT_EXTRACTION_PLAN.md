@@ -1,5 +1,7 @@
 # Riemann Encabulator 2.0 development
 
+This page preserves the initial v1.8 extraction plan and its baseline. For implemented v1.9 work and the current release decision, see [expansion status](EXPANSION_BUILD_STATUS.md) and [release status](RELEASE_STATUS.md).
+
 This repository starts from the complete 1.x Git history. The imported `main`
 baseline is `4f7e077576c80a10bf4c953843782e8098afbf32`. It includes P15's final
 consumer documentation changes and the `1.0.0-rc.1` package. The 1.x

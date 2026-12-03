@@ -6,6 +6,8 @@ linear algebra over those scalars. It depends only on the local finite core's
 The companion is `no_std` and uses no heap, floating-point arithmetic, or
 external dependencies.
 
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+
 ```bash
 cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked
 cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked --release

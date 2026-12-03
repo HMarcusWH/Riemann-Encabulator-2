@@ -1,8 +1,7 @@
 # Encabulator Python proof SDK
 
 This Python 3.10+ package runs the standalone Encabulator Rust proof verifier.
-The Python client has no runtime dependencies. Install it from the checkout
-and build the verifier using its pinned Cargo manifest.
+The Python client has no runtime dependencies. From the repository root in an activated Python virtual environment, install it and build the verifier using its pinned Cargo manifest. The closed-proof example below also uses Node.js 22+ to construct a proof.
 
 ```sh
 python -m pip install ./companions/python-sdk
@@ -14,16 +13,25 @@ passes those bytes through unchanged. Select the goal and policy independently
 before replay.
 
 ```python
+import json
+import os
+import subprocess
 from fractions import Fraction
 from pathlib import Path
 
 from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
-binary = Path("companions/proof-verifier/target/debug/encabulator-proof-verifier")
+binary_name = "encabulator-proof-verifier.exe" if os.name == "nt" else "encabulator-proof-verifier"
+binary = Path("companions/proof-verifier/target/debug") / binary_name
 verifier = ProofVerifier(binary, timeout_seconds=30)
 policy = verifier.policy()  # Inspect or save separately before use.
-proof = Path("proof.json").read_bytes()
-goal = Path("goal.json").read_bytes()
+runtime = Path("companions/proof-runtime")
+expected = json.loads((runtime / "examples/affine-quadratic.goal.json").read_bytes())
+goal = canonical_bytes(expected)
+proof = subprocess.check_output([
+    "node", str(runtime / "cli.mjs"), "plan", "affine-quadratic",
+    str(runtime / "examples/affine-quadratic.input.json"),
+])
 result = verifier.verify(proof, goal=goal, policy=policy)
 
 if result.status is VerificationStatus.ESTABLISHED:
@@ -35,7 +43,7 @@ else:
 assert canonical_bytes({"coordinate": Fraction(-2, 6)}) == b'{\n  "coordinate": "-1/3"\n}\n'
 ```
 
-On Windows use the verifier's `.exe` path. Use `Fraction` with integer or
+The example establishes the minimizer `(1, 2)` and value `-9/2`. Use `Fraction` with integer or
 decimal-string input when assembling rational data, or call `rational` on an
 exact integer or `Fraction`. JSON integers are reserved for bounded metadata
 such as indices and dimensions. The canonical encoder rejects floats and
@@ -47,7 +55,7 @@ the rule-registry and Rust-source digest syntax. Supply
 `expected_registry_sha256` and `expected_verifier_source_sha256` when you have
 trusted identities to pin. Use a verifier executable from a trusted source.
 
-The Rust verification statuses are `invalid_input`, `rejected`, `unsupported`,
+The failure statuses are `invalid_input`, `rejected`, `unsupported`,
 `resource_limit` and `input_error`. An executable failure raises
 `VerifierInvocationError`, a time limit raises `VerifierTimeout`, and an
 inconsistent response raises `VerifierProtocolError`. The client starts a fresh
@@ -102,19 +110,24 @@ canonical source format.
 
 ```python
 from fractions import Fraction
-from pathlib import Path
+from encabulator_proof import VerificationStatus, canonical_bytes, verify_polynomial_source_integral
 
-from encabulator_proof import VerificationStatus, verify_polynomial_source_integral
-
-source = Path("polynomial-source.json").read_bytes()
+# A constant value of 1 on [0, 2] has integral 3/2 over [1/2, 2].
+source = canonical_bytes({
+    "format": "riemann-encabulator/polynomial-source-v1",
+    "coordinate": "normalized-cell-ascending-power",
+    "knots": ["0", "2"],
+    "polynomials": [["1"]],
+})
+approved_source_sha256 = "36dcd05f0064d259beee96f7d62a7ab74c439d8704680e41ceb95eebeeedd104"
 result = verify_polynomial_source_integral(
     source,
     source_sha256=approved_source_sha256,
     window=(Fraction(1, 2), 2),
     enclosure=(Fraction(0), Fraction(7, 4)),
 )
-if result.status is VerificationStatus.ESTABLISHED:
-    print(result.evidence.integral)
+assert result.status is VerificationStatus.ESTABLISHED
+assert result.evidence.integral == Fraction(3, 2)
 ```
 
 Author the source object with `canonical_bytes`. Use format

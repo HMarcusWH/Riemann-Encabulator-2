@@ -1,33 +1,36 @@
 # Getting started
 
+The quick start builds a Rust application that adds two exact fractions and prints `5/6`. Use a local path if you have the library checkout. For an application whose lockfile should record the source revision, use the pinned Git dependency below. Both routes use the unpublished `2.0.0-alpha.1` core. [Quick start and example program](../README.md#quick-start)
+
 ## Prerequisites
 
-- Rust 1.85 or later. These instructions use Rust 1.85.1, the pinned development toolchain, through [rustup](https://rustup.rs/).
-- Git if acquiring the source repository. Use a standard terminal or PowerShell. Commands assume a working Rust host linker: the usual MSVC C++ build tools for a Windows MSVC target, Xcode Command Line Tools on macOS, or the distribution's C toolchain/linker on Linux. Follow the Rust installation instructions for your target. A bare-metal build has different platform requirements.
-- No external Rust dependency, Python, Lean, or extra native numerical library is required for a normal consumer build. Python 3.12+ is for repository verification only.
+- Install [rustup](https://rustup.rs/) and a host linker. For the Windows MSVC target, install the Visual Studio C++ build tools. On macOS, install the Xcode Command Line Tools. On Linux, install the distribution's C toolchain. The core supports Rust 1.85 and the examples use the pinned Rust 1.85.1 toolchain.
+- Use Git to acquire the source. The commands in this guide work in a terminal or PowerShell. Network access is required for the initial toolchain and source downloads.
+- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md).
 
 ## Install from a local checkout
 
-Follow the [quick start](../README.md#quick-start) to clone the 2.0 repository at an exact preview commit and create a separate edition-2021 binary package. Keep the two directories as siblings. Add the dependency to the existing Cargo.toml dependencies table; do not create a second dependencies table. Check the printed Git commit. The first clone and toolchain installation require network access; the subsequent local-path lockfile and execution can use the offline commands in the README.
+Follow the [README quick start](../README.md#quick-start) to clone the 2.0 repository at a tested revision and create a separate edition-2021 binary package. Keep the two projects in sibling directories. Add the dependency to the existing `[dependencies]` table of the application's `Cargo.toml`, then build with the lockfile and offline commands in the README.
 
-If you already have an application, point the path at your local Encabulator checkout instead. The path is relative to that application's manifest, not to the current shell directory. The version requirement `=2.0.0-alpha.1` ensures that Cargo rejects a different declared package version. It does not authenticate the checked-out Git source: separately verify its commit. If the application has other dependencies, provision those dependencies too; an offline build of this crate alone does not populate their caches. Keep your application's lockfile and review any dependency-resolution changes.
+For an existing application, set the path relative to its `Cargo.toml`. Check the library's Git commit separately. The version requirement `=2.0.0-alpha.1` checks the version declared in the manifest. Preserve the application's lockfile and review dependency-resolution changes. An offline build also needs any other dependencies used by that application already in the Cargo cache.
 
 ## Install from a pinned Git dependency
 
-This alternative does not require the sibling library checkout. After installing Rust 1.85.1 and the host prerequisites, create a separate consumer (or use an existing application):
+Create a new consumer or use an existing Rust application. To create the example from an empty parent directory, run the following commands.
 
 ```sh
+rustup toolchain install 1.85.1 --profile minimal
 cargo +1.85.1 new encabulator-git-demo --edition 2021 --bin
 cd encabulator-git-demo
 ```
 
-Add the following to its existing `[dependencies]` table instead of the local-path entry:
+Add this entry to the existing `[dependencies]` table. It selects the same tested commit as the local-path example.
 
 ```toml
-riemann-encabulator = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "<preview-commit>", version = "=2.0.0-alpha.1" }
+riemann-encabulator = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "cce9526816dc9e84fabfca98d345925a9939372e", version = "=2.0.0-alpha.1" }
 ```
 
-Save the same complete [first-calculation program](../README.md#your-first-exact-calculation) in `src/main.rs`. The initial lockfile generation and fetch require network access. Then execute the offline, locked build:
+Save the [first-calculation program](../README.md#your-first-exact-calculation) as `src/main.rs`. For a new consumer, resolve and fetch the dependencies online once. The subsequent locked run can work offline.
 
 ```sh
 cargo +1.85.1 generate-lockfile
@@ -35,20 +38,15 @@ cargo +1.85.1 fetch --locked
 cargo +1.85.1 run --offline --locked
 ```
 
-Expected first calculation: `5/6`. Retain Cargo.lock and check that its Git source revision matches the requested pin; the exact version alone is not a source identity. Do not mix the local-path and Git entries. For an existing application, review its resolved dependency graph and fetch its other dependencies as needed.
-
-Replace `<preview-commit>` with the same full commit hash in either route.
-The development snapshot is distributed from source with publication disabled.
+The program prints `5/6`. Retain `Cargo.lock` and confirm that the resolved Git source uses the chosen 40-character commit. For an existing application, review the lockfile changes from adding the dependency before fetching or running with `--locked`.
 
 ## Your first program
 
-Use the complete [fraction addition program](../README.md#your-first-exact-calculation), save it as src/main.rs, and follow the lockfile and run commands for your chosen acquisition route. The exact output is `5/6`.
-
-The question mark operator propagates errors. The resulting program returns `Result<(), Error>` so an invalid input or overflow is not silently treated as a number. The library uses `checked_add` rather than overloading the ordinary arithmetic operators.
+The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)?`, then uses `checked_add` to obtain the reduced fraction `5/6`. Its `main` returns `Result<(), Error>` so the `?` operator propagates a domain or overflow error to the caller. [Complete program](../README.md#your-first-exact-calculation)
 
 ## Run the supplied examples
 
-From the repository checkout (not the consumer project):
+In the **library repository checkout**, run any example, the default tests or the API documentation build.
 
 ```sh
 cargo +1.85.1 run --offline --locked --example rational_arithmetic
@@ -60,23 +58,23 @@ cargo +1.85.1 test --offline --locked
 cargo +1.85.1 doc --offline --locked --no-deps
 ```
 
-The [cookbook](COOKBOOK.md) includes additional complete programs covering the inherited and successor finite operations. Copy a recipe's Rust block into the consumer's src/main.rs and run the consumer again. The subsequent text block is its expected stdout, not part of the Rust program.
+Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The [cookbook](COOKBOOK.md) includes complete programs for more operations. Copy a recipe's Rust block into the consumer's `src/main.rs` and run the consumer again. The text block following the recipe gives the expected stdout.
 
 ## Troubleshooting
 
-| Symptom | What to check |
+| Symptom or result | What to check |
 | --- | --- |
-| Cargo cannot find the package | Confirm the local path is relative to the consumer's Cargo.toml, or that the pinned Git dependency has been fetched |
-| Native linker or compiler missing | Install the host build tools appropriate to your Rust target; this is not a mathematical error |
-| Checkout or lockfile points to a different revision | Inspect the actual Git commit or resolved Git source and use the exact intended candidate; do not treat a matching package version as authentication |
-| Offline acquisition fails | Fetch the Git source or provision the required Rust toolchain first |
-| Lockfile missing or stale | Generate it for the consumer, review the dependency graph, then build with --locked |
-| Import fails | Cargo package name is riemann-encabulator; Rust import is riemann_encabulator |
-| DimensionMismatch | Check shapes, slice lengths and exact output/scratch lengths |
-| InvalidDomain | Inspect the mathematical premise (positive denominator, distinct nodes, nonzero witness, etc.) |
-| Overflow | The fixed representation or a required intermediate is insufficient; reject that computation, discard invalidated output and see the capacity guide. Do not reinterpret it as a numerical answer |
-| Inconclusive | The supplied certificate/witness did not prove the target proposition; it is not an arithmetic error or a refutation |
-| `Ok(false)` | A supplied equality, constraint or threshold is false; check the stated proposition before inferring anything stronger |
-| Consumer allocation fails | Reject the workload or use an explicitly bounded alternative; allocation is the application's responsibility |
+| Cargo cannot find the package | Confirm the local path relative to the consumer's `Cargo.toml`, or fetch the dependency with its full Git revision. |
+| Native linker or compiler missing | Install the host build tools appropriate to your Rust target. |
+| Checkout or lockfile points to another revision | Compare the local Git commit or resolved Git source with the intended commit. |
+| Offline acquisition fails | Fetch the Git source and any other dependencies online, and install the required Rust toolchain. |
+| Lockfile missing or stale | Generate a lockfile for a new consumer. For an existing application, review the required manifest and lockfile updates before running with `--locked`. |
+| Import fails | Cargo uses `riemann-encabulator` and Rust uses `riemann_encabulator`. |
+| `Error::DimensionMismatch` | Check shapes, slice lengths and required output and scratch lengths. |
+| `Error::InvalidDomain` | Check the operation's premises, such as a positive denominator, distinct nodes or a nonzero witness. |
+| `Error::Overflow` | A required value, conversion or shape exceeded the representation. Discard output as directed by the operation's resource contract. |
+| `Ok(Verdict::Inconclusive)` | The supplied witness leaves the stated claim unresolved. |
+| `Ok(false)` | The checked predicate is false for the given data. Consult its documented semantics before drawing a wider conclusion. |
+| Consumer allocation fails | The application owns the storage. Check the required element counts and available memory. |
 
-Continue with [arithmetic and intervals](guide/01-arithmetic-and-intervals.md) or choose a problem from the [cookbook](COOKBOOK.md). For exact size calculations, partially written outputs and error interpretation, use [errors and resources](guide/08-errors-and-resources.md).
+Continue with [arithmetic and intervals](guide/01-arithmetic-and-intervals.md) or choose a problem from the [cookbook](COOKBOOK.md). For size calculations, partially written outputs and error interpretation, use [errors and resources](guide/08-errors-and-resources.md).

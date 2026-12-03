@@ -63,6 +63,8 @@ These are finite classical specializations of the S12 H.75 factorial,
 H.81 multiplicity and H.83 pairing motifs. Source admission and release
 qualification use the exact candidate's profile and contract review.
 
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+
 ```sh
 cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked
 cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --release
