@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
-name = "riemann-encabulator"
+name = "riemann-encabulator-2"
 version = "2.0.0-alpha.1"
 
 [[package]]
-name = "riemann-encabulator-validated-real"
+name = "riemann-encabulator-2-validated-real"
 version = "2.0.0-alpha.1"
 dependencies = [
- "riemann-encabulator",
+ "riemann-encabulator-2",
 ]

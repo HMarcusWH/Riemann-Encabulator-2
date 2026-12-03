@@ -1,5 +1,5 @@
 [package]
-name = "riemann-encabulator-multivariate"
+name = "riemann-encabulator-2-multivariate"
 version = "2.0.0-alpha.1"
 edition = "2021"
 rust-version = "1.85"
@@ -7,8 +7,11 @@ license = "Apache-2.0"
 description = "Bounded exact multivariate and residue-ring polynomial certificates"
 repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 readme = "README.md"
-publish = false
+publish = ["crates-io"]
+
+[lib]
+name = "riemann_encabulator_multivariate"
 
 [dependencies]
-riemann-encabulator = { path = "../..", version = "=2.0.0-alpha.1", default-features = false }
-riemann-encabulator-integer-lattice = { path = "../integer-lattice", version = "=2.0.0-alpha.1" }
+riemann-encabulator = { package = "riemann-encabulator-2", path = "../..", version = "=2.0.0-alpha.1", default-features = false }
+riemann-encabulator-integer-lattice = { package = "riemann-encabulator-2-integer-lattice", path = "../integer-lattice", version = "=2.0.0-alpha.1" }

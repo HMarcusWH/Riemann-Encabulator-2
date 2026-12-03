@@ -1,12 +1,21 @@
 [package]
-name = "encabulator-proof-verifier"
+name = "riemann-encabulator-2-proof-verifier"
 version = "2.0.0-alpha.1"
 edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
 description = "Offline verifier for portable Encabulator proof certificates"
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 readme = "README.md"
-publish = false
+autobins = false
+publish = ["crates-io"]
+
+[lib]
+name = "encabulator_proof_verifier"
+
+[[bin]]
+name = "encabulator-proof-verifier"
+path = "src/main.rs"
 
 [dependencies]
 num-bigint = "=0.4.6"
