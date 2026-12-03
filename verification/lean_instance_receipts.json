@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "signed-gram",
+      "rule": "negativeQuadraticForm",
+      "source": {
+        "module": "Zeta23.ExceptionalZero.ProbeGramNegativity",
+        "blob": "ecc4b574a657c3e90331440a18cbfdefe32faa70",
+        "declarations": [
+          "Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness",
+          "Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness_neg"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "565b6f1a2e6f46fbcfdd01617287cc96540952e941c45b8fc69d2abbdf5134b3",
+      "goalSha256": "7d43c0f804aff0a4d23d4c86b7174dc27f267b8f4ac7b4bc33f1d2b7ef2d4d23",
+      "expectedSourceSha256": "92bcc4a94f904fdeef98ba44d9475d01e5c4d0a3a5eaaa72efb6596171290af9",
+      "consumerSourceSha256": "fb0e6f74ae8652346d1302b1e85864280104e54b7ed41a4bc164c9156ef5806c",
+      "kernelOutputSha256": "136210ccb4be5c44fa2affddc8a4fb47e62d39ff8915903ea52f651148d9a51b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "id": "shifted-factor",
+      "rule": "positiveByShiftedFactor",
+      "source": {
+        "module": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness",
+        "blob": "85ff4116044517fa16079b2eb07c25f130f3fbc5",
+        "declarations": [
+          "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "4a9e6adfb9bb6d6e54111471ee4b265fe7d3472b4425044f6ca4dee28be3d921",
+      "goalSha256": "4be75b6a1a79cfe7cda21cc11f45738643a5bb3233ef447a88d050136db4b652",
+      "expectedSourceSha256": "bbaf7aef36517f1266b1f30b18488050bcd3bcfede5fd5315927dd3d8d4d6e72",
+      "consumerSourceSha256": "e75a2128614f25ca15955d75df1cd7d6900e30042ad412f0bd0fa0e2649f5297",
+      "kernelOutputSha256": "136210ccb4be5c44fa2affddc8a4fb47e62d39ff8915903ea52f651148d9a51b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

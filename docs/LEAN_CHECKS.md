@@ -48,5 +48,19 @@ replay guides to reproduce a source audit with the pinned Lean environment.
 
 The [proof-v1 Lean adapter](adr/proof-v1-lean-adapter.md) supports signed Gram
 negativity and shifted-factor positive definiteness. Its replay runner checks the
-generated consumer against an independently supplied, exact finite target. Keep
-the instance receipt with its proof, goal, source, and compiler identities.
+generated consumer against an independently supplied, exact finite target.
+
+| Reference instance | Checked conclusion | Kernel report |
+| --- | --- | --- |
+| Signed Gram | The exact block has a witness with strictly negative quadratic energy. | [Signed Gram replay](../verification/lean_instance_reports/signed-gram-receipt.txt) |
+| Shifted factor | The exact matrix is positive definite under the verified residual bound. | [Shifted-factor replay](../verification/lean_instance_reports/shifted-factor-receipt.txt) |
+
+The [instance receipt manifest](../verification/lean_instance_receipts.json)
+records both local `--trust=0` replays with their proof, goal, generated source,
+and compiler identities. CI regenerates the proof data and Lean source and
+checks the hashes and axiom lists against the archived outputs. To reproduce a
+kernel check, use the pinned environment and replay command in the adapter guide.
+
+```sh
+node verification/check_lean_instance_receipts.mjs
+```

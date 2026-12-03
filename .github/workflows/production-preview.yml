@@ -164,6 +164,17 @@ jobs:
         if: steps.proof.outputs.present == 'true'
         working-directory: companions/proof-runtime
         run: node --test
+      - name: Check recorded Lean instance receipts
+        if: steps.proof.outputs.present == 'true'
+        run: node verification/check_lean_instance_receipts.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.proof.outputs.present == 'true'
+        with:
+          name: lean-instance-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            verification/lean_instance_receipts.json
+            verification/lean_instance_reports/
+          if-no-files-found: error
       - name: Replay the packed proof companion
         if: steps.proof.outputs.present == 'true'
         working-directory: companions/proof-runtime
