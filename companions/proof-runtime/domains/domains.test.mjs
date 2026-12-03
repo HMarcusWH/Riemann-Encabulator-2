@@ -4,7 +4,7 @@ import {
   compareRealRoots, equalOnCommonDomain, isolateRealRoots, simplifyRationalFunction,
   verifyPolynomialFactorization, verifyRealRoot, signAtRealRoot, transformRealRoot,
 } from './algebra.mjs';
-import { verifyLinearProgram, verifyMaximumFlow, verifyPolynomialBound, verifySumOfSquares } from './certificates.mjs';
+import { verifyConvexQuadraticMinimum, verifyLinearProgram, verifyMaximumFlow, verifyPolynomialBound, verifySumOfSquares } from './certificates.mjs';
 
 test('isolate rational, repeated, and irrational roots without floating point', () => {
   const roots = isolateRealRoots(['0', '-1', '0', '1']);
@@ -90,4 +90,15 @@ test('evaluate signs at algebraic roots and compose exact rational affine change
   const transformed = transformRealRoot(root, '-2', '1');
   assert.deepEqual(transformed.coefficients, ['-7', '-2', '1']);
   assert.equal(compareRealRoots(transformed, isolateRealRoots(['-7', '-2', '1'])[0]), 0);
+});
+
+test('convex quadratic certificate accepts active and inactive inequalities with a semidefinite Hessian', () => {
+  const problem = { hessian: [['2', '0'], ['0', '0']], linear: ['0', '0'], equalities: [['0', '1']],
+    equalityBounds: ['1'], inequalities: [['-1', '0'], ['1', '0']], inequalityBounds: ['-2', '3'] };
+  const witness = { point: ['2', '1'], equalityMultipliers: ['0'], inequalityMultipliers: ['4', '0'],
+    factor: { lower: [['1', '0'], ['0', '1']], diagonal: ['2', '0'] } };
+  assert(verifyConvexQuadraticMinimum(problem, witness));
+  assert(!verifyConvexQuadraticMinimum(problem, { ...witness, inequalityMultipliers: ['5', '1'] }));
+  assert(!verifyConvexQuadraticMinimum(problem, { ...witness, point: ['1', '1'] }));
+  assert.throws(() => verifyConvexQuadraticMinimum({ ...problem, hessian: [['-2', '0'], ['0', '0']] }, witness), /reconstruct/);
 });

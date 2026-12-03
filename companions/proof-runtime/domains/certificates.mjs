@@ -1,4 +1,5 @@
 import { multiplyPolynomials, readPolynomial, trim } from './algebra.mjs';
+import { verifyLdl } from '../ldl-verifier.mjs';
 
 import {
   ZERO, add, array, dimension, dot, equal, matrixVector, multiply, negate, positive, readMatrix, readRational, readVector,
@@ -111,4 +112,29 @@ export function verifyPolynomialBound(objective, constraints, certificate) {
     multiplyPolynomials(readPolynomial(constraint), sumSquares(certificate.multipliers[i]))),
   sumSquares(certificate.remainder));
   return sameVector(difference, decomposition);
+}
+
+/** Check a global minimum for a convex quadratic with affine equality and inequality constraints. */
+export function verifyConvexQuadraticMinimum(problem, witness) {
+  const n = dimension(problem.hessian, 'Hessian', 1);
+  const equalities = dimension(problem.equalities, 'equality rows');
+  const inequalities = dimension(problem.inequalities, 'inequality rows');
+  const H = readMatrix(problem.hessian, n, n, 'Hessian');
+  requireThat(H.every((row, i) => row.every((value, j) => equal(value, H[j][i]))), 'Hessian must be symmetric');
+  verifyLdl(H, witness.factor, true);
+  const x = readVector(witness.point, n, 'candidate minimizer');
+  const c = readVector(problem.linear, n, 'linear term');
+  const A = readMatrix(problem.equalities, equalities, n, 'equality coefficients');
+  const b = readVector(problem.equalityBounds, equalities, 'equality bounds');
+  const G = readMatrix(problem.inequalities, inequalities, n, 'inequality coefficients');
+  const h = readVector(problem.inequalityBounds, inequalities, 'inequality bounds');
+  const lambda = readVector(witness.equalityMultipliers, equalities, 'equality multipliers');
+  const mu = readVector(witness.inequalityMultipliers, inequalities, 'inequality multipliers');
+  if (!sameVector(matrixVector(A, x), b) || !mu.every(nonnegative)) return false;
+  const slack = matrixVector(G, x).map((value, i) => subtract(h[i], value));
+  if (!slack.every((value, i) => nonnegative(value) && zero(multiply(value, mu[i])))) return false;
+  const gradient = matrixVector(H, x);
+  const equalityNormal = transposeProduct(A, lambda, n);
+  const inequalityNormal = transposeProduct(G, mu, n);
+  return gradient.every((component, i) => zero(add(add(component, c[i]), add(equalityNormal[i], inequalityNormal[i]))));
 }
