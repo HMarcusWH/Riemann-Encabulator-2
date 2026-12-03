@@ -90,3 +90,63 @@ tampered evidence. The host producer reserves matrix buffers during
 elimination. The checker takes caller-provided storage for the minor.
 Production memory and error contracts remain open.
 [Experimental replay](../../verification/p20a/README.md)
+
+## Production implementation
+
+The checked `wide::Rational128Matrix` view is shared across these operations.
+All work buffers in the library are caller-owned and all required lengths
+are checked before the first scratch write. The original matrix remains
+immutable. Scratch contents after an arithmetic or invariant failure are
+unspecified. The returned rank certificate borrows its original index arrays
+and exact rational dependency block from the supplied workspace.
+
+| Operation | Exact capacity | Required workspace |
+| --- | --- | --- |
+| `determinant_with_workspace` | Native signed 128-bit elimination and rational result | $n^2+n$ `i128` entries |
+| `determinant_2048_with_workspace` | Heavy signed 2,048-bit magnitude elimination and rational result | $n^2+n$ `Integer2048` entries |
+| `is_nonsingular_with_workspace` | Native elimination and a Boolean square rank result | $n^2$ `i128` entries |
+| `rank_with_certificate` | Native elimination and checked rational certificate construction and replay | $mn$ `i128`, $m+p$ indices and $pn$ rational entries, where $p=\min(m,n)$ |
+| `check_rank_certificate` | Checked rational verification in the original coordinates | $r^2$ rational entries at supplied rank $r$ |
+
+If either dimension of a rank problem is zero, construction needs no scratch.
+The producer shares its rational workspace between $r(n-r)$ dependency
+entries and $r^2$ independent checker entries. This totals $rn\le pn$. The
+native and heavy determinant paths run the same Bareiss recurrence and fold
+row-scale recovery over its exact, checked results. Native arithmetic is the
+lower-cost default. The separate heavy entry point supports intermediate or
+result lengths beyond native capacity. It uses fixed 64-bit limbs with an
+active length and no allocator. For example, the order-32 Hilbert determinant
+needs a 1,966-bit denominator and 1,056 caller-owned heavy workspace entries.
+A capacity error remains possible if a required intermediate exceeds the
+chosen backend even when the exact final result is small.
+
+The production replay checks both determinant capacities and verifies both
+rank bounds on 1,625 independent `Fraction` fixtures. It also checks the
+heavy order-32 Hilbert determinant against the independent exact factorial
+formula. [Production replay](../../verification/p20a/README.md#production-replay)
+
+## Proposed production qualification
+
+The proposed `p20a-certified-elimination` fragment owns native and fixed
+width determinants, square nonsingularity, independent rank certificates and
+the `Integer2048` representation. The ordinary and optimized Python replay
+regenerates one committed exact matrix fixture and one integer word fixture.
+The Rust integration target exercises matching case identities on both
+profiles and the original elimination target supplies malformed-witness,
+size, row-scale and arithmetic-capacity controls. The standalone production
+probe additionally checks actual returned row/column indices and every exact
+free-column dependency from Python. The Hilbert-32 case binds the complete
+reduced decimal fraction as well as native capacity, the 1,966-bit
+fixed-width result, and the explicit 1,056-entry heavy workspace.
+
+`Integer2048` represents zero with no active magnitude words and a clear
+sign. For a nonzero signed input, widening takes the unsigned magnitude so
+`i128::MIN` is representable, then places successive 64-bit words in order
+of increasing weight. The active prefix ends at the highest nonzero word.
+Narrowing uses the active length, sign and exact primitive bounds. A result
+whose magnitude occupies higher words gives `None`; it does not clamp or
+wrap. These invariants suffice for the exposed canonical representation,
+word slice, magnitude width and signed display contracts. The heavy
+determinant is the current verified route for the order-32 fixture when the
+native width cannot represent the same operation. The scope, resource
+evidence and compiler observations await independent admission.

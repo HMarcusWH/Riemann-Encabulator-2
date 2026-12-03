@@ -1,0 +1,12 @@
+import Zeta23.OPICARound3.SchurNegativeWitness
+
+open Zeta23.OPICARound3
+
+#check oneShell_regular_completedSquare
+#print axioms oneShell_regular_completedSquare
+#check oneShell_negative_classification
+#print axioms oneShell_negative_classification
+#check regularSchurWitness_energy
+#print axioms regularSchurWitness_energy
+#check resonantSchurWitness_energy
+#print axioms resonantSchurWitness_energy

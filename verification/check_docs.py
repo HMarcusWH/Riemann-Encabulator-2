@@ -409,14 +409,15 @@ def validate(root=ROOT):
     print(f"DOCS_OK: {len(recipes(root))} recipes; 161 public entries; 63 contracts; 31 sources; {count} local package links")
 
 
-def run_recipes(library, consumer, env, profile):
+def run_recipes(library, consumer, env, profile, *, recipe_loader=recipes):
     require(profile in ("debug", "release"), "unknown documentation profile")
     # Read the distributed documentation bytes from the actual staged crate.
     # Each complete program is compiled as a separate consumer binary.
     result = []
     bin_dir = consumer / "src/bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
-    for ident, r in sorted(recipes(library).items()):
+    found = recipe_loader(library)
+    for ident, r in sorted(found.items()):
         target = "doc_" + ident.replace("-", "_")
         (bin_dir / (target + ".rs")).write_text(r["source"], encoding="utf-8", newline="\n")
         flags = ["--release"] if profile == "release" else []
@@ -426,7 +427,8 @@ def run_recipes(library, consumer, env, profile):
         require(p.returncode == 0, f"recipe failed: {ident} ({profile})\n{p.stdout}\n{p.stderr}")
         result.append(record(r, p.stdout))
         print(f"DOC_RECIPE_OK: {ident} ({profile})")
-    require(result == recipe_records(library), "incomplete documentation execution")
+    require(result == [record(r, r["expected"]) for _, r in sorted(found.items())],
+            "incomplete documentation execution")
     return result
 
 

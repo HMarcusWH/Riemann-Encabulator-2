@@ -1,0 +1,32 @@
+'Zeta23.OPICARound6.PrimeFactorPaths.RoughNodeCharges.charge_sub_survivors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.count_conservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.survivorCharge_eq_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.deviation_difference' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.deviation_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.weighted_deficit_transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.native_energy_bracket' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.NativeFullTransfer.native_raw_energy_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.TwoShellCalibration.two_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound6.PrimeFactorPaths.TwoShellCalibration.weighted_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'P18bAudit.centered_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P18bAudit.finite_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]

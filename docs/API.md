@@ -114,6 +114,12 @@ All selected contracts and type members remain pre-release; the index is not an 
 
 For actual compiler-facing signatures, generate Rustdoc with `cargo +1.85.1 doc --offline --locked --no-deps`. Open `target/doc/riemann_encabulator/index.html`. Each listed item also links to the actual included source file. Function and method names denote 73 callables; traits, fields, variants, constants, types, module declarations and the root re-export are separate entries. Trait rows are implementation labels, not callable Rust syntax. Contract IDs refer to the operation contracts above and the [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md). `PLANNED-*` identifiers retained by the registry are implemented contracts, not feature promises.
 
+The table below records the inherited reviewed 1.x API. The new
+2.0 preview modules have compiler-derived documentation. From the
+checkout, run `cargo +1.85.1 doc --offline --locked --no-deps` and open
+`target/doc/riemann_encabulator/index.html`. The [cookbook](COOKBOOK.md)
+contains runnable examples from the new API.
+
 <!-- api-index: begin -->
 | Kind | Public symbol | Contract | Source |
 | --- | --- | --- | --- |

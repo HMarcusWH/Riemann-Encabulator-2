@@ -1,0 +1,17 @@
+Zeta23.CCM.boundaryFlatCorrection (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ) : Fin (2 * N + 1) → ℂ
+'Zeta23.CCM.boundaryFlatCorrection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.centeredMoment_zero_boundaryFlatCorrection (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ) :
+  Zeta23.CCM.centeredMoment N 0 (Zeta23.CCM.boundaryFlatCorrection N hN u) = -Zeta23.CCM.centeredMoment N 0 u
+'Zeta23.CCM.centeredMoment_zero_boundaryFlatCorrection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.centeredMoment_one_boundaryFlatCorrection (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ) :
+  Zeta23.CCM.centeredMoment N 1 (Zeta23.CCM.boundaryFlatCorrection N hN u) = -Zeta23.CCM.centeredMoment N 1 u
+'Zeta23.CCM.centeredMoment_one_boundaryFlatCorrection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.centeredMoment_two_boundaryFlatCorrection (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ) :
+  Zeta23.CCM.centeredMoment N 2 (Zeta23.CCM.boundaryFlatCorrection N hN u) = -Zeta23.CCM.centeredMoment N 2 u
+'Zeta23.CCM.centeredMoment_two_boundaryFlatCorrection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.boundaryFlatProject_boundaryFlat (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ) :
+  Zeta23.CCM.BoundaryFlatCoefficients N (Zeta23.CCM.boundaryFlatProject N hN u)
+'Zeta23.CCM.boundaryFlatProject_boundaryFlat' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.CCM.boundaryFlatProject_idempotent (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ) :
+  Zeta23.CCM.boundaryFlatProject N hN (Zeta23.CCM.boundaryFlatProject N hN u) = Zeta23.CCM.boundaryFlatProject N hN u
+'Zeta23.CCM.boundaryFlatProject_idempotent' depends on axioms: [propext, Classical.choice, Quot.sound]

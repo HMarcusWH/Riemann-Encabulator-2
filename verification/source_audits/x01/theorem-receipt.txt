@@ -1,0 +1,16 @@
+Zeta23.ExceptionalZero.twoTranslateWeilMatrix_det_sub_smul_one_factor (Z : Zeta23.ZeroConfig) (f : ℝ → ℂ) (t : ℝ)
+  (z : ℂ) :
+  (twoTranslateWeilMatrix Z f t - z • 1).det =
+    (Z.W f f - z - ↑‖weilRelativeCorrelation Z f t‖) * (Z.W f f - z + ↑‖weilRelativeCorrelation Z f t‖)
+'Zeta23.ExceptionalZero.twoTranslateWeilMatrix_det_sub_smul_one_factor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.ExceptionalZero.twoTranslateWeilMatrix_eigenvalue_iff (Z : Zeta23.ZeroConfig) (f : ℝ → ℂ) (t : ℝ) (z : ℂ) :
+  (twoTranslateWeilMatrix Z f t - z • 1).det = 0 ↔
+    z = Z.W f f + ↑‖weilRelativeCorrelation Z f t‖ ∨ z = Z.W f f - ↑‖weilRelativeCorrelation Z f t‖
+'Zeta23.ExceptionalZero.twoTranslateWeilMatrix_eigenvalue_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'X01.real_psd_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'X01.zero_diagonal_witness_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'X01.schur_witness_energy' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,391 +1,43 @@
-name: Bootstrap checks
+name: Historical 1.x replay
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
-    inputs:
-      macos_runner:
-        description: macOS runner for the existing qualification lanes
-        type: choice
-        default: macos-latest
-        options:
-          - macos-latest
-          - macos-15-intel
 permissions:
   contents: read
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ (matrix.os == 'macos-latest' && inputs.macos_runner == 'macos-15-intel') && 'macos-15-intel' || matrix.os }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Install pinned toolchain
-        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
-      - name: Checkout and toolchain identity
-        run: |
-          git rev-parse HEAD
-          git rev-parse 'HEAD^{tree}'
-          rustc -vV
-          cargo -V
-      - name: Debug tests and exact cases
-        run: cargo test --offline --locked --all-targets -- --nocapture
-      - name: Release tests and exact cases
-        run: cargo test --offline --locked --release --all-targets -- --nocapture
-      - name: Docs and doctests
-        run: |
-          cargo doc --offline --locked --no-deps
-          cargo test --offline --locked --doc
-          cargo run --offline --locked --example rational_arithmetic
-          cargo run --offline --locked --example matrix_algebra
-          cargo run --offline --locked --example polynomial_interpolation
-          cargo run --offline --locked --example matrix_certification
-          cargo run --offline --locked --example finite_tree
-          cargo run --offline --locked --example math_benchmark -- --smoke
-      - run: cargo check --offline --locked --lib
-      - name: Record mapped debug Rust execution
-        id: replay-debug
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/reconcile_evidence.py capture --lane ${{ runner.os == 'Linux' && 'linux' || runner.os == 'Windows' && 'windows' || 'macos' }}-debug
-      - name: Record mapped release Rust execution
-        id: replay-release
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/reconcile_evidence.py capture --lane ${{ runner.os == 'Linux' && 'linux' || runner.os == 'Windows' && 'windows' || 'macos' }}-release
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ steps.replay-debug.outcome == 'success' && steps.replay-release.outcome == 'success' }}
-        with:
-          name: rekg-replay-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/release-evidence/${{ github.run_id }}-${{ github.run_attempt }}/*.json
-          if-no-files-found: error
-  reference-and-portability:
+  legacy-replay:
+    name: Replay pinned 1.x source and contracts
     runs-on: ubuntu-latest
+    env:
+      LEGACY_COMMIT: 4f7e077576c80a10bf4c953843782e8098afbf32
+      LEGACY_TREE: 2975d3eb160f1546cc1ef7a83371a2d639477ded
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          repository: HMarcusWH/Riemann-Encabulator
+          ref: ${{ env.LEGACY_COMMIT }}
           persist-credentials: false
           fetch-depth: 0
-      - name: Install pinned toolchain
-        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
-      - name: Checkout and toolchain identity
+      - name: Confirm baseline and install pinned Rust
         run: |
-          git rev-parse HEAD
-          git rev-parse 'HEAD^{tree}'
-          rustc -vV
-          cargo -V
-          python3 --version
-          python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'
-      - name: Bare-metal compile only
+          test "$(git rev-parse HEAD)" = "$LEGACY_COMMIT"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$LEGACY_TREE"
+          rustup toolchain install 1.85.1 --profile minimal
+      - name: Replay historical contracts and reference cases
         run: |
-          rustup target add --toolchain 1.85.1 thumbv7em-none-eabi
-          cargo check --offline --locked --lib --target thumbv7em-none-eabi
-      - name: Minimum Rust version
-        run: |
-          rustup toolchain install 1.85.0 --profile minimal
-          rustc +1.85.0 -vV
-          cargo +1.85.0 test --offline --locked --all-targets
-      - name: Reference normal
-        run: python3 -B verification/reference.py
-      - name: Reference optimized
-        run: python3 -B -O verification/reference.py
-      - name: Verify experimental exact capacity
-        run: |
-          python3 -B verification/run_d1.py
-          python3 -B verification/run_d1.py --u32-limbs
-          python3 -B verification/run_d1.py --integer-bits 2048
-          python3 -B verification/run_d1_timing.py
-          python3 -B verification/run_d1_scalar_timing.py
-          rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib --edition=2021 -D warnings -o target/libd1_embedded.rlib verification/d1/embedded.rs
-          rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib --edition=2021 -D warnings --cfg d1_u32_limbs -o target/libd1_embedded_u32.rlib verification/d1/embedded.rs
-      - name: Verify experimental Gram witness and completion
-        run: |
-          python3 -B verification/p17a/replay.py
-          python3 -B -O verification/p17b/verify.py
-      - name: Verify experimental checked arithmetic, selector and rank certificates
-        run: |
-          python3 -B verification/p16b2/replay.py
-          python3 -B verification/p18a/replay.py
-          python3 -B -O verification/p20a/verify.py
-          rustc +1.85.1 --target thumbv7em-none-eabi --crate-type rlib --edition=2021 -D warnings -o target/libp16b2_embedded.rlib verification/p16b2/embedded.rs
-      - name: Dependency policy
-        run: |
-          cargo tree --offline --locked
-          python3 -B verification/check_policy.py source
-      - name: API inventory and host report controls
-        run: |
-          python3 -B verification/check_api.py
-          python3 -B -O verification/check_api.py
-          python3 -B verification/test_api.py
-          python3 -B -O verification/test_api.py
-          python3 -B verification/test_benchmark_report.py
-          python3 -B -O verification/test_benchmark_report.py
-      - name: Release scope and replay controls
-        run: |
-          python3 -B verification/generate_scope.py check
-          python3 -B -O verification/generate_scope.py check
-          python3 -B verification/test_generate_scope.py
-          python3 -B -O verification/test_generate_scope.py
-          python3 -B verification/reconcile_evidence.py scope
-          python3 -B -O verification/reconcile_evidence.py scope
-          python3 -B verification/test_evidence.py
-          python3 -B -O verification/test_evidence.py
-          python3 -B verification/test_provider_diagnostics.py
-          python3 -B -O verification/test_provider_diagnostics.py
-      - name: Record mapped normal reference execution
-        id: replay-reference-normal
-        run: python3 -B verification/reconcile_evidence.py capture --lane reference-normal
-      - name: Record mapped optimized reference execution
-        id: replay-reference-optimized
-        run: python3 -B verification/reconcile_evidence.py capture --lane reference-optimized
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ steps.replay-reference-normal.outcome == 'success' && steps.replay-reference-optimized.outcome == 'success' }}
-        with:
-          name: rekg-replay-reference-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/release-evidence/${{ github.run_id }}-${{ github.run_attempt }}/*.json
-          if-no-files-found: error
-      - name: Record fixed mathematical benchmark
-        id: benchmark
-        run: python3 -B verification/run_benchmarks.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ steps.benchmark.outcome == 'success' }}
-        with:
-          name: math-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/benchmarks/math.json
-          if-no-files-found: error
-      - name: Clippy
-        run: cargo clippy --offline --locked --all-targets -- -D warnings
-      - name: Local links
-        if: ${{ !cancelled() }}
-        run: |
-          python3 -B verification/check_policy.py links
-          python3 -B verification/check_docs.py
-          python3 -B -O verification/check_docs.py
-          python3 -B verification/test_docs.py
-          python3 -B -O verification/test_docs.py
-      - name: Package staging
-        if: ${{ !cancelled() }}
-        run: python3 -B verification/check_policy.py package
-      - name: Format
-        id: format
-        if: ${{ !cancelled() }}
-        run: cargo fmt --all -- --check
-      - name: Produce proposed formatting patch after a failed check
-        if: ${{ failure() && steps.format.outcome == 'failure' }}
-        run: |
-          cargo fmt --all
-          mkdir -p target/format-review
-          git diff -- src tests examples > target/format-review/rustfmt.patch
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ failure() && steps.format.outcome == 'failure' }}
-        with:
-          name: rustfmt-review-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/format-review/rustfmt.patch
-          if-no-files-found: error
-      - name: Compiler inspection preflight
-        id: compiler-preflight
-        run: |
-          rustup toolchain install nightly-2025-03-20 --profile minimal
-          python3 -B verification/test_compiler_api.py
-          python3 -B -O verification/test_compiler_api.py
-          python3 -B verification/compiler_preflight.py
-          python3 -B -O verification/compiler_preflight.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ failure() && steps.compiler-preflight.outcome == 'failure' }}
-        with:
-          name: diagnostic-rustdoc-preflight-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/compiler-diagnostics/*.json
-          if-no-files-found: warn
-
-  traceability:
-    runs-on: ubuntu-latest
-    outputs:
-      graph_sha256: ${{ steps.materialize.outputs.graph_sha256 }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Checkout and Python identity
-        run: |
-          git rev-parse HEAD
-          git rev-parse 'HEAD^{tree}'
-          python3 --version
-          python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'
-      - name: Validate and test
-        run: |
-          python3 -B verification/check_graph.py validate
-          python3 -B -O verification/check_graph.py validate
-          python3 -B verification/test_graph.py
-          python3 -B -O verification/test_graph.py
-      - name: Materialize and compare
-        id: materialize
-        run: |
-          test -z "$(git status --porcelain=v1 --untracked-files=all)"
-          python3 -B verification/check_graph.py build --out target/traceability
-          python3 -B -O verification/check_graph.py build --out target/traceability/comparison
-          for f in graph.json summary.md complete.json; do
-            cmp "target/traceability/$f" "target/traceability/comparison/$f"
+          for mode in normal optimized; do
+            python=(python3 -B)
+            if test "$mode" = optimized; then
+              python+=(-O)
+            fi
+            "${python[@]}" verification/check_graph.py validate
+            "${python[@]}" verification/check_api.py
+            "${python[@]}" verification/check_docs.py
+            "${python[@]}" verification/reference.py
           done
-          python3 -B verification/check_graph.py status --out target/traceability
-          python3 -B verification/check_graph.py trace ctr:CERT-INT-PD-001
-          python3 -B verification/check_graph.py impact src/numeric.rs
-          python3 -B -c 'import json; from pathlib import Path; m=json.loads(Path("target/traceability/complete.json").read_text()); print("graph_sha256="+m["graph_sha256"])' >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: rekg-structural-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            target/traceability/graph.json
-            target/traceability/summary.md
-            target/traceability/complete.json
-            target/traceability/qualification.json
-          if-no-files-found: error
-  evidence-report:
-    name: Evidence report
-    if: ${{ always() }}
-    needs: [test, reference-and-portability, traceability]
-    permissions:
-      contents: read
-      actions: read
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Record actual preceding job outcomes
-        env:
-          REKG_NEEDS: ${{ toJSON(needs) }}
-          REKG_READ_TOKEN: ${{ github.token }}
-        run: python3 -B verification/report_run.py
-      - name: Build current-run qualification inventory
-        run: python3 -B verification/qualification_inventory.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ always() }}
-        with:
-          name: rekg-run-outcomes-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            target/traceability/evidence-report/run-outcomes.json
-            target/traceability/evidence-report/qualification-inventory.json
-          if-no-files-found: error
-  archive-reconciliation:
-    name: Archive reconciliation
-    needs: [test, reference-and-portability, traceability, evidence-report]
-    permissions:
-      contents: read
-      actions: read
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Verify actual seven primary archives and both Python modes
-        env:
-          REKG_READ_TOKEN: ${{ github.token }}
-        run: python3 -B verification/fetch_review_bundle.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: qualification-archive-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/complete-qualification/${{ github.run_id }}-${{ github.run_attempt }}/archive.json
-          if-no-files-found: error
-  compiler-api:
-    name: Compiler API audit
-    needs: [archive-reconciliation]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Install inspection-only pinned nightly
-        run: rustup toolchain install nightly-2025-03-20 --profile minimal
-      - name: Exercise compiler API and qualification adapter controls
+          python3 -B verification/check_policy.py source
+          python3 -B verification/check_policy.py links
+      - name: Replay historical Rust tests
         run: |
-          python3 -B verification/test_compiler_api.py
-          python3 -B -O verification/test_compiler_api.py
-          python3 -B verification/test_qualification_support.py
-          python3 -B -O verification/test_qualification_support.py
-      - name: Materialize compiler-derived public interface
-        id: compiler-audit
-        run: |
-          rustc +nightly-2025-03-20 -vV
-          rustdoc +nightly-2025-03-20 -vV
-          cargo +nightly-2025-03-20 rustdoc --offline --locked --lib -- -Z unstable-options --output-format json
-          python3 -B verification/check_compiler_api.py --rustdoc target/doc/riemann_encabulator.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ failure() && steps.compiler-audit.outcome == 'failure' }}
-        with:
-          name: diagnostic-rustdoc-audit-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/doc/riemann_encabulator.json
-          if-no-files-found: warn
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: qualification-compiler-api-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/complete-qualification/${{ github.run_id }}-${{ github.run_attempt }}/compiler-api.json
-          if-no-files-found: error
-  consumer:
-    needs: [archive-reconciliation]
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ (matrix.os == 'macos-latest' && inputs.macos_runner == 'macos-15-intel') && 'macos-15-intel' || matrix.os }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Install pinned stable compiler
-        run: rustup toolchain install 1.85.1 --profile minimal
-      - name: External package consumer and compile-fail probes
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_consumer.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: qualification-consumer-${{ runner.os == 'Linux' && 'linux' || runner.os == 'Windows' && 'windows' || 'macos' }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/complete-qualification/${{ github.run_id }}-${{ github.run_attempt }}/consumer-${{ runner.os == 'Linux' && 'linux' || runner.os == 'Windows' && 'windows' || 'macos' }}.json
-          if-no-files-found: error
-  clean-reproduction:
-    name: Clean reproduction
-    needs: [archive-reconciliation, traceability]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Install pinned stable compiler
-        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
-      - name: Reproduce with fresh offline build directories
-        env:
-          REKG_EXPECTED_GRAPH: ${{ needs.traceability.outputs.graph_sha256 }}
-        run: python3 -B verification/reproduce.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: qualification-reproduction-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/complete-qualification/${{ github.run_id }}-${{ github.run_attempt }}/reproduction.json
-          if-no-files-found: error
-  final-qualification:
-    name: Final technical qualification
-    if: ${{ always() }}
-    needs: [test, reference-and-portability, traceability, evidence-report, archive-reconciliation, compiler-api, consumer, clean-reproduction]
-    permissions:
-      contents: read
-      actions: read
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Join actual completed jobs and exact evidence records
-        env:
-          REKG_READ_TOKEN: ${{ github.token }}
-        run: python3 -B verification/final_qualification.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: qualification-final-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/complete-qualification/${{ github.run_id }}-${{ github.run_attempt }}/final.json
-          if-no-files-found: error
+          cargo +1.85.1 test --offline --locked --all-targets
+          cargo +1.85.1 test --offline --locked --release --all-targets
+          cargo +1.85.1 test --offline --locked --doc

@@ -55,7 +55,7 @@ def blob_sha(data):
     return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
 
-def expected_plan(contracts, controls):
+def expected_plan(contracts, controls, *, target_pattern=r"tests/[a-z_]+\.rs"):
     cases = {}
     targets = {}
     control_map = {}
@@ -65,13 +65,13 @@ def expected_plan(contracts, controls):
             rid = row["id"]
             require(row["state"] == "implemented" and rid not in cases, "duplicate or unimplemented case")
             path, name = row["rust_test_path"], row["rust_test_name"]
-            require(re.fullmatch(r"tests/[a-z_]+\.rs", path) and re.fullmatch(r"[a-z_][a-z_0-9]*", name), "unsupported test locator")
+            require(re.fullmatch(target_pattern, path) and re.fullmatch(r"[a-z_][a-z_0-9]*", name), "unsupported test locator")
             cases[rid] = (path, name)
             targets.setdefault(path, {}).setdefault(name, set()).add(rid)
     for row in controls:
         path, name = row["test_path"], row["test_name"]
         require(row["state"] == "implemented" and row["id"] not in control_map, "duplicate or unimplemented control")
-        require(re.fullmatch(r"tests/[a-z_]+\.rs", path) and re.fullmatch(r"[a-z_][a-z_0-9]*", name), "unsupported control locator")
+        require(re.fullmatch(target_pattern, path) and re.fullmatch(r"[a-z_][a-z_0-9]*", name), "unsupported control locator")
         control_map[row["id"]] = (path, name)
         targets.setdefault(path, {}).setdefault(name, set())
     require(cases and control_map, "empty execution plan")

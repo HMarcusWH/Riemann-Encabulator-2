@@ -1,0 +1,15 @@
+boundaryFlatProject_boundaryFlat : ∀ (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ),
+  BoundaryFlatCoefficients N (boundaryFlatProject N hN u)
+boundaryFlatProject_idempotent : ∀ (N : ℕ) (hN : 1 ≤ N) (u : Fin (2 * N + 1) → ℂ),
+  boundaryFlatProject N hN (boundaryFlatProject N hN u) = boundaryFlatProject N hN u
+oddCubicCompressionVector_rightOuter_ne_zero : ∀ (K : ℕ),
+  2 ≤ K → (↑(oddCubicCompressionVector K)).ofLp (Fin.last (2 * K)) ≠ 0
+@euclideanIndexLinearMap_centeredZeroExtend : ∀ {N M : ℕ} (hNM : N ≤ M) (x : EuclideanSpace ℂ (Fin (2 * N + 1))),
+  (euclideanIndexLinearMap M) ((euclideanCenteredZeroExtend hNM) x) =
+    (euclideanCenteredZeroExtend hNM) ((euclideanIndexLinearMap N) x)
+intrinsicCubicShellPart_ne_zero : ∀ (p : ReversalParity) (N : ℕ), 1 ≤ N → intrinsicCubicShellPart p N ≠ 0
+'Zeta23.CCM.boundaryFlatProject_boundaryFlat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.CCM.boundaryFlatProject_idempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.CCM.oddCubicCompressionVector_rightOuter_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.CCM.euclideanIndexLinearMap_centeredZeroExtend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.CCM.intrinsicCubicShellPart_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,12 @@
+{
+  "archive": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "toolchain": "version 4.33.0-rc2, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlib": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "module": "Zeta23.CCM.BoundaryFlatProjection",
+  "local_source_count": 69,
+  "direct_external_input_count": 55,
+  "transitive_import_count": 4861,
+  "transitive_import_sha256": "18b1658178c34bc796dc8cad82c302b2435e5bdaeb6ab2adf0d7073eff3db916",
+  "wrapper_output_sha256": "dfd56448ee6c4117906b698732a9a4241566f15689e68169e12b72646dd3b4a2",
+  "theorem_receipt_sha256": "fa054358f3af0296d57a1372ae8b9e094c818ee7db3c00ee450c0f62a25342fb"
+}

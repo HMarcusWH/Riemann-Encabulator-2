@@ -2,7 +2,7 @@
 
 **Exact finite mathematics for Rust.** A small, dependency-free library for checked integer and rational arithmetic, finite linear algebra, polynomial calculations, and verification of supplied mathematical certificates.
 
-**Status:** 1.0.0-rc.1 (unpublished release candidate). The selected API is under qualification and independent review; there is no stable release or registry installation yet.
+**Status** · Unpublished 2.0.0-alpha.1 development snapshot. The exact finite core and its user examples are available for testing while the wider 2.0 contracts and release review proceed.
 
 - Rust 1.85 minimum; development toolchain pinned to 1.85.1.
 - `no_std`, no unsafe Rust, zero external Rust dependencies, no required heap allocation in the core.
@@ -20,27 +20,32 @@
 | Interpolate, differentiate or check a polynomial | [Polynomials and coordinates](docs/guide/05-polynomials-and-basis.md) |
 | Assemble blocks or check a Schur identity | [Blocks and Schur complements](docs/guide/06-blocks-and-schur.md) |
 | Evaluate a static finite binary tree | [Finite trees](docs/guide/07-finite-trees.md) |
+| Enforce centered moments or recover repeated-node jets | [Moments and jets](docs/guide/09-moments-and-jets.md) |
+| Solve exact systems and verify nullspaces | [Linear systems](docs/guide/10-linear-systems.md) |
+| Construct a canonical response and Schur witness | [Canonical Schur operations](docs/guide/11-canonical-schur.md) |
 | Understand errors, memory and embedded use | [Errors and resources](docs/guide/08-errors-and-resources.md) |
 
 ## Quick start
 
-Install Rust with rustup, a working host linker and Git first (see [prerequisites](docs/GETTING_STARTED.md#prerequisites)). Run these commands from a directory where the new library and consumer directories can be siblings. The pin below includes the user guides and passed integrated technical qualification; it is a reproducible onboarding baseline, not a claim that the current document qualifies its own commit.
+Install Rust with rustup, a working host linker and Git first. Clone the
+[2.0 development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2)
+and check out the exact preview commit you want to test. Record its full commit
+ID before adding the dependency. From the parent of the library directory:
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
-git clone https://github.com/HMarcusWH/Riemann-Encabulator.git
-git -C Riemann-Encabulator checkout --detach 4988a726410124a037d005a7b83b5af9e299c7a8
-git -C Riemann-Encabulator rev-parse HEAD
+git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 checkout --detach "PREVIEW_COMMIT"
+git -C Riemann-Encabulator-2 rev-parse HEAD
 cargo +1.85.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 ```
 
-Check that the printed Git commit is exactly `4988a726410124a037d005a7b83b5af9e299c7a8` before continuing. Use this guide for the trial; the pinned checkout's own README is historical. When independently reviewing a different candidate, substitute the exact commit from its external qualification record and follow that candidate's documentation.
-
-Under the generated Cargo.toml's existing `[dependencies]` section, add (do not create a second dependencies table):
+Replace `PREVIEW_COMMIT` with the full commit hash of the snapshot.
+Add this entry to the generated `[dependencies]` table:
 
 ```toml
-riemann-encabulator = { path = "../Riemann-Encabulator", version = "=1.0.0-rc.1" }
+riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
 The manifest name contains a hyphen; the Rust import name contains an underscore. Save the following complete program as `src/main.rs`.
@@ -93,9 +98,12 @@ For an existing Rust application, a pinned Git dependency, and troubleshooting, 
 
 ## Use the right mathematical object
 
-Rational values are bounded reduced i64 fractions with positive denominators, not arbitrary precision. Matrices borrow row-major data; operations that write arrays require exactly sized caller buffers. The numerical result is exact when every required intermediate is representable. For example, 1/10,000,000,000 is a valid fraction, but its square cannot be stored. See the [capacity and error guide](docs/guide/08-errors-and-resources.md). The core has no constant-time or secret-processing qualification.
-
-A failed supplied positivity factor is inconclusive, not a proof of indefiniteness. These checkers concern the exact represented matrix. They do not generate factors, solve systems, enclose measured data, or prove analytic theorems about zeta zeros.
+Legacy rational values have reduced i64 components. The 2.0 finite
+core adds an i128 rational profile and an explicit fixed 2,048-bit determinant
+for larger exact workloads. Operations can reject unrepresentable
+intermediates. New code can allocate its work buffers in the calling application
+or supply fixed slices on embedded targets. The finite certificates concern
+the exact represented objects and leave the Riemann hypothesis open.
 
 ## Release status and evidence
 
@@ -103,7 +111,7 @@ The selected 1.0 mathematics is feature-complete. The immutable [onboarding base
 
 ## Development and research
 
-The source repository also contains qualification tooling, independent review procedures and the original humorous technical demonstration. See the [repository](https://github.com/HMarcusWH/Riemann-Encabulator) for maintainer navigation and [the preserved original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
+The source repository also contains qualification tooling, independent review procedures and the original humorous technical demonstration. See the [repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) for maintainer navigation and [the preserved original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
 
 The selected mathematical results are useful independently of the scientific admission status of the original RH research. Formal source correspondence, checked Rust execution and independent review are separate evidence.
 

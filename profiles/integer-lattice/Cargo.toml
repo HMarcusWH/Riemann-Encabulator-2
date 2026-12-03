@@ -1,0 +1,12 @@
+[package]
+name = "riemann-encabulator-integer-lattice"
+version = "2.0.0-alpha.1"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Independent bounded exact integer Smith certificate checks"
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+readme = "README.md"
+publish = false
+
+[dependencies]

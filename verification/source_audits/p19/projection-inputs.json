@@ -1,0 +1,575 @@
+{
+  "revision": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "root": "Zeta23.CCM.BoundaryFlatProjection",
+  "local": [
+    {
+      "path": "Zeta23/CCM/Kernel.lean",
+      "blob": "372c90ad1ae7cd7b6a7d23eb0c61c92091643127",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/Defs.lean",
+      "blob": "8024700cbfefb54d763b487afa84c03fef58a550",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/ExplicitFormula.lean",
+      "blob": "11119489556113fd419d7b6fb45ccbaa2e493e2a",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/Components.lean",
+      "blob": "e682bffd9f87ebb12afa606c0c810ba79e35681b",
+      "imports": [
+        "Zeta23.CCM.Kernel",
+        "Zeta23.ExplicitFormula"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/FiniteMatrix.lean",
+      "blob": "bc4f798f03becdabccdce05aff96ccdfa4b61c53",
+      "imports": [
+        "Zeta23.CCM.Components"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/PosIndex.lean",
+      "blob": "0617aeb0c424d43a4e449b819bef4a18e6030083",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/LinAlg/HermitianPosPart.lean",
+      "blob": "bbbd2f1cf33c599984ca27e5c0072000ca51319b",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/Sylvester.lean",
+      "blob": "a8a662e47dc8adf7442e41bc58e732f0bba70d04",
+      "imports": [
+        "Zeta23.LinAlg.HermitianPosPart"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/Inertia.lean",
+      "blob": "838c397bdd080f8c01128c9942b789b3955585e6",
+      "imports": [
+        "Zeta23.LinAlg.Sylvester"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/VonNeumann.lean",
+      "blob": "5ef8c701b65ada5ecdfd8d1fe0842e482d6c7981",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/RankTrace.lean",
+      "blob": "987231791483dc7626c30f78ba83ee3244894cde",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex",
+        "Zeta23.LinAlg.VonNeumann",
+        "Zeta23.LinAlg.HermitianPosPart"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/Weyl.lean",
+      "blob": "ed92ad7b79ba030ecb9b1625edc8ebb1cda1ec42",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex",
+        "Zeta23.LinAlg.Sylvester"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg.lean",
+      "blob": "bbf60ec4d0141d4619db0cbb8ed2040dd3734bec",
+      "imports": [
+        "Zeta23.LinAlg.HermitianPosPart",
+        "Zeta23.LinAlg.Inertia",
+        "Zeta23.LinAlg.PosIndex",
+        "Zeta23.LinAlg.RankTrace",
+        "Zeta23.LinAlg.Sylvester",
+        "Zeta23.LinAlg.VonNeumann",
+        "Zeta23.LinAlg.Weyl"
+      ]
+    },
+    {
+      "path": "Zeta23/Assembly/Inputs.lean",
+      "blob": "f07e04a2a9f636874853c5b4769662d6882d3ca5",
+      "imports": [
+        "Zeta23.LinAlg",
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/Hypotheses.lean",
+      "blob": "9f5b868e26ecc1e9d33afd56b11b123c931c3638",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/Hypotheses/GzGp.lean",
+      "blob": "1d2f4b6cb9a60cd0a1a29c4c32fe8f2ed9d804b8",
+      "imports": [
+        "Zeta23.Hypotheses"
+      ]
+    },
+    {
+      "path": "Zeta23/ZeroSide.lean",
+      "blob": "6314b10374daf4ea5582a3010bce0fb4ec4813d5",
+      "imports": [
+        "Zeta23.LinAlg",
+        "Zeta23.Defs",
+        "Zeta23.Assembly.Inputs",
+        "Zeta23.Hypotheses.GzGp"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/Defs.lean",
+      "blob": "7dabf95b6783dd742b2b2364f47b41bbde2fb053",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/DisplacementTransfer.lean",
+      "blob": "5be4b78b67933ba62faf3b307465c10a091d0d5e",
+      "imports": [
+        "Zeta23.ZeroSide",
+        "Zeta23.ExceptionalZero.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DividedDifference.lean",
+      "blob": "b062fe69b35c73bda5d67a0b08c57efdd9ecb4a1",
+      "imports": [
+        "Zeta23.CCM.FiniteMatrix",
+        "Zeta23.ExceptionalZero.DisplacementTransfer"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/SourceMatrix.lean",
+      "blob": "45125dbe9bb484b132c2d43213d67f7916148ea0",
+      "imports": [
+        "Zeta23.CCM.DividedDifference",
+        "Zeta23.CCM.Kernel"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/FiniteDictionary.lean",
+      "blob": "b7f221e8f7ac96ffd9df03c31d63567e17757b7a",
+      "imports": [
+        "Zeta23.CCM.SourceMatrix",
+        "Zeta23.ExplicitFormula"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/KernelAnalysis.lean",
+      "blob": "4a0c73f9a58c58f26570006faede562d4e45fa7b",
+      "imports": [
+        "Zeta23.CCM.Kernel",
+        "Zeta23.ExplicitFormula"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryDeterministicRHS.lean",
+      "blob": "21cf8aba62059508fae8db6e207f5bc349843aca",
+      "imports": [
+        "Zeta23.CCM.FiniteDictionary",
+        "Zeta23.CCM.FiniteMatrix",
+        "Zeta23.CCM.KernelAnalysis",
+        "Zeta23.ExplicitFormula"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/LocalizedBasis.lean",
+      "blob": "e58e9f212c52fa7ead42baad6f804d74550f0346",
+      "imports": [
+        "Zeta23.CCM.DictionaryDeterministicRHS"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryAnalysis.lean",
+      "blob": "b3f26933587741d01b6fdde5f1dfba44399dbbdd",
+      "imports": [
+        "Zeta23.CCM.FiniteDictionary"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryRegularity.lean",
+      "blob": "99a13bb9abe8c5512ada7b28b45bea6a3ee8b720",
+      "imports": [
+        "Zeta23.CCM.DictionaryAnalysis"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryResidualBranches.lean",
+      "blob": "e504c897894be6431459fe889d06a3e6bc5af3b7",
+      "imports": [
+        "Zeta23.CCM.DictionaryRegularity"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryResidualSecondOrder.lean",
+      "blob": "393086ca9eb0657af01b5f3cecc5ed0d308b2bd8",
+      "imports": [
+        "Zeta23.CCM.DictionaryResidualBranches"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryResidualGluing.lean",
+      "blob": "80e628661ef7a0ee0b5778ab7f90e500b9e8e111",
+      "imports": [
+        "Zeta23.CCM.DictionaryResidualSecondOrder"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryResidualFirstOrderGluing.lean",
+      "blob": "3c652b22d7949d4520cdc11e8077f4d3b06a4c8a",
+      "imports": [
+        "Zeta23.CCM.DictionaryResidualGluing"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryResidualDerivativeIdentities.lean",
+      "blob": "70baa4f6d7f0e8906ac8d8a914b00e08aa8afe1d",
+      "imports": [
+        "Zeta23.CCM.DictionaryResidualFirstOrderGluing"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryResidualSecondOrderGluing.lean",
+      "blob": "422e0779994461bd6b3b0cea141ba98035c96aab",
+      "imports": [
+        "Zeta23.CCM.DictionaryResidualDerivativeIdentities"
+      ]
+    },
+    {
+      "path": "Zeta23/Poisson/PaperFT.lean",
+      "blob": "38722cd78fba206f52392800b9708f0f59d24464",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryTent.lean",
+      "blob": "4d471e5229944eac4e5d08ea9bb2340f861d6336",
+      "imports": [
+        "Zeta23.CCM.DictionaryResidualSecondOrderGluing",
+        "Zeta23.Poisson.PaperFT"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/ComplexMomentIntegral.lean",
+      "blob": "9f99d07392a3febeb113581e9fa2fac930efb7ed",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryTentTransform.lean",
+      "blob": "43a9b2b6af8e7be05478a9c6788eab91625e4463",
+      "imports": [
+        "Zeta23.CCM.DictionaryTent",
+        "Zeta23.CCM.ComplexMomentIntegral"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/Displacement.lean",
+      "blob": "18859d81e629f9158bb958fa7ad3a218ffaa7658",
+      "imports": [
+        "Zeta23.CCM.DividedDifference",
+        "Zeta23.ExceptionalZero.DisplacementTransfer"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryPole.lean",
+      "blob": "3ee30ccf9f627071b187ce45931e0a0d35adb274",
+      "imports": [
+        "Zeta23.CCM.DictionaryDeterministicRHS",
+        "Zeta23.CCM.DictionaryTentTransform",
+        "Zeta23.CCM.Displacement"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryPoleCompletion.lean",
+      "blob": "08ef6b3e2ffec9c49de2bb8619f55215291ffa8c",
+      "imports": [
+        "Zeta23.CCM.DictionaryPole"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionarySourceTest.lean",
+      "blob": "1320c950147bd5c99454b06ead9c7dbae14662f3",
+      "imports": [
+        "Zeta23.CCM.DictionaryDeterministicRHS",
+        "Zeta23.CCM.DictionaryResidualBranches"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryPoleSource.lean",
+      "blob": "edc0c7e3c8871e2bf19584f864d681232a1530a5",
+      "imports": [
+        "Zeta23.CCM.DictionaryPoleCompletion",
+        "Zeta23.CCM.DictionarySourceTest",
+        "Zeta23.CCM.Displacement"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchPhysical.lean",
+      "blob": "3ae893d38505f4d8c552c76924991db84b9ae4c3",
+      "imports": [
+        "Zeta23.CCM.DictionaryPoleSource"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts.lean",
+      "blob": "893f83b41d3989ec7d7ab68ec0f82819158a6bcc",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/Series.lean",
+      "blob": "2c6cf90050c2e6d5cbef0745d0445e3a8d02394a",
+      "imports": [
+        "Zeta23.GammaFacts"
+      ]
+    },
+    {
+      "path": "Zeta23/Analytic/Stirling.lean",
+      "blob": "6d8da4241ef2a5831e8cb120a4c195ee75c6297f",
+      "imports": [
+        "Zeta23.GammaFacts.Series"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/Mu.lean",
+      "blob": "744e30031e69bfe25e10559ca71b12a53ccc1c14",
+      "imports": [
+        "Zeta23.Analytic.Stirling"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchBridge.lean",
+      "blob": "8267b4a27e95f86d8d863d730edb11c54a04d5e8",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchPhysical",
+        "Zeta23.GammaFacts.Mu"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchLaplace.lean",
+      "blob": "24cfa5432fe2b9a5f962c4facdf8f9ff1c005f78",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchBridge"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchCompletion.lean",
+      "blob": "bf3a394b27b4c975796c1014e1fe6b6f3bb3a6bb",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchLaplace"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryTentDecay.lean",
+      "blob": "cf0e34beacc9bcb157fb34d9e3787a788cb00a60",
+      "imports": [
+        "Zeta23.CCM.DictionaryTentTransform"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchFourier.lean",
+      "blob": "0ca1435b1b25275d06f88be68847f98f5a7a0cd8",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchCompletion",
+        "Zeta23.CCM.DictionaryTentDecay"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchSourceFourier.lean",
+      "blob": "034748f0036dd0ae31ee81e2d5e7202b780ef66e",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchFourier"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchSourceIntegrability.lean",
+      "blob": "128a60e67ce59ed48e689a50db0de2d6e029daf5",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchSourceFourier"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchWeight.lean",
+      "blob": "5c813b7b6b7e9a3e9dca91a63d8e02e7c6a2a421",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchSourceIntegrability",
+        "Zeta23.CCM.DictionaryArchBridge"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchMuGrowth.lean",
+      "blob": "4fdf074fc2631798a037fd20d27aec54ed299e56",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchWeight"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchSourceDecay.lean",
+      "blob": "b62e005d9152b40aa5991474b699eb1fedd0204b",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchSourceIntegrability"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchSourceMuIntegrability.lean",
+      "blob": "c50db8da12ae036001b918e92abe095715bad2d0",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchMuGrowth",
+        "Zeta23.CCM.DictionaryArchSourceDecay"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchDensityBridge.lean",
+      "blob": "9995c6c9a21a8830f8078034b2deea321825a041",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchSourceMuIntegrability",
+        "Zeta23.CCM.DictionaryArchCompletion"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchSourceBridge.lean",
+      "blob": "e23c4efda60abe30f12ab4265e4eef9cbadb6bb2",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchDensityBridge"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchOffDiagonal.lean",
+      "blob": "d7fd6a8ef85c4710d50c1fceedd71d413f6e1f35",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchSourceBridge",
+        "Zeta23.CCM.Displacement"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchDiagonal.lean",
+      "blob": "69cd6e05b8e0ee36c7427e3fe853c1d29165d367",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchSourceBridge"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchDiagonalPhysical.lean",
+      "blob": "68b6308582da357b5981ae1884130d18e52a1b5f",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchDiagonal"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchDiagonalEvaluation.lean",
+      "blob": "8e65d6287eec24ea300949c1d46e97506700968b",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchDiagonalPhysical"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryArchEntries.lean",
+      "blob": "9033df069d12e735a8c26b73925a6a9c80f26407",
+      "imports": [
+        "Zeta23.CCM.DictionaryArchOffDiagonal",
+        "Zeta23.CCM.DictionaryArchDiagonalEvaluation"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/DictionaryFiniteExpansion.lean",
+      "blob": "5b8314d1a898c0f9bf09cd80831e94504cef3ab9",
+      "imports": [
+        "Zeta23.CCM.DictionaryPoleSource",
+        "Zeta23.CCM.DictionaryArchEntries"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/LocalizedFiniteSpace.lean",
+      "blob": "4b07e9191a15730b791eee9d7512ec0a708ef071",
+      "imports": [
+        "Zeta23.CCM.LocalizedBasis",
+        "Zeta23.CCM.DictionaryFiniteExpansion"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/BoundaryFlatFiniteSpace.lean",
+      "blob": "9a97a5a01c5cc9285f9ae626bcdb15d1d51fef07",
+      "imports": [
+        "Zeta23.CCM.LocalizedFiniteSpace"
+      ]
+    },
+    {
+      "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+      "blob": "ccad52b06c052e02e49ab220c6ea2b387c726876",
+      "imports": [
+        "Zeta23.CCM.BoundaryFlatFiniteSpace"
+      ]
+    }
+  ],
+  "external": [
+    "Mathlib.Algebra.BigOperators.Finprod",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Algebra.Order.Rearrangement",
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.Calculus.ContDiff.Convolution",
+    "Mathlib.Analysis.Calculus.ContDiff.Defs",
+    "Mathlib.Analysis.Calculus.ContDiff.Deriv",
+    "Mathlib.Analysis.Calculus.Deriv.Abs",
+    "Mathlib.Analysis.Calculus.Deriv.Add",
+    "Mathlib.Analysis.Calculus.Deriv.Star",
+    "Mathlib.Analysis.Calculus.Deriv.Support",
+    "Mathlib.Analysis.Calculus.LogDerivUniformlyOn",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.Analysis.Complex.IntegerCompl",
+    "Mathlib.Analysis.Complex.RealDeriv",
+    "Mathlib.Analysis.Complex.Trigonometric",
+    "Mathlib.Analysis.Convex.Birkhoff",
+    "Mathlib.Analysis.Fourier.Convolution",
+    "Mathlib.Analysis.Fourier.FourierTransform",
+    "Mathlib.Analysis.Fourier.Inversion",
+    "Mathlib.Analysis.Matrix.PosDef",
+    "Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn",
+    "Mathlib.Analysis.PSeries",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Beta",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.Analysis.SpecialFunctions.JapaneseBracket",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv",
+    "Mathlib.Analysis.SpecificLimits.Basic",
+    "Mathlib.Data.Matrix.Basic",
+    "Mathlib.Data.Matrix.Mul",
+    "Mathlib.Data.Set.Card",
+    "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+    "Mathlib.MeasureTheory.Function.LpSpace.Indicator",
+    "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+    "Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap",
+    "Mathlib.MeasureTheory.Integral.CompactlySupported",
+    "Mathlib.MeasureTheory.Integral.DominatedConvergence",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+    "Mathlib.MeasureTheory.Measure.Haar.NormedSpace",
+    "Mathlib.MeasureTheory.Measure.Lebesgue.Basic",
+    "Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt",
+    "Mathlib.NumberTheory.Harmonic.EulerMascheroni",
+    "Mathlib.Topology.Algebra.InfiniteSum.Order",
+    "Mathlib.Topology.Piecewise"
+  ]
+}

@@ -1,0 +1,18 @@
+import Zeta23.OPICARound4.NativeConcentrationBudget
+
+open Zeta23.OPICARound4
+
+#check native_source_energy_eq_exchange_difference
+#print axioms native_source_energy_eq_exchange_difference
+#check native_source_mixed_concentration_bound
+#print axioms native_source_mixed_concentration_bound
+#check native_source_square_concentration_full
+#print axioms native_source_square_concentration_full
+#check native_source_square_concentration_half
+#print axioms native_source_square_concentration_half
+#check native_prime_concentration_budget
+#print axioms native_prime_concentration_budget
+#check native_prime_power_regime_partition
+#print axioms native_prime_power_regime_partition
+#check native_prime_concentration_budget_regime_fallback
+#print axioms native_prime_concentration_budget_regime_fallback

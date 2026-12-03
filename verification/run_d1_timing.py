@@ -21,7 +21,7 @@ SOURCE_PATHS = (
     "verification/d1/main.rs", "verification/d1/scalar.rs", "verification/d1/small.rs", "verification/d1/storage.rs",
     "verification/d1/timing.rs", "verification/d1_fixtures.py", "verification/d1_preview.py",
     "verification/generate_scope.py", "verification/run_d1.py", "verification/run_d1_timing.py",
-    "verification/p16b2/rational128.rs",
+    "src/arithmetic/rational128.rs",
 )
 
 

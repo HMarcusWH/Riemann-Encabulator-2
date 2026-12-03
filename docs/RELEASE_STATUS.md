@@ -1,0 +1,166 @@
+# Riemann Encabulator 2.0 release status
+
+The finite core preview is version `2.0.0-alpha.1`. The first hosted
+preview commit is `4b7ee779ef69e93f182330b00c7c5839cfacf8a2`, tree
+`63a250aee060c6bc02e8689c32d7e04d40292da0`. The tables track implementation and admission for the finite scope of build specification v1.8. The historical 1.x baseline
+and its receipts have their own [qualification epoch](../verification/epochs/README.md).
+
+## Mathematical and engineering scope
+
+| Cards | Preview implementation and remaining work |
+|---|---|
+| P16a.1, P16a.2 | The imported epoch preserves the original 1.x contracts, API, compiler policy, fixtures, controls and recipes. The additive verifier derives the production scope from named fragments. Complete the selected-fragment inventory, authenticated external approval, and provider receipt reconciliation for the production epoch. |
+| P16b.1, P16b.2 | D1 measurements and the native i128 profile support the bounded rational backend. The preview includes checked rational arithmetic, fixed-width integer storage, denominator-aware sums and scaled shifted-factor checks. Complete the reviewed capacity and resource envelope, per-operation selected contracts, and exact candidate receipts. |
+| P17a, P17b | The proposed Gram and completion fragment binds constructive witnesses, independent exact cases and pinned formal and local sources. The proposed scope also covers X01 real two-translate blocks. Integrated admission is pending. |
+| P18a, P18b | The proposed selector and transfer fragment binds conservation, survivor energy and calibration to independently regenerated exact cases. Source and arithmetic review and selected-range capacity evidence remain open. |
+| P19a–P19c | The centered-moment, jet and grouped Hermite fragment records six contract families, 113 independently regenerated cases, eight controls, two recipes and 11 exact function signatures. Local Rust tests, both Python oracle modes and external typed probes passed. Review the selected contracts and rerun them as part of the approved integrated candidate. |
+| P20a | The elimination fragment proposes five contracts for bounded determinants, square nonsingularity, independent rank certificates and the fixed-width integer representation. Both Python modes regenerated 1,979 paired cases. Pinned compiler comparison matched 116 API entries, and the standalone Rust probe checked 1,625 matrices and the full Hilbert-32 determinant in both build profiles. Review the selected contracts and measured resource envelope for integrated qualification. |
+| P20b | The exact-system fragment records the original-coordinate system contract family, 432 independent cases, two controls, one recipe and seven function signatures. Local Rust tests, both Python oracle modes and external typed probes passed. Review the selected contract and rerun it in the approved integrated candidate. |
+| P21a–P21c | Three proposed scope fragments bind canonical response, Schur witnesses, exact inertia and the shell ledger to typed external probes and independent exact fixtures. The finite strict-negative and zero-boundary cases have distinct coverage. Integrated admission is pending. |
+| P22a–P22c | Three proposed scope fragments bind physical metrics and moment charts, verified Sylvester separation, Schur coefficient jets and whole-complement leakage to 61 exact cases. The native P22a declarations have a pinned replay. Independent specialization and resource review remain open. |
+| P23a | Stopping cover, strict high path and signed charge branch operations are in the preview. Complete exact fixture ownership, exhaustive witness checks, capacity review and approval of the selected Rust signatures and package. |
+| P23b | The proposed signed spectral and Abel fragment adds 59 exact cases and covers poles, cancellation, strict gaps and terminal endpoints. The pinned Lean source replays under both trust settings. Integrated admission is pending. |
+| P23c | Finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression are in the preview. Complete the source audit and selected finite contract records, including the exact separation of kernel approximation, rank-one and corner terms. |
+| P24 | Freeze and independently review one complete candidate. Reconcile hosted job and archive identities, replay raw compiler and independent fixture evidence, check the extracted package on supported hosts, and record independent E6 dispositions and the owner's release decision. |
+
+P16v is parallel research. P20m.1 and P20m.2 are conditional acceleration
+cards. Keep any selected modular method or Dixon acceleration tied to an
+exact verified fallback, matched measurements and its own review. Log any
+heavier arithmetic that a selected operation needs when a cheaper alternative
+cannot deliver the same operation.
+
+## Extended finite scope
+
+| Card | Completion required |
+|---|---|
+| X01 | Implemented robust witnesses and real equal-diagonal blocks with independent shipped checks and an exact Lean source replay. Complete admission. |
+| X02 | The proposed finite fragment covers moment filtration, centered embedding and cubic charts with 136 exact cases. The native source audit leaves normalized predecessor collapse and full native filtration correspondence open. |
+| X03 | Scaled ordinary moment-jet coefficients and finite Riesz and seam ledgers have code and exact fixtures. Complete admission. |
+| X04 | Monic Laguerre, exact factorial moments and rational shifted monic norm factors have code, exact fixtures and a recipe. Complete admission. |
+| X05 | Implemented signed-precision Laurent operations and paired affine correction with exact fixtures and a recipe. Complete admission. |
+| X06 | Implemented verified metric projection, exact least squares and complete Gram innovation. Complete admission. |
+| X07 | Implemented exact primal, dual and three-channel residual certificate checks. Complete admission. |
+| X08 | Implemented verified minimum-norm recovery, amplification and complete blind kernels. Complete admission. |
+| X09 | Implemented grouped real Laplace Gram and determinant and checked complete bordered target innovation. Complete admission. |
+| X10 | Implemented ground, first-birth and shifted inertia brackets on the actual Schur and physical-metric primitives. Complete admission. |
+| X11 | Implemented finite rank-one spectral transport, verified whole eigenspaces and tie-safe determinant identities. Complete admission. |
+| X12 | Implemented exact regular shifts, characteristic-polynomial certificates and checked sparse formal frequencies. Complete admission. |
+| X13 | Implemented verified stationary curvature and compressed first jets with finite contact checks. Complete admission. |
+| X14 | Implemented filtered exact half-aperture forms, structured signed minors and finite Poincaré checks. Complete native source and admission review. |
+| X15 | The real finite Stieltjes, resolvent and signed Pick implementation checks complete sampled entries and exact signed inertia. Complete admission. |
+| X16 | The bounded implementation `1bbd471c888a934ca9e8d1d82dfbe021ad24baad` supplies finite Möbius divisor defects and squarefree omission checks, with an independent fixture generator. Qualify its exact selected contract, API, cases, controls and recipe. |
+| X17 | Periodic fractional-part arithmetic with exact Abel-tail certificates has code, exact fixtures and a recipe. Complete admission. |
+| X18 | The finite rank-one, alias, diagonal and compensated corner decomposition has code, exact fixtures and a recipe. Complete admission. |
+| X19 | The proposed signed-atom fragment maps 72 exact cases to canonical Jordan tables, weighted variation and endpoint handling. Integrated admission is pending. |
+| X20 | Implemented guarded exact moments, selected-part Young, disk and same-horizon comparison, and bipolar survivor budgets. The S02 operator specialization has its own composition. |
+
+| Card | Completion required |
+|---|---|
+| S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
+| S02 | The proposed signed-window fragment binds metric exchange, whole-operator bounds and matched windows to 33 exact cases. Seven native declarations have a pinned Lean replay. Independent specialization and admission remain open. |
+| S03 | Implemented exact rational cells, tents, integrals and periodic Bernoulli algebra. The whole weighted Gram uses a sufficient Bernstein certificate for its weight. Complete admission. |
+| S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
+| S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
+| S06 | The proposed spectral source fragment adds exact cases for one-level certification, the opposite floor, centered parity transport and the sharp Gram radius. Integrated admission is pending. |
+| S07 | Implemented real higher-pole coefficients and supplied rational-coordinate isolation with checked cap and margins. Complete admission. |
+| S08 | Implemented complete real Krylov spans with explicit starts and exact Gram and closure checks. Complete admission. |
+| S09 | Implemented the complete supplied population, fingerprint and removal ledger with the bipolar shared budget and exact fixtures. Complete admission. |
+
+## Optional scope
+
+| Card | Selection and review |
+|---|---|
+| S10 | The validated profile implements checked range integration and factorial kernel mass, tail and finite window enclosures. Source-specific analytic bounds and S03/S07/X04 contract admission remain separate. |
+| S11 | The [integer-lattice companion](../profiles/integer-lattice/README.md) implements constructive Smith and row Hermite forms, integral solution and kernel witnesses, modular lifts and obstruction checks. Compact transform logs and independent profile admission remain open. |
+| S12 | The [multivariate companion](../profiles/multivariate/README.md) implements sparse exact polynomial arithmetic, substitution and independent grid checks, normalized pairings and checked prime-power residue-ring operations. Independent profile admission remains open. |
+| S13 | The opt-in finite-combinatorics companion implements the interlacing determinant, checked sphere counts, independent table verification and lexicographic enumeration. Separate profile admission is pending. |
+| G22 | The [exact-complex companion](../profiles/exact-complex/README.md) adds complex solves, Gram geometry, bilinear and Hermitian transformations, pole jets, Krylov and selected spectral certificates. The [validated-real companion](../profiles/validated-real/README.md) adds rational interval solves, directed elementary enclosures, complex rectangles and uniform positive-definiteness. Native analytic source-specific adapters and independent profile admission remain open. |
+| D1-ALLOC | The [arbitrary-precision companion](../profiles/arbitrary-precision/README.md) provides allocation-backed signed integer and rational operations with a caller-selected bit budget. It is an opt-in heavy profile. |
+
+## Portable proof runtime
+
+The optional [proof runtime](../companions/proof-runtime/README.md) runs on
+Node.js 22 or later. It exports portable certificates for exact rational quadratic
+optimality, Gram negativity, positive definiteness and the P22c whole-complement
+spectral lower bound. The verifier replays the steps against a separately supplied
+target and can be run without the planner.
+
+The [finite domain modules](../companions/proof-runtime/domains/README.md)
+supply exact algebraic roots, bounded polynomial factorization, triangular
+rational systems, rational LP and polynomial bound witnesses, and finite
+geometry, topology, probability, graph, tensor and dynamics operations.
+These packages have separate hosted preview jobs. They are outside the default
+Cargo archive and require their own admission if included in a release.
+
+## Evidence required for admission
+
+Recovery checkpoint [`a76809a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a76809a7fb892ea11ec065aaf7d66a7c2f195de8),
+tree `4974fbab0d2e4630d3401bf4ad6f13231347999c`, passed all four jobs in
+[preview run 46992435554](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46992435554).
+The downloaded ZIP digests matched provider metadata. Linux, macOS and
+Windows agreed on 4,756 exact cases, 47 recipes in each Rust profile and
+staged Cargo archive SHA-256
+`3137c3d01d32c2c233f8fc5c0a3274ebb1f7c051b570641036e2dc81a2bcb3f1`.
+The pinned schema-42 compiler archive also replayed successfully. Those
+receipts apply to this checkpoint. The [production qualification workflow](../verification/epochs/README.md#hosted-production-qualification-v1)
+requires a complete proposal and an external exact-tree approval before use.
+
+The local P19 and P20b replay of the reference preview used Linux
+`x86_64-unknown-linux-gnu`, Rust `1.85.1` commit
+`4eb161250e340c8f48f66e2b929ef4a5bed7c181`, Cargo package
+`2.0.0-alpha.1`, and Python `3.12.16` in normal and optimized modes.
+The selected P20b signatures and enum payloads also matched Rustdoc JSON
+schema 42 on inspection nightly commit
+`1aeb99d248e1b0069110cb03c6f1dcc7b36fd7f3`.
+The [first hosted preview run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46982322285)
+passed all three host jobs. The three downloaded report archives matched their
+provider digests and recorded the same 894 exact case IDs, 24 recipes per
+debug/release profile, and identical staged Cargo archive SHA-256
+`1ef6ffee6745bfbcf609a10afb7b1b0e3e568fdf665de8df5db9f3a8962a09b9`.
+These observations apply to the first preview commit above.
+
+The [second hosted preview run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46984434798)
+checked commit `b2986f1b8ef89ad9daf234851df1b8dc07487221`, tree
+`f13e488dd52ad5945bcabfafd00762e1fe8b4cff`. Its three downloaded reports
+matched provider digests and each recorded 1,094 exact cases and 30 recipes
+per Rust profile, with identical staged package SHA-256
+`a746aa469f4d6579549d449166a4adcfdfe0a9ea452b6c68f2bf87bdd007feaf`.
+
+The [third hosted preview run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/46989112556)
+checked commit `d2818dac2863567d5b214a95419db682e0531aed`, tree
+`ee45a3257cb174e426c070a592e7627c7da70154`. Linux, Windows and macOS all passed.
+Their independently downloaded reports matched the provider ZIP digests and
+recorded 2,762 exact cases, 65 inherited controls in both checkout and
+external consumer, and 45 recipes in each Rust profile. The staged Cargo
+archive matched across all hosts at SHA-256
+`0fe400dfd5996977f1a8291af46f20f0b645ee7ee6af94f0af02c3abb214bdf6`.
+Both fresh Linux installation routes, local path and exact pinned Git
+dependency, produced `5/6` from the published preview commit.
+
+The independent Linux compiler diagnostic at local commit
+`fe9ddf4c391ae79bc470cdefdf5f33f3a8e191fe` used the same tree. Schema-42
+Rustdoc agreed with all 3,278 observed source declarations and preserved
+all 161 inherited declarations and their checked shapes. Its raw SHA-256
+was `9fe4d917a89877e47c752b825b806f10ddf60ba3bc92a2e44ca737d905e2147c`.
+Later snapshots have their own compiler receipt and GitHub run.
+
+Scope admission requires
+an expectation controlled by the owner or an independent reviewer and bound
+to the exact candidate tree and validator. Independent review then records
+the disposition of the mathematical arguments, implementation, portability,
+consumer package and provenance for that same tree. E6 and the owner's release
+decision are open for the preview. See the [production epoch procedure](../verification/epochs/README.md#additive-production-epochs).
+
+## Heavy arithmetic used in the preview
+
+The [capacity probe](adr/p24-production-capacity.md) independently verifies
+the three heavier production paths on fixed workloads and records their
+caller scratch. Its host timings are informational.
+
+| Operation | Baseline and resource disposition |
+|---|---|
+| H32-class exact determinant | The checked native i128 result cannot contain the reduced 1,966-bit denominator. Explicit fixed 2,048-bit caller scratch covers the measured case. Native widths remain the ordinary determinant path. |
+| Complete dense Sylvester separation certificate | Matrix-free application uses one output grid. The bounded proof path materializes a square operator of order `n_left*n_right` with an explicit caller cap. A separately reviewed cheaper deterministic structured certificate is still pending. |
+| Exact characteristic-polynomial coefficient proof | The baseline independently evaluates enough exact determinants to bind every coefficient. Sampling uses caller-bounded degree and checked workspace. Modular or structured speedups require their own equivalence evidence. |
+
+| Signed Cauchy–Binet expansion | Subset verification is explicitly capped. The ordinary dense Gram path provides the independent determinant. The complete submitted minor comparison visits every selected subset. |

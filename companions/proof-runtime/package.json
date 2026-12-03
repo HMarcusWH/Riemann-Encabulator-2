@@ -1,0 +1,30 @@
+{
+  "name": "@riemann-encabulator/proof-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./verify.mjs",
+    "./exact": "./exact.mjs",
+    "./planner": "./planner.mjs",
+    "./domains/*": "./domains/*.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "domains/",
+    "exact.mjs",
+    "examples/",
+    "ldl-verifier.mjs",
+    "planner.mjs",
+    "spectral-core.mjs",
+    "test/",
+    "verify.mjs"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

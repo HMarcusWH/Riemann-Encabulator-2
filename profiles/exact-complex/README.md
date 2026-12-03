@@ -1,0 +1,91 @@
+# Exact complex companion
+
+This C22a preview provides bounded Gaussian rational arithmetic and finite
+linear algebra over those scalars. It depends only on the local finite core's
+`Rational128`. All variable-size output and workspace belong to the caller.
+The companion is `no_std` and uses no heap, floating-point arithmetic, or
+external dependencies.
+
+```bash
+cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked
+cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked --release
+```
+
+| Use case | Main entry points |
+| --- | --- |
+| Check a complex system or a witness of inconsistency | `linear::solve_into`, `check_solution`, `check_inconsistency` |
+| Construct and verify the Gram of complex columns | `matrix::ComplexMatrix::gram_into`, `check_gram` |
+| Transform symmetric or Hermitian forms | `matrix::SymmetricMatrix::pullback_into`, `HermitianMatrix::pullback_into` |
+| Work in conjugate-pair coordinates | `matrix::conjugate_pair_map_into`, `check_conjugate_pair_coordinates` |
+| Verify a metric fit, energy perturbation, signed Gram witness, or ground level | `certificates` |
+| Check complex samples of a finite signed Stieltjes transform | `signed_pick` |
+| Verify inertia of a Hermitian form | `inertia::check_hermitian_inertia` |
+| Check cyclicity or the complete generated span | `linear::is_cyclic_with_workspace`, `check_krylov_span` |
+| Evaluate confluent Laplace Grams and determinants | `laplace::LaplaceNodes` |
+| Group poles and verify finite Taylor jets | `poles::group_complex_poles_into`, `complex_pole_jets_into`, `check_complex_pole_jets` |
+| Verify finite pole isolation against all supplied points | `poles::isolated_pole`, `verify_isolation` |
+
+## Mathematical contracts
+
+For a complex matrix `A+iB`, realification is `[[A,-B],[B,A]]` in the
+coordinate order `[Re(x), Im(x)]`. The real solver handles that block system
+using the existing rank and solve contracts. If a real row obstruction is
+`(uᵀ,vᵀ)`, its complex counterpart is the column `y=u+i v`. The two real
+blocks of the annihilator are the real and negative imaginary parts of
+`y* (A+iB)`. The nonzero real pairing with the encoded right-hand side is
+the real part of `y* b`. The separate complex checkers test the equations
+against the original matrix directly. Rank and solution are computed in
+bounded arithmetic, and a capacity error leaves the mathematical question
+undecided.
+
+Conjugation occurs in a Hermitian adjoint and in a Gram. A symmetric
+bilinear pullback is `Cᵀ A C`, and a Hermitian pullback is `C* A C`.
+The conjugate-pair map sends `(z,conj(z))` to `(Re(z), Im(z))` using
+`[[1/2,1/2],[-i/2,i/2]]`. The map has inverse `[[1,i],[1,-i]]`, and
+any leading real slots use the identity. Hermitian realification represents
+the same operator over the reals, and each complex eigenspace has twice
+its complex dimension over the reals. The inertia checker binds the supplied
+congruence to the full realification and halves its three even counts.
+
+For an operator of order `n`, the cyclicity check uses `n` consecutive
+powers starting at the declared vector or its image. A complete-span
+certificate verifies the actual consecutive prefix, its independent columns
+using the realified rank certificate, and a closing relation proving
+invariance. For a zero starting image, the complete basis is empty.
+
+For nodes of positive real part, the inner-product integral between
+`t^k exp(-z_i t)` and `t^l exp(-z_j t)` gives
+`(k+l)!/(conj(z_i)+z_j)^(k+l+1)` by integration by parts.
+The factorial-normalized convention divides by `k! l!`. The grouped
+confluent determinant uses paired real squared distances and a strictly
+positive real diagonal denominator. The determinant and entries describe
+the supplied finite node data.
+
+Pole jets use the convention `sum w/(z-p)^m`. Grouping precedes evaluation
+so that a canceled term can be evaluated at its former pole. The isolation
+constructors are shared with the finite core and take the complete supplied
+finite list of distinct rational-coordinate points.
+
+The metric least-squares check requires positive definiteness verified from
+the metric's own realification and congruence. It then verifies the weighted
+normal residual and its exact energy. The spectral inventory checker
+requires a full orthogonal complex eigenbasis of the actual Hermitian form.
+It accepts real rational eigenvalues and verifies the complete basis and
+its multiplicities from the original entries.
+
+The signed Pick constructor forms `C* diag(weights) C` for the supplied
+real pole table and complex samples. Its checker independently uses the
+signed divided-difference identity, including the derivative when a sample
+equals the conjugate of another sample. The inertia checker reconciles the
+verified positive and negative counts against the actual signed residue
+inventory.
+
+## Resource limits
+
+An exact complex solve uses the real elimination workspace on a `2m × 2n`
+matrix, plus its own realification, factor, and vector storage. Query
+`solve_workspace_size(m,n)` before allocating through your own storage
+strategy. Gram output is square in the number of input columns. A form
+pullback needs one scratch vector of the form's order in addition to its
+output. Exact capacity failures remain distinct from invalid evidence.
+Profile and source admission remain open under build specification v1.8.

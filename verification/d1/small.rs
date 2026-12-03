@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::num::IntErrorKind;
 
 #[allow(dead_code)]
-#[path = "../p16b2/rational128.rs"]
+#[path = "../../src/arithmetic/rational128.rs"]
 mod rational128;
 use rational128::{Checked, Failure, Operation, Rational128 as Rat, Widths};
 

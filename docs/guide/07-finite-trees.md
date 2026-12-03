@@ -65,4 +65,18 @@ Validation requires n usize depth slots. Evaluation and both threshold predicate
 
 ## Cost and scope
 
-Validation and evaluation take linear work with caller storage proportional to node count, constant additional stack depth and no delay-sized storage. Large delays are permitted and do not require iterating over the delay value. Results are finite scalar values or Boolean predicates, not generated cover/path witnesses or an adaptive control policy. No infinite-tree or cofinal theorem is inferred by evaluating the finite data.
+Validation and evaluation take linear work with caller storage proportional to node count and constant additional stack depth. The work bound is independent of delay.
+
+## Construct and check stopping witnesses
+
+The `tree_construct` API uses the same nodes, limit and delay. Call `stopping_cover_into` for a complete set of eligible nodes of cost at most the limit. The result meets every root-to-leaf path exactly once. Call `high_path_into` for an actual root-to-leaf sequence whose eligible costs all strictly exceed the limit. A tie between equal child values goes to the left child.
+
+`Ok(Some(length))` identifies the written output prefix. `Ok(None)` reports that the requested witness does not exist. An error reports invalid data or insufficient storage. Pass the written prefix to `check_stopping_cover` or `check_high_path` to validate the actual indices. A checker returns `Ok(false)` when the witness fails its mathematical conditions.
+
+For a root of cost 5 with two leaves of cost 4, limit 4 selects both leaves. The cut has maximum cost 4 and sum 8. The root alone has sum 5. The stopping threshold applies to the maximum cost of the selected nodes.
+
+## Check signed leaf charges
+
+The `charges` module takes signed integer charges on the leaves of a `ChargeNode` tree. It computes the total of every subtree with checked integer addition. For a threshold `b`, initial exponent `k` and depth `d`, `charge_branch_into` constructs a root-to-leaf path whose subtree totals satisfy `b <= 2^(k + d) * total`. Use `check_charge_branch` to verify every edge and inequality in the output prefix. Large exponents use exact bounded comparisons without creating powers of two.
+
+A root with leaf charges −5 and −1 has total −6. With threshold −6 and initial exponent zero, the branch to the right leaf satisfies both comparisons. A subtree total outside the signed 128-bit range returns `ChargeError::TotalOverflow`. A failed constructor premise returns `ChargeError::InitialPremise`.

@@ -1,0 +1,62 @@
+spec_chart_eq_fixedSeedDiagonalEntry : ∀ (L : ℝ) (K : ℕ) (i : Fin (2 * K + 1)),
+  L ^ 2 + 16 * Real.pi ^ 2 * ↑(Zeta23.CCM.centeredIndex K i) ^ 2 =
+    16 * Real.pi ^ 2 * Zeta23.OPICARound4.RegularCells.fixedSeedDiagonalEntry L K i
+mem_fixedEvenMomentSeed_iff : ∀ (K : ℕ) (y : Fin (2 * K + 1) → ℂ),
+  y ∈ fixedEvenMomentSeed K ↔
+    y ∈ Zeta23.CCM.evenCoefficientSubspace K ∧
+      Zeta23.CCM.centeredMoment K 0 y = 0 ∧
+        Zeta23.CCM.centeredMoment K 2 y = 0 ∧ Zeta23.CCM.centeredMoment K 4 y = 0 ∧ Zeta23.CCM.centeredMoment K 6 y = 0
+mem_fixedOddMomentSeed_iff : ∀ (K : ℕ) (y : Fin (2 * K + 1) → ℂ),
+  y ∈ fixedOddMomentSeed K ↔
+    y ∈ Zeta23.CCM.oddCoefficientSubspace K ∧
+      Zeta23.CCM.centeredMoment K 1 y = 0 ∧
+        Zeta23.CCM.centeredMoment K 3 y = 0 ∧ Zeta23.CCM.centeredMoment K 5 y = 0 ∧ Zeta23.CCM.centeredMoment K 7 y = 0
+fixedSeedGram_re_eq : ∀ (L : ℝ) (K : ℕ) (y : Fin (2 * K + 1) → ℂ),
+  (Zeta23.OPICARound4.RegularCells.fixedSeedGram L K y y).re =
+    ∑ i, Zeta23.OPICARound4.RegularCells.fixedSeedDiagonalEntry L K i ^ 2 * ‖y i‖ ^ 2
+fixedSeedGram_re_ge : ∀ (L : ℝ) (K : ℕ) (y : Fin (2 * K + 1) → ℂ),
+  Zeta23.OPICARound4.RegularCells.fixedSeedParameter L ^ 2 * seedCoordinateNormSq K y ≤
+    (Zeta23.OPICARound4.RegularCells.fixedSeedGram L K y y).re
+fixedSeedGram_re_le : ∀ (L : ℝ) (K : ℕ) (y : Fin (2 * K + 1) → ℂ),
+  (Zeta23.OPICARound4.RegularCells.fixedSeedGram L K y y).re ≤
+    (Zeta23.OPICARound4.RegularCells.fixedSeedParameter L + ↑K ^ 2) ^ 2 * seedCoordinateNormSq K y
+centeredMoment_shift : ∀ (K r : ℕ) (u : Fin (2 * K + 1) → ℂ),
+  Zeta23.CCM.centeredMoment K r ((centeredMomentShift K) u) = Zeta23.CCM.centeredMoment K (r + 1) u
+oddToEvenMomentShift_injective : ∀ (K : ℕ), Function.Injective ⇑(oddToEvenMomentShift K)
+oddToEvenMomentShift_range_eq_center_ker : ∀ (K : ℕ), (oddToEvenMomentShift K).range = (evenMomentCenterEval K).ker
+evenMomentCenterEval_surjective : ∀ (K : ℕ), 4 ≤ K → Function.Surjective ⇑(evenMomentCenterEval K)
+fixedMomentParityShortExact : ∀ (K : ℕ),
+  4 ≤ K →
+    Function.Injective ⇑(oddToEvenMomentShift K) ∧
+      (oddToEvenMomentShift K).range = (evenMomentCenterEval K).ker ∧ Function.Surjective ⇑(evenMomentCenterEval K)
+centeredMomentShift_fixedSeedDiagonal : ∀ (L : ℝ) (K : ℕ) (u : Fin (2 * K + 1) → ℂ),
+  (centeredMomentShift K) ((Zeta23.OPICARound4.RegularCells.fixedSeedDiagonal L K) u) =
+    (Zeta23.OPICARound4.RegularCells.fixedSeedDiagonal L K) ((centeredMomentShift K) u)
+'Zeta23.OPICARound4.ArithmeticFrontier.spec_chart_eq_fixedSeedDiagonalEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.mem_fixedEvenMomentSeed_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.mem_fixedOddMomentSeed_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.fixedSeedGram_re_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.fixedSeedGram_re_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.fixedSeedGram_re_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.centeredMoment_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.oddToEvenMomentShift_injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.oddToEvenMomentShift_range_eq_center_ker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.evenMomentCenterEval_surjective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.fixedMomentParityShortExact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Zeta23.OPICARound4.ArithmeticFrontier.centeredMomentShift_fixedSeedDiagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

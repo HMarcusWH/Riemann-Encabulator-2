@@ -1,0 +1,29 @@
+Zeta23.OPICARound3.oneShell_regular_completedSquare.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+  [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  (J : E →ₗᵢ[ℂ] F) (T : F →ₗ[ℂ] F) (hT : T.IsSymmetric) (e : ↥(Zeta23.CCM.isometricDetectorComplement J))
+  (hb : (LinearMap.adjoint J.toLinearMap) (T ↑e) ∈ (predecessorBlock J T).range) (x : E) (t : ℂ) :
+  have r := kernelSafeResponse (predecessorBlock J T) ((LinearMap.adjoint J.toLinearMap) (T ↑e)) hb;
+  (inner ℂ (T (J x + t • ↑e)) (J x + t • ↑e)).re =
+    (inner ℂ ((predecessorBlock J T) (x + t • r)) (x + t • r)).re + ‖t‖ ^ 2 * oneShellSchurScalar J T e hb
+'Zeta23.OPICARound3.oneShell_regular_completedSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound3.oneShell_negative_classification.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+  [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  (J : E →ₗᵢ[ℂ] F) (T : F →ₗ[ℂ] F) (hT : T.IsSymmetric)
+  (hPSD : ∀ (x : E), 0 ≤ (inner ℂ ((predecessorBlock J T) x) x).re)
+  (hshell : Module.finrank ℂ ↥(Zeta23.CCM.isometricDetectorComplement J) = 1)
+  (e : ↥(Zeta23.CCM.isometricDetectorComplement J)) (he : e ≠ 0) (hnegative : ∃ v, (inner ℂ (T v) v).re < 0) :
+  (predecessorBlock J T).ker.starProjection ((LinearMap.adjoint J.toLinearMap) (T ↑e)) ≠ 0 ∨
+    ∃ (hb : (LinearMap.adjoint J.toLinearMap) (T ↑e) ∈ (predecessorBlock J T).range), oneShellSchurScalar J T e hb < 0
+'Zeta23.OPICARound3.oneShell_negative_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound3.regularSchurWitness_energy.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+  [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  (J : E →ₗᵢ[ℂ] F) (T : F →ₗ[ℂ] F) (hT : T.IsSymmetric) (e : ↥(Zeta23.CCM.isometricDetectorComplement J))
+  (hb : (LinearMap.adjoint J.toLinearMap) (T ↑e) ∈ (predecessorBlock J T).range) :
+  (inner ℂ (T (regularSchurWitness J T e hb)) (regularSchurWitness J T e hb)).re = oneShellSchurScalar J T e hb
+'Zeta23.OPICARound3.regularSchurWitness_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Zeta23.OPICARound3.resonantSchurWitness_energy.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+  [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  (J : E →ₗᵢ[ℂ] F) (T : F →ₗ[ℂ] F) (hT : T.IsSymmetric) (e : ↥(Zeta23.CCM.isometricDetectorComplement J))
+  (hz : (predecessorBlock J T).ker.starProjection ((LinearMap.adjoint J.toLinearMap) (T ↑e)) ≠ 0) :
+  (inner ℂ (T (resonantSchurWitness J T e)) (resonantSchurWitness J T e)).re = -1
+'Zeta23.OPICARound3.resonantSchurWitness_energy' depends on axioms: [propext, Classical.choice, Quot.sound]

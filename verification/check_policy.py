@@ -20,6 +20,7 @@ from urllib.parse import unquote, urlsplit
 import check_docs as documentation
 
 ROOT = Path(__file__).resolve().parents[1]
+LEGACY_VERSION = "1.0.0-rc.1"
 
 
 def require(ok, message):
@@ -34,8 +35,8 @@ def command(*args, cwd=ROOT, env=None):
     return p.stdout
 
 
-def inventory():
-    paths = command("git", "ls-files", "-z").split("\0")
+def inventory(root=ROOT):
+    paths = command("git", "ls-files", "-z", cwd=root).split("\0")
     return {p for p in paths if p}
 
 
@@ -50,33 +51,50 @@ def empty_dependencies(obj, location="Cargo.toml"):
             empty_dependencies(v, location)
 
 
-def source_policy():
-    files = inventory()
-    documentation.package_paths(ROOT, files)
-    require({p for p in files if p.endswith("Cargo.toml")} == {"Cargo.toml"}, "not a single manifest")
+def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env=None):
+    files = inventory(root)
+    manifests = {p for p in files if p.endswith("Cargo.toml")}
+    if expected_paths is None:
+        documentation.package_paths(root, files)
+        require(manifests == {"Cargo.toml"}, "not a single manifest")
+    else:
+        require(set(expected_paths) <= files, "reviewed package contains untracked paths")
+        require("Cargo.toml" in manifests and manifests <= {
+            "Cargo.toml",
+            "profiles/arbitrary-precision/Cargo.toml",
+            "profiles/exact-complex/Cargo.toml",
+            "profiles/finite-combinatorics/Cargo.toml",
+            "profiles/integer-lattice/Cargo.toml",
+            "profiles/multivariate/Cargo.toml",
+            "profiles/validated-real/Cargo.toml",
+        }, "unexpected companion manifest")
+        require(not any(p.startswith(("profiles/", "companions/")) for p in expected_paths),
+                "companion files in the core package")
     require(not any(Path(p).name == "build.rs" for p in files), "unexpected build.rs")
-    m = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+    m = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
     empty_dependencies(m)
     require("workspace" not in m and "patch" not in m and "replace" not in m, "unexpected Cargo workspace/override")
     pkg = m["package"]
-    require(pkg["name"] == "riemann-encabulator" and pkg["version"] == "1.0.0-rc.1", "unexpected package identity")
+    require(pkg["name"] == "riemann-encabulator" and pkg["version"] == version, "unexpected package identity")
     require(pkg["publish"] is False and pkg["license"] == "Apache-2.0", "publication/license policy changed")
     require(pkg.get("rust-version") == "1.85", "MSRV changed")
     require(pkg.get("build", False) is False and m.get("lib", {}).get("proc-macro", False) is False, "build script or proc macro")
     require(not m.get("features", {}), "unexpected feature configuration; review explicitly")
-    lock = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
+    require("exclude" not in pkg, "unexpected Cargo package excludes")
+    lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
     require(lock.get("package") == [{"name": pkg["name"], "version": pkg["version"]}], "lockfile contains other package/source/dependency")
-    metadata = json.loads(command("cargo", "metadata", "--offline", "--locked", "--all-features", "--format-version", "1"))
+    metadata = json.loads(command("cargo", "+1.85.1", "metadata", "--offline", "--locked", "--all-features",
+                                  "--format-version", "1", cwd=root, env=env))
     packages = metadata["packages"]
     require(len(packages) == 1 and not packages[0]["dependencies"] and packages[0]["source"] is None, "external resolved package")
     require(len(metadata["workspace_members"]) == 1 and len(metadata["resolve"]["nodes"]) == 1 and not metadata["resolve"]["nodes"][0]["deps"], "resolved dependency graph not empty")
     require(all(not ({"custom-build", "proc-macro"} & set(t["kind"])) for t in packages[0]["targets"]), "unexpected Cargo target")
-    lib = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
+    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     require("#![no_std]" in lib and "#![forbid(unsafe_code)]" in lib, "core crate attributes missing")
     # A conservative review aid, not a parser or allocation proof. Bare-metal compilation
     # and the authored resource review are separate mandatory checks.
     for path in sorted(p for p in files if p.startswith("src/") and p.endswith(".rs")):
-        content = (ROOT / path).read_text(encoding="utf-8")
+        content = (root / path).read_text(encoding="utf-8")
         require(not re.search(r"\b(?:extern\s+crate\s+(?:std|alloc)|(?:std|alloc)::|global_allocator)\b", content), "core host/allocator reference: " + path)
     print("POLICY_OK: one package; no external declarations/resolved dependencies; no build/proc-macro targets; publication disabled")
 
@@ -100,10 +118,17 @@ def links():
     print(f"LINKS_OK: {count} local inline links; preserved design-plan prospective paths excluded")
 
 
-def stage_package(dst, env=None):
+def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_paths=None, recipe_loader=None):
     """Build and inspect the actual local Cargo archive without publication."""
-    files = inventory()
-    expected = documentation.package_paths(ROOT, files)
+    if expected_paths is None:
+        expected = documentation.package_paths(root, inventory(root))
+        docs = documentation.CONSUMER_DOCS
+        recipe_loader = documentation.recipes
+    else:
+        expected = set(expected_paths)
+        docs = {p for p in expected if p in {"README.md", "CHANGELOG.md"}
+                or p.startswith("docs/") and p.endswith(".md")}
+        require(recipe_loader is not None, "reviewed recipes required for package verification")
     build_env = dict(os.environ if env is None else env)
     for name in ("REKG_READ_TOKEN", "GITHUB_TOKEN", "GH_TOKEN", "CARGO_REGISTRY_TOKEN"):
         build_env.pop(name, None)
@@ -112,15 +137,18 @@ def stage_package(dst, env=None):
     with tempfile.TemporaryDirectory(prefix="encabulator-crate-") as directory:
         target_dir = Path(directory).resolve()
         build_env["CARGO_TARGET_DIR"] = str(target_dir)
-        listed = command("cargo", "+1.85.1", "package", "--list", "--offline", "--locked", env=build_env).splitlines()
+        listed = command("cargo", "+1.85.1", "package", "--list", "--offline", "--locked", cwd=root,
+                         env=build_env).splitlines()
         # Cargo's human-readable listing uses native Windows separators.
         # Canonicalize at ingress only; tar members remain strict POSIX paths.
         listed = set(documentation.check_package_list(listed, expected, windows_listing=os.name == "nt"))
+        if expected_paths is not None:
+            require(".cargo_vcs_info.json" in listed, "missing package candidate identity")
         # Cargo package is a local operation. Do not enable publish or invoke
         # cargo publish, even in dry-run mode. Build checks occur on the
         # inspected, separately extracted bytes below and in consumer CI.
-        command("cargo", "+1.85.1", "package", "--offline", "--locked", "--no-verify", env=build_env)
-        name = "riemann-encabulator-1.0.0-rc.1"
+        command("cargo", "+1.85.1", "package", "--offline", "--locked", "--no-verify", cwd=root, env=build_env)
+        name = "riemann-encabulator-" + version
         archive = target_dir / "package" / (name + ".crate")
         require(archive.is_file() and not archive.is_symlink() and archive.stat().st_size <= 16 * 1024 * 1024,
                 "missing or oversized local Cargo archive")
@@ -148,31 +176,31 @@ def stage_package(dst, env=None):
                 raw = f.read(member.size + 1)
                 require(len(raw) == member.size, "archive length mismatch")
                 if path == "Cargo.toml.orig":
-                    require(raw == (ROOT / "Cargo.toml").read_bytes(), "original manifest bytes changed")
+                    require(raw == (root / "Cargo.toml").read_bytes(), "original manifest bytes changed")
                 elif path == "Cargo.toml":
                     manifest = tomllib.loads(raw.decode("utf-8"))
                     empty_dependencies(manifest)
                     pkg = manifest["package"]
-                    require(pkg["name"] == "riemann-encabulator" and pkg["version"] == "1.0.0-rc.1"
+                    require(pkg["name"] == "riemann-encabulator" and pkg["version"] == version
                             and pkg.get("publish") in (False, []) and pkg["license"] == "Apache-2.0"
                             and pkg["rust-version"] == "1.85", "normalized archive manifest policy")
                 elif path == "Cargo.lock":
-                    require(tomllib.loads(raw.decode("utf-8")) == tomllib.loads((ROOT / path).read_text(encoding="utf-8")),
+                    require(tomllib.loads(raw.decode("utf-8")) == tomllib.loads((root / path).read_text(encoding="utf-8")),
                             "archive lockfile differs semantically")
                 elif path == ".cargo_vcs_info.json":
                     info = json.loads(raw)
-                    require(info["git"]["sha1"] == command("git", "rev-parse", "HEAD").strip()
+                    require(info["git"]["sha1"] == command("git", "--no-replace-objects", "rev-parse", "HEAD", cwd=root).strip()
                             and not info["git"].get("dirty", False) and info["path_in_vcs"] == "",
                             "archive VCS identity mismatch")
                 else:
-                    source = documentation.regular(ROOT, path)
+                    source = documentation.regular(root, path)
                     require(raw == source.read_bytes(), "archive payload changed: " + path)
                 destination = dst / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes(raw)
         require(seen == set(listed), "archive/list inventory mismatch")
-    documentation.check_links(dst, expected)
-    require(documentation.recipe_records(dst) == documentation.recipe_records(ROOT), "packaged recipe bytes changed")
+    documentation.check_links(dst, expected, docs=docs)
+    require(recipe_loader(dst) == recipe_loader(root), "packaged recipe bytes changed")
     print(f"PACKAGE_ARCHIVE_OK: {len(expected)} intended tracked paths; {len(seen)} archive files; {size} bytes; sha256={digest}")
     return {"paths": sorted(expected), "archive_paths": sorted(seen), "sha256": digest, "size_bytes": size}
 

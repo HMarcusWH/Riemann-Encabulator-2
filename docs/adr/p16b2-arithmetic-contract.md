@@ -1,6 +1,6 @@
 # P16b.2 arithmetic contract proposal
 
-This proposal prepares the E0 specification and E1 mathematical review for bounded exact arithmetic, denominator-aware accumulation and the scaled shifted-factor check. D1 supplies the representation and capacity decision. Numerical capacities, public Rust signatures and successor contract IDs await that decision and review. General rank, determinant and solve are separate P20 work. The original `Rational` and rational certificate specifications are recorded at the imported 1.x baseline. [D1 workload proposal](exact-arithmetic-backend.md) · [Historical rational certificate contracts](../../verification/soundness/rational_certificates.md)
+This proposal prepares the E0 specification and E1 mathematical review for bounded exact arithmetic, denominator-aware accumulation and the scaled shifted-factor check. D1 supplies the evidence for the native i128 profile described below. General rank, determinant and solve are separate P20 work. The original `Rational` and rational certificate specifications are recorded at the imported 1.x baseline. [D1 workload proposal](exact-arithmetic-backend.md) · [Historical rational certificate contracts](../../verification/soundness/rational_certificates.md)
 
 ## Exact source and finite specialization
 
@@ -85,13 +85,58 @@ Also exercise deterministic seeded signed fractions with full output comparison,
 - Keep the bounded production path accessible through the allocator-free default core. Review fixed stack frames and check the actual `no_std` build and applicable link evidence at the pinned MSRV and supported profiles. Measure the selected resource envelopes on actual Rust. The host oracle and D1 prototype are maintainer evidence.
 - Complete independent E0/E1 disposition of domain, mathematical conclusions, source and local proof, then bind the selected capacity, stable contract identities and exact candidate evidence. The proposal is an authored proof and fixture plan. Independent verification and technical integration use the successor qualification process. [Successor execution plan](../NEXT_EXTRACTION_PLAN.md) · [Qualification epoch guide](../../verification/epochs/README.md)
 
-## Experimental native-width kernel
+## Native i128 profile
 
-The checked `i128` kernel uses a single `no_std` implementation for the D1
-scalar replay and the new primitive replay. Its 671 independent exact cases
-cover canonical normalization, addition, subtraction, multiplication, division
-and comparison, including signed minimum and distinct invalid-domain and
-capacity outcomes. The kernel also compiles for `thumbv7em-none-eabi` at both
-Rust 1.85.0 and 1.85.1. The measured H13 residual fits the checked native-width
-profile. Other domains require their own width and workspace evidence.
-[Primitive replay](../../verification/p16b2/replay.py)
+The `wide::Rational128` API uses a signed i128 numerator and a positive i128
+denominator. Inputs and outputs are canonical. The private scalar kernel also
+powers the D1 scalar replay and its independent 671-case primitive replay.
+Arithmetic methods report `WideError::Overflow` if a checked intermediate
+exceeds its bound, even if a later reduction would fit. Comparison always
+returns an exact ordering. `From<Rational>` widens exactly, and
+`try_into_rational` checks both reduced components before narrowing. The
+borrowed `wide::Rational128Matrix` checks the entry count, supports logical
+transposition, and reads row-major entries from the caller's slice.
+
+`accumulate::Rational128Accumulator` stores an unreduced numerator and
+positive denominator. The adaptive mode takes the LCM with each new term.
+The fixed mode accepts terms whose denominator divides the supplied positive
+denominator. In either mode the checked update commits only on success.
+`finish` reduces the exact sum. Subtraction checks the signed difference
+without negating the incoming numerator.
+
+`scaled_certificate::verify_wide_positive_factor` evaluates all entries
+row by row. It subtracts the diagonal shift first and then each factor
+product in ascending column order. It sums the squares and checks the
+strict comparison after the complete traversal. The scaled entry point
+additionally validates the integer claims for the shift, every matrix entry
+and every factor entry before evaluating the original residual. It checks
+`d²v` as two successive checked scalar multiplications by `d`. The scaling
+identity above transports the exact original-coordinate verdict to the
+cleared coordinates. The native implementation needs no representation
+of `d⁴` or of the scaled squared norm.
+
+The native scalar, accumulator and certificate routines use constant
+auxiliary storage, with no allocator or caller workspace. Certificate work
+is $O(n^2(r+1))$ checked rational operations for an $n$-by-$r$ factor. The
+checked native path accommodates the measured H13 residuals. Capacity for
+other workloads follows from the actual checked intermediates. Replay and
+candidate execution provide maintainer evidence for successor qualification.
+[Primitive replay](../../verification/p16b2/README.md) · [Public API controls](../../tests/wide_arithmetic.rs)
+
+## Wide matrix views and quadratic order
+
+The constructor checks the product of the row and column extents and
+requires the exact row-major slice length. Logical transpose swaps the
+extents and translates each requested index pair back to its original
+coordinates. After validating both logical indices, the linear index is
+within the checked shape. If either extent is zero, every cell lookup
+returns absence. Symmetry requires a square logical shape and equality
+of each corresponding pair.
+
+The quadratic requires a square logical matrix and matching vector.
+For each logical row it first computes the exact row dot product with
+the vector in ascending column order, then multiplies by the row's
+vector coefficient and adds to the total. Distributing this outer sum
+gives the complete quadratic. The empty quadratic is zero. Products
+and sums use checked wide scalar operations with constant auxiliary
+space and no materialized transpose.

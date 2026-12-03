@@ -94,3 +94,128 @@ run_tree_reference(root)
 from benchmark_reference import run as run_benchmark_reference
 
 run_benchmark_reference(root)
+
+
+# Production finite-polynomial contracts supplement the inherited inventory.
+from p19_reference import run as run_p19_reference
+
+run_p19_reference(root)
+
+from p20a_production_reference import run as run_p20a_production_reference
+
+run_p20a_production_reference()
+
+from p20b_reference import run as run_p20b_reference
+
+run_p20b_reference(root)
+
+from p23c_reference import run as run_p23c_reference
+
+run_p23c_reference()
+
+from x16_reference import run as run_x16_reference
+
+run_x16_reference()
+
+from x04_reference import run as run_x04_reference
+
+run_x04_reference(root)
+
+from x19_reference import run as run_x19_reference
+
+run_x19_reference(root)
+
+from p22c_reference import run as run_p22c_reference
+from p22_reference import run as run_p22_reference
+from x18_reference import run as run_x18_reference
+
+run_p22c_reference()
+run_p22_reference()
+run_x18_reference()
+
+from x03_reference import run as run_x03_reference
+
+run_x03_reference()
+
+from x17_reference import run as run_x17_reference
+
+run_x17_reference()
+
+from s03_reference import run as run_s03_reference
+
+run_s03_reference(root)
+
+from x02_reference import run as run_x02_reference
+from x05_reference import run as run_x05_reference
+
+run_x02_reference()
+run_x05_reference(root)
+
+from x09_reference import run as run_x09_reference
+
+run_x09_reference(root)
+
+from x10_x11_reference import run as run_x10_x11_reference
+
+run_x10_x11_reference()
+
+from x06_reference import run as run_x06_reference
+
+run_x06_reference()
+
+from s04_reference import run as run_s04_reference
+from x14_reference import run as run_x14_reference
+
+run_s04_reference()
+run_x14_reference()
+
+from s07_reference import run as run_s07_reference
+
+run_s07_reference(root)
+
+from s01_reference import run as run_s01_reference
+
+run_s01_reference(root)
+
+from x07_reference import run as run_x07_reference
+
+run_x07_reference()
+
+from s02_reference import run as run_s02_reference
+from s09_reference import run as run_s09_reference
+
+run_s02_reference()
+run_s09_reference()
+
+from s08_reference import run as run_s08_reference
+
+run_s08_reference(root)
+
+from p16b2_production_reference import run as run_p16b2_production_reference
+
+run_p16b2_production_reference()
+
+from p17_x01_scope_reference import run as run_p17_x01_scope_reference
+from p18_production_reference import run as run_p18_production_reference
+
+run_p17_x01_scope_reference()
+run_p18_production_reference(root)
+from p21_reference import run as run_p21_reference
+
+run_p21_reference()
+
+from s06_reference import run as run_s06_reference
+
+run_s06_reference(root)
+
+from p23b_reference import run as run_p23b_reference
+
+run_p23b_reference(root)
+
+from x20_s05_reference import run as run_x20_s05_reference
+
+run_x20_s05_reference(root)
+
+from x15_reference import run as run_x15_reference
+
+run_x15_reference(root)

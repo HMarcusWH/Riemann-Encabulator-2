@@ -1,0 +1,173 @@
+name: Production qualification v1
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_commit:
+        description: Exact candidate commit
+        type: string
+        required: true
+      predecessor_commit:
+        description: Exact reviewed predecessor commit
+        type: string
+        required: true
+      trusted_commit:
+        description: Independently reviewed workflow and verifier commit
+        type: string
+        required: true
+      approval_repository:
+        description: Owner and repository controlling the reviewed approval
+        type: string
+        required: true
+      approval_commit:
+        description: Exact approval repository commit containing approval.json
+        type: string
+        required: true
+      approval_sha256:
+        description: SHA-256 authenticated through the independent review channel
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  qualification:
+    name: Production qualification (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: linux
+            runner: ubuntu-latest
+            python: python3
+          - host: windows
+            runner: windows-latest
+            python: python
+          - host: macos
+            runner: macos-15-intel
+            python: python3
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - name: Validate exact input pins
+        shell: bash
+        env:
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+          PREDECESSOR_COMMIT: ${{ inputs.predecessor_commit }}
+          TRUSTED_COMMIT: ${{ inputs.trusted_commit }}
+          APPROVAL_REPOSITORY: ${{ inputs.approval_repository }}
+          APPROVAL_COMMIT: ${{ inputs.approval_commit }}
+          APPROVAL_SHA256: ${{ inputs.approval_sha256 }}
+          REF_PROTECTED: ${{ github.ref_protected }}
+        run: |
+          set -eu
+          for pin in "$CANDIDATE_COMMIT" "$PREDECESSOR_COMMIT" "$TRUSTED_COMMIT" "$APPROVAL_COMMIT"; do
+            [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
+          done
+          [[ "$APPROVAL_REPOSITORY" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*/[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]
+          [[ "$APPROVAL_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$REF_PROTECTED" == true && "$GITHUB_SHA" == "$TRUSTED_COMMIT" && "$GITHUB_WORKFLOW_SHA" == "$TRUSTED_COMMIT" ]]
+          [[ "$CANDIDATE_COMMIT" != "$PREDECESSOR_COMMIT" && "$CANDIDATE_COMMIT" != "$APPROVAL_COMMIT" ]]
+      - name: Check out the trusted verifier and candidate Git history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.trusted_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: verifier
+      - name: Check out the exact candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.candidate_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: candidate
+      - name: Obtain the external approval
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ inputs.approval_repository }}
+          ref: ${{ inputs.approval_commit }}
+          persist-credentials: false
+          path: approval
+      - name: Install pinned stable Rust
+        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - name: Install Linux portability and inspection toolchains
+        if: matrix.host == 'linux'
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          rustup toolchain install nightly-2025-03-20 --profile minimal
+          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+      - name: Qualify the exact approved candidate
+        shell: bash
+        env:
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+          PREDECESSOR_COMMIT: ${{ inputs.predecessor_commit }}
+          TRUSTED_COMMIT: ${{ inputs.trusted_commit }}
+          APPROVAL_COMMIT: ${{ inputs.approval_commit }}
+          APPROVAL_SHA256: ${{ inputs.approval_sha256 }}
+        run: |
+          set -eu
+          [[ "$(git -C approval rev-parse HEAD)" == "$APPROVAL_COMMIT" ]]
+          mkdir host-output
+          ${{ matrix.python }} -B -I verifier/verification/production_qualification.py \
+            --repo candidate --candidate-commit "$CANDIDATE_COMMIT" --base-commit "$PREDECESSOR_COMMIT" \
+            --trusted-commit "$TRUSTED_COMMIT" --approval-file approval/approval.json \
+            --approval-sha256 "$APPROVAL_SHA256" --report host-output/production-host.json
+      - name: Upload the exact host report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-v1-${{ matrix.host }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: host-output/production-host.json
+          if-no-files-found: error
+  final:
+    name: Final production technical qualification
+    needs: qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Check out the trusted verifier
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.trusted_commit }}
+          persist-credentials: false
+          fetch-depth: 0
+          path: verifier
+      - name: Check out the exact candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.candidate_commit }}
+          persist-credentials: false
+          fetch-depth: 0
+          path: candidate
+      - name: Obtain the external approval
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ inputs.approval_repository }}
+          ref: ${{ inputs.approval_commit }}
+          persist-credentials: false
+          path: approval
+      - name: Reconcile exact host jobs, package, and provider artifacts
+        shell: bash
+        env:
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+          PREDECESSOR_COMMIT: ${{ inputs.predecessor_commit }}
+          TRUSTED_COMMIT: ${{ inputs.trusted_commit }}
+          APPROVAL_COMMIT: ${{ inputs.approval_commit }}
+          APPROVAL_SHA256: ${{ inputs.approval_sha256 }}
+          REKG_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          [[ "$(git -C approval rev-parse HEAD)" == "$APPROVAL_COMMIT" ]]
+          mkdir final-output
+          python3 -B -I verifier/verification/production_hosted.py report \
+            --repo candidate --candidate-commit "$CANDIDATE_COMMIT" --base-commit "$PREDECESSOR_COMMIT" \
+            --trusted-commit "$TRUSTED_COMMIT" --approval-file approval/approval.json \
+            --approval-sha256 "$APPROVAL_SHA256" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --repository-id "$GITHUB_REPOSITORY_ID" --output final-output/production-final.json
+      - name: Upload the reconciled report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-v1-final-${{ github.run_id }}-${{ github.run_attempt }}
+          path: final-output/production-final.json
+          if-no-files-found: error

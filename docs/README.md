@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [five-minute example](../README.md#quick-start) or [Getting started](GETTING_STARTED.md). The crate is an unpublished 1.0.0-rc.1 candidate. The guides describe its existing finite mathematics, not features of an unimplemented future version.
+Start with the [five-minute example](../README.md#quick-start) or [Getting started](GETTING_STARTED.md). This unpublished 2.0 preview adds checked wide arithmetic, constructive linear algebra and polynomial tools to the original finite core.
 
 ## Learn by task
 
@@ -14,6 +14,23 @@ Start with the [five-minute example](../README.md#quick-start) or [Getting start
 | [6. Blocks and Schur complements](guide/06-blocks-and-schur.md) | Assembly, extraction and supplied equations |
 | [7. Finite trees](guide/07-finite-trees.md) | Topology, delay, cover and high-path predicates |
 | [8. Errors and resources](guide/08-errors-and-resources.md) | Result states, buffer sizes, overflow and no_std integration |
+| [9. Moments and jets](guide/09-moments-and-jets.md) | Centered projection, normalized jets and repeated-node interpolation |
+| [10. Linear systems](guide/10-linear-systems.md) | Verified rank, solve, complete nullspace and inconsistency |
+| [11. Canonical Schur operations](guide/11-canonical-schur.md) | Canonical symmetric response and full target witnesses |
+| [12. Finite arithmetic](guide/12-finite-arithmetic.md) | Dirichlet convolution, Möbius sums and moment compression |
+| [Divisor defects](guide/divisor-defects.md) | Defect energy and exact squarefree omission certificates |
+| [Product kernels](guide/product-kernel.md) | Signed alias terms, rank-one correction and corner compensation |
+| [13. Weighted finite forms](guide/13-weighted-finite-forms.md) | Laguerre moments, finite Jordan mass and real signed Pick forms |
+| [Laurent prefixes](guide/laurent-prefixes.md) | Signed exponents, unknown tails, inversion and affine correction |
+| [Symbolic prime weights](guide/symbolic-prime-weights.md) | Exact Dirichlet inversion and finite prime-log expressions |
+| [14. Piecewise energy and Laplace](guide/14-piecewise-energy-and-laplace.md) | Cell integrals, Laplace determinants, and guarded powers |
+| [Higher poles](guide/higher-poles.md) | Exact real pole jets and checked squared-radius isolation |
+| [15. Residual iteration](guide/15-residual-iteration.md) | Metric adjoints, checked finite descent and obstruction floors |
+| [Population ledger](guide/population-ledger.md) | Complete fingerprint bins, verified removal and survivor budgets |
+| [16. Constructive certificates](guide/16-construct-and-check.md) | Gram witnesses, codimension-one completion and ordinary cubic Schur response |
+| [Algebra certificates](guide/algebra-certificates.md) | Signed selection, exact inertia and physical metric adjoints |
+| [Krylov spans](guide/krylov-starts.md) | Exact cyclicity and explicit starting power |
+| [Wide rational factors](guide/wide-factors.md) | Checked rational accumulation and exact scaled-factor certificates |
 
 ## Look up a detail
 
@@ -27,10 +44,12 @@ For a cloned development repository, run `cargo +1.85.1 doc --offline --locked -
 
 ## Release and qualification
 
+The [2.0 release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/production/finite-core/docs/RELEASE_STATUS.md) tracks the full scope and exact hosted evidence.
+
 The selected 1.0 mathematics is feature-complete. The immutable [onboarding baseline](https://github.com/HMarcusWH/Riemann-Encabulator/tree/4988a726410124a037d005a7b83b5af9e299c7a8) passed [integrated technical qualification](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/46516158352) (13 jobs). This is historical evidence for that exact revision, not acceptance of another commit. Independent admission and publication remain pending; see the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/RELEASE_CHECKLIST.md) and [independent review procedure](https://github.com/HMarcusWH/Riemann-Encabulator/blob/4988a726410124a037d005a7b83b5af9e299c7a8/docs/INDEPENDENT_REVIEW.md). The latest candidate's identity and results must be checked separately.
 
 ## For contributors and independent reviewers
 
-The [development repository](https://github.com/HMarcusWH/Riemann-Encabulator) retains the full host-only verification tools, frozen contracts and qualification guides. A consumer package intentionally need not include all of those tools. Immutable proof links in the foundations index point to their reviewed sources.
+The [development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) retains the full host-only verification tools, frozen contracts and qualification guides. A consumer package intentionally need not include all of those tools. Immutable proof links in the foundations index point to their reviewed sources.
 
 [Back to the README](../README.md)

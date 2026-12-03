@@ -1,18 +1,29 @@
 # Roadmap
 
-The selected finite mathematics implementation is complete for the 1.0.0-rc.1 candidate. This is not a stable release, and no publication is authorized.
+The successor repository develops Riemann Encabulator 2.0. The finite core
+preview uses `2.0.0-alpha.1` with Cargo publication disabled. The historical
+`1.0.0-rc.1` candidate has its own immutable qualification epoch.
 
 ## Current release work
 
-Finish exact-candidate automated qualification, documentation and package checks, cold-start usability review, independent mathematical/implementation review, ownership and notices, crate-name availability and explicit owner authorization. A stable version change requires its own qualification. See the [release checklist](RELEASE_CHECKLIST.md).
+Complete the exact finite contract inventory and the separately selected
+companion profiles. Bind the release candidate to its reviewed scope, run
+hosted qualification on that exact tree, and record independent mathematical,
+implementation, cold-start and provenance dispositions. A stable version
+change requires fresh qualification. See [2.0 release status](RELEASE_STATUS.md)
+and [qualification epochs](../verification/epochs/README.md).
 
 ## 1.x scope freeze and future research
 
-Keep the selected 1.x mathematical scope frozen: usability, legitimate review findings, maintenance, and separately authorized stable-release preparation only. A correctness repair requires explicit review and fresh candidate evidence. The owner intends to specify the larger research extraction as a separate 2.0 development project after the RH research is finalized; that repository is not yet asserted to exist. Do not treat the future extraction as committed 1.x functionality.
+The separate 1.x repository retains the original bounded scope and its
+historical receipts. A correction to a preserved contract requires an
+explicitly reviewed successor scope and fresh candidate evidence.
 
 Any future additional operation needs a separately specified mathematical domain, error and resource contract, source correspondence or independent justification, exact references and adversarial controls. Prioritize actual consumer needs, not a larger API for its own sake.
 
-The [explicit exclusions](DEFERRED_OPERATIONS.md) are not promised features. No arbitrary-precision, floating/complex backend, automatic solver, source-specific analytic module or adaptive tree extension is scheduled by this document.
+The [explicit exclusions](DEFERRED_OPERATIONS.md) describe the core package
+boundary. Opt-in companions have their own manifests, resource contracts,
+qualification lanes and independent admission decisions.
 
 ## History
 

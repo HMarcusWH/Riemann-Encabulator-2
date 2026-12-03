@@ -1,0 +1,182 @@
+import {
+  ONE, ZERO, add, dimension, divide, dot, explicitGram, half, matrixVector, multiply, negate, positive,
+  problem, quadratic, readMatrix, readRational, readSymmetricMatrix, readVector, record, requireThat, restriction, signedGram, subtract,
+  vectorAdd, writeMatrix, writeProblem, writeRational, writeVector, zero,
+} from './exact.mjs';
+import { FORMAT, verifyProof } from './verify.mjs';
+import { coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
+
+const step = (id, rule, premises, witness = null) => ({ id, rule, premises, witness });
+const noCertificate = (condition, message) => requireThat(condition, message, 'NO_CERTIFICATE');
+
+function affineSpace({ A, b, variables }) {
+  const rows = A.map((row, i) => [...row, b[i]]);
+  const rowOrigins = rows.map((_, i) => i);
+  const pivotColumns = [];
+  for (let column = 0; column < variables; column++) {
+    const active = pivotColumns.length;
+    const pivot = rows.findIndex((row, i) => i >= active && !zero(row[column]));
+    if (pivot < 0) continue;
+    [rows[active], rows[pivot]] = [rows[pivot], rows[active]];
+    [rowOrigins[active], rowOrigins[pivot]] = [rowOrigins[pivot], rowOrigins[active]];
+    const divisor = rows[active][column];
+    for (let j = column; j <= variables; j++) rows[active][j] = divide(rows[active][j], divisor);
+    for (let i = 0; i < rows.length; i++) {
+      if (i === active || zero(rows[i][column])) continue;
+      const multiple = rows[i][column];
+      for (let j = column; j <= variables; j++) rows[i][j] = subtract(rows[i][j], multiply(multiple, rows[active][j]));
+    }
+    pivotColumns.push(column);
+  }
+  const rank = pivotColumns.length;
+  noCertificate(rows.slice(rank).every(row => zero(row[variables])), 'affine constraints are inconsistent');
+  const positions = Array.from({ length: variables }, (_, i) => i);
+  const free = positions.filter(position => !pivotColumns.includes(position));
+  const origin = positions.map(() => ZERO);
+  pivotColumns.forEach((column, i) => { origin[column] = rows[i][variables]; });
+  const columns = free.map(freeColumn => {
+    const direction = positions.map(column => freeColumn === column ? ONE : ZERO);
+    pivotColumns.forEach((column, i) => { direction[column] = negate(rows[i][freeColumn]); });
+    return direction;
+  });
+  return { origin, columns, constraintRows: rowOrigins.slice(0, rank), constraintColumns: pivotColumns, basisRows: free };
+}
+
+function factorLdl(matrix, semidefinite = false) {
+  const L = matrix.map((row, i) => row.map((_, j) => i === j ? ONE : ZERO));
+  const D = [];
+  for (let j = 0; j < matrix.length; j++) {
+    let pivot = matrix[j][j];
+    for (let k = 0; k < j; k++) pivot = subtract(pivot, multiply(D[k], multiply(L[j][k], L[j][k])));
+    const positivePivot = positive(pivot);
+    noCertificate(positivePivot || (semidefinite && zero(pivot)),
+      semidefinite ? 'matrix has a negative LDL pivot' : 'matrix lacks positive definiteness');
+    D.push(pivot);
+    for (let i = j + 1; i < matrix.length; i++) {
+      let numerator = matrix[i][j];
+      for (let k = 0; k < j; k++) numerator = subtract(numerator, multiply(D[k], multiply(L[i][k], L[j][k])));
+      if (positivePivot) L[i][j] = divide(numerator, pivot);
+      else noCertificate(zero(numerator), 'zero LDL pivot has a nonzero trailing coupling');
+    }
+  }
+  return { L, D };
+}
+
+function solveFactor(L, D, rhs) {
+  const forward = [];
+  for (let i = 0; i < rhs.length; i++) forward.push(subtract(rhs[i], dot(L[i].slice(0, i), forward)));
+  const solution = rhs.map(() => ZERO);
+  for (let i = rhs.length - 1; i >= 0; i--) {
+    let value = divide(forward[i], D[i]);
+    for (let j = i + 1; j < rhs.length; j++) value = subtract(value, multiply(L[j][i], solution[j]));
+    solution[i] = value;
+  }
+  return solution;
+}
+
+function checkedProof(conclusion, steps, statement) {
+  const proof = { format: FORMAT, conclusion, steps, statement };
+  verifyProof(proof);
+  return proof;
+}
+
+export function planQuadratic(input) {
+  const source = problem(input);
+  const { H, c } = source;
+  const { origin, columns, constraintRows, constraintColumns, basisRows } = affineSpace(source);
+  const { L, D } = factorLdl(restriction(H, columns));
+  const gradient = vectorAdd(matrixVector(H, origin), c);
+  const parameters = solveFactor(L, D, columns.map(direction => negate(dot(direction, gradient))));
+  const x = origin.map((entry, i) => add(entry, dot(columns.map(direction => direction[i]), parameters)));
+  const point = writeVector(x);
+  const value = writeRational(add(half(quadratic(H, x)), dot(c, x)));
+  const declaredProblem = writeProblem(source);
+  return checkedProof('minimum', [
+    step('problem', 'quadraticProblem', [], declaredProblem),
+    step('feasible', 'affineFeasibility', ['problem'], { point }),
+    step('basis', 'kernelBasis', ['problem'], { columns: writeMatrix(columns), constraintRows, constraintColumns, basisRows }),
+    step('positive', 'positiveOnKernel', ['basis'], { lower: writeMatrix(L), diagonal: writeVector(D) }),
+    step('stationary', 'stationaryOnKernel', ['feasible', 'basis']),
+    step('minimum', 'uniqueGlobalMinimum', ['feasible', 'positive', 'stationary']),
+  ], { type: 'uniqueGlobalMinimum', problem: declaredProblem, point, value });
+}
+
+export function planGram(input) {
+  const { left, right, coefficient } = record(input, ['left', 'right', 'coefficient'], 'Gram problem');
+  const size = dimension(left, 'left Gram vector', 1);
+  const x = readVector(left, size, 'left Gram vector');
+  const y = readVector(right, size, 'right Gram vector');
+  const c = readRational(coefficient, 'Gram coefficient');
+  noCertificate(positive(c), 'explicit Gram construction requires a positive coefficient');
+  const { determinant, vector } = explicitGram(x, y);
+  noCertificate(positive(determinant), 'explicit Gram construction requires independent vectors');
+  const block = signedGram(x, y, c);
+  const matrix = writeMatrix(block);
+  const witness = writeVector(vector);
+  return checkedProof('negative', [
+    step('left', 'rationalVector', [], writeVector(x)),
+    step('right', 'rationalVector', [], writeVector(y)),
+    step('coefficient', 'rationalScalar', [], writeRational(c)),
+    step('block', 'signedGramBlock', ['left', 'right', 'coefficient'], { matrix }),
+    step('witness', 'explicitGramWitness', ['block'], { gramDeterminant: writeRational(determinant), vector: witness }),
+    step('negative', 'negativeQuadraticForm', ['block', 'witness']),
+  ], { type: 'notPositiveSemidefinite', matrix, witness, quadraticValue: writeRational(quadratic(block, vector)) });
+}
+
+export function planPositiveDefinite(input) {
+  const supplied = input !== null && typeof input === 'object' && Object.hasOwn(input, 'shiftedFactor');
+  const { matrix, shiftedFactor } = record(input, supplied ? ['matrix', 'shiftedFactor'] : ['matrix'], 'positive-definite problem');
+  const exact = readSymmetricMatrix(matrix, 'matrix');
+  const steps = [step('matrix', 'rationalSymmetricMatrix', [], writeMatrix(exact))];
+  if (supplied) {
+    steps.push(step('positive', 'positiveByShiftedFactor', ['matrix'], shiftedFactor));
+  } else {
+    const { L, D } = factorLdl(exact);
+    steps.push(step('positive', 'positiveByLdl', ['matrix'], { lower: writeMatrix(L), diagonal: writeVector(D) }));
+  }
+  return checkedProof('positive', steps, { type: 'positiveDefinite', matrix: writeMatrix(exact) });
+}
+
+export function planSpectralCoreShift(input) {
+  const supplied = input !== null && typeof input === 'object' && Object.hasOwn(input, 'eta');
+  const fields = supplied ? ['matrix', 'columns', 'epsilon', 'eta'] : ['matrix', 'columns', 'epsilon'];
+  const { matrix, columns, epsilon, eta } = record(input, fields, 'spectral core problem');
+  const H = readSymmetricMatrix(matrix, 'ambient matrix');
+  const size = H.length;
+  const width = dimension(columns, 'core columns');
+  requireThat(width <= size, 'core width exceeds the ambient dimension');
+  const C = readMatrix(columns, width, size, 'core columns');
+  const shift = readRational(epsilon, 'shift');
+  requireThat(!positive(negate(shift)), 'shift must be nonnegative');
+  const leakage = supplied ? readRational(eta, 'leakage tolerance') : maximumCoreLeakage(shift);
+
+  const { L: gramL, D: gramD } = factorLdl(coreGram(C));
+  const coordinateColumns = H.map((_, i) => solveFactor(gramL, gramD, C.map(column => column[i])));
+  const coordinates = C.map((_, i) => coordinateColumns.map(column => column[i]));
+  const projector = coreProjection(C, coordinates, size);
+  const { L, D } = factorLdl(shiftedCoreMatrix(H, C, shift), true);
+  const ambient = writeMatrix(H);
+  return checkedProof('lowerBound', [
+    step('matrix', 'rationalSymmetricMatrix', [], ambient),
+    step('shift', 'rationalScalar', [], writeRational(shift)),
+    step('core', 'orthogonalCore', ['matrix'], {
+      columns: writeMatrix(C), coordinates: writeMatrix(coordinates), projector: writeMatrix(projector),
+    }),
+    step('leakage', 'wholeComplementLeakage', ['core', 'shift'], { eta: writeRational(leakage) }),
+    step('corePsd', 'shiftedCorePsd', ['core', 'shift'], { lower: writeMatrix(L), diagonal: writeVector(D) }),
+    step('lowerBound', 'spectralCoreShift', ['leakage', 'corePsd']),
+  ], { type: 'matrixLowerBound', matrix: ambient, lowerBound: writeRational(negate(shift)) });
+}
+
+const strategies = new Map([
+  ['affine-quadratic', planQuadratic],
+  ['signed-gram', planGram],
+  ['positive-definite', planPositiveDefinite],
+  ['spectral-core-shift', planSpectralCoreShift],
+]);
+
+export function planProof(kind, input) {
+  const strategy = strategies.get(kind);
+  noCertificate(strategy !== undefined, 'no planner strategy for this proposition family');
+  return strategy(input);
+}

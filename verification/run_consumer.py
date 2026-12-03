@@ -36,7 +36,7 @@ def stage(co, library, consumer):
     return sorted(p for p in tests if p.endswith(".rs")), package
 
 
-def check_resolution(consumer, env):
+def check_resolution(consumer, env, version="1.0.0-rc.1"):
     p = q.command(["cargo", "+1.85.1", "metadata", "--offline", "--locked", "--format-version", "1"],
                   cwd=consumer, env=env)
     metadata = bundle.parse(p.stdout.encode())
@@ -44,7 +44,7 @@ def check_resolution(consumer, env):
     q.require(len(pkgs) == len(metadata["packages"]) == 2 and
               set(pkgs) == {"encabulator-external-consumer", "riemann-encabulator"}, "unexpected consumer dependencies")
     lib, app = pkgs["riemann-encabulator"], pkgs["encabulator-external-consumer"]
-    q.require(lib["version"] == "1.0.0-rc.1" and all(p["source"] is None for p in pkgs.values())
+    q.require(lib["version"] == version and all(p["source"] is None for p in pkgs.values())
               and not lib["dependencies"] and len(app["dependencies"]) == 1
               and app["dependencies"][0]["name"] == lib["name"], "consumer dependency resolution mismatch")
     nodes = {n["id"]: n for n in metadata["resolve"]["nodes"]}

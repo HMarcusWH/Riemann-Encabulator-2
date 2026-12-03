@@ -1,0 +1,4 @@
+'FiniteMomentAudit.chart_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteMomentAudit.shift_unshift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteMomentAudit.reproduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteMomentAudit.chart_weight_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

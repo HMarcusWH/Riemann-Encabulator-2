@@ -1,6 +1,15 @@
 # Changelog
 
-All versions below are **development milestones**, not previously published crates. The current declared candidate is 1.0.0-rc.1 and publication is disabled.
+All versions below are **development milestones**, not previously published crates. The current development snapshot is 2.0.0-alpha.1, with publication disabled.
+
+## 2.0.0-alpha.1 — Finite core preview
+
+- Add checked i128 rational arithmetic, an explicit fixed-capacity 2,048-bit determinant,
+  and caller-owned workspaces.
+- Construct and check Gram witnesses, completions, finite transfer budgets, centered
+  projections, and normalized repeated-node interpolation.
+- Construct and verify exact rank certificates, complete nullspaces, left-kernel obstructions,
+  canonical symmetric responses, and Schur witnesses.
 
 ## 1.0.0-rc.1 — Release candidate preparation
 

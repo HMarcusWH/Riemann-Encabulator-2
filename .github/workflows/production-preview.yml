@@ -1,0 +1,175 @@
+name: Finite core production preview
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, production/finite-core, codex/2.0-qualification-and-math]
+permissions:
+  contents: read
+jobs:
+  preview:
+    name: Finite core preview (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - name: Host and staged external consumer replay
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
+      - name: Docs, lint, MSRV and bare-metal checks
+        if: runner.os == 'Linux'
+        run: |
+          cargo +1.85.1 fmt --all -- --check
+          cargo +1.85.1 clippy --offline --locked --all-targets -- -D warnings
+          RUSTDOCFLAGS="-D warnings" cargo +1.85.1 doc --offline --locked --no-deps
+          rustup toolchain install 1.85.0 --profile minimal
+          cargo +1.85.0 test --offline --locked --all-targets
+          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+          cargo +1.85.1 check --offline --locked --lib --target thumbv7em-none-eabi
+      - name: Replay public witness, completion and elimination oracles
+        if: runner.os == 'Linux'
+        run: |
+          python3 -B verification/p17-production/replay.py
+          python3 -B -O verification/p17-production/replay.py
+          python3 -B verification/p20a/verify_production.py
+          python3 -B -O verification/p20a/verify_production.py --release
+          python3 -B verification/run_p24_capacity.py --profile release --trials 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/production-preview.json
+          if-no-files-found: error
+  companion-preview:
+    name: Optional companion preview (${{ matrix.profile }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: exact-complex
+            embedded: true
+          - profile: finite-combinatorics
+            embedded: true
+          - profile: integer-lattice
+            embedded: true
+          - profile: validated-real
+            embedded: true
+          - profile: multivariate
+            embedded: true
+            staged: true
+          - profile: arbitrary-precision
+            fetch_dependencies: true
+            staged: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require the companion manifest
+        id: profile
+        env:
+          PROFILE_MANIFEST: profiles/${{ matrix.profile }}/Cargo.toml
+          ALLOW_PENDING: ${{ matrix.staged && github.event_name == 'push' && github.ref == 'refs/heads/codex/2.0-qualification-and-math' }}
+        run: |
+          if git ls-files --error-unmatch "$PROFILE_MANIFEST" >/dev/null 2>&1; then
+            echo "manifest=$PROFILE_MANIFEST" >> "$GITHUB_OUTPUT"
+          elif test "$ALLOW_PENDING" = true; then
+            echo "Companion manifest is pending on the staging branch."
+          else
+            echo "::error::Tracked companion manifest missing at $PROFILE_MANIFEST"
+            exit 1
+          fi
+      - name: Install pinned Rust
+        if: steps.profile.outputs.manifest != ''
+        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - name: Fetch locked dependencies
+        if: steps.profile.outputs.manifest != '' && matrix.fetch_dependencies
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: cargo +1.85.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
+      - name: Test companion separately from the default package
+        if: steps.profile.outputs.manifest != ''
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: |
+          cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked
+          cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked --release
+      - name: Check companion formatting
+        if: always() && steps.profile.outputs.manifest != ''
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: cargo +1.85.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
+      - name: Lint the companion
+        if: always() && steps.profile.outputs.manifest != ''
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: cargo +1.85.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
+      - name: Check bare-metal compilation
+        if: steps.profile.outputs.manifest != '' && matrix.embedded
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: |
+          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+          cargo +1.85.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
+  proof-runtime-preview:
+    name: Independent proof runtime preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require the proof runtime manifest
+        id: proof
+        env:
+          ALLOW_PENDING: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/2.0-qualification-and-math' }}
+        run: |
+          if git ls-files --error-unmatch companions/proof-runtime/package.json >/dev/null 2>&1; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          elif test "$ALLOW_PENDING" = true; then
+            echo "Proof runtime manifest is pending on the staging branch."
+          else
+            echo "::error::Tracked proof runtime manifest missing."
+            exit 1
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: steps.proof.outputs.present == 'true'
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Replay proof runtime tests
+        if: steps.proof.outputs.present == 'true'
+        working-directory: companions/proof-runtime
+        run: node --test
+  compiler-preview:
+    name: Finite core compiler preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install inspection nightly
+        run: rustup toolchain install nightly-2025-03-20 --profile minimal
+      - name: Check compiler diagnostic controls
+        run: |
+          python3 -B verification/test_production_compiler_preview.py
+          python3 -B -O verification/test_production_compiler_preview.py
+          python3 -B verification/test_production_draft.py
+          python3 -B -O verification/test_production_draft.py
+          python3 -B verification/test_production_hosted.py
+          python3 -B -O verification/test_production_hosted.py
+      - name: Capture actual Rustdoc and reconcile inherited shapes
+        run: |
+          mkdir -p target
+          python3 -B -I verification/run_production_compiler_preview.py capture \
+            --report target/production-compiler-preview.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-core-preview-compiler-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/production-compiler-preview.json
+          if-no-files-found: error

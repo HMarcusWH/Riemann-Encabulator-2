@@ -17,6 +17,23 @@ pub enum Node {
     },
 }
 
+impl Node {
+    pub(crate) fn children(&self) -> Option<[usize; 2]> {
+        match *self {
+            Self::Leaf(_) => None,
+            Self::Fork { left, right, .. } => Some([left, right]),
+        }
+    }
+
+    pub(crate) fn eligible_cost(&self, depth: usize, delay: usize) -> Option<Rational> {
+        match *self {
+            Self::Leaf(cost) => Some(cost),
+            Self::Fork { cost, .. } if depth >= delay => Some(cost),
+            Self::Fork { .. } => None,
+        }
+    }
+}
+
 /// Validate a nonempty tree rooted at index zero, and write node depths.
 /// Every child must have a strictly greater index than its parent, and every
 /// nonroot node must have exactly one parent. `depths.len()` must equal
@@ -24,6 +41,14 @@ pub enum Node {
 /// errors discard its contents. Successful validation is O(n) with O(n)
 /// caller workspace and O(1) auxiliary storage.
 pub fn validate(nodes: &[Node], depths: &mut [usize]) -> Result<(), Error> {
+    validate_flat(nodes, depths, Node::children)
+}
+
+pub(crate) fn validate_flat<T>(
+    nodes: &[T],
+    depths: &mut [usize],
+    children: impl Fn(&T) -> Option<[usize; 2]>,
+) -> Result<(), Error> {
     if depths.len() != nodes.len() {
         return Err(Error::DimensionMismatch);
     }
@@ -37,12 +62,12 @@ pub fn validate(nodes: &[Node], depths: &mut [usize]) -> Result<(), Error> {
         if depth == usize::MAX {
             return Err(Error::InvalidDomain);
         }
-        if let Node::Fork { left, right, .. } = *node {
+        if let Some(children) = children(node) {
             let child_depth = depth.checked_add(1).ok_or(Error::Overflow)?;
             if child_depth == usize::MAX {
                 return Err(Error::Overflow);
             }
-            for child in [left, right] {
+            for child in children {
                 if child <= i || child >= nodes.len() || depths[child] != usize::MAX {
                     return Err(Error::InvalidDomain);
                 }
@@ -51,6 +76,61 @@ pub fn validate(nodes: &[Node], depths: &mut [usize]) -> Result<(), Error> {
         }
     }
     Ok(())
+}
+
+// All three slices used for indexing have already been validated. Reuse the
+// depth workspace to stage the branch so short output never gets a prefix.
+pub(crate) fn greatest_path_into<T, V: Ord>(
+    nodes: &[T],
+    values: &[V],
+    scratch: &mut [usize],
+    out: &mut [usize],
+    children: impl Fn(&T) -> Option<[usize; 2]>,
+) -> Result<usize, Error> {
+    let mut node = 0;
+    let mut count = 0;
+    loop {
+        scratch[count] = node;
+        count += 1;
+        let Some([left, right]) = children(&nodes[node]) else {
+            break;
+        };
+        node = if values[left] >= values[right] {
+            left
+        } else {
+            right
+        };
+    }
+    out.get_mut(..count)
+        .ok_or(Error::DimensionMismatch)?
+        .copy_from_slice(&scratch[..count]);
+    Ok(count)
+}
+
+// Starting at the validated root, every subsequent index is safe once its
+// predecessor establishes that it is an actual edge.
+pub(crate) fn check_path<T>(
+    nodes: &[T],
+    path: &[usize],
+    children: impl Fn(&T) -> Option<[usize; 2]>,
+    condition: impl Fn(usize, usize, &T) -> bool,
+) -> bool {
+    if path.first() != Some(&0) {
+        return false;
+    }
+    for (depth, &index) in path.iter().enumerate() {
+        let node = &nodes[index];
+        if !condition(depth, index, node) {
+            return false;
+        }
+        let next = path.get(depth + 1);
+        match children(node) {
+            None => return next.is_none(),
+            Some(child) if next.is_some_and(|x| child.contains(x)) => {}
+            Some(_) => return false,
+        }
+    }
+    false
 }
 
 /// Evaluate the exact finite tree value with an eligibility delay measured

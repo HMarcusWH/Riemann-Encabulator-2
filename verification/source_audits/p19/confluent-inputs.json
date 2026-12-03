@@ -1,0 +1,910 @@
+{
+  "revision": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "root": "Zeta23.OPICAFollowup.ConfluentProfiles",
+  "local": [
+    {
+      "path": "Zeta23/OPICA/LocallyFiniteSignedMeasure.lean",
+      "blob": "097f4bf09e3f32f7cb1cd534d2ee4502b98194eb",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/ComplexLocalMeasures.lean",
+      "blob": "ca893373cb68cded15d8ca44e38a7f954317c154",
+      "imports": [
+        "Zeta23.OPICA.LocallyFiniteSignedMeasure"
+      ]
+    },
+    {
+      "path": "Zeta23/OPICA/SincTriangle.lean",
+      "blob": "24b6c4080b640890bd8bea6ef2a6d9cbf1ea50db",
+      "imports": [
+        "Zeta23.OPICA.LocallyFiniteSignedMeasure"
+      ]
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/DilatedComb.lean",
+      "blob": "9a7c64f6d1496a3382d1bf70985f09a39c0f7564",
+      "imports": [
+        "Zeta23.OPICAFollowup.ComplexLocalMeasures",
+        "Zeta23.OPICA.SincTriangle"
+      ]
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/Auxiliary.lean",
+      "blob": "eb99dba6c696d3e360c1a32cd3fc2900c53b5eaf",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/Sobolev.lean",
+      "blob": "4cc5a5a46d98f4b603b44282490fa1d35ff2de56",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/Fourier.lean",
+      "blob": "4e3f24af43b78dfe109a344c5517956c1cd4fbfe",
+      "imports": [
+        "Zeta23.FromPNTPlus.Sobolev"
+      ]
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean",
+      "blob": "1ad929811e6b59b1a8c853d2243f4b568aa753e6",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/Rectangle.lean",
+      "blob": "fbb1fb510c9ec1697495975294055607e5d38d9b",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/Tactic/AdditiveCombination.lean",
+      "blob": "2832808d7b80914afed648efe8cae5b860ea9b85",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/ResidueCalcOnRectangles.lean",
+      "blob": "1f0119d42de0d67b003b84a66cb7eddc6e16d6d7",
+      "imports": [
+        "Zeta23.FromPNTPlus.Rectangle",
+        "Zeta23.FromPNTPlus.Tactic.AdditiveCombination"
+      ]
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/EulerMaclaurin.lean",
+      "blob": "f3ca3c690fab42b9c3dacef30669f66259bf826f",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/ZetaBounds.lean",
+      "blob": "978d953c0490ba116c4d3fadefd50215a07807a7",
+      "imports": [
+        "Zeta23.FromPNTPlus.Auxiliary",
+        "Zeta23.FromPNTPlus.Fourier",
+        "Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic",
+        "Zeta23.FromPNTPlus.ResidueCalcOnRectangles",
+        "Zeta23.FromPNTPlus.EulerMaclaurin"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/Defs.lean",
+      "blob": "7dabf95b6783dd742b2b2364f47b41bbde2fb053",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/Defs.lean",
+      "blob": "8024700cbfefb54d763b487afa84c03fef58a550",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/XiPrime/Defs.lean",
+      "blob": "16460e4d68013c156e91012fcdc6cb72b028ef9f",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/Hypotheses.lean",
+      "blob": "9f5b868e26ecc1e9d33afd56b11b123c931c3638",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/PrimeSideTemp.lean",
+      "blob": "f9e2839242bf849085c73292751c344fc7e53ea6",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/PosIndex.lean",
+      "blob": "0617aeb0c424d43a4e449b819bef4a18e6030083",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/LinAlg/HermitianPosPart.lean",
+      "blob": "bbbd2f1cf33c599984ca27e5c0072000ca51319b",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/Sylvester.lean",
+      "blob": "a8a662e47dc8adf7442e41bc58e732f0bba70d04",
+      "imports": [
+        "Zeta23.LinAlg.HermitianPosPart"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/Inertia.lean",
+      "blob": "838c397bdd080f8c01128c9942b789b3955585e6",
+      "imports": [
+        "Zeta23.LinAlg.Sylvester"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/VonNeumann.lean",
+      "blob": "5ef8c701b65ada5ecdfd8d1fe0842e482d6c7981",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/RankTrace.lean",
+      "blob": "987231791483dc7626c30f78ba83ee3244894cde",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex",
+        "Zeta23.LinAlg.VonNeumann",
+        "Zeta23.LinAlg.HermitianPosPart"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg/Weyl.lean",
+      "blob": "ed92ad7b79ba030ecb9b1625edc8ebb1cda1ec42",
+      "imports": [
+        "Zeta23.LinAlg.PosIndex",
+        "Zeta23.LinAlg.Sylvester"
+      ]
+    },
+    {
+      "path": "Zeta23/LinAlg.lean",
+      "blob": "bbf60ec4d0141d4619db0cbb8ed2040dd3734bec",
+      "imports": [
+        "Zeta23.LinAlg.HermitianPosPart",
+        "Zeta23.LinAlg.Inertia",
+        "Zeta23.LinAlg.PosIndex",
+        "Zeta23.LinAlg.RankTrace",
+        "Zeta23.LinAlg.Sylvester",
+        "Zeta23.LinAlg.VonNeumann",
+        "Zeta23.LinAlg.Weyl"
+      ]
+    },
+    {
+      "path": "Zeta23/XiPrime/Statement.lean",
+      "blob": "b1339c09f5e7b9f07de9a533850183e905d8c138",
+      "imports": [
+        "Zeta23.XiPrime.Defs",
+        "Zeta23.Hypotheses",
+        "Zeta23.PrimeSideTemp",
+        "Zeta23.LinAlg"
+      ]
+    },
+    {
+      "path": "Zeta23/Defs/Counting.lean",
+      "blob": "fdd946ca26170f088b8f7ad50480b815f57c058c",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/Statement.lean",
+      "blob": "b8a95eb20cbade61a33f165004c34d1ce1674947",
+      "imports": [
+        "Zeta23.Hypotheses",
+        "Zeta23.Defs.Counting"
+      ]
+    },
+    {
+      "path": "Zeta23/ZetaReflect.lean",
+      "blob": "2856954a4a15c84b76029dd9282806daffa4c78f",
+      "imports": [
+        "Zeta23.Statement"
+      ]
+    },
+    {
+      "path": "Zeta23/Statement/Seam.lean",
+      "blob": "2fd6c9d89e9da4a6c3810a5e4a0f4d033e72fd40",
+      "imports": [
+        "Zeta23.Statement"
+      ]
+    },
+    {
+      "path": "Zeta23/Statement/SeamClosed.lean",
+      "blob": "16935e20a02d7d650344428eef2912c6f7fc0c65",
+      "imports": [
+        "Zeta23.Statement.Seam",
+        "Zeta23.ZetaReflect"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/Defs.lean",
+      "blob": "fb25ee7a60454f9a3da00c22994b3ee5fdb86cd4",
+      "imports": [
+        "Zeta23.Statement.SeamClosed"
+      ]
+    },
+    {
+      "path": "Zeta23/Analytic/RectangleLogDeriv.lean",
+      "blob": "db30df619c414827f45a20b95fd173edd3600ee1",
+      "imports": [
+        "Zeta23.FromPNTPlus.ResidueCalcOnRectangles"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/CountByIntegral.lean",
+      "blob": "c6dc0b19f21a4a031573ad63c3edd2c75c193e00",
+      "imports": [
+        "Zeta23.Analytic.RectangleLogDeriv",
+        "Zeta23.Statement.SeamClosed"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/XiLogDeriv.lean",
+      "blob": "71b1eaed44eee2f700c68453a76ff012a30a5717",
+      "imports": [
+        "Zeta23.Statement"
+      ]
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/ZetaConj.lean",
+      "blob": "668254545fdc393b51e5c2e0fa26d68f2f53f356",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/RvM/Fold.lean",
+      "blob": "5ffac60c4659efa429b8d07d54b13c30acc5c845",
+      "imports": [
+        "Zeta23.RvM.Defs",
+        "Zeta23.RvM.CountByIntegral",
+        "Zeta23.WeilEF.XiLogDeriv",
+        "Zeta23.FromPNTPlus.ZetaConj"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/GammaSide.lean",
+      "blob": "de2771c636a6e2f4353dc63ba44fc32c62b63779",
+      "imports": [
+        "Zeta23.RvM.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/ZetaGrowth.lean",
+      "blob": "79523c00f44c58bd648d60906369762e89044d27",
+      "imports": [
+        "Zeta23.FromPNTPlus.ZetaBounds"
+      ]
+    },
+    {
+      "path": "Zeta23/Prelude/InstancePriorities.lean",
+      "blob": "84abeb8ef59a2b184dc6f9e9a5943bb6feac37e1",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/FromPNTPlus/StrongPNTPrefix.lean",
+      "blob": "3edad168ab314e283c54b58da800fcc076946b18",
+      "imports": [
+        "Zeta23.Prelude.InstancePriorities"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/Halving.lean",
+      "blob": "f3a8f429bde3e9038d31f492f3404b52e1c2f3a0",
+      "imports": [
+        "Zeta23.Defs.Counting"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/LocalCount.lean",
+      "blob": "42f9e1e712587991f2b9ea6e8edf074c9055375c",
+      "imports": [
+        "Zeta23.Prelude.InstancePriorities",
+        "Zeta23.Statement.SeamClosed",
+        "Zeta23.Defs.Counting",
+        "Zeta23.FromPNTPlus.StrongPNTPrefix",
+        "Zeta23.RvM.ZetaGrowth",
+        "Zeta23.RvM.Halving"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts.lean",
+      "blob": "893f83b41d3989ec7d7ab68ec0f82819158a6bcc",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/Series.lean",
+      "blob": "2c6cf90050c2e6d5cbef0745d0445e3a8d02394a",
+      "imports": [
+        "Zeta23.GammaFacts"
+      ]
+    },
+    {
+      "path": "Zeta23/Analytic/Stirling.lean",
+      "blob": "6d8da4241ef2a5831e8cb120a4c195ee75c6297f",
+      "imports": [
+        "Zeta23.GammaFacts.Series"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/Mu.lean",
+      "blob": "744e30031e69bfe25e10559ca71b12a53ccc1c14",
+      "imports": [
+        "Zeta23.Analytic.Stirling"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/StirlingVert.lean",
+      "blob": "21a325dbb2d6adf4ffe058ef03674bd9c1b03cc5",
+      "imports": [
+        "Zeta23.GammaFacts.Mu"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/Landau.lean",
+      "blob": "5b6d356d64a6e7a1bf6bc0e98406d3dfe5a7f4d6",
+      "imports": [
+        "Zeta23.RvM.ZetaGrowth",
+        "Zeta23.FromPNTPlus.StrongPNTPrefix",
+        "Zeta23.Statement"
+      ]
+    },
+    {
+      "path": "Zeta23/ThmE/Hypotheses.lean",
+      "blob": "65062889f76af387d3e9feebf0d972e482aa4e16",
+      "imports": [
+        "Zeta23.Hypotheses"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/IntMu.lean",
+      "blob": "4e74f60e72515bed2145c42853ff667980b03105",
+      "imports": [
+        "Zeta23.GammaFacts.Mu"
+      ]
+    },
+    {
+      "path": "Zeta23/GammaFacts/Complete.lean",
+      "blob": "d4916d3b649443aee891a9beb7c6cd4ba89bd563",
+      "imports": [
+        "Zeta23.Hypotheses",
+        "Zeta23.GammaFacts",
+        "Zeta23.GammaFacts.Mu",
+        "Zeta23.GammaFacts.IntMu",
+        "Zeta23.GammaFacts.StirlingVert"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/GammaRBracket.lean",
+      "blob": "48eba58762cccfc47ac06b7af5c386b68fdba20c",
+      "imports": [
+        "Zeta23.GammaFacts.Series"
+      ]
+    },
+    {
+      "path": "Zeta23/ThmE/IntMuChi.lean",
+      "blob": "8b2456f220cacdefa91b0e945a06455de9992333",
+      "imports": [
+        "Zeta23.ThmE.Hypotheses",
+        "Zeta23.GammaFacts.IntMu"
+      ]
+    },
+    {
+      "path": "Zeta23/ThmE/GammaFactsChiProof.lean",
+      "blob": "ffde98d45c12e4fe47fc916d8fb3b1ec5fd77b0a",
+      "imports": [
+        "Zeta23.ThmE.Hypotheses",
+        "Zeta23.GammaFacts.Complete",
+        "Zeta23.WeilEF.GammaRBracket",
+        "Zeta23.ThmE.IntMuChi"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/Effective.lean",
+      "blob": "401f1318bdac29d95211200b7315ce03b0c8f64d",
+      "imports": [
+        "Zeta23.RvM.ZetaGrowth",
+        "Zeta23.RvM.LocalCount",
+        "Zeta23.RvM.CountByIntegral",
+        "Zeta23.GammaFacts.StirlingVert",
+        "Zeta23.WeilEF.Landau",
+        "Zeta23.ThmE.GammaFactsChiProof"
+      ]
+    },
+    {
+      "path": "Zeta23/XiPrime/Seam.lean",
+      "blob": "f3cf3101f93dfcf07bb85e48e647927410a6ff1e",
+      "imports": [
+        "Zeta23.XiPrime.Statement",
+        "Zeta23.ZetaReflect",
+        "Zeta23.RvM.Fold",
+        "Zeta23.RvM.GammaSide",
+        "Zeta23.RvM.CountByIntegral",
+        "Zeta23.WeilEF.Effective",
+        "Zeta23.Analytic.RectangleLogDeriv"
+      ]
+    },
+    {
+      "path": "Zeta23/Assembly/Inputs.lean",
+      "blob": "f07e04a2a9f636874853c5b4769662d6882d3ca5",
+      "imports": [
+        "Zeta23.LinAlg",
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/Tail/Basic.lean",
+      "blob": "ef90f43b624f1781980bbc8da3f4b0128781e363",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/Tail/Grid.lean",
+      "blob": "d6153778406ddd1c251d3e3d2d5b354acad63114",
+      "imports": [
+        "Zeta23.Tail.Basic"
+      ]
+    },
+    {
+      "path": "Zeta23/Tail/Count.lean",
+      "blob": "3b9921557758c132db22727b91adfc063f9ca5a3",
+      "imports": [
+        "Zeta23.Tail.Basic"
+      ]
+    },
+    {
+      "path": "Zeta23/Tail/RankOne.lean",
+      "blob": "dd65943f873b3960a7f3e6b510c440bf77910cd1",
+      "imports": [
+        "Zeta23.LinAlg.Sylvester"
+      ]
+    },
+    {
+      "path": "Zeta23/Tail.lean",
+      "blob": "b4d913b40612a2af4d950b0c83ce59cb7d7a0ff3",
+      "imports": [
+        "Zeta23.Defs",
+        "Zeta23.Assembly.Inputs",
+        "Zeta23.Tail.Basic",
+        "Zeta23.Tail.Grid",
+        "Zeta23.Tail.Count",
+        "Zeta23.Tail.RankOne"
+      ]
+    },
+    {
+      "path": "Zeta23/ExplicitFormula.lean",
+      "blob": "11119489556113fd419d7b6fb45ccbaa2e493e2a",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/Poisson/PaperFT.lean",
+      "blob": "38722cd78fba206f52392800b9708f0f59d24464",
+      "imports": [
+        "Zeta23.Defs"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/ZeroSummability.lean",
+      "blob": "7b5e1595f7828376f08754258199dc4ab042d175",
+      "imports": [
+        "Zeta23.Tail",
+        "Zeta23.RvM.LocalCount",
+        "Zeta23.ExplicitFormula",
+        "Zeta23.Poisson.PaperFT"
+      ]
+    },
+    {
+      "path": "Zeta23/ExplicitFormula/Bridge.lean",
+      "blob": "faa550820f77d9a30084b43fcb1b073ae5550001",
+      "imports": [
+        "Zeta23.ExplicitFormula",
+        "Zeta23.Hypotheses",
+        "Zeta23.Poisson.PaperFT"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/VerticalLine.lean",
+      "blob": "cfc4a8b030c00845c3242faa3dbec21eaae5522b",
+      "imports": [
+        "Zeta23.WeilEF.XiLogDeriv",
+        "Zeta23.GammaFacts.StirlingVert",
+        "Zeta23.ExplicitFormula",
+        "Zeta23.ExplicitFormula.Bridge",
+        "Zeta23.WeilEF.GammaRBracket",
+        "Zeta23.Poisson.PaperFT"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/GoodHeights.lean",
+      "blob": "dba3f39a75f2bde58693a7099808443cac7773ca",
+      "imports": [
+        "Zeta23.WeilEF.Landau",
+        "Zeta23.RvM.LocalCount",
+        "Zeta23.Tail"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/Contour.lean",
+      "blob": "a97c1b07b45089293901d09fa7ab9034b0c1ac6c",
+      "imports": [
+        "Zeta23.WeilEF.VerticalLine",
+        "Zeta23.WeilEF.GoodHeights",
+        "Zeta23.Analytic.RectangleLogDeriv",
+        "Zeta23.RvM.CountByIntegral",
+        "Zeta23.Statement.SeamClosed"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/FullLine.lean",
+      "blob": "a2ae92dfd3852a435f3b7d5adc13cdde73073280",
+      "imports": [
+        "Zeta23.WeilEF.Contour"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/Horizontal.lean",
+      "blob": "837c38c48d64d88a392eeb6876cb93bdaa540bec",
+      "imports": [
+        "Zeta23.WeilEF.FullLine"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/ZeroSumLimit.lean",
+      "blob": "703785534b5ac7080fcc0dfefb9c333e15196c6a",
+      "imports": [
+        "Zeta23.WeilEF.Contour",
+        "Zeta23.WeilEF.ZeroSummability"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/FullLineAssembly.lean",
+      "blob": "a6f27d0578ca8007771b7694f2bd24a8556ba14b",
+      "imports": [
+        "Zeta23.WeilEF.FullLine",
+        "Zeta23.WeilEF.Horizontal",
+        "Zeta23.WeilEF.ZeroSumLimit"
+      ]
+    },
+    {
+      "path": "Zeta23/WeilEF/Main.lean",
+      "blob": "75a3ef8d5ea39205412e007bc80b22ba17993e04",
+      "imports": [
+        "Zeta23.WeilEF.ZeroSummability",
+        "Zeta23.WeilEF.FullLineAssembly"
+      ]
+    },
+    {
+      "path": "Zeta23/XiPrime/ExplicitFormula.lean",
+      "blob": "753bc765e763ed45428d1f6152c33f98c08de1ba",
+      "imports": [
+        "Zeta23.XiPrime.Seam",
+        "Zeta23.WeilEF.Main",
+        "Zeta23.WeilEF.Effective"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/BacklundDefs.lean",
+      "blob": "745e89a1bd9e1bdd600de1d171787372f78ffa8c",
+      "imports": [
+        "Zeta23.Prelude.InstancePriorities"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/ReZeroCount.lean",
+      "blob": "2c603bf0886048e1f6fa4431aeb1e4d24af16658",
+      "imports": [
+        "Zeta23.RvM.BacklundDefs",
+        "Zeta23.RvM.ZetaGrowth",
+        "Zeta23.RvM.LocalCount",
+        "Zeta23.ZetaReflect"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/Backlund.lean",
+      "blob": "824f9aa7e3b29ce2a6cbe5c78f7815aec8ab0ab0",
+      "imports": [
+        "Zeta23.RvM.ZetaGrowth",
+        "Zeta23.RvM.BacklundDefs",
+        "Zeta23.RvM.ReZeroCount",
+        "Zeta23.Statement",
+        "Zeta23.FromPNTPlus.StrongPNTPrefix"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/NcountWindow.lean",
+      "blob": "b35d7be1a49f3bc3d178b5e80fe81e60398cce72",
+      "imports": [
+        "Zeta23.Statement.SeamClosed"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/MainTerm.lean",
+      "blob": "54bffbb76eda3bf06bc919689e7c5010a9e830d2",
+      "imports": [
+        "Zeta23.RvM.Defs",
+        "Zeta23.RvM.LocalCount",
+        "Zeta23.Hypotheses",
+        "Zeta23.WeilEF.XiLogDeriv",
+        "Zeta23.Analytic.RectangleLogDeriv",
+        "Zeta23.RvM.GammaSide",
+        "Zeta23.RvM.Backlund",
+        "Zeta23.RvM.Fold",
+        "Zeta23.RvM.NcountWindow"
+      ]
+    },
+    {
+      "path": "Zeta23/RvM/Statement.lean",
+      "blob": "0218a9fe6adaef4168726eb84dd0ecb659c51786",
+      "imports": [
+        "Zeta23.RvM.MainTerm"
+      ]
+    },
+    {
+      "path": "Zeta23/TracesBoundsE.lean",
+      "blob": "2cc51f3ef9cbfeee4e3f33622df0053e74d2907e",
+      "imports": [
+        "Zeta23.PrimeSideTemp"
+      ]
+    },
+    {
+      "path": "Zeta23/Assembly.lean",
+      "blob": "3e08238ba18d831cfa7ecdcbddda6ee5b1e8df26",
+      "imports": [
+        "Zeta23.LinAlg",
+        "Zeta23.Defs",
+        "Zeta23.Defs.Counting",
+        "Zeta23.Assembly.Inputs",
+        "Zeta23.Hypotheses",
+        "Zeta23.PrimeSideTemp",
+        "Zeta23.TracesBoundsE"
+      ]
+    },
+    {
+      "path": "Zeta23/XiPrime/ExplicitFormula/ZeroFree.lean",
+      "blob": "9b486018e86ff3fab9a3e0bcf36e9d28c00063a5",
+      "imports": [
+        "Zeta23.XiPrime.ExplicitFormula",
+        "Zeta23.WeilEF.ZeroSumLimit",
+        "Zeta23.GammaFacts.StirlingVert",
+        "Zeta23.GammaFacts.Series",
+        "Zeta23.GammaFacts.Complete",
+        "Zeta23.RvM.Statement",
+        "Zeta23.Assembly"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/FilteredZeroFamily.lean",
+      "blob": "ade8190b6696ab6d1852f742d5da3a3e3ec6e8de",
+      "imports": [
+        "Zeta23.ExceptionalZero.Defs",
+        "Zeta23.XiPrime.ExplicitFormula.ZeroFree"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/FilteredResolvent.lean",
+      "blob": "76f06b122fbda4bb91cd47bec89145a35eddbf74",
+      "imports": [
+        "Zeta23.ExceptionalZero.FilteredZeroFamily"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/ZeroIsolation.lean",
+      "blob": "529a71cbfd7e627cdb19c92214af695b2c8e45cd",
+      "imports": [
+        "Zeta23.XiPrime.ExplicitFormula.ZeroFree"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/FilteredPolePersistence.lean",
+      "blob": "8286e9da2b1ed6ce4143e18d6b45470e4d87cd49",
+      "imports": [
+        "Zeta23.ExceptionalZero.FilteredResolvent",
+        "Zeta23.ExceptionalZero.ZeroIsolation"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/FilteredResolventMeromorphic.lean",
+      "blob": "b9e78ff857496a9043e0c04193b76309a43cf2e7",
+      "imports": [
+        "Zeta23.ExceptionalZero.FilteredPolePersistence"
+      ]
+    },
+    {
+      "path": "Zeta23/ExceptionalZero/ZetaRealStripNonvanishing.lean",
+      "blob": "e0a15db14ba422f8f4865654c587e070e0591566",
+      "imports": [
+        "Zeta23.FromPNTPlus.ZetaBounds",
+        "Zeta23.ExceptionalZero.FilteredResolventMeromorphic"
+      ]
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/RenormalizedCoPoisson.lean",
+      "blob": "db457957859a2418b1e0e4836827f132a04b61a8",
+      "imports": [
+        "Zeta23.OPICAFollowup.ComplexLocalMeasures",
+        "Zeta23.OPICAFollowup.DilatedComb",
+        "Zeta23.ExceptionalZero.ZetaRealStripNonvanishing"
+      ]
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/ProfileEulerMaclaurin.lean",
+      "blob": "3de2243c14159d56ad109b644bcdd487073cb4a7",
+      "imports": []
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/ZeroProfiles.lean",
+      "blob": "6036186ea375e3c502d3fdb9ba137131ae649a64",
+      "imports": [
+        "Zeta23.OPICAFollowup.RenormalizedCoPoisson",
+        "Zeta23.OPICAFollowup.ProfileEulerMaclaurin"
+      ]
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/CoPoissonJets.lean",
+      "blob": "70d91235eb207b3834d0d1983972534ff097f0c9",
+      "imports": [
+        "Zeta23.OPICAFollowup.ZeroProfiles"
+      ]
+    },
+    {
+      "path": "Zeta23/OPICAFollowup/ConfluentProfiles.lean",
+      "blob": "1b0aa22e06edc611710782341731fec145fdc3f2",
+      "imports": [
+        "Zeta23.OPICAFollowup.CoPoissonJets"
+      ]
+    }
+  ],
+  "external": [
+    "Batteries.Tactic.Lemma",
+    "Mathlib.Algebra.BigOperators.Field",
+    "Mathlib.Algebra.BigOperators.Fin",
+    "Mathlib.Algebra.BigOperators.Finprod",
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Algebra.Lie.OfAssociative",
+    "Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Algebra.Order.Floor.Defs",
+    "Mathlib.Algebra.Order.Floor.Ring",
+    "Mathlib.Algebra.Order.Floor.Semiring",
+    "Mathlib.Algebra.Order.Rearrangement",
+    "Mathlib.Algebra.Order.Star.Real",
+    "Mathlib.Algebra.Polynomial.HasseDeriv",
+    "Mathlib.Algebra.Polynomial.Taylor",
+    "Mathlib.Analysis.Analytic.IsolatedZeros",
+    "Mathlib.Analysis.Analytic.Order",
+    "Mathlib.Analysis.Analytic.Uniqueness",
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.Calculus.BumpFunction.Convolution",
+    "Mathlib.Analysis.Calculus.ContDiff.Convolution",
+    "Mathlib.Analysis.Calculus.ContDiff.Defs",
+    "Mathlib.Analysis.Calculus.ContDiff.Deriv",
+    "Mathlib.Analysis.Calculus.Deriv.Polynomial",
+    "Mathlib.Analysis.Calculus.Deriv.Shift",
+    "Mathlib.Analysis.Calculus.Deriv.Star",
+    "Mathlib.Analysis.Calculus.Deriv.Support",
+    "Mathlib.Analysis.Calculus.IteratedDeriv.Defs",
+    "Mathlib.Analysis.Calculus.LogDeriv",
+    "Mathlib.Analysis.Calculus.LogDerivUniformlyOn",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Analysis.Complex.BorelCaratheodory",
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.Analysis.Complex.Convex",
+    "Mathlib.Analysis.Complex.ExponentialBounds",
+    "Mathlib.Analysis.Complex.HasPrimitives",
+    "Mathlib.Analysis.Complex.IntegerCompl",
+    "Mathlib.Analysis.Complex.LocallyUniformLimit",
+    "Mathlib.Analysis.Complex.ReImTopology",
+    "Mathlib.Analysis.Complex.RealDeriv",
+    "Mathlib.Analysis.Complex.RemovableSingularity",
+    "Mathlib.Analysis.Convex.Birkhoff",
+    "Mathlib.Analysis.Convex.PathConnected",
+    "Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff",
+    "Mathlib.Analysis.Distribution.SchwartzSpace.Deriv",
+    "Mathlib.Analysis.Distribution.SchwartzSpace.Fourier",
+    "Mathlib.Analysis.Distribution.TemperedDistribution",
+    "Mathlib.Analysis.Fourier.Convolution",
+    "Mathlib.Analysis.Fourier.FourierTransform",
+    "Mathlib.Analysis.Fourier.FourierTransformDeriv",
+    "Mathlib.Analysis.Fourier.Inversion",
+    "Mathlib.Analysis.Fourier.PoissonSummation",
+    "Mathlib.Analysis.InnerProductSpace.Basic",
+    "Mathlib.Analysis.Matrix.Normed",
+    "Mathlib.Analysis.Matrix.PosDef",
+    "Mathlib.Analysis.MellinTransform",
+    "Mathlib.Analysis.Meromorphic.Basic",
+    "Mathlib.Analysis.Meromorphic.NormalForm",
+    "Mathlib.Analysis.Normed.Group.InfiniteSum",
+    "Mathlib.Analysis.Normed.Module.Connected",
+    "Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn",
+    "Mathlib.Analysis.Normed.Order.Lattice",
+    "Mathlib.Analysis.PSeries",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Analytic",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Beta",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Deligne",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.Analysis.SpecialFunctions.JapaneseBracket",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Continuity",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Series",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc",
+    "Mathlib.Analysis.SumIntegralComparisons",
+    "Mathlib.Data.Fintype.EquivFin",
+    "Mathlib.Data.Matrix.Basic",
+    "Mathlib.Data.Rat.Cast.OfScientific",
+    "Mathlib.Data.Set.Card",
+    "Mathlib.LinearAlgebra.Complex.FiniteDimensional",
+    "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+    "Mathlib.LinearAlgebra.Matrix.Block",
+    "Mathlib.MeasureTheory.Function.Floor",
+    "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+    "Mathlib.MeasureTheory.Integral.Bochner.Set",
+    "Mathlib.MeasureTheory.Integral.Bochner.SumMeasure",
+    "Mathlib.MeasureTheory.Integral.DominatedConvergence",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+    "Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real",
+    "Mathlib.MeasureTheory.Measure.Complex",
+    "Mathlib.MeasureTheory.Measure.Count",
+    "Mathlib.MeasureTheory.Measure.IntegralCharFun",
+    "Mathlib.MeasureTheory.Measure.Lebesgue.Basic",
+    "Mathlib.MeasureTheory.Measure.MutuallySingular",
+    "Mathlib.MeasureTheory.Order.Group.Lattice",
+    "Mathlib.MeasureTheory.VectorMeasure.Decomposition.JordanSub",
+    "Mathlib.MeasureTheory.VectorMeasure.Integral",
+    "Mathlib.MeasureTheory.VectorMeasure.Variation.Basic",
+    "Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure",
+    "Mathlib.NumberTheory.AbelSummation",
+    "Mathlib.NumberTheory.ArithmeticFunction.Misc",
+    "Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt",
+    "Mathlib.NumberTheory.DirichletCharacter.Basic",
+    "Mathlib.NumberTheory.Harmonic.Bounds",
+    "Mathlib.NumberTheory.Harmonic.EulerMascheroni",
+    "Mathlib.NumberTheory.Harmonic.ZetaAsymp",
+    "Mathlib.NumberTheory.LSeries.Dirichlet",
+    "Mathlib.NumberTheory.LSeries.HurwitzZetaValues",
+    "Mathlib.NumberTheory.LSeries.Nonvanishing",
+    "Mathlib.NumberTheory.LSeries.RiemannZeta",
+    "Mathlib.NumberTheory.ZetaValues",
+    "Mathlib.Order.Filter.AtTopBot.Basic",
+    "Mathlib.Order.Filter.AtTopBot.Field",
+    "Mathlib.Order.Filter.ZeroAndBoundedAtFilter",
+    "Mathlib.Order.Interval.Set.Monotone",
+    "Mathlib.RingTheory.SimpleRing.Principal",
+    "Mathlib.Tactic",
+    "Mathlib.Tactic.Abel",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.LinearCombinationPrime",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Topology.Algebra.InfiniteSum.Real",
+    "Mathlib.Topology.Algebra.Order.Floor",
+    "Mathlib.Topology.ContinuousMap.Bounded.Basic",
+    "Mathlib.Topology.Instances.Matrix"
+  ]
+}
