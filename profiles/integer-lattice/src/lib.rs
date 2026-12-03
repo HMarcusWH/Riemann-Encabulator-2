@@ -1,7 +1,16 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-//! Verification of bounded exact integer Smith certificates.
+//! Construction and verification of bounded exact integer lattice certificates.
+
+mod construct;
+mod modular;
+
+pub use construct::{
+    construct_hermite, construct_smith, verify_hermite, HermiteCertificate, LatticeConstructionError,
+    SmithOutput, TransformOutput,
+};
+pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
 
 use core::fmt;
 
@@ -107,7 +116,7 @@ pub struct SmithCertificate<'a> {
 #[derive(Clone, Copy, Debug)]
 pub struct VerifiedSmith<'a> {
     left: IntegerMatrix<'a>,
-    columns: usize,
+    right: IntegerMatrix<'a>,
     diagonal: &'a [i128],
     rank: usize,
 }
@@ -177,7 +186,7 @@ pub fn verify_smith<'a>(
 
     Ok(Some(VerifiedSmith {
         left,
-        columns: cols,
+        right,
         diagonal,
         rank,
     }))
@@ -205,7 +214,68 @@ pub fn is_residue_unit(value: i128, modulus: u128) -> Result<bool, LatticeError>
     Ok(gcd(value.unsigned_abs(), modulus) == 1)
 }
 
-impl VerifiedSmith<'_> {
+/// Outcome of an integral solve over a verified Smith form.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IntegralSolve {
+    /// A particular integral solution was found.
+    Solved,
+    /// Row of the left transform obstructing the original system.
+    Incompatible {
+        /// Row of the verified left transformation.
+        row: usize,
+        /// That row's exact pairing with the original right-hand side.
+        transformed_rhs: i128,
+        /// Positive nonunit divisor for a congruence, or zero for an exact zero row.
+        divisor: i128,
+    },
+}
+
+/// Verify a standalone integral inconsistency witness against the original system.
+///
+/// If `divisor` is zero, every pairing with a matrix column must vanish and
+/// the pairing with `rhs` must be nonzero. Otherwise `divisor` must be at
+/// least two, divide every matrix-column pairing, and fail to divide the RHS
+/// pairing. A malformed arithmetic claim returns `Ok(false)`.
+pub fn verify_integral_obstruction(
+    matrix: IntegerMatrix<'_>,
+    rhs: &[i128],
+    witness: &[i128],
+    divisor: i128,
+) -> Result<bool, LatticeError> {
+    if rhs.len() != matrix.rows || witness.len() != matrix.rows {
+        return Err(LatticeError::DimensionMismatch);
+    }
+    if divisor < 0 || divisor == 1 {
+        return Ok(false);
+    }
+    let vanishes = |value| {
+        if divisor == 0 {
+            value == 0
+        } else {
+            value % divisor == 0
+        }
+    };
+    if vanishes(checked_dot(
+        witness.iter().copied().zip(rhs.iter().copied()),
+    )?) {
+        return Ok(false);
+    }
+    for col in 0..matrix.cols {
+        let value = checked_dot(
+            witness
+                .iter()
+                .copied()
+                .enumerate()
+                .map(|(row, weight)| (weight, matrix.entry(row, col))),
+        )?;
+        if !vanishes(value) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+impl<'a> VerifiedSmith<'a> {
     /// Return the number of positive invariant factors.
     pub const fn rank(self) -> usize {
         self.rank
@@ -214,18 +284,89 @@ impl VerifiedSmith<'_> {
     /// Decide whether `Ax = rhs` has an integer solution by testing the
     /// transformed right-hand side `U rhs` against the verified diagonal.
     pub fn integral_rhs_compatible(self, rhs: &[i128]) -> Result<bool, LatticeError> {
+        Ok(self.scan_rhs(rhs, |_, _| {})? == IntegralSolve::Solved)
+    }
+
+    /// Construct a particular integral solution using zero free Smith coordinates.
+    ///
+    /// The output has one entry per matrix column and the scratch has exactly
+    /// `rank()` entries. On incompatibility, the output is untouched. A
+    /// late arithmetic error can leave scratch and output partly modified.
+    pub fn solve_integral_into(
+        self,
+        rhs: &[i128],
+        output: &mut [i128],
+        scratch: &mut [i128],
+    ) -> Result<IntegralSolve, LatticeError> {
+        if output.len() != self.right.rows || scratch.len() != self.rank {
+            return Err(LatticeError::DimensionMismatch);
+        }
+        let outcome = self.scan_rhs(rhs, |row, quotient| scratch[row] = quotient)?;
+        if outcome != IntegralSolve::Solved {
+            return Ok(outcome);
+        }
+        for (row, value) in output.iter_mut().enumerate() {
+            *value = checked_dot(
+                self.right.row(row)[..self.rank]
+                    .iter()
+                    .copied()
+                    .zip(scratch.iter().copied()),
+            )?;
+        }
+        Ok(IntegralSolve::Solved)
+    }
+
+    /// Return the left-transform row at a reported obstruction index.
+    ///
+    /// Replay the row and its divisor with `verify_integral_obstruction`.
+    pub fn left_transform_row(self, row: usize) -> Option<&'a [i128]> {
+        (row < self.left.rows).then(|| self.left.row(row))
+    }
+
+    /// Write a complete saturated integer kernel basis in row-major order.
+    ///
+    /// The output shape is `columns × (columns - rank)`. Each free
+    /// coordinate in the verified right transform gives one kernel generator.
+    pub fn kernel_basis_into(self, output: &mut [i128]) -> Result<(), LatticeError> {
+        let columns = self.right.cols;
+        let nullity = columns - self.rank;
+        if output.len() != columns * nullity {
+            return Err(LatticeError::DimensionMismatch);
+        }
+        if nullity > 0 {
+            for (row, basis_row) in output.chunks_exact_mut(nullity).enumerate() {
+                basis_row.copy_from_slice(&self.right.row(row)[self.rank..]);
+            }
+        }
+        Ok(())
+    }
+
+    fn scan_rhs(
+        self,
+        rhs: &[i128],
+        mut on_quotient: impl FnMut(usize, i128),
+    ) -> Result<IntegralSolve, LatticeError> {
         if rhs.len() != self.left.rows {
             return Err(LatticeError::DimensionMismatch);
         }
-        for row in 0..rhs.len() {
+        for row in 0..self.left.rows {
             let value = checked_dot(self.left.row(row).iter().copied().zip(rhs.iter().copied()))?;
-            if (row < self.rank && value % self.diagonal[row] != 0)
-                || (row >= self.rank && value != 0)
-            {
-                return Ok(false);
+            let divisor = self.diagonal.get(row).copied().unwrap_or(0);
+            if divisor > 0 {
+                if value % divisor == 0 {
+                    on_quotient(row, value / divisor);
+                    continue;
+                }
+            } else if value == 0 {
+                continue;
             }
+            return Ok(IntegralSolve::Incompatible {
+                row,
+                transformed_rhs: value,
+                divisor,
+            });
         }
-        Ok(true)
+        Ok(IntegralSolve::Solved)
     }
 
     /// Return the integer image index. `None` represents infinite index.
@@ -246,7 +387,7 @@ impl VerifiedSmith<'_> {
     pub fn modular_kernel_cardinality(self, modulus: u128) -> Result<u128, LatticeError> {
         require_modulus(modulus)?;
         let mut count = 1u128;
-        for _ in self.rank..self.columns {
+        for _ in self.rank..self.right.cols {
             count = count.checked_mul(modulus).ok_or(LatticeError::Capacity)?;
         }
         for &d in &self.diagonal[..self.rank] {

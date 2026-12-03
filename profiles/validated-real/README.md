@@ -1,11 +1,38 @@
-# Riemann Encabulator validated real linear systems
+# Riemann Encabulator validated enclosures
 
-This opt-in C22b alpha companion checks a preconditioned enclosure for an exact rational interval box. The default finite core has its own dependency and package boundaries.
+This opt-in companion implements bounded rational enclosures for elementary functions, interval matrices, and selected integrals. It uses caller-owned storage and the core's `Rational128` for arithmetic. Any unrepresentable result or intermediate is an explicit `WideError::Overflow`.
+
+## Elementary enclosures
+
+| Operation | Enclosure and domain |
+|---|---|
+| `Interval::sqrt` | On a nonnegative interval, bracket the principal square root of each endpoint by exact bisection. Exact rational squares return point enclosures. |
+| `Interval::exp` | For a nonnegative endpoint magnitude `y`, sum through degree `n` and bound the omitted tail by `(y^(n+1)/(n+1)!)/(1-y/(n+2))` when `y < n+2`. A negative input uses the reciprocal. Inputs at most −127 also have a coarse fixed enclosure from `e > 2`. |
+| `Interval::ln` | For each strictly positive endpoint, reduce by powers of two to `1 <= x < 2` and use the series `2 sum(t^(2j+1)/(2j+1))` with `t=(x-1)/(x+1)`. The first omitted term divided by `1-t²` bounds the full omitted tail. The same rule encloses `ln(2)`. |
+| `Interval::sin_small`, `Interval::cos_small` | On `[-1,1]` radians, consecutive alternating Taylor sums bracket each required point value. Sine is increasing on this domain. Cosine is decreasing with absolute argument, with maximum one if the input crosses zero. |
+
+Both positive and negative endpoints use exact rational directions. The user supplies the Taylor term count or bisection budget. Wide inputs preserve their actual uncertainty even with more series terms. A reciprocal whose interval contains zero returns `Ok(None)`.
+
+`ComplexRectangle` composes real and imaginary enclosures for addition, multiplication, squared modulus and reciprocal. It encloses the complex exponential for imaginary coordinates in `[-1,1]`. `realify_rectangle_matrix` produces the corresponding real block interval matrix. A uniform certificate on that block box applies to the complex family represented inside it.
+
+## Uniform interval systems
+
+### Linear solve
 
 Supply a square interval matrix `A`, an interval right-hand side `b`, a fixed exact preconditioner `R`, an exact trial `x0`, and one scratch interval per row. An optional positive vector `u` selects the weighted infinity norm `max_i |x_i| / u_i`. The default is `u_i = 1`.
 
 Exact interval products enclose each entry of `F = I - R A` and of `d = R (b - A x0)`. With an entrywise enclosure `E` of `|F|`, the maximum of `(E u)_i / u_i` bounds the induced norm by `q`. Dividing each absolute enclosure of `d_i` by `u_i` bounds its weighted norm by `r`. When `q < 1`, the geometric inverse series gives `||(I - F)^-1|| <= 1 / (1 - q)`. Because `R A = I - F` is square and invertible, `A` is invertible. Every solution in the input box satisfies `|x_i - x0_i| <= u_i r / (1 - q)`.
 
-The companion uses the bounded `Rational128` arithmetic of the finite core. Arithmetic capacity errors remain distinct from an inconclusive contraction. The proof covers the complete interval box, including uncertain off-diagonal entries. The companion implements the exact real-box solve slice of C22b. Directed transcendental enclosures and the remaining C22b/C22c contracts have separate requirements.
+### Positive definiteness
+
+`certify_positive_definite` bounds the squared Frobenius norm of the residual against `F^T F + shift I` for a supplied exact factor `F` and strictly positive shift. The input lower triangle shares each off-diagonal interval with its transpose. A strict bound below the squared shift implies the residual's spectral norm is less than the shift. Adding it to the shifted Gram matrix preserves positive definiteness throughout the family. Failure of the strict test yields an inconclusive result.
+
+## Integrals and source evidence
+
+`integrate_range` multiplies each whole-cell range enclosure by the exact cell width and sums. A valid callback covers every point in its cell and the integrand is assumed integrable. The knots must be strictly increasing, or a singleton for a point interval.
+
+For the generic S10 factorial kernel `u^k exp(-a u) / k!` with `a>0`, `factorial_kernel_mass` computes the exact mass `a^(-k-1)`. Integration by parts gives the tail `a^(-k-1) exp(-a T) sum((aT)^j/j!, j=0..k)` for `T>=0`. The tail and finite-window helpers retain the exact polynomial factor and enclose the exponential. The window uses the difference of the two tail enclosures and the known nonnegativity of the integrand.
+
+`bind_integral` matches pinned source, convention, and evidence identifiers. It checks full finite-window coverage and includes the supplied endpoint corrections and both tails. Its result is conditional on independently authenticating the evidence and justifying its complete range, correction, and tail bounds. Admitting a particular named analytic source requires the corresponding domain, support, permission, and independent source review records. Native Arb comparison and source-specific C22c qualification remain separate release work.
 
 Run the companion's tests with `cargo test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`.

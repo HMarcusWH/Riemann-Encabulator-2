@@ -61,12 +61,14 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
         require(set(expected_paths) <= files, "reviewed package contains untracked paths")
         require("Cargo.toml" in manifests and manifests <= {
             "Cargo.toml",
+            "profiles/arbitrary-precision/Cargo.toml",
             "profiles/exact-complex/Cargo.toml",
             "profiles/finite-combinatorics/Cargo.toml",
             "profiles/integer-lattice/Cargo.toml",
+            "profiles/multivariate/Cargo.toml",
             "profiles/validated-real/Cargo.toml",
         }, "unexpected companion manifest")
-        require(not any(p.startswith("profiles/") for p in expected_paths),
+        require(not any(p.startswith(("profiles/", "companions/")) for p in expected_paths),
                 "companion files in the core package")
     require(not any(Path(p).name == "build.rs" for p in files), "unexpected build.rs")
     m = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))

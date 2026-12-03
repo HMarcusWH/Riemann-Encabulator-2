@@ -1,8 +1,14 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-//! Exact Gaussian rationals and Hermitian realification using the bounded
-//! rational core. Variable-size storage is supplied by the caller.
+//! Exact Gaussian rational matrices, witnesses and finite forms using the
+//! bounded rational core. Variable-size storage is supplied by the caller.
+
+pub mod inertia;
+pub mod laplace;
+pub mod linear;
+pub mod matrix;
+pub mod poles;
 
 pub use riemann_encabulator::wide::{Rational128, Rational128Matrix, WideError};
 
@@ -151,6 +157,11 @@ impl<'a> HermitianMatrix<'a> {
         }
 
         Ok(Self { order, entries })
+    }
+
+    /// Borrow the verified entries as a general complex matrix.
+    pub const fn as_matrix(self) -> matrix::ComplexMatrix<'a> {
+        matrix::ComplexMatrix::from_hermitian(self)
     }
 
     /// Return the complex matrix order.

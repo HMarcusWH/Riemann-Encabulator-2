@@ -52,7 +52,9 @@ impl Arithmetic {
         if digits.is_empty() {
             return Ok(BigInt::ZERO);
         }
-        let mut value = digits.parse::<BigInt>().map_err(|_| ArithmeticError::InvalidInteger)?;
+        let mut value = digits
+            .parse::<BigInt>()
+            .map_err(|_| ArithmeticError::InvalidInteger)?;
         if input.starts_with('-') {
             value = -value;
         }
@@ -64,12 +66,20 @@ impl Arithmetic {
         self.accept(left + right)
     }
 
-    pub fn subtract_integer(self, left: &BigInt, right: &BigInt) -> Result<BigInt, ArithmeticError> {
+    pub fn subtract_integer(
+        self,
+        left: &BigInt,
+        right: &BigInt,
+    ) -> Result<BigInt, ArithmeticError> {
         self.check_pair(left, right)?;
         self.accept(left - right)
     }
 
-    pub fn multiply_integer(self, left: &BigInt, right: &BigInt) -> Result<BigInt, ArithmeticError> {
+    pub fn multiply_integer(
+        self,
+        left: &BigInt,
+        right: &BigInt,
+    ) -> Result<BigInt, ArithmeticError> {
         self.check_pair(left, right)?;
         if left.is_zero() || right.is_zero() {
             return Ok(BigInt::ZERO);
@@ -103,7 +113,11 @@ impl Arithmetic {
     }
 
     /// Construct a reduced fraction with positive denominator.
-    pub fn rational(self, numerator: BigInt, denominator: BigInt) -> Result<BigRational, ArithmeticError> {
+    pub fn rational(
+        self,
+        numerator: BigInt,
+        denominator: BigInt,
+    ) -> Result<BigRational, ArithmeticError> {
         self.check_pair(&numerator, &denominator)?;
         if denominator.is_zero() {
             return Err(ArithmeticError::DivisionByZero);
@@ -155,10 +169,16 @@ impl Arithmetic {
     ) -> Result<Ordering, ArithmeticError> {
         self.check_fractions(left, right)?;
         if left.denom().sign() == num_bigint::Sign::Minus {
-            return self.compare_rational(&self.rational(left.numer().clone(), left.denom().clone())?, right);
+            return self.compare_rational(
+                &self.rational(left.numer().clone(), left.denom().clone())?,
+                right,
+            );
         }
         if right.denom().sign() == num_bigint::Sign::Minus {
-            return self.compare_rational(left, &self.rational(right.numer().clone(), right.denom().clone())?);
+            return self.compare_rational(
+                left,
+                &self.rational(right.numer().clone(), right.denom().clone())?,
+            );
         }
         let shared = left.denom().gcd(right.denom());
         let left_scaled = self.multiply_integer(left.numer(), &(right.denom() / &shared))?;
@@ -208,7 +228,11 @@ impl Arithmetic {
         Ok(())
     }
 
-    fn check_fractions(self, left: &BigRational, right: &BigRational) -> Result<(), ArithmeticError> {
+    fn check_fractions(
+        self,
+        left: &BigRational,
+        right: &BigRational,
+    ) -> Result<(), ArithmeticError> {
         self.check_pair(left.numer(), left.denom())?;
         self.check_pair(right.numer(), right.denom())?;
         if left.denom().is_zero() || right.denom().is_zero() {
@@ -236,7 +260,10 @@ mod tests {
         assert_eq!(arithmetic.parse_integer(&a.to_string()), Ok(a.clone()));
         let b = arithmetic.multiply_integer(&a, &a).unwrap();
         assert_eq!(b.bits(), 8195);
-        assert_eq!(arithmetic.div_rem_integer(&b, &a).unwrap(), (a, BigInt::ZERO));
+        assert_eq!(
+            arithmetic.div_rem_integer(&b, &a).unwrap(),
+            (a, BigInt::ZERO)
+        );
     }
 
     #[test]
@@ -245,12 +272,29 @@ mod tests {
         let bits = BigInt::from(1u8) << 129usize;
         let left = arithmetic.rational(bits.clone(), 3.into()).unwrap();
         let right = arithmetic.rational((-3).into(), bits.clone()).unwrap();
-        assert_eq!(arithmetic.multiply_rational(&left, &right).unwrap(), BigRational::from_integer((-1).into()));
-        assert_eq!(arithmetic.add_rational(&left, &left), Err(ArithmeticError::Capacity));
-        assert_eq!(arithmetic.multiply_integer(&bits, &bits), Err(ArithmeticError::Capacity));
+        assert_eq!(
+            arithmetic.multiply_rational(&left, &right).unwrap(),
+            BigRational::from_integer((-1).into())
+        );
+        assert_eq!(
+            arithmetic.add_rational(&left, &left),
+            Err(ArithmeticError::Capacity)
+        );
+        assert_eq!(
+            arithmetic.multiply_integer(&bits, &bits),
+            Err(ArithmeticError::Capacity)
+        );
         assert_eq!(arithmetic.parse_integer("0").unwrap(), BigInt::ZERO);
-        assert_eq!(arithmetic.div_rem_integer(&(-9).into(), &(-4).into()).unwrap(), (3.into(), 3.into()));
-        assert_eq!(arithmetic.divide_rational(&left, &BigRational::zero()), Err(ArithmeticError::DivisionByZero));
+        assert_eq!(
+            arithmetic
+                .div_rem_integer(&(-9).into(), &(-4).into())
+                .unwrap(),
+            (3.into(), 3.into())
+        );
+        assert_eq!(
+            arithmetic.divide_rational(&left, &BigRational::zero()),
+            Err(ArithmeticError::DivisionByZero)
+        );
     }
 
     #[test]
@@ -259,8 +303,17 @@ mod tests {
         let bad = BigRational::new_raw(0.into(), 0.into());
         let negative = BigRational::new_raw(1.into(), (-2).into());
         let zero = BigRational::zero();
-        assert_eq!(arithmetic.compare_rational(&bad, &zero), Err(ArithmeticError::DivisionByZero));
-        assert_eq!(arithmetic.compare_rational(&negative, &zero), Ok(Ordering::Less));
-        assert_eq!(arithmetic.subtract_rational(&negative, &negative).unwrap(), zero);
+        assert_eq!(
+            arithmetic.compare_rational(&bad, &zero),
+            Err(ArithmeticError::DivisionByZero)
+        );
+        assert_eq!(
+            arithmetic.compare_rational(&negative, &zero),
+            Ok(Ordering::Less)
+        );
+        assert_eq!(
+            arithmetic.subtract_rational(&negative, &negative).unwrap(),
+            zero
+        );
     }
 }

@@ -97,10 +97,18 @@ jobs:
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: |
-          cargo +1.85.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
           cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked
           cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked --release
-          cargo +1.85.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
+      - name: Check companion formatting
+        if: always() && steps.profile.outputs.manifest != ''
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: cargo +1.85.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
+      - name: Lint the companion
+        if: always() && steps.profile.outputs.manifest != ''
+        env:
+          PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
+        run: cargo +1.85.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
       - name: Check bare-metal compilation
         if: steps.profile.outputs.manifest != '' && matrix.embedded
         env:

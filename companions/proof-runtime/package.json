@@ -1,0 +1,26 @@
+{
+  "name": "@riemann-encabulator/proof-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./verify.mjs",
+    "./exact": "./exact.mjs",
+    "./planner": "./planner.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "exact.mjs",
+    "examples/",
+    "planner.mjs",
+    "test/",
+    "verify.mjs"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "uniqueGlobalMinimum",
+  "problem": {
+    "hessian": [["-1", "0"], ["0", "2"]],
+    "linear": ["0", "-4"],
+    "constraints": [["1", "0"], ["2", "0"]],
+    "rhs": ["1", "2"]
+  },
+  "point": ["1", "2"],
+  "value": "-9/2"
+}

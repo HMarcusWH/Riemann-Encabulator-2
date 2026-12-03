@@ -1,0 +1,6 @@
+{
+  "type": "notPositiveSemidefinite",
+  "matrix": [["0", "-2"], ["-2", "-2"]],
+  "witness": ["0", "1"],
+  "quadraticValue": "-2"
+}

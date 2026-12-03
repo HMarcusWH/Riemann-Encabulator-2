@@ -1,12 +1,42 @@
 # Integer lattice companion
 
-This bounded S11 preview checks submitted Smith normal form certificates over the integers. `verify_smith` checks the diagonal sign and divisibility order, integer right inverses for both square transformations, and every entry of `U A V = D` against the original rectangular matrix. An integer right inverse proves unimodularity because the product of the two integer determinants is one. The verifier uses caller-owned storage for `U A` and checked `i128` products and sums.
+This bounded S11 companion constructs and checks Smith and row Hermite normal forms over the integers. It uses checked signed 128-bit arithmetic and caller-owned storage.
+
+| Operation | Exact result |
+|---|---|
+| `construct_smith` | Rectangular diagonal \(D\) with positive invariant factors and integer transforms \(U,V,U^{-1},V^{-1}\) satisfying \(U A V=D\) |
+| `verify_smith` | A verified Smith form against the original matrix |
+| `construct_hermite` | Row Hermite form \(H=UA\) with \(U,U^{-1}\) |
+| `verify_hermite` | Verified rank, left equivalence, and row Hermite normalization |
+| `VerifiedSmith::solve_integral_into` | A particular integral solution or an exact divisibility or zero-row obstruction |
+| `VerifiedSmith::kernel_basis_into` | A complete saturated basis of the integer kernel |
+| `verify_integral_obstruction` | Independent replay of an obstruction against the original matrix and right-hand side |
+| `VerifiedSmith::solve_modular_into` | All congruence solutions in verified Smith coordinates, with an explicit original-coordinate lift |
+| `verify_modular_obstruction` | Independent replay of a modular obstruction against the original system |
+
+The Smith constructor applies Euclidean row and column transformations to the active submatrix. A nonzero remainder strictly decreases the positive pivot. Once the pivot row and column are clear, an entry that fails divisibility is added into the pivot row to start another Euclidean reduction. A finalized pivot divides every entry of the remaining submatrix. Later unimodular operations preserve that divisibility, giving the positive divisibility chain.
+
+The Hermite constructor uses row operations and handles successive pivot columns. Pivot columns strictly increase, pivots are positive, and entries above each pivot lie in the range from zero inclusive to the pivot exclusive. Zero rows follow the nonzero rows. For a column-lattice form, transpose the input, compute its row Hermite form, and transpose the resulting form and transform.
+
+Both constructors accumulate transforms on the same axis as the operation and undo that operation on the opposite axis for the inverse. The checkers independently verify the integer inverse identities and the full products against the input. They accept a supplied certificate without running either constructor.
+
+After Smith verification, solve \(Dy=Ub\) by exact division in the nonzero diagonal coordinates and choose zero for the free coordinates. A nonzero residual in a zero row or a failed divisibility condition gives a row of \(U\) as an obstruction. The solution is \(x=Vy\). The free columns of \(V\) give the full integral kernel because \(V\) is unimodular. A basis of the rational nullspace with denominators cleared independently can generate a proper sublattice.
+
+The verified Smith form also supplies the image index, compatibility of right-hand sides, and exact kernel cardinality over \(\mathbb Z/m\), including composite \(m\). A free coordinate contributes \(m\) choices and a nonzero diagonal entry \(d_i\) contributes \(\gcd(m,d_i)\). Use `modular_kernel_factors_into` when the product exceeds `u128`. `is_residue_unit` tests invertibility of a scalar, including signed minimum input and composite moduli.
+
+For a modular right-hand side, each diagonal congruence \(d_i y_i=t_i\pmod m\) is compatible when \(g_i=\gcd(d_i,m)\) divides \(t_i\). Dividing by \(g_i\) gives a unit equation modulo \(m/g_i\), whose smallest solution determines the coset within \(\mathbb Z/m\). Residue arithmetic supports the full `u128` modulus range. The checked multiplication path handles small intermediate products directly. Double-and-add computes a remainder when the unbounded product would exceed the integer width. Lifting by the verified right transform maps the complete product of cosets to the original system.
+
+## Resources
+
+For \(r\) rows and \(c\) columns, the Smith constructor takes \(rc\) scratch entries, \(2r^2+2c^2\) transform entries, and \(\min(r,c)\) diagonal entries. The Hermite constructor takes \(rc\) form entries and \(2r^2\) transform entries. Each charged transformation updates the work matrix and both transform buffers. The supplied limit counts nontrivial transformations. The constructors can also scan columns, pivot rows, and remaining blocks between transformations. Growth in the transforms can exceed the growth in the invariant factors. Capacity or work limit failures carry no mathematical verdict, and callers must discard partial constructor outputs.
+
+The companion is heap-free and dependency-free. The constructors provide explicit full transforms. The modular solver uses integer Smith reductions. Compact replay logs and independently constructed Howell forms have separate contracts.
+
+## Verification
 
 ```bash
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked --release
 ```
 
-A checked certificate supports integral right-hand-side compatibility, integer image index and kernel cardinality over `Z/m`, including composite moduli. For the latter, each free coordinate has `m` choices and each constrained diagonal coordinate has `gcd(m, d_i)` choices. Counts that exceed `u128` return a capacity error. `is_residue_unit` supplies the exact unit predicate used by later residue-ring consumers. A false certificate is a rejection of the certificate.
-
-This package covers the submitted-transformation checker and derived queries from build specification v1.8 §13.6. Smith construction, HNF, transform logs, solution and full kernel witnesses, modular normal forms, and S12 polynomial operations remain open. No heap, floating-point arithmetic, or external dependencies are required.
+The regression suite compares Smith factors with independent determinantal minors, checks inverse transforms, and tests noncommuting right updates, saturated kernels, canonical Hermite forms, zero-dimensional inputs, and resource exhaustion. It also compares full modular solution families with brute-force enumeration, checks obstruction witnesses against the original input, and exercises full-width modular arithmetic and factored counts. The profile remains subject to source review and production admission under v1.8 §13.6.

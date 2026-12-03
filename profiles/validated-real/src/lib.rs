@@ -1,7 +1,18 @@
-//! Bounded exact rational interval certificates for real square systems.
+//! Directed rational intervals and uniform certificates for real systems.
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod complex_rectangle;
+mod elementary;
+mod integration;
+mod positive_definite;
+
+pub use complex_rectangle::{realify_rectangle_matrix, ComplexRectangle};
+pub use integration::{
+    bind_integral, factorial_kernel_mass, factorial_kernel_tail, factorial_kernel_window,
+    integrate_range, BoundIntegralEnclosure, IntegralEvidence, SourceBinding,
+};
+pub use positive_definite::certify_positive_definite;
 pub use riemann_encabulator::wide::{Rational128, WideError};
 
 /// A nonempty closed interval with exact rational endpoints.
@@ -30,21 +41,24 @@ impl Interval {
         (self.lower, self.upper)
     }
 
-    fn add(self, right: Self) -> Result<Self, WideError> {
+    /// Enclose the sum of all pairs of values from the two intervals.
+    pub fn checked_add(self, right: Self) -> Result<Self, WideError> {
         Ok(Self {
             lower: self.lower.checked_add(right.lower)?,
             upper: self.upper.checked_add(right.upper)?,
         })
     }
 
-    fn sub(self, right: Self) -> Result<Self, WideError> {
+    /// Enclose the difference of all pairs of values from the two intervals.
+    pub fn checked_sub(self, right: Self) -> Result<Self, WideError> {
         Ok(Self {
             lower: self.lower.checked_sub(right.upper)?,
             upper: self.upper.checked_sub(right.lower)?,
         })
     }
 
-    fn scale(self, factor: Rational128) -> Result<Self, WideError> {
+    /// Multiply every value in the interval by an exact scalar.
+    pub fn checked_scale(self, factor: Rational128) -> Result<Self, WideError> {
         let lower = self.lower.checked_mul(factor)?;
         let upper = self.upper.checked_mul(factor)?;
         Ok(if factor.numerator() < 0 {
@@ -55,6 +69,39 @@ impl Interval {
         } else {
             Self { lower, upper }
         })
+    }
+
+    /// Enclose the product of all pairs of values from the two intervals.
+    pub fn checked_mul(self, right: Self) -> Result<Self, WideError> {
+        let ll = self.lower.checked_mul(right.lower)?;
+        let lu = self.lower.checked_mul(right.upper)?;
+        let ul = self.upper.checked_mul(right.lower)?;
+        let uu = self.upper.checked_mul(right.upper)?;
+        Self::new(ll.min(lu).min(ul).min(uu), ll.max(lu).max(ul).max(uu))
+    }
+
+    /// Enclose squares using the common input value, including any interior zero.
+    pub fn checked_square(self) -> Result<Self, WideError> {
+        let lower_square = self.lower.checked_mul(self.lower)?;
+        let upper_square = self.upper.checked_mul(self.upper)?;
+        let lower = if self.lower <= Rational128::ZERO && self.upper >= Rational128::ZERO {
+            Rational128::ZERO
+        } else {
+            lower_square.min(upper_square)
+        };
+        Self::new(lower, lower_square.max(upper_square))
+    }
+
+    /// Enclose the reciprocal, or return `None` when the interval contains zero.
+    pub fn checked_reciprocal(self) -> Result<Option<Self>, WideError> {
+        if self.lower <= Rational128::ZERO && self.upper >= Rational128::ZERO {
+            return Ok(None);
+        }
+        let one = Rational128::ONE;
+        Ok(Some(Self::new(
+            one.checked_div(self.upper)?,
+            one.checked_div(self.lower)?,
+        )?))
     }
 
     fn max_abs(self) -> Result<Rational128, WideError> {
@@ -147,8 +194,8 @@ pub fn enclose_preconditioned<'a>(
             let mut defect = Interval::point(if row == column { one } else { zero });
             for middle in 0..order {
                 let entry =
-                    matrix[middle * order + column].scale(preconditioner[row * order + middle])?;
-                defect = defect.sub(entry)?;
+                    matrix[middle * order + column].checked_scale(preconditioner[row * order + middle])?;
+                defect = defect.checked_sub(entry)?;
             }
             let weighted = defect.max_abs()?.checked_mul(weight(weights, column))?;
             row_bound = row_bound.checked_add(weighted)?;
@@ -163,7 +210,7 @@ pub fn enclose_preconditioned<'a>(
     for (row, value) in scratch.iter_mut().enumerate() {
         let mut residual = right[row];
         for (entry, &coordinate) in matrix[row * order..(row + 1) * order].iter().zip(trial) {
-            residual = residual.sub(entry.scale(coordinate)?)?;
+            residual = residual.checked_sub(entry.checked_scale(coordinate)?)?;
         }
         *value = residual;
     }
@@ -174,7 +221,7 @@ pub fn enclose_preconditioned<'a>(
             .iter()
             .zip(scratch.iter())
         {
-            value = value.add(entry.scale(scalar)?)?;
+            value = value.checked_add(entry.checked_scale(scalar)?)?;
         }
         let component = value.max_abs()?.checked_div(weight(weights, row))?;
         residual = residual.max(component);
