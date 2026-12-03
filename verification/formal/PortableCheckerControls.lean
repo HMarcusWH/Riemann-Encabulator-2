@@ -2,6 +2,7 @@ import PortableLinearChecks
 import PortableStoppingChecks
 import PortableShiftedCheck
 import PortableLDLCheck
+import PortableSchurCheck
 import PortableSOSCheck
 import Mathlib.LinearAlgebra.Matrix.Notation
 
@@ -47,6 +48,14 @@ theorem ldlControls :
     PortableLDL.check (Matrix.of ![![1,2],![2,6]]) (Matrix.of ![![1,0],![2,1]]) ![1,1] = false := by
   decide +kernel
 
+theorem schurControls :
+    PortableSchur.check (Matrix.of ![![0,1],![1,0]]) ![-1,1] (-2) (Matrix.of ![![1]]) ![0] ![1] (-1) = true ∧
+    PortableSchur.check (Matrix.of ![![0,1],![1,0]]) ![-1,1] (-2) (Matrix.of ![![1]]) ![1] ![1] (-1) = false ∧
+    PortableSchur.check (Matrix.of ![![0,0],![0,-2]]) ![0,1] (-2) (Matrix.of ![![1]]) ![0] ![0] 0 = false ∧
+    PortableSchur.check (Matrix.of ![![0,1],![1,0]]) ![-1,1] (-1) (Matrix.of ![![1]]) ![0] ![1] (-1) = false ∧
+    PortableSchur.check (Matrix.of ![![0,1],![1,0]]) ![-1,1] (-2) (Matrix.of ![![1]]) ![0] ![1] 1 = false := by
+  decide +kernel
+
 theorem sosControls :
     PortableSOS.check [5/2,1,1] [[1/2,1], [3/2]] = true ∧
     PortableSOS.check [5/2,2,1] [[1/2,1], [3/2]] = false ∧
@@ -60,4 +69,5 @@ end Encabulator.PortableControls
 #print axioms Encabulator.PortableControls.treeControls
 #print axioms Encabulator.PortableControls.shiftedControls
 #print axioms Encabulator.PortableControls.ldlControls
+#print axioms Encabulator.PortableControls.schurControls
 #print axioms Encabulator.PortableControls.sosControls

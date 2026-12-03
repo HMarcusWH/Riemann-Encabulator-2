@@ -1,6 +1,12 @@
 {
   "schema": "encabulator.typed-rational-refinements.v1",
   "modules": {
+    "PortableAffineCheck": [
+      ["uniqueGlobalMinimum", "Encabulator.PortableAffine.check", "Encabulator.PortableAffine.check_sound"]
+    ],
+    "PortableSpectralCheck": [
+      ["spectralCoreShift", "Encabulator.PortableSpectral.check", "Encabulator.PortableSpectral.check_sound"]
+    ],
     "PortableLinearChecks": [
       ["linearInconsistency", "Encabulator.PortableLinear.checkInconsistency", "Encabulator.PortableLinear.inconsistency_sound"],
       ["linearProgramCertificate/infeasible", "Encabulator.PortableLinear.checkFarkas", "Encabulator.PortableLinear.farkas_sound"],
@@ -17,15 +23,22 @@
     "PortableLDLCheck": [
       ["positiveByLdl", "Encabulator.PortableLDL.check", "Encabulator.PortableLDL.check_sound"]
     ],
+    "PortableSchurCheck": [
+      ["singularSchurWitness", "Encabulator.PortableSchur.check", "Encabulator.PortableSchur.check_sound"]
+    ],
     "PortableSOSCheck": [
       ["sumOfSquares", "Encabulator.PortableSOS.check", "Encabulator.PortableSOS.check_sound"]
     ]
   },
-  "controls": [
+  "controls": {"PortableCheckerControls": [
     "Encabulator.PortableControls.linearControls",
     "Encabulator.PortableControls.treeControls",
     "Encabulator.PortableControls.shiftedControls",
     "Encabulator.PortableControls.ldlControls",
+    "Encabulator.PortableControls.schurControls",
     "Encabulator.PortableControls.sosControls"
-  ]
+  ],
+    "PortableAffineControls": ["Encabulator.PortableAffineControls.controls"],
+    "PortableSpectralControls": ["Encabulator.PortableSpectralControls.controls"]
+  }
 }

@@ -20,6 +20,8 @@ allocation-backed arbitrary-precision profile uses the host target.
 
 ## Reproduce the package check
 
+The [external consumer](../verification/profile_package_consumer.rs) constructs a compact Smith log, replays it on the original integer matrix, and checks literal-ramp and Euler–Maclaurin evidence using the packaged validated-real crate. The profile test suites exercise Hermite logs, malformed input, resource limits and the mathematical boundary cases. See the [integer-lattice](../profiles/integer-lattice/README.md) and [validated-real](../profiles/validated-real/README.md) guides for the wire records, worked examples and supported domains.
+
 Install the two Rust toolchains and the embedded target. Fetch the locked Num
 dependencies, then run the offline build into a fresh output directory with
 Python 3.12 or later.
