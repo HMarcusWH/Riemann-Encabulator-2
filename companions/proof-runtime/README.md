@@ -21,15 +21,17 @@ The affine example verifies a unique global minimum at `(1, 2)` with value `-9/2
 | `positive-definite` | Exact symmetric matrix and optional rational `shiftedFactor` | Positive definiteness of that matrix |
 | `spectral-core-shift` | Exact symmetric matrix, core columns, shift `epsilon` and optional leakage bound `eta` | Full-space quadratic lower bound by `-epsilon` times squared Euclidean norm |
 | `linear-program` | Exact objective `objective`, equality matrix `constraints`, and right-hand side `rhs` | An attained minimum and its value, or unboundedness below, when the bounded search finds a witness |
-| `linear-inconsistency` | Exact `system` and supplied `witness.left` | The original system has no solution |
+| `linear-inconsistency` | Exact `system` and optional `witness.left` | The original system has no solution |
 | `sum-of-squares` | Exact ascending `coefficients` and supplied `witness.squares` | The polynomial is nonnegative on the real line |
-| `singular-schur` | Exact symmetric `matrix` and supplied `witness` with predecessor LDL, kernel vector and scale | A strict negative direction of that matrix |
-| `stopping-cover` | Exact stopping-tree `problem` and supplied `witness.cover` | Each root-to-leaf path has one eligible stopping node at or below the cost limit |
-| `strict-high-path` | Exact stopping-tree `problem` and supplied `witness.path` | An original root-to-leaf path has every eligible cost strictly above the limit |
+| `singular-schur` | Exact symmetric `matrix` and optional `witness` with predecessor LDL, kernel vector and scale | A strict negative direction of that matrix |
+| `stopping-cover` | Exact stopping-tree `problem` and optional `witness.cover` | Each root-to-leaf path has one eligible stopping node at or below the cost limit |
+| `strict-high-path` | Exact stopping-tree `problem` and optional `witness.path` | An original root-to-leaf path has every eligible cost strictly above the limit |
 
 The `examples/` directory includes input files and independently written expected goals. For `positive-definite`, a supplied shifted factor selects the residual-bound rule. A matrix alone selects constructive exact LDL. Both strategies prove the same typed proposition. A failed search for a supported witness returns `NO_CERTIFICATE`. Parse failures, failed checks and exhausted resource budgets are distinct from a verified proposition. Pass `{ systems }` to `planLinearProgramProof` to set the existing exact solve budget. Call `certifyLinearProgram(input, witness)` to package a supplied primal-dual, Farkas, or improving-ray certificate.
 
 ## What replay checks
+
+When the witness is omitted, the linear constructor searches an exact basis of the left kernel for a vector whose dot product with the right-hand side is nonzero. The Schur constructor factors the PSD predecessor, finds the first kernel basis vector with nonzero coupling, and scales it to give full-matrix energy `-1`. Its target includes the exact resulting direction. To prove a different prescribed direction, provide the corresponding witness. Both searches use bounded rational elimination. The tree constructor visits nodes left first, stopping each branch at the first eligible cost at or below the limit. An uncovered leaf supplies the strict high path. It visits each node at most once and uses linear storage. All four constructors pass the result through proof replay. Supplying a witness requests replay of that exact witness.
 
 **Original-coordinate linear inconsistency.** The object `system` contains `variables`, `matrix` and `rhs`. The rule checks \(A^T y=0\) and \(b^T y\ne0\) for the supplied left vector \(y\). Any solution of \(Ax=b\) would force \(b^T y=0\). Zero rows and zero variables retain their declared dimensions. Call `certifyLinearInconsistency(system, { left })` to package the supplied witness.
 

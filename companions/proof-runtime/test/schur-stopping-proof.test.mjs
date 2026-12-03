@@ -118,6 +118,23 @@ test('independent finite controls enumerate every candidate subset and path acro
         return expected;
       });
       assert.notEqual(covers.includes(true), highPaths.includes(true));
+      for (const [family, type, exists] of [
+        ['stopping-cover', 'stoppingCoverExists', covers.includes(true)],
+        ['strict-high-path', 'strictHighPathExists', highPaths.includes(true)],
+      ]) {
+        const build = () => planProof(family, { problem });
+        if (exists) assert.equal(admit(build(), { type, problem }).status, 'established');
+        else assert.throws(build, { code: 'NO_CERTIFICATE' });
+      }
     }
   }
+});
+
+test('Schur construction discovers a coupled null direction and rejects nonresonant cases', () => {
+  const proof = planProof('singular-schur', { matrix });
+  assert.equal(admit(proof, negative).status, 'established');
+  for (const matrix of [[['-1', '1'], ['1', '0']], [['0', '0'], ['0', '1']], [['1']]]) {
+    assert.throws(() => planProof('singular-schur', { matrix }), { code: 'NO_CERTIFICATE' });
+  }
+  assert.throws(() => planProof('singular-schur', { matrix, witness: null }));
 });
