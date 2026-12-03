@@ -2,6 +2,8 @@
 
 Riemann Encabulator computes with exact finite mathematical objects and checks certificates for claims about them. The core is a dependency-free Rust library for arithmetic, linear algebra, polynomial calculations and finite witnesses. The optional profiles and proof tools support larger arithmetic, additional domains and independently replayable proofs.
 
+**Research origin:** The underlying Zeta23 / RHRC programme has produced [five formally checked proof compositions of the Riemann Hypothesis](#riemann-hypothesis-research-five-formally-checked-proof-compositions), two externally reproduced. See the pinned verification evidence and review boundaries below.
+
 **Version `2.0.0-alpha.1` is available from source.** The three-host release rehearsal passed for the pinned revision below. Stable release still requires independently authenticated scope approval, protected-verifier qualification, independent review and the owner's decision. [2.0 release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
 
 To **run an exact calculation**, use the quick start below. To **construct and verify a proof**, follow the worked example from an independent goal through native Rust and Python replay. It includes a deliberately wrong goal that both checkers reject. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)
@@ -102,7 +104,9 @@ core adds an i128 rational profile and an explicit fixed 2,048-bit determinant
 for larger exact workloads. Operations can reject unrepresentable
 intermediates. New code can allocate its work buffers in the calling application
 or supply fixed slices on embedded targets. The finite certificates concern
-the exact represented objects and leave the Riemann hypothesis open.
+the exact represented objects; this software does not itself establish the
+Riemann Hypothesis. The underlying research programme's proof status is
+documented separately below.
 
 ## Release status and evidence
 
@@ -112,7 +116,36 @@ The earlier `riemann-encabulator 1.0.0-rc.1` is available on crates.io. The inst
 
 ## Development and research
 
-The [research source repository](https://github.com/HMarcusWH/zeta-23-lean) contains the theorems and papers used by the project. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes a source citation from a kernel-checked instance or a soundness proof. The project also preserves the [original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
+Encabulator originated in the [Zeta23 / RHRC research programme](https://github.com/HMarcusWH/zeta-23-lean), which developed mathematical methods for the Riemann Hypothesis. The software extracts reusable finite mathematics from that programme and extends it into constructive computation and portable proof verification.
+
+### Riemann Hypothesis research: five formally checked proof compositions
+
+As of 3 December 2026, the separate research programme has five terminal proof compositions whose conclusion is Mathlib's exact `RiemannHypothesis` proposition. At the pinned revisions below, each passed stock Lean and separate Nanoda verification, including fresh independent stock replay. The three hosted qualification workflows passed all 25 jobs (counting shared workflows only once). Two compositions have additionally been reproduced externally on a separate machine and account.
+
+| Proof composition | Exact Lean terminal (pinned source) | Hosted qualification | Dual-kernel log | Review packet |
+| --- | --- | --- | --- | --- |
+| P1 — Compact/Perron | [`riemannHypothesis_compact_literal_ramp_candidate`](https://github.com/HMarcusWH/zeta-23-lean/blob/75c200a9c90f96c5b67e468afd1d8a3afeda4188/Zeta23/RHReference/CompactEnergyAdapter.lean) (`75c200a`) | [Passed](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/45992350728) | [Lean + Nanoda](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/45992350728/job/140664677837) | [Evidence](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/45992350728/artifacts/15236109332) |
+| F2 — Compact spectral | [`riemannHypothesis_compact_windows`](https://github.com/HMarcusWH/zeta-23-lean/blob/699ae49d3838f555eeb4f687d1e083fa3cd5208c/Zeta23/RHReference/CompactWindowAdapter.lean) (`699ae49`) | [Passed](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354) | [Lean + Nanoda](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354/job/141050981340) | [Evidence](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354/artifacts/15293082779) |
+| F3 — Compact displacement | [`riemannHypothesis_compact_displacement`](https://github.com/HMarcusWH/zeta-23-lean/blob/699ae49d3838f555eeb4f687d1e083fa3cd5208c/Zeta23/RHReference/CompactDisplacementAdapter.lean) (`699ae49`) | [Passed](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354) | [Lean + Nanoda](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354/job/141050981297) | [Evidence](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354/artifacts/15293082779) |
+| P2 — Native spectral | [`riemannHypothesis_native_direct_windows`](https://github.com/HMarcusWH/zeta-23-lean/blob/4af99494c5c7d40c04aefe7dc41e4f2b0c0a05af/Zeta23/RHReference/NativeDirectWindowAdapter.lean) (`4af9949`) | [Passed](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003) | [Lean + Nanoda](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003/job/142557727543) | [Evidence](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003/artifacts/15504387118) |
+| P3 — Native displacement | [`riemannHypothesis_native_direct_displacement`](https://github.com/HMarcusWH/zeta-23-lean/blob/4af99494c5c7d40c04aefe7dc41e4f2b0c0a05af/Zeta23/RHReference/NativeDirectDisplacementAdapter.lean) (`4af9949`) | [Passed](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003) | [Lean + Nanoda](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003/job/142557727694) | [Evidence](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003/artifacts/15503403338) |
+
+All five terminal theorems are in the namespace `Zeta23.RHReference`. The compact/Perron route combines the programme's native spectral construction with credited arithmetic from Levent Alpöge's work with Claude and Anthropic. F2 and F3 use the compact/Perron window supplier with different terminal consumers; P2 and P3 share a native literal-window supplier and use the spectral and displacement consumers respectively. The routes share mathematical dependencies and credited arithmetic; five checked compositions do not establish five mathematically independent proofs.
+
+Fresh stock-kernel reproduction logs: [P1](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/45992350728/job/140585794162), [F2 and F3](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46167574354/job/141050981312), [P2](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003/job/142557727615), [P3](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/46622703003/job/142557728153). See also the [pinned P1 reproduction instructions](https://github.com/HMarcusWH/zeta-23-lean/blob/75c200a9c90f96c5b67e468afd1d8a3afeda4188/verification/opica-strict-step4/README.md#reproduction).
+
+#### External independent reproduction (F2 and F3)
+
+Michael Bueltmann, working with Claude, independently reproduced the compact spectral and compact displacement verification procedure on 29–30 November 2026 on a separate machine and account. The external run checked research commit [`e8626e4`](https://github.com/HMarcusWH/zeta-23-lean/commit/e8626e4f5545951d74d32d2efa1f8032b25b5b74), not the earlier hosted F2/F3 revision. Both exact Mathlib RH challenge statements were accepted by Lean and Nanoda under the permitted axioms `propext`, `Classical.choice` and `Quot.sound`. All phases exited successfully; the aggregate reported `COMPACT_WINDOW_FORMAL_VALIDATION_PASS`.
+
+- [Independent reproduction release](https://github.com/bueltmmj/zeta-23-lean/releases/tag/v1.0-compact-window-reproduction)
+- [Full external reproduction report, methodology and limitations](https://github.com/bueltmmj/zeta-23-lean/blob/v1.0-compact-window-reproduction/independent-reproduction/README.md)
+- [External aggregate review packet](https://github.com/bueltmmj/zeta-23-lean/blob/v1.0-compact-window-reproduction/independent-reproduction/aggregate/REVIEW_PACKET.json)
+- [External receipts and checker logs](https://github.com/bueltmmj/zeta-23-lean/tree/v1.0-compact-window-reproduction/independent-reproduction/receipts) · [SHA-256 inventory](https://github.com/bueltmmj/zeta-23-lean/blob/v1.0-compact-window-reproduction/independent-reproduction/SHA256SUMS)
+
+This is independent reproduction of machine checking, not independent mathematical derivation or human peer review. Independent human mathematical review and formal project admission remain pending. The published external receipts omit ten large dependency-edge files for size, so the complete aggregate check cannot be rerun from those retained receipt files alone; the external report records that the check passed on the complete directories.
+
+This research evidence is distinct from the scope of Encabulator's finite certificates, software qualification and implementation soundness. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes a source citation from a kernel-checked instance or a soundness proof. The project also preserves the [original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
 
 ## License and citation
 
