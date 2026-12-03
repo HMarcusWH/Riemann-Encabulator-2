@@ -143,3 +143,52 @@ fn x09_checker_does_not_store_an_unscaled_large_factorial() {
         Ok(true)
     );
 }
+
+#[test]
+fn x09_grouped_laplace_innovation_fixtures() {
+    for line in include_str!("data/x09_innovation.tsv").lines() {
+        let fields = line.split('|').collect::<Vec<_>>();
+        let [id, nodes, counts, convention, gram, border, coupling, response, expected] =
+            fields.as_slice()
+        else {
+            panic!("bad X09 innovation fixture");
+        };
+        let nodes = values(nodes);
+        let counts: Vec<usize> = if *counts == "-" {
+            vec![]
+        } else {
+            counts
+                .split(',')
+                .map(|value| value.parse().unwrap())
+                .collect()
+        };
+        let family = LaplaceNodes::new(&nodes, &counts).unwrap();
+        let n = family.order();
+        let convention = match *convention {
+            "power" => Convention::PowerBasis,
+            "derivative" => Convention::OrdinaryDerivatives,
+            _ => panic!("bad X09 convention {id}"),
+        };
+        let (gram, border) = (values(gram), values(border));
+        let actual = check_laplace_innovation(
+            &family,
+            convention,
+            Matrix::new(n, n, &gram).unwrap(),
+            Matrix::new(n + 1, n + 1, &border).unwrap(),
+            &values(coupling),
+            &values(response),
+        )
+        .unwrap();
+        let expected = if *expected == "none" {
+            None
+        } else {
+            let (projected, residual) = expected.split_once(',').unwrap();
+            Some(LaplaceInnovation {
+                projected_energy: q(projected),
+                residual_energy: q(residual),
+            })
+        };
+        assert_eq!(actual, expected, "{id}");
+        println!("RUST_REFERENCE_CASE {id}: PASS");
+    }
+}

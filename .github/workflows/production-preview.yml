@@ -7,6 +7,25 @@ on:
 permissions:
   contents: read
 jobs:
+  lean-registry-preview:
+    name: Lean source evidence registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Export registry from checked-in sources and receipts
+        run: |
+          python3 -B verification/lean_registry.py --output target/lean-registry.json
+          python3 -B -O verification/lean_registry.py --output target/lean-registry-optimized.json
+          cmp target/lean-registry.json target/lean-registry-optimized.json
+          python3 -B verification/test_lean_registry.py
+          python3 -B -O verification/test_lean_registry.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lean-source-registry-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/lean-registry.json
+          if-no-files-found: error
   preview:
     name: Finite core preview (${{ matrix.host }})
     strategy:
@@ -55,6 +74,7 @@ jobs:
             embedded: true
           - profile: finite-combinatorics
             embedded: true
+            reference: s13_reference
           - profile: integer-lattice
             embedded: true
           - profile: validated-real
@@ -62,6 +82,7 @@ jobs:
           - profile: multivariate
             embedded: true
             staged: true
+            reference: s12_reference
           - profile: arbitrary-precision
             fetch_dependencies: true
             staged: true
@@ -92,6 +113,13 @@ jobs:
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: cargo +1.85.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
+      - name: Replay the companion exact references
+        if: steps.profile.outputs.manifest != '' && matrix.reference != ''
+        env:
+          REFERENCE: ${{ matrix.reference }}
+        run: |
+          python3 -B "verification/$REFERENCE.py" --check
+          python3 -B -O "verification/$REFERENCE.py" --check
       - name: Test companion separately from the default package
         if: steps.profile.outputs.manifest != ''
         env:
@@ -145,6 +173,44 @@ jobs:
         if: steps.proof.outputs.present == 'true'
         working-directory: companions/proof-runtime
         run: node --test
+      - name: Check recorded Lean instance receipts
+        if: steps.proof.outputs.present == 'true'
+        run: node verification/check_lean_instance_receipts.mjs
+      - name: Replay the portable instances with exact Python arithmetic
+        if: steps.proof.outputs.present == 'true'
+        run: |
+          bundle=target/lean-instance-bundle
+          fixtures="$bundle/instances"
+          mkdir -p "$bundle"
+          node verification/lean_adapter_fixtures.mjs "$fixtures"
+          for instance in signed-gram shifted-factor; do
+            data="$fixtures/$instance"
+            verified="$RUNNER_TEMP/encabulator-verified-$instance.json"
+            python3 -B verification/check_proof_v1.py "$data/proof.json" "$data/goal.json" > "$verified"
+            cmp "$verified" "$data/goal.json"
+          done
+          python3 -B verification/test_check_proof_v1.py "$fixtures"
+          python3 -B -O verification/test_check_proof_v1.py "$fixtures"
+          cp verification/lean_instance_receipts.json verification/lean_checker_refinement_receipt.json "$bundle/"
+          cp -r verification/lean_instance_reports "$bundle/"
+          cp verification/lean/EncabulatorSignedGram.lean "$fixtures/signed-gram-checker/"
+          cp docs/adr/proof-v1-lean-adapter.md docs/adr/proof-v1-lean-signed-gram-checker.md "$bundle/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.proof.outputs.present == 'true'
+        with:
+          name: lean-instance-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/lean-instance-bundle/
+          if-no-files-found: error
+      - name: Replay the packed proof companion
+        if: steps.proof.outputs.present == 'true'
+        working-directory: companions/proof-runtime
+        run: |
+          package_dir=$(mktemp -d "$RUNNER_TEMP/encabulator-proof.XXXXXX")
+          archive=$(npm pack --ignore-scripts --pack-destination "$package_dir")
+          tar -xzf "$package_dir/$archive" -C "$package_dir"
+          cd "$package_dir/package"
+          node --test
+          node --input-type=module -e 'import { admitProof } from "@riemann-encabulator/proof-runtime/admission"; import { generateLeanConsumer } from "@riemann-encabulator/proof-runtime/lean-adapter"; if (typeof admitProof !== "function" || typeof generateLeanConsumer !== "function") process.exit(1);'
   compiler-preview:
     name: Finite core compiler preview
     runs-on: ubuntu-latest

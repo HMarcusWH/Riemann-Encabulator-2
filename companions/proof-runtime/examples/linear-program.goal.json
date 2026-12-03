@@ -1,0 +1,10 @@
+{
+  "type": "linearProgramOptimal",
+  "problem": {
+    "objective": ["1", "2"],
+    "constraints": [["1", "1"]],
+    "rhs": ["1"]
+  },
+  "point": ["1", "0"],
+  "value": "1"
+}

@@ -11,14 +11,21 @@
     ".": "./verify.mjs",
     "./exact": "./exact.mjs",
     "./planner": "./planner.mjs",
-    "./domains/*": "./domains/*.mjs"
+    "./domains/*": "./domains/*.mjs",
+    "./admission": "./admission.mjs",
+    "./lean-adapter": "./lean-adapter.mjs"
   },
   "files": [
+    "ADMISSION.md",
+    "admission.mjs",
     "cli.mjs",
     "domains/",
     "exact.mjs",
     "examples/",
     "ldl-verifier.mjs",
+    "lean-adapter-cli.mjs",
+    "lean-adapter.mjs",
+    "linear-program-rules.mjs",
     "planner.mjs",
     "spectral-core.mjs",
     "test/",

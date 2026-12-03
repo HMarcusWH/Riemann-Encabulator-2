@@ -18,7 +18,7 @@ and its receipts have their own [qualification epoch](../verification/epochs/REA
 | P20b | The exact-system fragment records the original-coordinate system contract family, 432 independent cases, two controls, one recipe and seven function signatures. Local Rust tests, both Python oracle modes and external typed probes passed. Review the selected contract and rerun it in the approved integrated candidate. |
 | P21a–P21c | Three proposed scope fragments bind canonical response, Schur witnesses, exact inertia and the shell ledger to typed external probes and independent exact fixtures. The finite strict-negative and zero-boundary cases have distinct coverage. Integrated admission is pending. |
 | P22a–P22c | Three proposed scope fragments bind physical metrics and moment charts, verified Sylvester separation, Schur coefficient jets and whole-complement leakage to 61 exact cases. The native P22a declarations have a pinned replay. Independent specialization and resource review remain open. |
-| P23a | Stopping cover, strict high path and signed charge branch operations are in the preview. Complete exact fixture ownership, exhaustive witness checks, capacity review and approval of the selected Rust signatures and package. |
+| P23a | The proposed stopping-tree fragment owns three contracts, 35 independently regenerated cases, three controls and one recipe. The formal source replay covers the stopping cover, high path and signed charge branch principles. Capacity review and integrated admission remain open. |
 | P23b | The proposed signed spectral and Abel fragment adds 59 exact cases and covers poles, cancellation, strict gaps and terminal endpoints. The pinned Lean source replays under both trust settings. Integrated admission is pending. |
 | P23c | Finite Dirichlet arithmetic, Möbius/hyperbola identities and supplied-polynomial moment compression are in the preview. Complete the source audit and selected finite contract records, including the exact separation of kernel approximation, rank-one and corner terms. |
 | P24 | Freeze and independently review one complete candidate. Reconcile hosted job and archive identities, replay raw compiler and independent fixture evidence, check the extracted package on supported hosts, and record independent E6 dispositions and the owner's release decision. |
@@ -35,13 +35,13 @@ cannot deliver the same operation.
 |---|---|
 | X01 | Implemented robust witnesses and real equal-diagonal blocks with independent shipped checks and an exact Lean source replay. Complete admission. |
 | X02 | The proposed finite fragment covers moment filtration, centered embedding and cubic charts with 136 exact cases. The native source audit leaves normalized predecessor collapse and full native filtration correspondence open. |
-| X03 | Scaled ordinary moment-jet coefficients and finite Riesz and seam ledgers have code and exact fixtures. Complete admission. |
+| X03 | The proposed moment-jet fragment binds scaled ordinary coefficients, the finite Riesz step and seam checks to seven exact fixtures, three controls and pinned mathematical sources. Integrated admission is pending. |
 | X04 | Monic Laguerre, exact factorial moments and rational shifted monic norm factors have code, exact fixtures and a recipe. Complete admission. |
-| X05 | Implemented signed-precision Laurent operations and paired affine correction with exact fixtures and a recipe. Complete admission. |
+| X05 | The proposed Laurent fragment owns signed-precision arithmetic, paired affine corrections, leading coefficients and conditional Cauchy budgets. It binds 230 exact fixtures, seven controls, one recipe and pinned Lean declarations with explicit analytic premises. Integrated admission is pending. |
 | X06 | Implemented verified metric projection, exact least squares and complete Gram innovation. Complete admission. |
 | X07 | Implemented exact primal, dual and three-channel residual certificate checks. Complete admission. |
 | X08 | Implemented verified minimum-norm recovery, amplification and complete blind kernels. Complete admission. |
-| X09 | Implemented grouped real Laplace Gram and determinant and checked complete bordered target innovation. Complete admission. |
+| X09 | The proposed grouped Laplace fragment owns 50 exact Gram cases, nine bordered-innovation cases, two controls and one recipe. The Lean diagonal norm anchors the diagonal formula, with paper and local arguments for the grouped and innovation contracts. Integrated admission is pending. |
 | X10 | Implemented ground, first-birth and shifted inertia brackets on the actual Schur and physical-metric primitives. Complete admission. |
 | X11 | Implemented finite rank-one spectral transport, verified whole eigenspaces and tie-safe determinant identities. Complete admission. |
 | X12 | Implemented exact regular shifts, characteristic-polynomial certificates and checked sparse formal frequencies. Complete admission. |
@@ -49,8 +49,8 @@ cannot deliver the same operation.
 | X14 | Implemented filtered exact half-aperture forms, structured signed minors and finite Poincaré checks. Complete native source and admission review. |
 | X15 | The real finite Stieltjes, resolvent and signed Pick implementation checks complete sampled entries and exact signed inertia. Complete admission. |
 | X16 | The bounded implementation `1bbd471c888a934ca9e8d1d82dfbe021ad24baad` supplies finite Möbius divisor defects and squarefree omission checks, with an independent fixture generator. Qualify its exact selected contract, API, cases, controls and recipe. |
-| X17 | Periodic fractional-part arithmetic with exact Abel-tail certificates has code, exact fixtures and a recipe. Complete admission. |
-| X18 | The finite rank-one, alias, diagonal and compensated corner decomposition has code, exact fixtures and a recipe. Complete admission. |
+| X17 | The proposed periodic fragment binds exact Abel-tail certificates, fractional parts, Bernoulli cells and scaled Fejér observables to 35 independent cases, three controls and one recipe. Its finite Lean anchors and local infinite-tail argument have distinct source roles. Integrated admission is pending. |
+| X18 | The proposed product-kernel fragment binds the signed alias ledger and the complete alias polynomial certificate to 14 dense exact cases, two controls and one recipe. The finite identity and error bound have local arguments with paper context. Integrated admission is pending. |
 | X19 | The proposed signed-atom fragment maps 72 exact cases to canonical Jordan tables, weighted variation and endpoint handling. Integrated admission is pending. |
 | X20 | Implemented guarded exact moments, selected-part Young, disk and same-horizon comparison, and bipolar survivor budgets. The S02 operator specialization has its own composition. |
 
@@ -58,7 +58,7 @@ cannot deliver the same operation.
 |---|---|
 | S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
 | S02 | The proposed signed-window fragment binds metric exchange, whole-operator bounds and matched windows to 33 exact cases. Seven native declarations have a pinned Lean replay. Independent specialization and admission remain open. |
-| S03 | Implemented exact rational cells, tents, integrals and periodic Bernoulli algebra. The whole weighted Gram uses a sufficient Bernstein certificate for its weight. Complete admission. |
+| S03 | The proposed piecewise-cell fragment binds exact refined integrals, one-sided jets, sufficient Bernstein and Lipschitz bounds, and finite tent and Gram formulas. It owns 48 exact integral cases, four controls and one recipe. X17 owns the periodic operations. Integrated admission is pending. |
 | S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
 | S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
 | S06 | The proposed spectral source fragment adds exact cases for one-level certification, the opposite floor, centered parity transport and the sharp Gram radius. Integrated admission is pending. |
@@ -72,8 +72,8 @@ cannot deliver the same operation.
 |---|---|
 | S10 | The validated profile implements checked range integration and factorial kernel mass, tail and finite window enclosures. Source-specific analytic bounds and S03/S07/X04 contract admission remain separate. |
 | S11 | The [integer-lattice companion](../profiles/integer-lattice/README.md) implements constructive Smith and row Hermite forms, integral solution and kernel witnesses, modular lifts and obstruction checks. Compact transform logs and independent profile admission remain open. |
-| S12 | The [multivariate companion](../profiles/multivariate/README.md) implements sparse exact polynomial arithmetic, substitution and independent grid checks, normalized pairings and checked prime-power residue-ring operations. Independent profile admission remains open. |
-| S13 | The opt-in finite-combinatorics companion implements the interlacing determinant, checked sphere counts, independent table verification and lexicographic enumeration. Separate profile admission is pending. |
+| S12 | The [multivariate companion](../profiles/multivariate/README.md) implements sparse exact polynomial arithmetic, substitution, normalized pairings and checked prime-power residue-ring operations. The proposed profile evidence supplies 24 exact substitution cases and 354 independently enumerated residue weights. Independent profile admission remains open. |
+| S13 | The opt-in finite-combinatorics companion implements the interlacing determinant, checked sphere counts, independent table verification and lexicographic enumeration. The proposed profile evidence supplies 1,476 exact determinant cases and 32 complete sphere tables with exhaustive rank checks. Separate profile admission is pending. |
 | G22 | The [exact-complex companion](../profiles/exact-complex/README.md) adds complex solves, Gram geometry, bilinear and Hermitian transformations, pole jets, Krylov and selected spectral certificates. The [validated-real companion](../profiles/validated-real/README.md) adds rational interval solves, directed elementary enclosures, complex rectangles and uniform positive-definiteness. Native analytic source-specific adapters and independent profile admission remain open. |
 | D1-ALLOC | The [arbitrary-precision companion](../profiles/arbitrary-precision/README.md) provides allocation-backed signed integer and rational operations with a caller-selected bit budget. It is an opt-in heavy profile. |
 
@@ -81,9 +81,17 @@ cannot deliver the same operation.
 
 The optional [proof runtime](../companions/proof-runtime/README.md) runs on
 Node.js 22 or later. It exports portable certificates for exact rational quadratic
-optimality, Gram negativity, positive definiteness and the P22c whole-complement
-spectral lower bound. The verifier replays the steps against a separately supplied
-target and can be run without the planner.
+optimality, Gram negativity, positive definiteness, the P22c whole-complement
+spectral lower bound, and linear programming optimality, infeasibility and
+unboundedness. Strict admission requires a separately supplied exact target.
+The portable verifier runs without the planner.
+
+The [Lean evidence registry](LEAN_CHECKS.md) links contract declarations to
+source audit receipts and records exact `--trust=0` replays for the signed Gram
+and shifted-factor examples. The first executable checker refinement proves
+the Lean signed Gram Boolean predicate sound for typed rational inputs. CI also
+replays the two portable fixtures with a Python `Fraction` checker. External
+admission follows the production epoch procedure.
 
 The [finite domain modules](../companions/proof-runtime/domains/README.md)
 supply exact algebraic roots, bounded polynomial factorization, triangular

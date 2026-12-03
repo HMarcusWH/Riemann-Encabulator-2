@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -129,12 +129,17 @@ test('verification rejects forward edges and unrelated steps', () => {
 
 test('CLI replays a portable proof in a process with no planner files', t => {
   const dir = mkdtempSync(join(tmpdir(), 'encabulator-verifier-'));
-  const files = ['exact.mjs', 'verify.mjs', 'cli.mjs', 'spectral-core.mjs', 'ldl-verifier.mjs', 'proof.json', 'expected.json'];
+  const runtime = [
+    'exact.mjs', 'verify.mjs', 'cli.mjs', 'spectral-core.mjs', 'ldl-verifier.mjs', 'linear-program-rules.mjs',
+    'domains/algebra.mjs', 'domains/certificates.mjs',
+  ];
+  mkdirSync(join(dir, 'domains'));
   t.after(() => {
-    for (const name of files) unlinkSync(join(dir, name));
+    for (const name of [...runtime, 'proof.json', 'expected.json']) unlinkSync(join(dir, name));
+    rmdirSync(join(dir, 'domains'));
     rmdirSync(dir);
   });
-  for (const name of files.slice(0, 5)) copyFileSync(new URL(`../${name}`, import.meta.url), join(dir, name));
+  for (const name of runtime) copyFileSync(new URL(`../${name}`, import.meta.url), join(dir, name));
   const proof = planGram(signed);
   writeFileSync(join(dir, 'proof.json'), encodeProof(proof));
   writeFileSync(join(dir, 'expected.json'), JSON.stringify(proof.statement));

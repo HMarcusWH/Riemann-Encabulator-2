@@ -1,0 +1,1884 @@
+{
+  "schema_version": 1,
+  "receipts": [
+    {
+      "id": "p16b2",
+      "receipt_path": "verification/source_audits/p16b2/theorem-receipt.txt",
+      "receipt_sha256": "c9966dea7413b5d5b61617221e9a9526c7ffe418f94b1195d8e88378a3a932cb",
+      "audit_path": "verification/source_audits/p16b2/Audit.lean",
+      "audit_sha256": "b20a271c33e5c41b4ea61f775e5f18e2545c7584d822e55b69bded0d42832e22",
+      "documentation_path": "verification/source_audits/p16b2/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/FiniteCertificateSoundness.lean",
+            "blob_sha1": "85ff4116044517fa16079b2eb07c25f130f3fbc5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.shifted_factor_requires_positive_shift",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/FiniteCertificateSoundness.lean",
+            "blob_sha1": "85ff4116044517fa16079b2eb07c25f130f3fbc5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p17a",
+      "receipt_path": "verification/source_audits/p17a/theorem-receipt.txt",
+      "receipt_sha256": "69f16f0a20249e53723cd03c6bfbe707f4d3199e03a292c277a62d4357ce782c",
+      "audit_path": "verification/source_audits/p17a/P17aAudit.lean",
+      "audit_sha256": "36f7bd259b4915a22c5f4c5db7bdab958c8a915b3563c372dd992bcaa68cc81a",
+      "documentation_path": "verification/source_audits/p17a/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.ExceptionalZero.gramDet",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.orthoWitness",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.pairBlock",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.dotProduct_orthoWitness_left",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.dotProduct_orthoWitness_right",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.dotProduct_pairBlock_orthoWitness_neg",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/ProbeGramNegativity.lean",
+            "blob_sha1": "ecc4b574a657c3e90331440a18cbfdefe32faa70"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p17b",
+      "receipt_path": "verification/source_audits/p17b/theorem-receipt.txt",
+      "receipt_sha256": "bb5ee6da7073edeb48be31d591351a5d36e4b3be64773dc56f4096cc4523531f",
+      "audit_path": "verification/source_audits/p17b/P17bAudit.lean",
+      "audit_sha256": "3268d23f6af1ad7917fce5beb317d87e0dbe5d510104f4787d5c7f416f70e22e",
+      "documentation_path": "verification/source_audits/p17b/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.CCM.codimOneRealPairing_basisDiff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CodimOneMatrixCompletion.lean",
+            "blob_sha1": "a43c36055ce25fd521c512f7d018fa1b47e5351e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.codimOne_entry_identity_of_basisDiff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CodimOneMatrixCompletion.lean",
+            "blob_sha1": "a43c36055ce25fd521c512f7d018fa1b47e5351e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.codimOneCompletionVector",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CodimOneMatrixCompletion.lean",
+            "blob_sha1": "a43c36055ce25fd521c512f7d018fa1b47e5351e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.codimOneMatrixCompletion_of_basisDiff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CodimOneMatrixCompletion.lean",
+            "blob_sha1": "a43c36055ce25fd521c512f7d018fa1b47e5351e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.rank_codimOneMatrixCompletion_of_basisDiff_le_two",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CodimOneMatrixCompletion.lean",
+            "blob_sha1": "a43c36055ce25fd521c512f7d018fa1b47e5351e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p18a",
+      "receipt_path": "verification/p18a/theorem-receipt.txt",
+      "receipt_sha256": "bf4984ce9eda085610067559bdea5f114315d48e07459ad91d290379a5fd6fd1",
+      "audit_path": "verification/p18a/P18aAudit.lean",
+      "audit_sha256": "1f1c1730da92e86928a0b148d5af9eb0ea23a4dc29c6075ee511ee870a65ca8b",
+      "documentation_path": "verification/p18a/source.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.posSq_sub_le",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteSelectorEnergy.lean",
+            "blob_sha1": "438b9f71480b92645c66ad49f113d33b738366ae"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.signed_weight_energy_comparison",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteSelectorEnergy.lean",
+            "blob_sha1": "438b9f71480b92645c66ad49f113d33b738366ae"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.weighted_energy_comparison",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteSelectorEnergy.lean",
+            "blob_sha1": "438b9f71480b92645c66ad49f113d33b738366ae"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteSelectorEnergy.weighted_sq_distance_le",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteSelectorEnergy.lean",
+            "blob_sha1": "438b9f71480b92645c66ad49f113d33b738366ae"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.quadrant_remainder",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/ParityDeficitProduct.lean",
+            "blob_sha1": "08c20e108596c26a77870d6099ef26dcca6dfc65"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.weighted_absolute_remainder",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/ParityDeficitProduct.lean",
+            "blob_sha1": "08c20e108596c26a77870d6099ef26dcca6dfc65"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.ParityDeficitProduct.forced_coefficient",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/ParityDeficitProduct.lean",
+            "blob_sha1": "08c20e108596c26a77870d6099ef26dcca6dfc65"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "P18aAudit.opposed_product_eq",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p18a/P18aAudit.lean",
+            "blob_sha1": "80d2b237624b32062743f49e7b5d715119f12f94"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p18b",
+      "receipt_path": "verification/p18b/theorem-receipt.txt",
+      "receipt_sha256": "19775656bd82a0fe34e94a114fee25927c8e000cd74cc56b1897d35330a7923a",
+      "audit_path": "verification/p18b/P18bAudit.lean",
+      "audit_sha256": "6300cc7ceb7535aecd0aed5c15580b0081ab8dfa51a9e299e7afe9479a1ad59f",
+      "documentation_path": "verification/p18b/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.RoughNodeCharges.charge_sub_survivors",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/RoughNodeCharges.lean",
+            "blob_sha1": "26e27912a46aebfa95a23fb468cfa2c8c6b10ebe"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.count_conservation",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeCells.lean",
+            "blob_sha1": "eb36685e6882ffce7e30ccbf0c545f2bafce6cf5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.survivorCharge_eq_counts",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeCells.lean",
+            "blob_sha1": "eb36685e6882ffce7e30ccbf0c545f2bafce6cf5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.deviation_difference",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeCells.lean",
+            "blob_sha1": "eb36685e6882ffce7e30ccbf0c545f2bafce6cf5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.deviation_sum",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeCells.lean",
+            "blob_sha1": "eb36685e6882ffce7e30ccbf0c545f2bafce6cf5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.weighted_deficit_transfer",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeCells.lean",
+            "blob_sha1": "eb36685e6882ffce7e30ccbf0c545f2bafce6cf5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeCells.native_energy_bracket",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeCells.lean",
+            "blob_sha1": "eb36685e6882ffce7e30ccbf0c545f2bafce6cf5"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.NativeFullTransfer.native_raw_energy_upper",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/NativeFullTransfer.lean",
+            "blob_sha1": "bfb7868535759aa48467b0346c42599a4a67d76e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.TwoShellCalibration.two_shell",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/TwoShellCalibration.lean",
+            "blob_sha1": "16bf6c6e265c16069e02a1ba7df6d93537daff96"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.TwoShellCalibration.weighted_finite",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/TwoShellCalibration.lean",
+            "blob_sha1": "16bf6c6e265c16069e02a1ba7df6d93537daff96"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "P18bAudit.centered_conservation",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p18b/P18bAudit.lean",
+            "blob_sha1": "f0affeb7e526512170a6e3c85fb6b79865279b7e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "P18bAudit.finite_transfer",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p18b/P18bAudit.lean",
+            "blob_sha1": "f0affeb7e526512170a6e3c85fb6b79865279b7e"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p19-confluent",
+      "receipt_path": "verification/source_audits/p19/confluent-theorem-receipt.txt",
+      "receipt_sha256": "65eaeedec0d3b3990f0015a6bb8a094b9f81937f8e9b1d0d8027728fa19e93f9",
+      "audit_path": "verification/source_audits/p19/ConfluentAudit.lean",
+      "audit_sha256": "e4fa37bdc441d99b18b0ef009cbd5418d9a9a584418d74cff2673b63ea7c4fe3",
+      "documentation_path": "verification/source_audits/p19/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICAFollowup.OPICAConfluentAudit.normalizedHermite_determinant",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICAFollowup/ConfluentProfiles.lean",
+            "blob_sha1": "1b0aa22e06edc611710782341731fec145fdc3f2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICAFollowup.OPICAConfluentAudit.coordinateHermite_determinant",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICAFollowup/ConfluentProfiles.lean",
+            "blob_sha1": "1b0aa22e06edc611710782341731fec145fdc3f2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICAFollowup.profile_jet_confluent_determinant",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICAFollowup/ConfluentProfiles.lean",
+            "blob_sha1": "1b0aa22e06edc611710782341731fec145fdc3f2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICAFollowup.OPICAConfluentAudit.hasseFunctional_eq_taylor_coeff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICAFollowup/ConfluentProfiles.lean",
+            "blob_sha1": "1b0aa22e06edc611710782341731fec145fdc3f2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICAFollowup.OPICAGroupedConfluent.grouped_gap_product",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICAFollowup/ConfluentProfiles.lean",
+            "blob_sha1": "1b0aa22e06edc611710782341731fec145fdc3f2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p19-projection",
+      "receipt_path": "verification/source_audits/p19/projection-theorem-receipt.txt",
+      "receipt_sha256": "fa054358f3af0296d57a1372ae8b9e094c818ee7db3c00ee450c0f62a25342fb",
+      "audit_path": "verification/source_audits/p19/ProjectionAudit.lean",
+      "audit_sha256": "b4e9642a2232223dfc2b4beee5ee2eb68efca40299036a703c85b93f69e809e2",
+      "documentation_path": "verification/source_audits/p19/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.CCM.boundaryFlatCorrection",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.centeredMoment_zero_boundaryFlatCorrection",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.centeredMoment_one_boundaryFlatCorrection",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.centeredMoment_two_boundaryFlatCorrection",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.boundaryFlatProject_boundaryFlat",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.boundaryFlatProject_idempotent",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p21c",
+      "receipt_path": "verification/source_audits/p21c/theorem-receipt.txt",
+      "receipt_sha256": "9f004cb95c1144007f20367241bdb1fcb480cbe64bcd71ad5e931d1ae4f1b704",
+      "audit_path": "verification/source_audits/p21c/P21cAudit.lean",
+      "audit_sha256": "44c1e125efca0930b5e53c3f7849a3564e9e0f6c72d7f366146689e96bf91997",
+      "documentation_path": "verification/source_audits/p21c/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound3.oneShell_regular_completedSquare",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound3/KernelSafeSchur.lean",
+            "blob_sha1": "47a922e36cca517f9854b5539fb793b75d3ecc7d"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound3.oneShell_negative_classification",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound3/KernelSafeSchur.lean",
+            "blob_sha1": "47a922e36cca517f9854b5539fb793b75d3ecc7d"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound3.regularSchurWitness_energy",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound3/SchurNegativeWitness.lean",
+            "blob_sha1": "7847c11479a999156fb6168574829b68b664a6bb"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound3.resonantSchurWitness_energy",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound3/SchurNegativeWitness.lean",
+            "blob_sha1": "7847c11479a999156fb6168574829b68b664a6bb"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p22a-local",
+      "receipt_path": "verification/p22a/local-theorem-receipt.txt",
+      "receipt_sha256": "b85d7186bd101e93ec3de78304e2f9d0cc4d64d918bc9420b195e7449c9c8662",
+      "audit_path": "verification/p22a/FiniteMomentAudit.lean",
+      "audit_sha256": "b2f1bc5dd48a71f411068ae036edeeaea510da59d2eb3686d3d9af8639904562",
+      "documentation_path": "verification/p22a/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "FiniteMomentAudit.chart_moment",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p22a/FiniteMomentAudit.lean",
+            "blob_sha1": "835bab1d4895882b4e616b48aef005414067b329"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "FiniteMomentAudit.shift_unshift",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p22a/FiniteMomentAudit.lean",
+            "blob_sha1": "835bab1d4895882b4e616b48aef005414067b329"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "FiniteMomentAudit.reproduce",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p22a/FiniteMomentAudit.lean",
+            "blob_sha1": "835bab1d4895882b4e616b48aef005414067b329"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "FiniteMomentAudit.chart_weight_bounds",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p22a/FiniteMomentAudit.lean",
+            "blob_sha1": "835bab1d4895882b4e616b48aef005414067b329"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p22a-native",
+      "receipt_path": "verification/p22a/native-theorem-receipt.txt",
+      "receipt_sha256": "824f375d4053a63afe18a278791064c225cad7a43ca11cd5b39cf14b70237fb8",
+      "audit_path": "verification/p22a/NativeMomentAudit.lean",
+      "audit_sha256": "f81c80bd5b12f3bbb17a878e7cdf2c6562d4fecae4d5a66c96746e29270d0900",
+      "documentation_path": "verification/p22a/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.spec_chart_eq_fixedSeedDiagonalEntry",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/MomentSliceCoordinates.lean",
+            "blob_sha1": "f99044a3e42168395d13272c4a6c720044dddaa7"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.mem_fixedEvenMomentSeed_iff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/MomentSliceCoordinates.lean",
+            "blob_sha1": "f99044a3e42168395d13272c4a6c720044dddaa7"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.mem_fixedOddMomentSeed_iff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/MomentSliceCoordinates.lean",
+            "blob_sha1": "f99044a3e42168395d13272c4a6c720044dddaa7"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.fixedSeedGram_re_eq",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/MomentSliceCoordinates.lean",
+            "blob_sha1": "f99044a3e42168395d13272c4a6c720044dddaa7"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.fixedSeedGram_re_ge",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/MomentSliceCoordinates.lean",
+            "blob_sha1": "f99044a3e42168395d13272c4a6c720044dddaa7"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.fixedSeedGram_re_le",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/MomentSliceCoordinates.lean",
+            "blob_sha1": "f99044a3e42168395d13272c4a6c720044dddaa7"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.centeredMoment_shift",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound5/ParityMomentBridge.lean",
+            "blob_sha1": "acecc7d2cd78bf2178c67b03019de40fcb2eab79"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.oddToEvenMomentShift_injective",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound5/ParityMomentBridge.lean",
+            "blob_sha1": "acecc7d2cd78bf2178c67b03019de40fcb2eab79"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.oddToEvenMomentShift_range_eq_center_ker",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound5/ParityMomentBridge.lean",
+            "blob_sha1": "acecc7d2cd78bf2178c67b03019de40fcb2eab79"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.evenMomentCenterEval_surjective",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound5/ParityMomentBridge.lean",
+            "blob_sha1": "acecc7d2cd78bf2178c67b03019de40fcb2eab79"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.fixedMomentParityShortExact",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound5/ParityMomentBridge.lean",
+            "blob_sha1": "acecc7d2cd78bf2178c67b03019de40fcb2eab79"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.centeredMomentShift_fixedSeedDiagonal",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound5/ParityMomentBridge.lean",
+            "blob_sha1": "acecc7d2cd78bf2178c67b03019de40fcb2eab79"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p23a",
+      "receipt_path": "verification/source_audits/p23a/theorem-receipt.txt",
+      "receipt_sha256": "d15cac75a084d326e2e1df2ac1e41f73f965bcae67bb4f149ff2aa851c7d6f9b",
+      "audit_path": "verification/source_audits/p23a/P23aAudit.lean",
+      "audit_sha256": "c105cf68723ecf5e10a41a9b7c75f237827f36fbe0a01695870d11c36c035c1f",
+      "documentation_path": "verification/source_audits/p23a/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.no_cover_iff_highPath",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Charges.branch_of_total",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p23b",
+      "receipt_path": "verification/p23b/theorem-receipt.txt",
+      "receipt_sha256": "42984b404f54ee89e628e377a42c2cad75a6f0ec4a9170a3129709aaef73faf7",
+      "audit_path": "verification/p23b/P23bAudit.lean",
+      "audit_sha256": "bb31681fc502ed275b79810005611200c3c2384699b21a9ceed2119cb17e9c50",
+      "documentation_path": "verification/p23b/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound4.signed_response_hasDerivAt",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.resolvent_kernel_unit_interval",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.signed_kernel_upper",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.signed_resolvent_upper",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.signed_response_lt_one_of_budget",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.signed_prefix_abel",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.signed_prefix_nonnegative",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SignedSpectral.lean",
+            "blob_sha1": "49dc7871c16c1b00b387e68ad1ee48183efa1015"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "P23bAudit.positive_mass",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p23b/P23bAudit.lean",
+            "blob_sha1": "eb304012d4a01ca60c61ac515ee61b6342b43f5c"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "P23bAudit.same_pole_group",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/p23b/P23bAudit.lean",
+            "blob_sha1": "eb304012d4a01ca60c61ac515ee61b6342b43f5c"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "receipt_path": "verification/s02/theorem-receipt.txt",
+      "receipt_sha256": "f12237f0eaa12bf98fc369ebe2c61ba235fe45bb5c41a02e9e3975024052a0a3",
+      "audit_path": "verification/s02/S02Audit.lean",
+      "audit_sha256": "a02966205aec3190a202a20a7b69c6c147e4f44e7fe2c213d88a3276a9f1ed59",
+      "documentation_path": "verification/s02/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound4.native_source_energy_eq_exchange_difference",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SourceExchangeConcentration.lean",
+            "blob_sha1": "aefba2c8263538763d9c116847d9ace61cc51362"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.native_source_mixed_concentration_bound",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SourceExchangeConcentration.lean",
+            "blob_sha1": "aefba2c8263538763d9c116847d9ace61cc51362"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.native_source_square_concentration_full",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SourceExchangeConcentration.lean",
+            "blob_sha1": "aefba2c8263538763d9c116847d9ace61cc51362"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.native_source_square_concentration_half",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/SourceExchangeConcentration.lean",
+            "blob_sha1": "aefba2c8263538763d9c116847d9ace61cc51362"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.native_prime_concentration_budget",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/NativeConcentrationBudget.lean",
+            "blob_sha1": "f9229021e1b541c6f2f4ce08bb8803b90fd33909"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.native_prime_power_regime_partition",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/NativeConcentrationBudget.lean",
+            "blob_sha1": "f9229021e1b541c6f2f4ce08bb8803b90fd33909"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.native_prime_concentration_budget_regime_fallback",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/OPICARound4/NativeConcentrationBudget.lean",
+            "blob_sha1": "f9229021e1b541c6f2f4ce08bb8803b90fd33909"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "receipt_path": "verification/source_audits/s06/theorem-receipt.txt",
+      "receipt_sha256": "8ecb1e838279684b67f950e47c54375ae7aafe6be08923028230138417a7a8a5",
+      "audit_path": "verification/source_audits/s06/S06Audit.lean",
+      "audit_sha256": "67f482ae27cbe7962cdc72f86b7960effb242547e3dc6c12d5078f3a32757819",
+      "documentation_path": "verification/source_audits/s06/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "S06.level_coefficient",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/s06/S06Audit.lean",
+            "blob_sha1": "828df144f808a59e739c779a9da350055cc7c5ab"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "S06.level_coefficient_nonnegative",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/s06/S06Audit.lean",
+            "blob_sha1": "828df144f808a59e739c779a9da350055cc7c5ab"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "S06.parity_gap",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/s06/S06Audit.lean",
+            "blob_sha1": "828df144f808a59e739c779a9da350055cc7c5ab"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "S06.centered_gap",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/s06/S06Audit.lean",
+            "blob_sha1": "828df144f808a59e739c779a9da350055cc7c5ab"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "S06.sharp_radius_le_outer",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/s06/S06Audit.lean",
+            "blob_sha1": "828df144f808a59e739c779a9da350055cc7c5ab"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x01",
+      "receipt_path": "verification/source_audits/x01/theorem-receipt.txt",
+      "receipt_sha256": "502b415b46ce7142c32d2368ce53ac87da69d14c24c02a00bce43a4e715d4b5a",
+      "audit_path": "verification/source_audits/x01/X01Audit.lean",
+      "audit_sha256": "53b00ce401c98db23c20871eb6a71535a77aad7aa9c4efb8a1a692a01ccbea2b",
+      "documentation_path": "verification/source_audits/x01/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.ExceptionalZero.twoTranslateWeilMatrix_det_sub_smul_one_factor",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/TwoTranslateSpectrum.lean",
+            "blob_sha1": "9d5dee0917661ee1b9a88683e692656819f89c1f"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.ExceptionalZero.twoTranslateWeilMatrix_eigenvalue_iff",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/ExceptionalZero/TwoTranslateSpectrum.lean",
+            "blob_sha1": "9d5dee0917661ee1b9a88683e692656819f89c1f"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "X01.real_psd_signs",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/x01/X01Audit.lean",
+            "blob_sha1": "5aa595d0aedd8a46857361d62e49b9244f69bedc"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "X01.zero_diagonal_witness_energy",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/x01/X01Audit.lean",
+            "blob_sha1": "5aa595d0aedd8a46857361d62e49b9244f69bedc"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "X01.schur_witness_energy",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/Riemann-Encabulator-2",
+            "commit": "5a013cfba71f2b5802da61bd1a5a0c2fe653310c",
+            "path": "verification/source_audits/x01/X01Audit.lean",
+            "blob_sha1": "5aa595d0aedd8a46857361d62e49b9244f69bedc"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x02-partial",
+      "receipt_path": "verification/source_audits/x02-partial-native-receipt.txt",
+      "receipt_sha256": "f115bd9e737d7ea8142986f472d8f901c6fcb04f7361625646f7de5fb87e88ed",
+      "audit_path": "verification/source_audits/X02PartialNativeAudit.lean",
+      "audit_sha256": "63cdd82b16c4401c10be23480bb72f4ad720f08cc10479d4f8c391520acbfc14",
+      "documentation_path": "verification/source_audits/V18_ADMISSION.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.CCM.boundaryFlatProject_boundaryFlat",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.boundaryFlatProject_idempotent",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/BoundaryFlatProjection.lean",
+            "blob_sha1": "ccad52b06c052e02e49ab220c6ea2b387c726876"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.oddCubicCompressionVector_rightOuter_ne_zero",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CubicShellIncidence.lean",
+            "blob_sha1": "6df04977890635c5671eeb475ea172d46a70b7b2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.euclideanIndexLinearMap_centeredZeroExtend",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CubicShellIncidence.lean",
+            "blob_sha1": "6df04977890635c5671eeb475ea172d46a70b7b2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.intrinsicCubicShellPart_ne_zero",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CubicShellIncidence.lean",
+            "blob_sha1": "6df04977890635c5671eeb475ea172d46a70b7b2"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x14",
+      "receipt_path": "verification/x14/theorem-receipt.txt",
+      "receipt_sha256": "01559f5cee1b75b508ef054c7ee385063e9e800c637b81dd4197046398a30a96",
+      "audit_path": "verification/x14/X14Audit.lean",
+      "audit_sha256": "086bcf5399f1a4ac3d74b8ff9c900f18cd2c326a476303c25a4b8ee02962cfcf",
+      "documentation_path": "verification/x14/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.CCM.evenFilteredCarrier_sourceHalf_split",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/SourceMomentFilteredInertia.lean",
+            "blob_sha1": "ca5e5382585722fa6106569e2c2bd0370420d584"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.oddFilteredCarrier_sourceHalf_split",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/SourceMomentFilteredInertia.lean",
+            "blob_sha1": "ca5e5382585722fa6106569e2c2bd0370420d584"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.jacobi_alternating_split",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CanonicalAndreiefInertia.lean",
+            "blob_sha1": "6f8ce9984f1745f97bfca613cf24ef31a63f4178"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.sum_normSq_le_four_mul",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CanonicalCenteredIndexPoincare.lean",
+            "blob_sha1": "978bdb9640417df8d076693343a815da3ed42710"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.sum_normSq_lt_four_mul",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CanonicalCenteredIndexPoincare.lean",
+            "blob_sha1": "978bdb9640417df8d076693343a815da3ed42710"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "Zeta23.CCM.norm_sq_le_four_mul_norm_index_sq",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+            "path": "Zeta23/CCM/CanonicalCenteredIndexPoincare.lean",
+            "blob_sha1": "978bdb9640417df8d076693343a815da3ed42710"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    }
+  ]
+}

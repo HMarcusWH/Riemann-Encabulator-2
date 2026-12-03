@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED",
+  "package": "riemann-encabulator-finite-combinatorics",
+  "profile": "S13",
+  "code_snapshot": {
+    "commit": "c167adccd1876e70e011a659fe21f5122361f942",
+    "sources": [
+      {
+        "path": "profiles/finite-combinatorics/src/lib.rs",
+        "sha256": "cd0db1af75434ac118889d3c016992c3d4664ba2e87798806b92953d0b18fbf0",
+        "blob_sha1": "338bc1bfa169f47d6e2797d559b63a722d8aff0f"
+      },
+      {
+        "path": "profiles/finite-combinatorics/src/sphere.rs",
+        "sha256": "5914c457625888fb0ebb6cb04b10992e645a5278edea6a1290d972c5dd60042b",
+        "blob_sha1": "67fd09fe1ba0776f927e783014d39fb51ca876a2"
+      }
+    ]
+  },
+  "reference": "verification/s13_reference.py",
+  "fixture_replay_test": "profiles/finite-combinatorics/tests/s13_reference.rs",
+  "fixtures": [
+    {
+      "path": "profiles/finite-combinatorics/tests/fixtures/threshold.tsv",
+      "case_count": 1476,
+      "sha256": "34a42092163ae7d47607d52180e53986f71cd43c12db8d0591aa5c5b4196b739"
+    },
+    {
+      "path": "profiles/finite-combinatorics/tests/fixtures/sphere.tsv",
+      "case_count": 32,
+      "sha256": "8f1454846834147d3bef42d5ccc1fc1122fea84e9d626ed087a30a647db26deb"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "S13-THRESHOLD-DETERMINANT",
+      "symbols": [
+        "threshold_determinant"
+      ],
+      "claim": "For equal-length nonincreasing exact rational vectors, compute det([1_(y_j < x_i)]), with det(empty)=1.",
+      "reference_method": "The exact Leibniz formula independently sums nonzero signed permutation products.",
+      "controls": [
+        "dimension mismatch",
+        "left and right unsorted",
+        "equal-coordinate strictness"
+      ]
+    },
+    {
+      "id": "S13-SPHERE-PLAN",
+      "symbols": [
+        "SpherePlan::new",
+        "SpherePlan::cost",
+        "SpherePlan::pigeonhole_lower_bound"
+      ],
+      "claim": "Preflight a positive-dimensional finite integer box and modulus covering all encodings. Return the checked table width, transition bound, count width, and ceiling pigeonhole lower bound.",
+      "reference_method": "Compute closed-form mathematical bounds with unbounded Python integers.",
+      "controls": [
+        "zero dimension",
+        "small modulus",
+        "overflow",
+        "each independent budget deficit"
+      ]
+    },
+    {
+      "id": "S13-SPHERE-COUNT",
+      "symbols": [
+        "SpherePlan::construct",
+        "SpherePlan::verify_counts",
+        "Sphere::counts",
+        "Sphere::bucket_count",
+        "Sphere::squared_norm",
+        "Sphere::cardinality"
+      ],
+      "claim": "Construct or verify every prefix-dimension count indexed by squared norm. Select a largest bucket, taking the smallest norm on ties.",
+      "reference_method": "Enumerate every complete prefix box independently in Cartesian-product order.",
+      "controls": [
+        "short table leaves caller storage unchanged",
+        "every modified table cell is rejected"
+      ]
+    },
+    {
+      "id": "S13-SPHERE-RANK",
+      "symbols": [
+        "Sphere::member_into"
+      ],
+      "claim": "Return the exact member at each zero-based lexicographic rank in the selected sphere and its base-radix encoding below the declared modulus.",
+      "reference_method": "Enumerate the complete selected member list and independently evaluate each encoding as a positional polynomial.",
+      "controls": [
+        "short output untouched",
+        "rank at cardinality rejected",
+        "singleton alphabet"
+      ]
+    }
+  ],
+  "control_tests": "profiles/finite-combinatorics/tests/finite_combinatorics.rs",
+  "mathematical_basis": {
+    "kind": "LOCAL_FINITE_ARGUMENT",
+    "source": "profiles/finite-combinatorics/README.md"
+  },
+  "admission": {
+    "release_authorized": false
+  }
+}

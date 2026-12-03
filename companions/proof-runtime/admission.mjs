@@ -1,0 +1,182 @@
+import { createHash } from 'node:crypto';
+import { types } from 'node:util';
+import {
+  MAX_RATIONAL_DIGITS, ProofError, divide, problem, readRational, readSymmetricMatrix,
+  readVector, record, requireThat, writeRational,
+} from './exact.mjs';
+import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof } from './verify.mjs';
+import { readProofLinearProgram } from './linear-program-rules.mjs';
+
+// Each exact proof-v1 intermediate component is strictly smaller than 2^16384.
+// The decimal cap bounds parsing work, while divide enforces the actual bit cap.
+const RESULT_DECIMAL_DIGITS = 4_933;
+const RESULT_TEXT = /^(0|-?[1-9][0-9]*)(?:\/([1-9][0-9]*))?$/;
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const byteLengthOf = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength').get;
+
+function readResultScalar(value, label) {
+  requireThat(typeof value === 'string', `${label} must be a rational string`);
+  requireThat(value.length <= 2 * RESULT_DECIMAL_DIGITS + 2,
+    `${label} exceeds the proof result budget`, 'RESOURCE_LIMIT');
+  const match = RESULT_TEXT.exec(value);
+  requireThat(match !== null, `${label} is not a canonical rational`);
+  const [, numerator, denominator = '1'] = match;
+  requireThat(numerator.replace('-', '').length <= RESULT_DECIMAL_DIGITS
+    && denominator.length <= RESULT_DECIMAL_DIGITS,
+  `${label} exceeds the proof result budget`, 'RESOURCE_LIMIT');
+  const result = divide([BigInt(numerator), 1n], [BigInt(denominator), 1n]);
+  requireThat(writeRational(result) === value, `${label} must be reduced with a positive denominator`);
+}
+
+function validateGoal(goal) {
+  requireThat(goal !== null && typeof goal === 'object' && !Array.isArray(goal)
+    && Object.hasOwn(goal, 'type') && typeof goal.type === 'string',
+  'expected goal must be an object with a proposition type');
+  switch (goal.type) {
+    case 'uniqueGlobalMinimum': {
+      const { problem: input, point, value } = record(goal, ['type', 'problem', 'point', 'value'], 'minimum goal');
+      const { variables } = problem(input);
+      readVector(point, variables, 'goal minimizer');
+      readResultScalar(value, 'goal minimum value');
+      break;
+    }
+    case 'notPositiveSemidefinite': {
+      const { matrix, witness, quadraticValue } = record(goal,
+        ['type', 'matrix', 'witness', 'quadraticValue'], 'negative form goal');
+      const M = readSymmetricMatrix(matrix, 'goal matrix');
+      readVector(witness, M.length, 'goal witness');
+      readResultScalar(quadraticValue, 'goal quadratic value');
+      break;
+    }
+    case 'positiveDefinite': {
+      const { matrix } = record(goal, ['type', 'matrix'], 'positive definite goal');
+      readSymmetricMatrix(matrix, 'goal matrix');
+      break;
+    }
+    case 'matrixLowerBound': {
+      const { matrix, lowerBound } = record(goal, ['type', 'matrix', 'lowerBound'], 'matrix lower bound goal');
+      readSymmetricMatrix(matrix, 'goal matrix');
+      readRational(lowerBound, 'goal lower bound');
+      break;
+    }
+    case 'linearProgramOptimal': {
+      const { problem: input, point, value } = record(goal, ['type', 'problem', 'point', 'value'], 'LP minimum goal');
+      const { variables } = readProofLinearProgram(input);
+      readVector(point, variables, 'goal minimizer');
+      readResultScalar(value, 'goal minimum value');
+      break;
+    }
+    case 'linearProgramInfeasible':
+    case 'linearProgramUnbounded': {
+      const { problem: input } = record(goal, ['type', 'problem'], 'LP disposition goal');
+      readProofLinearProgram(input);
+      break;
+    }
+    default:
+      throw new ProofError('UNSUPPORTED_GOAL', 'unsupported proof-v1 proposition type');
+  }
+}
+
+function parseWire(bytes, label) {
+  requireThat(types.isUint8Array(bytes), `${label} must be supplied as UTF-8 bytes`, 'INVALID_INPUT');
+  const length = byteLengthOf.call(bytes);
+  requireThat(length <= MAX_WIRE_BYTES, `${label} exceeds the wire size budget`, 'RESOURCE_LIMIT');
+  // Use the preflight length even for a view on a growable backing buffer.
+  const snapshot = Buffer.alloc(length);
+  try {
+    snapshot.set(bytes);
+  } catch {
+    throw new ProofError('INVALID_INPUT', `${label} could not be copied at its checked size`);
+  }
+  let text;
+  try {
+    text = decoder.decode(snapshot);
+  } catch {
+    throw new ProofError('INVALID_UTF8', `${label} is not valid UTF-8`);
+  }
+  return { snapshot, text, value: decodeProof(text) };
+}
+
+function parseGoal(bytes) {
+  const goal = parseWire(bytes, 'expected goal');
+  validateGoal(goal.value);
+  return goal;
+}
+
+function freezeData(value) {
+  if (value !== null && typeof value === 'object') {
+    Object.values(value).forEach(freezeData);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/** Encode a separately authored exact proposition using the proof-v1 JSON codec. */
+export function encodeCanonicalGoal(statement) {
+  const encoded = encodeProof(statement);
+  validateGoal(JSON.parse(encoded));
+  return encoded;
+}
+
+/** Parse and validate an independently supplied canonical goal byte sequence. */
+export function parseCanonicalGoal(goalBytes) {
+  return freezeData(parseGoal(goalBytes).value);
+}
+
+const digest = value => createHash('sha256').update(value).digest('hex');
+const failure = (status, code, phase, message) => ({ status, code, phase, message });
+
+function assessFailure(error, phase) {
+  if (!(error instanceof ProofError)) {
+    return failure('internal_fault', 'INTERNAL_FAULT', phase, 'unexpected admission failure');
+  }
+  let status = 'invalid_input';
+  if (error.code === 'RESOURCE_LIMIT') status = 'resource_limit';
+  else if (error.code === 'UNSUPPORTED_GOAL' || error.code === 'UNSUPPORTED_PROOF_FORMAT') status = 'unsupported';
+  else if (phase === 'replay') status = 'rejected';
+  return failure(status, error.code, phase, error.message);
+}
+
+/** Admit a proof-v1 proposition only against explicitly supplied goal bytes. */
+export function admitProof(proofBytes, goalBytes) {
+  let phase = 'goal';
+  try {
+    const goal = parseGoal(goalBytes);
+    phase = 'proof';
+    const proof = parseWire(proofBytes, 'proof');
+    const format = proof.value?.format;
+    if (typeof format === 'string' && format !== FORMAT) {
+      throw new ProofError('UNSUPPORTED_PROOF_FORMAT', 'unsupported proof wire format');
+    }
+    phase = 'replay';
+    const statement = verifyProof(proof.value);
+    if (encodeProof(statement) !== goal.text) {
+      return failure('rejected', 'TARGET_MISMATCH', phase, 'verified conclusion differs from the independently supplied goal');
+    }
+    return Object.freeze({
+      status: 'established',
+      format: FORMAT,
+      statement: freezeData(statement),
+      proofSha256: digest(proof.snapshot),
+      goalSha256: digest(goal.snapshot),
+    });
+  } catch (error) {
+    return assessFailure(error, phase);
+  }
+}
+
+/** Check a canonical result scalar for reuse as a proof-v1 input literal. */
+export function checkScalarImport(value) {
+  const phase = 'scalar_import';
+  try {
+    readResultScalar(value, 'result scalar');
+    const components = value.split('/');
+    if (components.some(component => component.replace('-', '').length > MAX_RATIONAL_DIGITS)) {
+      return failure('resource_limit', 'SCALAR_IMPORT_LIMIT', phase,
+        `result scalar exceeds the proof-v1 input budget of ${MAX_RATIONAL_DIGITS} digits per component`);
+    }
+    return { status: 'importable', value };
+  } catch (error) {
+    return assessFailure(error, phase);
+  }
+}

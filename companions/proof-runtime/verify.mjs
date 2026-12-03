@@ -5,6 +5,7 @@ import {
   writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
 import { verifyLdl } from './ldl-verifier.mjs';
+import { linearProgramRules } from './linear-program-rules.mjs';
 import { spectralCoreRules } from './spectral-core.mjs';
 
 export { ProofError };
@@ -89,6 +90,7 @@ function verifyShiftedFactor(matrix, witness) {
 }
 
 const rules = new Map([
+  ...linearProgramRules,
   ...spectralCoreRules,
   ['quadraticProblem', { inputs: [], check: (_, value) => ({ data: problem(value) }) }],
   ['rationalVector', { inputs: [], check: (_, value) => ({ vector: readVector(value, dimension(value, 'vector', 1), 'vector') }) }],
