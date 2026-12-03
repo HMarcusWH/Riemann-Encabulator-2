@@ -3,8 +3,10 @@
 Each step names an earlier checked input of the required rule type. Composite
 rules bind shared inputs by their exact step identities. A successful replay
 recomputes the final proposition, checks the proof's declaration, and compares
-the entire result with the independently supplied goal. All accepted proofs are
-closed. The caller policy can disable any rule or lower a resource limit.
+the entire result with the independently supplied goal. The proof-v1 format
+establishes closed propositions. The caller policy can disable any rule or
+lower a resource limit. The [conditional format](CONDITIONAL.md) can import a
+closed result and derive a new conclusion under explicit caller-authorized hypotheses.
 
 | Rules | Result and accepting check |
 | --- | --- |
