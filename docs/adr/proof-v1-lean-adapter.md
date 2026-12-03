@@ -1,6 +1,6 @@
 # Lean replay for proof-v1 certificates
 
-The adapter supports signed Gram negativity, shifted-factor positive definiteness, [spectral core shifts](proof-v1-lean-spectral-core.md), [linear infeasibility with a Farkas multiplier](proof-v1-lean-lp-infeasibility.md), [original-coordinate linear inconsistency](proof-v1-lean-linear-inconsistency.md) and [unique affine quadratic minima](proof-v1-lean-affine-quadratic.md). It checks exact finite values from a proof-v1 certificate against the expected proposition.
+The adapter checks exact finite data against a separately supplied proposition. The [Lean evidence registry](../LEAN_CHECKS.md) lists the 13 reference instances for all 11 portable conclusion rules, including the three linear-program certificate branches.
 
 ## Generate an instance
 
@@ -18,7 +18,7 @@ The command creates a new directory containing three files.
 | `EncabulatorConsumer.lean` | Typed evidence for the selected rule. It checks the source theorem’s hypotheses and proves `EncabulatorExpected.Statement`. |
 | `manifest.json` | Proof and goal byte identities, source revision and blob, theorem declarations, compiler pins and a `generated` status. |
 
-The admission checker requires the portable proof to establish the separately supplied goal. The emitted Lean text uses fixed templates with canonical exact rational literals. The generated consumer applies the known source declarations and uses kernel-checked arithmetic for the actual finite premises. A positive-definiteness proof using the direct LDL rule is outside this adapter’s rule registry. Goal mismatch and unsupported rules are explicit errors.
+The admission checker requires the portable proof to establish the separately supplied goal. The emitted Lean text uses fixed templates with canonical exact rational literals. The generated consumer applies the relevant declarations and checks the finite premises. Direct LDL and shifted-factor certificates can establish the same matrix positivity target. Goal mismatch and unsupported rules produce explicit errors.
 
 ## Replay the two reference instances
 

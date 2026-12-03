@@ -63,7 +63,8 @@ def launch_env():
 
 
 def git(root, *args, env):
-    command = ["git", "--no-replace-objects", "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + os.devnull]
+    command = ["git", "--no-replace-objects", "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+               "-c", "core.hooksPath=" + os.devnull]
     return qualification.command([*command, *args], cwd=root, env=env).stdout.strip()
 
 

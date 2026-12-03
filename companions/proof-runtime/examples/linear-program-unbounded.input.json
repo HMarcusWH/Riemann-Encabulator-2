@@ -1,0 +1,4 @@
+{
+  "problem": {"objective":["1","-1"],"constraints":[["1","-1/2"]],"rhs":["2"]},
+  "witness": {"kind":"unbounded","primal":["2","0"],"ray":["1/2","1"]}
+}

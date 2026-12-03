@@ -10,6 +10,7 @@ if __name__ == "__main__":
 import production_qualification as runner
 import production_review as review
 import production_scope as scope
+import qualification_support as evidence
 
 
 def context(commit, tree, selected, run_id, attempt):
@@ -24,6 +25,11 @@ def collect(repo, commit, tree, selected, ctx, env):
     host = runner.HOSTS.get(sys.platform)
     runner.require(host in review.HOSTS, "unsupported rehearsal platform")
     inherited, observed = runner.observe_candidate(repo, commit, tree, selected, env, host)
+    # These three fields are present in every approved production host report.
+    # Their encoded size is a lower bound before external approval metadata.
+    report_bytes = len(evidence.canonical({"approved_scope": selected, "inherited": inherited, "observed": observed}))
+    print(f"Production host evidence occupies at least {report_bytes} bytes on {host}.")
+    runner.require(report_bytes <= review.MAX_REPORT, "production report already exceeds the review intake limit")
     return {**ctx, "kind": "production-rehearsal-host", "host": host,
             "inherited": inherited, "observed": observed}
 

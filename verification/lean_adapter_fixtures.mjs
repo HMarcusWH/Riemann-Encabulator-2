@@ -33,6 +33,24 @@ const cases = [
     goal: fixture('linear-program-infeasible.goal.json'),
   },
   {
+    key: 'linear-program-optimal',
+    mode: 'linear-program',
+    input: fixture('linear-program.input.json'),
+    goal: fixture('linear-program.goal.json'),
+  },
+  {
+    key: 'linear-program-unbounded',
+    certify: ({ problem, witness }) => certifyLinearProgram(problem, witness),
+    input: fixture('linear-program-unbounded.input.json'),
+    goal: fixture('linear-program-unbounded.goal.json'),
+  },
+  {
+    key: 'singular-schur',
+    mode: 'singular-schur',
+    input: fixture('singular-schur.input.json'),
+    goal: fixture('singular-schur.goal.json'),
+  },
+  {
     key: 'linear-inconsistency',
     mode: 'linear-inconsistency',
     input: fixture('linear-inconsistency.input.json'),
@@ -44,9 +62,15 @@ const cases = [
     input: fixture('affine-quadratic.input.json'),
     goal: fixture('affine-quadratic.goal.json'),
   },
-  ...['stopping-cover', 'strict-high-path'].map(mode => ({
+  ...['stopping-cover', 'strict-high-path', 'sum-of-squares'].map(mode => ({
     key: mode, mode, input: fixture(`${mode}.input.json`), goal: fixture(`${mode}.goal.json`),
   })),
+  {
+    key: 'positive-ldl',
+    mode: 'positive-definite',
+    input: { matrix: fixture('positive-definite.input.json').matrix },
+    goal: fixture('positive-definite.goal.json'),
+  },
 ];
 
 const [out, selected] = process.argv.slice(2);

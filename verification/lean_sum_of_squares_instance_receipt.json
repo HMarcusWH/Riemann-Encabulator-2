@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "sum-of-squares",
+      "rule": "sumOfSquares",
+      "source": {
+        "module": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness",
+        "blob": "85ff4116044517fa16079b2eb07c25f130f3fbc5",
+        "declarations": [
+          "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.normSq_pos"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "60c60301945999ef6b7aff74d98aaf4d056d6764aa3d614854af7b9aa19e90ba",
+      "goalSha256": "fc41fbf76e6b5882b89eef1dadb8c3834cf6b602ba67f97b026c8787d3712ae3",
+      "expectedSourceSha256": "8d71e18e7bd249c80ceb30450fbd0b2b47656a9e96ca0e6782b1b34c20618ecd",
+      "consumerSourceSha256": "586f6b1636e87a5dec1ae75ae6935fb5b1642070a3b617bd981c9547a0226d7d",
+      "kernelOutputSha256": "ba374301b2ba67513851ce63a2b07091e542e87da7d29f7e745736701772da82",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

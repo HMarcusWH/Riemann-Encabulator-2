@@ -1,0 +1,1 @@
+{"type":"notPositiveSemidefinite","matrix":[["1","1","1"],["1","1","0"],["1","0","3"]],"witness":["-2","2","1"],"quadraticValue":"-1"}

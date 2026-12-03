@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "singular-schur",
+      "rule": "singularSchurWitness",
+      "source": {
+        "repo": "leanprover-community/mathlib4",
+        "module": "Mathlib.Data.Matrix.Mul",
+        "blob": "35e734e219e8e417d3d3569323aacfe9b2cd160f",
+        "declarations": [
+          "Matrix.dotProduct_mulVec"
+        ]
+      },
+      "bridge": {
+        "module": "EncabulatorSingularSchur",
+        "theorem": "Encabulator.SingularSchur.resonant_energy",
+        "path": "companions/proof-runtime/lean/EncabulatorSingularSchur.lean",
+        "sourceSha256": "5d378001c963f623a3dea73e5c0b8c6ea50620c5feb398444dd7e5c20d3991cd",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "2cd67a2932d49e6d642ced0a53ae62cfa519f4255f2cd9c072a09d3618a759d7",
+      "goalSha256": "5242f136a941dc25c052c47c3eddd13e302d0818b9e346609bf1d08e7be20367",
+      "expectedSourceSha256": "cffa7b1d297289b7a19575810c1f6cba5bd506d79232ff7e40e363164f21703b",
+      "consumerSourceSha256": "a44db0caf173cc3d5f05ce018ac3ce685d4075372dc9d2eec1d66416aa223923",
+      "kernelOutputSha256": "08f4a53a156f64a16c263b5bd949f235719ad4efe6f9385883322d51e1736852",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}
