@@ -204,6 +204,7 @@ export function verifyBipartiteMatching(graph, witness) {
   const { left, right, edges } = graph;
   requireThat([left, right].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 512), 'invalid partition size');
   const edge = value => Array.isArray(value) && value.length === 2
+    && Object.hasOwn(value, 0) && Object.hasOwn(value, 1)
     && value.every((i, side) => Number.isSafeInteger(i) && i >= 0 && i < (side === 0 ? left : right));
   requireThat(Array.isArray(edges) && edges.length <= 2048 && edges.every(edge), 'invalid edge list');
   array(edges, edges.length, 'edges');

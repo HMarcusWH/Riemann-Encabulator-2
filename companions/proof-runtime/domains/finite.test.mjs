@@ -61,6 +61,21 @@ test('a missing matching edge cannot certify an impossible matching', () => {
     { code: 'RESOURCE_LIMIT' });
 });
 
+test('bipartite matching rejects missing endpoints in graph and witness edges', () => {
+  const graph = { left: 1, right: 1, edges: [[0, 0]] };
+  const witness = { matching: [[0, 0]], leftCover: [true], rightCover: [false] };
+  const missingLeft = Array(2);
+  missingLeft[1] = 0;
+  const missingRight = [0];
+  missingRight.length = 2;
+
+  for (const edge of [missingLeft, missingRight]) {
+    const malformedWitness = { ...witness, matching: [edge] };
+    assert.throws(() => verifyBipartiteMatching({ ...graph, edges: [edge] }, malformedWitness), /invalid edge list/);
+    assert.throws(() => verifyBipartiteMatching(graph, malformedWitness), /invalid matching/);
+  }
+});
+
 test('connectivity and disconnection witnesses bind every graph vertex and edge', () => {
   const g = { vertices: 3, edges: [[0, 1], [1, 2], [0, 2]] };
   assert(verifyUndirectedConnectivity(g, { kind: 'connected', tree: [1, 2] }));
