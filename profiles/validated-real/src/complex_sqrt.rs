@@ -210,10 +210,8 @@ mod tests {
 
     #[test]
     fn directed_radicand_clamping_and_checked_capacity_remain_distinct() {
-        let near_axis = ComplexRectangle::new(
-            Interval::point(q(3, 1)),
-            interval(q(1, 100), q(1, 20)),
-        );
+        let near_axis =
+            ComplexRectangle::new(Interval::point(q(3, 1)), interval(q(1, 100), q(1, 20)));
         let coarse = near_axis.sqrt_principal(0).unwrap().unwrap();
         let fine = near_axis.sqrt_principal(9).unwrap().unwrap();
         let (coarse_real, coarse_imaginary) = coarse.coordinates();
