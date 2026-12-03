@@ -1,13 +1,31 @@
 name: Rust proof verifier
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'companions/proof-verifier/**'
+      - 'companions/proof-runtime/**'
+      - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/replay_rust_proof_verifier.py'
+      - '.github/workflows/proof-verifier.yml'
   push:
-    branches: [codex/2.0-rust-verifier]
+    branches: [main]
+    paths:
+      - 'companions/proof-verifier/**'
+      - 'companions/proof-runtime/**'
+      - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/replay_rust_proof_verifier.py'
+      - '.github/workflows/proof-verifier.yml'
 permissions:
   contents: read
 jobs:
   verifier:
-    name: Compile and replay exact Rust certificates
-    runs-on: ubuntu-latest
+    name: Rust proof replay (${{ matrix.host }})
+    runs-on: ${{ matrix.host }}
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -16,14 +34,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Capture the pinned formatter output
-        working-directory: companions/proof-verifier
-        run: |
-          cargo +1.85.1 fmt --all
-          printf 'RUSTFMT_OUTPUT '
-          tar -czf - src/arithmetic.rs src/lib.rs src/main.rs src/rules.rs src/wire.rs | base64 -w 0
-          printf '\n'
       - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
-      - run: cargo +1.85.1 build --locked --offline --manifest-path companions/proof-verifier/Cargo.toml
-      - run: node verification/check_rust_proof_verifier.mjs "$PWD/companions/proof-verifier/target/debug/encabulator-proof-verifier"
+      - run: cargo +1.85.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
       - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
+      - name: Replay checkout and extracted package offline
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_rust_proof_verifier.py

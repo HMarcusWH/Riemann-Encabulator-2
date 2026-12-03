@@ -29,7 +29,11 @@ impl Arithmetic {
     }
 
     pub fn tick(&mut self) -> Result<()> {
-        require(self.used < self.limits.work, Status::ResourceLimit, "aggregate verification budget exceeded")?;
+        require(
+            self.used < self.limits.work,
+            Status::ResourceLimit,
+            "aggregate verification budget exceeded",
+        )?;
         self.used += 1;
         Ok(())
     }
@@ -37,8 +41,11 @@ impl Arithmetic {
     fn normalize(&self, numerator: BigInt, denominator: BigInt) -> Result<Scalar> {
         require(!denominator.is_zero(), Status::Rejected, "division by zero")?;
         let bits = self.limits.bits as u64;
-        require(numerator.bits() <= bits && denominator.bits() <= bits,
-            Status::ResourceLimit, "exact component bit budget exceeded")?;
+        require(
+            numerator.bits() <= bits && denominator.bits() <= bits,
+            Status::ResourceLimit,
+            "exact component bit budget exceeded",
+        )?;
         Ok(Scalar::new(numerator, denominator))
     }
 
@@ -54,13 +61,23 @@ impl Arithmetic {
     fn parse_scalar_with_digits(&mut self, value: &Value, limit: usize) -> Result<Scalar> {
         fn integer(text: &str, limit: usize) -> Result<BigInt> {
             let digits = text.strip_prefix('-').unwrap_or(text);
-            require(digits.len() <= limit, Status::ResourceLimit, "rational digit budget exceeded")?;
-            require(!digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
-                && (!digits.starts_with('0') || text == "0"),
-                Status::InvalidInput, "expected a canonical integer component")?;
+            require(
+                digits.len() <= limit,
+                Status::ResourceLimit,
+                "rational digit budget exceeded",
+            )?;
+            require(
+                !digits.is_empty()
+                    && digits.bytes().all(|byte| byte.is_ascii_digit())
+                    && (!digits.starts_with('0') || text == "0"),
+                Status::InvalidInput,
+                "expected a canonical integer component",
+            )?;
             let mut value = BigInt::parse_bytes(digits.as_bytes(), 10)
                 .expect("nonempty ASCII digits have a BigInt representation");
-            if text.starts_with('-') { value = -value; }
+            if text.starts_with('-') {
+                value = -value;
+            }
             Ok(value)
         }
 
@@ -69,47 +86,88 @@ impl Arithmetic {
         self.tick()?;
         let numerator = integer(num, limit)?;
         let denominator = integer(den, limit)?;
-        require(denominator.sign() == Sign::Plus, Status::InvalidInput, "rational denominator must be positive")?;
+        require(
+            denominator.sign() == Sign::Plus,
+            Status::InvalidInput,
+            "rational denominator must be positive",
+        )?;
         let rational = self.normalize(numerator, denominator)?;
-        require(rational.to_string() == text, Status::InvalidInput, "rational is not reduced")?;
+        require(
+            rational.to_string() == text,
+            Status::InvalidInput,
+            "rational is not reduced",
+        )?;
         Ok(rational)
     }
 
     pub fn dimension(&self, value: &Value, minimum: usize) -> Result<usize> {
         let size = array(value)?.len();
-        require(size >= minimum, Status::InvalidInput, "dimension below required minimum")?;
-        require(size <= self.limits.dimension, Status::ResourceLimit, "dimension budget exceeded")?;
+        require(
+            size >= minimum,
+            Status::InvalidInput,
+            "dimension below required minimum",
+        )?;
+        require(
+            size <= self.limits.dimension,
+            Status::ResourceLimit,
+            "dimension budget exceeded",
+        )?;
         Ok(size)
     }
 
     pub fn vector(&mut self, value: &Value, size: usize) -> Result<Vector> {
         let values = array(value)?;
-        require(values.len() == size, Status::InvalidInput, "vector dimension mismatch")?;
-        values.iter().map(|value| self.parse_scalar(value)).collect()
+        require(
+            values.len() == size,
+            Status::InvalidInput,
+            "vector dimension mismatch",
+        )?;
+        values
+            .iter()
+            .map(|value| self.parse_scalar(value))
+            .collect()
     }
 
     pub fn matrix(&mut self, value: &Value, rows: usize, columns: usize) -> Result<Matrix> {
         let values = array(value)?;
-        require(values.len() == rows, Status::InvalidInput, "matrix row count mismatch")?;
+        require(
+            values.len() == rows,
+            Status::InvalidInput,
+            "matrix row count mismatch",
+        )?;
         values.iter().map(|row| self.vector(row, columns)).collect()
     }
 
     pub fn symmetric(&mut self, value: &Value) -> Result<Matrix> {
         let size = self.dimension(value, 1)?;
         let matrix = self.matrix(value, size, size)?;
-        require(matrix.iter().enumerate().all(|(i, row)| row[..i].iter().enumerate()
-            .all(|(j, entry)| *entry == matrix[j][i])), Status::InvalidInput, "matrix is not symmetric")?;
+        require(
+            matrix.iter().enumerate().all(|(i, row)| {
+                row[..i]
+                    .iter()
+                    .enumerate()
+                    .all(|(j, entry)| *entry == matrix[j][i])
+            }),
+            Status::InvalidInput,
+            "matrix is not symmetric",
+        )?;
         Ok(matrix)
     }
 
     pub fn add(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
-        self.normalize(a.numer() * b.denom() + b.numer() * a.denom(), a.denom() * b.denom())
+        self.normalize(
+            a.numer() * b.denom() + b.numer() * a.denom(),
+            a.denom() * b.denom(),
+        )
     }
 
     pub fn sub(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
-        self.normalize(a.numer() * b.denom() - b.numer() * a.denom(), a.denom() * b.denom())
+        self.normalize(
+            a.numer() * b.denom() - b.numer() * a.denom(),
+            a.denom() * b.denom(),
+        )
     }
 
     pub fn mul(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
@@ -123,33 +181,61 @@ impl Arithmetic {
     }
 
     pub fn dot(&mut self, a: &[Scalar], b: &[Scalar]) -> Result<Scalar> {
-        require(a.len() == b.len(), Status::InvalidInput, "dot dimensions differ")?;
-        a.iter().zip(b).try_fold(Scalar::zero(), |sum, (left, right)| {
-            let term = self.mul(left, right)?;
-            self.add(&sum, &term)
-        })
+        require(
+            a.len() == b.len(),
+            Status::InvalidInput,
+            "dot dimensions differ",
+        )?;
+        a.iter()
+            .zip(b)
+            .try_fold(Scalar::zero(), |sum, (left, right)| {
+                let term = self.mul(left, right)?;
+                self.add(&sum, &term)
+            })
     }
 
     pub fn apply(&mut self, matrix: &[Vector], vector: &[Scalar]) -> Result<Vector> {
         matrix.iter().map(|row| self.dot(row, vector)).collect()
     }
 
-    pub fn transpose_apply(&mut self, matrix: &[Vector], vector: &[Scalar], width: usize) -> Result<Vector> {
-        (0..width).map(|j| {
-            let column: Vector = matrix.iter().map(|row| row[j].clone()).collect();
-            self.dot(&column, vector)
-        }).collect()
+    pub fn transpose_apply(
+        &mut self,
+        matrix: &[Vector],
+        vector: &[Scalar],
+        width: usize,
+    ) -> Result<Vector> {
+        (0..width)
+            .map(|j| {
+                let column: Vector = matrix.iter().map(|row| row[j].clone()).collect();
+                self.dot(&column, vector)
+            })
+            .collect()
     }
 
     pub fn restriction(&mut self, matrix: &[Vector], columns: &[Vector]) -> Result<Matrix> {
-        let transformed: Matrix = columns.iter().map(|column| self.apply(matrix, column)).collect::<Result<_>>()?;
-        columns.iter().map(|column| self.apply(&transformed, column)).collect()
+        let transformed: Matrix = columns
+            .iter()
+            .map(|column| self.apply(matrix, column))
+            .collect::<Result<_>>()?;
+        columns
+            .iter()
+            .map(|column| self.apply(&transformed, column))
+            .collect()
     }
 
-    pub fn nonsingular_minor(&mut self, matrix: &[Vector], rows: &[usize], columns: &[usize]) -> Result<bool> {
-        let mut minor: Matrix = rows.iter().map(|&i| columns.iter().map(|&j| matrix[i][j].clone()).collect()).collect();
+    pub fn nonsingular_minor(
+        &mut self,
+        matrix: &[Vector],
+        rows: &[usize],
+        columns: &[usize],
+    ) -> Result<bool> {
+        let mut minor: Matrix = rows
+            .iter()
+            .map(|&i| columns.iter().map(|&j| matrix[i][j].clone()).collect())
+            .collect();
         for column in 0..rows.len() {
-            let Some(pivot) = (column..rows.len()).find(|&row| !minor[row][column].is_zero()) else {
+            let Some(pivot) = (column..rows.len()).find(|&row| !minor[row][column].is_zero())
+            else {
                 return Ok(false);
             };
             minor.swap(pivot, column);
@@ -170,10 +256,16 @@ impl Arithmetic {
         let lower = self.matrix(lower, size, size)?;
         let diagonal = self.vector(diagonal, size)?;
         for (i, row) in lower.iter().enumerate() {
-            require(!diagonal[i].is_negative() && (semidefinite || !diagonal[i].is_zero()),
-                Status::Rejected, "LDL pivot sign is invalid")?;
-            require(row[i].is_one() && row[i + 1..].iter().all(Zero::is_zero),
-                Status::Rejected, "LDL factor is not unit lower triangular")?;
+            require(
+                !diagonal[i].is_negative() && (semidefinite || !diagonal[i].is_zero()),
+                Status::Rejected,
+                "LDL pivot sign is invalid",
+            )?;
+            require(
+                row[i].is_one() && row[i + 1..].iter().all(Zero::is_zero),
+                Status::Rejected,
+                "LDL factor is not unit lower triangular",
+            )?;
             for (j, other) in lower.iter().take(i + 1).enumerate() {
                 let mut sum = Scalar::zero();
                 for ((left, right), weight) in row.iter().zip(other).zip(&diagonal).take(j + 1) {
@@ -181,7 +273,11 @@ impl Arithmetic {
                     let term = self.mul(weight, &pairs)?;
                     sum = self.add(&sum, &term)?;
                 }
-                require(sum == matrix[i][j], Status::Rejected, "LDL factors do not reconstruct the matrix")?;
+                require(
+                    sum == matrix[i][j],
+                    Status::Rejected,
+                    "LDL factors do not reconstruct the matrix",
+                )?;
             }
         }
         Ok(())
@@ -190,11 +286,18 @@ impl Arithmetic {
 
 pub(crate) fn indices(value: &Value, count: usize, bound: usize) -> Result<Vec<usize>> {
     let raw = array(value)?;
-    require(raw.len() == count, Status::InvalidInput, "minor index count is wrong")?;
+    require(
+        raw.len() == count,
+        Status::InvalidInput,
+        "minor index count is wrong",
+    )?;
     let indices: Vec<_> = raw.iter().map(index).collect::<Result<_>>()?;
     let unique: BTreeSet<_> = indices.iter().copied().collect();
-    require(unique.len() == count && unique.last().is_none_or(|&last| last < bound),
-        Status::Rejected, "minor indices are duplicated or out of range")?;
+    require(
+        unique.len() == count && unique.last().is_none_or(|&last| last < bound),
+        Status::Rejected,
+        "minor indices are duplicated or out of range",
+    )?;
     Ok(indices)
 }
 

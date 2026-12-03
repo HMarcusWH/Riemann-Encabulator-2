@@ -43,7 +43,11 @@ pub struct VerificationError {
 
 impl VerificationError {
     fn new(status: Status, message: &'static str) -> Self {
-        Self { status, phase: "replay", message }
+        Self {
+            status,
+            phase: "replay",
+            message,
+        }
     }
 
     fn in_phase(mut self, phase: &'static str) -> Self {
@@ -58,14 +62,22 @@ impl VerificationError {
 
 impl fmt::Display for VerificationError {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(out, "{} ({}): {}", self.status.as_str(), self.phase, self.message)
+        write!(
+            out,
+            "{} ({}): {}",
+            self.status.as_str(),
+            self.phase,
+            self.message
+        )
     }
 }
 
 impl std::error::Error for VerificationError {}
 
 fn require(condition: bool, status: Status, message: &'static str) -> Result<()> {
-    condition.then_some(()).ok_or_else(|| VerificationError::new(status, message))
+    condition
+        .then_some(())
+        .ok_or_else(|| VerificationError::new(status, message))
 }
 
 fn digest(bytes: &[u8]) -> String {
@@ -107,7 +119,11 @@ pub fn verify(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Value> {
     rules::check_goal(&expected, &mut work).map_err(|error| error.in_phase("goal"))?;
     let parsed = wire::parse(proof, settings.limits).map_err(|error| error.in_phase("proof"))?;
     let statement = rules::replay(&parsed, &settings, &mut work)?;
-    require(statement == expected, Status::Rejected, "independent target mismatch")?;
+    require(
+        statement == expected,
+        Status::Rejected,
+        "independent target mismatch",
+    )?;
     let registry = canonical_bytes(&rules::registry())?;
     let receipt = json!({
         "format": "riemann-encabulator/verification-receipt-v1",
