@@ -102,7 +102,9 @@ core adds an i128 rational profile and an explicit fixed 2,048-bit determinant
 for larger exact workloads. Operations can reject unrepresentable
 intermediates. New code can allocate its work buffers in the calling application
 or supply fixed slices on embedded targets. The finite certificates concern
-the exact represented objects and leave the Riemann hypothesis open.
+the exact represented objects; this software does not itself establish the
+Riemann Hypothesis. The underlying research programme's proof status is
+documented separately below.
 
 ## Release status and evidence
 
@@ -112,7 +114,11 @@ The earlier `riemann-encabulator 1.0.0-rc.1` is available on crates.io. The inst
 
 ## Development and research
 
-The [research source repository](https://github.com/HMarcusWH/zeta-23-lean) contains the theorems and papers used by the project. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes a source citation from a kernel-checked instance or a soundness proof. The project also preserves the [original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
+Encabulator originated in the [Zeta23 / RHRC research programme](https://github.com/HMarcusWH/zeta-23-lean), which developed mathematical methods for the Riemann Hypothesis. The software extracts reusable finite mathematics from that programme and extends it into constructive computation and portable proof verification.
+
+**Research status:** The separate research repository contains a formal proof of Mathlib's exact `RiemannHypothesis` proposition. The [compact/Perron terminal](https://github.com/HMarcusWH/zeta-23-lean/blob/75c200a9c90f96c5b67e468afd1d8a3afeda4188/Zeta23/RHReference/CompactEnergyAdapter.lean) combines the programme's native spectral construction with credited arithmetic from Levent Alpöge's work with Claude and Anthropic. At revision `75c200a9`, the proof passed stock Lean, fresh independent stock replay and the separate Nanoda checker. See the [verification workflow](https://github.com/HMarcusWH/zeta-23-lean/actions/runs/45992350728) and [pinned reproduction instructions](https://github.com/HMarcusWH/zeta-23-lean/blob/75c200a9c90f96c5b67e468afd1d8a3afeda4188/verification/opica-strict-step4/README.md#reproduction). Independent human mathematical review and formal project admission remain pending. Other terminal routes have their own qualification records and may share arithmetic or source dependencies.
+
+This research evidence is distinct from the scope of Encabulator's finite certificates, software qualification and implementation soundness. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes a source citation from a kernel-checked instance or a soundness proof. The project also preserves the [original demonstration](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/README.md).
 
 ## License and citation
 
