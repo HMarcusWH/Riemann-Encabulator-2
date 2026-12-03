@@ -30,7 +30,9 @@ admission. Companion and consumer checks run in the hosted preview.
 | MD12–13 | Rational homology ranks, integral homology with supplied Smith witnesses, finite expectations and exact transition matrices, stationary distribution, uniqueness and finite-chain convergence conditions. |
 | MD14 | Exact affine trajectories and contraction certificates and validated polynomial box invariance, finite trajectories and strict contraction. |
 
-The six opt-in Rust profiles are in [profiles](../profiles). Domain interfaces
+The [optional package replay](OPTIONAL_PROFILE_PACKAGES.md) exercises the six
+opt-in Rust profiles as an external Cargo consumer on all three supported hosts.
+Their source is in [profiles](../profiles). Domain interfaces
 and their bounds are documented alongside the [Node proof runtime](../companions/proof-runtime).
 
 ## Consumer routes

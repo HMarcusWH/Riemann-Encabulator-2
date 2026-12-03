@@ -10,4 +10,4 @@ readme = "README.md"
 publish = false
 
 [dependencies]
-riemann-encabulator = { path = "../..", default-features = false }
+riemann-encabulator = { path = "../..", version = "=2.0.0-alpha.1", default-features = false }
