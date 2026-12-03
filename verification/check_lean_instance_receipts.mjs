@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateLeanSignedGramCheckerConsumer } from '../companions/proof-runtime/lean-adapter.mjs';
 
 const receipt = JSON.parse(readFileSync(new URL('./lean_instance_receipts.json', import.meta.url), 'utf8'));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -17,6 +18,52 @@ assert.equal(receipt.trust, 0);
 assert.ok(compiler, 'expected a recorded official Lean release compiler');
 assert.equal(compiler[2], receipt.leanCompilerCommit);
 assert.deepEqual(receipt.instances.map(row => row.id), ids);
+
+function readReport(name, digest) {
+  const raw = readFileSync(new URL(`./lean_instance_reports/${name}-receipt.txt`, import.meta.url));
+  assert.equal(sha256(raw), digest, `${name}: changed kernel report`);
+  return raw.toString('utf8');
+}
+
+function checkAxioms(report, declaration, expected) {
+  const prefix = `'${declaration}' depends on axioms: [`;
+  const lines = report.split('\n').filter(line => line.startsWith(prefix) && line.endsWith(']'));
+  assert.equal(lines.length, 1, `${declaration}: expected one axiom report`);
+  const axioms = lines[0].slice(prefix.length, -1).split(',').map(value => value.trim()).filter(Boolean).sort();
+  assert.ok(axioms.every(value => allowedAxioms.has(value)), `${declaration}: unexpected kernel axiom`);
+  assert.deepEqual(axioms, expected, `${declaration}: axiom report mismatch`);
+}
+
+function checkRefinement(fixtures) {
+  const document = JSON.parse(readFileSync(new URL('./lean_checker_refinement_receipt.json', import.meta.url), 'utf8'));
+  assert.equal(document.schemaVersion, 1);
+  assert.equal(document.evidenceKind, 'local_lean_checker_refinement');
+  for (const key of ['trust', 'compilerVersion', 'leanCompilerCommit', 'mathlibExpectedCommit', 'zetaCommit']) {
+    assert.equal(document[key], receipt[key], `refinement: stale ${key}`);
+  }
+  const { instance, checker } = document;
+  assert.equal(instance.id, 'signed-gram');
+  const original = receipt.instances.find(row => row.id === instance.id);
+  const bytes = filename => readFileSync(join(fixtures, instance.id, filename));
+  const { manifest, expected, consumer } = generateLeanSignedGramCheckerConsumer(bytes('proof.json'), bytes('goal.json'));
+  assert.equal(document.rule, manifest.rule);
+  assert.deepEqual(document.source, original.source);
+  for (const key of ['declaration', 'expectedType', 'proofSha256', 'goalSha256']) {
+    assert.equal(instance[key], manifest[key], `refinement: stale ${key}`);
+  }
+  assert.deepEqual([checker.module, checker.predicate, checker.soundness, instance.acceptance],
+    [manifest.refinement.module, manifest.refinement.predicate, manifest.refinement.theorem, manifest.refinement.acceptance]);
+  assert.equal(instance.acceptanceMethod, 'lean_kernel_decide');
+  assert.equal(instance.expectedSourceSha256, sha256(expected));
+  assert.equal(instance.consumerSourceSha256, sha256(consumer));
+  const source = readFileSync(new URL('./lean/EncabulatorSignedGram.lean', import.meta.url));
+  assert.equal(checker.sourceSha256, sha256(source));
+  const theorem = readReport('signed-gram-checker-soundness', checker.theoremReportSha256);
+  const kernel = readReport('signed-gram-checker-kernel', instance.kernelOutputSha256);
+  checkAxioms(theorem, checker.soundness, checker.axioms);
+  checkAxioms(kernel, instance.acceptance, instance.acceptanceAxioms);
+  checkAxioms(kernel, instance.declaration, instance.conclusionAxioms);
+}
 
 const scratch = mkdtempSync(join(tmpdir(), 'encab-lean-instances-'));
 try {
@@ -43,15 +90,10 @@ try {
       assert.equal(row[key], sha256(read(file)), `${row.id}: changed ${file}`);
     }
 
-    const report = readFileSync(new URL(`./lean_instance_reports/${row.id}-receipt.txt`, import.meta.url));
-    assert.equal(row.kernelOutputSha256, sha256(report), `${row.id}: changed kernel report`);
-    const match = /^'EncabulatorConsumer\.checked' depends on axioms: \[(.*)\]$/m.exec(report.toString('utf8'));
-    assert.ok(match, `${row.id}: missing kernel axiom report`);
-    const axioms = match[1].split(',').map(value => value.trim()).filter(Boolean).sort();
-    assert.ok(axioms.every(value => allowedAxioms.has(value)), `${row.id}: unexpected kernel axiom`);
-    assert.deepEqual(row.axioms, axioms, `${row.id}: axiom report mismatch`);
+    checkAxioms(readReport(row.id, row.kernelOutputSha256), row.declaration, row.axioms);
   }
+  checkRefinement(fixtures);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log(`Checked ${ids.length} recorded Lean instance receipts against regenerated inputs and archived reports.`);
+console.log(`Checked ${ids.length} Lean instance receipts and the executable signed Gram checker receipt.`);

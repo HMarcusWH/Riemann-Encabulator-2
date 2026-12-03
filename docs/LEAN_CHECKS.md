@@ -17,7 +17,7 @@ recorded compiler, dependency lock, source commit, and trust modes.
 | Declaration anchor | A contract cites a pinned Lean declaration with its stated relation and role. |
 | Source audit receipt | A recorded build checked and audited specified declarations at the recorded source and toolchain pins. |
 | Portable instance replay | A generated Lean proof checks the exact independent target using the submitted finite data and witnesses. Track this at the instance level. |
-| Executable checker refinement | A soundness result connects the accepted executable output to its formal proposition. Track this at the implementation level. |
+| Executable checker refinement | A soundness result connects an accepted executable result to its formal proposition. The first entry covers the Lean signed Gram Boolean predicate on typed rational premises. |
 
 The source registry indexes the first two evidence types. A source receipt can be
 used for review of a contract's bridge under the existing qualification process.
@@ -60,6 +60,13 @@ records both local `--trust=0` replays with their proof, goal, generated source,
 and compiler identities. CI regenerates the proof data and Lean source and
 checks the hashes and axiom lists against the archived outputs. To reproduce a
 kernel check, use the pinned environment and replay command in the adapter guide.
+
+The [signed Gram checker receipt](../verification/lean_checker_refinement_receipt.json)
+records the [generic soundness theorem](../verification/lean_instance_reports/signed-gram-checker-soundness-receipt.txt)
+and the [kernel reduction and typed conclusion](../verification/lean_instance_reports/signed-gram-checker-kernel-receipt.txt)
+for the signed Gram fixture. The [checker guide](adr/proof-v1-lean-signed-gram-checker.md)
+describes the exact Boolean predicate, its rational input boundary and the replay command.
+The parser, planner and JavaScript and Rust implementations have their own refinement obligations.
 
 ```sh
 node verification/check_lean_instance_receipts.mjs

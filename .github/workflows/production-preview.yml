@@ -74,6 +74,7 @@ jobs:
             embedded: true
           - profile: finite-combinatorics
             embedded: true
+            reference: s13_reference
           - profile: integer-lattice
             embedded: true
           - profile: validated-real
@@ -81,6 +82,7 @@ jobs:
           - profile: multivariate
             embedded: true
             staged: true
+            reference: s12_reference
           - profile: arbitrary-precision
             fetch_dependencies: true
             staged: true
@@ -111,11 +113,13 @@ jobs:
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: cargo +1.85.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
-      - name: Replay finite combinatorics exact references
-        if: steps.profile.outputs.manifest != '' && matrix.profile == 'finite-combinatorics'
+      - name: Replay the companion exact references
+        if: steps.profile.outputs.manifest != '' && matrix.reference != ''
+        env:
+          REFERENCE: ${{ matrix.reference }}
         run: |
-          python3 -B verification/s13_reference.py --check
-          python3 -B -O verification/s13_reference.py --check
+          python3 -B "verification/$REFERENCE.py" --check
+          python3 -B -O "verification/$REFERENCE.py" --check
       - name: Test companion separately from the default package
         if: steps.profile.outputs.manifest != ''
         env:
@@ -190,6 +194,8 @@ jobs:
           name: lean-instance-receipts-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             verification/lean_instance_receipts.json
+            verification/lean_checker_refinement_receipt.json
+            verification/lean/EncabulatorSignedGram.lean
             verification/lean_instance_reports/
           if-no-files-found: error
       - name: Replay the packed proof companion

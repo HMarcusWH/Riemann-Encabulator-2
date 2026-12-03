@@ -196,6 +196,7 @@ def authored_inputs(before, candidate):
         defaultdict(list) for _ in range(9)
     )
     fragments = {}
+    package_additions = set()
 
     def add(owner, registries):
         for row in registries.get("module_contracts", {}).get("modules", []):
@@ -228,6 +229,7 @@ def authored_inputs(before, candidate):
         fragments[path] = {"path": path, "sha256": scope.SHA256(raw),
                            "package_id": fragment["package_id"], "scope_epoch": fragment["scope_epoch"]}
         add(path, fragment.get("registries", {}))
+        package_additions.update(fragment.get("package_additions", []))
         for row in fragment.get("protected_paths", []):
             protected[row["path"]].append({"source": path, "value": row})
         for row in fragment.get("recipes", []):
@@ -236,7 +238,7 @@ def authored_inputs(before, candidate):
         recipe_paths[recipe].append({"source": "PINNED_PREDECESSOR", "value": {"id": recipe, "path": path}})
     return {"modules": modules, "api": api, "contracts": contracts, "cases": cases,
             "controls": controls, "sources": sources, "bindings": bindings, "fragments": fragments,
-            "protected_paths": protected, "recipes": recipe_paths}
+            "protected_paths": protected, "recipes": recipe_paths, "package_additions": package_additions}
 
 
 def members(before, candidate, root, rustdoc, spec, python, rust):
@@ -274,6 +276,8 @@ def members(before, candidate, root, rustdoc, spec, python, rust):
     for test in tests.values():
         test["known_control_ids"] = sorted(set(test.get("known_control_ids", [])))
     pkg, package = scope.package_policy(candidate)
+    _, base_package = scope.package_policy(before)
+    packaged_recipes = recipes(root)
     previous_scope = inherited.parse(before.read(scope.RELEASE_SCOPE), scope.RELEASE_SCOPE)
     frozen = set(previous_scope["frozen_files"]) | set(inherited.REGISTRY_PATHS) | {
         path for path in candidate.files.keys() | before.files.keys() if path.startswith(scope.PROTECTED_ROOTS)
@@ -281,8 +285,15 @@ def members(before, candidate, root, rustdoc, spec, python, rust):
     protected = {name: {"old": before.identity(name), "new": candidate.identity(name),
                         "change": before.files.get(name) != candidate.files.get(name)}
                  for name in sorted(frozen)}
+    generated = {scope.registry(name) for name in (*scope.REGISTRIES, "receipt_schema")}
+    changed = {name for name, row in protected.items() if row["change"]}
+    discrepancies["missing_authored_owners"] = {
+        "package_paths": sorted(package - base_package - authored["package_additions"]),
+        "protected_paths": sorted(changed - generated - authored["protected_paths"].keys()),
+        "recipes": sorted(packaged_recipes.keys() - authored["recipes"].keys()),
+    }
     found = {"modules": modules, "api": api, "cases": cases, "tests": tests, "fixtures": fixtures,
-             "recipes": recipes(root), "protected_paths": protected, "fragments": authored["fragments"],
+             "recipes": packaged_recipes, "protected_paths": protected, "fragments": authored["fragments"],
              "package_paths": {path: candidate.identity(path) for path in sorted(package)}}
     for category in ("contracts", "controls", "sources", "bindings"):
         found[category] = {name: {} for name in authored[category]}

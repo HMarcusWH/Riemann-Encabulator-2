@@ -67,3 +67,19 @@ qualification use the exact candidate's profile and contract review.
 cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked
 cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --release
 ```
+
+## Exact reference cases
+
+The reference script expands three-variable substitutions by the multinomial
+formula. It constructs exact rational p-local weights and searches each
+residue ring for the unique solution. The Rust integration test replays the
+resulting fixtures through the public constructor and verifier methods.
+
+```sh
+python3 -B verification/s12_reference.py --check
+cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --test s12_reference
+```
+
+The proposed S12 scope records the source snapshot and fixture digests.
+Production admission requires an approved profile-specific qualification
+run.

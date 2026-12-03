@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED",
+  "package": "riemann-encabulator-multivariate",
+  "profile": "S12",
+  "code_snapshot": {
+    "commit": "c167adccd1876e70e011a659fe21f5122361f942",
+    "sources": [
+      {
+        "path": "profiles/multivariate/src/lib.rs",
+        "sha256": "71b5e01e9664829543c18063407fe61bf3f22179200cc2002c1965a0ad127681",
+        "blob_sha1": "02b45d4aaaf3888d37e0571946678fc4cb96bf2c"
+      },
+      {
+        "path": "profiles/multivariate/src/sparse.rs",
+        "sha256": "d44591ee3c5603b90d1dbd338a9d83488dfabb3aab935d5000cc367f1a03977d",
+        "blob_sha1": "abeb120eb83c1baa1691195b8e57d4946bf86f99"
+      },
+      {
+        "path": "profiles/multivariate/src/residue.rs",
+        "sha256": "7cecca381752a003f00044fb2ca86cab5015338b110c230f9f8a5381d564f7bd",
+        "blob_sha1": "baed210fa14bfd1763dbe47cb4345c6d647754e0"
+      }
+    ]
+  },
+  "reference": "verification/s12_reference.py",
+  "fixture_replay_test": "profiles/multivariate/tests/s12_reference.rs",
+  "fixtures": [
+    {
+      "path": "profiles/multivariate/tests/fixtures/linear.tsv",
+      "case_count": 24,
+      "sha256": "e2877e3a4a4d51416e2b3414da328be2904dfe6baa2843df48fef02e6dd986ba"
+    },
+    {
+      "path": "profiles/multivariate/tests/fixtures/residue-weight.tsv",
+      "case_count": 354,
+      "sha256": "8d6c5210a47c13129f86f2168cd176bc80a53ca3994884077a4a476095363896"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "S12-RATIONAL-SUBSTITUTION",
+      "symbols": [
+        "sparse::linear_substitute_into",
+        "sparse::verify_linear_substitution"
+      ],
+      "claim": "Construct the canonical exact image of a sparse rational polynomial under the declared row-oriented linear map and verify equality by the complete finite interpolation grid.",
+      "reference_method": "The exact multinomial formula expands each term by all admissible exponent tables without iterated polynomial multiplication.",
+      "controls": [
+        "zero polynomial",
+        "constant polynomial",
+        "zero map",
+        "singular maps",
+        "nonempty images reject zero"
+      ]
+    },
+    {
+      "id": "S12-PRIME-POWER-WEIGHT",
+      "symbols": [
+        "residue::PrimePower::new",
+        "residue::normalized_monomial_weight"
+      ],
+      "claim": "Reduce the declared p-local weight in the verified residue ring for supported prime powers and total degree strictly below p^f.",
+      "reference_method": "Cancel the exact rational weight using unbounded integers, then search the whole residue ring for its unique congruence solution.",
+      "controls": [
+        "invalid prime or insufficient prime-check work",
+        "degree at cutoff rejected",
+        "modulus overflow"
+      ]
+    }
+  ],
+  "existing_controls": [
+    {
+      "symbols": [
+        "sparse::add_into",
+        "sparse::multiply_into",
+        "sparse::differentiate_into",
+        "sparse::evaluate_at",
+        "sparse::Polynomial::coefficient",
+        "sparse::verify_normalized_transpose_pairing"
+      ],
+      "tests": [
+        "s12_sparse_exact_cancellation_derivative_and_capacity",
+        "s12_sparse_rejects_noncanonical_tables_and_accepts_constant_zero",
+        "s12_substitution_orientation_and_independent_identity_check"
+      ]
+    },
+    {
+      "symbols": [
+        "residue::add_into",
+        "residue::multiply_into",
+        "residue::verify_root_multiplicities",
+        "residue::verify_root_quotient"
+      ],
+      "tests": [
+        "s12_monic_product_degree_over_a_ring_with_zero_divisors"
+      ]
+    }
+  ],
+  "control_tests": "profiles/multivariate/tests/s12.rs",
+  "mathematical_basis": {
+    "kind": "LOCAL_FINITE_ARGUMENT",
+    "source": "profiles/multivariate/README.md"
+  },
+  "admission": {
+    "release_authorized": false
+  }
+}

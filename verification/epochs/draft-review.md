@@ -65,6 +65,9 @@ and controls appear as separate review hints. Tests with neither a case
 marker nor an authored control ID still have an editable classification.
 Fixture calls that generate their inputs programmatically retain their
 actual Rust test and Python emitter, with editable fixture-path fields.
+The summary lists package additions, protected changes and cookbook recipes
+that still need a fragment owner under `missing_authored_owners`. It compares
+the observed candidate against the predecessor and the authored fragments.
 
 Edit `review-worklist.json`. Keep the identity keys and fill the review
 fields with the selected scope, reviewed rationale, expected signatures,

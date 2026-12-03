@@ -31,6 +31,47 @@ def vector(values):
     return ",".join(map(str, values)) or "-"
 
 
+def innovation_rows():
+    cases = (
+        ((), (), "power", (), Fraction(3, 5), "valid"),
+        ((), (), "power", (), Fraction(0), "valid"),
+        ((1,), (1,), "power", (2,), Fraction(7, 3), "valid"),
+        ((1, 2), (1, 1), "power", (-1, 3), Fraction(2), "valid"),
+        ((Fraction(3, 2),), (2,), "derivative", (2, -3), Fraction(0), "valid"),
+        ((1,), (2,), "power", (1, 0), Fraction(-1, 4), "negative-residual"),
+        ((1,), (2,), "power", (1, 0), Fraction(1, 4), "bad-response"),
+        ((1,), (2,), "derivative", (1, 0), Fraction(1, 4), "bad-border"),
+        ((1,), (2,), "derivative", (1, 0), Fraction(1, 4), "bad-gram"),
+    )
+    for index, (nodes, counts, convention, response, margin, control) in enumerate(cases, 1):
+        slots = [(Fraction(node), k) for node, count in zip(nodes, counts) for k in range(count)]
+        gram = [[factorial(k + j) / (x + y)**(k + j + 1)
+                 * (-1 if convention == "derivative" and (k + j) % 2 else 1)
+                 for y, j in slots] for x, k in slots]
+        coupling = [sum(a * x for a, x in zip(row, response)) for row in gram]
+        norm = sum(a * x for a, x in zip(coupling, response)) + margin
+        bordered = [row + [value] for row, value in zip(gram, coupling)] + [coupling + [norm]]
+        if control == "bad-response":
+            response = (response[0] + 1, *response[1:])
+        if control == "bad-border":
+            bordered[0][-1] += 1
+        if control == "bad-gram":
+            gram[0][0] += 1
+            bordered[0][0] += 1
+        expected = "none"
+        if control in ("valid", "negative-residual"):
+            # Compute the Schur scalar independently from dense determinants.
+            residual = determinant(bordered) / determinant(gram)
+            if residual != margin:
+                raise ArithmeticError("X09 bordered determinant differs from the declared residual")
+            if residual >= 0:
+                expected = vector((norm - residual, residual))
+        yield "|".join((f"REF-X09-INNOVATION-{index:02}", vector(nodes), vector(counts),
+                        convention, vector(a for row in gram for a in row),
+                        vector(a for row in bordered for a in row), vector(coupling),
+                        vector(response), expected))
+
+
 def run(root, write=False):
     target = root / "tests" / "data" / "x09.tsv"
     random = Random(900)
@@ -51,13 +92,15 @@ def run(root, write=False):
                   for i, j in product(range(len(slots)), repeat=2)]
         rows.append("|".join(map(str, (f"REF-X09-{case:03d}", vector(nodes), vector(counts),
                                       vector(a for row in matrix for a in row), vector(signed), value))))
-    expected = ("\n".join(rows) + "\n").encode()
-    if write:
-        target.write_bytes(expected)
-    if target.read_bytes() != expected:
-        raise ArithmeticError("X09 exact Gram fixture mismatch")
-    for row in rows:
-        print(f"REFERENCE_CASE {row.split('|')[0]}: PASS")
+    groups = ((target, rows), (target.with_name("x09_innovation.tsv"), list(innovation_rows())))
+    for path, group in groups:
+        expected = ("\n".join(group) + "\n").encode()
+        if write:
+            path.write_bytes(expected)
+        if path.read_bytes() != expected:
+            raise ArithmeticError(f"X09 exact fixture mismatch: {path.name}")
+        for row in group:
+            print(f"REFERENCE_CASE {row.split('|')[0]}: PASS")
 
 
 if __name__ == "__main__":

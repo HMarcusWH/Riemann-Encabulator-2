@@ -30,16 +30,24 @@ function snapshot(bytes, label) {
 }
 
 // Only decimal digits and constructor-added punctuation may enter the Lean source.
-function real(value) {
+function leanLiteral(value, type) {
   const match = /^(-?)(0|[1-9][0-9]*)(?:\/([1-9][0-9]*))?$/.exec(value);
   if (!match) throw new ProofError('INVALID_PROOF', 'invalid exact literal for Lean');
-  const numerator = `(${match[1]}${match[2]} : ℝ)`;
-  return match[3] ? `(${numerator} / (${match[3]} : ℝ))` : numerator;
+  const numerator = `(${match[1]}${match[2]} : ${type})`;
+  return match[3] ? `(${numerator} / (${match[3]} : ${type}))` : numerator;
 }
 
+const real = value => leanLiteral(value, 'ℝ');
+const rational = value => leanLiteral(value, 'ℚ');
 const complex = value => `(${real(value)} : ℂ)`;
 const vec = (values, literal) => `![${values.map(literal).join(', ')}]`;
 const matrix = (values, literal) => `Matrix.of ${vec(values, row => vec(row, literal))}`;
+const GRAM_CHECKER = {
+  module: 'EncabulatorSignedGram',
+  predicate: 'Encabulator.SignedGram.check',
+  theorem: 'Encabulator.SignedGram.check_sound',
+  acceptance: 'EncabulatorConsumer.premiseAccepted',
+};
 
 function gramExpected(goal) {
   const n = goal.witness.length;
@@ -126,6 +134,57 @@ end EncabulatorConsumer
 `;
 }
 
+function gramCheckerConsumer(n, left, right, coefficient, determinant) {
+  return `import EncabulatorExpected
+import ${GRAM_CHECKER.module}
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+
+open Matrix EncabulatorExpected
+open Zeta23.ExceptionalZero
+open Encabulator.SignedGram (Premises check check_sound block witness lift)
+
+namespace EncabulatorConsumer
+
+private def premises : Premises ${n} where
+  left := ${vec(left, rational)}
+  right := ${vec(right, rational)}
+  weight := ${rational(coefficient)}
+  determinant := ${rational(determinant)}
+
+theorem premiseAccepted : check premises = true := by decide +kernel
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hm : block premises = targetMatrix := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [block, pairBlock, premises, lift, targetMatrix, vecMulVec]
+  have hw : witness premises = liftVector targetWitness := by
+    funext i
+    fin_cases i <;>
+      norm_num [witness, orthoWitness, premises, lift, liftVector, targetWitness,
+        dotProduct, Fin.sum_univ_succ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  have htarget (h := check_sound premises premiseAccepted) :
+      energy targetWitness = targetValue ∧ energy targetWitness < 0 := by
+    unfold energy
+    rw [← hw, ← hm]
+    change Encabulator.SignedGram.energy premises = targetValue ∧
+      Encabulator.SignedGram.energy premises < 0
+    refine ⟨?_, h.2⟩
+    rw [h.1]
+    norm_num [premises, targetValue]
+  exact ⟨htarget.1, fun nonnegative => (not_lt_of_ge (nonnegative targetWitness)) htarget.2⟩
+
+end EncabulatorConsumer
+
+#print axioms ${GRAM_CHECKER.acceptance}
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
 function factorExpected(goal) {
   const n = goal.matrix.length;
   return `import Mathlib.LinearAlgebra.Matrix.Notation
@@ -183,18 +242,22 @@ end EncabulatorConsumer
 `;
 }
 
-function sources(proof, goal) {
+function sources(proof, goal, withGramChecker) {
   const byId = new Map(proof.steps.map(step => [step.id, step]));
   const root = byId.get(proof.conclusion);
   if (root.rule === 'negativeQuadraticForm') {
     const [block, explicit] = root.premises.map(id => byId.get(id));
     const [left, right, coefficient] = block.premises.map(id => byId.get(id).witness);
+    const renderConsumer = withGramChecker ? gramCheckerConsumer : gramConsumer;
     return {
       rule: root.rule,
       theorem: GRAM,
       expected: gramExpected(goal),
-      consumer: gramConsumer(goal.witness.length, left, right, coefficient, explicit.witness.gramDeterminant),
+      consumer: renderConsumer(goal.witness.length, left, right, coefficient, explicit.witness.gramDeterminant),
     };
+  }
+  if (withGramChecker) {
+    throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no executable Lean checker');
   }
   if (root.rule === 'positiveByShiftedFactor') {
     const { factor, shift } = root.witness;
@@ -208,8 +271,7 @@ function sources(proof, goal) {
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
 }
 
-/** Generate an offline consumer of one independently supplied proof-v1 goal. */
-export function generateLeanConsumer(proofBytes, goalBytes) {
+function generate(proofBytes, goalBytes, withGramChecker) {
   const proofSnapshot = snapshot(proofBytes, 'proof');
   const goalSnapshot = snapshot(goalBytes, 'goal');
   const verdict = admitProof(proofSnapshot, goalSnapshot);
@@ -218,7 +280,7 @@ export function generateLeanConsumer(proofBytes, goalBytes) {
   const proof = decodeProof(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(proofSnapshot));
   // The target module depends solely on the independently supplied goal bytes.
   const goal = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(goalSnapshot));
-  const rendered = sources(proof, goal);
+  const rendered = sources(proof, goal, withGramChecker);
   return {
     manifest: {
       format: 'encabulator.lean-consumer.v1',
@@ -231,10 +293,21 @@ export function generateLeanConsumer(proofBytes, goalBytes) {
       mathlibCommit: MATHLIB_COMMIT,
       zetaCommit: ZETA_COMMIT,
       source: { ...rendered.theorem, declarations: [...rendered.theorem.declarations] },
+      ...(withGramChecker && { refinement: { ...GRAM_CHECKER } }),
       declaration: 'EncabulatorConsumer.checked',
       expectedType: 'EncabulatorExpected.Statement',
     },
     expected: rendered.expected,
     consumer: rendered.consumer,
   };
+}
+
+/** Generate an offline consumer of one independently supplied proof-v1 goal. */
+export function generateLeanConsumer(proofBytes, goalBytes) {
+  return generate(proofBytes, goalBytes, false);
+}
+
+/** Generate a signed Gram consumer that evaluates the Lean Boolean premise checker. */
+export function generateLeanSignedGramCheckerConsumer(proofBytes, goalBytes) {
+  return generate(proofBytes, goalBytes, true);
 }

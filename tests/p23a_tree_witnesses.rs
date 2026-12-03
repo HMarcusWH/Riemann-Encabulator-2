@@ -580,7 +580,10 @@ fn fixture_cost(value: &str) -> Q {
 }
 
 fn fixture_witness(value: &str) -> Vec<usize> {
-    value.split(',').map(|index| index.parse().unwrap()).collect()
+    value
+        .split(',')
+        .map(|index| index.parse().unwrap())
+        .collect()
 }
 
 #[test]
@@ -678,7 +681,10 @@ fn exact_p23a_fixtures() {
             } else {
                 let witness = &out[..count.unwrap()];
                 assert_eq!(witness, fixture_witness(expected).as_slice(), "{id}");
-                assert!(check(&nodes, limit, delay, witness, &mut scratch).unwrap(), "{id}");
+                assert!(
+                    check(&nodes, limit, delay, witness, &mut scratch).unwrap(),
+                    "{id}"
+                );
             }
         }
         println!("RUST_REFERENCE_CASE {id}: PASS");
