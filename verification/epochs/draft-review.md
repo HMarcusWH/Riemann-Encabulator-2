@@ -25,6 +25,12 @@ python3 -B -I /path/to/encabulator/verification/prepare_production_draft.py chec
 
 The hosted job allows 30 minutes and accepts up to 32 MiB per file and
 64 MiB of draft inputs in total. Archives are kept for seven days.
+The collector records a module identity for the private scalar kernel and
+checks its private declaration in `src/wide.rs`. Its implementation-only
+declarations are omitted from the source export census. Compiler-observed
+exports still participate in the export comparison. Other unparsed source
+files remain visible in the review notes.
+
 The collector only records observations and produces editable review inputs.
 Production scope approval and release authorization follow the separate
 [qualification procedure](README.md#additive-production-epochs).

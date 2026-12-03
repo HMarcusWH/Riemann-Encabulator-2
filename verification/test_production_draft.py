@@ -3,6 +3,7 @@
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import prepare_production_draft as draft
 import production_scope as scope
@@ -98,6 +99,38 @@ class ProductionDraftTest(unittest.TestCase):
         unbound = LOG.replace("test fixture_test ... RUST", "RUST")
         with self.assertRaisesRegex(ValueError, "unbound or repeated Rust case"):
             draft.rust_members(unbound, {"src/lib.rs", "tests/fixture.rs"})
+
+
+    def test_inventory_separates_private_scalar_module_from_root_exports(self):
+        class Candidate:
+            files = {
+                "src/wide.rs": b'#[path = "arithmetic/rational128.rs"]\nmod rational128;\n',
+                "src/arithmetic/rational128.rs": b"pub type Checked<T> = Result<T, Failure>;\n",
+            }
+
+            def identity(self, path):
+                return {"blob": draft.check_api.blob_sha(self.files[path])}
+
+            def read(self, path):
+                return self.files[path]
+
+        candidate = Candidate()
+        report = {"entries": [], "signature_metadata": {}}
+        with patch.object(draft.compiler, "parse_rustdoc", return_value={"paths": {}}), \
+                patch.object(draft.compiler, "observe_exports", return_value=report):
+            modules, api, discrepancies = draft.compiler_inventory(b"", {}, candidate)
+            self.assertEqual(set(modules), set(candidate.files))
+            self.assertEqual(api, {})
+            self.assertEqual(discrepancies, {
+                "private_source_modules": ["src/arithmetic/rational128.rs"],
+                "unparsed_source_files": {},
+                "source_only": [],
+                "compiler_only": [],
+            })
+            candidate.files["src/wide.rs"] = candidate.files["src/wide.rs"].replace(
+                b"mod rational128;", b"pub mod rational128;")
+            with self.assertRaisesRegex(ValueError, "private arithmetic module binding changed"):
+                draft.compiler_inventory(b"", {}, candidate)
 
 
 if __name__ == "__main__":

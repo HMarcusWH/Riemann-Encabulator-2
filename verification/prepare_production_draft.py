@@ -138,10 +138,14 @@ def compiler_inventory(raw, spec, tree):
     scope.require(len(nominal.values()) == len(set(nominal.values())), "observed nominal spellings collide")
     report = compiler.observe_exports(document, spec, nominal_paths=nominal, production=True, include_item_ids=True)
     modules, source_paths, diagnostics = {}, defaultdict(list), {}
+    private_modules = []
     for path in sorted(tree.files):
         if not path.startswith("src/") or not path.endswith(".rs"):
             continue
         modules[path] = tree.identity(path)
+        if check_api.is_private_production_module(path, tree.read):
+            private_modules.append(path)
+            continue
         try:
             names = check_api.scan(path, tree.read(path), production=True)
         except ValueError as exc:
@@ -166,6 +170,7 @@ def compiler_inventory(raw, spec, tree):
                              "shape": report[shapes[kind]][symbol] if kind in shapes else item["inner"],
                              "signature_metadata": report["signature_metadata"].get(symbol)}
     return modules, observed_api, {
+        "private_source_modules": private_modules,
         "unparsed_source_files": diagnostics,
         "source_only": sorted(source_paths.keys() - observed_api.keys()),
         "compiler_only": sorted(observed_api.keys() - source_paths.keys()),

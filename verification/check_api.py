@@ -28,6 +28,17 @@ def key(kind, symbol):
     return kind + "|" + symbol
 
 
+def is_private_production_module(path, read_source):
+    """Recognize the bounded scalar implementation behind the private module declaration."""
+    if path != "src/arithmetic/rational128.rs":
+        return False
+    parent = read_source("src/wide.rs").splitlines()
+    declaration = [b'#[path = "arithmetic/rational128.rs"]', b"mod rational128;"]
+    require(any(parent[index:index + 2] == declaration for index in range(len(parent))),
+            "private arithmetic module binding changed")
+    return True
+
+
 def scan(path, raw, *, production=False):
     """Extract source-authored declarations, explicit derives and trait impls.
 
@@ -185,14 +196,9 @@ def validate(inventory, registry, sources, *, production=False):
         entry = files[path]
         require(set(entry) == {"blob_sha1", "module_id"} and entry["module_id"] == implemented[path], "file owner: " + path)
         require(entry["blob_sha1"] == blob_sha(raw), "stale reviewed bytes: " + path)
-        if production and path == "src/arithmetic/rational128.rs":
-            # The standalone arithmetic probe also compiles this private
-            # implementation module. Its declarations are not root exports.
-            parent = sources.get("src/wide.rs", b"").splitlines()
-            declaration = [b'#[path = "arithmetic/rational128.rs"]', b"mod rational128;"]
-            require(implemented[path] == "mod:WIDE-SCALAR-KERNEL"
-                    and any(parent[index:index + 2] == declaration for index in range(len(parent))),
-                    "private arithmetic module binding changed")
+        if production and is_private_production_module(path, sources.__getitem__):
+            require(implemented[path] == "mod:WIDE-SCALAR-KERNEL",
+                    "private arithmetic module owner changed")
             continue
         scanned.update((path, item) for item in scan(path, raw, production=production))
     for row in inventory["items"]:
