@@ -35,7 +35,7 @@ cannot deliver the same operation.
 |---|---|
 | X01 | Implemented robust witnesses and real equal-diagonal blocks with independent shipped checks and an exact Lean source replay. Complete admission. |
 | X02 | The proposed finite fragment covers moment filtration, centered embedding and cubic charts with 136 exact cases. The native source audit leaves normalized predecessor collapse and full native filtration correspondence open. |
-| X03 | Scaled ordinary moment-jet coefficients and finite Riesz and seam ledgers have code and exact fixtures. Complete admission. |
+| X03 | The proposed moment-jet fragment binds scaled ordinary coefficients, the finite Riesz step and seam checks to seven exact fixtures, three controls and pinned mathematical sources. Integrated admission is pending. |
 | X04 | Monic Laguerre, exact factorial moments and rational shifted monic norm factors have code, exact fixtures and a recipe. Complete admission. |
 | X05 | The proposed Laurent fragment owns signed-precision arithmetic, paired affine corrections, leading coefficients and conditional Cauchy budgets. It binds 230 exact fixtures, seven controls, one recipe and pinned Lean declarations with explicit analytic premises. Integrated admission is pending. |
 | X06 | Implemented verified metric projection, exact least squares and complete Gram innovation. Complete admission. |
@@ -58,7 +58,7 @@ cannot deliver the same operation.
 |---|---|
 | S01 | Implemented metric-aware iteration, uniform and adaptive steps, finite trace checks and kernel obstruction. Complete admission. |
 | S02 | The proposed signed-window fragment binds metric exchange, whole-operator bounds and matched windows to 33 exact cases. Seven native declarations have a pinned Lean replay. Independent specialization and admission remain open. |
-| S03 | Implemented exact rational cells, tents, integrals and periodic Bernoulli algebra. The whole weighted Gram uses a sufficient Bernstein certificate for its weight. Complete admission. |
+| S03 | The proposed piecewise-cell fragment binds exact refined integrals, one-sided jets, sufficient Bernstein and Lipschitz bounds, and finite tent and Gram formulas. It owns 48 exact integral cases, four controls and one recipe. X17 owns the periodic operations. Integrated admission is pending. |
 | S04 | Implemented finite Dirichlet inverse and symbolic prime-power weights. Source eligibility retains its conditional premise. Complete admission. |
 | S05 | Implemented norm-first ratios, exact rational tradeoffs and terminal checks. Complete admission. |
 | S06 | The proposed spectral source fragment adds exact cases for one-level certification, the opposite floor, centered parity transport and the sharp Gram radius. Integrated admission is pending. |
