@@ -21,12 +21,20 @@ const modes = new Map([
     directory: 'mathlib',
     usePreparedLibrary: true,
   }],
+  ['--linear-inconsistency', {
+    id: 'linear-inconsistency',
+    module: 'Mathlib.Data.Matrix.Mul',
+    blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
+    receipt: 'lean_linear_inconsistency_instance_receipt.json',
+    directory: 'mathlib',
+    usePreparedLibrary: true,
+  }],
 ]);
 const selected = modes.get(args[0]);
 if (selected) args.shift();
 const [sourceArg, outputArg, lean = 'lean'] = args;
 if (!sourceArg || !outputArg || args.length > 3) {
-  throw new Error('expected: replay_lean_adapter.mjs [--spectral|--lp-infeasible] <pinned-source-dir> <new-output-dir> [lean-executable]');
+  throw new Error('expected: replay_lean_adapter.mjs [--spectral|--lp-infeasible|--linear-inconsistency] <pinned-source-dir> <new-output-dir> [lean-executable]');
 }
 if (!process.env.LEAN_PATH) throw new Error('prepare the pinned Mathlib package environment and set LEAN_PATH');
 const src = resolve(sourceArg);
@@ -107,7 +115,8 @@ while (remaining.size > 0) {
   compiled.add(next);
 }
 
-invoke(process.execPath, [fileURLToPath(new URL('./lean_adapter_fixtures.mjs', import.meta.url)), fixtures]);
+const fixtureArgs = selected ? [fixtures, selected.id] : [fixtures];
+invoke(process.execPath, [fileURLToPath(new URL('./lean_adapter_fixtures.mjs', import.meta.url)), ...fixtureArgs]);
 const ids = selected ? [selected.id] : ['signed-gram', 'shifted-factor'];
 const instances = ids.map(id => {
   const cwd = join(fixtures, id);

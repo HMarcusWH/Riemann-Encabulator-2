@@ -13,6 +13,7 @@ const ids = ['signed-gram', 'shifted-factor'];
 const bridgeReceipts = [
   ['lean_spectral_instance_receipt.json', 'spectral-core-shift'],
   ['lean_lp_infeasible_instance_receipt.json', 'linear-program-infeasible'],
+  ['lean_linear_inconsistency_instance_receipt.json', 'linear-inconsistency'],
 ];
 const allowedAxioms = new Set(['Classical.choice', 'Quot.sound', 'propext']);
 const compiler = /^Lean \(version ([^,]+), [^,]+, commit ([a-f0-9]{40}), Release\)$/.exec(receipt.compilerVersion);

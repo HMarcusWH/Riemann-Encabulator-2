@@ -33,7 +33,7 @@ const SPECTRAL_BRIDGE = {
   module: 'EncabulatorSpectralCore',
   theorem: 'Encabulator.SpectralCore.shift_bound',
 };
-const LINEAR_PROGRAM = {
+const MATRIX_MULTIPLICATION = {
   repo: 'leanprover-community/mathlib4',
   module: 'Mathlib.Data.Matrix.Mul',
   blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
@@ -42,6 +42,10 @@ const LINEAR_PROGRAM = {
 const LP_BRIDGE = {
   module: 'EncabulatorLinearProgram',
   theorem: 'Encabulator.LinearProgram.farkas_infeasible',
+};
+const LINEAR_SYSTEM_BRIDGE = {
+  module: 'EncabulatorLinearSystem',
+  theorem: 'Encabulator.LinearSystem.inconsistent',
 };
 
 function snapshot(bytes, label) {
@@ -401,6 +405,58 @@ end EncabulatorConsumer
 `;
 }
 
+function linearSystemExpected(system) {
+  const n = system.variables;
+  const m = system.rhs.length;
+  return `import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+
+noncomputable section
+
+open Matrix
+
+namespace EncabulatorExpected
+
+def inputMatrix : Matrix (Fin ${m}) (Fin ${n}) ℝ := ${matrix(system.matrix, real)}
+def rhs : Fin ${m} → ℝ := ${vec(system.rhs, real)}
+def Statement : Prop := ¬ ∃ x : Fin ${n} → ℝ, inputMatrix *ᵥ x = rhs
+
+end EncabulatorExpected
+`;
+}
+
+function linearSystemConsumer(variables, left) {
+  const normalizeColumns = variables === 0 ? '' :
+    '\n    all_goals norm_num [multiplier, inputMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_succ]';
+  return `import EncabulatorExpected
+import ${LINEAR_SYSTEM_BRIDGE.module}
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 1000000
+
+open Matrix EncabulatorExpected
+
+namespace EncabulatorConsumer
+
+private def multiplier : Fin ${left.length} → ℝ := ${vec(left, real)}
+
+theorem checked : EncabulatorExpected.Statement := by
+  have hleft : multiplier ᵥ* inputMatrix = 0 := by
+    funext j
+    fin_cases j${normalizeColumns}
+  have hrhs : multiplier ⬝ᵥ rhs ≠ 0 := by
+    norm_num [multiplier, rhs, dotProduct, Fin.sum_univ_succ]
+  exact Encabulator.LinearSystem.inconsistent inputMatrix rhs multiplier hleft hrhs
+
+end EncabulatorConsumer
+
+#print axioms ${LINEAR_SYSTEM_BRIDGE.theorem}
+#print axioms EncabulatorConsumer.checked
+`;
+}
+
 function sources(proof, goal, withGramChecker) {
   const byId = new Map(proof.steps.map(step => [step.id, step]));
   const root = byId.get(proof.conclusion);
@@ -441,10 +497,19 @@ function sources(proof, goal, withGramChecker) {
   if (root.rule === 'linearProgramCertificate' && root.witness.kind === 'infeasible') {
     return {
       rule: root.rule,
-      theorem: LINEAR_PROGRAM,
+      theorem: MATRIX_MULTIPLICATION,
       bridge: LP_BRIDGE,
       expected: linearInfeasibleExpected(goal.problem),
       consumer: linearInfeasibleConsumer(goal.problem.objective.length, root.witness.dual),
+    };
+  }
+  if (root.rule === 'linearInconsistency') {
+    return {
+      rule: root.rule,
+      theorem: MATRIX_MULTIPLICATION,
+      bridge: LINEAR_SYSTEM_BRIDGE,
+      expected: linearSystemExpected(goal.system),
+      consumer: linearSystemConsumer(goal.system.variables, root.witness.left),
     };
   }
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');

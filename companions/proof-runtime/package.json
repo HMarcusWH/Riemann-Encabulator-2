@@ -22,6 +22,7 @@
     "domains/",
     "exact.mjs",
     "examples/",
+    "finite-certificate-rules.mjs",
     "ldl-verifier.mjs",
     "lean-adapter-cli.mjs",
     "lean-adapter.mjs",

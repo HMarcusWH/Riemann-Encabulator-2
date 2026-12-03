@@ -115,6 +115,16 @@ impl Arithmetic {
         Ok(size)
     }
 
+    pub fn explicit_dimension(&self, value: &Value) -> Result<usize> {
+        let size = index(value)?;
+        require(
+            size <= self.limits.dimension,
+            Status::ResourceLimit,
+            "dimension budget exceeded",
+        )?;
+        Ok(size)
+    }
+
     pub fn vector(&mut self, value: &Value, size: usize) -> Result<Vector> {
         let values = array(value)?;
         require(

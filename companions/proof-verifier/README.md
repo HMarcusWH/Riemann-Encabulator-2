@@ -19,7 +19,10 @@ accepts immutable UTF-8 byte slices and returns the same typed result.
 
 The closed rules cover affine constrained quadratic minima, signed Gram
 negativity, positive definiteness by LDL and shifted factors, whole-complement
-spectral lower bounds and linear-program certificates. The policy specifies an
+spectral lower bounds and linear-program certificates.
+The verifier also checks original-coordinate inconsistency from a left-null
+witness and univariate polynomial nonnegativity from an exact sum of squares.
+The policy specifies an
 explicit rule allowlist and budgets for wire bytes, JSON depth and nodes, proof
 steps, dimensions, rational input digits, intermediate component bits and
 aggregate exact operations. Policies may lower the published limits. Established
@@ -30,3 +33,19 @@ The standalone package uses a pinned allocation-based arithmetic profile. Online
 dependency retrieval happens at build preparation. The verifier binary can then
 replay completely offline. The project CI also constructs portable fixtures with
 the Node planner and verifies them after extracting the Cargo package.
+
+## Replay through WebAssembly
+
+Build the same checked verifier for Rust's `wasm32-wasip1` target. The supplied
+launcher uses Node's WASI Preview 1 API to run the trusted build with a private
+temporary directory containing only the three input files. Keep the same
+policy work and arithmetic limits, and use the explicit Wasm memory ceiling.
+
+```sh
+rustup target add wasm32-wasip1
+CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
+  cargo build --release --offline --locked --target wasm32-wasip1 \
+  --manifest-path companions/proof-verifier/Cargo.toml
+module=companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+node companions/proof-verifier/wasm.mjs "$module" verify proof.json goal.json policy.json
+```

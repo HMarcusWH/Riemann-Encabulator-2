@@ -61,6 +61,7 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
         require(set(expected_paths) <= files, "reviewed package contains untracked paths")
         require("Cargo.toml" in manifests and manifests <= {
             "Cargo.toml",
+            "companions/proof-verifier/Cargo.toml",
             "profiles/arbitrary-precision/Cargo.toml",
             "profiles/exact-complex/Cargo.toml",
             "profiles/finite-combinatorics/Cargo.toml",

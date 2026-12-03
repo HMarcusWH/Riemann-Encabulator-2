@@ -4,15 +4,19 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { encodeCanonicalGoal } from '../companions/proof-runtime/admission.mjs';
 import { planProof } from '../companions/proof-runtime/planner.mjs';
 import { encodeProof } from '../companions/proof-runtime/verify.mjs';
 
-const binary = process.argv[2];
-assert.ok(binary, 'expected the standalone verifier binary');
+const [target, module] = process.argv.slice(2);
+assert.ok(target, 'expected the standalone verifier binary');
+const binary = target === '--wasi' ? process.execPath : target;
+const launcher = target === '--wasi' ? [fileURLToPath(new URL('../companions/proof-verifier/wasm.mjs', import.meta.url)), module] : [];
+assert.ok(launcher.every(Boolean), 'expected the exact WebAssembly module');
 const fixture = file => JSON.parse(readFileSync(new URL(`../companions/proof-runtime/examples/${file}.json`, import.meta.url), 'utf8'));
 const run = args => {
-  const result = spawnSync(binary, args, { encoding: 'utf8', timeout: 60_000 });
+  const result = spawnSync(binary, [...launcher, ...args], { encoding: 'utf8', timeout: 60_000 });
   if (result.error) throw result.error;
   assert.ok(result.stdout, result.stderr);
   return { code: result.status, value: JSON.parse(result.stdout) };
@@ -32,10 +36,12 @@ try {
   const fullPolicy = encodeProof(policy);
   let verifierIdentity;
   let registryIdentity;
+  let accepted = 0;
+  let rejected = 0;
 
   function established(proof, goal) {
     const proofSource = encodeProof(proof);
-    const goalSource = encodeCanonicalGoal(goal);
+    const goalSource = encodeProof(goal);
     const { code, value } = verify(proofSource, goalSource, fullPolicy);
     assert.equal(code, 0, JSON.stringify(value));
     assert.equal(value.status, 'established');
@@ -51,9 +57,11 @@ try {
     registryIdentity ??= value.registrySha256;
     assert.equal(value.verifierSourceSha256, verifierIdentity);
     assert.equal(value.registrySha256, registryIdentity);
+    accepted++;
   }
 
-  for (const kind of ['affine-quadratic', 'signed-gram', 'positive-definite', 'spectral-core-shift', 'linear-program']) {
+  for (const kind of ['affine-quadratic', 'signed-gram', 'positive-definite', 'spectral-core-shift', 'linear-program',
+    'linear-inconsistency', 'sum-of-squares']) {
     established(planProof(kind, fixture(`${kind}.input`)), fixture(`${kind}.goal`));
   }
   const positive = fixture('positive-definite.input');
@@ -80,6 +88,25 @@ try {
   established(planProof('affine-quadratic', problem),
     { type: 'uniqueGlobalMinimum', problem, point: [n], value: `${numerator}/2` });
 
+  const certificate = (factRule, fact, resultRule, witness, statement) => ({
+    format: 'riemann-encabulator/proof-v1', conclusion: 'result', statement,
+    steps: [
+      { id: 'input', rule: factRule, premises: [], witness: fact },
+      { id: 'result', rule: resultRule, premises: ['input'], witness },
+    ],
+  });
+  const system = { variables: 1, matrix: [['1'], ['1']], rhs: ['1', '2'] };
+  const inconsistent = { type: 'linearSystemInconsistent', system };
+  const leftWitness = certificate('rationalLinearSystem', system, 'linearInconsistency', { left: ['1', '-1'] }, inconsistent);
+  established(leftWitness, inconsistent);
+  const polynomial = { type: 'polynomialNonnegative', coefficients: ['1', '-2', '5'] };
+  const sos = certificate('rationalPolynomial', polynomial.coefficients, 'sumOfSquares',
+    { squares: [['-1', '1'], ['0', '2']] }, polynomial);
+  established(sos, polynomial);
+  const noVariables = { variables: 0, matrix: [[]], rhs: ['-1'] };
+  const vacuous = { type: 'linearSystemInconsistent', system: noVariables };
+  established(certificate('rationalLinearSystem', noVariables, 'linearInconsistency', { left: ['1'] }, vacuous), vacuous);
+
   const signed = planProof('signed-gram', fixture('signed-gram.input'));
   const goal = encodeCanonicalGoal(fixture('signed-gram.goal'));
   const proof = encodeProof(signed);
@@ -87,6 +114,7 @@ try {
     const result = verify(candidate, target, limits);
     assert.equal(result.code, 1, JSON.stringify(result.value));
     assert.equal(result.value.status, status, JSON.stringify(result.value));
+    rejected++;
   };
   const wrongGoal = fixture('signed-gram.goal');
   wrongGoal.quadraticValue = '-1';
@@ -104,7 +132,15 @@ try {
   const unrelated = structuredClone(signed);
   unrelated.steps.unshift({ id: 'unused', rule: 'rationalScalar', premises: [], witness: '1' });
   reject(encodeProof(unrelated), goal, fullPolicy, 'rejected');
-  process.stdout.write('Rust replay verified 9 portable proofs and rejected 9 negative controls.\n');
+  const invalidLeft = structuredClone(leftWitness);
+  invalidLeft.steps[1].witness.left = ['1', '1'];
+  reject(encodeProof(invalidLeft), encodeProof(inconsistent), fullPolicy, 'rejected');
+  const incompleteSos = structuredClone(sos);
+  incompleteSos.steps[1].witness.squares.pop();
+  reject(encodeProof(incompleteSos), encodeProof(polynomial), fullPolicy, 'rejected');
+  reject(encodeProof(sos), encodeProof({ ...polynomial, coefficients: ['1', '-2', '5', '0'] }),
+    fullPolicy, 'invalid_input');
+  process.stdout.write(`Rust replay verified ${accepted} portable proofs and rejected ${rejected} negative controls.\n`);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

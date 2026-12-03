@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod arithmetic;
+mod extensions;
 mod rules;
 mod wire;
 
@@ -89,6 +90,7 @@ fn verifier_digest() -> String {
         ("Cargo.lock", include_bytes!("../Cargo.lock")),
         ("src/lib.rs", include_bytes!("lib.rs")),
         ("src/arithmetic.rs", include_bytes!("arithmetic.rs")),
+        ("src/extensions.rs", include_bytes!("extensions.rs")),
         ("src/rules.rs", include_bytes!("rules.rs")),
         ("src/wire.rs", include_bytes!("wire.rs")),
     ];

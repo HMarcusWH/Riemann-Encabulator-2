@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "local_lean_instance_replay",
+  "compilerVersion": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "leanCompilerCommit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "mathlibExpectedCommit": "51e6992efd06126df61a496bebf8f49482a4e129",
+  "zetaCommit": "24895bed922d8a24ed8937c1cac56547260d4ddf",
+  "trust": 0,
+  "instances": [
+    {
+      "id": "linear-inconsistency",
+      "rule": "linearInconsistency",
+      "source": {
+        "repo": "leanprover-community/mathlib4",
+        "module": "Mathlib.Data.Matrix.Mul",
+        "blob": "35e734e219e8e417d3d3569323aacfe9b2cd160f",
+        "declarations": [
+          "Matrix.dotProduct_mulVec"
+        ]
+      },
+      "bridge": {
+        "module": "EncabulatorLinearSystem",
+        "theorem": "Encabulator.LinearSystem.inconsistent",
+        "path": "companions/proof-runtime/lean/EncabulatorLinearSystem.lean",
+        "sourceSha256": "bf474b701bc808820e6da39a36e963486c9f71162c012e2aeb001c202fd7f7c9",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "declaration": "EncabulatorConsumer.checked",
+      "expectedType": "EncabulatorExpected.Statement",
+      "proofSha256": "0810a4be4fd2ed7d1adfc98cddc798ccf322422366cb82c06deef208b46269df",
+      "goalSha256": "61862a5e8bb3e1dcbbc2600a18330546d14f5d2d3a7a461fb9c707c36f10325f",
+      "expectedSourceSha256": "4bfc557eb50f21aabc8636258b6812f3ce36a6214c6bac7ea53a4f8253215dfe",
+      "consumerSourceSha256": "8470ede1730f894d933d7dec6af39a83ac224a4df909a1bb29782ee7df7437dd",
+      "kernelOutputSha256": "6dd852864b97ee86cb5c07fcd07ea81bcd63107c0996d624dc8e60f7f0242a98",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

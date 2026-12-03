@@ -65,6 +65,12 @@ and axiom lists against the archived outputs. Reproduce the kernel checks with
 the pinned environment in the adapter, [spectral](adr/proof-v1-lean-spectral-core.md)
 and [Farkas](adr/proof-v1-lean-lp-infeasibility.md) guides.
 
+The [original-coordinate inconsistency receipt](../verification/lean_linear_inconsistency_instance_receipt.json)
+records a separate local replay of a left obstruction for a system with unrestricted real variables.
+Its [replay guide](adr/proof-v1-lean-linear-inconsistency.md) specifies how to regenerate and check
+the exact fixture, and the [kernel report](../verification/lean_instance_reports/linear-inconsistency-receipt.txt)
+records the finite theorem and instance axiom dependencies.
+
 The [signed Gram checker receipt](../verification/lean_checker_refinement_receipt.json)
 records the [generic soundness theorem](../verification/lean_instance_reports/signed-gram-checker-soundness-receipt.txt)
 and the [kernel reduction and typed conclusion](../verification/lean_instance_reports/signed-gram-checker-kernel-receipt.txt)

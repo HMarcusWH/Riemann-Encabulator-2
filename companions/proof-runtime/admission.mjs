@@ -4,6 +4,7 @@ import {
   MAX_RATIONAL_DIGITS, ProofError, divide, problem, readRational, readSymmetricMatrix,
   readVector, record, requireThat, writeRational,
 } from './exact.mjs';
+import { readProofLinearSystem, readProofPolynomial } from './finite-certificate-rules.mjs';
 import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof } from './verify.mjs';
 import { readProofLinearProgram } from './linear-program-rules.mjs';
 
@@ -70,6 +71,16 @@ function validateGoal(goal) {
     case 'linearProgramUnbounded': {
       const { problem: input } = record(goal, ['type', 'problem'], 'LP disposition goal');
       readProofLinearProgram(input);
+      break;
+    }
+    case 'linearSystemInconsistent': {
+      const { system } = record(goal, ['type', 'system'], 'linear inconsistency goal');
+      readProofLinearSystem(system);
+      break;
+    }
+    case 'polynomialNonnegative': {
+      const { coefficients } = record(goal, ['type', 'coefficients'], 'polynomial nonnegativity goal');
+      readProofPolynomial(coefficients);
       break;
     }
     default:

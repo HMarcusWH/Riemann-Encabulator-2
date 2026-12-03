@@ -32,11 +32,19 @@ const cases = [
     input: fixture('linear-program-infeasible.input.json'),
     goal: fixture('linear-program-infeasible.goal.json'),
   },
+  {
+    key: 'linear-inconsistency',
+    mode: 'linear-inconsistency',
+    input: fixture('linear-inconsistency.input.json'),
+    goal: fixture('linear-inconsistency.goal.json'),
+  },
 ];
 
-if (process.argv.length !== 3) throw new Error('expected a new fixture output directory');
-const out = process.argv[2];
-const generated = cases.map(test => {
+const [out, selected] = process.argv.slice(2);
+if (!out || process.argv.length > 4) throw new Error('expected a new fixture output directory and optional fixture ID');
+const fixtures = selected ? cases.filter(test => test.key === selected) : cases;
+if (fixtures.length === 0) throw new Error('unknown fixture ID');
+const generated = fixtures.map(test => {
   const certificate = test.certify ? test.certify(test.input) : planProof(test.mode, test.input);
   const proof = Buffer.from(encodeProof(certificate), 'utf8');
   const goal = Buffer.from(encodeCanonicalGoal(test.goal), 'utf8');
@@ -44,10 +52,12 @@ const generated = cases.map(test => {
 });
 
 const gram = generated.find(test => test.key === 'signed-gram');
-generated.push({
-  key: 'signed-gram-checker', proof: gram.proof, goal: gram.goal,
-  ...generateLeanSignedGramCheckerConsumer(gram.proof, gram.goal),
-});
+if (gram) {
+  generated.push({
+    key: 'signed-gram-checker', proof: gram.proof, goal: gram.goal,
+    ...generateLeanSignedGramCheckerConsumer(gram.proof, gram.goal),
+  });
+}
 
 mkdirSync(out);
 for (const test of generated) {

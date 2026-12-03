@@ -4,11 +4,16 @@
 //! Construction and verification of bounded exact integer lattice certificates.
 
 mod construct;
+mod homology;
 mod modular;
 
 pub use construct::{
     construct_hermite, construct_smith, verify_hermite, HermiteCertificate,
     LatticeConstructionError, SmithOutput, TransformOutput,
+};
+pub use homology::{
+    check_chain_boundary, construct_homology, homology_scratch_len, verify_homology,
+    HomologyCertificate, HomologyConstructionError, HomologyOutput, VerifiedHomology,
 };
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
 

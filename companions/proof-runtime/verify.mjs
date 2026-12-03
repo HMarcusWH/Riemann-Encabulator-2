@@ -4,6 +4,7 @@ import {
   record, requireThat, restriction, sameMatrix, sameVector, signedGram, subtract, vectorAdd,
   writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
+import { finiteCertificateRules } from './finite-certificate-rules.mjs';
 import { verifyLdl } from './ldl-verifier.mjs';
 import { linearProgramRules } from './linear-program-rules.mjs';
 import { spectralCoreRules } from './spectral-core.mjs';
@@ -90,6 +91,7 @@ function verifyShiftedFactor(matrix, witness) {
 }
 
 const rules = new Map([
+  ...finiteCertificateRules,
   ...linearProgramRules,
   ...spectralCoreRules,
   ['quadraticProblem', { inputs: [], check: (_, value) => ({ data: problem(value) }) }],

@@ -1,6 +1,7 @@
 use crate::arithmetic::{
     indices, integer, write_matrix, write_vector, Arithmetic, Matrix, Scalar, Vector,
 };
+use crate::extensions::{polynomial, sum_of_squares, System};
 use crate::wire::{array, fields, string, Policy};
 use crate::{require, Result, Status, VerificationError, PROOF_FORMAT};
 use num_traits::{Signed, Zero};
@@ -21,6 +22,8 @@ const CORE: &str = "orthogonalCore";
 const LEAK: &str = "wholeComplementLeakage";
 const CORE_PSD: &str = "shiftedCorePsd";
 const LP: &str = "linearProgramProblem";
+const SYSTEM: &str = "rationalLinearSystem";
+const POLYNOMIAL: &str = "rationalPolynomial";
 
 pub(crate) const RULES: &[(&str, &[&str])] = &[
     (QUADRATIC, &[]),
@@ -46,6 +49,10 @@ pub(crate) const RULES: &[(&str, &[&str])] = &[
     ("spectralCoreShift", &[LEAK, CORE_PSD]),
     (LP, &[]),
     ("linearProgramCertificate", &[LP]),
+    (SYSTEM, &[]),
+    (POLYNOMIAL, &[]),
+    ("linearInconsistency", &[SYSTEM]),
+    ("sumOfSquares", &[POLYNOMIAL]),
 ];
 
 pub(crate) fn rule(name: &str) -> Option<&'static [&'static str]> {
@@ -98,6 +105,8 @@ impl Linear {
 }
 
 enum Fact<'a> {
+    System(System<'a>),
+    Polynomial(Vector),
     Quadratic {
         linear: Linear,
         hessian: Matrix,
@@ -202,6 +211,14 @@ pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
         "linearProgramInfeasible" | "linearProgramUnbounded" => {
             let [_, problem] = fields(value, ["type", "problem"])?;
             Linear::parse(problem, false, a)?;
+        }
+        "linearSystemInconsistent" => {
+            let [_, system] = fields(value, ["type", "system"])?;
+            System::parse(system, a)?;
+        }
+        "polynomialNonnegative" => {
+            let [_, coefficients] = fields(value, ["type", "coefficients"])?;
+            polynomial(coefficients, a)?;
         }
         _ => {
             return Err(VerificationError::new(
@@ -318,6 +335,14 @@ fn evaluate<'a>(
 ) -> Result<Fact<'a>> {
     let inputs: Vec<_> = p.iter().map(|&index| fact(nodes, index)).collect();
     let output = match (name, inputs.as_slice()) {
+        (SYSTEM, []) => Fact::System(System::parse(w, a)?),
+        (POLYNOMIAL, []) => Fact::Polynomial(polynomial(w, a)?),
+        ("linearInconsistency", [Fact::System(system)]) => {
+            Fact::Statement(system.check_inconsistency(w, a)?)
+        }
+        ("sumOfSquares", [Fact::Polynomial(coefficients)]) => {
+            Fact::Statement(sum_of_squares(coefficients, w, a)?)
+        }
         (QUADRATIC, []) => {
             let (linear, hessian) = Linear::parse(w, true, a)?;
             Fact::Quadratic {

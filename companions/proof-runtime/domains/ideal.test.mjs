@@ -98,6 +98,28 @@ test('rejects malformed or noncanonical polynomial tables and witness shapes', (
     { code: 'INVALID_PROOF' });
 });
 
+test('direct API binds polynomial and witness entries despite overridden array methods', () => {
+  const target = polynomial(['2', 1, 0]);
+  target.map = callback => x.map(callback);
+  assert.equal(verifyIdealMembership({ variables: 2, generators: [x], target }, { multipliers: [one] }), false);
+
+  const wrongPowers = [0, 1];
+  wrongPowers.map = callback => [1, 0].map(callback);
+  const wrongMonomial = [{ coefficient: '1', exponents: wrongPowers }];
+  assert.equal(verifyIdealMembership(
+    { variables: 2, generators: [x], target: wrongMonomial }, { multipliers: [one] },
+  ), false);
+
+  const multipliers = [y, zero];
+  multipliers.map = callback => [y, minusX].map(callback);
+  assert.equal(verifyIdealMembership({ variables: 2, generators: [f, g], target: h }, { multipliers }), false);
+  const basisCombinations = [[zero], [one]];
+  basisCombinations.map = callback => [[one], [one]].map(callback);
+  assert.equal(verifyGroebnerBasis(
+    { variables: 2, generators: [x], basis: [x, x] }, { basisCombinations },
+  ), false);
+});
+
 test('work, degree and storage exhaustion remain resource errors', () => {
   const problem = { variables: 2, generators: [f, g], basis: [f, g, h, k] };
   assert.throws(() => verifyGroebnerBasis(problem, { basisCombinations: combinations }, 1),

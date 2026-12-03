@@ -3,6 +3,7 @@ import {
   problem, quadratic, readMatrix, readRational, readSymmetricMatrix, readVector, record, requireThat, restriction, signedGram, subtract,
   vectorAdd, writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
+import { readProofLinearSystem, readProofPolynomial, writeProofLinearSystem } from './finite-certificate-rules.mjs';
 import { FORMAT, verifyProof } from './verify.mjs';
 import { coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
 import { planLinearProgram } from './domains/linear-program.mjs';
@@ -189,12 +190,45 @@ export function planLinearProgramProof(input, options) {
   return certifyLinearProgram(program, result.witness);
 }
 
+/** Package a supplied left obstruction to the exact original system. */
+export function certifyLinearInconsistency(input, supplied) {
+  const system = writeProofLinearSystem(readProofLinearSystem(input));
+  const { left } = record(supplied, ['left'], 'linear inconsistency witness');
+  const multiplier = writeVector(readVector(left, system.matrix.length, 'left obstruction'));
+  return checkedProof('inconsistent', [
+    step('system', 'rationalLinearSystem', [], system),
+    step('inconsistent', 'linearInconsistency', ['system'], { left: multiplier }),
+  ], { type: 'linearSystemInconsistent', system });
+}
+
+/** Package supplied rational squares for one exact univariate polynomial. */
+export function certifySumOfSquares(input, supplied) {
+  const coefficients = writeVector(readProofPolynomial(input));
+  const { squares } = record(supplied, ['squares'], 'sum-of-squares witness');
+  return checkedProof('nonnegative', [
+    step('polynomial', 'rationalPolynomial', [], coefficients),
+    step('nonnegative', 'sumOfSquares', ['polynomial'], { squares }),
+  ], { type: 'polynomialNonnegative', coefficients });
+}
+
+function planLinearInconsistency(input) {
+  const { system, witness } = record(input, ['system', 'witness'], 'linear inconsistency input');
+  return certifyLinearInconsistency(system, witness);
+}
+
+function planSumOfSquares(input) {
+  const { coefficients, witness } = record(input, ['coefficients', 'witness'], 'sum-of-squares input');
+  return certifySumOfSquares(coefficients, witness);
+}
+
 const strategies = new Map([
   ['affine-quadratic', planQuadratic],
   ['signed-gram', planGram],
   ['positive-definite', planPositiveDefinite],
   ['spectral-core-shift', planSpectralCoreShift],
   ['linear-program', planLinearProgramProof],
+  ['linear-inconsistency', planLinearInconsistency],
+  ['sum-of-squares', planSumOfSquares],
 ]);
 
 export function planProof(kind, input) {

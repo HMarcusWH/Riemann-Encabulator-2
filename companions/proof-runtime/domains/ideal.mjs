@@ -30,6 +30,9 @@ function boundedArray(values, maximum, label) {
   return array(values, values.length, label);
 }
 
+// Read the indexed wire data even when a caller overrides an array method.
+const readIndexed = (values, read) => Array.from({ length: values.length }, (_, i) => read(values[i], i));
+
 function compareExponents(left, right) {
   for (let i = 0; i < left.length; i++) {
     if (left[i] !== right[i]) return left[i] - right[i];
@@ -45,10 +48,10 @@ function checkDegree(exponents) {
 function readPolynomial(values, variables, charge, label) {
   charge();
   let previous;
-  return boundedArray(values, MAX_TERMS, label).map((value, i) => {
+  return readIndexed(boundedArray(values, MAX_TERMS, label), (value, i) => {
     charge();
     const term = record(value, ['exponents', 'coefficient'], `${label} term ${i}`);
-    const exponents = array(term.exponents, variables, 'monomial exponents').map(power => {
+    const exponents = readIndexed(array(term.exponents, variables, 'monomial exponents'), power => {
       requireThat(Number.isSafeInteger(power) && power >= 0 && !Object.is(power, -0), 'invalid monomial exponent');
       requireThat(power <= MAX_DEGREE, 'monomial exponent budget exceeded', 'RESOURCE_LIMIT');
       return power;
@@ -64,7 +67,7 @@ function readPolynomial(values, variables, charge, label) {
 }
 
 function readPolynomials(values, variables, charge, label) {
-  return boundedArray(values, MAX_POLYNOMIALS, label).map((value, i) =>
+  return readIndexed(boundedArray(values, MAX_POLYNOMIALS, label), (value, i) =>
     readPolynomial(value, variables, charge, `${label}[${i}]`));
 }
 
@@ -163,7 +166,7 @@ export function verifyGroebnerBasis(problem, witness, work = DEFAULT_WORK) {
     requireThat(polynomial.length > 0, 'a Gröbner basis polynomial must be nonzero');
     return { polynomial, lead: polynomial.at(-1) };
   });
-  const combinations = array(basisCombinations, basis.length, 'basis combinations').map((row, i) => {
+  const combinations = readIndexed(array(basisCombinations, basis.length, 'basis combinations'), (row, i) => {
     array(row, generators.length, `basis combination ${i}`);
     return readPolynomials(row, variables, charge, `basis combination ${i}`);
   });
