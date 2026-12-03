@@ -1,0 +1,105 @@
+name: Dispatch qualified Encabulator alpha
+on:
+  push:
+    branches: ['release-control/alpha1-qualify-488b5033']
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      run_id: ${{ steps.request.outputs.run_id }}
+    steps:
+      - name: Dispatch the protected qualification for this reviewed tree
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: '488b503371d1d573824d6c4b9493afd468dec7fa'
+          APPROVAL_SHA: '6631abdd4b90f0b1aa37ee82696439fb89cba3a7963d3c650f60587a54789aab'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = HMarcusWH/Riemann-Encabulator-2
+          test "$GITHUB_ACTOR" = HMarcusWH
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$CANDIDATE"
+          query="repos/$GITHUB_REPOSITORY/actions/workflows/production-qualification.yml/runs?event=workflow_dispatch&branch=main&head_sha=$CANDIDATE&per_page=30"
+          prior=$(gh api "$query" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate_commit="$CANDIDATE" -f trusted_commit="$CANDIDATE" \
+            -f predecessor_commit=f9c3d7afac9c94215509c7768f016b300a28c037 \
+            -f approval_repository="$GITHUB_REPOSITORY" -f approval_commit="$GITHUB_SHA" -f approval_sha256="$APPROVAL_SHA"
+          for check in {1..25}; do
+            id=$(gh api "$query" --jq ".workflow_runs[] | select(.id > $prior) | .id" | head -1)
+            if [[ "$id" =~ ^[0-9]+$ ]]; then
+              echo "run_id=$id" >> "$GITHUB_OUTPUT"
+              echo "Production qualification run $id"
+              exit 0
+            fi
+            sleep 7
+          done
+          exit 1
+  reproduce:
+    needs: dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CANDIDATE: '488b503371d1d573824d6c4b9493afd468dec7fa'
+      APPROVAL_SHA: '6631abdd4b90f0b1aa37ee82696439fb89cba3a7963d3c650f60587a54789aab'
+      PRODUCTION_RUN: ${{ needs.dispatch.outputs.run_id }}
+    steps:
+      - name: Check out the protected verifier
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '488b503371d1d573824d6c4b9493afd468dec7fa'
+          fetch-depth: 0
+          persist-credentials: false
+          path: verifier
+      - name: Check out the candidate independently
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '488b503371d1d573824d6c4b9493afd468dec7fa'
+          fetch-depth: 0
+          persist-credentials: false
+          path: candidate
+      - name: Read the separately pinned expectation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: approval
+      - name: Reproduce all four qualification artifact checks
+        env:
+          REKG_READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for check in {1..100}; do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCTION_RUN" --jq .status)
+            if [ "$status" = completed ]; then break; fi
+            sleep 45
+          done
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCTION_RUN" --jq .conclusion)" = success
+          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCTION_RUN" --jq .run_attempt)
+          mkdir -p "$RUNNER_TEMP/release-review"
+          python3 -B -I verifier/verification/production_hosted.py verify --repo candidate \
+            --candidate-commit "$CANDIDATE" --trusted-commit "$CANDIDATE" \
+            --base-commit f9c3d7afac9c94215509c7768f016b300a28c037 \
+            --approval-file approval/approval.json --approval-sha256 "$APPROVAL_SHA" \
+            --run-id "$PRODUCTION_RUN" --run-attempt "$attempt" --repository-id 1481027583 \
+            --output "$RUNNER_TEMP/release-review/hosted-review.json"
+          cd "$RUNNER_TEMP/release-review"
+          sha256sum hosted-review.json | tee SHA256SUMS
+          jq -c '{candidate_commit,candidate_tree,approval_sha256,scope_sha256,provider_integrity,package_sha256,package_size_bytes,negative_controls,reference_cases,raw_compiler_rechecked,jobs,artifacts,final_artifact}' hosted-review.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-alpha-review-${{ needs.dispatch.outputs.run_id }}
+          path: ${{ runner.temp }}/release-review
+          if-no-files-found: error
