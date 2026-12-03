@@ -10,6 +10,12 @@ The executable trust result applies to this Lean predicate on typed rational pre
 
 ## Local replay
 
+The generated consumer imports `EncabulatorSignedGram`. Use the exact
+[checker module](../../verification/lean/EncabulatorSignedGram.lean) from the
+repository or the `signed-gram-checker` directory in the CI instance bundle.
+The module is a Lean replay input alongside the pinned Zeta23 imports and
+Mathlib environment.
+
 Use the pinned toolchain and Mathlib environment from [the first adapter](proof-v1-lean-adapter.md). Run `replay_lean_adapter.mjs` first to produce the signed Gram input bytes and compiled pinned Zeta23 source closure, then replay the new checker against that directory.
 
 ```sh

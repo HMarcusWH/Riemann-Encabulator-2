@@ -60,6 +60,9 @@ records both local `--trust=0` replays with their proof, goal, generated source,
 and compiler identities. CI regenerates the proof data and Lean source and
 checks the hashes and axiom lists against the archived outputs. To reproduce a
 kernel check, use the pinned environment and replay command in the adapter guide.
+The CI instance bundle includes the exact proof and goal bytes, generated Lean
+modules, replay guides, receipts and kernel reports for the two reference
+instances and the signed Gram checker variant.
 
 The [signed Gram checker receipt](../verification/lean_checker_refinement_receipt.json)
 records the [generic soundness theorem](../verification/lean_instance_reports/signed-gram-checker-soundness-receipt.txt)

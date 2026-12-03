@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { encodeCanonicalGoal } from '../companions/proof-runtime/admission.mjs';
-import { generateLeanConsumer } from '../companions/proof-runtime/lean-adapter.mjs';
+import { generateLeanConsumer, generateLeanSignedGramCheckerConsumer } from '../companions/proof-runtime/lean-adapter.mjs';
 import { planProof } from '../companions/proof-runtime/planner.mjs';
 import { encodeProof } from '../companions/proof-runtime/verify.mjs';
 
@@ -28,6 +28,12 @@ const generated = cases.map(test => {
   const proof = Buffer.from(encodeProof(planProof(test.mode, test.input)), 'utf8');
   const goal = Buffer.from(encodeCanonicalGoal(test.goal), 'utf8');
   return { key: test.key, proof, goal, ...generateLeanConsumer(proof, goal) };
+});
+
+const gram = generated.find(test => test.key === 'signed-gram');
+generated.push({
+  key: 'signed-gram-checker', proof: gram.proof, goal: gram.goal,
+  ...generateLeanSignedGramCheckerConsumer(gram.proof, gram.goal),
 });
 
 mkdirSync(out);

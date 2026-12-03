@@ -89,7 +89,10 @@ fn three_variable_substitutions_match_exact_multinomial_expansion() {
 #[test]
 fn prime_power_weights_match_exhaustive_congruence_search() {
     let mut fixtures = include_str!("fixtures/residue-weight.tsv").lines();
-    assert_eq!(fixtures.next(), Some("prime\texponent\tcutoff\tpowers\tweight"));
+    assert_eq!(
+        fixtures.next(),
+        Some("prime\texponent\tcutoff\tpowers\tweight")
+    );
     let mut checked = 0;
     for fixture in fixtures {
         let fields = fixture.split('\t').collect::<Vec<_>>();
