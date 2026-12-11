@@ -144,18 +144,30 @@ def _sqrt(n):
 
 COS_TAIL = Q(7**90, factorial(90))
 SIN_TAIL = Q(7**91, factorial(91))
+TRIG_DIVISORS = tuple(
+    (SCALE * 2*j*(2*j-1), SCALE * 2*j*(2*j+1)) for j in range(44, 0, -1)
+)
+
+
+def _trig_horner_step(lo, hi, square, divisor):
+    # The square interval is nonnegative. Select the extreme products before
+    # rounding. Successive floors (or ceilings) by positive integers equal
+    # a single floor (or ceiling) by their product.
+    bottom = lo * (square.hi if lo < 0 else square.lo)
+    top = hi * (square.lo if hi < 0 else square.hi)
+    return SCALE + (-top) // divisor, SCALE - bottom // divisor
 
 
 def _trig(theta):
     # Taylor polynomials through degrees 88 and 89, with bounded derivatives.
     _require(0 <= theta.lo <= theta.hi <= 7*SCALE, "angle outside Taylor domain")
     square = theta * theta
-    cosine = sine = _interval(1)
-    for j in range(44, 0, -1):
-        c, s = cosine * square, sine * square
-        dc, ds = 2*j*(2*j-1), 2*j*(2*j+1)
-        cosine = Interval(SCALE - ((c.hi + dc - 1) // dc), SCALE - c.lo // dc)
-        sine = Interval(SCALE - ((s.hi + ds - 1) // ds), SCALE - s.lo // ds)
+    cos_lo = cos_hi = sin_lo = sin_hi = SCALE
+    for dc, ds in TRIG_DIVISORS:
+        cos_lo, cos_hi = _trig_horner_step(cos_lo, cos_hi, square, dc)
+        sin_lo, sin_hi = _trig_horner_step(sin_lo, sin_hi, square, ds)
+    cosine = Interval(cos_lo, cos_hi)
+    sine = Interval(sin_lo, sin_hi)
     return cosine.expand(COS_TAIL), (sine * theta).expand(SIN_TAIL)
 
 

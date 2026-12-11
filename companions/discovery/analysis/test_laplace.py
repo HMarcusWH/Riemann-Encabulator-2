@@ -61,6 +61,34 @@ class LaplaceTests(unittest.TestCase):
         goal = dict(laplace.samples()[2], gain=["0", "0"], q="0")
         self.assertEqual(round_trip(goal)["upper_sq"], "0")
 
+    def test_volterra_negative_feedback_sharp_resolvent(self):
+        goal = dict(laplace.samples()[2], gain=["-49/50", "0"], q="49/50", order=12)
+        result = round_trip(goal)
+        self.assertEqual(result["resolvent_norm_sq"], "1")
+        self.assertEqual(result["resolvent_upper_sq"], result["residual_sq"])
+        self.assertLess(Q(result["exact_target_sq"]), Q(result["resolvent_upper_sq"]))
+        self.assertEqual(Q(result["upper_sq"]), 2500 * Q(result["resolvent_upper_sq"]))
+
+    def test_volterra_complex_resolvent_and_legacy_evidence(self):
+        goal = dict(laplace.samples()[2], gain=["0", "1/2"], q="1/2", order=7)
+        cert = laplace.propose(goal)
+        with patch.object(laplace, "_resolvent_bound", side_effect=AssertionError("search in replay")):
+            result = laplace.verify(goal, cert)
+        h = Q(result["resolvent_norm_sq"])
+        # The optimal h is the larger root of 4h² - 9h + 4.
+        self.assertGreaterEqual(4 * h ** 2 - 9 * h + 4, 0)
+        self.assertGreater(h, Q(41, 25))
+        self.assertLess(h, Q(33, 20))
+        self.assertLessEqual(Q(result["exact_target_sq"]), Q(result["resolvent_upper_sq"]))
+        self.assertEqual(Q(result["upper_sq"]), 4 * Q(result["residual_sq"]))
+        for value in ("1", "3/2", "4"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "invalid resolvent bound"):
+                laplace.verify(goal, dict(cert, resolvent_norm_sq=value))
+        del cert["resolvent_norm_sq"]
+        del result["resolvent_norm_sq"]
+        del result["resolvent_upper_sq"]
+        self.assertEqual(laplace.verify(goal, cert), result)
+
     def test_robust_sharp_scalar(self):
         goal = laplace.samples()[3]
         self.assertEqual(round_trip(goal)["lower_sq"], "1/8")

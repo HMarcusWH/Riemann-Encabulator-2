@@ -5,6 +5,7 @@ from decimal import Decimal as D, localcontext
 from fractions import Fraction as Q
 import unittest
 
+import analysis_cli
 import ramp
 
 
@@ -18,7 +19,7 @@ SUPPORT = [(2, 2), (3, 3), (4, 2), (5, 5), (7, 7), (8, 2), (9, 3), (11, 11),
            (121, 11), (125, 5)]
 
 
-def reference_integral(left, right):
+def reference_integral(left, right, first_moment=False):
     """Separate numerical reference using integer panels and midpoint series."""
     with localcontext() as context:
         context.prec = 78
@@ -33,8 +34,12 @@ def reference_integral(left, right):
             beta = sum(weight for _, weight in active) / midpoint
             series = [constant] + [(-1) ** k * (D(1) / k - beta) for k in range(1, 68)]
             for order in range(0, len(series), 2):
-                squared = sum(series[k] * series[order - k] for k in range(order + 1))
-                total += squared * halfwidth ** order / (order + 1)
+                if first_moment:
+                    coefficient = sum(series[k] * (-1) ** (order - k) for k in range(order + 1))
+                    coefficient /= midpoint
+                else:
+                    coefficient = sum(series[k] * series[order - k] for k in range(order + 1))
+                total += coefficient * halfwidth ** order / (order + 1)
         return Q(total)
 
 
@@ -91,6 +96,36 @@ class LiteralRampTest(unittest.TestCase):
         del cert["events"][-1]
         with self.assertRaises(ValueError):
             ramp.verify(goal, cert)
+
+    def test_literal_moment_replay(self):
+        for start, stop, tolerance in ((1, 125, Q(1, 10**17)), (50, 125, Q(1, 10**28))):
+            goal = {"kind": "literal-ramp-moment", "lower": start, "upper": stop}
+            receipt = analysis_cli.construct(goal)
+            result = analysis_cli.replay(goal, receipt)["results"][0]
+            lower, upper = map(Q, result["interval"])
+            reference = reference_integral(start, stop, first_moment=True)
+            # The first midpoint series at x=1 has only 67 terms, so check an
+            # independent numerical tolerance there. Later panels converge faster.
+            if start == 1:
+                self.assertLess(abs(lower - reference), tolerance)
+                self.assertLess(abs(upper - reference), tolerance)
+            else:
+                self.assertLess(lower, reference)
+                self.assertGreater(upper, reference)
+                self.assertLess(upper - lower, tolerance)
+        # A true strict bound that the energy bound on the same window misses.
+        strict_upper = Q(443, 20000)
+        self.assertLess(upper, strict_upper)
+        energy_goal = dict(goal, kind="literal-ramp-energy")
+        energy_cert = ramp.propose(energy_goal)
+        energy_upper = Q(ramp.verify(energy_goal, energy_cert)["interval"][1])
+        self.assertGreater(energy_upper * (Q(1, 50) - Q(1, 125)), strict_upper**2)
+        with self.assertRaises(ValueError):
+            ramp.verify(goal, energy_cert)
+        proof = receipt["proofs"][analysis_cli.digest(goal)]
+        proof["cells"][0]["mass"] = ["0", "0"]
+        with self.assertRaises(ValueError):
+            analysis_cli.replay(goal, receipt)
 
     def test_stale_and_modified_evidence(self):
         goal = ramp.samples()[0]

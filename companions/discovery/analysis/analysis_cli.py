@@ -38,6 +38,7 @@ PROFILES = {
     "nested-compression": nesting,
     "power-energy": weil,
     "literal-ramp-energy": ramp,
+    "literal-ramp-moment": ramp,
     "weil-direction": weil,
     "canonical-weil-source": weil_source,
     "trace-rank": rankbound,

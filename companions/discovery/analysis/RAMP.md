@@ -1,4 +1,4 @@
-# Literal prime-ramp energy
+# Literal prime-ramp integrals
 
 `ramp.py` certifies finite quadratic positive-part energies for integer
 endpoints $1\le a<b\le125$. Run `python -m unittest -v test_ramp` from the
@@ -46,6 +46,21 @@ primitives. The standalone test supplies a separate numerical cross-check
 through a Decimal midpoint series on unit panels. It uses a tabulated Euler
 constant, decimal logarithms and direct convolution of the series for
 $G(x)/x$. The Taylor reference has no proof authority.
+
+## First positive-part moment
+
+Use the same goal fields with `"kind":"literal-ramp-moment"`. Replay certifies
+$\int_a^b G(x)_+\,dx/x^2$. Once a cell is proved positive, an antiderivative
+is $B/x-(A-\log x)^2/2$. Its derivative is $(A-\log x)/x-B/x^2$.
+The verifier evaluates both endpoints with outward rational bounds and sums
+the cell enclosures. This incorporates the first-moment calculation from the
+architecture pilot into the same prime-power and cell coverage checks as the
+energy profile.
+
+On $[50,125]$, the direct enclosure has width below $10^{-28}$ and proves a
+strict upper bound of $443/20000$. The Cauchy–Schwarz bound using the certified
+quadratic energy on that same interval exceeds this threshold. An independent
+midpoint series provides a numerical cross-check of the direct enclosure.
 
 ## Analytic constants and bounds
 

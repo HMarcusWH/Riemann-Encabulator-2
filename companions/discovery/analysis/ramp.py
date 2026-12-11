@@ -1,4 +1,4 @@
-"""Validated finite p=2 literal-ramp integrals on bounded integer windows."""
+"""Validated finite first and second literal-ramp moments on integer windows."""
 
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -111,14 +111,20 @@ def _primitive(x, a, b):
     return _minus(main, _scale(_times(b, b), Q(1, x)))
 
 
-def _cell(left, right, a, b):
+def _moment_primitive(x, a, b):
+    # On a positive cell the moment density is (A-log x)/x - B/x².
+    d = _minus(a, _log(x))
+    return _minus(_scale(b, Q(1, x)), _scale(_times(d, d), Q(1, 2)))
+
+
+def _cell(left, right, a, b, primitive):
     # G(x)=x(A−log x)−B is strictly concave on this complete cell.
     signs = [_minus(_scale(_minus(a, _log(x)), x), b) for x in (left, right)]
     if min(s[0] for s in signs) <= 0:
         raise ValueError("unresolved positive-part cell")
-    mass = _minus(_primitive(right, a, b), _primitive(left, a, b))
+    mass = _minus(primitive(right, a, b), primitive(left, a, b))
     if mass[1] < 0:
-        raise ValueError("inconsistent energy enclosure")
+        raise ValueError("inconsistent ramp integral enclosure")
     mass = _outward((max(mass[0], Q(0)), mass[1]))
     return {"left": left, "right": right, "endpointG": [_encode(s) for s in signs],
             "mass": _encode(mass)}, mass
@@ -128,10 +134,12 @@ def _validate(goal):
     if type(goal) is not dict or goal.keys() != {"kind", "lower", "upper"}:
         raise ValueError("literal ramp goal fields")
     left, right = goal["lower"], goal["upper"]
-    if (goal["kind"] != "literal-ramp-energy" or type(left) is not int or
+    if (goal["kind"] not in ("literal-ramp-energy", "literal-ramp-moment") or
+            type(left) is not int or
             type(right) is not int or not 1 <= left < right <= LIMIT):
         raise ValueError(f"integer window within [1,{LIMIT}] required")
-    return left, right
+    primitive = _primitive if goal["kind"] == "literal-ramp-energy" else _moment_primitive
+    return left, right, primitive
 
 
 def _header(left, right, events, cells):
@@ -144,7 +152,7 @@ def _breakpoints(left, right, events):
 
 
 def propose(goal):
-    left, right = _validate(goal)
+    left, right, primitive = _validate(goal)
     events = _enumerate(right)
     knots = _breakpoints(left, right, events)
     a, b = _plus(_point(1), _gamma()), _point(0)
@@ -156,7 +164,7 @@ def propose(goal):
             a = _plus(a, _scale(_log(p), Q(1, n)))
             b = _plus(b, _log(p))
             cursor += 1
-        cells.append(_cell(start, end, a, b)[0])
+        cells.append(_cell(start, end, a, b, primitive)[0])
     return _header(left, right, events, cells)
 
 
@@ -173,7 +181,7 @@ def _match(actual, expected):
 
 
 def verify(goal, cert):
-    left, right = _validate(goal)
+    left, right, primitive = _validate(goal)
     events = _scan(right)
     knots = _breakpoints(left, right, events)
     cells = []
@@ -184,15 +192,18 @@ def verify(goal, cert):
         a = tuple(1 + _gamma()[i] + sum(weight[i] / n for n, weight in active)
                   for i in (0, 1))
         b = tuple(sum((weight[i] for _, weight in active), Q(0)) for i in (0, 1))
-        packet, mass = _cell(start, end, a, b)
+        packet, mass = _cell(start, end, a, b, primitive)
         cells.append(packet)
         total = _plus(total, mass)
     if not _match(cert, _header(left, right, events, cells)):
         raise ValueError("literal ramp certificate mismatch")
-    return {"kind": "literal-ramp-energy", "status": "established",
+    result = {"kind": goal["kind"], "status": "established",
             "interval": _encode(total), "window": [left, right], "cells": len(cells),
             "primePowers": len(events), "source": SOURCE,
             "canonicalPowerWindow": right ** 2 == left ** 3}
+    if goal["kind"] == "literal-ramp-moment":
+        result["density"] = "dx/x^2"
+    return result
 
 
 def samples():

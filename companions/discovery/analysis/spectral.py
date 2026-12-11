@@ -22,6 +22,10 @@ ZERO, ONE = Q(0), Q(1)
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]*)(?:/[1-9][0-9]*)?")
 
 
+class RationalWidthLimit(ValueError):
+    """The configured arithmetic budget cannot complete this calculation."""
+
+
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -41,7 +45,7 @@ def _source(goal):
 
 def _within(x, bits=MAX_BITS):
     if max(x.numerator.bit_length(), x.denominator.bit_length()) > bits:
-        raise ValueError("unresolved: rational width cap")
+        raise RationalWidthLimit("unresolved: rational width cap")
     return x
 
 
@@ -357,6 +361,56 @@ def _profile(rows, lo, hi, boxes):
                for t in cells]
     return {"genericRank": rank, "endpoints": end_points, "exceptional": points,
             "openCells": regular}
+
+
+def _restricted_strata(profile, boxes, parent_interval, requested, rank_polynomials):
+    """Select intersecting strata, conservatively including any by width exhaustion."""
+    left, right = parent_interval
+    lo, hi = requested
+
+    @lru_cache(maxsize=None)
+    def square_free(p):
+        return _interior_factor(p, left, right)
+
+    def relative_to_root(t, a, b):
+        if a == b:
+            return (t > a) - (t < a)
+        if t <= a:
+            return -1
+        if t >= b:
+            return 1
+        # A checked isolator contains one root in the union of rank-factor
+        # zero sets. A square-free factor containing it changes sign there,
+        # even at an even-order eigenvalue contact.
+        try:
+            for rank_poly in rank_polynomials:
+                p = square_free(rank_poly)
+                before = _evaluate(p, a) > 0
+                if before != (_evaluate(p, b) > 0):
+                    value = _evaluate(p, t)
+                    if not value:
+                        return 0
+                    return -1 if (value > 0) == before else 1
+        except RationalWidthLimit:
+            return None
+        raise ValueError("checked isolator has no changing rank factor")
+
+    for t, point in zip((left, right), profile["endpoints"], strict=True):
+        if lo <= t <= hi:
+            yield point
+    positions = []
+    for raw, point in zip(boxes, profile["exceptional"], strict=True):
+        a, b = (_read(x, 1024) for x in raw)
+        low_order = relative_to_root(lo, a, b)
+        high_order = relative_to_root(hi, a, b)
+        positions.append((low_order, high_order))
+        if low_order in (None, -1, 0) and high_order in (None, 0, 1):
+            yield point
+    for i, cell in enumerate(profile["openCells"]):
+        after_lower = i == 0 or positions[i - 1][1] in (None, 1)
+        before_upper = i == len(positions) or positions[i][0] in (None, -1)
+        if after_lower and before_upper:
+            yield cell
 
 
 def _budget_matrices(goal):

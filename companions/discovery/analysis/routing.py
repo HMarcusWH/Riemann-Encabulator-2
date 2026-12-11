@@ -46,6 +46,20 @@ def verify(goal, cert):
     return dict(result, route=route, exceptional_isolators=proof["boxes"])
 
 
+def restrict_checked_inertia(kind, cert, profile, parent_interval, requested):
+    """Restrict an already verified direct, sector or routed inertia certificate."""
+    if kind == "spectral-auto":
+        kind = "spectral-sectors" if cert["route"] == "sectors" else "spectral-inertia"
+        cert = cert["proof"]
+    proofs = cert["blocks"].values() if kind == "spectral-sectors" else (cert,)
+    # Constant congruence preserves rank. The sum of sector ranks drops
+    # exactly at the union of sector rank-factor zero sets, even when
+    # sectors are repeated or share roots.
+    factors = [tuple(spectral.Q(x) for x in p["charpoly"][p["result"]["genericRank"]])
+               for p in proofs]
+    return spectral._restricted_strata(profile, cert["boxes"], parent_interval, requested, factors)
+
+
 def samples():
     return [
         dict(sectors.samples()[0], kind="spectral-auto"),

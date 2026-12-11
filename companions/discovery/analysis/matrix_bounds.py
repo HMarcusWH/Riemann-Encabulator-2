@@ -7,6 +7,10 @@ import re
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]*)(?:/[1-9][0-9]*)?")
 
 
+class _ZeroPivotError(ValueError):
+    """Unpivoted LDL could not finish."""
+
+
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
@@ -45,11 +49,69 @@ def factor(matrix, shift):
     D = []
     for j in range(n):
         diag = matrix[j][j]-shift-sum(L[j][k]**2*D[k] for k in range(j))
-        require(diag != 0, "zero pivot in candidate factorization")
+        if diag == 0:
+            raise _ZeroPivotError("zero pivot in candidate factorization")
         D.append(diag)
         for i in range(j+1, n):
             L[i][j] = (matrix[i][j]-sum(L[i][k]*L[j][k]*D[k] for k in range(j)))/diag
     return L, D
+
+
+def _pivoted_negative_direction(matrix, shift):
+    """Find a negative direction by exact congruence, including singular forms."""
+    n = len(matrix)
+    remaining = [[value - (shift if i == j else 0) for j, value in enumerate(row)]
+                 for i, row in enumerate(matrix)]
+    basis = [[Q(i == j) for j in range(n)] for i in range(n)]
+    while basis:
+        # remaining[i][j] is the shifted form evaluated on basis[i], basis[j].
+        diagonal = [row[i] for i, row in enumerate(remaining)]
+        for i, value in enumerate(diagonal):
+            if value < 0:
+                return basis[i]
+        pivot = next((i for i, value in enumerate(diagonal) if value > 0), None)
+        if pivot is None:
+            # A zero diagonal with a nonzero coupling gives an indefinite 2x2 form.
+            for i, row in enumerate(remaining):
+                for j, entry in enumerate(row[:i]):
+                    if entry:
+                        sign = 1 if entry > 0 else -1
+                        return [x - sign*y for x, y in zip(basis[i], basis[j], strict=True)]
+            return None
+
+        # Orthogonalize the remaining vectors to the positive pivot in the form.
+        indices = [i for i in range(len(basis)) if i != pivot]
+        scales = [remaining[i][pivot] / diagonal[pivot] for i in indices]
+        basis = [[x - scale*y for x, y in zip(basis[i], basis[pivot], strict=True)]
+                 for i, scale in zip(indices, scales, strict=True)]
+        remaining = [[remaining[i][j] - scale*remaining[pivot][j] for j in indices]
+                     for i, scale in zip(indices, scales, strict=True)]
+    return None
+
+
+def _negative_direction(matrix, shift):
+    try:
+        upper_l, upper_d = factor(matrix, shift)
+    except _ZeroPivotError:
+        return _pivoted_negative_direction(matrix, shift)
+    direction = next((i for i, d in enumerate(upper_d) if d < 0), None)
+    if direction is None:
+        return None
+    n = len(matrix)
+    v = [Q(0)]*n
+    for i in range(n-1,-1,-1):
+        v[i] = Q(i==direction)-sum(upper_l[j][i]*v[j] for j in range(i+1,n))
+    return v
+
+
+def _upper_witness(pairs, matrix, radius, upper):
+    # The conservative shift preserves the established construction. The bare
+    # midpoint can yield a useful direction when uncertain entries lie elsewhere.
+    for shift in ((upper-radius, upper) if radius else (upper,)):
+        direction = _negative_direction(matrix, shift)
+        if direction is not None and _rayleigh(pairs, direction) < upper:
+            return direction
+    raise ValueError("candidate upper enclosure is inconclusive")
 
 
 def prepare(enclosure, lower, upper):
@@ -58,20 +120,12 @@ def prepare(enclosure, lower, upper):
     require(lo < hi, "eigenvalue bracket is reversed")
     L, D = factor(M, lo+radius)
     require(min(D)>0, "candidate lower bound is inconclusive")
-    upper_l, upper_d = factor(M, hi-radius)
-    direction = next((i for i, d in enumerate(upper_d) if d < 0), None)
-    if direction is None:
-        raise ValueError("candidate upper bound is inconclusive")
-    n = len(M)
-    v = [Q(0)]*n
-    for i in range(n-1,-1,-1):
-        v[i] = Q(i==direction)-sum(upper_l[j][i]*v[j] for j in range(i+1,n))
+    v = _upper_witness(pairs, M, radius, hi)
     for scale in (10**24,10**48,10**96):
         rounded = [Q(round(x*scale),scale) for x in v]
         if any(rounded) and _rayleigh(pairs,rounded)<hi:
             v=rounded
             break
-    require(_rayleigh(pairs,v)<hi,"candidate upper enclosure is inconclusive")
     return {"L":[list(map(str,row)) for row in L], "D":list(map(str,D)), "vector":list(map(str,v))}
 
 

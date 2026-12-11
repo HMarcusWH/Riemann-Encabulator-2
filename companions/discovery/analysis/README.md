@@ -32,6 +32,7 @@ Use the proof graph for source-to-spectrum, inertia-to-positivity and finite ene
 | nested-compression | Squared error enclosure for successive coordinate compressions in a diagonal metric | [Shell calculation](nesting.py) |
 | power-energy | Enclosure of generalized synthetic power energy for positive rational orders | [Energy conventions](WEIL.md) |
 | literal-ramp-energy | Integrated positive-part literal arithmetic energy over whole integer-bounded windows through 125 | [Analytic estimates](RAMP.md) |
+| literal-ramp-moment | Two-sided enclosure of the first literal positive-part moment under $dx/x^2$ on the same integer windows | [Analytic estimates](RAMP.md) |
 | weil-direction | Conditional directional bounds on a canonical even or odd moment carrier with shared mode intervals | [Needed source channels](WEIL.md) |
 | canonical-weil-source | Verified interval construction of all entries of the nine-dimensional canonical form at aperture 49/4 | [Source construction](WEIL-SOURCE.md) |
 | trace-rank | Relative-weight trace inequality from factor rows and exact optimum for the resulting aggregate data | [Source inequality](RANKBOUND.md) |

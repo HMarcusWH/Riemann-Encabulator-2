@@ -10,6 +10,7 @@ import tempfile
 
 import analysis_cli as leaf
 import matrix_bounds as mb
+import routing
 
 GRAPH = "encabulator/analysis-graph/1"
 EVIDENCE = "encabulator/analysis-graph-proof/1"
@@ -33,6 +34,7 @@ class Claim:
     conclusion: dict
     assumptions: dict
     digest: str
+    inertia_certificate: dict | None = None
 
 
 def fields(obj, *names):
@@ -97,26 +99,6 @@ def _literal_energy(claim):
     return lo,hi,lower,upper,result["source"]
 
 
-def _inertia_restriction(profile, boxes, parent_interval, requested):
-    """Keep every stratum that can intersect the requested closed interval."""
-    lo,hi=requested
-    left,right=parent_interval
-    for t,point in zip((left,right),profile["endpoints"],strict=True):
-        if lo<=t<=hi:
-            yield point
-    intervals=[tuple(map(mb.number,box)) for box in boxes]
-    for (a,b),point in zip(intervals,profile["exceptional"],strict=True):
-        if lo<=b and a<=hi:
-            yield point
-    lower=[left,*[a for a,_ in intervals]]
-    upper=[*[b for _,b in intervals],right]
-    for a,b,cell in zip(lower,upper,profile["openCells"],strict=True):
-        # A critical root is inside its isolator. The actual open cell lies
-        # strictly inside this outer interval, even if a bound is a point.
-        if a<hi and lo<b:
-            yield cell
-
-
 def _transport(rule, args, parents, proof, propose):
     if rule=="weil-spectrum-bracket":
         fields(args,"lower","upper")
@@ -140,8 +122,8 @@ def _transport(rule, args, parents, proof, propose):
         left,right=_window(parent.subject["interval"])
         mb.require(left<=lo<hi<=right,"positive interval is outside the inertia domain")
         profile=parent.conclusion.get("profile",parent.conclusion)
-        for cell in _inertia_restriction(profile,parent.conclusion["exceptional_isolators"],
-                                         (left,right),(lo,hi)):
+        for cell in routing.restrict_checked_inertia(parent.kind,parent.inertia_certificate,
+                                                     profile,(left,right),(lo,hi)):
             _,negative,zero=cell["inertia"]
             mb.require(negative==0 and (zero==0 or not args["strict"]),
                        "inertia does not certify the requested positivity")
@@ -187,9 +169,12 @@ def _leaf_claim(goal, proof):
 
 
 def _evaluate(node, parents, proof):
+    inertia_certificate=None
     if "goal" in node:
         kind=node["goal"]["kind"]
         subject,conclusion,assumptions=_leaf_claim(node["goal"],proof)
+        if kind in INERTIA:
+            inertia_certificate=proof["proofs"][leaf.digest(subject)]
     else:
         kind=node["rule"]
         subject,conclusion=_transport(kind,node["parameters"],parents,proof,False)
@@ -197,7 +182,7 @@ def _evaluate(node, parents, proof):
     key=leaf.digest({"kind":kind,"subject":subject,"conclusion":conclusion,
                      "unresolved":assumptions,"evidence":leaf.digest(proof),
                      "dependencies":[p.digest for p in parents]})
-    return Claim(kind,subject,conclusion,assumptions,key)
+    return Claim(kind,subject,conclusion,assumptions,key,inertia_certificate)
 
 
 def _propose(node, parents):

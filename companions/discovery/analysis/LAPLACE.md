@@ -34,12 +34,22 @@ Distinct grouped nodes give independence. Indeed, a zero linear combination has 
 
 **causal-neumann** fixes $Kx(t)=a\int_0^t e^{-b(t-v)}x(v)\,dv$ and solves $(I-K)x=f$, where $f$ vanishes before $T$ and equals $d e^{-bs}$ afterwards. Here $a$ is gain, $b>0$ decay and $d$ amplitude. Young's inequality gives $\|K\|_{2\to2}\le |a|/b\le q<1$, checked by squaring. After translation, the order-$n$ trial solution equals $d e^{-bs}\sum_{k=0}^n (as)^k/k!$. The exact solution $d e^{-(b-a)s}$ follows by direct substitution including $a=0$. All three functions, solution, trial and error, vanish before $T$ by causality and the convergent Neumann series.
 
-The proposer observes the explicit solution error. Replay applies $K$ to each trial mode by integrating its polynomial part, checks cancellation of all residual coefficients through order $n$, and computes the raw residual $r=f-(I-K)x_n$. With $E,R$ the translated Laplace transforms of error and residual it derives the error jets from $(z+b-a)E=(z+b)R$ using $(-d/dz)^p$. No sampled transforms enter. The profile checks the following squared bounds and returns all four numbers.
+The proposer observes the explicit solution error. Replay applies $K$ to each trial mode by integrating its polynomial part, checks cancellation of all residual coefficients through order $n$, and computes the raw residual $r=f-(I-K)x_n$. With $E,R$ the translated Laplace transforms of error and residual it derives the error jets from $(z+b-a)E=(z+b)R$ using $(-d/dz)^p$. The profile checks the following four squared quantities with exact rational arithmetic.
 
 $$
 c^*h\le\|x-x_n\|_2^2\le\frac{\|r\|_2^2}{(1-q)^2}
 \le\frac{q^{2n+2}\|f\|_2^2}{(1-q)^2}.
 $$
+
+After translating by $T$, extend error $e=x-x_n$ and residual $r$ by zero to the real line. The error equation is then $e-k*e=r$, where $k(s)=a e^{-bs}\mathbf{1}_{s\ge0}$ belongs to $L^1(\mathbb{R})$. Strict contraction implies $c=b-\Re(a)>0$, so $e,r\in L^2(\mathbb{R})$. With Fourier convention $e^{-i\xi s}$, the convolution theorem gives $\widehat e(\xi)=(b+i\xi)\widehat r(\xi)/(b-a+i\xi)$. By Plancherel, $\|e\|_2^2\le h\|r\|_2^2$ whenever the following quadratic is nonnegative for every real frequency.
+
+$$
+h\bigl(c^2+(\xi-\Im(a))^2\bigr)-(b^2+\xi^2)\ge 0.
+$$
+
+For $h=1$ the linear term must vanish and $c\ge b$. For $h>1$ the discriminant condition is $(h-1)(h c^2-b^2)\ge h\Im(a)^2$. This gives a rational check at every frequency. For real gain, the optimal multiplier is $\max(1,(b/c)^2)$. Sharpness for general causal $L^2$ residuals follows by taking normalized inputs $L^{-1/2}e^{i\xi_0s}\mathbf{1}_{[0,L]}(s)$ and letting $L\to\infty$. Their Fourier energy concentrates at $\xi_0$, so their amplification approaches the squared transfer magnitude at that frequency. For complex gain the proposer bisects between $1$ and the admissible contraction multiplier $(1-q)^{-2}$. Replay verifies the proposed rational multiplier by the discriminant and checks the exact source energy against it. [Boyd and Barratt, *Linear Controller Design*, §5.2.6](https://web.stanford.edu/~boyd/lcdbook/lcdbook.pdf#page=108)
+
+Evidence can include `resolvent_norm_sq` for a multiplier $h$ strictly smaller than $(1-q)^{-2}$. In that case the report returns this multiplier and `resolvent_upper_sq` for $h\|r\|_2^2$. The existing `upper_sq` field still reports the contraction bound. Receipts without the optional field replay with their original report. With $b=1$, $a=-49/50$ and $q=49/50$ the squared residual multiplier improves from $2500$ to $1$.
 
 **uncertain-jets** states a universal inequality for every delayed residual whose scaled raw moments belong to the supplied complex ellipsoid. Its scaled_center and scaled_columns are recentered by the same triangular transform, giving $h=h_0+Lv$ with $\|v\|_2\le\rho$ where radius is $\rho$. Membership of any external measurements requires separate evidence. For any vector $c$, expansion of the nonnegative squared norm of the witness error and Cauchy–Schwarz give
 

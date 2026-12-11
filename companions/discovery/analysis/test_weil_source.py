@@ -112,6 +112,29 @@ class CanonicalSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             a / weil_source._interval(0)
 
+    def test_trig_preserves_directed_horner_endpoints(self):
+        scale = weil_source.SCALE
+        interval = weil_source.Interval
+        for lo, hi in (
+            (0, 0), (0, 7*scale), (1, 2), (scale, 2*scale),
+            (3*scale, 4*scale), (6*scale - 1, 6*scale + 1),
+            (7*scale, 7*scale),
+        ):
+            angle = interval(lo, hi)
+            square = angle * angle
+            for coefficient_lo, coefficient_hi in (
+                (-2*scale - 1, -scale + 1), (-1, 1),
+                (0, 0), (scale - 1, 2*scale + 1),
+            ):
+                with self.subTest(angle=(lo, hi), coefficient=(coefficient_lo, coefficient_hi)):
+                    product = interval(coefficient_lo, coefficient_hi) * square
+                    for divisor in (2, 6, 90, 7656):
+                        expected = (scale + (-product.hi) // divisor,
+                                    scale - product.lo // divisor)
+                        actual = weil_source._trig_horner_step(
+                            coefficient_lo, coefficient_hi, square, scale * divisor)
+                        self.assertEqual(actual, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

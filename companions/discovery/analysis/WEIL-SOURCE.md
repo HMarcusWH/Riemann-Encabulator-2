@@ -116,6 +116,14 @@ The pole coefficient $32L\sinh^2(L/4)$ equals
 $8L(e^{L/2}+e^{-L/2}-2)$. The final entry array checks symmetry and simultaneous
 reversal of the centered indices.
 
+The trigonometric evaluator fuses the two rounding steps of each Horner
+update. The angle square is nonnegative, so the sign of each accumulator
+endpoint selects the correct product extreme. For integer $p$ and positive
+integers $s,d$, $\lfloor\lfloor p/s\rfloor/d\rfloor=\lfloor p/(sd)\rfloor$.
+Ceilings follow by negation. This keeps the same directed endpoints and
+Taylor remainder. A regression compares both recurrences, including wide
+angle intervals and endpoints of the supported domain.
+
 As an independent regression, fraction-free elimination checks the leading
 minors of the exact rational midpoint shifted by the lower enclosure endpoint
 and the worst row-sum radius. This proves positive definiteness of the midpoint

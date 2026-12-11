@@ -434,6 +434,34 @@ def _residual_check(params, jets, coefficients):
     return errors, r_sq, upper, geometric
 
 
+def _resolvent_bound_valid(gain, decay, value):
+    # Extend the causal equation e - K e = r by zero to the real line. The
+    # exponentially decaying sources are in L², and K has the L¹ kernel
+    # a exp(-b t) on t >= 0. With Fourier convention exp(-i ξ t), Plancherel
+    # reduces the squared bound to the following quadratic being nonnegative:
+    # value * ((b-Re(a))² + (ξ-Im(a))²) - (b² + ξ²).
+    # Strict contraction gives b-Re(a) > 0. Check the discriminant exactly.
+    c = decay - gain.re
+    if value == 1:
+        return gain.im == 0 and c >= decay
+    return value > 1 and (value - 1) * (value * c ** 2 - decay ** 2) >= value * gain.im ** 2
+
+
+def _resolvent_bound(gain, decay, baseline):
+    if gain.im == 0:
+        return max(Q(1), (decay / (decay - gain.re)) ** 2)
+    # The contraction bound already holds by the reverse triangle inequality.
+    # Keep the upper endpoint feasible and leave verification to the quadratic.
+    lower, upper = Q(1), baseline
+    for _ in range(64):
+        midpoint = (lower + upper) / 2
+        if _resolvent_bound_valid(gain, decay, midpoint):
+            upper = midpoint
+        else:
+            lower = midpoint
+    return upper
+
+
 def propose(goal):
     """Construct an exact solution to the finite projection subproblem."""
     delay, jets, terms, params = _input(goal)
@@ -442,10 +470,14 @@ def propose(goal):
         return _robust_proposal(goal, params, gram)
     cert = {"source_sha256": _hash(goal)}
     if params is not None:
-        gain, _, amplitude, _, order = params
+        gain, decay, amplitude, q, order = params
         trial = [(amplitude * gain.power(n)).scale(Q(1, factorial(n)))
                  for n in range(order + 1)]
         cert["trial"] = [a.wire() for a in trial]
+        baseline = 1 / (1 - q) ** 2
+        value = _resolvent_bound(gain, decay, baseline)
+        if value < baseline:
+            cert["resolvent_norm_sq"] = _format(value)
         terms = _solution_error(params, trial)
     h = _observe(terms, jets)
     coefficients = _solve(gram, h)
@@ -461,7 +493,11 @@ def verify(goal, cert):
     if goal["kind"] == "uncertain-jets":
         return _robust_check(goal, cert, params, jets)
     keys = ["source_sha256", "scaled_moments", "witness", "lower_sq"]
-    _fields(cert, keys + (["trial"] if params is not None else []))
+    if params is not None:
+        keys.append("trial")
+        if type(cert) is dict and "resolvent_norm_sq" in cert:
+            keys.append("resolvent_norm_sq")
+    _fields(cert, keys)
     _require(cert["source_sha256"] == _hash(goal), "wrong source")
     count = len(jets)
     scaled = _vector(cert["scaled_moments"], count)
@@ -486,6 +522,14 @@ def verify(goal, cert):
     target = _energy(terms)
     if params is not None:
         _require(target <= upper, "source error exceeds residual bound")
+        if "resolvent_norm_sq" in cert:
+            gain, decay, _, q, _ = params
+            value = _number(cert["resolvent_norm_sq"], 3072)
+            _require(value < 1 / (1 - q) ** 2 and _resolvent_bound_valid(gain, decay, value),
+                     "invalid resolvent bound")
+            resolvent_upper = value * residual
+            _require(target <= resolvent_upper, "source error exceeds resolvent bound")
+            result.update(resolvent_norm_sq=_format(value), resolvent_upper_sq=_format(resolvent_upper))
     _require(lower <= target, "projection exceeds exact source energy")
     result.update(lower_sq=_format(lower), exact_target_sq=_format(target),
                   unexplained_sq=_format(target - lower))
