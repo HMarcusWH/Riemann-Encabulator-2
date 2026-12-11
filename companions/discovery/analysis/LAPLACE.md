@@ -48,7 +48,7 @@ $$
 P\ge 0,\quad P^2\ge\rho^2\|L^*c\|^2.
 $$
 
-The proposer solves the nominal problem, computes an upward bound on its penalty on a $2^{-64}$ grid, then optimizes a guaranteed bound along the nominal ray. The verified inequality allows other witnesses. Replay checks the rational squared penalty and energy directly. The scalar example gives the exact worst-case energy $1/8$. In multiple dimensions a different ray can improve the bound.
+The proposer checks the nominal ray, coordinate directions, and exact nullspace and shifted-system candidates. Its search is bounded. The outward rounded support-function penalty and Gram energy give lower evidence. When the receipt includes a feasible ellipsoid offset and matching representer coefficients, replay checks their ellipsoid membership, Gram equation and energy to obtain an upper bound. Old lower-only receipts replay with their original conclusions. A zero gap proves an exact optimum. The previously missed two-node example closes at $4/9$. Nonzero gaps give verified brackets.
 
 ## Limits and provenance
 

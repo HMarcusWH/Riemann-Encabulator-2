@@ -32,6 +32,8 @@ Modes direct and classical select direct exact controls or the CLUE-style coeffi
 
 The default policy reproduces the primary qualification run. Use --policy cheap-first for the separately qualified linear-system scheduler. It tries cheap coordinate and displacement checks ahead of dense commutant work, while keeping the same admission rules. Explicit compose mode remains available for an expensive hidden-block search.
 
+For polynomial products, --policy adaptive inspects support, meters its work, and chooses a fixed or counterexample-guided coefficient policy. It preserves work for the alternate policy if its first search leaves the target open. The product checker still verifies the full original equations. The 12 calibration fields measured a modest decrease in search work and an increase in replay work. The selection heuristic has no general performance guarantee.
+
 A separately invoked checker receives the original plus the saved evidence. The proof envelope binds the exact canonical original, not the invocation's diagnostic log. For subsequent reuse the input record should contain problem and evidence exactly as emitted by --write-knowledge. A rejected retained chart may be followed by a fresh search on the current original.
 
 ## Tests and deeper replay

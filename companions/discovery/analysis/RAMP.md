@@ -1,11 +1,11 @@
 # Literal prime-ramp energy
 
 `ramp.py` certifies finite quadratic positive-part energies for integer
-endpoints $1\le a<b\le64$. Run `python -m unittest -v test_ramp` from the
+endpoints $1\le a<b\le125$. Run `python -m unittest -v test_ramp` from the
 analysis directory. The public input is, for example,
 
 ```json
-{"kind":"literal-ramp-energy","lower":4,"upper":8}
+{"kind":"literal-ramp-energy","lower":25,"upper":125}
 ```
 
 Pass the independent goal to `ramp.propose(goal)` and
@@ -35,7 +35,7 @@ $B=\sum_{n\le l}\Lambda(n)$. The new term at $r$ vanishes there. Thus
 $G(x)=x(A-\log x)-B$ everywhere on the closed cell.
 Since $G''(x)=-1/x<0$, positivity of both endpoint lower bounds proves
 positivity throughout. An inconclusive endpoint returns an unresolved cell
-error. Every event cell in $[1,64]$ passes this test.
+error. Every event cell in $[1,125]$ passes this test.
 
 Writing $D=A-\log x$, a primitive of $(D-B/x)^2$ is
 $x(D^2+2D+2)+BD^2-B^2/x$. Its derivative is exactly the required
@@ -72,8 +72,10 @@ The displayed endpoints round the rational results further outward.
 | $[4,8]$ | 3 | 6 | $[0.4182022301040721331541391343139,0.4182022301040721331541391343158]$ |
 | $[9,27]$ | 8 | 15 | $[0.250639336063037706165146848934,0.250639336063037706165146848951]$ |
 | $[16,64]$ | 17 | 27 | $[0.157673291989941890219299132837,0.157673291989941890219299132908]$ |
+| $[25,125]$ | 28 | 42 | $[0.1079015182031133414976366098971,0.1079015182031133414976366101150]$ |
 
-All three passed the independent series comparison. Tests reject changed
+All four passed the independent series comparison. The extension includes the
+endpoint $125=5^3$, whose contribution vanishes at the endpoint. Tests reject changed
 prime powers, source pins, altered Euler bounds, omitted endpoint events,
 malformed cells, changed masses, stale windows and additional fields.
 This is a Python analytical profile using classical enclosures on the pinned

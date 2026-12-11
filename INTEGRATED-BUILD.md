@@ -32,7 +32,9 @@ The complete inventory is in [the analytical guide](companions/discovery/analysi
 
 ## What changed
 
-The build adds 16 analytical request types, one optional discovery policy and two checked-arithmetic Rust functions. The analytics companion sits beside the earlier exact strategy system. It takes independent requests and proof files, checks source identity, groups shared proofs, and exposes the remaining assumptions in the result. Existing proof-v1 callers keep their original languages. The source package continues the earlier local alpha.2 strategy candidate on the published alpha.1 base.
+The composition extension adds caller-owned analytical graphs, same-target spectral fallback, robust Laplace search and a source-to-spectrum check for the complete nine-dimensional canonical Weil matrix at aperture $49/4$. The check regenerates 18,855 prime-power events, builds 19 channel enclosures, includes the full pole, and proves $2.77429\times10^{-27}<\lambda_{\min}<2.77430\times10^{-27}$ in centered Euclidean coordinates. The rational positive-definiteness child replays under the standard Python and Node checkers. This is a finite computational result. Lean verifies the composition principle and algebraic transport given authenticated entry enclosures. Formal refinement of the source evaluator and the cofinal RH implication remain open. [Proof graph](companions/discovery/analysis/GRAPH.md) · [Source derivations](companions/discovery/analysis/WEIL-SOURCE.md)
+
+The build exposes 18 analytical leaf request types, five typed graph rules, optional discovery policies and two checked-arithmetic Rust functions. The analytics companion sits beside the earlier exact strategy system. It takes independent requests and proof files, checks source identity, groups shared proofs, and exposes the remaining assumptions in the result. Existing proof-v1 callers keep their original languages. The source package continues the earlier local alpha.2 strategy candidate on the published alpha.1 base.
 
 The most useful new result concerns **what can be known about the rank of a hidden positive matrix when only aggregate information is available**. With dimension $n$, a cap $p$ on the number of positive eigenvalues of $B$, and the three measurements
 
@@ -70,14 +72,14 @@ These are local exploratory timings on small inputs and test families selected t
 
 | Roadmap item | Working capability | Remaining mathematical or engineering boundary |
 |---|---|---|
-| EA01 | Rational-order power energies and rigorously enclosed literal prime-ramp energies. Three real arithmetic windows have widths below $10^{-28}$ | Weighted character centering, general real-order integration, asymptotic and cofinal transfer |
+| EA01 | Rational-order power energies, literal prime-ramp energies through integer endpoint 125 and checked finite first-moment transport | Weighted character centering, general real-order integration, asymptotic and cofinal transfer |
 | EA02 | Complete compact interval inertia for bounded rational polynomial matrices, algebraic transitions, zero-contact orders, fixed-metric block discovery, verified cover and restriction, joint residual and successive compression | Arbitrary moving frames, full crossing labels and continuous operator families beyond the declared classes |
-| EA03 | Complex Gaussian-rational confluent jets, sharp delayed projection and correlated uncertainty lower bounds | General complex node boxes and analytic-source conversion |
-| EA04 | Conditional sign enclosures using exact moment checks, symbolic pole cancellation and shared prime and Archimedean mode coefficients | Full canonical source generation, completeness and external tail receipts. Supplied synthetic channel intervals are explicit assumptions |
+| EA03 | Complex Gaussian-rational confluent jets, sharp delayed projection and robust primal–dual bounds | General complex node boxes and analytic-source conversion |
+| EA04 | Full verified source enclosure and exact spectral transport at aperture 49/4, plus conditional directional bounds for supplied channels | General apertures, Lean refinement of the source evaluator and cofinal positivity |
 | EA05 | Exact search and independent cyclotomic replay of mixed-sign periodic Fourier eigenvectors at periods 16 and 64 | The real-line Poisson and signed-mass implication is recorded separately as conditional. Arbitrary continuous signed measures remain open |
 | EA06 | Rational Schur response germs and reciprocal-exponential ray sign or exact cancellation certificates | General meromorphic symbolic quotients and whole complex region zero counts |
 | EA07 | Causal exponential Volterra trials, exact error and two independent upper bounds, observable lower witnesses | General infinite kernels and convergence outside the admitted model |
-| EA08 | Caller-owned target, checked typed evidence, closed-cell coverage, identical-leaf sharing, two-layer rank replay, separate premise accounting, 11 new Lean theorems | Full executable refinement, universal checker soundness and distributed admission remain separate obligations |
+| EA08 | Caller-owned targets, bounded proof graph, typed edges, inherited assumptions, checked persistent reuse and Lean composition principles | Full executable refinement and distributed admission |
 
 On one dense pencil a verified rational metric decomposition exposes three scalar sectors. A second pencil reuses one sector certificate twice. A signed comb search moved from a single known example to an exact construction by projection and elimination. A first 256-bit coefficient ceiling failed on the period-64 case. The final search and verifier accept bounded coefficients through 2048 bits and retain an explicit exhaustion outcome. The adaptive nonlinear policy found the late interaction with two coefficients on each of three related controls. The fixed six-coefficient prefix left all three open. The final full-field verifier checks both paths.
 

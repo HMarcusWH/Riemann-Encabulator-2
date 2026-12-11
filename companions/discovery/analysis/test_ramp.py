@@ -12,7 +12,10 @@ GAMMA = D("0.57721566490153286060651209008240243104215933593992359880576723")
 SUPPORT = [(2, 2), (3, 3), (4, 2), (5, 5), (7, 7), (8, 2), (9, 3), (11, 11),
            (13, 13), (16, 2), (17, 17), (19, 19), (23, 23), (25, 5), (27, 3),
            (29, 29), (31, 31), (32, 2), (37, 37), (41, 41), (43, 43), (47, 47),
-           (49, 7), (53, 53), (59, 59), (61, 61), (64, 2)]
+           (49, 7), (53, 53), (59, 59), (61, 61), (64, 2), (67, 67), (71, 71),
+           (73, 73), (79, 79), (81, 3), (83, 83), (89, 89), (97, 97),
+           (101, 101), (103, 103), (107, 107), (109, 109), (113, 113),
+           (121, 11), (125, 5)]
 
 
 def reference_integral(left, right):
@@ -41,11 +44,11 @@ class LiteralRampTest(unittest.TestCase):
         self.assertLess(low, Q(GAMMA))
         self.assertGreater(high, Q(GAMMA))
         self.assertLess(high - low, Q(1, 10 ** 31))
-        self.assertEqual(ramp._scan(64), [list(pair) for pair in SUPPORT])
-        self.assertEqual(ramp._enumerate(64), ramp._scan(64))
+        self.assertEqual(ramp._scan(125), [list(pair) for pair in SUPPORT])
+        self.assertEqual(ramp._enumerate(125), ramp._scan(125))
         with localcontext() as context:
             context.prec = 70
-            for n in range(1, 65):
+            for n in range(1, 126):
                 low, high = ramp._log(n)
                 self.assertLessEqual(low, Q(D(n).ln()))
                 self.assertGreaterEqual(high, Q(D(n).ln()))
@@ -67,10 +70,27 @@ class LiteralRampTest(unittest.TestCase):
         self.assertEqual(cert["events"], [list(pair) for pair in SUPPORT[:6]])
         self.assertEqual([(c["left"], c["right"]) for c in cert["cells"]],
                          [(4, 5), (5, 7), (7, 8)])
-        full = dict(goal, lower=1, upper=64)
+        full = dict(goal, lower=1, upper=125)
         self.assertFalse(ramp.verify(full, ramp.propose(full))["canonicalPowerWindow"])
         for panel in ramp.propose(full)["cells"]:
             self.assertGreater(min(Q(box[0]) for box in panel["endpointG"]), 0)
+
+    def test_extended_canonical_window(self):
+        goal = {"kind": "literal-ramp-energy", "lower": 25, "upper": 125}
+        cert = ramp.propose(goal)
+        result = ramp.verify(goal, cert)
+        self.assertIs(result["canonicalPowerWindow"], True)
+        self.assertEqual(result["cells"], 28)
+        self.assertEqual(result["primePowers"], 42)
+        self.assertEqual(cert["events"][-1], [125, 5])
+        lower, upper = map(Q, result["interval"])
+        ref = reference_integral(25, 125)
+        self.assertLess(lower, ref)
+        self.assertGreater(upper, ref)
+        self.assertLess(upper - lower, Q(3, 10 ** 28))
+        del cert["events"][-1]
+        with self.assertRaises(ValueError):
+            ramp.verify(goal, cert)
 
     def test_stale_and_modified_evidence(self):
         goal = ramp.samples()[0]
@@ -92,7 +112,7 @@ class LiteralRampTest(unittest.TestCase):
 
     def test_scope(self):
         goal = ramp.samples()[0]
-        for patch in ({"lower": 0}, {"lower": True}, {"upper": 65}, {"upper": 4},
+        for patch in ({"lower": 0}, {"lower": True}, {"upper": 126}, {"upper": 4},
                       {"kind": "weighted-energy"}, {"p": "3/2"}, {"upper": 8.0}):
             with self.assertRaises(ValueError):
                 ramp.propose(dict(goal, **patch))

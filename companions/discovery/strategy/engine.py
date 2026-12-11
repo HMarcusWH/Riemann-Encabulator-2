@@ -15,10 +15,11 @@ class Route:
     name: str
     estimate: int
     obligations: tuple[str, ...]
+    product_policy: str | None = None
 
 
 MODES = ("auto", "direct", "structured", "compose", "classical", "fixed")
-POLICIES = ("qualified", "cheap-first", "refine")
+POLICIES = ("qualified", "cheap-first", "refine", "adaptive")
 FALLBACKS = frozenset(("fraction_free", "exact_elimination", "ambient_tangent", "cached_tangent"))
 
 
@@ -181,8 +182,17 @@ class Search:
             self.trace.append({"route": "memoized", "phase": "discovery", "status": "verified",
                                "subject": key[0], "work": 0, "wall_ns": 0})
             return self.verified[key]
+        choices = routes(problem, mode, bool(self.knowledge and depth == 0), self.policy)
+        if self.policy == "adaptive" and problem["kind"] == "polynomial_blocks":
+            from .product import support_policy
+            preferred = self.track("polynomial_support", "discovery", problem,
+                                   lambda: support_policy(problem, self.meter))
+            alternative = "refine" if preferred == "qualified" else "qualified"
+            original, = choices
+            choices = [Route(original.name, original.estimate + i, original.obligations, method)
+                       for i, method in enumerate((preferred, alternative))]
         options = []
-        for i, choice in enumerate(routes(problem, mode, bool(self.knowledge and depth == 0), self.policy)):
+        for i, choice in enumerate(choices):
             heappush(options, (choice.estimate, i, choice))
         # A speculative family may not exhaust the entire work cap before a
         # conventional route gets a turn. This reserve is a policy, not a
@@ -192,6 +202,8 @@ class Search:
         reserve = 0
         if mode == "auto" and any(choice.name in FALLBACKS for _, _, choice in options):
             reserve = min(available // 2, 4 * problem["dimension"] ** 3 + 1024)
+        elif choices and choices[0].product_policy is not None:
+            reserve = available // 4
         self.visiting.add(key)
         try:
             while options:
@@ -199,19 +211,21 @@ class Search:
                     raise BudgetStop("strategy attempt cap")
                 self.meter.tick()
                 self.attempts += 1
-                _, _, choice = heappop(options)
+                _, index, choice = heappop(options)
                 r = choice.name
                 header = {"route": r, "phase": "strategy", "subject": key[0],
                           "open_obligations": list(choice.obligations),
                           "heuristic_score": choice.estimate, "depth": depth}
+                if choice.product_policy is not None:
+                    header["product_policy"] = choice.product_policy
                 try:
-                    if reserve and r not in FALLBACKS:
+                    if reserve and r not in FALLBACKS and (choice.product_policy is None or index == 0):
                         speculative_limit = open_budget - reserve
                         if self.meter.work >= speculative_limit:
                             raise BudgetStop("remaining work reserved for conventional routes")
                         self.meter.max_work = speculative_limit
                     try:
-                        evidence = self.construct(problem, r, depth)
+                        evidence = self.construct(problem, r, depth, choice.product_policy)
                     finally:
                         self.meter.max_work = open_budget
                     if len(check.wire(evidence)) > check.EVIDENCE_BYTES:
@@ -234,7 +248,7 @@ class Search:
         finally:
             self.visiting.remove(key)
 
-    def construct(self, problem, r, depth):
+    def construct(self, problem, r, depth, product_policy=None):
         def wrap(rule, cert):
             return check.envelope(problem, {"rule": rule, "certificate": cert})
 
@@ -278,7 +292,7 @@ class Search:
             return wrap("polynomial_lump", cert)
         if r == "jacobian_product":
             from . import product
-            refinements = self.trace if self.policy == "refine" else None
+            refinements = self.trace if (product_policy or self.policy) == "refine" else None
             return wrap("polynomial_product", rank_stage(
                 lambda: product.propose(problem, work, refinement_trace=refinements)))
         if r in ("coordinate_sectors", "metric_commutant"):

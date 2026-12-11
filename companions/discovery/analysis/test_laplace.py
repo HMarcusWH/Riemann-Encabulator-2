@@ -76,11 +76,93 @@ class LaplaceTests(unittest.TestCase):
                     scaled_columns=[[["0", "0"], ["1", "1"]]])
         self.assertEqual(round_trip(goal)["lower_sq"], "1/2")
         goal["scaled_columns"] = [[["1", "1"], ["2", "2"]]]
-        cert = laplace.propose(goal)
         self.assertGreater(Q(round_trip(goal)["lower_sq"]), 0)
+        # A one-dimensional observation has no uncertainty-free direction.
+        # Its nonzero witness must pay the reported support penalty.
+        cert = laplace.propose(base)
         cert["penalty"] = "0"
         with self.assertRaises(ValueError):
-            laplace.verify(goal, cert)
+            laplace.verify(base, cert)
+
+    def test_robust_search_escapes_nominal_ray(self):
+        goal = {
+            "kind": "uncertain-jets", "delay": "0",
+            "nodes": [{"z": ["1", "0"], "multiplicity": 1},
+                      {"z": ["2", "0"], "multiplicity": 1}],
+            "scaled_center": [["1/2", "0"], ["1/3", "0"]],
+            "scaled_columns": [[["1", "0"], ["0", "0"]]],
+            "radius": "1/2",
+        }
+        # The nominal witness (1,0) pays its entire nominal gain. The second
+        # observation forces 4/9, attained by (4/3) exp(-2s).
+        result = round_trip(goal)
+        self.assertEqual(result["lower_sq"], "4/9")
+        self.assertEqual(result["upper_sq"], "4/9")
+        self.assertEqual(result["optimality_gap_sq"], "0")
+
+    def test_complex_correlation_defeats_both_coordinate_rays(self):
+        goal = {
+            "kind": "uncertain-jets", "delay": "1/2",
+            "nodes": [{"z": ["1", "0"], "multiplicity": 1},
+                      {"z": ["2", "0"], "multiplicity": 1}],
+            "scaled_center": [["1/2", "5/6"], ["5/6", "1/4"]],
+            "scaled_columns": [[["0", "1"], ["1", "0"]],
+                               [["0", "2"], ["2", "0"]]],
+            "radius": "2",
+        }
+        # Both coordinate centers lie within their uncertainty radii. The
+        # correlated uncertainty vanishes along the complex witness (1,i).
+        result = round_trip(goal)
+        self.assertEqual(result["lower_sq"], "3/4")
+        self.assertEqual(result["penalty"], "0")
+        self.assertEqual(laplace.propose(goal)["witness"], [["1", "0"], ["0", "1"]])
+
+        # Zero is admissible when the uncertainty spans both axes.
+        goal["scaled_columns"] = [[["1", "0"], ["0", "0"]],
+                                  [["0", "0"], ["1", "0"]]]
+        self.assertEqual(round_trip(goal)["lower_sq"], "0")
+
+    def test_active_ellipsoid_has_exact_primal_and_dual(self):
+        goal = {
+            "kind": "uncertain-jets", "delay": "2",
+            "nodes": [{"z": ["1", "-1"], "multiplicity": 2}],
+            "scaled_center": [["9/5", "1"], ["87/20", "17/5"]],
+            "scaled_columns": [[["1", "0"], ["2", "0"]],
+                               [["0", "0"], ["1", "0"]]],
+            "radius": "1/2",
+        }
+        # In recentered coordinates v=-c/10 satisfies the active optimality
+        # condition for c=(3,4i), achieving the stated energy.
+        result = round_trip(goal)
+        self.assertEqual(result["lower_sq"], "17/2")
+        self.assertEqual(result["upper_sq"], "17/2")
+        self.assertEqual(result["optimality_gap_sq"], "0")
+
+    def test_active_irrational_optimum_is_bracketed(self):
+        goal = dict(laplace.samples()[3], scaled_center=[["1", "1"]], radius="1/2")
+        cert = laplace.propose(goal)
+        result = round_trip(goal)
+        lower, upper = Q(result["lower_sq"]), Q(result["upper_sq"])
+        # The true value is 9/2 - 2 sqrt(2), neither bound is exact.
+        self.assertGreaterEqual(Q(9, 2) - upper, 0)
+        self.assertLess((Q(9, 2) - upper)**2, 8)
+        self.assertGreater((Q(9, 2) - lower)**2, 8)
+        self.assertLess(upper - lower, Q(1, 10**24))
+        for field, value in (("offset", [["2", "0"]]),
+                             ("coefficients", [["0", "0"]]),
+                             ("upper_sq", "1")):
+            broken = dict(cert, primal=dict(cert["primal"], **{field: value}))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                laplace.verify(goal, broken)
+
+    def test_lower_only_receipts_keep_their_verdict_schema(self):
+        goal = laplace.samples()[3]
+        original = {"source_sha256": laplace._hash(goal), "witness": [["1/2", "0"]],
+                    "penalty": "1/8", "lower_sq": "1/8"}
+        self.assertEqual(laplace.verify(goal, original), {
+            "kind": "uncertain-jets", "jets": 1, "lower_sq": "1/8",
+            "witness_energy_sq": "1/8", "penalty": "1/8",
+        })
 
     def test_mutations_and_source_binding(self):
         for goal in laplace.samples():

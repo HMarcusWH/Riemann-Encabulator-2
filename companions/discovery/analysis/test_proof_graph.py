@@ -1,0 +1,175 @@
+"""Source and composition regressions against independently supplied plans."""
+from copy import deepcopy
+from fractions import Fraction as Q
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import matrix_bounds as mb
+import proof_graph as graph
+import weil
+
+HERE=Path(__file__).parent
+
+
+def example(name):
+    return json.loads((HERE/"examples"/(name+".goal.json")).read_bytes())
+
+
+class Composition(unittest.TestCase):
+    def checked(self, plan):
+        proof,hits=graph.construct(plan)
+        self.assertEqual(hits,0)
+        return proof,graph.verify(plan,proof)
+
+    def test_spectral_fallback_and_transport(self):
+        plan=example("graph-positivity")
+        proof,receipt=self.checked(plan)
+        self.assertEqual(receipt["status"],"established")
+        self.assertTrue(receipt["conclusion"]["strict"])
+        parent=proof["proofs"]["inertia"]
+        self.assertEqual(next(iter(parent["proofs"].values()))["route"],"direct")
+        for interval in (["-2","1"],["-1","-2"]):
+            goal=deepcopy(plan)
+            goal["nodes"][-1]["parameters"]["interval"]=interval
+            reproved=dict(proof,target=graph.leaf.digest(goal))
+            with self.assertRaises(ValueError):
+                graph.verify(goal,reproved)
+        negative=deepcopy(plan)
+        negative["nodes"][0]["goal"]["coefficients"][0][0][0]="-1"
+        with self.assertRaises(ValueError):
+            graph.construct(negative)
+
+    def test_energy_transport_and_explicit_gaps(self):
+        plan=example("graph-moment")
+        proof,receipt=self.checked(plan)
+        self.assertEqual(receipt["conclusion"]["strict_upper"],"1/25")
+        self.assertLess(Q(receipt["conclusion"]["squared_bound"]),Q(1,25)**2)
+        for q in ["3/100", "-1/25"]:
+            target=deepcopy(plan)
+            target["nodes"][-1]["parameters"]["strict_upper"]=q
+            with self.assertRaises(ValueError):
+                graph.verify(target,dict(proof,target=graph.leaf.digest(target)))
+        for start in [63,65]:
+            gap=deepcopy(plan)
+            gap["nodes"][1]["goal"]["lower"]=start
+            with self.assertRaisesRegex(ValueError,"must be adjacent"):
+                graph.construct(gap)
+
+    def test_strict_subinterval_of_a_crossing(self):
+        plan={"format":graph.GRAPH,"target":"positive","nodes":[
+            {"id":"source","goal":{"kind":"spectral-inertia","interval":["-1","1"],
+                                    "coefficients":[[["0"]],[["1"]]]}},
+            {"id":"positive","rule":"inertia-to-positivity","parents":["source"],
+             "parameters":{"interval":["1/2","1"],"strict":True}}]}
+        _,receipt=self.checked(plan)
+        self.assertEqual(receipt["conclusion"]["interval"],["1/2","1"])
+        plan["nodes"][-1]["parameters"]["interval"]=["0","1"]
+        with self.assertRaises(ValueError):
+            graph.construct(plan)
+
+    def test_unresolved_premises_inherit_exact_identity(self):
+        goal=weil.samples()[3]
+        goal["shift"]="-100"
+        plan={"format":graph.GRAPH,"target":"positive","nodes":[
+            {"id":"source","goal":goal},
+            {"id":"positive","rule":"positive-weil-direction","parents":["source"],"parameters":{}}]}
+        _,receipt=self.checked(plan)
+        self.assertEqual(receipt["status"],"conditional")
+        self.assertGreater(len(receipt["unresolved"]),0)
+        self.assertTrue(all(item["subject_sha256"]==graph.leaf.digest(goal)
+                            for item in receipt["unresolved"]))
+
+    def test_missing_dangling_and_wrong_types(self):
+        plan=example("graph-positivity")
+        proof,_=self.checked(plan)
+        for parents in (["positive"],["absent"],["inertia","inertia"]):
+            bad=deepcopy(plan)
+            bad["nodes"][-1]["parents"]=parents
+            with self.assertRaises(ValueError):
+                graph.plan(bad)
+        bad=deepcopy(plan)
+        bad["target"]="inertia"
+        with self.assertRaisesRegex(ValueError,"unreferenced"):
+            graph.plan(bad)
+        wrong=example("graph-moment")
+        wrong["nodes"][-1].update(rule="inertia-to-positivity",
+                                  parameters={"interval":["50","125"],"strict":True})
+        with self.assertRaisesRegex(ValueError,"inertia premise"):
+            graph.construct(wrong)
+        for target in ("wrong",graph.leaf.digest(plan)):
+            bad=deepcopy(proof)
+            bad["target"]=target
+            bad["proofs"]["unused"]={}
+            with self.assertRaises(ValueError):
+                graph.verify(plan,bad)
+
+    def test_cache_replays_and_rejects_relabelled_candidates(self):
+        plan=example("graph-moment")
+        with TemporaryDirectory() as tmp:
+            cache=graph.EvidenceCache(tmp)
+            first,hits=graph.construct(plan,cache)
+            self.assertEqual(hits,0)
+            second,hits=graph.construct(plan,graph.EvidenceCache(tmp))
+            self.assertEqual(hits,4)
+            self.assertEqual(second, first)
+            address=cache.address(plan["nodes"][1],[])
+            # Deliberately plant a well-formed proof of a different window at the expected address.
+            address.write_bytes(graph.leaf.wire(first["proofs"]["prefix"]))
+            repaired,hits=graph.construct(plan,cache)
+            self.assertEqual(hits,3)
+            self.assertEqual(repaired,first)
+            expanded=deepcopy(plan)
+            expanded["nodes"][-1]["parameters"]["strict_upper"]="1/20"
+            _,hits=graph.construct(expanded,cache)
+            self.assertEqual(hits,3)
+
+
+class Canonical(unittest.TestCase):
+    def test_full_source_to_strict_bracket(self):
+        plan=example("graph-weil")
+        certificate,_=graph.construct(plan)
+        result=graph.verify(plan,certificate)
+        claim=result["conclusion"]
+        self.assertEqual(result["status"],"established")
+        self.assertEqual(claim["dimension"],9)
+        self.assertEqual(Q(claim["lower_exclusive"]),Q(277429,10**32))
+        self.assertEqual(Q(claim["upper_exclusive"]),Q(277430,10**32))
+        for key in ["source","floor"]:
+            bad=deepcopy(certificate)
+            if key=="source":
+                leaf=next(iter(bad["proofs"]["source"]["proofs"].values()))
+                leaf["ledger"]={}
+            else:
+                bad["proofs"]["floor"]["D"][0]="1/2"
+            with self.assertRaises(ValueError):
+                graph.verify(plan,bad)
+        bad=deepcopy(certificate)
+        bad["proofs"]["floor"]["vector"]=["0"]*9
+        with self.assertRaisesRegex(ValueError,"upper witness is zero"):
+            graph.verify(plan,bad)
+        goal,proof=graph.export_portable(plan,certificate,str(Q(1,10**33)))
+        self.assertEqual(goal["type"],"positiveDefinite")
+        self.assertEqual(proof["statement"],goal)
+
+    def test_exact_row_budget(self):
+        enclosure=[[["2","3"],["-1/4","1/4"]],[["-1/4","1/4"],["5","6"]]]
+        # The cheap witness 1/2 < lambda_min < 4 includes every matrix in this box.
+        cert=mb.prepare(enclosure,"1/2","4")
+        result=mb.verify(enclosure,"1/2","4",cert)
+        self.assertEqual(result["midpoint_error_row_sum"],"3/4")
+        with self.assertRaises(ValueError):
+            mb.verify(enclosure,"2","4",cert)
+
+    def test_near_null_upper_witness_uses_more_precision(self):
+        rows=[["1","1/3"],["1/3","1/9"]]
+        enclosure=[[[x,x] for x in row] for row in rows]
+        lower,upper=str(-Q(1,10**60)),str(Q(1,10**60))
+        proof=mb.prepare(enclosure,lower,upper)
+        claim=mb.verify(enclosure,lower,upper,proof)
+        self.assertLess(Q(claim["rayleigh_upper"]),Q(upper))
+
+
+if __name__=="__main__":
+    unittest.main()

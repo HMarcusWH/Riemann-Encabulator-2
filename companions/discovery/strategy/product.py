@@ -7,6 +7,28 @@ from .common import BudgetStop, matrix
 MAX_MAPS = 6
 
 
+def support_policy(problem, budget):
+    """Choose a coefficient search method using the validated monomial supports."""
+    n = problem["dimension"]
+    neighbours = [set() for _ in range(n)]
+    for i, terms in enumerate(problem["vector_field"]):
+        for term in terms:
+            budget.tick(n)
+            for j, power in enumerate(term["exp"]):
+                if power and i != j:
+                    neighbours[i].add(j)
+                    neighbours[j].add(i)
+    reached = {0}
+    pending = [0]
+    while pending and len(reached) < n:
+        remaining = neighbours[pending.pop()]
+        budget.tick(1 + len(remaining))
+        new = remaining - reached
+        reached.update(new)
+        pending.extend(sorted(new))
+    return "qualified" if len(reached) < n else "refine"
+
+
 def select_maps(fields, n, budget):
     """Select an exact independent prefix of the coefficient-matrix span.
 

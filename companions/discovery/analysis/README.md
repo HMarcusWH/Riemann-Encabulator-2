@@ -12,6 +12,8 @@ python -B qualify.py fresh-results
 
 Outputs for proof construction must be new paths. Demo requests use named examples, and the checker accepts any valid caller-specified request within the corresponding rule's declared limits. Each result is derived on replay. The independent target file is required even when the certificate contains a digest. A successful CLI invocation exits zero. Rejection, unsupported requests and open construction attempts exit 2 with a reason. A conditional result always retains its assumptions. A spectral obstruction to positivity may leave a request for a positive proof open. Ask for inertia to get the signed classification.
 
+Use the proof graph for source-to-spectrum, inertia-to-positivity and finite energy-to-moment deductions, including persistent proof reuse. [Proof graph and examples](GRAPH.md)
+
 ## Supported requests
 
 | Input kind | Meaning of an accepted receipt | Implementation and scope |
@@ -20,16 +22,18 @@ Outputs for proof construction must be new paths. Demo requests use named exampl
 | spectral-complement | Full positive semidefiniteness from the squared joint operator budget | [Block criteria](SPECTRAL.md) |
 | spectral-schur-germ | Pointwise range and canonical response or obstruction, plus Laurent orders and local series | [Rational germs](SPECTRAL.md) |
 | spectral-sectors | Full interval inertia by verified common reducing sectors in a user-supplied rational metric | [Composition code](sectors.py) |
+| spectral-auto | Full interval inertia with reducing sectors when available and direct fallback for the same pencil | [Route selection](routing.py) |
 | uniform-positive | Semidefiniteness or strict positivity on a closed interval from at most 16 overlapping or touching verified cells | [Coverage and restriction](positivity.py) |
 | delayed-jets | Sharp squared-norm lower bound and residual energy for damped exponential-polynomial signals | [Confluent Gram](LAPLACE.md) |
 | causal-neumann | Exact source, finite Neumann trial, squared error bracket, direct solution check | [Exponential Volterra family](LAPLACE.md) |
-| uncertain-jets | Robust lower bound over the declared complex ellipsoidal measurement uncertainty | [Support function](LAPLACE.md) |
+| uncertain-jets | Primal and dual bounds on minimum energy over complex ellipsoidal measurement uncertainty | [Robust projection](LAPLACE.md) |
 | signed-comb | Finite algebraic Fourier eigenrelation, gap and signs. Separate conditional infinite-measure implication | [Mixed-sign comb](comb.py) |
 | reciprocal-ray | Exact cancellation or a strict sign and magnitude bound on a complete reciprocal ray | [Germ dominance](ray.py) |
 | nested-compression | Squared error enclosure for successive coordinate compressions in a diagonal metric | [Shell calculation](nesting.py) |
 | power-energy | Enclosure of generalized synthetic power energy for positive rational orders | [Energy conventions](WEIL.md) |
-| literal-ramp-energy | Integrated positive-part literal arithmetic energy over whole integer-bounded windows through 64 | [Analytic estimates](RAMP.md) |
+| literal-ramp-energy | Integrated positive-part literal arithmetic energy over whole integer-bounded windows through 125 | [Analytic estimates](RAMP.md) |
 | weil-direction | Conditional directional bounds on a canonical even or odd moment carrier with shared mode intervals | [Needed source channels](WEIL.md) |
+| canonical-weil-source | Verified interval construction of all entries of the nine-dimensional canonical form at aperture 49/4 | [Source construction](WEIL-SOURCE.md) |
 | trace-rank | Relative-weight trace inequality from factor rows and exact optimum for the resulting aggregate data | [Source inequality](RANKBOUND.md) |
 | hidden-rank | Least rank consistent with one-sided measurements, with a matching witness or proof of infeasibility | [General solution](OPTIMALITY.md) |
 

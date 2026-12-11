@@ -13,6 +13,7 @@ on:
       - 'companions/proof-verifier/**'
       - 'qa/analysis/**'
       - 'verification/check_proof_v1.py'
+      - 'verification/check_analysis_graph.py'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'rust-toolchain.toml'
       - 'Cargo.*'
@@ -29,6 +30,7 @@ on:
       - 'companions/proof-verifier/**'
       - 'qa/analysis/**'
       - 'verification/check_proof_v1.py'
+      - 'verification/check_analysis_graph.py'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'rust-toolchain.toml'
       - 'Cargo.*'
@@ -74,6 +76,8 @@ jobs:
           package-manager-cache: false
       - name: Replay analytical samples, audit Lean receipts and run regression tests
         run: python -B check_build.py --tests
+      - name: Rebuild the Weil source and check both portable rational replayers
+        run: python -B verification/check_analysis_graph.py
       - name: Exercise discovery against the JavaScript proof runtime
         env:
           ENCABULATOR_SPECTRAL_PYTHON: python

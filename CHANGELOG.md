@@ -4,6 +4,10 @@ The `2.0.0-alpha.1` candidate uses eight separately named Rust packages. The [re
 
 ## 2.0.0-alpha.2 - Integrated analytical candidate
 
+- Replay source-bound analytical proof graphs with typed edges, inherited assumptions and verified persistent reuse.
+- Reconstruct the full canonical Weil matrix at aperture 49/4, certify its strict spectral bracket and export the independently checkable rational child.
+- Extend the literal ramp to 125, add robust Laplace primal and dual witnesses, and provide same-target spectral fallback and adaptive coefficient search.
+
 - Add analytical evidence replay with 16 request types, including exact hidden-rank optima, interval inertia, delayed Laplace jets and bounded arithmetic-source energies.
 - Add counterexample-guided coefficient selection for exact polynomial system decomposition.
 - Add the dependency-free `riemann-encabulator-2-analytic-core` package and its `analytic-core` executable for two scalar inequality checks.

@@ -2,10 +2,13 @@
 from copy import deepcopy
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from .check import admit
-from .common import MAX_BITS, read
+from .common import MAX_BITS, BudgetStop, read
 from .engine import solve
+from .product import propose
+from .test_product import independent_hidden_example, wire
 
 
 class Refinement(unittest.TestCase):
@@ -31,3 +34,32 @@ class Refinement(unittest.TestCase):
         goal = read(Path(__file__).parent / "examples" / "late-coupling.json")
         outcome = solve(goal, "auto", 1, MAX_BITS, policy="refine")
         self.assertEqual(outcome["status"], "open")
+
+    def test_adaptive_support_routes_sparse_and_dense_fields(self):
+        examples = [(wire([{(2, 0): 1}, {(0, 3): 1}], 2), "qualified"),
+                    (independent_hidden_example(), "refine")]
+        for goal, preferred in examples:
+            with self.subTest(preferred=preferred):
+                result = solve(goal, "auto", 500_000, MAX_BITS, policy="adaptive")
+                self.assertEqual(result["status"], "verified", result)
+                self.assertEqual(admit(goal, result["evidence"])["result"], result["result"])
+                self.assertTrue(any(event["route"] == "polynomial_support" and event["work"] > 0
+                                    for event in result["trace"]))
+                self.assertEqual(next(event["product_policy"] for event in result["trace"]
+                                      if "product_policy" in event), preferred)
+
+    def test_adaptive_uses_next_candidate_with_its_own_attempt(self):
+        goal = wire([{(2, 0): 1}, {(0, 3): 1}], 2)
+
+        def decline_prefix(problem, budget, *, refinement_trace=None):
+            if refinement_trace is None:
+                raise BudgetStop("test: prefix search leaves the goal open")
+            return propose(problem, budget, refinement_trace=refinement_trace)
+
+        with patch("strategy.product.propose", side_effect=decline_prefix):
+            kept_open = solve(goal, "auto", 500_000, MAX_BITS, max_attempts=1, policy="adaptive")
+            result = solve(goal, "auto", 500_000, MAX_BITS, max_attempts=2, policy="adaptive")
+        self.assertEqual(kept_open["status"], "open")
+        self.assertEqual(result["status"], "verified", result)
+        self.assertEqual(result["metrics"]["attempts"], 2)
+        self.assertEqual(admit(goal, result["evidence"])["result"], result["result"])

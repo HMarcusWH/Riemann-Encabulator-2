@@ -1,0 +1,66 @@
+namespace EncabulatorComposition
+
+variable {Statement : Type u} {Assumption : Type v} {n : Nat}
+  {holds : Statement → Prop} {assumptionHolds : Assumption → Prop}
+
+private theorem dependencyEarlier (p : Pipeline holds assumptionHolds n)
+    {i j : Fin n} (h : Depends p i j) : j.val < i.val := by
+  induction h with
+  | edge h => exact p.earlier _ _ h
+  | follow h _ ih => exact Nat.lt_trans ih (p.earlier _ _ h)
+
+theorem noCycles (p : Pipeline holds assumptionHolds n) : NoCycles p := by
+  intro i h
+  exact Nat.lt_irrefl i.val (dependencyEarlier p h)
+
+theorem inheritsTransitiveAssumptions (p : Pipeline holds assumptionHolds n) :
+    InheritsTransitiveAssumptions p := by
+  intro i j a h
+  induction h with
+  | edge h =>
+    intro ha
+    exact p.includesParent _ _ a h ha
+  | follow h _ ih =>
+    intro ha
+    exact p.includesParent _ _ a h (ih ha)
+
+theorem conditionalSound (p : Pipeline holds assumptionHolds n) :
+    ConditionalSound p := by
+  have within : ∀ bound (i : Fin n), i.val < bound →
+      (∀ j, j = i ∨ Depends p i j → p.receiptValid j) →
+      (∀ a, p.unresolved i a → assumptionHolds a) →
+      holds (p.conclusion i) := by
+    intro bound
+    induction bound with
+    | zero =>
+      intro i hi
+      exact False.elim (Nat.not_lt_zero i.val hi)
+    | succ k ih =>
+      intro i hi receipts assumptions
+      apply p.localSound i (receipts i (Or.inl rfl))
+      · intro a ha
+        exact assumptions a (p.includesLocal i a ha)
+      · intro j parent
+        apply p.transport i j parent
+        apply ih j (Nat.lt_of_lt_of_le (p.earlier i j parent) (Nat.le_of_lt_succ hi))
+        · intro l needed
+          apply receipts l
+          apply Or.inr
+          cases needed with
+          | inl eq => cases eq; exact Depends.edge parent
+          | inr path => exact Depends.follow parent path
+        · intro a ha
+          exact assumptions a (p.includesParent i j a parent ha)
+  intro i
+  exact within (i.val + 1) i (Nat.lt_succ_self _)
+
+theorem closedSound (p : Pipeline holds assumptionHolds n) : ClosedSound p := by
+  intro i receipts empty
+  exact conditionalSound p i receipts (fun a ha => False.elim (empty a ha))
+
+#print axioms noCycles
+#print axioms inheritsTransitiveAssumptions
+#print axioms conditionalSound
+#print axioms closedSound
+
+end EncabulatorComposition

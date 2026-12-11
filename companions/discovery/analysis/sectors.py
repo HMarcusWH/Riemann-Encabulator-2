@@ -10,6 +10,13 @@ from strategy import check, engine
 from strategy.common import MAX_BITS
 
 
+MAX_COEFFICIENT_MAPS = 6
+
+
+class SectorSearchOpen(ArithmeticError):
+    """The reducing-frame search found no checked proper split."""
+
+
 def _matmul(a, b):
     columns = list(zip(*b, strict=True))
     return [[sum(x * y for x, y in zip(row, col, strict=True))
@@ -43,7 +50,7 @@ def _source(goal):
     n = len(coeff[0])
     metric = spectral._square(goal["metric"], n)
     inverse = _inverse(metric)
-    if len(coeff) > 6:
+    if len(coeff) > MAX_COEFFICIENT_MAPS:
         raise ValueError("at most six coefficient maps in the reducing profile")
     block = {"kind": "block_decomposition", "dimension": n, "metric": goal["metric"],
              "operators": [_encode(_matmul(inverse, a)) for a in coeff]}
@@ -53,7 +60,7 @@ def _source(goal):
 def _children(goal, coeff, block, frame):
     result = check.admit(block, frame)["result"]
     if not result["proper_reduction"]:
-        raise ArithmeticError("no checked proper sector reduction")
+        raise SectorSearchOpen("no checked proper sector reduction")
     sizes = result["sizes"]
     columns = frame["proof"]["certificate"]["basis"]
     basis = [[Q(x) for x in row] for row in columns]
@@ -100,7 +107,7 @@ def propose(goal):
     lo, hi, coeff, block = _source(goal)
     proposal = engine.solve(block, "auto", 2_000_000, MAX_BITS)
     if proposal["status"] != "verified":
-        raise ArithmeticError("the discovery engine left the split open")
+        raise SectorSearchOpen("the discovery engine left the split open")
     frame = proposal["evidence"]
     children = _children(goal, coeff, block, frame)
     # A shared coefficient problem is stored once, including repeated sectors.

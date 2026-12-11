@@ -223,20 +223,146 @@ def _upper_sqrt(value):
     return candidate if candidate ** 2 == value else Q(units + 1, scale)
 
 
+def _norm_sq(vector):
+    return sum((entry.norm_sq() for entry in vector), Q(0))
+
+
+def _apply(matrix, vector):
+    return [sum((a * b for a, b in zip(row, vector, strict=True)), ZERO)
+            for row in matrix]
+
+
+def _least_norm_offset(matrix, linear):
+    # Solve A v = -b in range(A), where A = L* G^-1 L and b = L* G^-1 h.
+    # A has the same kernel as L, so b must lie in its range.
+    basis = []
+    for column in zip(*matrix):
+        direction = list(column)
+        for vector in basis:
+            scale = _inner(vector, direction).scale(1 / _norm_sq(vector))
+            direction = [value - v * scale for value, v in zip(direction, vector)]
+        if _norm_sq(direction):
+            basis.append(direction)
+    if not basis:
+        return [ZERO] * len(linear)
+    images = [_apply(matrix, vector) for vector in basis]
+    restricted = [[_inner(vector, image) for image in images] for vector in basis]
+    weights = _solve(restricted, [ZERO - _inner(vector, linear) for vector in basis])
+    return _apply(zip(*basis), weights)
+
+
+def _active_offset(matrix, linear, radius):
+    """Find a feasible offset by solving the shifted positive definite systems."""
+    sq = _norm_sq(linear)
+    norm = Q(isqrt(sq.numerator), isqrt(sq.denominator))
+    if norm and norm * norm == sq:
+        eigenvalue = _inner(linear, _apply(matrix, linear)).re / sq
+        shift = norm / radius - eigenvalue
+        offset = [entry.scale(-radius / norm) for entry in linear]
+        if shift > 0 and all(m + v.scale(shift) + b == ZERO
+                             for m, v, b in zip(_apply(matrix, offset), offset, linear)):
+            return offset, shift
+
+    def shifted(shift):
+        rows = [list(row) for row in matrix]
+        for i, row in enumerate(rows):
+            row[i] += _C(shift)
+        return _solve(rows, [ZERO - entry for entry in linear])
+
+    # ||(A + lambda I)^-1 b|| <= ||b||/lambda. Start with a power of two
+    # that makes this bound no larger than radius.
+    ratio = sq / radius**2
+    exponent = ratio.numerator.bit_length() - ratio.denominator.bit_length()
+    lo, hi = Q(0), Q(2)**((exponent + 2) // 2)
+    offset = shifted(hi)
+    for _ in range(96):
+        # At a feasible (offset, hi), the primal-dual gap before clipping
+        # the lower bound is 2 hi (radius^2 - ||offset||^2).
+        if 2 * hi * (radius**2 - _norm_sq(offset)) <= Q(1, 2**88):
+            break
+        mid = (lo + hi) / 2
+        trial = shifted(mid)
+        if _norm_sq(trial) <= radius**2:
+            offset, hi = trial, mid
+        else:
+            lo = mid
+    return offset, hi
+
+
 def _robust_proposal(goal, params, gram):
     center, columns, radius = params
-    optimal_nominal = _solve(gram, center)
-    energy = _inner(optimal_nominal, center).re
-    cost = _upper_sqrt(_penalty_sq(columns, radius, optimal_nominal))
-    # Optimize a certified lower bound along the nominal witness ray.
-    scale = (energy - cost) / energy if energy > cost else Q(0)
-    witness = [a.scale(scale) for a in optimal_nominal]
-    return {"source_sha256": _hash(goal), "witness": [v.wire() for v in witness],
-            "penalty": _format(scale * cost), "lower_sq": _format(scale ** 2 * energy)}
+
+    def score(direction, energy):
+        cost = _upper_sqrt(_penalty_sq(columns, radius, direction))
+        gain = _inner(direction, center).re - cost
+        if gain <= 0 or energy <= 0:
+            return Q(0), Q(0), [ZERO] * len(center)
+        scale = gain / energy
+        return gain * scale, cost * scale, [a.scale(scale) for a in direction]
+
+    def receipt(candidate):
+        bound, penalty, witness = candidate
+        return {"source_sha256": _hash(goal), "witness": [v.wire() for v in witness],
+                "penalty": _format(penalty), "lower_sq": _format(bound)}
+
+    # Retain the old nominal ray so a new candidate cannot weaken the result.
+    nominal = _solve(gram, center)
+    nominal_energy = _inner(nominal, center).re
+    best = score(nominal, nominal_energy)
+    answer = receipt(best)
+
+    def consider(candidate):
+        nonlocal best, answer
+        if candidate[0] <= best[0]:
+            return
+        try:
+            wire = receipt(candidate)
+        except ValueError:
+            # An optional improvement may exceed the rational output cap.
+            return
+        best, answer = candidate, wire
+
+    if radius > 0 and best[0] < nominal_energy:
+        # Keep each coordinate phase aligned with the corresponding observation.
+        for i, observation in enumerate(center):
+            if observation != ZERO:
+                coordinate = [ZERO] * len(center)
+                coordinate[i] = observation
+                consider(score(coordinate, observation.norm_sq() * gram[i][i].re))
+
+        images = [_solve(gram, col) for col in columns]
+        normal = [[_inner(col, image) for image in images] for col in columns]
+        linear = [_inner(col, nominal) for col in columns]
+        offset = _least_norm_offset(normal, linear)
+        shift = Q(0)
+        if _norm_sq(offset) > radius**2:
+            offset, shift = _active_offset(normal, linear, radius)
+        witness = [a + b for a, b in zip(nominal, _apply(zip(*images), offset))]
+        observed = [a + b for a, b in zip(center, _apply(zip(*columns), offset))]
+        upper = _inner(witness, observed).re
+        # Stationarity implies L^* c = -shift*offset, so shift*rho^2
+        # bounds the support penalty at any feasible offset.
+        penalty = shift * radius**2
+        if penalty**2 >= _penalty_sq(columns, radius, witness):
+            bound = max(Q(0), 2 * _inner(witness, center).re - 2 * penalty - upper)
+            consider((bound, penalty, witness))
+    else:
+        offset = [ZERO] * len(columns)
+        witness, upper = nominal, nominal_energy
+    try:
+        primal = {"offset": [v.wire() for v in offset],
+                  "coefficients": [v.wire() for v in witness], "upper_sq": _format(upper)}
+    except ValueError:
+        # Keep the independently checkable lower bound if the offset is too large to encode.
+        return answer
+    return dict(answer, primal=primal)
 
 
 def _robust_check(goal, cert, params, jets):
-    _fields(cert, ["source_sha256", "witness", "penalty", "lower_sq"])
+    keys = ["source_sha256", "witness", "penalty", "lower_sq"]
+    if type(cert) is dict and "primal" in cert:
+        keys.append("primal")
+    _fields(cert, keys)
     _require(cert["source_sha256"] == _hash(goal), "wrong source")
     center, columns, radius = params
     c = _vector(cert["witness"], len(jets))
@@ -249,8 +375,24 @@ def _robust_check(goal, cert, params, jets):
     _require(energy.im == 0 and energy.re >= 0, "invalid witness energy")
     bound = max(Q(0), 2 * _inner(c, center).re - 2 * penalty - energy.re)
     _require(_number(cert["lower_sq"], 3072) == bound, "incorrect robust lower bound")
-    return {"kind": goal["kind"], "jets": len(jets), "lower_sq": _format(bound),
-            "witness_energy_sq": _format(energy.re), "penalty": _format(penalty)}
+    result = {"kind": goal["kind"], "jets": len(jets), "lower_sq": _format(bound),
+              "witness_energy_sq": _format(energy.re), "penalty": _format(penalty)}
+    if "primal" in cert:
+        trial = cert["primal"]
+        _fields(trial, ["offset", "coefficients", "upper_sq"])
+        offset = _vector(trial["offset"], len(columns))
+        _require(sum((v.norm_sq() for v in offset), Q(0)) <= radius**2,
+                 "trial outside uncertainty ellipsoid")
+        observed = [h + sum((col[i] * v for col, v in zip(columns, offset)), ZERO)
+                    for i, h in enumerate(center)]
+        direction = _vector(trial["coefficients"], len(jets))
+        _require([sum((a * b for a, b in zip(row, direction)), ZERO) for row in gram] == observed,
+                 "trial has incorrect moments")
+        upper = _inner(direction, observed)
+        _require(upper.im == 0 and upper.re >= bound
+                 and upper.re == _number(trial["upper_sq"], 3072), "invalid trial energy")
+        result.update(upper_sq=_format(upper.re), optimality_gap_sq=_format(upper.re - bound))
+    return result
 
 
 def _vector(data, size):

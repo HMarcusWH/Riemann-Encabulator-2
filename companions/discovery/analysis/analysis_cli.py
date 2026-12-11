@@ -14,9 +14,11 @@ import positivity
 import ramp
 import rankbound
 import ray
+import routing
 import sectors
 import spectral
 import weil
+import weil_source
 
 FORMAT = "encabulator/analysis/1"
 GOAL_BYTES = 524288
@@ -26,6 +28,7 @@ PROFILES = {
     "spectral-complement": spectral,
     "spectral-schur-germ": spectral,
     "spectral-sectors": sectors,
+    "spectral-auto": routing,
     "uniform-positive": positivity,
     "delayed-jets": laplace,
     "causal-neumann": laplace,
@@ -36,6 +39,7 @@ PROFILES = {
     "power-energy": weil,
     "literal-ramp-energy": ramp,
     "weil-direction": weil,
+    "canonical-weil-source": weil_source,
     "trace-rank": rankbound,
     "hidden-rank": minrank,
 }

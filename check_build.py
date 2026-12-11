@@ -57,7 +57,8 @@ def main():
                                     source, output], cwd=ANALYSIS, capture_output=True)
         if rejection.returncode != 2 or json.loads(rejection.stdout)["status"] != "rejected":
             raise ValueError("target substitution was accepted")
-    for folder in ("formal", "optimality-lean", "optimality-lean/dual"):
+    for folder in ("formal", "optimality-lean", "optimality-lean/dual", "composition-lean",
+                   "composition-lean/source-transfer"):
         run(ANALYSIS / folder, "replay.py", "audit")
     if args.tests:
         run(ANALYSIS, "-m", "unittest", "discover")

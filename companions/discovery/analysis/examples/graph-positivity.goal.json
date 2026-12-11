@@ -1,0 +1,62 @@
+{
+  "format": "encabulator/analysis-graph/1",
+  "target": "positive",
+  "nodes": [
+    {
+      "id": "inertia",
+      "goal": {
+        "kind": "spectral-auto",
+        "interval": [
+          "-1",
+          "1"
+        ],
+        "metric": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "coefficients": [
+          [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ],
+          [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "positive",
+      "rule": "inertia-to-positivity",
+      "parents": [
+        "inertia"
+      ],
+      "parameters": {
+        "strict": true,
+        "interval": [
+          "-1",
+          "1"
+        ]
+      }
+    }
+  ]
+}

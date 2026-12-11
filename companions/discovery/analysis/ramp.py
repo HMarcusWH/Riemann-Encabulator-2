@@ -1,4 +1,4 @@
-"""Validated finite p=2 literal-ramp integrals. Exact integer endpoints ≤64."""
+"""Validated finite p=2 literal-ramp integrals on bounded integer windows."""
 
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -7,7 +7,7 @@ from math import ceil, isqrt
 
 PIN = "f6471f0e2027e2aaaca1315e0768826ee01e5840"
 SOURCE = "Zeta23/OPICARound6/PrimeDeficit/Source.lean#literalG"
-LIMIT = 64
+LIMIT = 125
 GRID = 1 << 136
 TERMS = 40
 
@@ -130,7 +130,7 @@ def _validate(goal):
     left, right = goal["lower"], goal["upper"]
     if (goal["kind"] != "literal-ramp-energy" or type(left) is not int or
             type(right) is not int or not 1 <= left < right <= LIMIT):
-        raise ValueError("integer window within [1,64] required")
+        raise ValueError(f"integer window within [1,{LIMIT}] required")
     return left, right
 
 
