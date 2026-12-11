@@ -1,0 +1,12 @@
+test_derived_scalar_limits_and_retained_storage (__main__.ConditionalTests.test_derived_scalar_limits_and_retained_storage) ... ok
+test_exact_fractions_indices_union_and_weakening (__main__.ConditionalTests.test_exact_fractions_indices_union_and_weakening) ... ok
+test_formats_canonicality_and_receipt_comparison (__main__.ConditionalTests.test_formats_canonicality_and_receipt_comparison) ... ok
+test_nested_closed_and_mixed_replay (__main__.ConditionalTests.test_nested_closed_and_mixed_replay) ... ok
+test_typed_atoms_including_unproved_hypotheses (__main__.ConditionalTests.test_typed_atoms_including_unproved_hypotheses) ... ok
+test_unknown_untypeable_or_unauthorized_atoms (__main__.ConditionalTests.test_unknown_untypeable_or_unauthorized_atoms) ... ok
+test_wrong_rule_bound_matrix_index_goal_and_reachability (__main__.ConditionalTests.test_wrong_rule_bound_matrix_index_goal_and_reachability) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.991s
+
+OK

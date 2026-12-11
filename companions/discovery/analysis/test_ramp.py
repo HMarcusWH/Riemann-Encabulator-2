@@ -1,0 +1,102 @@
+"""Independent Decimal series checks and adversarial exact certificate tests."""
+
+from copy import deepcopy
+from decimal import Decimal as D, localcontext
+from fractions import Fraction as Q
+import unittest
+
+import ramp
+
+
+GAMMA = D("0.57721566490153286060651209008240243104215933593992359880576723")
+SUPPORT = [(2, 2), (3, 3), (4, 2), (5, 5), (7, 7), (8, 2), (9, 3), (11, 11),
+           (13, 13), (16, 2), (17, 17), (19, 19), (23, 23), (25, 5), (27, 3),
+           (29, 29), (31, 31), (32, 2), (37, 37), (41, 41), (43, 43), (47, 47),
+           (49, 7), (53, 53), (59, 59), (61, 61), (64, 2)]
+
+
+def reference_integral(left, right):
+    """Separate numerical reference using integer panels and midpoint series."""
+    with localcontext() as context:
+        context.prec = 78
+        total = D(0)
+        logs = {p: D(p).ln() for _, p in SUPPORT}
+        for x in range(left, right):
+            midpoint = D(x) + D("0.5")
+            halfwidth = 1 / (2 * midpoint)
+            active = [(n, logs[p]) for n, p in SUPPORT if n <= x]
+            constant = 1 + GAMMA - midpoint.ln()
+            constant += sum(weight * (D(1) / n - 1 / midpoint) for n, weight in active)
+            beta = sum(weight for _, weight in active) / midpoint
+            series = [constant] + [(-1) ** k * (D(1) / k - beta) for k in range(1, 68)]
+            for order in range(0, len(series), 2):
+                squared = sum(series[k] * series[order - k] for k in range(order + 1))
+                total += squared * halfwidth ** order / (order + 1)
+        return Q(total)
+
+
+class LiteralRampTest(unittest.TestCase):
+    def test_constants_and_support(self):
+        low, high = ramp._gamma()
+        self.assertLess(low, Q(GAMMA))
+        self.assertGreater(high, Q(GAMMA))
+        self.assertLess(high - low, Q(1, 10 ** 31))
+        self.assertEqual(ramp._scan(64), [list(pair) for pair in SUPPORT])
+        self.assertEqual(ramp._enumerate(64), ramp._scan(64))
+        with localcontext() as context:
+            context.prec = 70
+            for n in range(1, 65):
+                low, high = ramp._log(n)
+                self.assertLessEqual(low, Q(D(n).ln()))
+                self.assertGreaterEqual(high, Q(D(n).ln()))
+
+    def test_independent_series_and_bounds(self):
+        for goal in ramp.samples():
+            source = ramp.propose(goal)
+            result = ramp.verify(goal, source)
+            self.assertIs(result["canonicalPowerWindow"], True)
+            lower, upper = map(Q, result["interval"])
+            ref = reference_integral(goal["lower"], goal["upper"])
+            self.assertLess(lower, ref)
+            self.assertGreater(upper, ref)
+            self.assertLess(upper - lower, Q(1, 10 ** 28))
+
+    def test_support_and_positive_cell_coverage(self):
+        goal = ramp.samples()[0]
+        cert = ramp.propose(goal)
+        self.assertEqual(cert["events"], [list(pair) for pair in SUPPORT[:6]])
+        self.assertEqual([(c["left"], c["right"]) for c in cert["cells"]],
+                         [(4, 5), (5, 7), (7, 8)])
+        full = dict(goal, lower=1, upper=64)
+        self.assertFalse(ramp.verify(full, ramp.propose(full))["canonicalPowerWindow"])
+        for panel in ramp.propose(full)["cells"]:
+            self.assertGreater(min(Q(box[0]) for box in panel["endpointG"]), 0)
+
+    def test_stale_and_modified_evidence(self):
+        goal = ramp.samples()[0]
+        cert = ramp.propose(goal)
+        with self.assertRaises(ValueError):
+            ramp.verify(dict(goal, upper=9), cert)
+        for route, value in ((("pin",), "stale"), (("gamma", 0), "0"),
+                             (("cells", 1, "right"), 8), (("cells", 0, "mass", 1), "0"),
+                             (("events", 2, 1), 4), (("window", 0), 4.0),
+                             (("events",), cert["events"][:-1]),
+                             (("cells",), cert["cells"][:-1]), (("extra",), 1)):
+            mutated = deepcopy(cert)
+            field = mutated
+            for key in route[:-1]:
+                field = field[key]
+            field[route[-1]] = value
+            with self.assertRaises(ValueError):
+                ramp.verify(goal, mutated)
+
+    def test_scope(self):
+        goal = ramp.samples()[0]
+        for patch in ({"lower": 0}, {"lower": True}, {"upper": 65}, {"upper": 4},
+                      {"kind": "weighted-energy"}, {"p": "3/2"}, {"upper": 8.0}):
+            with self.assertRaises(ValueError):
+                ramp.propose(dict(goal, **patch))
+
+
+if __name__ == "__main__":
+    unittest.main()

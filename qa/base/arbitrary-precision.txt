@@ -1,0 +1,31 @@
+   Compiling autocfg v1.5.0
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.46
+   Compiling num-bigint v0.4.6
+   Compiling num-rational v0.4.2
+   Compiling riemann-encabulator-2-arbitrary-precision v2.0.0-alpha.1 (<check>\src\profiles\arbitrary-precision)
+    Finished `test` profile [unoptimized] target(s) in 8.86s
+     Running unittests src\lib.rs (<check>\profiles-target\debug\deps\riemann_encabulator_arbitrary_precision-ca2ea3848628f1d5.exe)
+
+running 3 tests
+test tests::malformed_supplied_fraction_cannot_panic_or_change_sign ... ok
+test tests::sign_cancellation_and_capacity_are_exact ... ok
+test tests::arithmetic_beyond_the_bounded_profiles ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\md01_reference.rs (<check>\profiles-target\debug\deps\md01_reference-b34fae2a77872480.exe)
+
+running 3 tests
+test md01_work_exhaustion_and_bit_capacity_are_independent ... ok
+test md01_metered_calls_delegate_and_charge_exactly_once ... ok
+test md01_independent_integer_and_fraction_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests riemann_encabulator_arbitrary_precision
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

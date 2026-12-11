@@ -20,7 +20,7 @@ allocation-backed arbitrary-precision profile uses the host target.
 
 ## Install one profile from crates.io
 
-Once the alpha is indexed, choose the package for the mathematical operation you need. For example, run `cargo add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.1"` in your application's directory. The profile's library import is `riemann_encabulator_finite_combinatorics`. The [release package table](RELEASE_STATUS.md#rust-packages) lists the exact names of all eight packages.
+To use the published alpha.1, choose the package for the mathematical operation you need. For example, run `cargo add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.1"` in your application's directory. The profile's library import is `riemann_encabulator_finite_combinatorics`. The release package table lists the registry names and candidate status. [Rust packages](RELEASE_STATUS.md#rust-packages)
 
 ## Use one profile from a checkout
 
@@ -28,7 +28,7 @@ If your application and `Riemann-Encabulator-2` are sibling directories, add the
 
 ```toml
 [dependencies]
-riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.1" }
+riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.2" }
 ```
 
 With the Rust 1.85.1 toolchain installed, put this in the application's `src/main.rs`. From the application directory, run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. The finite example needs no external crates. The first call uses a strictly interlacing pair. The second puts an endpoint on the excluded boundary.

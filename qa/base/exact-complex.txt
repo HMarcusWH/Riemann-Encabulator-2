@@ -1,0 +1,52 @@
+   Compiling riemann-encabulator-2 v2.0.0-alpha.1 (<check>\src)
+   Compiling riemann-encabulator-2-exact-complex v2.0.0-alpha.1 (<check>\src\profiles\exact-complex)
+    Finished `test` profile [unoptimized] target(s) in 18.28s
+     Running unittests src\lib.rs (<check>\profiles-target\debug\deps\riemann_encabulator_exact_complex-2a42d641d1d37b3d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\certificates.rs (<check>\profiles-target\debug\deps\certificates-3456d2e1154840c5.exe)
+
+running 7 tests
+test complex_disk_support_keeps_the_positive_part_guard ... ok
+test ground_claim_requires_the_complete_complex_eigenbasis ... ok
+test metric_fit_uses_the_actual_metric_and_original_complex_residual ... ok
+test energy_checks_the_full_hermitian_perturbation ... ok
+test solve_preflight_preserves_outputs_at_insufficient_capacity ... ok
+test signed_gram_witness_replays_a_complex_exact_negative_energy ... ok
+test signed_pick_conjugate_sample_uses_the_exact_derivative_branch ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\consumers.rs (<check>\profiles-target\debug\deps\consumers-b49166ac52cc3ec5.exe)
+
+running 7 tests
+test rectangular_realification_preserves_complex_orientation ... ok
+test complex_pole_jets_handle_higher_orders_cancellations_and_signs ... ok
+test hermitian_inertia_is_bound_to_the_actual_realification ... ok
+test laplace_gram_uses_conjugation_and_tracks_the_factorial_convention ... ok
+test determinant_checks_distinguish_the_two_krylov_starts ... ok
+test gram_and_symmetric_pullback_check_original_entries_and_pairing ... ok
+test original_coordinate_solution_and_left_obstruction_can_be_replayed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\exact_complex.rs (<check>\profiles-target\debug\deps\exact_complex-314d8d223391fe4d.exe)
+
+running 5 tests
+test exact_hermitian_domain_and_output_shape_are_checked ... ok
+test arithmetic_capacity_and_pure_axis_divisors_have_distinct_outcomes ... ok
+test complete_realification_uses_the_declared_block_orientation ... ok
+test realification_composes_with_the_core_inertia_certificate ... ok
+test exact_products_and_quotients_match_independent_integer_formulas ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests riemann_encabulator_exact_complex
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

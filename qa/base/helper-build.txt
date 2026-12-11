@@ -1,0 +1,3 @@
+   Compiling riemann-encabulator-2 v2.0.0-alpha.1 (<check>\src)
+   Compiling encabulator-discovery-native v0.1.0 (<check>\src\companions\discovery\native)
+    Finished `release` profile [optimized] target(s) in 17.46s

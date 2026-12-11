@@ -1,0 +1,13 @@
+CoefficientProof.lean:40:8: error: automatically included section variable(s) unused in theorem `_private.CoefficientProof.0.EncabulatorStrategy.coefficient_projection`:
+  [CharZero K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CharZero K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+CoefficientProof.lean:76:4: error: Type mismatch: After simplification, term
+  equal
+ has type
+  @Eq K (D (coefficientAction f m v) r) 0
+but is expected to have type
+  @Eq K (D (coefficientAction f m v) r) (0 r)
+'EncabulatorStrategy.coefficient_lumping' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

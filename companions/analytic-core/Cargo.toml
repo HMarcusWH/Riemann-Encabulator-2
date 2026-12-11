@@ -1,0 +1,23 @@
+[package]
+name = "riemann-encabulator-2-analytic-core"
+version = "2.0.0-alpha.2"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Bounded rational verification of two conditional analytical inequalities"
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+readme = "README.md"
+publish = ["crates-io"]
+
+[lib]
+name = "analytic_core"
+
+[[bin]]
+name = "analytic-core"
+path = "src/main.rs"
+
+[profile.release]
+strip = true
+overflow-checks = true
+
+[dependencies]

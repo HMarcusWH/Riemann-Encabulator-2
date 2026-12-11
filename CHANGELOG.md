@@ -2,7 +2,15 @@
 
 The `2.0.0-alpha.1` candidate uses eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.1 — Finite core preview
+## 2.0.0-alpha.2 - Integrated analytical candidate
+
+- Add analytical evidence replay with 16 request types, including exact hidden-rank optima, interval inertia, delayed Laplace jets and bounded arithmetic-source energies.
+- Add counterexample-guided coefficient selection for exact polynomial system decomposition.
+- Add the dependency-free `riemann-encabulator-2-analytic-core` package and its `analytic-core` executable for two scalar inequality checks.
+- Move the proof verifier to the active Serde 1.0.230 family and prepare all nine Rust packages at the same candidate version.
+- Record 11 checked general Lean statements for the analytical and optimization work. [Integrated build guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md)
+
+## 2.0.0-alpha.1 - Finite core preview
 
 - Give the successor its own crates.io package names under `riemann-encabulator-2`. Keep the Rust library imports, `encabulator-proof-verifier` executable and proof formats compatible. [Package names and imports](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#rust-packages)
 - Add checked i128 rational arithmetic, an explicit fixed-capacity 2,048-bit determinant,

@@ -1,0 +1,32 @@
+   Compiling riemann-encabulator-2-finite-combinatorics v2.0.0-alpha.1 (<check>\src\profiles\finite-combinatorics)
+    Finished `test` profile [unoptimized] target(s) in 3.71s
+     Running unittests src\lib.rs (<check>\profiles-target\debug\deps\riemann_encabulator_finite_combinatorics-b66b9c82f70c92f7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\finite_combinatorics.rs (<check>\profiles-target\debug\deps\finite_combinatorics-23874e005f5a3cad.exe)
+
+running 4 tests
+test sphere_handles_singleton_and_vacuous_ratio_domain ... ok
+test sphere_rejects_bad_domains_resources_and_any_forged_table_entry ... ok
+test sphere_bucket_counts_and_unranking_match_complete_small_boxes ... ok
+test sorted_threshold_determinant_matches_the_explicit_matrix ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\s13_reference.rs (<check>\profiles-target\debug\deps\s13_reference-12295111204df035.exe)
+
+running 2 tests
+test sphere_tables_and_all_selected_ranks_match_independent_fixture ... ok
+test threshold_determinants_match_independent_fixture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests riemann_encabulator_finite_combinatorics
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,6 +1,8 @@
 # Riemann Encabulator 2.0 release status
 
-The finite core and seven companions target the `2.0.0-alpha.1` prerelease. The selected
+The finite core and seven companions are published as `2.0.0-alpha.1`. The integrated `2.0.0-alpha.2` candidate prepares updated packages and adds the `riemann-encabulator-2-analytic-core` crate, which installs the `analytic-core` executable. [Crate preparation](RUST_CRATE_PREPARATION.md)
+
+The original selected
 scope has 202 contracts and 3,278 public API entries. The external Rust
 consumer probes 524 function and method signatures and 1,366 trait entries.
 The [P24 rehearsal](../.github/workflows/production-rehearsal.yml) exercises
@@ -11,7 +13,7 @@ owner's release decision. [Production epoch procedure](../verification/epochs/RE
 
 ## Rust packages
 
-Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the release commit, verified registry downloads and archive checksums. The candidate uses eight separately installable packages, each with version `2.0.0-alpha.1`.
+The original eight packages are listed below. The GitHub prerelease records the published revision and archive checksums. [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
 
 | Cargo package | Purpose | Rust library |
 | --- | --- | --- |

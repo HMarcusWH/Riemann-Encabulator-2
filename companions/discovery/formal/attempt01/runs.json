@@ -1,0 +1,38 @@
+{
+  "utc": "2026-12-11T14:16:14.454561+00:00",
+  "toolchain": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "target_sha256": "a505c3ba59e32d619d19d6a1a140e3ea2f3747cd12f3c0e621f4df8deb3eefc7",
+  "dependencies_sha256": "ca35382173ef31575d17963dbd5857b97d8287ac3dca849aa4a4ebaddf7e0ebe",
+  "source_sha256": "115a417a926aae3cb6fcfa7b0f74c4097aee230fe7404bead1073ddd3663760c",
+  "replay_sha256": "d492be7b250c16e0beb7291cd980a3b57eadbc2c14d5ea613a0de5a03657df32",
+  "stages": [
+    {
+      "stage": "compile",
+      "args": [
+        "-j2",
+        "-DwarningAsError=true",
+        "-o",
+        "Proof.olean",
+        "Proof.lean"
+      ],
+      "exit": 0,
+      "wall_ns": 14250824000,
+      "log_sha256": "2adc50445bcd63e30373b64101a3b4779e1e658d6b185353feaca08317eff98c"
+    },
+    {
+      "stage": "recheck",
+      "args": [
+        "--verbose",
+        "Proof"
+      ],
+      "exit": 0,
+      "wall_ns": 41219044000,
+      "log_sha256": "5d1894fd970cb4d6f1bf596b61e8215b74cfa7423bf487689b6d0c2609e1851a"
+    }
+  ],
+  "original_dependency_receipt": {
+    "sha256": "48f7348dfaa0fc6f5c545b920b85f529924695b6abbd142c0f2fa16fc635964d",
+    "encoding": "UTF-8 with CRLF",
+    "edit": "Normalized newline bytes only. All dependency entries are identical."
+  }
+}

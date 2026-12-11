@@ -1,0 +1,192 @@
+"""Build and independently replay a source-bound analytical receipt."""
+import argparse
+from fractions import Fraction
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import comb
+import laplace
+import minrank
+import nesting
+import positivity
+import ramp
+import rankbound
+import ray
+import sectors
+import spectral
+import weil
+
+FORMAT = "encabulator/analysis/1"
+GOAL_BYTES = 524288
+EVIDENCE_BYTES = 4194304
+PROFILES = {
+    "spectral-inertia": spectral,
+    "spectral-complement": spectral,
+    "spectral-schur-germ": spectral,
+    "spectral-sectors": sectors,
+    "uniform-positive": positivity,
+    "delayed-jets": laplace,
+    "causal-neumann": laplace,
+    "uncertain-jets": laplace,
+    "signed-comb": comb,
+    "reciprocal-ray": ray,
+    "nested-compression": nesting,
+    "power-energy": weil,
+    "literal-ramp-energy": ramp,
+    "weil-direction": weil,
+    "trace-rank": rankbound,
+    "hidden-rank": minrank,
+}
+
+
+def wire(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                      allow_nan=False).encode("ascii")
+
+
+def digest(obj):
+    return hashlib.sha256(wire(obj)).hexdigest()
+
+
+def _object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate JSON key")
+    return obj
+
+
+def _integer(s):
+    if len(s) > 640:
+        raise ArithmeticError("JSON integer limit")
+    return int(s)
+
+
+def _reject_float(_):
+    raise ValueError("use canonical rational strings for non-integral values")
+
+
+def read(path, limit):
+    with Path(path).open("rb") as source:
+        raw = source.read(limit + 1)
+    if len(raw) > limit:
+        raise ArithmeticError("input byte limit")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=_object, parse_int=_integer,
+                      parse_float=_reject_float, parse_constant=_reject_float)
+
+
+def _requests(goal):
+    if type(goal) is not dict:
+        raise ValueError("goal object required")
+    if goal.get("kind") == "all":
+        if (set(goal) != {"kind", "goals"} or type(goal["goals"]) is not list
+                or not 1 <= len(goal["goals"]) <= 32):
+            raise ValueError("batch requires one to 32 leaf goals")
+        items = goal["goals"]
+    else:
+        items = [goal]
+    for item in items:
+        if (type(item) is not dict or type(item.get("kind")) is not str
+                or item["kind"] not in PROFILES):
+            raise ValueError("unsupported analytical goal")
+    if len(wire(goal)) > GOAL_BYTES:
+        raise ArithmeticError("canonical goal byte limit")
+    return items
+
+
+def _hidden_goal(goal, cert):
+    """Consume checked factor aggregates, including the positive-index cap."""
+    return {"kind": "hidden-rank", "n": goal["dimension"], "p": cert["positive_index_cap"],
+            "T": str(Fraction(cert["trace_signal"]) + Fraction(cert["trace_signed"])),
+            "a": cert["trace_signal"], "F": cert["frobenius_squared"]}
+
+
+def construct(goal):
+    proofs = {}
+    for item in _requests(goal):
+        key = digest(item)
+        if key in proofs:
+            continue
+        cert = PROFILES[item["kind"]].propose(item)
+        if item["kind"] == "trace-rank":
+            cert = {"moments": cert, "optimality": minrank.propose(_hidden_goal(item, cert))}
+        proofs[key] = cert
+    evidence = {"format": FORMAT, "target": digest(goal), "proofs": proofs}
+    if len(wire(evidence)) > EVIDENCE_BYTES:
+        raise ArithmeticError("canonical proof byte limit")
+    return evidence
+
+
+def _replay(goal, cert):
+    tag = goal["kind"]
+    if tag == "trace-rank":
+        if type(cert) is not dict or set(cert) != {"moments", "optimality"}:
+            raise ValueError("missing trace or optimality proof")
+        result = rankbound.verify(goal, cert["moments"])
+        hidden = _hidden_goal(goal, cert["moments"])
+        optimum = minrank.verify(hidden, cert["optimality"])
+        if not optimum["feasible"] or result["rank_lower"] != optimum["minimum_rank"]:
+            raise ValueError("disagreement between the two rank certificates")
+        result["aggregate_optimum"] = optimum
+    else:
+        result = PROFILES[tag].verify(goal, cert)
+    if tag in ("spectral-inertia", "spectral-sectors"):
+        result["exceptional_isolators"] = cert["boxes"]
+    return {"kind": tag, "status": "established", **result}
+
+
+def replay(goal, evidence):
+    items = _requests(goal)
+    if (type(evidence) is not dict or set(evidence) != {"format", "target", "proofs"}
+            or evidence["format"] != FORMAT or evidence["target"] != digest(goal)
+            or type(evidence["proofs"]) is not dict):
+        raise ValueError("foreign goal or malformed analytical envelope")
+    if len(wire(evidence)) > EVIDENCE_BYTES:
+        raise ArithmeticError("canonical proof byte limit")
+    unique = {digest(item): item for item in items}
+    if set(unique) != set(evidence["proofs"]):
+        raise ValueError("missing or unreferenced proof")
+    reviewed = {k: _replay(item, evidence["proofs"][k]) for k, item in unique.items()}
+    status = "conditional" if any(v["status"] == "conditional" for v in reviewed.values()) else "established"
+    return {"status": status, "target": digest(goal), "unique_goals": len(unique),
+            "requested_goals": len(items), "results": [reviewed[digest(g)] for g in items]}
+
+
+def samples():
+    return [g for module in dict.fromkeys(PROFILES.values()) for g in module.samples()]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("prove", "verify", "samples"))
+    parser.add_argument("goal", type=Path, nargs="?")
+    parser.add_argument("evidence", type=Path, nargs="?")
+    args = parser.parse_args()
+    if args.action == "samples":
+        print(json.dumps(samples(), indent=2))
+        return 0
+    if args.goal is None or args.evidence is None:
+        parser.error("provide a goal path and an evidence path")
+    try:
+        goal = read(args.goal, GOAL_BYTES)
+        if args.action == "prove":
+            evidence = construct(goal)
+        else:
+            evidence = read(args.evidence, EVIDENCE_BYTES)
+        report = replay(goal, evidence)
+        if args.action == "prove":
+            with args.evidence.open("xb") as out:
+                out.write(wire(evidence))
+    except (ValueError, ArithmeticError, TypeError, IndexError, KeyError,
+            RecursionError, OSError, AttributeError) as error:
+        report = {"status": "open" if args.action == "prove" or isinstance(
+            error, (ArithmeticError, RecursionError, OSError)) else "rejected", "reason": str(error)}
+        print(json.dumps(report, ensure_ascii=True))
+        return 2
+    print(json.dumps(report, sort_keys=True, ensure_ascii=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

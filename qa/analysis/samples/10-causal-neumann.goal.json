@@ -1,0 +1,1 @@
+{"amplitude":["1","2"],"decay":"1","delay":"5/4","gain":["1/2","-1/3"],"kind":"causal-neumann","nodes":[{"multiplicity":2,"z":["1","0"]},{"multiplicity":2,"z":["4/3","-2/5"]}],"order":3,"q":"2/3"}

@@ -1,0 +1,19 @@
+✔ constructs the exact core from original columns of an undisclosed low-rank form (35.3447ms)
+✔ accepts a positive tail when its whole residual fits the exact bound (1.6562ms)
+✔ handles legal empty cores, nonempty zero matrices, and full rank cores (3.7332ms)
+✔ sufficient bound can remain open even though the direct target is true (0.9406ms)
+✔ never ignores adverse discarded components, even with zero cross block (0.8752ms)
+✔ direct LDL refutes a coupled zero pivot and verifies the lifted witness (1.1392ms)
+✔ operation limits, malformed dimensions, invalid fields, and noncanonical rationals (3.5208ms)
+✔ matches independent exact principal-minor results on 24 generated inputs (26.965ms)
+ℹ {"established":13,"refuted":11,"compressed":12,"open":11}
+✔ unchanged admission rejects a forged target, residual, and core identity (2.6975ms)
+✔ existing independent Python verifier accepts canonical proof and rejects wrong target (465.1437ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 714.9202

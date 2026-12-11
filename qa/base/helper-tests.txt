@@ -1,0 +1,12 @@
+   Compiling encabulator-discovery-native v0.1.0 (<check>\src\companions\discovery\native)
+    Finished `release` profile [optimized] target(s) in 1.32s
+     Running unittests src\main.rs (<check>\remapped\release\deps\encabulator_discovery_native-8c9d063e6e6fdac9.exe)
+
+running 4 tests
+test tests::distinguishes_rank_capacity_from_inconsistency ... ok
+test tests::rejects_bad_dimensions_counts_and_rationals ... ok
+test tests::preserves_framing_after_an_oversize_or_bad_frame ... ok
+test tests::solves_rectangular_and_rank_deficient_systems ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

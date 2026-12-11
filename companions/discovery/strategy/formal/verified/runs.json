@@ -1,0 +1,44 @@
+{
+  "utc": "2026-12-11T14:57:23.332248+00:00",
+  "toolchain": "Lean (version 4.33.0-rc2, x86_64-w64-windows-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "targets_sha256": "65cb197619e96c4d6ec94e022ec2f616071c199508d1a932fc9d1fd70f054117",
+  "proof_sha256": "8462d199b64700d867ad4dacda274d9518b228085126cd7c549b1e42501b8a32",
+  "dependencies_sha256": "ca35382173ef31575d17963dbd5857b97d8287ac3dca849aa4a4ebaddf7e0ebe",
+  "replay_sha256": "fee1794d92a2b7538540aba3968dcc7753e6eb10fef87e8fbdd1bd3a6903bca9",
+  "phases": [
+    {
+      "name": "targets",
+      "flags": [
+        "-j2",
+        "-DwarningAsError=true",
+        "Targets.lean"
+      ],
+      "exit": 0,
+      "wall_ns": 14301748500,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile",
+      "flags": [
+        "-j2",
+        "-DwarningAsError=true",
+        "-o",
+        "Proof.olean",
+        "Proof.lean"
+      ],
+      "exit": 0,
+      "wall_ns": 16759475000,
+      "log_sha256": "1d83993765f1b63a1be15d081b43b1df352fed503ea425afba0223712bd45406"
+    },
+    {
+      "name": "recheck",
+      "flags": [
+        "--verbose",
+        "Proof"
+      ],
+      "exit": 0,
+      "wall_ns": 49229222300,
+      "log_sha256": "5d1894fd970cb4d6f1bf596b61e8215b74cfa7423bf487689b6d0c2609e1851a"
+    }
+  ]
+}

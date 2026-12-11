@@ -1,0 +1,59 @@
+# EA03 and EA07 • Exact delayed observations and causal error
+
+The optional analysis companion implements three bounded families under Python's exact rational arithmetic. From this directory run the following.
+
+~~~sh
+python -B -m unittest -v test_laplace
+python -B -c "import laplace as l; g=l.samples()[2]; print(l.verify(g,l.propose(g)))"
+~~~
+
+Each call takes the caller's goal independently of the proposed evidence. Replay verifies the goal fingerprint, fields, dimensions, domains and claims against that goal. A change to the caller's goal requires separate review. JSON numbers for rational quantities are canonical strings such as "0", "-3" and "2/5". Complex values are two-element arrays of real and imaginary parts. Use samples() for complete JSON examples.
+
+## Common mathematics
+
+Delay $T\ge 0$ and grouped nodes $z_j$ with positive real part are mandatory. Each group of multiplicity $m_j$ supplies all orders $0\le p<m_j$. For a residual supported on $[T,\infty)$ put $u(s)=r(T+s)$. Define scaled raw data and their recentered observations by
+
+$$
+g_{jp}=\int_0^\infty (T+s)^p e^{-z_js}u(s)\,ds,\qquad
+h_{jp}=\sum_{k=0}^p {p\choose k}(-T)^{p-k}g_{jk}.
+$$
+
+Thus $g_{jp}$ is the ordinary unnormalized Laplace moment multiplied by $e^{z_jT}$. This convention avoids an irrational scaling in the wire data. Recursion requires the lower orders even when the final requested derivative is higher. The profile uses scaled data throughout.
+
+Write the inner product conjugate-linear in the first argument. The witnesses $\phi_{jp}(s)=s^p e^{-\bar z_js}$ satisfy $h_{jp}=\langle\phi_{jp},u\rangle$. Integrating on the half-line gives
+
+$$
+G_{ip,jq}=\frac{(p+q)!}{(z_i+\bar z_j)^{p+q+1}}.
+$$
+
+Distinct grouped nodes give independence. Indeed, a zero linear combination has zero Laplace transform on the positive half-plane. Its transform is a rational sum of $p!/(w+\bar z_j)^{p+1}$, so uniqueness of principal parts makes each coefficient zero. For the proposal use the factorial formula and dense Gaussian elimination. Replay derives each entry by integration by parts, multiplying by $z_i+\bar z_j$ and summing the lower-order entries with weights $p,q$, with boundary term one at $p=q=0$. It checks the witness equation $Gc=h$ directly. The squared norm $c^*h$ is the smallest possible energy compatible with those observations. Indeed, $u-\sum c_{jp}\phi_{jp}$ is orthogonal to the span, and equality is attained by the span element itself.
+
+## Supported claims
+
+**delayed-jets** declares a finite source $u(s)=\sum d_k s^{n_k} e^{-\mu_k s}$ with $\Re\mu_k>0$. The code constructs the scaled moments, and replay translates them back and verifies each integral directly against the source. The returned lower_sq is optimal for the observations alone. The separately integrated exact_target_sq uses all source information. The difference is unexplained_sq. The first included goal attains $5/4$ exactly.
+
+**causal-neumann** fixes $Kx(t)=a\int_0^t e^{-b(t-v)}x(v)\,dv$ and solves $(I-K)x=f$, where $f$ vanishes before $T$ and equals $d e^{-bs}$ afterwards. Here $a$ is gain, $b>0$ decay and $d$ amplitude. Young's inequality gives $\|K\|_{2\to2}\le |a|/b\le q<1$, checked by squaring. After translation, the order-$n$ trial solution equals $d e^{-bs}\sum_{k=0}^n (as)^k/k!$. The exact solution $d e^{-(b-a)s}$ follows by direct substitution including $a=0$. All three functions, solution, trial and error, vanish before $T$ by causality and the convergent Neumann series.
+
+The proposer observes the explicit solution error. Replay applies $K$ to each trial mode by integrating its polynomial part, checks cancellation of all residual coefficients through order $n$, and computes the raw residual $r=f-(I-K)x_n$. With $E,R$ the translated Laplace transforms of error and residual it derives the error jets from $(z+b-a)E=(z+b)R$ using $(-d/dz)^p$. No sampled transforms enter. The profile checks the following squared bounds and returns all four numbers.
+
+$$
+c^*h\le\|x-x_n\|_2^2\le\frac{\|r\|_2^2}{(1-q)^2}
+\le\frac{q^{2n+2}\|f\|_2^2}{(1-q)^2}.
+$$
+
+**uncertain-jets** states a universal inequality for every delayed residual whose scaled raw moments belong to the supplied complex ellipsoid. Its scaled_center and scaled_columns are recentered by the same triangular transform, giving $h=h_0+Lv$ with $\|v\|_2\le\rho$ where radius is $\rho$. Membership of any external measurements requires separate evidence. For any vector $c$, expansion of the nonnegative squared norm of the witness error and Cauchy–Schwarz give
+
+$$
+\|u\|_2^2\ge\max(0,2\Re(c^*h_0)-2P-c^*Gc),\qquad
+P\ge 0,\quad P^2\ge\rho^2\|L^*c\|^2.
+$$
+
+The proposer solves the nominal problem, computes an upward bound on its penalty on a $2^{-64}$ grid, then optimizes a guaranteed bound along the nominal ray. The verified inequality allows other witnesses. Replay checks the rational squared penalty and energy directly. The scalar example gives the exact worst-case energy $1/8$. In multiple dimensions a different ray can improve the bound.
+
+## Limits and provenance
+
+The profile allows eight jets total, multiplicity up to six, up to eight modes of degree at most eight, up to eight uncertainty columns, and Neumann orders 0 through 12. Goal rational components are bounded to ten decimal digits per numerator and denominator. Serialized output scalars are capped at 10,000 bits and evidence input at 3072 decimal digits per component. Python intermediate arithmetic remains arbitrary precision. Apply caller-side time and memory budgets to hostile inputs. The profile raises ValueError on malformed input, domain violation, invalid evidence or output capacity overflow. An exception leaves the mathematical goal open.
+
+This is an executable adaptation of the Zeta23 complex jet/projection and delayed-causal arguments, plus a classical Volterra test problem and a robust quadratic witness. The original X09 implementation covers real positive rational nodes. The Python profile has exact finite replay and the mathematical derivations above. The proof obligations for a Lean checker and executable refinement remain open. General causal kernels, fitted filter inversion, authentication of externally measured data and arbitrary interval-valued complex nodes lie outside this profile.
+
+[Zeta23 dual certificates](https://github.com/HMarcusWH/zeta-23-lean/blob/f6471f0e2027e2aaaca1315e0768826ee01e5840/Zeta23/OPICARound2/DualCertificates.lean) · [Truncation controls](https://github.com/HMarcusWH/zeta-23-lean/blob/f6471f0e2027e2aaaca1315e0768826ee01e5840/Zeta23/OPICARound2/TruncationControls.lean) · [Original X09](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/488b503371d1d573824d6c4b9493afd468dec7fa/src/laplace_gram.rs) · [Half-plane reproducing kernels](https://www.cambridge.org/core/journals/canadian-mathematical-bulletin/article/on-hardy-kernels-as-reproducing-kernels/2B6DEA7B6CF29A5F222D66D7F16A8F17)
