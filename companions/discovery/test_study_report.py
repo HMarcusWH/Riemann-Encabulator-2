@@ -40,6 +40,8 @@ class StudyReport(unittest.TestCase):
         self.assertIsNone(result["matched"]["throughput_ratio"])
         self.assertIsNone(throughput([])["p95_wall_ns"])
 
+    @patch("study_report.revision", return_value={"sha": "test", "tree": "test"})
+    @patch("campaign_v3.revision", return_value={"sha": "test", "tree": "test"})
     @patch("study_report.groups", return_value=groups("sentinel")[:2])
     @patch("campaign_v3.groups", return_value=groups("sentinel")[:2])
     def test_verified_inventory_and_digests(self, *_):

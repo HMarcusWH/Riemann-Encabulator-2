@@ -4,6 +4,8 @@ The audit evaluated `3a790f9`. The first follow-up started from `3a2f78a`, the d
 
 The integrated build covers bounded exact discovery, analytical proof composition, the finite canonical Weil source, portable replay, and the optional Rust packages. Archived Lean receipts and fresh kernel replay have distinct roles. Preserve the checker’s original-goal binding, pinned inputs, exact hypotheses, and typed capacity refusals. [Integrated build](../INTEGRATED-BUILD.md)
 
+The [additional 41 improvements and measured campaign](EXACT_UPGRADES.md) follow the earlier register below.
+
 ## Implementation order
 
 | Stage | Work | Acceptance |

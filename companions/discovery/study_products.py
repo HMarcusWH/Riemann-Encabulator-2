@@ -149,7 +149,9 @@ def main():
             cases.append(measure(dict(base, word=base["word"] * repeats)))
     report = dict(study="repeated-word-products-v1", trials=REPEATS, warmups=1, cases=cases,
                   caps=dict(bytes=MAX_BYTES, nodes=MAX_NODES, work_per_stage=MAX_WORK, bits=BITS))
-    args.out.write_bytes(wire(report) + b"\n")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("xb") as stream:
+        stream.write(wire(report) + b"\n")
 
 
 if __name__ == "__main__":
