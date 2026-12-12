@@ -1,4 +1,4 @@
-"""Package all eight release crates and replay isolated offline Cargo consumers."""
+"""Package the current release crates and replay isolated offline Cargo consumers."""
 
 import argparse
 import hashlib
@@ -22,6 +22,7 @@ PROFILES = (
 )
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
+ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -116,7 +117,8 @@ def release_members():
     return [(ROOT / "Cargo.toml", FAMILY, True), *[
         (ROOT / "profiles" / profile / "Cargo.toml", FAMILY + "-" + profile, profile != "arbitrary-precision")
         for profile in PROFILES
-    ], (VERIFIER, FAMILY + "-proof-verifier", False)]
+    ], (VERIFIER, FAMILY + "-proof-verifier", False),
+        (ANALYTIC, FAMILY + "-analytic-core", False)]
 
 
 def package_release(manifest, name, version, embedded, commit, evidence, work, vendor, env):
@@ -176,6 +178,15 @@ def replay(work, evidence):
         record = package_release(manifest, name, version, embedded, commit, evidence, work, vendor, env)
         expected[(name, version)] = record["sha256"]
         archives.append(record)
+        if manifest == ANALYTIC:
+            install = work / "analytic-installed"
+            run(["cargo", "+" + PINNED, "install", "--offline", "--locked", "--root", install,
+                 "--version", "=" + version, "--bin", "analytic-core", name], work, env)
+            binary = install / "bin" / ("analytic-core" + (".exe" if os.name == "nt" else ""))
+            require(run([binary, "trace-rank", "3", "9", "84", "1", "9"],
+                        work, capture=True).strip() == "3", "installed analytic rank mismatch")
+            require(run([binary, "psd-budget", "5", "3", "2"],
+                        work, capture=True).strip() == "1", "installed analytic PSD mismatch")
         if manifest.parent != ROOT:
             dependencies.append(f'{name} = "={version}"')
 

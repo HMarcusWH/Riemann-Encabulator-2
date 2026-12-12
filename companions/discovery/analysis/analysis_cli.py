@@ -143,19 +143,21 @@ def _replay(goal, cert):
 
 def replay(goal, evidence):
     items = _requests(goal)
+    target = digest(goal)
     if (type(evidence) is not dict or set(evidence) != {"format", "target", "proofs"}
-            or evidence["format"] != FORMAT or evidence["target"] != digest(goal)
+            or evidence["format"] != FORMAT or evidence["target"] != target
             or type(evidence["proofs"]) is not dict):
         raise ValueError("foreign goal or malformed analytical envelope")
     if len(wire(evidence)) > EVIDENCE_BYTES:
         raise ArithmeticError("canonical proof byte limit")
-    unique = {digest(item): item for item in items}
+    keyed = [(digest(item), item) for item in items]
+    unique = dict(keyed)
     if set(unique) != set(evidence["proofs"]):
         raise ValueError("missing or unreferenced proof")
     reviewed = {k: _replay(item, evidence["proofs"][k]) for k, item in unique.items()}
     status = "conditional" if any(v["status"] == "conditional" for v in reviewed.values()) else "established"
-    return {"status": status, "target": digest(goal), "unique_goals": len(unique),
-            "requested_goals": len(items), "results": [reviewed[digest(g)] for g in items]}
+    return {"status": status, "target": target, "unique_goals": len(unique),
+            "requested_goals": len(items), "results": [reviewed[key] for key, _ in keyed]}
 
 
 def samples():

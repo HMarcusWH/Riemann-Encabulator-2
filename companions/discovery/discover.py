@@ -161,23 +161,21 @@ class Span:
         return residual, coefficients
 
     def insert(self, row):
+        independent, _ = self.insert_with_coordinates(row)
+        return independent
+
+    def insert_with_coordinates(self, row):
         residual, coefficients = self.reduce(row)
         pivot = next((i for i, value in enumerate(residual) if value), None)
         if pivot is None:
-            return False
+            return False, coefficients
         divisor = residual[pivot]
         direction = [self.arithmetic.apply("div", value, divisor) for value in residual]
         coordinates = [self.arithmetic.apply("div", -value, divisor) for value in coefficients]
         coordinates.append(self.arithmetic.apply("div", ONE, divisor))
         self.echelon.append((pivot, direction, coordinates))
         self.basis.append(list(row))
-        return True
-
-    def express(self, row):
-        residual, coordinates = self.reduce(row)
-        if any(residual):
-            raise ArithmeticError("internal closure failure")
-        return coordinates
+        return True, [ZERO] * (len(self.basis) - 1) + [ONE]
 
 
 def native_coordinates(span, rows, executable, trace):
@@ -224,20 +222,26 @@ def quotient(outputs, operators, n, work, trace, native=None):
     work_start = work.operations
     span = Span(n, work)
     origins = []
+    output_coordinates = []
     for j, row in enumerate(outputs):
-        if span.insert(row):
+        independent, coordinates = span.insert_with_coordinates(row)
+        output_coordinates.append(coordinates)
+        if independent:
             origins.append(["output", j])
     attempted = len(outputs)
-    # Store every tested image once. Basis rows remain in insertion order.
-    images = [[] for _ in operators]
+    image_coordinates = [[] for _ in operators]
+    images = [[] for _ in operators] if native else None
     cursor = 0
     while cursor < len(span.basis):
         row = span.basis[cursor]
         for j, a in enumerate(operators):
             candidate = work.action(row, a, n)
-            images[j].append(candidate)
+            if images is not None:
+                images[j].append(candidate)
             attempted += 1
-            if span.insert(candidate):
+            independent, coordinates = span.insert_with_coordinates(candidate)
+            image_coordinates[j].append(coordinates)
+            if independent:
                 origins.append(["step", cursor, j])
         cursor += 1
     trace.append({"step": "close_output_span", "relation": "minimal linear quotient",
@@ -247,11 +251,14 @@ def quotient(outputs, operators, n, work, trace, native=None):
                   "wall_ns": perf_counter_ns() - start})
     start = perf_counter_ns()
     work_start = work.operations
-    all_rows = [row for group in images for row in group] + outputs
-    coordinates = native_coordinates(span, all_rows, native, trace) if native else None
-    if coordinates is None:
-        coordinates = [span.express(row) for row in all_rows]
     rank = len(span.basis)
+    coordinates = None
+    if images is not None:
+        all_rows = [row for group in images for row in group] + outputs
+        coordinates = native_coordinates(span, all_rows, native, trace)
+    if coordinates is None:
+        rows = [row for group in image_coordinates for row in group] + output_coordinates
+        coordinates = [row + [ZERO] * (rank - len(row)) for row in rows]
     actions = [coordinates[i * rank:(i + 1) * rank] for i in range(len(operators))]
     certificate = {"kind": "quotient", "basis": span.basis, "origins": origins,
                    "actions": actions, "output_map": coordinates[len(operators) * rank:]}

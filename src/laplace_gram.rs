@@ -115,8 +115,8 @@ fn power(mut base: Q, mut exponent: usize) -> Result<Q, WideError> {
 
 /// Check every original Gram entry by the closed factorial formula,
 /// including both triangles. The construction recurrence is independent of
-/// this checker. It evaluates each factorial ratio separately in descending
-/// factor order to avoid storing an unscaled factorial.
+/// this checker. Factorial ratios use descending factor order. A fixed-size
+/// cache reuses the most common combined orders within each node pair.
 pub fn check_laplace_gram(
     family: &LaplaceNodes<'_>,
     convention: Convention,
@@ -131,15 +131,24 @@ pub fn check_laplace_gram(
         let mut right = left;
         for (&y, &l) in family.nodes[i..].iter().zip(&family.multiplicities[i..]) {
             let denominator = x.checked_add(y)?;
+            let mut ratios = [None; 31];
             for k in 0..m {
                 for j in 0..l {
                     let degree = k + j;
-                    let fraction = (1..=degree).rev().try_fold(
-                        Q::ONE.checked_div(denominator)?,
-                        |value, k| {
-                            value.checked_mul(Q::from_i128(k as i128).checked_div(denominator)?)
-                        },
-                    )?;
+                    let fraction = if let Some(value) = ratios.get(degree).copied().flatten() {
+                        value
+                    } else {
+                        let value = (1..=degree).rev().try_fold(
+                            Q::ONE.checked_div(denominator)?,
+                            |value, k| {
+                                value.checked_mul(Q::from_i128(k as i128).checked_div(denominator)?)
+                            },
+                        )?;
+                        if let Some(slot) = ratios.get_mut(degree) {
+                            *slot = Some(value);
+                        }
+                        value
+                    };
                     if gram.get(left + k, right + j) != Some(signed(fraction, k, j, convention)?) {
                         return Ok(false);
                     }
@@ -184,7 +193,7 @@ pub struct LaplaceInnovation {
     pub residual_energy: Rational128,
 }
 
-/// Verify the bordered target `[G,b;bᵀ,q]` and supplied response `Gx=b`.
+/// Verify the bordered target `[G,b;báµ€,q]` and supplied response `Gx=b`.
 /// The positive-node Gram is strictly positive by the exact determinant and
 /// basis independence. The verified response yields a Schur congruence, so a
 /// negative residual rejects the target Gram. Output applies to the actual
