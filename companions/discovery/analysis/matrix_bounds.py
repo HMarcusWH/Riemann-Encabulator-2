@@ -129,6 +129,44 @@ def prepare(enclosure, lower, upper):
     return {"L":[list(map(str,row)) for row in L], "D":list(map(str,D)), "vector":list(map(str,v))}
 
 
+def refine(enclosure, lower, upper, *, steps=64, digits=16):
+    """Propose tighter endpoints at fixed source precision and replay them."""
+    require(type(steps) is int and 1 <= steps <= 128, "invalid refinement step cap")
+    require(type(digits) is int and 1 <= digits <= 24, "invalid refinement digit cap")
+    original_lo, original_hi = number(lower), number(upper)
+    _, midpoint, _ = check_box(enclosure)
+    certificate = prepare(enclosure, lower, upper)
+    verify(enclosure, lower, upper, certificate)
+    lo, hi = original_lo, original_hi
+    for _ in range(steps):
+        mid = (lo + hi) / 2
+        try:
+            positive = min(factor(midpoint, mid)[1]) > 0
+        except _ZeroPivotError:
+            positive = False
+        if positive:
+            lo = mid
+        else:
+            hi = mid
+    width = original_hi - original_lo
+    center = (lo + hi) / 2
+    best = (lower, upper)
+    for k in range(1, digits + 1):
+        unit = width / 10**k
+        rounded = round(center / unit) * unit
+        a, b = max(original_lo, rounded - unit), min(original_hi, rounded + unit)
+        if b <= a:
+            continue
+        proposal = str(a), str(b)
+        try:
+            witness = prepare(enclosure, *proposal)
+            verify(enclosure, *proposal, witness)
+        except (ValueError, ArithmeticError):
+            continue
+        best = proposal
+    return best
+
+
 def _rayleigh(pairs, v):
     norm = sum(x*x for x in v)
     require(norm > 0, "upper witness is zero")

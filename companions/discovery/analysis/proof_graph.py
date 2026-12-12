@@ -311,7 +311,7 @@ def export_portable(original,evidence,slack):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("prove","verify","portable"))
+    parser.add_argument("action",choices=("prove","verify","portable","refine"))
     parser.add_argument("plan",type=Path)
     parser.add_argument("proof",type=Path)
     parser.add_argument("--cache",type=Path)
@@ -320,6 +320,8 @@ def main():
     args=parser.parse_args()
     if args.action=="portable" and (args.export is None or args.slack is None):
         parser.error("portable requires --export and --slack")
+    if args.action=="refine" and args.export is None:
+        parser.error("refine requires --export for the refined goal")
     try:
         original=leaf.read(args.plan,leaf.GOAL_BYTES)
         if args.action=="prove":
@@ -330,6 +332,27 @@ def main():
             result["cache_replayed"]=hits
         elif args.action=="verify":
             result=verify(original,leaf.read(args.proof,leaf.EVIDENCE_BYTES))
+        elif args.action=="refine":
+            mb.require(args.export.resolve()!=args.proof.resolve(), "use different goal and proof paths")
+            mb.require(not args.export.exists() and not args.proof.exists(),
+                       "refined goal and evidence paths must be new")
+            nodes=plan(original)
+            target=nodes[-1]
+            mb.require(target.get("rule")=="weil-spectrum-bracket", "expected canonical bracket as target")
+            source=next(n for n in nodes if n["id"]==target["parents"][0])
+            goal=source.get("goal")
+            mb.require(type(goal) is dict and goal.get("kind")=="canonical-weil-source",
+                       "expected canonical source")
+            _, computed, _ = _leaf_claim(goal, leaf.construct(goal))
+            lo,hi=mb.refine(computed["matrix"], target["parameters"]["lower"],
+                            target["parameters"]["upper"])
+            target["parameters"].update(lower=lo, upper=hi)
+            evidence,_=construct(original)
+            result=verify(original,evidence)
+            with args.export.open("xb") as out:
+                out.write(leaf.wire(original))
+            with args.proof.open("xb") as out:
+                out.write(leaf.wire(evidence))
         else:
             goal,proof=export_portable(original,leaf.read(args.proof,leaf.EVIDENCE_BYTES),args.slack)
             args.export.mkdir(exist_ok=False)
@@ -338,7 +361,7 @@ def main():
                 (args.export/name).write_bytes(data)
             result={"status":"candidate","scope":"rational positiveDefinite child"}
     except (ValueError,ArithmeticError,OSError,RecursionError,TypeError,KeyError) as error:
-        print(leaf.wire({"status":"open" if args.action=="prove" else "rejected",
+        print(leaf.wire({"status":"open" if args.action in ("prove","refine") else "rejected",
                          "reason":str(error)}).decode())
         return 2
     print(leaf.wire(result).decode())
