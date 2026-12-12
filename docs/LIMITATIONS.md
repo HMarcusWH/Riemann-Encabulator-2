@@ -22,12 +22,17 @@ To use a conclusion about an external model, establish the correspondence, error
 | --- | --- |
 | `established` with `feasible: false` | Replay proved impossibility in the specified class. For signed combs request `feasibility/1` to allow a degree obstruction. A witness-only request can remain open on the same input. |
 | `conditional` | Record the unresolved premises with the result. A graph inherits its parents' premises. A positive signed-comb result can be established while its separate continuous lift remains conditional. |
-| `open` or `rejected` | No verified conclusion follows from this attempt. Inspect the reason and the supplied goal before increasing a budget or trying another proposal. |
+| `open` | The method left a question unresolved. Check which witness, estimate or resource was missing. |
+| `rejected` | The submitted evidence failed a check. Compare the supplied goal with the claim and inspect the reason. The proposition may still be true. |
 | Native integer `0` | The command matters. For `signed-comb` the gap is impossible. For `hidden-rank` rank zero is attainable and `-1` denotes infeasibility. For `trace-rank` the certified lower bound is zero. For `psd-budget` the sufficient test is inconclusive. |
 
 The [hidden-rank optimum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/OPTIMALITY.md) applies to all Hermitian pairs satisfying the specified one-sided bounds, including the **squared** Frobenius budget. A particular signal can have larger rank. The optional Python multiplicity condition applies to each positive eigenvalue of the signal. Divisibility of its total rank alone is insufficient.
 
-The [canonical Weil graph](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/WEIL-SOURCE.md) covers one nine-dimensional matrix at aperture $49/4$. The weighted lower proof can export a shifted rational matrix. Replaying that child alone omits the source computation and upper bound. Sign enumeration has no single matrix export. The [prime-window audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/POWER-WINDOWS.md) checks two windows within the endpoint cap of 125. Neither calculation supplies the uniform estimates required for a conclusion about the Riemann hypothesis.
+## Spectral evidence and the Riemann hypothesis
+
+The [canonical Weil graph](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/WEIL-SOURCE.md) covers one nine-dimensional matrix at $L=49/4$ and $K=4$. The weighted lower proof can export a shifted rational matrix. Replaying that child alone omits the source computation and upper bound. Sign enumeration has no single matrix export. The [prime-window audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/POWER-WINDOWS.md) checks two windows within the endpoint cap of 125.
+
+The [Zeta-23 research scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) use the Encabulator to check finite steps such as 88 exact linear programs. The paper arguments connect this arithmetic to ranges of support length $L$ and Fourier cutoff $K$. In particular, the range $12<L\le620$ concerns **one nine-index direction per admissible stride**. Positivity on those directions alone cannot establish positive definiteness on the whole space. The independent spectral proof still requires $H(L,\lfloor L/4\rfloor)\succ0$ for arbitrarily large $L$. The Riemann hypothesis remains open.
 
 ## Exact rational certificate boundary
 

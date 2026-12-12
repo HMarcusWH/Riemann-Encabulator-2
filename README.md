@@ -33,6 +33,8 @@ Look for `verified` in the first report and `accepted` in the second. Both give 
 | Compute a determinant beyond native capacity | [32 × 32 Hilbert matrix](docs/PERFORMANCE.md#p24-capacity-checks) | The wide calculation returns an exact fraction with numerator 1 and a 1,966-bit denominator. |
 | Bound rank when only summaries survive | [Hidden rank from measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#rank-from-measurements-or-from-factors) | A 266-byte certificate proves the smallest feasible rank is 999,900 in dimension one billion using only scalar data. |
 
+**Check a calculation from a research paper.** In the [Zeta-23 spectral study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md), 2,048 rational inequalities reduced to 86 small optimization problems. The Encabulator certified every block and two further cost estimates. The largest row ratio was below **22.351106**. Run `python3 -B verification/replay_zeta23.py` from the checkout with Python 3.12 and Node.js 22 to reproduce all 88 certificates and test a false claim against each. The passage from these finite bounds to spectral positivity uses separate paper arguments.
+
 See the [version comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) for measured times and the cases where extra work buys more verified answers.
 
 ## Choose a task
@@ -142,9 +144,9 @@ The earlier `riemann-encabulator 1.0.0-rc.1` is available on crates.io. The new 
 
 ## Development and research
 
-Encabulator originated in the [Zeta23 / RHRC research programme](https://github.com/HMarcusWH/zeta-23-lean), which developed mathematical methods for the Riemann Hypothesis. The software extracts reusable finite mathematics from that programme and extends it into constructive computation and portable proof verification. A finite Encabulator certificate does not establish the Riemann Hypothesis. The following record concerns the separate research project.
+Encabulator originated in the [Zeta23 / RHRC research programme](https://github.com/HMarcusWH/zeta-23-lean), which developed mathematical methods for the Riemann Hypothesis. The software extracts reusable finite mathematics from that programme and extends it into constructive computation and portable proof verification. A finite Encabulator certificate does not establish the Riemann Hypothesis. The [independent spectral route](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) remains open. The historical record below concerns other proof compositions in the separate research project.
 
-### Riemann Hypothesis research: five formally checked proof compositions
+### Five earlier proof compositions in Zeta-23
 
 As of 3 December 2026, the separate research programme has five terminal proof compositions whose conclusion is Mathlib's exact `RiemannHypothesis` proposition. At the pinned revisions below, each passed stock Lean and separate Nanoda verification, including fresh independent stock replay. The three hosted qualification workflows passed all 25 jobs (counting shared workflows only once). Two compositions have additionally been reproduced externally on a separate machine and account.
 

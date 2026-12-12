@@ -32,6 +32,8 @@ python3 -B verification/test_markdown_links.py
 python3 -B verification/test_docs.py
 ```
 
+For performance claims, run `python3 -B verification/test_alpha2_measurements.py` to check the recorded samples and the README example. When collecting new timings, keep the input, checkout IDs, host, toolchain and paired samples with the [comparison](docs/PERFORMANCE.md#reproduce-the-paired-rust-measurements).
+
 For proof runtime guides, use Python 3.12, Bash and Node.js 22 with npm. From the repository root, run these checks before compiling Rust. They pack the local runtime offline, replay each JavaScript domain example from the checkout and an isolated consumer, and check that broken imports and incorrect results fail.
 
 ```sh
@@ -57,10 +59,25 @@ python3 -B check_build.py --tests --native-delivery "$work/native"
 | Proof rules, planner, canonical goal or SDK | Follow the [end-to-end guide](docs/END_TO_END.md) for checkout, extracted-verifier and installed-wheel replay. Include a valid goal and a deliberately altered goal. |
 | WebAssembly verifier | Run `python3 -B verification/replay_documentation_examples.py --wasi` to exercise the verifier README and [compare the native and WASI receipts](docs/END_TO_END.md#replay-the-same-proof-through-wasi). |
 | Analytical companion | Run the [integrated build](INTEGRATED-BUILD.md#run-the-build) and check a [finite negative decision](docs/END_TO_END.md#check-an-analytical-result). |
+| Research example | Run `python3 -B verification/replay_zeta23.py` with Node.js 22 and Python 3.12 to replay the [Zeta-23 case study](docs/ZETA23_CASE_STUDY.md). Check both the intended and altered goals. Identify the mathematical steps supplied by the researcher. |
 | Optional Rust profile | Build the [external profile consumer](docs/OPTIONAL_PROFILE_PACKAGES.md) and run the profile's operation and resource controls. |
 | Lean evidence or source bindings | Regenerate the [Lean registry](docs/LEAN_CHECKS.md) and run the pinned kernel or source replay for the evidence being changed. |
 | Core example or guide | Run the packaged consumer preview above. Preserve the cookbook's recipe ID, marked Rust program and expected stdout together. |
 | Release scope or qualification tooling | Follow the [production epoch procedure](verification/epochs/README.md#hosted-production-qualification-v1). The [1.x qualification record](docs/COMPLETE_QUALIFICATION.md) describes the inherited baseline. |
+
+## Check candidate packages
+
+For changes to the nine-package manifest, packaged guides, staging workflow or publisher, run these offline checks first. The publisher tests use simulated runs and archives.
+
+```sh
+python3 -B verification/replay_profile_packages.py --check-manifest
+python3 -B verification/test_workflow_paths.py
+python3 -B verification/test_reconcile_profile_packages.py
+python3 -B verification/test_rehearse_alpha2.py
+python3 -B verification/test_publish_crates.py
+```
+
+From a clean checkout of the proposed commit, [audit all nine archives locally](docs/RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit). A change to a shipped guide can change archive checksums. Repeat [hosted staging](docs/RUST_CRATE_PREPARATION.md#review-a-hosted-candidate) for the final merged commit. Publication is a separate owner decision.
 
 ## Change a mathematical contract
 

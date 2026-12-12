@@ -4,9 +4,9 @@ The successor repository develops Riemann Encabulator 2.0. The published finite 
 
 ## Current release work
 
-The [alpha.2 build](RUST_CRATE_PREPARATION.md) stages nine packages. The [publisher](../.github/workflows/publish-crates.yml) still targets the eight-package alpha.1 release. Before publishing alpha.2, review the publisher against the nine-package manifest, including both CLIs, dependency order, archive identities and a registry-only consumer. Freeze the final source and documentation, then collect new staging and production evidence on that commit.
+The [alpha.2 build](RUST_CRATE_PREPARATION.md) stages nine packages. Review the [manual publisher](../.github/workflows/publish-crates.yml) against the [manifest](../verification/release-packages-alpha2.json), including both CLIs, dependency order, archive identities and the registry-only consumer. Freeze the source and documentation, then collect new three-host staging and protected production evidence for the final `main` commit. Publication requires a separate release decision.
 
-The bounded-core proposal selects 202 contracts. The six optional Rust profiles and the proof tools have separate package checks. The remaining stable-release work is to authenticate the selected scope independently, qualify the exact candidate from a protected verifier revision, complete E6 review and record the owner's release decision. [Current release status](RELEASE_STATUS.md) · [Production epoch procedure](../verification/epochs/README.md) · [Expansion status](EXPANSION_BUILD_STATUS.md)
+The bounded-core proposal selects 202 contracts. The six optional Rust profiles and two standalone tools have separate package checks. A stable release also requires independent evidence review (E6) and a recorded decision from the owner. [Current release status](RELEASE_STATUS.md) · [Production epoch procedure](../verification/epochs/README.md) · [Expansion status](EXPANSION_BUILD_STATUS.md)
 
 ## 1.x scope freeze and future research
 

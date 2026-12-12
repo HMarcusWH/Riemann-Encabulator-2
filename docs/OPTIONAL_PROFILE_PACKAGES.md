@@ -45,9 +45,7 @@ Cargo follows the local paths to the core for `exact-complex`, `finite-combinato
 
 The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles and two standalone tools with Cargo 1.85.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above and checks the four analytical functions, including malformed bounds and infeasible cases. It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
-Install the two Rust toolchains and the embedded target. Fetch the separately locked
-dependencies for arbitrary precision and the proof verifier, then run the offline build with
-Python 3.12 or later. Run from the root of a clean Git checkout and choose an output path that does not exist.
+From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. To include the release manifest and source-byte checks, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 
 ```sh
 rustup toolchain install 1.85.0 --profile minimal
@@ -56,6 +54,8 @@ cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --lo
 cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
+
+The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the candidate commit.
 
 The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
 
@@ -79,6 +79,6 @@ receipts for the tested commit. The published alpha.1 release has its own eight-
 
 ## Rehearse the alpha.2 package order
 
-For archives produced locally, follow the [single-host audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit). After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha2-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
+After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha2-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
 
-The check compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It uses no registry credentials or network access. Publication requires separate authorization. The historical publisher remains pinned to alpha.1.
+The rehearsal compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It runs offline without registry credentials. The [manual publisher](../.github/workflows/publish-crates.yml) requires independent [release review and authorization](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions).

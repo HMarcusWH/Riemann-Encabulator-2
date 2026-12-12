@@ -1,6 +1,6 @@
 # Getting started
 
-Build a Rust application that adds two exact fractions and prints `5/6`. Choose one source for the package `riemann-encabulator-2`. Each uses the Rust import `riemann_encabulator`.
+To try the library in an existing checkout, [run a supplied example](#run-the-supplied-examples). To build your own Rust application that adds two exact fractions and prints `5/6`, choose one source below. Each uses the Cargo package `riemann-encabulator-2` and the Rust import `riemann_encabulator`.
 
 | What you want to run | Source |
 | --- | --- |
@@ -26,7 +26,7 @@ cargo +1.85.1 new encabulator-path-demo --edition 2021 --bin
 cd encabulator-path-demo
 ```
 
-Record the commit and tree printed by Git. A local path follows the checked-out files, so keep those hashes with the consumer lockfile. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
+Keep the commit and tree printed by Git with your application's lockfile. Cargo reads a path dependency directly from disk, including uncommitted changes. To reproduce a result, use a clean checkout at the recorded commit. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
 
 ```toml
 riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
@@ -77,7 +77,15 @@ The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)
 
 ## Run the supplied examples
 
-In the **library repository checkout**, run any example, the default tests or the API documentation build.
+Run any of these commands from the **library repository root** with Rust 1.85.1 installed. Each example checks its result before printing it.
+
+| Example | What to look for |
+| --- | --- |
+| [Exact fractions](../examples/rational_arithmetic.rs) | Reduce `2/4`, add `1/3` and obtain `5/6`. Division by zero returns `InvalidDomain`. |
+| [Matrix product](../examples/matrix_algebra.rs) | Read the four entries `4, 6, 10, 12` in row order from the caller's output buffer. |
+| [Positive definiteness](../examples/matrix_certification.rs) | The supplied factor and shift `3` give zero residual, so the checker prints `Certified`. |
+| [Interpolation](../examples/polynomial_interpolation.rs) | Recover $1-2x+3x^2$ from three samples and verify the polynomial at each node. |
+| [Finite tree](../examples/finite_tree.rs) | Evaluate a fork with leaf values `1` and `3` and obtain `2` at the root. |
 
 ```sh
 cargo +1.85.1 run --offline --locked --example rational_arithmetic

@@ -18,6 +18,18 @@ Use the **Cargo package** name in `[dependencies]` and the **Rust library** name
 
 The last two packages also provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
 
+## Checking a portable proof in Rust
+
+The [proof verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/src/lib.rs) takes canonical JSON byte slices. Supply the expected goal and policy independently of the proof. Save the original bytes with the receipt so a reviewer can reproduce the input hashes.
+
+| Call in `encabulator_proof_verifier` | How to interpret success |
+| --- | --- |
+| `inspect(proof, policy)` | `inspected` describes the dependency graph and declared target. Witnesses remain unchecked. |
+| `verify(proof, goal, policy)` | `established` means replay derived the specified closed statement. |
+| [`verify_conditional(proof, goal, policy)`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/CONDITIONAL.md) | The goal includes the allowed premises and conclusion. If `usedAssumptions` is nonempty, the receipt is `conditional`. Use `usedAntecedentIndices` to locate the premises in the goal. Otherwise the result is `established`. |
+
+On failure, read `VerificationError.status`, `phase` and `message`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) keeps the proof fixed and changes only the requested minimum. The verifier rejects this mismatch, leaving the original receipt valid for its original goal.
+
 ## Generate Rustdoc
 
 Run this command from the repository root or the extracted core package. With Cargo's default settings, open `target/doc/riemann_encabulator/index.html`.

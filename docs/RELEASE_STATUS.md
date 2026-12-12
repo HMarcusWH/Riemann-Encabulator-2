@@ -7,18 +7,26 @@
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [integration checkpoint](#analytical-integration-checkpoint) identifies the change that introduced the candidate. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Use the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and verified registry downloads. The [publication workflow](../.github/workflows/publish-crates.yml) currently targets the eight alpha.1 packages only. |
+| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all nine alpha.2 crates. A merge leaves publication pending. |
+
+## What has been tested
+
+The Linux x86-64 replay of [PR #20](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/20) at [`ee1450e`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ee1450ea037b81877cc7270d4801ae649e3966fa) covered 5,271 exact cases and 65 packaged recipes in each of debug and release. The [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) checked nine packages at tree `e6f940d6fcc29b93eaa1dc05d18d71d5308c89a9`. The package replay exercised both installed commands and an external Rust application.
+
+The [performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) identifies the revisions timed on identical inputs. In the [Zeta-23 case study](ZETA23_CASE_STUDY.md), Node and two Python modes replayed certificates for 88 rational linear programs. All 264 comparisons with the intended goals passed and all 264 altered goals were rejected. The additional native Rust run accepted all 88 certificates and rejected all 88 changed goals. The spectral estimates depend on separate mathematical arguments.
+
+Before any upload, review the [nine-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 
 ## Moving from alpha.1 to alpha.2
 
 1. **Keep the old result reproducible.** Save the application's `Cargo.lock`, pinned manifest and any proof inputs. The [alpha.1 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/488b503371d1d573824d6c4b9493afd468dec7fa) identifies the published source.
 2. **Try the candidate in a separate application.** Use the [local core dependency](GETTING_STARTED.md#install-from-a-local-checkout) and any [profile dependencies](OPTIONAL_PROFILE_PACKAGES.md#use-one-profile-from-a-checkout) from the same checkout. The eight existing Rust imports are unchanged. Internally the profiles pin exact versions. Generating a lockfile from mixed sources can give you two different core types. Check with `cargo +1.85.1 tree --locked -d`.
 3. **Choose the right executable.** Keep `encabulator-proof-verifier` for portable proofs. Use [`analytic-core`](../companions/analytic-core/README.md) for the four supported scalar operations. For matrix sources, analytical graphs or explicit assumptions, use the [Python analysis companion](../companions/discovery/analysis/README.md). Check the same independently supplied input when comparing releases.
-4. **Recheck your integration.** Rebuild the native verifier and Python wheel together and keep their checksums. The [walkthrough](END_TO_END.md#2-construct-and-independently-replay-a-proof) checks a true goal and rejects an altered value. The SDK has its own version. Select the wheel named by the delivery report.
+4. **Recheck your integration.** Rebuild the native verifier and Python wheel together and keep their checksums. The [walkthrough](END_TO_END.md#2-construct-and-independently-replay-a-proof) checks a true goal and rejects an altered value. Select the wheel named by the delivery report. The [Python SDK](../companions/python-sdk/pyproject.toml) (`2.0.0a1`) and [private Node runtime](../companions/proof-runtime/package.json) (`0.1.0`) have independent versions.
 
 ## Rust packages
 
-The table lists the eight published packages and the additional candidate package. The GitHub prerelease records the published revision and archive checksums. [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
+The first eight packages are available at `2.0.0-alpha.1`. All nine use `2.0.0-alpha.2` in the candidate checkout.
 
 | Cargo package | Purpose | Rust library |
 | --- | --- | --- |
@@ -32,7 +40,7 @@ The table lists the eight published packages and the additional candidate packag
 | `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` |
 | `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks · candidate only | `analytic_core` |
 
-The proof-verifier package also installs the executable `encabulator-proof-verifier`. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
+The last two packages also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
 ## Analytical integration checkpoint
 

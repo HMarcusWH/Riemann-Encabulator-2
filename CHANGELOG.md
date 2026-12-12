@@ -4,23 +4,28 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.2 - Integrated analytical candidate
 
-For the candidate, use [one source checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) for all internal dependencies. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) explains what changes for Rust, CLI and SDK consumers.
+Build all nine Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK.
 
-- Fuse the bounded Gram accumulations while retaining checked intermediate and shape errors. Keep the existing elimination order.
-- Decide every supported finite Fourier gap. Add checked degree obstructions, optional factor-span and eigenvalue-multiplicity inputs, and a finite prime-window coverage report.
-- Certify interval matrices with positive diagonal weights or an exhaustive sign test. Replay a sharper canonical Weil bracket and export its weighted rational child.
-- Share checked proposals across graph plans and inspect per-node claims, dependency identities and pending assumptions with `proof_graph.py scope`.
-- Reduce proportional LP columns, lift certificates to the original coordinates and add bounded rational-square suggestions. Keep full proof-v1 admission.
-- Add optional scored refinement, dyadic Laplace search and modular spectral proposals. Compare ordered motifs and separate the direct and quotient contributions to the existing campaign.
-- Verify nine Cargo archives and both installed CLIs. Separate single-host archive audits from hosted release rehearsal.
-- Replay source-bound analytical proof graphs with typed edges, inherited assumptions and verified persistent reuse.
-- Reconstruct the full canonical Weil matrix at aperture 49/4, certify its strict spectral bracket and export the independently checkable rational child.
-- Extend the literal ramp to 125, add robust Laplace primal and dual witnesses, and provide same-target spectral fallback and adaptive coefficient search.
-- Add analytical evidence replay with 19 request types, including exact hidden-rank optima, interval inertia, delayed Laplace jets and bounded arithmetic-source energies.
-- Add counterexample-guided coefficient selection for exact polynomial system decomposition.
-- Add the dependency-free `riemann-encabulator-2-analytic-core` package and its `analytic-core` executable for finite signed-comb feasibility, aggregate minimum rank and two scalar inequality checks.
-- Move the proof verifier to the active Serde 1.0.230 family and prepare all nine Rust packages at the same candidate version.
-- Record 11 checked general Lean statements for the analytical and optimization work. [Integrated build guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md)
+### Rust libraries and commands
+
+- Add the dependency-free `riemann-encabulator-2-analytic-core` crate. Its `analytic_core` library and `analytic-core` command decide finite signed-comb feasibility, compute the minimum rank compatible with aggregate data and check two scalar inequalities.
+- Fuse bounded Gram accumulations while preserving checked intermediates, shape errors and elimination order. Compare [alpha.1 and alpha.2 on the same inputs](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs).
+- Move the proof verifier to the Serde 1.0.230 family. The installed command remains `encabulator-proof-verifier`.
+
+### Analysis and proof tools
+
+- Replay 19 analytical request types, including exact hidden-rank optima, interval inertia, delayed Laplace jets and bounded arithmetic-source energies. Replay proof graphs with typed edges, source checks, inherited assumptions and verified reuse. Inspect individual claims and dependencies with `proof_graph.py scope`.
+- Decide supported finite Fourier gaps and report degree obstructions and finite prime-window coverage. Accept optional factor spans and eigenvalue multiplicities.
+- Certify interval matrices using positive diagonal weights or an exhaustive sign test. Reconstruct the canonical Weil matrix at aperture 49/4, tighten its spectral bracket and export a separately checkable weighted rational certificate.
+- Extend the literal ramp to 125. Add robust Laplace primal and dual witnesses, adaptive coefficient search and a spectral fallback that preserves the target.
+- Reduce proportional columns in linear programs and lift certificates to the original coordinates. Add bounded rational-square suggestions and counterexample-guided coefficient selection for polynomial system decomposition. Retain the full proof-v1 checks.
+- Add optional scored refinement, dyadic Laplace search and modular spectral proposals. Compare ordered motifs and measure the direct and quotient contributions separately.
+
+### Examples and release checks
+
+- Show how [Zeta-23](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) used the Node planner and independent goals to test 88 exact rational linear programs. The new offline regression compares the research goals and proof bytes and adds native Rust replay of the finite certificates. The spectral arguments remain separate paper proofs.
+- Record 11 checked general Lean statements for the analytical and optimization work in the [integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md).
+- Exercise both installed commands and an external Rust consumer. Add a [local archive audit and three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RUST_CRATE_PREPARATION.md) for all nine crates and update the manual publisher to check the hosted rehearsal.
 
 ## 2.0.0-alpha.1 - Finite core preview
 

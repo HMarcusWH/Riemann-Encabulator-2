@@ -17,7 +17,15 @@ The two host tools, [`encabulator-proof-verifier`](../companions/proof-verifier/
 3. **Check the goal.** Use [Node admission](../companions/proof-runtime/ADMISSION.md) with the canonical proof and goal, or pass those bytes and a policy to Rust `verify` natively or through WASI. Rust `inspect` checks the structure and declared target while leaving witnesses unevaluated. Only replay checks their mathematics.
 4. **Read the receipt.** Closed replay returns `established` on an exact match. For [conditional spectral replay](../companions/proof-verifier/CONDITIONAL.md), supply the sequent and authorize the hypotheses explicitly. The receipt lists the hypotheses used. Its status is `conditional` when that list is nonempty and `established` when it is empty.
 
-The [Python 3.10+ SDK](../companions/python-sdk/README.md) invokes a caller-supplied native verifier for closed or conditional replay. The checkout also has an [independent Python checker](../verification/check_proof_v1.py) for closed proofs. A rejected proof or exhausted budget leaves the requested proposition open.
+### Which checks are independent?
+
+| Route | What it checks |
+| --- | --- |
+| [Python 3.10+ SDK](../companions/python-sdk/README.md) | Invokes a caller-supplied native Rust verifier for closed or conditional replay. This checks integration with the executable. |
+| [WASI](../companions/proof-verifier/README.md#replay-through-webassembly) | Runs the same Rust verifier under WebAssembly. Compare the receipt bytes with the native result for identical inputs. |
+| [Standalone Python checker](../verification/check_proof_v1.py) | Recomputes closed proofs in a separate implementation. Running with `-O` tests the same checker with Python assertions disabled. |
+
+Keep the original goal fixed when comparing implementations. Then change just the goal and require each checker to reject the same certificate. The [Zeta-23 case study](ZETA23_CASE_STUDY.md) shows this test on a batch of linear programs. A rejected proof or exhausted budget leaves the requested proposition open.
 
 ## Discovery and analytical evidence
 
@@ -60,4 +68,6 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 ## Distribution boundary
 
-The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The [alpha.2 candidate manifest](../verification/release-packages-alpha2.json) stages nine Cargo packages, adding `analytic-core` to the eight published at alpha.1. The Python SDK has a separate wheel. Use the full checkout for the Node planner, discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
+The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
+
+The [alpha.2 candidate manifest](../verification/release-packages-alpha2.json) stages nine Cargo packages, adding `analytic-core` to the eight published at alpha.1. The [manual publisher](../.github/workflows/publish-crates.yml) targets all nine. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml) and [production qualification](../.github/workflows/production-qualification.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)

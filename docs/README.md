@@ -5,6 +5,7 @@ Use the published **2.0.0-alpha.1** for registry installation. Use a single chec
 | What do you want to do? | Start here |
 | --- | --- |
 | Try an exact calculation with an ambiguous input | [Here is what you can do with it](../README.md#here-is-what-you-can-do-with-it) |
+| Check a research calculation against an altered claim | [Zeta-23 spectral case study and 88 exact optimization problems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) |
 | Compare the two versions on the same inputs | [Measured performance and reproduction commands](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) |
 | Use the core from a Rust application | [Quick start](../README.md#quick-start) · [Installation and troubleshooting](GETTING_STARTED.md) |
 | Build from a clean checkout and verify an answer | [End-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) |

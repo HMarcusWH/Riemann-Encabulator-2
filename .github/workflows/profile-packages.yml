@@ -32,6 +32,10 @@ on:
       - 'verification/test_workflow_paths.py'
       - 'verification/rehearse_alpha2.py'
       - 'verification/test_rehearse_alpha2.py'
+      - 'verification/publish_crates.py'
+      - 'verification/test_publish_crates.py'
+      - '.github/workflows/publish-crates.yml'
+      - 'verification/production_hosted.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'verification/profile_package_consumer.rs'
@@ -72,6 +76,10 @@ on:
       - 'verification/test_workflow_paths.py'
       - 'verification/rehearse_alpha2.py'
       - 'verification/test_rehearse_alpha2.py'
+      - 'verification/publish_crates.py'
+      - 'verification/test_publish_crates.py'
+      - '.github/workflows/publish-crates.yml'
+      - 'verification/production_hosted.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'verification/profile_package_consumer.rs'
@@ -99,6 +107,7 @@ jobs:
           python3 -B verification/replay_profile_packages.py --check-manifest
           python3 -B verification/test_reconcile_profile_packages.py
           python3 -B verification/test_rehearse_alpha2.py
+          python3 -B verification/test_publish_crates.py
   replay:
     name: Staged profiles (${{ matrix.host }})
     needs: preflight

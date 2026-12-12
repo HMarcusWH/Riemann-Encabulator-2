@@ -36,6 +36,12 @@ The following checks ran separately on the same source revision. The [practical 
 
 These are local checks of the pinned source. A hosted cross-platform run, fresh formal verification and [release qualification](docs/RELEASE_STATUS.md) have separate evidence requirements.
 
+### Reproduce a research calculation
+
+Run `python3 -B verification/replay_zeta23.py` with Node.js 22 and Python 3.12. This separate [Zeta-23 regression](docs/ZETA23_CASE_STUDY.md) rebuilds 88 linear programs and compares their portable proofs with the original research run. Node and both Python modes accepted 264 goals and rejected all 264 altered claims. The [native Rust replay](docs/ZETA23_CASE_STUDY.md#add-native-rust-verification) adds 88 acceptances and 88 rejections. These counts apply to the finite filter calculations. The spectral estimates also require the paper's analytic arguments.
+
+### Compare native and installed tools
+
 To compare Python results with the optional native checker, build the dependency-free Rust executable. The explicit target directory keeps the executable path the same even if you have set `CARGO_TARGET_DIR`.
 
 ~~~sh

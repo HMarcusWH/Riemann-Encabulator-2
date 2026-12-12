@@ -1,12 +1,20 @@
 # Build the core and replay an exact proof
 
-Start with the **alpha.2 source candidate** on `main`. Add two fractions in Rust, then use a quadratic with a known minimum to test the proof tools. The proof should pass for `-9/2` and fail for `-4`. Finally, install the Python SDK from a wheel and repeat both checks with a verifier built from the Cargo archive.
+Start with the **alpha.2 source candidate** on `main`. Steps 1–3 build on each other. Keep the same shell open so you can reuse the proof and compare results across installations.
+
+| What you want to check | Expected result |
+| --- | --- |
+| [1. Build the Rust core](#1-check-out-the-candidate-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
+| [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |
+| [3. Test the delivered packages](#3-test-the-checkout-and-extracted-packages) | The installed Python SDK invokes the verifier built from the Cargo archive and reproduces both decisions. |
+| [Apply the method to research](#check-a-research-calculation) | Zeta-23 uses separately supplied goals to check 88 exact linear programs. |
+| [4. Review the release evidence](#4-determine-what-qualifies-for-release) | The reviewer can identify the exact source, scope and archives covered by a run. |
 
 For the published **alpha.1** core, use the [crates.io quick start](../README.md#quick-start). The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
 
 ## 1. Check out the candidate and build the core
 
-Use Bash (Git Bash on Windows), Git, rustup and a [host linker](GETTING_STARTED.md#prerequisites). For steps 2 and 3, add Node.js 22 with npm and Python 3.12 with pip and venv. Substitute `python` for `python3` if needed. Use the same shell through step 3. Cloning, installing toolchains and fetching build dependencies require network access.
+Use Bash (Git Bash on Windows), Git, rustup and a [host linker](GETTING_STARTED.md#prerequisites). For steps 2 and 3, add Node.js 22 with npm and Python 3.12 with pip and venv. Substitute `python` for `python3` if needed. Cloning, installing toolchains and fetching build dependencies require network access.
 
 ```sh
 set -e
@@ -229,6 +237,14 @@ cat "$work/comb-result.json"
 
 Expect `status` to be `established` and `results[0].feasible` to be `false`. A nonzero polynomial of degree at most 30 would need 33 distinct roots. The proof establishes impossibility for this finite problem. Without `"query":"feasibility/1"`, the planner searches only for a witness and leaves this case open. See [both sides of the gap cutoff](../companions/discovery/analysis/COMB.md) and [the integrated build](../INTEGRATED-BUILD.md) for the corresponding Rust decisions and additional examples.
 
+### Check a research calculation
+
+The [Zeta-23 case study](ZETA23_CASE_STUDY.md) applies the changed-goal test from step 2 to two rational budget problems and 86 blocks of a Schur bound. The research scripts send each problem to the Node planner and construct its expected goal separately. They test each of the 88 certificates in three configurations — Node, Python and Python with `-O`. Each configuration accepted the original goal and rejected the altered goal, yielding **264 successful replays and 264 expected rejections**.
+
+Run `python3 -B verification/replay_zeta23.py` to reproduce them. The [additional Rust run](ZETA23_CASE_STUDY.md#add-native-rust-verification) verifies the same 88 finite programs and rejects all 88 changed goals.
+
+These checks cover finite arithmetic used in the filter argument. The paper draws on published finite-height zero verification to extend positivity to support lengths $0<L\le 5.87$ with unrestricted Fourier cutoff. For the growing cutoff $K=\lfloor L/4\rfloor$, the paper reaches $L=40$. Positivity for arbitrarily large $L$ remains open.
+
 ### Other checks
 
 | Optional route | How to run it | What to keep |
@@ -244,9 +260,11 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 
 1. **Fix the identities.** Supply the repository URL, candidate commit and tree, pinned predecessor, selected fragments, package identities, protected verifier revision and proposed scope digest. List each optional profile included in the decision and the deferred ones. Keep approved goals, policy, scope expectations and their digests under reviewer control.
 2. **Inspect the scope and source.** Run `production_review.py inspect` from the trusted verifier checkout against the candidate and predecessor. Supply the pinned research checkout(s) for source blob comparison. Record the disposition of each statement, its premises and specialization, resource limits, positive and negative controls, and package/licensing evidence. Resolve unidentified sources and missing or mismatched evidence before admission. [Review command and input format](../verification/epochs/README.md#independent-review-inputs-and-local-report-replay)
-3. **Authenticate the expectation and qualify the exact tree.** The reviewer supplies the approval through a separately controlled channel. Dispatch the production qualification workflow on the protected verifier ref with the candidate, predecessor, approval repository and commit, and authenticated digest. Capture the workflow run ID and attempt. The three host jobs produce their reports and the final job reconciles them. [Workflow and required inputs](../.github/workflows/production-qualification.yml)
+3. **Authenticate the expectation and qualify the exact tree.** The reviewer supplies the approval through a separately controlled channel. Dispatch the production qualification workflow on the independently reviewed protected `main` ref for this release with the candidate, predecessor, approval repository and commit, and authenticated digest. Capture the workflow run ID and attempt. The three host jobs produce their reports and the final job reconciles them. [Workflow and required inputs](../.github/workflows/production-qualification.yml)
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
+
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all nine alpha.2 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit and the production qualification run covering that candidate. Merging a PR leaves publication pending.
 
 ## Appendix. Reproduce the December 3 rehearsal
 

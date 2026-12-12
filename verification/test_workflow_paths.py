@@ -48,6 +48,13 @@ class WorkflowCoverage(unittest.TestCase):
         inputs = {path.removeprefix("/") for path in manifest["package"]["include"]}
         self.assert_filters("profile-packages.yml", inputs, "companions/discovery/README.md")
 
+    def test_publisher_inputs(self):
+        self.assert_filters("profile-packages.yml", {
+            "verification/publish_crates.py", "verification/test_publish_crates.py",
+            ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
+            "verification/rehearse_alpha2.py", "verification/release-packages-alpha2.json",
+        }, "companions/discovery/README.md")
+
     def test_guide_inputs(self):
         # Both replay the shared proof setup in step 2 before testing a delivery.
         shared = {
