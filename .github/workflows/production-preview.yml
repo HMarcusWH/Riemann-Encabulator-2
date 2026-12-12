@@ -4,6 +4,10 @@ on:
     branches: [main]
   push:
     branches: [main, production/finite-core, codex/2.0-qualification-and-math]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:

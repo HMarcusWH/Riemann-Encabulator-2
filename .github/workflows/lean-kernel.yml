@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/lean-kernel.yml'
+      - 'companions/discovery/**'
       - 'companions/proof-runtime/**'
       - 'companions/proof-verifier/src/**'
       - 'companions/proof-verifier/Cargo.lock'
@@ -15,6 +16,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
 
 permissions:
   contents: read
@@ -84,6 +87,9 @@ jobs:
           work="$RUNNER_TEMP/encab-kernel"
           python3 -B -I verification/hosted_lean_replay.py cache-modules "$work" \
             --zeta .kernel-sources/zeta > "$work/mathlib-roots.txt"
+          git grep -h -E '^(public )?import Mathlib[.]' -- 'companions/discovery/**/*.lean' \
+            | awk '{print $NF}' >> "$work/mathlib-roots.txt"
+          sort -u "$work/mathlib-roots.txt" -o "$work/mathlib-roots.txt"
           mapfile -t roots < "$work/mathlib-roots.txt"
           test "${#roots[@]}" -gt 0
           cd .kernel-sources/mathlib
@@ -103,6 +109,22 @@ jobs:
           cd .kernel-sources/mathlib
           lake env python3 -B -I "$GITHUB_WORKSPACE/verification/hosted_lean_replay.py" replay \
             "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib . 2>&1 | tee "$RUNNER_TEMP/encab-kernel/driver.log"
+      - name: Rebuild analytical and strategy proof targets and recheck with the kernel
+        shell: bash
+        run: |
+          mathlib="$GITHUB_WORKSPACE/.kernel-sources/mathlib"
+          packages="$mathlib/.lake/packages"
+          ln -s "$mathlib" "$packages/mathlib"
+          lean_bin="$(command -v lean)"
+          report="$RUNNER_TEMP/encab-kernel/discovery"
+          mkdir -p "$report"
+          source="$GITHUB_WORKSPACE/companions/discovery"
+          for entry in formal optimality-lean optimality-lean/dual composition-lean/source-transfer; do
+            python3 -B "$source/analysis/$entry/replay.py" run "$lean_bin" "$packages" "$report/${entry//\//-}"
+          done
+          python3 -B "$source/analysis/composition-lean/replay.py" run "$lean_bin" "$report/composition"
+          python3 -B "$source/strategy/formal/replay.py" run "$lean_bin" "$packages" "$report/strategy"
+          python3 -B "$source/strategy/formal/coefficient_replay.py" run "$lean_bin" "$packages" "$report/coefficients"
       - name: Preserve generated proofs, independent targets, raw logs and receipt comparison
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -113,5 +135,6 @@ jobs:
             ${{ runner.temp }}/encab-kernel/mathlib-roots.txt
             ${{ runner.temp }}/encab-kernel/driver.log
             ${{ runner.temp }}/encab-kernel/native-gram/
+            ${{ runner.temp }}/encab-kernel/discovery/
           if-no-files-found: warn
           retention-days: 14
