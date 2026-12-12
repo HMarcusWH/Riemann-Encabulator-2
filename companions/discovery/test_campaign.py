@@ -75,8 +75,10 @@ class Campaign(unittest.TestCase):
                 directory = out / "sentinel" / "groups"
                 path = next(directory.iterdir())
                 path.write_bytes(b"corrupt")
+                (directory / "tmp_abcd123").write_bytes(b"abandoned writer")
                 resumed = run(out, "sentinel", "run", 1, quiet=True)
                 self.assertEqual(resumed["recovered"], 1)
+                self.assertEqual(len(list((out / "sentinel" / "quarantine").iterdir())), 2)
                 self.assertEqual(resumed["receipts"], serial["receipts"])
                 replayed = run(out, "sentinel", "replay", 2, quiet=True)
                 self.assertEqual(replayed["receipts"], serial["receipts"])

@@ -29,7 +29,21 @@ Primary choices are:
 
 Phase counters distinguish *strategy choice*, representation construction, route execution and independent replay as implemented. For the polynomial constructor, creating the basis and building its reduced field share a discovery stage. Search wall time covers those phases and code overhead. The engine reports a first constructed representation before independent acceptance and a first verified terminal result after acceptance. The lab records an additional cold verifier process and its separate clock. Work counters are algorithm-specific and report which operations were metered. The standalone inherited checker retains its published caps. The strategy adapter also charges its rational operations to the admission meter. Verification work includes logical debits on cached nested replays. The physical counter deducts those debits, and the final root is always replayed from the original with a fresh cache that only reuses identical subtrees within that admission.
 
+A search report separates the following charges.
+
+| Metric | What it covers |
+|---|---|
+| `work` or `search_work` | Construction, including shape validation, scheduling and failed search stages |
+| `verified_work` | Historical cumulative checking cost, including child attempts and the terminal body, with root shape validation already allocated to search |
+| `fresh_admission_work` | The final public admission, including root shape and all descendants under a fresh replay cache |
+| `auxiliary_work` | Separate independent checks of proposed or cached observable quotients |
+| `evidence_bytes` | Compact primary envelope bytes, excluding the optional quotient |
+
+The fresh value overlaps the historical aggregate. Adding those two values would count most of the same proof twice. For an accepted answer the fresh value is the exact public replay cap. Open results may include partial charges. Each `stages` entry supplies a meter, work delta in `operations`, elapsed wall and process CPU time, and running normalized numerator and denominator peaks for the local arithmetic. External leaf verifiers additionally supply an aggregate width. A primary stage also gives its contribution to the historical aggregate in `admission_work`. Search stages alone sum to the construction charge. The campaign runner samples process memory separately from these arithmetic counters.
+
 Acceptance is exact. Search priorities remain heuristic, and the engine stops at the first independently admitted terminal route. It does not claim optimality. Speculative routes share a ceiling that reserves work for conventional solving where a direct route exists. Reservations bound speculative work, but do not guarantee that the fallback fits. A test found the issue that motivated this change. With the earlier scheduler a dense commutant attempt consumed a 100,000-work budget even though direct solving completed. The current scheduler preserves enough work for direct solving on that same diagnostic.
+
+The automatic linear scheduler screens for at most one nonzero in each row and column before trying expensive sector proofs. Every inspected entry consumes a unit. On such a matrix it compares estimated construction, replay and serialized scalar counts for elimination, fraction-free and sector routes. The score is a heuristic. The measured replay and byte costs are reported separately. A failed screen retains the general routes. Direct and compose modes allow forced comparisons. Tangent proposals grow cached coordinate powers only when a surviving differentiated term needs them.
 
 The separately qualified cheap-first policy keeps the scheduled coordinate search but defers dense commutant work until after displacement when auxiliary maps are present. Without auxiliary maps an explicit compose request can still select the dense route. The default policy `qualified` also screens shifts before speculative work at tight caps. The previous ordering is available as `comparison`. The guards document which candidates were limited by the search reserve.
 

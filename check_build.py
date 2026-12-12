@@ -111,7 +111,8 @@ def main():
         print("Discovery and strategy regression tests", flush=True)
         run(DISCOVERY, "-m", "unittest", "test_integration", "test_verify",
             "test_synthetic_fixtures", "test_synthetic_width_benchmark", "test_replay_synthetic_study",
-            "test_campaign", "test_campaign_challenges",
+            "test_campaign", "test_campaign_challenges", "test_study_report", "test_strategy_study",
+            "test_study_products",
             "strategy.test_poly",
             "strategy.test_product", "strategy.test_displacement", "strategy.test_blocks",
             "strategy.test_strategy", "strategy.test_refinement")

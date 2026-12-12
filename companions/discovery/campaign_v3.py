@@ -6,6 +6,7 @@ import multiprocessing as mp
 import os
 from pathlib import Path
 import platform
+import re
 import subprocess
 import sys
 import time
@@ -48,9 +49,29 @@ def progress(done, planned, started, retries, elapsed):
                 verified_per_cpu_hour=round(verified * 3.6e12 / cpu) if cpu else None)
 
 
+def inventory(folder, jobs, mode):
+    expected = {name + ".json.gz" for name in jobs}
+    existing = set()
+    for path in folder.iterdir():
+        if mode == "run" and re.fullmatch(r"tmp[a-z0-9_]{8}", path.name) and path.is_file():
+            # A killed writer can leave a sibling NamedTemporaryFile. Never
+            # read it or count it as evidence, even if the body looks complete.
+            quarantine = folder.parent / "quarantine"
+            require(not quarantine.is_symlink(), "linked quarantine")
+            quarantine.mkdir(exist_ok=True)
+            os.replace(path, quarantine / (path.name + "." + str(time.time_ns())))
+            continue
+        require(path.name in expected and not path.is_symlink() and path.is_file(), "unexpected checkpoint")
+        existing.add(path.name)
+    if mode == "replay":
+        require(existing == expected, "incomplete checkpoint inventory")
+    return existing
+
+
 def run(root, split, mode, workers=1, seconds=3000, stop_after=None, quiet=False):
     """Process a bounded shard. stop_after counts whole groups for recovery drills."""
     require(mode in ("run", "replay") and workers in (1, 2) and 0 < seconds <= 3600, "job limits")
+    require(stop_after is None or stop_after > 0, "invalid group limit")
     start = time.monotonic()
     keys = groups(split)
     plan = manifest(revision(), split, keys)
@@ -60,7 +81,11 @@ def run(root, split, mode, workers=1, seconds=3000, stop_after=None, quiet=False
         lock = read(root / "development" / "verified.json")
         dev = manifest(plan["commit"], "development", groups("development"))
         require(lock["id"] == dev["id"] and lock["goals"] == COMMITMENTS["development"]
-                and lock["complete"] and lock["development_gate"], "development gate closed")
+                and lock["mode"] == "replay" and lock["complete"] is True
+                and lock["checked"] == len(dev["groups"]) * len(ATTEMPTS)
+                and lock["failed"] == lock["lost"] == lock["remaining"] == 0
+                and lock["development_gate"] is True, "development gate closed")
+        inventory(root / "development" / "groups", dev["groups"], "replay")
     require(not base.is_symlink() and not folder.is_symlink(), "linked output")
     spec = base / "manifest.json"
     if spec.exists() or mode == "replay":
@@ -70,10 +95,9 @@ def run(root, split, mode, workers=1, seconds=3000, stop_after=None, quiet=False
         record(spec, plan)
     folder.mkdir(parents=True, exist_ok=True)
     jobs = plan["groups"]
-    existing = {p.name for p in folder.iterdir()}
-    require(existing <= {name + ".json.gz" for name in jobs}, "unexpected checkpoint")
-    if mode == "replay":
-        require(len(existing) == len(jobs), "incomplete checkpoint inventory")
+    require(not (base / "quarantine").is_symlink() and not (base / "jobs").is_symlink(),
+            "linked job directory")
+    existing = inventory(folder, jobs, mode)
     queue = deque(sorted(jobs, key=lambda group: group + ".json.gz" in existing)[:stop_after])
     planned = len(keys) * len(ATTEMPTS)
     stamp = origin()
@@ -88,6 +112,11 @@ def run(root, split, mode, workers=1, seconds=3000, stop_after=None, quiet=False
     progress_path = base / "progress.json"
     verified = base / "verified.json"
     verified.unlink(missing_ok=True)
+    construction = base / "constructed.json"
+    frozen = read(construction) if construction.exists() else None
+    if mode == "replay":
+        require(frozen and frozen["complete"] and frozen["id"] == plan["id"],
+                "missing completed construction")
 
     def update():
         stats = progress(done, planned, started, len(retried), time.monotonic() - start)
@@ -151,8 +180,12 @@ def run(root, split, mode, workers=1, seconds=3000, stop_after=None, quiet=False
                     raise
             if busy:
                 next(iter(busy.values()))[0].wait(timeout=0.004)
-    finally:
+    except BaseException:
         pool.terminate()
+        raise
+    else:
+        pool.close()
+    finally:
         pool.join()
     require(sources() == plan["source"] and revision() == plan["commit"], "source drift")
     stats = update()
@@ -167,8 +200,11 @@ def run(root, split, mode, workers=1, seconds=3000, stop_after=None, quiet=False
         stats.update(complete=True, goals=goals, totals=totals, lost=losses,
                      development_gate=(not losses and totals["quotient-auto/600"] >= totals["qualified/600"]),
                      receipts=digest({k: v["sha256"] for k, v in done.items()}))
-        if mode == "replay":
-            record(verified, stats)
+        inventory(folder, jobs, "replay")
+        if frozen is not None and frozen["receipts"] != stats["receipts"]:
+            record(base / "conflict.json", dict(previous=frozen["receipts"], observed=stats["receipts"]))
+            raise ValueError("conflicting receipt set, inspect the archive")
+        record(verified if mode == "replay" else construction, stats)
     record(history / f"{stamp['start_ns']}.json", stats)
     record(progress_path, stats)
     if not quiet:

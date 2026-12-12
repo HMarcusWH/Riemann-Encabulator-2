@@ -36,11 +36,52 @@ For polynomial products, --policy adaptive inspects support, meters its work, an
 
 A separately invoked checker receives the original plus the saved evidence. The proof envelope binds the exact canonical original, not the invocation's diagnostic log. For subsequent reuse the input record should contain problem and evidence exactly as emitted by --write-knowledge. A rejected retained chart may be followed by a fresh search on the current original.
 
+## Experimental observable policies
+
+The qualified policy uses the original direct word evaluation for an observable. To compare it with a checked reduced computation on the same goal, run these commands from the discovery directory. Use new paths for all output files.
+
+~~~text
+python -B strategy_cli.py examples/observable-word.json --max-work 600
+python -B strategy_cli.py examples/observable-word.json --max-work 600 --policy quotient-auto --write-knowledge action.json --write-evidence answer.json
+python -B strategy_check.py examples/observable-word.json answer.json
+python -B strategy_cli.py examples/observable-word.json --policy quotient-ordered --knowledge action.json
+python -B strategy_study.py --output strategy-orders.json --timings strategy-times.json
+~~~
+
+All three experimental policies eliminate the caller's equations before word evaluation. A contradiction returns a left witness immediately. For consistent data the final residual calculation visits only free columns in increasing order. In automatic mode a nonempty word longer than the dimension times the operator count may trigger a quotient attempt. A supplied cache entry also triggers a review. Failed attempts consume the same construction budget. The direct reserve is an estimate based on possible nonzero products and terminal elimination work. A width limit can still stop the reduced calculation or the original verification.
+
+| Policy | Pivot selection | Ordering charge |
+|---|---|---|
+| `quotient-auto` | First nonzero in current row order | Same elimination accounting as qualified |
+| `quotient-ordered` | Order exact augmented rows by canonical numerator and denominator pairs, then use first nonzero | One unit per key component, comparison and placement |
+| `quotient-growth` | Prefer one, then smaller pivot width, maximum row width, total width and augmented row key | One unit per candidate position and per scored key component |
+
+Row swaps are reversed when building both estimators and contradiction witnesses. Original row indices in `pivot_ids` start at zero. Identical growth scores may preserve input order. The deterministic order trial and the growth trial therefore need separate measurements.
+
+A verified reduced run exposes its independently admitted quotient envelope in `auxiliary`. The main certificate is always replayed on the supplied original goal. Only a run with `auxiliary` writes an observable reuse entry via `--write-knowledge`. For in-process experiments, construct a quotient with `engine.solve(discover.quotient_goal(goal), "auto", cap, bits)`, package its proof with `engine.quotient_knowledge(goal, result["evidence"])` and pass that entry as `knowledge` for another automatic observable solve. The key binds the ordered operators, dimension, seed row and versioned schema. Every use independently checks the proof and widths. The entry may be shared across words and observation systems. The search and admission meters start fresh on each solve.
+
+`strategy_study.py` authenticates and replays the archived v2 cases before running its controls. The deterministic report includes the 600-unit sentinel, 756 discovery route and order combinations, 512 word prefixes and all 252 equation orders for each strategy policy. Work and width are probed separately at each original order's measured caps. The gate requires every prior completion and all six dense long cases. It reports the worst cost alongside the spread. The optional timing file keeps host-dependent measurements separate from the reproducible report.
+
+### Observed v2 controls
+
+Each policy verified all 252 ordered problems with 100,000 construction units and a 4,096-bit cap. The two stop columns below count the 228 other equation orders under each policy's own original-order work and width caps, applied separately. Worst search work is the maximum over the 252 ample runs.
+
+| Policy | Originals verified at 600 | Worst search work | Work stops | Width stops |
+|---|---:|---:|---:|---:|
+| `qualified` | 12 / 24 | 1,595 | 168 | 172 |
+| `quotient-auto` | 18 / 24 | 1,007 | 168 | 172 |
+| `quotient-ordered` | 18 / 24 | 1,009 | 0 | 0 |
+| `quotient-growth` | 18 / 24 | 1,029 | 108 | 108 |
+
+Each extra completion at 600 came from the dense long family. The six dense medium cases remained open. The 512-bit dense long example needed 524 search units with `quotient-auto`, 1,590 units for the original proof and 247 for the quotient proof. These controls measure a specific set of small matrix structures. They leave the default policy unchanged.
+
+For standalone discovery the optional switches `--pivot ordered`, `--pivot growth`, `--free-columns`, `--prepared-columns` and `--integer-dots` can be tested independently. The default CLI retains the published v2 work counts. The integer trial charges and width-checks each nonzero product and partial sum in order, and uses rational arithmetic as soon as a contributing operand has a nonunit denominator. Prepared columns are immutable tuples local to one evaluation.
+
 ## Tests and deeper replay
 
 ~~~text
 python -B -m unittest discover -s . -p "test_*.py"
-python -B -m unittest strategy.test_strategy strategy.test_poly strategy.test_blocks strategy.test_displacement
+python -B -m unittest strategy.test_strategy strategy.test_poly strategy.test_blocks strategy.test_displacement strategy.test_product strategy.test_refinement test_strategy_study
 python -B strategy/formal/replay.py audit
 python -B strategy/formal/coefficient_replay.py audit
 ~~~

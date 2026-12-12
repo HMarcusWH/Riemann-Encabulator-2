@@ -191,6 +191,66 @@ class DiscoveryIntegrationTests(unittest.TestCase):
         self.assertNotIn("evidence", report)
         self.assertIn("digits", report["reason"])
 
+    def test_free_columns_preserve_original_certificates(self):
+        rng = Random(501)
+        kinds = set()
+        for i in range(160):
+            n, m = rng.randrange(1, 7), rng.randrange(7)
+            rows = [[Fraction(rng.randrange(-2, 3)) for _ in range(n)] for _ in range(m)]
+            rhs = [sum(row) for row in rows]
+            h = [Fraction(rng.randrange(-3, 4), rng.randrange(1, 4)) for _ in range(n)]
+            if i % 3 == 0:
+                rows.append(h)
+                rhs.append(sum(h))
+            if i % 3 == 1:
+                rows.append([Fraction(0)] * n)
+                rhs.append(Fraction(1))
+            p = encode(dict(kind="observable", dimension=n, operators=[], word=[],
+                            rows=rows, rhs=rhs, target=h))
+            old = discover.ObservationFactor(rows, rhs, n, discover.Work(100_000, 4096))
+            before = old.work.operations
+            original = old.observe(h)
+            new = discover.ObservationFactor(rows, rhs, n, discover.Work(100_000, 4096),
+                                             free_columns=True)
+            after = new.work.operations
+            witness = new.observe(h)
+            self.assertEqual(original, witness)
+            self.assertLessEqual(new.work.operations - after, old.work.operations - before)
+            kinds.add(verify.verify(p, discover.pack(p, witness))["kind"])
+        self.assertEqual(kinds, {"forced", "ambiguous", "inconsistent"})
+
+    def test_integer_dot_preserves_every_intermediate_stop(self):
+        def trial(left, right, cap, bits, use_ints):
+            w = discover.Work(cap, bits, integer_dots=use_ints)
+            try:
+                result = w.dot(list(map(Fraction, left)), list(map(Fraction, right)))
+                self.assertIsInstance(result, Fraction)
+            except discover.LimitReached as error:
+                result = str(error)
+            return result, w.operations, w.peak_bits, w.peak_numerator_bits, w.peak_denominator_bits
+
+        for left, right in [([], []), ([0, 0], ["1/2", -7]), ([8, 8], [8, -8]),
+                            ([7, 7, -7, -7], [1, 1, 1, 1]), ([-5, 0, "2/7"], [2, 1, "-4/3"]),
+                            (["1/2", "1/2", 1], [1, 1, -1])]:
+            for cap in range(2 * len(left) + 1):
+                for bits in range(1, 9):
+                    self.assertEqual(trial(left, right, cap, bits, False),
+                                     trial(left, right, cap, bits, True))
+
+    def test_prepared_actions_preserve_stages_and_proofs(self):
+        goal = json.loads((Path(__file__).with_name("examples") / "observable-word.json").read_bytes())
+        for route in ("auto", "quotient", "direct"):
+            _, base = self.run_discovery(goal, "--route", route)
+            _, trial = self.run_discovery(goal, "--route", route, "--integer-dots", "--prepared-columns")
+            self.assertEqual(self.check_candidate(goal, trial), "forced")
+            self.assertEqual(base["evidence"], trial["evidence"])
+            self.assertEqual(base.get("route_evidence"), trial.get("route_evidence"))
+            for key in ("operations", "peak_numerator_bits", "peak_denominator_bits"):
+                self.assertEqual(base["metrics"][key], trial["metrics"][key])
+            self.assertEqual(sum(s.get("operations", 0) for s in trial["trace"]),
+                             trial["metrics"]["operations"])
+        self.assertEqual(discover.prepare_columns([], 3), ((), (), ()))
+
     def test_explicit_reuse_replays_identity_and_rejects_tampering(self):
         examples = Path(__file__).with_name("examples")
         quotient = json.loads((examples / "common-quotient.json").read_bytes())
