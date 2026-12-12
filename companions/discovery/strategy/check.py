@@ -14,15 +14,18 @@ from .problems import (
 FORMAT = "encabulator/discovery-strategy/1"
 
 
-def charge_external(info, meter, work_name, width_name):
-    """Include metered work from independently bounded checkers."""
-    used = info.get(work_name, 0)
-    if used:
-        meter.tick(used)
-    width = info.get(width_name, 0)
-    meter.peak_bits = max(meter.peak_bits, width)
-    if width > meter.max_bits:
-        raise BudgetStop("independent checker width cap reached")
+def replay_external(verify, problem, cert, meter, capacity, **limits):
+    """Charge completed child work even when replay rejects or stops."""
+    snapshots = []
+    try:
+        return verify(problem, cert, track=snapshots.append, **limits)
+    except capacity as error:
+        raise BudgetStop(str(error)) from error
+    finally:
+        for snapshot in snapshots:
+            used, width = snapshot()
+            meter.tick(used)
+            meter.peak_bits = max(meter.peak_bits, width)
 
 
 def envelope(problem, proof):
@@ -158,23 +161,17 @@ def check_proof(problem, proof, meter, depth):
         return {"kind": kind, **({"value": cert["value"]} if kind == "forced" else {})}
     if tag == "polynomial" and rule == "polynomial_lump":
         from . import poly_verify
-        try:
-            info = poly_verify.verify(problem, cert,
-                                      max_work=min(poly_verify.MAX_WORK, meter.max_work - meter.work),
-                                      max_bits=meter.max_bits)
-        except poly_verify.VerificationCapacity as error:
-            raise BudgetStop(str(error)) from error
-        charge_external(info, meter, "verify_work", "verify_peak_bits")
+        info = replay_external(
+            poly_verify.verify, problem, cert, meter, poly_verify.VerificationCapacity,
+            max_work=min(poly_verify.MAX_WORK, meter.max_work - meter.work),
+            max_bits=meter.max_bits)
         # Wall clocks belong in verifier receipts, not mathematical conclusions.
         return {"kind": "polynomial_quotient", "rank": info["rank"], "ambient": info["ambient"]}
     if tag == "block_decomposition" and rule == "block_projector":
         from . import blocks_verify
-        try:
-            info = blocks_verify.verify(problem, cert, max_work=meter.max_work - meter.work,
-                                        max_bits=meter.max_bits)
-        except blocks_verify.BlockCheckCapacity as error:
-            raise BudgetStop(str(error)) from error
-        charge_external(info, meter, "verify_work", "verify_peak_bits")
+        info = replay_external(
+            blocks_verify.verify, problem, cert, meter, blocks_verify.BlockCheckCapacity,
+            max_work=meter.max_work - meter.work, max_bits=meter.max_bits)
         require(info["proper_reduction"] or info["metric_orthogonally_irreducible_over_Q"],
                 "one block without a no-split proof leaves the goal open")
         return {"kind": "block_decomposition", **info}
@@ -182,26 +179,20 @@ def check_proof(problem, proof, meter, depth):
         from . import product_verify
         from .blocks_verify import BlockCheckCapacity
         from .poly_verify import VerificationCapacity
-        try:
-            info = product_verify.verify(problem, cert, max_work=meter.max_work - meter.work,
-                                         max_bits=meter.max_bits)
-        except (BlockCheckCapacity, VerificationCapacity) as error:
-            raise BudgetStop(str(error)) from error
-        charge_external(info, meter, "verify_work", "verify_peak_bits")
+        info = replay_external(
+            product_verify.verify, problem, cert, meter, (BlockCheckCapacity, VerificationCapacity),
+            max_work=meter.max_work - meter.work, max_bits=meter.max_bits)
         return {"kind": "polynomial_product", **info}
     if tag == "linear_solve":
         if rule == "dense":
             return dense_check(problem, cert, meter)
         if rule == "structured" or rule == "fraction_free":
             from . import displacement_verify
-            try:
-                info = displacement_verify.verify(
-                    linear_leaf(problem), cert,
-                    max_work=min(displacement_verify.MAX_REPLAY_WORK, meter.max_work - meter.work),
-                    max_bits=min(displacement_verify.MAX_BITS, meter.max_bits))
-            except displacement_verify.VerificationCapacity as error:
-                raise BudgetStop(str(error)) from error
-            charge_external(info, meter, "work", "peak_bits")
+            info = replay_external(
+                displacement_verify.verify, linear_leaf(problem), cert, meter,
+                displacement_verify.VerificationCapacity,
+                max_work=min(displacement_verify.MAX_REPLAY_WORK, meter.max_work - meter.work),
+                max_bits=min(displacement_verify.MAX_BITS, meter.max_bits))
             return {"kind": "unique", "solution": cert["solution"], "structured": info}
         if rule == "block_solve":
             fields(cert, ("decomposition", "children", "solution"))
@@ -246,7 +237,7 @@ def check_proof(problem, proof, meter, depth):
             require(rows_times([weights], d, n, meter)[0] == h,
                     "seed decoder loses the requested tangent observable")
             # D f=g(Dx) implies D J_f(p)=J_g(Dp)D. Evaluate nothing in
-            # original n×n derivative coordinates on this branch.
+            # original nÃ—n derivative coordinates on this branch.
             ps = [matrix_action(d, p, meter) for p in anchors]
             g = vector_field(data["reduced"], rank, rank, meter, expanded=True)
             weights = anchored_word(g, ps, word, weights, meter)

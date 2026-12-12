@@ -1,7 +1,7 @@
 import {
   ONE, ZERO, add, dimension, divide, dot, equal, matrixVector, multiply, negate, positive,
   readMatrix, readRational, readSymmetricMatrix, record, requireThat, restriction, sameMatrix,
-  sameVector, subtract, writeMatrix, writeRational,
+  subtract, writeMatrix, writeRational,
 } from './exact.mjs';
 import { verifyLdl } from './ldl-verifier.mjs';
 
@@ -39,17 +39,17 @@ function verifyProjector(matrix, value) {
   const B = readMatrix(coordinates, width, size, 'core coordinate rows');
   const P = readSymmetricMatrix(projector, 'projector');
   requireThat(P.length === size, 'projector has the wrong ambient dimension');
-  requireThat(P.every((row, i) => row.every((entry, j) => equal(entry, dot(P[i], P[j])))), 'projector is not idempotent');
   requireThat(B.every((row, i) => C.every((column, j) => equal(dot(row, column), i === j ? ONE : ZERO))),
     'core coordinate rows are not a left inverse of the declared columns');
-  requireThat(sameMatrix(P, coreProjection(C, B, size)) && C.every(column => sameVector(matrixVector(P, column), column)),
+  // Symmetry, P = CB and BC = I imply P^2 = P and PC = C.
+  requireThat(sameMatrix(P, coreProjection(C, B, size)),
     'declared columns do not span the whole projector range');
   return { matrix, columns: C, projector: P };
 }
 
 function checkLeakage(core, epsilon, eta) {
   requireThat(nonnegative(epsilon) && nonnegative(eta) && nonnegative(subtract(maximumCoreLeakage(epsilon), eta)),
-    'leakage bounds must satisfy 0 ≤ eta ≤ epsilon/4');
+    'leakage bounds must satisfy 0 â‰¤ eta â‰¤ epsilon/4');
   const { projector, matrix } = core;
   let frobeniusSquared = ZERO;
   for (let i = 0; i < matrix.length; i++) {

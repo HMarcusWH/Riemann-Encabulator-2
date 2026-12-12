@@ -186,15 +186,26 @@ def verify(goal, cert):
     knots = _breakpoints(left, right, events)
     cells = []
     total = _point(0)
-    for start, end in zip(knots, knots[1:]):
-        # Reconstruct each cell from its complete active support.
-        active = [(n, _log(p)) for n, p in events if n <= start]
-        a = tuple(1 + _gamma()[i] + sum(weight[i] / n for n, weight in active)
-                  for i in (0, 1))
-        b = tuple(sum((weight[i] for _, weight in active), Q(0)) for i in (0, 1))
+    a = [1 + value for value in _gamma()]
+    b = [Q(0), Q(0)]
+    for n, p in events:
+        for i, endpoint in enumerate(_log(p)):
+            a[i] += endpoint / n
+            b[i] += endpoint
+    active_count = len(events)
+    for k in range(len(knots) - 2, -1, -1):
+        start, end = knots[k:k + 2]
+        while active_count and events[active_count - 1][0] > start:
+            n, p = events[active_count - 1]
+            # Remove the exact contribution from each matching endpoint.
+            for i, endpoint in enumerate(_log(p)):
+                a[i] -= endpoint / n
+                b[i] -= endpoint
+            active_count -= 1
         packet, mass = _cell(start, end, a, b, primitive)
         cells.append(packet)
         total = _plus(total, mass)
+    cells.reverse()
     if not _match(cert, _header(left, right, events, cells)):
         raise ValueError("literal ramp certificate mismatch")
     result = {"kind": goal["kind"], "status": "established",

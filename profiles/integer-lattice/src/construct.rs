@@ -501,6 +501,9 @@ impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a
                     continue 'reduce;
                 }
             }
+            if divisor == 1 {
+                return Ok(divisor);
+            }
             let offending_row = (pivot + 1..self.rows)
                 .find(|&row| (pivot + 1..self.cols).any(|col| self.entry(row, col) % divisor != 0));
             let Some(row) = offending_row else {

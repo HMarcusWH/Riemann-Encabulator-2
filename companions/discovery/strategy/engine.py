@@ -336,7 +336,10 @@ class Search:
             return wrap("structured", cert)
         if r in ("sector_solves", "commutant_sector_solves"):
             p = block_goal(problem)
-            if self.policy == "cheap-first" and self.mode == "auto" and r == "sector_solves":
+            if (self.mode == "auto" and r == "sector_solves"
+                    and (self.policy == "cheap-first" or not problem.get("operators"))):
+                # Connected coordinate support is enough to skip this cheap
+                # candidate. It is not a certificate of irreducibility.
                 block = rank_stage(lambda: coordinate_blocks(p, work))
                 chart = check.envelope(p, {"rule": "block_projector", "certificate": block})
                 proof = self.verified_claim(p, chart, depth + 1)

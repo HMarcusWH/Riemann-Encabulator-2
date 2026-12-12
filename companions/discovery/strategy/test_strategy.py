@@ -3,7 +3,7 @@ import copy
 import random
 import unittest
 
-from .check import admit, envelope
+from .check import admit, check_envelope, envelope
 from .common import Budget, BudgetStop
 from .engine import solve
 
@@ -27,6 +27,21 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(result["status"], "verified", result)
         self.assertEqual(admit(problem,result["evidence"])["result"],result["result"])
         return result
+
+    def test_tight_budget_linear_route_and_failed_replay(self):
+        n = 12
+        matrix = [[20 if i == j else -int(abs(i - j) == 1)
+                   for j in range(n)] for i in range(n)]
+        problem = {"kind": "linear_solve", "dimension": n,
+                   "matrix": [[str(x) for x in row] for row in matrix],
+                   "rhs": [str(sum(row)) for row in matrix]}
+        result = self.run_solve(problem, cap=4000)
+        self.assertEqual(result["result"]["solution"], ["1"] * n)
+        meter = Budget(800, 12_288)
+        with self.assertRaises(BudgetStop):
+            check_envelope(problem, result["evidence"], meter, 0)
+        self.assertEqual(meter.work, 800)
+        self.assertGreater(meter.peak_bits, 0)
 
     def test_derivative_bridge(self):
         p = tangent(["1","0","0"])

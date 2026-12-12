@@ -241,9 +241,11 @@ def check_cauchy(a, cert, meter):
             need(aij == meter.mul(u[i], v[j]), "diagonal displacement identity fails")
 
 
-def verify(problem, cert, *, max_work=MAX_REPLAY_WORK, max_bits=MAX_BITS):
+def verify(problem, cert, *, max_work=MAX_REPLAY_WORK, max_bits=MAX_BITS, track=None):
     """Replay the unique solve against the original rational system."""
     meter = Replay(max_work, max_bits)
+    if track is not None:
+        track(lambda: (meter.work, meter.peak_bits))
     a, b = parse_problem(problem, meter=meter)
     need(type(cert) is dict, "certificate must be an object")
     family = cert.get("family")

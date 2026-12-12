@@ -379,9 +379,10 @@ fn evaluate<const N: usize>(
 }
 
 /// Check a submitted linear-substitution result independently of expansion.
-/// For bound d on each polynomial's total degree, equality on the whole
-/// Cartesian grid {0,...,d}^N proves the exact identity over the rationals.
-/// The complete grid and evaluations consume the explicit work budget.
+/// For total-degree bound d, the integer points with coordinate sum at most
+/// d are unisolvent over the rationals. The product binomial basis gives a
+/// unit triangular evaluation matrix when ordered by total degree.
+/// The complete simplex and evaluations consume the explicit work budget.
 pub fn verify_linear_substitution<const N: usize>(
     original: Polynomial<'_, N>,
     matrix: &[[Rational128; N]; N],
@@ -391,13 +392,19 @@ pub fn verify_linear_substitution<const N: usize>(
     original.check_limits(limits)?;
     candidate.check_limits(limits)?;
     let degree = original.degree.max(candidate.degree);
-    let width = usize::try_from(u64::from(degree) + 1).map_err(|_| PolynomialError::Capacity)?;
-    let points = (0..N).try_fold(1usize, |points, _| {
-        points.checked_mul(width).ok_or(PolynomialError::Capacity)
-    })?;
+    let mut points = 1usize;
+    for k in 1..=N {
+        let factor = (k as u128) + u128::from(degree);
+        let next = (points as u128)
+            .checked_mul(factor)
+            .ok_or(PolynomialError::Capacity)?
+            / (k as u128);
+        points = usize::try_from(next).map_err(|_| PolynomialError::Capacity)?;
+    }
     let mut work = Work(limits.work);
     work.take(points)?;
     let mut grid = [0u32; N];
+    let mut available = degree;
     for _ in 0..points {
         let point = grid.map(|coordinate| Rational128::from_i128(coordinate.into()));
         let mut image = [Rational128::ZERO; N];
@@ -411,10 +418,12 @@ pub fn verify_linear_substitution<const N: usize>(
             return Ok(false);
         }
         for coordinate in &mut grid {
-            if *coordinate != degree {
+            if available > 0 {
                 *coordinate += 1;
+                available -= 1;
                 break;
             }
+            available += *coordinate;
             *coordinate = 0;
         }
     }

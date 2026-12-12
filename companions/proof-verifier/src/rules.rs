@@ -827,6 +827,7 @@ fn projector(n: usize, witness: &Value, a: &mut Arithmetic) -> Result<(Matrix, M
             )?;
         }
     }
+    // Symmetry, P = CB and BC = I imply P^2 = P and PC = C.
     for (i, row) in projection.iter().enumerate() {
         let column_entries: Vector = columns.iter().map(|column| column[i].clone()).collect();
         for (j, entry) in row.iter().enumerate() {
@@ -835,23 +836,11 @@ fn projector(n: usize, witness: &Value, a: &mut Arithmetic) -> Result<(Matrix, M
                 .map(|coordinate| coordinate[j].clone())
                 .collect();
             require(
-                a.dot(row, &projection[j])? == *entry,
-                Status::Rejected,
-                "projector is not idempotent",
-            )?;
-            require(
                 a.dot(&column_entries, &coordinate_entries)? == *entry,
                 Status::Rejected,
                 "core basis does not span the whole projector range",
             )?;
         }
-    }
-    for column in &columns {
-        require(
-            a.apply(&projection, column)? == *column,
-            Status::Rejected,
-            "core column is outside the projector range",
-        )?;
     }
     Ok((columns, projection))
 }

@@ -291,9 +291,11 @@ def verify_leaf(disposition, operators, metric, checker):
     return True
 
 
-def verify(problem, cert, *, max_work=MAX_WORK, max_bits=MAX_BITS):
+def verify(problem, cert, *, max_work=MAX_WORK, max_bits=MAX_BITS, track=None):
     """Verify a reducing basis and return only independently justified claims."""
     checker = Checker(max_work, max_bits)
+    if track is not None:
+        track(lambda: (checker.arithmetic, checker.peak_bits))
     operators, metric = parse_problem(problem, checker=checker)
     n = problem["dimension"]
     need(type(cert) is dict and cert.keys() ==

@@ -422,6 +422,10 @@ def fraction_free(problem, budget):
             m[i][k] = 0
         old_pivot = now
     solution = _back_substitute(m, budget)
+    order = range(len(a))
+    if _dominant(a, order, order, budget):
+        return {"family": "fraction-free", "solution": _wire(solution),
+                "uniqueness": {"kind": "strict-diagonal-dominance"}}
     p = _prime_for([Fraction(old_pivot)], [Fraction(1, q) for q in scales], budget)
     if p:
         uniqueness = {"kind": "prime", "prime": p}

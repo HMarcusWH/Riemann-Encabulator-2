@@ -51,7 +51,7 @@ test('physical core metric, full range and semidefinite witness binding cannot b
 
   const wrongProjection = planSpectralCoreShift(example('input'));
   find(wrongProjection, 'core').witness.projector[2][2] = '1/2';
-  assert.throws(() => verifyProof(wrongProjection), /not idempotent/);
+  assert.throws(() => verifyProof(wrongProjection), /do not span the whole projector range/);
 
   const dependent = { ...example('input'), columns: [['2', '0', '0'], ['1', '0', '0']] };
   assert.throws(() => planSpectralCoreShift(dependent), /positive definiteness/);

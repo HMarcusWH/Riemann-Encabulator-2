@@ -65,9 +65,11 @@ def reconstruct_chart(basis, quotients, sizes, checker):
     return reconstruction
 
 
-def verify(problem, cert, *, max_work=blocks_verify.MAX_WORK, max_bits=blocks_verify.MAX_BITS):
+def verify(problem, cert, *, max_work=blocks_verify.MAX_WORK, max_bits=blocks_verify.MAX_BITS, track=None):
     """Replay both the discovered split and every full-field child identity."""
     checker = blocks_verify.Checker(max_work, max_bits)
+    if track is not None:
+        track(lambda: (checker.arithmetic, checker.peak_bits))
     n, fields, _ = parse_problem(problem, checker=checker)
     need = blocks_verify.need
     need(type(cert) is dict and cert.keys() ==
@@ -85,10 +87,18 @@ def verify(problem, cert, *, max_work=blocks_verify.MAX_WORK, max_bits=blocks_ve
     block_problem = {"kind": "block_decomposition", "dimension": n,
                      "operators": maps, "metric": problem["metric"]}
     decomposition = cert["decomposition"]
-    result = blocks_verify.verify(block_problem, decomposition,
-                                  max_work=max_work - checker.arithmetic, max_bits=max_bits)
-    checker.tick(result["verify_work"])
-    checker.peak_bits = max(checker.peak_bits, result["verify_peak_bits"])
+    def replay_child(verify, target, evidence, **limits):
+        snapshots = []
+        try:
+            return verify(target, evidence, track=snapshots.append, **limits)
+        finally:
+            for snapshot in snapshots:
+                used, width = snapshot()
+                checker.tick(used)
+                checker.peak_bits = max(checker.peak_bits, width)
+
+    result = replay_child(blocks_verify.verify, block_problem, decomposition,
+                          max_work=max_work - checker.arithmetic, max_bits=max_bits)
     sizes = result["sizes"]
     quotients = cert["quotients"]
     need(type(quotients) is list, "child evidence must be a list")
@@ -108,14 +118,12 @@ def verify(problem, cert, *, max_work=blocks_verify.MAX_WORK, max_bits=blocks_ve
     offset = 0
     for q, size in zip(quotients, sizes, strict=True):
         child = child_problem(problem, decomposition, offset, size)
-        child_result = poly_verify.verify(
-            child, q, max_work=min(max_work - checker.arithmetic, poly_verify.MAX_WORK),
+        child_result = replay_child(
+            poly_verify.verify, child, q, max_work=min(max_work - checker.arithmetic, poly_verify.MAX_WORK),
             max_bits=min(max_bits, poly_verify.MAX_WIDTH),
         )
         need(child_result["rank"] == size,
              "a child quotient requires variables from another sector")
-        checker.tick(child_result["verify_work"])
-        checker.peak_bits = max(checker.peak_bits, child_result["verify_peak_bits"])
         offset += size
     basis = blocks_verify.parse_matrix(decomposition["basis"], n,
                                       blocks_verify.CERT_DIGITS, checker)

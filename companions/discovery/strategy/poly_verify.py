@@ -225,7 +225,7 @@ def check_origin(row, index, proof, basis, outputs, fields, n, meter):
     require(expected == row, "row does not follow from its claimed origin")
 
 
-def verify(problem, cert, *, identity="section", max_work=MAX_WORK, max_bits=MAX_WIDTH):
+def verify(problem, cert, *, identity="section", max_work=MAX_WORK, max_bits=MAX_WIDTH, track=None):
     """Check all premises for minimal polynomial lumping against the raw input.
 
     Expanded mode checks Df=g(Dx) by full sparse expansion. Section mode
@@ -247,6 +247,8 @@ def verify(problem, cert, *, identity="section", max_work=MAX_WORK, max_bits=MAX
     origins = cert["origins"]
     require(type(origins) is list and len(origins) == r, "invalid origins")
     meter = ReplayMeter(max_work, max_bits)
+    if track is not None:
+        track(lambda: (meter.ops, meter.peak_bits))
     for row in basis + section + output_map + outputs:
         for scalar in row:
             meter.record(scalar)
