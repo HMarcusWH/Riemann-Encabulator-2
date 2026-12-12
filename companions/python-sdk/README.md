@@ -62,6 +62,15 @@ inconsistent response raises `VerifierProtocolError`. The client starts a fresh
 verifier subprocess for each request and stores exact inputs in a private
 temporary directory.
 
+Use the native worker for repeated verification in one context. Each item has its own proof, independent goal, policy, timeout and receipt checks. A timeout ends the worker, and the next call in the same context starts a fresh process.
+
+```python
+with verifier.batch() as worker:
+    result = worker.verify(proof, goal=goal, policy=policy)
+```
+
+The worker also supports `verify_conditional`. It starts a fresh process after 100 requests.
+
 ## Conditional spectral proofs
 
 Use `ProofVerifier.verify_conditional(proof, sequent=..., policy=...)` when

@@ -2,7 +2,7 @@ import {
   ONE, ZERO, dimension, divide, multiply, negate, positive, readMatrix, readVector,
   requireThat, subtract, writeWireRational, zero,
 } from '../exact.mjs';
-import { solveSquare } from './internal/solve-square.mjs';
+import { factorSquare, solveSquare } from './internal/solve-square.mjs';
 import { verifyLinearProgram } from './certificates.mjs';
 
 const nonnegative = entry => !positive(negate(entry));
@@ -19,21 +19,28 @@ function* bases(width, size, next = 0, prefix = []) {
 
 // Retain the original equation indices. Dual certificates are extended back
 // to every input equality; the checker also tests every original primal row.
-function independentRows(matrix) {
-  const directions = [], indices = [];
-  for (const [index, original] of matrix.entries()) {
-    let residual = original.slice();
-    for (const { pivot, row } of directions) {
-      const multiple = residual[pivot];
-      if (!zero(multiple)) residual = residual.map((x, j) => subtract(x, multiply(multiple, row[j])));
-    }
-    const pivot = residual.findIndex(x => !zero(x));
-    if (pivot < 0) continue;
-    const scale = residual[pivot];
-    directions.push({ pivot, row: residual.map(x => divide(x, scale)) });
-    indices.push(index);
+function extendIndependent(directions, vector) {
+  let residual = vector;
+  for (const { pivot, row } of directions) {
+    const multiple = residual[pivot];
+    if (!zero(multiple)) residual = residual.map((x, j) => subtract(x, multiply(multiple, row[j])));
   }
-  return indices;
+  const pivot = residual.findIndex(x => !zero(x));
+  if (pivot < 0) return null;
+  const scale = residual[pivot];
+  return { pivot, row: residual.map(x => divide(x, scale)) };
+}
+
+function* independentBases(vectors, size, scan, next = 0, indices = [], directions = []) {
+  if (indices.length === size) {
+    yield indices;
+    return;
+  }
+  for (let i = next; i <= vectors.length - size + indices.length; i++) {
+    if (!scan()) return;
+    const extension = extendIndependent(directions, vectors[i]);
+    if (extension) yield* independentBases(vectors, size, scan, i + 1, [...indices, i], [...directions, extension]);
+  }
 }
 
 /** Search exact basis, recession and phase-I dual candidates under one solve budget. */
@@ -48,23 +55,29 @@ export function planLinearProgram(problem, options = {}) {
   const budgetStop = { status: 'unproved', reason: 'solve-budget' };
   const wireVector = vector => vector.map(value => writeWireRational(value));
 
-  const independent = independentRows(A);
+  const directions = [];
+  const independent = A.flatMap((row, i) => {
+    const extension = extendIndependent(directions, row);
+    if (!extension) return [];
+    directions.push(extension);
+    return [i];
+  });
   const reduced = independent.map(i => A[i]);
   const reducedRhs = independent.map(i => b[i]);
-  const available = Array.from({ length: width }, (_, index) => index)
-    .filter(index => reduced.some(row => !zero(row[index])));
-  for (const indices of bases(available.length, independent.length)) {
-    const columns = indices.map(index => available[index]);
+  const vectors = Array.from({ length: width }, (_, index) => reduced.map(row => row[index]));
+  let scans = remaining * width * Math.max(1, independent.length);
+  for (const columns of independentBases(vectors, independent.length, () => scans-- > 0)) {
     if (remaining-- === 0) return budgetStop;
     const basis = reduced.map(row => columns.map(j => row[j]));
-    const basic = solveSquare(basis, reducedRhs);
-    if (!basic?.every(nonnegative)) continue;
+    const factor = factorSquare(basis);
+    if (!factor) continue;
+    const basic = factor.solve(reducedRhs);
+    if (!basic.every(nonnegative)) continue;
     const point = Array(width).fill(ZERO);
     columns.forEach((j, i) => { point[j] = basic[i]; });
 
     if (remaining-- === 0) return budgetStop;
-    const transpose = columns.map((_, j) => basis.map(row => row[j]));
-    const basicDual = solveSquare(transpose, columns.map(j => c[j]));
+    const basicDual = factor.solveTranspose(columns.map(j => c[j]));
     const dual = Array(height).fill(ZERO);
     independent.forEach((row, i) => { dual[row] = basicDual[i]; });
     const optimal = { kind: 'optimal', primal: wireVector(point), dual: wireVector(dual) };
@@ -73,7 +86,7 @@ export function planLinearProgram(problem, options = {}) {
     for (let j = 0; j < width; j++) {
       if (columns.includes(j)) continue;
       if (remaining-- === 0) return budgetStop;
-      const direction = solveSquare(basis, reduced.map(row => negate(row[j])));
+      const direction = factor.solve(vectors[j].map(negate));
       if (!direction.every(nonnegative)) continue;
       const ray = Array(width).fill(ZERO);
       ray[j] = ONE;
@@ -82,6 +95,7 @@ export function planLinearProgram(problem, options = {}) {
       if (verifyLinearProgram(problem, witness)) return { status: 'verified', witness };
     }
   }
+  if (scans < 0) return budgetStop;
 
   // Phase I minimizes sum(t) with S A x + t = S b, S_ii = sign(b_i)
   // (take +1 at zero), x,t >= 0. For a basic dual y, z = -S y

@@ -140,9 +140,8 @@ def capture(repo, source, candidate, baseline, inventory, spec, env):
         command = runner.portability_command_plan(spec["nightly"])[-1]
         execution = runner.recorded(command, repo, build_env)
         path = work / "target/doc/riemann_encabulator.json"
-        require(path.is_file() and not path.is_symlink() and path.stat().st_size <= compiler.MAX_PRODUCTION_RUSTDOC_BYTES,
-                "missing or oversized production Rustdoc JSON")
-        actual, summary = observe(path.read_bytes(), declarations, inventory, spec, identity)
+        require(path.is_file() and not path.is_symlink(), "missing or unsafe production Rustdoc JSON")
+        actual, summary = observe(compiler.read_rustdoc(path, production=True), declarations, inventory, spec, identity)
     require(runner.git(repo, "rev-parse", "HEAD", "HEAD^{tree}", env=env).splitlines() == [source["commit"], source["tree"]],
             "candidate checkout identity changed during compiler capture")
     runner.checked_tree(repo, source["commit"], repo, env)

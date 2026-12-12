@@ -4,6 +4,7 @@ The source formula, aperture, index order and coefficient metric are fixed by
 this profile. All endpoints are outward-rounded integers on a common dyadic
 grid. Replay reconstructs the source with no caller-supplied intervals.
 """
+from array import array
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -176,6 +177,8 @@ def _trig(theta):
 
 def _prime_events(limit):
     """Generate powers of sieved primes and check coverage by least factors."""
+    least_factor = array("I")
+    _require(0 <= limit < (1 << (8 * least_factor.itemsize)), "least-factor index width")
     primes = bytearray(b"\1") * (limit + 1)
     for p in range(2, isqrt(limit)+1):
         if primes[p]:
@@ -190,21 +193,23 @@ def _prime_events(limit):
                 exponent += 1
     events.sort()
 
-    least_factor = list(range(limit + 1))
+    least_factor.extend(range(limit + 1))
     for p in range(2, isqrt(limit)+1):
         if least_factor[p] == p:
             for n in range(p*p, limit+1, p):
                 if least_factor[n] == n:
                     least_factor[n] = p
-    scanned = []
+    position = 0
     for n in range(2, limit+1):
         p, rest, exponent = least_factor[n], n, 0
         while rest % p == 0:
             rest //= p
             exponent += 1
         if rest == 1:
-            scanned.append((n, p, exponent))
-    _require(events == scanned, "prime-power event coverage mismatch")
+            _require(position < len(events) and events[position] == (n, p, exponent),
+                     "prime-power event coverage mismatch")
+            position += 1
+    _require(position == len(events), "prime-power event coverage mismatch")
     return events
 
 
@@ -212,18 +217,14 @@ def _prime():
     cutoff = EXP_APERTURE.lo // SCALE
     _require(cutoff == EXP_APERTURE.hi // SCALE == 208981, "unresolved source cutoff")
     events = _prime_events(cutoff)
-    ledger = {
-        "cutoff": cutoff,
-        "events": len(events),
-        "primes": sum(exponent == 1 for _, _, exponent in events),
-        "events_sha256": sha256(
-            "".join(f"{n} {p} {e}\n" for n, p, e in events).encode("ascii")
-        ).hexdigest(),
-    }
+    transcript = sha256()
+    primes = 0
     diagonal, modes = [_interval(0)] * (K+1), [_interval(0)] * K
     logs = {}
     twice_pi = 2 * PI
     for value, prime, exponent in events:
+        transcript.update(f"{value} {prime} {exponent}\n".encode("ascii"))
+        primes += exponent == 1
         if prime not in logs:
             log_prime = _log_q(prime)
             if prime * prime <= cutoff:
@@ -242,6 +243,8 @@ def _prime():
             modes[index] += weight * s
             if index + 1 < K:
                 c, s = c*cosine - s*sine, c*sine + s*cosine
+    ledger = {"cutoff": cutoff, "events": len(events), "primes": primes,
+              "events_sha256": transcript.hexdigest()}
     return diagonal, [x/PI for x in modes], ledger
 
 
@@ -321,8 +324,7 @@ def _overlap(x, y):
     return x
 
 
-@lru_cache(maxsize=1)
-def _rebuild():
+def _compute_source():
     prime_diagonal, prime_modes, ledger = _prime()
     diagonal, modes, scalar = _arch(160)
     alternative_diagonal, alternative_modes, alternative_scalar = _arch(224)
@@ -335,6 +337,9 @@ def _rebuild():
         "archScalar": (_overlap(scalar, alternative_scalar),),
     }
     return channels, ledger
+
+
+_rebuild = lru_cache(maxsize=1)(_compute_source)
 
 
 def _matrix(channels):
@@ -406,20 +411,24 @@ def propose(goal):
     return _certificate(*_rebuild())
 
 
+def _source_result(expected, channels):
+    return {
+        **expected,
+        "kind": "canonical-weil-source",
+        "status": "established",
+        "scope": "finite source enclosure",
+        "metric": "centered Euclidean",
+        "matrix": [[_wire(x) for x in row] for row in _matrix(channels)],
+    }
+
+
 def verify(goal, cert):
     """Replay the finite source bounds and derive a full interval matrix."""
     _validate_goal(goal)
     channels, ledger = _rebuild()
     expected = _certificate(channels, ledger)
     _require(_same_tree(cert, expected), "canonical source transcript mismatch")
-    return {
-        **expected,
-        "kind": goal["kind"],
-        "status": "established",
-        "scope": "finite source enclosure",
-        "metric": "centered Euclidean",
-        "matrix": [[_wire(x) for x in row] for row in _matrix(channels)],
-    }
+    return _source_result(expected, channels)
 
 
 def samples():

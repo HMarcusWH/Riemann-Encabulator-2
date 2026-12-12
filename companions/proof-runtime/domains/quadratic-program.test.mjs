@@ -9,6 +9,18 @@ const bounds = (lower, upper, curvature = 2, linear = 0) => ({
   inequalities: [['-1'], ['1']], inequalityBounds: [String(-lower), String(upper)],
 });
 
+test('drops a wrongly active constraint before exhausting a three-system budget', () => {
+  const factor = { lower: [['1', '0'], ['0', '1']], diagonal: ['1', '1'] };
+  const problem = {
+    hessian: factor.lower, linear: ['0', '0'], equalities: [], equalityBounds: [],
+    inequalities: [['-1', '0'], ['-1', '-1']], inequalityBounds: ['-1', '-3'],
+  };
+  const result = planConvexQuadraticMinimum(problem, factor, { systems: 3 });
+  assert.equal(result.status, 'verified');
+  assert.deepEqual(result.witness.point, ['3/2', '3/2']);
+  assert(verifyConvexQuadraticMinimum(problem, result.witness));
+});
+
 test('active-set construction agrees with exhaustive exact half-lattice minimization on 210 intervals', () => {
   let cases = 0;
   for (const curvature of [0, 2]) {

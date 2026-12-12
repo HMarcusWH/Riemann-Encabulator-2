@@ -17,6 +17,9 @@ on:
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
+      - 'verification/release-packages-alpha2.json'
+      - 'verification/preview_preflight.py'
+      - 'verification/test_reconcile_profile_packages.py'
   push:
     branches: [main]
     paths:
@@ -34,12 +37,30 @@ on:
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
+      - 'verification/release-packages-alpha2.json'
+      - 'verification/preview_preflight.py'
+      - 'verification/test_reconcile_profile_packages.py'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
+  preflight:
+    name: Validate candidate release manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B verification/preview_preflight.py "$GITHUB_SHA" proof-verifier
+          python3 -B verification/replay_profile_packages.py --check-manifest
+          python3 -B verification/test_reconcile_profile_packages.py
   replay:
     name: Staged profiles (${{ matrix.host }})
+    needs: preflight
     runs-on: ${{ matrix.host }}
     timeout-minutes: 30
     strategy:

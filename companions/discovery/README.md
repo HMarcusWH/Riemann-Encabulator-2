@@ -32,7 +32,7 @@ For column states, that applies A1 and then A0 in chronological order. Zero obse
 |---|---|
 | --max-work N | At most N counted normalized binary rational operations for the Python proposal. Default 1,000,000, hard upper bound 10,000,000. |
 | --max-bits M | Check width of each normalized input and Python arithmetic result. Default and upper bound 16,384. |
-| --route direct | For an observation, evaluate the target word in ambient coordinates before exact elimination. |
+| --route direct | For consistent observations, evaluate the target word in ambient coordinates. |
 | --route quotient | For a nonempty word, construct and use the exact common closure even when no dimension is saved. |
 | --route auto | Try closure on longer words, use it when the basis is smaller, and otherwise evaluate the original word. The attempt consumes work. |
 | --reuse FILE | Replay a previously reviewed quotient for the exact same operators and initial target. Changed word or observation data are allowed. A stale quotient is rejected and the ordinary route runs. |
@@ -45,7 +45,9 @@ cargo build --manifest-path native/Cargo.toml --release --locked --offline
 python -B discover.py examples/common-quotient.json --native-helper native/target/release/encabulator-discovery-native
 ~~~
 
-Append .exe on Windows. The helper is an optional path. Its own bounded rank and input validation, five-second launch cap and timing are separate from the Python scalar operation counter. Internal implementation limb widths and Python GCD cost are unmeasured.
+Append .exe on Windows. The helper prepares the shared minor once per bounded batch and checks each right-hand side. Every candidate still goes to the outer verifier, which checks all original coordinates. Its own bounded rank and input validation, five-second launch cap and timing are separate from the Python scalar operation counter. Internal implementation limb widths and Python GCD cost are unmeasured.
+
+For observational goals, exact feasibility is checked after validating the entire input. An inconsistent system gets a left-null witness without expanding the target word. The same factor can then process the target when the observations are consistent.
 
 The schema is closed, with square rational operators of order 1 through 24, at most six operators, 24 observations or output rows, and at most 128 word indices. Rational input is exact canonical reduced text. Immutable inputs and evidence have byte caps. Absolute time savings depend on arithmetic widths and replay, including rereading the ambient word. This implementation may still do more work than a conventional direct solution. An open route identifies unfinished work. A rejected or exhausted candidate gives no mathematical negation. See [VERIFICATION.md](VERIFICATION.md).
 

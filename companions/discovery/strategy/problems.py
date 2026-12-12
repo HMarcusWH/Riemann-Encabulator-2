@@ -123,7 +123,7 @@ def shape(problem, budget):
         matrix(problem["metric"], n, n, budget)
     elif tag in ("quotient", "observable"):
         from verify import parse_problem
-        parse_problem(problem)
+        parse_problem(problem, budget)
     else:
         raise ValueError("unsupported problem kind")
     return n

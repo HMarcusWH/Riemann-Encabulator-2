@@ -2,6 +2,10 @@
 
 use core::fmt;
 
+#[cfg(test)]
+use crate::charpoly::{
+    check_characteristic_bezout, check_characteristic_polynomial, ShiftError, ShiftedForm,
+};
 use crate::elimination::{
     check_rank_certificate, rank_with_certificate, rank_workspace_size, EliminationError,
     RankCertificate, RankVerdict, RankWorkspace, RankWorkspaceSize,
@@ -115,6 +119,98 @@ pub enum KernelVerdict {
     Verified,
     ZeroWitness,
     NonzeroResidual { row: usize, column: usize },
+}
+
+/// Exact samples and ascending determinant coefficients for one pencil.
+#[cfg(test)]
+struct PencilPolynomial<'a> {
+    points: &'a [Rational128],
+    coefficients: &'a [Rational128],
+}
+
+/// A claim of disjoint spectra using both det(H - tG) polynomials and a
+/// nonzero constant Bézout identity in that same shift convention.
+#[cfg(test)]
+struct PolynomialSeparation<'a> {
+    domain: PencilPolynomial<'a>,
+    codomain: PencilPolynomial<'a>,
+    domain_multiplier: &'a [Rational128],
+    codomain_multiplier: &'a [Rational128],
+    constant: Rational128,
+}
+
+/// A Sylvester operator proved invertible by disjoint generalized spectra.
+#[cfg(test)]
+struct SeparatedPencils<'a> {
+    domain: GeneralizedPair<'a>,
+    codomain: GeneralizedPair<'a>,
+}
+
+/// Independently check both characteristic polynomials against their
+/// supplied physical pencils. The largest pencil dimension determines
+/// scratch, with its square in rationals and its order in row indices.
+/// A valid Bézout identity proves that the difference of the two transformed
+/// operators has no zero eigenvalue. The dense certificate route is
+/// available when these polynomial witnesses are absent or exceed capacity.
+#[cfg(test)]
+fn check_polynomial_separation<'a>(
+    domain: GeneralizedPair<'a>,
+    codomain: GeneralizedPair<'a>,
+    claim: &PolynomialSeparation<'_>,
+    matrix: &mut [Rational128],
+    rows: &mut [usize],
+) -> Result<Option<SeparatedPencils<'a>>, ShiftError> {
+    let Some(p) = check_characteristic_polynomial(
+        ShiftedForm::PhysicalMetric(domain),
+        claim.domain.points,
+        claim.domain.coefficients,
+        matrix,
+        rows,
+    )?
+    else {
+        return Ok(None);
+    };
+    let Some(q) = check_characteristic_polynomial(
+        ShiftedForm::PhysicalMetric(codomain),
+        claim.codomain.points,
+        claim.codomain.coefficients,
+        matrix,
+        rows,
+    )?
+    else {
+        return Ok(None);
+    };
+    let disjoint = check_characteristic_bezout(
+        p,
+        q,
+        claim.domain_multiplier,
+        claim.codomain_multiplier,
+        claim.constant,
+    )?;
+    Ok(disjoint.then_some(SeparatedPencils { domain, codomain }))
+}
+
+#[cfg(test)]
+impl SeparatedPencils<'_> {
+    /// Certify that the proposed solution is the unique solution to the
+    /// original rectangular Sylvester equation. Each scratch slice needs
+    /// one rational entry per cell of the original rectangular matrices.
+    fn check_solution(
+        &self,
+        solution: Rational128Matrix<'_>,
+        right_hand_side: Rational128Matrix<'_>,
+        output: &mut [Rational128],
+        scratch: &mut [Rational128],
+    ) -> Result<bool, SylvesterError> {
+        check_value_shape(right_hand_side, self.domain, self.codomain)?;
+        sylvester_apply_into(self.domain, self.codomain, solution, output, scratch)?;
+        let width = right_hand_side.cols();
+        let cells = extent(right_hand_side.rows(), width)?;
+        Ok(output[..cells]
+            .iter()
+            .enumerate()
+            .all(|(index, &entry)| entry == value(right_hand_side, index / width, index % width)))
+    }
 }
 
 fn extent(rows: usize, columns: usize) -> Result<usize, SylvesterError> {
@@ -405,4 +501,80 @@ pub fn separation_certificate<'a>(
         return Err(SylvesterError::Invariant);
     }
     Ok(SeparationCertificate::Collision(witness))
+}
+
+#[test]
+fn separated_characteristic_polynomials_bind_physical_coordinate_residuals() {
+    use crate::{
+        inertia::{CongruenceOutput, PivotBlock},
+        pencil::check_generalized_pair,
+    };
+    type Q = Rational128;
+    fn check_pair<'a>(form: &'a [Q], metric: &'a [Q]) -> GeneralizedPair<'a> {
+        check_generalized_pair(
+            Rational128Matrix::new(1, 1, form).unwrap(),
+            Rational128Matrix::new(1, 1, metric).unwrap(),
+            CongruenceOutput {
+                permutation: &mut [0],
+                lower: &mut [Q::ZERO],
+                pivots: &mut [PivotBlock::Zero],
+            },
+            RankWorkspace {
+                integers: &mut [0; 8],
+                indices: &mut [0; 8],
+                rationals: &mut [Q::ZERO; 8],
+            },
+        )
+        .unwrap()
+    }
+    let domain_form = [Q::from_i128(4)];
+    let domain_metric = [Q::from_i128(2)];
+    let codomain_form = [Q::from_i128(9)];
+    let codomain_metric = [Q::from_i128(3)];
+    let p = check_pair(&domain_form, &domain_metric);
+    let q = check_pair(&codomain_form, &codomain_metric);
+    let points = [Q::ZERO, Q::ONE];
+    let p_coefficients = [4, -2].map(Q::from_i128);
+    let q_coefficients = [9, -3].map(Q::from_i128);
+    let mut claim = PolynomialSeparation {
+        domain: PencilPolynomial {
+            points: &points,
+            coefficients: &p_coefficients,
+        },
+        codomain: PencilPolynomial {
+            points: &points,
+            coefficients: &q_coefficients,
+        },
+        domain_multiplier: &[Q::from_i128(-3)],
+        codomain_multiplier: &[Q::from_i128(2)],
+        constant: Q::from_i128(6),
+    };
+    let separated = check_polynomial_separation(p, q, &claim, &mut [Q::ZERO], &mut [0])
+        .unwrap()
+        .unwrap();
+    for (rhs, expected) in [(30, true), (31, false)] {
+        let solution = [Q::from_i128(5)];
+        let value = [Q::from_i128(rhs)];
+        assert_eq!(
+            separated.check_solution(
+                Rational128Matrix::new(1, 1, &solution).unwrap(),
+                Rational128Matrix::new(1, 1, &value).unwrap(),
+                &mut [Q::ZERO],
+                &mut [Q::ZERO],
+            ),
+            Ok(expected)
+        );
+    }
+    claim = PolynomialSeparation {
+        codomain: PencilPolynomial {
+            points: &points,
+            coefficients: &p_coefficients,
+        },
+        ..claim
+    };
+    assert!(
+        check_polynomial_separation(p, q, &claim, &mut [Q::ZERO], &mut [0])
+            .unwrap()
+            .is_none()
+    );
 }

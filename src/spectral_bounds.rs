@@ -414,3 +414,141 @@ pub fn bracket_eigenvalue(
         tie: None,
     })
 }
+
+/// Verify and refine a common enclosure for sorted, one-based eigenvalue
+/// ranks. Duplicates are allowed. Each occupied interval uses one inertia
+/// evaluation per refinement round, irrespective of how many ranks it holds.
+/// The budget is the maximum number of rounds for each result. A failure
+/// invalidates the output.
+#[cfg(test)]
+fn bracket_eigenvalues_into(
+    pencil: SpectralPencil<'_>,
+    indices: &[usize],
+    lower: Rational128,
+    upper: Rational128,
+    budget: usize,
+    out: &mut [EigenvalueBracket],
+    work: &mut SpectralWorkspace<'_>,
+) -> Result<(), SpectralBoundError> {
+    if lower > upper || out.len() != indices.len() {
+        return Err(SpectralBoundError::InvalidBracket);
+    }
+    if indices.first() == Some(&0)
+        || indices.last().is_some_and(|&index| index > pencil.order())
+        || indices.windows(2).any(|pair| pair[0] > pair[1])
+    {
+        return Err(SpectralBoundError::InvalidIndex);
+    }
+    if indices.is_empty() {
+        return Ok(());
+    }
+    let open = EigenvalueBracket {
+        lower,
+        upper,
+        iterations: 0,
+        tie: None,
+    };
+    let start = shifted_inertia(pencil, lower, work)?;
+    for (&index, slot) in indices.iter().zip(out.iter_mut()) {
+        *slot = match start.position(index)? {
+            EigenvaluePosition::Below => return Err(SpectralBoundError::InvalidBracket),
+            EigenvaluePosition::Equal(tie) => exact_bracket(lower, 0, tie),
+            EigenvaluePosition::Above => open,
+        };
+    }
+    if out.iter().all(|slot| slot.tie.is_some()) {
+        return Ok(());
+    }
+    if lower == upper {
+        return Err(SpectralBoundError::InvalidBracket);
+    }
+    let end = shifted_inertia(pencil, upper, work)?;
+    for (&index, slot) in indices
+        .iter()
+        .zip(out.iter_mut())
+        .filter(|(_, slot)| slot.tie.is_none())
+    {
+        match end.position(index)? {
+            EigenvaluePosition::Below => {}
+            EigenvaluePosition::Equal(tie) => *slot = exact_bracket(upper, 0, tie),
+            EigenvaluePosition::Above => return Err(SpectralBoundError::InvalidBracket),
+        }
+    }
+    for iteration in 0..budget {
+        let mut interval = None;
+        for (&index, slot) in indices
+            .iter()
+            .zip(out.iter_mut())
+            .filter(|(_, slot)| slot.tie.is_none())
+        {
+            let bounds = (slot.lower, slot.upper);
+            let (level, inertia) = match interval {
+                Some((previous, level, inertia)) if previous == bounds => (level, inertia),
+                _ => {
+                    let level = midpoint(bounds.0, bounds.1)?;
+                    let inertia = shifted_inertia(pencil, level, work)?;
+                    interval = Some((bounds, level, inertia));
+                    (level, inertia)
+                }
+            };
+            slot.iterations = iteration + 1;
+            match inertia.position(index)? {
+                EigenvaluePosition::Below => slot.upper = level,
+                EigenvaluePosition::Equal(tie) => *slot = exact_bracket(level, iteration + 1, tie),
+                EigenvaluePosition::Above => slot.lower = level,
+            }
+        }
+        if interval.is_none() {
+            break;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn shared_inertia_matches_scalar_brackets_with_multiplicities() {
+    use crate::{inertia::PivotBlock, metric::prepare_metric};
+    let identity = [1, 0, 0, 0, 1, 0, 0, 0, 1].map(Q::from_i128);
+    let form = [2, 0, 0, 0, 2, 0, 0, 0, 3].map(Q::from_i128);
+    let mut permutation = [0; 3];
+    let mut lower = [Q::ZERO; 9];
+    let mut pivots = [PivotBlock::Zero; 3];
+    let metric = prepare_metric(
+        Matrix::new(3, 3, &identity).unwrap(),
+        CongruenceOutput {
+            permutation: &mut permutation,
+            lower: &mut lower,
+            pivots: &mut pivots,
+        },
+        RankWorkspace {
+            integers: &mut [0; 32],
+            indices: &mut [0; 32],
+            rationals: &mut [Q::ZERO; 32],
+        },
+    )
+    .unwrap();
+    let pencil = SpectralPencil::new(Matrix::new(3, 3, &form).unwrap(), metric).unwrap();
+    let mut work = SpectralWorkspace {
+        shifted: &mut [Q::ZERO; 9],
+        factors: CongruenceOutput {
+            permutation: &mut [0; 3],
+            lower: &mut [Q::ZERO; 9],
+            pivots: &mut [PivotBlock::Zero; 3],
+        },
+        rank: RankWorkspace {
+            integers: &mut [0; 32],
+            indices: &mut [0; 32],
+            rationals: &mut [Q::ZERO; 32],
+        },
+    };
+    for (lower, upper) in [(0, 4), (2, 3), (2, 4)] {
+        let (lower, upper) = (Q::from_i128(lower), Q::from_i128(upper));
+        let ranks = [1, 2, 2, 3];
+        let expected = ranks
+            .map(|index| bracket_eigenvalue(pencil, index, lower, upper, 8, &mut work).unwrap());
+        let mut observed = [expected[0]; 4];
+        bracket_eigenvalues_into(pencil, &ranks, lower, upper, 8, &mut observed, &mut work)
+            .unwrap();
+        assert_eq!(observed, expected);
+    }
+}

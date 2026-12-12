@@ -15,6 +15,8 @@ on:
       - 'verification/check_proof_v1.py'
       - 'verification/check_analysis_graph.py'
       - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/preview_preflight.py'
+      - 'verification/replay_discovery_lean.py'
       - 'rust-toolchain.toml'
       - 'Cargo.*'
       - 'src/**'
@@ -32,17 +34,32 @@ on:
       - 'verification/check_proof_v1.py'
       - 'verification/check_analysis_graph.py'
       - 'verification/check_rust_proof_verifier.mjs'
+      - 'verification/preview_preflight.py'
+      - 'verification/replay_discovery_lean.py'
       - 'rust-toolchain.toml'
       - 'Cargo.*'
       - 'src/**'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
+  preflight:
+    name: Validate analytical candidate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" analytical
   integration:
     name: Analysis and native replay (${{ matrix.host }})
+    needs: preflight
     runs-on: ${{ matrix.host }}
     timeout-minutes: 20
     strategy:

@@ -72,3 +72,13 @@ test('zero columns do not consume the basis solve budget', () => {
   assert.equal(result.status, 'verified');
   assert(verifyLinearProgram(problem, result.witness));
 });
+
+test('nonzero dependent column prefixes do not consume exact solve slots', () => {
+  const size = 8, width = 24;
+  const constraints = Array.from({ length: size }, (_, i) =>
+    Array.from({ length: width }, (_, j) => (j <= width - size ? i === 0 : i === j - width + size) ? '1' : '0'));
+  const problem = { constraints, rhs: Array(size).fill('1'), objective: Array(width).fill('0') };
+  const result = planLinearProgram(problem, { systems: 2 });
+  assert.equal(result.status, 'verified');
+  assert(verifyLinearProgram(problem, result.witness));
+});

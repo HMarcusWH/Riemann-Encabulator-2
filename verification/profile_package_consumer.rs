@@ -1,3 +1,4 @@
+use analytic_core::{psd_budget, trace_rank, Rational};
 use riemann_encabulator_arbitrary_precision::Arithmetic;
 use riemann_encabulator_exact_complex::{GaussianRational, Rational128 as Q};
 use riemann_encabulator_finite_combinatorics::threshold_determinant;
@@ -92,5 +93,12 @@ fn main() {
     let em = replay_euler_maclaurin(2, Q::from_i128(4), &power_sum, &power_sum).unwrap();
     assert_eq!(em.partial_sum, Q::new(205, 144).unwrap());
     assert_eq!(em.bernoulli[0], Q::new(-1, 2).unwrap());
-    println!("six staged profile consumers passed");
+    let exact = |n: &str| n.parse::<Rational>().unwrap();
+    assert_eq!(
+        trace_rank(exact("3"), exact("9"), exact("84"), 1, exact("9")),
+        Ok(3)
+    );
+    assert_eq!(psd_budget(exact("5"), exact("3"), exact("2")), Ok(true));
+    assert!(psd_budget(exact("5"), exact("5"), exact("2")).is_err());
+    println!("staged profile and analytic consumers passed");
 }

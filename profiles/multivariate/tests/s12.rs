@@ -224,3 +224,62 @@ fn s12_monic_product_degree_over_a_ring_with_zero_divisors() {
         Ok(0)
     );
 }
+
+#[test]
+fn prepared_factorials_and_pruned_coefficients_match_complete_work() {
+    for (prime, exponent) in [(2, 9), (3, 6), (5, 5)] {
+        let ring = residue::PrimePower::new(prime, exponent, 100).unwrap();
+        let size = ring.modulus() as usize + 1;
+        let mut prefix = vec![0; size];
+        assert!(matches!(
+            residue::FactorialUnits::prepare(ring, &mut prefix, size - 1),
+            Err(PolynomialError::Capacity)
+        ));
+        let prepared = residue::FactorialUnits::prepare(ring, &mut prefix, size).unwrap();
+        for f in 1..=3 {
+            for a in 0..15 {
+                for b in 0..15 {
+                    assert_eq!(
+                        prepared.normalized_monomial_weight(&[a, b], f, 100_000),
+                        residue::normalized_monomial_weight(&[a, b], f, ring, 100_000),
+                    );
+                }
+            }
+        }
+    }
+
+    let terms = [term([0, 0], 5), term([0, 2], -1), term([2, 0], 1)];
+    let original = Polynomial::new(&terms, LIMITS).unwrap();
+    let matrix = [[q(1), q(2)], [q(2), q(1)]];
+    let mut full = [Term::ZERO; 16];
+    let mut first = [Term::ZERO; 16];
+    let mut second = [Term::ZERO; 16];
+    let len = sparse::linear_substitute_into(
+        original,
+        &matrix,
+        &mut full,
+        SubstitutionScratch {
+            first: &mut first,
+            second: &mut second,
+        },
+        LIMITS,
+    )
+    .unwrap();
+    let expanded = Polynomial::new(&full[..len], LIMITS).unwrap();
+    for target in [[0, 0], [1, 1], [2, 0], [0, 2], [3, 0]] {
+        assert_eq!(
+            sparse::linear_substitution_coefficient(
+                original,
+                &matrix,
+                target,
+                &mut [Term::ZERO; 16],
+                SubstitutionScratch {
+                    first: &mut first,
+                    second: &mut second
+                },
+                LIMITS
+            ),
+            Ok(expanded.coefficient(target))
+        );
+    }
+}

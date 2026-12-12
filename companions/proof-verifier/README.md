@@ -74,6 +74,10 @@ aggregate exact operations. Policies may lower the published limits. Established
 receipts record an empty set of used assumptions and SHA-256 identities for the
 proof, exact goal, policy, rule table and verifier sources with their lockfile.
 
+Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
+
+The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof or `1` for a conditional proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
+
 The decoder charges each JSON value before storing it. The root has depth zero,
 each array or object counts as one value, and object keys count toward the byte
 limit. Byte, depth and node limits apply separately to the proof and goal. The

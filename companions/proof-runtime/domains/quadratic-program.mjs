@@ -117,22 +117,37 @@ export function planConvexQuadraticMinimum(problem, suppliedFactor, options = {}
     const equalityCandidate = candidate([], equalitySolution);
     if (equalityCandidate) return equalityCandidate;
 
-    let preferred = [];
+    const tried = new Set();
+    const violated = (point, active) => G.flatMap((row, i) =>
+      !active.includes(i) && positive(subtract(dot(row, point), parsed.h[i])) ? [i] : []);
     if (equalitySolution !== null && systemsTried < systems) {
       const point = equalitySolution.slice(0, variables);
-      preferred = G.flatMap((row, i) => positive(subtract(dot(row, point), parsed.h[i])) ? [i] : []);
-      if (preferred.length && preferred.length <= largestActive) {
+      let active = violated(point, []).slice(0, largestActive);
+      // Permit a short repair even at a tight cap, then reserve solves for exhaustive search.
+      const trials = Math.min(G.length + 1, Math.max(2, Math.floor((systems - systemsTried) / 2)));
+      for (let i = 0; i < trials && active.length && systemsTried < systems; i++) {
+        const key = active.join(',');
+        if (tried.has(key)) break;
+        tried.add(key);
         systemsTried++;
-        const result = candidate(preferred, solveSystem(kktRows(parsed, preferred)));
+        const solution = solveSystem(kktRows(parsed, active));
+        const result = candidate(active, solution);
         if (result) return result;
-      } else {
-        preferred = [];
+        if (solution === null) break;
+        const remove = active.findIndex((_, row) => positive(negate(solution[baseOrder + row])));
+        if (remove >= 0) {
+          active = active.filter((_, row) => row !== remove);
+          continue;
+        }
+        const [add] = violated(solution.slice(0, variables), active);
+        if (add === undefined || active.length === largestActive) break;
+        active = [...active, add].sort((a, b) => a - b);
       }
     }
 
     for (let size = 1; size <= largestActive; size++) {
       for (const active of subsets(G.length, size)) {
-        if (active.length === preferred.length && active.every((i, j) => i === preferred[j])) continue;
+        if (tried.has(active.join(','))) continue;
         if (systemsTried === systems) return limited('system-budget');
         systemsTried++;
         const result = candidate(active, solveSystem(kktRows(parsed, active)));

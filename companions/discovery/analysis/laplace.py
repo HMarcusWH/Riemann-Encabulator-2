@@ -166,10 +166,23 @@ def _observe(terms, jets):
 
 
 def _energy(terms):
-    result = sum((a.bar() * b * _integral(u.bar() + v, p + q)
-                  for a, u, p in terms for b, v, q in terms), ZERO)
-    _require(result.im == 0 and result.re >= 0, "invalid source energy")
-    return result.re
+    # Real integrals on each diagonal and conjugate pairs off it follow
+    # directly from the amplitudes, decay rates and orders of the terms.
+    moments = {}
+    result = Q(0)
+    for i, (a, u, p) in enumerate(terms):
+        for j in range(i + 1):
+            b, v, q = terms[j]
+            weight = a.bar() * b
+            if weight == ZERO:
+                continue
+            key = u.bar() + v, p + q
+            if key not in moments:
+                moments[key] = _integral(*key)
+            contribution = (weight * moments[key]).re
+            result += contribution if i == j else 2 * contribution
+    _require(result >= 0, "invalid source energy")
+    return result
 
 
 def _translate(moments, jets, delay):

@@ -26,6 +26,10 @@ The portable action exports the rational shifted-midpoint positive-definiteness 
 
 The upper-witness proposer can pivot by exact symmetric congruence when a diagonal pivot vanishes. A positive pivot reduces to its Schur complement. If all diagonals vanish, any nonzero off-diagonal entry gives a negative direction by an appropriate sum or difference of two basis vectors. The proposer can also search the unshifted midpoint relative to the requested upper bound and check its candidate against each entry interval. The bound is accepted only with an exact interval Rayleigh check. The lower-bound criterion still uses the largest row-radius sum. [Classical symmetric indefinite pivoting](https://nhigham.com/wp-content/uploads/2022/11/high97d.pdf)
 
+To request smaller lower factors, set the bracket parameter `"factorization": "reversal-ldl/1"`. The checker verifies reversal symmetry of the shifted midpoint and reconstructs both blocks under the invertible basis of pairwise sums and differences of reflected coordinate vectors. The middle coordinate belongs to the even block. The ordinary dense proof remains available.
+
+To use each row radius individually, set `"uncertainty": "row-diagonal/1"`. The same symmetric-radius inequality bounds the form error above by $\sum_i r_i x_i^2$, where $r_i$ is the sum of radii on row $i$. The lower proof uses $M-aI-\operatorname{diag}(r)$, and the portable target binds that exact rational matrix. You can combine both options when the row-diagonal shift preserves reversal symmetry.
+
 ~~~text
 python -B companions/discovery/analysis/proof_graph.py portable companions/discovery/analysis/examples/graph-weil.goal.json weil.proof.json --export portable --slack 1/1000000000000000000000000000000000
 python -B verification/check_proof_v1.py portable/matrix.proof.json portable/matrix.goal.json
@@ -37,6 +41,9 @@ node companions/proof-runtime/cli.mjs admit portable/matrix.proof.json portable/
 | Edge | Required parents | Verified conclusion |
 |---|---|---|
 | weil-spectrum-bracket | Canonical Weil source at the registered aperture | Strict lower and upper bounds on the complete centered matrix spectrum floor |
+| weil-spectrum-lower | Canonical Weil source at the registered aperture | Strict lower bound on the centered matrix spectrum floor |
+| weil-spectrum-upper | Canonical Weil source at the registered aperture | Strict upper bound on the centered matrix spectrum floor |
+| canonical-weil-direction | Canonical Weil source at the registered aperture | Strict sign of the interval Rayleigh quotient on the supplied rational vector |
 | inertia-to-positivity | Direct, reducing-sector or automatically routed inertia | Positivity on the requested covered interval, with exact comparisons against checked algebraic transitions |
 | positive-weil-direction | Checked positive directional enclosure | The supplied direction has positive form value under the same channel hypotheses |
 | join-literal-energy | Adjacent certified literal quadratic energy windows from the same source | Sum enclosure on the combined closed window |
@@ -52,6 +59,8 @@ Each plan contains an ordered list of uniquely named nodes and one target. A lea
 
 The optional local cache stores evidence candidates. Each address binds the rule and exact parameters, previously replayed dependency identities, and fingerprints for the Python interpreter and checker sources. Hits always replay against current targets. Altered or stale entries cannot admit a conclusion. A change to a dependent result or checker fingerprint selects a new address. Separate processes can use the same path. A cache miss or rejected candidate starts a new proposal. The caller manages cache retention.
 
-The graph checks at most 64 nodes of depth at most 16. The existing input and evidence byte budgets apply. There are five registered rule types. The local mathematical verifier can still leave an admissible goal unresolved. A successfully replayed conditional result carries its assumptions in the response.
+Use `prove-batch` or `verify-batch` with a JSON array of 1–32 graph plans in place of a single plan. The proof file is an array of individually replayable graph proofs in the same order. The batch independently rebuilds the registered canonical source at most once and checks each supplied source transcript against that immutable value. The report lists results in request order and gives the actual `source_rebuilds` count. Proposal reports also include `cache_replayed` for evidence cache hits. Apply the lower bracket parameters to `weil-spectrum-lower` by omitting `upper`. The sole parameter for `weil-spectrum-upper` is `upper`. For `canonical-weil-direction`, pass `vector` and strict `sign` (`positive` or `negative`). Replay computes both Rayleigh endpoints from the canonical matrix.
+
+The graph checks at most 64 nodes of depth at most 16. The existing input and evidence byte budgets apply to each request and to the batch as a whole. The local mathematical verifier can leave a goal open. A successfully replayed conditional result carries its assumptions in the response.
 
 The Lean composition proof formalizes the acyclic, conditional soundness principle inspired by PermanssonLean. A separate Lean proof establishes the row-radius error estimate and strict lower transfer from authenticated entry intervals. Formal refinement of the Python source evaluator and the cofinal positivity argument remain open. The exact finite test covers aperture $49/4$. [Composition](composition-lean/README.md) · [Source transport](composition-lean/source-transfer/README.md) · [PermanssonLean pipeline soundness](https://github.com/HMarcusWH/PermanssonLean/blob/5d15113348be61000e2bf764a3eaf1fd88c10099/PermanssonResearch/Composition/PipelineSoundness.lean) · [Zeta23 composition](https://github.com/HMarcusWH/zeta-23-lean/tree/f6471f0e2027e2aaaca1315e0768826ee01e5840/research/RHRC/integration/opica_composition)

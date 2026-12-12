@@ -49,7 +49,9 @@ pub struct SpherePlan {
     dimension: usize,
     alphabet: usize,
     radix: u128,
+    max_square: usize,
     row_width: usize,
+    packed: bool,
     box_count: u128,
     budget: SphereBudget,
 }
@@ -68,6 +70,18 @@ fn checked_power(mut base: u128, mut exponent: usize) -> Option<u128> {
     Some(result)
 }
 
+fn packed_extent(rows: usize, max_square: usize) -> Option<usize> {
+    if max_square == 0 || rows == 0 {
+        return Some(rows);
+    }
+    let pairs = if rows % 2 == 0 {
+        (rows / 2).checked_mul(rows - 1)?
+    } else {
+        rows.checked_mul(rows / 2)?
+    };
+    pairs.checked_mul(max_square)?.checked_add(rows)
+}
+
 impl SpherePlan {
     /// Validate the domain and preflight all bit, storage and transition costs.
     pub fn new(
@@ -76,6 +90,30 @@ impl SpherePlan {
         max_ratio: u128,
         modulus: u128,
         budget: SphereBudget,
+    ) -> Result<Self, SphereError> {
+        Self::with_layout(dimension, alphabet, max_ratio, modulus, budget, false)
+    }
+
+    /// Validate a packed count layout whose row at dimension `d` holds
+    /// exactly `d * (alphabet - 1)^2 + 1` entries. Omitted suffix entries
+    /// are provably zero. This layout is distinct from the full-size table.
+    pub fn new_packed(
+        dimension: usize,
+        alphabet: usize,
+        max_ratio: u128,
+        modulus: u128,
+        budget: SphereBudget,
+    ) -> Result<Self, SphereError> {
+        Self::with_layout(dimension, alphabet, max_ratio, modulus, budget, true)
+    }
+
+    fn with_layout(
+        dimension: usize,
+        alphabet: usize,
+        max_ratio: u128,
+        modulus: u128,
+        budget: SphereBudget,
+        packed: bool,
     ) -> Result<Self, SphereError> {
         if dimension == 0 || alphabet == 0 || max_ratio == 0 || modulus == 0 {
             return Err(SphereError::InvalidParameters);
@@ -91,19 +129,22 @@ impl SpherePlan {
         }
 
         let max_digit = alphabet - 1;
-        let max_norm = max_digit
-            .checked_mul(max_digit)
-            .and_then(|square| square.checked_mul(dimension))
-            .ok_or(capacity)?;
+        let max_square = max_digit.checked_mul(max_digit).ok_or(capacity)?;
+        let max_norm = max_square.checked_mul(dimension).ok_or(capacity)?;
         let row_width = max_norm.checked_add(1).ok_or(capacity)?;
-        let table_entries = dimension
-            .checked_add(1)
-            .and_then(|rows| rows.checked_mul(row_width))
-            .ok_or(capacity)?;
-        let transition_checks = dimension
-            .checked_mul(alphabet)
-            .and_then(|steps| steps.checked_mul(row_width))
-            .ok_or(capacity)?;
+        let rows = dimension.checked_add(1).ok_or(capacity)?;
+        let table_entries = if packed {
+            packed_extent(rows, max_square)
+        } else {
+            rows.checked_mul(row_width)
+        }
+        .ok_or(capacity)?;
+        let target_slots = if packed {
+            table_entries - 1
+        } else {
+            dimension.checked_mul(row_width).ok_or(capacity)?
+        };
+        let transition_checks = target_slots.checked_mul(alphabet).ok_or(capacity)?;
         let box_count = checked_power(alphabet as u128, dimension).ok_or(capacity)?;
         let required = SphereBudget {
             table_entries,
@@ -121,10 +162,20 @@ impl SpherePlan {
             dimension,
             alphabet,
             radix,
+            max_square,
             row_width,
+            packed,
             box_count,
             budget: required,
         })
+    }
+
+    fn row_start(self, dimension: usize) -> usize {
+        if self.packed {
+            packed_extent(dimension, self.max_square).expect("preflighted table extent")
+        } else {
+            dimension * self.row_width
+        }
     }
 
     /// Return the exact table extent and upper bounds on recurrence work and
@@ -152,7 +203,7 @@ impl SpherePlan {
     }
 
     fn select(self, table: &[u128]) -> Sphere<'_> {
-        let row = &table[self.dimension * self.row_width..];
+        let row = &table[self.row_start(self.dimension)..];
         let mut squared_norm = 0;
         let mut cardinality = 0;
         for (norm, &count) in row.iter().enumerate() {
@@ -170,22 +221,24 @@ impl SpherePlan {
     }
 
     /// Construct all dynamic-programming rows and select the largest bucket.
-    /// The smallest squared norm wins ties. The table stores one full row for
-    /// each dimension from zero through `dimension`. A shape error leaves the
-    /// table untouched. Discard its contents if checked arithmetic fails.
+    /// The smallest squared norm wins ties. Use the table layout selected
+    /// at preflight. A shape error leaves the table untouched. Discard its
+    /// contents if checked arithmetic fails.
     pub fn construct(self, table: &mut [u128]) -> Result<Sphere<'_>, SphereError> {
         self.check_table_shape(table)?;
         table.fill(0);
         table[0] = 1;
-        let max_digit = self.alphabet - 1;
-        let max_square = max_digit * max_digit;
         for dimension in 1..=self.dimension {
-            let start = dimension * self.row_width;
+            let start = self.row_start(dimension);
             let (prior, following) = table.split_at_mut(start);
-            let previous = &prior[start - self.row_width..];
-            let next = &mut following[..self.row_width];
-            let previous_max = (dimension - 1) * max_square;
-            for (sum, &count) in previous[..=previous_max].iter().enumerate() {
+            let previous = &prior[self.row_start(dimension - 1)..];
+            let next = &mut following[..self.row_start(dimension + 1) - start];
+            let previous_max = (dimension - 1) * self.max_square;
+            for (sum, &count) in previous[..=previous_max]
+                .iter()
+                .enumerate()
+                .filter(|(_, count)| **count != 0)
+            {
                 for digit in 0..self.alphabet {
                     let cell = &mut next[sum + digit * digit];
                     *cell = cell.checked_add(count).ok_or(SphereError::Capacity)?;
@@ -199,27 +252,33 @@ impl SpherePlan {
     /// then derive the canonical largest bucket from the verified counts.
     pub fn verify_counts(self, table: &[u128]) -> Result<Option<Sphere<'_>>, SphereError> {
         self.check_table_shape(table)?;
-        if table[0] != 1 || table[1..self.row_width].iter().any(|&count| count != 0) {
+        if table[0] != 1 || table[1..self.row_start(1)].iter().any(|&count| count != 0) {
             return Ok(None);
         }
         for dimension in 1..=self.dimension {
-            let start = dimension * self.row_width;
-            let previous = &table[start - self.row_width..start];
-            let next = &table[start..start + self.row_width];
-            for (sum, &claimed) in next.iter().enumerate() {
+            let start = self.row_start(dimension);
+            let previous_start = self.row_start(dimension - 1);
+            let previous_width = (dimension - 1) * self.max_square + 1;
+            let previous = &table[previous_start..previous_start + previous_width];
+            let next = &table[start..self.row_start(dimension + 1)];
+            let (reachable, suffix) = next.split_at(dimension * self.max_square + 1);
+            for (sum, &claimed) in reachable.iter().enumerate() {
                 let mut expected = 0u128;
                 for digit in 0..self.alphabet {
                     let square = digit * digit;
                     if square > sum {
                         break;
                     }
-                    expected = expected
-                        .checked_add(previous[sum - square])
-                        .ok_or(SphereError::Capacity)?;
+                    if let Some(&count) = previous.get(sum - square) {
+                        expected = expected.checked_add(count).ok_or(SphereError::Capacity)?;
+                    }
                 }
                 if claimed != expected {
                     return Ok(None);
                 }
+            }
+            if suffix.iter().any(|&count| count != 0) {
+                return Ok(None);
             }
         }
         Ok(Some(self.select(table)))
@@ -236,7 +295,7 @@ pub struct Sphere<'a> {
 }
 
 impl<'a> Sphere<'a> {
-    /// Return the complete row-major count certificate.
+    /// Return the count certificate in the plan's row-major layout.
     pub const fn counts(self) -> &'a [u128] {
         self.table
     }
@@ -253,7 +312,7 @@ impl<'a> Sphere<'a> {
 
     /// Return the count of one squared-norm bucket of the full-dimensional box.
     pub fn bucket_count(self, squared_norm: usize) -> Option<u128> {
-        self.table[self.plan.dimension * self.plan.row_width..]
+        self.table[self.plan.row_start(self.plan.dimension)..]
             .get(squared_norm)
             .copied()
     }
@@ -277,11 +336,13 @@ impl<'a> Sphere<'a> {
         let mut encoding = 0u128;
         for (position, coordinate) in output.iter_mut().enumerate() {
             let suffix_dimension = plan.dimension - position - 1;
-            let suffix_start = suffix_dimension * plan.row_width;
+            let suffix_start = plan.row_start(suffix_dimension);
+            let suffix_width = suffix_dimension * plan.max_square + 1;
+            let suffix = &self.table[suffix_start..suffix_start + suffix_width];
             let digit = (0..plan.alphabet)
                 .take_while(|digit| digit * digit <= sum)
                 .find(|&digit| {
-                    let count = self.table[suffix_start + sum - digit * digit];
+                    let count = suffix.get(sum - digit * digit).copied().unwrap_or(0);
                     if rank < count {
                         true
                     } else {

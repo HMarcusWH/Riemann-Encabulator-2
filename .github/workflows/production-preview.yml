@@ -11,6 +11,15 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  preflight:
+    name: Finite core source preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate checkout identity and core manifests
+        run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" core
   lean-registry-preview:
     name: Lean source evidence registry
     runs-on: ubuntu-latest
@@ -32,6 +41,7 @@ jobs:
           if-no-files-found: error
   preview:
     name: Finite core preview (${{ matrix.host }})
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
@@ -44,7 +54,9 @@ jobs:
           fetch-depth: 0
       - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
       - name: Host and staged external consumer replay
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
+        run: >-
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
+          --timings-dir target/production-preview-timings
       - name: Docs, lint, MSRV and bare-metal checks
         if: runner.os == 'Linux'
         run: |
@@ -70,8 +82,14 @@ jobs:
           name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-preview.json
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-core-preview-timings-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/production-preview-timings/
+          if-no-files-found: error
   companion-preview:
     name: Optional companion preview (${{ matrix.profile }})
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
@@ -153,6 +171,7 @@ jobs:
           cargo +1.85.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
   proof-runtime-preview:
     name: Independent proof runtime preview
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -225,6 +244,7 @@ jobs:
           node --input-type=module -e 'import { admitProof } from "@riemann-encabulator/proof-runtime/admission"; import { generateLeanConsumer } from "@riemann-encabulator/proof-runtime/lean-adapter"; if (typeof admitProof !== "function" || typeof generateLeanConsumer !== "function") process.exit(1);'
   compiler-preview:
     name: Finite core compiler preview
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

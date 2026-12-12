@@ -193,7 +193,23 @@ def native_coordinates(span, rows, executable, trace):
             if any(not (-bound <= q.numerator < bound and q.denominator < bound) for q in values):
                 raise ValueError("native input exceeds signed 128-bit capacity")
         prefix = " ".join(map(str, [rank, rank, *minor]))
-        payload = "".join(prefix + " " + " ".join(map(str, row)) + "\n" for row in right_sides)
+        # Keep each line within the native 50,000-byte frame cap. A single
+        # right-hand side retains the original protocol.
+        frames = []
+        batch = []
+        frame_size = len(prefix) + len("batch 168 ") + 1
+        length = frame_size
+        for row in right_sides:
+            encoded = " " + " ".join(map(str, row))
+            if batch and length + len(encoded) > 50_000:
+                frames.append(batch)
+                batch = []
+                length = frame_size
+            batch.append(encoded)
+            length += len(encoded)
+        frames.append(batch)
+        payload = "".join((f"batch {len(rows)} " if len(rows) > 1 else "")
+                          + prefix + "".join(rows) + "\n" for rows in frames)
         run = subprocess.run([executable], input=payload, text=True, capture_output=True,
                              timeout=5, check=True)
         responses = run.stdout.splitlines()
@@ -208,7 +224,7 @@ def native_coordinates(span, rows, executable, trace):
                 raise ValueError("invalid native coordinates")
             results.append([span.arithmetic.measure(Fraction(token)) for token in tokens])
         trace.append({"step": "native_coordinate_solve", "status": "constructed",
-                      "dimension": rank, "systems": len(rows),
+                      "dimension": rank, "systems": len(rows), "matrix_frames": len(frames),
                       "wall_ns": perf_counter_ns() - before})
         return results
     except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -306,51 +322,101 @@ def effective_target(data, route, work, trace, native=None, reused=None):
     return h, None
 
 
-def evidence_for_observation(rows, rhs, h, n, work, trace):
-    """One exact elimination with an accumulated left map."""
-    m = len(rows)
-    start = perf_counter_ns()
-    work_start = work.operations
-    augmented = [list(row) + [rhs[i]] + [ONE if i == j else ZERO for j in range(m)]
-                 for i, row in enumerate(rows)]
-    pivots = []
-    for j in range(n):
-        k = len(pivots)
-        candidate = next((i for i in range(k, m) if augmented[i][j]), None)
-        if candidate is None:
-            continue
-        augmented[k], augmented[candidate] = augmented[candidate], augmented[k]
-        divisor = augmented[k][j]
-        augmented[k] = [work.apply("div", x, divisor) for x in augmented[k]]
-        for i in range(m):
-            if i != k and augmented[i][j]:
-                augmented[i] = work.scaled_subtract(augmented[i], augmented[i][j], augmented[k])
-        pivots.append(j)
-    trace.append({"step": "eliminate_observations", "rank": len(pivots), "ambient": n,
-                  "operations": work.operations - work_start,
-                  "wall_ns": perf_counter_ns() - start})
-    for row in augmented[len(pivots):]:
-        if row[n]:
-            return {"kind": "inconsistent", "left": row[n + 1:]}
-    point = [ZERO] * n
-    residual = list(h)
-    dual = [ZERO] * m
-    for i, pivot in enumerate(pivots):
-        row = augmented[i]
-        point[pivot] = row[n]
-        scale = h[pivot]
-        residual = work.scaled_subtract(residual, scale, row[:n])
-        dual = [work.apply("add", v, work.apply("mul", scale, c))
-                for v, c in zip(dual, row[n + 1:], strict=True)]
-    free = next((j for j in range(n) if residual[j]), None)
-    if free is None:
-        return {"kind": "forced", "point": point, "lambda": dual, "value": work.dot(dual, rhs)}
-    direction = [ZERO] * n
-    direction[free] = ONE
-    for i, pivot in enumerate(pivots):
-        direction[pivot] = -augmented[i][free]
-    return {"kind": "ambiguous", "point": point, "direction": direction}
+class ObservationFactor:
+    """RREF of [A | b], retaining row operations for on-demand duals."""
 
+    def __init__(self, rows, rhs, n, work, trace=None):
+        self.n, self.m = n, len(rows)
+        self.work = work
+        self.rhs = rhs
+        self.table = [list(row) + [value] for row, value in zip(rows, rhs, strict=True)]
+        self.pivots = []
+        self.operations = []
+        self.point = [ZERO] * n
+        start = perf_counter_ns()
+        before = work.operations
+        for j in range(n):
+            k = len(self.pivots)
+            pivot = next((i for i in range(k, self.m) if self.table[i][j]), None)
+            if pivot is None:
+                continue
+            if pivot != k:
+                self.table[k], self.table[pivot] = self.table[pivot], self.table[k]
+                self.operations.append(("swap", k, pivot))
+            divisor = self.table[k][j]
+            if divisor != ONE:
+                self.table[k] = [work.apply("div", v, divisor) for v in self.table[k]]
+                self.operations.append(("scale", k, divisor))
+            for i, row in enumerate(self.table):
+                if i != k and row[j]:
+                    self.table[i] = work.scaled_subtract(row, row[j], self.table[k])
+                    self.operations.append(("subtract", i, k, row[j]))
+            self.pivots.append(j)
+        self.obstruction = next((i for i in range(len(self.pivots), self.m)
+                                 if self.table[i][n]), None)
+        for i, pivot in enumerate(self.pivots):
+            self.point[pivot] = self.table[i][n]
+        if trace is not None:
+            trace.append({"step": "eliminate_observations", "rank": len(self.pivots),
+                          "ambient": n, "operations": work.operations - before,
+                          "wall_ns": perf_counter_ns() - start})
+
+    def dual(self, weights):
+        """Apply the left operator to one row, walking the elimination backward."""
+        work = self.work
+        for op, i, *args in reversed(self.operations):
+            if op == "swap":
+                j, = args
+                weights[i], weights[j] = weights[j], weights[i]
+            elif weights[i]:
+                if op == "scale":
+                    divisor, = args
+                    weights[i] = work.apply("div", weights[i], divisor)
+                else:
+                    j, scale = args
+                    weights[j] = work.apply("sub", weights[j], work.apply("mul", weights[i], scale))
+        return weights
+
+    def unit_dual(self, i):
+        weights = [ZERO] * self.m
+        weights[i] = ONE
+        return self.dual(weights)
+
+    def direction(self, j):
+        direction = [ZERO] * self.n
+        direction[j] = ONE
+        for i, p in enumerate(self.pivots):
+            direction[p] = -self.table[i][j]
+        return direction
+
+    def observe(self, target):
+        if self.obstruction is not None:
+            return {"kind": "inconsistent", "left": self.unit_dual(self.obstruction)}
+        residual = list(target)
+        weights = [ZERO] * self.m
+        for i, j in enumerate(self.pivots):
+            if target[j]:
+                residual = self.work.scaled_subtract(residual, target[j], self.table[i][:self.n])
+                weights[i] = target[j]
+        free = next((j for j, v in enumerate(residual) if v), None)
+        if free is not None:
+            return {"kind": "ambiguous", "point": self.point, "direction": self.direction(free)}
+        lam = self.dual(weights)
+        return {"kind": "forced", "point": self.point, "lambda": lam,
+                "value": self.work.dot(lam, self.rhs)}
+
+    def solve(self):
+        if self.obstruction is not None:
+            return self.observe(None)
+        if len(self.pivots) == self.n:
+            return {"kind": "unique", "solution": self.point,
+                    "inverse": [self.unit_dual(i) for i in range(self.m)]}
+        free = next(j for j in range(self.n) if j not in self.pivots)
+        return {"kind": "nonunique", "solution": self.point, "direction": self.direction(free)}
+
+
+def evidence_for_observation(rows, rhs, h, n, work, trace):
+    return ObservationFactor(rows, rhs, n, work, trace).observe(h)
 
 def pack(raw, certificate):
     def encode_rational(value):
@@ -434,12 +500,16 @@ def main(argv=None):
             require(config.reuse is None, "--reuse is supported for observation problems")
             cert = quotient(data["outputs"], data["operators"], data["dimension"], work, trace, native)
         else:
-            reused = reuse_quotient(raw, config.reuse, work, trace) if config.reuse else None
-            target, q = effective_target(data, config.route, work, trace, native, reused)
-            if q is not None:
-                subgoal = quotient_goal(raw)
-                report["route_evidence"] = {"problem": subgoal, "evidence": pack(subgoal, q)}
-            cert = evidence_for_observation(data["rows"], data["rhs"], target, data["dimension"], work, trace)
+            factor = ObservationFactor(data["rows"], data["rhs"], data["dimension"], work, trace)
+            if factor.obstruction is not None:
+                cert = factor.observe(None)
+            else:
+                reused = reuse_quotient(raw, config.reuse, work, trace) if config.reuse else None
+                target, q = effective_target(data, config.route, work, trace, native, reused)
+                if q is not None:
+                    subgoal = quotient_goal(raw)
+                    report["route_evidence"] = {"problem": subgoal, "evidence": pack(subgoal, q)}
+                cert = factor.observe(target)
         evidence = pack(raw, cert)
         if config.write_evidence:
             with config.write_evidence.open("x", encoding="utf-8") as stream:

@@ -11,13 +11,18 @@ import tempfile
 import analysis_cli as leaf
 import matrix_bounds as mb
 import routing
+import weil_source
 
 GRAPH = "encabulator/analysis-graph/1"
 EVIDENCE = "encabulator/analysis-graph-proof/1"
 MAX_NODES = 64
 MAX_DEPTH = 16
+MAX_BATCH = 32
 RULES = {
     "weil-spectrum-bracket": 1,
+    "weil-spectrum-lower": 1,
+    "weil-spectrum-upper": 1,
+    "canonical-weil-direction": 1,
     "inertia-to-positivity": 1,
     "positive-weil-direction": 1,
     "join-literal-energy": 2,
@@ -99,16 +104,57 @@ def _literal_energy(claim):
     return lo,hi,lower,upper,result["source"]
 
 
+def _bracket_options(args, endpoints=("lower", "upper")):
+    required = set(endpoints)
+    allowed = required | {"factorization", "uncertainty"}
+    mb.require(required <= args.keys() <= allowed, "unexpected graph fields")
+    if "factorization" in args:
+        mb.require(args["factorization"] == mb.REVERSAL_FACTORS, "unsupported midpoint factorization")
+    if "uncertainty" in args:
+        mb.require(args["uncertainty"] == mb.ROW_DIAGONAL, "unsupported uncertainty transport")
+    return {name: args[name] for name in ("factorization", "uncertainty") if name in args}
+
+
 def _transport(rule, args, parents, proof, propose):
-    if rule=="weil-spectrum-bracket":
-        fields(args,"lower","upper")
+    if rule in ("weil-spectrum-bracket", "weil-spectrum-lower", "weil-spectrum-upper",
+                "canonical-weil-direction"):
         source=parents[0]
         mb.require(source.kind=="canonical-weil-source","canonical source enclosure required")
         matrix=source.conclusion["matrix"]
-        lo,hi=args["lower"],args["upper"]
-        if propose:
-            return mb.prepare(matrix,lo,hi)
-        result=mb.verify(matrix,lo,hi,proof)
+        if rule == "weil-spectrum-bracket":
+            options = _bracket_options(args)
+            lo,hi=args["lower"],args["upper"]
+            if propose:
+                return mb.prepare(matrix,lo,hi,**options)
+            result=mb.verify(matrix,lo,hi,proof,**options)
+        elif rule == "weil-spectrum-lower":
+            options = _bracket_options(args, ("lower",))
+            _, midpoint, radii = mb.check_box(matrix)
+            lo = mb.number(args["lower"])
+            factorization, uncertainty = options.get("factorization"), options.get("uncertainty")
+            if propose:
+                return mb._prepare_lower(midpoint, radii, lo, factorization, uncertainty)
+            result = mb._verify_lower(midpoint, radii, lo, proof, factorization, uncertainty)
+        elif rule == "weil-spectrum-upper":
+            fields(args, "upper")
+            pairs, midpoint, radii = mb.check_box(matrix)
+            hi = mb.number(args["upper"])
+            if propose:
+                return mb._prepare_upper(pairs, midpoint, max(radii), hi)
+            result = mb._verify_upper(pairs, hi, proof)
+        else:
+            fields(args, "vector", "sign")
+            mb.require(args["sign"] in ("positive", "negative"), "strict direction sign required")
+            pairs, _, _ = mb.check_box(matrix)
+            direction = mb.vector(args["vector"], len(matrix))
+            if propose:
+                return {}
+            fields(proof)
+            lower = mb._rayleigh(pairs, direction, upper=False)
+            upper = mb._rayleigh(pairs, direction)
+            mb.require(lower > 0 if args["sign"] == "positive" else upper < 0,
+                       "direction enclosure does not establish the requested sign")
+            result = dict(args, rayleigh_interval=[str(lower), str(upper)])
         return source.subject,dict(result,scope="finite canonical centered Weil matrix")
     if propose:
         return {}
@@ -156,25 +202,29 @@ def _transport(rule, args, parents, proof, propose):
 
 
 def _leaf_claim(goal, proof):
-    observed=leaf.replay(goal,proof)["results"][0]
+    replay=leaf.replay(goal,proof)
+    observed=replay["results"][0]
     conditions={}
     if observed["status"]=="conditional":
         props=observed.get("premises")
         mb.require(type(props) is list and props and all(type(p) is str for p in props),
                    "conditional leaf has no explicit premises")
         for prop in props:
-            premise={"subject_sha256":leaf.digest(goal),"profile":goal["kind"],"proposition":prop}
+            premise={"subject_sha256":replay["target"],"profile":goal["kind"],"proposition":prop}
             conditions[leaf.digest(premise)]=premise
     return goal,observed,conditions
 
 
-def _evaluate(node, parents, proof):
+def _evaluate(node, parents, proof, session=None):
     inertia_certificate=None
     if "goal" in node:
         kind=node["goal"]["kind"]
-        subject,conclusion,assumptions=_leaf_claim(node["goal"],proof)
+        if session is not None and kind == "canonical-weil-source":
+            subject, conclusion, assumptions = session.check_source(node["goal"], proof)
+        else:
+            subject,conclusion,assumptions=_leaf_claim(node["goal"],proof)
         if kind in INERTIA:
-            inertia_certificate=proof["proofs"][leaf.digest(subject)]
+            inertia_certificate=proof["proofs"][proof["target"]]
     else:
         kind=node["rule"]
         subject,conclusion=_transport(kind,node["parameters"],parents,proof,False)
@@ -185,8 +235,10 @@ def _evaluate(node, parents, proof):
     return Claim(kind,subject,conclusion,assumptions,key,inertia_certificate)
 
 
-def _propose(node, parents):
+def _propose(node, parents, session=None):
     if "goal" in node:
+        if session is not None and node["goal"]["kind"] == "canonical-weil-source":
+            return session.propose_source(node["goal"])
         return leaf.construct(node["goal"])
     return _transport(node["rule"],node["parameters"],parents,None,True)
 
@@ -197,9 +249,46 @@ def _checker_identity():
     files=[*analysis.glob("*.py"),*(discovery/"strategy").glob("*.py"),
            discovery/"discover.py",discovery/"verify.py"]
     return leaf.digest({"python":sys.implementation.name+" "+sys.version,
+                        "integer_text_limit":sys.get_int_max_str_digits(),
+                        "canonical_source":{"pin":weil_source.PIN,"formula":weil_source.FORMULA,
+                                            "aperture":str(weil_source.APERTURE),"scale":weil_source.SCALE},
                         "sources":{p.relative_to(discovery).as_posix():
                                        hashlib.sha256(p.read_bytes()).hexdigest()
                                    for p in sorted(files)}})
+
+
+class _BatchSession:
+    """Keep the one registered canonical source immutable for one batch."""
+
+    def __init__(self):
+        self._checker = _checker_identity()
+        self._source = None
+        self.source_rebuilds = 0
+
+    def _value(self, goal):
+        weil_source._validate_goal(goal)
+        target = leaf.digest(goal)
+        key = self._checker, target
+        if self._source is None:
+            channels, ledger = weil_source._compute_source()
+            certificate = weil_source._certificate(channels, ledger)
+            proof = {"format": leaf.FORMAT, "target": target, "proofs": {target: certificate}}
+            result = weil_source._source_result(certificate, channels)
+            self._source = key, leaf.wire(proof), leaf.wire(result)
+            self.source_rebuilds += 1
+        source_key, proof, result = self._source
+        mb.require(source_key == key, "canonical source changed within the batch")
+        return proof, result
+
+    def propose_source(self, goal):
+        proof, _ = self._value(goal)
+        return json.loads(proof)
+
+    def check_source(self, goal, candidate):
+        proof, result = self._value(goal)
+        mb.require(weil_source._same_tree(candidate, json.loads(proof)),
+                   "canonical source transcript mismatch")
+        return goal, json.loads(result), {}
 
 
 class EvidenceCache:
@@ -236,7 +325,7 @@ class EvidenceCache:
             temporary.unlink(missing_ok=True)
 
 
-def _walk(original, provided=None, cache=None):
+def _walk(original, provided=None, cache=None, session=None):
     nodes=plan(original)
     claims={}
     proofs={}
@@ -249,18 +338,18 @@ def _walk(original, provided=None, cache=None):
         parents=[claims[p] for p in node.get("parents",[])]
         if provided is not None:
             proof=provided[key]
-            claim=_evaluate(node,parents,proof)
+            claim=_evaluate(node,parents,proof,session)
         elif cache is None:
-            proof=_propose(node,parents)
-            claim=_evaluate(node,parents,proof)
+            proof=_propose(node,parents,session)
+            claim=_evaluate(node,parents,proof,session)
         else:
             address=cache.address(node,parents)
             candidate=cache.get(address)
             try:
-                claim=_evaluate(node,parents,candidate)
+                claim=_evaluate(node,parents,candidate,session)
             except (ValueError,ArithmeticError):
-                proof=_propose(node,parents)
-                claim=_evaluate(node,parents,proof)
+                proof=_propose(node,parents,session)
+                claim=_evaluate(node,parents,proof,session)
                 cache.put(address,proof)
             else:
                 proof=candidate
@@ -271,33 +360,73 @@ def _walk(original, provided=None, cache=None):
 
 
 def construct(original, cache=None):
-    _,proofs,hits=_walk(original,cache=cache)
+    return _construct(original, cache)
+
+
+def _construct(original, cache, session=None):
+    _,proofs,hits=_walk(original,cache=cache,session=session)
     evidence={"format":EVIDENCE,"target":leaf.digest(original),"proofs":proofs}
     mb.require(len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"graph evidence byte limit")
     return evidence,hits
 
 
 def verify(original, evidence):
+    return _verify(original, evidence)
+
+
+def _verify(original, evidence, session=None):
     fields(evidence,"format","target","proofs")
     mb.require(evidence["format"]==EVIDENCE and evidence["target"]==leaf.digest(original),
                "foreign graph target")
     mb.require(len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"graph evidence byte limit")
     mb.require(type(evidence["proofs"]) is dict,"missing graph evidence")
-    claim,_,_=_walk(original,provided=evidence["proofs"])
+    claim,_,_=_walk(original,provided=evidence["proofs"],session=session)
     return {"status":"conditional" if claim.assumptions else "established",
             "rule":claim.kind,"subject":claim.subject,"conclusion":claim.conclusion,
             "unresolved":[claim.assumptions[k] for k in sorted(claim.assumptions)],
             "claim_sha256":claim.digest}
 
 
+def _batch_plans(plans):
+    mb.require(type(plans) is list and 1 <= len(plans) <= MAX_BATCH, "graph batch size limit")
+    mb.require(len(leaf.wire(plans)) <= leaf.GOAL_BYTES, "graph batch input byte limit")
+
+
+def construct_batch(plans, cache=None):
+    """Create individually replayable proofs for a bounded list of graph plans."""
+    _batch_plans(plans)
+    session = _BatchSession()
+    proofs, results = [], []
+    hits = 0
+    for original in plans:
+        evidence, count = _construct(original, cache, session)
+        proofs.append(evidence)
+        results.append(_verify(original, evidence, session))
+        hits += count
+    mb.require(len(leaf.wire(proofs)) <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
+    return proofs, {"results": results, "cache_replayed": hits, "source_rebuilds": session.source_rebuilds}
+
+
+def verify_batch(plans, proofs):
+    """Independently replay a batch and rebuild each registered source once."""
+    _batch_plans(plans)
+    mb.require(type(proofs) is list and len(proofs) == len(plans), "graph batch evidence count")
+    mb.require(len(leaf.wire(proofs)) <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
+    session = _BatchSession()
+    results = [_verify(original, evidence, session) for original, evidence in zip(plans, proofs, strict=True)]
+    return {"results": results, "source_rebuilds": session.source_rebuilds}
+
+
 def export_portable(original,evidence,slack):
-    """Emit the rational child of a successfully replayed canonical bracket."""
+    """Emit the rational child of a successfully replayed canonical lower bound."""
     fields(evidence,"format","target","proofs")
     mb.require(evidence["format"]==EVIDENCE and evidence["target"]==leaf.digest(original)
                and len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"foreign graph target")
     nodes=plan(original)
     target=nodes[-1]
-    mb.require(target.get("rule")=="weil-spectrum-bracket","expected canonical bracket as target")
+    rule = target.get("rule")
+    mb.require(rule in ("weil-spectrum-bracket", "weil-spectrum-lower"),
+               "expected canonical lower bound as target")
     mb.require(type(evidence["proofs"]) is dict and set(evidence["proofs"])=={n["id"] for n in nodes},
                "missing or unreferenced graph evidence")
     source=next(n for n in nodes if n["id"]==target["parents"][0])
@@ -306,12 +435,15 @@ def export_portable(original,evidence,slack):
     subject,computed,conditions=_leaf_claim(goal,evidence["proofs"][source["id"]])
     claim=Claim(goal["kind"],subject,computed,conditions,leaf.digest(subject))
     _evaluate(target,[claim],evidence["proofs"][target["id"]])
-    return mb.portable_lower(computed["matrix"],target["parameters"]["lower"],slack)
+    endpoints = ("lower", "upper") if rule == "weil-spectrum-bracket" else ("lower",)
+    options = _bracket_options(target["parameters"], endpoints)
+    return mb.portable_lower(computed["matrix"],target["parameters"]["lower"],slack,
+                             uncertainty=options.get("uncertainty"))
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("prove","verify","portable","refine"))
+    parser.add_argument("action",choices=("prove","verify","portable","refine","prove-batch","verify-batch"))
     parser.add_argument("plan",type=Path)
     parser.add_argument("proof",type=Path)
     parser.add_argument("--cache",type=Path)
@@ -332,6 +464,12 @@ def main():
             result["cache_replayed"]=hits
         elif args.action=="verify":
             result=verify(original,leaf.read(args.proof,leaf.EVIDENCE_BYTES))
+        elif args.action == "prove-batch":
+            evidence, result = construct_batch(original, EvidenceCache(args.cache) if args.cache else None)
+            with args.proof.open("xb") as out:
+                out.write(leaf.wire(evidence))
+        elif args.action == "verify-batch":
+            result = verify_batch(original, leaf.read(args.proof, leaf.EVIDENCE_BYTES))
         elif args.action=="refine":
             mb.require(args.export.resolve()!=args.proof.resolve(), "use different goal and proof paths")
             mb.require(not args.export.exists() and not args.proof.exists(),
@@ -345,7 +483,7 @@ def main():
                        "expected canonical source")
             _, computed, _ = _leaf_claim(goal, leaf.construct(goal))
             lo,hi=mb.refine(computed["matrix"], target["parameters"]["lower"],
-                            target["parameters"]["upper"])
+                            target["parameters"]["upper"], **_bracket_options(target["parameters"]))
             target["parameters"].update(lower=lo, upper=hi)
             evidence,_=construct(original)
             result=verify(original,evidence)
@@ -361,8 +499,7 @@ def main():
                 (args.export/name).write_bytes(data)
             result={"status":"candidate","scope":"rational positiveDefinite child"}
     except (ValueError,ArithmeticError,OSError,RecursionError,TypeError,KeyError) as error:
-        print(leaf.wire({"status":"open" if args.action in ("prove","refine") else "rejected",
-                         "reason":str(error)}).decode())
+        print(leaf.wire(leaf.failure_report(error, proposing=args.action in ("prove","refine","prove-batch"))).decode())
         return 2
     print(leaf.wire(result).decode())
     return 0

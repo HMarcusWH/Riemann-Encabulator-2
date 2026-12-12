@@ -41,6 +41,32 @@ class UpperWitnessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "upper enclosure is inconclusive"):
             mb.prepare(bounds, "-2", "2")
 
+    def test_row_diagonal_shift_and_portable_target(self):
+        bounds = [[["1", "1"], ["0", "0"]], [["0", "0"], ["7", "11"]]]
+        with self.assertRaisesRegex(ValueError, "lower bound is inconclusive"):
+            mb.prepare(bounds, "1/2", "2")
+        options = {"uncertainty": mb.ROW_DIAGONAL}
+        proof = mb.prepare(bounds, "1/2", "2", **options)
+        result = mb.verify(bounds, "1/2", "2", proof, **options)
+        self.assertEqual(result["midpoint_error_row_sums"], ["0", "2"])
+        subject, _ = mb.portable_lower(bounds, "1/2", "1/4", **options)
+        self.assertEqual(subject["matrix"], [["1/2", "0"], ["0", "13/2"]])
+        with self.assertRaisesRegex(ValueError, "does not reconstruct"):
+            mb.verify(bounds, "1/2", "2", proof)
+
+    def test_symmetry_factor_requires_original_shifted_matrix(self):
+        bounds = point_enclosure([[3, 1, 1], [1, 3, 1], [1, 1, 3]])
+        options = {"factorization": mb.REVERSAL_FACTORS}
+        proof = mb.prepare(bounds, "1", "3", **options)
+        self.assertEqual([len(block["D"]) for block in proof["blocks"]], [2, 1])
+        self.assertEqual(mb.verify(bounds, "1", "3", proof, **options)["lower_exclusive"], "1")
+        proof["blocks"][1]["D"][0] = "4"
+        with self.assertRaisesRegex(ValueError, "does not reconstruct"):
+            mb.verify(bounds, "1", "3", proof, **options)
+        bounds[0][0] = ["2", "2"]
+        with self.assertRaisesRegex(ValueError, "lacks reversal symmetry"):
+            mb.prepare(bounds, "1", "3", **options)
+
 
 if __name__ == "__main__":
     unittest.main()

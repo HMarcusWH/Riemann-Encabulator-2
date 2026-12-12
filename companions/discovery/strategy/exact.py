@@ -1,73 +1,8 @@
 """Conventional exact constructors used by the strategy actions."""
-from discover import Span
+from discover import ObservationFactor as Factor, Span
 
-from .common import ONE, ZERO, identity, require, vector
+from .common import ONE, ZERO, require
 from .problems import system
-
-
-class Factor:
-    """RREF of [A | b | I] records the effect of every row operation."""
-
-    def __init__(self, rows, rhs, n, budget):
-        m = len(rows)
-        augmented = [list(row) + [rhs[i]] + unit
-                     for i, (row, unit) in enumerate(zip(rows, identity(m), strict=True))]
-        pivots = []
-        for j in range(n):
-            k = len(pivots)
-            pivot = next((i for i in range(k, m) if augmented[i][j]), None)
-            if pivot is None:
-                continue
-            augmented[k], augmented[pivot] = augmented[pivot], augmented[k]
-            divisor = augmented[k][j]
-            augmented[k] = [budget.div(v, divisor) for v in augmented[k]]
-            for i, row in enumerate(augmented):
-                if i != k and row[j]:
-                    augmented[i] = budget.scaled_subtract(row, row[j], augmented[k])
-            pivots.append(j)
-        self.n, self.m = n, m
-        self.work = budget
-        self.augmented = augmented
-        self.pivots = pivots
-        self.rhs = rhs
-        self.obstruction = next((row[n+1:] for row in augmented[len(pivots):] if row[n]), None)
-        self.point = [ZERO] * n
-        for i, j in enumerate(pivots):
-            self.point[j] = augmented[i][n]
-
-    def direction(self, j):
-        direction = [ZERO] * self.n
-        direction[j] = ONE
-        for i, p in enumerate(self.pivots):
-            direction[p] = -self.augmented[i][j]
-        return direction
-
-    def observe(self, target):
-        if self.obstruction is not None:
-            return {"kind": "inconsistent", "left": self.obstruction}
-        residual = list(target)
-        lam = [ZERO] * self.m
-        for i, j in enumerate(self.pivots):
-            if not target[j]:
-                continue
-            row = self.augmented[i]
-            residual = self.work.scaled_subtract(residual, target[j], row[:self.n])
-            lam = [self.work.add(x, self.work.mul(target[j], y))
-                   for x, y in zip(lam, row[self.n+1:], strict=True)]
-        nonzero = next((j for j, v in enumerate(residual) if v), None)
-        if nonzero is None:
-            return {"kind": "forced", "point": self.point, "lambda": lam,
-                    "value": self.work.dot(lam, self.rhs)}
-        return {"kind": "ambiguous", "point": self.point, "direction": self.direction(nonzero)}
-
-    def solve(self):
-        if self.obstruction is not None:
-            return {"kind": "inconsistent", "left": self.obstruction}
-        if len(self.pivots) == self.n:
-            return {"kind": "unique", "solution": self.point,
-                    "inverse": [r[self.n+1:] for r in self.augmented]}
-        free = next(j for j in range(self.n) if j not in self.pivots)
-        return {"kind": "nonunique", "solution": self.point, "direction": self.direction(free)}
 
 
 def dense(problem, budget):

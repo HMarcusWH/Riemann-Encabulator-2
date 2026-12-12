@@ -199,13 +199,13 @@ def _pair_weights(y):
     cutoff = max(y)
     diagonal = [ZERO] * (cutoff + 1)
     modes = [ZERO] * (cutoff + 1)
-    for i, yi in y.items():
-        for j, yj in y.items():
-            product = _times(yi * yj, (i * i * j * j, i * i + j * j, 1))
-            if i == j:
-                diagonal[abs(i)] = _plus(diagonal[abs(i)], _times(-1, product))
-                continue
-            # −u_i u_j (mode_j − mode_i)/(i−j), with mode_{−n}=−mode_n.
+    entries = [(i, yi) for i, yi in y.items() if yi]
+    for row, (i, yi) in enumerate(entries):
+        diagonal[abs(i)] = _plus(diagonal[abs(i)], _times(-yi * yi, (i**4, 2*i*i, 1)))
+        for j, yj in entries[:row]:
+            # The mode difference and index difference both reverse sign
+            # when interchanging i and j, so both off-diagonal terms agree.
+            product = _times(2 * yi * yj, (i * i * j * j, i * i + j * j, 1))
             for index, factor in ((i, 1), (j, -1)):
                 if index:
                     fraction = Q(factor if index > 0 else -factor, i - j)

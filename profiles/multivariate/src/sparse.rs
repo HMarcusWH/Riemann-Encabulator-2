@@ -161,6 +161,12 @@ fn accumulate<const N: usize>(
     }
     // Charge a conservative full scan for lookup and possible movement.
     work.take(len.saturating_add(1).saturating_mul(N.saturating_add(1)))?;
+    if out[..*len]
+        .last()
+        .is_none_or(|last| last.exponents < term.exponents)
+    {
+        return push(out, len, term, cap);
+    }
     match out[..*len].binary_search_by_key(&term.exponents, |old| old.exponents) {
         Ok(index) => {
             let coefficient = out[index].coefficient.checked_add(term.coefficient)?;
@@ -281,12 +287,48 @@ pub fn linear_substitute_into<const N: usize>(
     scratch: SubstitutionScratch<'_, N>,
     limits: Limits,
 ) -> Result<usize> {
+    linear_substitute(polynomial, matrix, out, scratch, limits, None)
+}
+
+/// Compute only the requested coefficient of the substituted polynomial.
+/// A partial monomial is discarded as soon as any of its exponents exceeds
+/// the target. Its remaining powers can only increase those exponents.
+/// Capacity and work limits apply to the retained partial sums.
+pub fn linear_substitution_coefficient<const N: usize>(
+    polynomial: Polynomial<'_, N>,
+    matrix: &[[Rational128; N]; N],
+    target: [u32; N],
+    out: &mut [Term<N>],
+    scratch: SubstitutionScratch<'_, N>,
+    limits: Limits,
+) -> Result<Rational128> {
+    if total_degree(&target)? > limits.degree {
+        return Err(PolynomialError::Capacity);
+    }
+    let len = linear_substitute(polynomial, matrix, out, scratch, limits, Some(target))?;
+    Ok(Polynomial::new(&out[..len], limits)?.coefficient(target))
+}
+
+fn linear_substitute<const N: usize>(
+    polynomial: Polynomial<'_, N>,
+    matrix: &[[Rational128; N]; N],
+    out: &mut [Term<N>],
+    scratch: SubstitutionScratch<'_, N>,
+    limits: Limits,
+    target: Option<[u32; N]>,
+) -> Result<usize> {
     polynomial.check_limits(limits)?;
     let mut work = Work(limits.work);
     let mut out_len = 0;
     let (mut current, mut next) = (scratch.first, scratch.second);
     for term in polynomial.terms {
         work.take(N.saturating_add(1))?;
+        if let Some(target) = target {
+            work.take(N)?;
+            if total_degree(&term.exponents)? != total_degree(&target)? {
+                continue;
+            }
+        }
         let mut len = 0;
         push(
             current,
@@ -304,7 +346,11 @@ pub fn linear_substitute_into<const N: usize>(
                 for a in &current[..len] {
                     for (variable, &weight) in row.iter().enumerate() {
                         work.take(N.saturating_add(1))?;
-                        if weight != Rational128::ZERO {
+                        if weight != Rational128::ZERO
+                            && target
+                                .as_ref()
+                                .is_none_or(|target| a.exponents[variable] < target[variable])
+                        {
                             let mut exponents = a.exponents;
                             exponents[variable] = exponents[variable]
                                 .checked_add(1)
@@ -429,6 +475,10 @@ pub fn verify_linear_substitution<const N: usize>(
     }
     Ok(true)
 }
+
+/// Work policy for `verify_linear_substitution`: a single cumulative
+/// budget including each simplex point and both exact evaluations.
+pub const LINEAR_SUBSTITUTION_WORK_POLICY: &str = "total-degree-simplex-v1";
 
 /// The exact normalized weight `1 / multinomial(d; alpha)`.
 pub fn normalized_monomial_weight<const N: usize>(

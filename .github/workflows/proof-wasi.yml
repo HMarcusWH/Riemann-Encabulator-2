@@ -20,6 +20,9 @@ on:
       - 'verification/check_conditional_proof.py'
       - 'verification/replay_documentation_examples.py'
       - '.github/workflows/proof-wasi.yml'
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

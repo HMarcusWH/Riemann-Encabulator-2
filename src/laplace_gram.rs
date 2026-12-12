@@ -193,7 +193,7 @@ pub struct LaplaceInnovation {
     pub residual_energy: Rational128,
 }
 
-/// Verify the bordered target `[G,b;báµ€,q]` and supplied response `Gx=b`.
+/// Verify the bordered target `[G,b;bᵀ,q]` and supplied response `Gx=b`.
 /// The positive-node Gram is strictly positive by the exact determinant and
 /// basis independence. The verified response yields a Schur congruence, so a
 /// negative residual rejects the target Gram. Output applies to the actual

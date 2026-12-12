@@ -28,6 +28,7 @@ PREMISES = {
     "wholeComplementLeakage": ("orthogonalCore", "rationalScalar"),
     "shiftedCorePsd": ("orthogonalCore", "rationalScalar"),
     "spectralCoreShift": ("wholeComplementLeakage", "shiftedCorePsd"),
+    "wholeComplementBudgetShift": ("rationalSymmetricMatrix", "rationalScalar"),
     "linearProgramProblem": (),
     "linearProgramCertificate": ("linearProgramProblem",),
     "rationalLinearSystem": (),
@@ -386,6 +387,38 @@ def replay_spectral_shift(nodes, root):
     return {"type": "matrixLowerBound", "matrix": wire_matrix(original), "lowerBound": str(-shift)}
 
 
+def replay_complement_budget(nodes, root):
+    source, scalar = (nodes[i] for i in root.premises)
+    original = symmetric(source.witness)
+    n = len(original)
+    shift = rational(scalar.witness)
+    w = fields(root.witness, "complement budget", "columns", "complement", "gamma",
+               "coreGram", "complementGram", "coreMargin", "complementBudget")
+    width = length(w["columns"])
+    gamma = rational(w["gamma"])
+    require(width <= n and shift >= 0 and gamma > 0, "invalid core width, shift or gamma")
+    core = matrix(w["columns"], width, n)
+    complement = matrix(w["complement"], n - width, n)
+    require(all(dot(column, other) == 0 for column in core for other in complement),
+            "complement is not orthogonal to the core")
+
+    def gram(columns):
+        return [[dot(column, other) for other in columns] for column in columns]
+
+    core_gram, complement_gram = gram(core), gram(complement)
+    check_ldl(core_gram, w["coreGram"], semidefinite=False)
+    check_ldl(complement_gram, w["complementGram"], semidefinite=False)
+    hc = [[dot(row, column) for row in original] for column in core]
+    hn = [[dot(row, column) for row in original] for column in complement]
+    margin = [[dot(column, image) + (shift - gamma) * core_gram[i][j]
+               for j, image in enumerate(hc)] for i, column in enumerate(core)]
+    excess = [[gamma * (shift - gamma / 4) * complement_gram[i][j] - dot(u, v)
+               for j, v in enumerate(hn)] for i, u in enumerate(hn)]
+    check_ldl(margin, w["coreMargin"], semidefinite=True)
+    check_ldl(excess, w["complementBudget"], semidefinite=True)
+    return {"type": "matrixLowerBound", "matrix": wire_matrix(original), "lowerBound": str(-shift)}
+
+
 def replay_singular_schur(nodes, root):
     a = symmetric(nodes[root.premises[0]].witness)
     size = len(a) - 1
@@ -529,6 +562,7 @@ CONCLUSIONS = {
     "positiveByShiftedFactor": replay_shifted_factor,
     "positiveByLdl": replay_ldl,
     "spectralCoreShift": replay_spectral_shift,
+    "wholeComplementBudgetShift": replay_complement_budget,
     "singularSchurWitness": replay_singular_schur,
     "linearInconsistency": replay_inconsistency,
     "linearProgramCertificate": replay_lp,

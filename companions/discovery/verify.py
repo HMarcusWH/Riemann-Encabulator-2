@@ -61,22 +61,22 @@ def length_at_most(value, count, label):
     return len(value)
 
 
-def rational(value, digit_cap):
+def rational(value, digit_cap, meter=None):
     require(type(value) is str and RATIONAL.fullmatch(value),
             "expected a canonical rational string")
     if any(len(part.lstrip("-")) > digit_cap for part in value.split("/")):
         raise VerificationCapacity("rational input exceeds the digit cap")
     result = Fraction(value)
     require(str(result) == value, "noncanonical fraction")
-    return result
+    return meter.observe(result) if meter is not None else result
 
 
-def vector(value, n, digits):
-    return [rational(entry, digits) for entry in items(value, n, "vector")]
+def vector(value, n, digits, meter=None):
+    return [rational(entry, digits, meter) for entry in items(value, n, "vector")]
 
 
-def matrix(value, rows, columns, digits):
-    return [vector(row, columns, digits) for row in items(value, rows, "matrix")]
+def matrix(value, rows, columns, digits, meter=None):
+    return [vector(row, columns, digits, meter) for row in items(value, rows, "matrix")]
 
 
 def bounded(value):
@@ -85,24 +85,27 @@ def bounded(value):
     return value
 
 
-def dot(left, right):
+def dot(left, right, meter=None):
     result = Fraction(0)
     for x, y in zip(left, right, strict=True):
-        result = bounded(result + bounded(x * y))
+        if meter is None:
+            result = bounded(result + bounded(x * y))
+        else:
+            result = meter.add(result, meter.mul(x, y))
     return result
 
 
-def right_action(row, operator):
-    return [dot(row, column) for column in zip(*operator, strict=True)]
+def right_action(row, operator, meter=None):
+    return [dot(row, column, meter) for column in zip(*operator, strict=True)]
 
 
-def row_combination(weights, rows, width):
+def row_combination(weights, rows, width, meter=None):
     if not rows:
         return [Fraction(0)] * width
-    return [dot(weights, column) for column in zip(*rows, strict=True)]
+    return [dot(weights, column, meter) for column in zip(*rows, strict=True)]
 
 
-def independent_rows(rows):
+def independent_rows(rows, meter=None):
     """Check full row rank by forward elimination on a private copy."""
     if not rows:
         return True
@@ -119,10 +122,14 @@ def independent_rows(rows):
             row = active[i]
             if not row[column]:
                 continue
-            scale = bounded(row[column] / top[column])
+            scale = (bounded(row[column] / top[column]) if meter is None
+                     else meter.div(row[column], top[column]))
             row[column] = Fraction(0)
             for j in range(column + 1, len(top)):
-                row[j] = bounded(row[j] - bounded(scale * top[j]))
+                if meter is None:
+                    row[j] = bounded(row[j] - bounded(scale * top[j]))
+                else:
+                    row[j] = meter.sub(row[j], meter.mul(scale, top[j]))
         pivot_row += 1
         if pivot_row == len(active):
             return True
@@ -134,7 +141,7 @@ def problem_digest(problem):
     return hashlib.sha256(canonical.encode("ascii")).hexdigest()
 
 
-def parse_problem(problem):
+def parse_problem(problem, meter=None):
     require(type(problem) is dict, "problem must be an object")
     kind = problem.get("kind")
     if kind == "observable":
@@ -145,27 +152,27 @@ def parse_problem(problem):
         raise VerificationError("unknown problem kind")
     n = index(problem["dimension"], 1, MAX_DIMENSION + 1, "dimension")
     operator_count = length_at_most(problem["operators"], MAX_OPERATORS, "operators")
-    operators = [matrix(op, n, n, PROBLEM_DIGITS) for op in problem["operators"]]
+    operators = [matrix(op, n, n, PROBLEM_DIGITS, meter) for op in problem["operators"]]
     if kind == "quotient":
         output_count = length_at_most(problem["outputs"], MAX_DIMENSION, "outputs")
-        return kind, n, operators, matrix(problem["outputs"], output_count, n, PROBLEM_DIGITS)
+        return kind, n, operators, matrix(problem["outputs"], output_count, n, PROBLEM_DIGITS, meter)
     row_count = length_at_most(problem["rows"], MAX_DIMENSION, "observation rows")
-    rows = matrix(problem["rows"], row_count, n, PROBLEM_DIGITS)
-    rhs = vector(problem["rhs"], row_count, PROBLEM_DIGITS)
-    target = vector(problem["target"], n, PROBLEM_DIGITS)
+    rows = matrix(problem["rows"], row_count, n, PROBLEM_DIGITS, meter)
+    rhs = vector(problem["rhs"], row_count, PROBLEM_DIGITS, meter)
+    target = vector(problem["target"], n, PROBLEM_DIGITS, meter)
     length_at_most(problem["word"], MAX_WORD, "operator word")
     word = [index(i, 0, operator_count, "word index") for i in problem["word"]]
     return kind, n, operators, rows, rhs, target, word
 
 
-def verify_observable(parsed, cert):
+def verify_observable(parsed, cert, meter=None):
     _, n, operators, rows, rhs, target, word = parsed
     kind = cert.get("kind")
     if kind == "inconsistent":
         fields(cert, "kind", "left")
-        left = vector(cert["left"], len(rows), EVIDENCE_DIGITS)
-        require(not any(row_combination(left, rows, n)), "left vector does not annihilate A")
-        require(dot(left, rhs) != 0, "left vector does not contradict b")
+        left = vector(cert["left"], len(rows), EVIDENCE_DIGITS, meter)
+        require(not any(row_combination(left, rows, n, meter)), "left vector does not annihilate A")
+        require(dot(left, rhs, meter) != 0, "left vector does not contradict b")
         return kind
     if kind == "forced":
         fields(cert, "kind", "point", "lambda", "value")
@@ -173,35 +180,35 @@ def verify_observable(parsed, cert):
         fields(cert, "kind", "point", "direction")
     else:
         raise VerificationError("unknown observable certificate kind")
-    point = vector(cert["point"], n, EVIDENCE_DIGITS)
-    require([dot(row, point) for row in rows] == rhs, "point does not satisfy original observations")
+    point = vector(cert["point"], n, EVIDENCE_DIGITS, meter)
+    require([dot(row, point, meter) for row in rows] == rhs, "point does not satisfy original observations")
     for i in word:
-        target = right_action(target, operators[i])
+        target = right_action(target, operators[i], meter)
     if kind == "forced":
-        left = vector(cert["lambda"], len(rows), EVIDENCE_DIGITS)
-        value = rational(cert["value"], EVIDENCE_DIGITS)
-        require(row_combination(left, rows, n) == target,
+        left = vector(cert["lambda"], len(rows), EVIDENCE_DIGITS, meter)
+        value = rational(cert["value"], EVIDENCE_DIGITS, meter)
+        require(row_combination(left, rows, n, meter) == target,
                 "estimator does not reproduce the effective target")
-        require(dot(left, rhs) == value, "incorrect certified value")
+        require(dot(left, rhs, meter) == value, "incorrect certified value")
     else:
-        direction = vector(cert["direction"], n, EVIDENCE_DIGITS)
-        require(not any(dot(row, direction) for row in rows),
+        direction = vector(cert["direction"], n, EVIDENCE_DIGITS, meter)
+        require(not any(dot(row, direction, meter) for row in rows),
                 "direction changes an observation")
-        require(dot(target, direction) != 0, "direction leaves the effective target fixed")
+        require(dot(target, direction, meter) != 0, "direction leaves the effective target fixed")
     return kind
 
 
-def verify_quotient(parsed, cert):
+def verify_quotient(parsed, cert, meter=None):
     _, n, operators, outputs = parsed
     fields(cert, "kind", "basis", "actions", "output_map", "origins")
     require(cert["kind"] == "quotient", "wrong certificate kind for quotient problem")
     d = length_at_most(cert["basis"], n, "basis")
-    basis = matrix(cert["basis"], d, n, EVIDENCE_DIGITS)
+    basis = matrix(cert["basis"], d, n, EVIDENCE_DIGITS, meter)
     origins = items(cert["origins"], d, "origins")
-    output_map = matrix(cert["output_map"], len(outputs), d, EVIDENCE_DIGITS)
-    actions = [matrix(op, d, d, EVIDENCE_DIGITS)
+    output_map = matrix(cert["output_map"], len(outputs), d, EVIDENCE_DIGITS, meter)
+    actions = [matrix(op, d, d, EVIDENCE_DIGITS, meter)
                for op in items(cert["actions"], len(operators), "actions")]
-    require(independent_rows(basis), "basis rows are dependent")
+    require(independent_rows(basis, meter), "basis rows are dependent")
     for j, origin in enumerate(origins):
         require(type(origin) is list and origin, "origin must be a nonempty array")
         if origin[0] == "output":
@@ -211,16 +218,16 @@ def verify_quotient(parsed, cert):
             _, row, op = items(origin, 3, "step origin")
             row = index(row, 0, j, "parent row")
             op = index(op, 0, len(operators), "origin operator")
-            reconstructed = right_action(basis[row], operators[op])
+            reconstructed = right_action(basis[row], operators[op], meter)
         else:
             raise VerificationError("unknown origin kind")
         require(basis[j] == reconstructed, "basis row does not match its origin")
     for row, weights in zip(outputs, output_map, strict=True):
-        require(row_combination(weights, basis, n) == row,
+        require(row_combination(weights, basis, n, meter) == row,
                 "output map loses an original output")
     for operator, action in zip(operators, actions, strict=True):
         for row, weights in zip(basis, action, strict=True):
-            require(right_action(row, operator) == row_combination(weights, basis, n),
+            require(right_action(row, operator, meter) == row_combination(weights, basis, n, meter),
                     "reduced action fails the intertwining identity")
     return "quotient"
 

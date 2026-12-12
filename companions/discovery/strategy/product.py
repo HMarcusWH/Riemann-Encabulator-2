@@ -36,14 +36,13 @@ def select_maps(fields, n, budget):
     The independent product proof checks the entire nonlinear field later.
     """
     retained = []
-    vectors = []
-    for exp, matrix in poly.jacobian_coefficients(fields, n, budget):
-        vector = blocks.flatten(matrix)
-        rank = len(blocks.independent_rows(vectors + [vector], n * n, budget))
-        if rank > len(vectors):
-            retained.append((exp, matrix))
-            vectors.append(vector)
-            if len(vectors) == MAX_MAPS:
+    echelon = blocks.SparseEchelon(budget, n * n)
+    coefficients = poly.sparse_jacobian_coefficients(fields, n, budget)
+    for exp in sorted(coefficients):
+        entries = coefficients[exp]
+        if echelon.add(poly.coefficient_items(entries)):
+            retained.append((exp, poly.dense_coefficient(entries, n, budget)))
+            if len(retained) == MAX_MAPS:
                 break
     return retained
 
@@ -58,32 +57,42 @@ def frame(problem, maps, budget):
 
 def adaptive_frame(problem, fields, n, budget, trace):
     """Refine the selected Jacobians whenever a discarded one couples blocks."""
-    coefficients = dict(poly.jacobian_coefficients(fields, n, budget))
+    coefficients = poly.sparse_jacobian_coefficients(fields, n, budget)
     keys = sorted(coefficients)
-    active = keys[:1]
+    active = {key: poly.dense_coefficient(coefficients[key], n, budget) for key in keys[:1]}
     while True:
-        chosen = [(key, coefficients[key]) for key in active]
+        chosen = sorted(active.items())
         split = frame(problem, chosen, budget)
         if len(split["sizes"]) == 1:
             return chosen, split
         basis = matrix(split["basis"], n, n, budget, digits=4096)
         inverse = matrix(split["inverse"], n, n, budget, digits=4096)
         labels = [i for i, size in enumerate(split["sizes"]) for _ in range(size)]
+        columns = blocks.transpose(basis)
         for key in keys:
             if key in active:
                 continue
-            moved = blocks.multiply(blocks.multiply(inverse, coefficients[key], budget), basis, budget)
-            failed = next(((i, j) for i in range(n) for j in range(n)
-                           if labels[i] != labels[j] and moved[i][j]), None)
+            entries = coefficients[key]
+            left = [[poly.ZERO] * n for _ in range(n)]
+            budget.tick(n * n)
+            for index, value in sorted(poly.coefficient_items(entries)):
+                row, col = divmod(index, n)
+                budget.tick(n)
+                for i in range(n):
+                    if inverse[i][row]:
+                        left[i][col] = budget.add(left[i][col], budget.mul(inverse[i][row], value))
+            failed = next(((i, j, value) for i in range(n) for j in range(n)
+                           if labels[i] != labels[j]
+                           and (value := blocks.dot(left[i], columns[j], budget))), None)
             budget.tick(n * n)
             if failed is not None:
-                i, j = failed
+                i, j, value = failed
                 trace.append({"route": "jacobian_product", "phase": "discovery",
                               "status": "refine", "exponent": list(key),
-                              "off_block": [i, j], "value": str(moved[i][j])})
+                              "off_block": [i, j], "value": str(value)})
                 if len(active) == MAX_MAPS:
                     raise BudgetStop("coefficient budget exhausted during refinement")
-                active = sorted([*active, key])
+                active[key] = poly.dense_coefficient(entries, n, budget)
                 break
         else:
             return chosen, split

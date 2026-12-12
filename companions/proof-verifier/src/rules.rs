@@ -20,6 +20,7 @@ const GRAM: &str = "signedGramBlock";
 const GRAM_WITNESS: &str = "explicitGramWitness";
 const CORE: &str = "orthogonalCore";
 const LEAK: &str = "wholeComplementLeakage";
+pub(crate) const COMPLEMENT_BUDGET: &str = "wholeComplementBudgetShift";
 const CORE_PSD: &str = "shiftedCorePsd";
 const LP: &str = "linearProgramProblem";
 const SYSTEM: &str = "rationalLinearSystem";
@@ -48,6 +49,7 @@ pub(crate) const RULES: &[(&str, &[&str])] = &[
     (LEAK, &[CORE, SCALAR]),
     (CORE_PSD, &[CORE, SCALAR]),
     ("spectralCoreShift", &[LEAK, CORE_PSD]),
+    (COMPLEMENT_BUDGET, &[MATRIX, SCALAR]),
     (LP, &[]),
     ("linearProgramCertificate", &[LP]),
     (SYSTEM, &[]),
@@ -154,6 +156,7 @@ enum Fact<'a> {
     Core {
         matrix: usize,
         columns: Matrix,
+        coordinates: Matrix,
         projector: Matrix,
     },
     CoreCheck {
@@ -585,10 +588,11 @@ fn evaluate<'a>(
             )
         }
         (CORE, [Fact::Matrix(matrix)]) => {
-            let (columns, projector) = projector(matrix.len(), w, a)?;
+            let (columns, coordinates, projector) = projector(matrix.len(), w, a)?;
             Fact::Core {
                 matrix: p[0],
                 columns,
+                coordinates,
                 projector,
             }
         }
@@ -597,6 +601,7 @@ fn evaluate<'a>(
             [Fact::Core {
                 matrix,
                 columns,
+                coordinates,
                 projector,
             }, Fact::Scalar(shift)],
         ) => {
@@ -609,7 +614,7 @@ fn evaluate<'a>(
                 "spectral shift must be nonnegative",
             )?;
             if name == LEAK {
-                leakage(matrix, projector, shift, w, a)?;
+                leakage(matrix, columns, coordinates, projector, shift, w, a)?;
             } else {
                 let restricted = shifted_restriction(matrix, columns, shift, a)?;
                 a.ldl(&restricted, w, true)?;
@@ -618,6 +623,12 @@ fn evaluate<'a>(
                 core: p[0],
                 shift: p[1],
             }
+        }
+        (COMPLEMENT_BUDGET, [Fact::Matrix(matrix), Fact::Scalar(shift)]) => {
+            complement_budget(matrix, shift, w, a)?;
+            Fact::Statement(
+                json!({"type": "matrixLowerBound", "matrix": write_matrix(matrix), "lowerBound": (-shift).to_string()}),
+            )
         }
         (
             "spectralCoreShift",
@@ -800,7 +811,7 @@ fn gram_witness(
     Ok((determinant, vector))
 }
 
-fn projector(n: usize, witness: &Value, a: &mut Arithmetic) -> Result<(Matrix, Matrix)> {
+fn projector(n: usize, witness: &Value, a: &mut Arithmetic) -> Result<(Matrix, Matrix, Matrix)> {
     let [columns, coordinates, projection] =
         fields(witness, ["columns", "coordinates", "projector"])?;
     let width = a.dimension(columns, 0)?;
@@ -829,24 +840,25 @@ fn projector(n: usize, witness: &Value, a: &mut Arithmetic) -> Result<(Matrix, M
     }
     // Symmetry, P = CB and BC = I imply P^2 = P and PC = C.
     for (i, row) in projection.iter().enumerate() {
-        let column_entries: Vector = columns.iter().map(|column| column[i].clone()).collect();
         for (j, entry) in row.iter().enumerate() {
-            let coordinate_entries: Vector = coordinates
+            let pairs = columns
                 .iter()
-                .map(|coordinate| coordinate[j].clone())
-                .collect();
+                .zip(&coordinates)
+                .map(|(column, coordinate)| (&column[i], &coordinate[j]));
             require(
-                a.dot(&column_entries, &coordinate_entries)? == *entry,
+                a.dot_pairs(pairs)? == *entry,
                 Status::Rejected,
                 "core basis does not span the whole projector range",
             )?;
         }
     }
-    Ok((columns, projection))
+    Ok((columns, coordinates, projection))
 }
 
 fn leakage(
     matrix: &[Vector],
+    columns: &[Vector],
+    coordinates: &[Vector],
     projector: &[Vector],
     shift: &Scalar,
     witness: &Value,
@@ -860,10 +872,29 @@ fn leakage(
         Status::Rejected,
         "leakage tolerance is outside the declared range",
     )?;
+    let restricted: Option<Matrix> = if 2 * columns.len() < matrix.len() {
+        Some(
+            coordinates
+                .iter()
+                .map(|row| a.apply(matrix, row))
+                .collect::<Result<_>>()?,
+        )
+    } else {
+        None
+    };
     let mut total = Scalar::zero();
     for (i, row) in matrix.iter().enumerate() {
         for (j, entry) in row.iter().enumerate() {
-            let projected = a.dot(&projector[i], &matrix[j])?;
+            let projected = if let Some(restricted) = &restricted {
+                a.dot_pairs(
+                    columns
+                        .iter()
+                        .zip(restricted)
+                        .map(|(col, image)| (&col[i], &image[j])),
+                )?
+            } else {
+                a.dot(&projector[i], &matrix[j])?
+            };
             let residue = a.sub(entry, &projected)?;
             let square = a.mul(&residue, &residue)?;
             total = a.add(&total, &square)?;
@@ -875,6 +906,89 @@ fn leakage(
         Status::Rejected,
         "whole-complement leakage exceeds its tolerance",
     )
+}
+
+fn complement_budget(
+    matrix: &[Vector],
+    shift: &Scalar,
+    witness: &Value,
+    a: &mut Arithmetic,
+) -> Result<()> {
+    let [columns, complement, gamma, core_gram, complement_gram, core_margin, complement_budget] =
+        fields(
+            witness,
+            [
+                "columns",
+                "complement",
+                "gamma",
+                "coreGram",
+                "complementGram",
+                "coreMargin",
+                "complementBudget",
+            ],
+        )?;
+    let width = a.dimension(columns, 0)?;
+    let n = matrix.len();
+    require(
+        width <= n && !shift.is_negative(),
+        Status::Rejected,
+        "invalid core width or spectral shift",
+    )?;
+    let columns = a.matrix(columns, width, n)?;
+    let complement = a.matrix(complement, n - width, n)?;
+    let gamma = a.parse_scalar(gamma)?;
+    require(
+        gamma.is_positive(),
+        Status::Rejected,
+        "whole-complement gamma must be positive",
+    )?;
+    for column in &columns {
+        for other in &complement {
+            require(
+                a.dot(column, other)?.is_zero(),
+                Status::Rejected,
+                "complement is not orthogonal to the core",
+            )?;
+        }
+    }
+    let core_gram_matrix = gram_matrix(&columns, a)?;
+    let complement_gram_matrix = gram_matrix(&complement, a)?;
+    a.ldl(&core_gram_matrix, core_gram, false)?;
+    a.ldl(&complement_gram_matrix, complement_gram, false)?;
+
+    let margin = a.sub(shift, &gamma)?;
+    let mut restricted = a.restriction(matrix, &columns)?;
+    for (row, gram) in restricted.iter_mut().zip(core_gram_matrix) {
+        for (entry, gram) in row.iter_mut().zip(gram) {
+            let adjusted = a.mul(&margin, &gram)?;
+            *entry = a.add(entry, &adjusted)?;
+        }
+    }
+    a.ldl(&restricted, core_margin, true)?;
+
+    let quarter_gamma = a.div(&gamma, &integer(4))?;
+    let allowance = a.sub(shift, &quarter_gamma)?;
+    let allowance = a.mul(&gamma, &allowance)?;
+    // ||H y||² = ||P H y||² + ||(I-P) H y||² on the checked complement.
+    let image = complement
+        .iter()
+        .map(|column| a.apply(matrix, column))
+        .collect::<Result<Matrix>>()?;
+    let mut budget = gram_matrix(&image, a)?;
+    for (row, gram) in budget.iter_mut().zip(complement_gram_matrix) {
+        for (entry, gram) in row.iter_mut().zip(gram) {
+            let adjusted = a.mul(&allowance, &gram)?;
+            *entry = a.sub(&adjusted, entry)?;
+        }
+    }
+    a.ldl(&budget, complement_budget, true)
+}
+
+fn gram_matrix(columns: &[Vector], a: &mut Arithmetic) -> Result<Matrix> {
+    columns
+        .iter()
+        .map(|column| columns.iter().map(|other| a.dot(column, other)).collect())
+        .collect()
 }
 
 fn shifted_restriction(

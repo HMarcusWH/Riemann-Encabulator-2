@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+from time import perf_counter_ns
 import tomllib
 
 
@@ -23,6 +24,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
+RELEASE = ROOT / "verification/release-packages-alpha2.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -114,14 +116,31 @@ def offline_source(work, manifest):
 
 
 def release_members():
-    return [(ROOT / "Cargo.toml", FAMILY, True), *[
-        (ROOT / "profiles" / profile / "Cargo.toml", FAMILY + "-" + profile, profile != "arbitrary-precision")
-        for profile in PROFILES
-    ], (VERIFIER, FAMILY + "-proof-verifier", False),
-        (ANALYTIC, FAMILY + "-analytic-core", False)]
+    release = json.loads(RELEASE.read_bytes())
+    version = toml(ROOT / "Cargo.toml")["package"]["version"]
+    require((release["format"], release["version"]) ==
+            ("encabulator-release-packages-v1", version), "wrong candidate release manifest")
+    rows = release["packages"]
+    paths = {ROOT / "Cargo.toml", VERIFIER, ANALYTIC} | {
+        ROOT / "profiles" / profile / "Cargo.toml" for profile in PROFILES
+    }
+    require(len(rows) == len(paths) and {ROOT / row["manifest"] for row in rows} == paths,
+            "duplicate, missing or unexpected release package manifest")
+    require(len({row["name"] for row in rows}) == len(rows), "duplicate release package name")
+    members = []
+    for row in rows:
+        manifest = ROOT / row["manifest"]
+        package = toml(manifest)["package"]
+        require((package["name"], package["version"], package["publish"]) ==
+                (row["name"], version, ["crates-io"]), f"incorrect candidate package identity {manifest}")
+        embedded = manifest not in {ARBITRARY, VERIFIER, ANALYTIC}
+        require(row["embedded"] is embedded, f"embedded portability coverage differs for {manifest}")
+        require(manifest.with_name("Cargo.lock").is_file(), f"missing release lock for {manifest}")
+        members.append((manifest, row["name"], embedded))
+    return version, members
 
 
-def package_release(manifest, name, version, embedded, commit, evidence, work, vendor, env):
+def package_release(manifest, name, version, embedded, package_names, commit, evidence, work, vendor, env):
     identity = name + "-" + version
     run(["cargo", "+" + PINNED, "package", "--manifest-path", manifest,
          "--offline", "--locked", "--no-verify"], work, env)
@@ -138,7 +157,7 @@ def package_release(manifest, name, version, embedded, commit, evidence, work, v
                 f"dependency {alias} must resolve through crates.io")
         actual = dependency.get("package", alias)
         if actual.startswith("riemann-encabulator"):
-            require(actual in {pkg for _, pkg, _ in release_members()} and dependency["version"] == "=" + version,
+            require(actual in package_names and dependency["version"] == "=" + version,
                     f"dependency {actual} must select the exact released package")
     if embedded:
         run(["cargo", "+" + PINNED, "check", "--manifest-path", crate / "Cargo.toml",
@@ -152,20 +171,21 @@ def package_release(manifest, name, version, embedded, commit, evidence, work, v
 
 
 def replay(work, evidence):
+    version, members = release_members()
+    package_names = {name for _, name, _ in members}
     vendor, env = offline_source(work, ARBITRARY)
     evidence.mkdir(parents=True)
-    version = toml(ROOT / "Cargo.toml")["package"]["version"]
     commit = run(["git", "rev-parse", "HEAD"], ROOT, capture=True).strip()
     external = toml(ARBITRARY.with_name("Cargo.lock"))["package"]
     expected = {(row["name"], row["version"]): row["checksum"] for row in external if "source" in row}
     archives = []
     dependencies = []
-    for manifest, name, embedded in release_members():
+    for manifest, name, embedded in members:
         if manifest == VERIFIER:
             # The verifier's independently locked Num and autocfg versions differ from the profiles'.
             verifier_work = work / "verifier"
             verifier_vendor, verifier_env = offline_source(verifier_work, VERIFIER)
-            archives.append(package_release(manifest, name, version, embedded, commit, evidence,
+            archives.append(package_release(manifest, name, version, embedded, package_names, commit, evidence,
                                             verifier_work, verifier_vendor, verifier_env))
             install = verifier_work / "installed"
             run(["cargo", "+" + PINNED, "install", "--offline", "--locked", "--root", install,
@@ -175,7 +195,7 @@ def replay(work, evidence):
             policy = json.loads(run([binary, "policy"], verifier_work, capture=True))
             require(policy["format"] == "riemann-encabulator/rust-proof-policy-v1", "installed CLI policy mismatch")
             continue
-        record = package_release(manifest, name, version, embedded, commit, evidence, work, vendor, env)
+        record = package_release(manifest, name, version, embedded, package_names, commit, evidence, work, vendor, env)
         expected[(name, version)] = record["sha256"]
         archives.append(record)
         if manifest == ANALYTIC:
@@ -202,10 +222,13 @@ def replay(work, evidence):
     resolved = {(p["name"], p["version"]): p["checksum"] for p in packages if "source" in p}
     require(resolved == expected and len(packages) == len(expected) + 1,
             "consumer dependency versions or archive checksums differ from the selected closure")
-    for toolchain, flags in [(MSRV, []), (PINNED, ["--release"])]:
+    consumer_wall_ns = {}
+    for mode, toolchain, flags in [("debug", MSRV, []), ("release", PINNED, ["--release"])]:
+        start = perf_counter_ns()
         result = run(["cargo", "+" + toolchain, "run", "--offline", "--locked", *flags],
                      consumer, env, capture=True)
-        require(result.strip() == "six staged profile consumers passed", "consumer did not finish")
+        consumer_wall_ns[mode] = perf_counter_ns() - start
+        require(result.strip() == "staged profile and analytic consumers passed", "consumer did not finish")
 
     replay_checkout_guide(work, env)
     shutil.copyfile(consumer / "Cargo.lock", evidence / "consumer.Cargo.lock")
@@ -217,11 +240,29 @@ def replay(work, evidence):
                    for profile, version in (("debug", MSRV), ("release", PINNED))},
     }
     (evidence / "replay.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    footprints = {}
+    for archive in archives:
+        filename = archive["file"]
+        with tarfile.open(evidence / filename, "r:gz") as packed:
+            footprints[filename] = {"bytes": archive["bytes"], "members": len(packed.getmembers())}
+    footprint = {
+        "format": "encabulator-package-footprint-v1", "commit": commit,
+        "releaseManifestSha256": digest(RELEASE), "archives": footprints,
+        "totalArchiveBytes": sum(archive["bytes"] for archive in archives),
+        "consumerWallNs": consumer_wall_ns,
+    }
+    (evidence / "footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--check-manifest", action="store_true")
     args = parser.parse_args()
+    if args.check_manifest:
+        version, members = release_members()
+        print(f"Validated {len(members)} release manifests and locks at {version}")
+        raise SystemExit(0)
     with tempfile.TemporaryDirectory(prefix="encab-packages-") as directory:
         replay(Path(directory), args.out.resolve())

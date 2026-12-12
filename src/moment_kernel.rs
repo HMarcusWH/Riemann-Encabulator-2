@@ -60,7 +60,7 @@ pub fn polynomial_kernel_energy(
 /// entry. A checked arithmetic failure returns an error. Empty grid data
 /// give a zero budget. A zero radius with matching entries also gives zero.
 ///
-/// For degree `d` and `N` nodes work is O(NÂ²(d + 1) + N) operations, plus one
+/// For degree `d` and `N` nodes work is O(N²(d + 1) + N) operations, plus one
 /// scan to trim trailing zero coefficients. Auxiliary storage is constant.
 pub fn check_kernel_error(
     nodes: &[Rational128],

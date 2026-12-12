@@ -6,12 +6,11 @@ candidate, including the review digest supplied to the validation command.
 """
 
 import argparse
+from copy import copy
 import hashlib
 from pathlib import Path, PurePosixPath
 import re
 import sys
-import subprocess
-import tempfile
 import tomllib
 
 # Isolated invocation ignores candidate working directories and PYTHONPATH.
@@ -47,6 +46,8 @@ CORE_PACKAGE = "riemann-encabulator-2"
 CORE_LIB = "riemann_encabulator"
 CANONICAL = inherited.canonical
 SHA256 = inherited.sha256
+TREE_CACHE_BYTES = 8 * 1024 * 1024
+TREE_INPUT_BYTES = 16 * 1024 * 1024
 
 
 def require(condition, message):
@@ -137,42 +138,48 @@ class Tree:
         self.repo = repo
         self.files = git_tree(repo, oid)
         self.cache = {}
+        self.digests = {}
+        self.cache_bytes = 0
 
     def read(self, name):
         require(name in self.files, f"missing tree path: {name}")
         blob = self.files[name][1]
         if blob not in self.cache:
-            self.cache[blob] = inherited.git(self.repo, "cat-file", "blob", blob)
+            raw, digest = inherited.batch_blobs(
+                self.repo, [blob], retain=[blob], retention_limit=TREE_INPUT_BYTES,
+            )[blob]
+            require(raw is not None, f"tree input exceeds the parsing byte limit: {name}")
+            self.digests[blob] = digest
+            if len(raw) > TREE_CACHE_BYTES - self.cache_bytes:
+                return raw
+            self.cache[blob] = raw
+            self.cache_bytes += len(raw)
         return self.cache[blob]
 
-    def prefetch(self, names):
-        """Read pinned blobs in one Git process, spooling frames to disk."""
-        objects = sorted({self.files[name][1] for name in names} - self.cache.keys())
-        if not objects:
-            return
-        requests = "".join(oid + "\n" for oid in objects).encode("ascii")
-        with tempfile.TemporaryFile() as frames:
-            subprocess.run(
-                ["git", "--no-replace-objects", "-C", str(self.repo), "cat-file", "--batch"],
-                input=requests, stdout=frames, check=True,
-            )
-            frames.seek(0)
-            for oid in objects:
-                header = frames.readline(100)
-                match = re.fullmatch(rb"([a-f0-9]{40}) blob ([0-9]+)\n", header)
-                require(match is not None and match[1].decode("ascii") == oid,
-                        "unexpected Git blob header")
-                raw = frames.read(int(match[2]))
-                require(len(raw) == int(match[2]) and frames.read(1) == b"\n"
-                        and git_blob(raw) == oid, "invalid Git blob frame")
+    def prefetch(self, names, *, retain=()):
+        """Verify all requested objects and cache a bounded set needed for parsing."""
+        retained = {self.files[name][1] for name in retain} - self.cache.keys()
+        objects = ({self.files[name][1] for name in names} - self.digests.keys()) | retained
+        for oid, (raw, digest) in inherited.batch_blobs(
+            self.repo, objects, retain=retained, retention_limit=TREE_CACHE_BYTES - self.cache_bytes,
+        ).items():
+            self.digests[oid] = digest
+            if raw is not None:
                 self.cache[oid] = raw
-            require(not frames.read(1), "unexpected trailing Git object data")
+                self.cache_bytes += len(raw)
+
+    def digest(self, name):
+        require(name in self.files, f"missing tree path: {name}")
+        oid = self.files[name][1]
+        if oid not in self.digests:
+            self.prefetch([name])
+        return self.digests[oid]
 
     def identity(self, name):
         if name not in self.files:
             return None
         mode, blob = self.files[name]
-        return {"mode": mode, "blob": blob, "sha256": SHA256(self.read(name))}
+        return {"mode": mode, "blob": blob, "sha256": self.digest(name)}
 
 
 def registry(name):
@@ -229,6 +236,12 @@ def authored_recipe_paths(tree):
                 require(recipe not in records, f"duplicate recipe: {recipe}")
                 records[recipe] = name
     return records
+
+
+def parsed_inputs(tree):
+    fixed = {*inherited.REGISTRY_PATHS, "README.md", "Cargo.toml", SELECTION}
+    return {name for name in tree.files if name in fixed
+            or name.startswith(PREFIX) or name.startswith("docs/guide/") and name.endswith(".md")}
 
 
 def check_inherited_floor(repo, before, documents, scope):
@@ -585,8 +598,10 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
     """Return expected registry bytes and proposal metadata without running candidate code."""
     base, before = open_base(repo, base_commit)
     after = Tree(repo, candidate_tree)
-    after.prefetch(after.files)
-    before.prefetch(inherited.REGISTRY_PATHS)
+    after.prefetch(after.files, retain=parsed_inputs(after))
+    before_inputs = parsed_inputs(before)
+    before_changed = {name for name in before.files if before.files[name] != after.files.get(name)}
+    before.prefetch(before_inputs | before_changed, retain=before_inputs)
     selection, fragments = choose(after, before, base)
     require(before.files.keys() <= after.files.keys(), "additive transition removes tracked files")
     require(all(after.files[name][0] == before.files[name][0] for name in before.files),
@@ -594,9 +609,12 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
     require(all(after.files[name] == before.files[name] for name in before.files if name.startswith(PREFIX)),
             "additive transition changes an inherited fragment")
     original_raw = {name: before.read(name) for name in inherited.REGISTRY_PATHS}
-    originals = {name: inherited.parse(original_raw[registry(name)], registry(name)) for name in REGISTRIES}
-    documents = {name: inherited.parse(original_raw[registry(name)], registry(name)) for name in REGISTRIES}
-    scope = inherited.parse(original_raw[RELEASE_SCOPE], RELEASE_SCOPE)
+    decoded = inherited.decode_registries(original_raw)
+    originals = {name: decoded[name] for name in REGISTRIES}
+    # Fragment application appends rows or entries at the registry section level.
+    documents = {name: {section: copy(value) for section, value in doc.items()}
+                 for name, doc in originals.items()}
+    scope = decoded["release_scope"]
     check_inherited_floor(repo, before, originals, scope)
     check_predecessor_bytes(repo, before, scope)
     templates = {(name, field): " ".join(originals[name][field][0])
@@ -651,7 +669,7 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
         for name, raw in generated.items():
             require(after.read(name) == raw, f"candidate registry differs from generated expectation: {name}")
     recipe_bytes = {name: after.read(name) for name in set(recipes.values())}
-    inventory = inherited.members(generated, recipe_bytes)
+    inventory = inherited.decoded_members({**decoded, **documents}, recipe_bytes)
     inventory.update({
         "modules": sorted(documents["module_contracts"]["modules"], key=row_key("id")),
         "checks": sorted(documents["acceptance_gates"]["checks"], key=row_key("id")),
@@ -677,7 +695,7 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
         "graph": graph,
         "registry_sha256": {name: SHA256(raw) for name, raw in generated.items()},
         "package_paths": sorted(candidate_paths),
-        "candidate_inputs_sha256": {name: SHA256(after.read(name)) for name in sorted(after.files)
+        "candidate_inputs_sha256": {name: after.digest(name) for name in sorted(after.files)
                                     if name not in generated},
         "changed_paths": changes,
     }

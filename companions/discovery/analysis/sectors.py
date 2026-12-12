@@ -3,6 +3,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 import sys
 
+import matrix_bounds
 import spectral
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -23,38 +24,51 @@ def _matmul(a, b):
              for col in columns] for row in a]
 
 
-def _inverse(metric):
-    n = len(metric)
-    augmented = [row + [Q(i == j) for j in range(n)] for i, row in enumerate(metric)]
+def _metric_factor(raw, n):
+    metric = spectral._square(raw, n)
+    try:
+        lower, diagonal = matrix_bounds.factor(metric, Q(0))
+    except matrix_bounds._ZeroPivotError as error:
+        raise ValueError("metric is not positive definite") from error
+    spectral._require(min(diagonal) > 0, "metric is not positive definite")
+    return tuple(map(tuple, lower)), tuple(diagonal)
+
+
+def _solve_metric(factor, matrix):
+    lower, diagonal = factor
+    n = len(lower)
+    forward = [list(row) for row in matrix]
     for i in range(n):
-        pivot = augmented[i][i]
-        if pivot <= 0:
-            raise ValueError("metric is not positive definite")
-        augmented[i] = [q / pivot for q in augmented[i]]
-        for j, row in enumerate(augmented):
-            if i != j:
-                augmented[j] = [x - row[i] * y for x, y in zip(row, augmented[i], strict=True)]
-    return [row[n:] for row in augmented]
+        for j in range(n):
+            forward[i][j] -= sum(lower[i][k] * forward[k][j] for k in range(i))
+    solved = [[value / diagonal[i] for value in row] for i, row in enumerate(forward)]
+    for i in reversed(range(n)):
+        for j in range(n):
+            solved[i][j] -= sum(lower[k][i] * solved[k][j] for k in range(i + 1, n))
+    return solved
 
 
 def _encode(a):
     return [[str(q) for q in row] for row in a]
 
 
-def _source(goal):
+def _prepared(goal, kind):
     spectral._fields(goal, ("kind", "interval", "metric", "coefficients"))
-    if goal["kind"] != "spectral-sectors":
-        raise ValueError("wrong sector goal")
-    pencil = {k: goal[k] for k in ("coefficients", "interval")}
-    lo, hi, coeff = spectral._pencil(dict(pencil, kind="spectral-inertia"))
+    spectral._require(goal["kind"] == kind, "wrong routed spectral goal" if kind == "spectral-auto"
+                      else "wrong sector goal")
+    pencil = {"kind": "spectral-inertia", "coefficients": goal["coefficients"],
+              "interval": goal["interval"]}
+    lo, hi, coeff = spectral._pencil(pencil)
     n = len(coeff[0])
-    metric = spectral._square(goal["metric"], n)
-    inverse = _inverse(metric)
+    factor = _metric_factor(goal["metric"], n)
+    return pencil, (lo, hi, tuple(tuple(map(tuple, matrix)) for matrix in coeff)), factor
+
+
+def _block_goal(goal, coeff, factor):
     if len(coeff) > MAX_COEFFICIENT_MAPS:
         raise ValueError("at most six coefficient maps in the reducing profile")
-    block = {"kind": "block_decomposition", "dimension": n, "metric": goal["metric"],
-             "operators": [_encode(_matmul(inverse, a)) for a in coeff]}
-    return lo, hi, coeff, block
+    return {"kind": "block_decomposition", "dimension": len(coeff[0]), "metric": goal["metric"],
+            "operators": [_encode(_solve_metric(factor, a)) for a in coeff]}
 
 
 def _children(goal, coeff, block, frame):
@@ -104,7 +118,12 @@ def _product(polys):
 
 
 def propose(goal):
-    lo, hi, coeff, block = _source(goal)
+    _, pencil, factor = _prepared(goal, "spectral-sectors")
+    return _propose(goal, pencil, _block_goal(goal, pencil[2], factor))
+
+
+def _propose(goal, pencil, block):
+    lo, hi, coeff = pencil
     proposal = engine.solve(block, "auto", 2_000_000, MAX_BITS)
     if proposal["status"] != "verified":
         raise SectorSearchOpen("the discovery engine left the split open")
@@ -122,7 +141,12 @@ def propose(goal):
 
 
 def verify(goal, cert):
-    lo, hi, coeff, block = _source(goal)
+    _, pencil, factor = _prepared(goal, "spectral-sectors")
+    return _verify(goal, cert, pencil, _block_goal(goal, pencil[2], factor))
+
+
+def _verify(goal, cert, pencil, block):
+    lo, hi, coeff = pencil
     spectral._fields(cert, ("frame", "blocks", "boxes"))
     children = _children(goal, coeff, block, cert["frame"])
     needed = {spectral._source(c): c for c in children}

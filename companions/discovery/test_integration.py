@@ -169,6 +169,19 @@ class DiscoveryIntegrationTests(unittest.TestCase):
         self.assertNotIn("evidence", report)
         self.assertNotIn("route_evidence", report)
 
+    def test_inconsistent_observations_do_not_expand_the_validated_word(self):
+        problem = {"kind": "observable", "dimension": 1, "operators": [[["2"]]],
+                   "word": [0] * 128, "rows": [["1"], ["1"]], "rhs": ["3", "4"],
+                   "target": ["1"]}
+        for route in ("auto", "direct", "quotient"):
+            code, result = self.run_discovery(problem, "--route", route, "--max-work", "25")
+            self.assertEqual(code, 0)
+            self.assertEqual(self.check_candidate(problem, result), "inconsistent")
+            self.assertNotIn("route_evidence", result)
+            self.assertFalse(any(row["step"] == "evaluate_original_word" for row in result["trace"]))
+        problem["word"][-1] = 1
+        self.assertEqual(self.run_discovery(problem)[1]["status"], "unsupported")
+
     def test_numeric_output_limit_returns_open_without_evidence(self):
         problem = {"kind": "observable", "dimension": 1, "operators": [[["1" + "0" * 99]]],
                    "word": [0] * 45, "rows": [["1"]], "rhs": ["1"], "target": ["1"]}

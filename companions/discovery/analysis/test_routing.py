@@ -49,6 +49,6 @@ class RoutingTests(TestCase):
 
     def test_checker_failure_does_not_trigger_fallback(self):
         source = routing.samples()[0]
-        with patch("routing.sectors.verify", side_effect=ValueError("test rejection")):
+        with patch("routing.sectors._verify", side_effect=ValueError("test rejection")):
             with self.assertRaisesRegex(ValueError, "test rejection"):
                 routing.propose(source)

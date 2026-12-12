@@ -4,17 +4,19 @@ from .exact import Factor, position
 from .problems import polynomial_goal, tangent, vector_field
 
 
-def powers(point, degree, budget):
-    values = []
-    for x in point:
-        chain = [ONE]
-        for _ in range(degree):
+def powers(point, degree, budget, cache):
+    """Grow each distinct anchor table only to the degrees encountered."""
+    key = tuple(point)
+    if key not in cache:
+        cache[key] = [[ONE] for _ in point]
+    values = cache[key]
+    for x, chain in zip(point, values, strict=True):
+        while len(chain) <= degree:
             chain.append(budget.mul(chain[-1], x))
-        values.append(chain)
     return values
 
 
-def weighted_gradient(polys, point, row, budget):
+def weighted_gradient(polys, point, row, budget, power_cache):
     """Row-mode derivative of the scalar polynomial row·f at one anchor."""
     n = len(point)
     coeff = {}
@@ -25,7 +27,7 @@ def weighted_gradient(polys, point, row, budget):
         for exp, c in p:
             degree = max(degree, max(exp, default=0))
             coeff[exp] = budget.add(coeff.get(exp, ZERO), budget.mul(a, c))
-    table = powers(point, degree, budget)
+    table = powers(point, degree, budget, power_cache)
     out = [ZERO] * n
     for exp, c in coeff.items():
         if not c:
@@ -46,15 +48,18 @@ def evaluate(problem, budget, quotient=None, cached=False):
     factor = Factor(rows, b, n, budget)
     if factor.obstruction is not None:
         return {"observation": factor.observe(h)}
+    power_cache = {}
     if quotient is None:
         cache = {}
         for i in word:
             if cached:
-                if i not in cache:
-                    cache[i] = [weighted_gradient(f, anchors[i], row, budget) for row in identity(n)]
-                h = rows_times([h], cache[i], n, budget)[0]
+                point = tuple(anchors[i])
+                if point not in cache:
+                    cache[point] = [weighted_gradient(f, point, row, budget, power_cache)
+                                    for row in identity(n)]
+                h = rows_times([h], cache[point], n, budget)[0]
             else:
-                h = weighted_gradient(f, anchors[i], h, budget)
+                h = weighted_gradient(f, anchors[i], h, budget, power_cache)
         return {"observation": factor.observe(h)}
     p, e = quotient
     certificate = e["proof"]["certificate"]
@@ -71,10 +76,10 @@ def evaluate(problem, budget, quotient=None, cached=False):
     reduced = vector_field(certificate["reduced"], r, r, budget, expanded=True)
     projected = {}
     for i in word:
-        if i not in projected:
-            projected[i] = rows_times(basis, [[q] for q in anchors[i]], 1, budget)
-        coordinates = [value[0] for value in projected[i]]
-        coefficients = weighted_gradient(reduced, coordinates, coefficients, budget)
+        point = tuple(anchors[i])
+        if point not in projected:
+            projected[point] = [v[0] for v in rows_times(basis, [[q] for q in point], 1, budget)]
+        coefficients = weighted_gradient(reduced, projected[point], coefficients, budget, power_cache)
     original_row = rows_times([coefficients], basis, n, budget)[0]
     return {"quotient_problem": p, "quotient_evidence": e,
             "seed_weights": plain(seed_weights),

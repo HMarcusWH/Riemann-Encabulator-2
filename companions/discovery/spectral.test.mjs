@@ -52,6 +52,20 @@ test('sufficient bound can remain open even though the direct target is true', a
   assert.ok(!Object.hasOwn(result.routes.p22c, 'proof'));
 });
 
+test('first mode stops only after an admitted compressed answer', async () => {
+  const cheap = input([[2, 1], [1, 2]]);
+  const first = await analyze(cheap, { mode: 'first' });
+  assert.equal(first.routes.p22c.status, 'established');
+  assert.equal(first.routes.p22c.receipt.goalSha256, first.goalSha256);
+  assert.ok(!Object.hasOwn(first.routes, 'direct'));
+  const full = await analyze(cheap, { mode: 'both' });
+  assert.equal(first.routes.p22c.proof, full.routes.p22c.proof);
+
+  const fallback = await analyze(input([[-1]], '1'), { mode: 'first' });
+  assert.equal(fallback.routes.p22c.status, 'open_obligation');
+  assert.equal(fallback.routes.direct.status, 'established');
+});
+
 test('never ignores adverse discarded components, even with zero cross block', async () => {
   const problem = input([[5, 0], [0, -3]], '1');
   const result = await analyze(problem, { maxCoreRank: 1 });

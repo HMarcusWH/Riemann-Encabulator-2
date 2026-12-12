@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import matrix_bounds as mb
 import proof_graph as graph
@@ -169,6 +170,35 @@ class Canonical(unittest.TestCase):
         proof=mb.prepare(enclosure,lower,upper)
         claim=mb.verify(enclosure,lower,upper,proof)
         self.assertLess(Q(claim["rayleigh_upper"]),Q(upper))
+
+    def test_batch_checks_distinct_targets_and_reuses_one_rebuilt_source(self):
+        bracket = example("graph-weil")
+        bounds = bracket["nodes"][-1]["parameters"]
+        lower = deepcopy(bracket)
+        lower["nodes"][-1].update(rule="weil-spectrum-lower", parameters={
+            "lower": bounds["lower"], "factorization": mb.REVERSAL_FACTORS})
+        upper = deepcopy(bracket)
+        upper["nodes"][-1].update(rule="weil-spectrum-upper", parameters={"upper": bounds["upper"]})
+        direction = deepcopy(bracket)
+        direction["nodes"][-1].update(rule="canonical-weil-direction", parameters={
+            "vector": ["1"] + ["0"] * 8, "sign": "positive"})
+        plans = [lower, upper, direction]
+        # Unit test the session independently of prime/Archimedean timing.
+        original_rebuild = graph.weil_source._compute_source
+        with patch.object(graph.weil_source, "_compute_source", wraps=original_rebuild) as rebuild:
+            proofs, constructed = graph.construct_batch(plans)
+            self.assertEqual(rebuild.call_count, 1)
+            report = graph.verify_batch(plans, proofs)
+            self.assertEqual(rebuild.call_count, 2)
+        self.assertEqual(constructed["source_rebuilds"], 1)
+        self.assertEqual(report, {"results": constructed["results"], "source_rebuilds": 1})
+        self.assertTrue(all(result["status"] == "established" for result in report["results"]))
+        self.assertEqual(graph.verify(lower, proofs[0]), report["results"][0])
+        tampered = deepcopy(proofs)
+        tampered[1]["proofs"]["source"]["proofs"].clear()
+        with patch.object(graph.weil_source, "_compute_source", graph.weil_source._rebuild):
+            with self.assertRaisesRegex(ValueError, "source transcript mismatch"):
+                graph.verify_batch(plans, tampered)
 
 
 if __name__=="__main__":

@@ -5,9 +5,9 @@ from time import perf_counter_ns, process_time_ns
 
 from . import check
 from .catalog import RULES
-from .common import Budget, BudgetStop, MAX_WORK, digest, dot, plain, require
+from .common import Budget, BudgetStop, MAX_WORK, digest, dot, require, subject
 from .exact import coordinate_blocks, dense
-from .problems import block_goal, dimension, linear_leaf, polynomial_goal, shape, system
+from .problems import block_goal, dimension, linear_leaf, polynomial_goal, shape
 
 
 @dataclass(frozen=True)
@@ -19,7 +19,7 @@ class Route:
 
 
 MODES = ("auto", "direct", "structured", "compose", "classical", "fixed")
-POLICIES = ("qualified", "cheap-first", "refine", "adaptive")
+POLICIES = ("qualified", "cheap-first", "refine", "adaptive", "comparison")
 FALLBACKS = frozenset(("fraction_free", "exact_elimination", "ambient_tangent", "cached_tangent"))
 
 
@@ -80,17 +80,49 @@ def routes(problem, mode, reusable=False, policy="qualified"):
             return [*structured[:2], ordinary, general]
         if n <= 2:
             return [option("exact_elimination", 0, "original affine disposition"), *structured]
-        if policy == "cheap-first":
-            # Cheap common support is still explored before displacement.
-            # Dense commutant work requires an auxiliary family, or explicit
-            # compose mode. A connected graph proves no no-split statement.
-            deferred = []
-            if problem.get("operators"):
-                deferred.append(option("commutant_sector_solves", 3 * n * n,
-                                       "dense commuting sectors", "unique child systems", "original lift"))
-            return [block, *structured, *deferred, ordinary, general]
-        return [block, *structured, ordinary, general]
+        deferred = []
+        if policy != "comparison" and problem.get("operators"):
+            deferred.append(option("commutant_sector_solves", 3 * n * n,
+                                   "dense commuting sectors", "unique child systems", "original lift"))
+        return [block, *structured, *deferred, ordinary, general]
     return []
+
+
+def bareiss_estimate(n):
+    """Iteration count for the common nonsingular, dominant Bareiss path."""
+    return 4 * n * (n * n - 1) // 3 + 7 * n * (n + 1) + n * (n - 1) + 1
+
+
+def order_tight_linear_routes(problem, choices, work):
+    """Recognize cheap original shifts and favor the appropriate exact fallback."""
+    a = problem["matrix"]
+    n = len(a)
+
+    def has_shift(reverse):
+        for i in range(1, n):
+            for j in range(1, n):
+                work.tick()
+                left, right = (n - j - 1, n - j) if reverse else (j, j - 1)
+                if a[i][left] != a[i - 1][right]:
+                    return False
+        return True
+
+    shift = "shift_toeplitz" if has_shift(False) else "shift_hankel" if has_shift(True) else None
+    repeated_row = False
+    if shift is None:
+        work.tick(n * n)
+        repeated_row = len({tuple(row) for row in a}) < n
+    exact_first = "exact_elimination" if repeated_row else "fraction_free"
+    # Retain every route. These meter-dependent ranks only change order and
+    # the reserve for attempts that have yet to enter construction.
+    precedence = {"shift_toeplitz": 7, "shift_hankel": 7, "reciprocal_rank": 1,
+                  exact_first: 2, "permuted_shift": 4, "sector_solves": 5,
+                  "commutant_sector_solves": 6}
+    if shift is not None:
+        precedence[shift] = 0
+    return [Route(choice.name, precedence.get(choice.name, 3), choice.obligations,
+                  choice.product_policy) for choice in choices], shift
+
 
 
 class Search:
@@ -113,12 +145,15 @@ class Search:
         self.verify_work = 0
         self.verify_peak_bits = 0
         self.admission_meter = Budget(MAX_WORK, meter.max_bits)
+        self.replay_cache = check.ReplayCache(self.admission_meter)
+        self.fresh_replay_saved_work = 0
+        self.fresh_replay_hits = 0
         self.start = perf_counter_ns()
         self.cpu_start = process_time_ns()
         self.first_representation_ns = None
         self.first_verified_ns = None
 
-    def track(self, route, phase, problem, operation):
+    def track(self, route, phase, subject_key, operation):
         before, ops = perf_counter_ns(), self.meter.work
         state = "complete"
         reason = None
@@ -140,7 +175,7 @@ class Search:
                 self.execution_ns += elapsed
                 self.execution_work += delta
             entry = {"route": route, "phase": phase, "status": state,
-                     "subject": digest(problem), "work": delta, "wall_ns": elapsed}
+                     "subject": subject_key, "work": delta, "wall_ns": elapsed}
             if reason:
                 entry["reason"] = reason
             self.trace.append(entry)
@@ -156,7 +191,11 @@ class Search:
                 "discovery_ns": self.discovery_ns, "execution_ns": self.execution_ns,
                 "verification_ns": self.verify_ns, "attempts": self.attempts,
                 "discovery_work": self.discovery_work, "execution_work": self.execution_work,
-                "verified_work": self.verify_work, "verified_peak_bits": self.verify_peak_bits,
+                "verified_work": self.verify_work,
+                "verification_physical_work": (self.verify_work - self.replay_cache.saved_work
+                                               - self.fresh_replay_saved_work),
+                "verification_cache_hits": self.replay_cache.hits + self.fresh_replay_hits,
+                "verified_peak_bits": self.verify_peak_bits,
                 "representations_constructed": self.represented,
                 "first_representation_ns": self.first_representation_ns,
                 "first_verified_ns": self.first_verified_ns}
@@ -164,10 +203,17 @@ class Search:
     def verified_claim(self, problem, evidence, depth):
         meter = self.admission_meter
         start = perf_counter_ns()
+        # A final admission independently checks the original and uses a
+        # fresh cache. It never trusts the search's prechecked subgoals.
+        cache = self.replay_cache if depth else check.ReplayCache(meter)
         try:
-            answer = check.check_envelope(problem, evidence, meter, depth)
-            return answer
+            if depth:
+                return check.check_envelope(problem, evidence, meter, depth, cache=cache)
+            return check.validate_bound_envelope(problem, evidence, meter, depth, subject(problem), cache)
         finally:
+            if depth == 0:
+                self.fresh_replay_saved_work += cache.saved_work
+                self.fresh_replay_hits += cache.hits
             self.verify_ns += perf_counter_ns() - start
             self.verify_work = meter.work
             self.verify_peak_bits = meter.peak_bits
@@ -175,7 +221,9 @@ class Search:
     def visit(self, problem, mode=None, depth=0):
         mode = self.mode if mode is None else mode
         require(depth <= 4, "search depth")
+        before = perf_counter_ns()
         key = digest(problem), mode
+        self.discovery_ns += perf_counter_ns() - before
         if key in self.visiting:
             raise ValueError("cyclic route")
         if key in self.verified:
@@ -185,26 +233,41 @@ class Search:
         choices = routes(problem, mode, bool(self.knowledge and depth == 0), self.policy)
         if self.policy == "adaptive" and problem["kind"] == "polynomial_blocks":
             from .product import support_policy
-            preferred = self.track("polynomial_support", "discovery", problem,
+            preferred = self.track("polynomial_support", "discovery", key[0],
                                    lambda: support_policy(problem, self.meter))
             alternative = "refine" if preferred == "qualified" else "qualified"
             original, = choices
             choices = [Route(original.name, original.estimate + i, original.obligations, method)
                        for i, method in enumerate((preferred, alternative))]
+        open_budget = self.meter.max_work
+        available = open_budget - self.meter.work
+        n = problem["dimension"]
+        tight_linear = (mode == "auto" and self.policy not in ("comparison", "cheap-first")
+                        and problem["kind"] == "linear_solve" and n > 2
+                        and available < 2 * bareiss_estimate(n))
+        confirmed_shift = None
+        if tight_linear:
+            choices, confirmed_shift = self.track(
+                "linear_structure", "discovery", key[0],
+                lambda: order_tight_linear_routes(problem, choices, self.meter))
+
         options = []
         for i, choice in enumerate(choices):
             heappush(options, (choice.estimate, i, choice))
-        # A speculative family may not exhaust the entire work cap before a
-        # conventional route gets a turn. This reserve is a policy, not a
-        # mathematical complexity or completion guarantee.
-        open_budget = self.meter.max_work
-        available = open_budget - self.meter.work
+        # Reserve one plausible conventional route after cheap structural
+        # screening. If even that estimate does not fit, keep room for an
+        # original-coordinate structured attempt as well.
         reserve = 0
-        if mode == "auto" and any(choice.name in FALLBACKS for _, _, choice in options):
-            reserve = min(available // 2, 4 * problem["dimension"] ** 3 + 1024)
+        if tight_linear and (confirmed_shift is not None or available < bareiss_estimate(n)):
+            reserve = available // 4
+        elif tight_linear:
+            reserve = min(available, bareiss_estimate(n))
+        elif mode == "auto" and any(choice.name in FALLBACKS for _, _, choice in options):
+            reserve = min(available // 2, 4 * n ** 3 + 1024)
         elif choices and choices[0].product_policy is not None:
             reserve = available // 4
         self.visiting.add(key)
+        reservation_limited = False
         try:
             while options:
                 if self.attempts >= self.max_attempts:
@@ -218,20 +281,26 @@ class Search:
                           "heuristic_score": choice.estimate, "depth": depth}
                 if choice.product_policy is not None:
                     header["product_policy"] = choice.product_policy
+                speculative = reserve and r not in FALLBACKS and (choice.product_policy is None or index == 0)
                 try:
-                    if reserve and r not in FALLBACKS and (choice.product_policy is None or index == 0):
+                    if speculative:
                         speculative_limit = open_budget - reserve
                         if self.meter.work >= speculative_limit:
                             raise BudgetStop("remaining work reserved for conventional routes")
                         self.meter.max_work = speculative_limit
                     try:
-                        evidence = self.construct(problem, r, depth, choice.product_policy)
+                        evidence = self.construct(problem, r, depth, key[0], choice.product_policy)
+                    except BudgetStop as error:
+                        if speculative and str(error) == "work cap reached":
+                            raise BudgetStop("remaining work reserved for conventional routes") from error
+                        raise
                     finally:
                         self.meter.max_work = open_budget
                     if len(check.wire(evidence)) > check.EVIDENCE_BYTES:
                         raise BudgetStop("candidate wire size")
                     result = self.verified_claim(problem, evidence, depth)
                 except BudgetStop as error:
+                    reservation_limited |= str(error) == "remaining work reserved for conventional routes"
                     self.trace.append({**header, "status": "open", "reason": str(error)})
                     if self.meter.work >= self.meter.max_work:
                         raise
@@ -244,16 +313,18 @@ class Search:
                     self.first_verified_ns = perf_counter_ns() - self.start
                 self.verified[key] = (evidence, result)
                 return evidence, result
+            if reservation_limited:
+                raise BudgetStop("all applicable routes exhausted, declined or limited by the search reserve")
             raise BudgetStop("all applicable routes exhausted or declined")
         finally:
             self.visiting.remove(key)
 
-    def construct(self, problem, r, depth, product_policy=None):
+    def construct(self, problem, r, depth, subject_key, product_policy=None):
         def wrap(rule, cert):
             return check.envelope(problem, {"rule": rule, "certificate": cert})
 
         def stage(phase, fn):
-            return self.track(r, phase, problem, fn)
+            return self.track(r, phase, subject_key, fn)
 
         def rank_stage(fn):
             value = stage("discovery", fn)
@@ -337,7 +408,7 @@ class Search:
         if r in ("sector_solves", "commutant_sector_solves"):
             p = block_goal(problem)
             if (self.mode == "auto" and r == "sector_solves"
-                    and (self.policy == "cheap-first" or not problem.get("operators"))):
+                    and (self.policy != "comparison" or not problem.get("operators"))):
                 # Connected coordinate support is enough to skip this cheap
                 # candidate. It is not a certificate of irreducibility.
                 block = rank_stage(lambda: coordinate_blocks(p, work))

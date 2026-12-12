@@ -367,7 +367,9 @@ def exact_outputs(repo, base_commit, commit):
             nightly = ident["nightly"]
             run_combined(qualification.cargo("rustdoc", ["--lib", "--", "-Z", "unstable-options", "--output-format", "json"],
                                              toolchain=nightly), checkout, env)
-            artifacts["rustdoc.json"] = (work / "target" / "doc" / "riemann_encabulator.json").read_bytes()
+            artifacts["rustdoc.json"] = compiler.read_rustdoc(
+                work / "target" / "doc" / "riemann_encabulator.json", production=True,
+            )
             parsed_rust = {}
             for profile in ("debug", "release"):
                 flags = ["--release"] if profile == "release" else []

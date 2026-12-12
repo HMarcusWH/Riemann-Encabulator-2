@@ -27,6 +27,14 @@ The last command prints `1/2 + 1/3 = 5/6`. The example also checks that division
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
+### Current source checkout
+
+For the current alpha.2 candidate in the same sibling layout, use the renamed package entry. The Rust import stays `riemann_encabulator`. Generate and use the consumer lockfile with the same offline Cargo commands.
+
+```toml
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
+```
+
 ## 2. Construct and independently replay a proof
 
 Run these commands from the repository root in the same shell. The worked problem minimizes a quadratic on an affine space. Its independently written example goal specifies the unique point `(1, 2)` and objective `-9/2`. For another problem, obtain the expected proposition and replay policy from the caller or reviewer before taking a proof from a producer. Use exact rational strings for the mathematical data.
@@ -140,7 +148,7 @@ The installed SDK prints `goal: established` and `wrong-goal: rejected` after pi
 
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |
-| Six Rust profiles | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Eight archives (core, six profiles and proof verifier), the external consumer lockfile and `replay.json`. The profiles cover arbitrary precision, exact complex arithmetic, finite combinatorics, integer lattices, multivariate polynomials and validated real arithmetic. |
+| Rust profiles and analytical scalar checker | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Nine candidate archives, the external consumer lockfile and `replay.json`. |
 | Python SDK | Install the delivered wheel into the fresh environment above and supply the staged native executable. [SDK example](../companions/python-sdk/README.md) | The wheel, its report, exact input bytes and result. The SDK invokes Rust. The Python checker in step 2 supplies a separate arithmetic implementation. |
 | WebAssembly | Build the verifier for `wasm32-wasip1` with the documented 64 MiB link-time cap. Run `wasm.mjs` with the module followed by the same `verify proof goal policy` arguments. [Build and launch](../companions/proof-verifier/README.md#replay-through-webassembly) | The module and launcher identities, the policy, and the result for the same goal. |
 | Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |

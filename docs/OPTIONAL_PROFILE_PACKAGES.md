@@ -1,7 +1,7 @@
 # Use the optional Rust profiles
 
-The staged-profile workflow packages the finite core, six optional profiles and the Rust proof verifier
-with Cargo 1.85.1. On Linux, Windows and macOS, a separate application consumes
+The staged-profile workflow packages the finite core, six optional profiles, the Rust proof verifier and
+the analytical scalar checker with Cargo 1.85.1. On Linux, Windows and macOS, a separate application consumes
 the normalized packages at their exact versions and runs these checks.
 
 | Profile | Consumer assertion |
@@ -12,6 +12,7 @@ the normalized packages at their exact versions and runs these checks.
 | Integer lattice | Verify a signed matrix's Smith certificate and compact log, then check compatible and incompatible right-hand sides. |
 | Multivariate | Evaluate a sparse two-variable monomial at signed integer coordinates. |
 | Validated real | Check interval multiplication and reciprocal behavior, then replay the literal-ramp and Euler–Maclaurin source adapters. |
+| Analytical scalar checker | Replay exact rank and compression inequalities and reject a malformed bound. |
 
 The external application runs in debug mode on the minimum Rust version 1.85.0
 and in release mode on 1.85.1. The workflow also checks the extracted core and
@@ -60,17 +61,18 @@ cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locke
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
-The runner installs the locked proof-verifier package into an isolated consumer, builds its Rust library and native executable, and runs `encabulator-proof-verifier policy`. The six-profile application uses a separate Cargo directory source so each consumer retains its locked upstream dependency versions. The profile consumer source includes the locked dependencies and the extracted Encabulator archives. The external application
+The runner installs the locked proof-verifier package into an isolated consumer, builds its Rust library and native executable, and runs `encabulator-proof-verifier policy`. It also installs the analytical CLI from its archive and checks both scalar subcommands. The external application consumes the analytical library and six profiles from a separate Cargo directory source so each consumer retains its locked upstream dependency versions. The profile consumer source includes the locked dependencies and the extracted Encabulator archives. The external application
 declares version dependencies and resolves everything from that source. Its
 generated lockfile must match the complete expected version and checksum set
 before either build runs.
 
-Each host archives the eight original `.crate` files, the consumer lockfile
+Each host archives the nine original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
 and `replay.json`. The report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. A downstream job reads the raw
 archives from all three hosts, rehashes them, checks their internal VCS
 commit and normalized lockfile, and requires identical archives, probe and
-consumer lock for the exact run and attempt. These are technical preview
-receipts for the tested commit. Independent production admission follows the
+consumer lock for the exact run and attempt. The separate footprint report records
+archive members, byte sizes and isolated consumer wall times by host. These are technical preview
+receipts for the tested commit. The published alpha.1 release has its own eight-package record. Independent production admission follows the
 [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).

@@ -143,6 +143,36 @@ pub fn periodic_cells_into<'a>(
     if out.len() != periodic_cell_period(coefficients, period_limit)? {
         return Err(WideError::DimensionMismatch.into());
     }
+    let last = out.len() - 1;
+    let integer_bound = coefficients.iter().try_fold(0u128, |bound, term| {
+        if term.coefficient.denominator() != 1 {
+            return None;
+        }
+        let maximum = term
+            .coefficient
+            .numerator()
+            .unsigned_abs()
+            .checked_mul((last / term.modulus) as u128)?;
+        bound.checked_add(maximum)
+    });
+    if integer_bound.is_some_and(|bound| bound < i128::MAX as u128) {
+        // The bound covers all integer partial sums in either evaluation
+        // order, including subtraction from one in the original fold.
+        out.fill(Rational128::ZERO);
+        for term in coefficients {
+            if term.coefficient != Rational128::ZERO {
+                for position in (term.modulus..out.len()).step_by(term.modulus) {
+                    out[position] = out[position].checked_add(term.coefficient)?;
+                }
+            }
+        }
+        let mut value = Rational128::ONE;
+        for event in out.iter_mut() {
+            value = value.checked_sub(*event)?;
+            *event = value;
+        }
+        return Ok(PeriodicCells { cells: out });
+    }
     for (n, cell) in out.iter_mut().enumerate() {
         let mut value = Rational128::ONE;
         for term in coefficients {

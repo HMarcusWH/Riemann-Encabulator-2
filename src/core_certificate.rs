@@ -18,9 +18,9 @@ pub struct CoreShiftInput<'a> {
     pub basis: Rational128Matrix<'a>,
     /// The proposed ambient-to-core map `C` such that `P = B C`.
     pub coordinates: Rational128Matrix<'a>,
-    /// A nonnegative whole-complement leakage bound `Î·`.
+    /// A nonnegative whole-complement leakage bound `η`.
     pub leakage_bound: Rational128,
-    /// The nonnegative ambient shift `Îµ` in `H + Îµ I`.
+    /// The nonnegative ambient shift `ε` in `H + ε I`.
     pub shift: Rational128,
 }
 
@@ -327,7 +327,7 @@ fn projected_leakage_squared(
 
 /// Verify the physical basis and orthogonal projection, the complete discarded
 /// sector leakage bound, and positive semidefiniteness of the shifted core.
-/// A verified result establishes `H + Îµ I` positive semidefinite in ambient
+/// A verified result establishes `H + ε I` positive semidefinite in ambient
 /// coordinates. Bounds that fail the Frobenius test reject this certificate.
 pub fn core_shift_certificate(
     input: CoreShiftInput<'_>,

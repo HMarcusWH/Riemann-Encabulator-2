@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,7 +134,59 @@ def archive_logs(output, archive):
             shutil.copyfile(path, destination)
 
 
-def replay(work, zeta, mathlib):
+def run_instances(tasks, logs, env, jobs, memory_mib):
+    commands = [(name, ["node", str(VERIFY / "replay_lean_adapter.mjs"), *map(str, args)])
+                for name, args in tasks]
+    if jobs == 1:
+        for _, command in commands:
+            subprocess.run(command, check=True, env=env, cwd=ROOT)
+        return
+
+    require(sys.platform == "linux", "Parallel kernel replay requires Linux process-group RSS accounting")
+    logs.mkdir()
+    pending = iter(commands)
+    active = {}
+    peak_kib = 0
+    try:
+        while True:
+            while len(active) < jobs:
+                task = next(pending, None)
+                if task is None:
+                    break
+                name, command = task
+                with (logs / (name + ".log")).open("wb") as log:
+                    child = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                             start_new_session=True)
+                active[child.pid] = name, child
+            if not active:
+                break
+            sizes = subprocess.check_output(["ps", "-e", "-o", "pgid=,rss="], text=True)
+            rss_kib = sum(int(size) for group, size in (row.split() for row in sizes.splitlines())
+                          if int(group) in active)
+            peak_kib = max(peak_kib, rss_kib)
+            require(rss_kib <= memory_mib * 1024, f"Lean worker RSS exceeded {memory_mib} MiB ({rss_kib} KiB)")
+            for pid, (name, child) in tuple(active.items()):
+                status = child.poll()
+                if status is not None:
+                    if status:
+                        print((logs / (name + ".log")).read_text(encoding="utf-8", errors="replace"), file=sys.stderr)
+                        raise subprocess.CalledProcessError(status, child.args)
+                    del active[pid]
+            if active:
+                time.sleep(0.25)
+    finally:
+        for _, child in active.values():
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+    for name, _ in commands:
+        print((logs / (name + ".log")).read_text(encoding="utf-8"), end="")
+    print(f"Lean instance workers used {peak_kib} KiB peak sampled RSS across {jobs} slots.")
+
+
+def replay(work, zeta, mathlib, *, jobs=1, memory_mib=8192):
     rows = fixtures(work)
     recorded = {p.name: load(p) for p in
                 [VERIFY / "lean_instance_receipts.json", *sorted(VERIFY.glob("lean_*_instance_receipt.json"))]}
@@ -152,6 +206,8 @@ def replay(work, zeta, mathlib):
               "zetaCommit": ZETA, "mathlibCommit": MATHLIB, "leanCompilerCommit": COMPILER,
               "kernelTrust": 0, "fixtures": sorted(rows), "receipts": [], "status": "incomplete"}
     try:
+        tasks = []
+        receipts = []
         for filename, receipt in recorded.items():
             arguments = []
             if filename == "lean_instance_receipts.json":
@@ -163,7 +219,11 @@ def replay(work, zeta, mathlib):
                 arguments = [FLAGS.get(identity, "--" + identity)]
                 dest = out / identity
                 source = mathlib if rows[identity]["source"]["module"].startswith("Mathlib.") else zeta
-            node("replay_lean_adapter.mjs", *arguments, source, dest, env=env, cwd=ROOT)
+            tasks.append((dest.name, [*arguments, source, dest]))
+            receipts.append((filename, dest))
+        require(len(tasks) == len({name for name, _ in tasks}), "Duplicate per-instance replay destination")
+        run_instances(tasks, out / "workers", env, jobs, memory_mib)
+        for filename, dest in receipts:
             report["receipts"].append(compare_receipt(VERIFY / filename, dest / filename))
         checker = out / "checker"
         node("replay_lean_signed_gram_checker.mjs", out / "base", checker, env=env, cwd=ROOT)
@@ -190,6 +250,8 @@ def main():
     parser.add_argument("work", type=Path)
     parser.add_argument("--zeta", type=Path)
     parser.add_argument("--mathlib", type=Path)
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
+    parser.add_argument("--memory-mib", type=int, default=8192)
     args = parser.parse_args()
     work = args.work.resolve()
     if args.phase == "prepare":
@@ -197,7 +259,8 @@ def main():
     elif args.phase == "cache-modules":
         cache_modules(work, args.zeta.resolve())
     else:
-        replay(work, args.zeta.resolve(), args.mathlib.resolve())
+        require(args.memory_mib > 0, "Worker memory cap must be positive")
+        replay(work, args.zeta.resolve(), args.mathlib.resolve(), jobs=args.jobs, memory_mib=args.memory_mib)
 
 
 if __name__ == "__main__":

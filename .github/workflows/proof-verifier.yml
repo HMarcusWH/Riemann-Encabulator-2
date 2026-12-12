@@ -16,6 +16,7 @@ on:
       - 'verification/replay_python_wheel.py'
       - 'verification/replay_documentation_examples.py'
       - 'verification/replay_rust_proof_verifier.py'
+      - 'verification/preview_preflight.py'
       - '.github/workflows/proof-verifier.yml'
   push:
     branches: [main]
@@ -33,20 +34,36 @@ on:
       - 'verification/replay_python_wheel.py'
       - 'verification/replay_documentation_examples.py'
       - 'verification/replay_rust_proof_verifier.py'
+      - 'verification/preview_preflight.py'
       - '.github/workflows/proof-verifier.yml'
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
+  preflight:
+    name: Validate verifier candidate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" proof-verifier
   verifier:
     name: Rust proof replay (${{ matrix.host }})
+    needs: preflight
     runs-on: ${{ matrix.host }}
     strategy:
       fail-fast: false
       matrix:
         host: [ubuntu-latest, windows-latest, macos-15-intel]
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/proof-verifier-checkout
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
           persist-credentials: false
       - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
       - name: Install minimum Python SDK consumer
@@ -66,6 +83,9 @@ jobs:
       - run: cargo +1.85.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
       - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
       - run: cargo +1.85.1 test --locked --offline --lib --manifest-path companions/proof-verifier/Cargo.toml
+      - name: Replay the historical and current core dependency examples
+        if: runner.os == 'Linux'
+        run: python3 -B verification/replay_documentation_examples.py --core
       - run: node --test companions/proof-verifier/artifact.test.mjs
       - name: Fetch and check pinned Python wheel build tools
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_python_wheel.py prepare --wheelhouse "${{ runner.temp }}/sdk-build-tools"
@@ -73,7 +93,7 @@ jobs:
         env:
           ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/native-proof-artifacts
           ENCABULATOR_SDK_MINIMUM_PYTHON: ${{ steps.minimum.outputs.python-path }}
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_rust_proof_verifier.py --wheelhouse "${{ runner.temp }}/sdk-build-tools"
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_rust_proof_verifier.py --wheelhouse "${{ runner.temp }}/sdk-build-tools" --checkout-target "${{ env.CARGO_TARGET_DIR }}"
       - name: Run the documented proof, machine and installed-wheel examples
         if: runner.os == 'Linux'
         run: python3 -B verification/replay_documentation_examples.py --native-delivery "${{ runner.temp }}/native-proof-artifacts"

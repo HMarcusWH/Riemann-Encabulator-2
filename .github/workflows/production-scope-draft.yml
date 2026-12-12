@@ -7,6 +7,7 @@ on:
       - 'verification/prepare_production_draft.py'
       - 'verification/assemble_production_selection.py'
       - 'verification/production_scope.py'
+      - 'verification/preview_preflight.py'
       - 'verification/epochs/production-selection.json'
       - 'verification/scope_fragments/**'
   push:
@@ -22,14 +23,11 @@ on:
         type: string
         required: false
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
-concurrency:
-  group: scope-draft-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   collect:
     name: Collect provisional scope review inputs
@@ -52,6 +50,7 @@ jobs:
           done
           test "$CANDIDATE_COMMIT" != "$PREDECESSOR_COMMIT"
           git merge-base --is-ancestor "$PREDECESSOR_COMMIT" "$CANDIDATE_COMMIT"
+          python3 -B verification/preview_preflight.py "$GITHUB_SHA" core
           printf 'OUTPUT_DIR=%s\n' "$RUNNER_TEMP/encabulator-production-scope" >> "$GITHUB_ENV"
       - name: Install pinned Rust toolchains and check Python
         shell: bash

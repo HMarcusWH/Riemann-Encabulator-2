@@ -52,8 +52,43 @@ def gradient_rows(row, fields, n, budget):
     return sorted(images.items())
 
 
+def sparse_jacobian_coefficients(fields, n, budget):
+    matrices = {}
+    width = n * n
+    dense_at = max(8, (width + 3) // 4)
+    for i, poly in enumerate(fields):
+        for alpha, j, value in differentiation_terms(poly, budget):
+            budget.tick()
+            # At a fixed (component, coordinate), differentiation is injective
+            # on monomials with a nonzero power of that coordinate.
+            entries = matrices.setdefault(alpha, {})
+            entries[i * n + j] = value
+            if type(entries) is dict and len(entries) >= dense_at:
+                budget.tick(width)
+                flat = [ZERO] * width
+                for index, coefficient in entries.items():
+                    flat[index] = coefficient
+                matrices[alpha] = flat
+    return matrices
+
+
+def coefficient_items(entries):
+    if type(entries) is dict:
+        return entries.items()
+    return ((i, value) for i, value in enumerate(entries) if value)
+
+
+def dense_coefficient(entries, n, budget):
+    budget.tick(n * n)
+    result = [[ZERO] * n for _ in range(n)]
+    for index, value in coefficient_items(entries):
+        i, j = divmod(index, n)
+        result[i][j] = value
+    return result
+
+
 def jacobian_coefficients(fields, n, budget):
-    """A conventional exact baseline that materializes the Jacobian pencil."""
+    """The conventional dense coefficient pencil, kept as a control."""
     matrices = {}
     for i, poly in enumerate(fields):
         for alpha, j, value in differentiation_terms(poly, budget):
@@ -139,10 +174,14 @@ class Substitution:
                     exponent = (0,) * j + (1,) + (0,) * (dimension - j - 1)
                     linear[exponent] = q
             self.powers.append([self.one, linear])
+        self.zero_slots = [i for i, chain in enumerate(self.powers) if not chain[1]]
 
     def apply(self, poly):
         result = {}
         for exponent, coefficient in poly.items():
+            self.budget.tick(len(self.zero_slots))
+            if any(exponent[i] for i in self.zero_slots):
+                continue
             term = self.one
             for p, powers in zip(exponent, self.powers, strict=True):
                 self.budget.tick()

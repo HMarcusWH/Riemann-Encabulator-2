@@ -1,10 +1,18 @@
 """Independent known-answer tests for the spectral analysis profile."""
 
 import copy
+import contextlib
+import io
+import json
+from pathlib import Path
 import random
+from tempfile import TemporaryDirectory
 import unittest
 from fractions import Fraction
+from unittest.mock import patch
 
+import analysis_cli
+import positivity
 import spectral
 
 
@@ -100,16 +108,56 @@ class SpectralTests(unittest.TestCase):
     def test_invalid_domains(self):
         for goal in [diagonal([[1]], ("0", "0")), diagonal([[1], [1], [1]] * 3),
                      diagonal([[1, 2]] * 7), diagonal([[1] * 18]),
-                     diagonal([[1] * 14, [1] * 14]), diagonal([[2**99]]),
+                     diagonal([[1] * 14, [1] * 14]),
                      dict(diagonal([[1]]), coefficients=[[["3/3"]]]),
                      dict(diagonal([[1]]), coefficients=[[[True]]]),
                      dict(spectral.samples()[1], typo=1)]:
             with self.subTest(goal=goal), self.assertRaises(ValueError):
                 spectral.propose(goal)
+        with self.assertRaises(spectral.RationalWidthLimit):
+            spectral.propose(diagonal([[2**99]]))
         dense = spectral.samples()[1]
         dense["coefficients"][0][0][1] = "42"
         with self.assertRaises(ValueError):
             spectral.propose(dense)
+
+    def test_capacity_report_keeps_false_evidence_distinct(self):
+        goal = diagonal([[2]])
+        evidence = analysis_cli.construct(goal)
+        with TemporaryDirectory() as work:
+            target = Path(work) / "goal.json"
+            proof = Path(work) / "proof.json"
+            target.write_bytes(analysis_cli.wire(goal))
+
+            def replay(candidate, bits):
+                proof.write_bytes(analysis_cli.wire(candidate))
+                response = io.StringIO()
+                with patch("sys.argv", ["analysis_cli", "verify", str(target), str(proof)]), \
+                        patch("spectral.MAX_BITS", bits), contextlib.redirect_stdout(response):
+                    analysis_cli.main()
+                return json.loads(response.getvalue())
+
+            self.assertEqual(replay(evidence, 1)["capacity"], {
+                "kind": "rational-width", "stage": "exact-arithmetic",
+                "limit_bits": 1, "observed_bits": 2})
+            self.assertEqual(replay(evidence, 2)["status"], "established")
+            for bad in ("2/2", "1"):
+                altered = copy.deepcopy(evidence)
+                next(iter(altered["proofs"].values()))["charpoly"][1][0] = bad
+                self.assertEqual(replay(altered, 2)["status"], "rejected")
+
+    def test_positivity_reuses_rows_but_rechecks_each_covered_interval(self):
+        goal = positivity.samples()[0]
+        cells = []
+        for interval in (["-3", "0"], ["0", "3"]):
+            source = positivity._pencil(goal, interval)
+            cells.append({"interval": interval, "proof": spectral.propose(source)})
+        with patch("spectral._check_characteristic", wraps=spectral._check_characteristic) as check:
+            self.assertEqual(positivity.verify(goal, {"cells": cells})["coverage_cells"], 2)
+            self.assertEqual(check.call_count, 1)
+        cells[1]["proof"]["source"] = cells[0]["proof"]["source"]
+        with self.assertRaisesRegex(ValueError, "source mismatch"):
+            positivity.verify(goal, {"cells": cells})
 
     def test_noncommuting_blocks_pass_and_false_claim_fails(self):
         goal = spectral.samples()[2]
@@ -131,6 +179,23 @@ class SpectralTests(unittest.TestCase):
         goal["core"][0][0] = "19/10"
         with self.assertRaisesRegex(ValueError, "unresolved"):
             spectral.propose(goal)
+
+    def test_permuted_semidefinite_factor_and_legacy_replay(self):
+        goal = {"kind": "spectral-complement", "gamma": "1",
+                "core": [["1", "0", "0", "0"], ["0", "2", "1", "0"],
+                         ["0", "1", "2", "0"], ["0", "0", "0", "1"]],
+                "coupling": [["0"]] * 4, "shift": [["1"]], "perturbation": [["0"]],
+                "residualSquared": [["0"]]}
+        cert = spectral.propose(goal)
+        self.assertEqual(cert["result"]["format"], "permuted-ldl/1")
+        self.assertEqual(cert["result"]["factors"][0]["permutation"], [1, 0, 2, 3])
+        self.assertEqual(spectral.verify(goal, cert), cert["result"])
+        legacy = dict(cert, result=spectral._complement_minors(spectral._budget_matrices(goal)))
+        self.assertEqual(spectral.verify(goal, legacy), legacy["result"])
+        altered = copy.deepcopy(goal)
+        altered["core"][0][3] = altered["core"][3][0] = "1"
+        with self.assertRaisesRegex(ValueError, "does not reconstruct"):
+            spectral.verify(altered, dict(cert, source=spectral._source(altered)))
 
     def test_singular_base_and_punctured_response(self):
         goal = spectral.samples()[3]

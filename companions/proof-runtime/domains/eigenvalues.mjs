@@ -1,8 +1,8 @@
 import {
   ONE, ZERO, add, array, dimension, divide, matrixVector, multiply, negate, readSymmetricMatrix,
-  requireThat, writeWireRational,
+  requireThat, writeWireRational, zero,
 } from '../exact.mjs';
-import { isolateRealRoots, signAtRealRoot } from './algebra.mjs';
+import { isolateRealRootMultiplicities, multiplyPolynomials } from './algebra.mjs';
 
 const MAX_ORDER = 8;
 
@@ -20,7 +20,7 @@ function checkedMatrix(input) {
 const integer = value => [BigInt(value), 1n];
 const wire = coefficients => coefficients.map(value => writeWireRational(value, 'characteristic coefficient'));
 
-function characteristic(matrix) {
+function denseCharacteristic(matrix) {
   const size = matrix.length;
   const coefficients = Array(size + 1).fill(ZERO);
   coefficients[size] = ONE;
@@ -41,13 +41,27 @@ function characteristic(matrix) {
   return coefficients;
 }
 
-function derivativeTable(polynomial) {
-  const derivatives = [];
-  while (polynomial.length > 1) {
-    polynomial = polynomial.slice(1).map((coefficient, i) => multiply(coefficient, integer(i + 1)));
-    derivatives.push(wire(polynomial));
+function characteristic(matrix) {
+  const seen = new Set();
+  let product = [ONE];
+  for (let start = 0; start < matrix.length; start++) {
+    if (seen.has(start)) continue;
+    const block = [start];
+    seen.add(start);
+    for (let i = 0; i < block.length; i++) {
+      matrix[block[i]].forEach((entry, next) => {
+        if (!zero(entry) && !seen.has(next)) {
+          seen.add(next);
+          block.push(next);
+        }
+      });
+    }
+    if (block.length === matrix.length) return denseCharacteristic(matrix);
+    // The complete nonzero edge scan proves there is no entry between blocks.
+    const local = block.map(i => block.map(j => matrix[i][j]));
+    product = multiplyPolynomials(product, denseCharacteristic(local));
   }
-  return derivatives;
+  return product;
 }
 
 /** Return the monic polynomial det(z I − A) in ascending coefficient order. */
@@ -60,13 +74,7 @@ export function isolateSymmetricEigenvalues(matrix, splits = 256) {
   const parsed = checkedMatrix(matrix);
   const polynomial = characteristic(parsed);
   const coefficients = wire(polynomial);
-  const roots = isolateRealRoots(coefficients, splits);
-  const derivatives = derivativeTable(polynomial);
-  const eigenvalues = roots.map(root => {
-    const firstNonzero = derivatives.findIndex(values => signAtRealRoot(root, values, splits) !== 0);
-    requireThat(firstNonzero !== -1, 'characteristic root has no nonzero derivative');
-    return { root, multiplicity: firstNonzero + 1 };
-  });
+  const eigenvalues = isolateRealRootMultiplicities(coefficients, splits);
   requireThat(eigenvalues.reduce((sum, entry) => sum + entry.multiplicity, 0) === parsed.length,
     'symmetric spectrum does not account for the full characteristic degree');
   return { coefficients, eigenvalues };

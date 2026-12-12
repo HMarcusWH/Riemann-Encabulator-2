@@ -1,6 +1,6 @@
 import { closeSync, fstatSync, mkdirSync, openSync, readSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generateLeanConsumer } from './lean-adapter.mjs';
+import { generateLeanConsumer, generateLeanSpectralCheckerConsumer } from './lean-adapter.mjs';
 import { MAX_WIRE_BYTES, ProofError } from './verify.mjs';
 
 function readBounded(path) {
@@ -25,11 +25,14 @@ function readBounded(path) {
 }
 
 function main(args) {
-  if (args.length !== 3) {
-    throw new ProofError('USAGE', 'expected: lean-adapter-cli.mjs <proof.json> <canonical-goal.json> <new-output-dir>');
+  const withChecker = args[0] === '--spectral-checker';
+  const operands = withChecker ? args.slice(1) : args;
+  if (operands.length !== 3) {
+    throw new ProofError('USAGE', 'expected: lean-adapter-cli.mjs [--spectral-checker] <proof.json> <canonical-goal.json> <new-output-dir>');
   }
-  const [proofPath, goalPath, output] = args;
-  const generated = generateLeanConsumer(readBounded(proofPath), readBounded(goalPath));
+  const [proofPath, goalPath, output] = operands;
+  const generate = withChecker ? generateLeanSpectralCheckerConsumer : generateLeanConsumer;
+  const generated = generate(readBounded(proofPath), readBounded(goalPath));
   mkdirSync(output);
   writeFileSync(join(output, 'EncabulatorExpected.lean'), generated.expected, { flag: 'wx' });
   writeFileSync(join(output, 'EncabulatorConsumer.lean'), generated.consumer, { flag: 'wx' });

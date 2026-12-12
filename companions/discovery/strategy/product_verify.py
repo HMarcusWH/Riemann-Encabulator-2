@@ -94,8 +94,8 @@ def verify(problem, cert, *, max_work=blocks_verify.MAX_WORK, max_bits=blocks_ve
         finally:
             for snapshot in snapshots:
                 used, width = snapshot()
-                checker.tick(used)
                 checker.peak_bits = max(checker.peak_bits, width)
+                checker.tick(used)
 
     result = replay_child(blocks_verify.verify, block_problem, decomposition,
                           max_work=max_work - checker.arithmetic, max_bits=max_bits)

@@ -268,6 +268,64 @@ impl<'a> PrimeTable<'a> {
     pub const fn horizon(&self) -> usize {
         self.horizon
     }
+
+    /// Factor an index with the reusable verified prime list. The table
+    /// must cover the integer square root of the index. Trial divisions
+    /// and factor removals consume the caller's work limit.
+    #[cfg(test)]
+    fn logarithm_into<'out>(
+        &self,
+        index: usize,
+        limits: PrimeLogLimits,
+        out: &'out mut [PrimeLogTerm],
+    ) -> Result<PrimeLog<'out>, PrimeLogError> {
+        check_index(index, limits)?;
+        if index.isqrt() > self.horizon {
+            return Err(PrimeLogError::IndexLimit);
+        }
+        let mut remaining = index;
+        let mut count = 0;
+        let mut budget = WorkBudget::new(limits.max_steps);
+        for &prime in self.primes {
+            if prime > remaining / prime {
+                break;
+            }
+            budget.visit()?;
+            if remaining % prime != 0 {
+                continue;
+            }
+            let mut exponent = 0;
+            while remaining % prime == 0 {
+                budget.visit()?;
+                remaining /= prime;
+                exponent += 1;
+            }
+            push_term(
+                out,
+                &mut count,
+                PrimeLogTerm {
+                    prime,
+                    coefficient: integer(exponent)?,
+                },
+                limits,
+            )?;
+        }
+        if remaining > 1 {
+            budget.visit()?;
+            push_term(
+                out,
+                &mut count,
+                PrimeLogTerm {
+                    prime: remaining,
+                    coefficient: Rational128::ONE,
+                },
+                limits,
+            )?;
+        }
+        Ok(PrimeLog {
+            terms: &out[..count],
+        })
+    }
 }
 
 /// Sieve all genuine primes through the length of the caller mark workspace.
@@ -607,4 +665,37 @@ fn ramp_term(
             .checked_mul(prefix.reciprocal_sum)?
             .checked_sub(integer(prefix.count)?)?,
     })
+}
+
+#[test]
+fn verified_prime_table_logarithms_match_trial_factorization() {
+    let limits = PrimeLogLimits {
+        max_index: 256,
+        max_terms: 16,
+        max_steps: 1_000,
+    };
+    let mut primes = [0; 16];
+    let table = prime_table_into(&mut [false; 16], &mut primes, limits).unwrap();
+    let entry = PrimeLogTerm {
+        prime: 2,
+        coefficient: Rational128::ZERO,
+    };
+    let mut direct = [entry; 16];
+    let mut indexed = [entry; 16];
+    for n in 1..=256 {
+        let expected = symbolic_log(n, limits, &mut direct).unwrap();
+        let actual = table.logarithm_into(n, limits, &mut indexed).unwrap();
+        assert_eq!(actual.terms(), expected.terms());
+    }
+    assert!(matches!(
+        table.logarithm_into(
+            289,
+            PrimeLogLimits {
+                max_index: 300,
+                ..limits
+            },
+            &mut indexed
+        ),
+        Err(PrimeLogError::IndexLimit)
+    ));
 }

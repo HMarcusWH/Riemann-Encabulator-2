@@ -1,0 +1,15 @@
+{
+  "format": "encabulator-release-packages-v1",
+  "version": "2.0.0-alpha.2",
+  "packages": [
+    { "manifest": "Cargo.toml", "name": "riemann-encabulator-2", "embedded": true },
+    { "manifest": "profiles/integer-lattice/Cargo.toml", "name": "riemann-encabulator-2-integer-lattice", "embedded": true },
+    { "manifest": "profiles/arbitrary-precision/Cargo.toml", "name": "riemann-encabulator-2-arbitrary-precision", "embedded": false },
+    { "manifest": "profiles/exact-complex/Cargo.toml", "name": "riemann-encabulator-2-exact-complex", "embedded": true },
+    { "manifest": "profiles/finite-combinatorics/Cargo.toml", "name": "riemann-encabulator-2-finite-combinatorics", "embedded": true },
+    { "manifest": "profiles/multivariate/Cargo.toml", "name": "riemann-encabulator-2-multivariate", "embedded": true },
+    { "manifest": "profiles/validated-real/Cargo.toml", "name": "riemann-encabulator-2-validated-real", "embedded": true },
+    { "manifest": "companions/proof-verifier/Cargo.toml", "name": "riemann-encabulator-2-proof-verifier", "embedded": false },
+    { "manifest": "companions/analytic-core/Cargo.toml", "name": "riemann-encabulator-2-analytic-core", "embedded": false }
+  ]
+}

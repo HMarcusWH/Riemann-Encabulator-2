@@ -166,6 +166,12 @@ impl Arithmetic {
 
     pub fn add(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if a.is_zero() {
+            return Ok(b.clone());
+        }
+        if b.is_zero() {
+            return Ok(a.clone());
+        }
         self.normalize(
             a.numer() * b.denom() + b.numer() * a.denom(),
             a.denom() * b.denom(),
@@ -174,6 +180,12 @@ impl Arithmetic {
 
     pub fn sub(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if a.is_zero() {
+            return Ok(-b);
+        }
+        if b.is_zero() {
+            return Ok(a.clone());
+        }
         self.normalize(
             a.numer() * b.denom() - b.numer() * a.denom(),
             a.denom() * b.denom(),
@@ -182,11 +194,23 @@ impl Arithmetic {
 
     pub fn mul(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if a.is_zero() || b.is_zero() {
+            return Ok(Scalar::zero());
+        }
+        if a.is_one() {
+            return Ok(b.clone());
+        }
+        if b.is_one() {
+            return Ok(a.clone());
+        }
         self.normalize(a.numer() * b.numer(), a.denom() * b.denom())
     }
 
     pub fn div(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if b.is_one() {
+            return Ok(a.clone());
+        }
         self.normalize(a.numer() * b.denom(), a.denom() * b.numer())
     }
 
@@ -196,8 +220,15 @@ impl Arithmetic {
             Status::InvalidInput,
             "dot dimensions differ",
         )?;
-        a.iter()
-            .zip(b)
+        self.dot_pairs(a.iter().zip(b))
+    }
+
+    pub fn dot_pairs<'a>(
+        &mut self,
+        pairs: impl Iterator<Item = (&'a Scalar, &'a Scalar)>,
+    ) -> Result<Scalar> {
+        pairs
+            .into_iter()
             .try_fold(Scalar::zero(), |sum, (left, right)| {
                 let term = self.mul(left, right)?;
                 self.add(&sum, &term)
@@ -214,11 +245,13 @@ impl Arithmetic {
         vector: &[Scalar],
         width: usize,
     ) -> Result<Vector> {
+        require(
+            matrix.len() == vector.len(),
+            Status::InvalidInput,
+            "dot dimensions differ",
+        )?;
         (0..width)
-            .map(|j| {
-                let column: Vector = matrix.iter().map(|row| row[j].clone()).collect();
-                self.dot(&column, vector)
-            })
+            .map(|j| self.dot_pairs(matrix.iter().map(|row| &row[j]).zip(vector)))
             .collect()
     }
 

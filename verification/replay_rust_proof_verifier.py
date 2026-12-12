@@ -69,13 +69,13 @@ def cargo(manifest, target, verb, *options):
     )
 
 
-def replay(target, profile, source):
+def replay(target, profile, source, delivery):
     executable = "encabulator-proof-verifier" + (".exe" if os.name == "nt" else "")
     binary = target / profile / executable
     env = os.environ.copy()
     if "ENCABULATOR_VERIFIER_EVIDENCE" in env:
         env["ENCABULATOR_VERIFIER_EVIDENCE"] = str(
-            Path(env["ENCABULATOR_VERIFIER_EVIDENCE"]) / target.name
+            Path(env["ENCABULATOR_VERIFIER_EVIDENCE"]) / delivery
         )
     subprocess.run(["node", str(CLI), str(binary)], cwd=ROOT, env=env, check=True)
     subprocess.run(
@@ -107,9 +107,11 @@ def main():
     parser.add_argument("--out", type=Path, help="fresh output directory for --guide-smoke")
     parser.add_argument("--wheelhouse", type=Path,
                         help="also build and test the isolated Python wheel using these prepared build tools")
+    parser.add_argument("--checkout-target", type=Path,
+                        help="reuse the checkout's Cargo debug target in this job")
     args = parser.parse_args()
     if args.guide_smoke or args.out:
-        if not (args.guide_smoke and args.out) or args.wheelhouse:
+        if not (args.guide_smoke and args.out) or args.wheelhouse or args.checkout_target:
             parser.error("--guide-smoke and --out are required together")
         replay_guide(args.guide_smoke.resolve(strict=True), args.out)
         return
@@ -118,11 +120,12 @@ def main():
     member = f'{package["name"]}-{package["version"]}'
     with tempfile.TemporaryDirectory(prefix="encab-proof-package-") as temporary:
         work = Path(temporary)
-        checkout_target = work / "checkout"
+        checkout_target = args.checkout_target.resolve() if args.checkout_target else work / "checkout"
         cargo(MANIFEST, checkout_target, "build")
-        replay(checkout_target, "debug", MANIFEST.parent)
-        cargo(MANIFEST, checkout_target, "package", "--no-verify")
-        with tarfile.open(checkout_target / "package" / f"{member}.crate", "r:gz") as archive:
+        replay(checkout_target, "debug", MANIFEST.parent, "checkout")
+        archive_target = work / "package-build"
+        cargo(MANIFEST, archive_target, "package", "--no-verify")
+        with tarfile.open(archive_target / "package" / f"{member}.crate", "r:gz") as archive:
             archive.extractall(work / "unpacked", filter="data")
         staged = work / "unpacked" / member / "Cargo.toml"
         staged_lock = staged.parent / "Cargo.lock"
@@ -130,7 +133,7 @@ def main():
             raise ValueError("staged proof-verifier lockfile differs from the checked-out lockfile")
         staged_target = work / "staged"
         cargo(staged, staged_target, "build", "--release")
-        binary = replay(staged_target, "release", staged.parent)
+        binary = replay(staged_target, "release", staged.parent, "staged")
         replay_guide(binary, work / "guide")
         if args.wheelhouse:
             evidence = Path(os.environ.get("ENCABULATOR_VERIFIER_EVIDENCE", work))

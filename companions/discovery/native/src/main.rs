@@ -16,6 +16,7 @@ use std::{
 
 const MAX_DIMENSION: usize = 24;
 const MAX_FRAME_BYTES: usize = 50_000;
+const MAX_BATCH: usize = 168;
 
 #[derive(Debug, PartialEq, Eq)]
 enum Refusal {
@@ -110,7 +111,10 @@ enum Reply {
     Inconsistent(Vec<Rational128>),
 }
 
-fn solve(matrix: Rational128Matrix<'_>, rhs: &[Rational128]) -> Result<Reply, Refusal> {
+fn solve(
+    matrix: Rational128Matrix<'_>,
+    right_sides: &[Rational128],
+) -> Result<Vec<Result<Reply, Refusal>>, Refusal> {
     let (rows, cols) = (matrix.rows(), matrix.cols());
     let size = rank_workspace_size(rows, cols).map_err(Refusal::from_rank)?;
     let mut integers = vec![0; size.integers];
@@ -133,42 +137,61 @@ fn solve(matrix: Rational128Matrix<'_>, rhs: &[Rational128]) -> Result<Reply, Re
     let mut solution = vec![Rational128::ZERO; cols];
     let mut obstruction = vec![Rational128::ZERO; rows];
     let mut scratch = vec![Rational128::ZERO; dimension];
-    match solve_into(&system, rhs, &mut solution, &mut obstruction, &mut scratch)
-        .map_err(Refusal::from_solve)?
-    {
-        SolveOutcome::Consistent => {
-            if !check_solution(matrix, rhs, &solution).map_err(Refusal::from_solve)? {
-                return Err(Refusal::NativeValidation);
-            }
-            Ok(Reply::Consistent(solution))
-        }
-        SolveOutcome::Inconsistent => {
-            if !check_inconsistency_witness(matrix, rhs, &obstruction)
+    Ok(right_sides
+        .chunks_exact(rows)
+        .map(|rhs| {
+            match solve_into(&system, rhs, &mut solution, &mut obstruction, &mut scratch)
                 .map_err(Refusal::from_solve)?
             {
-                return Err(Refusal::NativeValidation);
+                SolveOutcome::Consistent => {
+                    if !check_solution(matrix, rhs, &solution).map_err(Refusal::from_solve)? {
+                        return Err(Refusal::NativeValidation);
+                    }
+                    Ok(Reply::Consistent(solution.clone()))
+                }
+                SolveOutcome::Inconsistent => {
+                    if !check_inconsistency_witness(matrix, rhs, &obstruction)
+                        .map_err(Refusal::from_solve)?
+                    {
+                        return Err(Refusal::NativeValidation);
+                    }
+                    Ok(Reply::Inconsistent(obstruction.clone()))
+                }
             }
-            Ok(Reply::Inconsistent(obstruction))
-        }
-    }
+        })
+        .collect())
 }
 
-fn evaluate(frame: &[u8]) -> Result<Reply, Refusal> {
+fn evaluate(frame: &[u8]) -> Result<Vec<Result<Reply, Refusal>>, Refusal> {
     let text = std::str::from_utf8(frame).map_err(|_| Refusal::InputFormat)?;
     let mut fields = text.split_ascii_whitespace();
-    let rows = dimension(fields.next())?;
+    let first = fields.next();
+    let (count, rows) = if first == Some("batch") {
+        let count = fields.next().ok_or(Refusal::InputFormat)?;
+        if !is_unsigned_decimal(count) {
+            return Err(Refusal::InputFormat);
+        }
+        let count = count
+            .parse::<usize>()
+            .ok()
+            .filter(|value| (1..=MAX_BATCH).contains(value))
+            .ok_or(Refusal::DimensionLimit)?;
+        (count, dimension(fields.next())?)
+    } else {
+        (1, dimension(first)?)
+    };
     let cols = dimension(fields.next())?;
     let entries = rows * cols;
-    let values = (0..entries + rows)
+    let values = (0..entries + rows * count)
         .map(|_| fraction(fields.next().ok_or(Refusal::InputFormat)?))
         .collect::<Result<Vec<_>, _>>()?;
     if fields.next().is_some() {
         return Err(Refusal::InputFormat);
     }
-    let (matrix, rhs) = values.split_at(entries);
+    let (matrix, right_sides) = values.split_at(entries);
     let matrix =
         Rational128Matrix::new(rows, cols, matrix).map_err(|_| Refusal::NativeValidation)?;
-    solve(matrix, rhs)
+    solve(matrix, right_sides)
 }
 
 fn serve(mut input: impl BufRead, mut output: impl Write) -> io::Result<()> {
@@ -189,20 +212,25 @@ fn serve(mut input: impl BufRead, mut output: impl Write) -> io::Result<()> {
         } else {
             evaluate(&frame)
         };
-        let (tag, values) = match reply {
-            Ok(Reply::Consistent(values)) => ("consistent", values),
-            Ok(Reply::Inconsistent(values)) => ("inconsistent", values),
-            Err(reason) => {
-                writeln!(output, "refused {}", reason.code())?;
-                output.flush()?;
-                continue;
-            }
+        let replies = match reply {
+            Ok(replies) => replies,
+            Err(reason) => vec![Err(reason)],
         };
-        write!(output, "{tag}")?;
-        for value in values {
-            write!(output, " {}/{}", value.numerator(), value.denominator())?;
+        for result in replies {
+            let (tag, values) = match result {
+                Ok(Reply::Consistent(values)) => ("consistent", values),
+                Ok(Reply::Inconsistent(values)) => ("inconsistent", values),
+                Err(reason) => {
+                    writeln!(output, "refused {}", reason.code())?;
+                    continue;
+                }
+            };
+            write!(output, "{tag}")?;
+            for value in values {
+                write!(output, " {}/{}", value.numerator(), value.denominator())?;
+            }
+            writeln!(output)?;
         }
-        writeln!(output)?;
         output.flush()?;
     }
 }
@@ -230,6 +258,18 @@ mod tests {
     }
 
     #[test]
+    fn reuses_the_matrix_for_ordered_batch_replies() {
+        assert_eq!(
+            run(b"batch 3 2 1 1 1 0 1 3 3 -2 1\n1 1 2 6\n"),
+            "inconsistent -1/1 1/1\nconsistent 3/1\ninconsistent -1/1 1/1\nconsistent 3/1\n"
+        );
+        assert_eq!(
+            run(b"batch 0 1 1 1\nbatch 2 1 1 2 6\n"),
+            "refused dimension-limit\nrefused input-format\n"
+        );
+    }
+
+    #[test]
     fn rejects_bad_dimensions_counts_and_rationals() {
         for (frame, expected) in [
             ("0 1", "dimension-limit"),
@@ -242,7 +282,10 @@ mod tests {
             ("1 1 01 1", "input-format"),
             ("1 1 +1 1", "input-format"),
             ("1 1 -0 1", "input-format"),
-            ("1 1 170141183460469231731687303715884105728 1", "input-capacity"),
+            (
+                "1 1 170141183460469231731687303715884105728 1",
+                "input-capacity",
+            ),
         ] {
             assert_eq!(run(frame.as_bytes()), format!("refused {expected}\n"));
         }

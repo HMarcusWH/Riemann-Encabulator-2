@@ -124,51 +124,54 @@ def positive_definite(metric, checker):
 
 
 def metric_commutant_dimension(operators, metric, checker):
-    """Rank of constraints formed by acting on every standard matrix unit.
-
-    Candidate code assembles each scalar equation directly. Replay constructs
-    the columns by the action of the standard units and uses batch elimination.
-    """
+    """Compute the rank of the constraint map a standard-unit image at a time."""
     n = len(metric)
     if n > MAX_CERTIFIED_COMMUTANT_ORDER:
         raise BlockCheckCapacity("commutant replay order limit")
-    coordinates = []
+    zero = Fraction(0)
+    pivots = {}
     for a in range(n):
         for b in range(n):
-            entries = []
+            column = {}
+            offset = 0
             for matrix in operators:
-                for i in range(n):
-                    for j in range(n):
-                        left = matrix[b][j] if i == a else Fraction(0)
-                        right = matrix[i][a] if j == b else Fraction(0)
-                        entries.append(checker.intermediate(left - right))
-            for i in range(n):
-                for j in range(i):
-                    left = metric[i][a] if j == b else Fraction(0)
-                    right = metric[j][a] if i == b else Fraction(0)
-                    entries.append(checker.intermediate(left - right))
-            coordinates.append(entries)
-    rows = [list(row) for row in zip(*coordinates, strict=True) if any(row)]
-    rank = 0
-    for j in range(n * n):
-        found = next((i for i in range(rank, len(rows)) if rows[i][j]), None)
-        if found is None:
-            continue
-        rows[rank], rows[found] = rows[found], rows[rank]
-        pivot = rows[rank]
-        for i in range(rank + 1, len(rows)):
-            current = rows[i]
-            if current[j]:
-                scale = checker.intermediate(current[j] / pivot[j])
-                current[j] = Fraction(0)
-                for k in range(j + 1, n * n):
-                    if pivot[k]:
-                        current[k] = checker.intermediate(
-                            current[k] - checker.intermediate(scale * pivot[k]))
-        rank += 1
-        if rank == len(rows):
-            break
-    return n * n - rank
+                checker.tick(2 * n)
+                for j, value in enumerate(matrix[b]):
+                    if value:
+                        column[offset + a * n + j] = value
+                for i, row in enumerate(matrix):
+                    if row[a]:
+                        index = offset + i * n + b
+                        value = checker.intermediate(column.get(index, zero) - row[a])
+                        if value:
+                            column[index] = value
+                        else:
+                            column.pop(index, None)
+                offset += n * n
+            checker.tick(n - 1)
+            for i in range(b + 1, n):
+                if metric[i][a]:
+                    column[offset + i * (i - 1) // 2 + b] = metric[i][a]
+            for j in range(b):
+                if metric[j][a]:
+                    column[offset + b * (b - 1) // 2 + j] = -metric[j][a]
+
+            while column:
+                lead = min(column)
+                witness = pivots.get(lead)
+                if witness is None:
+                    pivots[lead] = column
+                    break
+                scale = checker.intermediate(column.pop(lead) / witness[lead])
+                for index, value in witness.items():
+                    if index != lead:
+                        term = checker.intermediate(scale * value)
+                        result = checker.intermediate(column.get(index, zero) - term)
+                        if result:
+                            column[index] = result
+                        else:
+                            column.pop(index, None)
+    return n * n - len(pivots)
 
 
 def polynomial_value(poly, generator, checker):

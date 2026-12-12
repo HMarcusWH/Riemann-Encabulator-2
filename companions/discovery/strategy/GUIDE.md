@@ -30,7 +30,7 @@ The top-level cap is order 24. Up to 16 anchors, 128 word indices, 3,072 raw pol
 
 Modes direct and classical select direct exact controls or the CLUE-style coefficient-pencil control. Mode structured limits linear search to the supplied structure families. Mode compose requires a sector route or nonlinear-quotient route when offered. Mode fixed supplies a conventional restricted menu. Mode auto conducts the bounded typed search. See [architecture](ARCHITECTURE.md) for precise phase accounting, reserve policy and rechecking behavior.
 
-The default policy reproduces the primary qualification run. Use --policy cheap-first for the separately qualified linear-system scheduler. It tries cheap coordinate and displacement checks ahead of dense commutant work, while keeping the same admission rules. Explicit compose mode remains available for an expensive hidden-block search.
+The default policy screens ordinary shifts when the remaining linear-search budget is tight. It reserves work for an exact conventional route when that route's estimated work fits. Set `--policy comparison` to use the previous route ordering and reserve. The `cheap-first` policy tries coordinate support and displacement before dense commutant work. Use compose mode to request a dense hidden-block search directly.
 
 For polynomial products, --policy adaptive inspects support, meters its work, and chooses a fixed or counterexample-guided coefficient policy. It preserves work for the alternate policy if its first search leaves the target open. The product checker still verifies the full original equations. The 12 calibration fields measured a modest decrease in search work and an increase in replay work. The selection heuristic has no general performance guarantee.
 

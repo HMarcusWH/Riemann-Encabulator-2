@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { planProof, planSpectralCoreShift } from '../planner.mjs';
+import { planProof, planSpectralComplementBudget, planSpectralCoreShift } from '../planner.mjs';
 import { decodeProof, encodeProof, verifyProof } from '../verify.mjs';
 
 const find = (proof, id) => proof.steps.find(step => step.id === id);
@@ -81,4 +81,21 @@ test('CLI planning produces a portable spectral proof', () => {
   const result = spawnSync(process.execPath, [cli, 'plan', 'spectral-core-shift', input], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(verifyProof(decodeProof(result.stdout), example('goal')), example('goal'));
+});
+
+test('whole-complement budget proves a strictly stronger lower bound on the same matrix', () => {
+  const matrix = [['-19/20', '1/5'], ['1/5', '0']];
+  const columns = [['1', '0']];
+  assert.throws(() => planSpectralCoreShift({ matrix, columns, epsilon: '1' }), /negative LDL pivot/);
+  const input = { matrix, columns, epsilon: '199/200', gamma: '9/200' };
+  const proof = planSpectralComplementBudget(input);
+  const goal = { type: 'matrixLowerBound', matrix, lowerBound: '-199/200' };
+  assert.deepEqual(verifyProof(proof, goal), goal);
+  const { witness } = find(proof, 'lowerBound');
+  assert.deepEqual(witness.complementBudget.diagonal, ['683/160000']);
+  assert.throws(() => verifyProof(proof, { ...goal, lowerBound: '-99/100' }));
+  witness.complement[0] = ['1', '1'];
+  assert.throws(() => verifyProof(proof), /not orthogonal/);
+  const hostile = [['-19/20', '1/5'], ['1/5', '-2']];
+  assert.throws(() => planSpectralComplementBudget({ ...input, matrix: hostile }), /negative LDL pivot/);
 });

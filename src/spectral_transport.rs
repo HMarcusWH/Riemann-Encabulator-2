@@ -419,17 +419,49 @@ pub fn project_eigenspace_into(
     {
         return Err(TransportError::InsufficientWorkspace);
     }
-    let rank = rank_with_certificate(basis, workspace.rank)?;
-    let projection = prepare_projection(
-        basis,
-        spectrum.operator.metric(),
-        rank,
+    let projection = prepare_eigenspace_projection(
+        spectrum,
+        level_index,
+        workspace.rank,
         workspace.gram,
         workspace.permutation,
         workspace.vectors,
     )?;
     project_into(&projection, target, output, workspace.vectors)?;
     Ok(())
+}
+
+/// Bind a reusable metric projector to one verified spectral level. The
+/// returned factor can be applied with `project_into` for several targets.
+fn prepare_eigenspace_projection<'a>(
+    spectrum: SpectralInventory<'a>,
+    level_index: usize,
+    rank_workspace: RankWorkspace<'a>,
+    gram: &'a mut [Rational128],
+    permutation: &'a mut [usize],
+    vectors: &mut [Rational128],
+) -> Result<crate::projection::PreparedProjection<'a>, TransportError> {
+    let basis = spectrum
+        .levels
+        .get(level_index)
+        .ok_or(TransportError::DimensionMismatch)?
+        .basis;
+    let need = projection_workspace_size(basis.rows(), basis.cols())?;
+    if gram.len() < need.gram
+        || permutation.len() < need.permutation
+        || vectors.len() < need.prepare
+    {
+        return Err(TransportError::InsufficientWorkspace);
+    }
+    let rank = rank_with_certificate(basis, rank_workspace)?;
+    Ok(prepare_projection(
+        basis,
+        spectrum.operator.metric(),
+        rank,
+        gram,
+        permutation,
+        vectors,
+    )?)
 }
 
 /// A whole-level signed residue and the actual two channel visibility flags.

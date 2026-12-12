@@ -2,6 +2,8 @@
 
 The published release is 2.0.0-alpha.1. This checkout prepares 2.0.0-alpha.2 for nine Rust packages. Eight continue the published package family. The analytical scalar checker is the new package. It builds the `analytic-core` binary and verifies rank and scalar compression inequalities given the named mathematical premises. The Python analytical companion handles source binding and full analytical receipts.
 
+The staged workflow uses the alpha.2 package manifest to reconcile all nine raw archives across hosts. It exercises the analytical library in an isolated Cargo consumer and installs the CLI from the same package archive. [Alpha.2 manifest](../verification/release-packages-alpha2.json)
+
 | Package suffix after riemann-encabulator-2 | Manifest |
 | --- | --- |
 | Core package, no suffix | [Core](../Cargo.toml) |

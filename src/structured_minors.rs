@@ -87,14 +87,24 @@ fn bounded_subsets(n: usize, r: usize, limit: usize) -> Result<usize, Structured
     Ok(count as usize)
 }
 
-fn next_subset(indices: &mut [usize], universe: usize) {
-    let r = indices.len();
-    if let Some(i) = (0..r).rev().find(|&i| indices[i] != universe - r + i) {
-        let first = indices[i] + 1;
-        for (offset, slot) in indices[i..].iter_mut().enumerate() {
-            *slot = first + offset;
+fn active_rows(weights: &[Q]) -> impl DoubleEndedIterator<Item = usize> + '_ {
+    weights
+        .iter()
+        .enumerate()
+        .filter_map(|(row, &weight)| (weight != Q::ZERO).then_some(row))
+}
+
+fn next_active_subset(indices: &mut [usize], weights: &[Q]) -> bool {
+    for (i, last) in (0..indices.len()).rev().zip(active_rows(weights).rev()) {
+        if indices[i] < last {
+            let start = indices[i] + 1;
+            for (slot, row) in indices[i..].iter_mut().zip(active_rows(&weights[start..])) {
+                *slot = start + row;
+            }
+            return true;
         }
     }
+    false
 }
 
 /// Caller-owned scratch for a Cauchy–Binet evaluation on `r` columns.
@@ -162,12 +172,12 @@ pub fn diagonal_cauchy_binet(
     let direct =
         determinant_with_workspace(Rational128Matrix::new(r, r, matrix)?, workspace.determinant)?;
     let subset = &mut workspace.rows[..r];
-    for (i, slot) in subset.iter_mut().enumerate() {
-        *slot = i;
-    }
     let mut sum = Q::ZERO;
-    for _ in 0..count {
-        if !subset.iter().any(|&row| weights[row] == Q::ZERO) {
+    if active_rows(weights).count() >= r {
+        for (slot, row) in subset.iter_mut().zip(active_rows(weights)) {
+            *slot = row;
+        }
+        loop {
             let mut weight = Q::ONE;
             for (i, &row) in subset.iter().enumerate() {
                 weight = weight.checked_mul(weights[row])?;
@@ -180,8 +190,10 @@ pub fn diagonal_cauchy_binet(
                 workspace.determinant,
             )?;
             sum = sum.checked_add(weight.checked_mul(det)?.checked_mul(det)?)?;
+            if !next_active_subset(subset, weights) {
+                break;
+            }
         }
-        next_subset(subset, n);
     }
     Ok(CauchyBinet {
         gram_determinant: direct,

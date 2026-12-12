@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import gcd, isqrt
 
+from .common import BudgetStop
 from .displacement_verify import parse_problem
 
 ZERO, ONE = Fraction(0), Fraction(1)
@@ -174,17 +175,18 @@ def _shift_representation(a, family, work):
             work.tick()
             cells[value].append((i, j))
     candidates = []
+    path_colours = []
     for positions in cells.values():
         work.tick()
         if len(positions) == n and len({i for i, j in positions}) == n and len({j for i, j in positions}) == n:
             candidates.append(positions)
+        if len(positions) in (n - 1, 2 * (n - 1)):
+            path_colours.append(positions)
     for positions in candidates:
         matching = dict(positions)
         align = {j: i for i, j in positions}
-        for edges in cells.values():
+        for edges in path_colours:
             work.tick()
-            if len(edges) not in (n - 1, 2 * (n - 1)):
-                continue
             aligned = [(i, align[j]) for i, j in edges]
             if any(i == j for i, j in aligned):
                 continue
@@ -303,15 +305,19 @@ def _prime_for(pivots, values, work):
 
 
 def _dominant(a, row_order, column_order, work):
-    for i, original_row in enumerate(row_order):
-        off = ZERO
-        for j, original_column in enumerate(column_order):
-            if i != j:
-                off = work.add(off, abs(a[original_row][original_column]))
-        if abs(a[original_row][column_order[i]]) <= off:
-            return False
+    try:
+        for i, original_row in enumerate(row_order):
+            off = ZERO
+            for j, original_column in enumerate(column_order):
+                if i != j:
+                    off = work.add(off, abs(a[original_row][original_column]))
+            if abs(a[original_row][column_order[i]]) <= off:
+                return False
+    except BudgetStop as error:
+        if str(error) != "exact rational width cap reached":
+            raise
+        return False
     return True
-
 
 def execute(problem, representation, budget):
     """Solve using the discovered local representation. Return an exact certificate."""
@@ -365,13 +371,13 @@ def _integer_rows(a, b, work):
         for x in row + [bi]:
             work.tick(3)
             denom = denom // gcd(denom, x.denominator) * x.denominator
-            work.observe(Fraction(denom))
+            work.observe(denom)
         scales.append(denom)
         padded = []
         for x in row + [bi]:
             work.tick(2)
             v = x.numerator * (denom // x.denominator)
-            work.observe(Fraction(v))
+            work.observe(v)
             padded.append(v)
         m.append(padded)
     return m, scales
@@ -390,14 +396,14 @@ def _back_substitute(m, work):
 def _integer_cross(left, right, x, y, divisor, work):
     work.tick(4)
     a, b = left * right, x * y
-    work.observe(Fraction(a))
-    work.observe(Fraction(b))
+    work.observe(a)
+    work.observe(b)
     result = a - b
-    work.observe(Fraction(result))
+    work.observe(result)
     out, remainder = divmod(result, divisor)
     if remainder:
         raise ArithmeticError("non-exact Bareiss division")
-    work.observe(Fraction(out))
+    work.observe(out)
     return out
 
 
@@ -442,7 +448,7 @@ def _modular_inverse(integer, p, work):
     m = [[q % p for q in row[:n]] + [int(i == j) for j in range(n)]
          for i, row in enumerate(integer)]
     work.tick(n * n)
-    work.observe(Fraction(p - 1))
+    work.observe(p - 1)
     for k in range(n):
         i = next((i for i in range(k, n) if m[i][k]), None)
         if i is None:
@@ -470,7 +476,7 @@ def _reconstruct(residue, modulus, work):
         work.tick(4)
         previous, current = current, remainder
         old_denominator, denominator = denominator, old_denominator - quotient * denominator
-        work.observe(Fraction(denominator))
+        work.observe(denominator)
     if not denominator or abs(denominator) > bound or gcd(denominator, modulus) != 1:
         return None
     if gcd(denominator, current) != 1:

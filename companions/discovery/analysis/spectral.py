@@ -22,8 +22,14 @@ ZERO, ONE = Q(0), Q(1)
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]*)(?:/[1-9][0-9]*)?")
 
 
-class RationalWidthLimit(ValueError):
+class RationalWidthLimit(ArithmeticError):
     """The configured arithmetic budget cannot complete this calculation."""
+
+    def __init__(self, stage, limit, observed):
+        super().__init__("unresolved: rational width cap")
+        self.stage = stage
+        self.limit = limit
+        self.observed = observed
 
 
 def _require(condition, message):
@@ -43,18 +49,20 @@ def _source(goal):
     return hashlib.sha256(_wire(goal).encode("utf-8")).hexdigest()
 
 
-def _within(x, bits=MAX_BITS):
-    if max(x.numerator.bit_length(), x.denominator.bit_length()) > bits:
-        raise RationalWidthLimit("unresolved: rational width cap")
+def _within(x, bits=None, *, stage="exact-arithmetic"):
+    limit = MAX_BITS if bits is None else bits
+    observed = max(x.numerator.bit_length(), x.denominator.bit_length())
+    if observed > limit:
+        raise RationalWidthLimit(stage, limit, observed)
     return x
 
 
 def _read(x, bits=96):
-    _require(type(x) is str and len(x) <= bits * 2 // 3 + 5 and RATIONAL.fullmatch(x),
+    _require(type(x) is str and len(x) <= 3000 and RATIONAL.fullmatch(x),
              "expected a bounded canonical rational string")
-    q = _within(Q(x), bits)
+    q = Q(x)
     _require(str(q) == x, "unreduced rational")
-    return q
+    return _within(q, bits, stage="rational-input")
 
 
 def _array(data, count):
@@ -288,7 +296,7 @@ def _det(a):
     return det
 
 
-def _verify_rows(coeff, rows):
+def _read_rows(coeff, rows):
     n, degree = len(coeff[0]), len(coeff) - 1
     out = []
     for k, p in enumerate(_array(rows, n + 1)):
@@ -298,17 +306,30 @@ def _verify_rows(coeff, rows):
         _require(len(q) == 1 or q[-1] != 0, "untrimmed characteristic row")
         out.append(q)
     _require(out[0] == (ONE,), "characteristic polynomial must be monic")
+    return tuple(out)
+
+
+def _check_characteristic(coeff, rows):
+    n, degree = len(coeff[0]), len(coeff) - 1
     # At t=j, a coefficient of degree less than j already vanishes
     # identically by the preceding j evaluations. The surviving discrepancy
     # in z has degree at most one less than the number of surviving rows.
     for t in range(n * degree + 1):
         first = max(1, (t + degree - 1) // degree) if degree else 1
         a = _at(coeff, Q(t))
-        char = [_evaluate(p, Q(t)) for p in reversed(out)]
+        char = [_evaluate(p, Q(t)) for p in reversed(rows)]
         for z in range(n - first + 1):
             matrix = [[(z if i == j else 0) - a[i][j] for j in range(n)] for i in range(n)]
             _require(_evaluate(char, Q(z)) == _det(matrix), "wrong characteristic polynomial")
-    return out
+
+
+def _verify_rows(coeff, raw, checked=None):
+    rows = _read_rows(coeff, raw)
+    if checked is None or rows not in checked:
+        _check_characteristic(coeff, rows)
+        if checked is not None:
+            checked.add(rows)
+    return rows
 
 
 def _inertia(signs):
@@ -350,7 +371,12 @@ def _profile(rows, lo, hi, boxes):
     rank = max(k for k, p in enumerate(rows) if any(p))
     p = _interior_factor(rows[rank], lo, hi)
     sturm = _signed_chain(p, _derivative(p))
-    _require(len(boxes) == _count(sturm, lo, hi), "omitted or extra exceptional point")
+
+    @lru_cache(maxsize=2 * MAX_TOTAL + 2)
+    def variations(t):
+        return _variations(_evaluate(row, t) for row in sturm)
+
+    _require(len(boxes) == variations(lo) - variations(hi), "omitted or extra exceptional point")
     sign = _root_queries(p)
     end_points = [_point(rows, sign, (t, t)) for t in (lo, hi)]
     points, cells = [], []
@@ -360,7 +386,7 @@ def _profile(rows, lo, hi, boxes):
         if a == b:
             _require(_evaluate(p, a) == 0 and previous < a, "invalid rational root")
         else:
-            _require(_evaluate(p, a) and _evaluate(p, b) and _count(sturm, a, b) == 1,
+            _require(_evaluate(p, a) and _evaluate(p, b) and variations(a) - variations(b) == 1,
                      "root box needs exactly one interior root")
         points.append(_point(rows, sign, (a, b)))
         cells.append((previous + a) / 2)
@@ -449,11 +475,77 @@ def _minors(matrix):
             for size in range(1, n + 1) for axes in combinations(range(n), size)]
 
 
-def _complement(goal):
-    minors = [_minors(a) for a in _budget_matrices(goal)]
+def _psd_factor(matrix):
+    remaining = [row[:] for row in matrix]
+    n = len(remaining)
+    order = list(range(n))
+    lower = [[Q(i == j) for j in range(n)] for i in range(n)]
+    pivots = [ZERO] * n
+    for k in range(n):
+        i = next((i for i in range(k, n) if remaining[i][i] > 0), None)
+        if i is None:
+            _require(not any(value for row in remaining[k:] for value in row[k:]),
+                     "unresolved: whole-complement sufficient inequality failed")
+            break
+        order[k], order[i] = order[i], order[k]
+        remaining[k], remaining[i] = remaining[i], remaining[k]
+        for row in remaining:
+            row[k], row[i] = row[i], row[k]
+        lower[k][:k], lower[i][:k] = lower[i][:k], lower[k][:k]
+        pivots[k] = pivot = remaining[k][k]
+        for i in range(k + 1, n):
+            lower[i][k] = _within(remaining[i][k] / pivot)
+        for i in range(k + 1, n):
+            for j in range(k + 1, i + 1):
+                value = _within(remaining[i][j] - lower[i][k] * remaining[k][j])
+                remaining[i][j] = remaining[j][i] = value
+    return {"permutation": order,
+            "lower": [[str(_within(x, 4096)) for x in row[:i]] for i, row in enumerate(lower)],
+            "pivots": [str(_within(x, 4096)) for x in pivots]}
+
+
+def _verify_psd_factor(matrix, witness):
+    _fields(witness, ("permutation", "lower", "pivots"))
+    n = len(matrix)
+    order = _array(witness["permutation"], n)
+    _require(all(type(i) is int for i in order) and sorted(order) == list(range(n)),
+             "invalid semidefinite permutation")
+    pivots = [_read(x, 4096) for x in _array(witness["pivots"], n)]
+    _require(all(x >= 0 for x in pivots), "semidefinite pivots must be nonnegative")
+    raw = _array(witness["lower"], n)
+    lower = [[_read(x, 4096) for x in _array(row, i)] + [ONE] for i, row in enumerate(raw)]
+    for i, a in enumerate(order):
+        for j, b in enumerate(order[:i + 1]):
+            restored = _within(sum((lower[i][k] * pivots[k] * lower[j][k]
+                                    for k in range(j + 1)), ZERO))
+            _require(matrix[a][b] == restored, "semidefinite factor does not reconstruct the matrix")
+
+
+def _complement_minors(matrices):
+    minors = [_minors(a) for a in matrices]
     _require(all(x >= 0 for row in minors for x in row),
              "unresolved: whole-complement sufficient inequality failed")
     return {"kind": "psd", "principalMinors": [[str(x) for x in row] for row in minors]}
+
+
+def _complement(goal, result=None):
+    matrices = _budget_matrices(goal)
+    if result is None:
+        if max(map(len, matrices)) >= 4:
+            try:
+                return {"kind": "psd", "format": "permuted-ldl/1",
+                        "factors": [_psd_factor(matrix) for matrix in matrices]}
+            except RationalWidthLimit:
+                pass
+        return _complement_minors(matrices)
+    if type(result) is dict and "format" in result:
+        _fields(result, ("kind", "format", "factors"))
+        _require(result["format"] == "permuted-ldl/1" and result["kind"] == "psd",
+                 "unsupported semidefinite factor format")
+        for matrix, witness in zip(matrices, _array(result["factors"], len(matrices)), strict=True):
+            _verify_psd_factor(matrix, witness)
+        return result
+    return _complement_minors(matrices)
 
 
 def _germ_data(goal):
@@ -471,6 +563,32 @@ def _cramer_values(h):
         replaced = [row[:j] + [row[-1]] + row[j+1:-1] for row in h[:-1]]
         values.append(_det(replaced))
     return values + [_det(h)]
+
+
+def _factored_cramer_values(h):
+    """Propose determinant data from one elimination when the block is nonsingular."""
+    rows = [row[:] for row in h[:-1]]
+    n = len(rows)
+    det = ONE
+    for k in range(n):
+        pivot = next((i for i in range(k, n) if rows[i][k]), None)
+        if pivot is None:
+            return _cramer_values(h)
+        if pivot != k:
+            rows[k], rows[pivot] = rows[pivot], rows[k]
+            det = -det
+        pivot = rows[k][k]
+        det = _within(det * pivot)
+        for i in range(k + 1, n):
+            ratio = _within(rows[i][k] / pivot)
+            for j in range(k + 1, n + 1):
+                rows[i][j] = _within(rows[i][j] - ratio * rows[k][j])
+    solved = [ZERO] * n
+    for k in range(n - 1, -1, -1):
+        correction = sum((rows[k][j] * solved[j] for j in range(k + 1, n)), ZERO)
+        solved[k] = _within((rows[k][-1] - correction) / rows[k][k])
+    schur = _within(h[-1][-1] - sum((h[i][-1] * x for i, x in enumerate(solved)), ZERO))
+    return [det, *(_within(det * x) for x in solved), _within(det * schur)]
 
 
 def _solve_at_base(h):
@@ -529,13 +647,13 @@ def _shift(p, base):
                          for i in range(j, len(p))), ZERO)) for j in range(len(p))]
 
 
-def _quotient_germ(p, q, base):
+def _quotient_germ(p, denominator, base):
     if not any(p):
         return {"zero": True}
-    a, b = _shift(p, base), _shift(q, base)
+    a = _shift(p, base)
     i = next(i for i, x in enumerate(a) if x)
-    j = next(j for j, x in enumerate(b) if x)
-    a, b = a[i:] + [ZERO] * 4, b[j:] + [ZERO] * 4
+    j, b = denominator()
+    a = a[i:] + [ZERO] * 4
     series = []
     for k in range(4):
         correction = sum((b[r] * series[k-r] for r in range(1, k + 1)), ZERO)
@@ -546,6 +664,12 @@ def _quotient_germ(p, q, base):
 def _germ_profile(base, coeff, polynomials, witness):
     denominator = polynomials[0]
     _require(any(denominator), "unresolved: identically singular predecessor")
+    @lru_cache(maxsize=1)
+    def denominator_jet():
+        shifted = _shift(denominator, base)
+        first = next(i for i, value in enumerate(shifted) if value)
+        return first, shifted[first:first + 4] + [ZERO] * 4
+
     full_det = polynomials[-1]
     scalar = list(_convolve(tuple(row[-1][-1] for row in coeff), denominator))
     scalar += [ZERO] * max(0, len(full_det) - len(scalar))
@@ -553,16 +677,22 @@ def _germ_profile(base, coeff, polynomials, witness):
         scalar[i] -= x
     return {
         "point": _at_base(_at(coeff, base), witness),
-        "vector": [_quotient_germ(p, denominator, base) for p in polynomials[1:-1]],
-        "scalar": _quotient_germ(scalar, denominator, base),
-        "schur": _quotient_germ(full_det, denominator, base),
+        "vector": [_quotient_germ(p, denominator_jet, base) for p in polynomials[1:-1]],
+        "scalar": _quotient_germ(scalar, denominator_jet, base),
+        "schur": _quotient_germ(full_det, denominator_jet, base),
     }
 
 
 def _germ_propose(goal):
     base, coeff = _germ_data(goal)
     degree = (len(coeff) - 1) * len(coeff[0])
-    grid = [_cramer_values(_at(coeff, Q(t))) for t in range(degree + 1)]
+    grid = []
+    for t in range(degree + 1):
+        matrix = _at(coeff, Q(t))
+        try:
+            grid.append(_factored_cramer_values(matrix))
+        except RationalWidthLimit:
+            grid.append(_cramer_values(matrix))
     rows = [_interpolate(list(values)) for values in zip(*grid)]
     witness = _solve_at_base(_at(coeff, base))
     return {"source": _source(goal), "witness": witness,
@@ -596,7 +726,10 @@ def propose(goal):
     if goal.get("kind") == "spectral-complement":
         return {"source": _source(goal), "result": _complement(goal)}
     _require(goal.get("kind") == "spectral-inertia", "unknown spectral goal")
-    lo, hi, coeff = _pencil(goal)
+    return _propose_inertia(goal, *_pencil(goal))
+
+
+def _propose_inertia(goal, lo, hi, coeff):
     rows = _propose_rows(coeff)
     for p in rows:
         for x in p:
@@ -615,16 +748,23 @@ def verify(goal, cert):
         result = _germ_verify(goal, cert)
     elif goal.get("kind") == "spectral-complement":
         _fields(cert, ("source", "result"))
-        result = _complement(goal)
+        result = _complement(goal, cert["result"])
     else:
         _require(goal.get("kind") == "spectral-inertia", "unknown spectral goal")
-        _fields(cert, ("source", "charpoly", "boxes", "result"))
-        lo, hi, coeff = _pencil(goal)
-        rows = _verify_rows(coeff, cert["charpoly"])
-        raw_boxes = cert["boxes"]
-        _require(type(raw_boxes) is list and len(raw_boxes) <= MAX_TOTAL, "root box count")
-        boxes = [tuple(_read(x, 1024) for x in _array(box, 2)) for box in raw_boxes]
-        result = _profile(rows, lo, hi, boxes)
+        return _verify_inertia(goal, cert, *_pencil(goal))
+    return _verify_conclusion(goal, cert, result)
+
+
+def _verify_inertia(goal, cert, lo, hi, coeff, checked_rows=None):
+    _fields(cert, ("source", "charpoly", "boxes", "result"))
+    rows = _verify_rows(coeff, cert["charpoly"], checked_rows)
+    raw_boxes = cert["boxes"]
+    _require(type(raw_boxes) is list and len(raw_boxes) <= MAX_TOTAL, "root box count")
+    boxes = [tuple(_read(x, 1024) for x in _array(box, 2)) for box in raw_boxes]
+    return _verify_conclusion(goal, cert, _profile(rows, lo, hi, boxes))
+
+
+def _verify_conclusion(goal, cert, result):
     _require(cert["source"] == _source(goal), "spectral source mismatch")
     _require(_wire(cert["result"]) == _wire(result), "wrong spectral conclusion")
     return result

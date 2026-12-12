@@ -19,6 +19,10 @@ on:
   schedule:
     - cron: '17 3 * * 1'
 
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -33,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -41,6 +46,7 @@ jobs:
         id: inventory
         shell: bash
         run: |
+          python3 -B verification/replay_discovery_lean.py audit
           python3 -B -I verification/hosted_lean_replay.py prepare "$RUNNER_TEMP/encab-kernel" > "$RUNNER_TEMP/lean-source-paths"
           {
             echo 'paths<<LEAN_MODULES'
@@ -87,8 +93,7 @@ jobs:
           work="$RUNNER_TEMP/encab-kernel"
           python3 -B -I verification/hosted_lean_replay.py cache-modules "$work" \
             --zeta .kernel-sources/zeta > "$work/mathlib-roots.txt"
-          git grep -h -E '^(public )?import Mathlib[.]' -- 'companions/discovery/**/*.lean' \
-            | awk '{print $NF}' >> "$work/mathlib-roots.txt"
+          python3 -B verification/replay_discovery_lean.py imports >> "$work/mathlib-roots.txt"
           sort -u "$work/mathlib-roots.txt" -o "$work/mathlib-roots.txt"
           mapfile -t roots < "$work/mathlib-roots.txt"
           test "${#roots[@]}" -gt 0
@@ -108,23 +113,20 @@ jobs:
         run: |
           cd .kernel-sources/mathlib
           lake env python3 -B -I "$GITHUB_WORKSPACE/verification/hosted_lean_replay.py" replay \
-            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib . 2>&1 | tee "$RUNNER_TEMP/encab-kernel/driver.log"
+            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib . --jobs 2 --memory-mib 8192 \
+            2>&1 | tee "$RUNNER_TEMP/encab-kernel/driver.log"
       - name: Rebuild analytical and strategy proof targets and recheck with the kernel
         shell: bash
+        env:
+          DISCOVERY_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           mathlib="$GITHUB_WORKSPACE/.kernel-sources/mathlib"
           packages="$mathlib/.lake/packages"
           ln -s "$mathlib" "$packages/mathlib"
-          lean_bin="$(command -v lean)"
-          report="$RUNNER_TEMP/encab-kernel/discovery"
-          mkdir -p "$report"
-          source="$GITHUB_WORKSPACE/companions/discovery"
-          for entry in formal optimality-lean optimality-lean/dual composition-lean/source-transfer; do
-            python3 -B "$source/analysis/$entry/replay.py" run "$lean_bin" "$packages" "$report/${entry//\//-}"
-          done
-          python3 -B "$source/analysis/composition-lean/replay.py" run "$lean_bin" "$report/composition"
-          python3 -B "$source/strategy/formal/replay.py" run "$lean_bin" "$packages" "$report/strategy"
-          python3 -B "$source/strategy/formal/coefficient_replay.py" run "$lean_bin" "$packages" "$report/coefficients"
+          selection=()
+          if [[ -n "$DISCOVERY_BASE" ]]; then selection=(--since "$DISCOVERY_BASE"); fi
+          python3 -B verification/replay_discovery_lean.py run "$(command -v lean)" "$packages" \
+            "$RUNNER_TEMP/encab-kernel/discovery" "${selection[@]}"
       - name: Preserve generated proofs, independent targets, raw logs and receipt comparison
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

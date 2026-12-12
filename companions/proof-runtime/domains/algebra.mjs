@@ -72,6 +72,10 @@ function gcd(left, right) {
 function sturm(polynomial) {
   requireThat(polynomial.length > 0, 'zero polynomial has no isolated roots');
   const squareFree = dividePolynomial(polynomial, gcd(polynomial, derivative(polynomial))).quotient;
+  return sturmSquareFree(squareFree);
+}
+
+function sturmSquareFree(squareFree) {
   if (squareFree.length === 1) return [squareFree];
   const sequence = [squareFree, derivative(squareFree)];
   while (true) {
@@ -139,9 +143,14 @@ export function verifyRealRoot(root) {
 
 /** Construct ordered, disjoint open isolating intervals for every distinct real root. */
 export function isolateRealRoots(coefficients, splits = 256) {
-  let remaining = maxSteps(splits);
+  maxSteps(splits);
   const polynomial = readPolynomial(coefficients);
-  const sequence = sturm(polynomial);
+  return isolateIntervals(polynomial, sturm(polynomial), splits)
+    .map(([lower, upper]) => wireRoot(polynomial, lower, upper));
+}
+
+function isolateIntervals(polynomial, sequence, splits) {
+  let remaining = splits;
   if (polynomial.length === 1) return [];
   let max = ZERO;
   for (const coefficient of polynomial.slice(0, -1)) {
@@ -156,7 +165,7 @@ export function isolateRealRoots(coefficients, splits = 256) {
     const [a, b, roots] = stack.pop();
     if (roots === 0) continue;
     if (roots === 1) {
-      result.push(wireRoot(polynomial, a, b));
+      result.push([a, b]);
       continue;
     }
     requireThat(remaining-- > 0, 'real root subdivision budget exhausted', 'RESOURCE_LIMIT');
@@ -165,6 +174,30 @@ export function isolateRealRoots(coefficients, splits = 256) {
     stack.push([middle, b, roots - below], [a, middle, below]);
   }
   return result;
+}
+
+/** Use disjoint square-free factors to label the multiplicity of each isolated root. */
+export function isolateRealRootMultiplicities(coefficients, splits = 256) {
+  maxSteps(splits);
+  const polynomial = readPolynomial(coefficients);
+  requireThat(polynomial.length > 0, 'zero polynomial has no isolated roots');
+  let repeated = gcd(polynomial, derivative(polynomial));
+  const squareFree = dividePolynomial(polynomial, repeated).quotient;
+  const sequence = sturmSquareFree(squareFree);
+  let remaining = squareFree;
+  const factors = [];
+  for (let multiplicity = 1; remaining.length > 1; multiplicity++) {
+    const shared = gcd(remaining, repeated);
+    const exact = dividePolynomial(remaining, shared).quotient;
+    if (exact.length > 1) factors.push({ multiplicity, chain: sturmSquareFree(exact) });
+    remaining = shared;
+    repeated = dividePolynomial(repeated, shared).quotient;
+  }
+  return isolateIntervals(polynomial, sequence, splits).map(([lower, upper]) => {
+    const matching = factors.filter(({ chain }) => count(chain, lower, upper) === 1);
+    requireThat(matching.length === 1, 'root does not have a unique square-free factor');
+    return { root: wireRoot(polynomial, lower, upper), multiplicity: matching[0].multiplicity };
+  });
 }
 
 function refine(root, charge) {

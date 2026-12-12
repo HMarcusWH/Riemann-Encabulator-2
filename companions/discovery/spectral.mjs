@@ -105,6 +105,7 @@ function discoverColumns(exact, math, hessian, shift, maxRank) {
   const size = hessian.length;
   // H is symmetric. Each inner array represents one physical column.
   let columns = hessian.map(row => row.slice());
+  const squaredNorms = columns.map(column => math.dot(column, column));
   const indices = [];
   const trace = [];
   const eta = math.divide(shift, [4n, 1n]);
@@ -113,10 +114,8 @@ function discoverColumns(exact, math, hessian, shift, maxRank) {
     let residualSquared = exact.ZERO;
     let largest = exact.ZERO;
     let pivot = -1;
-    const squaredNorms = [];
     for (let j = 0; j < size; j += 1) {
-      const norm = math.dot(columns[j], columns[j]);
-      squaredNorms.push(norm);
+      const norm = squaredNorms[j];
       residualSquared = math.add(residualSquared, norm);
       if (math.greaterThan(norm, largest)) {
         largest = norm;
@@ -137,9 +136,16 @@ function discoverColumns(exact, math, hessian, shift, maxRank) {
     indices.push(pivot);
     trace.at(-1).nextOriginalColumn = pivot;
     columns = columns.map((column, j) => {
-      if (j === pivot) return Array(size).fill(exact.ZERO);
+      if (j === pivot) {
+        squaredNorms[j] = exact.ZERO;
+        return Array(size).fill(exact.ZERO);
+      }
       if (exact.zero(squaredNorms[j])) return column;
-      const weight = math.divide(math.dot(direction, column), largest);
+      const pairing = math.dot(direction, column);
+      if (exact.zero(pairing)) return column;
+      const weight = math.divide(pairing, largest);
+      // The update is orthogonal to direction, so reuse its exact norm.
+      squaredNorms[j] = math.subtract(squaredNorms[j], math.multiply(weight, pairing));
       return column.map((entry, i) => math.subtract(entry, math.multiply(weight, direction[i])));
     });
   }
@@ -280,11 +286,13 @@ export async function analyzeSpectral(input, options = {}) {
     const maxRank = boundedInteger(options.maxCoreRank ?? target.hessian.length, 0, target.hessian.length, 'maxCoreRank');
     const maxOperations = boundedInteger(options.maxOperations ?? MAX_OPERATIONS, 1, MAX_OPERATIONS, 'maxOperations');
     const mode = options.mode ?? 'both';
-    if (!['both', 'p22c', 'direct'].includes(mode)) throw new DiscoveryError('INVALID_INPUT', 'unknown mode');
+    if (!['both', 'p22c', 'direct', 'first'].includes(mode)) throw new DiscoveryError('INVALID_INPUT', 'unknown mode');
     const parsedNs = elapsed(started);
     const routes = {};
     if (mode !== 'direct') routes.p22c = compressedRoute(exact, planner, admission, verifier, target, { maxRank, maxOperations });
-    if (mode !== 'p22c') routes.direct = directRoute(exact, ldlVerifier, target, { maxRank, maxOperations });
+    if (mode !== 'p22c' && (mode !== 'first' || routes.p22c.status !== 'established')) {
+      routes.direct = directRoute(exact, ldlVerifier, target, { maxRank, maxOperations });
+    }
     return { format: 'riemann-encabulator/spectral-discovery-v1', goal: target.goal, goalSha256: target.goalSha256,
       limits: { maxCoreRank: maxRank, maxOperationsPerRoute: maxOperations, maxInputBytes: WIRE_BYTES },
       parsedNs, routes, totalNs: elapsed(started) };
@@ -295,7 +303,7 @@ export async function analyzeSpectral(input, options = {}) {
 
 async function main(args) {
   if (args.length === 0 || args[0] === '--help') {
-    process.stdout.write('node spectral.mjs <problem.json> [--runtime DIRECTORY] [--mode both|p22c|direct] [--max-operations N] [--max-core-rank N]\n');
+    process.stdout.write('node spectral.mjs <problem.json> [--runtime DIRECTORY] [--mode both|p22c|direct|first] [--max-operations N] [--max-core-rank N]\n');
     return;
   }
   const [path, ...rest] = args;

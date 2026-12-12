@@ -3,8 +3,10 @@
 This module imports no discovery implementation. Proof trees are checked bottom
 up against subgoals recomputed from the original, not from claims in the tree.
 """
+from copy import deepcopy
+
 from .common import (
-    Budget, BudgetStop, EVIDENCE_BYTES, MAX_WORK, ONE, ZERO, dot, fields, identity,
+    Budget, BudgetStop, EVIDENCE_BYTES, MAX_WORK, ONE, ZERO, digest, dot, fields, identity,
     matrix, plain, require, rows_times, subject, vector, wire,
 )
 from .problems import (
@@ -24,8 +26,8 @@ def replay_external(verify, problem, cert, meter, capacity, **limits):
     finally:
         for snapshot in snapshots:
             used, width = snapshot()
-            meter.tick(used)
             meter.peak_bits = max(meter.peak_bits, width)
+            meter.tick(used)
 
 
 def envelope(problem, proof):
@@ -56,9 +58,10 @@ def jacobian(polys, p, meter):
 def anchored_word(polys, anchors, word, h, meter):
     table = {}
     for i in word:
-        if i not in table:
-            table[i] = jacobian(polys, anchors[i], meter)
-        h = rows_times([h], table[i], len(h), meter)[0]
+        anchor = tuple(anchors[i])
+        if anchor not in table:
+            table[anchor] = jacobian(polys, anchor, meter)
+        h = rows_times([h], table[anchor], len(h), meter)[0]
     return h
 
 
@@ -136,26 +139,65 @@ def admit(problem, evidence, budget=None):
     meter = budget if budget is not None else Budget(MAX_WORK)
     require(len(wire(evidence)) <= EVIDENCE_BYTES, "evidence wire limit")
     shape(problem, meter)
-    result = check_envelope(problem, evidence, meter, 0)
-    return {"status": "accepted", "subject": subject(problem), "result": result,
-            "metrics": meter.metrics()}
+    replay = ReplayCache(meter)
+    original = subject(problem)
+    result = validate_bound_envelope(problem, evidence, meter, 0, original, replay)
+    return {"status": "accepted", "subject": original, "result": result,
+            "metrics": {**meter.metrics(), "physical_work": meter.work - replay.saved_work,
+                        "cache_hits": replay.hits}}
 
 
-def check_envelope(problem, evidence, meter, depth):
+class ReplayCache:
+    """Verified immutable subtrees during candidate search, local to one meter."""
+
+    def __init__(self, meter):
+        self.meter = meter
+        self.entries = {}
+        self.saved_work = 0
+        self.hits = 0
+
+    def check(self, problem, evidence, depth):
+        meter = self.meter
+        original = subject(problem)
+        key = (FORMAT, original["original_sha256"], digest(evidence), depth,
+               meter.max_work, meter.max_bits)
+        if key in self.entries:
+            result, charged = self.entries[key]
+            if charged <= meter.max_work - meter.work:
+                meter.tick(charged)
+                self.saved_work += charged
+                self.hits += 1
+                return deepcopy(result)
+        before = meter.work
+        result = validate_bound_envelope(problem, evidence, meter, depth, original, self)
+        if len(self.entries) < 120:
+            self.entries[key] = deepcopy(result), meter.work - before
+        return result
+
+
+def check_envelope(problem, evidence, meter, depth, *, cache=None):
+    if cache is not None:
+        return cache.check(problem, evidence, depth)
+    return validate_bound_envelope(problem, evidence, meter, depth, subject(problem), cache)
+
+
+def validate_bound_envelope(problem, evidence, meter, depth, original, cache):
     fields(evidence, ("format", "subject", "proof"))
-    require(evidence["format"] == FORMAT and evidence["subject"] == subject(problem),
+    require(evidence["format"] == FORMAT and evidence["subject"] == original,
             "proof is bound to a different original subject")
-    return check_proof(problem, evidence["proof"], meter, depth)
+    return check_proof(problem, evidence["proof"], meter, depth, cache)
 
 
-def check_proof(problem, proof, meter, depth):
+
+def check_proof(problem, proof, meter, depth, cache=None):
     require(depth <= 4, "proof depth exceeds supported bound")
     fields(proof, ("rule", "certificate"))
     tag, rule, cert = problem["kind"], proof["rule"], proof["certificate"]
     if tag in ("quotient", "observable") and rule == "inherited_exact":
         from verify import parse_problem, verify_observable, verify_quotient
+        require(type(cert) is dict, "malformed inherited certificate")
         verifier = verify_quotient if tag == "quotient" else verify_observable
-        kind = verifier(parse_problem(problem), cert)
+        kind = verifier(parse_problem(problem, meter), cert, meter)
         if kind == "quotient":
             return {"kind": kind, "rank": len(cert["basis"])}
         return {"kind": kind, **({"value": cert["value"]} if kind == "forced" else {})}
@@ -197,7 +239,7 @@ def check_proof(problem, proof, meter, depth):
         if rule == "block_solve":
             fields(cert, ("decomposition", "children", "solution"))
             original_block_problem = block_goal(problem)
-            check_envelope(original_block_problem, cert["decomposition"], meter, depth + 1)
+            check_envelope(original_block_problem, cert["decomposition"], meter, depth + 1, cache=cache)
             block_cert = cert["decomposition"]["proof"]["certificate"]
             parts, basis = block_children(problem, block_cert, meter)
             require(len(parts) > 1, "decomposition does not split")
@@ -205,7 +247,7 @@ def check_proof(problem, proof, meter, depth):
                     "missing block proof")
             joined = []
             for part, evidence in zip(parts, cert["children"], strict=True):
-                result = check_envelope(part, evidence, meter, depth + 1)
+                result = check_envelope(part, evidence, meter, depth + 1, cache=cache)
                 require(result["kind"] == "unique", "block did not establish unique solution")
                 joined.extend(vector(result["solution"], part["dimension"], meter, 4096))
             n, a, b = system(problem, meter, derived=True)
@@ -229,7 +271,7 @@ def check_proof(problem, proof, meter, depth):
                     "quotient concerns a different polynomial vector field")
             shape(p, meter)
             q = cert["quotient_evidence"]
-            check_envelope(p, q, meter, depth + 1)
+            check_envelope(p, q, meter, depth + 1, cache=cache)
             data = q["proof"]["certificate"]
             rank = len(data["basis"])
             d = matrix(data["basis"], rank, n, meter, 4096)
@@ -238,7 +280,13 @@ def check_proof(problem, proof, meter, depth):
                     "seed decoder loses the requested tangent observable")
             # D f=g(Dx) implies D J_f(p)=J_g(Dp)D. Evaluate nothing in
             # original nÃ—n derivative coordinates on this branch.
-            ps = [matrix_action(d, p, meter) for p in anchors]
+            projections = {}
+            ps = {}
+            for i in dict.fromkeys(word):
+                anchor = tuple(anchors[i])
+                if anchor not in projections:
+                    projections[anchor] = matrix_action(d, anchor, meter)
+                ps[i] = projections[anchor]
             g = vector_field(data["reduced"], rank, rank, meter, expanded=True)
             weights = anchored_word(g, ps, word, weights, meter)
             original = rows_times([weights], d, n, meter)[0]

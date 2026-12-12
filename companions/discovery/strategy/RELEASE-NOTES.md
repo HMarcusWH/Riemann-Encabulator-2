@@ -8,7 +8,7 @@ This source package continues the local discovery candidate based on public comm
 - Rational metric commutant decomposition and full nonlinear product checks.
 - Exact shifted, reordered and rank-two reciprocal structured representation discovery with native-free rational solves.
 - Typed strategy search, recursive subgoal generation, exact lift checking, explicit knowledge retention and bounded fallback.
-- A separately qualified cheap-first scheduling policy. The default qualified policy reproduces the primary evaluation.
+- A separately qualified cheap-first scheduling policy. The `comparison` policy retains the previous search ordering. The default `qualified` policy screens likely inexpensive shifts and protects an exact fallback at tight caps.
 - New mathematical and engineering acceptance tests, ten Lean theorems with independent replay receipts and an expanded machine-readable contract registry.
 - Standalone native verifier qualification against the unchanged portable proof rules, and reproducible dependency checksum evidence.
 

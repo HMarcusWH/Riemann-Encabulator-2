@@ -24,7 +24,7 @@ import check_compiler_api as compiler
 import check_docs as docs
 import check_epoch
 import check_policy as policy
-from generate_scope import REGISTRY_PATHS, members, parse, sha256
+from generate_scope import REGISTRY_PATHS, decode_registries, decoded_members, parse, sha256
 import qualification_support as qualification
 import reconcile_evidence as evidence
 import run_consumer as consumer_checks
@@ -187,11 +187,11 @@ def approved_inputs(root, approved, tracked):
             "approved package lost inherited consumer paths")
     verify_recipes = partial(recipe_scope, package_paths=package_paths, selected=approved["membership"]["recipes"])
     recipes = verify_recipes(root)
-    actual = members(registry, {path: docs.regular(root, path).read_bytes()
-                                for path in {row["path"] for row in recipes.values()}})
+    by_name = decode_registries(registry)
+    actual = decoded_members(by_name, {path: docs.regular(root, path).read_bytes()
+                                       for path in {row["path"] for row in recipes.values()}})
     require(all(rows == approved["membership"][kind] for kind, rows in actual.items()),
             "checked registry membership differs from reviewed scope")
-    by_name = {Path(path).stem: parse(raw, path) for path, raw in registry.items()}
     contracts = by_name["module_contracts"]["contracts"]
     plan = evidence.expected_plan(contracts, by_name["counterexamples"]["controls"],
                                   target_pattern=r"tests/[a-z_][a-z_0-9]*\.rs")
@@ -301,8 +301,7 @@ def linux_checks(root, env, work, inventory, spec):
     doc_env = {**env, "CARGO_TARGET_DIR": str(work / "rustdoc-target")}
     steps.append(recorded(commands[-1], root, doc_env))
     rustdoc = work / "rustdoc-target/doc/riemann_encabulator.json"
-    require(rustdoc.stat().st_size <= compiler.MAX_PRODUCTION_RUSTDOC_BYTES, "oversized production Rustdoc JSON")
-    raw = rustdoc.read_bytes()
+    raw = compiler.read_rustdoc(rustdoc, production=True)
     nominal_paths = compiler.approved_nominal_paths(inventory)
     compiled = compiler.build_evidence(raw, inventory, spec, identity, nominal_paths=nominal_paths, production=True)
     compiler.verify_raw_evidence(compiled, inventory, spec, nominal_paths=nominal_paths, production=True)
@@ -312,9 +311,8 @@ def linux_checks(root, env, work, inventory, spec):
 def production(root, approved, tracked, work, env, host):
     registries, plan, package_paths, recipes = approved_inputs(root, approved, tracked)
     inventory, spec = registries["api_inventory"], registries["compiler_api_contract"]
-    actual_inventory, registry, sources = check_api.load(root)
-    require(actual_inventory == inventory and registry == registries["module_contracts"], "API inputs differ")
-    api_items, contracts = check_api.validate(inventory, registry, sources, production=True)
+    sources = check_api.load_sources(root)
+    api_items, contracts = check_api.validate(inventory, registries["module_contracts"], sources, production=True)
     require(api_items == len(approved["membership"]["api"]) and contracts == len(approved["membership"]["contracts"]),
             "source API census differs from reviewed scope")
     version = approved["candidate_version"]

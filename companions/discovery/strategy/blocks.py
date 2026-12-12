@@ -4,6 +4,8 @@ from fractions import Fraction
 from itertools import product
 from math import gcd, isqrt, lcm
 
+from discover import Span
+
 from . import blocks_verify
 
 ZERO = Fraction(0)
@@ -64,21 +66,6 @@ def independent_rows(rows, width, budget):
     return sorted(zip(pivots, basis, strict=True))
 
 
-def null_basis(rows, width, budget):
-    echelon = independent_rows(rows, width, budget)
-    pivot_set = {pivot for pivot, _ in echelon}
-    vectors = []
-    for free in range(width):
-        if free in pivot_set:
-            continue
-        vector = [ZERO] * width
-        vector[free] = ONE
-        for pivot, row in reversed(echelon):
-            vector[pivot] = -dot(row, vector, budget)
-        vectors.append(vector)
-    return vectors
-
-
 def inverse(matrix, budget):
     n = len(matrix)
     rows = [a + b for a, b in zip(matrix, identity(n), strict=True)]
@@ -96,25 +83,98 @@ def inverse(matrix, budget):
     return result
 
 
+class SparseEchelon:
+    """Pivot-indexed elimination with compact storage for actual fill-in."""
+
+    def __init__(self, budget, width):
+        self.budget = budget
+        self.width = width
+        self.rows = {}
+
+    @staticmethod
+    def entries(pivot, row):
+        if type(row) is dict:
+            return row.items()
+        return ((pivot + i, value) for i, value in enumerate(row) if value)
+
+    def add(self, row):
+        work = self.budget
+        work.tick()
+        current = dict(row)
+        while current:
+            pivot = min(current)
+            lead = current[pivot]
+            witness = self.rows.get(pivot)
+            if witness is None:
+                normalized = {j: work.div(value, lead) for j, value in sorted(current.items())}
+                # A densely occupied tail is smaller as indexed slots than as
+                # a dictionary. Sparse rows keep only their nonzeros.
+                trailing = self.width - pivot
+                if len(normalized) >= 8 and 2 * len(normalized) >= trailing:
+                    work.tick(trailing)
+                    self.rows[pivot] = tuple(normalized.get(j, ZERO) for j in range(pivot, self.width))
+                else:
+                    self.rows[pivot] = normalized
+                return True
+            for j, value in self.entries(pivot, witness):
+                changed = work.sub(current.get(j, ZERO), work.mul(lead, value))
+                if changed:
+                    current[j] = changed
+                else:
+                    current.pop(j, None)
+        return False
+
+    def null_basis(self):
+        vectors = []
+        echelon = sorted(self.rows.items(), reverse=True)
+        for free in range(self.width):
+            if free in self.rows:
+                continue
+            vector = [ZERO] * self.width
+            vector[free] = ONE
+            for pivot, row in echelon:
+                pairing = ZERO
+                for j, value in self.entries(pivot, row):
+                    if vector[j]:
+                        pairing = self.budget.add(pairing, self.budget.mul(value, vector[j]))
+                vector[pivot] = -pairing
+            vectors.append(vector)
+        return vectors
+
+
 def commute_rows(operators, metric, budget):
-    """Coefficient rows for X A = A X and G X = (G X)^T."""
+    """Stream sparse scalar equations for XA = AX and GX = (GX)^T."""
     n = len(metric)
+
+    def store(row, index, value):
+        if not value:
+            return
+        if index in row:
+            value = budget.add(row[index], value)
+        if value:
+            row[index] = value
+        else:
+            del row[index]
+
     for operator in operators:
         for i in range(n):
             for j in range(n):
-                row = [ZERO] * (n * n)
+                budget.tick(2 * n)
+                row = {}
                 for k in range(n):
-                    row[n * i + k] = budget.add(row[n * i + k], operator[k][j])
-                    row[n * k + j] = budget.sub(row[n * k + j], operator[i][k])
-                if any(row):
+                    store(row, n * i + k, operator[k][j])
+                    store(row, n * k + j, -operator[i][k])
+                if row:
                     yield row
     for i in range(n):
         for j in range(i):
-            row = [ZERO] * (n * n)
+            budget.tick(2 * n)
+            row = {}
             for k in range(n):
-                row[n * k + j] = budget.add(row[n * k + j], metric[i][k])
-                row[n * k + i] = budget.sub(row[n * k + i], metric[j][k])
-            yield row
+                store(row, n * k + j, metric[i][k])
+                store(row, n * k + i, -metric[j][k])
+            if row:
+                yield row
 
 
 def flatten(matrix):
@@ -130,15 +190,14 @@ def minimal_polynomial(matrix, budget):
     n = len(matrix)
     current = identity(n)
     powers = [current]
-    for degree in range(1, n + 1):
+    span = Span(n * n, budget)
+    span.insert(flatten(current))
+    for _ in range(n):
         current = multiply(current, matrix, budget)
+        independent, coordinates = span.insert_with_coordinates(flatten(current))
+        if not independent:
+            return [-x for x in coordinates] + [ONE], powers
         powers.append(current)
-        relation, *rest = null_basis(transpose([flatten(a) for a in powers]),
-                                    degree + 1, budget) or (None,)
-        if relation is not None:
-            if rest or relation[-1] != ONE:
-                raise ArithmeticError("power relation must be unique and monic")
-            return relation, powers[:-1]
     raise ArithmeticError("Cayley-Hamilton bound contradicted")
 
 
@@ -274,13 +333,12 @@ def proper_factor(poly, budget):
         chosen = samples[:degree + 1]
         weights = lagrange_weights([t[0] for t in chosen], budget)
         attempted = set()
-        for trial, values in enumerate(product(*(t[1] for t in chosen))):
-            if trial >= INTERPOLATION_TRIAL_LIMIT:
+        # A divisor and its negative have identical monic normal forms.
+        positive = tuple(v for v in chosen[0][1] if v > 0)
+        for values in product(positive, *(t[1] for t in chosen[1:])):
+            if len(attempted) >= INTERPOLATION_TRIAL_LIMIT:
                 break
             budget.tick()
-            # A divisor and its negative have identical monic normal forms.
-            if values[0] < 0:
-                continue
             candidate = [dot(row, values, budget) for row in weights]
             if not candidate[-1] or any(x.denominator != 1 for x in candidate):
                 continue
@@ -393,7 +451,10 @@ def block_diagonal_frame(projector, budget):
 
 def find_split(operators, metric, budget):
     n = len(metric)
-    vectors = null_basis(commute_rows(operators, metric, budget), n * n, budget)
+    commutant = SparseEchelon(budget, n * n)
+    for row in commute_rows(operators, metric, budget):
+        commutant.add(row)
+    vectors = commutant.null_basis()
     if len(vectors) == 1:
         return None, {"kind": "scalar_commutant"}
     for candidate in operator_candidates(vectors, n, budget):

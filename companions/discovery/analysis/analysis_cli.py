@@ -81,7 +81,7 @@ def read(path, limit):
                       parse_float=_reject_float, parse_constant=_reject_float)
 
 
-def _requests(goal):
+def _requests(goal, encoded=None):
     if type(goal) is not dict:
         raise ValueError("goal object required")
     if goal.get("kind") == "all":
@@ -95,9 +95,17 @@ def _requests(goal):
         if (type(item) is not dict or type(item.get("kind")) is not str
                 or item["kind"] not in PROFILES):
             raise ValueError("unsupported analytical goal")
-    if len(wire(goal)) > GOAL_BYTES:
+    if len(wire(goal) if encoded is None else encoded) > GOAL_BYTES:
         raise ArithmeticError("canonical goal byte limit")
     return items
+
+
+def _prepare_request(goal):
+    encoded = wire(goal)
+    items = _requests(goal, encoded)
+    target = hashlib.sha256(encoded).hexdigest()
+    keys = [(target, goal)] if goal.get("kind") != "all" else [(digest(item), item) for item in items]
+    return target, keys
 
 
 def _hidden_goal(goal, cert):
@@ -108,16 +116,16 @@ def _hidden_goal(goal, cert):
 
 
 def construct(goal):
+    target, items = _prepare_request(goal)
     proofs = {}
-    for item in _requests(goal):
-        key = digest(item)
+    for key, item in items:
         if key in proofs:
             continue
         cert = PROFILES[item["kind"]].propose(item)
         if item["kind"] == "trace-rank":
             cert = {"moments": cert, "optimality": minrank.propose(_hidden_goal(item, cert))}
         proofs[key] = cert
-    evidence = {"format": FORMAT, "target": digest(goal), "proofs": proofs}
+    evidence = {"format": FORMAT, "target": target, "proofs": proofs}
     if len(wire(evidence)) > EVIDENCE_BYTES:
         raise ArithmeticError("canonical proof byte limit")
     return evidence
@@ -142,26 +150,35 @@ def _replay(goal, cert):
 
 
 def replay(goal, evidence):
-    items = _requests(goal)
-    target = digest(goal)
+    target, keyed = _prepare_request(goal)
     if (type(evidence) is not dict or set(evidence) != {"format", "target", "proofs"}
             or evidence["format"] != FORMAT or evidence["target"] != target
             or type(evidence["proofs"]) is not dict):
         raise ValueError("foreign goal or malformed analytical envelope")
     if len(wire(evidence)) > EVIDENCE_BYTES:
         raise ArithmeticError("canonical proof byte limit")
-    keyed = [(digest(item), item) for item in items]
     unique = dict(keyed)
     if set(unique) != set(evidence["proofs"]):
         raise ValueError("missing or unreferenced proof")
     reviewed = {k: _replay(item, evidence["proofs"][k]) for k, item in unique.items()}
     status = "conditional" if any(v["status"] == "conditional" for v in reviewed.values()) else "established"
     return {"status": status, "target": target, "unique_goals": len(unique),
-            "requested_goals": len(items), "results": [reviewed[key] for key, _ in keyed]}
+            "requested_goals": len(keyed), "results": [reviewed[key] for key, _ in keyed]}
 
 
 def samples():
     return [g for module in dict.fromkeys(PROFILES.values()) for g in module.samples()]
+
+
+def failure_report(error, *, proposing):
+    if isinstance(error, spectral.RationalWidthLimit):
+        return {"status": "open", "reason": str(error), "capacity": {
+            "kind": "rational-width", "stage": error.stage,
+            "limit_bits": error.limit, "observed_bits": error.observed,
+        }}
+    return {"status": "open" if proposing or isinstance(
+        error, (ArithmeticError, RecursionError, OSError)) else "rejected",
+            "reason": str(error)}
 
 
 def main():
@@ -187,8 +204,7 @@ def main():
                 out.write(wire(evidence))
     except (ValueError, ArithmeticError, TypeError, IndexError, KeyError,
             RecursionError, OSError, AttributeError) as error:
-        report = {"status": "open" if args.action == "prove" or isinstance(
-            error, (ArithmeticError, RecursionError, OSError, spectral.RationalWidthLimit)) else "rejected", "reason": str(error)}
+        report = failure_report(error, proposing=args.action == "prove")
         print(json.dumps(report, ensure_ascii=True))
         return 2
     print(json.dumps(report, sort_keys=True, ensure_ascii=True))

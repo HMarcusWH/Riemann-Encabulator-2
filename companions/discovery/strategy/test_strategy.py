@@ -3,7 +3,7 @@ import copy
 import random
 import unittest
 
-from .check import admit, check_envelope, envelope
+from .check import ReplayCache, admit, check_envelope, envelope
 from .common import Budget, BudgetStop
 from .engine import solve
 
@@ -35,13 +35,51 @@ class StrategyTests(unittest.TestCase):
         problem = {"kind": "linear_solve", "dimension": n,
                    "matrix": [[str(x) for x in row] for row in matrix],
                    "rhs": [str(sum(row)) for row in matrix]}
-        result = self.run_solve(problem, cap=4000)
+        result = self.run_solve(problem, cap=2000)
         self.assertEqual(result["result"]["solution"], ["1"] * n)
         meter = Budget(800, 12_288)
         with self.assertRaises(BudgetStop):
             check_envelope(problem, result["evidence"], meter, 0)
         self.assertEqual(meter.work, 800)
         self.assertGreater(meter.peak_bits, 0)
+
+        before = meter.metrics()
+        with self.assertRaises(BudgetStop):
+            check_envelope(problem, result["evidence"], meter, 0)
+        self.assertEqual(meter.metrics(), before)
+        width_limited = Budget(5000, 4)
+        with self.assertRaises(BudgetStop):
+            check_envelope(problem, result["evidence"], width_limited, 0)
+        self.assertGreaterEqual(width_limited.peak_bits, 5)
+        altered = copy.deepcopy(result["evidence"])
+        altered["proof"]["certificate"]["solution"][0] = "2"
+        replay = Budget(5000)
+        with self.assertRaises(ValueError):
+            check_envelope(problem, altered, replay, 0)
+        self.assertGreater(replay.work, 0)
+        charged = replay.work
+        self.assertEqual(check_envelope(problem, result["evidence"], replay, 0), result["result"])
+        self.assertGreater(replay.work, charged)
+
+    def test_subtree_cache_matches_logical_work_and_rejects_mutations(self):
+        p = {"kind": "linear_solve", "dimension": 1, "matrix": [["2"]], "rhs": ["6"]}
+        result = self.run_solve(p)
+        e = result["evidence"]
+        meter = Budget(1000)
+        cache = ReplayCache(meter)
+        self.assertEqual(check_envelope(p, e, meter, 1, cache=cache), result["result"])
+        cost = meter.work
+        self.assertGreater(cost, 0)
+        self.assertEqual(check_envelope(p, e, meter, 1, cache=cache), result["result"])
+        self.assertEqual((meter.work, cache.saved_work, cache.hits), (cost * 2, cost, 1))
+        with self.assertRaises(ValueError):
+            check_envelope({**p, "rhs": ["9"]}, e, meter, 1, cache=cache)
+        bad = copy.deepcopy(e)
+        bad["proof"]["certificate"]["solution"] = ["0"]
+        with self.assertRaises(ValueError):
+            check_envelope(p, bad, meter, 1, cache=cache)
+        with self.assertRaises(ValueError):
+            check_envelope(p, e, meter, 5, cache=cache)
 
     def test_derivative_bridge(self):
         p = tangent(["1","0","0"])
@@ -86,7 +124,7 @@ class StrategyTests(unittest.TestCase):
              "rhs":[str(sum(row)) for row in a],"operators":[aux]}
         ans = self.run_solve(p,cap=100_000)
         self.assertEqual(ans["result"]["solution"],["1"]*n)
-        self.assertTrue(any(x["status"]=="open" and x["route"]=="sector_solves" for x in ans["trace"]))
+        self.assertTrue(any(x["status"] == "open" and x["route"] == "commutant_sector_solves" for x in ans["trace"]))
         self.assertEqual(solve(p,"auto",1,12_288)["status"],"open")
 
     def test_statement_binding(self):

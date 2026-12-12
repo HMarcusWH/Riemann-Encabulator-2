@@ -5,6 +5,8 @@ import re
 
 
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]*)(?:/[1-9][0-9]*)?")
+REVERSAL_FACTORS = "reversal-ldl/1"
+ROW_DIAGONAL = "row-diagonal/1"
 
 
 class _ZeroPivotError(ValueError):
@@ -38,8 +40,47 @@ def check_box(raw):
     require(all(pairs[i][j] == pairs[j][i] for i in range(n) for j in range(i)),
             "matrix enclosure must be symmetric")
     M = [[(lo+hi)/2 for lo, hi in row] for row in pairs]
-    radius = max(sum((hi-lo)/2 for lo, hi in row) for row in pairs)
-    return pairs, M, radius
+    radii = [sum((hi-lo)/2 for lo, hi in row) for row in pairs]
+    return pairs, M, radii
+
+
+def _shifted(matrix, shifts):
+    return [[x - (shifts[i] if i == j else 0) for j, x in enumerate(row)]
+            for i, row in enumerate(matrix)]
+
+
+def _lower_matrix(matrix, radii, lower, uncertainty):
+    require(uncertainty in (None, ROW_DIAGONAL), "unsupported uncertainty transport")
+    radii = radii if uncertainty == ROW_DIAGONAL else [max(radii)] * len(matrix)
+    return _shifted(matrix, [lower + radius for radius in radii])
+
+
+def _reversal_blocks(matrix):
+    n = len(matrix)
+    end = n - 1
+    half = n // 2
+    if any(x != matrix[end-i][end-j] for i, row in enumerate(matrix) for j, x in enumerate(row)):
+        return None
+    # Pair e_i+e_{n-1-i} and e_i-e_{n-1-i}, and retain the middle vector
+    # in the even space. Reflection invariance forces all mixed entries to
+    # vanish. The basis is invertible: each pair has determinant -2.
+    even = [[2 * (matrix[i][j] + matrix[i][end-j]) for j in range(half)] for i in range(half)]
+    odd = [[2 * (matrix[i][j] - matrix[i][end-j]) for j in range(half)] for i in range(half)]
+    if n % 2:
+        column = [2 * matrix[i][half] for i in range(half)]
+        for row, value in zip(even, column, strict=True):
+            row.append(value)
+        even.append([*column, matrix[half][half]])
+    return even, odd
+
+
+def _factor_parts(matrix, factorization):
+    require(factorization in (None, REVERSAL_FACTORS), "unsupported midpoint factorization")
+    if factorization is None:
+        return (matrix,)
+    blocks = _reversal_blocks(matrix)
+    require(blocks is not None, "shifted midpoint lacks reversal symmetry")
+    return blocks
 
 
 def factor(matrix, shift):
@@ -114,34 +155,59 @@ def _upper_witness(pairs, matrix, radius, upper):
     raise ValueError("candidate upper enclosure is inconclusive")
 
 
-def prepare(enclosure, lower, upper):
-    pairs, M, radius = check_box(enclosure)
-    lo, hi = number(lower), number(upper)
-    require(lo < hi, "eigenvalue bracket is reversed")
-    L, D = factor(M, lo+radius)
-    require(min(D)>0, "candidate lower bound is inconclusive")
-    v = _upper_witness(pairs, M, radius, hi)
+def _prepare_lower(matrix, radii, lower, factorization, uncertainty):
+    shifted = _lower_matrix(matrix, radii, lower, uncertainty)
+    factors = []
+    for block in _factor_parts(shifted, factorization):
+        L, D = factor(block, 0)
+        require(all(pivot > 0 for pivot in D), "candidate lower bound is inconclusive")
+        factors.append({"L": [list(map(str, row)) for row in L], "D": list(map(str, D))})
+    return {"blocks": factors} if factorization else factors[0]
+
+
+def _prepare_upper(pairs, matrix, radius, upper):
+    v = _upper_witness(pairs, matrix, radius, upper)
     for scale in (10**24,10**48,10**96):
         rounded = [Q(round(x*scale),scale) for x in v]
-        if any(rounded) and _rayleigh(pairs,rounded)<hi:
+        if any(rounded) and _rayleigh(pairs,rounded)<upper:
             v=rounded
             break
-    return {"L":[list(map(str,row)) for row in L], "D":list(map(str,D)), "vector":list(map(str,v))}
+    return {"vector": list(map(str, v))}
 
 
-def refine(enclosure, lower, upper, *, steps=64, digits=16):
+def prepare(enclosure, lower, upper, *, factorization=None, uncertainty=None):
+    pairs, matrix, radii = check_box(enclosure)
+    lo, hi = number(lower), number(upper)
+    require(lo < hi, "eigenvalue bracket is reversed")
+    return {
+        **_prepare_lower(matrix, radii, lo, factorization, uncertainty),
+        **_prepare_upper(pairs, matrix, max(radii), hi),
+    }
+
+
+def refine(enclosure, lower, upper, *, steps=64, digits=16, factorization=None, uncertainty=None):
     """Propose tighter endpoints at fixed source precision and replay them."""
     require(type(steps) is int and 1 <= steps <= 128, "invalid refinement step cap")
     require(type(digits) is int and 1 <= digits <= 24, "invalid refinement digit cap")
     original_lo, original_hi = number(lower), number(upper)
     _, midpoint, _ = check_box(enclosure)
-    certificate = prepare(enclosure, lower, upper)
-    verify(enclosure, lower, upper, certificate)
+    options = {"factorization": factorization, "uncertainty": uncertainty}
+    certificate = prepare(enclosure, lower, upper, **options)
+    verify(enclosure, lower, upper, certificate, **options)
+    blocks = _reversal_blocks(midpoint)
+    half = len(midpoint) // 2
+    metrics = [([2] * half) + ([1] if len(midpoint) % 2 else []), [2] * half]
     lo, hi = original_lo, original_hi
     for _ in range(steps):
         mid = (lo + hi) / 2
         try:
-            positive = min(factor(midpoint, mid)[1]) > 0
+            if blocks is None:
+                positive = min(factor(midpoint, mid)[1]) > 0
+            else:
+                positive = all(
+                    all(value > 0 for value in factor(_shifted(block, [mid * x for x in metric]), 0)[1])
+                    for block, metric in zip(blocks, metrics, strict=True)
+                )
         except _ZeroPivotError:
             positive = False
         if positive:
@@ -159,61 +225,93 @@ def refine(enclosure, lower, upper, *, steps=64, digits=16):
             continue
         proposal = str(a), str(b)
         try:
-            witness = prepare(enclosure, *proposal)
-            verify(enclosure, *proposal, witness)
+            witness = prepare(enclosure, *proposal, **options)
+            verify(enclosure, *proposal, witness, **options)
         except (ValueError, ArithmeticError):
             continue
         best = proposal
     return best
 
 
-def _rayleigh(pairs, v):
+def _rayleigh(pairs, v, *, upper=True):
     norm = sum(x*x for x in v)
     require(norm > 0, "upper witness is zero")
-    upper_form = Q(0)
+    form = Q(0)
     for i,row in enumerate(pairs):
-        for j,(a,b) in enumerate(row):
+        for j,(a,b) in enumerate(row[:i + 1]):
             product = v[i]*v[j]
-            upper_form += product*(b if product>=0 else a)
-    return upper_form/norm
+            endpoint = b if (product >= 0) == upper else a
+            form += (1 if i == j else 2) * product * endpoint
+    return form/norm
 
 
-def verify(enclosure, lower, upper, certificate):
-    pairs, M, radius = check_box(enclosure)
-    n = len(M)
-    lo, hi = number(lower), number(upper)
-    require(lo < hi, "eigenvalue bracket is reversed")
-    require(type(certificate) is dict and set(certificate) == {"L", "D", "vector"},
-            "unexpected matrix proof fields")
+def _verify_factor(matrix, certificate):
+    n = len(matrix)
+    require(type(certificate) is dict and set(certificate) == {"L", "D"},
+            "unexpected lower factor fields")
     raw = certificate["L"]
     require(type(raw) is list and len(raw) == n, "wrong factor dimension")
     L = [vector(row,n) for row in raw]
     D = vector(certificate["D"],n)
-    v = vector(certificate["vector"],n)
-    require(min(D)>0 and all(L[i][i]==1 and not any(L[i][i+1:]) for i in range(n)),
+    require(all(pivot > 0 for pivot in D) and all(L[i][i]==1 and not any(L[i][i+1:]) for i in range(n)),
             "lower witness requires unit triangular factor and positive pivots")
     for i in range(n):
         for j in range(i+1):
-            required = M[i][j] - (lo+radius if i==j else 0)
-            require(sum(L[i][k]*D[k]*L[j][k] for k in range(j+1))==required,
+            require(sum(L[i][k]*D[k]*L[j][k] for k in range(j+1))==matrix[i][j],
                     "lower witness does not reconstruct the shifted midpoint")
-    upper_form = _rayleigh(pairs,v)
-    require(upper_form<hi,"upper witness does not establish a strict bound")
-    return {"lower_exclusive":lower, "upper_exclusive":upper,
-            "midpoint_error_row_sum":str(radius), "rayleigh_upper":str(upper_form),
-            "dimension":n, "metric":"euclidean"}
 
 
-def portable_lower(enclosure, lower, slack):
+def _verify_lower(matrix, radii, lower, certificate, factorization, uncertainty):
+    blocks = _factor_parts(_lower_matrix(matrix, radii, lower, uncertainty), factorization)
+    if factorization:
+        require(type(certificate) is dict and set(certificate) == {"blocks"}, "unexpected lower factor fields")
+        factors = certificate["blocks"]
+        require(type(factors) is list and len(factors) == len(blocks), "wrong symmetry block count")
+    else:
+        factors = [certificate]
+    for block, witness in zip(blocks, factors, strict=True):
+        _verify_factor(block, witness)
+    result = {"lower_exclusive": str(lower), "midpoint_error_row_sum": str(max(radii)),
+              "dimension": len(matrix), "metric": "euclidean"}
+    if uncertainty == ROW_DIAGONAL:
+        result.update(uncertainty=uncertainty, midpoint_error_row_sums=list(map(str, radii)))
+    if factorization:
+        result["factorization"] = factorization
+    return result
+
+
+def _verify_upper(pairs, upper, certificate):
+    require(type(certificate) is dict and set(certificate) == {"vector"}, "unexpected upper proof fields")
+    v = vector(certificate["vector"], len(pairs))
+    upper_form = _rayleigh(pairs, v)
+    require(upper_form < upper, "upper witness does not establish a strict bound")
+    return {"upper_exclusive": str(upper), "rayleigh_upper": str(upper_form),
+            "dimension": len(pairs), "metric": "euclidean"}
+
+
+def verify(enclosure, lower, upper, certificate, *, factorization=None, uncertainty=None):
+    pairs, matrix, radii = check_box(enclosure)
+    lo, hi = number(lower), number(upper)
+    require(lo < hi, "eigenvalue bracket is reversed")
+    lower_fields = {"blocks"} if factorization else {"L", "D"}
+    require(type(certificate) is dict and set(certificate) == lower_fields | {"vector"},
+            "unexpected matrix proof fields")
+    return {
+        **_verify_lower(matrix, radii, lo, {key: certificate[key] for key in lower_fields},
+                        factorization, uncertainty),
+        **_verify_upper(pairs, hi, {"vector": certificate["vector"]}),
+    }
+
+
+def portable_lower(enclosure, lower, slack, *, uncertainty=None):
     """Propose a stock proof-v1 artifact for the rational subclaim."""
-    _, M, radius = check_box(enclosure)
+    _, M, radii = check_box(enclosure)
     lo, tau = number(lower), number(slack)
     require(tau > 0, "portable factor needs positive slack")
-    shift = lo+radius
+    shifted = _lower_matrix(M, radii, lo, uncertainty)
     subject = {"type":"positiveDefinite",
-               "matrix":[[str(x-(shift if i==j else 0)) for j,x in enumerate(row)]
-                         for i,row in enumerate(M)]}
-    L,D = factor(M,shift+tau)
+               "matrix":[list(map(str, row)) for row in shifted]}
+    L,D = factor(shifted,tau)
     require(min(D) > 0, "portable slack overwhelms the lower bound")
     scale = 1<<160
     rooted = [Q(isqrt(int(d*scale**2)),scale) for d in D]

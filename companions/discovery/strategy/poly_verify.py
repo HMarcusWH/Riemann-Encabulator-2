@@ -153,8 +153,12 @@ def pullback(polynomial, linear_rows, dimension, meter):
     linear_factors = [
         [(j, q) for j, q in enumerate(row) if q] for row in linear_rows
     ]
+    zero_slots = [i for i, factor in enumerate(linear_factors) if not factor]
     result = {}
     for exponent, coefficient in polynomial.items():
+        meter.step(len(zero_slots))
+        if any(exponent[i] for i in zero_slots):
+            continue
         term = {(0,) * dimension: coefficient}
         for power, factor in zip(exponent, linear_factors, strict=True):
             for _ in range(power):

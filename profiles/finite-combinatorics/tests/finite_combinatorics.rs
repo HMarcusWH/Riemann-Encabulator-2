@@ -232,3 +232,40 @@ fn sphere_handles_singleton_and_vacuous_ratio_domain() {
     assert_eq!(sphere.member_into(0, &mut member), Ok(0));
     assert_eq!(member, [0; 3]);
 }
+
+#[test]
+fn packed_sphere_matches_dense_counts_and_checks_unreachable_suffixes() {
+    let ceiling = SphereBudget {
+        table_entries: usize::MAX,
+        transition_checks: usize::MAX,
+        count_bits: 128,
+    };
+    let dense = SpherePlan::new(4, 4, 2, 4096, ceiling).unwrap();
+    let packed = SpherePlan::new_packed(4, 4, 2, 4096, ceiling).unwrap();
+    assert_eq!(
+        (dense.cost().table_entries, packed.cost().table_entries),
+        (185, 95)
+    );
+    let mut dense_table = vec![0; dense.cost().table_entries];
+    let mut packed_table = vec![0; packed.cost().table_entries];
+    dense.construct(&mut dense_table).unwrap();
+    packed.construct(&mut packed_table).unwrap();
+    let all = dense.verify_counts(&dense_table).unwrap().unwrap();
+    let compact = packed.verify_counts(&packed_table).unwrap().unwrap();
+    assert_eq!(
+        (all.squared_norm(), all.cardinality()),
+        (compact.squared_norm(), compact.cardinality())
+    );
+    for rank in 0..all.cardinality() {
+        let (mut original, mut sliced) = ([0; 4], [0; 4]);
+        assert_eq!(
+            all.member_into(rank, &mut original),
+            compact.member_into(rank, &mut sliced)
+        );
+        assert_eq!(original, sliced);
+    }
+    dense_table[37 + 10] = 1;
+    assert!(dense.verify_counts(&dense_table).unwrap().is_none());
+    packed_table[2] += 1;
+    assert!(packed.verify_counts(&packed_table).unwrap().is_none());
+}
