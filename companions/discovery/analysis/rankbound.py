@@ -70,10 +70,11 @@ def _by_entries(goal):
         for i, x in enumerate(vector):
             if key == "signal":
                 signal_trace += x * x
-            for j, y in enumerate(vector):
-                total[i][j] += sign * x * y
+            for j in range(i + 1):
+                total[i][j] += sign * x * vector[j]
     trace = sum(total[i][i] for i in range(n))
-    norm_sq = sum(x * x for row in total for x in row)
+    norm_sq = sum(total[i][i] ** 2 + 2 * sum(x*x for x in total[i][:i])
+                  for i in range(n))
     return (Fraction(signal_trace, scale**2), Fraction(trace - signal_trace, scale**2),
             Fraction(norm_sq, scale**4), min(n, len(goal["plus"])))
 
@@ -83,14 +84,14 @@ def _by_pairings(goal):
     n, rows, scale = _parse(goal)
     traces = dict.fromkeys(FACTOR_KEYS, 0)
     energy = 0
-    for key, left in rows:
-        traces[key] += sum(x * x for x in left)
-        for other_key, right in rows:
+    for i, (key, left) in enumerate(rows):
+        diagonal = sum(x * x for x in left)
+        traces[key] += diagonal
+        energy += diagonal * diagonal
+        for other_key, right in rows[:i]:
             dot = sum(x * y for x, y in zip(left, right))
-            if (key == "minus") == (other_key == "minus"):
-                energy += dot * dot
-            else:
-                energy -= dot * dot
+            sign = 1 if (key == "minus") == (other_key == "minus") else -1
+            energy += 2 * sign * dot * dot
     return (Fraction(traces["signal"], scale**2),
             Fraction(traces["plus"] - traces["minus"], scale**2),
             Fraction(energy, scale**4), min(n, len(goal["plus"])))

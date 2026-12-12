@@ -103,18 +103,21 @@ EXP_HALF = _exp_half()
 EXP_APERTURE = EXP_HALF * EXP_HALF
 
 
+_LOG_COEFFICIENTS = tuple((SCALE // d, -(-SCALE // d)) for d in range(119, 0, -2))
+_LOG_TAIL = Q(2, 121 * 3**121) * Q(9, 8)
+_SCALE_BITS = SCALE.bit_length() - 1
+
+
 def _log_small(x):
     """Enclose 2 atanh(x) using 60 terms and a geometric tail."""
     _require(0 <= x <= Q(1, 3), "logarithm argument outside series domain")
     z = _interval(x)
     square = z * z
     lo = hi = 0
-    for j in range(59, -1, -1):
-        d = 2*j+1
-        lo = SCALE // d + lo * square.lo // SCALE
-        hi = -(-SCALE // d) - (-hi * square.hi // SCALE)
-    tail = Q(2, 121 * 3**121) * Q(9, 8)
-    return (2 * z * Interval(lo, hi)).expand(tail)
+    for lower, upper in _LOG_COEFFICIENTS:
+        lo = lower + ((lo * square.lo) >> _SCALE_BITS)
+        hi = upper - ((-hi * square.hi) >> _SCALE_BITS)
+    return (2 * z * Interval(lo, hi)).expand(_LOG_TAIL)
 
 
 LOG_TWO = _log_small(Q(1, 3))
