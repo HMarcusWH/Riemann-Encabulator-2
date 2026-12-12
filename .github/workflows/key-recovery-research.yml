@@ -1,0 +1,72 @@
+name: Blinded key-recovery research
+
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Independent challenge repetitions per family/difficulty/control
+        required: true
+        default: "3"
+        type: string
+      seed:
+        description: Study seed revealed only after the freeze barrier
+        required: true
+        default: blinded-key-recovery-v1
+        type: string
+  push:
+    branches:
+      - research/blinded-key-recovery
+    paths:
+      - "key_recovery/**"
+      - "tests/**"
+      - "docs/KEY_RECOVERY_RESEARCH.md"
+      - "docs/SCHEMA.md"
+      - "README-key-recovery.md"
+      - ".github/workflows/key-recovery-research.yml"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  STUDY_SEED: ${{ inputs.seed || 'blinded-key-recovery-v1' }}
+  REPETITIONS: ${{ inputs.repetitions || '3' }}
+
+jobs:
+  test-and-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Run the complete unit suite
+        run: python -B -m unittest discover -s tests -v
+      - name: Run the blinded full study
+        run: python -B -m key_recovery run --out target/key-recovery --seed "$STUDY_SEED" --repetitions "$REPETITIONS"
+      - name: Replay commitments, freeze barrier, ledger and artifact hashes
+        run: python -B -m key_recovery replay target/key-recovery
+      - name: Require full declared toy-RSA candidate accounting
+        run: |
+          python -B - <<'PY'
+          import csv
+          from pathlib import Path
+          rows = list(csv.DictReader(Path("target/key-recovery/results.csv").open()))
+          relevant = [row for row in rows if row["family"] == "toy_rsa" and row["solver"] == "encabulator"]
+          if not relevant:
+              raise SystemExit("missing toy-RSA Encabulator rows")
+          for row in relevant:
+              if int(row["candidate_trials"]) != int(row["keyspace_size"]):
+                  raise SystemExit(f"candidate accounting mismatch: {row['challenge_id']}")
+          print(f"verified {len(relevant)} toy-RSA rows")
+          PY
+      - name: Preserve the full research packet
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: blinded-key-recovery-${{ github.sha }}-${{ github.run_attempt }}
+          path: target/key-recovery
+          if-no-files-found: error
+          retention-days: 30
