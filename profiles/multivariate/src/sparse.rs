@@ -197,6 +197,9 @@ fn accumulation_charge<const N: usize>(len: usize) -> usize {
 // Stage a substantial suffix only when a sampled key will actually move it.
 const MERGE_ROW_MIN: usize = 16;
 const MERGE_TAIL_MIN: usize = 32;
+// Substitution already builds each expansion in order. Skip merge setup for
+// small supports, including dense degree-five expansions in four variables.
+const SUBSTITUTION_MERGE_MIN: usize = 64;
 
 fn merge_start<const N: usize>(
     old: &[Term<N>],
@@ -530,9 +533,9 @@ fn linear_substitute<const N: usize>(
             }
         }
         let expanded = &current[..len];
-        let start = if expanded.len() >= MERGE_ROW_MIN
-            && out_len >= MERGE_TAIL_MIN
-            && next.len() >= MERGE_TAIL_MIN
+        let start = if expanded.len() >= SUBSTITUTION_MERGE_MIN
+            && out_len >= SUBSTITUTION_MERGE_MIN
+            && next.len() >= SUBSTITUTION_MERGE_MIN
         {
             merge_start(
                 &out[..out_len],

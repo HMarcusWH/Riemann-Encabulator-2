@@ -198,9 +198,9 @@ fn sparse_merge_preserves_intermediate_cancellation_and_arithmetic_refusals() {
 
 #[test]
 fn overlapping_substitution_streams_match_an_independent_quadratic_expansion() {
-    let mut x = [0; 9];
+    let mut x = [0; 12];
     x[0] = 2;
-    let mut y = [0; 9];
+    let mut y = [0; 12];
     y[1] = 2;
     let terms = [
         Term {
@@ -213,15 +213,15 @@ fn overlapping_substitution_streams_match_an_independent_quadratic_expansion() {
         },
     ];
     let polynomial = Polynomial::new(&terms, LIMITS).unwrap();
-    let weights = [1, -2, 3, -1, 2, -3, 4, -4, 2];
-    let other = [2, 1, 1, -2, 3, 1, -2, 2, 0];
-    let mut matrix = [[Q::ZERO; 9]; 9];
+    let weights = [1, -2, 3, -1, 2, -3, 4, -4, 2, 3, -1, 2];
+    let other = [2, 1, 1, -2, 3, 1, -2, 2, 2, -1, 4, 0];
+    let mut matrix = [[Q::ZERO; 12]; 12];
     matrix[0] = weights.map(q);
     matrix[1] = other.map(q);
     let mut expected = Vec::new();
-    for i in 0..9 {
-        for j in i..9 {
-            let mut exponents = [0; 9];
+    for i in 0..12 {
+        for j in i..12 {
+            let mut exponents = [0; 12];
             exponents[i] += 1;
             exponents[j] += 1;
             let count = if i == j { 1 } else { 2 };
@@ -235,31 +235,32 @@ fn overlapping_substitution_streams_match_an_independent_quadratic_expansion() {
         }
     }
     expected.sort_by_key(|term| term.exponents);
-    let check = |out: &mut [Term<9>], first: &mut [Term<9>], second: &mut [Term<9>]| {
+    let check = |out: &mut [Term<12>], first: &mut [Term<12>], second: &mut [Term<12>]| {
         sparse::linear_substitute_into(
             polynomial,
             &matrix,
             out,
             SubstitutionScratch { first, second },
             Limits {
+                terms: 128,
                 work: 1_000_000,
                 ..LIMITS
             },
         )
     };
-    let mut out = [Term::ZERO; 64];
+    let mut out = [Term::ZERO; 128];
     for narrow in [false, true] {
-        let mut first = [Term::ZERO; 64];
-        let mut second = [Term::ZERO; 64];
+        let mut first = [Term::ZERO; 128];
+        let mut second = [Term::ZERO; 128];
         let spaces = if narrow {
-            (&mut first[..45], &mut second[..9])
+            (&mut first[..78], &mut second[..12])
         } else {
             (&mut first[..], &mut second[..])
         };
         let len = check(&mut out, spaces.0, spaces.1).unwrap();
         assert_eq!(&out[..len], &expected);
     }
-    let target = [0, 1, 0, 1, 0, 0, 0, 0, 0];
+    let target = [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0];
     assert_eq!(
         sparse::linear_substitution_coefficient(
             polynomial,

@@ -31,7 +31,8 @@ scratch is too short, so an empty scratch slice also works.
 
 Linear substitution uses the convention `X_i -> sum_j A[i][j] X_j`.
 The constructor multiplies one linear factor at a time in two scratch buffers
-and reuses available workspace to merge ordered expansions. To query one
+and reuses available workspace to merge large ordered expansions. It inserts
+smaller expansions directly. To query one
 coefficient, use `linear_substitution_coefficient`. Partial terms above the
 requested exponent in any coordinate cannot contribute.
 The independent verifier compares direct evaluations of the original composed
