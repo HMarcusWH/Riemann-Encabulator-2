@@ -4,6 +4,8 @@ Use the published **2.0.0-alpha.1** for registry installation. Use a single chec
 
 | What do you want to do? | Start here |
 | --- | --- |
+| Try an exact calculation with an ambiguous input | [Here is what you can do with it](../README.md#here-is-what-you-can-do-with-it) |
+| Compare the two versions on the same inputs | [Measured performance and reproduction commands](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) |
 | Use the core from a Rust application | [Quick start](../README.md#quick-start) · [Installation and troubleshooting](GETTING_STARTED.md) |
 | Build from a clean checkout and verify an answer | [End-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) |
 | Construct a portable certificate or a typed goal | [Node proof runtime](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-runtime) |

@@ -2,6 +2,78 @@
 
 Use the [Rust example](../examples/math_benchmark.rs) to check a build and time ten fixed mathematical operations on the host. The optional P24 probe tests larger capacity boundaries. For search algorithms, the [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) counts how many goals each policy verifies for a fixed work allowance.
 
+## Alpha.1 and alpha.2 on the same inputs
+
+The strongest repeatable gains in the core were in **wide exact determinants and Sylvester certificates**. Both versions returned the same exact results. Applications dominated by small fractions should expect much less change. For example, adding two rationals took about 23 ns in both builds.
+
+The comparison used [alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa) and [the alpha.2 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/e4eb516643ceeae2cd2cce9cced053bfd22baafe) on 12 December 2026. Each Rust comparison ran on one logical CPU of a shared Linux x86-64 AMD EPYC 7763 host with Rust 1.85.1 in release mode. Other tasks were running on the host. The tables report measured wall time per call.
+
+| Core workload | Alpha.1 median | Alpha.2 median | Paired time change | Alpha.2 faster |
+| --- | ---: | ---: | ---: | ---: |
+| 32 × 32 Hilbert determinant, 2,048-bit | 178.50 ms | 8.71 ms | −94.73% | 16/16 |
+| Construct a dense Sylvester certificate | 146.68 µs | 56.66 µs | −60.41% | 16/16 |
+| Check that certificate independently | 114.12 µs | 28.12 µs | −75.25% | 16/16 |
+| Signed Cauchy–Binet, 252 subsets | 322.54 µs | 206.52 µs | −30.29% | 11/16 |
+| Weighted rational Gram, two equal columns | 230.18 µs | 107.06 µs | −50.58% | 13/16 |
+| Weighted rational Gram, distinct columns | 303.77 µs | 210.53 µs | −21.75% | 11/16 |
+| Add two rationals | 22.60 ns | 22.54 ns | −0.44% | 9/16 |
+
+After one warm-up per version, the runner alternated which version went first over 16 pairs. A round uses the median of three batch averages for ordinary operations, five individual timings for each P24 operation and one batch average for each 1,024-row Gram input. Integer batches contain 256 calls and rational batches contain eight. The time columns give the median of each version's 16 round values. **Paired change** takes the median of the 16 within-pair ratios, subtracts one and multiplies by 100. Dividing the displayed medians can give a different percentage.
+
+The [19 core cases and raw timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha2/core.json) include the time to refuse Hilbert-32 at native width. Compare that refusal only to another refusal. See [exact outputs and memory requirements](#p24-capacity-checks) for the calculation that completed.
+
+### Where structure makes a difference
+
+The [six optional profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha2/profiles.json) contributed 29 paired workloads. The diagonal and dense matrix cases below have the same dimensions. Sparsity and the type of the entries change which operations the implementation can skip.
+
+| Optional workload | Alpha.1 median | Alpha.2 median | Paired time change | Alpha.2 faster |
+| --- | ---: | ---: | ---: | ---: |
+| Validated real, identity preconditioner | 13.54 ms | 69.99 µs | −99.44% | 16/16 |
+| Validated real, dense preconditioner | 14.59 ms | 1.48 ms | −89.21% | 16/16 |
+| Exact complex matrix-vector product, real diagonal | 685.54 µs | 12.67 µs | −98.47% | 16/16 |
+| Same shape, dense real entries | 712.75 µs | 353.57 µs | −47.68% | 16/16 |
+| Same shape, dense complex entries | 736.25 µs | 779.58 µs | +3.95% | 5/16 |
+| Integer lattice boundary check, 1 nonzero per row | 1.53 ms | 273.15 µs | −83.91% | 16/16 |
+| Same check, 48 nonzeros per row | 1.39 ms | 2.01 ms | +0.16% | 8/16 |
+| Full sphere count check, dimension 1, alphabet 128 | 2.25 ms | 62.28 µs | −96.93% | 16/16 |
+| Modular product, 16 of 256 left coefficients nonzero | 307.18 µs | 19.00 µs | −94.86% | 16/16 |
+| Add fractions with the same 4,096-bit denominator | 122.95 µs | 150.31 µs | +2.67% | 7/16 |
+
+Both validated-real trials used the same 32 × 32 identity system and an exact all-ones solution. Only the preconditioner changed, from identity to one with off-diagonal entries of 1/1,000. The complex products were 32 × 32, the boundary checks 64 × 64 and the modular products used modulus 1,000,000,007. The small increases varied across runs. Recheck dense inputs on your own hardware before choosing a path.
+
+Five additional comparisons used only alpha.2, with the original implementation measured first each time. For a 64 × 64 term polynomial product, providing scratch space reduced the median from 4.45 ms to 688.39 µs (−83.45% paired, 16/16). This measures the benefit of a different API and more caller memory on that input. The other four comparisons cover packed and rectangular sphere tables.
+
+### Proof construction and search
+
+For a 24-dimensional positivity problem, replay with a supplied shifted factor took **27.20 ms on alpha.1 and 10.01 ms on alpha.2**. All nine pairs favored alpha.2. Both versions accepted the same 29,629-byte proof. LDL planning favored alpha.2 in only four pairs. See [all six Node examples and samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/PROOF_CONSTRUCTION_COMPARISON.md#node-proof-runtime).
+
+Search quality has another dimension. For an [observable with missing information](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), an alternative search policy can finish within a work limit even when it takes more CPU time. The [campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision) compares policies within alpha.2. The [analytical examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#what-the-measurements-show) cover rank bounds and proof graphs with no alpha.1 counterpart.
+
+### Reproduce the paired Rust measurements
+
+Run in Bash from a full checkout containing the [comparison scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification) and both commits. Use Python 3.12 and Rust 1.85.1. The fetch step prepares the optional arbitrary-precision dependencies. The core comparison works offline without that step. Keep the two source trees clean and write the reports outside them.
+
+```sh
+(
+set -eu
+out=$(mktemp -d)
+echo "Comparison files in $out"
+git worktree add --detach "$out/base" 488b503371d1d573824d6c4b9493afd468dec7fa
+git worktree add --detach "$out/candidate" e4eb516643ceeae2cd2cce9cced053bfd22baafe
+python3 -B verification/compare_core.py "$out/base" "$out/candidate" --out "$out/core.json"
+for tree in "$out/base" "$out/candidate"; do
+  cargo +1.85.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
+done
+python3 -B verification/compare_optional_profiles.py "$out/base" "$out/candidate" --out "$out/profiles.json"
+git worktree remove "$out/base"
+git worktree remove "$out/candidate"
+)
+```
+
+On Linux the recorded runs used `taskset -c 1` for the core and `taskset -c 3` for the optional profiles. Use a CPU available to your process. The JSON reports record both Git revisions, source trees, compiler, probe hashes, call counts, execution order and timing samples. Check those identities before comparing runs.
+
+Run `python3 -B verification/test_alpha2_measurements.py` from the checkout containing these reports to recompute the Rust and Node summaries and verify the [worked example](../README.md#here-is-what-you-can-do-with-it). The tests check the recorded samples without imposing speed thresholds on your machine.
+
 ## Reproduce
 
 ### Run from the unpacked core crate or a checkout
@@ -55,7 +127,7 @@ The [capacity probe](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/mai
 
 | Operation | Expected result |
 | --- | --- |
-| Hilbert-32, native and wide | Native arithmetic stops at `Capacity(EliminationProduct)`. The 2,048-bit path completes with numerator 1 and a 1,966-bit denominator. The two times describe **different outcomes**. |
+| Hilbert-32, native and wide | Native arithmetic stops at `Capacity(EliminationProduct)`. The 2,048-bit path completes with numerator 1 and a 1,966-bit denominator. The caller supplies 1,056 entries in both cases, occupying 16,896 and 287,232 bytes respectively on this host. |
 | Dense Sylvester construction and checking | Two order-four pencils give a rank-16 operator with determinant 212,625. Cap 15 refuses before workspace writes. Construction and independent checking have separate clocks. |
 | Signed Cauchy–Binet | Both sides equal 81,431,559,705,600. The logical count includes all 252 subsets, including those with zero weight. Cap 251 refuses before workspace writes. |
 

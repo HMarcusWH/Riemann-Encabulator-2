@@ -10,6 +10,31 @@ Riemann Encabulator computes with exact finite mathematical objects. Add fractio
 
 The core Cargo package is `riemann-encabulator-2`. Import it as `riemann_encabulator`. It supports Rust 1.85, uses caller-owned buffers, has no dependencies, runs under `no_std` and forbids unsafe Rust. The examples use Rust 1.85.1. A Rust compiler and host linker suffice for the core.
 
+## Here is what you can do with it
+
+**Find an exact answer even if you cannot recover the input.** Suppose three measurements constrain four unknowns. You need one number after twelve matrix operations. In the [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), infinitely many inputs fit the measurements. The proof shows that every one gives **5,952**.
+
+Try it from the alpha.2 repository root in Bash with Python 3.12. A fresh directory keeps the proof separate from the question.
+
+```sh
+d=companions/discovery
+goal="$d/examples/observable-word.json"
+out=$(mktemp -d)
+python3 -B "$d/strategy_cli.py" "$goal" --policy quotient-auto \
+  --max-work 300 --max-bits 4096 --write-evidence "$out/proof.json"
+python3 -B "$d/strategy_check.py" "$goal" "$out/proof.json"
+```
+
+Look for `verified` in the first report and `accepted` in the second. Both give `{"kind": "forced", "value": "5952"}`. The search used 274 work units. Checking the proof used another 438 under a separate budget. With the default search policy and the same 300-unit limit, the question stays open.
+
+| If you need to… | Try this example | What you can check |
+| --- | --- | --- |
+| Audit an optimizer's answer | [Constrained quadratic minimum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) | Rust and Python accept the minimum `−9/2` at `(1, 2)`. Change the claim to `−4` and both reject it. |
+| Compute a determinant beyond native capacity | [32 × 32 Hilbert matrix](docs/PERFORMANCE.md#p24-capacity-checks) | The wide calculation returns an exact fraction with numerator 1 and a 1,966-bit denominator. |
+| Bound rank when only summaries survive | [Hidden rank from measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#rank-from-measurements-or-from-factors) | A 266-byte certificate proves the smallest feasible rank is 999,900 in dimension one billion using only scalar data. |
+
+See the [version comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) for measured times and the cases where extra work buys more verified answers.
+
 ## Choose a task
 
 | Task | Start here |

@@ -1,18 +1,69 @@
 # Exact arithmetic and observable campaign results
 
+## One answer from many possible inputs
+
+The [example](../companions/discovery/examples/observable-word.json) specifies a system $Ax=b$ and a row to evaluate after a sequence of twelve matrix multiplications. Both $(9/2,-3/2,0,0)$ and $(5/2,-1/2,1,0)$ satisfy the equations. Every point on the line through them does too.
+
+Why does a single answer exist? Multiplying the target row by the operators in the specified order gives $r=(3136,5440,832,2304)$. The certificate supplies one feasible point and weights $\lambda=(11712/5,3968/5,0)$. Check the identity $r=\lambda A$ once. Then for **every** feasible column,
+
+$$
+rx=\lambda Ax=\lambda b=(11712/5)\,0+(3968/5)(15/2)+0\,(-15)=5952.
+$$
+
+The feasible point rules out an empty solution set. The weights prove the answer survives all remaining freedom in the input. Two matching examples alone would leave that question open.
+
+Use Python 3.12 from the repository root. Both searches have the same limits. The last command checks the saved proof against the original question in a separate process.
+
+```sh
+d=companions/discovery
+goal="$d/examples/observable-word.json"
+out=$(mktemp -d)
+python3 -B "$d/strategy_cli.py" "$goal" --max-work 300 --max-bits 4096
+python3 -B "$d/strategy_cli.py" "$goal" --max-work 300 --max-bits 4096 \
+  --policy quotient-auto --write-evidence "$out/proof.json"
+python3 -B "$d/strategy_check.py" "$goal" "$out/proof.json"
+```
+
+| Stage | Status | What happened |
+| --- | --- | --- |
+| Default search | `open` | Reached 300 units while evaluating the original sequence. |
+| Automatic quotient search | `verified` | Constructed the answer in 274 units by working in a smaller space. The report lists 240 auxiliary check units separately. |
+| Independent replay | `accepted` | Checked the original problem in 438 units and returned `forced` with value `5952`. |
+
+The construction cap covers search. Budget separately for checking. Inspect `status` even if the command exits successfully, because the search CLI also returns exit code zero for an open problem.
+
 ## Decision
 
 Keep `qualified` as the default strategy for observables. On the synthetic held-out set, `quotient-auto` verified **321 more ordered goals** at 600 construction units and retained every baseline completion. It used more CPU time overall. Choose it explicitly with `--policy quotient-auto` when coverage under that cap matters most. At 100,000 units every policy completed every case.
 
+These are **two policies in the same alpha.2 checkout**. For a comparison of the two Rust versions, see [measured performance](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs).
+
 | Held-out strategy at 600 units | Verified out of 3,456 | Gained / lost vs. qualified | Verified per CPU hour | p95 wall time per attempt |
 | --- | ---: | ---: | ---: | ---: |
-| `qualified` | 1,233 | — | 281,695 | 9.82 ms |
-| `quotient-auto` | 1,554 | 321 / 0 | 255,675 | 15.22 ms |
-| `quotient-ordered` | 1,476 | 267 / 24 | 252,456 | 14.84 ms |
+| `qualified` | 1,233 | — | 265,125 | 18.31 ms |
+| `quotient-auto` | 1,554 | 321 / 0 | 236,821 | 24.51 ms |
+| `quotient-ordered` | 1,476 | 267 / 24 | 235,111 | 23.86 ms |
 
 The coverage gain for `quotient-auto` was **9.29 percentage points** (321 divided by 3,456). The 95% paired bootstrap interval was **8.07 to 10.68 points**. The estimator resampled whole seed blocks 10,000 times to keep related orderings and widths together. The 24 held-out blocks are now public. Generalization would require unseen seeds and problem families.
 
-Throughput divides verified goals by the CPU hours spent on **all attempts**, including searches that exhausted their allowance. It includes in-worker checking and excludes the separate archive replay job. The `quotient-auto` policy spent additional time on closure and auxiliary proofs. Its throughput ratio to `qualified` was 0.91 overall and 1.02 on the 1,233 goals both verified. Restricting to those matches drops the additional completions and all open searches. Timings came from a shared Linux host with Python 3.12.16. Peak resident memory covers the worker's entire history across policies.
+Throughput divides verified goals by the CPU hours spent on **all attempts**, including searches that exhausted their allowance. It includes in-worker checking and excludes the separate archive replay job. On the 1,233 shared successes the two policies spent almost the same CPU time. The extra cost came from finishing 321 more proofs and working longer on goals that stayed open. Across all attempts, `quotient-auto` verified about **10.7% fewer goals per CPU hour**.
+
+| Held-out outcome at 600 units | Ordered goals | Qualified CPU seconds | Quotient-auto CPU seconds |
+| --- | ---: | ---: | ---: |
+| Both verified | 1,233 | 9.291 | 9.176 |
+| Only quotient-auto verified | 321 | 1.095 | 5.221 |
+| Both stayed open | 1,902 | 6.356 | 9.226 |
+
+### Replay on the alpha.2 source
+
+The 12 December rerun used [`e4eb516`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/e4eb516643ceeae2cd2cce9cced053bfd22baafe), CPython 3.12.16 and two workers on a shared Linux x86-64 host. Use the [campaign commands](../companions/discovery/CAMPAIGN.md#run-locally) from a clean checkout of that commit. Compare the receipt digests in `study.md` with the [recorded results](../verification/measurements/alpha2/campaign.json). Machine load affects elapsed time and throughput.
+
+| Partition | Attempts | Verified | Stopped at 600 | Independent replay |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 13,824 | 9,594 | 4,230 | 51.207 s |
+| Held out | 41,472 | 28,857 | 12,615 | 83.983 s |
+
+Both replays completed with zero failures and zero retries. The separate 144-attempt sentinel produced 94 proofs and 50 expected stops. Across the two main partitions, all 4,608 deterministic records matched the [earlier v3 archive](#recheck-the-historical-archive) after validating and removing only the commit-dependent group and attempt IDs. This includes the proofs, routes, work counts and outcomes. Each revision has its own receipt digest.
 
 ## What the campaign counted
 
@@ -75,12 +126,24 @@ git worktree remove "$review"
 
 Compare each regenerated `study.md` replay digest with the table. The report checks the original goals, certificates and receipt identities. Host timings are separate from the deterministic digest. The mirror option is for offline review only. It cannot resume a run or unlock another partition.
 
-## Additional trials
+## Additional trials on alpha.2
 
-- The fixed control retained the archived CSV, evidence bytes and 306 replays. All three new strategy policies verified 18 of 24 archived cases at 600 units, up from 12. The six remaining dense medium cases were open. The [ordering study](../companions/discovery/strategy/GUIDE.md) also covers 252 equation orders and 512 word prefixes.
-- For dense 512-bit coordinates and length 48, median setup took 4.62 ms at rank two and 6.72 ms at rank three. Among 1, 4, 16 and 64 queries, the first positive paired median savings including setup occurred at 16 and 64 respectively. Five repetitions do not establish a universal cutoff.
-- The standalone integer dot trial reduced median construction time over 12 sentinel cases from 59.61 to 45.48 ms on direct and from 36.40 to 31.50 ms on quotient. The native quotient helper took 57.68 ms including process startup. All 360 outcomes matched their within-route evidence and charges.
-- At the high allowance, independent checks occupied over half of discovery auto and quotient wall time. For a repeated word of length 128, building and checking the [product graph](../companions/discovery/study_products.py) used 2,080 operations versus 4,096 for direct action at dimension four. At dimension six the graph used **6,984 vs. 9,216** operations yet took **16.83 vs. 14.11 ms** median wall time. The original certificate was checked separately outside the timed kernels. The [motif study](../companions/discovery/MOTIFS.md) also measures the cost of reuse.
+**When should you reduce a problem first?** The [fixed study](../companions/discovery/synthetic-width-baseline.csv) reproduced the archived CSV, proof bytes and 306 checks. The four examples below all use synthetic 512-bit coordinates. The percentages compare charged construction operations within discovery. A negative saving means extra work.
+
+| Input | Direct | Quotient | Work saved |
+| --- | ---: | ---: | ---: |
+| Reference | 370 | 283 | 23.5% |
+| Short sparse | 118 | 231 | −95.8% |
+| Long dense | 1,580 | 531 | 66.4% |
+| Medium dense | 1,354 | 988 | 27.0% |
+
+All three alternative strategy policies verified 18 of 24 archived cases at 600 units, up from 12. The six remaining dense medium cases were open. The [ordering study](../companions/discovery/strategy/GUIDE.md) reproduced the earlier deterministic report across 252 equation orders and 512 word prefixes.
+
+**When should you reuse a calculation?** The [timing study](../companions/discovery/CAMPAIGN.md#paired-timing-and-optional-arithmetic) rotated 1,728 attempts. In the separate reuse trial on dense 512-bit inputs of length 48, median setup took 11.23 ms at rank two and 12.62 ms at rank three. Of 1, 4, 16 and 64 queries, the first positive paired median savings including setup occurred at 64 and 16 respectively. The earlier run gave the opposite order. Measure the actual batch size before caching.
+
+The integer dot trial took 112.72 ms versus 145.36 ms for ordinary direct evaluation across 12 sentinel cases. In the quotient route the integer variant took 101.37 ms versus 89.64 ms. The native quotient helper took 166.11 ms including startup. These medians cover five runs per variant. All 360 outcomes matched their within-route evidence and charges.
+
+For a repeated word of length 128, constructing and checking the [product graph](../companions/discovery/study_products.py) at dimension four took 2,080 operations versus 4,096 for direct action. At dimension six the graph used **6,984 vs. 9,216** operations yet took **14.48 vs. 12.40 ms** median wall time. The original certificate was checked separately outside the timed kernels. The [motif study](../companions/discovery/MOTIFS.md) adds 12 tests of repeated subwords.
 
 ## Implementation register
 
