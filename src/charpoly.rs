@@ -353,10 +353,11 @@ fn convolution_entry(
     order: usize,
 ) -> Result<Rational128, WideError> {
     let mut result = Rational128::ZERO;
-    for (i, &coefficient) in first.iter().take(order + 1).enumerate() {
-        if let Some(other) = second.get(order - i) {
-            result = result.checked_add(coefficient.checked_mul(*other)?)?;
-        }
+    // Only i with 0 <= order - i < second.len() can contribute. Keep
+    // their original increasing order for checked rational arithmetic.
+    let start = (order + 1).saturating_sub(second.len());
+    for (i, &coefficient) in first.iter().take(order + 1).enumerate().skip(start) {
+        result = result.checked_add(coefficient.checked_mul(second[order - i])?)?;
     }
     Ok(result)
 }

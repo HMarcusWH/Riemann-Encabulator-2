@@ -4,10 +4,18 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { planProof, planSpectralComplementBudget, planSpectralCoreShift } from '../planner.mjs';
+import { coreGram } from '../spectral-core.mjs';
 import { decodeProof, encodeProof, verifyProof } from '../verify.mjs';
 
 const find = (proof, id) => proof.steps.find(step => step.id === id);
 const example = name => JSON.parse(readFileSync(new URL(`../examples/spectral-core-shift.${name}.json`, import.meta.url), 'utf8'));
+
+test('symmetric Gram products preserve mixed rational entries without aliasing', () => {
+  const gram = coreGram([[[1n, 2n], [-2n, 3n]], [[3n, 5n], [1n, 2n]]]);
+  assert.deepEqual(gram, [[[25n, 36n], [-1n, 30n]], [[-1n, 30n], [61n, 100n]]]);
+  gram[0][1][0] = 0n;
+  assert.deepEqual(gram[1][0], [-1n, 30n]);
+});
 
 test('whole-complement spectral proof accepts exact leakage equality and a singular positive core with a nonorthogonal basis', () => {
   const proof = planProof('spectral-core-shift', example('input'));

@@ -44,7 +44,9 @@ Verification stops with capacity failure if the simplex or checked evaluation
 is too large.
 
 The normalized pairing checks the two coefficients under A and its transpose
-with weights `1/multinomial(d; alpha)`. The rational weight constructs the
+with weights `1/multinomial(d; alpha)`. Both directions retain only terms
+that can reach the requested exponent. The limits apply separately to
+each coefficient query and each weight. The rational weight constructs the
 inverse through a product of short binomial ratios. Each coefficient of a
 linear substitution is a sum over exponent tables whose row sums are the
 input exponents and column sums are the output exponents. Transposing a table

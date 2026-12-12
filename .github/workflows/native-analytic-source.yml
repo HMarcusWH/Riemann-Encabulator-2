@@ -29,7 +29,7 @@ jobs:
       MATHLIB_PIN: 51e6992efd06126df61a496bebf8f49482a4e129
       AUDITOR: verification/source_audits/native_analytic/audit.py
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Enumerate pinned analytic sources and immutable upstream evidence
@@ -40,7 +40,7 @@ jobs:
             python3 -B -I "$AUDITOR" paths
             echo SOURCE_PATHS
           } >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: HMarcusWH/zeta-23-lean
           ref: ${{ env.ZETA_PIN }}
@@ -52,7 +52,7 @@ jobs:
         run: |
           test "$(git -C .analytic/zeta rev-parse HEAD)" = "$ZETA_PIN"
           python3 -B -I "$AUDITOR" check --upstream .analytic/zeta
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: leanprover-community/mathlib4
           ref: ${{ env.MATHLIB_PIN }}
@@ -84,7 +84,7 @@ jobs:
           cd .analytic/mathlib
           lake env python3 -B -I "$GITHUB_WORKSPACE/$AUDITOR" replay \
             --upstream ../zeta --mathlib . --work "$RUNNER_TEMP/native-analytic"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: native-analytic-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

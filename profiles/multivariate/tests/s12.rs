@@ -351,6 +351,48 @@ fn s12_substitution_orientation_and_independent_identity_check() {
 }
 
 #[test]
+fn pairing_keeps_only_reachable_terms_and_checks_both_orientations() {
+    // The full image has 455 terms, but each requested pure power has a
+    // single live term at every depth. Unequal entries expose a wrong transpose.
+    let mut matrix = [[Q::ONE; 4]; 4];
+    matrix[0][1] = q(-2);
+    matrix[1][0] = q(3);
+    let alpha = [0, 12, 0, 0];
+    let beta = [12, 0, 0, 0];
+    let pair = |alpha, beta, matrix: &[[Q; 4]; 4], limits| {
+        sparse::verify_normalized_transpose_pairing(
+            alpha,
+            beta,
+            matrix,
+            &mut [Term::ZERO],
+            SubstitutionScratch {
+                first: &mut [Term::ZERO],
+                second: &mut [Term::ZERO],
+            },
+            limits,
+        )
+    };
+    let one = Limits { terms: 1, ..LIMITS };
+    assert_eq!(pair(alpha, beta, &matrix, one), Ok(true));
+    assert_eq!(pair(beta, alpha, &matrix, one), Ok(true));
+    assert_eq!(
+        pair([6, 6, 0, 0], beta, &matrix, one),
+        Err(PolynomialError::Capacity)
+    );
+    assert_eq!(
+        pair(alpha, beta, &matrix, Limits { work: 8, ..one }),
+        Err(PolynomialError::Capacity)
+    );
+    matrix[0][1] = q(i128::MAX);
+    assert_eq!(
+        pair(alpha, beta, &matrix, one),
+        Err(PolynomialError::Arithmetic)
+    );
+    // The overflowing entry is unreachable with the opposite orientation.
+    assert_eq!(pair(beta, alpha, &matrix, one), Ok(true));
+}
+
+#[test]
 fn s12_prime_power_normalization_agrees_with_stripped_integer_oracle() {
     fn factorial(n: u32) -> u128 {
         (1..=u128::from(n)).product()

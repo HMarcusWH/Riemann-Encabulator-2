@@ -9,6 +9,7 @@ on:
       - 'docs/END_TO_END.md'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_proof_v1.py'
+      - 'verification/check_proof_v1_batch.py'
       - 'verification/check_conditional_proof.py'
       - 'verification/test_check_conditional_proof.py'
       - 'verification/compare_proof_construction.mjs'
@@ -27,6 +28,7 @@ on:
       - 'docs/END_TO_END.md'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_proof_v1.py'
+      - 'verification/check_proof_v1_batch.py'
       - 'verification/check_conditional_proof.py'
       - 'verification/test_check_conditional_proof.py'
       - 'verification/compare_proof_construction.mjs'
@@ -46,7 +48,7 @@ jobs:
     name: Validate verifier candidate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" proof-verifier
@@ -61,7 +63,7 @@ jobs:
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/proof-verifier-checkout
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
           persist-credentials: false
@@ -69,22 +71,25 @@ jobs:
       - name: Install minimum Python SDK consumer
         if: runner.os == 'Linux'
         id: minimum
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.10'
           update-environment: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
       - run: cargo +1.85.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
       - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
       - run: cargo +1.85.1 test --locked --offline --lib --manifest-path companions/proof-verifier/Cargo.toml
       - name: Replay the historical and current core dependency examples
         if: runner.os == 'Linux'
+        env:
+          CARGO_NET_OFFLINE: 'true'
         run: python3 -B verification/replay_documentation_examples.py --core
       - run: node --test companions/proof-verifier/artifact.test.mjs
       - name: Fetch and check pinned Python wheel build tools
@@ -96,8 +101,10 @@ jobs:
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/replay_rust_proof_verifier.py --wheelhouse "${{ runner.temp }}/sdk-build-tools" --checkout-target "${{ env.CARGO_TARGET_DIR }}"
       - name: Run the documented proof, machine and installed-wheel examples
         if: runner.os == 'Linux'
+        env:
+          CARGO_NET_OFFLINE: 'true'
         run: python3 -B verification/replay_documentation_examples.py --native-delivery "${{ runner.temp }}/native-proof-artifacts"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: proof-verifier-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/native-proof-artifacts

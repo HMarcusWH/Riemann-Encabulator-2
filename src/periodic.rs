@@ -151,13 +151,20 @@ pub fn periodic_cells_into<'a>(
         for term in coefficients {
             if term.coefficient != Rational128::ZERO {
                 for position in (term.modulus..out.len()).step_by(term.modulus) {
-                    out[position] = out[position].checked_add(term.coefficient)?;
+                    // Copy the first contribution, including after exact cancellation.
+                    out[position] = if out[position] == Rational128::ZERO {
+                        term.coefficient
+                    } else {
+                        out[position].checked_add(term.coefficient)?
+                    };
                 }
             }
         }
         let mut value = Rational128::ONE;
         for event in out.iter_mut() {
-            value = value.checked_sub(*event)?;
+            if *event != Rational128::ZERO {
+                value = value.checked_sub(*event)?;
+            }
             *event = value;
         }
         return Ok(PeriodicCells { cells: out });

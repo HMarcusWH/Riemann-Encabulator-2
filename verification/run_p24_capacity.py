@@ -5,6 +5,7 @@ import argparse
 from hashlib import sha256
 from itertools import combinations
 from math import comb, prod
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -113,12 +114,12 @@ def main():
     release = args.profile == "release"
     request, expected_hilbert = hilbert_32()
     with TemporaryDirectory(prefix="encabulator-p24-capacity-") as temporary:
-        target = Path(temporary)
+        target = Path(os.environ.get("ENCABULATOR_PROBE_TARGET") or temporary).resolve()
         subprocess.run(["cargo", toolchain, "build", "--offline", "--locked", "--lib",
                         "--target-dir", str(target), *(["--release"] if release else [])],
                        cwd=ROOT, check=True)
         output = target / args.profile
-        probe = target / "p24-capacity"
+        probe = Path(temporary) / "p24-capacity"
         subprocess.run(["rustc", toolchain, "--edition=2021", "-Dwarnings",
                         "--extern", f"riemann_encabulator={output / 'libriemann_encabulator.rlib'}",
                         "-L", f"dependency={output / 'deps'}",

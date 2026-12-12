@@ -80,19 +80,24 @@ def matrix(value, rows, columns, digits, meter=None):
 
 
 def bounded(value):
-    if max(value.numerator.bit_length(), value.denominator.bit_length()) > MAX_BITS:
+    if value.numerator.bit_length() > MAX_BITS or value.denominator.bit_length() > MAX_BITS:
         raise VerificationCapacity("checked arithmetic exceeds the bit cap")
     return value
 
 
 def dot(left, right, meter=None):
-    result = Fraction(0)
+    # Keep integral terms as exact integers. Each product and partial sum is
+    # still checked in order, and metered replay still charges zero terms.
+    result = 0
     for x, y in zip(left, right, strict=True):
+        if x.denominator == y.denominator == 1:
+            x, y = x.numerator, y.numerator
         if meter is None:
-            result = bounded(result + bounded(x * y))
+            if x and y:
+                result = bounded(result + bounded(x * y))
         else:
             result = meter.add(result, meter.mul(x, y))
-    return result
+    return Fraction(result) if type(result) is int else result
 
 
 def right_action(row, operator, meter=None):

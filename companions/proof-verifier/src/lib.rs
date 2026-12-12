@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
 mod arithmetic;
+#[cfg(test)]
+mod arithmetic_tests;
 mod conditional;
 #[cfg(test)]
 mod conditional_tests;
@@ -14,6 +16,7 @@ mod wire;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fmt;
+use std::sync::LazyLock;
 
 pub use conditional::{default_conditional_policy, verify_conditional};
 pub use wire::{canonical_bytes, MAX_WIRE_BYTES};
@@ -92,7 +95,14 @@ fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-fn verifier_digest() -> String {
+// Only the embedded sources and static rule tables are shared across replays.
+// Each request must still hash its own proof, independent target and policy.
+fn verifier_digest() -> &'static str {
+    static SOURCE: LazyLock<String> = LazyLock::new(hash_verifier_sources);
+    &SOURCE
+}
+
+fn hash_verifier_sources() -> String {
     let sources: &[(&str, &[u8])] = &[
         ("Cargo.lock", include_bytes!("../Cargo.lock")),
         ("src/lib.rs", include_bytes!("lib.rs")),
@@ -152,7 +162,9 @@ pub fn verify(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Value> {
         Status::Rejected,
         "independent target mismatch",
     )?;
-    let registry = canonical_bytes(&rules::registry())?;
+    static REGISTRY: LazyLock<Result<String>> =
+        LazyLock::new(|| Ok(digest(&canonical_bytes(&rules::registry())?)));
+    let registry_digest = REGISTRY.as_deref().map_err(|&error| error)?;
     let receipt = json!({
         "format": "riemann-encabulator/verification-receipt-v1",
         "status": "established",
@@ -162,7 +174,7 @@ pub fn verify(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Value> {
         "proofSha256": digest(proof),
         "goalSha256": digest(goal),
         "policySha256": digest(policy),
-        "registrySha256": digest(&registry),
+        "registrySha256": registry_digest,
         "verifierSourceSha256": verifier_digest(),
     });
     Ok(receipt)

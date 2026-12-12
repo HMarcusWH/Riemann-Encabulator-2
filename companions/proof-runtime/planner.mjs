@@ -154,11 +154,12 @@ export function planSpectralCoreShift(input) {
   requireThat(!positive(negate(shift)), 'shift must be nonnegative');
   const leakage = supplied ? readRational(eta, 'leakage tolerance') : maximumCoreLeakage(shift);
 
-  const { L: gramL, D: gramD } = factorLdl(coreGram(C));
+  const gram = coreGram(C);
+  const { L: gramL, D: gramD } = factorLdl(gram);
   const coordinateColumns = H.map((_, i) => solveFactor(gramL, gramD, C.map(column => column[i])));
   const coordinates = C.map((_, i) => coordinateColumns.map(column => column[i]));
   const projector = coreProjection(C, coordinates, size);
-  const { L, D } = factorLdl(shiftedCoreMatrix(H, C, shift), true);
+  const { L, D } = factorLdl(shiftedCoreMatrix(H, C, shift, gram), true);
   const ambient = writeMatrix(H);
   return checkedProof('lowerBound', [
     step('matrix', 'rationalSymmetricMatrix', [], ambient),

@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmdirSync, unlinkSync, writeFileS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { ONE, ZERO, add, divide, dot, multiply } from '../exact.mjs';
 import { planGram, planProof, planQuadratic } from '../planner.mjs';
 import { decodeProof, encodeProof, verifyProof } from '../verify.mjs';
 
@@ -95,6 +96,17 @@ test('arithmetic is exact beyond machine-sized integers', () => {
   const coefficient = '9223372036854775808123456789/2';
   const proof = planGram({ ...signed, coefficient });
   assert.equal(verifyProof(proof).quadraticValue, `-${coefficient}`);
+});
+
+test('sparse exact reductions retain raw product and partial-sum limits before cancellation', () => {
+  const max = (1n << 16_384n) - 1n;
+  assert.deepEqual(dot([ZERO, [2n, 3n], ZERO, ONE], [ONE, [-3n, 4n], ONE, [5n, 7n]]), [3n, 14n]);
+  assert.deepEqual(dot([[max, 1n], ZERO], [ONE, [1n, max]]), [max, 1n]);
+  assert.deepEqual(multiply(ZERO, [1n, max]), ZERO);
+  assert.throws(() => divide(ZERO, ZERO), rejected('INVALID_PROOF'));
+  assert.throws(() => add([1n, max], [-1n, max]), rejected('RESOURCE_LIMIT'));
+  assert.throws(() => dot([[max, 1n], ONE, [-1n, 1n]], [ONE, ONE, ONE]), rejected('RESOURCE_LIMIT'));
+  assert.throws(() => dot([[max, 1n]], [[2n, max]]), rejected('RESOURCE_LIMIT'));
 });
 
 test('positive-definite planner supports either exact LDL or a supplied shifted-factor certificate', () => {

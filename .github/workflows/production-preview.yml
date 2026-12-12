@@ -15,7 +15,7 @@ jobs:
     name: Finite core source preflight
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Validate checkout identity and core manifests
@@ -24,7 +24,7 @@ jobs:
     name: Lean source evidence registry
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Export registry from checked-in sources and receipts
@@ -34,7 +34,7 @@ jobs:
           cmp target/lean-registry.json target/lean-registry-optimized.json
           python3 -B verification/test_lean_registry.py
           python3 -B -O verification/test_lean_registry.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: lean-source-registry-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/lean-registry.json
@@ -48,7 +48,7 @@ jobs:
         host: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.host }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -73,17 +73,20 @@ jobs:
       - name: Replay public witness, completion and elimination oracles
         if: runner.os == 'Linux'
         run: |
+          # One fresh Cargo build directory per checkout. Probes and inputs stay isolated.
+          ENCABULATOR_PROBE_TARGET=$(mktemp -d "$RUNNER_TEMP/exact-probes.XXXXXXXX")
+          export ENCABULATOR_PROBE_TARGET
           python3 -B verification/p17-production/replay.py
           python3 -B -O verification/p17-production/replay.py
           python3 -B verification/p20a/verify_production.py
           python3 -B -O verification/p20a/verify_production.py --release
           python3 -B verification/run_p24_capacity.py --profile release --trials 1
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-preview.json
           if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: finite-core-preview-timings-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-preview-timings/
@@ -114,7 +117,7 @@ jobs:
             reference: md01_reference
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           fetch-depth: ${{ matrix.reference != '' && '0' || '1' }}
@@ -176,7 +179,7 @@ jobs:
     needs: preflight
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Require the proof runtime manifest
@@ -228,7 +231,7 @@ jobs:
           python3 -B verification/test_check_proof_v1.py "$fixtures"
           python3 -B -O verification/test_check_proof_v1.py "$fixtures"
           cp docs/adr/proof-v1-lean-*.md "$bundle/"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: steps.proof.outputs.present == 'true'
         with:
           name: lean-instance-receipts-${{ github.run_id }}-${{ github.run_attempt }}
@@ -249,7 +252,7 @@ jobs:
     needs: preflight
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -272,7 +275,7 @@ jobs:
           mkdir -p target
           python3 -B -I verification/run_production_compiler_preview.py capture \
             --report target/production-compiler-preview.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: finite-core-preview-compiler-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-compiler-preview.json

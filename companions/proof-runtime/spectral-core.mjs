@@ -12,7 +12,13 @@ const nonnegative = value => !positive(negate(value));
 export const maximumCoreLeakage = epsilon => divide(epsilon, FOUR);
 
 export function coreGram(columns) {
-  return columns.map(vector => columns.map(other => dot(vector, other)));
+  // Both orders visit the same products and partial sums. Copy the pair so
+  // changing an entry cannot change the mirrored entry through an alias.
+  const gram = [];
+  for (const [i, vector] of columns.entries()) {
+    gram.push(columns.map((other, j) => j < i ? gram[j][i].slice() : dot(vector, other)));
+  }
+  return gram;
 }
 
 export function coreProjection(columns, coordinates, size) {
@@ -23,9 +29,8 @@ export function coreProjection(columns, coordinates, size) {
   });
 }
 
-export function shiftedCoreMatrix(matrix, columns, epsilon) {
+export function shiftedCoreMatrix(matrix, columns, epsilon, gram = coreGram(columns)) {
   const shifted = multiply(CORE_SHIFT_SCALE, epsilon);
-  const gram = coreGram(columns);
   return restriction(matrix, columns).map((row, i) =>
     row.map((entry, j) => add(entry, multiply(shifted, gram[i][j]))));
 }

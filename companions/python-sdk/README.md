@@ -5,7 +5,8 @@ The Python client has no runtime dependencies. From the repository root in an ac
 
 ```sh
 python -m pip install ./companions/python-sdk
-cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
+target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
+cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
 ```
 
 Supply proof, goal and policy as their exact canonical UTF-8 bytes. The SDK
@@ -22,7 +23,8 @@ from pathlib import Path
 from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
 binary_name = "encabulator-proof-verifier.exe" if os.name == "nt" else "encabulator-proof-verifier"
-binary = Path("companions/proof-verifier/target/debug") / binary_name
+target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or "companions/proof-verifier/target")
+binary = target_dir / "debug" / binary_name
 verifier = ProofVerifier(binary, timeout_seconds=30)
 policy = verifier.policy()  # Inspect or save separately before use.
 runtime = Path("companions/proof-runtime")

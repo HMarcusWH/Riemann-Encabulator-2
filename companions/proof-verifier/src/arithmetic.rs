@@ -46,7 +46,12 @@ impl Arithmetic {
             Status::ResourceLimit,
             "exact component bit budget exceeded",
         )?;
-        Ok(Scalar::new(numerator, denominator))
+        // A denominator of +1 is already positive and coprime to every numerator.
+        if denominator.is_one() {
+            Ok(Scalar::new_raw(numerator, denominator))
+        } else {
+            Ok(Scalar::new(numerator, denominator))
+        }
     }
 
     pub fn parse_scalar(&mut self, value: &Value) -> Result<Scalar> {
@@ -82,8 +87,11 @@ impl Arithmetic {
         }
 
         let text = string(value)?;
-        let (num, den) = text.split_once('/').unwrap_or((text, "1"));
         self.tick()?;
+        let Some((num, den)) = text.split_once('/') else {
+            // integer() already enforces the unique signed decimal representation.
+            return self.normalize(integer(text, limit)?, BigInt::one());
+        };
         let numerator = integer(num, limit)?;
         let denominator = integer(den, limit)?;
         require(
@@ -230,6 +238,12 @@ impl Arithmetic {
         pairs
             .into_iter()
             .try_fold(Scalar::zero(), |sum, (left, right)| {
+                if left.is_zero() || right.is_zero() {
+                    // Charge the product and addition even when the sum is unchanged.
+                    self.tick()?;
+                    self.tick()?;
+                    return Ok(sum);
+                }
                 let term = self.mul(left, right)?;
                 self.add(&sum, &term)
             })
@@ -312,6 +326,13 @@ impl Arithmetic {
             for (j, other) in lower.iter().take(i + 1).enumerate() {
                 let mut sum = Scalar::zero();
                 for ((left, right), weight) in row.iter().zip(other).zip(&diagonal).take(j + 1) {
+                    // A zero weight alone cannot bypass the first product's bit limit.
+                    if left.is_zero() || right.is_zero() {
+                        self.tick()?;
+                        self.tick()?;
+                        self.tick()?;
+                        continue;
+                    }
                     let pairs = self.mul(left, right)?;
                     let term = self.mul(weight, &pairs)?;
                     sum = self.add(&sum, &term)?;

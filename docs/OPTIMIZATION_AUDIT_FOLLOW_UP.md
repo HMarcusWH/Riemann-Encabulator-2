@@ -116,3 +116,25 @@ The paired Linux replay matched all 34 public sample receipt bytes, the default 
 | B11 | Bind the 31 historical goal, proof and result triplets by digest. Replay three current goals and negative controls, covering all 19 analytical kinds. |
 | B12 | Reuse parsed, duplicate-key-checked registries after digest validation. Bound Rustdoc file reads at the configured limit plus one byte. Keep the raw compiler evidence audit. |
 | B13 | Report archive footprints separately from qualification and keep verification materials outside normal crate dependencies. Scope-wide hashing streams the bulk evidence while keeping its identities in the proposal. |
+
+## PR 19 log review and additional optimizations
+
+On `07e9682`, nine workflows passed. The [Linux verifier job](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/48959242793/job/150603302608) exited 127 in documentation replay. Cargo used the checkout target set by the job while Bash and the SDK looked in the default directory. The native, conditional, WASI, comparison and SDK examples now use the same selected target for the build and execution. CI replays the guides offline after fetching the locked dependencies. Linux testing included the default path, a custom checkout directory, a path containing a space, and installed Python 3.10 and 3.12 consumers.
+
+The PR workflows use pinned Node 24 actions for checkout, setup and artifact transfer. The proof runtime still runs on Node 22 in CI. The Lean exporter reserves a new destination and copies each child into it. This preserves overwrite refusal and avoids a Node 24 copy error on the newly created root. Node 22 and 24 produced byte-identical bundles for the 13 instances and the signed Gram checker.
+
+The following paired Linux measurements use `07e9682` as the baseline. Each row describes a specific workload. Timings are local observations and carry no release or cross-platform performance guarantee.
+
+| Workload | Before | After | Checks retained |
+| --- | ---: | ---: | --- |
+| Native verifier harness, 38 independent Fraction cases in both Python modes, five pairs | 12.35 s | 1.70 s | Preserve the proof and goal bytes, a CLI success and a wrong-goal refusal in each mode. Only a typed replay rejection counts as negative evidence. Python launches fell from 76 to 6. |
+| 100 alternating affine and conditional verifications in a release worker, 31 pairs | 23.24 ms | 11.21 ms | Reuse only compiled source and rule-table hashes. Recompute all request hashes and retain the original arithmetic work charges, including zero products. The SDK retains the exact closed goal bytes after statement comparison. |
+| Node spectral core, dimension 24 with a mixed rational matrix and identity basis, seven pairs | 79.95 ms | 46.92 ms | Compute one Gram triangle and reuse it during planning. The checker recomputes its own Gram matrix. A separate comparison matched 646 proof encodings and 154 refusals. |
+| Python observable, dimension 24 and 128 cyclic shifts, ten pairs | 134.04 ms | 20.29 ms | Check each product and partial sum in order. The metered variant retained 149,808 operations. |
+| Rational periodic cells for moduli 313 and 319 | 6.08 ms | 0.25 ms | Check all 99,847 values against the direct formula. Skip empty or exactly cancelled events. |
+| Characteristic Bézout check with two length-4,096 multipliers on scalar pencils | 12.73 ms | 0.70 ms | Restrict convolution to overlapping indices in order. Check the highest coefficient and reject a malformed tail. |
+| Normalized transpose pairing with a dense 4×4 all-ones matrix and exponents (3,3,3,3) on each side | 909 µs | 95 µs | Compute both weighted coefficients independently. Terms past the requested exponents cannot contribute. The live-term cap now applies to reachable partial sums. |
+
+Two small tradeoffs appeared in the controls. The metered dense all-1/24 discovery case took 246.4 ms versus 238.2 ms. A two-term Bézout example took 0.37 µs versus 0.34 µs.
+
+The Linux preview gives the P17, P20a and P24 checks one fresh Cargo target directory for that step. Seven locked build invocations now compile the library twice, once in each profile. Each probe still builds in private scratch space. Separate invocations without `ENCABULATOR_PROBE_TARGET` remain isolated.

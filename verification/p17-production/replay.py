@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -44,7 +45,8 @@ def test_cases():
     ]
 
 
-def replay(target, profile, cases):
+def replay(work, profile, cases):
+    target = Path(os.environ.get("ENCABULATOR_PROBE_TARGET") or work).resolve()
     optimized = profile == "release"
     flags = ["--release"] if optimized else []
     subprocess.run(
@@ -54,7 +56,7 @@ def replay(target, profile, cases):
     )
     library = target / profile / "libriemann_encabulator.rlib"
     for label, count, requests, expected in cases:
-        executable = target / (label + ".exe" if sys.platform == "win32" else label)
+        executable = work / (label + ".exe" if sys.platform == "win32" else label)
         subprocess.run(
             ["rustc", "+1.85.1", "--edition=2021", "-D", "warnings",
              "--extern", f"riemann_encabulator={library}",

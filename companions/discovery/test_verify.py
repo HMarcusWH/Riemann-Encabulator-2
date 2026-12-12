@@ -1,6 +1,7 @@
 """Verify exact identities, boundary cases and rejected candidate certificates."""
 
 import copy
+from fractions import Fraction
 import json
 from pathlib import Path
 import tempfile
@@ -17,6 +18,44 @@ def envelope(problem, cert):
 def observable(rows, rhs, target, operators=None, word=None):
     return {"kind": "observable", "dimension": len(target), "rows": rows, "rhs": rhs,
             "target": target, "operators": operators or [], "word": word or []}
+
+
+class DotTests(unittest.TestCase):
+    def test_exact_integer_and_mixed_accumulation(self):
+        for a, b in [
+                ([], []),
+                ([0, -7, 9], [3, 5, 6]),
+                ([2, "1/3", -5, 0], [3, "7/4", 2, "2/5"]),
+                (["1/7", 8, "2/7"], [2, -1, -1])]:
+            left, right = list(map(Fraction, a)), list(map(Fraction, b))
+            expected = sum((x * y for x, y in zip(left, right, strict=True)), Fraction())
+            actual = checker.dot(left, right)
+            self.assertIs(type(actual), Fraction)
+            self.assertEqual(actual, expected)
+        with self.assertRaises(ValueError):
+            checker.dot([Fraction(0)], [])
+
+    def test_cancellation_cannot_hide_oversize_product_or_partial_sum(self):
+        with patch.object(checker, "MAX_BITS", 3):
+            for a, b in [([-7, 4], [1, 2]), ([7, 1, -1], [1, 1, 1])]:
+                with self.assertRaises(checker.VerificationCapacity):
+                    checker.dot(map(Fraction, a), map(Fraction, b))
+
+    def test_meter_counts_zero_terms_and_partial_failures(self):
+        from strategy.common import Budget, BudgetStop
+
+        left, right = list(map(Fraction, [3, 0, "1/2"])), list(map(Fraction, [2, 5, -1]))
+        for cap in range(7):
+            meter = Budget(cap)
+            if cap < 6:
+                with self.assertRaises(BudgetStop):
+                    checker.dot(left, right, meter)
+            else:
+                self.assertEqual(checker.dot(left, right, meter), Fraction(11, 2))
+            self.assertEqual(meter.work, cap)
+            self.assertEqual(meter.counts["mul"], (cap + 1) // 2)
+            self.assertEqual(meter.counts["add"], cap // 2)
+            self.assertEqual(meter.peak_bits, 0 if not cap else 4 if cap == 6 else 3)
 
 
 class ObservationTests(unittest.TestCase):

@@ -6,8 +6,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from check_proof_v1 import ReplayError, read_wire, replay
+from check_proof_v1_batch import check_pair
 
 
 def step(identifier, rule, witness, *parents):
@@ -33,6 +35,20 @@ class ProofV1OracleTests(unittest.TestCase):
             with self.subTest(name=name):
                 proof, goal = self.fixture(name)
                 self.assertEqual(replay(proof, goal), goal)
+
+    def test_batch_distinguishes_invalid_evidence_from_harness_failures(self):
+        case = self.fixtures / "signed-gram"
+        source, target = case / "proof.json", case / "goal.json"
+        self.assertEqual(check_pair(source, target).encode(), target.read_bytes())
+        with tempfile.TemporaryDirectory() as work:
+            bad = Path(work) / "malformed"
+            bad.write_bytes(source.read_bytes() + b"\n")
+            self.assertIsNone(check_pair(bad, target))
+            with self.assertRaises(FileNotFoundError):
+                check_pair(bad, Path(work) / "missing")
+        with patch("check_proof_v1_batch.replay", side_effect=RuntimeError("oracle failure")):
+            with self.assertRaisesRegex(RuntimeError, "oracle failure"):
+                check_pair(source, target)
 
     def test_rejects_both_kinds_of_goal_substitution(self):
         proof, goal = self.fixture("signed-gram")

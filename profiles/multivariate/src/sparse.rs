@@ -481,8 +481,14 @@ fn linear_substitute<const N: usize>(
     for term in polynomial.terms {
         work.take(N.saturating_add(1))?;
         if let Some((_, target_degree)) = target {
-            work.take(N)?;
-            if total_degree(&term.exponents)? != target_degree {
+            // The checked maximum is the exact degree for a monomial.
+            let degree = if polynomial.terms.len() == 1 {
+                polynomial.degree
+            } else {
+                work.take(N)?;
+                total_degree(&term.exponents)?
+            };
+            if degree != target_degree {
                 continue;
             }
         }
@@ -692,7 +698,8 @@ pub fn normalized_monomial_weight<const N: usize>(
 
 /// Check the normalized transpose pairing for two monomials under the
 /// convention `X_i -> sum_j A[i][j] X_j`. Distinct total degrees pair to zero.
-/// Each substitution and weight is separately subject to the supplied limits.
+/// Only terms that can reach the requested coefficient are retained.
+/// Each coefficient query and weight is separately subject to the supplied limits.
 pub fn verify_normalized_transpose_pairing<const N: usize>(
     alpha: [u32; N],
     beta: [u32; N],
@@ -714,19 +721,18 @@ pub fn verify_normalized_transpose_pairing<const N: usize>(
         coefficient: Rational128::ONE,
     }];
     let beta_polynomial = Polynomial::new(&beta_term, limits)?;
-    let len = linear_substitute_into(
+    let left = linear_substitution_coefficient(
         beta_polynomial,
         matrix,
+        alpha,
         out,
         SubstitutionScratch {
             first: &mut *scratch.first,
             second: &mut *scratch.second,
         },
         limits,
-    )?;
-    let left = Polynomial::new(&out[..len], limits)?
-        .coefficient(alpha)
-        .checked_mul(normalized_monomial_weight(alpha, limits)?)?;
+    )?
+    .checked_mul(normalized_monomial_weight(alpha, limits)?)?;
     // Precharge building the dense transpose before copying coefficients.
     Work(limits.work).take(N.checked_mul(N).ok_or(PolynomialError::Capacity)?)?;
     let transpose = core::array::from_fn(|i| core::array::from_fn(|j| matrix[j][i]));
@@ -735,9 +741,8 @@ pub fn verify_normalized_transpose_pairing<const N: usize>(
         coefficient: Rational128::ONE,
     }];
     let alpha_polynomial = Polynomial::new(&alpha_term, limits)?;
-    let len = linear_substitute_into(alpha_polynomial, &transpose, out, scratch, limits)?;
-    let right = Polynomial::new(&out[..len], limits)?
-        .coefficient(beta)
-        .checked_mul(normalized_monomial_weight(beta, limits)?)?;
+    let right =
+        linear_substitution_coefficient(alpha_polynomial, &transpose, beta, out, scratch, limits)?
+            .checked_mul(normalized_monomial_weight(beta, limits)?)?;
     Ok(left == right)
 }

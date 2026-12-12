@@ -258,7 +258,8 @@ class ProofVerifier:
 
         if canonical_bytes(value["statement"]) != goal:
             raise VerifierProtocolError("receipt statement does not match the submitted goal")
-        return VerificationReceipt(**self._receipt_fields(raw, value, proof, goal, policy))
+        # The exact statement has already been compared with these immutable bytes.
+        return VerificationReceipt(statement_bytes=goal, **self._receipt_fields(raw, value, proof, goal, policy))
 
     def _conditional_receipt(self, raw, value, proof, goal, policy):
         if value.keys() != _RECEIPT_KEYS | {"usedAntecedentIndices"} or value["format"] != _CONDITIONAL_RECEIPT:
@@ -293,6 +294,7 @@ class ProofVerifier:
             raise VerifierProtocolError("inconsistent native sequent bindings") from exc
         return ConditionalVerificationReceipt(
             **self._receipt_fields(raw, value, proof, goal, policy), status=status,
+            statement_bytes=canonical_bytes(value["statement"]),
             sequent_bytes=goal, used_antecedent_indices=tuple(indices),
         )
 
@@ -313,7 +315,6 @@ class ProofVerifier:
             raise VerifierProtocolError("receipt verifier source does not match the expected identity")
         return dict(
             canonical_bytes=raw,
-            statement_bytes=canonical_bytes(value["statement"]),
             proof_sha256=proof_digest,
             goal_sha256=goal_digest,
             policy_sha256=policy_digest,
