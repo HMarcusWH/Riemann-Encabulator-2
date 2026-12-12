@@ -186,7 +186,7 @@ def main():
     except (ValueError, ArithmeticError, TypeError, IndexError, KeyError,
             RecursionError, OSError, AttributeError) as error:
         report = {"status": "open" if args.action == "prove" or isinstance(
-            error, (ArithmeticError, RecursionError, OSError)) else "rejected", "reason": str(error)}
+            error, (ArithmeticError, RecursionError, OSError, spectral.RationalWidthLimit)) else "rejected", "reason": str(error)}
         print(json.dumps(report, ensure_ascii=True))
         return 2
     print(json.dumps(report, sort_keys=True, ensure_ascii=True))

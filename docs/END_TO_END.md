@@ -24,7 +24,7 @@ cargo +1.85.1 run --offline --locked --example rational_arithmetic
 The last command prints `1/2 + 1/3 = 5/6`. The example also checks that division by zero returns `Error::InvalidDomain`. The root crate is allocation-free, `no_std` and has no external dependencies. The dependency entry below reproduces the pinned historical rehearsal at `cce95268`, whose root package was named `riemann-encabulator`. For a checkout of the renamed release candidate or a crates.io installation, use the [release package instructions](GETTING_STARTED.md). For the historical checkout and a new application in a sibling directory, add the following entry to the existing `[dependencies]` table in its `Cargo.toml`. From the application directory, generate the lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The public Rust import is `riemann_encabulator`. [Getting started](GETTING_STARTED.md)
 
 ```toml
-riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
+riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
 ## 2. Construct and independently replay a proof

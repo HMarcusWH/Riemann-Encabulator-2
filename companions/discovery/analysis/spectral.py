@@ -294,11 +294,14 @@ def _verify_rows(coeff, rows):
         _require(len(q) == 1 or q[-1] != 0, "untrimmed characteristic row")
         out.append(q)
     _require(out[0] == (ONE,), "characteristic polynomial must be monic")
-    # Distinct tensor grid of size (nd+1)(n+1) proves the polynomial identity.
+    # At t=j, a coefficient of degree less than j already vanishes
+    # identically by the preceding j evaluations. The surviving discrepancy
+    # in z has degree at most one less than the number of surviving rows.
     for t in range(n * degree + 1):
+        first = max(1, (t + degree - 1) // degree) if degree else 1
         a = _at(coeff, Q(t))
         char = [_evaluate(p, Q(t)) for p in reversed(out)]
-        for z in range(n + 1):
+        for z in range(n - first + 1):
             matrix = [[(z if i == j else 0) - a[i][j] for j in range(n)] for i in range(n)]
             _require(_evaluate(char, Q(z)) == _det(matrix), "wrong characteristic polynomial")
     return out

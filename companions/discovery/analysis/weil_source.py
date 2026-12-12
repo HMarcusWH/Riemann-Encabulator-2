@@ -219,21 +219,26 @@ def _prime():
     }
     diagonal, modes = [_interval(0)] * (K+1), [_interval(0)] * K
     logs = {}
+    twice_pi = 2 * PI
     for value, prime, exponent in events:
         if prime not in logs:
-            logs[prime] = _log_q(prime)
-        log_prime = logs[prime]
+            log_prime = _log_q(prime)
+            if prime * prime <= cutoff:
+                logs[prime] = log_prime
+        else:
+            log_prime = logs[prime]
         position = (exponent * log_prime) / APERTURE
         _require(0 < position.lo <= position.hi < SCALE, "event outside aperture")
         weight = log_prime / _sqrt(value)
-        cosine, sine = _trig(2 * PI * position)
+        cosine, sine = _trig(twice_pi * position)
         diag_weight = 2 * (1 - position) * weight
         diagonal[0] += diag_weight
         c, s = cosine, sine
         for index in range(K):
             diagonal[index+1] += diag_weight * c
             modes[index] += weight * s
-            c, s = c*cosine - s*sine, c*sine + s*cosine
+            if index + 1 < K:
+                c, s = c*cosine - s*sine, c*sine + s*cosine
     return diagonal, [x/PI for x in modes], ledger
 
 

@@ -91,17 +91,15 @@ def candidates(m, gap):
 
 def propose(goal):
     m, gap = parameters(goal)
-    # The search scores size only after exact feasibility has passed.
-    accepted = []
-    for candidate in candidates(m, gap):
+    # Stable sorting preserves the original tie-break among valid witnesses.
+    ordered = sorted(candidates(m, gap), key=lambda p: len(str(p["half_weights"])))
+    for candidate in ordered:
         try:
             verify(goal, candidate)
         except (ValueError, ArithmeticError):
             continue
-        accepted.append(candidate)
-    if not accepted:
-        raise ArithmeticError("no signed witness with both off-lattice signs found")
-    return min(accepted, key=lambda p: len(str(p["half_weights"])))
+        return candidate
+    raise ArithmeticError("no signed witness with both off-lattice signs found")
 
 
 def cyclotomic(row, n):
