@@ -25,6 +25,7 @@ on:
       - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_python_wheel.py'
       - 'verification/replay_documentation_examples.py'
+      - 'verification/test_documentation_examples.py'
       - 'verification/replay_rust_proof_verifier.py'
       - 'verification/preview_preflight.py'
       - '.github/workflows/proof-verifier.yml'
@@ -53,6 +54,7 @@ on:
       - 'verification/check_python_proof_sdk.py'
       - 'verification/replay_python_wheel.py'
       - 'verification/replay_documentation_examples.py'
+      - 'verification/test_documentation_examples.py'
       - 'verification/replay_rust_proof_verifier.py'
       - 'verification/preview_preflight.py'
       - '.github/workflows/proof-verifier.yml'
@@ -70,6 +72,17 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" proof-verifier
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Replay proof runtime guides from source and the npm package
+        run: python3 -B verification/replay_documentation_examples.py --runtime
+      - name: Check documentation imports, results and failure diagnostics
+        run: python3 -B verification/test_documentation_examples.py
   verifier:
     name: Rust proof replay (${{ matrix.host }})
     needs: preflight

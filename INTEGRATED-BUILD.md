@@ -20,6 +20,12 @@ python -B check_build.py --native companions/analytic-core/target/debug/analytic
 
 On Windows append `.exe` to the executable name.
 
+For release validation on Linux, first run the [proof runtime preflight](CONTRIBUTING.md#check-the-proof-tools-and-documentation). Build the verifier and Python SDK wheel as described in the [end-to-end guide](docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages). Use the same Bash session to run both the analytical checker and the delivered proof examples together.
+
+~~~sh
+python3 -B check_build.py --tests --native companions/analytic-core/target/debug/analytic-core --native-delivery "$work/native"
+~~~
+
 For a complete example, keep the original question in a separate file. The proof writer requires a new output filename.
 
 ~~~text

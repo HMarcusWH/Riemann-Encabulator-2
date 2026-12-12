@@ -6,19 +6,35 @@ $$
 \min c^T x, \qquad Ax=b,\qquad x\ge 0.
 $$
 
-From `companions/proof-runtime`, run the example with `node --input-type=module`.
+From `companions/proof-runtime` or its `domains` directory, pass the example to `node --input-type=module -` on standard input.
 
 ```js
-import { planLinearProgram } from './domains/linear-program.mjs';
-import { verifyLinearProgram } from './domains/certificates.mjs';
-import { planLinearProgramProof } from './planner.mjs';
+import assert from 'node:assert/strict';
+import { verifyProof } from '@riemann-encabulator/proof-runtime';
+import { planLinearProgram } from '@riemann-encabulator/proof-runtime/domains/linear-program';
+import { verifyLinearProgram } from '@riemann-encabulator/proof-runtime/domains/certificates';
+import { planLinearProgramProof } from '@riemann-encabulator/proof-runtime/planner';
 
 const problem = { objective: ['2', '3'], constraints: [['1', '2']], rhs: ['2'] };
 const result = planLinearProgram(problem, { systems: 2 });
-console.log(result.witness); // { kind: 'optimal', primal: ['0','1'], dual: ['3/2'] }
-console.log(verifyLinearProgram(problem, result.witness)); // true
-console.log(planLinearProgram(problem, { systems: 2, reduceColumns: false }).reason); // solve-budget
+assert.equal(result.status, 'verified', 'Reduced search should succeed within two solves');
+assert.deepEqual(result.witness, { kind: 'optimal', primal: ['0', '1'], dual: ['3/2'] },
+  'Expected the original two-column optimum and its dual bound');
+console.log(result.witness);
+const verified = verifyLinearProgram(problem, result.witness);
+assert.equal(verified, true, 'Primal and dual failed verification on the original problem');
+console.log(verified); // true
+
+const direct = planLinearProgram(problem, { systems: 2, reduceColumns: false });
+assert.equal(direct.status, 'unproved', 'Full-column search should remain inconclusive');
+assert.equal(direct.reason, 'solve-budget', 'Full-column search should exhaust the two solves');
+console.log(direct.reason); // solve-budget
+
 const proof = planLinearProgramProof(problem, { systems: 2 });
+const goal = { type: 'linearProgramOptimal', problem, point: ['0', '1'], value: '3' };
+assert.deepEqual(proof.steps[0].witness, problem, 'The proof must retain both original columns');
+assert.deepEqual(proof.steps[1].witness, result.witness, 'The proof must carry the lifted certificate');
+assert.deepEqual(verifyProof(proof, goal), goal, 'Proof must establish an optimal value of 3');
 console.log(proof.steps[0].witness); // original two-column problem
 ```
 

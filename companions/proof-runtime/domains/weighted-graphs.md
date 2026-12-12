@@ -16,6 +16,7 @@ the verifier recomputes the sum and compares its canonical encoding directly.
 ## Directed shortest walks
 
 ```js
+import assert from 'node:assert/strict';
 import { constructShortestPath, verifyShortestPath } from '@riemann-encabulator/proof-runtime/domains/shortest-paths';
 
 const graph = { vertices: 3, edges: [
@@ -24,7 +25,10 @@ const graph = { vertices: 3, edges: [
   { from: 0, to: 2, weight: '1' },
 ] };
 const witness = constructShortestPath(graph, 0, 2);
-verifyShortestPath(graph, 0, 2, witness); // true; minimum cost -1/6
+assert.equal(witness.kind, 'shortest', 'Expected a finite shortest walk');
+assert.deepEqual(witness.path, [0, 1], 'The shortest walk should use the first two edges');
+assert.equal(witness.cost, '-1/6', 'Expected cost 1/3 − 1/2');
+assert.equal(verifyShortestPath(graph, 0, 2, witness), true, 'Path and potential failed replay');
 ```
 
 Both functions accept a work limit as their last optional argument.

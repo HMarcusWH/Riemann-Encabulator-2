@@ -97,6 +97,15 @@ ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust
 
 The preparation command fetches the three hash-pinned Python build tools. The final replay runs offline. It builds and tests the checkout verifier, packages it, extracts the Cargo archive, and builds that copy in release mode. It builds the SDK wheel in a separate environment, installs the wheel into a fresh consumer environment, verifies the import location, runs the SDK unit suite, and checks an established closed proof, four closed failure outcomes and conditional spectral receipts against the extracted verifier. It saves the executables under `$work/native/checkout` and `$work/native/staged`, and the tested wheel and its SHA-256 report under `$work/native/python-sdk`. The hosted workflow exercises Python 3.12 consumers on Linux, Windows and macOS and a second Python 3.10 consumer on Linux. Each successful host report lists its actual interpreter versions in `consumerPythons`. On Linux the verifier also compares direct, manual, planner and pinned-provider routes. [Native and Python package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
 
+### Replay the alpha.2 documentation on Linux
+
+In the current 2.x checkout, use Node.js 22 with npm. Run the first command before compiling Rust to catch broken imports and incorrect results. After generating `$work/native` above, run the second command to exercise the verifier README, the packed runtime, the documented proof and the installed SDK together. It uses the wheel and staged executable from the same delivery. Both commands work offline with the locked Rust dependencies already fetched.
+
+```sh
+python3 -B verification/replay_documentation_examples.py --runtime
+CARGO_NET_OFFLINE=true python3 -B verification/replay_documentation_examples.py --native-delivery "$work/native"
+```
+
 ### Install and verify the delivered wheel
 
 The wheel is built from the archived source distribution. Both archives include the original repository `LICENSE` and `NOTICE`. The package check compares those notices and all four SDK modules with their repository bytes. To try the delivered wheel from outside the checkout, use the local replay's `$work/native` directory as below. For a hosted delivery, set `delivery` to the absolute path of the extracted artifact for the chosen revision and host. Obtain its `replay.json` and `staged/artifact.json` from that trusted run. The installed SDK supports Python 3.10 and later.

@@ -19,6 +19,7 @@ asymptotically stable. A nonnormal matrix may produce initial growth
 in the Euclidean norm while this weighted energy decays.
 
 ```js
+import assert from 'node:assert/strict';
 import { verifyQuadraticLyapunov } from '@riemann-encabulator/proof-runtime/domains/lyapunov';
 
 const target = {
@@ -29,7 +30,7 @@ const witness = {
   metricLdl: {lower: [['1','0'],['0','1']], diagonal: ['1','4']},
   slackLdl: {lower: [['1','0'],['-2','1']], diagonal: ['1','0']},
 };
-verifyQuadraticLyapunov(target, witness); // true
+assert.equal(verifyQuadraticLyapunov(target, witness), true, 'Expected certified energy decay at rate 1');
 ```
 
 The verifier checks positive definiteness of the metric, reconstructs the

@@ -1,6 +1,8 @@
 """Negative controls for the authored documentation verifier."""
+import json
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -8,10 +10,61 @@ import check_docs as d
 
 RUST = "use riemann_encabulator::Error;\nfn main() -> Result<(), Error> { assert!(true); println!(\"ok\"); Ok(()) }"
 F = d.FENCE
+SUCCESSOR = (d.ROOT / "verification/epochs/production-selection.json").is_file()
 
 
 def sample(ident="sample", output="ok"):
     return f"### Sample\n\n<!-- recipe: {ident} -->\n{F}rust\n{RUST}\n{F}\n\nExpected output:\n\n{F}text\n{output}\n{F}\n"
+
+
+def legacy_onboarding():
+    """Minimal 1.x acquisition examples for a checkout with 2.x instructions."""
+    repo = "https://github.com/HMarcusWH/Riemann-Encabulator"
+    pin = "4988a726410124a037d005a7b83b5af9e299c7a8"
+    run = repo + "/actions/runs/46516158352"
+    review = f"""{run}
+{repo}/blob/{pin}/docs/RELEASE_CHECKLIST.md
+{repo}/blob/{pin}/docs/INDEPENDENT_REVIEW.md"""
+    return {
+        "Cargo.toml": '[package]\nname = "riemann-encabulator"\nversion = "1.0.0-rc.1"\npublish = false\n',
+        "README.md": f"""First acquisition of the repository/toolchain requires network access.
+{F}sh
+rustup toolchain install 1.85.1 --profile minimal
+git clone {repo}.git
+git -C Riemann-Encabulator checkout --detach {pin}
+git -C Riemann-Encabulator rev-parse HEAD
+cargo +1.85.1 new encabulator-demo --edition 2021 --bin
+cd encabulator-demo
+{F}
+{F}toml
+riemann-encabulator = {{ path = "../Riemann-Encabulator", version = "=1.0.0-rc.1" }}
+{F}
+{F}sh
+cargo +1.85.1 generate-lockfile --offline
+cargo +1.85.1 run --offline --locked
+{F}
+## Release status and evidence
+This is an unpublished release candidate and there is no stable release or registry installation yet.
+{review}
+""",
+        "docs/GETTING_STARTED.md": f"""The initial lockfile generation and fetch require network access.
+{F}sh
+cargo +1.85.1 new encabulator-git-demo --edition 2021 --bin
+cd encabulator-git-demo
+{F}
+{F}toml
+riemann-encabulator = {{ git = "{repo}.git", rev = "{pin}", version = "=1.0.0-rc.1" }}
+{F}
+{F}sh
+cargo +1.85.1 generate-lockfile
+cargo +1.85.1 fetch --locked
+cargo +1.85.1 run --offline --locked
+{F}
+There is no crates.io installation instruction until actual publication.
+{run}
+""",
+        "docs/README.md": review,
+    }
 
 
 class DocsControls(unittest.TestCase):
@@ -67,7 +120,15 @@ class DocsControls(unittest.TestCase):
 
     def test_windows_package_list(self):
         # Exercise the entire current package, not just a one-path example.
-        expected = d.package_paths(d.ROOT, d.inventory(d.ROOT))
+        tracked = d.inventory(d.ROOT)
+        if SUCCESSOR:
+            from production_scope import package_policy
+            tree = SimpleNamespace(files=tracked, read=lambda name: d.regular(d.ROOT, name).read_bytes())
+            package, expected = package_policy(tree)
+            self.assertCountEqual(package["include"], d.INCLUDE)
+            self.assertTrue(d.ROOT_FILES | d.CONSUMER_DOCS <= expected)
+        else:
+            expected = d.package_paths(d.ROOT, tracked)
         canonical = sorted(expected | {"Cargo.toml.orig", ".cargo_vcs_info.json"})
         native = [p.replace("/", "\\") for p in canonical]
         self.assertEqual(d.check_package_list(native, expected, windows_listing=True), canonical)
@@ -133,21 +194,46 @@ class DocsControls(unittest.TestCase):
                     d.check_links(root, paths, {"page.md"})
 
     def test_live_index_negative_controls(self):
-        # Exercise the actual candidate documents with one mutated input at
-        # a time. Never modify the tracked checkout.
-        original = d.read
-        for path, old, new in (
-            ("docs/API.md", "| " + d.TICK + "function" + d.TICK + " |", "| " + d.TICK + "missing" + d.TICK + " |"),
-            ("docs/MATHEMATICAL_FOUNDATIONS.md", "(primary)", "(consumer)"),
-            ("docs/MATHEMATICAL_FOUNDATIONS.md", d.RH_PIN + "/papers/2026-11-29", "0" * 40 + "/papers/2026-11-29"),
+        # The documentation tables cover the inherited 1.x rows. Successor
+        # fragments append rows, so use only the historical prefixes here.
+        api = "docs/API.md"
+        foundations = "docs/MATHEMATICAL_FOUNDATIONS.md"
+        inputs = {path: d.read(d.ROOT, path) for path in (api, foundations)}
+        for path, counts in (
+            ("verification/api_inventory.json", {"items": 161}),
+            ("verification/module_contracts.json", {"contracts": 63}),
+            ("verification/theorem_map.json", {"sources": 31, "bindings": 63}),
         ):
-            def mutated(root, name):
-                text = original(root, name)
-                return text.replace(old, new, 1) if name == path else text
-            with patch.object(d, "read", side_effect=mutated), self.assertRaises(ValueError):
-                d.verify_indexes(d.ROOT)
+            inputs[path] = d.read(d.ROOT, path)
+            if SUCCESSOR:
+                registry = json.loads(inputs[path])
+                inputs[path] = json.dumps({key: registry[key][:n] for key, n in counts.items()})
+
+        separator = d.TICK + " \u2014 " + d.TICK
+        with patch.object(d, "read", side_effect=lambda root, name: inputs[name]):
+            d.verify_indexes(d.ROOT)
+            for path, old, new, error in (
+                (api, "| " + d.code("function") + " |", "| " + d.code("missing") + " |", "public declaration index"),
+                (foundations, separator, separator.encode("utf-8").decode("cp1252"), "foundations contract"),
+                (foundations, "(primary)", "(consumer)", "foundations contract"),
+                (foundations, d.RH_PIN + "/papers/2026-11-29", "0" * 40 + "/papers/2026-11-29",
+                 "missing manuscript archive"),
+            ):
+                with self.subTest(path=path, old=old):
+                    self.assertIn(old, inputs[path])
+                    with patch.dict(inputs, {path: inputs[path].replace(old, new, 1)}), self.assertRaisesRegex(
+                            ValueError, error):
+                        d.verify_indexes(d.ROOT)
 
     def test_onboarding_controls(self):
+        if SUCCESSOR:
+            # The 1.x verifier must never accept the live successor as the
+            # unpublished candidate. Exercise all its positive and negative
+            # controls on the historical acquisition contract instead.
+            with self.assertRaisesRegex(ValueError, "onboarding publication policy mismatch"):
+                d.check_onboarding(d.ROOT)
+            inputs = legacy_onboarding()
+            self.enterContext(patch.object(d, "read", side_effect=lambda root, name: inputs[name]))
         d.check_onboarding(d.ROOT)
         original = d.read
         for path, old, new in (
@@ -190,7 +276,14 @@ class DocsControls(unittest.TestCase):
         self.assertEqual({ident for ident, recipe in found.items()
                           if "fn main() -> Result<(), Box<dyn std::error::Error>>" in recipe["source"]},
                          {"rational-matrix", "interpolate-and-check"})
-        d.check_cookbook(d.ROOT, found)
+        if SUCCESSOR:
+            # The production loader checks the complete cookbook, including
+            # all inherited recipes and every additional guide.
+            from run_production_preview import recipes
+            full = recipes(d.ROOT)
+            self.assertEqual({name: full[name] for name in found}, found)
+        else:
+            d.check_cookbook(d.ROOT, found)
         original = d.read
         def missing(root, path):
             return original(root, path).replace("<!-- recipe: first-calculation -->", "<!-- removed -->") if path == "README.md" else original(root, path)

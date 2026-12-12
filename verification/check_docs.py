@@ -312,7 +312,7 @@ def verify_indexes(root):
         refs = "; ".join(f"[{esc(a['source_id'][4:])}]({source_link(sources[a['source_id']])}) ({a['role']})"
                          for a in b["anchors"]) or "No registered anchor"
         cases = ", ".join(code(r["id"]) for r in c["reference_cases"])
-        expected_contracts.append(f"| {code(c['id'])} â€” {code(c['rust_symbol'].removeprefix('riemann_encabulator::'))} | {b['relation']} | [{esc(c['spec_locator'])}]({pinned(c['spec_path'])}) | {refs} | {cases} |")
+        expected_contracts.append(f"| {code(c['id'])} — {code(c['rust_symbol'].removeprefix('riemann_encabulator::'))} | {b['relation']} | [{esc(c['spec_locator'])}]({pinned(c['spec_path'])}) | {refs} | {cases} |")
     require(len(actual_contracts) == len(set(actual_contracts)) == 63
             and set(actual_contracts) == set(expected_contracts), "foundations contract/source-role/case index mismatch")
     actual_sources = [l for l in doc.splitlines() if l.startswith("| " + TICK + "src:")]

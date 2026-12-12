@@ -3,14 +3,16 @@
 Import these functions from `@riemann-encabulator/proof-runtime/domains/finite`. A point is a pair of reduced rational strings in one Cartesian coordinate system. Counterclockwise orientation is positive.
 
 ```js
+import assert from 'node:assert/strict';
 import { segmentIntersection, convexHull, verifyConvexHull, inCircle } from '@riemann-encabulator/proof-runtime/domains/finite';
 
 const points = [['0', '0'], ['2', '0'], ['0', '2'], ['1', '0']];
 const vertices = convexHull(points);
-verifyConvexHull(points, vertices); // true
-segmentIntersection(['0','0'], ['1','1'], ['0','1'], ['1','0']);
-// { kind: 'point', point: ['1/2', '1/2'] }
-inCircle(points[0], points[1], points[2], ['1', '1']); // 1
+assert.deepEqual(vertices, points.slice(0, 3), 'The hull should omit the collinear midpoint');
+assert.equal(verifyConvexHull(points, vertices), true, 'Convex hull failed verification');
+const crossing = segmentIntersection(['0','0'], ['1','1'], ['0','1'], ['1','0']);
+assert.deepEqual(crossing, { kind: 'point', point: ['1/2', '1/2'] }, 'Diagonals should meet at the center');
+assert.equal(inCircle(points[0], points[1], points[2], ['1', '1']), 1, 'Expected a point inside the circle');
 ```
 
 `segmentIntersection(a,b,c,d)` covers two closed segments, including point segments. It returns `{ kind: 'empty' }`, a unique point, or `{ kind: 'overlap', endpoints: [first,last] }` in ascending lexicographic order. The existing `segmentsIntersect` returns the Boolean predicate. `inCircle(a,b,c,x)` returns 1 inside, 0 on and −1 outside the circle through three distinct noncollinear points. Reversing the triangle preserves the verdict. A degenerate defining triangle raises an input error.

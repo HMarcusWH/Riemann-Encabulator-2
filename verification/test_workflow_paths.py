@@ -51,6 +51,8 @@ class WorkflowCoverage(unittest.TestCase):
     def test_guide_inputs(self):
         inputs = {path + "/**" if (ROOT / path).is_dir() else path for path in CORE_ARCHIVE_INPUTS}
         inputs.add(GUIDE.relative_to(ROOT).as_posix())
+        inputs.update({"companions/proof-runtime/**", "verification/replay_documentation_examples.py",
+                       "verification/test_documentation_examples.py"})
         self.assertIn("examples/rational_arithmetic.rs", inputs)
         self.assert_filters("proof-verifier.yml", inputs, "examples/math_benchmark.rs")
 

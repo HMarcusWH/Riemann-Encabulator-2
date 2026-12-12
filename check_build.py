@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -17,8 +18,9 @@ sys.path.insert(0, str(ANALYSIS))
 import analysis_cli as api
 
 
-def run(directory, *args):
-    subprocess.run([sys.executable, "-B", *args], cwd=directory, check=True)
+def run(directory, *args, **environment):
+    subprocess.run([sys.executable, "-B", *args], cwd=directory, check=True,
+                   env={**os.environ, **environment})
 
 
 def reject_adverse(goal, evidence):
@@ -81,7 +83,17 @@ def main():
     parser.add_argument("--tests", action="store_true", help="include domain and strategy regression tests")
     parser.add_argument("--native", type=Path, metavar="EXECUTABLE",
                         help="also test a built analytical Rust checker")
+    parser.add_argument("--native-delivery", type=Path, metavar="DIRECTORY",
+                        help="also replay the proof guides with a staged verifier and Python SDK wheel")
     args = parser.parse_args()
+    if args.native_delivery:
+        delivery = args.native_delivery.resolve()
+        if not all((delivery / name).is_dir() for name in ("staged", "python-sdk")):
+            parser.error("--native-delivery requires a verifier evidence directory with staged/ and python-sdk/")
+        print("Proof runtime and installed SDK documentation", flush=True)
+        run(ROOT, "verification/test_documentation_examples.py")
+        run(ROOT, "verification/replay_documentation_examples.py", "--native-delivery", str(delivery),
+            CARGO_NET_OFFLINE="true")
     manifest = ROOT / "MANIFEST.sha256"
     if manifest.exists():
         entries = manifest.read_text(encoding="utf-8").splitlines()

@@ -29,6 +29,20 @@ After changing a guide, run the navigation check from the repository root. It ch
 ```sh
 python3 -B verification/check_markdown_links.py
 python3 -B verification/test_markdown_links.py
+python3 -B verification/test_docs.py
+```
+
+For proof runtime guides, use Python 3.12, Bash and Node.js 22 with npm. From the repository root, run these checks before compiling Rust. They pack the local runtime offline, replay each JavaScript domain example from the checkout and an isolated consumer, and check that broken imports and incorrect results fail.
+
+```sh
+python3 -B verification/replay_documentation_examples.py --runtime
+python3 -B verification/test_documentation_examples.py
+```
+
+After building the native verifier and SDK wheel in [step 3 of the end-to-end guide](docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages), include the delivered artifacts in the local build check. This exercises the documented proof and installation commands on Linux.
+
+```sh
+python3 -B check_build.py --tests --native-delivery "$work/native"
 ```
 
 | Change | Check |

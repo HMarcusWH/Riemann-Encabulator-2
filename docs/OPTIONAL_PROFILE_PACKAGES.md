@@ -12,7 +12,7 @@ the normalized packages at their exact versions and runs these checks.
 | Integer lattice | Verify a signed matrix's Smith certificate and compact log, then check compatible and incompatible right-hand sides. |
 | Multivariate | Evaluate a sparse two-variable monomial at signed integer coordinates. |
 | Validated real | Check interval multiplication and reciprocal behavior, then replay the literal-ramp and Euler–Maclaurin source adapters. |
-| Analytical scalar checker | Replay exact rank and compression inequalities and reject a malformed bound. |
+| Analytical scalar checker | Check trace rank and compression bounds, reject a malformed bound, and test feasible and infeasible cases for Fourier gaps and minimum rank. |
 
 The external application runs in debug mode on the minimum Rust version 1.85.0
 and in release mode on 1.85.1. The workflow also checks the extracted core and
@@ -43,14 +43,14 @@ fn main() {
 }
 ```
 
-For another profile, use its manifest's package name and path. The six [profile directories](../profiles) contain the operation and workspace contracts. The arbitrary-precision profile also needs its locked Num dependencies available to Cargo.
+For another profile, use its manifest's package name and path. Cargo follows the local paths to the core for `exact-complex`, `finite-combinatorics`, `multivariate` and `validated-real`. The `multivariate` profile also uses `integer-lattice`, which has no dependencies. The only direct dependencies of `arbitrary-precision` are third-party Num crates. See the [package order](RUST_CRATE_PREPARATION.md#package-order-and-dependencies) and the [profile directories](../profiles) for details.
 
 ## Reproduce the package check
 
 The [external consumer](../verification/profile_package_consumer.rs) constructs a compact Smith log, replays it on the original integer matrix, and checks literal-ramp and Euler–Maclaurin evidence using the packaged validated-real crate. The profile test suites exercise Hermite logs, malformed input, resource limits and the mathematical boundary cases. See the [integer-lattice](../profiles/integer-lattice/README.md) and [validated-real](../profiles/validated-real/README.md) guides for the wire records, worked examples and supported domains.
 
-Install the two Rust toolchains and the embedded target. Fetch the locked Num
-dependencies, then run the offline build into a fresh output directory with
+Install the two Rust toolchains and the embedded target. Fetch the separately locked
+dependencies for arbitrary precision and the proof verifier, then run the offline build with
 Python 3.12 or later. Run from the repository root and choose an output path that does not exist.
 
 ```sh
@@ -61,10 +61,9 @@ cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locke
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
-The runner installs the locked proof-verifier package into an isolated consumer, builds its Rust library and native executable, and runs `encabulator-proof-verifier policy`. It also installs the analytical CLI from its archive and checks both scalar subcommands. The external application consumes the analytical library and six profiles from a separate Cargo directory source so each consumer retains its locked upstream dependency versions. The profile consumer source includes the locked dependencies and the extracted Encabulator archives. The external application
-declares version dependencies and resolves everything from that source. Its
-generated lockfile must match the complete expected version and checksum set
-before either build runs.
+The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
+
+The external application declares exact versions of the six profiles and the analytical library. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
 
 Each host archives the nine original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
 and `replay.json`. The report records the checkout commit, archive SHA-256
