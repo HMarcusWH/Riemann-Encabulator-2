@@ -10,6 +10,8 @@ import hashlib
 from pathlib import Path, PurePosixPath
 import re
 import sys
+import subprocess
+import tempfile
 import tomllib
 
 # Isolated invocation ignores candidate working directories and PYTHONPATH.
@@ -142,6 +144,29 @@ class Tree:
         if blob not in self.cache:
             self.cache[blob] = inherited.git(self.repo, "cat-file", "blob", blob)
         return self.cache[blob]
+
+    def prefetch(self, names):
+        """Read pinned blobs in one Git process, spooling frames to disk."""
+        objects = sorted({self.files[name][1] for name in names} - self.cache.keys())
+        if not objects:
+            return
+        requests = "".join(oid + "\n" for oid in objects).encode("ascii")
+        with tempfile.TemporaryFile() as frames:
+            subprocess.run(
+                ["git", "--no-replace-objects", "-C", str(self.repo), "cat-file", "--batch"],
+                input=requests, stdout=frames, check=True,
+            )
+            frames.seek(0)
+            for oid in objects:
+                header = frames.readline(100)
+                match = re.fullmatch(rb"([a-f0-9]{40}) blob ([0-9]+)\n", header)
+                require(match is not None and match[1].decode("ascii") == oid,
+                        "unexpected Git blob header")
+                raw = frames.read(int(match[2]))
+                require(len(raw) == int(match[2]) and frames.read(1) == b"\n"
+                        and git_blob(raw) == oid, "invalid Git blob frame")
+                self.cache[oid] = raw
+            require(not frames.read(1), "unexpected trailing Git object data")
 
     def identity(self, name):
         if name not in self.files:
@@ -560,6 +585,8 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
     """Return expected registry bytes and proposal metadata without running candidate code."""
     base, before = open_base(repo, base_commit)
     after = Tree(repo, candidate_tree)
+    after.prefetch(after.files)
+    before.prefetch(inherited.REGISTRY_PATHS)
     selection, fragments = choose(after, before, base)
     require(before.files.keys() <= after.files.keys(), "additive transition removes tracked files")
     require(all(after.files[name][0] == before.files[name][0] for name in before.files),

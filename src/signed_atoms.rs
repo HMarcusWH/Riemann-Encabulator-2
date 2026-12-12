@@ -53,7 +53,8 @@ fn local_mass(supplied: &[Atom], coordinate: Q) -> Result<Q, WideError> {
 }
 
 /// Independently validate a supplied coalesced table against all input
-/// coordinates. Time is quadratic in the input length and storage is constant.
+/// coordinates. Strictly ordered inputs take linear time. Other inputs take
+/// quadratic time with constant storage.
 pub fn check_canonical_atoms<'a>(
     supplied: &[Atom],
     proposed: &'a [Atom],
@@ -63,6 +64,19 @@ pub fn check_canonical_atoms<'a>(
             .windows(2)
             .any(|adjacent| adjacent[0].coordinate >= adjacent[1].coordinate)
     {
+        return Ok(None);
+    }
+    if supplied
+        .windows(2)
+        .all(|adjacent| adjacent[0].coordinate < adjacent[1].coordinate)
+    {
+        if supplied
+            .iter()
+            .filter(|atom| atom.mass != Q::ZERO)
+            .eq(proposed.iter())
+        {
+            return Ok(Some(CanonicalAtoms { entries: proposed }));
+        }
         return Ok(None);
     }
     for atom in proposed {

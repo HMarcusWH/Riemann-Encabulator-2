@@ -1,5 +1,6 @@
 """Exact feasible minimum rank from four partial aggregate constraints."""
 from fractions import Fraction as Q
+from math import ceil
 import re
 
 
@@ -39,13 +40,16 @@ def propose(goal):
         value += y * y / p if p else Q(0)
         return x, y, (value <= energy and (p != 0 or y == 0))
 
-    low, high = 0, n - p + 1
-    while low < high:
-        mid = (low + high) // 2
-        if allocation(mid)[2]:
-            high = mid
-        else:
-            low = mid + 1
+    infeasible_rank = n - p + 1
+    low = infeasible_rank
+    if energy > 0:
+        # Without the cap on signal trace, the minimum energy is T²/(r+p).
+        low = min(infeasible_rank, max(0, ceil(total * total / energy) - p))
+        if p and low < infeasible_rank and total * low > a * (low + p):
+            # The unconstrained signal trace increases with r, so the cap
+            # stays active. The residual energy must cover a²/r.
+            slack = energy - (total - a)**2 / p
+            low = min(infeasible_rank, ceil(a * a / slack)) if slack > 0 else infeasible_rank
     dual = []
     if low:
         r = low - 1
