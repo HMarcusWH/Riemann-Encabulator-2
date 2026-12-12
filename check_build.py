@@ -112,6 +112,8 @@ def main():
         run(DISCOVERY, "-m", "unittest", "test_integration", "test_verify", "strategy.test_poly",
             "strategy.test_product", "strategy.test_displacement", "strategy.test_blocks",
             "strategy.test_strategy", "strategy.test_refinement")
+        print("Fixed synthetic width qualification", flush=True)
+        run(DISCOVERY, "synthetic_width_benchmark.py")
     if args.native:
         run(ROOT, "companions/analytic-core/cross_check.py",
             str(args.native.resolve()), str(ANALYSIS))

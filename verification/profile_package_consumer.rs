@@ -11,7 +11,83 @@ use riemann_encabulator_validated_real::{
     replay_euler_maclaurin, replay_literal_ramp, Interval, EULER_MACLAURIN_PREFIX, LITERAL_RAMP_PREFIX,
 };
 
+
+/* Public synthetic integer fixtures. No key files, ciphertexts or external input.
+ * The wide shared-factor cases deliberately violate independent factor generation.
+ * A capped trial-division baseline is intentionally only a toy search. */
+fn synthetic_integer_checks() {
+    let fixtures: &[(u64, &str, &str, &str, &str)] = &[
+        (16, "197", "223", "229", "211"),
+        (24, "3593", "3847", "3251", "3319"),
+        (32, "55457", "53189", "63331", "55331"),
+        (64, "4240784837", "3653673367", "3309289651", "4237822213"),
+        (128, "16759235254928962951", "15812304014369412959", "18211106260432305161", "15504373029938803943"),
+        (256, "318161539344118977769083285032995222877", "314252888098532290196114598835019273957", "268818672088201464523299959868105075947", "319441252696363415475967014267500431939"),
+        (512, "105471473261577590027363385314195075759550655594379720573097966101372031876661", "92343224660315545032602950188923894463909516479583587723428687330604108611673", "95656293116701323443742530690583914414103298142150485742867770717810373176309", "110151118107843911015946200562523208199705118790841698953003617100231426885253"),
+    ];
+    for &(bits, p, q, r, s) in fixtures {
+        let arithmetic = Arithmetic::new(bits).unwrap();
+        let p = arithmetic.parse_integer(p).unwrap();
+        let q = arithmetic.parse_integer(q).unwrap();
+        let r = arithmetic.parse_integer(r).unwrap();
+        let s = arithmetic.parse_integer(s).unwrap();
+        let one = arithmetic.parse_integer("1").unwrap();
+        let n = arithmetic.multiply_integer(&p, &q).unwrap();
+        let shared = arithmetic.multiply_integer(&p, &r).unwrap();
+        let independent = arithmetic.multiply_integer(&r, &s).unwrap();
+        assert_eq!((n.bits(), shared.bits(), independent.bits()), (bits, bits, bits));
+        assert!(Arithmetic::new(bits - 1).unwrap().parse_integer(&n.to_string()).is_err());
+
+        let mut meter = arithmetic.with_work_limit(3);
+        let start = std::time::Instant::now();
+        let common = meter.gcd(&n, &shared).unwrap();
+        let gcd_wall_ns = start.elapsed().as_nanos();
+        assert_eq!(common, p);
+        assert!(common > one && common < n);
+        let (cofactor, remainder) = meter.div_rem_integer(&n, &common).unwrap();
+        assert_eq!(remainder, 0.into());
+        assert_eq!(cofactor, q);
+        assert_eq!(meter.multiply_integer(&common, &cofactor).unwrap(), n);
+        assert_eq!(meter.remaining_work(), 0);
+        assert_eq!(arithmetic.gcd(&n, &independent).unwrap(), one);
+        assert_ne!(arithmetic.div_rem_integer(&n, &r).unwrap().1, 0.into());
+
+        // Only fixed public inputs. For large widths this small, explicitly
+        // capped baseline is a negative control, not a cryptographic solver.
+        let cap: u64 = if bits <= 32 { 65_536 } else { 4_096 };
+        let mut meter = arithmetic.with_work_limit(cap);
+        let start = std::time::Instant::now();
+        let mut found = None;
+        for i in 2..=cap + 1 {
+            let divisor = i.into();
+            let (quotient, remainder) = meter.div_rem_integer(&n, &divisor).unwrap();
+            if remainder == 0.into() {
+                found = Some((divisor, quotient));
+                break;
+            }
+        }
+        let baseline_wall_ns = start.elapsed().as_nanos();
+        let calls = cap - meter.remaining_work();
+        let disposition = if let Some((divisor, quotient)) = found {
+            assert!(bits <= 32);
+            assert!(divisor > one && divisor < n);
+            assert_eq!(&divisor, if p < q { &p } else { &q });
+            assert_eq!(arithmetic.multiply_integer(&divisor, &quotient).unwrap(), n);
+            "VERIFIED_TOY_FACTOR"
+        } else {
+            assert!(bits > 32);
+            assert_eq!(calls, cap);
+            "OPEN_BUDGET_EXHAUSTED"
+        };
+        // stderr leaves the staged consumer's stable stdout contract intact.
+        eprintln!(
+            "SYNTHETIC_INTEGER bits={bits} shared_factor=VERIFIED coprime_control=PASS capacity_control=PASS gcd_wall_ns={gcd_wall_ns} baseline={disposition} baseline_calls={calls} baseline_wall_ns={baseline_wall_ns}"
+        );
+    }
+}
+
 fn main() {
+    synthetic_integer_checks();
     let arithmetic = Arithmetic::new(192).unwrap();
     let wide = arithmetic
         .parse_integer("340282366920938463463374607431768211456")

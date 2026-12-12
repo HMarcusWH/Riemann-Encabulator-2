@@ -84,3 +84,6 @@ python -B formal/audit.py
 node --test spectral.test.mjs
 cargo test --manifest-path native/Cargo.toml --release --locked --offline
 ~~~
+
+
+For fixed public integer and planted wide-observable qualification, see [synthetic qualification](SYNTHETIC-CRYPTO-QUALIFICATION.md). These tests distinguish input width from cryptographic security strength.
