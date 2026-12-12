@@ -1,12 +1,15 @@
+use riemann_encabulator::charpoly::{CharacteristicWorkspace, ShiftError};
 use riemann_encabulator::elimination::{RankWorkspace, RankWorkspaceSize};
 use riemann_encabulator::inertia::{congruence_workspace_size, CongruenceOutput, PivotBlock};
 use riemann_encabulator::pencil::{check_generalized_pair, GeneralizedPair, PencilError};
 use riemann_encabulator::sylvester::{
-    check_separation_certificate, check_sylvester_kernel_witness, separation_certificate,
+    check_polynomial_separation, check_separation_certificate, check_sylvester_kernel_witness,
+    polynomial_separation_into, polynomial_separation_workspace_size, separation_certificate,
     separation_workspace_size, sylvester_apply_into, sylvester_matrix_into, KernelVerdict,
-    SeparationCertificate, SeparationWorkspace, SylvesterError, SylvesterScratch,
+    PolynomialSeparation, SeparationCertificate, SeparationWorkspace, SylvesterError,
+    SylvesterScratch,
 };
-use riemann_encabulator::wide::{Rational128, Rational128Matrix};
+use riemann_encabulator::wide::{Rational128, Rational128Matrix, WideError};
 
 fn integer(value: i128) -> Rational128 {
     Rational128::from_i128(value)
@@ -94,6 +97,51 @@ impl SeparationStorage {
             kernel: &mut self.kernel,
             rank: self.rank.workspace(),
         }
+    }
+}
+
+struct PolynomialStorage {
+    output: Vec<Rational128>,
+    bezout: Vec<Rational128>,
+    matrix: Vec<Rational128>,
+    integers: Vec<i128>,
+    indices: Vec<usize>,
+    interpolation: Vec<Rational128>,
+}
+
+impl PolynomialStorage {
+    fn new(domain: usize, codomain: usize) -> Self {
+        let (output, bezout, size) =
+            polynomial_separation_workspace_size(domain, codomain).unwrap();
+        Self {
+            output: vec![Rational128::ZERO; output],
+            bezout: vec![Rational128::ZERO; bezout],
+            matrix: vec![Rational128::ZERO; size.matrix],
+            integers: vec![0; size.integers],
+            indices: vec![0; size.indices],
+            interpolation: vec![Rational128::ZERO; size.interpolation],
+        }
+    }
+
+    fn discover<'a>(
+        &'a mut self,
+        domain: GeneralizedPair<'_>,
+        codomain: GeneralizedPair<'_>,
+        points: &'a [Rational128],
+    ) -> Result<Option<PolynomialSeparation<'a>>, ShiftError> {
+        polynomial_separation_into(
+            domain,
+            codomain,
+            points,
+            &mut self.output,
+            CharacteristicWorkspace {
+                matrix: &mut self.matrix,
+                integers: &mut self.integers,
+                indices: &mut self.indices,
+                interpolation: &mut self.interpolation,
+            },
+            &mut self.bezout,
+        )
     }
 }
 
@@ -190,6 +238,34 @@ fn rectangular_application_matches_basis_and_full_contraction() {
     .unwrap();
     assert_ne!(result, expected);
     println!("RUST_REFERENCE_CASE REF-P22B-RECTANGULAR-ACTION: PASS");
+}
+
+#[test]
+fn witness_contractions_preserve_coordinate_order_and_signed_overflow() {
+    let id = [1, 0, 0, 1].map(integer);
+    let form = [2, -1, -1, 3].map(integer);
+    let pencil = pair(2, &form, &id).unwrap();
+    let check = |entries: &[Rational128]| {
+        check_sylvester_kernel_witness(
+            pencil,
+            pencil,
+            Rational128Matrix::new(2, 2, entries).unwrap().transpose(),
+        )
+    };
+    assert_eq!(check(&id), Ok(KernelVerdict::Verified));
+    assert_eq!(check(&form), Ok(KernelVerdict::Verified));
+    assert_eq!(
+        check(&[1, 0, 0, -1].map(integer)),
+        Ok(KernelVerdict::NonzeroResidual { row: 0, column: 1 })
+    );
+    assert_eq!(
+        check(&[0, 0, 0, i128::MIN].map(integer)),
+        Err(SylvesterError::Arithmetic(WideError::Overflow))
+    );
+    assert_eq!(
+        check_sylvester_kernel_witness(pencil, pencil, Rational128Matrix::new(1, 4, &id).unwrap()),
+        Err(SylvesterError::DimensionMismatch)
+    );
 }
 
 #[test]
@@ -409,5 +485,113 @@ fn mixed_coordinates_recover_a_genuine_rank_dependency() {
     assert_eq!(
         check_separation_certificate(domain, codomain, 6, rank, &mut dense, &mut minor),
         Ok(false)
+    );
+
+    let points = [0, 1, 2, 3].map(integer);
+    let mut compact = PolynomialStorage::new(2, 3);
+    assert_eq!(compact.matrix.len(), 9);
+    assert!(compact
+        .discover(domain, codomain, &points)
+        .unwrap()
+        .is_none());
+    let claim = compact.discover(domain, shifted, &points).unwrap().unwrap();
+    assert_eq!(claim.domain.coefficients, &[12, -10, 2].map(integer));
+    assert_eq!(
+        claim.codomain.coefficients,
+        &[960, -552, 102, -6].map(integer)
+    );
+    let mut matrix = [Rational128::ZERO; 9];
+    let mut rows = [0; 3];
+    let separated = check_polynomial_separation(domain, shifted, &claim, &mut matrix, &mut rows)
+        .unwrap()
+        .unwrap();
+    assert!(
+        check_polynomial_separation(domain, codomain, &claim, &mut matrix, &mut rows)
+            .unwrap()
+            .is_none()
+    );
+
+    let proposed = [1, 2, 0, -1, 3, 1].map(integer);
+    let v = Rational128Matrix::new(3, 2, &proposed).unwrap();
+    let operator = sylvester_matrix_into(domain, shifted, 6, &mut dense).unwrap();
+    let mut rhs: [_; 6] = std::array::from_fn(|i| {
+        (0..6).fold(Rational128::ZERO, |sum, j| {
+            let term = operator
+                .get(i, j)
+                .unwrap()
+                .checked_mul(proposed[j])
+                .unwrap();
+            sum.checked_add(term).unwrap()
+        })
+    });
+    let [mut out, mut scratch] = [[Rational128::ZERO; 6]; 2];
+    assert_eq!(
+        separated.check_solution(
+            v,
+            Rational128Matrix::new(3, 2, &rhs).unwrap(),
+            &mut out,
+            &mut scratch
+        ),
+        Ok(true)
+    );
+    rhs[5] = rhs[5].checked_add(Rational128::ONE).unwrap();
+    assert_eq!(
+        separated.check_solution(
+            v,
+            Rational128Matrix::new(3, 2, &rhs).unwrap(),
+            &mut out,
+            &mut scratch
+        ),
+        Ok(false)
+    );
+    let forged = PolynomialSeparation {
+        constant: claim.constant.checked_neg().unwrap(),
+        ..claim
+    };
+    assert!(
+        check_polynomial_separation(domain, shifted, &forged, &mut matrix, &mut rows)
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+fn compact_separation_handles_empty_orders_and_rejects_bad_work_or_shifts() {
+    let empty = pair(0, &[], &[]).unwrap();
+    let one = [Rational128::ONE];
+    let nonempty = pair(1, &one, &one).unwrap();
+    let points = [Rational128::ZERO, Rational128::ONE];
+    let mut compact = PolynomialStorage::new(0, 1);
+    let claim = compact.discover(empty, nonempty, &points).unwrap().unwrap();
+    assert_eq!(claim.constant, Rational128::ONE);
+    let checked =
+        check_polynomial_separation(empty, nonempty, &claim, &mut [Rational128::ZERO], &mut [0])
+            .unwrap()
+            .unwrap();
+    let rectangular = Rational128Matrix::new(1, 0, &[]).unwrap();
+    assert_eq!(
+        checked.check_solution(rectangular, rectangular, &mut [], &mut []),
+        Ok(true)
+    );
+    assert_eq!(
+        compact
+            .discover(empty, nonempty, &[Rational128::ONE; 2])
+            .err(),
+        Some(ShiftError::DuplicateShift)
+    );
+    assert_eq!(
+        compact.discover(empty, nonempty, &points[..1]).err(),
+        Some(ShiftError::ShiftCount)
+    );
+    compact.bezout.pop();
+    compact.output.fill(integer(99));
+    assert_eq!(
+        compact.discover(empty, nonempty, &points).err(),
+        Some(ShiftError::InsufficientWorkspace)
+    );
+    assert!(compact.output.iter().all(|&x| x == integer(99)));
+    assert_eq!(
+        polynomial_separation_workspace_size(usize::MAX, 1).err(),
+        Some(ShiftError::SizeOverflow)
     );
 }

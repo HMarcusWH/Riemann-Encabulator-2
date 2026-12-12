@@ -1,6 +1,6 @@
 # Documentation
 
-This documentation covers the `2.0.0-alpha.1` release candidate. The root Cargo package is `riemann-encabulator-2` and its default library import is `riemann_encabulator`. The Rust core performs checked finite calculations. The companion tools construct certificates and replay them against a mathematical goal and policy supplied by the caller.
+This documentation covers the published alpha.1 and the integrated alpha.2 candidate. The root Cargo package is `riemann-encabulator-2` and its default library import is `riemann_encabulator`. The Rust core performs checked finite calculations. The companion tools construct certificates and replay them against a mathematical goal and policy supplied by the caller.
 
 | What do you want to do? | Start here |
 | --- | --- |
@@ -10,6 +10,7 @@ This documentation covers the `2.0.0-alpha.1` release candidate. The root Cargo 
 | Verify a proof in an application | [Rust and WebAssembly verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) · [Python SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/python-sdk) |
 | Choose one of the six optional Rust profiles | [Supported operations and package replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md) |
 | Check which mathematics has been formalized | [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
+| Replay the integrated analysis or prepare its Rust packages | [Integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) |
 
 ## Learn by task
 

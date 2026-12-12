@@ -241,6 +241,34 @@ fn preserves_actual_metric_polynomial_and_verified_bezout() {
 }
 
 #[test]
+fn long_bezout_multipliers_cover_both_edges_of_each_product() {
+    let points = [0, 1].map(integer);
+    let mut left = [integer(0); 2];
+    let mut right = [integer(0); 2];
+    let p = characteristic(shift_matrix(1, &[integer(1)]), &points, &mut left);
+    let q = characteristic(shift_matrix(1, &[integer(2)]), &points, &mut right);
+    // (1 + t + ... + t^(n-2) - t^(n-1))(1 - t) + t^(n-1)(2 - t) = 1.
+    let n = 4096;
+    let mut a = vec![integer(1); n];
+    a[n - 1] = integer(-1);
+    let mut b = vec![integer(0); n + 3];
+    b[n - 1] = integer(1);
+    assert_eq!(
+        check_characteristic_bezout(p, q, &a, &b, integer(1)),
+        Ok(true)
+    );
+    b[n + 2] = integer(1);
+    assert_eq!(
+        check_characteristic_bezout(p, q, &a, &b, integer(1)),
+        Ok(false)
+    );
+    assert_eq!(
+        check_characteristic_bezout(p, q, &a, &[], integer(1)),
+        Ok(false)
+    );
+}
+
+#[test]
 fn independent_three_by_three_principal_minor_expansion() {
     let points = [-2, -1, 0, 3].map(integer);
     let mut seed = 0x7d13e971_u64;

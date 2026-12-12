@@ -372,3 +372,30 @@ fn hermitian_inertia_is_bound_to_the_actual_realification() {
         riemann_encabulator_exact_complex::Rational128Matrix::new(2, 2, &lower).unwrap();
     assert_eq!(verify(substituted).unwrap(), None);
 }
+
+#[test]
+fn indexed_complex_pole_grouping_preserves_first_seen_keys_and_cancellation() {
+    use riemann_encabulator_exact_complex::poles::group_complex_poles_indexed_into;
+    let pole = |key, order, value| ComplexPoleTerm {
+        pole: z(key, 0),
+        order,
+        coefficient: z(value, 0),
+    };
+    let terms = [
+        pole(8, 2, 5),
+        pole(-1, 1, 3),
+        pole(2, 1, 9),
+        pole(8, 2, -5),
+        pole(-1, 1, -1),
+        pole(2, 2, 1),
+    ];
+    let mut simple = [pole(0, 0, 0); 6];
+    let mut indexed = simple;
+    let actual = group_complex_poles_indexed_into(&terms, &mut indexed, &mut [0; 6]).unwrap();
+    let expected = group_complex_poles_into(&terms, &mut simple).unwrap();
+    assert_eq!(actual.terms(), expected.terms());
+    assert_eq!(
+        actual.terms(),
+        [pole(-1, 1, 2), pole(2, 1, 9), pole(2, 2, 1)]
+    );
+}

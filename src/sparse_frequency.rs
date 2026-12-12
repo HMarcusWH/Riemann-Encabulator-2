@@ -193,9 +193,21 @@ pub fn multiply_frequencies_into<'a>(
 }
 
 /// Find the first duplicate pair in ascending second-index order. Pair
-/// comparisons operate on exact keys and consume caller-supplied budget.
+/// comparisons operate on exact keys and use the caller's logical pair
+/// budget. Bounded-size tables can sort indices to skip physical scans.
 /// An exhausted check makes no assertion of distinctness.
 pub fn find_duplicate_frequency(
+    frequencies: &[SparseFrequency<'_>],
+    max_comparisons: usize,
+) -> Result<Option<(usize, usize)>, FrequencyError> {
+    let n = frequencies.len();
+    if (64..=256).contains(&n) && max_comparisons >= n * (n.ilog2() as usize) {
+        return find_duplicate_frequency_indexed(frequencies, max_comparisons);
+    }
+    find_duplicate_frequency_direct(frequencies, max_comparisons)
+}
+
+fn find_duplicate_frequency_direct(
     frequencies: &[SparseFrequency<'_>],
     max_comparisons: usize,
 ) -> Result<Option<(usize, usize)>, FrequencyError> {
@@ -211,4 +223,44 @@ pub fn find_duplicate_frequency(
         }
     }
     Ok(None)
+}
+
+#[inline(never)]
+fn find_duplicate_frequency_indexed(
+    frequencies: &[SparseFrequency<'_>],
+    max_comparisons: usize,
+) -> Result<Option<(usize, usize)>, FrequencyError> {
+    let n = frequencies.len();
+    if let Some(pair) = find_duplicate_frequency_direct(&frequencies[..16], max_comparisons)? {
+        return Ok(Some(pair));
+    }
+    let mut workspace = [0; 256];
+    let indices = &mut workspace[..n];
+    for (index, slot) in indices.iter_mut().enumerate() {
+        *slot = index;
+    }
+    indices.sort_unstable_by(|&left, &right| {
+        let key = |i: usize| {
+            frequencies[i]
+                .terms
+                .iter()
+                .map(|term| (term.prime, term.exponent))
+        };
+        key(left).cmp(key(right)).then_with(|| left.cmp(&right))
+    });
+    let first = indices
+        .windows(2)
+        .filter_map(|pair| {
+            (frequencies[pair[0]] == frequencies[pair[1]]).then_some((pair[1], pair[0]))
+        })
+        .min();
+    let pairs_before = |second: usize| (second as u128) * (second.saturating_sub(1) as u128) / 2;
+    let needed = first.map_or_else(
+        || pairs_before(n),
+        |(second, first)| pairs_before(second) + (first as u128) + 1,
+    );
+    if needed > max_comparisons as u128 {
+        return Err(FrequencyError::ComparisonBudget);
+    }
+    Ok(first.map(|(second, first)| (first, second)))
 }

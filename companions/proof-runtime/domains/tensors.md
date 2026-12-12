@@ -15,12 +15,18 @@ The Node proof runtime represents a tensor in standard rational coordinates as `
 For example, the following rational matrix has CP rank exactly two. Each term proves part of the upper bound. The identity `minor × inverse = I` supplies the lower bound. Every product of one vector per axis flattens to a matrix of rank at most one, so an invertible two-by-two minor requires at least two terms. The same argument applies to higher-order arrays.
 
 ```js
+import assert from 'node:assert/strict';
 import { verifyTensorCPDecomposition, verifyTensorRankLowerBound } from '@riemann-encabulator/proof-runtime/domains/tensors';
+
 const tensor = { shape: [2, 2], entries: ['1', '0', '0', '-1/2'] };
 const terms = [[['1', '0'], ['1', '0']], [['0', '1'], ['0', '-1/2']]];
 const minor = { rowAxes: [0], rows: [0, 1], columns: [0, 1], inverse: [['1', '0'], ['0', '-2']] };
-console.log(verifyTensorCPDecomposition(tensor, terms)); // true
-console.log(verifyTensorRankLowerBound(tensor, minor)); // true
+const upper = verifyTensorCPDecomposition(tensor, terms);
+const lower = verifyTensorRankLowerBound(tensor, minor);
+assert.equal(upper, true, 'Two rank-one terms should reconstruct the matrix');
+assert.equal(lower, true, 'The invertible minor should prove rank at least two');
+console.log(upper); // true
+console.log(lower); // true
 ```
 
 Each checker returns `false` for a well-formed failed identity and throws a typed error for malformed or over-budget inputs. The two checkers support tensor order 2 through 6. A verified decomposition with `r` terms proves rank at most `r`, including redundant terms. Matching lower and upper bounds certify exact rank. An empty decomposition represents the zero tensor.

@@ -1,0 +1,1 @@
+'EncabulatorStrategy.coefficient_lumping' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -350,7 +350,8 @@ pub fn verify_residual_trace(
     }
     let mut current = initial;
     let mut descent = Q::ZERO;
-    let mut last = map.codomain.original().quadratic(initial)?;
+    let initial_norm = map.codomain.original().quadratic(initial)?;
+    let mut last = initial_norm;
     for (&step, &proposed) in steps.iter().zip(states) {
         let child = ResidualWorkspace {
             weighted_residual: workspace.weighted_residual,
@@ -369,13 +370,7 @@ pub fn verify_residual_trace(
         last = record.after;
         descent = descent.checked_add(record.descent)?;
     }
-    if map
-        .codomain
-        .original()
-        .quadratic(initial)?
-        .checked_sub(last)?
-        != descent
-    {
+    if initial_norm.checked_sub(last)? != descent {
         return Err(ResidualError::Verification);
     }
     Ok(Some(TraceBound {

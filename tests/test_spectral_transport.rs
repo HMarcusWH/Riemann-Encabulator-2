@@ -1,14 +1,14 @@
 use riemann_encabulator::elimination::{rank_workspace_size, RankWorkspace};
 use riemann_encabulator::inertia::{congruence_workspace_size, CongruenceOutput, PivotBlock};
 use riemann_encabulator::metric::{prepare_metric, PreparedMetric};
-use riemann_encabulator::projection::projection_workspace_size;
+use riemann_encabulator::projection::{project_into, projection_workspace_size};
 use riemann_encabulator::spectral_transport::{
     check_below_spectrum_response, check_complementary_transport, check_rank_one_transport,
     check_self_adjoint_operator, check_spectral_inventory, check_transport_determinants,
     check_transport_resolvent, evaluate_transport_residues, grouped_transport_residues_into,
-    normalized_affine_transfer, project_eigenspace_into, transport_resolvent_into, Eigenspace,
-    GroupedResidue, RankOneTransportInput, SpectralProjectionWorkspace, TransportError,
-    TransportRejection, TransportResolvent,
+    normalized_affine_transfer, prepare_eigenspace_projection, project_eigenspace_into,
+    transport_resolvent_into, Eigenspace, GroupedResidue, RankOneTransportInput,
+    SpectralProjectionWorkspace, TransportError, TransportRejection, TransportResolvent,
 };
 use riemann_encabulator::wide::{Rational128, Rational128Matrix, WideError};
 
@@ -259,6 +259,20 @@ fn repeated_eigenspace_uses_the_full_metric_projector_and_keeps_invisible_poles(
             let mut work = ProjectionStorage::new(3, 2);
             project_eigenspace_into(spectrum, 0, &g, &mut projection, work.workspace()).unwrap();
             assert_eq!(projection, g);
+            let prepared = prepare_eigenspace_projection(
+                spectrum,
+                0,
+                work.rank.workspace(),
+                &mut work.gram,
+                &mut work.permutation,
+                &mut work.vectors,
+            )
+            .unwrap();
+            for target in [[1, 3, 2], [-2, 5, -1]] {
+                let input = target.map(integer);
+                project_into(&prepared, &input, &mut projection, &mut work.vectors).unwrap();
+                assert_eq!(projection, [target[0], target[1], 0].map(integer));
+            }
             let mut output = [empty_residue(); 2];
             let residues = grouped_transport_residues_into(
                 transport,

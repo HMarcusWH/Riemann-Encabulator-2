@@ -205,8 +205,9 @@ pub fn verify_hermite(
         return Ok(None);
     }
     for row in 0..form.rows {
+        let entry = left.product_row(matrix, row);
         for col in 0..form.cols {
-            if left.product_entry(matrix, row, col)? != form.entry(row, col) {
+            if entry(col)? != form.entry(row, col) {
                 return Ok(None);
             }
         }
@@ -500,6 +501,9 @@ impl<'a, F: FnMut(Axis, Operation) -> Result<(), LatticeError>> WorkingMatrix<'a
                 if self.reduce(Axis::Column, pivot, col, pivot, divisor)? {
                     continue 'reduce;
                 }
+            }
+            if divisor == 1 {
+                return Ok(divisor);
             }
             let offending_row = (pivot + 1..self.rows)
                 .find(|&row| (pivot + 1..self.cols).any(|col| self.entry(row, col) % divisor != 0));

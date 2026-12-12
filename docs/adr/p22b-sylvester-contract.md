@@ -76,9 +76,27 @@ Compressing `diag(1, 4, 9)` and the Euclidean metric gives `(H_e,G_e)=(362,98)`
 and `(H_o,G_o)=(1778,362)`. The independent Fraction replay and Rust
 certificate recover `181/49` and `889/181` and verify disjointness for these
 two limiting pencils. Upstream Lean coordinate bridges retain separate review.
-A prospective structured
-characteristic-polynomial route needs exact verification of both pencil
-polynomials and their degrees, original-coordinate metric premises, a sound
-coprimality certificate, and comparison with this dense reference. Resource
-and performance evidence for that optional route remain open.
+
+## Polynomial separation
+
+`polynomial_separation_into` constructs the two determinant polynomials
+$P(t)=\det(H_e-tG_e)$ and $Q(t)=\det(H_o-tG_o)$ and proposes a Bézout
+identity $A(t)P(t)+B(t)Q(t)=c$ with nonzero constant $c$. The degree
+bound for each determinant comes from its dimension. A degree-$n$ claimed
+polynomial is checked against the original pencil at $n+1$ distinct
+exact points, so the two polynomials agree identically. The checker then
+replays the entire Bézout polynomial coefficient by coefficient. A common
+root would force $c=0$. The self-adjoint argument above therefore proves
+the original Sylvester map is injective, including empty and repeated
+within-pencil cases. All determinant samples use the same sign convention.
+
+`check_polynomial_separation` accepts external witnesses through those same
+independent checks. Its returned `SeparatedPencils` borrows both checked
+physical pencils. `check_solution` certifies uniqueness only after checking
+the proposed matrix against the supplied right-hand side in the original
+coordinates. Use `polynomial_separation_workspace_size` to size the sample,
+coefficient, and scratch buffers. Where the polynomial route returns no
+certificate or exceeds arithmetic capacity, the dense rank and collision
+replay remains available under its original limits.
+
 [Research source map](../RESEARCH_EXTRACTION_MAP.md)

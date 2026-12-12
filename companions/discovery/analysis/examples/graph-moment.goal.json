@@ -1,0 +1,45 @@
+{
+  "format": "encabulator/analysis-graph/1",
+  "target": "moment",
+  "nodes": [
+    {
+      "id": "prefix",
+      "goal": {
+        "kind": "literal-ramp-energy",
+        "lower": 25,
+        "upper": 64
+      }
+    },
+    {
+      "id": "suffix",
+      "goal": {
+        "kind": "literal-ramp-energy",
+        "lower": 64,
+        "upper": 125
+      }
+    },
+    {
+      "id": "sum",
+      "rule": "join-literal-energy",
+      "parents": [
+        "prefix",
+        "suffix"
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "moment",
+      "rule": "energy-to-literal-moment",
+      "parents": [
+        "sum"
+      ],
+      "parameters": {
+        "interval": [
+          "50",
+          "125"
+        ],
+        "strict_upper": "1/25"
+      }
+    }
+  ]
+}

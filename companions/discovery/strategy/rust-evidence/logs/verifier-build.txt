@@ -1,0 +1,2 @@
+   Compiling riemann-encabulator-2-proof-verifier v2.0.0-alpha.1 (<workspace>\lab\vendor\v2\companions\proof-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.62s

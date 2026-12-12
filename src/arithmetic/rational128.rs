@@ -132,6 +132,17 @@ impl Rational128 {
     }
 
     fn add_sub(self, other: Self, subtract: bool, widths: &mut Widths) -> Checked<Self> {
+        if self.d == 1 && other.d == 1 {
+            widths.observe(1);
+            widths.observe(self.n);
+            widths.observe(other.n);
+            let numerator = if subtract {
+                widths.checked(self.n.checked_sub(other.n), Operation::Difference)?
+            } else {
+                widths.checked(self.n.checked_add(other.n), Operation::Sum)?
+            };
+            return Ok(widths.retain(Self { n: numerator, d: 1 }));
+        }
         let common = denominator_gcd(self.d, other.d, widths)?;
         let lhs_scale = other.d / common;
         let rhs_scale = self.d / common;
@@ -154,6 +165,11 @@ impl Rational128 {
     }
 
     pub fn mul(self, other: Self, widths: &mut Widths) -> Checked<Self> {
+        if self.d == 1 && other.d == 1 {
+            widths.observe(1);
+            let numerator = widths.checked(self.n.checked_mul(other.n), Operation::Product)?;
+            return Ok(widths.retain(Self { n: numerator, d: 1 }));
+        }
         let lhs_common = denominator_gcd(self.n, other.d, widths)?;
         let rhs_common = denominator_gcd(other.n, self.d, widths)?;
         let numerator = widths.checked(

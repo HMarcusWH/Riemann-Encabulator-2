@@ -3,11 +3,13 @@
 
 import argparse
 from fractions import Fraction
-from hashlib import sha1, sha256
+from hashlib import sha256
 from itertools import product
 import json
 from math import factorial, prod
 from pathlib import Path
+
+from profile_reference_source import check_profile_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,11 +113,8 @@ def check_scope(fixtures):
     ]
     if scope["fixtures"] != expected:
         raise ValueError("S12 fixture identities disagree with the proposed scope")
-    for entry in scope["code_snapshot"]["sources"]:
-        data = (ROOT / entry["path"]).read_bytes()
-        frame = f"blob {len(data)}\0".encode() + data
-        if entry["sha256"] != sha256(data).hexdigest() or entry["blob_sha1"] != sha1(frame).hexdigest():
-            raise ValueError(f"S12 scope source differs from {entry['path']}")
+    paths = [f"profiles/multivariate/src/{name}.rs" for name in ("lib", "sparse", "residue")]
+    check_profile_snapshot(ROOT, scope["code_snapshot"], paths)
 
 
 def main():
@@ -139,7 +138,10 @@ def main():
             raise SystemExit(f"S12 fixture differs from independent reference: {path}")
         print(f"{path.as_posix()}: {data.count(bytes([10])) - 1} exact cases")
     if args.check:
-        check_scope(fixtures)
+        try:
+            check_scope(fixtures)
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":

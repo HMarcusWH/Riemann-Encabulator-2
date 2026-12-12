@@ -79,8 +79,10 @@ pub fn check_kernel_error(
 
     let coefficients = trim_zeros(coefficients);
     let lower = delta.checked_neg()?;
+    let symmetric = kernel.is_symmetric();
     for (i, &left) in nodes.iter().enumerate() {
-        for (j, &right) in nodes.iter().enumerate() {
+        let start = if symmetric { i } else { 0 };
+        for (j, &right) in nodes.iter().enumerate().skip(start) {
             let exact = kernel.get(i, j).ok_or(WideError::DimensionMismatch)?;
             let approximation = polynomial_at_product(coefficients, left, right)?;
             let difference = exact.checked_sub(approximation)?;

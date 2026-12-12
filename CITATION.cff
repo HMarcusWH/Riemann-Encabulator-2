@@ -4,6 +4,6 @@ title: "Riemann Encabulator"
 type: software
 authors:
   - name: "Riemann Encabulator contributors"
-version: 2.0.0-alpha.1
+version: 2.0.0-alpha.2
 repository-code: "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 license: Apache-2.0

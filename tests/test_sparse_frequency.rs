@@ -235,3 +235,24 @@ fn x12_sparse_frequency_shared_exact_reference() {
     }
     assert_eq!(ids.len(), 76);
 }
+
+#[test]
+fn indexed_duplicate_lookup_preserves_the_original_first_pair_and_cutoff() {
+    let keys = (1..=64)
+        .map(|exponent| [term(2, exponent)])
+        .collect::<Vec<_>>();
+    let mut keys = keys.iter().map(|key| checked(key)).collect::<Vec<_>>();
+    assert_eq!(find_duplicate_frequency(&keys, 2016), Ok(None));
+    assert_eq!(
+        find_duplicate_frequency(&keys, 2015),
+        Err(FrequencyError::ComparisonBudget)
+    );
+    keys[41] = keys[35];
+    keys[52] = keys[0];
+    let needed = 41 * 40 / 2 + 35 + 1;
+    assert_eq!(find_duplicate_frequency(&keys, needed), Ok(Some((35, 41))));
+    assert_eq!(
+        find_duplicate_frequency(&keys, needed - 1),
+        Err(FrequencyError::ComparisonBudget)
+    );
+}

@@ -197,28 +197,38 @@ fn row_product(matrix: Rational128Matrix<'_>, row: usize, candidate: &[Q]) -> Re
         })
 }
 
-fn evaluate(problem: EnergyProblem<'_>, candidate: &[Q]) -> Result<Q, WideError> {
-    let linear = dot(problem.forcing, candidate)?;
-    let quadratic = problem.matrix.quadratic(candidate)?;
-    problem
-        .scalar
+fn energy(scalar: Q, linear: Q, quadratic: Q) -> Result<Q, WideError> {
+    scalar
         .checked_sub(linear)?
         .checked_sub(linear)?
         .checked_add(quadratic)
 }
 
-fn gradient_square(problem: EnergyProblem<'_>, candidate: &[Q]) -> Result<Q, WideError> {
-    problem
-        .forcing
-        .iter()
-        .enumerate()
-        .try_fold(Q::ZERO, |sum, (row, &force)| {
-            sum.checked_add(square(force.checked_sub(row_product(
-                problem.matrix,
-                row,
-                candidate,
-            )?)?)?)
-        })
+fn evaluate(problem: EnergyProblem<'_>, candidate: &[Q]) -> Result<Q, WideError> {
+    let linear = dot(problem.forcing, candidate)?;
+    energy(problem.scalar, linear, problem.matrix.quadratic(candidate)?)
+}
+
+// Stream H a once, retaining the two reductions separately. The true interval
+// checks the gap first. The conditional interval checks energy and the supplied
+// gradient allowance before reporting a gradient overflow.
+fn energy_and_gradient_square(
+    problem: EnergyProblem<'_>,
+    candidate: &[Q],
+) -> (Result<Q, WideError>, Result<Q, WideError>) {
+    let linear = dot(problem.forcing, candidate);
+    let mut quadratic = Ok(Q::ZERO);
+    let mut gradient = Ok(Q::ZERO);
+    for (row, (&left, &force)) in candidate.iter().zip(problem.forcing).enumerate() {
+        let product = row_product(problem.matrix, row, candidate);
+        quadratic = quadratic.and_then(|sum| sum.checked_add(left.checked_mul(product?)?));
+        gradient = gradient.and_then(|sum| sum.checked_add(square(force.checked_sub(product?)?)?));
+        if quadratic.is_err() && gradient.is_err() {
+            break;
+        }
+    }
+    let value = linear.and_then(|linear| energy(problem.scalar, linear, quadratic?));
+    (value, gradient)
 }
 
 /// Evaluate the exact supplied energy in its original coordinates.
@@ -277,7 +287,10 @@ pub fn conditional_energy_interval(
 ) -> Result<EnergyBounds, ResidualBoundError> {
     validate_problem_candidate(nominal, candidate)?;
     let allowance = energy_error(candidate, bounds, coefficient_norm)?;
-    let value = evaluate(nominal, candidate)?;
+    energy_interval(evaluate(nominal, candidate)?, allowance)
+}
+
+fn energy_interval(value: Q, allowance: Q) -> Result<EnergyBounds, ResidualBoundError> {
     Ok(EnergyBounds {
         lower: value.checked_sub(allowance)?,
         upper: value.checked_add(allowance)?,
@@ -349,6 +362,18 @@ pub fn conditional_true_lower(
     Ok(lower)
 }
 
+fn validate_coercive_candidate(
+    actual: EnergyProblem<'_>,
+    coercivity: VerifiedCoercivity<'_>,
+    candidate: &[Q],
+) -> Result<(), ResidualBoundError> {
+    validate_problem_candidate(actual, candidate)?;
+    if !matrices_equal(actual.matrix, coercivity.matrix) {
+        return Err(ResidualBoundError::MismatchedInput);
+    }
+    Ok(())
+}
+
 /// Bound the actual gap to the true optimum by `||b - H a||² / lower`.
 /// The verified lower bound must apply to the actual original matrix.
 pub fn true_optimum_gap_upper(
@@ -356,11 +381,13 @@ pub fn true_optimum_gap_upper(
     coercivity: VerifiedCoercivity<'_>,
     candidate: &[Rational128],
 ) -> Result<Rational128, ResidualBoundError> {
-    validate_problem_candidate(actual, candidate)?;
-    if !matrices_equal(actual.matrix, coercivity.matrix) {
-        return Err(ResidualBoundError::MismatchedInput);
+    validate_coercive_candidate(actual, coercivity, candidate)?;
+    let mut gradient = Q::ZERO;
+    for (row, &force) in actual.forcing.iter().enumerate() {
+        let product = row_product(actual.matrix, row, candidate)?;
+        gradient = gradient.checked_add(square(force.checked_sub(product)?)?)?;
     }
-    Ok(gradient_square(actual, candidate)?.checked_div(coercivity.lower)?)
+    Ok(gradient.checked_div(coercivity.lower)?)
 }
 
 /// Return the checked primal candidate energy and a dual lower bound from
@@ -370,8 +397,10 @@ pub fn true_optimum_interval(
     coercivity: VerifiedCoercivity<'_>,
     candidate: &[Rational128],
 ) -> Result<EnergyBounds, ResidualBoundError> {
-    let gap = true_optimum_gap_upper(actual, coercivity, candidate)?;
-    let upper = evaluate(actual, candidate)?;
+    validate_coercive_candidate(actual, coercivity, candidate)?;
+    let (value, gradient) = energy_and_gradient_square(actual, candidate);
+    let gap = gradient?.checked_div(coercivity.lower)?;
+    let upper = value?;
     Ok(EnergyBounds {
         lower: upper.checked_sub(gap)?,
         upper,
@@ -390,10 +419,12 @@ pub fn conditional_optimum_interval(
     if true_lower <= Q::ZERO {
         return Err(WideError::InvalidDomain.into());
     }
-    let interval =
-        conditional_energy_interval(nominal, candidate, bounds.data, bounds.coefficient_norm)?;
+    validate_problem_candidate(nominal, candidate)?;
+    let allowance = energy_error(candidate, bounds.data, bounds.coefficient_norm)?;
+    let (value, gradient_square) = energy_and_gradient_square(nominal, candidate);
+    let interval = energy_interval(value?, allowance)?;
     validate_nonnegative(&[bounds.nominal_gradient_norm])?;
-    if gradient_square(nominal, candidate)? > square(bounds.nominal_gradient_norm)? {
+    if gradient_square? > square(bounds.nominal_gradient_norm)? {
         return Err(ResidualBoundError::InsufficientAllowance);
     }
     let gradient = bounds

@@ -1,0 +1,742 @@
+   Compiling riemann-encabulator-2 v2.0.0-alpha.1 (<workspace>\lab\vendor\v2)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 11s
+     Running unittests src\lib.rs (work\strategy-rustdeps\core-target\debug\deps\riemann_encabulator-ace70e950165f6e9.exe)
+
+running 1 test
+test charges::tests::signed_ceiling_agrees_with_direct_small_scaled_products ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\block_schur.rs (work\strategy-rustdeps\core-target\debug\deps\block_schur-c7bd04fb9a461c85.exe)
+
+running 6 tests
+test assembly_boundary_controls ... ok
+test extraction_boundary_controls ... ok
+test response_boundary_controls ... ok
+test nonorthogonal_coordinate_identity_example ... ok
+test schur_boundary_controls ... ok
+test shared_block_schur_cases ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\energy_bounds.rs (work\strategy-rustdeps\core-target\debug\deps\energy_bounds-b6cfd441a8e68dec.exe)
+
+running 8 tests
+test jensen_constant_zero_avoids_unused_mass_power ... ok
+test exact_zero_terms_do_not_need_unused_large_powers_or_magnitudes ... ok
+test fractional_tradeoffs_need_a_verified_additive_premise ... ok
+test disk_positive_part_and_zero_window ... ok
+test young_checks_conjugacy_and_signed_exact_roots ... ok
+test shared_survivor_allowances_and_exact_horizon ... ok
+test norm_offset_and_allocation_use_actual_metric ... ok
+test exact_power_moment_controls ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\energy_exchange.rs (work\strategy-rustdeps\core-target\debug\deps\energy_exchange-2c53561ba0101000.exe)
+
+running 4 tests
+test empty_axes_validate_the_constant_and_return_exact_zero_actions ... ok
+test whole_bound_distinguishes_disjoint_overlapping_and_mixed_metrics ... ok
+test old_late_control_covers_labels_threshold_context_and_constants ... ok
+test exact_non_diagonal_metric_exchange_matches_the_fraction_oracle ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\extended_algebra.rs (work\strategy-rustdeps\core-target\debug\deps\extended_algebra-16c93ca49fe1bb63.exe)
+
+running 7 tests
+test rational_dot_controls ... ok
+test rational_product_controls ... ok
+test rational_quadratic_controls ... ok
+test rational_gram_controls ... ok
+test rational_energy_controls ... ok
+test rational_view_controls ... ok
+test shared_extended_algebra_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\finite_algebra.rs (work\strategy-rustdeps\core-target\debug\deps\finite_algebra-5cc4fbb6c85eaf54.exe)
+
+running 6 tests
+test invalid_domains_and_dimensions ... ok
+test finite_sums_and_empty_inputs ... ok
+test shared_exact_gram_fixtures ... ok
+test exact_factor_and_witness_checks ... ok
+test overflow_is_not_a_certificate ... ok
+test strict_boundary_and_zero_column_factor ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\moment_filtration.rs (work\strategy-rustdeps\core-target\debug\deps\moment_filtration-e3be0bf2b4788f44.exe)
+
+running 6 tests
+test shell_preflight_preserves_buffers_on_inconsistent_shape ... ok
+test zero_extension_preserves_moments_and_uses_actual_form_and_metric_blocks ... ok
+test zero_dimensions_invalid_shapes_and_projection_conventions ... ok
+test centered_embeddings_match_exact_vectors_moments_and_quadratics ... ok
+test cubic_chart_and_normalized_shells_match_independent_moment_equations ... ok
+test exact_moment_kernels_match_the_unbounded_reference ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\moment_jets.rs (work\strategy-rustdeps\core-target\debug\deps\moment_jets-7987032e2deb58d9.exe)
+
+running 10 tests
+test check_both_seam_arrays_and_entering_update ... ok
+test permitted_zero_selected_moment ... ok
+test reject_omitted_moment_and_invalid_window ... ok
+test ninth_derivative_factorial ... ok
+test independent_polynomial_contraction ... ok
+test signed_boundary_with_all_three_channels ... ok
+test reject_dropped_endpoint_wrong_jet_order_and_unshared_channels ... ok
+test supplied_seam_range ... ok
+test odd_moment_sign ... ok
+test signed_minimum_is_representable ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\moment_metric.rs (work\strategy-rustdeps\core-target\debug\deps\moment_metric-edb2796c5100f841.exe)
+
+running 6 tests
+test chart_transport_is_an_inverse_and_preserves_exact_moment_formulas ... ok
+test rectangular_metric_adjoint_satisfies_the_original_pairing ... ok
+test whole_slice_lower_bound_checks_the_full_metric ... ok
+test actual_k5_paper_frame_and_gram_polynomials_are_reproduced ... ok
+test sparse_gram_and_form_match_full_centered_matrix_contractions ... ok
+test sparse_basis_matches_direct_constraints_and_independent_rank ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\p16b2_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\p16b2_production_reference-6a3761660543ff48.exe)
+
+running 1 test
+test p16b2_shared_exact_public_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p17_production.rs (work\strategy-rustdeps\core-target\debug\deps\p17_production-8cc9503618e2619d.exe)
+
+running 12 tests
+test completion_quadratic_returns_zero_before_an_unneeded_contraction ... ok
+test completion_handles_singleton_wide_capacity_and_constant_rank ... ok
+test completion_checks_shapes_and_preserves_output_on_late_overflow ... ok
+test completion_reports_nonmatching_and_rejects_bad_candidate_or_asymmetry ... ok
+test gram_shape_and_capacity_errors_precede_invariant_writes ... ok
+test completion_is_pivot_independent_and_matches_dense_quadratic ... ok
+test gram_fractional_witness_matches_dense_block ... ok
+test gram_degenerate_signed_and_empty_cases_are_distinct_from_errors ... ok
+test gram_transverse_energy_can_reach_signed_minimum ... ok
+test gram_margin_and_actual_background_energy_are_separate_checks ... ok
+test gram_witness_verifier_checks_canonical_coordinates_and_claims ... ok
+test gram_wide_weighted_energy_avoids_an_unrepresentable_square ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p17a_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\p17a_production_reference-5969c98534b5d428.exe)
+
+running 1 test
+test p17a_shared_exact_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p17b_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\p17b_production_reference-7250654aafd86e5b.exe)
+
+running 1 test
+test p17b_shared_exact_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p18a_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\p18a_production_reference-59bfc9b86902e8d2.exe)
+
+running 1 test
+test p18a_production_reference_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p18b_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\p18b_production_reference-891b2c53597a5065.exe)
+
+running 1 test
+test p18b_production_reference_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\p19.rs (work\strategy-rustdeps\core-target\debug\deps\p19-c6266f0988f6ad0f.exe)
+
+running 8 tests
+test p19_hermite_domain_and_wrong_degree ... ok
+test p19_check_actual_projection ... ok
+test p19_jet_product_truncation_and_capacity ... ok
+test p19_ordinary_derivative_is_distinct ... ok
+test p19_derivative_factorial_and_capacity ... ok
+test p19_det_tracks_node_order ... ok
+test p19_moment_domain_and_capacity ... ok
+     Running tests\p20a_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\p20a_production_reference-1253a91e689835fe.exe)
+test p19_exact_cases ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test fixed_work_preflight_leaves_limbs_untouched ... ok
+test integer2048_active_word_representation ... ok
+test nonsingularity_reports_shape_and_scratch_as_errors ... ok
+test integer2048_narrowing_cannot_clamp_active_high_words ... ok
+test exact_fraction_determinants_and_rank ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests\p20b.rs (work\strategy-rustdeps\core-target\debug\deps\p20b-8adf7763b1285553.exe)
+
+running 3 tests
+test p20b_reject_forged_rank_and_workspace_without_verdict ... ok
+test p20b_reject_incomplete_dependent_and_wrong_dimension ... ok
+test p20b_exact_systems ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\p21a.rs (work\strategy-rustdeps\core-target\debug\deps\p21a-ecc647aba524964a.exe)
+
+running 3 tests
+test exact_block_complement_uses_verified_responses ... ok
+test exact_schur_scalar_and_resonant_energy_use_full_target ... ok
+test canonical_rank_one_matches_independent_rank_one_formula ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\p21c.rs (work\strategy-rustdeps\core-target\debug\deps\p21c-4f68b6ce12689ad8.exe)
+
+running 7 tests
+test paper_xxvi_frame_ratios_use_the_actual_gram_determinants ... ok
+test empty_predecessor_reduces_to_the_actual_scalar ... ok
+test singular_prefix_and_overflow_leave_the_ledger_untouched ... ok
+test forged_factors_wrong_target_and_noncanonical_responses_are_rejected ... ok
+test regular_ledger_matches_independent_prefix_determinants_and_inertia ... ok
+test singular_predecessor_proves_zero_positive_negative_and_resonant_shells ... ok
+test scalar_shells_match_principal_minors_and_independent_congruence ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\p23a_tree_witnesses.rs (work\strategy-rustdeps\core-target\debug\deps\p23a_tree_witnesses-c9dd3da06ceef4fc.exe)
+
+running 10 tests
+test finite_stopping_covers_accept_equality_and_delayed_leaves ... ok
+test observation_output_is_atomic_and_uses_bottleneck_thresholds ... ok
+test malformed_flat_topologies_invalidate_both_kinds_of_tree ... ok
+test exact_p23a_fixtures ... ok
+test charges_include_the_initial_exponent_and_handle_signed_extremes ... ok
+test charge_branch_checks_signed_totals_edges_and_capacity ... ok
+test strict_path_checks_every_real_edge_and_cost ... ok
+test long_trees_use_caller_storage_at_excessive_depth_and_scale ... ok
+test observation_witnesses_agree_with_enumerated_paths_and_cuts ... ok
+test charge_witnesses_agree_with_direct_sums_and_scaled_inequalities ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\p23c_arithmetic.rs (work\strategy-rustdeps\core-target\debug\deps\p23c_arithmetic-d8b73066ad3ddd37.exe)
+
+running 3 tests
+test p23c_preflight_errors_leave_caller_slices_untouched ... ok
+test p23c_support_fences_and_arithmetic_failures ... ok
+test p23c_shared_exact_reference_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\polynomial.rs (work\strategy-rustdeps\core-target\debug\deps\polynomial-09769288fb97643d.exe)
+
+running 10 tests
+test degree_controls ... ok
+test evaluation_controls ... ok
+test addition_controls ... ok
+test derivative_buffer_controls ... ok
+test derivative_value_controls ... ok
+test multiplication_controls ... ok
+test metric_controls ... ok
+test constraint_controls ... ok
+test interpolation_controls ... ok
+test shared_polynomial_cases ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\projection.rs (work\strategy-rustdeps\core-target\debug\deps\projection-cb9e539e5b632c6e.exe)
+
+running 9 tests
+test empty_gram ... ok
+test strictly_improves ... ok
+test forged_full_target_gram ... ok
+test reject_metric_and_false_projection_evidence ... ok
+test independent_column_zero_gain ... ok
+test zero_range_and_zero_ambient ... ok
+test dependent_column_zero_gain ... ok
+test two_independent_columns ... ok
+test full_metric_dependent_design ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\rational_certificates.rs (work\strategy-rustdeps\core-target\debug\deps\rational_certificates-7bea5d7e1af65ca3.exe)
+
+running 5 tests
+test rational_witness_boundary_controls ... ok
+test rational_witness_overflow_controls ... ok
+test rational_factor_boundary_controls ... ok
+test rational_factor_overflow_controls ... ok
+test shared_rational_certificate_cases ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\rational_interval.rs (work\strategy-rustdeps\core-target\debug\deps\rational_interval-6f9abab4794d8a53.exe)
+
+running 7 tests
+test canonical_representation_and_order ... ok
+test interval_rejections ... ok
+test representation_errors ... ok
+test rational_reference_fixtures ... ok
+test closed_interval_examples ... ok
+test rational_small_domain_identities ... ok
+test finite_interval_containment_grid ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\regression.rs (work\strategy-rustdeps\core-target\debug\deps\regression-ab5a81e5a01ed0ee.exe)
+
+running 8 tests
+test error_and_verdict_controls ... ok
+test numeric_boundary_controls ... ok
+test certificate_boundary_controls ... ok
+test interval_boundary_controls ... ok
+test matrix_boundary_controls ... ok
+test gram_energy_controls ... ok
+test rational_boundary_controls ... ok
+test shared_foundation_cases ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\residual_bounds.rs (work\strategy-rustdeps\core-target\debug\deps\residual_bounds-4baf61dc57b95682.exe)
+
+running 6 tests
+test zero_dimensional_negative_lower_is_preserved ... ok
+test reject_wrong_and_noncoercive_matrix ... ok
+test verified_three_channel_transport_with_negative_shift ... ok
+test reject_mismatched_inverse_shift_and_omitted_channels ... ok
+test corrected_nonzero_true_gradient ... ok
+test full_operator_allowance_and_true_energy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s01.rs (work\strategy-rustdeps\core-target\debug\deps\s01-2c2382a000fa5b79.exe)
+
+running 4 tests
+test s01_zero_step_and_bad_certificate_shape_precede_unused_work ... ok
+test s01_fixed_limit_and_zero_step_distinctions ... ok
+test s01_trace_obstruction_and_actual_iterate ... ok
+test s01_actual_nondiagonal_metric_steps ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s03.rs (work\strategy-rustdeps\core-target\debug\deps\s03-c59b25897ebc83c5.exe)
+
+running 6 tests
+test zero_product_fits_even_when_no_cell_width_is_representable ... ok
+test s03_negative_bernstein_is_inconclusive ... ok
+test s03_periodic_and_signed_tent_values ... ok
+test s03_actual_join_jets_domain_and_lipschitz ... ok
+test actual_weighted_gram_uses_the_complete_verified_weight ... ok
+test s03_refined_weighted_product_matches_global_primitives ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\s04_arithmetic.rs (work\strategy-rustdeps\core-target\debug\deps\s04_arithmetic-1141f60faa155145.exe)
+
+running 3 tests
+test s04_canonical_linear_forms_and_twist_boundaries ... ok
+test s04_exact_resource_limits_and_retry ... ok
+test s04_shared_exact_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s06.rs (work\strategy-rustdeps\core-target\debug\deps\s06-61013f95f2a8b099.exe)
+
+running 6 tests
+test shifted_radius_checks_nonidentity_metric_and_empty_predecessor ... ok
+test a_true_ground_with_a_second_negative_level_fails_the_whole_premise ... ok
+test repeated_negative_level_uses_the_actual_metric_source_relation ... ok
+test sharp_gram_radius_keeps_the_shift_and_rejects_the_loose_countermodel ... ok
+test centered_bounds_check_complete_physical_frames_and_fourth_moment ... ok
+test parity_gap_checks_the_whole_floor_and_the_full_oriented_transport ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s07.rs (work\strategy-rustdeps\core-target\debug\deps\s07-45ff4eed572fc3ca.exe)
+
+running 7 tests
+test malformed_inventory_and_capacity_are_distinct_from_empty_or_infeasible ... ok
+test radius_guards_are_squared_and_both_disk_boundaries_are_strict ... ok
+test canceled_groups_are_retained_and_only_surviving_orders_reject ... ok
+test perturbation_breaks_ties_and_respects_incoming_competitors ... ok
+test cap_feasible_intervals_do_not_use_only_the_midpoint ... ok
+test coefficient_conventions_and_preflight_are_explicit ... ok
+test s07_fraction_jets_and_disk_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\s08.rs (work\strategy-rustdeps\core-target\debug\deps\s08-6277b7eeffe3b87c.exe)
+
+running 7 tests
+test shape_and_workspace_checks_precede_writes ... ok
+test checker_rejects_incomplete_dependent_or_unrelated_invariant_bases ... ok
+test singular_nilpotent_shift_distinguishes_starting_powers ... ok
+test repeated_eigenvalue_jordan_block_can_be_cyclic ... ok
+test early_arrest_avoids_unneeded_higher_power_overflow ... ok
+test checker_rejects_bad_gram_minor_and_closing_relation ... ok
+test s08_fraction_krylov_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\s09_population.rs (work\strategy-rustdeps\core-target\debug\deps\s09_population-9928380ff9e9292c.exe)
+
+running 3 tests
+test s09_extent_and_negative_weight_controls ... ok
+test s09_label_and_histogram_capacity_are_separate ... ok
+test s09_shared_exact_population_ledger ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\schur_series.rs (work\strategy-rustdeps\core-target\debug\deps\schur_series-54ff9504e49605b9.exe)
+
+running 10 tests
+test arithmetic_failure_is_not_a_certificate_rejection ... ok
+test reject_missing_coefficients_shape_and_resources ... ok
+test reject_nonzero_initial_coupling_in_cubic ... ok
+test pivoted_nonsymmetric_higher_jet ... ok
+test ordinary_mixed_cubic ... ok
+test reject_wrong_response_and_wrong_scalar_coefficient ... ok
+test zero_order_constant_space ... ok
+test three_dimensional_series ... ok
+test reject_singular_and_nonsymmetric_constants ... ok
+test scalar_stationary_cubic ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\selector_transfer.rs (work\strategy-rustdeps\core-target\debug\deps\selector_transfer-d0a3b16fc0df983a.exe)
+
+running 7 tests
+test selector_validates_premises_and_reports_capacity ... ok
+test weighted_calibration_retains_vacuous_and_zero_cases ... ok
+test local_removal_cost_survives_cancellation_and_checks_counts ... ok
+test opposed_cost_and_remainder_match_all_quadrants ... ok
+test selector_matches_direct_energy_and_distance ... ok
+test two_shell_matches_direct_coordinate_expansion ... ok
+test survivor_transfer_matches_enumerated_label_partitions ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\signed_spectral_abel.rs (work\strategy-rustdeps\core-target\debug\deps\signed_spectral_abel-594a887e82054461.exe)
+
+running 9 tests
+test gap_budgets_retain_sign_and_require_a_strict_margin ... ok
+test grouping_retains_every_pole_and_cancels_signed_residues ... ok
+test grouping_matches_an_independent_map_for_all_small_inputs ... ok
+test grouping_uses_a_total_pole_order_and_cancels_wide_signed_terms ... ok
+test near_pole_derivative_cancels_before_squaring_and_checks_capacity ... ok
+test response_and_derivative_match_a_symbolic_rational_function ... ok
+test abel_requires_the_endpoint_and_checks_all_prefixes ... ok
+test exact_spectral_and_abel_fixtures ... ok
+test abel_matches_direct_dot_products_with_signed_kernels ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\structured_minors.rs (work\strategy-rustdeps\core-target\debug\deps\structured_minors-4879fbcdb8160ff8.exe)
+
+running 5 tests
+test filtered_domains_and_capacity_are_explicit ... ok
+test signed_discrete_cauchy_binet_matches_permutation_determinants ... ok
+test jacobi_columns_match_direct_cofactor_oracle ... ok
+test poincare_checks_zero_sum_and_matches_direct_norms ... ok
+test exact_filtered_carriers_form_and_inertia_match_laurent_oracle ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\test_core_shift.rs (work\strategy-rustdeps\core-target\debug\deps\test_core_shift-9ae7dbfc8f35c071.exe)
+
+running 6 tests
+test shape_and_workspace_are_checked_before_writes ... ok
+test genuine_cross_leakage_can_saturate_the_budget ... ok
+test complement_energy_is_checked_even_when_cross_coupling_vanishes ... ok
+test projection_independence_zero_bounds_and_empty_axes ... ok
+test actual_gram_metric_preserves_scaled_nonorthogonal_coordinates ... ok
+test all_accepted_two_by_two_cases_pass_independent_ambient_principal_minors ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\test_exact_elimination.rs (work\strategy-rustdeps\core-target\debug\deps\test_exact_elimination-4616270fd469933f.exe)
+
+running 8 tests
+test preflight_does_not_change_any_caller_scratch ... ok
+test rational_back_substitution_does_not_square_a_single_large_pivot ... ok
+test determinant_output_capacity_is_separate_from_rank ... ok
+test determinant_shape_and_empty_rank_conventions ... ok
+test determinant_tracks_row_signs_and_original_row_scales ... ok
+test verifier_rejects_false_upper_and_lower_bounds ... ok
+test wide_products_can_be_needed_for_a_small_exact_answer ... ok
+test rank_skeleton_checks_skipped_columns_in_original_coordinates ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\test_exact_inertia.rs (work\strategy-rustdeps\core-target\debug\deps\test_exact_inertia-1df92a05397a7afb.exe)
+
+running 6 tests
+test capacity_is_distinct_from_certificate_rejection_and_index ... ok
+test empty_and_singular_psd_and_rank_zero_controls ... ok
+test exact_inertia_survives_rational_change_of_basis_and_partial_nullity ... ok
+test off_diagonal_pivot_uses_original_coordinates_and_checker_rejects_forgeries ... ok
+test shape_and_workspace_errors_do_not_modify_caller_areas ... ok
+test exhaustive_symmetric_three_by_three_matches_characteristic_signs ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\test_exact_recovery.rs (work\strategy-rustdeps\core-target\debug\deps\test_exact_recovery-16ae2655612bf11d.exe)
+
+running 7 tests
+test empty_observations_and_failed_preflight_leave_caller_storage_safe ... ok
+test streamed_gram_matches_explicit_stack_and_retains_blind_negative_mode ... ok
+test finite_prefix_blindness_is_distinct_from_cayley_hamilton_saturation ... ok
+test duplicate_rows_require_actual_range_membership_for_minimal_norm ... ok
+test exact_stacked_recovery_can_have_large_verified_amplification ... ok
+test unrecoverable_targets_return_original_state_coordinate_obstructions ... ok
+test finite_observation_and_recovery_match_exact_reference ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\test_exact_sylvester.rs (work\strategy-rustdeps\core-target\debug\deps\test_exact_sylvester-f2ddef7e26595ec0.exe)
+
+running 7 tests
+test rectangular_application_matches_basis_and_full_contraction ... ok
+test rectangular_collision_witness_retains_physical_coordinate_shape ... ok
+test spectral_ratios_govern_collision_and_supplied_evidence ... ok
+test empty_shapes_and_dense_limits_preflight ... ok
+test generalized_pair_requires_actual_symmetric_form_and_spd_metric ... ok
+test manuscript_limiting_carriers_at_cutoff_three ... ok
+test mixed_coordinates_recover_a_genuine_rank_dependency ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\test_shift_charpoly.rs (work\strategy-rustdeps\core-target\debug\deps\test_shift_charpoly-20947a52f2b3ba70.exe)
+
+running 9 tests
+test regularity_does_not_need_representable_determinant ... ok
+test verified_polynomial_rejects_stale_interior_leading_and_sample_data ... ok
+test empty_polynomial_and_preflight ... ok
+test precise_sampling_handles_repeated_roots_and_identity_not_all_ones ... ok
+test preserves_actual_metric_polynomial_and_verified_bezout ... ok
+test x12_exact_first_regular_shifts ... ok
+test x12_exact_characteristic_bezout ... ok
+test x12_exact_characteristic_coefficients ... ok
+test independent_three_by_three_principal_minor_expansion ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\test_sparse_frequency.rs (work\strategy-rustdeps\core-target\debug\deps\test_sparse_frequency-f8df66752f927e24.exe)
+
+running 5 tests
+test bounds_and_exponent_overflow_leave_output_untouched ... ok
+test exact_sparse_products_cancel_and_preserve_signed_exponents ... ok
+test duplicate_frequency_budget_rejects_an_incomplete_scan ... ok
+test deterministic_prime_and_canonical_validation ... ok
+test x12_sparse_frequency_shared_exact_reference ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\test_spectral_transport.rs (work\strategy-rustdeps\core-target\debug\deps\test_spectral_transport-ec25d7a7737b1596.exe)
+
+running 7 tests
+test empty_transport_and_zero_rank_defect_have_explicit_conventions ... ok
+test normalized_affine_relation_checks_actual_denominator_free_vector_premise ... ok
+test bordered_determinant_proves_the_identity_at_a_visible_tie ... ok
+test complementary_response_preserves_the_physical_dual_source_normalization ... ok
+test zero_residue_resolves_actual_one_sided_visibility_channels ... ok
+test actual_self_adjointness_can_require_a_nonidentity_physical_metric ... ok
+test repeated_eigenspace_uses_the_full_metric_projector_and_keeps_invisible_poles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\test_stationary_contact.rs (work\strategy-rustdeps\core-target\debug\deps\test_stationary_contact-a91de7a4ef465c9c.exe)
+
+running 7 tests
+test supplied_finite_endpoint_uses_the_shared_signed_riesz_ledger ... ok
+test zero_stationary_curvature_coexists_with_exact_cubic_crossing ... ok
+test stationary_contact_requires_the_actual_simple_psd_kernel_and_zero_first_variation ... ok
+test canonical_projection_corrects_the_nonorthogonal_particular_solution ... ok
+test inherited_jet_checks_the_complete_kernel_and_mixed_pairings ... ok
+test nonunit_mode_curvature_and_original_coordinate_response_match_schur_series ... ok
+test finite_stationary_contact_matches_exact_reference ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\tree.rs (work\strategy-rustdeps\core-target\debug\deps\tree-25c862f96e3b76f2.exe)
+
+running 6 tests
+test node_controls ... ok
+test cover_controls ... ok
+test high_path_controls ... ok
+test topology_controls ... ok
+test shared_tree_cases ... ok
+test value_workspace_and_deep_controls ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\wide_arithmetic.rs (work\strategy-rustdeps\core-target\debug\deps\wide_arithmetic-d0016244184130fe.exe)
+
+running 8 tests
+test wide_common_denominator_accumulation_is_exact_and_failure_is_atomic ... ok
+test wide_certificate_verifies_scaling_without_materializing_the_scale_square ... ok
+test wide_certificate_keeps_strict_boundary_and_reports_late_overflow ... ok
+test wide_rational_cancels_factors_and_compares_large_fractions ... ok
+test scaled_wide_certificate_preserves_quadratic_scaling_and_checks_every_claim ... ok
+test wide_matrix_views_validate_extents_and_use_logical_coordinates ... ok
+test wide_rational_preserves_signed_extrema_and_legacy_conversions ... ok
+test wide_certificate_replays_the_hilbert_13_capacity_fixture ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x01.rs (work\strategy-rustdeps\core-target\debug\deps\x01-37bdcabe5159032d.exe)
+
+running 6 tests
+test rank_one_gram_witness_uses_the_degenerate_spanning_vector ... ok
+test two_translate_separates_sign_decisions_from_exact_scalar_capacity ... ok
+test two_translate_validates_actual_entries_and_fractional_branches ... ok
+test positive_gram_witness_and_masked_full_target_are_bound_to_actual_inputs ... ok
+test nearly_dependent_gram_vectors_keep_exact_margin_and_negative_background ... ok
+test two_translate_matches_exact_eigenvalue_signs_and_witness_energies ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x01_production_reference.rs (work\strategy-rustdeps\core-target\debug\deps\x01_production_reference-999b7e1f7132dd8f.exe)
+
+running 1 test
+test x01_shared_exact_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x04.rs (work\strategy-rustdeps\core-target\debug\deps\x04-5b47201e5e319bd3.exe)
+
+running 3 tests
+test x04_wrong_normalization_and_workspace ... ok
+test x04_rational_scale_domain_and_overflow ... ok
+test x04_exact_monic_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\x05.rs (work\strategy-rustdeps\core-target\debug\deps\x05-12ea28af6c621748.exe)
+
+running 8 tests
+test cauchy_requires_full_budgets_and_strict_survival ... ok
+test exact_monomial_and_signed_overflow ... ok
+test word_leading_requires_exact_nonzero_unit_premises ... ok
+test preflight_preserves_affine_buffers_and_arithmetic_failure_has_no_ledger ... ok
+test negative_products_and_inverse_lose_absolute_precision ... ok
+test affine_order_carries_the_full_correction ... ok
+test zero_prefix_and_exact_zero_are_distinct ... ok
+test x05_fraction_polynomials ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x09.rs (work\strategy-rustdeps\core-target\debug\deps\x09-dd7937e8500c0ed5.exe)
+
+running 5 tests
+test x09_positive_distinct_domains_and_capacity ... ok
+test x09_rejects_bad_target_and_unscaled_jets ... ok
+test x09_grouped_laplace_innovation_fixtures ... ok
+test x09_grouped_laplace_grams_and_determinants ... ok
+test x09_checker_does_not_store_an_unscaled_large_factorial ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x10.rs (work\strategy-rustdeps\core-target\debug\deps\x10-fa363033d5013c6a.exe)
+
+running 11 tests
+test shifts_report_checked_capacity_failures_and_accept_order_zero_predecessor ... ok
+test nonorthonormal_metrics_require_actual_restriction_and_physical_orthogonality ... ok
+test normalized_shell_scalar_checks_nesting_and_the_gram_determinant_ratio ... ok
+test later_negative_directions_cannot_inherit_the_first_birth_cap ... ok
+test joint_plane_margin_pays_for_all_actual_cross_pairings ... ok
+test first_birth_distinguishes_eigenline_and_form_orthogonal_complements ... ok
+test ground_requires_actual_positivity_eigenvector_and_complete_tied_kernel ... ok
+test actual_shift_rejects_forged_inertia_and_handles_endpoint_ties ... ok
+test nested_psd_steps_recheck_the_full_inherited_kernel ... ok
+test bracket_irrational_levels_without_approximating_inertia ... ok
+test shifted_counts_match_an_independent_nonunitary_pencil_family ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\x15.rs (work\strategy-rustdeps\core-target\debug\deps\x15-55fd9d6559d24fe0.exe)
+
+running 3 tests
+test x15_retained_zero_poles_and_checked_spacing ... ok
+test x15_signed_index_bounds_and_surjective_equality ... ok
+test x15_divided_difference_matches_independent_cauchy_products ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\x16_divisor_defect.rs (work\strategy-rustdeps\core-target\debug\deps\x16_divisor_defect-206efad4f4995c89.exe)
+
+running 3 tests
+test x16_checks_shape_before_mutation ... ok
+test x16_exposes_overflow_and_rejects_nonphysical_scale_signs ... ok
+test x16_shared_exact_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\x17_periodic.rs (work\strategy-rustdeps\core-target\debug\deps\x17_periodic-5325b033a3e3c496.exe)
+
+running 4 tests
+test x17_observables_follow_right_seams_and_reject_a_small_fejer_input ... ok
+test x17_period_and_prefix_caps_precede_writes_or_expensive_work ... ok
+test x17_intermediate_signed_cells_and_squares_can_fail_independently ... ok
+test x17_shared_exact_periodic_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x18_hankel.rs (work\strategy-rustdeps\core-target\debug\deps\x18_hankel-8e48664658d4b211.exe)
+
+running 3 tests
+test x18_validates_all_entries_and_exact_mask_domain ... ok
+test x18_checks_overflow_and_polynomial_scratch ... ok
+test x18_shared_exact_dense_oracle ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x19.rs (work\strategy-rustdeps\core-target\debug\deps\x19-8a1dd96609ed32b1.exe)
+
+running 3 tests
+test x19_strict_spectral_poles_keep_canceled_groups ... ok
+test x19_support_boundary_and_incomplete_coalescence ... ok
+test x19_exact_coalescence_and_variation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\x20_s05.rs (work\strategy-rustdeps\core-target\debug\deps\x20_s05-acc1596a28e2a104.exe)
+
+running 1 test
+test x20_s05_exact_coordinate_budgets ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests riemann_encabulator
+
+running 13 tests
+test src\prime_log.rs - prime_log::PrimeLog (line 73) - compile fail ... ok
+test src\prime_log.rs - prime_log::PrimeLog (line 80) - compile fail ... ok
+test src\completion.rs - completion::completion_vector_into (line 284) ... ok
+test src\schur_jets.rs - schur_jets (line 7) ... ok
+test src\lib.rs - (line 30) ... ok
+test src\spectral_bounds.rs - spectral_bounds (line 3) ... ok
+test src\gram_witness.rs - gram_witness::CheckedWitness<'_>::check_positive (line 420) ... ok
+test src\translate2.rs - translate2 (line 7) ... ok
+test src\gram_witness.rs - gram_witness::SignedBlock<'a>::witness_into (line 230) ... ok
+test src\moment_jets.rs - moment_jets (line 3) ... ok
+test src\charges.rs - charges (line 7) ... ok
+test src\schur_classify.rs - schur_classify::regular_shell_ledger (line 406) ... ok
+test src\tree_construct.rs - tree_construct (line 8) ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.54s
+

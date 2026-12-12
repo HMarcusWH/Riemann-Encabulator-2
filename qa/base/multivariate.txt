@@ -1,0 +1,34 @@
+   Compiling riemann-encabulator-2-integer-lattice v2.0.0-alpha.1 (<check>\src\profiles\integer-lattice)
+   Compiling riemann-encabulator-2-multivariate v2.0.0-alpha.1 (<check>\src\profiles\multivariate)
+    Finished `test` profile [unoptimized] target(s) in 4.33s
+     Running unittests src\lib.rs (<check>\profiles-target\debug\deps\riemann_encabulator_multivariate-48a6438bd679c654.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s12.rs (<check>\profiles-target\debug\deps\s12-1544ca7e0b597814.exe)
+
+running 5 tests
+test s12_substitution_orientation_and_independent_identity_check ... ok
+test s12_monic_product_degree_over_a_ring_with_zero_divisors ... ok
+test s12_sparse_exact_cancellation_derivative_and_capacity ... ok
+test s12_sparse_rejects_noncanonical_tables_and_accepts_constant_zero ... ok
+test s12_prime_power_normalization_agrees_with_stripped_integer_oracle ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\s12_reference.rs (<check>\profiles-target\debug\deps\s12_reference-82c7f4b65906caa7.exe)
+
+running 2 tests
+test prime_power_weights_match_exhaustive_congruence_search ... ok
+test three_variable_substitutions_match_exact_multinomial_expansion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests riemann_encabulator_multivariate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -28,6 +28,7 @@ PREMISES = {
     "wholeComplementLeakage": ("orthogonalCore", "rationalScalar"),
     "shiftedCorePsd": ("orthogonalCore", "rationalScalar"),
     "spectralCoreShift": ("wholeComplementLeakage", "shiftedCorePsd"),
+    "wholeComplementBudgetShift": ("rationalSymmetricMatrix", "rationalScalar"),
     "linearProgramProblem": (),
     "linearProgramCertificate": ("linearProgramProblem",),
     "rationalLinearSystem": (),
@@ -282,10 +283,28 @@ def determinant(source):
         scale = row[column]
         value *= scale
         for below in rows[column + 1:]:
+            if not below[column]:
+                continue
             ratio = below[column] / scale
             for entry in range(column + 1, len(rows)):
                 below[entry] -= ratio * row[entry]
     return value
+
+
+def check_restricted_hessian(source):
+    # Sylvester's criterion without row exchanges. Each pivot is the ratio
+    # of successive leading determinants (starting at 1). Compute those
+    # ratios directly from the form, independently of the supplied LDL.
+    rows = [row.copy() for row in source]
+    for column, row in enumerate(rows):
+        pivot = row[column]
+        require(pivot > 0, "nonpositive restricted Hessian")
+        for below in rows[column + 1:]:
+            if not below[column]:
+                continue
+            ratio = below[column] / pivot
+            for entry in range(column + 1, len(rows)):
+                below[entry] -= ratio * row[entry]
 
 
 def indices(values, size, limit):
@@ -336,11 +355,9 @@ def replay_affine_minimum(nodes, root):
     require(all(not dot(row, direction) for row in constraints for direction in directions),
             "basis outside constraint kernel")
 
-    restricted = [[dot(left, [dot(row, right) for row in hessian]) for right in directions]
-                  for left in directions]
-    # Independent Sylvester test, alongside replay of the supplied congruence.
-    require(all(determinant([row[:k] for row in restricted[:k]]) > 0
-                for k in range(1, width + 1)), "nonpositive restricted Hessian")
+    images = [[dot(row, right) for row in hessian] for right in directions]
+    restricted = [[dot(left, image) for image in images] for left in directions]
+    check_restricted_hessian(restricted)
     check_ldl(restricted, positive.witness, semidefinite=False)
 
     applied = [dot(row, point) for row in hessian]
@@ -383,6 +400,38 @@ def replay_spectral_shift(nodes, root):
                 for row, coordinate in zip(original, col, strict=True)] for col in columns]
     restricted = [[dot(col, image) for image in applied] for col in columns]
     check_ldl(restricted, shifted.witness, semidefinite=True)
+    return {"type": "matrixLowerBound", "matrix": wire_matrix(original), "lowerBound": str(-shift)}
+
+
+def replay_complement_budget(nodes, root):
+    source, scalar = (nodes[i] for i in root.premises)
+    original = symmetric(source.witness)
+    n = len(original)
+    shift = rational(scalar.witness)
+    w = fields(root.witness, "complement budget", "columns", "complement", "gamma",
+               "coreGram", "complementGram", "coreMargin", "complementBudget")
+    width = length(w["columns"])
+    gamma = rational(w["gamma"])
+    require(width <= n and shift >= 0 and gamma > 0, "invalid core width, shift or gamma")
+    core = matrix(w["columns"], width, n)
+    complement = matrix(w["complement"], n - width, n)
+    require(all(dot(column, other) == 0 for column in core for other in complement),
+            "complement is not orthogonal to the core")
+
+    def gram(columns):
+        return [[dot(column, other) for other in columns] for column in columns]
+
+    core_gram, complement_gram = gram(core), gram(complement)
+    check_ldl(core_gram, w["coreGram"], semidefinite=False)
+    check_ldl(complement_gram, w["complementGram"], semidefinite=False)
+    hc = [[dot(row, column) for row in original] for column in core]
+    hn = [[dot(row, column) for row in original] for column in complement]
+    margin = [[dot(column, image) + (shift - gamma) * core_gram[i][j]
+               for j, image in enumerate(hc)] for i, column in enumerate(core)]
+    excess = [[gamma * (shift - gamma / 4) * complement_gram[i][j] - dot(u, v)
+               for j, v in enumerate(hn)] for i, u in enumerate(hn)]
+    check_ldl(margin, w["coreMargin"], semidefinite=True)
+    check_ldl(excess, w["complementBudget"], semidefinite=True)
     return {"type": "matrixLowerBound", "matrix": wire_matrix(original), "lowerBound": str(-shift)}
 
 
@@ -529,6 +578,7 @@ CONCLUSIONS = {
     "positiveByShiftedFactor": replay_shifted_factor,
     "positiveByLdl": replay_ldl,
     "spectralCoreShift": replay_spectral_shift,
+    "wholeComplementBudgetShift": replay_complement_budget,
     "singularSchurWitness": replay_singular_schur,
     "linearInconsistency": replay_inconsistency,
     "linearProgramCertificate": replay_lp,

@@ -1,10 +1,15 @@
 use riemann_encabulator::{
-    canonical_response::{canonical_response_into, check_canonical_response, CanonicalWorkspace},
+    canonical_response::{
+        canonical_response_into, check_canonical_response, prepare_canonical_response,
+        CanonicalWorkspace,
+    },
     elimination::RankCertificate,
     schur_construct::{
         check_negative_witness, regular_witness_into, resonant_witness_into, schur_complement_into,
     },
-    solve::{prepare_linear_system, LinearSystem, SolveError, SolveOutcome},
+    solve::{
+        check_inconsistency_witness, prepare_linear_system, LinearSystem, SolveError, SolveOutcome,
+    },
     wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError},
 };
 
@@ -75,9 +80,28 @@ fn canonical_rank_one_matches_independent_rank_one_formula() {
             let mut work = [Q::ZERO];
             let mut index = [0];
             let plan = prepare_linear_system(a, rank, &mut work, &mut index).unwrap();
+            let mut gram = [Q::ZERO];
+            let mut pivots = [0];
+            let prepared = prepare_canonical_response(&plan, &mut gram, &mut pivots).unwrap();
             for c in -3..=3 {
                 let b = [int(c * u), int(c * v)];
-                let (outcome, x, coordinates, _) = canonical(&plan, &b).unwrap();
+                let mut x = [Q::ZERO; 2];
+                let mut coordinates = [Q::ZERO];
+                let mut obstruction = [int(99); 2];
+                let outcome = prepared
+                    .apply_into(
+                        &b,
+                        &mut x,
+                        &mut coordinates,
+                        &mut obstruction,
+                        &mut [Q::ZERO],
+                    )
+                    .unwrap();
+                let expected = canonical(&plan, &b).unwrap();
+                assert_eq!(
+                    (outcome, x, coordinates),
+                    (expected.0, expected.1, expected.2)
+                );
                 assert_eq!(outcome, SolveOutcome::Consistent);
                 let norm = u * u + v * v;
                 assert_eq!(
@@ -85,7 +109,21 @@ fn canonical_rank_one_matches_independent_rank_one_formula() {
                     [Q::new(c * u, norm).unwrap(), Q::new(c * v, norm).unwrap()]
                 );
                 assert!(check_canonical_response(&plan, &b, &x, &coordinates).unwrap());
+                assert_eq!(obstruction, [int(99); 2]);
             }
+            let b = [int(-v), int(u)];
+            let mut obstruction = [Q::ZERO; 2];
+            assert_eq!(
+                prepared.apply_into(
+                    &b,
+                    &mut [Q::ZERO; 2],
+                    &mut [Q::ZERO],
+                    &mut obstruction,
+                    &mut [Q::ZERO],
+                ),
+                Ok(SolveOutcome::Inconsistent)
+            );
+            assert!(check_inconsistency_witness(a, &b, &obstruction).unwrap());
         }
     }
 }

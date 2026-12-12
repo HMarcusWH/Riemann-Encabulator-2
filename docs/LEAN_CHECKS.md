@@ -143,3 +143,9 @@ node verification/check_lean_instance_receipts.mjs
 To export the verified records, run `node verification/check_lean_instance_receipts.mjs --bundle NEW_DIRECTORY`. The resulting `index.json` maps each reference instance to its rule, proposition, proof and goal digests, receipt and kernel report. The bundle includes the generated source and bridge for each instance and a separate entry for the signed Gram checker refinement.
 
 The [typed checker manifest](../verification/formal/registry.json) gives the qualified predicate and theorem names for the general proofs. The hosted Lean archive contains `generic-refinement-receipt.json`, the generated fixture bindings and kernel logs. Match the archive's commit and workflow attempt to the candidate before reusing those results. For the native signed Gram decision, use the separate `native-gram/receipt.json` in the same archive.
+
+## Pull request coverage
+
+The hosted workflow audits all discovery groups and checks the portable fixture inventory before selecting fresh proofs. It compares the pull request merge commit to the event base and preserves both sides of renames. Known discovery-only edits can select individual groups or finish after the audit. The composition group alone needs Lean without Mathlib. Portable inputs, unknown changes, unavailable history, main pushes, manual dispatches and scheduled runs select the full replay. Check the selection log before treating a run as evidence of a fresh kernel replay.
+
+The production preview separately checks every exported goal byte with the Python oracle in ordinary and optimized modes. It also checks the public CLI with a matching and a mismatched goal. To repeat this step after exporting the bundle, run `python3 -B verification/replay_portable_instances.py NEW_DIRECTORY/instances`.

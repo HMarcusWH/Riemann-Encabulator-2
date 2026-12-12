@@ -1,8 +1,6 @@
 # Roadmap
 
-The successor repository develops Riemann Encabulator 2.0. The finite core
-preview uses `2.0.0-alpha.1` with Cargo publication disabled. The historical
-`1.0.0-rc.1` candidate has its own immutable qualification epoch.
+The successor repository develops Riemann Encabulator 2.0. The published finite core preview is `2.0.0-alpha.1`. The integrated alpha.2 candidate adds analytical certificates and a scalar Rust checker. The historical `1.0.0-rc.1` candidate has its own immutable qualification epoch. [Integrated build](../INTEGRATED-BUILD.md)
 
 ## Current release work
 

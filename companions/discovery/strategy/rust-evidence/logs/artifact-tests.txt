@@ -1,0 +1,10 @@
+Γ£ö native artifact evidence binds length and SHA-256 to the replayed bytes (37.7828ms)
+Γ£ö WASI evidence requires both the matched module and launcher (27.8076ms)
+Γä╣ tests 2
+Γä╣ suites 0
+Γä╣ pass 2
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 260.9427

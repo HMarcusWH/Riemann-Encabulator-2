@@ -121,7 +121,11 @@ impl<'a> ComplexMatrix<'a> {
             .iter()
             .enumerate()
             .try_fold(G::ZERO, |sum, (col, &value)| {
-                sum.checked_add(self.entry(row, col).checked_mul(value)?)
+                let entry = self.entry(row, col);
+                if entry == G::ZERO || value == G::ZERO {
+                    return Ok(sum);
+                }
+                sum.checked_add(entry.checked_mul(value)?)
             })
     }
 

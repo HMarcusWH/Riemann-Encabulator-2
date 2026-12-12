@@ -7,63 +7,182 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
+import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "companions/proof-runtime"
 VERIFIER = ROOT / "companions/proof-verifier"
 GUIDE = ROOT / "docs/END_TO_END.md"
+NODE = ["node", "--input-type=module", "-"]
+BASH = ["bash", "-eu", "-o", "pipefail", "-s"]
+CORE_ARCHIVE_INPUTS = ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE", "src",
+                       "examples/rational_arithmetic.rs")
 
 
-def blocks(path, language, heading=None):
-    """Read the fenced examples in a named Markdown section, in document order."""
+def examples(path, language, heading=None):
+    """Yield the opening line number and source of each matching fenced example."""
     pattern = r"^(`{3,})([^\s`]+)?[ \t]*\n(.*?)^\1[ \t]*$|^(#{1,6} [^\n]+)$"
     section = None
-    examples = []
-    for token in re.finditer(pattern, path.read_text(encoding="utf-8"), flags=re.MULTILINE | re.DOTALL):
+    text = path.read_text(encoding="utf-8")
+    for token in re.finditer(pattern, text, flags=re.MULTILINE | re.DOTALL):
         if token[4]:
             section = token[4]
         elif token[2] == language and (heading is None or section == heading):
-            examples.append(token[3])
-    if not examples:
+            yield text.count("\n", 0, token.start()) + 1, token[3]
+
+
+def blocks(path, language, heading=None):
+    """Keep shell variables and other shared state across fences in a section."""
+    scripts = [script for _, script in examples(path, language, heading)]
+    if not scripts:
         raise ValueError(f"{path}: no {language} examples in {heading or 'document'}")
-    return "\n".join(examples)
+    return "\n".join(scripts)
 
 
-def output(command, script, cwd):
-    return subprocess.check_output(command, input=script, text=True, cwd=cwd).strip()
+def output(command, script, cwd, label, **environment):
+    try:
+        return subprocess.check_output(
+            command, input=script, encoding="utf-8", cwd=cwd, stderr=subprocess.PIPE,
+            env={**os.environ, **environment},
+        ).strip()
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"{label} failed in {cwd} (exit {error.returncode})\n{error.stderr}") from error
+    except OSError as error:
+        raise RuntimeError(f"{label} could not run {command[0]} in {cwd}: {error}") from error
 
 
 def shell(script, directory, cwd=ROOT, **environment):
     subprocess.run(
-        ["bash", "-eu", "-o", "pipefail", "-s"], input=script, text=True, cwd=cwd,
+        BASH, input=script, encoding="utf-8", cwd=cwd,
         env={**os.environ, "TMPDIR": str(directory), **environment}, check=True,
     )
 
 
+def core_dependency_examples(directory):
+    examples = (
+        ("historical", "## 1. Check out the candidate and build the core", "riemann-encabulator"),
+        ("current", "### Current source checkout", "riemann-encabulator-2"),
+    )
+    commands = blocks(GUIDE, "sh", examples[0][1])
+    pin = re.search(r"^CANDIDATE_COMMIT=\$\{CANDIDATE_COMMIT:-([0-9a-f]{40})\}$", commands, re.MULTILINE)
+    if not pin:
+        raise ValueError("the historical guide must name an exact candidate commit")
+    for (label, heading, package), revision in zip(examples, (pin[1], "HEAD"), strict=True):
+        work = directory / label
+        checkout = work / "Riemann-Encabulator-2"
+        checkout.mkdir(parents=True)
+        snapshot = work / "checkout.tar"
+        subprocess.run(["git", "archive", "--format=tar", "--output", snapshot, revision,
+                        *CORE_ARCHIVE_INPUTS], cwd=ROOT, check=True)
+        with tarfile.open(snapshot) as archive:
+            archive.extractall(checkout, filter="data")
+        deps = blocks(GUIDE, "toml", heading)
+        source_manifest = tomllib.loads((checkout / "Cargo.toml").read_text(encoding="utf-8"))
+        version = source_manifest["package"]["version"]
+        source_lock = tomllib.loads((checkout / "Cargo.lock").read_text(encoding="utf-8"))
+        if (tomllib.loads(deps) != {package: {"path": "../Riemann-Encabulator-2", "version": "=" + version}}
+                or source_manifest["package"]["name"] != package
+                or source_lock["package"] != [{"name": package, "version": version}]):
+            raise ValueError(f"{label} guide does not select the locked source package")
+        app = work / "consumer"
+        (app / "src").mkdir(parents=True)
+        shutil.copyfile(checkout / "examples/rational_arithmetic.rs", app / "src/main.rs")
+        (app / "Cargo.toml").write_text(
+            '[package]\nname = "guide-consumer"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n'
+            + deps, encoding="utf-8",
+        )
+        command = ["cargo", "+1.85.1"]
+        env = {**os.environ, "CARGO_TARGET_DIR": str(work / "target")}
+        subprocess.run([*command, "generate-lockfile", "--offline"], cwd=app, env=env, check=True)
+        lock = app / "Cargo.lock"
+        lock_bytes = lock.read_bytes()
+        locked = tomllib.loads(lock_bytes.decode("utf-8"))["package"]
+        if {"name": package, "version": version} not in locked:
+            raise ValueError(f"{label} external consumer locked the wrong package")
+        result = subprocess.check_output(
+            [*command, "run", "--offline", "--locked"], cwd=app, env=env, text=True,
+        )
+        if result.strip() != "1/2 + 1/3 = 5/6" or lock.read_bytes() != lock_bytes:
+            raise ValueError(f"{label} external consumer output or lockfile changed")
+
+
+def packed_runtime(directory):
+    """Use exactly the npm payload in a temporary consumer, without fetching or running scripts."""
+    npm = shutil.which("npm")
+    if npm is None:
+        raise RuntimeError("Proof runtime example replay requires Node.js 22 with npm")
+    subprocess.run([npm, "pack", "--offline", "--ignore-scripts", "--silent",
+                    "--pack-destination", directory], cwd=RUNTIME, check=True)
+    archive, = directory.glob("*.tgz")
+    with tarfile.open(archive, "r:gz") as package:
+        package.extractall(directory, filter="data")
+    runtime = directory / "node_modules/@riemann-encabulator/proof-runtime"
+    runtime.parent.mkdir(parents=True)
+    (directory / "package").rename(runtime)
+    return runtime
+
+
+def domain_guide(guide, runtime, consumer):
+    # A relative import can work in the source package yet fail for an installed caller.
+    relative = Path("domains") / guide.name
+    scripts = list(examples(guide, "js"))
+    if not scripts:
+        return False
+    packed = runtime / relative
+    if not packed.is_file() or packed.read_bytes() != guide.read_bytes():
+        raise ValueError(f"{relative} missing or changed in npm package")
+    for number, (line, script) in enumerate(scripts, 1):
+        label = f"{relative}:{line} JS example {number}"
+        source = output(NODE, script, guide.parent.parent, f"{label} (checkout)")
+        installed = output(NODE, script, consumer, f"{label} (installed)")
+        if source != installed:
+            raise ValueError(f"{label} checkout and installed output differ")
+    return True
+
+
+def check_response(label, response, expected):
+    try:
+        actual = json.loads(response)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{label} returned invalid JSON: {error}") from error
+    if not isinstance(actual, dict) or actual.get("status") != expected:
+        raise ValueError(f"{label} expected {expected}, got {response[:200]}")
+
+
 def runtime_examples(directory):
-    # The machine walkthrough asks the reader to save a request in the package.
-    # Use a private copy so that replay also works in a read-only checkout.
-    runtime = Path(shutil.copytree(RUNTIME, directory / "runtime"))
-    node = ["node", "--input-type=module", "-"]
-    for guide in sorted((runtime / "domains").glob("*.md")):
-        if "```js\n" in guide.read_text(encoding="utf-8"):
-            output(node, blocks(guide, "js"), guide.parent)
+    # The machine walkthrough writes a request file. Keep the checkout read-only.
+    runtime = packed_runtime(directory)
+    guides = [guide for guide in sorted((RUNTIME / "domains").glob("*.md"))
+              if domain_guide(guide, runtime, directory)]
+    if not guides:
+        raise ValueError("No JavaScript domain examples were replayed")
+    print(f"Checked {len(guides)} domain guides from checkout and installed package", flush=True)
     for name, expected in (("ADMISSION.md", "established\nrejected"),
                            ("PROVIDERS.md", "established candidate")):
-        if output(node, blocks(runtime / name, "js"), runtime) != expected:
-            raise ValueError(f"{name}: example produced an unexpected verdict")
+        actual = output(NODE, blocks(runtime / name, "js"), runtime, f"{name} JS example")
+        if actual != expected:
+            raise ValueError(f"{name} JS example expected {expected!r}, got {actual!r}")
     machine = runtime / "MACHINE.md"
-    plan = output(node, blocks(machine, "js"), runtime)
-    command = ["node", "cli.mjs", "machine"]
-    if json.loads(output(command, plan + "\n", runtime))["status"] != "established":
-        raise ValueError("the documented machine request did not establish its goal")
+    plan = output(NODE, blocks(machine, "js"), runtime, "MACHINE.md JS example")
     request = blocks(machine, "json")
+    command = ["node", "cli.mjs", "machine"]
+    for label, payload, expected in (("MACHINE.md plan", plan + "\n", "established"),
+                                     ("MACHINE.md build-goal", request, "constructed")):
+        check_response(label, output(command, payload, runtime, label), expected)
     (runtime / "request.ndjson").write_text(request, encoding="utf-8")
-    if json.loads(output(command, request, runtime))["status"] != "constructed":
-        raise ValueError("the documented machine request did not construct a goal")
-    shell(blocks(machine, "sh"), directory, runtime)
+    output(BASH, blocks(machine, "sh"), runtime, "MACHINE.md shell example", TMPDIR=str(directory))
+    squares = runtime / "domains/square-proposal.md"
+    label = "domains/square-proposal.md shell example"
+    result = output(BASH, blocks(squares, "sh"), runtime, label, TMPDIR=str(directory))
+    try:
+        goal = json.loads(result)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{label} returned invalid JSON: {error}") from error
+    if goal != {"type": "polynomialNonnegative", "coefficients": ["1", "0", "-1", "0", "1"]}:
+        raise ValueError(f"{label} proved a different polynomial")
 
 
 def verifier_examples(directory, include_wasi):
@@ -97,12 +216,18 @@ def installed_consumer(directory, delivery):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--runtime", action="store_true", help="check the Node examples before building Rust")
     mode.add_argument("--native-delivery", type=Path, help="directory with the staged binary and tested SDK wheel")
     mode.add_argument("--wasi", action="store_true", help="replay the native and WebAssembly README commands")
+    mode.add_argument("--core", action="store_true", help="replay both core package dependency examples")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="encab-doc-examples-") as temp:
         directory = Path(temp)
-        verifier_examples(directory, include_wasi=args.wasi)
-        if args.native_delivery:
+        if args.runtime or args.native_delivery:
             runtime_examples(directory)
-            installed_consumer(directory, args.native_delivery.resolve())
+        if args.core:
+            core_dependency_examples(directory)
+        elif not args.runtime:
+            verifier_examples(directory, include_wasi=args.wasi)
+            if args.native_delivery:
+                installed_consumer(directory, args.native_delivery.resolve())

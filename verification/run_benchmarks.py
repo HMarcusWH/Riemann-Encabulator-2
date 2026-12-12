@@ -52,10 +52,15 @@ def parse_rows(stdout, expected, batches, iterations):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true", help="one checked invocation per case")
+    parser.add_argument("--p24-trials", type=int, choices=range(3, 32, 2), metavar="N",
+                        help="include 3 to 31 ordered P24 trials per operation (odd counts only)")
     args = parser.parse_args()
+    if args.smoke and args.p24_trials:
+        parser.error("P24 measurements require the measured benchmark mode")
     require(command("git", "status", "--porcelain=v1", "--untracked-files=all") == "", "dirty benchmark checkout")
     commit = command("git", "rev-parse", "HEAD")
     tree = command("git", "rev-parse", "HEAD^{tree}")
+    require(os.getenv("GITHUB_SHA", commit) == commit, "candidate differs from benchmark checkout")
     cases = reference(ROOT)
     batches, iterations = (1, 1) if args.smoke else (3, 1000)
     # Separate host build time from the measured per-workload batches.
@@ -77,6 +82,10 @@ def main():
               "mode": mode, "build_ns": build_ns, "batches": batches,
               "iterations_per_batch": iterations, "rows": rows,
               "authority": "Observed host timings of fixed ordinary mathematical examples; includes result-check overhead. No comparative or release claim."}
+    if args.p24_trials:
+        from run_p24_capacity import measure
+        report["p24"] = measure("1.85.1", "release", args.p24_trials)
+        require(report["p24"]["rustc"] == report["rustc"], "P24 used a different Rust compiler")
     require(command("git", "rev-parse", "HEAD") == commit and
             command("git", "status", "--porcelain=v1", "--untracked-files=all") == "", "checkout changed during measurement")
     out = ROOT / "target/benchmarks"
@@ -88,6 +97,7 @@ def main():
         json.dump(report, f, indent=2, sort_keys=True, ensure_ascii=True)
         f.write("\n")
         tmp = Path(f.name)
+    require(json.loads(tmp.read_bytes()) == report, "serialized benchmark report drift")
     tmp.replace(target)
     print(stdout)
     print(f"BENCHMARK_REPORT: {len(rows)} checked batches; {target.relative_to(ROOT)}")

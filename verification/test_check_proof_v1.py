@@ -5,9 +5,12 @@ import copy
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
+from unittest.mock import patch
 
-from check_proof_v1 import ReplayError, read_wire, replay
+from check_proof_v1 import ReplayError, check_restricted_hessian, determinant, read_wire, replay
+from check_proof_v1_batch import check_pair
 
 
 def step(identifier, rule, witness, *parents):
@@ -33,6 +36,74 @@ class ProofV1OracleTests(unittest.TestCase):
             with self.subTest(name=name):
                 proof, goal = self.fixture(name)
                 self.assertEqual(replay(proof, goal), goal)
+
+    def test_sylvester_pivots_agree_with_leading_minors_on_rational_forms(self):
+        for n in (0, 1, 4, 8, 16, 24):
+            # A positive diagonal plus a rational rank-one form. Duplicating
+            # the last row/column makes only the final pivot vanish.
+            positive = [[Fraction(1, (i + 2) * (j + 2)) + (i == j)
+                         for j in range(n)] for i in range(n)]
+            forms = [positive]
+            if n:
+                negative = copy.deepcopy(positive)
+                negative[-1][-1] = -1
+                forms.append(negative)
+            if n > 1:
+                duplicate = [*range(n - 1), 0]
+                forms.append([[positive[i][j] for j in duplicate] for i in duplicate])
+                zero_first = copy.deepcopy(positive)
+                zero_first[0][0] = 0
+                forms.append(zero_first)
+            for index, form in enumerate(forms):
+                with self.subTest(n=n, index=index):
+                    expected = all(determinant([row[:k] for row in form[:k]]) > 0
+                                   for k in range(1, n + 1))
+                    original = copy.deepcopy(form)
+                    if expected:
+                        check_restricted_hessian(form)
+                    else:
+                        with self.assertRaisesRegex(ReplayError, "nonpositive restricted Hessian"):
+                            check_restricted_hessian(form)
+                    self.assertEqual(form, original)
+
+    def test_affine_replay_checks_minor_curvature_and_supplied_ldl_separately(self):
+        problem = {"hessian": [["2", "1"], ["1", "3"]], "linear": ["0", "0"],
+                   "constraints": [], "rhs": []}
+        goal = {"type": "uniqueGlobalMinimum", "problem": problem, "point": ["0", "0"], "value": "0"}
+        basis = {"columns": [["1", "1"], ["0", "1"]], "constraintRows": [],
+                 "constraintColumns": [], "basisRows": [0, 1]}
+        ldl = {"lower": [["1", "0"], ["4/7", "1"]], "diagonal": ["7", "5/7"]}
+        steps = [step("q", "quadraticProblem", problem),
+                 step("point", "affineFeasibility", {"point": goal["point"]}, "q"),
+                 step("basis", "kernelBasis", basis, "q"),
+                 step("pd", "positiveOnKernel", ldl, "basis"),
+                 step("stationary", "stationaryOnKernel", None, "point", "basis"),
+                 step("root", "uniqueGlobalMinimum", None, "point", "pd", "stationary")]
+        self.assertEqual(replay(proof(steps, goal), goal), goal)
+        for index, change, reason in [
+                (2, {"columns": [["1", "1"], ["1", "1"]]}, "singular kernel minor"),
+                (2, {"basisRows": [0, 0]}, "repeated minor index"),
+                (0, {"hessian": [["1", "1"], ["1", "1"]]}, "nonpositive restricted Hessian"),
+                (3, {"diagonal": ["7", "0"]}, "invalid congruence diagonal"),
+                (3, {"diagonal": ["7", "1"]}, "wrong congruence")]:
+            altered = copy.deepcopy(steps)
+            altered[index]["witness"].update(change)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ReplayError, reason):
+                replay(proof(altered, goal), goal)
+
+    def test_batch_distinguishes_invalid_evidence_from_harness_failures(self):
+        case = self.fixtures / "signed-gram"
+        source, target = case / "proof.json", case / "goal.json"
+        self.assertEqual(check_pair(source, target).encode(), target.read_bytes())
+        with tempfile.TemporaryDirectory() as work:
+            bad = Path(work) / "malformed"
+            bad.write_bytes(source.read_bytes() + b"\n")
+            self.assertIsNone(check_pair(bad, target))
+            with self.assertRaises(FileNotFoundError):
+                check_pair(bad, Path(work) / "missing")
+        with patch("check_proof_v1_batch.replay", side_effect=RuntimeError("oracle failure")):
+            with self.assertRaisesRegex(RuntimeError, "oracle failure"):
+                check_pair(source, target)
 
     def test_rejects_both_kinds_of_goal_substitution(self):
         proof, goal = self.fixture("signed-gram")

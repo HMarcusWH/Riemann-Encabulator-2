@@ -202,6 +202,14 @@ impl Arithmetic {
         subtract: bool,
     ) -> Result<BigRational, ArithmeticError> {
         self.check_fractions(left, right)?;
+        if left.denom() == right.denom() && left.denom().sign() == num_bigint::Sign::Plus {
+            let numerator = if subtract {
+                self.subtract_integer(left.numer(), right.numer())?
+            } else {
+                self.add_integer(left.numer(), right.numer())?
+            };
+            return self.rational(numerator, left.denom().clone());
+        }
         let shared = left.denom().gcd(right.denom());
         let left_scale = right.denom() / &shared;
         let right_scale = left.denom() / shared;

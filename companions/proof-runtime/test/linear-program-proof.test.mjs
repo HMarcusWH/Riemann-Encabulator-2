@@ -84,3 +84,19 @@ test('a wider checked optimum remains admissible and cannot be reused as a narro
   assert.equal(admit(proof, expected).status, 'established');
   assert.equal(checkScalarImport(expected.value).code, 'SCALAR_IMPORT_LIMIT');
 });
+
+test('compressed LP search packages the original point and all dual inequalities', () => {
+  const problem = { objective: ['2', '3'], constraints: [['1', '2']], rhs: ['2'] };
+  const expected = { type: 'linearProgramOptimal', problem, point: ['0', '1'], value: '3' };
+  const proof = planLinearProgramProof(problem, { systems: 2 });
+  assert.deepEqual(replay(proof, expected), expected);
+  assert.equal(admit(proof, expected).status, 'established');
+  assert.throws(() => planLinearProgramProof(problem, { systems: 2, reduceColumns: false }), { code: 'RESOURCE_LIMIT' });
+  // Make a discarded column cheaper. The proposed primal still costs 3 but
+  // the original dual constraint on that column now fails.
+  const altered = { ...problem, objective: ['1', '3'] };
+  assert.throws(() => certifyLinearProgram(altered, proof.steps[1].witness), /fails the exact certificate check/);
+  const reduced = { objective: ['3'], constraints: [['2']], rhs: ['2'] };
+  const smaller = planLinearProgramProof(reduced);
+  assert.equal(admit(smaller, expected).code, 'TARGET_MISMATCH');
+});

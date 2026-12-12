@@ -1,0 +1,5 @@
+   Packaging riemann-encabulator-2-proof-verifier v2.0.0-alpha.1 (<workspace>\lab\vendor\v2\companions\proof-verifier)
+warning: package `serde v1.0.229` in Cargo.lock is yanked in registry `crates-io`, consider updating to a version that is not yanked
+warning: package `serde_core v1.0.229` in Cargo.lock is yanked in registry `crates-io`, consider updating to a version that is not yanked
+warning: package `serde_derive v1.0.229` in Cargo.lock is yanked in registry `crates-io`, consider updating to a version that is not yanked
+    Packaged 23 files, 137.4KiB (37.5KiB compressed)

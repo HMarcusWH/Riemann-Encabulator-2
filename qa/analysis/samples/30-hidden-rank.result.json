@@ -1,0 +1,1 @@
+{"requested_goals":1,"results":[{"excluded_through_rank":3,"feasible":false,"kind":"hidden-rank","obstruction":"energy","status":"established","strict_energy_gap":"1"}],"status":"established","target":"c0d70b643cba8453538b57a6658f043ef113cf5636d0cd40d61fbf513baeb0b7","unique_goals":1}

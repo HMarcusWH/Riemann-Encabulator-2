@@ -2,6 +2,12 @@
 
 For the 2.0 core, generate the full API reference from the checkout or extracted Cargo package with `cargo +1.85.1 doc --lib --locked --offline --no-deps`. Open `target/doc/riemann_encabulator/index.html`. The current core includes checked wide fractions, exact elimination, original-coordinate solves, constructive witnesses and finite spectral tools. [All public modules](../src/lib.rs) · [Worked recipes](COOKBOOK.md) · [Selected 2.0 contracts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/production-selection.json)
 
+## Current Gram evaluation
+
+The alpha.2 kernels fuse the three sums into one traversal. Each integer pair fits in signed 128-bit storage. For nonzero weights, computing $w a$ once and using it for both $w a^2$ and $w a b$ takes five multiplications per row across all three entries. A zero integer weight contributes zero. The order of partial sums within each entry stays fixed, including overflow before cancellation. For a malformed integer input the first self-sum retains precedence over a length error in the second vector.
+
+The rational path still multiplies the coordinates before weighting, including when the weight is zero. It reuses the same product for all entries when the two coordinates coincide. The inherited three-pass description below records the earlier schedule. Both implementations require constant auxiliary storage.
+
 ## Inherited 1.x contracts
 
 This reference covers the 14 tracked core files, 12 public modules and 63 selected contracts of the 1.0.0-rc.1 candidate. The [machine-readable API inventory](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/api_inventory.json) pins exact reviewed core file bytes and lists 161 source-authored items, including module exports, the crate-root Error re-export, explicit functions/methods/constants, public fields and enum variants, and declared/derived trait implementations. Trait labels describe implementations rather than Rust path syntax. The [census checker](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/check_api.py) reconciles declarations and ownership with the operation registry; any changed source byte requires a new review. The authored census is a conservative source-layout check, distinct from the separate compiler-derived Rustdoc inspection and external typed probes. Blanket and automatic traits, layout, ABI, debug text and hash digests are not separately stable wire contracts.

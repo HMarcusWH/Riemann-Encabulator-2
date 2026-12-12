@@ -3,7 +3,7 @@
 use core::fmt;
 
 use crate::{
-    elimination::{check_rank_certificate, EliminationError, RankCertificate, RankVerdict},
+    elimination::{check_rank_with_minor, EliminationError, RankCertificate, RankVerdict, Stage},
     wide::{Rational128, Rational128Matrix, WideError},
 };
 
@@ -121,16 +121,11 @@ pub fn prepare_linear_system<'a>(
         return Err(SolveError::DimensionMismatch);
     }
     let lu = &mut rationals[..need];
-    if check_rank_certificate(matrix, rank, lu)? != RankVerdict::Verified {
-        return Err(SolveError::RankCertificateRejected);
-    }
-    for (i, &row) in rank.row_indices.iter().enumerate() {
-        for (j, &column) in rank.column_indices.iter().enumerate() {
-            lu[i * n + j] = entry(matrix, row, column);
-        }
-    }
     let row_order = &mut indices[..n];
-    if !factor(lu, row_order)? {
+    let verdict = check_rank_with_minor(matrix, rank, lu, |minor, _| {
+        factor(minor, row_order).map_err(|_| EliminationError::Capacity(Stage::MinorVerification))
+    })?;
+    if verdict != RankVerdict::Verified {
         return Err(SolveError::RankCertificateRejected);
     }
     Ok(LinearSystem {

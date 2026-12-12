@@ -11,6 +11,7 @@ import sys
 
 
 HERE = Path(__file__).resolve().parent
+RUNTIME = HERE.parents[1] / "companions/proof-runtime"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 COMPILER = "d8b18978322de05a8f3dba51ef03cf5461676c17"
 
@@ -43,6 +44,31 @@ def reuse_module(source_root, destination_root, module):
     shutil.copyfile(src, dst.with_suffix(".lean"))
     shutil.copyfile(obj, dst.with_suffix(".olean"))
     return {"module": module, "sourceSha256": digest(src), "objectSha256": digest(obj)}
+
+
+def replay_compact_spectral(fixture, out, env):
+    compact = out / "compact-spectral"
+    subprocess.run(["node", str(RUNTIME / "lean-adapter-cli.mjs"), "--spectral-checker",
+                    str(fixture / "proof.json"), str(fixture / "goal.json"), str(compact)], check=True)
+    module = "EncabulatorSpectralReplay.lean"
+    shutil.copyfile(RUNTIME / "lean" / module, compact / module)
+    env = {**env, "LEAN_PATH": str(compact) + os.pathsep + env["LEAN_PATH"]}
+    flags = ["lean", "--trust=0", "-DwarningAsError=true", f"--root={compact}"]
+    for source in (module, "EncabulatorExpected.lean", "EncabulatorConsumer.lean"):
+        # The generated consumer keeps `ring` as a fallback when `norm_num` leaves goals.
+        mode = (["-Dlinter.unusedTactic=false", "-Dlinter.unreachableTactic=false"]
+                if source == "EncabulatorConsumer.lean" else
+                ["-o", Path(source).with_suffix(".olean").name])
+        result = subprocess.run([*flags, *mode, source], cwd=compact, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+        output = result.stdout.replace(b"\r\n", b"\n")
+        (compact / Path(source).with_suffix(".log")).write_bytes(output)
+        if result.returncode:
+            raise RuntimeError(f"Compact spectral kernel replay failed in {source}:\n{output.decode()}")
+    names = ("Encabulator.SpectralReplay.sound", "EncabulatorConsumer.premiseAccepted", "EncabulatorConsumer.checked")
+    receipt = {"goalSha256": digest(fixture / "goal.json"), "trust": 0,
+               "declarations": {name: reported_axioms(output.decode(), name) for name in names}}
+    (compact / "compact-spectral-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
 
 def replay(prior, out):
@@ -103,6 +129,8 @@ def replay(prior, out):
         }
     (out / "generic-refinement-receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Kernel rechecked {sum(len(rows) for rows in registry['modules'].values())} generic acceptance theorems.")
+    replay_compact_spectral(prior.parent / "fixtures/spectral-core-shift", out, env)
+    print("Kernel rechecked the optional compact spectral consumer on the pinned original goal.")
 
 
 if __name__ == "__main__":

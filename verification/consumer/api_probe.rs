@@ -6335,3 +6335,71 @@ fn p24_tree_construct_interface() {
     let _: fn(&'static [Node], Rational, usize, &'static mut [usize], &'static mut [usize]) -> Result<Option<usize>, Error> =
         riemann_encabulator::tree_construct::stopping_cover_into;
 }
+
+#[test]
+fn prepared_and_batched_optimization_interfaces() {
+    use riemann_encabulator::{
+        canonical_response::{self, PreparedCanonicalResponse},
+        charpoly::{CharacteristicWorkspace, CharacteristicWorkspaceSize, ShiftError},
+        dirichlet::DivisorPairs,
+        elimination::RankWorkspace,
+        pencil::GeneralizedPair,
+        prime_log::{PrimeLog, PrimeLogError, PrimeLogLimits, PrimeLogTerm, PrimeTable},
+        projection::PreparedProjection,
+        recovery::{self, PreparedMinimumNormRecovery, RecoveryError, RecoveryOutcome, RecoveryOutput},
+        solve::{LinearSystem, SolveError, SolveOutcome},
+        spectral_bounds::{self, EigenvalueBracket, SpectralBoundError, SpectralPencil, SpectralWorkspace},
+        spectral_transport::{self, SpectralInventory, TransportError},
+        sylvester::{self, PolynomialSeparation, SeparatedPencils, SylvesterError},
+        wide::{Rational128, Rational128Matrix, WideError},
+    };
+
+    // API_SIGNATURE riemann_encabulator::canonical_response::prepare_canonical_response
+    let _: for<'a> fn(&'a LinearSystem<'a>, &'a mut [Rational128], &'a mut [usize])
+        -> Result<PreparedCanonicalResponse<'a>, SolveError> = canonical_response::prepare_canonical_response;
+    // API_SIGNATURE riemann_encabulator::canonical_response::PreparedCanonicalResponse::apply_into
+    let _: fn(&PreparedCanonicalResponse<'static>, &[Rational128], &mut [Rational128],
+        &mut [Rational128], &mut [Rational128], &mut [Rational128]) -> Result<SolveOutcome, SolveError> =
+        PreparedCanonicalResponse::apply_into;
+    // API_SIGNATURE riemann_encabulator::recovery::prepare_minimum_norm_recovery
+    let _: for<'a> fn(&'a LinearSystem<'a>, &'a mut [Rational128], &'a mut [usize])
+        -> Result<PreparedMinimumNormRecovery<'a>, RecoveryError> = recovery::prepare_minimum_norm_recovery;
+    // API_SIGNATURE riemann_encabulator::recovery::PreparedMinimumNormRecovery::apply_into
+    let _: fn(&PreparedMinimumNormRecovery<'static>, &[Rational128], RecoveryOutput<'_>, &mut [Rational128])
+        -> Result<RecoveryOutcome, RecoveryError> = PreparedMinimumNormRecovery::apply_into;
+    // API_SIGNATURE riemann_encabulator::spectral_transport::prepare_eigenspace_projection
+    let _: for<'a> fn(SpectralInventory<'a>, usize, RankWorkspace<'a>, &'a mut [Rational128],
+        &'a mut [usize], &mut [Rational128]) -> Result<PreparedProjection<'a>, TransportError> =
+        spectral_transport::prepare_eigenspace_projection;
+    // API_SIGNATURE riemann_encabulator::spectral_bounds::bracket_eigenvalues_into
+    let _: fn(SpectralPencil<'_>, &[usize], Rational128, Rational128, usize,
+        &mut [EigenvalueBracket], &mut SpectralWorkspace<'_>) -> Result<(), SpectralBoundError> =
+        spectral_bounds::bracket_eigenvalues_into;
+
+    // API_SIGNATURE riemann_encabulator::dirichlet::DivisorPairs::workspace_size
+    let _: fn(usize) -> Result<(usize, usize), WideError> = DivisorPairs::workspace_size;
+    // API_SIGNATURE riemann_encabulator::dirichlet::DivisorPairs::prepare
+    let _: fn(usize, &'static mut [usize], &'static mut [usize]) -> Result<DivisorPairs<'static>, WideError> =
+        DivisorPairs::prepare;
+    // API_SIGNATURE riemann_encabulator::dirichlet::DivisorPairs::verify_inverse
+    let _: fn(&DivisorPairs<'static>, &[Rational128], &[Rational128]) -> Result<bool, WideError> =
+        DivisorPairs::verify_inverse;
+    // API_SIGNATURE riemann_encabulator::prime_log::PrimeTable::logarithm_into
+    let _: for<'a> fn(&PrimeTable<'static>, usize, PrimeLogLimits, &'a mut [PrimeLogTerm])
+        -> Result<PrimeLog<'a>, PrimeLogError> = PrimeTable::logarithm_into;
+
+    // API_SIGNATURE riemann_encabulator::sylvester::check_polynomial_separation
+    let _: for<'a> fn(GeneralizedPair<'a>, GeneralizedPair<'a>, &PolynomialSeparation<'_>,
+        &mut [Rational128], &mut [usize]) -> Result<Option<SeparatedPencils<'a>>, ShiftError> =
+        sylvester::check_polynomial_separation;
+    // API_SIGNATURE riemann_encabulator::sylvester::polynomial_separation_workspace_size
+    let _: fn(usize, usize) -> Result<(usize, usize, CharacteristicWorkspaceSize), ShiftError> =
+        sylvester::polynomial_separation_workspace_size;
+    // API_SIGNATURE riemann_encabulator::sylvester::polynomial_separation_into
+    let _: for<'a> fn(GeneralizedPair<'_>, GeneralizedPair<'_>, &'a [Rational128], &'a mut [Rational128],
+        CharacteristicWorkspace<'_>, &mut [Rational128]) -> Result<Option<PolynomialSeparation<'a>>, ShiftError> =
+        sylvester::polynomial_separation_into;
+    // API_SIGNATURE riemann_encabulator::sylvester::SeparatedPencils::check_solution
+    let _: fn(&SeparatedPencils<'static>, Rational128Matrix<'_>, Rational128Matrix<'_>,
+        &mut [Rational128], &mut [Rational128]) -> Result<bool, SylvesterError> = SeparatedPencils::check_solution;
+}

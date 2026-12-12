@@ -1,5 +1,8 @@
 use riemann_encabulator::{
-    elimination::{rank_with_certificate, rank_workspace_size, RankCertificate, RankWorkspace},
+    elimination::{
+        check_rank_certificate, rank_with_certificate, rank_workspace_size, EliminationError,
+        RankCertificate, RankVerdict, RankWorkspace, Stage,
+    },
     solve::{
         check_inconsistency_witness, check_kernel_basis, check_solution, nullspace_basis_into,
         prepare_linear_system, solve_into, SolveError, SolveOutcome,
@@ -78,6 +81,84 @@ fn p20b_exact_systems() {
         );
         println!("RUST_REFERENCE_CASE {key}: PASS");
     }
+}
+
+#[test]
+fn p20b_reuses_pivoted_minor_of_rectangular_transpose() {
+    // Pivot two swaps rows with different stored multipliers in column one.
+    let data = values("1,2,0,1,2,1,0,1,1,2,4,1");
+    let a = Matrix::new(4, 3, &data).unwrap().transpose();
+    let rank = RankCertificate {
+        row_indices: &[0, 1, 2],
+        column_indices: &[0, 1, 2],
+        coefficients: &[Q::ONE, Q::ONE, Q::ZERO],
+    };
+    let mut lu = [Q::ZERO; 9];
+    let mut order = [0; 3];
+    assert_eq!(
+        check_rank_certificate(a, rank, &mut lu),
+        Ok(RankVerdict::Verified)
+    );
+    let plan = prepare_linear_system(a, rank, &mut lu, &mut order).unwrap();
+    for rhs in [values("3,5,1"), values("-2,4,6")] {
+        let mut x = [Q::ZERO; 4];
+        assert_eq!(
+            solve_into(&plan, &rhs, &mut x, &mut [Q::ZERO; 3], &mut [Q::ZERO; 3]),
+            Ok(SolveOutcome::Consistent)
+        );
+        assert_eq!(check_solution(a, &rhs, &x), Ok(true));
+    }
+    assert_eq!(order, [0, 2, 1]);
+}
+
+#[test]
+fn p20b_minor_verification_preserves_rejection_and_failure_stage() {
+    let rank = RankCertificate {
+        row_indices: &[0, 1],
+        column_indices: &[0, 1],
+        coefficients: &[],
+    };
+    let large = [Q::ONE, Q::from_i128(i128::MAX), Q::from_i128(2), Q::ZERO];
+    let a = Matrix::new(2, 2, &large).unwrap();
+    let mut lu = [Q::ZERO; 4];
+    let mut order = [0; 2];
+    let capacity = EliminationError::Capacity(Stage::MinorVerification);
+    assert_eq!(check_rank_certificate(a, rank, &mut lu), Err(capacity));
+    assert_eq!(
+        prepare_linear_system(a, rank, &mut lu, &mut order).err(),
+        Some(SolveError::Elimination(capacity))
+    );
+    assert_eq!(
+        prepare_linear_system(a, rank, &mut lu[..3], &mut order).err(),
+        Some(SolveError::DimensionMismatch)
+    );
+    assert_eq!(
+        prepare_linear_system(a, rank, &mut lu, &mut order[..1]).err(),
+        Some(SolveError::DimensionMismatch)
+    );
+    let invalid = RankCertificate {
+        row_indices: &[0, 0],
+        ..rank
+    };
+    let singular = Matrix::new(2, 2, &[Q::ONE; 4]).unwrap();
+    for (matrix, claim) in [(a, invalid), (singular, rank)] {
+        assert_eq!(
+            prepare_linear_system(matrix, claim, &mut lu, &mut order).err(),
+            Some(SolveError::RankCertificateRejected)
+        );
+    }
+    let span = RankCertificate {
+        column_indices: &[0],
+        row_indices: &[0],
+        coefficients: &[Q::from_i128(2)],
+    };
+    let data = [Q::from_i128(i128::MAX), Q::ZERO];
+    assert_eq!(
+        prepare_linear_system(Matrix::new(1, 2, &data).unwrap(), span, &mut lu, &mut order).err(),
+        Some(SolveError::Elimination(EliminationError::Capacity(
+            Stage::SpanVerification
+        )))
+    );
 }
 
 #[test]

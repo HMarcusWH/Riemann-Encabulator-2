@@ -111,22 +111,110 @@ pub fn verify_inverse(
         return Err(WideError::InvalidDomain);
     }
     for n in 1..=function.len() {
-        let mut sum = Rational128::ZERO;
-        for d in 1..=n.isqrt() {
-            if n % d != 0 {
-                continue;
-            }
-            let other = n / d;
-            sum = sum.checked_add(function[d - 1].checked_mul(inverse[other - 1])?)?;
-            if other != d {
-                sum = sum.checked_add(function[other - 1].checked_mul(inverse[d - 1])?)?;
-            }
-        }
-        if sum != Rational128::from_i128(i128::from(n == 1)) {
+        let divisors = (1..=n.isqrt()).filter(|d| n % d == 0);
+        if !check_inverse_entry(function, inverse, n, divisors)? {
             return Ok(false);
         }
     }
     Ok(true)
+}
+
+fn check_inverse_entry(
+    function: &[Rational128],
+    inverse: &[Rational128],
+    n: usize,
+    divisors: impl Iterator<Item = usize>,
+) -> Result<bool, WideError> {
+    let mut sum = Rational128::ZERO;
+    for divisor in divisors {
+        let partner = n / divisor;
+        sum = sum.checked_add(function[divisor - 1].checked_mul(inverse[partner - 1])?)?;
+        if partner != divisor {
+            sum = sum.checked_add(function[partner - 1].checked_mul(inverse[divisor - 1])?)?;
+        }
+    }
+    Ok(sum == Rational128::from_i128(i128::from(n == 1)))
+}
+
+/// A checked caller-owned sieve of all smaller divisors at a fixed horizon.
+/// The immutable index and divisor slices are borrowed from the workspace
+/// filled by [`DivisorPairs::prepare`].
+pub struct DivisorPairs<'a> {
+    offsets: &'a [usize],
+    divisors: &'a [usize],
+}
+
+impl<'a> DivisorPairs<'a> {
+    /// Returns the required lengths of the offset and smaller-divisor slices.
+    pub fn workspace_size(horizon: usize) -> Result<(usize, usize), WideError> {
+        let offsets = horizon.checked_add(1).ok_or(WideError::Overflow)?;
+        let divisors = (1..=horizon.isqrt()).try_fold(0usize, |total, d| {
+            total
+                .checked_add(horizon / d - d + 1)
+                .ok_or(WideError::Overflow)
+        })?;
+        Ok((offsets, divisors))
+    }
+
+    /// Sieve the smaller member of each divisor pair, in increasing order
+    /// within each index. A square divisor occurs exactly once. Short
+    /// buffers are rejected before either buffer is modified.
+    pub fn prepare(
+        horizon: usize,
+        offsets: &'a mut [usize],
+        divisors: &'a mut [usize],
+    ) -> Result<Self, WideError> {
+        let (offset_len, divisor_len) = Self::workspace_size(horizon)?;
+        let offsets = offsets
+            .get_mut(..offset_len)
+            .ok_or(WideError::DimensionMismatch)?;
+        let divisors = divisors
+            .get_mut(..divisor_len)
+            .ok_or(WideError::DimensionMismatch)?;
+        offsets.fill(0);
+        let root = horizon.isqrt();
+        for divisor in 1..=root {
+            for index in (divisor * divisor..=horizon).step_by(divisor) {
+                offsets[index - 1] += 1;
+            }
+        }
+        let mut total = 0;
+        for offset in &mut offsets[..horizon] {
+            total += *offset;
+            *offset = total;
+        }
+        offsets[horizon] = total;
+        for divisor in (1..=root).rev() {
+            for index in (divisor * divisor..=horizon).step_by(divisor) {
+                let offset = &mut offsets[index - 1];
+                *offset -= 1;
+                divisors[*offset] = divisor;
+            }
+        }
+        Ok(Self { offsets, divisors })
+    }
+
+    /// Check the same original-coordinate sum, in the same arithmetic order,
+    /// as [`verify_inverse`] without repeating the divisibility scans.
+    pub fn verify_inverse(
+        &self,
+        function: &[Rational128],
+        inverse: &[Rational128],
+    ) -> Result<bool, WideError> {
+        if function.len() != self.offsets.len() - 1 || inverse.len() != function.len() {
+            return Err(WideError::DimensionMismatch);
+        }
+        if function.first() == Some(&Rational128::ZERO) {
+            return Err(WideError::InvalidDomain);
+        }
+        for (index, bounds) in self.offsets.windows(2).enumerate() {
+            let divisors = self.divisors[bounds[0]..bounds[1]].iter().copied();
+            if !check_inverse_entry(function, inverse, index + 1, divisors)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
 }
 
 pub(crate) fn visit_pairs(
@@ -140,4 +228,26 @@ pub(crate) fn visit_pairs(
         }
     }
     Ok(())
+}
+
+#[test]
+fn sieved_divisor_pairs_match_independent_replay_and_detect_a_forgery() {
+    let n = 64;
+    let mut offsets = [0; 65];
+    let mut divisors = [0; 512];
+    let pairs = DivisorPairs::prepare(n, &mut offsets, &mut divisors).unwrap();
+    let f = [Rational128::ONE; 64];
+    let mut inverse = [Rational128::ZERO; 64];
+    dirichlet_inverse(&f, &mut inverse).unwrap();
+    assert_eq!(
+        pairs.verify_inverse(&f, &inverse),
+        verify_inverse(&f, &inverse)
+    );
+    assert_eq!(pairs.verify_inverse(&f, &inverse), Ok(true));
+    inverse[48] = Rational128::ONE;
+    assert_eq!(
+        pairs.verify_inverse(&f, &inverse),
+        verify_inverse(&f, &inverse)
+    );
+    assert_eq!(pairs.verify_inverse(&f, &inverse), Ok(false));
 }

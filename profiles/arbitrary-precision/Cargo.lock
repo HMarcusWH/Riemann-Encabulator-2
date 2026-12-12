@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "riemann-encabulator-2-arbitrary-precision"
-version = "2.0.0-alpha.1"
+version = "2.0.0-alpha.2"
 dependencies = [
  "num-bigint",
  "num-integer",

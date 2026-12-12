@@ -53,6 +53,22 @@ test('plan and admit reject a different caller-owned goal and require canonical 
   assert.equal(request({ ...plan, goal: undefined }).status, 'invalid_input');
 });
 
+test('machine display and receipt agree and the goal is validated before proof or planning', () => {
+  const shown = request({ id:'display', command:'show-goal', goal });
+  const planned = request(plan);
+  const admit = { id:'replay', command:'admit', goal, proof:planned.proof };
+  for (const result of [planned, request(admit)]) {
+    assert.equal(result.formula, shown.formula);
+    assert.equal(result.goalSha256, shown.goalSha256);
+  }
+  assert.equal(request({ ...admit, goal:goal + '\n', proof:'' }).phase, 'goal');
+  assert.equal(request({ ...plan, goal:goal + '\n', family:'unknown' }).phase, 'goal');
+  assert.equal(request({ ...admit, proof:'' }).phase, 'proof');
+  const replayed = request(admit);
+  assert.equal(replayed.status, 'established');
+  assert.notEqual(replayed.statement, planned.statement);
+});
+
 test('unsupported, open, rejected, and resource outcomes remain distinct', () => {
   assert.equal(request({ id: 'unsupported', command: 'run-solver' }).code, 'UNSUPPORTED_COMMAND');
   assert.equal(request({ ...plan, family: 'unregistered' }).code, 'UNSUPPORTED_FAMILY');
@@ -68,7 +84,7 @@ test('unsupported, open, rejected, and resource outcomes remain distinct', () =>
     objective: Array(24).fill('0'),
     // Two independent rows yield 276 possible primal bases. Every basic
     // point fails the first nonnegative equality before the 256-solve limit.
-    constraints: [Array(24).fill('1'), Array.from({ length: 24 }, (_, i) => String(i % 2))],
+    constraints: [Array(24).fill('1'), Array.from({ length: 24 }, (_, i) => String(i))],
     rhs: ['-1', '0'],
   };
   const limited = request({ ...plan, family: 'linear-program', input: exhausted,

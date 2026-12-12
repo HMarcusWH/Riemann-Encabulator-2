@@ -1,0 +1,10 @@
+✔ native artifact evidence binds length and SHA-256 to the replayed bytes (42.9058ms)
+✔ WASI evidence requires both the matched module and launcher (31.2896ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.0163

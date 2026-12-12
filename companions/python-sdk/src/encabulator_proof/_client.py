@@ -4,11 +4,15 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+from threading import Lock
 
 from ._wire import MAX_WIRE_BYTES, canonical_bytes, decode_canonical_object
 
@@ -25,6 +29,24 @@ _RECEIPT_KEYS = {
 }
 _HEX_DIGEST = re.compile(r"[0-9a-f]{64}")
 _MAX_TIMEOUT_SECONDS = 2_147_483  # Whole seconds within a signed 32-bit millisecond limit.
+_MAX_BATCH_ITEMS = 100
+
+
+def _documents(proof, goal, policy):
+    documents = (proof, goal, policy)
+    for data in documents:
+        if type(data) is not bytes:
+            raise TypeError("proof, goal and policy must be bytes")
+        if len(data) > MAX_WIRE_BYTES:
+            raise ValueError("input exceeds the verifier's hard wire ceiling")
+    return documents
+
+
+def _decode_response(code, data):
+    try:
+        return code, data, decode_canonical_object(data)
+    except (ValueError, TypeError, RecursionError) as exc:
+        raise VerifierProtocolError(f"verifier exit {code} did not return a canonical response") from exc
 
 
 class VerificationStatus(str, Enum):
@@ -161,6 +183,14 @@ class ProofVerifier:
         """Retrieve the native sequent policy, which initially authorizes no assumptions."""
         return self._policy("conditional-policy", _CONDITIONAL_POLICY)
 
+    def batch(self):
+        """Use a context-managed native worker, with the same per-item verification methods."""
+        return _BatchVerifier(
+            self._executable, timeout_seconds=self._timeout_seconds,
+            expected_registry_sha256=self._registry_pin,
+            expected_verifier_source_sha256=self._source_pin,
+        )
+
     def _policy(self, command, expected_format):
         code, raw, value = self._run(command)
         if code != 0 or value.get("format") != expected_format:
@@ -185,12 +215,7 @@ class ProofVerifier:
         return ConditionalVerificationResult(failed.status, phase=failed.phase, message=failed.message)
 
     def _replay(self, command, proof, goal, policy):
-        documents = (proof, goal, policy)
-        for data in documents:
-            if type(data) is not bytes:
-                raise TypeError("proof, goal and policy must be bytes")
-            if len(data) > MAX_WIRE_BYTES:
-                raise ValueError("input exceeds the verifier's hard wire ceiling")
+        documents = _documents(proof, goal, policy)
 
         try:
             with tempfile.TemporaryDirectory(prefix="encabulator-proof-") as directory:
@@ -220,13 +245,7 @@ class ProofVerifier:
             ) from exc
         except OSError as exc:
             raise VerifierInvocationError("could not run the proof verifier") from exc
-        try:
-            value = decode_canonical_object(data)
-        except (ValueError, TypeError, RecursionError) as exc:
-            raise VerifierProtocolError(
-                f"verifier exit {completed.returncode} did not return a canonical response"
-            ) from exc
-        return completed.returncode, data, value
+        return _decode_response(completed.returncode, data)
 
     def _check_receipt(self, raw, value, proof, goal, policy) -> VerificationReceipt:
         if (
@@ -239,7 +258,8 @@ class ProofVerifier:
 
         if canonical_bytes(value["statement"]) != goal:
             raise VerifierProtocolError("receipt statement does not match the submitted goal")
-        return VerificationReceipt(**self._receipt_fields(raw, value, proof, goal, policy))
+        # The exact statement has already been compared with these immutable bytes.
+        return VerificationReceipt(statement_bytes=goal, **self._receipt_fields(raw, value, proof, goal, policy))
 
     def _conditional_receipt(self, raw, value, proof, goal, policy):
         if value.keys() != _RECEIPT_KEYS | {"usedAntecedentIndices"} or value["format"] != _CONDITIONAL_RECEIPT:
@@ -274,6 +294,7 @@ class ProofVerifier:
             raise VerifierProtocolError("inconsistent native sequent bindings") from exc
         return ConditionalVerificationReceipt(
             **self._receipt_fields(raw, value, proof, goal, policy), status=status,
+            statement_bytes=canonical_bytes(value["statement"]),
             sequent_bytes=goal, used_antecedent_indices=tuple(indices),
         )
 
@@ -294,7 +315,6 @@ class ProofVerifier:
             raise VerifierProtocolError("receipt verifier source does not match the expected identity")
         return dict(
             canonical_bytes=raw,
-            statement_bytes=canonical_bytes(value["statement"]),
             proof_sha256=proof_digest,
             goal_sha256=goal_digest,
             policy_sha256=policy_digest,
@@ -319,3 +339,80 @@ class ProofVerifier:
         if replay_failure or command_failure:
             return VerificationResult(status, phase=phase, message=message)
         raise VerifierProtocolError("verifier failure status disagrees with the exit code")
+
+
+class _BatchVerifier(ProofVerifier):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._executor = None
+        self._process = None
+        self._items = 0
+        self._lock = Lock()
+
+    def __enter__(self):
+        with self._lock:
+            if self._executor is not None:
+                raise VerifierInvocationError("verifier batch has already entered its context")
+            self._executor = ThreadPoolExecutor(max_workers=1)
+        return self
+
+    def __exit__(self, *_):
+        with self._lock:
+            self._stop_worker()
+            self._executor.shutdown()
+            self._executor = None
+
+    def _stop_worker(self):
+        if self._process is not None:
+            self._process.kill()
+            self._process.wait()
+            for stream in (self._process.stdin, self._process.stdout):
+                with suppress(OSError):
+                    stream.close()
+            self._process = None
+            self._items = 0
+
+    @staticmethod
+    def _exchange(process, command, documents):
+        process.stdin.write(b"\x00" if command == "verify" else b"\x01")
+        for data in documents:
+            process.stdin.write(struct.pack(">I", len(data)))
+            process.stdin.write(data)
+        process.stdin.flush()
+        header = process.stdout.read(5)
+        if len(header) != 5:
+            raise VerifierProtocolError("verifier batch did not return a complete response header")
+        code, size = struct.unpack(">BI", header)
+        if size > MAX_WIRE_BYTES or code not in {0, 1}:
+            raise VerifierProtocolError("verifier batch returned an invalid response header")
+        response = process.stdout.read(size)
+        if len(response) != size:
+            raise VerifierProtocolError("verifier batch returned an incomplete response")
+        return _decode_response(code, response)
+
+    def _replay(self, command, proof, goal, policy):
+        documents = _documents(proof, goal, policy)
+        with self._lock:
+            if self._executor is None:
+                raise VerifierInvocationError("verifier batch must be used inside its context")
+            if self._items == _MAX_BATCH_ITEMS:
+                self._stop_worker()
+            try:
+                if self._process is None:
+                    self._process = subprocess.Popen(
+                        [self._executable, "batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                        stderr=subprocess.DEVNULL,
+                    )
+                finished = self._executor.submit(self._exchange, self._process, command, documents)
+                result = finished.result(timeout=self._timeout_seconds)
+            except FutureTimeout as exc:
+                self._stop_worker()
+                raise VerifierTimeout(f"proof verifier exceeded {self._timeout_seconds} seconds") from exc
+            except OSError as exc:
+                self._stop_worker()
+                raise VerifierInvocationError("could not run the batch verifier") from exc
+            except VerifierProtocolError:
+                self._stop_worker()
+                raise
+            self._items += 1
+            return result

@@ -1,0 +1,6 @@
+'EncabulatorDiscovery.fibre_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorDiscovery.word_sound' depends on axioms: [propext, Quot.sound]
+'EncabulatorDiscovery.compose_sound' depends on axioms: [propext, Quot.sound]
+'EncabulatorDiscovery.minimal_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorDiscovery.evidence_sound' depends on axioms: [propext, Quot.sound]
+'EncabulatorDiscovery.inconsistency_sound' depends on axioms: [propext, Quot.sound]

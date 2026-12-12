@@ -1,0 +1,62 @@
+   Compiling riemann-encabulator-2-integer-lattice v2.0.0-alpha.1 (<check>\src\profiles\integer-lattice)
+    Finished `test` profile [unoptimized] target(s) in 5.70s
+     Running unittests src\lib.rs (<check>\profiles-target\debug\deps\riemann_encabulator_integer_lattice-d8ac305f64b7f830.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\construct.rs (<check>\profiles-target\debug\deps\construct-eee377badde1ceb6.exe)
+
+running 7 tests
+test integral_congruence_and_zero_row_obstructions_replay_independently ... ok
+test modular_solutions_cover_full_width_moduli_and_factored_counts ... ok
+test empty_shapes_checked_capacity_and_transformation_limits ... ok
+test hermite_is_canonical_under_integer_row_changes_and_checks_the_actual_input ... ok
+test smith_solution_and_saturated_kernel_transport_right_operations_in_correct_order ... ok
+test modular_solution_families_equal_brute_force_over_composite_rings ... ok
+test smith_invariant_factors_agree_with_independent_determinantal_divisors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\homology.rs (<check>\profiles-target\debug\deps\homology-10fb787bc7491d2d.exe)
+
+running 8 tests
+test checked_chain_arithmetic_reports_capacity_even_if_the_exact_sum_is_zero ... ok
+test both_output_shapes_and_scratch_are_checked_before_writes ... ok
+test nonprimitive_boundaries_give_torsion_in_a_saturated_kernel ... ok
+test empty_and_full_rank_boundaries_preserve_exact_dimensions ... ok
+test the_transformation_limit_applies_to_each_boundary_independently ... ok
+test checker_rejects_forged_transform_inverse_and_invariant_factor ... ok
+test valid_individual_forms_do_not_certify_an_invalid_chain ... ok
+test varied_integral_chains_match_original_coordinate_determinantal_divisors ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\smith.rs (<check>\profiles-target\debug\deps\smith-983185da5274741f.exe)
+
+running 4 tests
+test checked_intermediates_do_not_wrap_and_shape_error_preserves_workspace ... ok
+test forged_divisibility_inverses_and_coordinate_transports_are_rejected ... ok
+test zero_shapes_nonunit_domains_and_capacity_are_explicit ... ok
+test rectangular_smith_certificate_checks_original_identity_and_integer_invariants ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\transform_log.rs (<check>\profiles-target\debug\deps\transform_log-9942618a35e70cd9.exe)
+
+running 5 tests
+test rejects_aliases_padding_bad_indices_and_overflow ... ok
+test compact_form_can_fit_when_the_dense_transform_exceeds_i128 ... ok
+test hand_authored_noncommuting_logs_bind_the_original_matrix_and_form ... ok
+test zero_shapes_exact_limits_and_shape_preflight ... ok
+test compact_and_dense_normal_forms_agree_on_all_small_rectangles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests riemann_encabulator_integer_lattice
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,91 @@
+{
+  "owner": "HMarcusWH",
+  "observed_on": "2026-12-11",
+  "repositories": [
+    {
+      "repository": "Riemann-Encabulator",
+      "commit": "1b8d6de69ccd97002cb3cc40a3371183bd6850ec",
+      "tree": "dd17ee483ce1f95a9e893584b18a3e6e225e5314",
+      "scope": "128 checked Git blobs, historical only"
+    },
+    {
+      "repository": "Riemann-Encabulator-2",
+      "commit": "488b503371d1d573824d6c4b9493afd468dec7fa",
+      "tree": "24cbf774bccb938875b2f7c09977b2480762d5e1",
+      "scope": "981 checked Git blobs, code baseline"
+    },
+    {
+      "repository": "zeta-23-lean",
+      "ref": "research/step4-closure-routes-20261201",
+      "commit": "c5d71d97c666d04e58a57371be2f29f633045434",
+      "tree": "5a6f966e2bf5f18d61e330e1deafddd55a9b5f92",
+      "scope": "selected mathematical source and Study V authority metadata"
+    },
+    {
+      "repository": "zeta-23-lean",
+      "commit": "f6471f0e2027e2aaaca1315e0768826ee01e5840",
+      "tree": "89aef9e06243f00bd8c904f26c28a6906a3539d9",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "PermanssonLean",
+      "commit": "5d15113348be61000e2bf764a3eaf1fd88c10099",
+      "tree": "b497c01599a45013812a6135de582a48da37556f",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "FFBBP",
+      "commit": "5bc31d47b95be6350804ead655ca6bb9ccb3dc5f",
+      "tree": "43ff5b145c367bf1daee31d22916c0d23fc905a2",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "FFBBPLean",
+      "commit": "d1586dc7c6c8ada983738f2480fad084354e72c6",
+      "tree": "ed5c64471642ce78e88c69eddfbdfe6ad9b6ba2f",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "Allfatherbusinessintelligence",
+      "commit": "78d5a06929a760f432d56bd63adafbdd40035ec4",
+      "tree": "56228b3f2039848a58d0f0b85352621863ad56dd",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "AllfatherChess",
+      "commit": "335080d0806c2a81e7aa9343215300a5a09c06dd",
+      "tree": "faef3f0b183baba3ec39a430b2bd173ccd2d42c2",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "opica-oai-bridge",
+      "commit": "a1dd19a6bbe29fd9203e234a3f5271e3896c84ea",
+      "tree": "0f974341176baac37beb95f1b523365fb32662a2",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "native-eset",
+      "commit": "0c2d4f5d13091abc32de772c02f153d71d8ff455",
+      "tree": "abcebe243917a1a3c74972bbfedf1b6a36e0c229",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "math",
+      "commit": "4eaee87548250b2682affda7d05d947c05554bae",
+      "tree": "71e8eaa37259d11418fe4ee382a0f82b91ea973e",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "grh-lean",
+      "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+      "tree": "5eb1240f03e791edd3fc7aa84a3a7d8dc3997b7f",
+      "scope": "read-only contextual pin"
+    },
+    {
+      "repository": "zeta5",
+      "commit": "3da8eb1b91f9a90a1c0b7959e845c060dbd16256",
+      "tree": "82334984ec59b4666345293efa79c95dfc165848",
+      "scope": "read-only contextual pin"
+    }
+  ]
+}

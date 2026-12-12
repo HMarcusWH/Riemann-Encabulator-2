@@ -160,7 +160,13 @@ fn accumulate<const N: usize>(
         return Ok(());
     }
     // Charge a conservative full scan for lookup and possible movement.
-    work.take(len.saturating_add(1).saturating_mul(N.saturating_add(1)))?;
+    work.take(accumulation_charge::<N>(*len))?;
+    if out[..*len]
+        .last()
+        .is_none_or(|last| last.exponents < term.exponents)
+    {
+        return push(out, len, term, cap);
+    }
     match out[..*len].binary_search_by_key(&term.exponents, |old| old.exponents) {
         Ok(index) => {
             let coefficient = out[index].coefficient.checked_add(term.coefficient)?;
@@ -183,17 +189,92 @@ fn accumulate<const N: usize>(
     Ok(())
 }
 
-/// Multiply exactly. Degree and live-term bounds also apply before cancellation.
-pub fn multiply_into<const N: usize>(
+fn accumulation_charge<const N: usize>(len: usize) -> usize {
+    len.saturating_add(1).saturating_mul(N.saturating_add(1))
+}
+
+// Short or duplicate-only windows are cheaper to handle by direct insertion.
+// Stage a substantial suffix only when a sampled key will actually move it.
+const MERGE_ROW_MIN: usize = 16;
+const MERGE_TAIL_MIN: usize = 32;
+// Substitution already builds each expansion in order. Skip merge setup for
+// small supports, including dense degree-five expansions in four variables.
+const SUBSTITUTION_MERGE_MIN: usize = 64;
+
+fn merge_start<const N: usize>(
+    old: &[Term<N>],
+    first: [u32; N],
+    middle: [u32; N],
+    scratch_len: usize,
+) -> Option<usize> {
+    let start = old.partition_point(|term| term.exponents < first);
+    let tail = &old[start..];
+    if tail.len() < MERGE_TAIL_MIN || tail.len() > scratch_len {
+        return None;
+    }
+    let moves_tail = tail[0].exponents != first
+        || (middle < tail[tail.len() - 1].exponents
+            && tail
+                .binary_search_by_key(&middle, |term| term.exponents)
+                .is_err());
+    moves_tail.then_some(start)
+}
+
+fn merge_ordered_tail<const N: usize>(
+    out: &mut [Term<N>],
+    len: &mut usize,
+    scratch: &mut [Term<N>],
+    start: usize,
+    cap: usize,
+    work: &mut Work,
+    mut next: impl FnMut(&mut Work) -> Result<Option<Term<N>>>,
+) -> Result<()> {
+    let old = &mut scratch[..*len - start];
+    old.copy_from_slice(&out[start..*len]);
+    let capacity = out.len().min(cap);
+    let mut read = 0;
+    let mut written = start;
+    let mut live = *len;
+    while let Some(mut term) = next(work)? {
+        // The unconsumed old suffix still counts toward the logical support.
+        work.take(accumulation_charge::<N>(live))?;
+        while read < old.len() && old[read].exponents < term.exponents {
+            out[written] = old[read];
+            written += 1;
+            read += 1;
+        }
+        if read < old.len() && old[read].exponents == term.exponents {
+            term.coefficient = old[read].coefficient.checked_add(term.coefficient)?;
+            read += 1;
+            if term.coefficient == Rational128::ZERO {
+                live -= 1;
+            }
+        } else {
+            if live == capacity {
+                return Err(PolynomialError::Capacity);
+            }
+            live += 1;
+        }
+        if term.coefficient != Rational128::ZERO {
+            out[written] = term;
+            written += 1;
+        }
+    }
+    debug_assert_eq!(written + old.len() - read, live);
+    out[written..live].copy_from_slice(&old[read..]);
+    *len = live;
+    Ok(())
+}
+
+fn check_product<const N: usize>(
     left: Polynomial<'_, N>,
     right: Polynomial<'_, N>,
-    out: &mut [Term<N>],
     limits: Limits,
-) -> Result<usize> {
+) -> Result<bool> {
     left.check_limits(limits)?;
     right.check_limits(limits)?;
     if left.terms.is_empty() || right.terms.is_empty() {
-        return Ok(0);
+        return Ok(false);
     }
     if left
         .degree
@@ -202,28 +283,102 @@ pub fn multiply_into<const N: usize>(
     {
         return Err(PolynomialError::Capacity);
     }
+    Ok(true)
+}
+
+fn shifted_exponents<const N: usize>(a: &Term<N>, b: &Term<N>) -> [u32; N] {
+    // The preflight bounds the sum of input total degrees by u32::MAX.
+    core::array::from_fn(|index| a.exponents[index] + b.exponents[index])
+}
+
+fn product_term<const N: usize>(a: &Term<N>, b: &Term<N>, work: &mut Work) -> Result<Term<N>> {
+    work.take(N.saturating_add(1))?;
+    Ok(Term {
+        exponents: shifted_exponents(a, b),
+        coefficient: a.coefficient.checked_mul(b.coefficient)?,
+    })
+}
+
+fn accumulate_product_row<const N: usize>(
+    a: &Term<N>,
+    row: &[Term<N>],
+    out: &mut [Term<N>],
+    len: &mut usize,
+    cap: usize,
+    work: &mut Work,
+) -> Result<()> {
+    for b in row {
+        let term = product_term(a, b, work)?;
+        accumulate(out, len, term, cap, work)?;
+    }
+    Ok(())
+}
+
+/// Multiply exactly. Degree and live-term bounds also apply before cancellation.
+pub fn multiply_into<const N: usize>(
+    left: Polynomial<'_, N>,
+    right: Polynomial<'_, N>,
+    out: &mut [Term<N>],
+    limits: Limits,
+) -> Result<usize> {
+    if !check_product(left, right, limits)? {
+        return Ok(0);
+    }
     let mut len = 0;
     let mut work = Work(limits.work);
     for a in left.terms {
-        for b in right.terms {
-            work.take(N.saturating_add(1))?;
-            let mut exponents = [0; N];
-            for (slot, (left, right)) in exponents
-                .iter_mut()
-                .zip(a.exponents.iter().zip(b.exponents))
-            {
-                *slot = left.checked_add(right).ok_or(PolynomialError::Capacity)?;
-            }
-            accumulate(
+        accumulate_product_row(a, right.terms, out, &mut len, limits.terms, &mut work)?;
+    }
+    Ok(len)
+}
+
+/// Multiply exactly using caller scratch to merge overlapping product rows.
+/// Use up to `limits.terms.min(out.len())` scratch entries to make every
+/// overlapping window eligible. Small windows or rows without enough scratch
+/// use ordered insertion. The contribution order, live-term bounds and work
+/// charges are identical to [`multiply_into`].
+/// The returned length selects the canonical output prefix. Discard output and
+/// scratch after errors.
+pub fn multiply_with_scratch_into<const N: usize>(
+    left: Polynomial<'_, N>,
+    right: Polynomial<'_, N>,
+    out: &mut [Term<N>],
+    scratch: &mut [Term<N>],
+    limits: Limits,
+) -> Result<usize> {
+    let row = right.terms;
+    if row.len() < MERGE_ROW_MIN || scratch.len() < MERGE_TAIL_MIN {
+        return multiply_into(left, right, out, limits);
+    }
+    if !check_product(left, right, limits)? {
+        return Ok(0);
+    }
+    let mut len = 0;
+    let mut work = Work(limits.work);
+    for a in left.terms {
+        let start = if len >= MERGE_TAIL_MIN {
+            merge_start(
+                &out[..len],
+                shifted_exponents(a, &row[0]),
+                shifted_exponents(a, &row[row.len() / 2]),
+                scratch.len(),
+            )
+        } else {
+            None
+        };
+        if let Some(start) = start {
+            let mut row = row.iter();
+            merge_ordered_tail(
                 out,
                 &mut len,
-                Term {
-                    exponents,
-                    coefficient: a.coefficient.checked_mul(b.coefficient)?,
-                },
+                scratch,
+                start,
                 limits.terms,
                 &mut work,
+                |work| row.next().map(|b| product_term(a, b, work)).transpose(),
             )?;
+        } else {
+            accumulate_product_row(a, row, out, &mut len, limits.terms, &mut work)?;
         }
     }
     Ok(len)
@@ -281,12 +436,62 @@ pub fn linear_substitute_into<const N: usize>(
     scratch: SubstitutionScratch<'_, N>,
     limits: Limits,
 ) -> Result<usize> {
+    linear_substitute(polynomial, matrix, out, scratch, limits, None)
+}
+
+/// Compute only the requested coefficient of the substituted polynomial.
+/// A partial monomial is discarded as soon as any of its exponents exceeds
+/// the target. Its remaining powers can only increase those exponents.
+/// Capacity and work limits apply to the retained partial sums.
+pub fn linear_substitution_coefficient<const N: usize>(
+    polynomial: Polynomial<'_, N>,
+    matrix: &[[Rational128; N]; N],
+    target: [u32; N],
+    out: &mut [Term<N>],
+    scratch: SubstitutionScratch<'_, N>,
+    limits: Limits,
+) -> Result<Rational128> {
+    let target_degree = total_degree(&target)?;
+    if target_degree > limits.degree {
+        return Err(PolynomialError::Capacity);
+    }
+    let len = linear_substitute(
+        polynomial,
+        matrix,
+        out,
+        scratch,
+        limits,
+        Some((target, target_degree)),
+    )?;
+    Ok(Polynomial::new(&out[..len], limits)?.coefficient(target))
+}
+
+fn linear_substitute<const N: usize>(
+    polynomial: Polynomial<'_, N>,
+    matrix: &[[Rational128; N]; N],
+    out: &mut [Term<N>],
+    scratch: SubstitutionScratch<'_, N>,
+    limits: Limits,
+    target: Option<([u32; N], u32)>,
+) -> Result<usize> {
     polynomial.check_limits(limits)?;
     let mut work = Work(limits.work);
     let mut out_len = 0;
     let (mut current, mut next) = (scratch.first, scratch.second);
     for term in polynomial.terms {
         work.take(N.saturating_add(1))?;
+        if let Some((_, target_degree)) = target {
+            // The checked maximum is the exact degree for a monomial.
+            let degree = if polynomial.terms.len() == 1 {
+                polynomial.degree
+            } else {
+                work.take(N)?;
+                total_degree(&term.exponents)?
+            };
+            if degree != target_degree {
+                continue;
+            }
+        }
         let mut len = 0;
         push(
             current,
@@ -304,7 +509,11 @@ pub fn linear_substitute_into<const N: usize>(
                 for a in &current[..len] {
                     for (variable, &weight) in row.iter().enumerate() {
                         work.take(N.saturating_add(1))?;
-                        if weight != Rational128::ZERO {
+                        if weight != Rational128::ZERO
+                            && target
+                                .as_ref()
+                                .is_none_or(|(target, _)| a.exponents[variable] < target[variable])
+                        {
                             let mut exponents = a.exponents;
                             exponents[variable] = exponents[variable]
                                 .checked_add(1)
@@ -329,8 +538,35 @@ pub fn linear_substitute_into<const N: usize>(
                 }
             }
         }
-        for &a in &current[..len] {
-            accumulate(out, &mut out_len, a, limits.terms, &mut work)?;
+        let expanded = &current[..len];
+        let start = if expanded.len() >= SUBSTITUTION_MERGE_MIN
+            && out_len >= SUBSTITUTION_MERGE_MIN
+            && next.len() >= SUBSTITUTION_MERGE_MIN
+        {
+            merge_start(
+                &out[..out_len],
+                expanded[0].exponents,
+                expanded[expanded.len() / 2].exponents,
+                next.len(),
+            )
+        } else {
+            None
+        };
+        if let Some(start) = start {
+            let mut expanded = expanded.iter().copied();
+            merge_ordered_tail(
+                out,
+                &mut out_len,
+                next,
+                start,
+                limits.terms,
+                &mut work,
+                |_| Ok(expanded.next()),
+            )?;
+        } else {
+            for &term in expanded {
+                accumulate(out, &mut out_len, term, limits.terms, &mut work)?;
+            }
         }
     }
     Ok(out_len)
@@ -379,9 +615,10 @@ fn evaluate<const N: usize>(
 }
 
 /// Check a submitted linear-substitution result independently of expansion.
-/// For bound d on each polynomial's total degree, equality on the whole
-/// Cartesian grid {0,...,d}^N proves the exact identity over the rationals.
-/// The complete grid and evaluations consume the explicit work budget.
+/// For total-degree bound d, the integer points with coordinate sum at most
+/// d are unisolvent over the rationals. The product binomial basis gives a
+/// unit triangular evaluation matrix when ordered by total degree.
+/// The complete simplex and evaluations consume the explicit work budget.
 pub fn verify_linear_substitution<const N: usize>(
     original: Polynomial<'_, N>,
     matrix: &[[Rational128; N]; N],
@@ -391,13 +628,19 @@ pub fn verify_linear_substitution<const N: usize>(
     original.check_limits(limits)?;
     candidate.check_limits(limits)?;
     let degree = original.degree.max(candidate.degree);
-    let width = usize::try_from(u64::from(degree) + 1).map_err(|_| PolynomialError::Capacity)?;
-    let points = (0..N).try_fold(1usize, |points, _| {
-        points.checked_mul(width).ok_or(PolynomialError::Capacity)
-    })?;
+    let mut points = 1usize;
+    for k in 1..=N {
+        let factor = (k as u128) + u128::from(degree);
+        let next = (points as u128)
+            .checked_mul(factor)
+            .ok_or(PolynomialError::Capacity)?
+            / (k as u128);
+        points = usize::try_from(next).map_err(|_| PolynomialError::Capacity)?;
+    }
     let mut work = Work(limits.work);
     work.take(points)?;
     let mut grid = [0u32; N];
+    let mut available = degree;
     for _ in 0..points {
         let point = grid.map(|coordinate| Rational128::from_i128(coordinate.into()));
         let mut image = [Rational128::ZERO; N];
@@ -411,15 +654,21 @@ pub fn verify_linear_substitution<const N: usize>(
             return Ok(false);
         }
         for coordinate in &mut grid {
-            if *coordinate != degree {
+            if available > 0 {
                 *coordinate += 1;
+                available -= 1;
                 break;
             }
+            available += *coordinate;
             *coordinate = 0;
         }
     }
     Ok(true)
 }
+
+/// Work policy for `verify_linear_substitution`: a single cumulative
+/// budget including each simplex point and both exact evaluations.
+pub const LINEAR_SUBSTITUTION_WORK_POLICY: &str = "total-degree-simplex-v1";
 
 /// The exact normalized weight `1 / multinomial(d; alpha)`.
 pub fn normalized_monomial_weight<const N: usize>(
@@ -449,7 +698,8 @@ pub fn normalized_monomial_weight<const N: usize>(
 
 /// Check the normalized transpose pairing for two monomials under the
 /// convention `X_i -> sum_j A[i][j] X_j`. Distinct total degrees pair to zero.
-/// Each substitution and weight is separately subject to the supplied limits.
+/// Only terms that can reach the requested coefficient are retained.
+/// Each coefficient query and weight is separately subject to the supplied limits.
 pub fn verify_normalized_transpose_pairing<const N: usize>(
     alpha: [u32; N],
     beta: [u32; N],
@@ -471,19 +721,18 @@ pub fn verify_normalized_transpose_pairing<const N: usize>(
         coefficient: Rational128::ONE,
     }];
     let beta_polynomial = Polynomial::new(&beta_term, limits)?;
-    let len = linear_substitute_into(
+    let left = linear_substitution_coefficient(
         beta_polynomial,
         matrix,
+        alpha,
         out,
         SubstitutionScratch {
             first: &mut *scratch.first,
             second: &mut *scratch.second,
         },
         limits,
-    )?;
-    let left = Polynomial::new(&out[..len], limits)?
-        .coefficient(alpha)
-        .checked_mul(normalized_monomial_weight(alpha, limits)?)?;
+    )?
+    .checked_mul(normalized_monomial_weight(alpha, limits)?)?;
     // Precharge building the dense transpose before copying coefficients.
     Work(limits.work).take(N.checked_mul(N).ok_or(PolynomialError::Capacity)?)?;
     let transpose = core::array::from_fn(|i| core::array::from_fn(|j| matrix[j][i]));
@@ -492,9 +741,8 @@ pub fn verify_normalized_transpose_pairing<const N: usize>(
         coefficient: Rational128::ONE,
     }];
     let alpha_polynomial = Polynomial::new(&alpha_term, limits)?;
-    let len = linear_substitute_into(alpha_polynomial, &transpose, out, scratch, limits)?;
-    let right = Polynomial::new(&out[..len], limits)?
-        .coefficient(beta)
-        .checked_mul(normalized_monomial_weight(beta, limits)?)?;
+    let right =
+        linear_substitution_coefficient(alpha_polynomial, &transpose, beta, out, scratch, limits)?
+            .checked_mul(normalized_monomial_weight(beta, limits)?)?;
     Ok(left == right)
 }

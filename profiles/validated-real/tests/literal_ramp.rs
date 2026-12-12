@@ -152,3 +152,24 @@ fn all_supported_windows_include_every_prime_power_and_enclose_its_weight() {
         assert!(hi.checked_sub(lo).unwrap() <= Q::new(1, 1000).unwrap());
     }
 }
+
+#[test]
+fn batch_literal_ramp_matches_every_independently_verified_frequency() {
+    use riemann_encabulator_validated_real::replay_literal_ramp_batch;
+    let pin = record4();
+    let frequencies = [0, -1, 1, 2].map(Q::from_i128);
+    let mut batch = [None; 4];
+    replay_literal_ramp_batch(4, Q::ONE, &frequencies, &pin, &pin, &mut batch).unwrap();
+    for (&frequency, bound) in frequencies.iter().zip(batch) {
+        assert_eq!(
+            bound,
+            Some(replay_literal_ramp(4, Q::ONE, frequency, &pin, &pin).unwrap())
+        );
+    }
+    let mut poisoned = pin.clone();
+    *poisoned.last_mut().unwrap() = 3;
+    assert_eq!(
+        replay_literal_ramp_batch(4, Q::ONE, &frequencies, &pin, &poisoned, &mut batch),
+        Err(Error::PinMismatch)
+    );
+}

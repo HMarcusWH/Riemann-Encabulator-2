@@ -1,0 +1,26 @@
+   Compiling riemann-encabulator-2-proof-verifier v2.0.0-alpha.1 (<check>\src\companions\proof-verifier)
+    Finished `release` profile [optimized] target(s) in 11.88s
+     Running unittests src\lib.rs (<check>\remapped\release\deps\encabulator_proof_verifier-4138ebe2eb203ecc.exe)
+
+running 6 tests
+test gram_energy_tests::scalar_gate_agrees_with_strict_negative_rational_equality ... ok
+test conditional_tests::sum_tracks_both_typed_hypotheses_in_external_order ... ok
+test conditional_tests::dependency_union_reuses_a_hypothesis_and_cannot_drop_its_identity ... ok
+test conditional_tests::claimed_root_changes_and_nonpositive_or_misshaped_bounds_fail ... ok
+test conditional_tests::nested_closed_replay_requires_real_evidence_and_shares_both_budgets ... ok
+test conditional_tests::full_width_hypothesis_set_keeps_the_last_index_and_rejects_an_extra_entry ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\main.rs (<check>\remapped\release\deps\encabulator_proof_verifier-ed0a5cc621de99c8.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests encabulator_proof_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

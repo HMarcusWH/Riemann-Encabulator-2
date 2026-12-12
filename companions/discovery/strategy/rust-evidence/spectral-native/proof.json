@@ -1,0 +1,133 @@
+{
+  "conclusion": "lowerBound",
+  "format": "riemann-encabulator/proof-v1",
+  "statement": {
+    "lowerBound": "-1",
+    "matrix": [
+      [
+        "4",
+        "4",
+        "0"
+      ],
+      [
+        "4",
+        "4",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1/8"
+      ]
+    ],
+    "type": "matrixLowerBound"
+  },
+  "steps": [
+    {
+      "id": "matrix",
+      "premises": [],
+      "rule": "rationalSymmetricMatrix",
+      "witness": [
+        [
+          "4",
+          "4",
+          "0"
+        ],
+        [
+          "4",
+          "4",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1/8"
+        ]
+      ]
+    },
+    {
+      "id": "shift",
+      "premises": [],
+      "rule": "rationalScalar",
+      "witness": "1"
+    },
+    {
+      "id": "core",
+      "premises": [
+        "matrix"
+      ],
+      "rule": "orthogonalCore",
+      "witness": {
+        "columns": [
+          [
+            "4",
+            "4",
+            "0"
+          ]
+        ],
+        "coordinates": [
+          [
+            "1/8",
+            "1/8",
+            "0"
+          ]
+        ],
+        "projector": [
+          [
+            "1/2",
+            "1/2",
+            "0"
+          ],
+          [
+            "1/2",
+            "1/2",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "leakage",
+      "premises": [
+        "core",
+        "shift"
+      ],
+      "rule": "wholeComplementLeakage",
+      "witness": {
+        "eta": "1/4"
+      }
+    },
+    {
+      "id": "corePsd",
+      "premises": [
+        "core",
+        "shift"
+      ],
+      "rule": "shiftedCorePsd",
+      "witness": {
+        "diagonal": [
+          "856/3"
+        ],
+        "lower": [
+          [
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lowerBound",
+      "premises": [
+        "leakage",
+        "corePsd"
+      ],
+      "rule": "spectralCoreShift",
+      "witness": null
+    }
+  ]
+}

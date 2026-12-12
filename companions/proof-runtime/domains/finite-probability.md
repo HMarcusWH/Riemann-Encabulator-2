@@ -11,14 +11,15 @@ The `finite` domain accepts canonical rational strings and complete finite distr
 | `verifyMarkovAbsorption(P,classes,witness,work?)` | Independent replay of reachability, boundary data and both systems of first-step equations |
 
 ```js
+import assert from 'node:assert/strict';
 import { markovAbsorption, verifyMarkovAbsorption } from '@riemann-encabulator/proof-runtime/domains/finite';
 
 const P = [['1/2','1/4','1/4'], ['0','1','0'], ['0','0','1']];
 const classes = ['transient', 'target', 'other'];
 const witness = markovAbsorption(P, classes);
-// targetProbability = ['1/2', '1', '0']
-// meanTimeToBoundary = ['2', '0', '0']
-verifyMarkovAbsorption(P, classes, witness); // true
+assert.deepEqual(witness.targetProbability, ['1/2', '1', '0'], 'Expected equal chances of either terminal');
+assert.deepEqual(witness.meanTimeToBoundary, ['2', '0', '0'], 'Expected two steps from the transient state');
+assert.equal(verifyMarkovAbsorption(P, classes, witness), true, 'Absorption witness failed replay');
 ```
 
 Rows of `P` are probability distributions. Each `target` or `other` row must be absorbing. Every `transient` state must have a positive-probability path to a boundary state. In a finite chain, choose one such simple path per transient state. Their minimum probability is positive and each uses at most the number of states in steps. This gives a geometric upper bound on the chance of avoiding the boundary, a finite mean hitting time, and uniqueness of both first-step solutions.

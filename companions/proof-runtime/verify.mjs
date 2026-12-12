@@ -63,6 +63,7 @@ function nonsingularMinor(matrix, rows, columns) {
     if (pivot < 0) return false;
     [minor[column], minor[pivot]] = [minor[pivot], minor[column]];
     for (let i = column + 1; i < rows.length; i++) {
+      if (zero(minor[i][column])) continue;
       const scale = divide(minor[i][column], minor[column][column]);
       for (let j = column + 1; j < columns.length; j++) {
         minor[i][j] = subtract(minor[i][j], multiply(scale, minor[column][j]));
@@ -80,10 +81,15 @@ function verifyShiftedFactor(matrix, witness) {
   array(factor, size, 'shifted factor');
   const columns = dimension(factor[0], 'shifted factor columns');
   const R = readMatrix(factor, size, columns, 'shifted factor');
+  // Only reuse the dots. Keep every residual and addition in row-major order
+  // because the exact arithmetic limit applies before reduction.
+  const pairs = size >= 8 && columns >= 4 ? R.map(() => []) : null;
   let frobeniusSquared = ZERO;
   for (let i = 0; i < size; i++) {
     for (let j = 0; j < size; j++) {
-      const shiftAndGram = add(i === j ? tau : ZERO, dot(R[i], R[j]));
+      const gram = pairs && i > j ? pairs[i][j] : dot(R[i], R[j]);
+      if (pairs && i < j) pairs[j].push(gram);
+      const shiftAndGram = add(i === j ? tau : ZERO, gram);
       const residual = subtract(matrix[i][j], shiftAndGram);
       frobeniusSquared = add(frobeniusSquared, multiply(residual, residual));
     }

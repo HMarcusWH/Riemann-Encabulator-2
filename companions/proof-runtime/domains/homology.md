@@ -21,14 +21,16 @@ and applies alternating deletion signs. Vertex boundaries are zero in
 ordinary unreduced homology. The empty complex has zero Betti numbers.
 
 ```js
+import assert from 'node:assert/strict';
 import {
   simplicialChainComplex, classifyRationalCycle, verifyRationalHomologyBasis,
 } from '@riemann-encabulator/proof-runtime/domains/homology';
 
 const {chain, bases} = simplicialChainComplex([[0],[1],[2],[0,1],[0,2],[1,2]], 1);
-// bases.current = [[0,1],[0,2],[1,2]]
-classifyRationalCycle(chain, ['1','-1','1']); // 'nonboundary-cycle'
-verifyRationalHomologyBasis(chain, [['1','-1','1']]); // true
+assert.deepEqual(bases.current, [[0,1],[0,2],[1,2]], 'Expected lexicographic edge order');
+const cycle = ['1','-1','1'];
+assert.equal(classifyRationalCycle(chain, cycle), 'nonboundary-cycle', 'The triangle has no filling face');
+assert.equal(verifyRationalHomologyBasis(chain, [cycle]), true, 'The loop should form a basis of H₁');
 ```
 
 The constructor solves the original kernel equations by exact echelon

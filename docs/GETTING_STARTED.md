@@ -1,6 +1,6 @@
 # Getting started
 
-The quick start builds a Rust application that adds two exact fractions and prints `5/6`. The 2.0 core package is `riemann-encabulator-2`, and its default Rust import is `riemann_encabulator`. The registry examples apply once crates.io indexes `2.0.0-alpha.1`. The checkout route works before publication. [Quick start and example program](../README.md#quick-start)
+The quick start builds a Rust application that adds two exact fractions and prints `5/6`. The 2.0 core package is `riemann-encabulator-2`, and its default Rust import is `riemann_encabulator`. The registry examples use the published alpha.1. The checkout examples use the alpha.2 candidate. [Quick start and example program](../README.md#quick-start)
 
 ## Prerequisites
 
@@ -28,15 +28,17 @@ From an empty parent directory, create the library checkout and application as s
 
 ```sh
 git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 fetch origin refs/pull/19/head
+git -C Riemann-Encabulator-2 checkout --detach FETCH_HEAD
 git -C Riemann-Encabulator-2 rev-parse HEAD
 cargo +1.85.1 new encabulator-path-demo --edition 2021 --bin
 cd encabulator-path-demo
 ```
 
-Record the full commit hash. For a qualified release, check out the commit identified by its release record. Confirm the checkout's root manifest declares `name = "riemann-encabulator-2"`, then add this entry to the application's existing `[dependencies]` table.
+These commands select the head of PR #19. Record the full commit hash for reproducibility. For a qualified release, check out the commit identified by its release record. Confirm the checkout's root manifest declares `name = "riemann-encabulator-2"`, then add this entry to the application's existing `[dependencies]` table.
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
 ```
 
 Copy the [first-calculation example](../README.md#your-first-exact-calculation) into `src/main.rs`. Run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. For an existing application, set the path relative to its own manifest. An offline build also requires any other dependencies in that application to be cached.

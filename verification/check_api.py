@@ -165,7 +165,7 @@ def scan(path, raw, *, production=False):
     return found
 
 
-def load(root=ROOT):
+def load_sources(root=ROOT):
     p = subprocess.run(["git", "ls-files", "-z", "--", "src"], cwd=root, check=True, capture_output=True)
     paths = {name.decode("utf-8") for name in p.stdout.split(b"\0") if name and name.endswith(b".rs")}
     sources = {}
@@ -173,6 +173,11 @@ def load(root=ROOT):
         source = root / path
         require(source.is_file() and not source.is_symlink() and source.resolve().is_relative_to(root), "unsafe source: " + path)
         sources[path] = source.read_bytes()
+    return sources
+
+
+def load(root=ROOT):
+    sources = load_sources(root)
     inventory = json.loads((root / "verification/api_inventory.json").read_text(encoding="utf-8"))
     registry = json.loads((root / "verification/module_contracts.json").read_text(encoding="utf-8"))
     return inventory, registry, sources

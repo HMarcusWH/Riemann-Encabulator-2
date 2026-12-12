@@ -1,0 +1,18 @@
+test_ldl_and_all_standard_form_lp_alternatives (__main__.ProofV1OracleTests.test_ldl_and_all_standard_form_lp_alternatives) ... ok
+test_original_linear_system_and_type_sensitive_goals (__main__.ProofV1OracleTests.test_original_linear_system_and_type_sensitive_goals) ... ok
+test_reads_canonical_bytes_and_rejects_duplicates_or_crlf (__main__.ProofV1OracleTests.test_reads_canonical_bytes_and_rejects_duplicates_or_crlf) ... ok
+test_receipt_fixtures_replay_to_separate_goals (__main__.ProofV1OracleTests.test_receipt_fixtures_replay_to_separate_goals) ... ok
+test_rejects_both_kinds_of_goal_substitution (__main__.ProofV1OracleTests.test_rejects_both_kinds_of_goal_substitution) ... ok
+test_rejects_noncanonical_fraction (__main__.ProofV1OracleTests.test_rejects_noncanonical_fraction) ... ok
+test_rejects_residual_equal_to_squared_shift (__main__.ProofV1OracleTests.test_rejects_residual_equal_to_squared_shift) ... ok
+test_rejects_unrelated_or_forward_steps (__main__.ProofV1OracleTests.test_rejects_unrelated_or_forward_steps) ... ok
+test_rejects_wrong_gram_determinant (__main__.ProofV1OracleTests.test_rejects_wrong_gram_determinant) ... ok
+test_schur_checks_predecessor_coupling_and_strict_energy (__main__.ProofV1OracleTests.test_schur_checks_predecessor_coupling_and_strict_energy) ... ok
+test_sos_replays_complete_polynomial_and_trailing_factor_zero (__main__.ProofV1OracleTests.test_sos_replays_complete_polynomial_and_trailing_factor_zero) ... ok
+test_spectral_shift_uses_the_physical_metric_and_full_complement (__main__.ProofV1OracleTests.test_spectral_shift_uses_the_physical_metric_and_full_complement) ... ok
+test_stopping_paths_include_leaves_before_delay_and_require_exact_cover (__main__.ProofV1OracleTests.test_stopping_paths_include_leaves_before_delay_and_require_exact_cover) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.065s
+
+OK

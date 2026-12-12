@@ -16,3 +16,10 @@ NOTICE text eol=lf
 verification/**/*.lean text eol=lf
 verification/**/*-receipt.txt text eol=lf
 companions/proof-runtime/lean/*.lean text eol=lf
+
+# These proof inputs and evidence files are hashed by the analytical replay.
+companions/discovery/** text eol=lf
+qa/analysis/** text eol=lf
+# Logs retain the complete captured output, including any terminal blank line.
+companions/discovery/strategy/rust-evidence/logs/** whitespace=-blank-at-eof
+qa/base/*.txt whitespace=-blank-at-eof

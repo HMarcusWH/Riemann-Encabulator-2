@@ -32,47 +32,66 @@ export function constructMaximumFlow(network, work) {
     arcs.push({ to, residual: capacity }, { to: from, residual: ZERO });
   }
 
-  const parent = new Int32Array(vertices);
+  const level = new Int32Array(vertices);
+  const current = new Int32Array(vertices);
   const queue = new Int32Array(vertices);
+
+  // The admissible residual graph is acyclic because levels strictly increase.
+  function send(vertex, limit) {
+    if (vertex === sink) return limit;
+    while (current[vertex] < adjacent[vertex].length) {
+      charge();
+      const id = adjacent[vertex][current[vertex]];
+      const forward = arcs[id];
+      if (level[forward.to] === level[vertex] + 1 && positive(forward.residual)) {
+        const available = forward.residual;
+        const bottleneck = limit === null || available[0] * limit[1] < limit[0] * available[1]
+          ? available : limit;
+        const pushed = send(forward.to, bottleneck);
+        if (positive(pushed)) {
+          forward.residual = subtract(available, pushed);
+          const reverse = arcs[id ^ 1];
+          reverse.residual = add(reverse.residual, pushed);
+          return pushed;
+        }
+      }
+      current[vertex]++;
+    }
+    return ZERO;
+  }
+
   while (true) {
     charge(vertices);
-    parent.fill(-1);
-    parent[source] = -2;
+    level.fill(-1);
+    level[source] = 0;
     queue[0] = source;
     let tail = 1;
-    for (let head = 0; head < tail && parent[sink] < 0; head++) {
-      for (const id of adjacent[queue[head]]) {
+    for (let head = 0; head < tail; head++) {
+      const vertex = queue[head];
+      if (level[sink] >= 0 && level[vertex] >= level[sink]) break;
+      for (const id of adjacent[vertex]) {
         charge();
         const { to, residual } = arcs[id];
-        if (parent[to] !== -1 || !positive(residual)) continue;
-        parent[to] = id;
+        if (level[to] !== -1 || !positive(residual)) continue;
+        level[to] = level[vertex] + 1;
         queue[tail++] = to;
-        if (to === sink) break;
       }
     }
 
-    if (parent[sink] < 0) {
+    if (level[sink] < 0) {
       charge(vertices + edges.length);
       const certificate = {
         flows: edges.map((_, i) => writeWireRational(arcs[2 * i + 1].residual, 'edge flow')),
-        cut: Array.from(parent, id => id !== -1),
+        cut: Array.from(level, distance => distance >= 0),
       };
       requireThat(verifyMaximumFlow(network, certificate), 'constructed flow failed independent certificate replay');
       return certificate;
     }
 
-    let bottleneck = arcs[parent[sink]].residual;
-    for (let v = sink; v !== source; v = arcs[parent[v] ^ 1].to) {
-      charge();
-      const available = arcs[parent[v]].residual;
-      if (available[0] * bottleneck[1] < bottleneck[0] * available[1]) bottleneck = available;
-    }
-    for (let v = sink; v !== source; v = arcs[parent[v] ^ 1].to) {
-      charge();
-      const forward = arcs[parent[v]];
-      const reverse = arcs[parent[v] ^ 1];
-      forward.residual = subtract(forward.residual, bottleneck);
-      reverse.residual = add(reverse.residual, bottleneck);
+    charge(vertices);
+    current.fill(0);
+    while (positive(send(source, null))) {
+      // Continue until the entire level graph is blocked.
     }
   }
 }

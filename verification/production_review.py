@@ -7,6 +7,7 @@ authority.
 """
 
 import argparse
+from collections import defaultdict
 from pathlib import Path
 import re
 import subprocess
@@ -46,24 +47,48 @@ def git_bytes(root, *args, env):
     return result.stdout
 
 
+def external_sources(repo, sources, env):
+    paths_by_commit = defaultdict(set)
+    for source in sources:
+        commit = source["commit"]
+        require(runner.SHA1.fullmatch(commit) is not None, "invalid source commit")
+        paths_by_commit[commit].add(scope.path(source["path"]))
+    pins = {}
+    for commit, paths in sorted(paths_by_commit.items()):
+        require(git_bytes(repo, "cat-file", "-t", commit, env=env) == b"commit\n", "source pin is not a commit")
+        names = sorted(paths)
+        for offset in range(0, len(names), 64):
+            chunk = names[offset:offset + 64]
+            raw = git_bytes(repo, "ls-tree", "-z", "--full-tree", commit, "--",
+                            *(":(literal)" + name for name in chunk), env=env)
+            files = scope.inherited.tree_blobs(raw)
+            missing = set(chunk) - files.keys()
+            require(files.keys() == set(chunk), "source path missing or ambiguous: " + ", ".join(sorted(missing)))
+            pins.update({(commit, name): oid for name, oid in files.items()})
+    for source in sources:
+        key = source["commit"], source["path"]
+        require(pins[key] == source["blob_sha1"], "source blob mismatch: " + source["id"])
+    local_env = {**env, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+    digests = scope.inherited.batch_blobs(repo, pins.values(), env=local_env, timeout=15)
+    return {key: digests[oid][1] for key, oid in pins.items()}
+
+
 def external_source(repo, source, env):
-    commit, path = source["commit"], scope.path(source["path"])
-    require(runner.SHA1.fullmatch(commit) is not None, "invalid source commit")
-    require(git_bytes(repo, "cat-file", "-t", commit, env=env) == b"commit\n", "source pin is not a commit")
-    raw = git_bytes(repo, "ls-tree", "-z", "--full-tree", commit, "--", ":(literal)" + path, env=env)
-    names = raw.split(b"\0")
-    require(len(names) == 2 and not names[1], "source path missing or ambiguous: " + path)
-    metadata, name = names[0].split(b"\t", 1)
-    mode, kind, oid = metadata.decode("ascii").split()
-    require(name.decode("utf-8") == path and mode in {"100644", "100755"}
-            and kind == "blob" and oid == source["blob_sha1"], "source blob mismatch: " + source["id"])
-    blob = git_bytes(repo, "cat-file", "blob", oid, env=env)
-    require(check_api.blob_sha(blob) == oid, "source blob content mismatch: " + source["id"])
-    return qualification.sha256(blob)
+    return external_sources(repo, [source], env)[source["commit"], source["path"]]
 
 
 def inspect_sources(candidate, expected, roots, env):
     membership = expected["membership"]
+    external = defaultdict(list)
+    local = set()
+    for item in membership["sources"]:
+        if membership["source_authority"].get(item["id"]) == "NEW_LOCAL_JUSTIFICATION":
+            local.add(item["path"])
+        elif item["repo"] in roots:
+            external[item["repo"]].append(item)
+    if local:
+        candidate.prefetch(local & candidate.files.keys())
+    pins = {repo: external_sources(roots[repo], sources, env) for repo, sources in external.items()}
     results = []
     for item in membership["sources"]:
         ident = item["id"]
@@ -72,11 +97,11 @@ def inspect_sources(candidate, expected, roots, env):
                   "path": item["path"], "git_blob_sha1": item["blob_sha1"], "authority": authority,
                   "kind": item["kind"], "declaration": item["declaration"], "locator": item["locator"]}
         if authority == "NEW_LOCAL_JUSTIFICATION":
-            raw = candidate.read(item["path"])
-            require(check_api.blob_sha(raw) == item["blob_sha1"], "local source differs: " + ident)
-            result.update(status="CANDIDATE_SOURCE_BLOB_MATCH", sha256=qualification.sha256(raw))
+            identity = candidate.identity(item["path"])
+            require(identity is not None and identity["blob"] == item["blob_sha1"], "local source differs: " + ident)
+            result.update(status="CANDIDATE_SOURCE_BLOB_MATCH", sha256=identity["sha256"])
         elif item["repo"] in roots:
-            digest = external_source(roots[item["repo"]], item, env)
+            digest = pins[item["repo"]][item["commit"], item["path"]]
             result.update(status="PINNED_GIT_SOURCE_BLOB_MATCH", sha256=digest)
         else:
             result.update(status="SOURCE_CLONE_REQUIRED", sha256=None)

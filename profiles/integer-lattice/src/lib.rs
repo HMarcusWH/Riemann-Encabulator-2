@@ -77,13 +77,38 @@ impl<'a> IntegerMatrix<'a> {
         &self.entries[start..start + self.cols]
     }
 
-    fn product_entry(self, rhs: Self, row: usize, col: usize) -> Result<i128, LatticeError> {
-        checked_dot(
-            self.row(row)
+    fn product_row(
+        self,
+        rhs: Self,
+        row: usize,
+    ) -> impl Fn(usize) -> Result<i128, LatticeError> + 'a {
+        let left = self.row(row);
+        // Classify once per row, only when enough columns share the scan.
+        // Keep the branch-free dot product for short or dense rows.
+        let sparse = rhs.cols >= 8
+            && left.len() >= 8
+            && left
                 .iter()
-                .copied()
-                .zip((0..self.cols).map(|k| rhs.entry(k, col))),
-        )
+                .filter(|&&a| a != 0)
+                .nth(left.len() / 4)
+                .is_none();
+        move |col| {
+            if sparse {
+                checked_dot(
+                    left.iter()
+                        .copied()
+                        .enumerate()
+                        .filter(|&(_, a)| a != 0)
+                        .map(|(k, a)| (a, rhs.entry(k, col))),
+                )
+            } else {
+                checked_dot(
+                    left.iter()
+                        .copied()
+                        .zip((0..left.len()).map(|k| rhs.entry(k, col))),
+                )
+            }
+        }
     }
 
     fn is_square_of_order(self, order: usize) -> bool {
@@ -92,8 +117,9 @@ impl<'a> IntegerMatrix<'a> {
 
     fn check_right_inverse(self, inverse: Self) -> Result<bool, LatticeError> {
         for row in 0..self.rows {
+            let entry = self.product_row(inverse, row);
             for col in 0..self.cols {
-                if self.product_entry(inverse, row, col)? != i128::from(row == col) {
+                if entry(col)? != i128::from(row == col) {
                     return Ok(false);
                 }
             }
@@ -170,8 +196,9 @@ pub fn verify_smith<'a>(
     }
 
     for row in 0..rows {
+        let entry = left.product_row(matrix, row);
         for col in 0..cols {
-            scratch[row * cols + col] = left.product_entry(matrix, row, col)?;
+            scratch[row * cols + col] = entry(col)?;
         }
     }
     let transformed = IntegerMatrix::new(rows, cols, scratch)?;
@@ -181,9 +208,10 @@ pub fn verify_smith<'a>(
         .chain(core::iter::repeat(0))
         .take(rows);
     for (row, diagonal_entry) in diagonal_by_row.enumerate() {
+        let entry = transformed.product_row(right, row);
         for col in 0..cols {
             let expected = if row == col { diagonal_entry } else { 0 };
-            if transformed.product_entry(right, row, col)? != expected {
+            if entry(col)? != expected {
                 return Ok(None);
             }
         }

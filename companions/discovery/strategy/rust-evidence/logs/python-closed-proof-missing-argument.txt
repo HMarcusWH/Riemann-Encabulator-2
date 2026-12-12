@@ -1,0 +1,1 @@
+usage: python test_check_proof_v1.py <generated fixture directory>

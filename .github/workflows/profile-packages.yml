@@ -6,38 +6,102 @@ on:
       - '.github/workflows/profile-packages.yml'
       - 'profiles/**'
       - 'companions/proof-verifier/**'
+      - 'companions/analytic-core/**'
       - 'docs/OPTIONAL_PROFILE_PACKAGES.md'
       - 'LICENSE'
       - 'NOTICE'
       - 'README.md'
       - 'src/**'
+      - 'CITATION.cff'
+      - 'CHANGELOG.md'
+      - 'rust-toolchain.toml'
+      - 'examples/**'
+      - 'tests/**'
+      - 'docs/README.md'
+      - 'docs/GETTING_STARTED.md'
+      - 'docs/COOKBOOK.md'
+      - 'docs/API.md'
+      - 'docs/SPEC.md'
+      - 'docs/NUMERICS.md'
+      - 'docs/LIMITATIONS.md'
+      - 'docs/PROVENANCE.md'
+      - 'docs/PERFORMANCE.md'
+      - 'docs/MATHEMATICAL_FOUNDATIONS.md'
+      - 'docs/DEFERRED_OPERATIONS.md'
+      - 'docs/guide/**'
+      - 'verification/test_workflow_paths.py'
+      - 'verification/rehearse_alpha2.py'
+      - 'verification/test_rehearse_alpha2.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
+      - 'verification/release-packages-alpha2.json'
+      - 'verification/preview_preflight.py'
+      - 'verification/test_reconcile_profile_packages.py'
   push:
     branches: [main]
     paths:
       - '.github/workflows/profile-packages.yml'
       - 'profiles/**'
       - 'companions/proof-verifier/**'
+      - 'companions/analytic-core/**'
       - 'docs/OPTIONAL_PROFILE_PACKAGES.md'
       - 'LICENSE'
       - 'NOTICE'
       - 'README.md'
       - 'src/**'
+      - 'CITATION.cff'
+      - 'CHANGELOG.md'
+      - 'rust-toolchain.toml'
+      - 'examples/**'
+      - 'tests/**'
+      - 'docs/README.md'
+      - 'docs/GETTING_STARTED.md'
+      - 'docs/COOKBOOK.md'
+      - 'docs/API.md'
+      - 'docs/SPEC.md'
+      - 'docs/NUMERICS.md'
+      - 'docs/LIMITATIONS.md'
+      - 'docs/PROVENANCE.md'
+      - 'docs/PERFORMANCE.md'
+      - 'docs/MATHEMATICAL_FOUNDATIONS.md'
+      - 'docs/DEFERRED_OPERATIONS.md'
+      - 'docs/guide/**'
+      - 'verification/test_workflow_paths.py'
+      - 'verification/rehearse_alpha2.py'
+      - 'verification/test_rehearse_alpha2.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
+      - 'verification/release-packages-alpha2.json'
+      - 'verification/preview_preflight.py'
+      - 'verification/test_reconcile_profile_packages.py'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
+  preflight:
+    name: Validate candidate release manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B verification/preview_preflight.py "$GITHUB_SHA" proof-verifier
+          python3 -B verification/replay_profile_packages.py --check-manifest
+          python3 -B verification/test_reconcile_profile_packages.py
+          python3 -B verification/test_rehearse_alpha2.py
   replay:
     name: Staged profiles (${{ matrix.host }})
+    needs: preflight
     runs-on: ${{ matrix.host }}
     timeout-minutes: 30
     strategy:
@@ -50,7 +114,7 @@ jobs:
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.85.0 --profile minimal
@@ -67,7 +131,7 @@ jobs:
           python_cmd=python3
           if [[ "${{ runner.os }}" == Windows ]]; then python_cmd=python; fi
           "$python_cmd" -B verification/replay_profile_packages.py --out "$PROFILE_PACKAGE_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: optional-profile-packages-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/profile-package-evidence
@@ -78,10 +142,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           pattern: optional-profile-packages-*-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/host-archives
@@ -91,7 +155,13 @@ jobs:
             --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --out "$RUNNER_TEMP/reconciled-release"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - name: Rehearse the nine-package alpha.2 release offline
+        run: |
+          python3 -B verification/rehearse_alpha2.py \
+            --artifacts "$RUNNER_TEMP/reconciled-release" --commit "$GITHUB_SHA" \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            > "$RUNNER_TEMP/reconciled-release/alpha2-dry-run.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reconciled-release

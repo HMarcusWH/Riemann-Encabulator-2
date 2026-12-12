@@ -247,6 +247,92 @@ fn full_operator_allowance_and_true_energy() {
 }
 
 #[test]
+fn shared_product_matches_separate_fractional_energy_and_gap() {
+    let entries = [2, 1, 1, 3].map(integer);
+    let problem = EnergyProblem {
+        matrix: matrix(2, &entries).transpose(),
+        forcing: &[rational("1/2"), rational("1/3")],
+        scalar: integer(-3),
+    };
+    let proof = coercive(problem.matrix, Q::ONE).unwrap();
+    let candidate = [rational("1/2"), rational("-1/3")];
+    let upper = exact_energy(problem, &candidate).unwrap();
+    let gap = true_optimum_gap_upper(problem, proof, &candidate).unwrap();
+    assert_eq!((upper, gap), (rational("-25/9"), rational("13/18")));
+    assert_eq!(
+        true_optimum_interval(problem, proof, &candidate),
+        Ok(EnergyBounds {
+            lower: upper.checked_sub(gap).unwrap(),
+            upper
+        })
+    );
+    let bounds = NominalResidualBounds {
+        data: DataErrorBounds {
+            scalar: Q::ZERO,
+            forcing: Q::ZERO,
+            operator: Q::ZERO,
+        },
+        coefficient_norm: Q::ONE,
+        nominal_gradient_norm: Q::ONE,
+    };
+    assert_eq!(
+        conditional_optimum_interval(problem, &candidate, bounds, Q::ONE),
+        Ok(EnergyBounds {
+            lower: rational("-34/9"),
+            upper
+        })
+    );
+}
+
+#[test]
+fn optimum_intervals_keep_preflight_and_gradient_failure_precedence() {
+    let original = matrix(1, &[Q::ONE]);
+    let proof = coercive(original, Q::ONE).unwrap();
+    let huge = integer(i128::MAX);
+    let problem = EnergyProblem {
+        matrix: original,
+        forcing: &[huge],
+        scalar: Q::ZERO,
+    };
+    let other = [integer(2)];
+    let wrong = EnergyProblem {
+        matrix: matrix(1, &other),
+        ..problem
+    };
+    assert_eq!(
+        true_optimum_interval(wrong, proof, &[]),
+        Err(ResidualBoundError::Arithmetic(WideError::DimensionMismatch))
+    );
+    assert_eq!(
+        true_optimum_interval(wrong, proof, &[huge]),
+        Err(ResidualBoundError::MismatchedInput)
+    );
+    let bounds = NominalResidualBounds {
+        data: DataErrorBounds {
+            scalar: Q::ZERO,
+            forcing: Q::ZERO,
+            operator: Q::ZERO,
+        },
+        coefficient_norm: Q::ONE,
+        nominal_gradient_norm: integer(-1),
+    };
+    // At zero the energy fits, so the negative bound precedes gradient
+    // overflow. At one the energy itself fails before that validation.
+    assert_eq!(
+        conditional_optimum_interval(problem, &[Q::ZERO], bounds, Q::ONE),
+        Err(ResidualBoundError::Arithmetic(WideError::InvalidDomain))
+    );
+    assert_eq!(
+        conditional_optimum_interval(problem, &[Q::ONE], bounds, Q::ONE),
+        Err(ResidualBoundError::Arithmetic(WideError::Overflow))
+    );
+    assert_eq!(
+        true_optimum_interval(problem, proof, &[Q::ZERO]),
+        Err(ResidualBoundError::Arithmetic(WideError::Overflow))
+    );
+}
+
+#[test]
 fn zero_dimensional_negative_lower_is_preserved() {
     let id = "REF-X07-ZERO-DIMENSION";
     let result = fixture(id);

@@ -1,0 +1,2 @@
+'EncabulatorOptimality.slope_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorOptimality.aggregate_dual' depends on axioms: [propext, Classical.choice, Quot.sound]

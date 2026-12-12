@@ -1,10 +1,14 @@
-import { closeSync, fstatSync, mkdtempSync, openSync, readSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, fstatSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { WASI } from 'node:wasi';
 
 const MAX_WIRE_BYTES = 1_048_576;
 const MAX_MODULE_BYTES = 16 * MAX_WIRE_BYTES;
+const MAX_COMPILED_MODULES = 2;
+const compiledModules = new Map();
 
 class WireLimit extends Error {
   constructor(phase) {
@@ -35,7 +39,26 @@ function readRegular(path, cap, phase) {
   }
 }
 
-async function main([module, command, ...sources]) {
+function verifiedModule(path) {
+  const bytes = readRegular(path, MAX_MODULE_BYTES);
+  const key = createHash('sha256').update(bytes).digest('hex');
+  if (compiledModules.has(key)) {
+    const compiled = compiledModules.get(key);
+    compiledModules.delete(key);
+    compiledModules.set(key, compiled);
+    return compiled;
+  }
+  const compiled = WebAssembly.compile(bytes).catch(error => {
+    if (compiledModules.get(key) === compiled) compiledModules.delete(key);
+    throw error;
+  });
+  compiledModules.set(key, compiled);
+  if (compiledModules.size > MAX_COMPILED_MODULES) compiledModules.delete(compiledModules.keys().next().value);
+  return compiled;
+}
+
+/** Use one compiled module for equal bytes, with fresh WASI state and input files per invocation. */
+export async function runWasiVerifier([module, command, ...sources], streams = {}) {
   const layouts = new Map([
     ['policy', []],
     ['conditional-policy', []],
@@ -57,21 +80,35 @@ async function main([module, command, ...sources]) {
       args: ['encabulator-proof-verifier', command, ...names.map(name => `/input/${name}`)],
       env: {},
       preopens: { '/input': scratch },
+      stdin: streams.stdin ?? 0,
+      stdout: streams.stdout ?? 1,
+      stderr: streams.stderr ?? 2,
       returnOnExit: true,
     });
-    const { instance } = await WebAssembly.instantiate(readRegular(module, MAX_MODULE_BYTES), wasi.getImportObject());
-    process.exitCode = wasi.start(instance);
+    const instance = await WebAssembly.instantiate(await verifiedModule(module), wasi.getImportObject());
+    return wasi.start(instance);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
 
-try {
-  await main(process.argv.slice(2));
-} catch (error) {
-  const limited = error instanceof WireLimit;
-  process.stdout.write(`${JSON.stringify({
-    status: limited ? 'resource_limit' : 'input_error', phase: limited ? error.phase : 'wasm_host', message: error.message,
-  })}\n`);
-  process.exitCode = limited ? 1 : 2;
+function invokedDirectly() {
+  if (!process.argv[1]) return false;
+  try {
+    return pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url;
+  } catch {
+    return false;
+  }
+}
+
+if (import.meta.main ?? invokedDirectly()) {
+  try {
+    process.exitCode = await runWasiVerifier(process.argv.slice(2));
+  } catch (error) {
+    const limited = error instanceof WireLimit;
+    process.stdout.write(`${JSON.stringify({
+      status: limited ? 'resource_limit' : 'input_error', phase: limited ? error.phase : 'wasm_host', message: error.message,
+    })}\n`);
+    process.exitCode = limited ? 1 : 2;
+  }
 }

@@ -1,0 +1,22 @@
+   Compiling version_check v0.9.5
+   Compiling autocfg v1.5.1
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.229
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling num-integer v0.1.47
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.145
+   Compiling num-bigint v0.4.6
+   Compiling digest v0.10.7
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.2.17
+   Compiling ryu v1.0.23
+   Compiling cfg-if v1.0.5
+   Compiling sha2 v0.10.9
+   Compiling num-rational v0.4.2
+   Compiling riemann-encabulator-2-proof-verifier v2.0.0-alpha.1 (<check>\src\companions\proof-verifier)
+    Finished `release` profile [optimized] target(s) in 30.81s

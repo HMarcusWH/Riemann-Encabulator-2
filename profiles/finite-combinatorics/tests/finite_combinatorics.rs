@@ -222,6 +222,44 @@ fn sphere_rejects_bad_domains_resources_and_any_forged_table_entry() {
 }
 
 #[test]
+fn replay_checks_perfect_squares_and_gaps_at_the_alphabet_edges() {
+    let budget = SphereBudget {
+        table_entries: usize::MAX,
+        transition_checks: usize::MAX,
+        count_bits: 128,
+    };
+    for build in [SpherePlan::new, SpherePlan::new_packed] {
+        assert_eq!(
+            build(1, 0, 1, 1, budget),
+            Err(SphereError::InvalidParameters)
+        );
+        assert_eq!(
+            build(1, usize::MAX, 1, u128::MAX, budget),
+            Err(SphereError::Capacity)
+        );
+        for alphabet in [1, 2, 128] {
+            let plan = build(1, alphabet, 1, alphabet as u128, budget).unwrap();
+            let mut table = vec![0; plan.cost().table_entries];
+            plan.construct(&mut table).unwrap();
+            let verified = plan.verify_counts(&table).unwrap().unwrap();
+            let max = (alphabet - 1).pow(2);
+            for sum in 0..=max {
+                assert_eq!(
+                    verified.bucket_count(sum),
+                    Some(u128::from(sum.isqrt().pow(2) == sum))
+                );
+            }
+            for offset in [0, max / 2, max] {
+                let cell = table.len() - 1 - offset;
+                table[cell] ^= 1;
+                assert!(plan.verify_counts(&table).unwrap().is_none());
+                table[cell] ^= 1;
+            }
+        }
+    }
+}
+
+#[test]
 fn sphere_handles_singleton_and_vacuous_ratio_domain() {
     let plan = SpherePlan::new(3, 1, 1, 1, BUDGET).unwrap();
     let mut counts = [0; 4];
@@ -231,4 +269,41 @@ fn sphere_handles_singleton_and_vacuous_ratio_domain() {
     let mut member = [usize::MAX; 3];
     assert_eq!(sphere.member_into(0, &mut member), Ok(0));
     assert_eq!(member, [0; 3]);
+}
+
+#[test]
+fn packed_sphere_matches_dense_counts_and_checks_unreachable_suffixes() {
+    let ceiling = SphereBudget {
+        table_entries: usize::MAX,
+        transition_checks: usize::MAX,
+        count_bits: 128,
+    };
+    let dense = SpherePlan::new(4, 4, 2, 4096, ceiling).unwrap();
+    let packed = SpherePlan::new_packed(4, 4, 2, 4096, ceiling).unwrap();
+    assert_eq!(
+        (dense.cost().table_entries, packed.cost().table_entries),
+        (185, 95)
+    );
+    let mut dense_table = vec![0; dense.cost().table_entries];
+    let mut packed_table = vec![0; packed.cost().table_entries];
+    dense.construct(&mut dense_table).unwrap();
+    packed.construct(&mut packed_table).unwrap();
+    let all = dense.verify_counts(&dense_table).unwrap().unwrap();
+    let compact = packed.verify_counts(&packed_table).unwrap().unwrap();
+    assert_eq!(
+        (all.squared_norm(), all.cardinality()),
+        (compact.squared_norm(), compact.cardinality())
+    );
+    for rank in 0..all.cardinality() {
+        let (mut original, mut sliced) = ([0; 4], [0; 4]);
+        assert_eq!(
+            all.member_into(rank, &mut original),
+            compact.member_into(rank, &mut sliced)
+        );
+        assert_eq!(original, sliced);
+    }
+    dense_table[37 + 10] = 1;
+    assert!(dense.verify_counts(&dense_table).unwrap().is_none());
+    packed_table[2] += 1;
+    assert!(packed.verify_counts(&packed_table).unwrap().is_none());
 }

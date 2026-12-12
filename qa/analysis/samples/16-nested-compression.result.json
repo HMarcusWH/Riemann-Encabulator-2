@@ -1,0 +1,1 @@
+{"requested_goals":1,"results":[{"attained":true,"kind":"nested-compression","lower_sq":"144/49","scope":"squared operator norm of H-PHP","shells":3,"status":"established","upper_sq":"144/49"}],"status":"established","target":"06a8fb88e49db1752c3b0f2f1622d63bb6a1c2ed714b8d66d0defcd5271a65b0","unique_goals":1}

@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { encodeCanonicalGoal, parseCanonicalGoal } from '../admission.mjs';
+import { prepareCanonicalGoal } from '../admission.mjs';
+import { encodeProof } from '../verify.mjs';
 import { MAX_DIMENSION, ProofError, add, array, divide, dot, multiply, negate, readRational,
   record, requireThat, subtract, writeRational } from '../exact.mjs';
 
@@ -160,11 +160,16 @@ function formula(g) {
   return data + feasible + `u = ${row(g.point)} ∈ F and cᵀu = ${g.value}. ∀ x ∈ F, cᵀu ≤ cᵀx.`;
 }
 
+/** Keep the rendering and the verifier bound to one validated goal. */
+export function prepareTypedGoal(bytes) {
+  const { statement, goalSha256, admit } = prepareCanonicalGoal(bytes);
+  return Object.freeze({ formula: formula(statement), goalSha256, admit });
+}
+
 /** Describe the actual validated canonical bytes without asserting the goal. */
 export function inspectGoal(bytes) {
-  const statement = parseCanonicalGoal(bytes);
-  const canonical = encodeCanonicalGoal(statement);
-  return { formula:formula(statement), goalSha256:createHash('sha256').update(canonical).digest('hex') };
+  const { formula, goalSha256 } = prepareTypedGoal(bytes);
+  return { formula, goalSha256 };
 }
 
 /** Build a caller-owned target from a bounded expression, independently of any proof. */
@@ -174,6 +179,7 @@ export function buildTypedGoal(expression) {
     throw new ProofError('UNSUPPORTED_GOAL', 'unsupported typed target predicate');
   }
   const args = lowerArguments(input, signatures[predicate]);
-  const goal = encodeCanonicalGoal({ type:predicate, ...args });
+  // inspectGoal validates the exact encoded statement and binds the displayed digest.
+  const goal = encodeProof({ type:predicate, ...args });
   return { goal, ...inspectGoal(Buffer.from(goal,'utf8')) };
 }

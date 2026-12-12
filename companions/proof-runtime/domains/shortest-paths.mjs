@@ -99,6 +99,49 @@ export function verifyShortestPath(graph, source, target, witness, work) {
   return verify(prepare(graph, source, target, charge), witness, charge);
 }
 
+function dijkstra(outgoing, source, distances, relax, charge) {
+  const queue = [{ vertex: source, distance: ZERO }];
+  function before(a, b) {
+    charge();
+    return equal(a.distance, b.distance) ? a.vertex < b.vertex : less(a.distance, b.distance);
+  }
+  function push(entry) {
+    let i = queue.length;
+    queue.push(entry);
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (!before(entry, queue[parent])) break;
+      queue[i] = queue[parent];
+      i = parent;
+    }
+    queue[i] = entry;
+  }
+  function pop() {
+    const next = queue[0], last = queue.pop();
+    if (queue.length) {
+      let i = 0;
+      while (2 * i + 1 < queue.length) {
+        let child = 2 * i + 1;
+        if (child + 1 < queue.length && before(queue[child + 1], queue[child])) child++;
+        if (!before(queue[child], last)) break;
+        queue[i] = queue[child];
+        i = child;
+      }
+      queue[i] = last;
+    }
+    return next;
+  }
+  while (queue.length) {
+    charge();
+    const { vertex, distance } = pop();
+    if (distance !== distances[vertex]) continue;
+    for (const edge of outgoing[vertex]) {
+      charge();
+      if (relax(edge)) push({ vertex: edge.to, distance: distances[edge.to] });
+    }
+  }
+}
+
 function construct(g, charge) {
   const forward = explore(g, g.source, false, charge);
   if (!forward.covered[g.target]) return { kind: 'unreachable', cut: forward.covered };
@@ -109,19 +152,52 @@ function construct(g, charge) {
   const eligible = g.edges.map((edge, id) => ({ ...edge, id })).filter(e => corridor[e.from] && corridor[e.to]);
   const d = Array(g.vertices).fill(null), parents = Array(g.vertices).fill(-1);
   d[g.source] = ZERO;
-  let improved;
-  for (let pass = 0; pass < count; pass++) {
-    improved = -1;
-    for (const { from, to, weight, id } of eligible) {
+  function relax({ from, to, weight, id }) {
+    if (d[from] === null) return false;
+    const candidate = add(d[from], weight);
+    if (d[to] !== null && !less(candidate, d[to])) return false;
+    d[to] = candidate;
+    parents[to] = id;
+    return true;
+  }
+
+  charge(g.vertices + eligible.length);
+  const outgoing = Array.from({ length: g.vertices }, () => []);
+  const indegree = Array(g.vertices).fill(0);
+  let nonnegative = true;
+  for (const edge of eligible) {
+    outgoing[edge.from].push(edge);
+    indegree[edge.to]++;
+    if (edge.weight[0] < 0n) nonnegative = false;
+  }
+  charge(g.vertices);
+  const ordered = indegree.flatMap((degree, i) => corridor[i] && degree === 0 ? [i] : []);
+  for (let i = 0; i < ordered.length; i++) {
+    for (const { to } of outgoing[ordered[i]]) {
       charge();
-      if (d[from] === null) continue;
-      const candidate = add(d[from], weight);
-      if (d[to] !== null && !less(candidate, d[to])) continue;
-      d[to] = candidate;
-      parents[to] = id;
-      improved = to;
+      if (--indegree[to] === 0) ordered.push(to);
     }
-    if (improved < 0) break;
+  }
+
+  let improved = -1;
+  if (ordered.length === count) {
+    for (const vertex of ordered) {
+      for (const edge of outgoing[vertex]) {
+        charge();
+        relax(edge);
+      }
+    }
+  } else if (nonnegative) {
+    dijkstra(outgoing, g.source, d, relax, charge);
+  } else {
+    for (let pass = 0; pass < count; pass++) {
+      improved = -1;
+      for (const edge of eligible) {
+        charge();
+        if (relax(edge)) improved = edge.to;
+      }
+      if (improved < 0) break;
+    }
   }
   if (improved < 0) {
     return { kind: 'shortest', path: predecessorPath(g, parents, g.source, g.target, false, charge),
@@ -147,7 +223,7 @@ function construct(g, charge) {
     cycle: cycle.reverse(), exit: predecessorPath(g, backward.parents, g.target, pivot, true, charge) };
 }
 
-/** Bounded Bellman–Ford on exactly the vertices lying on some s-to-t walk. */
+/** Bounded Bellmanâ€“Ford on exactly the vertices lying on some s-to-t walk. */
 export function constructShortestPath(graph, source, target, work) {
   const charge = graphWork(work);
   const prepared = prepare(graph, source, target, charge);

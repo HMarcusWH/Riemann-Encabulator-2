@@ -19,7 +19,7 @@ cargo run --offline --locked --example math_benchmark -- --smoke
 python3 -B verification/run_benchmarks.py
 ```
 
-The last command builds the release-profile example and executes the actual compiled host binary. It checks a complete record for all ten fixed cases, each with three batches of 1,000 calls. `--smoke` on the Python runner selects one batch of one invocation per case. The Rust example also supports direct `--smoke` and `--measure` execution. Default ordinary test compilation does not run a long benchmark. The CI reference-and-portability lane records the bounded release-profile run; the other platform lanes execute the one-invocation smoke test.
+The last command builds the release-profile example and executes the actual compiled host binary. It checks a complete record for all ten fixed cases, each with three batches of 1,000 calls. `--smoke` on the Python runner selects one batch of one invocation per case. The Rust example also supports direct `--smoke` and `--measure` execution. Default ordinary test compilation does not run a long benchmark. The manual **Measured mathematical benchmarks** workflow runs the measured mode on Linux. Production preview keeps a single P24 trial as a smoke check.
 
 ## Correctness and measurement scope
 
@@ -31,4 +31,6 @@ The generated ignored `target/benchmarks/math.json` binds observations to the ch
 
 ## Evidence and limits
 
-No numerical timing values are written into this document before execution. The current candidate's measurements must be retrieved from its own `math-benchmark-<run>-<attempt>` artifact. Inspect the actual rows, exact identity and run metadata before reporting results; CI runner sharing, compiler settings, scheduling and clock resolution affect repeatability. A comparative performance claim would require a separately specified equivalent baseline and controlled experiments. The existing reference tests remain correctness gates, not a language-speed comparison. The host record and its parser checks do not authenticate an E6 review or grant publication permission.
+To measure a candidate, dispatch **Measured mathematical benchmarks** at the desired revision. Download its `math-benchmark-<run>-<attempt>` artifact and inspect `math.json`. Check the commit, tree, run, attempt and exact results before interpreting the timings. CI runner sharing, compiler settings, scheduling and clock resolution affect repeatability.
+
+The workflow runs `python3 -B verification/run_benchmarks.py --p24-trials 5`. This adds five raw observations per operation under `p24.operations`, in execution order, with the minimum, middle and maximum computed from sorted samples. The P24 probe independently checks the Hilbert-32 capacity result, dense Sylvester construction and verification, and signed Cauchy–Binet equality before the report is written. Its times measure individual calls. Compare them separately from the thousand-call math batches. A comparative performance claim would require a separately specified equivalent baseline and controlled experiments. The existing reference tests remain correctness gates, not a language-speed comparison. The host record and its parser checks do not authenticate an E6 review or grant publication permission.

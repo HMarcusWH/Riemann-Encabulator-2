@@ -30,6 +30,13 @@ class ReviewControls(unittest.TestCase):
             commit = git("rev-parse", "HEAD").decode().strip()
             row = {"id": "fixture", "commit": commit, "path": "source.md", "blob_sha1": check_api.blob_sha(raw)}
             self.assertEqual(review.external_source(repo, row, env), qualification.sha256(raw))
+            with mock.patch.object(review, "git_bytes", wraps=review.git_bytes) as git_queries:
+                sources = review.external_sources(repo, [row, {**row, "id": "another-declaration"}], env)
+                self.assertEqual(sources, {(commit, "source.md"): qualification.sha256(raw)})
+                self.assertEqual(git_queries.call_count, 2)
+            tree = git("rev-parse", "HEAD^{tree}").decode().strip()
+            with self.assertRaisesRegex(ValueError, "source pin is not a commit"):
+                review.external_source(repo, {**row, "commit": tree}, env)
             (repo / "source.md").write_bytes(b"a different working-copy file")
             self.assertEqual(review.external_source(repo, row, env), qualification.sha256(raw))
             with self.assertRaisesRegex(ValueError, "source blob mismatch"):
@@ -95,6 +102,14 @@ class ReviewControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "oversized"):
                 compiler.parse_rustdoc(doc)
             self.assertEqual(compiler.parse_rustdoc(doc, production=True)["format_version"], 42)
+
+    def test_rustdoc_reader_uses_a_bounded_read(self):
+        stream = mock.mock_open(read_data=b"0123456789")
+        path = mock.Mock(open=stream)
+        with mock.patch.object(compiler, "MAX_RUSTDOC_BYTES", 4):
+            with self.assertRaisesRegex(ValueError, "oversized"):
+                compiler.read_rustdoc(path)
+            stream().read.assert_called_once_with(5)
 
 
 if __name__ == "__main__":

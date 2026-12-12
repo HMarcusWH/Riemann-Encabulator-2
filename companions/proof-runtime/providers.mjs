@@ -1,6 +1,4 @@
-import { createHash } from 'node:crypto';
-import { types } from 'node:util';
-import { admitProof } from './admission.mjs';
+import { admitCapturedProof, captureProofWire } from './admission.mjs';
 import { ProofError, array, record, requireThat } from './exact.mjs';
 import { MAX_WIRE_BYTES } from './verify.mjs';
 
@@ -9,9 +7,6 @@ const MAX_PROVIDERS = 16;
 const MAX_REPLAY_WIRE_BYTES = 8 * MAX_WIRE_BYTES;
 const ID = /^[A-Za-z][A-Za-z0-9_-]{0,47}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
-const byteLengthOf = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength').get;
-
-const digest = value => createHash('sha256').update(value).digest('hex');
 
 function readId(value, label) {
   requireThat(typeof value === 'string' && ID.test(value), `${label} must be a provider identifier`);
@@ -80,18 +75,9 @@ function readArtifacts(artifacts, providers) {
 }
 
 function snapshot(bytes, label, budget) {
-  requireThat(types.isUint8Array(bytes), `${label} must be supplied as UTF-8 bytes`);
-  const length = byteLengthOf.call(bytes);
-  requireThat(length <= MAX_WIRE_BYTES && length <= budget.remaining,
-    `${label} exceeds the reserved wire budget`, 'RESOURCE_LIMIT');
-  const copied = Buffer.alloc(length);
-  try {
-    copied.set(bytes);
-  } catch {
-    throw new ProofError('INVALID_INPUT', `${label} could not be copied at its checked size`);
-  }
-  budget.remaining -= length;
-  return copied;
+  const capture = captureProofWire(bytes, label, budget.remaining);
+  budget.remaining -= capture.byteLength;
+  return capture;
 }
 
 function selectionFailure(error) {
@@ -115,7 +101,7 @@ export function replayProviders(goalBytes, manifest, artifacts, options = {}) {
     const files = readArtifacts(artifacts, providers);
     const budget = { remaining: maxWireBytes };
     const target = snapshot(goalBytes, 'external goal', budget);
-    requireThat(digest(target) === providers.get(root).goalSha256,
+    requireThat(target.sha256 === providers.get(root).goalSha256,
       'root provider belongs to a different external goal', 'PROVIDER_TARGET_MISMATCH');
 
     const copied = new Map();
@@ -124,7 +110,7 @@ export function replayProviders(goalBytes, manifest, artifacts, options = {}) {
       const goal = snapshot(goalBytes, `provider ${id} goal`, budget);
       const proof = snapshot(proofBytes, `provider ${id} proof`, budget);
       const { goalSha256, proofSha256 } = providers.get(id);
-      requireThat(digest(goal) === goalSha256 && digest(proof) === proofSha256,
+      requireThat(goal.sha256 === goalSha256 && proof.sha256 === proofSha256,
         `provider ${id} bytes differ from the selected pins`, 'STALE_PROVIDER');
       copied.set(id, { goal, proof });
     }
@@ -133,7 +119,7 @@ export function replayProviders(goalBytes, manifest, artifacts, options = {}) {
     let admission;
     for (const id of ordered) {
       const { goal, proof } = copied.get(id);
-      const checked = admitProof(proof, id === root ? target : goal);
+      const checked = admitCapturedProof(proof, id === root ? target : goal);
       if (checked.status !== 'established') return { ...checked, providerId: id };
       receipts.push(Object.freeze({ providerId: id, goalSha256: checked.goalSha256, proofSha256: checked.proofSha256 }));
       if (id === root) admission = checked;

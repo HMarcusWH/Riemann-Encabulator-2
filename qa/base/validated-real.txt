@@ -1,0 +1,75 @@
+   Compiling riemann-encabulator-2-validated-real v2.0.0-alpha.1 (<check>\src\profiles\validated-real)
+    Finished `test` profile [unoptimized] target(s) in 6.37s
+     Running unittests src\lib.rs (<check>\profiles-target\debug\deps\riemann_encabulator_validated_real-d3938d8f35e4adb8.exe)
+
+running 5 tests
+test complex_sqrt::tests::coordinate_extrema_use_opposite_horizontal_edges ... ok
+test complex_sqrt::tests::exact_principal_points_use_positive_real_and_signed_imaginary_parts ... ok
+test complex_sqrt::tests::directed_radicand_clamping_and_checked_capacity_remain_distinct ... ok
+test complex_sqrt::tests::cut_rejection_checks_all_occupied_points_including_boundary ... ok
+test complex_sqrt::tests::full_box_enclosures_contain_exact_roots_from_independent_squares ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\elementary_integration.rs (<check>\profiles-target\debug\deps\elementary_integration-cc06870233514c4e.exe)
+
+running 8 tests
+test interval_arithmetic_preserves_direction_and_pole_uncertainty ... ok
+test small_angle_enclosures_use_endpoint_and_interior_extrema ... ok
+test range_quadrature_checks_complete_cells_and_exact_source_binding ... ok
+test shifted_factor_checks_all_symmetric_entries_with_strict_margin ... ok
+test complex_rectangles_use_the_same_real_enclosure_rules ... ok
+test analytic_functions_retain_directed_error_and_domain ... ok
+test factorial_kernel_checks_exact_mass_and_tail_window ... ok
+test square_root_endpoint_squares_verify_the_range ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\euler_maclaurin.rs (<check>\profiles-target\debug\deps\euler_maclaurin-6ab3d73733ff9aa3.exe)
+
+running 3 tests
+test target_pin_sum_and_budget_mismatches_fail ... ok
+test cubic_bernoulli_endpoint_and_integral_tail_have_separate_roles ... ok
+test right_integer_endpoint_keeps_its_atom_and_bernoulli_convention ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\interval_solve.rs (<check>\profiles-target\debug\deps\interval_solve-cb3cc87d463b954c.exe)
+
+running 3 tests
+test boundary_and_invalid_inputs_are_distinct ... ok
+test weighted_norm_can_certify_when_plain_norm_cannot ... ok
+test uncertain_square_box_encloses_independent_cramer_solutions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\literal_ramp.rs (<check>\profiles-target\debug\deps\literal_ramp-609301879afdc42d.exe)
+
+running 4 tests
+test tampering_and_semantic_mismatches_fail_closed ... ok
+test finite_native_channels_match_independent_values ... ok
+test origin_boundary_exterior_and_inclusive_prime_powers ... ok
+test all_supported_windows_include_every_prime_power_and_enclose_its_weight ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\polynomial_dynamics.rs (<check>\profiles-target\debug\deps\polynomial_dynamics-afc8a8900eb8b5ed.exe)
+
+running 8 tests
+test later_trajectory_box_must_have_the_declared_width ... ok
+test derivative_bound_alone_does_not_certify_an_invariant_contraction ... ok
+test small_individual_partials_do_not_suffice_for_a_contraction ... ok
+test contraction_claim_uses_the_declared_box_and_a_strict_bound ... ok
+test interval_power_enclosures_respect_parity_and_interior_zero ... ok
+test two_dimensional_contraction_uses_full_jacobian_row_sums ... ok
+test zero_budget_reports_work_limit ... ok
+test trajectory_checks_every_transition_and_accepts_equal_endpoints ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests riemann_encabulator_validated_real
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

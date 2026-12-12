@@ -1,0 +1,129 @@
+"""Problem shape checks and deterministic subproblem projections."""
+from .common import bounded_int, fields, identity, matrix, plain, require, vector
+
+LIMIT_TERMS = 3072
+LIMIT_DEGREE = 12
+
+
+def dimension(problem):
+    require(type(problem) is dict and "dimension" in problem, "missing dimension")
+    return bounded_int(problem["dimension"], 1, 24, "dimension")
+
+
+def observations(problem, n, budget):
+    require(type(problem["rows"]) is list and len(problem["rows"]) <= 24, "observation limit")
+    m = len(problem["rows"])
+    return matrix(problem["rows"], m, n, budget), vector(problem["rhs"], m, budget)
+
+
+def poly_terms(raw, n, budget=None, expanded=False):
+    """The verifier checks shape too. Coefficient order has no mathematical meaning."""
+    from .common import number
+    require(type(raw) is list and len(raw) <= (2 * LIMIT_TERMS if expanded else LIMIT_TERMS), "polynomial size limit")
+    result = []
+    exponent_set = set()
+    for item in raw:
+        fields(item, ("exp", "coef"))
+        exp = item["exp"]
+        require(type(exp) is list and len(exp) == n, "invalid exponent shape")
+        require(all(type(e) is int and 0 <= e <= LIMIT_DEGREE for e in exp)
+                and sum(exp) <= LIMIT_DEGREE, "polynomial degree limit")
+        exp = tuple(exp)
+        require(exp not in exponent_set, "repeated monomial")
+        exponent_set.add(exp)
+        coefficient = number(item["coef"], 4096 if expanded else 256)
+        require(coefficient != 0, "use no terms for zero")
+        if budget:
+            budget.tick()
+            budget.observe(coefficient)
+        result.append((exp, coefficient))
+    return result
+
+
+def vector_field(value, n, nvars, budget=None, expanded=False):
+    require(type(value) is list and len(value) == n and all(type(p) is list for p in value),
+            "invalid vector field")
+    require(sum(len(p) for p in value) <= (2 * LIMIT_TERMS if expanded else LIMIT_TERMS),
+            "vector field term limit")
+    return [poly_terms(p, nvars, budget, expanded) for p in value]
+
+
+def tangent(problem, budget=None):
+    fields(problem, ("kind", "dimension", "vector_field", "points", "word", "target", "rows", "rhs"))
+    require(problem["kind"] == "tangent_observable", "not a tangent target")
+    n = dimension(problem)
+    f = vector_field(problem["vector_field"], n, n, budget)
+    ps = problem["points"]
+    require(type(ps) is list and len(ps) <= 16, "anchor limit")
+    points = [vector(p, n, budget) for p in ps]
+    word = problem["word"]
+    require(type(word) is list and len(word) <= 128 and
+            all(type(i) is int and 0 <= i < len(ps) for i in word), "invalid tangent word")
+    h = vector(problem["target"], n, budget)
+    rows, rhs = observations(problem, n, budget)
+    return n, f, points, word, h, rows, rhs
+
+
+def system(problem, budget=None, derived=False):
+    fields(problem, ("kind", "dimension", "matrix", "rhs"), ("operators", "metric"))
+    require(problem["kind"] == "linear_solve", "not a linear solve")
+    n = dimension(problem)
+    digits = 4096 if derived else 256
+    a = matrix(problem["matrix"], n, n, budget, digits)
+    b = vector(problem["rhs"], n, budget, digits)
+    if "operators" in problem:
+        require(type(problem["operators"]) is list and len(problem["operators"]) <= 5,
+                "auxiliary operator limit")
+        for operator in problem["operators"]:
+            matrix(operator, n, n, budget, digits)
+    if "metric" in problem:
+        matrix(problem["metric"], n, n, budget, digits)
+    return n, a, b
+
+
+def linear_leaf(problem):
+    return {k: problem[k] for k in ("kind", "dimension", "matrix", "rhs")}
+
+
+def block_goal(problem):
+    n = problem["dimension"]
+    return {"kind": "block_decomposition", "dimension": n,
+            "operators": [problem["matrix"], *problem.get("operators", [])],
+            "metric": problem.get("metric", plain(identity(n)))}
+
+
+def polynomial_goal(problem):
+    return {"kind": "polynomial", "dimension": problem["dimension"],
+            "vector_field": problem["vector_field"], "outputs": [problem["target"]]}
+
+
+def shape(problem, budget):
+    n = dimension(problem)
+    tag = problem.get("kind")
+    if tag == "linear_solve":
+        system(problem, budget)
+    elif tag == "tangent_observable":
+        tangent(problem, budget)
+    elif tag == "polynomial":
+        fields(problem, ("kind", "dimension", "vector_field", "outputs"))
+        vector_field(problem["vector_field"], n, n, budget)
+        outputs = problem["outputs"]
+        require(type(outputs) is list and len(outputs) <= 24, "output row limit")
+        matrix(outputs, len(outputs), n, budget)
+    elif tag == "polynomial_blocks":
+        fields(problem, ("kind", "dimension", "vector_field", "metric"))
+        vector_field(problem["vector_field"], n, n, budget)
+        matrix(problem["metric"], n, n, budget)
+    elif tag == "block_decomposition":
+        fields(problem, ("kind", "dimension", "operators", "metric"))
+        ops = problem["operators"]
+        require(type(ops) is list and 1 <= len(ops) <= 6, "operator limit")
+        for a in ops:
+            matrix(a, n, n, budget)
+        matrix(problem["metric"], n, n, budget)
+    elif tag in ("quotient", "observable"):
+        from verify import parse_problem
+        parse_problem(problem, budget)
+    else:
+        raise ValueError("unsupported problem kind")
+    return n

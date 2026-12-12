@@ -5,7 +5,8 @@ The Python client has no runtime dependencies. From the repository root in an ac
 
 ```sh
 python -m pip install ./companions/python-sdk
-cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
+target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
+cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
 ```
 
 Supply proof, goal and policy as their exact canonical UTF-8 bytes. The SDK
@@ -22,7 +23,8 @@ from pathlib import Path
 from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
 binary_name = "encabulator-proof-verifier.exe" if os.name == "nt" else "encabulator-proof-verifier"
-binary = Path("companions/proof-verifier/target/debug") / binary_name
+target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or "companions/proof-verifier/target")
+binary = target_dir / "debug" / binary_name
 verifier = ProofVerifier(binary, timeout_seconds=30)
 policy = verifier.policy()  # Inspect or save separately before use.
 runtime = Path("companions/proof-runtime")
@@ -61,6 +63,15 @@ The failure statuses are `invalid_input`, `rejected`, `unsupported`,
 inconsistent response raises `VerifierProtocolError`. The client starts a fresh
 verifier subprocess for each request and stores exact inputs in a private
 temporary directory.
+
+Use the native worker for repeated verification in one context. Each item has its own proof, independent goal, policy, timeout and receipt checks. A timeout ends the worker, and the next call in the same context starts a fresh process.
+
+```python
+with verifier.batch() as worker:
+    result = worker.verify(proof, goal=goal, policy=policy)
+```
+
+The worker also supports `verify_conditional`. It starts a fresh process after 100 requests.
 
 ## Conditional spectral proofs
 

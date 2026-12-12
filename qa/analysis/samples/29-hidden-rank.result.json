@@ -1,0 +1,1 @@
+{"requested_goals":1,"results":[{"diagonal_blocks":[[3,"1"],[1,"9"],[0,"0"]],"excluded_through_rank":2,"feasible":true,"kind":"hidden-rank","minimum_rank":3,"status":"established","strict_energy_gap":"3/2","used_energy":"84"}],"status":"established","target":"69aa502456be98da0da1305c042cb5c1a34cdbdb7680eb62742ac818e9dd29eb","unique_goals":1}

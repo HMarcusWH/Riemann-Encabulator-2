@@ -8,8 +8,9 @@ use riemann_encabulator::{
     inertia::{CongruenceCertificate, CongruenceOutput, InertiaError, PivotBlock},
     metric::{prepare_metric, MetricError},
     spectral_bounds::{
-        bracket_eigenvalue, check_shifted_inertia, shifted_inertia, spectral_workspace_size,
-        EigenvaluePosition, EigenvalueTie, SpectralBoundError, SpectralPencil, SpectralWorkspace,
+        bracket_eigenvalue, bracket_eigenvalues_into, check_shifted_inertia, shifted_inertia,
+        spectral_workspace_size, EigenvaluePosition, EigenvalueTie, SpectralBoundError,
+        SpectralPencil, SpectralWorkspace,
     },
     wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError},
 };
@@ -118,6 +119,60 @@ fn ground_requires_actual_positivity_eigenvector_and_complete_tied_kernel() {
         let tied = bracket_eigenvalue(pencil, 2, q(-4), q(0), 5, &mut scratch.work()).unwrap();
         assert_eq!((tied.lower, tied.upper, tied.iterations), (q(-2), q(-2), 1));
         assert_eq!(tied.tie, Some(EigenvalueTie { first: 1, last: 2 }));
+
+        for (lower, upper) in [(-8, 8), (-2, 3), (-3, 4)] {
+            let ranks = [1, 1, 2, 3];
+            for budget in [0, 1, 5, 8] {
+                let expected = ranks.map(|index| {
+                    bracket_eigenvalue(
+                        pencil,
+                        index,
+                        q(lower),
+                        q(upper),
+                        budget,
+                        &mut scratch.work(),
+                    )
+                    .unwrap()
+                });
+                let mut actual = [tied; 4];
+                bracket_eigenvalues_into(
+                    pencil,
+                    &ranks,
+                    q(lower),
+                    q(upper),
+                    budget,
+                    &mut actual,
+                    &mut scratch.work(),
+                )
+                .unwrap();
+                assert_eq!(actual, expected);
+            }
+        }
+        let mut at_endpoint = [tied; 2];
+        bracket_eigenvalues_into(
+            pencil,
+            &[1, 2],
+            q(-2),
+            q(-2),
+            8,
+            &mut at_endpoint,
+            &mut scratch.work(),
+        )
+        .unwrap();
+        assert_eq!(at_endpoint.map(|slot| slot.iterations), [0; 2]);
+        assert_eq!(at_endpoint.map(|slot| slot.tie), [tied.tie; 2]);
+        assert_eq!(
+            bracket_eigenvalues_into(
+                pencil,
+                &[2, 1],
+                q(-2),
+                q(3),
+                8,
+                &mut at_endpoint,
+                &mut scratch.work(),
+            ),
+            Err(SpectralBoundError::InvalidIndex)
+        );
 
         let dependent = [1, 2, 0, 0, 0, 0].map(q);
         let outside = [1, 1, 0, 0, 0, 2].map(q);

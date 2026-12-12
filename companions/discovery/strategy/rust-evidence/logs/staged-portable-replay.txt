@@ -1,0 +1,2 @@
+Rust replay verified 25 portable proofs and rejected 19 negative controls.
+Independent Fraction replay agreed on 38 cases in both Python modes.

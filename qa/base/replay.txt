@@ -1,0 +1,17 @@
+auto 51 accepted 51 {'verified': 51} median worked ms 132.997 median prep+launch ms 511.144 median external replay ms 226.733 peak rss MiB 32.023
+classical 18 accepted 18 {'verified': 18} median worked ms 74.164 median prep+launch ms 453.668 median external replay ms 246.314 peak rss MiB 24.344
+work-cap 3 accepted 0 {'open': 3} median worked ms 0.633 median prep+launch ms 317.221 median external replay ms None peak rss MiB 23.59
+direct 33 accepted 33 {'verified': 33} median worked ms 57.991 median prep+launch ms 396.675 median external replay ms 223.209 peak rss MiB 24.309
+structured-only 15 accepted 9 {'verified': 9, 'open': 6} median worked ms 55.929 median prep+launch ms 384.211 median external replay ms 212.698 peak rss MiB 24.34
+baseline:bareiss 15 accepted 15 {'candidate': 15} median worked ms 3.088 median prep+launch ms 224.64 median external replay ms 0.004 peak rss MiB 20.18
+baseline:dixon 15 accepted 15 {'candidate': 15} median worked ms 3.6 median prep+launch ms 225.867 median external replay ms 0.003 peak rss MiB 20.141
+compose-only 6 accepted 6 {'verified': 6} median worked ms 152.735 median prep+launch ms 501.941 median external replay ms 236.382 peak rss MiB 24.395
+fixed-menu 6 accepted 6 {'verified': 6} median worked ms 69.534 median prep+launch ms 398.174 median external replay ms 220.751 peak rss MiB 23.941
+baseline:partition 3 accepted 3 {'candidate': 3} median worked ms 1.959 median prep+launch ms 200.17 median external replay ms 0.004 peak rss MiB 20.141
+baseline:ambient 12 accepted 12 {'candidate': 12} median worked ms 46.619 median prep+launch ms 268.573 median external replay ms 9.763 peak rss MiB 20.281
+reviewed-reuse 9 accepted 9 {'verified': 9} median worked ms 59.789 median prep+launch ms 440.085 median external replay ms 252.204 peak rss MiB 26.641
+tampered-reuse 3 accepted 3 {'verified': 3} median worked ms 119.696 median prep+launch ms 425.147 median external replay ms 254.896 peak rss MiB 26.18
+baseline:affine 6 accepted 6 {'candidate': 6} median worked ms 5.381 median prep+launch ms 244.624 median external replay ms 0.282 peak rss MiB 20.094
+Mutations refused {'rejected': 51}
+Reuse expectation discrepancies 0
+Auto proof tree roots {'polynomial_lump': 12, 'structured': 9, 'fraction_free': 3, 'block_solve': 3, 'block_projector': 6, 'tangent_quotient': 6, 'tangent_direct': 6, 'dense': 6}

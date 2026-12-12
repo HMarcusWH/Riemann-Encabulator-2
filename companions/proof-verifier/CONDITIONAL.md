@@ -5,8 +5,9 @@
 The shipped example adds the hypotheses `[4] ≥ 2I` and `[-1] ≥ -I` to obtain `[3] ≥ I` and concludes that `[3]` is positive definite. Run the following Bash commands from the repository root with the pinned Rust toolchain and Python 3. Use `python` wherever your Python 3 interpreter has that name. The commands write both policy files and the native receipt into a fresh temporary directory.
 
 ```sh
-cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
-bin=companions/proof-verifier/target/debug/encabulator-proof-verifier
+target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
+cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+bin="$target_dir/debug/encabulator-proof-verifier"
 if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
 conditional_work=$(mktemp -d)
 examples=companions/proof-verifier/examples

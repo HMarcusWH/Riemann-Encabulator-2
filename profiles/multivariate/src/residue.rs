@@ -6,7 +6,15 @@ use riemann_encabulator_integer_lattice::is_residue_unit;
 type Result<T> = core::result::Result<T, PolynomialError>;
 
 fn add(a: u64, b: u64, modulus: u64) -> u64 {
-    ((u128::from(a) + u128::from(b)) % u128::from(modulus)) as u64
+    // Both residues are canonical. Compare before adding so even the
+    // largest modulus requires neither a wide sum nor a division.
+    debug_assert!(a < modulus && b < modulus);
+    let gap = modulus - b;
+    if a >= gap {
+        a - gap
+    } else {
+        a + b
+    }
 }
 
 fn subtract(a: u64, b: u64, modulus: u64) -> u64 {
@@ -104,6 +112,10 @@ pub fn multiply_into(
     work.take(len)?;
     out[..len].fill(0);
     for (i, &a) in left[..left_len].iter().enumerate() {
+        // The entire convolution was charged before skipping zero rows.
+        if a == 0 {
+            continue;
+        }
         for (j, &b) in right[..right_len].iter().enumerate() {
             out[i + j] = add(out[i + j], multiply(a, b, modulus), modulus);
         }
@@ -184,6 +196,61 @@ fn factorial_unit(n: u64, ring: PrimePower, work: &mut Work) -> Result<u64> {
     Ok(unit)
 }
 
+/// Metered prefix products for repeated factorial-unit queries in one ring.
+#[derive(Clone, Copy, Debug)]
+pub struct FactorialUnits<'a> {
+    ring: PrimePower,
+    prefix: &'a [u64],
+}
+
+impl<'a> FactorialUnits<'a> {
+    /// Prepare products of integers coprime to p, with one entry for each
+    /// index from 0 to the modulus inclusive. The caller budgets each entry.
+    pub fn prepare(ring: PrimePower, out: &'a mut [u64], work_budget: usize) -> Result<Self> {
+        let modulus = usize::try_from(ring.modulus).map_err(|_| PolynomialError::Capacity)?;
+        let extent = modulus.checked_add(1).ok_or(PolynomialError::Capacity)?;
+        let prefix = out.get_mut(..extent).ok_or(PolynomialError::Capacity)?;
+        Work(work_budget).take(extent)?;
+        prefix[0] = 1;
+        for index in 1..=modulus {
+            let factor = index as u64;
+            prefix[index] = if factor % ring.prime == 0 {
+                prefix[index - 1]
+            } else {
+                multiply(prefix[index - 1], factor, ring.modulus)
+            };
+        }
+        Ok(Self { ring, prefix })
+    }
+
+    fn unit(self, mut n: u64, work: &mut Work) -> Result<u64> {
+        let modulus = self.ring.modulus;
+        let period = self.prefix[self.prefix.len() - 1];
+        let mut unit = 1;
+        while n > 0 {
+            work.take(1)?;
+            let blocks = power(period, n / modulus, modulus, work)?;
+            unit = multiply(unit, blocks, modulus);
+            unit = multiply(unit, self.prefix[(n % modulus) as usize], modulus);
+            n /= self.ring.prime;
+        }
+        Ok(unit)
+    }
+
+    /// Reduce the normalized monomial weight using this ring's prepared
+    /// factorial units. The entire query consumes the supplied work budget.
+    pub fn normalized_monomial_weight(
+        self,
+        exponents: &[u32],
+        f: u32,
+        work_budget: usize,
+    ) -> Result<u64> {
+        monomial_weight(exponents, f, self.ring, work_budget, |n, work| {
+            self.unit(n, work)
+        })
+    }
+}
+
 fn inverse_unit(value: u64, modulus: u64, work: &mut Work) -> Result<u64> {
     if !is_residue_unit(i128::from(value), modulus.into())
         .map_err(|_| PolynomialError::InvalidDomain)?
@@ -218,6 +285,18 @@ pub fn normalized_monomial_weight(
     f: u32,
     ring: PrimePower,
     work_budget: usize,
+) -> Result<u64> {
+    monomial_weight(exponents, f, ring, work_budget, |n, work| {
+        factorial_unit(n, ring, work)
+    })
+}
+
+fn monomial_weight(
+    exponents: &[u32],
+    f: u32,
+    ring: PrimePower,
+    work_budget: usize,
+    unit: impl Fn(u64, &mut Work) -> Result<u64>,
 ) -> Result<u64> {
     if f == 0 {
         return Err(PolynomialError::InvalidDomain);
@@ -256,12 +335,17 @@ pub fn normalized_monomial_weight(
         ring.modulus,
         &mut work,
     )?;
+    // These stripped factorial factors are units in the validated ring.
+    // Once the scale vanishes they cannot change the residue.
+    if scale_residue == 0 {
+        return Ok(0);
+    }
     let mut unit_numerator = 1;
     for &part in exponents {
-        let part_unit = factorial_unit(part.into(), ring, &mut work)?;
+        let part_unit = unit(part.into(), &mut work)?;
         unit_numerator = multiply(unit_numerator, part_unit, ring.modulus);
     }
-    let unit_denominator = factorial_unit(degree, ring, &mut work)?;
+    let unit_denominator = unit(degree, &mut work)?;
     let inverse = inverse_unit(unit_denominator, ring.modulus, &mut work)?;
     Ok(multiply(
         multiply(scale_residue, unit_numerator, ring.modulus),

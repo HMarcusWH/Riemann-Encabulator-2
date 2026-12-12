@@ -70,12 +70,15 @@ impl<'a> LaplaceNodes<'a> {
         if out.len() != product(self.order, self.order)? {
             return Err(WideError::DimensionMismatch);
         }
-        for (left, a) in self.expanded().enumerate() {
-            for (right, b) in self.expanded().enumerate().skip(left) {
-                let value = entry(a, b, convention)?;
-                out[left * self.order + right] = value;
-                out[right * self.order + left] = value.checked_conj()?;
-            }
+        let mut write = |left, right, value: G| {
+            out[left * self.order + right] = value;
+            out[right * self.order + left] = value.checked_conj()?;
+            Ok(true)
+        };
+        if self.visit_cached(convention, &mut write).is_err() {
+            // Replay original entry order on arithmetic failure so the
+            // capacity and arithmetic result are reported as before.
+            self.visit_direct(convention, &mut write)?;
         }
         HermitianMatrix::new(self.order, out)
     }
@@ -124,12 +127,72 @@ impl<'a> LaplaceNodes<'a> {
             return Ok(false);
         }
         let matrix = candidate.as_matrix();
+        let mut agrees = |left, right, value| Ok(matrix.entry(left, right) == value);
+        if matches!(self.visit_cached(convention, &mut agrees), Ok(true)) {
+            return Ok(true);
+        }
+        // A bad entry can precede a later arithmetic error. Restore the
+        // original row-major ordering whenever a fast check fails.
+        self.visit_direct(convention, &mut agrees)
+    }
+
+    fn visit_direct(
+        self,
+        convention: LaplaceBasis,
+        visit: &mut impl FnMut(usize, usize, G) -> Result<bool, WideError>,
+    ) -> Result<bool, WideError> {
         for (left, a) in self.expanded().enumerate() {
             for (right, b) in self.expanded().enumerate().skip(left) {
-                if matrix.entry(left, right) != entry(a, b, convention)? {
+                if !visit(left, right, entry(a, b, convention)?)? {
                     return Ok(false);
                 }
             }
+        }
+        Ok(true)
+    }
+
+    fn visit_cached(
+        self,
+        convention: LaplaceBasis,
+        visit: &mut impl FnMut(usize, usize, G) -> Result<bool, WideError>,
+    ) -> Result<bool, WideError> {
+        let mut left = 0;
+        for (i, a) in self.nodes.iter().enumerate() {
+            let mut right = left;
+            for b in &self.nodes[i..] {
+                let inverse = a
+                    .frequency
+                    .checked_conj()?
+                    .checked_add(b.frequency)?
+                    .checked_recip()?;
+                let mut powers = [None; 15];
+                for k in 0..a.multiplicity {
+                    let start = if left == right { k } else { 0 };
+                    for l in start..b.multiplicity {
+                        let degree = k.checked_add(l).ok_or(WideError::Overflow)?;
+                        let scale = entry_scale(k, l, degree, convention)?;
+                        let value = if let Some(value) = powers.get(degree).copied().flatten() {
+                            value
+                        } else {
+                            let power = degree.checked_add(1).ok_or(WideError::Overflow)?;
+                            let value = checked_power(inverse, power)?;
+                            if let Some(slot) = powers.get_mut(degree) {
+                                *slot = Some(value);
+                            }
+                            value
+                        };
+                        if !visit(
+                            left + k,
+                            right + l,
+                            value.checked_mul(G::new(scale, Q::ZERO))?,
+                        )? {
+                            return Ok(false);
+                        }
+                    }
+                }
+                right += b.multiplicity;
+            }
+            left += a.multiplicity;
         }
         Ok(true)
     }
@@ -153,9 +216,19 @@ fn entry(
     let degree = k.checked_add(l).ok_or(WideError::Overflow)?;
     let power = degree.checked_add(1).ok_or(WideError::Overflow)?;
     let inverse = left.checked_conj()?.checked_add(right)?.checked_recip()?;
-    let scale = match convention {
+    let scale = entry_scale(k, l, degree, convention)?;
+    checked_power(inverse, power)?.checked_mul(G::new(scale, Q::ZERO))
+}
+
+fn entry_scale(
+    k: usize,
+    l: usize,
+    degree: usize,
+    convention: LaplaceBasis,
+) -> Result<Q, WideError> {
+    match convention {
         LaplaceBasis::Monomial => {
-            (2..=degree).try_fold(Q::ONE, |value, factor| value.checked_mul(integer(factor)?))?
+            (2..=degree).try_fold(Q::ONE, |value, factor| value.checked_mul(integer(factor)?))
         }
         LaplaceBasis::FactorialNormalized => {
             let terms = k.min(l);
@@ -163,8 +236,7 @@ fn entry(
                 value
                     .checked_mul(integer(degree - factor + 1)?)?
                     .checked_div(integer(factor)?)
-            })?
+            })
         }
-    };
-    checked_power(inverse, power)?.checked_mul(G::new(scale, Q::ZERO))
+    }
 }

@@ -298,3 +298,34 @@ fn shape_and_workspace_checks_precede_writes() {
         Err(ObservationError::Arithmetic(WideError::Overflow))
     );
 }
+
+#[test]
+fn compact_krylov_workspace_requires_verified_closure_at_the_cap() {
+    fn rank_with_one_slot(data: &[Q; 9], initial: &[Q; 3]) -> Result<usize, ObservationError> {
+        krylov_span_into(
+            matrix(3, 3, data),
+            initial,
+            KrylovStart::Vector,
+            KrylovOutput {
+                basis_columns: &mut [Q::ZERO; 3],
+                gram: &mut [Q::ZERO],
+                relation: &mut [Q::ZERO],
+                pivot_rows: &mut [0],
+            },
+            KrylovWorkspace {
+                rationals: &mut [Q::ZERO; 7],
+                indices: &mut [0],
+            },
+        )
+        .map(KrylovSpan::rank)
+    }
+    let initial = [Q::ONE, Q::ZERO, Q::ZERO];
+    let closes = [2, 0, 0, 0, 1, 0, 0, 0, 1].map(Q::from_i128);
+    let next_visible = [0, 0, 0, 1, 0, 0, 0, 1, 0].map(Q::from_i128);
+    assert_eq!(rank_with_one_slot(&closes, &initial), Ok(1));
+    assert_eq!(rank_with_one_slot(&closes, &[Q::ZERO; 3]), Ok(0));
+    assert_eq!(
+        rank_with_one_slot(&next_visible, &initial),
+        Err(ObservationError::InsufficientWorkspace)
+    );
+}

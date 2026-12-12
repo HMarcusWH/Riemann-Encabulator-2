@@ -8,6 +8,8 @@ from fractions import Fraction
 from itertools import combinations_with_replacement, permutations, product
 from pathlib import Path
 
+from profile_reference_source import check_profile_snapshot
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT / "profiles" / "finite-combinatorics"
@@ -101,23 +103,9 @@ def check_scope_record(fixtures):
     record = json.loads(SCOPE_RECORD.read_bytes())
     if record.get("fixtures") != fixtures:
         raise ValueError("S13 fixture identities differ from the proposed scope record")
-    declared = {item["path"]: item for item in record["code_snapshot"]["sources"]}
-    expected_paths = ((PROFILE / "src" / name) for name in ("lib.rs", "sphere.rs"))
-    used = set()
-    for path in expected_paths:
-        relative = path.relative_to(ROOT).as_posix()
-        used.add(relative)
-        source = path.read_bytes()
-        framed = f"blob {len(source)}\0".encode("ascii") + source
-        identity = {
-            "path": relative,
-            "sha256": hashlib.sha256(source).hexdigest(),
-            "blob_sha1": hashlib.sha1(framed, usedforsecurity=False).hexdigest(),
-        }
-        if declared.get(relative) != identity:
-            raise ValueError(f"S13 source identity differs from the proposed scope record: {relative}")
-    if used != declared.keys() or len(used) != len(record["code_snapshot"]["sources"]):
-        raise ValueError("S13 proposed scope record does not list exactly the profile implementation")
+    profile = PROFILE.relative_to(ROOT).as_posix()
+    paths = [f"{profile}/src/{name}.rs" for name in ("lib", "sphere")]
+    check_profile_snapshot(ROOT, record["code_snapshot"], paths)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

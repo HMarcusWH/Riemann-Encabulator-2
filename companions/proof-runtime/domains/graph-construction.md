@@ -13,6 +13,7 @@ original graph. Reaching the workload or representation limit raises
 | `constructUndirectedConnectivity(graph, work?)` in `domains/graph-construction` | Supply `{ vertices, edges }` with 1–512 vertices and undirected endpoint pairs. Breadth-first traversal returns `{ kind: 'connected', tree }` with original edge positions or `{ kind: 'disconnected', cut }` with Boolean membership for the component of vertex zero. |
 
 ```js
+import assert from 'node:assert/strict';
 import { constructMaximumFlow } from '@riemann-encabulator/proof-runtime/domains/maximum-flow';
 import { verifyMaximumFlow } from '@riemann-encabulator/proof-runtime/domains/certificates';
 
@@ -20,7 +21,9 @@ const network = { vertices: 2, source: 0, sink: 1, edges: [
   { from: 0, to: 1, capacity: '1/3' }, { from: 0, to: 1, capacity: '1/2' },
 ] };
 const witness = constructMaximumFlow(network);
-verifyMaximumFlow(network, witness); // true; flows ['1/3', '1/2']
+assert.deepEqual(witness.flows, ['1/3', '1/2'], 'Both parallel edges should be saturated');
+assert.deepEqual(witness.cut, [true, false], 'Only the source belongs on the source side');
+assert.equal(verifyMaximumFlow(network, witness), true, 'Flow and cut failed replay');
 ```
 
 Parallel or antiparallel directed edges retain separate capacity and flow.

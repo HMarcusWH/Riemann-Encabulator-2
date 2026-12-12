@@ -1,0 +1,95 @@
+namespace EncabulatorAnalysis
+
+open scoped RealInnerProductSpace
+
+section Block
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+theorem completion (A : E →ₗ[ℝ] E) (B : F →ₗ[ℝ] E) (V C : F →ₗ[ℝ] F)
+    (γ r : ℝ) (x : E) (y : F) : Completion A B V C γ r x y := by
+  unfold Completion blockForm
+  rw [inner_add_right, norm_add_sq_real, norm_add_sq_real,
+    real_inner_smul_left, real_inner_smul_right, real_inner_comm y (C y)]
+  simp only [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+  ring
+
+theorem whole_complement (A : E →ₗ[ℝ] E) (B : F →ₗ[ℝ] E) (V C : F →ₗ[ℝ] F)
+    (γ : ℝ) (budget : F → ℝ) : WholeComplement A B V C γ budget := by
+  intro hγ hcore hres hshift x y
+  have hid := completion A B V C γ (budget y) x y
+  unfold Completion at hid
+  have h : 0 ≤ γ * blockForm A B V C x y := by
+    rw [hid]
+    exact add_nonneg
+      (add_nonneg
+        (add_nonneg
+          (add_nonneg (mul_nonneg hγ.le (sub_nonneg.mpr (hcore x))) (sq_nonneg _))
+          (sub_nonneg.mpr (hres y)))
+        (sub_nonneg.mpr (hshift y)))
+      (sq_nonneg _)
+  exact nonneg_of_mul_nonneg_right h hγ
+
+end Block
+
+theorem dual_bound {E I : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [Fintype I] (r : E) (v : I → E) (c : I → ℝ) : DualBound r v c := by
+  let w := ∑ i, c i • v i
+  have hpair : ⟪w, r⟫ = ∑ i, c i * ⟪v i, r⟫ := by
+    simp only [w, sum_inner, real_inner_smul_left]
+  have hgram : ‖w‖ ^ 2 = ∑ i, ∑ j, c i * (c j * ⟪v i, v j⟫) := by
+    rw [← real_inner_self_eq_norm_sq, show w = ∑ i, c i • v i from rfl, sum_inner]
+    simp only [real_inner_smul_left]
+    simp only [inner_sum, real_inner_smul_right, Finset.mul_sum]
+  have hid : dualValue r v c = ‖r‖ ^ 2 - ‖w - r‖ ^ 2 := by
+    unfold dualValue
+    rw [← hpair, ← hgram, norm_sub_sq_real]
+    ring
+  unfold DualBound
+  rw [hid]
+  constructor
+  · exact sub_le_self _ (sq_nonneg _)
+  · rw [sub_eq_self, sq_eq_zero_iff, norm_eq_zero, sub_eq_zero]
+
+theorem contraction_error {E : Type*} [NormedAddCommGroup E]
+    (T : E → E) (u x : E) (q : ℝ) : ContractionError T u x q := by
+  intro _ hq hfix hcontract
+  have htri : ‖x - u‖ ≤ ‖x - T x‖ + ‖T x - u‖ := by
+    simpa only [sub_add_sub_cancel] using norm_add_le (x - T x) (T x - u)
+  have hbound := hcontract x u
+  rw [hfix] at hbound
+  apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
+  linarith
+
+theorem shell_factor {I : Type*} [Fintype I] (a₀ : ℝ) (a : I → ℝ) :
+    ShellFactor a₀ a := by
+  intro hsum
+  let n : ℝ := Fintype.card I
+  let t : ℝ := 1 / (2 * n + 1)
+  have hn : 0 ≤ n := Nat.cast_nonneg _
+  have ht : (2 * n + 1) * t = 1 := by
+    have hp : 0 < 2 * n + 1 := by linarith
+    exact mul_one_div_cancel hp.ne'
+  have hsq : 0 ≤ ∑ i, ((a i) ^ 2 - 4 * t * a i + 4 * t ^ 2) := by
+    apply Finset.sum_nonneg
+    intro i _
+    have hid : (a i) ^ 2 - 4 * t * a i + 4 * t ^ 2 = (a i - 2 * t) ^ 2 := by ring
+    exact hid.symm ▸ sq_nonneg (a i - 2 * t)
+  have hs : ∑ i, a i = 1 - a₀ := by linarith
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    ← Finset.mul_sum, hs, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hsq
+  have hratio : 4 * n / (2 * n + 1) = 4 * n * t := by
+    simp only [t, div_eq_mul_inv, one_mul]
+  change _ ≤ 4 * n / (2 * n + 1)
+  rw [hratio]
+  change 0 ≤ ∑ i, (a i) ^ 2 - 4 * t * (1 - a₀) + n * (4 * t ^ 2) at hsq
+  linarith only [hsq, sq_nonneg (a₀ - t), ht, congrArg (fun w : ℝ => w * t) ht]
+
+end EncabulatorAnalysis
+
+#print axioms EncabulatorAnalysis.completion
+#print axioms EncabulatorAnalysis.whole_complement
+#print axioms EncabulatorAnalysis.dual_bound
+#print axioms EncabulatorAnalysis.contraction_error
+#print axioms EncabulatorAnalysis.shell_factor

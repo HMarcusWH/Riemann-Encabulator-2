@@ -120,6 +120,18 @@ fn nested_closed_replay_requires_real_evidence_and_shares_both_budgets() {
     proof["steps"] = embed(&inner);
     goal["consequent"] = statement;
     let receipt = replay(&proof, &goal, &policy).unwrap();
+    let closed = crate::verify(
+        &canonical_bytes(&inner).unwrap(),
+        &canonical_bytes(&goal["consequent"]).unwrap(),
+        &canonical_bytes(&policy["closedPolicy"]).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        receipt["verifierSourceSha256"],
+        closed["verifierSourceSha256"]
+    );
+    assert_ne!(receipt["registrySha256"], closed["registrySha256"]);
+    assert_eq!(receipt, replay(&proof, &goal, &policy).unwrap());
     assert_eq!(receipt["status"], "established");
     assert_eq!(receipt["usedAssumptions"], json!([]));
     assert_eq!(receipt["usedAntecedentIndices"], json!([]));
@@ -136,7 +148,9 @@ fn nested_closed_replay_requires_real_evidence_and_shares_both_budgets() {
         Status::ResourceLimit
     );
     policy["closedPolicy"]["limits"]["maxWork"] = json!(consumed);
-    assert!(replay(&proof, &goal, &policy).is_ok());
+    let limited = replay(&proof, &goal, &policy).unwrap();
+    assert_eq!(limited["registrySha256"], receipt["registrySha256"]);
+    assert_ne!(limited["policySha256"], receipt["policySha256"]);
     inner["steps"][1]["witness"]["diagonal"] = json!(["3"]);
     proof["steps"] = embed(&inner);
     assert_eq!(

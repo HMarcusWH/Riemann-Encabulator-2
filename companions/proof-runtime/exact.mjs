@@ -47,7 +47,11 @@ function rational(num, den = 1n) {
   if (den < 0n) return rational(-num, -den);
   requireThat((abs(num) >> MAX_WORK_BITS) === 0n && (den >> MAX_WORK_BITS) === 0n,
     'exact intermediate exceeds the arithmetic resource budget', 'RESOURCE_LIMIT');
+  // The budget applies to the unreduced pair, even for zero or integral results.
+  if (den === 1n) return [num, den];
+  if (num === 0n) return [0n, 1n];
   const divisor = gcd(num, den);
+  if (divisor === 1n) return [num, den];
   return [num / divisor, den / divisor];
 }
 
@@ -108,7 +112,13 @@ export const writeMatrix = matrix => matrix.map(writeVector);
 export const sameVector = (left, right) => left.length === right.length && left.every((entry, i) => equal(entry, right[i]));
 export const sameMatrix = (left, right) => left.length === right.length && left.every((row, i) => sameVector(row, right[i]));
 export const vectorAdd = (left, right) => left.map((entry, i) => add(entry, right[i]));
-export const dot = (left, right) => left.reduce((sum, entry, i) => add(sum, multiply(entry, right[i])), ZERO);
+export const dot = (left, right) => left.reduce((sum, entry, i) => {
+  const term = multiply(entry, right[i]);
+  // Both partial sum and term are already checked and reduced. Adding 0/1
+  // cannot increase either intermediate width or require another GCD.
+  if (zero(sum)) return term;
+  return zero(term) ? sum : add(sum, term);
+}, ZERO);
 export const matrixVector = (matrix, vector) => matrix.map(row => dot(row, vector));
 export const quadratic = (matrix, vector) => dot(vector, matrixVector(matrix, vector));
 

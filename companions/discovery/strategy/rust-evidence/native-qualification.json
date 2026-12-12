@@ -1,0 +1,31 @@
+{
+  "artifact_tests_passed": 2,
+  "baseline_commit": "488b503371d1d573824d6c4b9493afd468dec7fa",
+  "baseline_tree": "24cbf774bccb938875b2f7c09977b2480762d5e1",
+  "closed_cases_accepted_per_binary": 25,
+  "closed_cases_rejected_per_binary": 19,
+  "conditional_tests_with_native_verifier_passed": 7,
+  "core_rust_tests_passed": 362,
+  "fraction_cross_checks_per_binary": 38,
+  "lock_sha256": "8ee9884d9bc0afb80e73cdf91402641434fae0eede7da65c2142da414f87ee34",
+  "node_runtime_tests_passed": 217,
+  "package_archive_bytes": 38405,
+  "package_archive_sha256": "318cc157cdb99b392c3b406cf5663f1eebfe78bb1d7b8a1dc5f9e6790ddc9fad",
+  "python_closed_tests_per_mode": 13,
+  "rust_toolchain": "rustc 1.85.1 (4eb161250 2025-03-15), windows x86_64 GNU",
+  "source_archive_identity_checked": true,
+  "staged_lock_sha256": "8ee9884d9bc0afb80e73cdf91402641434fae0eede7da65c2142da414f87ee34",
+  "verifier_rust_tests_passed": 6,
+  "verifier_sources_sha256": {
+    "src/arithmetic.rs": "80f5027b5efc9201f024737f921aa68745df5828176a37c91dc0799467a00119",
+    "src/conditional.rs": "83dd821fd396e00ab257aa34ed1e6cc48a5604caa64e3e3fdd3848f04168416d",
+    "src/conditional_tests.rs": "fe2dc259b7f85bbe776a6f3f39eb830a8e377e23a5105bebbbc55741642ff0ce",
+    "src/extensions.rs": "b338a970aa6521649dce6d9ff39ef86f783ba6e3eeb54b04bab75e4f7a7214bb",
+    "src/gram_energy.rs": "aad06451ab62a1ae0f8b3be587efa935d5afca72d79981fba1e12f5eefde8e47",
+    "src/gram_energy_tests.rs": "a71a550867bc416c9637c6672addebf865c15a06b1a7b282a0aeabea4791b1e2",
+    "src/lib.rs": "a0793f860de18987413adb754f21903bad94c1917cd6fefe99777d895c22f5ac",
+    "src/main.rs": "164cb9a2398ff1330425a4b953b8012665413d12385fcf2284a333540ffb5565",
+    "src/rules.rs": "7b35b9c96af6d2e9ab4fc3508f61ea6d2b01a28bbca528d5e50cfbd6202eb0d1",
+    "src/wire.rs": "ca54686dfe4e48cbed89d2996b95389fe0667a0bc68e32bb1182c85140399b03"
+  }
+}

@@ -1,3 +1,4 @@
+use analytic_core::{minimum_rank, psd_budget, signed_comb_feasible, trace_rank, Rational};
 use riemann_encabulator_arbitrary_precision::Arithmetic;
 use riemann_encabulator_exact_complex::{GaussianRational, Rational128 as Q};
 use riemann_encabulator_finite_combinatorics::threshold_determinant;
@@ -7,10 +8,198 @@ use riemann_encabulator_integer_lattice::{
 };
 use riemann_encabulator_multivariate::sparse::{evaluate_at, Limits, Polynomial, Term};
 use riemann_encabulator_validated_real::{
-    replay_euler_maclaurin, replay_literal_ramp, Interval, EULER_MACLAURIN_PREFIX, LITERAL_RAMP_PREFIX,
+    replay_euler_maclaurin, replay_literal_ramp, Interval, EULER_MACLAURIN_PREFIX,
+    LITERAL_RAMP_PREFIX,
 };
 
+fn synthetic_boundary_checks(arithmetic: Arithmetic) {
+    use riemann_encabulator_arbitrary_precision::{
+        ArithmeticError::{Capacity, DivisionByZero, InvalidInteger},
+        MeteredArithmeticError::{Arithmetic as Charged, WorkLimitExceeded},
+    };
+
+    // Construct the two adjacent magnitudes independently of checked arithmetic.
+    let bits = arithmetic.max_bits();
+    let one = arithmetic.parse_integer("1").unwrap();
+    let over = &one << bits;
+    let max = &over - &one;
+    assert_eq!(arithmetic.parse_integer(&max.to_string()), Ok(max.clone()));
+    let negative = arithmetic.parse_integer(&format!("-00{max}")).unwrap();
+    assert_eq!(negative, -&max);
+    assert_eq!(arithmetic.parse_integer(&over.to_string()), Err(Capacity));
+    let signed_over = arithmetic.parse_integer(&format!("-{over}")).unwrap_err();
+    assert_eq!(signed_over, Capacity);
+    let underflow = arithmetic.subtract_integer(&negative, &one).unwrap_err();
+    assert_eq!(underflow, Capacity);
+    // Even exact cancellation must reject an over-width operand.
+    assert_eq!(arithmetic.subtract_integer(&over, &over), Err(Capacity));
+    let two = arithmetic.parse_integer("2").unwrap();
+    let (quotient, remainder) = arithmetic.div_rem_integer(&negative, &two).unwrap();
+    assert_eq!(
+        arithmetic.div_rem_integer(&negative, &-&two),
+        Ok((-&quotient, remainder.clone()))
+    );
+    // The product alone may exceed the magnitude budget by one bit.
+    // Check this identity with the consumer's unbounded integer operators.
+    assert_eq!(&quotient * &two + &remainder, negative);
+    assert!(remainder >= 0.into() && remainder < two);
+    let even = arithmetic.subtract_integer(&max, &one).unwrap();
+    let (exact, rest) = arithmetic.div_rem_integer(&even, &-&two).unwrap();
+    assert_eq!(rest, 0.into());
+    assert_eq!(arithmetic.multiply_integer(&exact, &-&two).unwrap(), even);
+
+    let reduced = arithmetic.rational(even, (-6).into()).unwrap();
+    let zero = arithmetic.rational(0.into(), negative.clone()).unwrap();
+    assert_eq!((zero.numer(), zero.denom()), (&0.into(), &one));
+    let unit = arithmetic.divide_rational(&reduced, &reduced).unwrap();
+    assert_eq!((unit.numer(), unit.denom()), (&one, &one));
+    let bad_den = arithmetic.rational(one.clone(), 0.into()).unwrap_err();
+    let bad_ratio = arithmetic.rational(over.clone(), over.clone()).unwrap_err();
+    assert_eq!(bad_den, DivisionByZero);
+    assert_eq!(bad_ratio, Capacity);
+    assert_eq!(
+        arithmetic.divide_rational(&reduced, &zero),
+        Err(DivisionByZero)
+    );
+
+    // A refused charge leaves enough work for an exact-length retry.
+    let mut meter = arithmetic.with_work_limit(2);
+    let refused = meter.parse_integer("+01").unwrap_err();
+    assert_eq!(refused, WorkLimitExceeded);
+    assert_eq!(meter.remaining_work(), 2);
+    assert_eq!(meter.parse_integer("-0"), Ok(0.into()));
+    assert_eq!(meter.remaining_work(), 0);
+    assert_eq!(meter.add_integer(&one, &one), Err(WorkLimitExceeded));
+    assert_eq!(meter.remaining_work(), 0);
+
+    // Calls reaching arithmetic spend their charge even when rejected.
+    let mut meter = arithmetic.with_work_limit(2);
+    assert_eq!(meter.add_integer(&max, &one), Err(Charged(Capacity)));
+    assert_eq!(meter.remaining_work(), 1);
+    assert_eq!(
+        meter.div_rem_integer(&one, &0.into()),
+        Err(Charged(DivisionByZero))
+    );
+    assert_eq!(meter.remaining_work(), 0);
+    // The minimum charge is one, and non-ASCII input costs its UTF-8 bytes.
+    for input in ["", "+", "1_0", " 1", "1\0", "\u{0661}"] {
+        let mut meter = arithmetic.with_work_limit(input.len().max(1) as u64);
+        assert_eq!(meter.parse_integer(input), Err(Charged(InvalidInteger)));
+        assert_eq!(meter.remaining_work(), 0);
+    }
+
+    eprintln!(
+        "SYNTHETIC_BOUNDARY bits={bits} exact_limit=PASS one_bit_over=PASS signed=PASS work_limit=PASS failed_charge=PASS invalid_input=PASS"
+    );
+    eprintln!(
+        "SYNTHETIC_ARITHMETIC bits={bits} min={negative} quotient={quotient} remainder={remainder} exact={exact} fraction={}/{} zero={}/{} signed_over={signed_over:?} underflow={underflow:?} zero_denominator={bad_den:?} oversized_ratio={bad_ratio:?} refused={refused:?}",
+        reduced.numer(), reduced.denom(), zero.numer(), zero.denom()
+    );
+}
+
+/* Public synthetic integer fixtures. No key files, ciphertexts or external input.
+ * The wide shared-factor cases deliberately violate independent factor generation.
+ * A capped trial-division baseline is intentionally only a toy search. */
+fn synthetic_integer_checks() {
+    let fixtures: &[(u64, &str, &str, &str, &str)] = &[
+        (16, "197", "223", "229", "211"),
+        (24, "3593", "3847", "3251", "3319"),
+        (32, "55457", "53189", "63331", "55331"),
+        (64, "4240784837", "3653673367", "3309289651", "4237822213"),
+        (
+            128,
+            "16759235254928962951",
+            "15812304014369412959",
+            "18211106260432305161",
+            "15504373029938803943",
+        ),
+        (
+            256,
+            "318161539344118977769083285032995222877",
+            "314252888098532290196114598835019273957",
+            "268818672088201464523299959868105075947",
+            "319441252696363415475967014267500431939",
+        ),
+        (
+            512,
+            "105471473261577590027363385314195075759550655594379720573097966101372031876661",
+            "92343224660315545032602950188923894463909516479583587723428687330604108611673",
+            "95656293116701323443742530690583914414103298142150485742867770717810373176309",
+            "110151118107843911015946200562523208199705118790841698953003617100231426885253",
+        ),
+    ];
+    for &(bits, p, q, r, s) in fixtures {
+        let arithmetic = Arithmetic::new(bits).unwrap();
+        synthetic_boundary_checks(arithmetic);
+        let p = arithmetic.parse_integer(p).unwrap();
+        let q = arithmetic.parse_integer(q).unwrap();
+        let r = arithmetic.parse_integer(r).unwrap();
+        let s = arithmetic.parse_integer(s).unwrap();
+        let one = arithmetic.parse_integer("1").unwrap();
+        let n = arithmetic.multiply_integer(&p, &q).unwrap();
+        let shared = arithmetic.multiply_integer(&p, &r).unwrap();
+        let independent = arithmetic.multiply_integer(&r, &s).unwrap();
+        assert_eq!(
+            (n.bits(), shared.bits(), independent.bits()),
+            (bits, bits, bits)
+        );
+        assert_eq!(
+            Arithmetic::new(bits - 1)
+                .unwrap()
+                .parse_integer(&n.to_string()),
+            Err(riemann_encabulator_arbitrary_precision::ArithmeticError::Capacity)
+        );
+
+        let mut meter = arithmetic.with_work_limit(3);
+        let start = std::time::Instant::now();
+        let common = meter.gcd(&n, &shared).unwrap();
+        let gcd_wall_ns = start.elapsed().as_nanos();
+        assert_eq!(common, p);
+        assert!(common > one && common < n);
+        let (cofactor, remainder) = meter.div_rem_integer(&n, &common).unwrap();
+        assert_eq!(remainder, 0.into());
+        assert_eq!(cofactor, q);
+        assert_eq!(meter.multiply_integer(&common, &cofactor).unwrap(), n);
+        assert_eq!(meter.remaining_work(), 0);
+        assert_eq!(arithmetic.gcd(&n, &independent).unwrap(), one);
+        assert_ne!(arithmetic.div_rem_integer(&n, &r).unwrap().1, 0.into());
+
+        // Only fixed public inputs. For large widths this small, explicitly
+        // capped baseline is a negative control, not a cryptographic solver.
+        let cap: u64 = if bits <= 32 { 65_536 } else { 4_096 };
+        let mut meter = arithmetic.with_work_limit(cap);
+        let start = std::time::Instant::now();
+        let mut found = None;
+        for i in 2..=cap + 1 {
+            let divisor = i.into();
+            let (quotient, remainder) = meter.div_rem_integer(&n, &divisor).unwrap();
+            if remainder == 0.into() {
+                found = Some((divisor, quotient));
+                break;
+            }
+        }
+        let baseline_wall_ns = start.elapsed().as_nanos();
+        let calls = cap - meter.remaining_work();
+        let disposition = if let Some((divisor, quotient)) = found {
+            assert!(bits <= 32);
+            assert!(divisor > one && divisor < n);
+            assert_eq!(&divisor, if p < q { &p } else { &q });
+            assert_eq!(arithmetic.multiply_integer(&divisor, &quotient).unwrap(), n);
+            "VERIFIED_TOY_FACTOR"
+        } else {
+            assert!(bits > 32);
+            assert_eq!(calls, cap);
+            "OPEN_BUDGET_EXHAUSTED"
+        };
+        // stderr leaves the staged consumer's stable stdout contract intact.
+        eprintln!(
+            "SYNTHETIC_INTEGER bits={bits} shared_factor=VERIFIED coprime_control=PASS capacity_control=PASS gcd_wall_ns={gcd_wall_ns} baseline={disposition} baseline_calls={calls} baseline_wall_ns={baseline_wall_ns}"
+        );
+    }
+}
+
 fn main() {
+    synthetic_integer_checks();
     let arithmetic = Arithmetic::new(192).unwrap();
     let wide = arithmetic
         .parse_integer("340282366920938463463374607431768211456")
@@ -92,5 +281,31 @@ fn main() {
     let em = replay_euler_maclaurin(2, Q::from_i128(4), &power_sum, &power_sum).unwrap();
     assert_eq!(em.partial_sum, Q::new(205, 144).unwrap());
     assert_eq!(em.bernoulli[0], Q::new(-1, 2).unwrap());
-    println!("six staged profile consumers passed");
+    let exact = |n: &str| n.parse::<Rational>().unwrap();
+    assert_eq!(
+        trace_rank(exact("3"), exact("9"), exact("84"), 1, exact("9")),
+        Ok(3)
+    );
+    assert_eq!(psd_budget(exact("5"), exact("3"), exact("2")), Ok(true));
+    assert_eq!(
+        psd_budget(
+            exact("1/100000000000000000000"),
+            exact("1/100000000000000000001"),
+            exact("1/50000000000000000000")
+        ),
+        Ok(true)
+    );
+    assert!(psd_budget(exact("5"), exact("5"), exact("2")).is_err());
+    assert_eq!(signed_comb_feasible(8, 16), Ok(true));
+    assert_eq!(signed_comb_feasible(8, 17), Ok(false));
+    assert!(signed_comb_feasible(4, 3).is_err());
+    assert_eq!(
+        minimum_rank(4, 1, exact("3"), exact("12"), exact("84")),
+        Ok(Some(3))
+    );
+    assert_eq!(
+        minimum_rank(4, 1, exact("3"), exact("12"), exact("83")),
+        Ok(None)
+    );
+    println!("staged profile and analytic consumers passed");
 }
