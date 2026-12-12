@@ -15,6 +15,13 @@ $I$. Checking $Ax=b$ and $x=R^T\alpha$ establishes existence and
 uniqueness in the specified Euclidean coordinates. An incompatible
 right-hand side requires a separate checked left-kernel obstruction.
 
+`prepare_canonical_response` borrows the verified symmetric system and
+stores the factored row Gram in caller-owned storage. For proved rank $r$
+the factor uses $r^2$ rationals and $r$ pivot indices. Each `apply_into`
+uses $r$ temporary rationals and checks the original equations for its own
+right-hand side. Reuse the factor only for the borrowed system. The same
+branch-specific outputs and capacity errors apply as in the one-shot call.
+
 ## Actual block and witness
 
 The full symmetric target has blocks $A,B,B^T,D$. For any

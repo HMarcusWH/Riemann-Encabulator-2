@@ -1,6 +1,6 @@
 # Encabulator 2 optimization audit follow-up
 
-The audit evaluated `3a790f9`. The follow-up starts from `3a2f78a`, the draft PR #19 head after ten initial optimization commits. The default branch carries the alpha.1 release. This work advances the alpha.2 candidate and its qualification evidence. [Draft PR #19](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/19)
+The audit evaluated `3a790f9`. The first follow-up started from `3a2f78a`, the draft PR #19 head after ten initial optimization commits. The remaining work extends that follow-up from `4a988a5`. The default branch carries the alpha.1 release. This work advances the alpha.2 candidate and its qualification evidence. [Draft PR #19](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/19)
 
 The integrated build covers bounded exact discovery, analytical proof composition, the finite canonical Weil source, portable replay, and the optional Rust packages. Archived Lean receipts and fresh kernel replay have distinct roles. Preserve the checker’s original-goal binding, pinned inputs, exact hypotheses, and typed capacity refusals. [Integrated build](../INTEGRATED-BUILD.md)
 
@@ -36,7 +36,7 @@ The integrated build covers bounded exact discovery, analytical proof compositio
 | W04 | Split the shifted midpoint using reversal symmetry and validate the smaller factors against the checked matrix. In the canonical probe, factors used 8,018 bytes versus 23,322. |
 | W05 | Stream audited prime events without retaining the event-key set. The same 18,855 events used 3.02 MB peak traced Python allocations versus 10.52 MB in the paired Linux probe. |
 | W06 | Carry row-specific uncertainty as a checked diagonal perturbation and export the corresponding bound. Both independent portable checkers accepted the canonical row-diagonal output. |
-| W07 | Digest each immutable request identity once. Preserve broad checker invalidation pending a verified per-rule transitive dependency manifest. |
+| W07 | Digest each immutable request identity once and check a generated per-rule transitive dependency manifest. Bind active source files, relevant environment settings, the caller's target, and parent proof identities. Unknown or unaudited dependencies use broad invalidation. Every stored candidate still passes exact replay. |
 | W08 | Preserve separate Archimedean head lengths and the independent split audit. |
 | A01 | Distinguish construction and replay width exhaustion from rejected mathematical evidence. |
 | A02 | Replay spectral characteristic polynomials on the triangular interpolation grid, retaining monicity, shape, degree, root, and interval checks. |
@@ -62,15 +62,15 @@ The paired Linux replay matched all 34 public sample receipt bytes, the default 
 | R04 | Check one triangle of the symmetric integer residual after validating shape and symmetry. |
 | R05 | Reuse the checked core projection for leakage and compression. |
 | R06 | Support Krylov verification with storage sized to a discovered rank cap. Return the existing workspace refusal if an additional independent iterate exceeds the cap. |
-| R07 | Share preparation for existing recovery and eigenspace calls and retain residual checks. Prepared canonical-response reuse stays internal to the qualification probe. |
-| R08 | Share inertia bisection across requested ranks in a qualification probe. Promotion of a multi-rank API requires review of the public interface and caller workloads. |
+| R07 | Expose caller-owned prepared canonical-response, minimum-norm recovery, and eigenspace projection factors. Check every new right-hand side in the original coordinates. In 16-request release probes including preparation, canonical response took 0.829 ms versus 1.082 ms, and recovery took 1.199 ms versus 1.544 ms. |
+| R08 | Share one exact inertia evaluation per occupied interval and refinement round through `bracket_eigenvalues_into`. In the six-rank probe, the batch took 0.523 ms versus 2.405 ms for scalar runs and returned identical brackets. |
 | R09 | Intersect finite supports before evaluating half-aperture forms. |
 | R10 | Prune zero-weight minors and halve symmetric moment contractions. |
-| R11 | Replace repeated divisor scans with event updates where the existing path can use them. Qualify explicit reusable divisor and lookup tables separately. |
-| R12 | Check characteristic polynomials, a correctly signed Bézout identity and original Sylvester residuals in an experimental probe. The public solver continues to use the general admission path. |
-| R13 | Use indexed frequency lookup for 64–256 keys when the logical budget allows it. The paired distinct-key probe crossed over at 64 keys, and tests preserve the first-duplicate convention. Unbounded quotient and signed-remainder comparisons passed. Production multiword division retains its existing dispatch pending workload evidence. |
+| R11 | Expose reusable divisor-pair replay and verified prime table factorization. Extend floor events to rational families when conservative bounds preserve the original arithmetic behavior. In one paired period-99,702 probe, rational event accumulation took 10.60 ms versus 50.17 ms for the direct fold. |
+| R12 | Expose bounded compact certificate discovery and independent replay against two checked physical pencils and the original Sylvester residual. In the 5×5 probe compact discovery took 76.2 µs versus 160.2 µs for dense discovery. The 2×2 probe favored dense discovery. The dense route also handles collisions and compact capacity failures. |
+| R13 | Use indexed frequency lookup for 64–256 keys under the logical pair budget. Use normalized 64-bit limb division for wider quotients, with single-word and short-quotient paths. The implementation matched 41,244 independent quotient and signed-remainder cases. A paired release run on the tracked Hilbert-32 determinant took 5.668 ms versus 63.274 ms with identical output. |
 | P01 | Check a substitution on the total-degree simplex with the original characteristic-zero hypotheses. |
-| P02 | Append in established term order and prune exponents above a requested coefficient. Overlapping streams retain ordered insertion to preserve exact capacity and arithmetic order. |
+| P02 | Merge sufficiently large overlapping rows with caller-owned scratch in `multiply_with_scratch_into` and reuse substitution scratch for ordered expansions. Preserve live capacity, logical work and addition order within each exponent. Keep ordered insertion available when scratch is short and prune exponents above a requested coefficient. The paired 64×64 interleaved probe took 0.438 ms versus 2.455 ms with exact output. |
 | P03 | Use metered factorial prefixes for a verified prime power in the bounded preparation path. |
 | P04 | Stop unit-pivot scans early and use bounded short transform logs where their replay applies. |
 | P05 | Reuse exact-complex pole powers with the general fallback. |
@@ -109,7 +109,7 @@ The paired Linux replay matched all 34 public sample receipt bytes, the default 
 | B04 | Verify Git blob frames in 64 KiB chunks, binding object type, length, Git SHA-1 and SHA-256. Retain the parsed source subset under an 8 MiB per-tree cache and cap an individual parsed input at 16 MiB. The pinned original PR tree produced identical 4,725,399-byte scope proposals with the old and new implementations. |
 | B05 | Check each available repository and commit once per inspection. Batch literal paths and deduplicate verified blob reads. Emit each original authority row, including those awaiting their source clone. |
 | B06 | Build selected tests and recipes in batches. Collect each separate executable’s result from the correct checkout or staged consumer. The Linux preview replayed the same 65 inherited controls in every lane as the earlier per-target Cargo path. |
-| B07 | Collect Cargo unit timings separately from warmed aggregate test execution, isolated controls, staged recipes, and doctests. On the baseline Linux preview, candidate debug build took 12.28 s and warmed aggregate execution took 1.97 s. Linker-only duration requires separate instrumentation. |
+| B07 | Collect Cargo unit timings separately from warmed aggregate test execution, isolated controls, staged recipes, and doctests. The optional native link observer records the selected linker command, each linker subprocess duration, and each measured compiler invocation's remaining wall time. Time totals across concurrent processes are distinct from Cargo wall time. |
 | B08 | Cancel superseded PR runs by workflow and PR. Validate candidates before expensive matrices and repair the duplicate concurrency key in the scope-draft workflow. |
 | B09 | Fetch locked verifier dependencies and prepare wheel tools once for each job, then reuse the verified inputs in offline checkout, archive, and consumer replay. |
 | B10 | Run two Linux receipt workers with an 8 GiB sampled RSS ceiling and isolated output directories. The local serial and two-worker runs passed 13 instances and the signed Gram checker in approximately 193 s and 135 s, respectively. The two-worker run peaked at 5.94 GiB sampled RSS. |

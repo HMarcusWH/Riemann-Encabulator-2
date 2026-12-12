@@ -271,9 +271,10 @@ impl<'a> PrimeTable<'a> {
 
     /// Factor an index with the reusable verified prime list. The table
     /// must cover the integer square root of the index. Trial divisions
-    /// and factor removals consume the caller's work limit.
-    #[cfg(test)]
-    fn logarithm_into<'out>(
+    /// and factor removals consume the caller's work limit. Discard output
+    /// after a late failure. Use [`symbolic_log`] for indices beyond the
+    /// table's coverage.
+    pub fn logarithm_into<'out>(
         &self,
         index: usize,
         limits: PrimeLogLimits,

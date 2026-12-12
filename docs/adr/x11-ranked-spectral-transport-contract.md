@@ -78,7 +78,11 @@ at an aperture retains the manuscript's source requirements.
 Transport uses square integer nonsingularity scratch. Inventory uses the
 square P20a rank workspace, reusing rational cells to form $G_FK_\beta$.
 Projection uses the P20a rectangular rank and X06 scratch of the largest
-level. Strict determinant verification needs $n^2$ rationals and $n^2+n$
+level. `prepare_eigenspace_projection` borrows one verified inventory and
+binds its complete level basis and metric into a reusable X06 projector.
+Its rank and factor storage stay borrowed. Each call to `project_into`
+uses separate temporary vectors and checks the original metric projection.
+Strict determinant verification needs $n^2$ rationals and $n^2+n$
 native integers. The constructor also needs $n$ pivot indices. Replace $n$
 by $n+1$ for the bordered determinant check. All arithmetic and output
 extents are checked. A late error can invalidate partially written work.

@@ -14,6 +14,7 @@ import check_api
 import check_docs as docs
 import check_policy as policy
 from generate_scope import parse
+import preview_link_timing
 import production_qualification as production
 import qualification_support as qualification
 from reconcile_evidence import MARKER, TEST, expected_plan, parse_reference, parse_rust
@@ -135,12 +136,16 @@ def reference(env, inherited_cases):
     return keys
 
 
-def rust(root, env, profile, expected, timing=None, timing_dir=None, lane=None):
+def rust(root, env, profile, expected, timing=None, timing_dir=None, lane=None, links=None):
     options = ["--release"] if profile == "release" else []
     cargo = ["cargo", "+1.85.1", "test", "--offline", "--locked", *options, "--all-targets"]
     if timing is not None:
-        _, compile_elapsed = timed_command([*cargo, "--no-run", "--timings"], root, env)
+        linker_setup, link_log = links
+        compile_elapsed, link_timing = preview_link_timing.cold_build(
+            [*cargo, "--no-run", "--timings"], root, env, linker_setup, link_log / f"{lane}-{profile}",
+        )
         timing["all_targets_build_wall_ns"] = compile_elapsed
+        timing["native_link_timing"] = link_timing
         timing["cargo_html"] = cargo_timing_file(timing_dir, f"{lane}-{profile}", env)
     result, elapsed = timed_command([*cargo, "--", "--nocapture", "--test-threads=1"], root, env)
     if timing is not None:
@@ -175,6 +180,10 @@ def main(timing_dir=None):
     timing_profiles = []
     with tempfile.TemporaryDirectory(prefix="encabulator-production-preview-") as directory:
         root = Path(directory).resolve()
+        links = None
+        if timing_dir is not None:
+            link_log = root / "link-timing"
+            links = (preview_link_timing.prepare(link_log, env), link_log)
         target, library, app = root / "target", root / "library", root / "consumer"
         library.mkdir()
         (app / "src").mkdir(parents=True)
@@ -203,10 +212,10 @@ def main(timing_dir=None):
             profiles.append({
                 "profile": profile,
                 "candidate_test_sha256": rust(
-                    ROOT, candidate_env, profile, expected, candidate_times, timing_dir, "candidate",
+                    ROOT, candidate_env, profile, expected, candidate_times, timing_dir, "candidate", links,
                 ),
                 "external_test_sha256": rust(
-                    app, consumer_env, profile, expected, external_times, timing_dir, "external",
+                    app, consumer_env, profile, expected, external_times, timing_dir, "external", links,
                 ),
                 "candidate_inherited_controls": inherited_controls(ROOT, candidate_env, profile, plan, candidate_times),
                 "external_inherited_controls": inherited_controls(app, consumer_env, profile, plan, external_times),

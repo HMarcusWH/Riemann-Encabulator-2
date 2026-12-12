@@ -79,19 +79,18 @@ fn row_gram(system: &LinearSystem<'_>, gram: &mut [Q]) -> Result<(), WideError> 
     Ok(())
 }
 
-/// Exact reusable row-range factor for a symmetric checked system.
-#[cfg(test)]
-struct PreparedCanonicalResponse<'a> {
+/// A reusable exact row-range factor bound to one symmetric checked system.
+pub struct PreparedCanonicalResponse<'a> {
     system: &'a LinearSystem<'a>,
     gram: &'a [Rational128],
     pivots: &'a [usize],
 }
 
-/// Prepare the row-coordinate Gram for repeated canonical responses. Use the
-/// workspace size less one rank-length RHS vector, which is needed separately
-/// when applying the prepared factor.
-#[cfg(test)]
-fn prepare_canonical_response<'a>(
+/// Prepare the row-coordinate Gram for repeated canonical responses.
+/// From [`canonical_workspace_size`], reserve the rank-length RHS vector
+/// separately for applications. A full-rank system has an empty Gram and pivot
+/// workspace. The factor borrows its original checked system and retained scratch.
+pub fn prepare_canonical_response<'a>(
     system: &'a LinearSystem<'a>,
     gram: &'a mut [Rational128],
     pivots: &'a mut [usize],
@@ -118,11 +117,11 @@ fn prepare_canonical_response<'a>(
     })
 }
 
-#[cfg(test)]
 impl PreparedCanonicalResponse<'_> {
     /// Apply the factor and check the original system or its inconsistency
-    /// obstruction. The scratch needs one coordinate per proved rank.
-    fn apply_into(
+    /// obstruction. The scratch and range output each need one entry per proved
+    /// rank. Outputs follow the same rules as [`canonical_response_into`].
+    pub fn apply_into(
         &self,
         rhs: &[Rational128],
         solution: &mut [Rational128],

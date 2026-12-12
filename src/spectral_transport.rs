@@ -431,9 +431,12 @@ pub fn project_eigenspace_into(
     Ok(())
 }
 
-/// Bind a reusable metric projector to one verified spectral level. The
-/// returned factor can be applied with `project_into` for several targets.
-fn prepare_eigenspace_projection<'a>(
+/// Bind a reusable metric projector to one verified spectral level.
+/// Use [`crate::projection::project_into`] with the returned factor for each
+/// target. The rank, Gram and permutation storage stay borrowed until the
+/// factor is dropped. Use [`crate::projection::projection_workspace_size`]
+/// for the temporary preparation and application lengths.
+pub fn prepare_eigenspace_projection<'a>(
     spectrum: SpectralInventory<'a>,
     level_index: usize,
     rank_workspace: RankWorkspace<'a>,

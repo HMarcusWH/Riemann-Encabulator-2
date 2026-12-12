@@ -216,7 +216,7 @@ pub fn recovery_workspace_size(rank: usize) -> Result<(usize, usize), RecoveryEr
 }
 
 /// Factored measurement Gram for repeated targets of one checked system.
-struct PreparedMinimumNormRecovery<'a> {
+pub struct PreparedMinimumNormRecovery<'a> {
     measurement_transpose: &'a LinearSystem<'a>,
     gram: &'a [Rational128],
     rows: &'a [usize],
@@ -225,7 +225,9 @@ struct PreparedMinimumNormRecovery<'a> {
 /// Prepare the exact Gram of the independent measurement columns once.
 /// The returned factor borrows the unchanged linear system, `r*r` rational
 /// cells, and `r` pivot indices. Application uses `r` additional rationals.
-fn prepare_minimum_norm_recovery<'a>(
+/// Supply the verified measurement transpose `Aᵀ`, as in
+/// [`minimum_norm_recovery_into`].
+pub fn prepare_minimum_norm_recovery<'a>(
     measurement_transpose: &'a LinearSystem<'a>,
     gram: &'a mut [Rational128],
     rows: &'a mut [usize],
@@ -304,7 +306,8 @@ fn check_recovery_shapes(
 impl PreparedMinimumNormRecovery<'_> {
     /// Solve one target and independently check the original-coordinate
     /// estimator or obstruction. Scratch needs one entry per proved rank.
-    fn apply_into(
+    /// Only the outputs associated with the returned outcome are valid.
+    pub fn apply_into(
         &self,
         target: &[Rational128],
         output: RecoveryOutput<'_>,

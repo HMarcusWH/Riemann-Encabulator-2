@@ -1,49 +1,56 @@
 """Build and independently replay a source-bound analytical receipt."""
 import argparse
+from collections.abc import Mapping
 from fractions import Fraction
 import hashlib
+from importlib import import_module
 import json
 from pathlib import Path
 import sys
 
-import comb
-import laplace
-import minrank
-import nesting
-import positivity
-import ramp
-import rankbound
-import ray
-import routing
-import sectors
-import spectral
-import weil
-import weil_source
-
 FORMAT = "encabulator/analysis/1"
 GOAL_BYTES = 524288
 EVIDENCE_BYTES = 4194304
-PROFILES = {
-    "spectral-inertia": spectral,
-    "spectral-complement": spectral,
-    "spectral-schur-germ": spectral,
-    "spectral-sectors": sectors,
-    "spectral-auto": routing,
-    "uniform-positive": positivity,
-    "delayed-jets": laplace,
-    "causal-neumann": laplace,
-    "uncertain-jets": laplace,
-    "signed-comb": comb,
-    "reciprocal-ray": ray,
-    "nested-compression": nesting,
-    "power-energy": weil,
-    "literal-ramp-energy": ramp,
-    "literal-ramp-moment": ramp,
-    "weil-direction": weil,
-    "canonical-weil-source": weil_source,
-    "trace-rank": rankbound,
-    "hidden-rank": minrank,
+PROFILE_MODULES = {
+    "spectral-inertia": "spectral",
+    "spectral-complement": "spectral",
+    "spectral-schur-germ": "spectral",
+    "spectral-sectors": "sectors",
+    "spectral-auto": "routing",
+    "uniform-positive": "positivity",
+    "delayed-jets": "laplace",
+    "causal-neumann": "laplace",
+    "uncertain-jets": "laplace",
+    "signed-comb": "comb",
+    "reciprocal-ray": "ray",
+    "nested-compression": "nesting",
+    "power-energy": "weil",
+    "literal-ramp-energy": "ramp",
+    "literal-ramp-moment": "ramp",
+    "weil-direction": "weil",
+    "canonical-weil-source": "weil_source",
+    "trace-rank": "rankbound",
+    "hidden-rank": "minrank",
 }
+
+
+class _Profiles(Mapping):
+    """Resolve only the analytical implementation selected by the request."""
+
+    def __getitem__(self, kind):
+        return import_module(PROFILE_MODULES[kind])
+
+    def __iter__(self):
+        return iter(PROFILE_MODULES)
+
+    def __len__(self):
+        return len(PROFILE_MODULES)
+
+    def __contains__(self, kind):
+        return kind in PROFILE_MODULES
+
+
+PROFILES = _Profiles()
 
 
 def wire(obj):
@@ -123,7 +130,7 @@ def construct(goal):
             continue
         cert = PROFILES[item["kind"]].propose(item)
         if item["kind"] == "trace-rank":
-            cert = {"moments": cert, "optimality": minrank.propose(_hidden_goal(item, cert))}
+            cert = {"moments": cert, "optimality": PROFILES["hidden-rank"].propose(_hidden_goal(item, cert))}
         proofs[key] = cert
     evidence = {"format": FORMAT, "target": target, "proofs": proofs}
     if len(wire(evidence)) > EVIDENCE_BYTES:
@@ -136,9 +143,9 @@ def _replay(goal, cert):
     if tag == "trace-rank":
         if type(cert) is not dict or set(cert) != {"moments", "optimality"}:
             raise ValueError("missing trace or optimality proof")
-        result = rankbound.verify(goal, cert["moments"])
+        result = PROFILES[tag].verify(goal, cert["moments"])
         hidden = _hidden_goal(goal, cert["moments"])
-        optimum = minrank.verify(hidden, cert["optimality"])
+        optimum = PROFILES["hidden-rank"].verify(hidden, cert["optimality"])
         if not optimum["feasible"] or result["rank_lower"] != optimum["minimum_rank"]:
             raise ValueError("disagreement between the two rank certificates")
         result["aggregate_optimum"] = optimum
@@ -171,7 +178,7 @@ def samples():
 
 
 def failure_report(error, *, proposing):
-    if isinstance(error, spectral.RationalWidthLimit):
+    if isinstance(error, PROFILES["spectral-inertia"].RationalWidthLimit):
         return {"status": "open", "reason": str(error), "capacity": {
             "kind": "rational-width", "stage": error.stage,
             "limit_bits": error.limit, "observed_bits": error.observed,

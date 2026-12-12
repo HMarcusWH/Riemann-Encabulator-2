@@ -29,6 +29,9 @@ def portable_wire(obj):
 
 
 def main():
+    audit=invoke([sys.executable,"-B",str(ANALYSIS/"checker_dependencies.py")],"--check")
+    if audit.returncode:
+        raise ValueError(audit.stdout.decode()+"\n"+audit.stderr.decode())
     source=ANALYSIS/"examples/graph-weil.goal.json"
     with tempfile.TemporaryDirectory() as work:
         work=Path(work)

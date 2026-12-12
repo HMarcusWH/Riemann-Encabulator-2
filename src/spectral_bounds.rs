@@ -418,10 +418,10 @@ pub fn bracket_eigenvalue(
 /// Verify and refine a common enclosure for sorted, one-based eigenvalue
 /// ranks. Duplicates are allowed. Each occupied interval uses one inertia
 /// evaluation per refinement round, irrespective of how many ranks it holds.
-/// The budget is the maximum number of rounds for each result. A failure
-/// invalidates the output.
-#[cfg(test)]
-fn bracket_eigenvalues_into(
+/// The budget is the maximum number of rounds for each result. Supply one
+/// output slot per request, in request order. No additional interval workspace
+/// is required. A failure invalidates the output.
+pub fn bracket_eigenvalues_into(
     pencil: SpectralPencil<'_>,
     indices: &[usize],
     lower: Rational128,
@@ -430,7 +430,10 @@ fn bracket_eigenvalues_into(
     out: &mut [EigenvalueBracket],
     work: &mut SpectralWorkspace<'_>,
 ) -> Result<(), SpectralBoundError> {
-    if lower > upper || out.len() != indices.len() {
+    if out.len() != indices.len() {
+        return Err(SpectralBoundError::DimensionMismatch);
+    }
+    if lower > upper {
         return Err(SpectralBoundError::InvalidBracket);
     }
     if indices.first() == Some(&0)
@@ -475,6 +478,8 @@ fn bracket_eigenvalues_into(
         }
     }
     for iteration in 0..budget {
+        // At a fixed depth, intervals are ordered disjoint interiors. Among
+        // unresolved sorted ranks, each occupied interval forms one group.
         let mut interval = None;
         for (&index, slot) in indices
             .iter()

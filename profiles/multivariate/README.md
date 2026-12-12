@@ -24,15 +24,23 @@ Use `Polynomial::new` to validate an input. `add_into`, `multiply_into`,
 the caller's buffer and return its length. Discard output and scratch after
 errors. `coefficient` and `evaluate_at` query the exact input.
 
+`multiply_with_scratch_into` merges overlapping product rows through caller
+storage. The merge retains contribution order and the original checks on live
+terms, work and arithmetic. Rows use ordered insertion when the supplied
+scratch is too short, so an empty scratch slice also works.
+
 Linear substitution uses the convention `X_i -> sum_j A[i][j] X_j`.
-The constructor multiplies one linear factor at a time in two scratch buffers.
+The constructor multiplies one linear factor at a time in two scratch buffers
+and reuses available workspace to merge ordered expansions. To query one
+coefficient, use `linear_substitution_coefficient`. Partial terms above the
+requested exponent in any coordinate cannot contribute.
 The independent verifier compares direct evaluations of the original composed
-with the supplied linear map and the proposed image at every point of
-`{0,...,d}^N`, with d the larger actual total degree. A multivariate polynomial
-over Q of degree at most d in each variable vanishes identically if it vanishes
-on this full grid. This follows by successively applying the univariate grid
-argument to one variable. Verification stops with capacity failure if the full
-grid or checked evaluation is too large.
+with the supplied linear map and the proposed image at all nonnegative integer
+vectors with coordinate sum at most `d`, the larger actual total degree. On
+this simplex the product binomial basis has a unit triangular evaluation
+matrix in total-degree order, so agreement proves polynomial equality.
+Verification stops with capacity failure if the simplex or checked evaluation
+is too large.
 
 The normalized pairing checks the two coefficients under A and its transpose
 with weights `1/multinomial(d; alpha)`. The rational weight constructs the
@@ -88,6 +96,7 @@ python3 -B verification/s12_reference.py --check
 cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --test s12_reference
 ```
 
-The proposed S12 scope records the source snapshot and fixture digests.
-Production admission requires an approved profile-specific qualification
-run.
+The reference command checks fixture digests and verifies the source objects at
+the proposed S12 snapshot's recorded Git commit. The Cargo test replays those
+fixtures against the current implementation. Production admission requires an
+approved profile-specific qualification run.

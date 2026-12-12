@@ -9,8 +9,8 @@ import sys
 import tempfile
 
 import analysis_cli as leaf
+import checker_dependencies
 import matrix_bounds as mb
-import routing
 import weil_source
 
 GRAPH = "encabulator/analysis-graph/1"
@@ -51,11 +51,16 @@ def name(raw):
 
 
 def plan(original):
+    return _prepare_plan(original)[0]
+
+
+def _prepare_plan(original):
     fields(original,"format","nodes","target")
     mb.require(original["format"]==GRAPH and name(original["target"]), "invalid graph target")
     raw=original["nodes"]
     mb.require(type(raw) is list and 1 <= len(raw) <= MAX_NODES, "graph node limit")
-    mb.require(len(leaf.wire(original)) <= leaf.GOAL_BYTES, "graph input byte limit")
+    encoded = leaf.wire(original)
+    mb.require(len(encoded) <= leaf.GOAL_BYTES, "graph input byte limit")
     previous={}
     depths={}
     for node in raw:
@@ -85,7 +90,7 @@ def plan(original):
         if key in active:
             active.update(previous[key])
     mb.require(active==set(previous),"unreferenced graph node")
-    return raw
+    return raw, original["target"], hashlib.sha256(encoded).hexdigest()
 
 
 def _window(raw):
@@ -160,6 +165,8 @@ def _transport(rule, args, parents, proof, propose):
         return {}
     fields(proof)
     if rule=="inertia-to-positivity":
+        import routing
+
         fields(args,"strict","interval")
         mb.require(type(args["strict"]) is bool,"strict must be boolean")
         parent=parents[0]
@@ -243,41 +250,31 @@ def _propose(node, parents, session=None):
     return _transport(node["rule"],node["parameters"],parents,None,True)
 
 
-def _checker_identity():
-    analysis=Path(__file__).resolve().parent
-    discovery=analysis.parent
-    files=[*analysis.glob("*.py"),*(discovery/"strategy").glob("*.py"),
-           discovery/"discover.py",discovery/"verify.py"]
-    return leaf.digest({"python":sys.implementation.name+" "+sys.version,
-                        "integer_text_limit":sys.get_int_max_str_digits(),
-                        "canonical_source":{"pin":weil_source.PIN,"formula":weil_source.FORMULA,
-                                            "aperture":str(weil_source.APERTURE),"scale":weil_source.SCALE},
-                        "sources":{p.relative_to(discovery).as_posix():
-                                       hashlib.sha256(p.read_bytes()).hexdigest()
-                                   for p in sorted(files)}})
+def _source_settings():
+    return {"pin": weil_source.PIN, "formula": weil_source.FORMULA,
+            "aperture": str(weil_source.APERTURE), "scale": weil_source.SCALE}
 
 
 class _BatchSession:
     """Keep the one registered canonical source immutable for one batch."""
 
     def __init__(self):
-        self._checker = _checker_identity()
         self._source = None
         self.source_rebuilds = 0
 
     def _value(self, goal):
         weil_source._validate_goal(goal)
-        target = leaf.digest(goal)
-        key = self._checker, target
+        settings = _source_settings()
         if self._source is None:
+            target = leaf.digest(goal)
             channels, ledger = weil_source._compute_source()
             certificate = weil_source._certificate(channels, ledger)
             proof = {"format": leaf.FORMAT, "target": target, "proofs": {target: certificate}}
             result = weil_source._source_result(certificate, channels)
-            self._source = key, leaf.wire(proof), leaf.wire(result)
+            self._source = settings, leaf.wire(proof), leaf.wire(result)
             self.source_rebuilds += 1
-        source_key, proof, result = self._source
-        mb.require(source_key == key, "canonical source changed within the batch")
+        source_settings, proof, result = self._source
+        mb.require(source_settings == settings, "canonical source changed within the batch")
         return proof, result
 
     def propose_source(self, goal):
@@ -297,11 +294,17 @@ class EvidenceCache:
     def __init__(self,path):
         self.path=Path(path)
         self.path.mkdir(exist_ok=True,parents=True)
-        self.identity=_checker_identity()
 
-    def address(self,node,parents):
+    def fingerprints(self):
+        return checker_dependencies.CheckerFingerprints(leaf.PROFILE_MODULES, RULES)
+
+    def address(self,node,parents,fingerprints=None):
+        if fingerprints is None:
+            fingerprints = self.fingerprints()
         data={k:v for k,v in node.items() if k not in ("id","parents")}
-        return self.path/(leaf.digest({"checker":self.identity,"rule":data,
+        rule = "leaf:" + node["goal"]["kind"] if "goal" in node else "edge:" + node["rule"]
+        identity = fingerprints.identity(rule, _source_settings())
+        return self.path/(leaf.digest({"checker":identity,"rule":data,
                                       "dependencies":[p.digest for p in parents]})+".json")
 
     def get(self,address):
@@ -325,8 +328,8 @@ class EvidenceCache:
             temporary.unlink(missing_ok=True)
 
 
-def _walk(original, provided=None, cache=None, session=None):
-    nodes=plan(original)
+def _walk(prepared, provided=None, cache=None, session=None, fingerprints=None):
+    nodes, target, _ = prepared
     claims={}
     proofs={}
     hits=0
@@ -343,7 +346,7 @@ def _walk(original, provided=None, cache=None, session=None):
             proof=_propose(node,parents,session)
             claim=_evaluate(node,parents,proof,session)
         else:
-            address=cache.address(node,parents)
+            address=cache.address(node,parents,fingerprints)
             candidate=cache.get(address)
             try:
                 claim=_evaluate(node,parents,candidate,session)
@@ -356,31 +359,31 @@ def _walk(original, provided=None, cache=None, session=None):
                 hits+=1
         claims[key]=claim
         proofs[key]=proof
-    return claims[original["target"]],proofs,hits
+    return claims[target],proofs,hits
 
 
 def construct(original, cache=None):
-    return _construct(original, cache)
+    return _construct(_prepare_plan(original), cache, fingerprints=cache.fingerprints() if cache else None)
 
 
-def _construct(original, cache, session=None):
-    _,proofs,hits=_walk(original,cache=cache,session=session)
-    evidence={"format":EVIDENCE,"target":leaf.digest(original),"proofs":proofs}
+def _construct(prepared, cache, session=None, fingerprints=None):
+    _,proofs,hits=_walk(prepared,cache=cache,session=session,fingerprints=fingerprints)
+    evidence={"format":EVIDENCE,"target":prepared[2],"proofs":proofs}
     mb.require(len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"graph evidence byte limit")
     return evidence,hits
 
 
 def verify(original, evidence):
-    return _verify(original, evidence)
+    return _verify(_prepare_plan(original), evidence)
 
 
-def _verify(original, evidence, session=None):
+def _verify(prepared, evidence, session=None):
     fields(evidence,"format","target","proofs")
-    mb.require(evidence["format"]==EVIDENCE and evidence["target"]==leaf.digest(original),
+    mb.require(evidence["format"]==EVIDENCE and evidence["target"]==prepared[2],
                "foreign graph target")
     mb.require(len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"graph evidence byte limit")
     mb.require(type(evidence["proofs"]) is dict,"missing graph evidence")
-    claim,_,_=_walk(original,provided=evidence["proofs"],session=session)
+    claim,_,_=_walk(prepared,provided=evidence["proofs"],session=session)
     return {"status":"conditional" if claim.assumptions else "established",
             "rule":claim.kind,"subject":claim.subject,"conclusion":claim.conclusion,
             "unresolved":[claim.assumptions[k] for k in sorted(claim.assumptions)],
@@ -396,12 +399,14 @@ def construct_batch(plans, cache=None):
     """Create individually replayable proofs for a bounded list of graph plans."""
     _batch_plans(plans)
     session = _BatchSession()
+    fingerprints = cache.fingerprints() if cache else None
     proofs, results = [], []
     hits = 0
     for original in plans:
-        evidence, count = _construct(original, cache, session)
+        prepared = _prepare_plan(original)
+        evidence, count = _construct(prepared, cache, session, fingerprints)
         proofs.append(evidence)
-        results.append(_verify(original, evidence, session))
+        results.append(_verify(prepared, evidence, session))
         hits += count
     mb.require(len(leaf.wire(proofs)) <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
     return proofs, {"results": results, "cache_replayed": hits, "source_rebuilds": session.source_rebuilds}
@@ -413,16 +418,17 @@ def verify_batch(plans, proofs):
     mb.require(type(proofs) is list and len(proofs) == len(plans), "graph batch evidence count")
     mb.require(len(leaf.wire(proofs)) <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
     session = _BatchSession()
-    results = [_verify(original, evidence, session) for original, evidence in zip(plans, proofs, strict=True)]
+    results = [_verify(_prepare_plan(original), evidence, session)
+               for original, evidence in zip(plans, proofs, strict=True)]
     return {"results": results, "source_rebuilds": session.source_rebuilds}
 
 
 def export_portable(original,evidence,slack):
     """Emit the rational child of a successfully replayed canonical lower bound."""
     fields(evidence,"format","target","proofs")
-    mb.require(evidence["format"]==EVIDENCE and evidence["target"]==leaf.digest(original)
+    nodes, _, identity = _prepare_plan(original)
+    mb.require(evidence["format"]==EVIDENCE and evidence["target"]==identity
                and len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"foreign graph target")
-    nodes=plan(original)
     target=nodes[-1]
     rule = target.get("rule")
     mb.require(rule in ("weil-spectrum-bracket", "weil-spectrum-lower"),
@@ -457,8 +463,10 @@ def main():
     try:
         original=leaf.read(args.plan,leaf.GOAL_BYTES)
         if args.action=="prove":
-            evidence,hits=construct(original,EvidenceCache(args.cache) if args.cache else None)
-            result=verify(original,evidence)
+            prepared = _prepare_plan(original)
+            cache = EvidenceCache(args.cache) if args.cache else None
+            evidence,hits=_construct(prepared,cache,fingerprints=cache.fingerprints() if cache else None)
+            result=_verify(prepared,evidence)
             with args.proof.open("xb") as out:
                 out.write(leaf.wire(evidence))
             result["cache_replayed"]=hits

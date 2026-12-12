@@ -1,5 +1,6 @@
 """Source and composition regressions against independently supplied plans."""
 from copy import deepcopy
+from dataclasses import replace
 from fractions import Fraction as Q
 import json
 from pathlib import Path
@@ -125,6 +126,68 @@ class Composition(unittest.TestCase):
             expanded["nodes"][-1]["parameters"]["strict_upper"]="1/20"
             _,hits=graph.construct(expanded,cache)
             self.assertEqual(hits,3)
+
+
+class CacheDependencies(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.cache = graph.EvidenceCache(temporary.name)
+        self.ramp = example("graph-moment")["nodes"][0]
+        self.source = example("graph-weil")["nodes"][0]
+
+    def modified(self, path, addition, fingerprints=None):
+        if fingerprints is None:
+            fingerprints = self.cache.fingerprints()
+        sources = fingerprints.sources
+        sources._bytes[path] = sources.read(path) + addition
+        return fingerprints
+
+    def test_test_only_and_unrelated_changes_keep_scoped_addresses(self):
+        original = self.cache.address(self.ramp, [])
+        changed = self.modified("analysis/test_ramp.py", b"\n# test-only revision\n")
+        self.modified("analysis/ray.py", b"\n# unrelated profile revision\n", changed)
+        self.assertIsNotNone(changed.scoped_paths("leaf:literal-ramp-energy"))
+        self.assertEqual(self.cache.address(self.ramp, [], changed), original)
+
+    def test_transitive_dependency_change_invalidates_selected_rules(self):
+        original = self.cache.fingerprints()
+        changed = self.modified("analysis/spectral.py", b"\n# exact inertia revision\n")
+        for rule in ("leaf:uniform-positive", "edge:inertia-to-positivity"):
+            self.assertIn("analysis/spectral.py", changed.scoped_paths(rule))
+            self.assertNotEqual(original.identity(rule), changed.identity(rule))
+        self.assertEqual(self.cache.address(self.ramp, [], original), self.cache.address(self.ramp, [], changed))
+
+    def test_unaccounted_source_falls_back_to_broad_invalidation(self):
+        changed = self.modified("analysis/ramp.py", b"\nimport unaccounted_source\n")
+        self.assertIsNone(changed.scoped_paths("leaf:literal-ramp-energy"))
+        changed_test = self.modified("analysis/ramp.py", b"\nimport unaccounted_source\n")
+        self.modified("analysis/test_ramp.py", b"\n# broad fallback revision\n", changed_test)
+        self.assertNotEqual(self.cache.address(self.ramp, [], changed),
+                            self.cache.address(self.ramp, [], changed_test))
+        dispatch = self.modified("analysis/proof_graph.py", b"\n# unchecked dispatch revision\n")
+        self.assertIsNone(dispatch.scoped_paths("leaf:literal-ramp-energy"))
+
+    def test_parent_evidence_identity_and_target_are_independent_inputs(self):
+        plan = example("graph-moment")
+        candidate, _ = graph.construct(plan)
+        prefix, suffix, joined, target = plan["nodes"]
+        parents = [graph._evaluate(node, [], candidate["proofs"][node["id"]]) for node in (prefix, suffix)]
+        join = graph._evaluate(joined, parents, candidate["proofs"][joined["id"]])
+        address = self.cache.address(target, [join])
+        self.assertNotEqual(self.cache.address(target, [replace(join, digest="0" * 64)]), address)
+        altered = deepcopy(target)
+        altered["parameters"]["strict_upper"] = "1/20"
+        self.assertNotEqual(self.cache.address(altered, [join]), address)
+
+    def test_canonical_precision_and_interpreter_settings_bind_relevant_addresses(self):
+        source = self.cache.address(self.source, [])
+        ramp = self.cache.address(self.ramp, [])
+        with patch.object(graph.weil_source, "SCALE", graph.weil_source.SCALE * 2):
+            self.assertNotEqual(self.cache.address(self.source, []), source)
+            self.assertEqual(self.cache.address(self.ramp, []), ramp)
+        with patch("sys.get_int_max_str_digits", return_value=777):
+            self.assertNotEqual(self.cache.address(self.ramp, []), ramp)
 
 
 class Canonical(unittest.TestCase):

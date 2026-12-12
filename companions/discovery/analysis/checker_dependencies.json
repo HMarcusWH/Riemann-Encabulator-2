@@ -1,0 +1,306 @@
+{
+  "audited_boundaries": {
+    "analysis/analysis_cli.py": "dad4392bbe381c26ddf24f64adc27061878dafe0bc31f3df88f710a422b66ee7",
+    "analysis/proof_graph.py": "c4508e924e18bd11366ab449a3bb95d8590f0a1a986bae756bfb79f138bb1d5a",
+    "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
+    "discover.py": "db6d35df09a94a8fa27a7580a52a85282e2fb87576b95ddd532abf408b63a040",
+    "strategy/common.py": "c97e5f304468899b63d49d6f4ccedbc671add56d7e388924ad571e22307622d7",
+    "verify.py": "2c506d1ef71e0dc9e40be52c13756ad5b19a86bae0f3e5684a0eec602c1de40c"
+  },
+  "environment": {
+    "rules": {
+      "leaf:canonical-weil-source": [
+        "aperture",
+        "formula",
+        "pin",
+        "scale"
+      ]
+    },
+    "runtime": [
+      "byteorder",
+      "implementation",
+      "integer_text_limit",
+      "module_search",
+      "optimization",
+      "platform",
+      "python",
+      "variables"
+    ],
+    "variables": [
+      "PYTHONHASHSEED",
+      "PYTHONHOME",
+      "PYTHONINTMAXSTRDIGITS",
+      "PYTHONPATH",
+      "PYTHONSAFEPATH"
+    ]
+  },
+  "format": "encabulator/analysis-checker-dependencies/1",
+  "rules": {
+    "edge:canonical-weil-direction": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:energy-to-literal-moment": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:inertia-to-positivity": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/routing.py",
+      "analysis/sectors.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py",
+      "discover.py",
+      "strategy/blocks.py",
+      "strategy/blocks_verify.py",
+      "strategy/catalog.py",
+      "strategy/check.py",
+      "strategy/common.py",
+      "strategy/displacement.py",
+      "strategy/displacement_verify.py",
+      "strategy/engine.py",
+      "strategy/exact.py",
+      "strategy/poly.py",
+      "strategy/poly_verify.py",
+      "strategy/problems.py",
+      "strategy/product.py",
+      "strategy/product_verify.py",
+      "strategy/tangent.py",
+      "verify.py"
+    ],
+    "edge:join-literal-energy": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:positive-weil-direction": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:weil-spectrum-bracket": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:weil-spectrum-lower": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:weil-spectrum-upper": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:canonical-weil-source": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:causal-neumann": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/laplace.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:delayed-jets": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/laplace.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:hidden-rank": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/minrank.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:literal-ramp-energy": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/ramp.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:literal-ramp-moment": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/ramp.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:nested-compression": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/nesting.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:power-energy": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:reciprocal-ray": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/ray.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:signed-comb": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/comb.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:spectral-auto": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/routing.py",
+      "analysis/sectors.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py",
+      "discover.py",
+      "strategy/blocks.py",
+      "strategy/blocks_verify.py",
+      "strategy/catalog.py",
+      "strategy/check.py",
+      "strategy/common.py",
+      "strategy/displacement.py",
+      "strategy/displacement_verify.py",
+      "strategy/engine.py",
+      "strategy/exact.py",
+      "strategy/poly.py",
+      "strategy/poly_verify.py",
+      "strategy/problems.py",
+      "strategy/product.py",
+      "strategy/product_verify.py",
+      "strategy/tangent.py",
+      "verify.py"
+    ],
+    "leaf:spectral-complement": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:spectral-inertia": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:spectral-schur-germ": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:spectral-sectors": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/sectors.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py",
+      "discover.py",
+      "strategy/blocks.py",
+      "strategy/blocks_verify.py",
+      "strategy/catalog.py",
+      "strategy/check.py",
+      "strategy/common.py",
+      "strategy/displacement.py",
+      "strategy/displacement_verify.py",
+      "strategy/engine.py",
+      "strategy/exact.py",
+      "strategy/poly.py",
+      "strategy/poly_verify.py",
+      "strategy/problems.py",
+      "strategy/product.py",
+      "strategy/product_verify.py",
+      "strategy/tangent.py",
+      "verify.py"
+    ],
+    "leaf:trace-rank": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/minrank.py",
+      "analysis/proof_graph.py",
+      "analysis/rankbound.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:uncertain-jets": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/laplace.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:uniform-positive": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/positivity.py",
+      "analysis/proof_graph.py",
+      "analysis/spectral.py",
+      "analysis/weil_source.py"
+    ],
+    "leaf:weil-direction": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/weil.py",
+      "analysis/weil_source.py"
+    ]
+  }
+}

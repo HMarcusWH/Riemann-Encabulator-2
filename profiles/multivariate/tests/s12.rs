@@ -59,6 +59,224 @@ fn s12_sparse_exact_cancellation_derivative_and_capacity() {
 }
 
 #[test]
+fn sparse_row_merge_replays_ordered_insertion_at_live_and_work_boundaries() {
+    let mut random = 7u32;
+    for _ in 0..24 {
+        let mut sample = || {
+            (0..48)
+                .filter_map(|index| {
+                    random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    let coefficient = i128::from((random >> 24) % 7) - 3;
+                    (coefficient != 0).then(|| term([index / 8, index % 8], coefficient))
+                })
+                .collect::<Vec<_>>()
+        };
+        let left = sample();
+        let right = sample();
+        let limits = Limits {
+            degree: 24,
+            terms: 192,
+            work: 1_000_000,
+        };
+        let a = Polynomial::new(&left, limits).unwrap();
+        let b = Polynomial::new(&right, limits).unwrap();
+        for terms in [left.len().max(right.len()), 80, 192] {
+            for work in [90, 2_500, limits.work] {
+                let limits = Limits {
+                    terms,
+                    work,
+                    ..limits
+                };
+                let mut expected = [Term::ZERO; 192];
+                let expected_len = sparse::multiply_into(a, b, &mut expected, limits);
+                for scratch_len in [0, 3, 48, 192] {
+                    let mut out = [Term::ZERO; 192];
+                    let mut scratch = [Term::ZERO; 192];
+                    let len = sparse::multiply_with_scratch_into(
+                        a,
+                        b,
+                        &mut out,
+                        &mut scratch[..scratch_len],
+                        limits,
+                    );
+                    assert_eq!(len, expected_len);
+                    if let Ok(len) = len {
+                        assert_eq!(&out[..len], &expected[..len]);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn sparse_merge_preserves_intermediate_cancellation_and_arithmetic_refusals() {
+    let a = [term([0, 0], 1), term([1, 0], 1)];
+    let b = core::iter::once(term([0, 0], 1))
+        .chain((2..68).map(|key| term([key, 0], if key % 2 == 0 { 1 } else { -1 })))
+        .collect::<Vec<_>>();
+    let limits = Limits {
+        degree: 512,
+        terms: 128,
+        work: 100_000,
+    };
+    let a = Polynomial::new(&a, limits).unwrap();
+    let b = Polynomial::new(&b, limits).unwrap();
+    let mut out = [Term::ZERO; 128];
+    let mut scratch = [Term::ZERO; 128];
+    assert_eq!(
+        sparse::multiply_with_scratch_into(a, b, &mut out, &mut scratch, limits),
+        Ok(4)
+    );
+    assert_ne!(scratch[0], Term::ZERO);
+    // The row first inserts x before its x^3 through x^67 contributions cancel.
+    assert_eq!(
+        sparse::multiply_with_scratch_into(
+            a,
+            b,
+            &mut out,
+            &mut scratch,
+            Limits {
+                terms: 67,
+                ..limits
+            }
+        ),
+        Err(PolynomialError::Capacity)
+    );
+    assert_eq!(
+        sparse::multiply_with_scratch_into(a, b, &mut out[..67], &mut scratch, limits),
+        Err(PolynomialError::Capacity)
+    );
+
+    let a = [term([0, 0], i128::MAX), term([2, 0], 1), term([3, 0], -1)];
+    let b = [term([0, 0], 1), term([1, 0], 1), term([3, 0], 1)]
+        .into_iter()
+        .chain((10..50).map(|key| term([key * 10, 0], 1)))
+        .collect::<Vec<_>>();
+    // The three contributions to x^3 would sum to MAX. The second overflows.
+    let a = Polynomial::new(&a, limits).unwrap();
+    let b = Polynomial::new(&b, limits).unwrap();
+    scratch.fill(Term::ZERO);
+    assert_eq!(
+        sparse::multiply_with_scratch_into(a, b, &mut out, &mut scratch, limits),
+        Err(PolynomialError::Arithmetic)
+    );
+    assert_ne!(scratch[0], Term::ZERO);
+
+    let a = [term([u32::MAX - 2, 0], 2), term([u32::MAX - 1, 0], 3)];
+    let b = [term([0, 0], 5), term([1, 0], 7)];
+    let limits = Limits {
+        degree: u32::MAX,
+        ..LIMITS
+    };
+    let a = Polynomial::new(&a, limits).unwrap();
+    let b = Polynomial::new(&b, limits).unwrap();
+    assert_eq!(
+        sparse::multiply_with_scratch_into(a, b, &mut out, &mut scratch, limits),
+        Ok(3)
+    );
+    assert_eq!(
+        &out[..3],
+        &[
+            term([u32::MAX - 2, 0], 10),
+            term([u32::MAX - 1, 0], 29),
+            term([u32::MAX, 0], 21)
+        ]
+    );
+    let overflow = [term([2, 0], 1)];
+    assert_eq!(
+        sparse::multiply_with_scratch_into(
+            a,
+            Polynomial::new(&overflow, limits).unwrap(),
+            &mut out,
+            &mut scratch,
+            limits
+        ),
+        Err(PolynomialError::Capacity)
+    );
+}
+
+#[test]
+fn overlapping_substitution_streams_match_an_independent_quadratic_expansion() {
+    let mut x = [0; 9];
+    x[0] = 2;
+    let mut y = [0; 9];
+    y[1] = 2;
+    let terms = [
+        Term {
+            exponents: y,
+            coefficient: q(-2),
+        },
+        Term {
+            exponents: x,
+            coefficient: q(1),
+        },
+    ];
+    let polynomial = Polynomial::new(&terms, LIMITS).unwrap();
+    let weights = [1, -2, 3, -1, 2, -3, 4, -4, 2];
+    let other = [2, 1, 1, -2, 3, 1, -2, 2, 0];
+    let mut matrix = [[Q::ZERO; 9]; 9];
+    matrix[0] = weights.map(q);
+    matrix[1] = other.map(q);
+    let mut expected = Vec::new();
+    for i in 0..9 {
+        for j in i..9 {
+            let mut exponents = [0; 9];
+            exponents[i] += 1;
+            exponents[j] += 1;
+            let count = if i == j { 1 } else { 2 };
+            let sum = count * (weights[i] * weights[j] - 2 * other[i] * other[j]);
+            if sum != 0 {
+                expected.push(Term {
+                    exponents,
+                    coefficient: q(sum),
+                });
+            }
+        }
+    }
+    expected.sort_by_key(|term| term.exponents);
+    let check = |out: &mut [Term<9>], first: &mut [Term<9>], second: &mut [Term<9>]| {
+        sparse::linear_substitute_into(
+            polynomial,
+            &matrix,
+            out,
+            SubstitutionScratch { first, second },
+            Limits {
+                work: 1_000_000,
+                ..LIMITS
+            },
+        )
+    };
+    let mut out = [Term::ZERO; 64];
+    for narrow in [false, true] {
+        let mut first = [Term::ZERO; 64];
+        let mut second = [Term::ZERO; 64];
+        let spaces = if narrow {
+            (&mut first[..45], &mut second[..9])
+        } else {
+            (&mut first[..], &mut second[..])
+        };
+        let len = check(&mut out, spaces.0, spaces.1).unwrap();
+        assert_eq!(&out[..len], &expected);
+    }
+    let target = [0, 1, 0, 1, 0, 0, 0, 0, 0];
+    assert_eq!(
+        sparse::linear_substitution_coefficient(
+            polynomial,
+            &matrix,
+            target,
+            &mut [Term::ZERO; 3],
+            SubstitutionScratch {
+                first: &mut [Term::ZERO; 3],
+                second: &mut [Term::ZERO; 3]
+            },
+            LIMITS,
+        ),
+        Ok(q(12))
+    );
+}
+
+#[test]
 fn s12_sparse_rejects_noncanonical_tables_and_accepts_constant_zero() {
     for invalid in [
         [term([0, 1], 1), term([0, 1], 2)],

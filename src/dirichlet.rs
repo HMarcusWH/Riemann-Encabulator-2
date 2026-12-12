@@ -136,17 +136,17 @@ fn check_inverse_entry(
     Ok(sum == Rational128::from_i128(i128::from(n == 1)))
 }
 
-/// Caller-owned sieve results for repeated inverse replay at a fixed horizon.
-#[cfg(test)]
-struct DivisorPairs<'a> {
+/// A checked caller-owned sieve of all smaller divisors at a fixed horizon.
+/// The immutable index and divisor slices are borrowed from the workspace
+/// filled by [`DivisorPairs::prepare`].
+pub struct DivisorPairs<'a> {
     offsets: &'a [usize],
     divisors: &'a [usize],
 }
 
-#[cfg(test)]
 impl<'a> DivisorPairs<'a> {
     /// Returns the required lengths of the offset and smaller-divisor slices.
-    fn workspace_size(horizon: usize) -> Result<(usize, usize), WideError> {
+    pub fn workspace_size(horizon: usize) -> Result<(usize, usize), WideError> {
         let offsets = horizon.checked_add(1).ok_or(WideError::Overflow)?;
         let divisors = (1..=horizon.isqrt()).try_fold(0usize, |total, d| {
             total
@@ -157,8 +157,9 @@ impl<'a> DivisorPairs<'a> {
     }
 
     /// Sieve the smaller member of each divisor pair, in increasing order
-    /// within each index. A square divisor occurs exactly once.
-    fn prepare(
+    /// within each index. A square divisor occurs exactly once. Short
+    /// buffers are rejected before either buffer is modified.
+    pub fn prepare(
         horizon: usize,
         offsets: &'a mut [usize],
         divisors: &'a mut [usize],
@@ -195,7 +196,7 @@ impl<'a> DivisorPairs<'a> {
 
     /// Check the same original-coordinate sum, in the same arithmetic order,
     /// as [`verify_inverse`] without repeating the divisibility scans.
-    fn verify_inverse(
+    pub fn verify_inverse(
         &self,
         function: &[Rational128],
         inverse: &[Rational128],

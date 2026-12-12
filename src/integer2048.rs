@@ -9,6 +9,10 @@ type Word = u64;
 type Wide = u128;
 const WORD_BITS: usize = Word::BITS as usize;
 const MAX_WORDS: usize = 2048 / WORD_BITS;
+const WORD_BASE: Wide = 1 << WORD_BITS;
+// Below two quotient-shift bits, normalizing both operands has no consistent
+// advantage over a subtraction or the existing short shift loop.
+const LIMB_DIVISION_MIN_SHIFT: usize = 2;
 const DECIMAL_DIGITS: usize = 19;
 const DECIMAL_BASE: Word = Word::pow(10, DECIMAL_DIGITS as u32);
 const DECIMAL_CHUNKS: usize = 2048_usize.div_ceil(DECIMAL_BASE.ilog2() as usize);
@@ -153,33 +157,78 @@ impl Integer2048 {
         if divisor.is_zero() {
             return Err(KernelError::InexactDivision);
         }
-        let mut remainder = self.clone();
         if self.cmp_abs(divisor) == Ordering::Less {
-            return Ok((Self::ZERO, remainder));
+            return Ok((Self::ZERO, self.clone()));
         }
-        let mut quotient;
-        if divisor.used == 1 {
-            quotient = remainder;
+        let (mut quotient, mut remainder) = if divisor.used == 1 {
+            let mut quotient = self.clone();
             let word = quotient.div_word(divisor.words[0]);
-            let mut magnitude = Self::from_i128(i128::from(word));
-            magnitude.negative = self.negative && !magnitude.is_zero();
-            remainder = magnitude;
+            (quotient, Self::from_i128(i128::from(word)))
         } else {
             let distance = self.bits() - divisor.bits();
-            let mut shifted = divisor.shift_left(distance)?;
-            quotient = Self::ZERO;
-            quotient.used = distance / WORD_BITS + 1;
-            for bit in (0..=distance).rev() {
-                if remainder.cmp_abs(&shifted) != Ordering::Less {
-                    remainder.subtract_abs(&shifted);
-                    quotient.words[bit / WORD_BITS] |= 1 << (bit % WORD_BITS);
-                }
-                shifted.shift_right(1);
+            if distance == 0 {
+                // Equal bit lengths and a non-smaller dividend imply quotient one.
+                let mut remainder = self.clone();
+                remainder.subtract_abs(divisor);
+                (Self::ONE, remainder)
+            } else if distance < LIMB_DIVISION_MIN_SHIFT {
+                self.div_rem_bitwise(divisor, distance)?
+            } else {
+                self.div_rem_limbs(divisor)
             }
+        };
+        quotient.negative = !quotient.is_zero() && self.negative != divisor.negative;
+        remainder.negative = !remainder.is_zero() && self.negative;
+        Ok((quotient, remainder))
+    }
+
+    #[inline]
+    fn div_rem_bitwise(
+        &self,
+        divisor: &Self,
+        distance: usize,
+    ) -> Result<(Self, Self), KernelError> {
+        let mut shifted = divisor.shift_left(distance)?;
+        let mut remainder = self.clone();
+        let mut quotient = Self::ZERO;
+        quotient.used = distance / WORD_BITS + 1;
+        for bit in (0..=distance).rev() {
+            if remainder.cmp_abs(&shifted) != Ordering::Less {
+                remainder.subtract_abs(&shifted);
+                quotient.words[bit / WORD_BITS] |= 1 << (bit % WORD_BITS);
+            }
+            shifted.shift_right(1);
         }
-        quotient.negative = self.negative != divisor.negative;
         quotient.normalize();
         Ok((quotient, remainder))
+    }
+
+    fn div_rem_limbs(&self, divisor: &Self) -> (Self, Self) {
+        // Knuth's normalized long division in radix 2^64. The extra dividend
+        // limb carries normalization bits even for a full-width magnitude.
+        let n = divisor.used;
+        let shift = divisor.words[n - 1].leading_zeros();
+        let mut denominator = [0; MAX_WORDS];
+        let carry = normalize_words(divisor.magnitude_words(), &mut denominator, shift);
+        debug_assert_eq!(carry, 0);
+        let mut dividend = [0; MAX_WORDS + 1];
+        dividend[self.used] = normalize_words(self.magnitude_words(), &mut dividend, shift);
+
+        let mut quotient = Self::ZERO;
+        quotient.used = self.used - n + 1;
+        for (index, word) in quotient.words[..quotient.used].iter_mut().enumerate().rev() {
+            *word = divide_limb(&mut dividend[index..=index + n], &denominator[..n]);
+        }
+        quotient.normalize();
+
+        let mut remainder = Self::ZERO;
+        remainder.used = n;
+        for (index, word) in remainder.words[..n].iter_mut().enumerate() {
+            let pair = join_words(dividend[index + 1], dividend[index]);
+            *word = (pair >> shift) as Word;
+        }
+        remainder.normalize();
+        (quotient, remainder)
     }
 
     pub(crate) fn div_exact(&self, divisor: &Self) -> Result<Self, KernelError> {
@@ -333,6 +382,70 @@ impl Integer2048 {
         self.normalize();
     }
 }
+
+fn join_words(high: Word, low: Word) -> Wide {
+    (Wide::from(high) << WORD_BITS) | Wide::from(low)
+}
+
+fn normalize_words(source: &[Word], target: &mut [Word], shift: u32) -> Word {
+    let mut carry = 0;
+    for (&word, output) in source.iter().zip(target) {
+        let shifted = (Wide::from(word) << shift) | carry;
+        *output = shifted as Word;
+        carry = shifted >> WORD_BITS;
+    }
+    carry as Word
+}
+
+fn divide_limb(dividend: &mut [Word], divisor: &[Word]) -> Word {
+    let n = divisor.len();
+    let divisor_high = divisor[n - 1];
+    let head = dividend[n];
+    debug_assert!(head <= divisor_high && divisor_high >= 1 << (WORD_BITS - 1));
+    let (mut quotient, mut excess) = if head == divisor_high {
+        (
+            Word::MAX,
+            Wide::from(dividend[n - 1]) + Wide::from(divisor_high),
+        )
+    } else {
+        let top = join_words(head, dividend[n - 1]);
+        let high = Wide::from(divisor_high);
+        ((top / high) as Word, top % high)
+    };
+    // Include the second divisor limb before subtracting the full product.
+    let divisor_next = Wide::from(divisor[n - 2]);
+    while excess < WORD_BASE
+        && Wide::from(quotient) * divisor_next > join_words(excess as Word, dividend[n - 2])
+    {
+        quotient -= 1;
+        excess += Wide::from(divisor_high);
+    }
+
+    // The carried borrow stays at most `quotient`, so the product fits in Wide.
+    let mut borrow = 0;
+    for (word, &factor) in dividend.iter_mut().zip(divisor) {
+        let part = Wide::from(quotient) * Wide::from(factor) + borrow;
+        let (difference, underflow) = word.overflowing_sub(part as Word);
+        *word = difference;
+        borrow = (part >> WORD_BITS) + Wide::from(underflow);
+    }
+    let (high, overestimated) = dividend[n].overflowing_sub(borrow as Word);
+    dividend[n] = high;
+    // The top-limb correction leaves at most a one-digit overestimate.
+    if overestimated {
+        quotient -= 1;
+        let mut carry = 0;
+        for (word, &factor) in dividend.iter_mut().zip(divisor) {
+            let part = Wide::from(*word) + Wide::from(factor) + carry;
+            *word = part as Word;
+            carry = part >> WORD_BITS;
+        }
+        dividend[n] = dividend[n].wrapping_add(carry as Word);
+    }
+    debug_assert_eq!(dividend[n], 0);
+    quotient
+}
+
 impl fmt::Display for Integer2048 {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.is_zero() {
@@ -353,5 +466,100 @@ impl fmt::Display for Integer2048 {
             write!(out, "{chunk:0width$}", width = DECIMAL_DIGITS)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn integer(words: &[Word], negative: bool) -> Integer2048 {
+        let mut value = Integer2048::ZERO;
+        value.words[..words.len()].copy_from_slice(words);
+        value.used = words.len();
+        value.negative = negative;
+        value.normalize();
+        value
+    }
+
+    fn check_signed_division(
+        dividend: &[Word],
+        divisor: &[Word],
+        quotient: &[Word],
+        remainder: &[Word],
+    ) {
+        for dividend_negative in [false, true] {
+            for divisor_negative in [false, true] {
+                let a = integer(dividend, dividend_negative);
+                let b = integer(divisor, divisor_negative);
+                let q = integer(quotient, dividend_negative != divisor_negative);
+                let r = integer(remainder, dividend_negative);
+                assert_eq!(a.div_rem(&b), Ok((q.clone(), r.clone())));
+                assert_eq!(
+                    a.div_exact(&b),
+                    if r.is_zero() {
+                        Ok(q)
+                    } else {
+                        Err(KernelError::InexactDivision)
+                    },
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn normalized_quotient_estimates_saturate_and_correct() {
+        let high = 1 << (WORD_BITS - 1);
+        // The second quotient digit starts with head == divisor_high.
+        check_signed_division(
+            &[0, Word::MAX - 1, high],
+            &[Word::MAX, high],
+            &[Word::MAX],
+            &[Word::MAX, high - 1],
+        );
+        // The estimate exceeds the quotient digit by two.
+        check_signed_division(
+            &[
+                0x575F_F9F9_6436_AB2F,
+                0x0295_B22D_EDDA_A0CC,
+                0x7B32_7FB3_E77A_71CC,
+            ],
+            &[0xFD3F_E108_1968_EBC6, 0x8293_B57B_6BC3_2F51],
+            &[0xF188_2600_BD3C_ED23],
+            &[0xA177_E7AF_5830_211D, 0x75E6_6B7C_388C_438E],
+        );
+        // The second quotient digit needs the full-product add-back.
+        check_signed_division(
+            &[0, 2, high + 1, high],
+            &[1, 1, high],
+            &[0, 1],
+            &[0, 1, high],
+        );
+    }
+
+    #[test]
+    fn normalized_full_width_division_uses_the_extra_limb() {
+        let dividend = [Word::MAX; MAX_WORDS];
+        let quotient: [Word; MAX_WORDS - 1] =
+            core::array::from_fn(|i| if i % 2 == 0 { Word::MAX } else { 0 });
+        check_signed_division(&dividend, &[1, 1], &quotient, &[]);
+        check_signed_division(
+            &dividend,
+            &[0, 1],
+            &[Word::MAX; MAX_WORDS - 1],
+            &[Word::MAX],
+        );
+    }
+
+    #[test]
+    fn narrow_division_retains_exact_residual_and_error_behavior() {
+        check_signed_division(&[4, 17], &[2, 17], &[1], &[2]);
+        check_signed_division(&[8, 34], &[2, 17], &[2], &[4]);
+        check_signed_division(&[0, 1], &[4], &[1 << (WORD_BITS - 2)], &[]);
+        check_signed_division(&[1, 1], &[3, 5], &[], &[1, 1]);
+        assert_eq!(
+            Integer2048::ONE.div_rem(&Integer2048::ZERO),
+            Err(KernelError::InexactDivision)
+        );
     }
 }

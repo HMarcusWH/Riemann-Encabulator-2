@@ -30,6 +30,13 @@ Congruence by the inverse square root of the positive metric identifies `H − t
 
 The ascending one-based index `k` is below the threshold when `k ≤ n_−`, at it when `n_− < k ≤ n_− + n_0`, and above it otherwise. `bracket_eigenvalue` checks the initial enclosure and every exact rational midpoint. A verified equality collapses the interval and returns the full tied index range. After the trial budget it returns the remaining closed enclosure. An empty pencil has no controlled index. A capacity or workspace error returns no certificate.
 
+`bracket_eigenvalues_into` takes sorted one-based ranks, including repeated
+ranks, and one output slot for each request. At each refinement round the
+slots describe disjoint interval interiors. One checked inertia triple
+partitions all ranks sharing an interval. The output preserves input order,
+per-rank round limits, and full tie multiplicities. It uses the same shift
+workspace as a scalar query and invalidates the batch on error.
+
 ## Reproducible checks
 
 Size the scratch for the largest supplied order using `spectral_workspace_size`. The shifted and restriction arrays use quadratic caller storage, and the power-of-two bisection schedule reuses it at each trial. Work at each threshold follows the shared exact congruence and rank operations. General restrictions use dense products, and the two-plane check uses only two product columns.

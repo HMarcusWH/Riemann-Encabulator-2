@@ -34,6 +34,13 @@ its additional scratch is $r^2+r$ rational entries and $r$ indices. These
 bounds exclude upstream storage for the prepared P20b system. The reduced
 Gram can exceed the checked arithmetic capacity before recovery is completed.
 
+`prepare_minimum_norm_recovery` holds the verified system and the factor of
+$B^TB$ in $r^2$ caller rationals and $r$ pivot indices. Repeated `apply_into`
+calls use $r$ additional scratch entries. Each call checks its original
+target against both recovery equations or replays the original-coordinate
+obstruction. The preparation borrows the original measurement and factor
+storage for its lifetime, so a different measurement requires a new factor.
+
 ## Observation Grams and horizon
 
 For a fixed state matrix $T$ of order $n$, sensor map $O$, and horizon $h$,

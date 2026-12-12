@@ -1,10 +1,11 @@
 //! Exact Sylvester separation for verified finite generalized eigenvalue pairs.
 
-use core::fmt;
+use core::{fmt, mem};
 
-#[cfg(test)]
 use crate::charpoly::{
-    check_characteristic_bezout, check_characteristic_polynomial, ShiftError, ShiftedForm,
+    characteristic_polynomial_into, characteristic_workspace_size, check_characteristic_bezout,
+    check_characteristic_polynomial, CharacteristicWorkspace, CharacteristicWorkspaceSize,
+    ShiftError, ShiftedForm,
 };
 use crate::elimination::{
     check_rank_certificate, rank_with_certificate, rank_workspace_size, EliminationError,
@@ -122,26 +123,30 @@ pub enum KernelVerdict {
 }
 
 /// Exact samples and ascending determinant coefficients for one pencil.
-#[cfg(test)]
-struct PencilPolynomial<'a> {
-    points: &'a [Rational128],
-    coefficients: &'a [Rational128],
+pub struct PencilPolynomial<'a> {
+    /// Distinct sample shifts used for independent determinant checks.
+    pub points: &'a [Rational128],
+    /// Coefficients in ascending powers for the convention `det(H - tG)`.
+    pub coefficients: &'a [Rational128],
 }
 
 /// A claim of disjoint spectra using both det(H - tG) polynomials and a
 /// nonzero constant Bézout identity in that same shift convention.
-#[cfg(test)]
-struct PolynomialSeparation<'a> {
-    domain: PencilPolynomial<'a>,
-    codomain: PencilPolynomial<'a>,
-    domain_multiplier: &'a [Rational128],
-    codomain_multiplier: &'a [Rational128],
-    constant: Rational128,
+pub struct PolynomialSeparation<'a> {
+    /// Proposed determinant polynomial of the domain pencil.
+    pub domain: PencilPolynomial<'a>,
+    /// Proposed determinant polynomial of the codomain pencil.
+    pub codomain: PencilPolynomial<'a>,
+    /// Ascending coefficients of the multiplier on the domain determinant.
+    pub domain_multiplier: &'a [Rational128],
+    /// Ascending coefficients of the multiplier on the codomain determinant.
+    pub codomain_multiplier: &'a [Rational128],
+    /// The nonzero constant claimed by the Bézout identity.
+    pub constant: Rational128,
 }
 
 /// A Sylvester operator proved invertible by disjoint generalized spectra.
-#[cfg(test)]
-struct SeparatedPencils<'a> {
+pub struct SeparatedPencils<'a> {
     domain: GeneralizedPair<'a>,
     codomain: GeneralizedPair<'a>,
 }
@@ -152,8 +157,7 @@ struct SeparatedPencils<'a> {
 /// A valid Bézout identity proves that the difference of the two transformed
 /// operators has no zero eigenvalue. The dense certificate route is
 /// available when these polynomial witnesses are absent or exceed capacity.
-#[cfg(test)]
-fn check_polynomial_separation<'a>(
+pub fn check_polynomial_separation<'a>(
     domain: GeneralizedPair<'a>,
     codomain: GeneralizedPair<'a>,
     claim: &PolynomialSeparation<'_>,
@@ -190,12 +194,11 @@ fn check_polynomial_separation<'a>(
     Ok(disjoint.then_some(SeparatedPencils { domain, codomain }))
 }
 
-#[cfg(test)]
 impl SeparatedPencils<'_> {
     /// Certify that the proposed solution is the unique solution to the
     /// original rectangular Sylvester equation. Each scratch slice needs
     /// one rational entry per cell of the original rectangular matrices.
-    fn check_solution(
+    pub fn check_solution(
         &self,
         solution: Rational128Matrix<'_>,
         right_hand_side: Rational128Matrix<'_>,
@@ -210,6 +213,177 @@ impl SeparatedPencils<'_> {
             .iter()
             .enumerate()
             .all(|(index, &entry)| entry == value(right_hand_side, index / width, index % width)))
+    }
+}
+
+/// Return certificate storage, Bézout work storage, and the reusable
+/// characteristic workspace sizes for the two pencil orders. The shared
+/// sample grid needs `characteristic.coefficients` entries.
+pub fn polynomial_separation_workspace_size(
+    domain: usize,
+    codomain: usize,
+) -> Result<(usize, usize, CharacteristicWorkspaceSize), ShiftError> {
+    let characteristic = characteristic_workspace_size(domain.max(codomain))?;
+    let coefficient_pair = domain
+        .checked_add(codomain)
+        .and_then(|total| total.checked_add(2))
+        .ok_or(ShiftError::SizeOverflow)?;
+    let storage = coefficient_pair
+        .checked_mul(2)
+        .ok_or(ShiftError::SizeOverflow)?;
+    let bezout = coefficient_pair
+        .checked_add(characteristic.coefficients)
+        .and_then(|row| row.checked_mul(2))
+        .ok_or(ShiftError::SizeOverflow)?;
+    Ok((storage, bezout, characteristic))
+}
+
+/// Construct and check a compact separation certificate without forming
+/// the product-dimension operator. A shared grid of distinct shifts has
+/// length one plus the larger pencil order, and each determinant uses its
+/// required prefix. The resulting evidence borrows the grid and output.
+///
+/// `Ok(None)` means the determinant polynomials have a common factor. Use
+/// [`separation_certificate`] for an original-coordinate collision witness,
+/// or to retry when this route exceeds fixed-width arithmetic capacity.
+/// Discard partial work data after errors.
+pub fn polynomial_separation_into<'a>(
+    domain: GeneralizedPair<'_>,
+    codomain: GeneralizedPair<'_>,
+    points: &'a [Rational128],
+    output: &'a mut [Rational128],
+    characteristic: CharacteristicWorkspace<'_>,
+    bezout: &mut [Rational128],
+) -> Result<Option<PolynomialSeparation<'a>>, ShiftError> {
+    let (storage, work, size) =
+        polynomial_separation_workspace_size(domain.dimension(), codomain.dimension())?;
+    if points.len() != size.coefficients {
+        return Err(ShiftError::ShiftCount);
+    }
+    if output.len() < storage
+        || bezout.len() < work
+        || characteristic.matrix.len() < size.matrix
+        || characteristic.integers.len() < size.integers
+        || characteristic.indices.len() < size.indices
+        || characteristic.interpolation.len() < size.interpolation
+    {
+        return Err(ShiftError::InsufficientWorkspace);
+    }
+    let domain_points = &points[..=domain.dimension()];
+    let codomain_points = &points[..=codomain.dimension()];
+    let (domain_coefficients, remainder) = output[..storage].split_at_mut(domain_points.len());
+    let (codomain_coefficients, remainder) = remainder.split_at_mut(codomain_points.len());
+    let (domain_multiplier, codomain_multiplier) = remainder.split_at_mut(codomain_points.len());
+    let p = characteristic_polynomial_into(
+        ShiftedForm::PhysicalMetric(domain),
+        domain_points,
+        domain_coefficients,
+        CharacteristicWorkspace {
+            matrix: &mut *characteristic.matrix,
+            integers: &mut *characteristic.integers,
+            indices: &mut *characteristic.indices,
+            interpolation: &mut *characteristic.interpolation,
+        },
+    )?;
+    let q = characteristic_polynomial_into(
+        ShiftedForm::PhysicalMetric(codomain),
+        codomain_points,
+        codomain_coefficients,
+        characteristic,
+    )?;
+    let (first, second) = bezout[..work].split_at_mut(work / 2);
+    let mut previous = BezoutRow::new(first, size.coefficients, codomain_points.len());
+    let mut current = BezoutRow::new(second, size.coefficients, codomain_points.len());
+    previous.remainder[..p.coefficients().len()].copy_from_slice(p.coefficients());
+    previous.domain[0] = Rational128::ONE;
+    current.remainder[..q.coefficients().len()].copy_from_slice(q.coefficients());
+    current.codomain[0] = Rational128::ONE;
+    while let Some(degree) = polynomial_degree(current.remainder) {
+        if degree == 0 {
+            let constant = current.remainder[0];
+            domain_multiplier.copy_from_slice(current.domain);
+            codomain_multiplier.copy_from_slice(current.codomain);
+            let domain_multiplier = polynomial_prefix(domain_multiplier);
+            let codomain_multiplier = polynomial_prefix(codomain_multiplier);
+            if !check_characteristic_bezout(p, q, domain_multiplier, codomain_multiplier, constant)?
+            {
+                return Err(ShiftError::Invariant);
+            }
+            return Ok(Some(PolynomialSeparation {
+                domain: PencilPolynomial {
+                    points: domain_points,
+                    coefficients: p.coefficients(),
+                },
+                codomain: PencilPolynomial {
+                    points: codomain_points,
+                    coefficients: q.coefficients(),
+                },
+                domain_multiplier,
+                codomain_multiplier,
+                constant,
+            }));
+        }
+        while let Some(leading) = polynomial_degree(previous.remainder).filter(|&n| n >= degree) {
+            let scale = previous.remainder[leading].checked_div(current.remainder[degree])?;
+            previous.subtract_multiple(&current, leading - degree, scale)?;
+        }
+        mem::swap(&mut previous, &mut current);
+    }
+    Ok(None)
+}
+
+fn polynomial_degree(coefficients: &[Rational128]) -> Option<usize> {
+    coefficients
+        .iter()
+        .rposition(|&value| value != Rational128::ZERO)
+}
+
+fn polynomial_prefix(coefficients: &[Rational128]) -> &[Rational128] {
+    &coefficients[..polynomial_degree(coefficients).map_or(0, |degree| degree + 1)]
+}
+
+struct BezoutRow<'a> {
+    remainder: &'a mut [Rational128],
+    domain: &'a mut [Rational128],
+    codomain: &'a mut [Rational128],
+}
+
+impl<'a> BezoutRow<'a> {
+    fn new(storage: &'a mut [Rational128], remainder: usize, domain: usize) -> Self {
+        storage.fill(Rational128::ZERO);
+        let (remainder, multipliers) = storage.split_at_mut(remainder);
+        let (domain, codomain) = multipliers.split_at_mut(domain);
+        Self {
+            remainder,
+            domain,
+            codomain,
+        }
+    }
+
+    fn subtract_multiple(
+        &mut self,
+        other: &Self,
+        shift: usize,
+        scale: Rational128,
+    ) -> Result<(), ShiftError> {
+        for (target, coefficients) in [
+            (&mut *self.remainder, &*other.remainder),
+            (&mut *self.domain, &*other.domain),
+            (&mut *self.codomain, &*other.codomain),
+        ] {
+            let coefficients = polynomial_prefix(coefficients);
+            if coefficients.is_empty() {
+                continue;
+            }
+            let target = target
+                .get_mut(shift..)
+                .and_then(|target| target.get_mut(..coefficients.len()))
+                .ok_or(ShiftError::Invariant)?;
+            for (dst, &src) in target.iter_mut().zip(coefficients) {
+                *dst = dst.checked_sub(scale.checked_mul(src)?)?;
+            }
+        }
+        Ok(())
     }
 }
 
