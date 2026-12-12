@@ -60,6 +60,62 @@ $$
 
 The proposer checks the nominal ray, coordinate directions, and exact nullspace and shifted-system candidates. Its search is bounded. The outward rounded support-function penalty and Gram energy give lower evidence. When the receipt includes a feasible ellipsoid offset and matching representer coefficients, replay checks their ellipsoid membership, Gram equation and energy to obtain an upper bound. Old lower-only receipts replay with their original conclusions. A zero gap proves an exact optimum. The previously missed two-node example closes at $4/9$. Nonzero gaps give verified brackets.
 
+## Optional dyadic search for uncertain jets
+
+A caller can trade bracket width for a fixed number of projected steps. This
+option belongs to the Python proposer. The goal, receipt schema, verifier and
+default search remain unchanged. From this directory run
+
+~~~python
+import laplace
+
+goal = dict(laplace.samples()[3], scaled_center=[["1", "1"]], radius="1/2")
+for policy in ("exact", "dyadic"):
+    proof = laplace.propose(goal, robust_search=policy)
+    result = laplace.verify(goal, proof)
+    print(policy, result["lower_sq"], result["upper_sq"], result["optimality_gap_sq"])
+~~~
+
+For $A=L^*G^{-1}L$ and $b=L^*G^{-1}h_0$, the primal energy is
+$h_0^*G^{-1}h_0+2\Re(v^*b)+v^*Av$. Starting at zero, the dyadic path takes
+at most 24 steps towards the minimum. The unrounded update is
+
+$$
+ v' = \operatorname{proj}_{\|v\|\le\rho}
+ \left(v-\frac{Av+b}{\operatorname{tr} A}\right).
+$$
+
+The trace bounds the largest eigenvalue of the positive semidefinite
+matrix $A$. For trace zero, zero offset suffices. The proposer rounds the
+normalized coefficients once to a grid of spacing $2^{-96}$ and performs
+the affine updates in integer units. Projection divides by an upper bound
+on the trial norm when necessary and truncates each component toward zero.
+It checks the resulting offset against the exact ball and reconstructs the
+primal coefficients $G^{-1}(h_0+Lv)$ exactly. A worse primal energy falls
+back to the zero offset.
+
+The proposed dual direction is a separate rounding of those coefficients
+to the same grid. The support penalty is rounded **up** to the next multiple
+of $2^{-64}$ when necessary. Replay recomputes the quadratic form, checks
+the squared support inequality and checks the primal Gram equation. A dual
+candidate must improve the best nominal or coordinate bound to replace it.
+These fallback directions can have general rational coordinates. The existing
+output size limit still applies. A valid lower bound may stand alone if the
+primal data exceed that limit.
+
+The following examples count calls to the dense elimination routine, including
+multi-column solves. Gaps are displayed approximately. The second fixture
+is in [the nearly dependent column test](test_laplace.py).
+
+| Input | Default solves | Dyadic solves | Default squared-energy gap | Dyadic squared-energy gap |
+|---|---:|---:|---:|---:|
+| Scalar example above | 24 | 2 | $1.25\times 10^{-33}$ | $2.11\times 10^{-20}$ |
+| Two nearly dependent complex columns | 23 | 2 | $4.69\times 10^{-32}$ | $7.26\times 10^{-20}$ |
+
+An elimination count omits the projected iterations and the size of the
+rational operands. The default shifted-system search can deliver a tighter
+bracket. The dyadic search gives no convergence or runtime guarantee.
+
 ## Limits and provenance
 
 The profile allows eight jets total, multiplicity up to six, up to eight modes of degree at most eight, up to eight uncertainty columns, and Neumann orders 0 through 12. Goal rational components are bounded to ten decimal digits per numerator and denominator. Serialized output scalars are capped at 10,000 bits and evidence input at 3072 decimal digits per component. Python intermediate arithmetic remains arbitrary precision. Apply caller-side time and memory budgets to hostile inputs. The profile raises ValueError on malformed input, domain violation, invalid evidence or output capacity overflow. An exception leaves the mathematical goal open.

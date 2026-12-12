@@ -86,7 +86,43 @@ def check_individual(binary, cases):
             raise RuntimeError(f"mismatched individual receipt for {context}: {actual} != {expected}")
 
 
-def check(binary, profile, compare_individual=False):
+def decision_cases(analysis):
+    # Replay every positive polynomial and every negative obstruction.
+    comb = load_profile(analysis, "comb")
+    for m in (4, 8):
+        for gap in range(m, m * m // 2 + 1):
+            goal = {"kind": "signed-comb", "query": "feasibility/1", "spacing_inverse": m,
+                    "gap_steps": gap}
+            result = comb.verify(goal, comb.propose(goal))
+            yield ("signed-comb", m, gap), int(result["feasible"]), goal
+    # Compare Rust's binary search with the Python primal/dual certificates.
+    hidden = load_profile(analysis, "minrank")
+    rng = random.Random(2179)
+    for index in range(90):
+        n = rng.randint(1, 16)
+        p = (0, n, rng.randrange(n + 1))[index % 3]
+        a = Fraction(rng.randrange(16), rng.randint(1, 5))
+        total = Fraction(rng.randint(-1, 24), rng.randint(1, 4))
+        energy = Fraction(rng.randrange(100), rng.randint(1, 8))
+        goal = {"kind": "hidden-rank", "n": n, "p": p, "a": str(a),
+                "T": str(total), "F": str(energy)}
+        result = hidden.verify(goal, hidden.propose(goal))
+        expected = result["minimum_rank"] if result["feasible"] else -1
+        yield ("hidden-rank", n, p, a, total, energy), expected, goal
+
+
+def load_profile(directory, name):
+    spec = importlib.util.spec_from_file_location(name, directory / (name + ".py"))
+    profile = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(profile)
+    return profile
+
+
+def check(binary, analysis, compare_individual=False):
+    profile = load_profile(analysis, "rankbound")
+    decisions = list(decision_cases(analysis))
+    check_batch(binary, decisions)
+    print("PASS 30 signed-comb decisions and 90 hidden-rank decisions")
     cases = list(reference_cases(profile))
     batch_elapsed = check_batch(binary, cases)
     wide = list(wide_budget_cases())
@@ -98,13 +134,17 @@ def check(binary, profile, compare_individual=False):
     run(binary, "trace-rank", 0, 0, 0, 0, "1/3", error=invalid)
     run(binary, "trace-rank", 2**127 - 1, 0, 1, 0, 1, error=(3, "arithmetic-limit"))
     run(binary, "psd-budget", 1, 1, 1, error=invalid)
+    run(binary, "signed-comb", 8, 33, error=invalid)
+    run(binary, "hidden-rank", 1, 2, 0, 0, 0, error=invalid)
+    run(binary, "hidden-rank", 1, 0, 2**127 - 1, 2**127 - 1, 1, error=(3, "arithmetic-limit"))
     smoke_elapsed = perf_counter() - started
-    print("PASS 48 trace-rank, 48 psd-budget, 3 typed refusals; batch refusal and reset checks")
+    print("PASS 48 trace-rank, 48 psd-budget, 6 typed refusals; batch refusal and reset checks")
     print(f"PASS {len(wide)} wide PSD comparisons against Fraction")
-    print(f"Batch subprocess {batch_elapsed:.3f}s; five individual smoke subprocesses {smoke_elapsed:.3f}s")
+    print(f"Batch subprocess {batch_elapsed:.3f}s; eight individual smoke subprocesses {smoke_elapsed:.3f}s")
 
     if compare_individual:
         started = perf_counter()
+        cases.extend(decisions)
         check_individual(binary, cases)
         print(f"PASS all {len(cases)} individual receipts match the batch ({perf_counter() - started:.3f}s)")
 
@@ -117,8 +157,4 @@ if __name__ == "__main__":
         "--compare-individual", action="store_true", help="also replay all seeded cases as single commands",
     )
     args = parser.parse_args()
-    source = args.analysis_directory.resolve() / "rankbound.py"
-    spec = importlib.util.spec_from_file_location("rankbound", source)
-    profile = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(profile)
-    check(args.executable.resolve(), profile, args.compare_individual)
+    check(args.executable.resolve(), args.analysis_directory.resolve(), args.compare_individual)

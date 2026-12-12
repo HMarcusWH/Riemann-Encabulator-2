@@ -28,12 +28,14 @@ From an empty parent directory, create the library checkout and application as s
 
 ```sh
 git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 fetch origin refs/pull/19/head
+git -C Riemann-Encabulator-2 checkout --detach FETCH_HEAD
 git -C Riemann-Encabulator-2 rev-parse HEAD
 cargo +1.85.1 new encabulator-path-demo --edition 2021 --bin
 cd encabulator-path-demo
 ```
 
-Record the full commit hash. For a qualified release, check out the commit identified by its release record. Confirm the checkout's root manifest declares `name = "riemann-encabulator-2"`, then add this entry to the application's existing `[dependencies]` table.
+These commands select the head of PR #19. Record the full commit hash for reproducibility. For a qualified release, check out the commit identified by its release record. Confirm the checkout's root manifest declares `name = "riemann-encabulator-2"`, then add this entry to the application's existing `[dependencies]` table.
 
 ```toml
 riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }

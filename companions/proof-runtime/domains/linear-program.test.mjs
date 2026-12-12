@@ -82,3 +82,70 @@ test('nonzero dependent column prefixes do not consume exact solve slots', () =>
   assert.equal(result.status, 'verified');
   assert(verifyLinearProgram(problem, result.witness));
 });
+
+test('positive parallel columns use exact unit costs and the original witness order', () => {
+  const cases = [
+    // The lower raw cost 2 would yield total cost 4 instead of 3.
+    { objective: ['2', '3'], constraints: [['1', '2']], rhs: ['2'], primal: ['0', '1'] },
+    { objective: ['-2', '-3'], constraints: [['-2', '-1']], rhs: ['-2'], primal: ['0', '2'] },
+    { objective: ['5/2', '1/3'], constraints: [['0', '0'], ['-2/3', '-1/3'], ['2/5', '1/5']],
+      rhs: ['0', '-1', '3/5'], primal: ['0', '3'] },
+  ];
+  for (const { primal, ...problem } of cases) {
+    const original = structuredClone(problem);
+    const result = planLinearProgram(problem, { systems: 2 });
+    assert.equal(result.witness.kind, 'optimal');
+    assert.deepEqual(result.witness.primal, primal);
+    assert(verifyLinearProgram(problem, result.witness));
+    assert.deepEqual(planLinearProgram(problem, { systems: 2, reduceColumns: false }),
+      { status: 'unproved', reason: 'solve-budget' });
+    assert.deepEqual(problem, original);
+  }
+  const tied = { objective: ['1', '2'], constraints: [['1', '2']], rhs: ['2'] };
+  assert.deepEqual(planLinearProgram(tied).witness.primal, ['2', '0']);
+  const face = { objective: ['4', '1', '1', '4'], constraints: [['1', '1', '0', '2'], ['1', '0', '1', '2']], rhs: ['2', '2'] };
+  assert.deepEqual(planLinearProgram(face).witness.primal, ['0', '2', '2', '0']);
+});
+
+test('lifting keeps opposite directions and checks feasibility even for a negative-cost zero column', () => {
+  const opposite = { objective: ['0', '-2', '-1'], constraints: [['1', '2', '-1']], rhs: ['2'] };
+  const ray = planLinearProgram(opposite, { systems: 3 }).witness;
+  assert.deepEqual(ray, { kind: 'unbounded', primal: ['0', '1', '0'], ray: ['0', '1/2', '1'] });
+  assert(verifyLinearProgram(opposite, ray));
+  assert.equal(verifyLinearProgram(opposite, { ...ray, ray: ['0', '1', '1'] }), false);
+  const withZero = { objective: ['2', '1', '0', '-1'], constraints: [['1', '2', '0', '0']], rhs: ['2'] };
+  assert.deepEqual(planLinearProgram(withZero).witness.ray, ['0', '0', '0', '1']);
+  const infeasible = { ...withZero, rhs: ['-1'] };
+  const separation = planLinearProgram(infeasible, { systems: 2 }).witness;
+  assert.equal(separation.kind, 'infeasible');
+  assert(verifyLinearProgram(infeasible, separation));
+  assert.equal(verifyLinearProgram(infeasible, { ...separation, dual: ['0'] }), false);
+  const empty = { constraints: [], rhs: [], objective: ['0', '-1'] };
+  assert.deepEqual(planLinearProgram(empty).witness.ray, ['0', '1']);
+});
+
+test('ray normalization is exact past machine precision and validates the whole input before reduction', () => {
+  const q = 10n ** 255n;
+  const near = { objective: ['0', '0'], constraints: [['1', '1'], ['1', `${q + 1n}/${q}`]], rhs: ['2', `${2n * q + 1n}/${q}`] };
+  assert.deepEqual(planLinearProgram(near, { systems: 2 }).witness.primal, ['1', '1']);
+  const wide = { objective: [String(q), '0'], constraints: [[`1/${q}`, `1/${q}`], [String(q), String(q)]],
+    rhs: [`1/${q}`, String(q)] };
+  assert.deepEqual(planLinearProgram(wide, { systems: 2 }).witness.primal, ['0', '1']);
+  assert.throws(() => planLinearProgram({ ...wide, objective: ['2/2', '0'] }), { code: 'INVALID_PROOF' });
+  assert.throws(() => planLinearProgram({ ...wide, objective: ['9'.repeat(257), '0'] }), { code: 'RESOURCE_LIMIT' });
+  assert.throws(() => planLinearProgram({ objective: Array(25).fill('1'), constraints: [Array(25).fill('1')], rhs: ['1'] }),
+    { code: 'RESOURCE_LIMIT' });
+  assert.throws(() => planLinearProgram(wide, { reduceColumns: 'false' }), { code: 'INVALID_PROOF' });
+  for (const systems of [0, 4097, 1.5]) assert.throws(() => planLinearProgram(wide, { systems }), /invalid LP solve budget/);
+});
+
+test('an oversized reduced point falls back to original columns without resetting the shared solve budget', () => {
+  const n = '9'.repeat(256);
+  const problem = { objective: ['0', '-1', '-1'], constraints: [['1', `1/${n}`, '-1']], rhs: [n] };
+  // The representative would need n². Two solves are already spent when serialization fails.
+  const baseline = planLinearProgram(problem, { systems: 4, reduceColumns: false });
+  assert.deepEqual(baseline.witness, { kind: 'unbounded', primal: [n, '0', '0'], ray: ['1', '0', '1'] });
+  assert.throws(() => planLinearProgram(problem, { systems: 2 }), { code: 'RESOURCE_LIMIT' });
+  assert.deepEqual(planLinearProgram(problem, { systems: 5 }), { status: 'unproved', reason: 'solve-budget' });
+  assert.deepEqual(planLinearProgram(problem, { systems: 6 }), baseline);
+});

@@ -7,6 +7,7 @@ import { checkSingularSchurWitness, readProofLinearSystem, readProofPolynomial, 
 import { FORMAT, verifyProof } from './verify.mjs';
 import { complementBudgetMatrices, coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
 import { planLinearProgram } from './domains/linear-program.mjs';
+import { proposeSquares } from './domains/internal/propose-squares.mjs';
 import { describeLinearProgramCertificate, readProofLinearProgram } from './linear-program-rules.mjs';
 import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
 
@@ -291,6 +292,11 @@ function homogeneousSpace(matrix, variables) {
 }
 
 function planSumOfSquares(input) {
+  if (input != null && Object.hasOwn(input, 'proposal')) {
+    const { coefficients, proposal } = record(input, ['coefficients', 'proposal'], 'sum-of-squares proposal');
+    requireThat(proposal === 'bounded', 'unknown sum-of-squares proposal');
+    return certifySumOfSquares(coefficients, proposeSquares(readProofPolynomial(coefficients)));
+  }
   const { coefficients, witness } = record(input, ['coefficients', 'witness'], 'sum-of-squares input');
   return certifySumOfSquares(coefficients, witness);
 }

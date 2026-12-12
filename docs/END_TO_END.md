@@ -6,7 +6,7 @@ This walkthrough starts from a clean Git checkout, runs an exact Rust calculatio
 
 Use Git, rustup and a working host linker. Run the commands in Bash, including Git Bash on Windows, and keep the same shell through step 3. The core build needs only Rust. For the proof and package steps, use Node.js 22 and Python 3.12 with pip and venv, as in the hosted tests. On systems where that interpreter is named `python`, substitute it for `python3`. Toolchain installation, cloning the repository, and fetching the locked Rust dependencies and Python build tools require network access.
 
-The commands default to the exact candidate from the 3 December 2026 three-host rehearsal. To evaluate another revision, set `CANDIDATE_COMMIT` to its full commit hash before running the block. The commit and tree printed by Git identify the source being tested. [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+For **alpha.2**, select the [candidate checkout](GETTING_STARTED.md#install-from-a-local-checkout) and follow the [integrated build](../INTEGRATED-BUILD.md) and [crate rehearsal](RUST_CRATE_PREPARATION.md). The commands below default to the exact historical candidate from the 3 December 2026 three-host rehearsal. To evaluate another revision, set `CANDIDATE_COMMIT` to its full commit hash before running the block. The commit and tree printed by Git identify the source being tested. [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
 
 ```sh
 set -e

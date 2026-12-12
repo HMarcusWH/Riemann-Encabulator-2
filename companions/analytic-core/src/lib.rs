@@ -1,4 +1,4 @@
-//! Conditional finite inequalities. The caller owns the source and matrix premises.
+//! Exact finite decisions and conditional inequalities. The caller owns the matrix premises.
 #![forbid(unsafe_code)]
 
 use std::cmp::Ordering;
@@ -206,12 +206,131 @@ pub fn psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Result<b
     Ok(eta.squared()?.compare(allowance) != Ordering::Greater)
 }
 
+/// Decide existence in the finite signed-comb profile for inverse spacing
+/// `m = 4, 8` and an open gap of radius `gap / m`. This is a decision about
+/// the period-m² Fourier vector, with no conclusion about continuous measures.
+///
+/// A polynomial of degree at most m² − 2 gap must vanish at 2 gap − 1
+/// frequencies. At gap = m²/4, the reciprocal endpoint product given in the
+/// crate guide realizes the positive Fourier eigenvalue and both signs.
+pub fn signed_comb_feasible(m: i128, gap: i128) -> Result<bool, Error> {
+    if !matches!(m, 4 | 8) || !(m..=m * m / 2).contains(&gap) {
+        return Err(InvalidInput);
+    }
+    Ok(gap <= m * m / 4)
+}
+
+/// Least possible rank of positive semidefinite A over Hermitian pairs with
+/// tr(A) <= a, tr(A+B) >= total, ||A+B||²_F <= energy, n_+(B) <= p.
+/// Dimensions are in 1..=10^9. No eigenvalue multiplicity constraint is assumed.
+///
+/// `Ok(None)` means the budgets cannot be realized. Arithmetic exhaustion is
+/// an error and never proves infeasibility. The scalar reduction and its
+/// matrix premises are described in the crate guide.
+pub fn minimum_rank(
+    n: i128,
+    p: i128,
+    a: Rational,
+    total: Rational,
+    energy: Rational,
+) -> Result<Option<i128>, Error> {
+    if !(1..=1_000_000_000).contains(&n) || !(0..=n).contains(&p) || a.num < 0 || energy.num < 0 {
+        return Err(InvalidInput);
+    }
+    if total.num <= 0 {
+        return Ok(Some(0));
+    }
+    if energy.num == 0 || (p == 0 && total.compare(a) == Ordering::Greater) {
+        return Ok(None);
+    }
+
+    // At rank cap r the minimum is attained at x = min(a, total*r/(r+p)).
+    // Empty blocks can only carry zero trace. The minimum never increases
+    // when the signal dimension grows, so at most 31 probes suffice.
+    let fits = |r: i128| -> Result<bool, Error> {
+        if r + p == 0 {
+            return Ok(false);
+        }
+        let split = total.times(Rational::reduced(r, r + p)?)?;
+        let cost = if split.compare(a) != Ordering::Greater {
+            total.squared()?.times(Rational::reduced(1, r + p)?)?
+        } else {
+            // Here r > 0 and p > 0 by the trace check above.
+            let signal = a.squared()?.times(Rational::reduced(1, r)?)?;
+            let residual = total.minus(a)?.squared()?.times(Rational::reduced(1, p)?)?;
+            signal.plus(residual)?
+        };
+        Ok(cost.compare(energy) != Ordering::Greater)
+    };
+    let (mut low, mut high) = (0, n - p);
+    if !fits(high)? {
+        return Ok(None);
+    }
+    while low < high {
+        let middle = low + (high - low) / 2;
+        if fits(middle)? {
+            high = middle;
+        } else {
+            low = middle + 1;
+        }
+    }
+    Ok(Some(low))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn q(value: &str) -> Rational {
         value.parse().unwrap()
+    }
+
+    #[test]
+    fn exact_comb_domain_and_obstructions() {
+        for m in [4, 8] {
+            for gap in m..=m * m / 2 {
+                let roots = 2 * gap - 1;
+                let degree = m * m - 2 * gap;
+                assert_eq!(signed_comb_feasible(m, gap), Ok(roots <= degree));
+            }
+        }
+        for (m, gap) in [(0, 0), (i128::MAX, 1), (4, 3), (8, 33), (16, 16)] {
+            assert_eq!(signed_comb_feasible(m, gap), Err(InvalidInput));
+        }
+    }
+
+    #[test]
+    fn hidden_rank_empty_blocks_and_boundaries() {
+        for (n, p, a, total, energy, expected) in [
+            (4, 1, "3", "12", "84", Some(3)),
+            (4, 1, "3", "12", "83", None),
+            (4, 1, "3", "12", "171/2", Some(2)),
+            (4, 4, "0", "4", "4", Some(0)),
+            (4, 4, "1", "4", "3", None),
+            (4, 0, "0", "1", "4", None),
+            (4, 0, "2", "2", "1", Some(4)),
+            (1, 0, "0", "-1", "0", Some(0)),
+            (1, 1, "0", "1", "0", None),
+            (1_000_000_000, 100, "100", "100", "1/100", Some(999_900)),
+        ] {
+            assert_eq!(minimum_rank(n, p, q(a), q(total), q(energy)), Ok(expected));
+        }
+        for (n, p) in [(0, 0), (1, -1), (1, 2), (1_000_000_001, 1), (i128::MIN, 0)] {
+            assert_eq!(
+                minimum_rank(n, p, q("1"), q("0"), q("0")),
+                Err(InvalidInput)
+            );
+        }
+        let max = Rational::integer(i128::MAX);
+        assert_eq!(minimum_rank(1, 0, max, max, max), Err(ArithmeticLimit));
+        assert_eq!(
+            minimum_rank(1, 0, q("-1"), q("0"), q("0")),
+            Err(InvalidInput)
+        );
+        assert_eq!(
+            minimum_rank(1, 0, q("1"), q("0"), q("-1")),
+            Err(InvalidInput)
+        );
     }
 
     #[test]

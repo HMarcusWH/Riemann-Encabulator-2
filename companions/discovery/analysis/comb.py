@@ -1,14 +1,17 @@
-"""Search for periodic gap witnesses by projection. Replay in a second ring."""
-from math import comb, gcd, isqrt
+"""Construct extremal periodic gap witnesses and check finite degree obstructions."""
+from math import comb, isqrt
 from fractions import Fraction as Q
 from functools import lru_cache
 
 MAX_COEFFICIENT_BITS = 2048
 MAX_PRODUCTS = 256
+FEASIBILITY = "feasibility/1"
 
 
 def parameters(goal):
-    if (type(goal) is not dict or set(goal) != {"kind", "spacing_inverse", "gap_steps"}
+    fields = {"kind", "spacing_inverse", "gap_steps"}
+    if (type(goal) is not dict or set(goal) not in (fields, fields | {"query"})
+            or ("query" in goal and goal["query"] != FEASIBILITY)
             or goal["kind"] != "signed-comb" or type(goal["spacing_inverse"]) is not int
             or goal["spacing_inverse"] not in (4, 8)):
         raise ValueError("expected a signed-comb goal on a quarter or eighth lattice")
@@ -53,60 +56,34 @@ def chebyshev_ring(n):
     return table, multiply
 
 
-def primitive(vector):
-    common = gcd(*(abs(x) for row in vector for x in row))
-    if not common:
-        return None
-    return tuple(tuple(x // common for x in row) for row in vector)
-
-
-def candidates(m, gap):
-    """Project even coordinate pairs by m I + DFT, then eliminate gap rows."""
+@lru_cache(maxsize=2)
+def _endpoint(m):
+    """Immutable low half of z^h times the product of z² - C_r(x) z + 1."""
     n = m * m
+    h = n // 4
     table, multiply = chebyshev_ring(n)
-    columns = []
-    for j in range(n // 2 + 1):
-        column = []
-        for k in range(n // 2 + 1):
-            row = table[(j * k) % n]
-            if j in (0, n // 2):
-                row = tuple(x // 2 for x in row)
-            if j == k:
-                row = (row[0] + m, *row[1:])
-            column.append(row)
-        columns.append(column)
-    for k in range(gap):
-        pivot = next((vec for vec in columns if any(vec[k])), None)
-        if pivot is None:
-            continue
-        survivors = []
-        for vec in columns:
-            if vec is pivot:
-                continue
-            if any(vec[k]):
-                vec = primitive([combine(multiply(pivot[k], b), multiply(vec[k], a), -1)
-                                 for a, b in zip(pivot, vec, strict=True)])
-            if vec is not None and any(abs(x).bit_length() > MAX_COEFFICIENT_BITS
-                                       for row in vec for x in row):
-                raise ArithmeticError("projected column exceeded the coefficient budget")
-            if vec is not None:
-                survivors.append(vec)
-        columns = survivors
-    for vec in columns:
-        yield {"half_weights": [list(row) for row in vec]}
+    zero = (0,) * h
+    poly = [(1,) + zero[1:]] + [zero] * h
+    for r in range(h):
+        # Descending updates preserve the previous two coefficients. Higher
+        # powers cannot contribute back to this half of the reciprocal product.
+        for j in range(min(h, 2 * r + 2), 0, -1):
+            row = combine(poly[j], multiply(table[r], poly[j - 1]), -1)
+            poly[j] = combine(row, poly[j - 2]) if j >= 2 else row
+    return (zero,) * h + tuple(poly)
 
 
 def propose(goal):
     m, gap = parameters(goal)
-    # Stable sorting preserves the original tie-break among valid witnesses.
-    ordered = sorted(candidates(m, gap), key=lambda p: len(str(p["half_weights"])))
-    for candidate in ordered:
-        try:
-            verify(goal, candidate)
-        except (ValueError, ArithmeticError):
-            continue
-        return candidate
-    raise ArithmeticError("no signed witness with both off-lattice signs found")
+    n = m * m
+    if gap > n // 4:
+        if "query" not in goal:
+            raise ArithmeticError("no finite signed witness, use query feasibility/1 for the obstruction")
+        return {"obstruction": "degree/1", "degree_bound": n - 2 * gap,
+                "required_roots": 2 * gap - 1}
+    # Reuse the endpoint polynomial for every smaller open gap. Each proof
+    # owns its wire arrays, even when two requests use the same polynomial.
+    return {"half_weights": [list(row) for row in _endpoint(m)]}
 
 
 def cyclotomic(row, n):
@@ -145,7 +122,24 @@ def real_intervals(weights, m):
 def verify(goal, cert):
     m, gap = parameters(goal)
     n = m * m
-    if type(cert) is not dict or set(cert) != {"half_weights"}:
+    if type(cert) is not dict:
+        raise ValueError("expected a signed-comb proof")
+    if "query" in goal and set(cert) == {"obstruction", "degree_bound", "required_roots"}:
+        # The support [gap, n-gap] gives W(z)=z^gap P(z). Every missing
+        # Fourier mode forces a different nonzero root of P. Reconstruct the
+        # missing residues directly, independently of the proposer's cutoff.
+        degree = (n - gap) - gap
+        roots = len({k % n for k in range(1 - gap, gap)})
+        if (cert["obstruction"] != "degree/1"
+                or type(cert["degree_bound"]) is not int or cert["degree_bound"] != degree
+                or type(cert["required_roots"]) is not int or cert["required_roots"] != roots
+                or roots <= degree):
+            raise ValueError("false signed-comb degree obstruction")
+        return {"status": "established", "scope": "finite Fourier gap obstruction",
+                "period_steps": n, "spacing": str(Q(1, m)), "gap_radius": str(Q(gap, m)),
+                "feasible": False, "obstruction": "degree/1", "degree_bound": degree,
+                "required_roots": roots}
+    if set(cert) != {"half_weights"}:
         raise ValueError("expected half_weights")
     half = cert["half_weights"]
     if (type(half) is not list or len(half) != n // 2 + 1
@@ -175,7 +169,8 @@ def verify(goal, cert):
     mass = 2 * sum(bounds[j][0] for j in positive)
     lower = 4 * mass / (Q(22, 7) * (m // 2) * m) ** 2
     max_weight = max(max(abs(lo), abs(hi)) for lo, hi in bounds)
-    return {"status": "established", "scope": "finite Fourier and sign identities",
+    return {**({"feasible": True} if "query" in goal else {}),
+            "status": "established", "scope": "finite Fourier and sign identities",
             "period_steps": n, "spacing": str(Q(1, m)), "gap_radius": str(Q(gap, m)),
             "positive_off_grid": positive, "negative_off_grid": negative,
             "variation_growth_constant": str(2 * m * max_weight),

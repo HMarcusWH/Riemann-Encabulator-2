@@ -318,7 +318,57 @@ def _active_offset(matrix, linear, radius):
     return offset, hi
 
 
-def _robust_proposal(goal, params, gram):
+_DYADIC_GRID = 1 << 96
+_PROJECTION_STEPS = 24
+
+
+def _dyadic(value):
+    """Round a complex candidate to the nearest grid point."""
+    return _C(Q(round(value.re * _DYADIC_GRID), _DYADIC_GRID),
+              Q(round(value.im * _DYADIC_GRID), _DYADIC_GRID))
+
+
+def _dyadic_offset(matrix, linear, radius):
+    """Bounded projected-gradient search. No convergence assumption enters replay."""
+    trace = sum(row[i].re for i, row in enumerate(matrix))
+    if not trace or not radius:
+        return [ZERO] * len(linear)
+    # For A = L* G^-1 L, the trace bounds the largest eigenvalue.
+    # Quantize the affine map once to keep large exact inverses out of the loop.
+    grid = _DYADIC_GRID
+
+    def units(z):
+        return round(z.re * grid / trace), round(z.im * grid / trace)
+
+    rows = [[units(a) for a in row] for row in matrix]
+    bias = [units(b) for b in linear]
+    offset = [(0, 0)] * len(linear)
+    for _ in range(_PROJECTION_STEPS):
+        # Trial = grid^2 * (v - (A v + b) / trace), up to quantization.
+        trial = []
+        for row, (s, t), (x, y) in zip(rows, bias, offset):
+            real, imag = (x - s) * grid, (y - t) * grid
+            for (p, q), (u, v) in zip(row, offset):
+                real -= p * u - q * v
+                imag -= p * v + q * u
+            trial.append((real, imag))
+        # Project inward while returning to units of 1/grid. int truncates
+        # each signed coordinate towards zero, so it cannot increase the norm.
+        sq = sum(x * x + y * y for x, y in trial)
+        ceiling = isqrt(sq)
+        if ceiling**2 < sq:
+            ceiling += 1
+        scale = Q(1, grid)
+        if ceiling:
+            scale = min(scale, radius * grid / ceiling)
+        updated = [(int(x * scale), int(y * scale)) for x, y in trial]
+        if updated == offset:
+            break
+        offset = updated
+    return [_C(Q(x, grid), Q(y, grid)) for x, y in offset]
+
+
+def _robust_proposal(goal, params, gram, *, robust_search="exact"):
     center, columns, radius = params
 
     def score(direction, energy):
@@ -362,19 +412,35 @@ def _robust_proposal(goal, params, gram):
         images = _solve_many(gram, columns)
         normal = [[_inner(col, image) for image in images] for col in columns]
         linear = [_inner(col, nominal) for col in columns]
-        offset = _least_norm_offset(normal, linear)
-        shift = Q(0)
-        if _norm_sq(offset) > radius**2:
-            offset, shift = _active_offset(normal, linear, radius)
+        if robust_search == "dyadic":
+            offset = _dyadic_offset(normal, linear, radius)
+            _require(_norm_sq(offset) <= radius**2, "dyadic offset outside ball")
+        else:
+            offset = _least_norm_offset(normal, linear)
+            shift = Q(0)
+            if _norm_sq(offset) > radius**2:
+                offset, shift = _active_offset(normal, linear, radius)
         witness = [a + b for a, b in zip(nominal, _apply(zip(*images), offset))]
         observed = [a + b for a, b in zip(center, _apply(zip(*columns), offset))]
         upper = _inner(witness, observed).re
-        # Stationarity implies L^* c = -shift*offset, so shift*rho^2
-        # bounds the support penalty at any feasible offset.
-        penalty = shift * radius**2
-        if penalty**2 >= _penalty_sq(columns, radius, witness):
-            bound = max(Q(0), 2 * _inner(witness, center).re - 2 * penalty - upper)
-            consider((bound, penalty, witness))
+        if robust_search == "dyadic":
+            # A rounded trial need not be stationary. Keep its exact primal
+            # coefficients and price the rounded dual independently.
+            dual = [_dyadic(c) for c in witness]
+            penalty = _upper_sqrt(_penalty_sq(columns, radius, dual))
+            energy = _inner(dual, _apply(gram, dual)).re
+            bound = max(Q(0), 2 * _inner(dual, center).re - 2 * penalty - energy)
+            consider((bound, penalty, dual))
+            if upper > nominal_energy:
+                offset = [ZERO] * len(columns)
+                witness, upper = nominal, nominal_energy
+        else:
+            # Stationarity implies L^* c = -shift*offset, so shift*rho^2
+            # bounds the support penalty at any feasible offset.
+            penalty = shift * radius**2
+            if penalty**2 >= _penalty_sq(columns, radius, witness):
+                bound = max(Q(0), 2 * _inner(witness, center).re - 2 * penalty - upper)
+                consider((bound, penalty, witness))
     else:
         offset = [ZERO] * len(columns)
         witness, upper = nominal, nominal_energy
@@ -491,12 +557,15 @@ def _resolvent_bound(gain, decay, baseline):
     return upper
 
 
-def propose(goal):
-    """Construct an exact solution to the finite projection subproblem."""
+def propose(goal, *, robust_search="exact"):
+    """Construct evidence. The optional dyadic search applies only to uncertain jets."""
     delay, jets, terms, params = _input(goal)
+    _require(type(robust_search) is str and (robust_search == "exact" or
+             (goal["kind"] == "uncertain-jets" and robust_search == "dyadic")),
+             "unsupported robust search policy")
     gram = [[_integral(z + w.bar(), p + q) for w, q in jets] for z, p in jets]
     if goal["kind"] == "uncertain-jets":
-        return _robust_proposal(goal, params, gram)
+        return _robust_proposal(goal, params, gram, robust_search=robust_search)
     cert = {"source_sha256": _hash(goal)}
     if params is not None:
         gain, decay, amplitude, q, order = params

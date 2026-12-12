@@ -206,6 +206,8 @@ def release_members():
     version = toml(ROOT / "Cargo.toml")["package"]["version"]
     require((release["format"], release["version"]) ==
             ("encabulator-release-packages-v1", version), "wrong candidate release manifest")
+    require(f"version: {version}" in (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines(),
+            "citation version differs from candidate")
     rows = release["packages"]
     paths = {ROOT / "Cargo.toml", VERIFIER, ANALYTIC} | {
         ROOT / "profiles" / profile / "Cargo.toml" for profile in PROFILES
@@ -214,6 +216,7 @@ def release_members():
             "duplicate, missing or unexpected release package manifest")
     require(len({row["name"] for row in rows}) == len(rows), "duplicate release package name")
     members = []
+    staged = set()
     for row in rows:
         manifest = ROOT / row["manifest"]
         package = toml(manifest)["package"]
@@ -222,6 +225,12 @@ def release_members():
         embedded = manifest not in {ARBITRARY, VERIFIER, ANALYTIC}
         require(row["embedded"] is embedded, f"embedded portability coverage differs for {manifest}")
         require(manifest.with_name("Cargo.lock").is_file(), f"missing release lock for {manifest}")
+        lock = toml(manifest.with_name("Cargo.lock"))["package"]
+        local = [item for item in lock if "source" not in item]
+        require(sum(item["name"] == package["name"] for item in local) == 1
+                and all(item["version"] == version and item["name"] in staged | {package["name"]}
+                        for item in local), f"stale lock owner or dependency out of order for {manifest}")
+        staged.add(package["name"])
         members.append((manifest, row["name"], embedded))
     return version, members
 
@@ -229,7 +238,7 @@ def release_members():
 def package_release(manifest, name, version, embedded, package_names, commit, evidence, work, vendor, env):
     identity = name + "-" + version
     run(["cargo", "+" + PINNED, "package", "--manifest-path", manifest,
-         "--offline", "--locked", "--no-verify"], work, env)
+         "--offline", "--locked"], work, env)
     archive = Path(env["CARGO_TARGET_DIR"]) / "package" / (identity + ".crate")
     crate = stage(archive, vendor, identity, commit)
     require((crate / "Cargo.toml.orig").read_bytes() == manifest.read_bytes(),
@@ -293,6 +302,14 @@ def replay(work, evidence):
                         work, capture=True).strip() == "3", "installed analytic rank mismatch")
             require(run([binary, "psd-budget", "5", "3", "2"],
                         work, capture=True).strip() == "1", "installed analytic PSD mismatch")
+            for request, answer in [
+                (["signed-comb", "8", "16"], "1"),
+                (["signed-comb", "8", "17"], "0"),
+                (["hidden-rank", "4", "1", "3", "12", "84"], "3"),
+                (["hidden-rank", "4", "1", "3", "12", "83"], "-1"),
+            ]:
+                require(run([binary, *request], work, capture=True).strip() == answer,
+                        f"installed analytic decision mismatch for {request}")
         if manifest.parent != ROOT:
             dependencies.append(f'{name} = "={version}"')
 

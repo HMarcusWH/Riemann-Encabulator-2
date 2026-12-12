@@ -737,7 +737,11 @@ def propose(goal):
 
 
 def _propose_inertia(goal, lo, hi, coeff):
-    rows = _propose_rows(coeff)
+    return _inertia_receipt(goal, lo, hi, _propose_rows(coeff))
+
+
+def _inertia_receipt(goal, lo, hi, rows):
+    """Finish a proposal. All proposed rows still require exact replay."""
     for p in rows:
         for x in p:
             _within(x, 4096)

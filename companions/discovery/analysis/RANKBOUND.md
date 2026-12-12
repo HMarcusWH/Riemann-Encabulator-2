@@ -60,3 +60,30 @@ The profile records the original rule at $t=1,\lambda=2$, its common-scale optim
 The proposal computes the full sum entrywise. Replay independently reconstructs the squared norm from signed squared inner products of the factor rows and checks the optimal weight via the derivative at one. Both paths use the same rational parser, scalar bound and receipt serializer. The SHA-256 digest binds the canonical input encoding, including the factor order. Each path checks the original source fields. The tests independently compute the signal rank by exact elimination and check both source and receipt mutations.
 
 Dimensions are 1–24. There are at most 64 factor rows across all three arrays. Each scalar has at most 22 characters and at most 32 bits in each of its numerator and denominator. The least common denominator fits 64 bits. These ceilings bound the integer products in the two moment algorithms. All noninteger arithmetic uses exact rational operations. Run **python -B -m unittest -v test_rankbound** in this directory. The randomized checks use a fixed seed and provide regression coverage. They are exploratory and separate from held-out data.
+
+## Certifying a smaller cap from the positive span
+
+Repeated or proportional positive rows can weaken the default cap even when their Gram matrix is unchanged. Add `"positive_cap":"span-v1"` to a `trace-rank` goal to request a verified factorization. Omit the field for the original row-count rule and receipt format.
+
+~~~json
+{
+  "kind": "trace-rank", "dimension": 4, "positive_cap": "span-v1",
+  "signal": [["1","0","0","0"], ["0","1","0","0"], ["0","0","1","0"]],
+  "plus": [["0","0","0","9/5"], ["0","0","0","12/5"]],
+  "minus": []
+}
+~~~
+
+Here $(9/5)^2+(12/5)^2=9$. Counting rows gives $p=2$ and an aggregate minimum of zero. The span witness `{"columns":[3],"R":[["0","0","0","1"]]}` establishes $p=1$, restoring the minimum of three.
+
+Write $V$ for the matrix of all supplied plus rows. For $k$ distinct column numbers $J$ in ascending, zero-based order, replay reads $C=V[:,J]$ from the authenticated goal. The `trace-rank-span-v1` moments receipt carries $J$ and a $k\times n$ rational matrix $R$. Replay checks $R[:,J]=I_k$ and every entry of $V=CR$ after clearing denominators. Thus $\operatorname{rank} V\le k$. The form of $B$ is nonpositive on $\ker V$, so $n_+(B)\le k$. No comparison with the proposer's elimination is required. The empty witness works exactly when every positive row is zero. An upper bound suffices even if a different basis would be smaller.
+
+The [aggregate optimum](OPTIMALITY.md) is recalculated at this certified $p=k$. The stronger result applies to the actual factors, and to hidden objects that independently satisfy the stronger cap. Scalar measurements alone cannot justify narrowing the class. The Rust scalar checker relies on the caller for this premise.
+
+### Limits and regression cases
+
+The verifier requires $k\le\min(n,\#\text{plus rows})$. Each reduced entry of $R$ has at most 1,500 characters. Each numerator and the least common denominator of all entries fit 2,400 bits. To see why the proposer fits, clear a common denominator of the input. The resulting integer entries have magnitude below $2^{96}$. A nonsingular pivot minor gives one common denominator for the reduced basis by Cramer's rule. The absolute numerator and denominator bounds are at most $24!\,2^{96\cdot24}<2^{2400}$. Verification adds at most $64\cdot24^2$ integer products to the usual moment computation. The analytical envelope limits still apply to the entire batch.
+
+The [regression tests](test_rank_extensions.py) split each $v$ into $(3/5)v$ and $(4/5)v$ in the [216 seeded fixtures](qualify.py). Among 134 nonempty splits, 84 row-count bounds weakened, including 75 that dropped to zero. The span replay recovered all 84 and preserved all 82 empty controls. Measured across all 216 variants, the median canonical envelope grew from 510 to 585 bytes and the largest from 581 to 1,960 bytes. This fixture set tests representation changes. It provides no general speed estimate.
+
+Run `python3 -B -m unittest -v test_rank_extensions.PositiveSpan` in this directory.

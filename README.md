@@ -8,7 +8,7 @@ Riemann Encabulator computes with exact finite mathematical objects and checks c
 
 **Research origin:** The underlying Zeta23 / RHRC programme has produced [five formally checked proof compositions of the Riemann Hypothesis](#riemann-hypothesis-research-five-formally-checked-proof-compositions), two externally reproduced. See the pinned verification evidence and review boundaries below.
 
-**The 2.0 alpha uses the Cargo package `riemann-encabulator-2`.** The published alpha.1 release includes the finite core, six optional mathematics profiles and the proof verifier. The alpha.2 candidate adds a ninth package for the analytical scalar checker. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Prerelease records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
+**The 2.0 alpha uses the Cargo package `riemann-encabulator-2`.** The published alpha.1 release includes the finite core, six optional mathematics profiles and the proof verifier. The alpha.2 candidate adds a ninth package, `riemann-encabulator-2-analytic-core`, for finite Fourier decisions, hidden-rank minima and two scalar inequality checks. Its executable is `analytic-core`. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Prerelease records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
 
 
 To **run an exact calculation**, use the quick start below. To **construct and verify a proof**, follow the worked example from an independent goal through native Rust and Python replay. It includes a deliberately wrong goal that both checkers reject. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)

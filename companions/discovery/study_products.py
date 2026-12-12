@@ -28,9 +28,85 @@ def direct(problem, meter):
     return row
 
 
-def build(problem, meter):
+def motif_cuts(word):
+    """Propose cuts by repeatedly merging a frequent adjacent, ordered token pair."""
+    require(0 < len(word) <= verify.MAX_WORD, "invalid motif length")
+    # A token is a half-open interval. Ties use first occurrence. Count only
+    # disjoint matches for each pair, including runs of identical tokens.
+    tokens = [(i, i + 1) for i in range(len(word))]
+    cuts = {}
+    while len(tokens) > 1:
+        keys = [tuple(word[lo:hi]) for lo, hi in tokens]
+        hits = {}
+        for i, pair in enumerate(zip(keys, keys[1:])):
+            matches = hits.setdefault(pair, [])
+            if not matches or matches[-1] + 1 < i:
+                matches.append(i)
+        starts = set(max(hits.values(), key=len))
+        if len(starts) < 2:
+            break
+        merged = []
+        for i, (lo, hi) in enumerate(tokens):
+            if i in starts:
+                end = tokens[i + 1][1]
+                cuts[lo, end] = hi
+                merged.append((lo, end))
+            elif i - 1 not in starts:
+                merged.append((lo, hi))
+        tokens = merged
+
+    def finish(lo, hi):
+        if hi - lo > 1:
+            mid = (lo + hi) // 2
+            cuts[tokens[lo][0], tokens[hi - 1][1]] = tokens[mid][0]
+            finish(lo, mid)
+            finish(mid, hi)
+
+    finish(0, len(tokens))
+    return cuts
+
+
+def product_count(word, cuts):
+    """Count exactly the distinct composite nodes the interning builder would visit."""
+    seen = set()
+
+    def visit(lo, hi):
+        key = tuple(word[lo:hi])
+        if hi - lo > 1 and key not in seen:
+            seen.add(key)
+            mid = cuts.get((lo, hi), (lo + hi) // 2)
+            visit(lo, mid)
+            visit(mid, hi)
+
+    visit(0, len(word))
+    return len(seen)
+
+
+def plan(word, n, uses):
+    """Compare dense rational operation bounds, charging a full replay per use."""
+    require(type(uses) is int and 1 <= uses <= 4, "invalid use count")
+    candidate = motif_cuts(word)
+    balanced, motif = product_count(word, {}), product_count(word, candidate)
+    products = min(balanced, motif)
+    direct_work = 2 * n**2 * len(word) * uses
+    build_work = 2 * n**3 * products
+    replay_work = build_work + 2 * n**2
+    graph_work = build_work + replay_work * uses
+    policy = "motif" if motif < balanced else "balanced"
+    fits = products + len(set(word)) <= MAX_NODES and replay_work <= MAX_WORK
+    return dict(balanced_products=balanced, motif_products=motif, proposal=policy,
+                direct_work=direct_work, graph_work_bound=graph_work,
+                prefer=policy if fits and graph_work < direct_work else "direct")
+
+
+def build(problem, meter, *, motifs=False):
     """Intern identical ordered subwords while eagerly forming their products."""
     _, n, operators, _, _, _, word = inputs(problem, meter)
+    cuts = {}
+    if motifs:
+        candidate = motif_cuts(word)
+        if product_count(word, candidate) < product_count(word, {}):
+            cuts = candidate
     nodes, products, known = [], [], {}
     size = 0
 
@@ -43,7 +119,7 @@ def build(problem, meter):
         if hi - lo == 1:
             product = operators[word[lo]]
         else:
-            mid = (lo + hi) // 2
+            mid = cuts.get((lo, hi), (lo + hi) // 2)
             left, right = visit(lo, mid), visit(mid, hi)
             product = rows_times(products[left], products[right], n, meter)
             node.extend((left, right, plain(product)))
@@ -98,27 +174,30 @@ def replay(problem, data, meter):
     return verify.right_action(target, products[-1], meter)
 
 
-def measure(problem):
+def measure(problem, *, motifs=False, uses=1):
     # Alternate the two routes and exclude one warm-up pair. Charge construction
     # separately so eager verification cannot disguise its one-use cost.
+    require(type(uses) is int and 1 <= uses <= 4, "invalid use count")
     times = {key: [] for key in ("direct", "build", "replay", "build_and_replay")}
     for cycle in range(REPEATS + 1):
-        meters, ns = {}, {}
+        work, ns = {}, {}
 
-        def timed(name, fn, *args):
-            meter = meters[name] = Budget(MAX_WORK, BITS)
+        def timed(name, fn, *args, **kwargs):
+            meter = Budget(MAX_WORK, BITS)
             start = perf_counter_ns()
-            result = fn(problem, *args, meter)
-            ns[name] = perf_counter_ns() - start
+            result = fn(problem, *args, meter, **kwargs)
+            elapsed = perf_counter_ns() - start
+            ns[name] = ns.get(name, 0) + elapsed
+            work[name] = work.get(name, 0) + meter.work
             return result
 
         for route in (("direct", "graph") if cycle % 2 else ("graph", "direct")):
             if route == "direct":
-                baseline = timed("direct", direct)
+                baselines = [timed("direct", direct) for _ in range(uses)]
             else:
-                data = timed("build", build)
-                checked = timed("replay", replay, data)
-        require(checked == baseline, "row mismatch")
+                data = timed("build", build, motifs=motifs)
+                checked = [timed("replay", replay, data) for _ in range(uses)]
+        require(checked == baselines, "row mismatch")
         if cycle:
             ns["build_and_replay"] = ns["build"] + ns["replay"]
             for key, value in ns.items():
@@ -127,10 +206,9 @@ def measure(problem):
     # Full original replay is an independent control outside the timed kernels.
     import discover
     _, n, _, rows, rhs, _, word = verify.parse_problem(problem)
-    cert = discover.evidence_for_observation(rows, rhs, baseline, n, discover.Work(MAX_WORK, BITS), [])
+    cert = discover.evidence_for_observation(rows, rhs, baselines[0], n, discover.Work(MAX_WORK, BITS), [])
     control = verify.verify(problem, discover.pack(problem, cert))
     require(control["kind"] == "forced", "original replay failed")
-    work = {key: meter.work for key, meter in meters.items()}
     work["build_and_replay"] = work["build"] + work["replay"]
     return dict(dimension=n, length=len(word), prefix=word[:4], repetitions=len(word) // 4,
                 original=digest(problem), full_replay=control["kind"], graph_bytes=len(data),
@@ -138,16 +216,51 @@ def measure(problem):
                 median_ns={key: median(series) for key, series in times.items()})
 
 
+def motif_comparison(problem, family, uses):
+    """Measure both graph shapes, even when the arithmetic estimate prefers direct action."""
+    word, n = problem["word"], problem["dimension"]
+    prediction = plan(word, n, uses)
+    rows = {}
+    for label, motifs in (("balanced", False), ("proposed", True)):
+        row = measure(problem, motifs=motifs, uses=uses)
+        # A partial motif at either boundary need not be a four-symbol repetition.
+        del row["prefix"], row["repetitions"]
+        rows[label] = row
+    selected = rows["proposed"]
+    require(selected["nodes"] == min(prediction["balanced_products"], prediction["motif_products"])
+            + len(set(word)) and selected["work"]["direct"] == prediction["direct_work"]
+            and selected["work"]["build_and_replay"] <= prediction["graph_work_bound"],
+            "proposed work or node count differs")
+    return dict(family=family, uses=uses, word=word, plan=prediction, **rows)
+
+
+def motif_study():
+    cases = []
+    for n in (4, 6):
+        base, _ = generate((0, 2, True, 128, 32, "original"), n, variant=1)
+        patterns = {"shifted": [1] + [0, 1, 0, 0, 1] * 25 + [1, 0],
+                    "generated": base["word"], "alternating": [0, 1] * 64}
+        for family, word in patterns.items():
+            for uses in (1, 4):
+                cases.append(motif_comparison(dict(base, word=word), family, uses))
+    return cases
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--motifs", action="store_true", help="compare nonaligned repeated subwords")
     cases = []
     args = parser.parse_args()
-    for dimension in (4, 6):
-        base, _ = generate((0, 2, True, 4, 32, "original"), dimension, variant=1)
-        for repeats in (1, 4, 16, 32):
-            cases.append(measure(dict(base, word=base["word"] * repeats)))
-    report = dict(study="repeated-word-products-v1", trials=REPEATS, warmups=1, cases=cases,
+    if args.motifs:
+        cases = motif_study()
+    else:
+        for dimension in (4, 6):
+            base, _ = generate((0, 2, True, 4, 32, "original"), dimension, variant=1)
+            for repeats in (1, 4, 16, 32):
+                cases.append(measure(dict(base, word=base["word"] * repeats)))
+    name = "ordered-motif-products-v1" if args.motifs else "repeated-word-products-v1"
+    report = dict(study=name, trials=REPEATS, warmups=1, cases=cases,
                   caps=dict(bytes=MAX_BYTES, nodes=MAX_NODES, work_per_stage=MAX_WORK, bits=BITS))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("xb") as stream:

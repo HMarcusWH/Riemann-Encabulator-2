@@ -5,6 +5,7 @@ from .common import BudgetStop, matrix, plain
 
 
 MAX_MAPS = 6
+MAX_COUNTEREXAMPLES = 4
 
 
 def support_policy(problem, budget):
@@ -59,8 +60,49 @@ def frame(problem, maps, budget):
         return blocks.propose(goal, budget)
 
 
-def adaptive_frame(problem, fields, n, budget, trace):
-    """Refine the selected Jacobians whenever a discarded one couples blocks."""
+def _coupling(entries, inverse, columns, labels, budget, scored):
+    """Find an exact off-block entry of C J_alpha B in the current chart."""
+    n = len(labels)
+    budget.tick(n * n)
+    left = [[poly.ZERO] * n for _ in range(n)]
+    items = sorted(poly.coefficient_items(entries))
+    for index, value in items:
+        row, col = divmod(index, n)
+        budget.tick(n)
+        for i in range(n):
+            if inverse[i][row]:
+                left[i][col] = budget.add(left[i][col], budget.mul(inverse[i][row], value))
+
+    # Keep first-failure work accounting unchanged. Scoring scans all
+    # cross-block slots, charging even zero dot-product visits via poly.dot.
+    dot = poly.dot if scored else blocks.dot
+    failures = ((i, j, value) for i in range(n) for j in range(n)
+                if labels[i] != labels[j]
+                and (value := dot(left[i], columns[j], budget)))
+    first = next(failures, None)
+    budget.tick(n * n)
+    if first is None:
+        return None
+    i, j, value = first
+    witness = {"off_block": [i, j], "value": str(value)}
+    if scored:
+        def pair(i, j):
+            budget.tick()
+            a, b = labels[i], labels[j]
+            return min(a, b), max(a, b)
+
+        pairs = {pair(i, j)}
+        pairs.update(pair(i, j) for i, j, _ in failures)
+        # In a dense future chart, C J_alpha costs up to 2n per nonzero,
+        # then (C J_alpha) B up to 2n² per occupied column of J_alpha.
+        budget.tick(len(items) + 1)
+        occupied = len({index % n for index, _ in items})
+        witness.update(block_pairs=len(pairs), estimated_arithmetic=2 * n * (len(items) + n * occupied))
+    return witness
+
+
+def adaptive_frame(problem, fields, n, budget, trace, *, scored=False):
+    """Refine with the first coupling or rank a bounded sample of exact failures."""
     coefficients = poly.sparse_jacobian_coefficients(fields, n, budget)
     keys = sorted(coefficients)
     active = {key: poly.dense_coefficient(coefficients[key], n, budget) for key in keys[:1]}
@@ -73,43 +115,43 @@ def adaptive_frame(problem, fields, n, budget, trace):
         inverse = matrix(split["inverse"], n, n, budget, digits=4096)
         labels = [i for i, size in enumerate(split["sizes"]) for _ in range(size)]
         columns = blocks.transpose(basis)
+        start = budget.work
+        failures = []
         for key in keys:
+            if scored:
+                budget.tick()
             if key in active:
                 continue
-            entries = coefficients[key]
-            left = [[poly.ZERO] * n for _ in range(n)]
-            budget.tick(n * n)
-            for index, value in sorted(poly.coefficient_items(entries)):
-                row, col = divmod(index, n)
-                budget.tick(n)
-                for i in range(n):
-                    if inverse[i][row]:
-                        left[i][col] = budget.add(left[i][col], budget.mul(inverse[i][row], value))
-            failed = next(((i, j, value) for i in range(n) for j in range(n)
-                           if labels[i] != labels[j]
-                           and (value := blocks.dot(left[i], columns[j], budget))), None)
-            budget.tick(n * n)
+            failed = _coupling(coefficients[key], inverse, columns, labels, budget, scored)
             if failed is not None:
-                i, j, value = failed
-                trace.append({"route": "jacobian_product", "phase": "discovery",
-                              "status": "refine", "exponent": list(key),
-                              "off_block": [i, j], "value": str(value)})
-                if len(active) == MAX_MAPS:
-                    raise BudgetStop("coefficient budget exhausted during refinement")
-                active[key] = poly.dense_coefficient(entries, n, budget)
-                break
-        else:
+                failures.append((key, failed))
+                if not scored or len(failures) == MAX_COUNTEREXAMPLES:
+                    break
+        if not failures:
             return chosen, split
+        if scored:
+            budget.tick(len(failures))
+            key, failed = min(failures, key=lambda e: (
+                -e[1]["block_pairs"], e[1]["estimated_arithmetic"], e[0]))
+            failed = {**failed, "sampled_failures": len(failures), "scan_work": budget.work - start}
+        else:
+            key, failed = failures[0]
+        trace.append({"route": "jacobian_product", "phase": "discovery",
+                      "status": "refine", "exponent": list(key), **failed})
+        if len(active) == MAX_MAPS:
+            raise BudgetStop("coefficient budget exhausted during refinement")
+        active[key] = poly.dense_coefficient(coefficients[key], n, budget)
 
 
-def propose(problem, budget, *, refinement_trace=None):
+def propose(problem, budget, *, refinement_trace=None, scored=False):
     """Find a reducing frame, then synthesize a quotient on each sector."""
     n, fields, _ = product_verify.parse_problem(problem)
-    if refinement_trace is None:
+    if refinement_trace is None and not scored:
         maps = select_maps(fields, n, budget)
         decomposition = frame(problem, maps, budget)
     else:
-        maps, decomposition = adaptive_frame(problem, fields, n, budget, refinement_trace)
+        trace = refinement_trace if refinement_trace is not None else []
+        maps, decomposition = adaptive_frame(problem, fields, n, budget, trace, scored=scored)
     terms = [list(exp) for exp, _ in maps]
     sizes = decomposition["sizes"]
     quotients = []

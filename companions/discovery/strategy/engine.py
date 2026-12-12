@@ -23,7 +23,9 @@ class Route:
 MODES = ("auto", "direct", "structured", "compose", "classical", "fixed")
 POLICIES = ("qualified", "cheap-first", "refine", "adaptive", "comparison")
 OBSERVABLE_POLICIES = tuple(observables.PIVOTS)
-ALL_POLICIES = POLICIES + OBSERVABLE_POLICIES
+# Keep the qualification panel and observable study groups unchanged.
+PRODUCT_POLICIES = ("refine-scored",)
+ALL_POLICIES = POLICIES + OBSERVABLE_POLICIES + PRODUCT_POLICIES
 quotient_knowledge = observables.quotient_knowledge
 FALLBACKS = frozenset(("fraction_free", "exact_elimination", "ambient_tangent", "cached_tangent"))
 
@@ -430,7 +432,11 @@ class Search:
             return wrap("polynomial_lump", cert)
         if r == "jacobian_product":
             from . import product
-            refinements = self.trace if (product_policy or self.policy) == "refine" else None
+            method = product_policy or self.policy
+            if method == "refine-scored":
+                return wrap("polynomial_product", rank_stage(
+                    lambda: product.propose(problem, work, refinement_trace=self.trace, scored=True)))
+            refinements = self.trace if method == "refine" else None
             return wrap("polynomial_product", rank_stage(
                 lambda: product.propose(problem, work, refinement_trace=refinements)))
         if r in ("coordinate_sectors", "metric_commutant"):
@@ -511,6 +517,8 @@ def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, p
     try:
         with measured(engine.stages, "shape", engine.meter):
             shape(problem, engine.meter)
+            require(policy not in PRODUCT_POLICIES or problem["kind"] == "polynomial_blocks",
+                    "scored refinement requires a polynomial_blocks goal")
         engine.shape_work = engine.meter.work
     except BudgetStop as error:
         return report("open", reason=str(error))

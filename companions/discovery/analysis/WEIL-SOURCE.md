@@ -137,3 +137,51 @@ $$
 The result is a scoped finite bound. The source profile exports an enclosure
 for use by the separate proof graph. It gives no independent asymptotic or
 cofinal certificate.
+
+## Tight independent box bounds
+
+The [sharp graph](examples/graph-weil-sharp.goal.json) uses the same source transcript as the original example. The exact rational endpoints, shown below in decimal form, enclose the smallest eigenvalue of **every** symmetric matrix allowed by the independent entry intervals.
+
+$$
+2.7742965823188060854166070061506580405850218\times10^{-27}
+<\lambda_{\min}<
+2.7742965823188060997886161620235913677409734\times10^{-27}.
+$$
+
+The [graph instructions](GRAPH.md#tight-bounds-for-the-same-source) reproduce both the graph and its rational child. Run `python -B -m unittest -v test_box_transport` in this directory to check the independent corners, rejection cases and endpoint sharpness.
+
+### Weighted diagonal bound
+
+Write $M$ and $R$ for the entrywise midpoint and radius. Let $H=M+E$ with $E=E^T$ and $|E_{ij}|\le R_{ij}$. For positive weights $d_i$ set $w_i=(Rd)_i/d_i$. Pair opposite off-diagonal entries using
+$2|x_i x_j|\le (d_j/d_i)x_i^2 + (d_i/d_j)x_j^2$. Then
+
+$$
+|x^T E x|\le |x|^T R |x|\le\sum_i w_i x_i^2.
+$$
+
+A positive-definite $M-aI-\operatorname{diag}(w)$ proves the strict lower endpoint $a$. The checker scales both $M-aI$ and $R$ by twice the common denominator, then uses a congruence by $\operatorname{diag}(d)$ to eliminate all weight divisions. The largest weight in the following successful vector takes 47 bits. Append the reverse of the first four terms to obtain the nine entries.
+
+~~~text
+1385155220743    11232576284148    39694426279806
+79847005216352   100000000000000
+~~~
+
+The uniform and per-row shifts are both inconclusive at this lower endpoint. Weight selection is a heuristic. Replay checks positivity directly.
+
+### Exact lower test and independent upper bound
+
+Let $S=\operatorname{diag}(s_i)$ with $s_i=\pm1$. For any fixed vector $x$, choosing the signs of its entries gives
+
+$$
+\min_H x^T H x=x^T M x-|x|^T R |x|=x^T(M-SRS)x.
+$$
+
+Every $M-SRS$ is itself admissible. Hence all matrices have smallest eigenvalue strictly above $a$ exactly when each $M-SRS-aI$ is positive definite. Flipping every sign has no effect, leaving 256 cases here. This is the [Hertz–Rohn extremal-eigenvalue method](https://kam.mff.cuni.cz/~hladik/doc/2011-conf-SWIM-BoundEigSymIntMat-talk.pdf). The upper endpoint uses a separate rational Rayleigh vector evaluated over the whole box. The analogous exchange of maximum and minimum is not assumed.
+
+For sharpness on a grid of spacing $10^{-70}$ take alternating signs beginning with $+1$. A rational negative direction for $M-SRS-(a+10^{-70})I$ excludes raising the lower endpoint by one step. Positive rational pivots for $M+SRS-(b-10^{-70})I$ exclude lowering the upper endpoint $b$ by one step. These two witnesses address the independent box. The analytic source can correlate errors, so neither corner needs to occur in an actual source evaluation.
+
+### Why the fallback matters
+
+For three coordinates let $J$ have all entries one, $M=I+J$ and $R=(J-I)/2$. The all-equal sign case has smallest eigenvalue $3/2$. Every mixed-sign case has smallest eigenvalue $(9-\sqrt{73})/4>0.11$. In contrast, any weights satisfy
+$\sum_i w_i=\tfrac12\sum_{i<j}(d_i/d_j+d_j/d_i)\ge3$.
+The trace of the compression of $M-\operatorname{diag}(w)$ to the plane perpendicular to the all-ones vector is $2-(2/3)\sum_i w_i\le0$. Even strict positivity at zero is beyond the weighted test here. The regression checks all eight independent off-diagonal vertices against the four sign cases.

@@ -2,9 +2,12 @@
 
 from copy import deepcopy
 from pathlib import Path
+import json
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from rehearse_alpha2 import REGISTRY, VERSION, check_blob, check_lock
+from rehearse_alpha2 import REGISTRY, VERSION, audit_local, check_blob, check_lock, rehearse
 from replay_profile_packages import release_members, toml
 
 
@@ -17,6 +20,24 @@ class ReleaseDryRun(unittest.TestCase):
             {"name": "external", "version": "1.0", "checksum": "b" * 64, "source": REGISTRY}]}
         self.lock = deepcopy(self.source)
         self.lock["package"][0].update(source=REGISTRY, checksum=self.prior["core"])
+
+    def test_local_scope_and_host_rejection(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            summary = folder / "replay.json"
+            summary.write_text(json.dumps({"builds": {"release": "host: invalid"}}))
+            with self.assertRaisesRegex(ValueError, "unsupported local release host"):
+                audit_local(folder, "a" * 40)
+            summary.write_text(json.dumps({"builds": {"release": "host: x86_64-unknown-linux-gnu"}}))
+            with patch("rehearse_alpha2.check_host", return_value=({}, {})) as checker, \
+                    patch("rehearse_alpha2.inspect_archives", return_value={"publicationAuthorized": False}):
+                report = audit_local(folder, "a" * 40)
+                self.assertEqual(report["format"], "encabulator-alpha2-local-audit-v1")
+                self.assertNotIn("run", report)
+                self.assertFalse(report["publicationAuthorized"])
+                self.assertEqual(checker.call_args.args[1], "ubuntu-latest")
+            with self.assertRaises(FileNotFoundError):
+                rehearse(folder, "a" * 40, "1", "1")
 
     def test_candidate_package_order(self):
         version, members = release_members()

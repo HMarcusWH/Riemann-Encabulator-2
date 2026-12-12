@@ -1,5 +1,6 @@
 """Controls for the isolated repeated-word product experiment."""
 import json
+from itertools import product
 import unittest
 
 from campaign_cases import BITS, generate, wire
@@ -36,6 +37,53 @@ class ProductStudy(unittest.TestCase):
         root[2], root[3] = root[3], root[2]
         with self.assertRaisesRegex(ValueError, "ordered interval"):
             study.replay(goal, wire(graph), meter())
+
+    def test_shifted_five_symbol_motif_and_amortized_cost(self):
+        word = [1] + [0, 1, 0, 0, 1] * 25 + [1, 0]
+        plan = study.plan(word, 6, 1)
+        self.assertEqual((plan["balanced_products"], plan["motif_products"]), (28, 11))
+        self.assertEqual(plan["prefer"], "direct")
+        self.assertEqual(study.plan(word, 6, 4)["prefer"], "motif")
+        self.assertEqual(study.plan(word, 4, 1)["prefer"], "motif")
+        goal = dict(self.goal, word=word)
+        construction, replay = meter(), meter()
+        data = study.build(goal, construction, motifs=True)
+        self.assertEqual(study.replay(goal, data, replay), study.direct(goal, meter()))
+        self.assertEqual((construction.work, replay.work), (1408, 1440))
+        self.assertEqual(study.build(goal, meter(construction.work), motifs=True), data)
+        with self.assertRaises(BudgetStop):
+            study.build(goal, meter(construction.work - 1), motifs=True)
+        with self.assertRaises(ValueError):
+            study.plan(word + [1], 6, 1)
+        for uses in (0, True, 5):
+            with self.assertRaises(ValueError):
+                study.plan(word, 6, uses)
+
+    def test_motif_order_matters_for_noncommuting_operators(self):
+        goal = dict(self.goal, word=[1] + [0, 1, 0, 0, 1] * 25 + [1, 0])
+        self.assertNotEqual(study.direct(dict(goal, word=[0, 1]), meter()),
+                            study.direct(dict(goal, word=[1, 0]), meter()))
+        graph = json.loads(study.build(goal, meter(), motifs=True))
+        pair = graph["nodes"][2]
+        self.assertEqual(pair[:2], [0, 2])
+        pair[2], pair[3] = pair[3], pair[2]
+        with self.assertRaisesRegex(ValueError, "wrong product"):
+            study.replay(goal, wire(graph), meter())
+
+    def test_overlap_ties_and_small_binary_words(self):
+        # Adjacent identical-symbol pairs overlap. A left-to-right pass may
+        # merge positions (0,1) and (2,3) but must leave position 4 in order.
+        for length in range(1, 7):
+            for word in product((0, 1), repeat=length):
+                problem = dict(self.goal, word=list(word))
+                plan = study.plan(problem["word"], 4, 1)
+                data = study.build(problem, meter(), motifs=True)
+                nodes = len(json.loads(data)["nodes"])
+                self.assertEqual(nodes - len(set(word)),
+                                 min(plan["balanced_products"], plan["motif_products"]))
+                self.assertEqual(study.replay(problem, data, meter()), study.direct(problem, meter()))
+                if plan["proposal"] == "balanced":
+                    self.assertEqual(data, study.build(problem, meter()))
 
     def test_tamper_stale_unused_and_invalid_references(self):
         with self.assertRaisesRegex(ValueError, "stale"):

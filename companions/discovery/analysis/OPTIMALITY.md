@@ -67,3 +67,59 @@ Indeed $2u(a+\lambda b)\le F+(r+p\lambda^2)u^2$ for all nonnegative $u$. The ext
 For $n=4,p=1,a=3,T=12,F=84$, choose $A=\operatorname{diag}(1,1,1,0)$ and $B=\operatorname{diag}(0,0,0,9)$. Capacity two would need energy at least $85.5$ by $u=3/2,v=9$. Capacity three is attained. At $F=83$ no pair in dimension four works. At complete cancellation $T=0$ the aggregate minimum is zero even if the original $A$ has full rank.
 
 This result is a finite-dimensional derivation for the stated uncertainty class. The starting common-scale inequality is inherited from the Anthropic paper and its Zeta23 formalization. Related stability and moment refinements exist. Historical priority for this formulation is unassessed. [Paper, Lemma 3.2](https://assets.claude.com/95c246936988e43127bc6b2ceb7077c1dad2d68e.pdf) · [RankTrace.lean](https://github.com/HMarcusWH/zeta-23-lean/blob/f6471f0e2027e2aaaca1315e0768826ee01e5840/Zeta23/LinAlg/RankTrace.lean) · [Related stability analysis](https://github.com/learademacher/ai-refines-ai-zeta-bound/blob/main/paper/riemann.tex)
+
+## Optional positive eigenvalue multiplicity
+
+Add `positive_multiplicity` to the `hidden-rank` goal to constrain **each positive eigenvalue of $A$** to occur a multiple of $b$ times. The integer $b$ must be a positive divisor of $n$. The reported optimum is over this specified class. To transfer its lower bound to a measured object, independently establish the multiplicity premise for that object. The rank being divisible by $b$ alone does not establish it. No restriction on the multiplicities of $B$ is imposed. The original problem and wire format remain available by omitting the field.
+
+~~~json
+{"kind":"hidden-rank","n":4,"p":1,"a":"3","T":"4","F":"9/2","positive_multiplicity":2}
+~~~
+
+For $b=2$, one sufficient premise is that $A$ commutes with two anticommuting involutions. On each eigenspace of $A$, the second involution exchanges the two sign spaces of the first bijectively. Such reasoning about a source is separate from checking the aggregate optimum. For a representation-theoretic motivation see the [Hodge bundle paper](https://arxiv.org/abs/2603.19052). The reduction below is a finite-dimensional argument. It has no Lean refinement here.
+
+### Energy at a multiple of $b$
+
+At a rank cap $r\in\{0,b,2b,\ldots,n\}$ put $m=\min(n-p,r)$, $q=b\lfloor m/b\rfloor$ and $h=m-q$. Consider three groups with respective sizes and trace prices
+
+$$
+(d_i,c_i)=(p,0),\quad(q,1),\quad(h,b/h).
+$$
+
+Omit zero-size groups, including the last group when $h=0$. Minimize $\sum_i d_i t_i^2$ over nonnegative rates with $\sum_i d_i t_i=\max(T,0)$ and $\sum_i d_i c_i t_i\le a$. The minimum is the exact least energy at this rank cap.
+
+**Necessity.** Let $\lambda_j$ and $\alpha_j$ denote the decreasing eigenvalues of $H=A+B$ and $A$. For $1\le i\le n-p$, intersect an $(n-p)$-dimensional nonpositive space for $B$ with the span of eigenvectors $i$ through $n$ of $A$. The intersection has dimension at least $n-p-i+1$. The Rayleigh quotient of $H$ is at most $\alpha_i$ there, giving $\lambda_{p+i}\le\alpha_i$ by minimax. Therefore only the first $p+m$ positive parts of the $\lambda_j$ can be nonzero. Take their means in successive groups of sizes $p,q,h$. The energy dominates the sum of squared means weighted by size. The first $q$ eigenvalues of $A$ cover the second group's trace. If $h>0$, then $q+b\le r\le n$ and the next $b$ eigenvalues of $A$ coincide by the multiplicity hypothesis, including any terminal zeros. All $b$ cover at least the last group's mean each. This gives the trace price $b/h$. Scaling down to the required total preserves both upper bounds.
+
+**Attainment.** Call the rates $f,x,y$ in the displayed order. Set $e=b-h$ when $h>0$, and $e=0$ otherwise. Diagonal matrices $A,H$ use the following entries.
+
+| Copies | $A$ | $H$ |
+|---:|---:|---:|
+| $q$ | $x$ | $x$ |
+| $h$ | $y$ | $y$ |
+| $e$ | $y$ | $f$ |
+| $p-e$ | $0$ | $f$ |
+| $n-p-m$ | $0$ | $0$ |
+
+A partial group requires $m=n-p$ and $q+b\le r$, so $e\le p$. Its $h+e=b$ copies in $A$ complete the multiplicity. For $B=H-A$ at most $p$ entries can be positive. The two traces and squared energy give exactly the three constraints. This diagonal construction may be unavailable if an application fixes extra entries or requires further symmetries.
+
+### Construction and replay
+
+The proposer first tries equal rates. When the signal cap binds, the active rates have the form $(v-u c_i)_+$ with nonnegative $v,u$. Solve the linear trace equalities on the active groups, dropping the last rate if it would be nonpositive. For the zero cap and $p>0$, place the full trace in the first group. Rank cap feasibility is monotone, so at most 30 bisections cover the dimension limit of one billion.
+
+The `hidden-rank-multiplicity-v1` receipt binds the divisor. A feasible receipt gives `rank` and three `rates` in the order $f,x,y$, with zero for absent groups. Replay checks the displayed diagonal pair directly and returns `signal_and_sum_blocks` as triples of count, signal and sum. Infeasibility uses `rank:null` and empty rates. For a positive answer the `lower` field excludes the preceding multiple of $b$. For infeasibility it excludes $n$. Rank zero requires no exclusion. A pair $[v,u]$ certifies a strict lower bound on energy by completing squares,
+
+$$
+2v\max(T,0)-2ua-\sum_i d_i(v-u c_i)_+^2 > F .
+$$
+
+Alternatively `"trace"` proves the immediate trace obstruction when $T>0$, $p=0$ and either the competing rank is zero or $a<T$. No optimizer runs during replay. Rates and dual prices are reduced nonnegative rational strings up to 2,304 characters each. Each vector has numerators and a common denominator of at most 3,750 bits. Matrix size only appears in scalar arithmetic. Run `python3 -B -m unittest -v test_rank_extensions.SpectralMultiplicity` here.
+
+For $n=4,p=1$, the following exact cases show why rounding an ordinary rank up to the next multiple can fail.
+
+| $a$ | $T$ | $F$ | Ordinary | $b=2$ |
+|---:|---:|---:|---:|---:|
+| 4 | 4 | 4 | 3 | 4 |
+| 3 | 4 | 4 | 3 | Infeasible |
+| 3 | 4 | $9/2$ | 3 | 4 |
+| 3 | 12 | 84 | 3 | Infeasible |
+| 3 | 12 | $171/2$ | 2 | 2 |

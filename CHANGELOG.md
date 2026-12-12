@@ -4,13 +4,19 @@ The `2.0.0-alpha.1` candidate uses eight separately named Rust packages. The [re
 
 ## 2.0.0-alpha.2 - Integrated analytical candidate
 
+- Fuse the bounded Gram accumulations while retaining checked intermediate and shape errors. Keep the existing elimination order.
+- Decide every supported finite Fourier gap. Add checked degree obstructions, optional factor-span and eigenvalue-multiplicity inputs, and a finite prime-window coverage report.
+- Certify interval matrices with positive diagonal weights or an exhaustive sign test. Replay a sharper canonical Weil bracket and export its weighted rational child.
+- Share checked proposals across graph plans and inspect per-node claims, dependency identities and pending assumptions with `proof_graph.py scope`.
+- Reduce proportional LP columns, lift certificates to the original coordinates and add bounded rational-square suggestions. Keep full proof-v1 admission.
+- Add optional scored refinement, dyadic Laplace search and modular spectral proposals. Compare ordered motifs and separate the direct and quotient contributions to the existing campaign.
+- Verify nine Cargo archives and both installed CLIs. Separate single-host archive audits from hosted release rehearsal.
 - Replay source-bound analytical proof graphs with typed edges, inherited assumptions and verified persistent reuse.
 - Reconstruct the full canonical Weil matrix at aperture 49/4, certify its strict spectral bracket and export the independently checkable rational child.
 - Extend the literal ramp to 125, add robust Laplace primal and dual witnesses, and provide same-target spectral fallback and adaptive coefficient search.
-
-- Add analytical evidence replay with 16 request types, including exact hidden-rank optima, interval inertia, delayed Laplace jets and bounded arithmetic-source energies.
+- Add analytical evidence replay with 19 request types, including exact hidden-rank optima, interval inertia, delayed Laplace jets and bounded arithmetic-source energies.
 - Add counterexample-guided coefficient selection for exact polynomial system decomposition.
-- Add the dependency-free `riemann-encabulator-2-analytic-core` package and its `analytic-core` executable for two scalar inequality checks.
+- Add the dependency-free `riemann-encabulator-2-analytic-core` package and its `analytic-core` executable for finite signed-comb feasibility, aggregate minimum rank and two scalar inequality checks.
 - Move the proof verifier to the active Serde 1.0.230 family and prepare all nine Rust packages at the same candidate version.
 - Record 11 checked general Lean statements for the analytical and optimization work. [Integrated build guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md)
 

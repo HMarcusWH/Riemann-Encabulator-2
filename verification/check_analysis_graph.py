@@ -45,6 +45,25 @@ def require_rejection(proof, goal, expected):
         raise ValueError(f"expected Node replay rejection for {code}, got {node!r}")
 
 
+def check_child(source, evidence, portable, slack):
+    result(GRAPH, "portable", source, evidence, "--export", portable, "--slack", slack)
+    goal, proof = portable / "matrix.goal.json", portable / "matrix.proof.json"
+    if result(PY, proof, goal) != json.loads(goal.read_bytes()):
+        raise ValueError("Python rational subgoal replay changed the target")
+    if result(NODE, proof, goal)["status"] != "established":
+        raise ValueError("Node rational subgoal replay failed")
+
+    bad = portable / "altered.json"
+    changed = json.loads(proof.read_bytes())
+    changed["steps"][1]["witness"]["factor"][0][0] = "0"
+    bad.write_bytes(portable_wire(changed))
+    require_rejection(bad, goal, FACTOR_ERROR)
+    changed = json.loads(goal.read_bytes())
+    changed["matrix"][0][0] = "0"
+    bad.write_bytes(portable_wire(changed))
+    require_rejection(proof, bad, TARGET_ERROR)
+
+
 def main():
     audit=invoke([sys.executable,"-B",str(ANALYSIS/"checker_dependencies.py")],"--check")
     if audit.returncode:
@@ -61,24 +80,15 @@ def main():
             raise ValueError("cold, cached and independent replay disagree")
         if replay["status"]!="established" or replay["unresolved"] or replay["conclusion"]["dimension"]!=9:
             raise ValueError("canonical result did not close at its finite scope")
-        portable=work/"portable"
-        result(GRAPH,"portable",source,evidence,"--export",portable,"--slack",SLACK)
-        goal,proof=portable/"matrix.goal.json",portable/"matrix.proof.json"
-        if result(PY,proof,goal)!=json.loads(goal.read_bytes()):
-            raise ValueError("Python rational subgoal replay changed the target")
-        if result(NODE,proof,goal)["status"]!="established":
-            raise ValueError("Node rational subgoal replay failed")
-
-        bad=work/"altered.json"
-        changed=json.loads(proof.read_bytes())
-        changed["steps"][1]["witness"]["factor"][0][0]="0"
-        bad.write_bytes(portable_wire(changed))
-        require_rejection(bad, goal, FACTOR_ERROR)
-        changed=json.loads(goal.read_bytes())
-        changed["matrix"][0][0]="0"
-        bad.write_bytes(portable_wire(changed))
-        require_rejection(proof, bad, TARGET_ERROR)
-        print("Canonical source, proof graph, persistent replay, and Python/Node rational claim passed.")
+        check_child(source, evidence, work / "portable", SLACK)
+        sharp = ANALYSIS / "examples/graph-weil-sharp.goal.json"
+        weighted = work / "sharp.proof.json"
+        receipt = result(GRAPH, "prove", sharp, weighted, "--cache", cache)
+        if (receipt["cache_replayed"] != 1 or receipt["status"] != "established"
+                or receipt["unresolved"] or receipt["conclusion"]["method"] != "weighted-diagonal/1"):
+            raise ValueError("weighted bracket failed or reused the wrong graph dependency")
+        check_child(sharp, weighted, work / "weighted", "1/" + str(10**72))
+        print("Canonical source, proof graph, cache, and both Python/Node rational claims passed.")
 
 
 if __name__=="__main__":

@@ -18,11 +18,17 @@ MAX_DENOMINATOR_BITS = 64
 MAX_CACHED_TOKENS = 256
 FACTOR_KEYS = ("signal", "plus", "minus")
 RULE = "trace-rank-relative-v1"
+SPAN_RULE = "trace-rank-span-v1"
+# Entries of the reduced row basis are ratios of minors after clearing
+# denominators. Each minor is at most 24! * (2**96)**24 in magnitude.
+MAX_SPAN_BITS = 2400
 
 
 def _parse(goal):
-    if type(goal) is not dict or set(goal) != {"kind", "dimension", *FACTOR_KEYS}:
+    if type(goal) is not dict or set(goal) - {"positive_cap"} != {"kind", "dimension", *FACTOR_KEYS}:
         raise ValueError("expected kind, dimension, signal, plus and minus")
+    if "positive_cap" in goal and goal["positive_cap"] != "span-v1":
+        raise ValueError("unknown positive cap rule")
     n = goal["dimension"]
     if goal["kind"] != "trace-rank" or type(n) is not int or not 1 <= n <= MAX_DIMENSION:
         raise ValueError("invalid trace-rank kind or dimension")
@@ -67,6 +73,67 @@ def _parse(goal):
     scaled = [(key, [x.numerator * (denominator // x.denominator) for x in vector])
               for key, vector in rows]
     return n, scaled, denominator
+
+
+def _span(goal):
+    """Reduce V once. The columns of V at the pivots are the coefficients."""
+    rows = [[Fraction(x) for x in row] for row in goal["plus"]]
+    columns = []
+    for j in range(goal["dimension"]):
+        k = len(columns)
+        i = next((i for i in range(k, len(rows)) if rows[i][j]), None)
+        if i is None:
+            continue
+        rows[k], rows[i] = rows[i], rows[k]
+        pivot = rows[k][j]
+        rows[k] = [x / pivot for x in rows[k]]
+        for i, row in enumerate(rows):
+            if i != k and row[j]:
+                rows[i] = [x - row[j] * y for x, y in zip(row, rows[k])]
+        columns.append(j)
+    return {"columns": columns, "R": [list(map(str, row)) for row in rows[:len(columns)]]}
+
+
+def _span_cap(goal, span):
+    """Verify V=CR with C read directly from the source. No elimination."""
+    n = goal["dimension"]
+    if type(span) is not dict or set(span) != {"columns", "R"}:
+        raise ValueError("expected a positive span certificate")
+    columns, rows = span["columns"], span["R"]
+    if (type(columns) is not list or len(columns) > min(n, len(goal["plus"]))
+            or any(type(j) is not int or not 0 <= j < n for j in columns)
+            or sorted(set(columns)) != columns or type(rows) is not list
+            or len(rows) != len(columns)):
+        raise ValueError("invalid span dimensions or pivot columns")
+    basis = []
+    common = 1
+    for i, row in enumerate(rows):
+        if type(row) is not list or len(row) != n:
+            raise ValueError("invalid span row")
+        vector = []
+        for s in row:
+            if type(s) is not str or not 1 <= len(s) <= 1500 or any(c not in "-0123456789/" for c in s):
+                raise ValueError("invalid span rational")
+            try:
+                x = Fraction(s)
+            except (ValueError, ZeroDivisionError) as exc:
+                raise ValueError("invalid span rational") from exc
+            common = math.lcm(common, x.denominator)
+            if str(x) != s or max(abs(x.numerator).bit_length(), common.bit_length()) > MAX_SPAN_BITS:
+                raise ValueError("noncanonical or oversized span rational")
+            vector.append(x)
+        if any(vector[j] != int(i == t) for t, j in enumerate(columns)):
+            raise ValueError("span columns must give the identity")
+        basis.append(vector)
+    integers = [[x.numerator * (common // x.denominator) for x in row] for row in basis]
+    for source in goal["plus"]:
+        vector = list(map(Fraction, source))
+        scale = math.lcm(*(x.denominator for x in vector))
+        values = [x.numerator * (scale // x.denominator) for x in vector]
+        for j in range(n):
+            if sum(values[col] * row[j] for col, row in zip(columns, integers)) != values[j] * common:
+                raise ValueError("positive factor differs from certified span product")
+    return len(columns)
 
 
 def _by_entries(goal):
@@ -123,11 +190,12 @@ def _bound(a, b, energy, p, weight):
     return max(Fraction(0), a + weight * b) ** 2 / energy - p * weight**2
 
 
-def _receipt(goal, moments, weight):
+def _receipt(goal, moments, weight, span=None):
     a, b, energy, p = moments
     source = json.dumps(goal, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return {
-        "rule": RULE,
+        "rule": RULE if span is None else SPAN_RULE,
+        **({} if span is None else {"span": span}),
         "source_sha256": hashlib.sha256(source.encode("ascii")).hexdigest(),
         "trace_signal": str(a),
         "trace_signed": str(b),
@@ -140,12 +208,22 @@ def _receipt(goal, moments, weight):
 
 def propose(goal):
     moments = _by_entries(goal)
-    return _receipt(goal, moments, _optimal_weight(*moments))
+    span = None
+    if "positive_cap" in goal:
+        span = _span(goal)
+        moments = (*moments[:3], len(span["R"]))
+    return _receipt(goal, moments, _optimal_weight(*moments), span)
 
 
 def verify(goal, cert):
     """Replay grouped moments and the optimal weight without diagonalization."""
     moments = _by_pairings(goal)
+    span = None
+    if "positive_cap" in goal:
+        if type(cert) is not dict:
+            raise ValueError("missing span certificate")
+        span = cert.get("span")
+        moments = (*moments[:3], _span_cap(goal, span))
     a, b, energy, p = moments
     if energy < 0 or (b > 0 and b * b > p * energy):
         raise ValueError("inconsistent source moments")
@@ -156,7 +234,7 @@ def verify(goal, cert):
         if p * energy == b * b:
             raise ValueError("degenerate equality requires vanishing signal")
         weight = a / (p * energy / b - b)
-    expected = _receipt(goal, moments, weight)
+    expected = _receipt(goal, moments, weight, span)
     if type(cert) is not dict or set(cert) != set(expected):
         raise ValueError("trace-rank certificate shape")
     for key, value in expected.items():
@@ -166,6 +244,7 @@ def verify(goal, cert):
         raise ValueError("rank outside ambient dimension")
     return {
         "status": "established",
+        **({} if span is None else {"positive_cap": "span-v1", "positive_index_cap": p}),
         "rank_lower": expected["rank_lower"],
         "relative_weight": str(weight),
         "fixed_lemma_lower": max(0, math.ceil(2 * a + 4 * b - 4 * p - energy)),

@@ -24,12 +24,14 @@ The affine example verifies a unique global minimum at `(1, 2)` with value `-9/2
 | `spectral-complement-budget` | Exact symmetric matrix, core columns, shift `epsilon` and positive budget `gamma` | Full-space quadratic lower bound by `-epsilon` times squared Euclidean norm |
 | `linear-program` | Exact objective `objective`, equality matrix `constraints`, and right-hand side `rhs` | An attained minimum and its value, infeasibility, or unboundedness below when the bounded search finds a witness |
 | `linear-inconsistency` | Exact `system` and optional `witness.left` | The original system has no solution |
-| `sum-of-squares` | Exact ascending `coefficients` and supplied `witness.squares` | The polynomial is nonnegative on the real line |
+| `sum-of-squares` | Exact ascending `coefficients` and either supplied `witness.squares` or [`proposal: "bounded"`](domains/square-proposal.md) | The polynomial is nonnegative on the real line |
 | `singular-schur` | Exact symmetric `matrix` and optional `witness` with predecessor LDL, kernel vector and scale | A strict negative direction of that matrix |
 | `stopping-cover` | Exact stopping-tree `problem` and optional `witness.cover` | Each root-to-leaf path has one eligible stopping node at or below the cost limit |
 | `strict-high-path` | Exact stopping-tree `problem` and optional `witness.path` | An original root-to-leaf path has every eligible cost strictly above the limit |
 
 The `examples/` directory includes input files and independently written expected goals. For `positive-definite`, a supplied shifted factor selects the residual-bound rule. A matrix alone selects constructive exact LDL. Both strategies prove the same typed proposition. A failed search for a supported witness returns `NO_CERTIFICATE`. Parse failures, failed checks and exhausted resource budgets are distinct from a verified proposition. Pass `{ systems }` to `planLinearProgramProof` to set the existing exact solve budget. Call `certifyLinearProgram(input, witness)` to package a supplied primal-dual, Farkas, or improving-ray certificate.
+
+LP search first [groups positive multiples of nonzero columns](domains/linear-program.md) and keeps the lowest unit cost in each group. Every returned proof still includes the full input. Use `planLinearProgramProof(input, { systems: 256, reduceColumns: false })` for the original search order. Supplying a particular optimal point via `certifyLinearProgram` remains useful when there are ties.
 
 ## What replay checks
 
@@ -37,7 +39,7 @@ When the witness is omitted, the linear constructor searches an exact basis of t
 
 **Original-coordinate linear inconsistency.** The object `system` contains `variables`, `matrix` and `rhs`. The rule checks $A^T y=0$ and $b^T y\ne0$ for the supplied left vector $y$. Any solution of $Ax=b$ would force $b^T y=0$. Zero rows and zero variables retain their declared dimensions. Call `certifyLinearInconsistency(system, { left })` to package the supplied witness.
 
-**Univariate sum of squares.** Replay compares every coefficient of the declared polynomial with the sum of the supplied squared polynomials. Coefficients are in ascending degree order, with redundant high zeros excluded from the target. The zero polynomial is `["0"]` and admits an empty square list. Call `certifySumOfSquares(coefficients, { squares })` to package the supplied witness.
+**Univariate sum of squares.** Replay compares every coefficient of the declared polynomial with the sum of the supplied squared polynomials. Coefficients are in ascending degree order, with redundant high zeros excluded from the target. The zero polynomial is `["0"]` and admits an empty square list. Call `certifySumOfSquares(coefficients, { squares })` to package the supplied witness. For degree at most eight, `planProof('sum-of-squares', { coefficients, proposal: 'bounded' })` tries to construct an exact identity and passes it through the same replay.
 
 **Singular Schur witness.** For the full symmetric form $H=\begin{pmatrix}A&b\\b^T&c\end{pmatrix}$, replay checks that `predecessorLdl` reconstructs the positive semidefinite leading block $A$, that the supplied vector $z$ satisfies $Az=0$, and that $b^Tz\ne0$. It forms $w=[sz;1]$ from the supplied scale $s$ and confirms $w^THw<0$ by exact arithmetic in the original coordinates. Use `certifySingularSchur(matrix, { predecessorLdl, kernel, scale })`.
 

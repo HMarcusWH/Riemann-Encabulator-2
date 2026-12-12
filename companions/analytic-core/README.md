@@ -1,6 +1,6 @@
 # Analytic core
 
-This optional, dependency-free Rust crate checks two finite inequalities with checked signed 128-bit rational arithmetic. Both calls are conditional on caller-established mathematical premises. This compact checker does not reconstruct source matrices or prove their analytic origin.
+The dependency-free `riemann-encabulator-2-analytic-core` crate provides two finite decisions and two conditional inequality checks. Import the library as `analytic_core` or run the `analytic-core` executable. The calculations use checked signed 128-bit rational arithmetic. The analytical Python companion separately checks source data and witnesses.
 
 ## Run
 
@@ -9,11 +9,29 @@ Build with **cargo build --release --locked --offline** and test with **cargo te
 ~~~text
 analytic-core trace-rank 3 9 84 1 9
 analytic-core psd-budget 5 3 2
+analytic-core signed-comb 8 16
+analytic-core signed-comb 8 17
+analytic-core hidden-rank 4 1 3 12 84
+analytic-core hidden-rank 4 1 3 12 83
 ~~~
 
-The expected outputs are 3 and 1 respectively. The output on success is one decimal integer. An invalid input gives exit code 2 and **invalid-input** on standard error. Arithmetic capacity exhaustion gives exit code 3 and **arithmetic-limit**. Each refusal leaves the mathematical goal open.
+The expected outputs are `3`, `1`, `1`, `0`, `3` and `-1` in order. The output on success is one decimal integer. An invalid input gives exit code 2 and **invalid-input** on standard error. Arithmetic capacity exhaustion gives exit code 3 and **arithmetic-limit**. Each refusal leaves the mathematical goal open.
 
 All inputs are canonical signed decimal integer strings or reduced fractions with positive denominator exceeding one. The positive-index cap is an integer. Components and intermediate values must fit the range $[-(2^{127}-1),2^{127}-1]$. The implementation cross-cancels product factors and checks intermediate sums and products. Even an ultimately representable answer can encounter an oversized intermediate value.
+
+Use `analytic-core batch` for up to 128 requests, one per line with a 1,024-byte limit per line including its newline. The response has one integer or refusal name per line. A malformed individual request leaves later decisions independent. If the batch itself exceeds a limit the process stops with exit code 2. Discard partial output on a nonzero exit.
+
+## Finite decisions
+
+**signed-comb** takes the inverse spacing $m\in\{4,8\}$ and the integer gap $m\le g\le m^2/2$. The library call `signed_comb_feasible(m, g)` returns a boolean. The CLI writes 1 for existence of an even mixed-sign Fourier eigenvector in that finite profile, 0 for impossibility. For $N=m^2=4h$, the support forces a polynomial of degree at most $N-2g$ with $2g-1$ distinct roots. Thus $g\le h$. At equality use the coefficients of
+
+$$z^h\prod_{r=0}^{h-1}(z^2-2\cos(2\pi r/N)z+1).$$
+
+The same weights work for smaller gaps. The [complete derivation and independent coefficient checker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/COMB.md) specify the transform, signs and proof format. The Rust decision does not certify a continuous lift.
+
+**hidden-rank** takes $n,p,a,T,F$ with integer $1\le n\le 10^9$ and $0\le p\le n$, and nonnegative budgets $a,F$. Over Hermitian pairs with $A\succeq 0$, $n_+(B)\le p$, $\operatorname{tr}A\le a$, $\operatorname{tr}(A+B)\ge T$ and $\|A+B\|_F^2\le F$, the library call `minimum_rank` returns `Some(r)` for the least attainable rank of $A$ and `None` if no pair meets the constraints. The CLI maps infeasibility to $-1$. There is no eigenvalue multiplicity constraint in this native operation.
+
+Write $t=\max(T,0)$. At rank capacity $0\le r\le n-p$ minimize $x^2/r+(t-x)^2/p$ over $0\le x\le\min(a,t)$. An empty block can carry only zero trace. The nonempty optimum splits at $x=\min(a,tr/(r+p))$. As capacity increases, feasible splits remain feasible and their energy cannot increase. A binary search therefore needs at most 31 probes. The zero-trace case needs none. See the [matrix argument and opposing witnesses](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/OPTIMALITY.md).
 
 ## Mathematical premises
 
@@ -27,4 +45,4 @@ At $F=0$ the certified floor is zero. The Python profile computes the source mom
 
 ## Reference checks
 
-Run **python -B cross_check.py PATH_TO_EXECUTABLE PATH_TO_ANALYSIS_DIRECTORY**. The second path identifies the folder containing rankbound.py. The script compares 48 deterministic rational matrix goals, 48 scalar threshold decisions and three refusal paths. The squared threshold reference is independent of the Rust budget expression. The Python and Rust versions share the mathematical rules. These checks are regression tests and provide no general executable refinement proof.
+Run **python -B cross_check.py PATH_TO_EXECUTABLE PATH_TO_ANALYSIS_DIRECTORY**. The second path identifies the folder containing rankbound.py. The script compares all 30 Fourier decisions, 90 hidden-rank decisions, 48 deterministic rational matrix goals, 48 scalar threshold decisions, 27 wide comparisons and typed refusal paths. Add `--compare-individual` to compare all 216 primary responses with separate invocations. The squared threshold reference is independent of the Rust budget expression. The Python and Rust versions share the mathematical rules. These checks are regression tests and provide no general executable refinement proof.

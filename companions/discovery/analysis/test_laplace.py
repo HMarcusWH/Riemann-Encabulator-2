@@ -192,6 +192,61 @@ class LaplaceTests(unittest.TestCase):
             "witness_energy_sq": "1/8", "penalty": "1/8",
         })
 
+    def test_dyadic_robust_search_is_opt_in(self):
+        base = laplace.samples()[3]
+        for radius, optimum in (("0", "1/2"), ("1/4", "1/8"), ("1", "0")):
+            goal = dict(base, radius=radius)
+            self.assertEqual(laplace.propose(goal), laplace.propose(goal, robust_search="exact"))
+            cert = laplace.propose(goal, robust_search="dyadic")
+            result = laplace.verify(goal, cert)
+            self.assertEqual(result["lower_sq"], optimum)
+            self.assertEqual(result["upper_sq"], optimum)
+            self.assertEqual(result["optimality_gap_sq"], "0")
+        for goal, policy in ((base, "auto"), (laplace.samples()[0], "dyadic")):
+            with self.assertRaisesRegex(ValueError, "unsupported robust search"):
+                laplace.propose(goal, robust_search=policy)
+        with self.assertRaises(ValueError):
+            laplace.propose(dict(base, robust_search="dyadic"))
+
+    def test_dyadic_nearly_dependent_complex_columns(self):
+        goal = dict(laplace.samples()[3], radius="1/7",
+                    nodes=[{"z": ["1", "0"], "multiplicity": 1},
+                           {"z": ["2", "0"], "multiplicity": 1}],
+                    scaled_center=[["2", "-1"], ["3", "0"]],
+                    scaled_columns=[[["1", "0"], ["0", "1"]],
+                                    [["1", "0"], ["1/1000000", "1"]]])
+        with patch.object(laplace, "_solve_many", wraps=laplace._solve_many) as solves:
+            cert = laplace.propose(goal, robust_search="dyadic")
+            self.assertEqual(solves.call_count, 2)
+        with patch.object(laplace, "_dyadic_offset", side_effect=AssertionError("search in replay")), \
+                patch.object(laplace, "_solve_many", side_effect=AssertionError("solve in replay")):
+            result = laplace.verify(goal, json.loads(json.dumps(cert)))
+        # Both intervals must contain the same optimum, with no numerical tolerance.
+        original = round_trip(goal)
+        self.assertLessEqual(Q(result["lower_sq"]), Q(original["upper_sq"]))
+        self.assertLessEqual(Q(original["lower_sq"]), Q(result["upper_sq"]))
+        self.assertLess(Q(result["optimality_gap_sq"]), Q(1, 10**18))
+        for pair in cert["witness"] + cert["primal"]["offset"]:
+            for scalar in pair:
+                self.assertEqual((Q(scalar) * 2**96).denominator, 1)
+        # Lower the support payment by a single unit on the 64-bit ceiling grid.
+        bad = dict(cert, penalty=str(Q(cert["penalty"]) - Q(1, 2**64)))
+        with self.assertRaisesRegex(ValueError, "insufficient support"):
+            laplace.verify(goal, bad)
+
+    def test_dyadic_projection_retains_nominal_fallback(self):
+        goal = laplace.samples()[3]
+        # A feasible step in the wrong direction increases the primal energy.
+        with patch.object(laplace, "_dyadic_offset", return_value=[laplace._C(Q(1, 4))]):
+            cert = laplace.propose(goal, robust_search="dyadic")
+        result = laplace.verify(goal, cert)
+        self.assertEqual(result["lower_sq"], "1/8")
+        self.assertEqual(result["upper_sq"], "1/2")
+        self.assertEqual(cert["primal"]["offset"], [["0", "0"]])
+        with patch.object(laplace, "_dyadic_offset", return_value=[laplace.ONE]):
+            with self.assertRaisesRegex(ValueError, "outside ball"):
+                laplace.propose(goal, robust_search="dyadic")
+
     def test_mutations_and_source_binding(self):
         for goal in laplace.samples():
             original = laplace.propose(goal)

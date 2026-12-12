@@ -112,10 +112,11 @@ def main():
         run(DISCOVERY, "-m", "unittest", "test_integration", "test_verify",
             "test_synthetic_fixtures", "test_synthetic_width_benchmark", "test_replay_synthetic_study",
             "test_campaign", "test_campaign_challenges", "test_study_report", "test_strategy_study",
-            "test_study_products",
+            "test_study_products", "test_study_ablation",
             "strategy.test_poly",
             "strategy.test_product", "strategy.test_displacement", "strategy.test_blocks",
-            "strategy.test_strategy", "strategy.test_refinement")
+            "strategy.test_strategy", "strategy.test_refinement", "strategy.test_scored_refinement")
+        run(ROOT, "verification/test_pivot_policies.py")
         print("Fixed synthetic width qualification", flush=True)
         study = ROOT / "target/synthetic-width"
         run(DISCOVERY, "synthetic_width_benchmark.py", "--study", study, "--check-baseline")

@@ -1,4 +1,4 @@
-use analytic_core::{psd_budget, trace_rank, Rational};
+use analytic_core::{minimum_rank, psd_budget, signed_comb_feasible, trace_rank, Rational};
 use riemann_encabulator_arbitrary_precision::Arithmetic;
 use riemann_encabulator_exact_complex::{GaussianRational, Rational128 as Q};
 use riemann_encabulator_finite_combinatorics::threshold_determinant;
@@ -296,5 +296,16 @@ fn main() {
         Ok(true)
     );
     assert!(psd_budget(exact("5"), exact("5"), exact("2")).is_err());
+    assert_eq!(signed_comb_feasible(8, 16), Ok(true));
+    assert_eq!(signed_comb_feasible(8, 17), Ok(false));
+    assert!(signed_comb_feasible(4, 3).is_err());
+    assert_eq!(
+        minimum_rank(4, 1, exact("3"), exact("12"), exact("84")),
+        Ok(Some(3))
+    );
+    assert_eq!(
+        minimum_rank(4, 1, exact("3"), exact("12"), exact("83")),
+        Ok(None)
+    );
     println!("staged profile and analytic consumers passed");
 }

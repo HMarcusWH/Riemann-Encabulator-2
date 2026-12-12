@@ -62,6 +62,11 @@ strict upper bound of $443/20000$. The Cauchy–Schwarz bound using the certifie
 quadratic energy on that same interval exceeds this threshold. An independent
 midpoint series provides a numerical cross-check of the direct enclosure.
 
+The [finite power-window audit](POWER-WINDOWS.md) replays both densities
+together for every supported interval of the form $[2^{2j},2^{3j}]$ with
+integer $j\ge 1$. It reports coverage gaps and states the separate uniform
+tail required for a critical-line argument.
+
 ## Analytic constants and bounds
 
 For each integer $n=2^jv$ with $1\le v<2$, compute

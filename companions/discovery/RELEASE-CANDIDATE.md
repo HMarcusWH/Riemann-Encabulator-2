@@ -1,4 +1,4 @@
-# Local candidate toward v2.0.0-alpha.2
+# Discovery in the 2.0.0-alpha.2 candidate
 
 Baseline commit 488b503371d1d573824d6c4b9493afd468dec7fa. Baseline Git tree 24cbf774bccb938875b2f7c09977b2480762d5e1. Repository https://github.com/HMarcusWH/Riemann-Encabulator-2.
 
@@ -13,9 +13,9 @@ Baseline commit 488b503371d1d573824d6c4b9493afd468dec7fa. Baseline Git tree 24cb
 
 ## Compatibility
 
-This reviewed change set adds a companion and a navigation note. Existing Rust, profiles, JavaScript proof rules, portable verifier, Cargo dependency graph, version fields and package files are inherited from the pinned baseline. Linux and macOS workflows still need local reproduction. Interpreter and optional toolchain requirements are in the companion README. The lack of a full offline Rust portable-verifier build is recorded in qualification.
+The [coordinated candidate](../../docs/RUST_CRATE_PREPARATION.md) stages nine Cargo packages. The new `analytic-core` binary covers finite Fourier and aggregate rank decisions as well as two conditional scalar tests. Discovery, Python proof graphs and the Node planner remain checkout tools. The discovery native helper is private. Archived trial results stay bound to the exact source revision and protocol that produced them.
 
-The version remains alpha.1 in the base crate manifest until maintainers review the interface and release packaging. The companion is an opt-in source artifact. The Cargo package includes only its existing selected files, so distributing the companion through any future package requires an explicit packaging decision. No automatic theorem promotion or verification-policy change is part of the change set.
+For the integrated feature list and commands see the [build guide](../../INTEGRATED-BUILD.md). Existing positive comb witnesses and portable proof-v1 receipts remain replayable. Use the explicit feasibility request for a negative comb answer. A finite result leaves the stated analytic premises in place.
 
 ## Reproduce the main gates
 

@@ -117,7 +117,10 @@ def _bracket_options(args, endpoints=("lower", "upper")):
     if "factorization" in args:
         mb.require(args["factorization"] == mb.REVERSAL_FACTORS, "unsupported midpoint factorization")
     if "uncertainty" in args:
-        mb.require(args["uncertainty"] == mb.ROW_DIAGONAL, "unsupported uncertainty transport")
+        mb.require(args["uncertainty"] in (mb.ROW_DIAGONAL, *mb.BOX_POLICIES),
+                   "unsupported uncertainty transport")
+        mb.require("factorization" not in args or args["uncertainty"] == mb.ROW_DIAGONAL,
+                   "box policies require direct minor checks")
     return {name: args[name] for name in ("factorization", "uncertainty") if name in args}
 
 
@@ -135,12 +138,12 @@ def _transport(rule, args, parents, proof, propose):
             result=mb.verify(matrix,lo,hi,proof,**options)
         elif rule == "weil-spectrum-lower":
             options = _bracket_options(args, ("lower",))
-            _, midpoint, radii = mb.check_box(matrix)
+            pairs, midpoint, radii = mb.check_box(matrix)
             lo = mb.number(args["lower"])
             factorization, uncertainty = options.get("factorization"), options.get("uncertainty")
             if propose:
-                return mb._prepare_lower(midpoint, radii, lo, factorization, uncertainty)
-            result = mb._verify_lower(midpoint, radii, lo, proof, factorization, uncertainty)
+                return mb._prepare_lower(midpoint, radii, lo, factorization, uncertainty, pairs=pairs)
+            result = mb._verify_lower(midpoint, radii, lo, proof, factorization, uncertainty, pairs=pairs)
         elif rule == "weil-spectrum-upper":
             fields(args, "upper")
             pairs, midpoint, radii = mb.check_box(matrix)
@@ -244,6 +247,22 @@ def _evaluate(node, parents, proof, session=None):
 
 
 def _propose(node, parents, session=None):
+    if session is None or node.get("goal", {}).get("kind") == "canonical-weil-source":
+        return _build_node(node, parents, session)
+    # Node labels are local to the plan. Parent digests bind the checked
+    # subjects, proofs, conditions and dependency order across those labels.
+    request = {k: v for k, v in node.items() if k not in ("id", "parents")}
+    key = leaf.digest([request, [parent.digest for parent in parents]])
+    saved = session.proposals.get(key)
+    if saved is not None and weil_source._same_tree(saved[0], request):
+        session.shared_proposals += 1
+        return deepcopy(saved[1])
+    proof = _build_node(node, parents, session)
+    session.proposals[key] = (request, proof)
+    return proof
+
+
+def _build_node(node, parents, session):
     if "goal" in node:
         if session is not None and node["goal"]["kind"] == "canonical-weil-source":
             return session.propose_source(node["goal"])
@@ -262,6 +281,8 @@ class _BatchSession:
     def __init__(self):
         self._source = None
         self.source_rebuilds = 0
+        self.proposals = {}
+        self.shared_proposals = 0
 
     def _value(self, goal):
         weil_source._validate_goal(goal)
@@ -329,7 +350,7 @@ class EvidenceCache:
             temporary.unlink(missing_ok=True)
 
 
-def _walk(prepared, provided=None, cache=None, session=None, fingerprints=None):
+def _walk(prepared, provided=None, cache=None, session=None, fingerprints=None, trace=None):
     nodes, target, _ = prepared
     claims={}
     proofs={}
@@ -360,6 +381,8 @@ def _walk(prepared, provided=None, cache=None, session=None, fingerprints=None):
                 hits+=1
         claims[key]=claim
         proofs[key]=proof
+    if trace is not None:
+        trace.update(claims)
     return claims[target],proofs,hits
 
 
@@ -378,17 +401,52 @@ def verify(original, evidence):
     return _verify(_prepare_plan(original), evidence)
 
 
-def _verify(prepared, evidence, session=None):
+def _verify(prepared, evidence, session=None, *, trace=None):
     fields(evidence,"format","target","proofs")
     mb.require(evidence["format"]==EVIDENCE and evidence["target"]==prepared[2],
                "foreign graph target")
     mb.require(len(leaf.wire(evidence))<=leaf.EVIDENCE_BYTES,"graph evidence byte limit")
     mb.require(type(evidence["proofs"]) is dict,"missing graph evidence")
-    claim,_,_=_walk(prepared,provided=evidence["proofs"],session=session)
+    claim,_,_=_walk(prepared,provided=evidence["proofs"],session=session,trace=trace)
     return {"status":"conditional" if claim.assumptions else "established",
             "rule":claim.kind,"subject":claim.subject,"conclusion":claim.conclusion,
             "unresolved":[claim.assumptions[k] for k in sorted(claim.assumptions)],
             "claim_sha256":claim.digest}
+
+
+def audit_scope(original, evidence):
+    """Report exactly what was replayed, retaining every conditional premise."""
+    prepared = _prepare_plan(original)
+    claims = {}
+    result = _verify(prepared, evidence, trace=claims)
+    fingerprints = checker_dependencies.CheckerFingerprints(leaf.PROFILE_MODULES, RULES)
+    rules, sources, records = {}, {}, []
+    for node in prepared[0]:
+        key = node["id"]
+        claim = claims[key]
+        rule = ("leaf:" if "goal" in node else "edge:") + claim.kind
+        if rule not in rules:
+            paths = fingerprints.scoped_paths(rule)
+            mb.require(paths is not None, "scope report requires the reviewed checker dependencies")
+            sources.update({path: fingerprints.sources.hash(path) for path in paths})
+            rules[rule] = {"checker_sha256": fingerprints.identity(rule, _source_settings()),
+                           "sources": paths}
+        records.append({
+            "id": key, "rule": rule, "claim_sha256": claim.digest,
+            "request_sha256": leaf.digest(node),
+            "proof_sha256": leaf.digest(evidence["proofs"][key]),
+            "subject_sha256": leaf.digest(claim.subject),
+            "conclusion_sha256": leaf.digest(claim.conclusion),
+            "depends_on": [{"id": name, "claim_sha256": claims[name].digest}
+                           for name in node.get("parents", [])],
+            "status": "conditional" if claim.assumptions else "established",
+            "unresolved": sorted(claim.assumptions),
+        })
+    # Hash environment values rather than copying paths or settings into reports.
+    return {"format": "encabulator/analysis-scope/1", "target": prepared[2],
+            "evidence_sha256": leaf.digest(evidence), "result": result,
+            "environment_sha256": leaf.digest(fingerprints.environment),
+            "nodes": records, "rules": rules, "sources": sources}
 
 
 def _batch_plans(plans):
@@ -431,7 +489,8 @@ def construct_batch(plans, cache=None):
         results.append(_verify(prepared, evidence, session))
         seen[key] = index, proof_bytes
         hits += count
-    return proofs, {"results": results, "cache_replayed": hits, "source_rebuilds": session.source_rebuilds}
+    return proofs, {"results": results, "cache_replayed": hits, "source_rebuilds": session.source_rebuilds,
+                    "shared_proposals": session.shared_proposals}
 
 
 def verify_batch(plans, proofs):
@@ -467,13 +526,17 @@ def export_portable(original,evidence,slack):
     _evaluate(target,[claim],evidence["proofs"][target["id"]])
     endpoints = ("lower", "upper") if rule == "weil-spectrum-bracket" else ("lower",)
     options = _bracket_options(target["parameters"], endpoints)
+    transport = evidence["proofs"][target["id"]].get("transport")
+    if transport is not None:
+        mb.require(transport["method"] == mb.WEIGHTED_DIAGONAL,
+                   "sign corners have no single portable matrix")
     return mb.portable_lower(computed["matrix"],target["parameters"]["lower"],slack,
-                             uncertainty=options.get("uncertainty"))
+                             uncertainty=options.get("uncertainty"), transport=transport)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("prove","verify","portable","refine","prove-batch","verify-batch"))
+    parser.add_argument("action",choices=("prove","verify","scope","portable","refine","prove-batch","verify-batch"))
     parser.add_argument("plan",type=Path)
     parser.add_argument("proof",type=Path)
     parser.add_argument("--cache",type=Path)
@@ -494,6 +557,8 @@ def main():
             with args.proof.open("xb") as out:
                 out.write(leaf.wire(evidence))
             result["cache_replayed"]=hits
+        elif args.action=="scope":
+            result=audit_scope(original,leaf.read(args.proof,leaf.EVIDENCE_BYTES))
         elif args.action=="verify":
             result=verify(original,leaf.read(args.proof,leaf.EVIDENCE_BYTES))
         elif args.action == "prove-batch":

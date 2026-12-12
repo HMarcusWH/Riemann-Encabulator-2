@@ -1,12 +1,19 @@
 """Exact spectral witnesses for a symmetric, whole-matrix interval enclosure."""
 from fractions import Fraction as Q
-from math import isqrt
+from itertools import product
+from math import isqrt, lcm
 import re
 
 
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]*)(?:/[1-9][0-9]*)?")
 REVERSAL_FACTORS = "reversal-ldl/1"
 ROW_DIAGONAL = "row-diagonal/1"
+WEIGHTED_DIAGONAL = "weighted-diagonal/1"
+SIGN_CORNERS = "sign-corners/1"
+ADAPTIVE_BOX = "adaptive-box/1"
+BOX_POLICIES = (WEIGHTED_DIAGONAL, SIGN_CORNERS, ADAPTIVE_BOX)
+BOX_BITS = 512
+WEIGHT_BITS = 64
 
 
 class _ZeroPivotError(ValueError):
@@ -53,6 +60,124 @@ def _lower_matrix(matrix, radii, lower, uncertainty):
     require(uncertainty in (None, ROW_DIAGONAL), "unsupported uncertainty transport")
     radii = radii if uncertainty == ROW_DIAGONAL else [max(radii)] * len(matrix)
     return _shifted(matrix, [lower + radius for radius in radii])
+
+
+def _integer_box(pairs, lower):
+    """Scale M-lower*I and R by the same positive integer before all tests."""
+    denominator = lower.denominator
+    require(max(denominator.bit_length(), lower.numerator.bit_length()) <= BOX_BITS,
+            "box threshold bit limit")
+    for row in pairs:
+        for pair in row:
+            for value in pair:
+                require(value.numerator.bit_length() <= BOX_BITS, "box numerator bit limit")
+                denominator = lcm(denominator, value.denominator)
+                require(denominator.bit_length() <= BOX_BITS, "box denominator bit limit")
+
+    def scaled(x):
+        return x.numerator * (denominator // x.denominator)
+
+    offset = 2 * scaled(lower)
+    midpoint, radii = [], []
+    for i, row in enumerate(pairs):
+        center, widths = [], []
+        for j, (lo, hi) in enumerate(row):
+            a, b = scaled(lo), scaled(hi)
+            center.append(a + b - (offset if i == j else 0))
+            widths.append(b - a)
+        midpoint.append(center)
+        radii.append(widths)
+    return midpoint, radii, 2 * denominator
+
+
+def _positive_minors(a):
+    """Destructively test Sylvester's criterion on an integer upper triangle."""
+    previous = 1
+    for i, row in enumerate(a):
+        pivot = row[i]
+        if pivot <= 0:
+            return False
+        for j in range(i + 1, len(a)):
+            for k in range(j, len(a)):
+                a[j][k], remainder = divmod(pivot * a[j][k] - row[j] * row[k], previous)
+                if remainder:
+                    raise ArithmeticError("nonexact division in fraction-free elimination")
+        previous = pivot
+    return True
+
+
+def _weighted_congruence(center, radii, weights):
+    # Congruence by diag(d) clears every denominator in the penalty (Rd)_i/d_i.
+    result = []
+    for i, row in enumerate(center):
+        d = weights[i]
+        scaled = [d * x * e for x, e in zip(row, weights, strict=True)]
+        scaled[i] -= d * sum(x * e for x, e in zip(radii[i], weights, strict=True))
+        result.append(scaled)
+    return result
+
+
+def _weight_candidates(matrix, lower):
+    yield [1] * len(matrix)
+    # A small pivot supplies one near-kernel direction. No estimate from
+    # this heuristic is trusted, even if the pivot happens to be tiny.
+    L, D = factor(matrix, lower)
+    require(min(D) > 0, "candidate lower bound is inconclusive")
+    v = _factor_direction(L, D.index(min(D)))
+    size = max(map(abs, v))
+    for digits in (6, 10, 12, 14, 18):
+        yield [max(1, round(10**digits * abs(x) / size)) for x in v]
+
+
+def _positive_corners(center, radii):
+    # Negating every coordinate sign gives the same congruence. Enumerate
+    # the fixed first sign and all remaining signs without trusting a list.
+    for tail in product((1, -1), repeat=len(center)-1):
+        signs = (1, *tail)
+        corner = [[x - signs[i] * signs[j] * radii[i][j] for j, x in enumerate(row)]
+                  for i, row in enumerate(center)]
+        if not _positive_minors(corner):
+            return False
+    return True
+
+
+def _propose_transport(pairs, matrix, lower, policy):
+    center, radii, _ = _integer_box(pairs, lower)
+    if policy != SIGN_CORNERS:
+        for weights in _weight_candidates(matrix, lower):
+            if _positive_minors(_weighted_congruence(center, radii, weights)):
+                return {"method": WEIGHTED_DIAGONAL, "weights": list(map(str, weights))}
+        require(policy == ADAPTIVE_BOX, "weighted lower bound is inconclusive")
+    require(_positive_corners(center, radii), "sign-corner lower bound is inconclusive")
+    return {"method": SIGN_CORNERS}
+
+
+def _weights(transport, n):
+    require(type(transport) is dict and transport.keys() == {"method", "weights"}
+            and transport["method"] == WEIGHTED_DIAGONAL, "expected weighted transport")
+    raw = transport["weights"]
+    require(type(raw) is list and len(raw) == n
+            and all(type(x) is str and re.fullmatch(r"[1-9][0-9]{0,19}", x) for x in raw),
+            "expected one positive integer weight per row")
+    values = list(map(int, raw))
+    require(all(x.bit_length() <= WEIGHT_BITS for x in values), "weight bit limit")
+    return values
+
+
+def _check_transport(pairs, lower, transport, policy):
+    require(type(transport) is dict and "method" in transport, "expected uncertainty transport")
+    method = transport["method"]
+    require(method in (WEIGHTED_DIAGONAL, SIGN_CORNERS) and policy in (method, ADAPTIVE_BOX),
+            "wrong uncertainty transport")
+    center, radii, _ = _integer_box(pairs, lower)
+    if method == WEIGHTED_DIAGONAL:
+        weights = _weights(transport, len(center))
+        require(_positive_minors(_weighted_congruence(center, radii, weights)),
+                "weights fail the strict lower bound")
+        return {"uncertainty": policy, "method": method, "weights": list(map(str, weights))}
+    require(transport.keys() == {"method"}, "unexpected sign-corner proof fields")
+    require(_positive_corners(center, radii), "a sign corner fails the strict lower bound")
+    return {"uncertainty": policy, "method": method, "corners_checked": 1 << (len(center)-1)}
 
 
 def _reversal_blocks(matrix):
@@ -138,7 +263,11 @@ def _negative_direction(matrix, shift):
     direction = next((i for i, d in enumerate(upper_d) if d < 0), None)
     if direction is None:
         return None
-    n = len(matrix)
+    return _factor_direction(upper_l, direction)
+
+
+def _factor_direction(upper_l, direction):
+    n = len(upper_l)
     v = [Q(0)]*n
     for i in range(n-1,-1,-1):
         v[i] = Q(i==direction)-sum(upper_l[j][i]*v[j] for j in range(i+1,n))
@@ -152,10 +281,23 @@ def _upper_witness(pairs, matrix, radius, upper):
         direction = _negative_direction(matrix, shift)
         if direction is not None and _rayleigh(pairs, direction) < upper:
             return direction
+    if radius and direction is not None:
+        # Try the corner maximizing this direction. Its new vector might
+        # change signs, so always replay against the entire interval box.
+        signs = [1 if x >= 0 else -1 for x in direction]
+        corner = [[pair[int(signs[i] == signs[j])] for j, pair in enumerate(row)]
+                  for i, row in enumerate(pairs)]
+        refined = _negative_direction(corner, upper)
+        if refined is not None and _rayleigh(pairs, refined) < upper:
+            return refined
     raise ValueError("candidate upper enclosure is inconclusive")
 
 
-def _prepare_lower(matrix, radii, lower, factorization, uncertainty):
+def _prepare_lower(matrix, radii, lower, factorization, uncertainty, *, pairs=None):
+    if uncertainty in BOX_POLICIES:
+        require(factorization is None, "box policies require direct minor checks")
+        require(pairs is not None, "box transport requires entry intervals")
+        return {"transport": _propose_transport(pairs, matrix, lower, uncertainty)}
     shifted = _lower_matrix(matrix, radii, lower, uncertainty)
     factors = []
     for block in _factor_parts(shifted, factorization):
@@ -184,7 +326,7 @@ def _prepare_box(box, lower, upper, factorization, uncertainty):
     lo, hi = number(lower), number(upper)
     require(lo < hi, "eigenvalue bracket is reversed")
     return {
-        **_prepare_lower(matrix, radii, lo, factorization, uncertainty),
+        **_prepare_lower(matrix, radii, lo, factorization, uncertainty, pairs=pairs),
         **_prepare_upper(pairs, matrix, max(radii), hi),
     }
 
@@ -266,7 +408,15 @@ def _verify_factor(matrix, certificate):
                     "lower witness does not reconstruct the shifted midpoint")
 
 
-def _verify_lower(matrix, radii, lower, certificate, factorization, uncertainty):
+def _verify_lower(matrix, radii, lower, certificate, factorization, uncertainty, *, pairs=None):
+    result = {"lower_exclusive": str(lower), "midpoint_error_row_sum": str(max(radii)),
+              "dimension": len(matrix), "metric": "euclidean"}
+    if uncertainty in BOX_POLICIES:
+        require(factorization is None, "box policies require direct minor checks")
+        require(pairs is not None, "box transport requires entry intervals")
+        require(type(certificate) is dict and certificate.keys() == {"transport"},
+                "unexpected box proof fields")
+        return {**result, **_check_transport(pairs, lower, certificate["transport"], uncertainty)}
     blocks = _factor_parts(_lower_matrix(matrix, radii, lower, uncertainty), factorization)
     if factorization:
         require(type(certificate) is dict and set(certificate) == {"blocks"}, "unexpected lower factor fields")
@@ -276,8 +426,6 @@ def _verify_lower(matrix, radii, lower, certificate, factorization, uncertainty)
         factors = [certificate]
     for block, witness in zip(blocks, factors, strict=True):
         _verify_factor(block, witness)
-    result = {"lower_exclusive": str(lower), "midpoint_error_row_sum": str(max(radii)),
-              "dimension": len(matrix), "metric": "euclidean"}
     if uncertainty == ROW_DIAGONAL:
         result.update(uncertainty=uncertainty, midpoint_error_row_sums=list(map(str, radii)))
     if factorization:
@@ -303,29 +451,49 @@ def _verify_box(box, lower, upper, certificate, factorization, uncertainty):
     lo, hi = number(lower), number(upper)
     require(lo < hi, "eigenvalue bracket is reversed")
     lower_fields = {"blocks"} if factorization else {"L", "D"}
+    if uncertainty in BOX_POLICIES:
+        lower_fields = {"transport"}
     require(type(certificate) is dict and set(certificate) == lower_fields | {"vector"},
             "unexpected matrix proof fields")
     return {
         **_verify_lower(matrix, radii, lo, {key: certificate[key] for key in lower_fields},
-                        factorization, uncertainty),
+                        factorization, uncertainty, pairs=pairs),
         **_verify_upper(pairs, hi, {"vector": certificate["vector"]}),
     }
 
 
-def portable_lower(enclosure, lower, slack, *, uncertainty=None):
+def portable_lower(enclosure, lower, slack, *, uncertainty=None, transport=None):
     """Propose a stock proof-v1 artifact for the rational subclaim."""
-    _, M, radii = check_box(enclosure)
+    pairs, M, radii = check_box(enclosure)
     lo, tau = number(lower), number(slack)
     require(tau > 0, "portable factor needs positive slack")
-    shifted = _lower_matrix(M, radii, lo, uncertainty)
+    if uncertainty in BOX_POLICIES:
+        require(uncertainty != SIGN_CORNERS, "sign corners have no single portable matrix")
+        weights = _weights(transport, len(M))
+        center, widths, unit = _integer_box(pairs, lo)
+        congruence = _weighted_congruence(center, widths, weights)
+        # Export the shifted midpoint in the original coordinates.
+        shifted = [[Q(x, unit * weights[i] * weights[j]) for j, x in enumerate(row)]
+                   for i, row in enumerate(congruence)]
+    else:
+        require(transport is None, "unexpected portable transport")
+        shifted = _lower_matrix(M, radii, lo, uncertainty)
     subject = {"type":"positiveDefinite",
                "matrix":[list(map(str, row)) for row in shifted]}
     L,D = factor(shifted,tau)
     require(min(D) > 0, "portable slack overwhelms the lower bound")
-    scale = 1<<160
+    scale = 1 << (320 if uncertainty in BOX_POLICIES else 160)
     rooted = [Q(isqrt(int(d*scale**2)),scale) for d in D]
     B = [[Q(round(x*root*scale),scale) for x,root in zip(row,rooted,strict=True)]
          for row in L]
+    if uncertainty in BOX_POLICIES:
+        residual = sum((x - (tau if i == j else 0)
+                        - sum(a*b for a, b in zip(B[i], B[j], strict=True)))**2
+                       for i, row in enumerate(shifted) for j, x in enumerate(row))
+        require(residual < tau**2, "weighted portable residual exceeds slack")
+        for row in (*shifted, *B, [tau]):
+            require(all(abs(x.numerator) < 10**256 and x.denominator < 10**256 for x in row),
+                    "weighted target exceeds portable digit limit")
     proof = {"format":"riemann-encabulator/proof-v1","statement":subject,
              "conclusion":"pd","steps":[
                  {"id":"T","premises":[],"rule":"rationalSymmetricMatrix","witness":subject["matrix"]},

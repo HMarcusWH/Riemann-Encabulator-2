@@ -34,3 +34,46 @@ Positive or negative claims are tied to the original objective and the declared 
 From the companion directory run `python -B -m unittest strategy.test_product -v`. The pilot independently conjugates a nonlinear two-sector system by a rational dense reflector, erases the factorization, and supplies only the resulting field and metric. The solver discovers dimensions 2 and 2, finds both child fields, and reconstructs original coordinates. It also checks a coupled field with a closed irreducible outcome and a zero field with empty Jacobian support. A mutation appends a previously unselected degree-five term, so the original subset proof still sees the same matrices. Admission rejects that certificate because the purported child identity fails for the entire field. Another mutation corrupts a child coefficient.
 
 The compared stages include Jacobian extraction, rank selection, block finding, exact child construction, and independent verification. A useful dimension split does not automatically beat a conventional direct solution. The proof-producing composition is the demonstrated capability and any timing or broader discovery advantage needs held-out measurements.
+
+## Ranking exact counterexamples
+
+The default `qualified` policy still takes an independent prefix. With `--policy refine`, the solver starts with the first Jacobian coefficient, checks a candidate chart, and adds the first discarded coefficient whose transformed matrix has a nonzero off-block entry. Each change of basis requires a fresh scan. Use `--policy refine-scored` on a `polynomial_blocks` goal to compare up to four exact failures per round. Both refinement policies retain the limit of six selected matrices.
+
+From `companions/discovery`, run the same goal under both policies with equal search budgets. The second command inside the loop independently checks the entire polynomial field.
+
+~~~sh
+work=$(mktemp -d)
+goal=strategy/examples/late-coupling.json
+for policy in refine refine-scored
+do
+  python3 -B strategy_cli.py "$goal" --policy "$policy" --max-work 2000000 \
+    --write-evidence "$work/$policy.json"
+  python3 -B strategy_check.py "$goal" "$work/$policy.json"
+done
+python3 -B -m unittest strategy.test_scored_refinement
+~~~
+
+For each candidate Jacobian coefficient $J_\alpha$, the solver forms $C J_\alpha$ and evaluates the cross-block entries of $C J_\alpha B$ exactly. A candidate enters the sample only if at least one such entry is nonzero. The search walks the discarded exponents in lexicographic order until four failures have been seen or the list ends. It ranks them as follows.
+
+1. Prefer the largest number of distinct unordered pairs of blocks joined by a nonzero entry. Multiple entries and both directions for one pair count once.
+2. Prefer the lower estimate $2n(s+nc)$ where $s$ counts nonzeros in $J_\alpha$ and $c$ counts occupied columns. For a future dense chart the left product needs at most $2ns$ scalar multiply and add operations. The right product needs at most $2n^2c$. This estimates one transformed coefficient. It cannot predict the cost of the new decomposition.
+3. Break remaining ties by the least exponent tuple.
+
+The search meter charges for key visits, matrix slots, dot-product scans, rational arithmetic, pair counts and candidate ranking. A trace entry gives the selected exponent, its first exact nonzero off-block entry, `block_pairs`, `estimated_arithmetic`, `sampled_failures` and `scan_work`. The latter is already included in discovery work. A completed scan with no failures needs no refinement entry. Budget exhaustion leaves the request open. The score never enters the proof. Admission still reconstructs the selected matrices, replays the child identities on the **full** vector field and checks joint reconstruction.
+
+### Measured controls
+
+The [tests](test_scored_refinement.py) use the existing late interaction at three weights and three coordinate orders, and a family of sparse polynomial fields. In the latter, coordinate zero depends on the squares of coordinates 1 through $n-2$. Each of those coordinates depends on the cube of coordinate zero. The last coordinate is independent. A single Jacobian coefficient can expose several couplings at once.
+
+| Goal | Policy | Result | Search work | Fresh admission work | Search peak bits |
+| --- | --- | --- | ---: | ---: | ---: |
+| Original late interaction | refine | Verified | 2,116 | 3,786 | 3 |
+| Original late interaction | refine-scored | Verified | 4,754 | 3,786 | 3 |
+| Five coordinates | refine | Verified | 1,073 | 3,393 | 3 |
+| Five coordinates | refine-scored | Verified | 1,660 | 2,743 | 3 |
+| Eight coordinates | refine | Open | 2,201 | — | 4 |
+| Eight coordinates | refine-scored | Verified | 12,189 | 14,074 | 4 |
+| Ten coordinates | refine | Open | 3,438 | — | 4 |
+| Ten coordinates | refine-scored | Open | 26,328 | — | 4 |
+
+For the five-coordinate case, ranking reduces the number of refinements from three to one. For eight coordinates it certifies a 7+1 split using five selected matrices. For ten, both policies exhaust the matrix limit. The scored search takes more work on these examples. They support an optional route for exploring coverage under the map limit and give no evidence of a general speed gain.

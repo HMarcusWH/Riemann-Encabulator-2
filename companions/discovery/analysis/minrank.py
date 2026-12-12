@@ -1,7 +1,10 @@
 """Exact feasible minimum rank from four partial aggregate constraints."""
 from fractions import Fraction as Q
-from math import ceil
+from math import ceil, lcm
 import re
+
+
+MULTIPLICITY_RULE = "hidden-rank-multiplicity-v1"
 
 
 def _read(value, width=48):
@@ -15,19 +18,148 @@ def _read(value, width=48):
 
 
 def _parse(goal):
-    if (type(goal) is not dict or set(goal) != {"kind", "n", "p", "a", "T", "F"}
+    if (type(goal) is not dict or set(goal) - {"positive_multiplicity"} != {"kind", "n", "p", "a", "T", "F"}
             or goal["kind"] != "hidden-rank" or type(goal["n"]) is not int
             or type(goal["p"]) is not int or not 0 <= goal["p"] <= goal["n"] <= 10**9
             or goal["n"] == 0):
         raise ValueError("invalid hidden-rank goal")
+    if "positive_multiplicity" in goal:
+        b = goal["positive_multiplicity"]
+        if type(b) is not int or not 1 <= b <= goal["n"] or goal["n"] % b:
+            raise ValueError("positive multiplicity must divide n")
     a, total, energy = (_read(goal[key], 512) for key in ("a", "T", "F"))
     if min(a, energy) < 0:
         raise ValueError("negative budget")
     return goal["n"], goal["p"], a, max(Q(0), total), energy
 
 
+def _blocks(n, p, b, r):
+    """(size, cost per unit trace) for each block of the positive spectrum."""
+    m = min(n - p, r)
+    h = m % b
+    return ((p, Q(0)), (m - h, Q(1)), (h, Q(b, h) if h else Q(0)))
+
+
+def _allocation(n, p, b, r, a, total):
+    """Price the rank cap r. A partial terminal block costs a full b copies."""
+    groups = _blocks(n, p, b, r)
+    q, h = groups[1][0], groups[2][0]
+    count = p + q + h
+    if not total:
+        v = u = Q(0)
+    elif not count or (not p and total > a):
+        return None
+    elif (q + (b if h else 0)) * total <= count * a:
+        v, u = total / count, Q(0)
+    elif not a:
+        v = u = total / p
+    else:
+        # Solve the two active linear constraints for t_i = v - u*c_i.
+        s = q + (b if h else 0)
+        w = q + (Q(b * b, h) if h else Q(0))
+        determinant = count * w - s * s
+        v = (w * total - s * a) / determinant
+        u = (s * total - count * a) / determinant
+        if h and h * v <= b * u:
+            # The last rate would be nonpositive. Remove that group.
+            v = (total - a) / p
+            u = v - a / q
+    rates = [max(Q(0), v - u * c) if d else Q(0) for d, c in groups]
+    cost = sum(d * t * t for (d, _), t in zip(groups, rates))
+    return cost, rates, [v, u]
+
+
+def _propose_multiple(n, p, b, a, total, energy):
+    # Feasibility is monotone. Even n=10**9 takes at most 30 bisections.
+    lo, hi = 0, n // b + 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        trial = _allocation(n, p, b, mid * b, a, total)
+        if trial is None or trial[0] > energy:
+            lo = mid + 1
+        else:
+            hi = mid
+    rank = lo * b if lo <= n // b else None
+    rates = [] if rank is None else list(map(str, _allocation(n, p, b, rank, a, total)[1]))
+    lower = []
+    if lo:
+        previous = _allocation(n, p, b, (lo - 1) * b, a, total)
+        lower = "trace" if previous is None else list(map(str, previous[2]))
+    return {"rule": MULTIPLICITY_RULE, "positive_multiplicity": b,
+            "rank": rank, "rates": rates, "lower": lower}
+
+
+def _nonnegative_vector(raw, count):
+    if type(raw) is not list or len(raw) != count:
+        raise ValueError("bad multiplicity witness dimensions")
+    values = [_read(s, 2304) for s in raw]
+    if (any(x < 0 or x.numerator.bit_length() > 3750 for x in values)
+            or lcm(*(x.denominator for x in values)).bit_length() > 3750):
+        raise ValueError("negative or oversized multiplicity witness")
+    return values
+
+
+def _verify_multiple(n, p, b, a, total, energy, cert):
+    """Check a diagonal pair and a dual inequality, without pricing or search."""
+    if (set(cert) != {"rule", "positive_multiplicity", "rank", "rates", "lower"}
+            or cert["rule"] != MULTIPLICITY_RULE or type(cert["positive_multiplicity"]) is not int
+            or cert["positive_multiplicity"] != b):
+        raise ValueError("bad multiplicity certificate")
+    rank = cert["rank"]
+    result = {"status": "established", "feasible": rank is not None, "positive_multiplicity": b}
+    if rank is None:
+        if cert["rates"] != []:
+            raise ValueError("unexpected attainment")
+        competitor = n
+    else:
+        if type(rank) is not int or not 0 <= rank <= n or rank % b:
+            raise ValueError("invalid rank for multiplicity")
+        free, full, tail = _nonnegative_vector(cert["rates"], 3)
+        complete = min(rank, n - p)
+        h = complete % b
+        q = complete - h
+        if (not p and free) or (not q and full) or (not h and tail):
+            raise ValueError("unused rates must vanish")
+        extra = b - h if h else 0
+        # Each triple is (number of entries, A entry, A+B entry).
+        blocks = [(q, full, full), (h, tail, tail), (extra, tail, free),
+                  (p - extra, Q(0), free), (n - p - complete, Q(0), Q(0))]
+        cost = sum(d * z**2 for d, _, z in blocks)
+        if (any(d < 0 for d, _, _ in blocks)
+                or sum(d for d, x, _ in blocks if x) != rank
+                or sum(d for d, x, z in blocks if z > x) > p
+                or sum(d * x for d, x, _ in blocks) > a
+                or sum(d * z for d, _, z in blocks) != total or cost > energy):
+            raise ValueError("diagonal pair misses the multiplicity constraints")
+        result.update(minimum_rank=rank, used_energy=str(cost),
+                      signal_and_sum_blocks=[[d, str(x), str(z)] for d, x, z in blocks if d])
+        competitor = rank - b
+    lower = cert["lower"]
+    if competitor < 0:
+        if lower != []:
+            raise ValueError("extraneous rank exclusion")
+        return result
+    result["excluded_through_rank"] = competitor
+    if lower == "trace":
+        if p or not total or (competitor and total <= a):
+            raise ValueError("false trace exclusion")
+        reason = "trace"
+    else:
+        v, u = _nonnegative_vector(lower, 2)
+        bound = 2 * (v * total - u * a)
+        for size, price in _blocks(n, p, b, competitor):
+            bound -= size * max(Q(0), v - u * price)**2
+        if bound <= energy:
+            raise ValueError("non-strict multiplicity exclusion")
+        reason = "energy"
+    result["obstruction" if rank is None else "excluded_by"] = reason
+    return result
+
+
 def propose(goal):
     n, p, a, total, energy = _parse(goal)
+    if "positive_multiplicity" in goal:
+        return _propose_multiple(n, p, goal["positive_multiplicity"], a, total, energy)
     if not p and total > a:
         return {"infeasible": "trace"}
     if not total:
@@ -72,6 +204,8 @@ def verify(goal, cert):
     n, p, a, total, energy = _parse(goal)
     if type(cert) is not dict:
         raise ValueError("bad aggregate certificate")
+    if "positive_multiplicity" in goal:
+        return _verify_multiple(n, p, goal["positive_multiplicity"], a, total, energy, cert)
     if set(cert) == {"infeasible"} and cert["infeasible"] == "trace":
         if p or total <= a:
             raise ValueError("false trace obstruction")

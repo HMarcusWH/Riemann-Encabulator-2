@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use analytic_core::{psd_budget, trace_rank, Error, Rational};
+use analytic_core::{minimum_rank, psd_budget, signed_comb_feasible, trace_rank, Error, Rational};
 use std::io::{self, BufRead, BufWriter, Read, Write};
 use std::process::ExitCode;
 
@@ -18,6 +18,18 @@ fn run(args: &[&str]) -> Result<i128, Error> {
             eta.parse()?,
             gamma.parse()?,
         )?)),
+        ["signed-comb", m, gap] => Ok(i128::from(signed_comb_feasible(
+            Rational::parse_integer(m)?,
+            Rational::parse_integer(gap)?,
+        )?)),
+        ["hidden-rank", n, p, a, total, energy] => Ok(minimum_rank(
+            Rational::parse_integer(n)?,
+            Rational::parse_integer(p)?,
+            a.parse()?,
+            total.parse()?,
+            energy.parse()?,
+        )?
+        .unwrap_or(-1)),
         _ => Err(Error::InvalidInput),
     }
 }

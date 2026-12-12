@@ -1,4 +1,4 @@
-"""Rehearse release order and package contents offline from the reconciled alpha.2 archives."""
+"""Audit the local alpha.2 archives or rehearse the reconciled three-host release offline."""
 
 import argparse
 import hashlib
@@ -8,7 +8,7 @@ import subprocess
 import tarfile
 import tomllib
 
-from reconcile_profile_packages import HOSTS, unique_fields
+from reconcile_profile_packages import HOSTS, check_host, unique_fields
 from replay_profile_packages import RELEASE, ROOT, digest, release_members, require, toml
 
 
@@ -82,7 +82,7 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
     return dependencies
 
 
-def rehearse(directory, commit, run, attempt):
+def inspect_archives(directory, commit, receipt, summary):
     head, tree = subprocess.check_output(["git", "rev-parse", "HEAD", "HEAD^{tree}"],
                                          cwd=ROOT, text=True).splitlines()
     require(head == commit, "candidate differs from checkout")
@@ -95,11 +95,6 @@ def rehearse(directory, commit, run, attempt):
     check_blob(blobs, RELEASE.relative_to(ROOT), RELEASE.read_bytes())
     version, members = release_members()
     require(version == VERSION and len(members) == 9, "expected the nine alpha.2 packages")
-    summary = directory / "profile-package-summary.json"
-    receipt = json.loads(summary.read_bytes(), object_pairs_hook=unique_fields)
-    require((receipt["format"], receipt["status"], receipt["hosts"], receipt["commit"],
-             receipt["run"], receipt["attempt"]) == ("encabulator-profile-package-reconciliation-v1",
-             "technical-preview", sorted(HOSTS), commit, run, attempt), "reconciliation identity differs")
     rows = {row["name"]: row for row in receipt["archives"]}
     require(len(receipt["archives"]) == len(members) and set(rows) == {name for _, name, _ in members},
             "archive set differs from release manifest")
@@ -116,16 +111,50 @@ def rehearse(directory, commit, run, attempt):
         prior[name] = row["sha256"]
         order.append({"name": name, "sha256": row["sha256"], "requires": dependencies,
                       "packagedLockSha256": row["packagedLockSha256"]})
-    return {"format": "encabulator-alpha2-dry-run-v1", "publicationAuthorized": False, "version": VERSION,
-            "commit": commit, "tree": tree, "run": run, "attempt": attempt, "releaseManifestSha256": digest(RELEASE),
-            "summarySha256": digest(summary), "order": order}
+    return {"publicationAuthorized": False, "version": VERSION, "commit": commit, "tree": tree,
+            "releaseManifestSha256": digest(RELEASE), "summarySha256": digest(summary), "order": order}
+
+
+def rehearse(directory, commit, run, attempt):
+    summary = directory / "profile-package-summary.json"
+    receipt = json.loads(summary.read_bytes(), object_pairs_hook=unique_fields)
+    require((receipt["format"], receipt["status"], receipt["hosts"], receipt["commit"],
+             receipt["run"], receipt["attempt"]) == ("encabulator-profile-package-reconciliation-v1",
+             "technical-preview", sorted(HOSTS), commit, run, attempt), "reconciliation identity differs")
+    return {"format": "encabulator-alpha2-dry-run-v1", "run": run, "attempt": attempt,
+            **inspect_archives(directory, commit, receipt, summary)}
+
+
+def audit_local(directory, commit):
+    """Require a complete receipt for one real host. No cross-host conclusion."""
+    summary = directory / "replay.json"
+    document = json.loads(summary.read_bytes(), object_pairs_hook=unique_fields)
+    triple, = [line[6:] for line in document["builds"]["release"].splitlines() if line.startswith("host: ")]
+    hosts = [host for host, platform in HOSTS.items() if triple == platform]
+    require(len(hosts) == 1, "unsupported local release host")
+    version, members = release_members()
+    expected = {f"{name}-{version}.crate": (name, version, digest(path.with_name("Cargo.lock")), embedded)
+                for path, name, embedded in members}
+    probe = digest(ROOT / "verification/profile_package_consumer.rs")
+    receipt, _ = check_host(directory, hosts[0], commit, probe, expected)
+    return {"format": "encabulator-alpha2-local-audit-v1", "host": triple,
+            **inspect_archives(directory, commit, receipt, summary)}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, required=True)
     parser.add_argument("--commit", required=True)
-    parser.add_argument("--run", required=True)
-    parser.add_argument("--attempt", required=True)
+    parser.add_argument("--local", action="store_true", help="inspect one host's unreconciled replay directory")
+    parser.add_argument("--run")
+    parser.add_argument("--attempt")
     args = parser.parse_args()
-    print(json.dumps(rehearse(args.artifacts, args.commit, args.run, args.attempt), indent=2))
+    if args.local:
+        if args.run is not None or args.attempt is not None:
+            parser.error("--local cannot use a hosted run or attempt")
+        report = audit_local(args.artifacts, args.commit)
+    else:
+        if not (args.run and args.attempt):
+            parser.error("a reconciliation needs --run and --attempt")
+        report = rehearse(args.artifacts, args.commit, args.run, args.attempt)
+    print(json.dumps(report, indent=2))
