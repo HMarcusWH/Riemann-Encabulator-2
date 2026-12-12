@@ -18,9 +18,9 @@ pub struct CoreShiftInput<'a> {
     pub basis: Rational128Matrix<'a>,
     /// The proposed ambient-to-core map `C` such that `P = B C`.
     pub coordinates: Rational128Matrix<'a>,
-    /// A nonnegative whole-complement leakage bound `η`.
+    /// A nonnegative whole-complement leakage bound `Î·`.
     pub leakage_bound: Rational128,
-    /// The nonnegative ambient shift `ε` in `H + ε I`.
+    /// The nonnegative ambient shift `Îµ` in `H + Îµ I`.
     pub shift: Rational128,
 }
 
@@ -293,9 +293,41 @@ fn total_leakage_squared(
     Ok(squared)
 }
 
+// Use the checked orthogonal projector identity. Keep the resulting U^T H
+// in products so compression does not repeat that multiplication.
+fn projected_leakage_squared(
+    form: Rational128Matrix<'_>,
+    gram: Rational128Matrix<'_>,
+    coordinates: Rational128Matrix<'_>,
+    products: &mut [Rational128],
+    column: &mut [Rational128],
+) -> Result<Rational128, WideError> {
+    row_major_product(coordinates, form, products)?;
+    let mut norm = Rational128::ZERO;
+    let mut projection = Rational128::ZERO;
+    for row in 0..form.rows() {
+        for col in 0..form.cols() {
+            let entry = value(form, row, col);
+            norm = norm.checked_add(entry.checked_mul(entry)?)?;
+        }
+    }
+    let columns = form.cols();
+    for col in 0..columns {
+        let y = Rational128Matrix::new(gram.rows(), columns, products)?;
+        for (row, slot) in column.iter_mut().enumerate() {
+            *slot = product_entry(gram, y, row, col)?;
+            projection = projection.checked_add(value(y, row, col).checked_mul(*slot)?)?;
+        }
+        for (row, &entry) in column.iter().enumerate() {
+            products[row * columns + col] = entry;
+        }
+    }
+    norm.checked_sub(projection)
+}
+
 /// Verify the physical basis and orthogonal projection, the complete discarded
 /// sector leakage bound, and positive semidefiniteness of the shifted core.
-/// A verified result establishes `H + ε I` positive semidefinite in ambient
+/// A verified result establishes `H + Îµ I` positive semidefinite in ambient
 /// coordinates. Bounds that fail the Frobenius test reject this certificate.
 pub fn core_shift_certificate(
     input: CoreShiftInput<'_>,
@@ -355,7 +387,16 @@ pub fn core_shift_certificate(
         }
     }
 
-    let leakage_squared = total_leakage_squared(form, basis, coordinates, products)?;
+    let projected = workspace.rank.rationals.get_mut(..r).and_then(|column| {
+        projected_leakage_squared(form, gram, coordinates, products, column).ok()
+    });
+    let leakage_squared = match projected {
+        Some(squared) => squared,
+        None => {
+            // The individual norm can overflow even when the residual fits.
+            total_leakage_squared(form, basis, coordinates, products)?
+        }
+    };
     if leakage_squared > leakage_bound.checked_mul(leakage_bound)? {
         return Ok(CoreShiftVerdict::Rejected(
             CoreShiftRejection::LeakageExceeded {
@@ -363,7 +404,9 @@ pub fn core_shift_certificate(
             },
         ));
     }
-    row_major_product(transpose, form, products)?;
+    if projected.is_none() {
+        row_major_product(transpose, form, products)?;
+    }
     let compressed_form = Rational128Matrix::new(r, n, products)?;
     let core_shift = if r == 0 {
         Rational128::ZERO

@@ -195,7 +195,11 @@ def _gram_replay(jets):
 
 
 def _solve(matrix, rhs):
-    rows = [row + [v] for row, v in zip(matrix, rhs)]
+    return _solve_many(matrix, [rhs])[0]
+
+
+def _solve_many(matrix, right_sides):
+    rows = [row + [rhs[i] for rhs in right_sides] for i, row in enumerate(matrix)]
     for k, row in enumerate(rows):
         pivot = row[k]
         _require(pivot != ZERO, "unsupported singular Gram")
@@ -204,7 +208,7 @@ def _solve(matrix, rhs):
             if i != k:
                 multiplier = other[k]
                 other[k:] = [a - multiplier * b for a, b in zip(other[k:], row[k:])]
-    return [r[-1] for r in rows]
+    return [[row[len(matrix) + j] for row in rows] for j in range(len(right_sides))]
 
 
 def _inner(left, right):
@@ -267,25 +271,37 @@ def _active_offset(matrix, linear, radius):
         rows = [list(row) for row in matrix]
         for i, row in enumerate(rows):
             row[i] += _C(shift)
-        return _solve(rows, [ZERO - entry for entry in linear])
+        return rows, _solve(rows, [ZERO - entry for entry in linear])
 
     # ||(A + lambda I)^-1 b|| <= ||b||/lambda. Start with a power of two
     # that makes this bound no larger than radius.
     ratio = sq / radius**2
     exponent = ratio.numerator.bit_length() - ratio.denominator.bit_length()
     lo, hi = Q(0), Q(2)**((exponent + 2) // 2)
-    offset = shifted(hi)
-    for _ in range(96):
+    _, offset = shifted(hi)
+    grid = hi / 2**112
+    mid = hi / 2
+    for attempt in range(120):
         # At a feasible (offset, hi), the primal-dual gap before clipping
         # the lower bound is 2 hi (radius^2 - ||offset||^2).
         if 2 * hi * (radius**2 - _norm_sq(offset)) <= Q(1, 2**88):
             break
-        mid = (lo + hi) / 2
-        trial = shifted(mid)
-        if _norm_sq(trial) <= radius**2:
+        rows, trial = shifted(mid)
+        error = _norm_sq(trial) - radius**2
+        if error <= 0:
             offset, hi = trial, mid
         else:
             lo = mid
+        mid = (lo + hi) / 2
+        if error > 0 and 8 <= attempt < 32:
+            # The derivative is negative. Propose a grid point just above
+            # the Newton iterate, retaining the bracket if it falls outside.
+            slope = 2 * _inner(trial, _solve(rows, trial)).re
+            if slope > 0:
+                estimate = lo + error / slope
+                rounded = (estimate // grid + 2) * grid
+                if lo < rounded < hi:
+                    mid = rounded
     return offset, hi
 
 
@@ -330,7 +346,7 @@ def _robust_proposal(goal, params, gram):
                 coordinate[i] = observation
                 consider(score(coordinate, observation.norm_sq() * gram[i][i].re))
 
-        images = [_solve(gram, col) for col in columns]
+        images = _solve_many(gram, columns)
         normal = [[_inner(col, image) for image in images] for col in columns]
         linear = [_inner(col, nominal) for col in columns]
         offset = _least_norm_offset(normal, linear)
@@ -436,10 +452,10 @@ def _residual_check(params, jets, coefficients):
 
 def _resolvent_bound_valid(gain, decay, value):
     # Extend the causal equation e - K e = r by zero to the real line. The
-    # exponentially decaying sources are in L², and K has the L¹ kernel
-    # a exp(-b t) on t >= 0. With Fourier convention exp(-i ξ t), Plancherel
+    # exponentially decaying sources are in LÂ², and K has the LÂ¹ kernel
+    # a exp(-b t) on t >= 0. With Fourier convention exp(-i Î¾ t), Plancherel
     # reduces the squared bound to the following quadratic being nonnegative:
-    # value * ((b-Re(a))² + (ξ-Im(a))²) - (b² + ξ²).
+    # value * ((b-Re(a))Â² + (Î¾-Im(a))Â²) - (bÂ² + Î¾Â²).
     # Strict contraction gives b-Re(a) > 0. Check the discriminant exactly.
     c = decay - gain.re
     if value == 1:

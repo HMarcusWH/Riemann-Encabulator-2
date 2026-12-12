@@ -112,11 +112,17 @@ impl Rational {
         let den = (self.den / h)
             .checked_mul(other.den / g)
             .ok_or(ArithmeticLimit)?;
-        Self::reduced(num, den)
+        // Canonical inputs and cross-cancellation leave coprime components.
+        if num == i128::MIN {
+            return Err(ArithmeticLimit);
+        }
+        Ok(Self { num, den })
     }
 
     fn squared(self) -> Result<Self, Error> {
-        self.times(self)
+        let num = self.num.checked_mul(self.num).ok_or(ArithmeticLimit)?;
+        let den = self.den.checked_mul(self.den).ok_or(ArithmeticLimit)?;
+        Ok(Self { num, den })
     }
 
     fn compare(self, other: Self) -> Result<Ordering, Error> {

@@ -60,7 +60,7 @@ pub fn polynomial_kernel_energy(
 /// entry. A checked arithmetic failure returns an error. Empty grid data
 /// give a zero budget. A zero radius with matching entries also gives zero.
 ///
-/// For degree `d` and `N` nodes work is O(N²(d + 1) + N) operations, plus one
+/// For degree `d` and `N` nodes work is O(NÂ²(d + 1) + N) operations, plus one
 /// scan to trim trailing zero coefficients. Auxiliary storage is constant.
 pub fn check_kernel_error(
     nodes: &[Rational128],
@@ -79,8 +79,10 @@ pub fn check_kernel_error(
 
     let coefficients = trim_zeros(coefficients);
     let lower = delta.checked_neg()?;
+    let symmetric = kernel.is_symmetric();
     for (i, &left) in nodes.iter().enumerate() {
-        for (j, &right) in nodes.iter().enumerate() {
+        let start = if symmetric { i } else { 0 };
+        for (j, &right) in nodes.iter().enumerate().skip(start) {
             let exact = kernel.get(i, j).ok_or(WideError::DimensionMismatch)?;
             let approximation = polynomial_at_product(coefficients, left, right)?;
             let difference = exact.checked_sub(approximation)?;

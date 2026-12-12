@@ -188,10 +188,14 @@ def _count(chain, a, b):
 def _isolators(p, lo, hi):
     """Bisect until each strict interior box isolates one distinct zero."""
     chain = _signed_chain(p, _derivative(p))
-    todo = [(lo, hi, _count(chain, lo, hi), 0)]
+    def variations(x):
+        return _variations(_evaluate(row, x) for row in chain)
+
+    todo = [(lo, hi, variations(lo), variations(hi), 0)]
     found = []
     while todo:
-        a, b, count, depth = todo.pop()
+        a, b, va, vb, depth = todo.pop()
+        count = va - vb
         if count == 0:
             continue
         if depth >= MAX_DEPTH:
@@ -209,8 +213,8 @@ def _isolators(p, lo, hi):
         if _evaluate(p, mid) == 0:
             mid = next(x for k in range(4, 4 + len(p))
                        if _evaluate(p, x := (a + b) / 2 + (b - a) / k))
-        left = _count(chain, a, mid)
-        todo.extend([(mid, b, count - left, depth + 1), (a, mid, left, depth + 1)])
+        vm = variations(mid)
+        todo.extend([(mid, b, vm, vb, depth + 1), (a, mid, va, vm, depth + 1)])
     return found
 
 
@@ -227,14 +231,14 @@ def _root_queries(p):
             x = _evaluate(q, a)
             return (x > 0) - (x < 0)
         answer = _count(sequence(q), a, b)
-        _require(-1 <= answer <= 1, "Sturm–Tarski query needs an isolated root")
+        _require(-1 <= answer <= 1, "Sturmâ€“Tarski query needs an isolated root")
         return answer
 
     return sign
 
 
 def _characteristic(a):
-    """Proposal by Faddeev–LeVerrier at one rational parameter."""
+    """Proposal by Faddeevâ€“LeVerrier at one rational parameter."""
     n = len(a)
     coeffs = [ONE]
     power = [row[:] for row in a]
@@ -322,9 +326,11 @@ def _point(rows, sign, box):
         if not any(p):
             continue
         order = 0
-        while sign(p, box) == 0:
+        value = signs[k]
+        while value == 0:
             p = _derivative(p)
             order += 1
+            value = sign(p, box)
         while len(hull) >= 2:
             i, x = hull[-2]
             j, y = hull[-1]
