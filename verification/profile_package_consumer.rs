@@ -8,9 +8,62 @@ use riemann_encabulator_integer_lattice::{
 };
 use riemann_encabulator_multivariate::sparse::{evaluate_at, Limits, Polynomial, Term};
 use riemann_encabulator_validated_real::{
-    replay_euler_maclaurin, replay_literal_ramp, Interval, EULER_MACLAURIN_PREFIX, LITERAL_RAMP_PREFIX,
+    replay_euler_maclaurin, replay_literal_ramp, Interval, EULER_MACLAURIN_PREFIX,
+    LITERAL_RAMP_PREFIX,
 };
 
+fn synthetic_boundary_checks(arithmetic: Arithmetic) {
+    use riemann_encabulator_arbitrary_precision::{
+        ArithmeticError::{Capacity, DivisionByZero, InvalidInteger},
+        MeteredArithmeticError::{Arithmetic as Charged, WorkLimitExceeded},
+    };
+
+    // Construct the two adjacent magnitudes independently of checked arithmetic.
+    let bits = arithmetic.max_bits();
+    let one = arithmetic.parse_integer("1").unwrap();
+    let over = &one << bits;
+    let max = &over - &one;
+    assert_eq!(arithmetic.parse_integer(&max.to_string()), Ok(max.clone()));
+    let negative = arithmetic.parse_integer(&format!("-00{max}")).unwrap();
+    assert_eq!(negative, -&max);
+    assert_eq!(arithmetic.parse_integer(&over.to_string()), Err(Capacity));
+    assert_eq!(arithmetic.parse_integer(&format!("-{over}")), Err(Capacity));
+    // Even exact cancellation must reject an over-width operand.
+    assert_eq!(arithmetic.subtract_integer(&over, &over), Err(Capacity));
+    assert_eq!(
+        arithmetic.div_rem_integer(&negative, &(-2).into()),
+        Ok((&over >> 1usize, one.clone()))
+    );
+
+    // A refused charge leaves enough work for an exact-length retry.
+    let mut meter = arithmetic.with_work_limit(2);
+    assert_eq!(meter.parse_integer("+01"), Err(WorkLimitExceeded));
+    assert_eq!(meter.remaining_work(), 2);
+    assert_eq!(meter.parse_integer("-0"), Ok(0.into()));
+    assert_eq!(meter.remaining_work(), 0);
+    assert_eq!(meter.add_integer(&one, &one), Err(WorkLimitExceeded));
+    assert_eq!(meter.remaining_work(), 0);
+
+    // Calls reaching arithmetic spend their charge even when rejected.
+    let mut meter = arithmetic.with_work_limit(2);
+    assert_eq!(meter.add_integer(&max, &one), Err(Charged(Capacity)));
+    assert_eq!(meter.remaining_work(), 1);
+    assert_eq!(
+        meter.div_rem_integer(&one, &0.into()),
+        Err(Charged(DivisionByZero))
+    );
+    assert_eq!(meter.remaining_work(), 0);
+    // The minimum charge is one, and non-ASCII input costs its UTF-8 bytes.
+    for input in ["", "+", "1_0", " 1", "1\0", "\u{0661}"] {
+        let mut meter = arithmetic.with_work_limit(input.len().max(1) as u64);
+        assert_eq!(meter.parse_integer(input), Err(Charged(InvalidInteger)));
+        assert_eq!(meter.remaining_work(), 0);
+    }
+
+    eprintln!(
+        "SYNTHETIC_BOUNDARY bits={bits} exact_limit=PASS one_bit_over=PASS signed=PASS work_limit=PASS failed_charge=PASS invalid_input=PASS"
+    );
+}
 
 /* Public synthetic integer fixtures. No key files, ciphertexts or external input.
  * The wide shared-factor cases deliberately violate independent factor generation.
@@ -21,12 +74,31 @@ fn synthetic_integer_checks() {
         (24, "3593", "3847", "3251", "3319"),
         (32, "55457", "53189", "63331", "55331"),
         (64, "4240784837", "3653673367", "3309289651", "4237822213"),
-        (128, "16759235254928962951", "15812304014369412959", "18211106260432305161", "15504373029938803943"),
-        (256, "318161539344118977769083285032995222877", "314252888098532290196114598835019273957", "268818672088201464523299959868105075947", "319441252696363415475967014267500431939"),
-        (512, "105471473261577590027363385314195075759550655594379720573097966101372031876661", "92343224660315545032602950188923894463909516479583587723428687330604108611673", "95656293116701323443742530690583914414103298142150485742867770717810373176309", "110151118107843911015946200562523208199705118790841698953003617100231426885253"),
+        (
+            128,
+            "16759235254928962951",
+            "15812304014369412959",
+            "18211106260432305161",
+            "15504373029938803943",
+        ),
+        (
+            256,
+            "318161539344118977769083285032995222877",
+            "314252888098532290196114598835019273957",
+            "268818672088201464523299959868105075947",
+            "319441252696363415475967014267500431939",
+        ),
+        (
+            512,
+            "105471473261577590027363385314195075759550655594379720573097966101372031876661",
+            "92343224660315545032602950188923894463909516479583587723428687330604108611673",
+            "95656293116701323443742530690583914414103298142150485742867770717810373176309",
+            "110151118107843911015946200562523208199705118790841698953003617100231426885253",
+        ),
     ];
     for &(bits, p, q, r, s) in fixtures {
         let arithmetic = Arithmetic::new(bits).unwrap();
+        synthetic_boundary_checks(arithmetic);
         let p = arithmetic.parse_integer(p).unwrap();
         let q = arithmetic.parse_integer(q).unwrap();
         let r = arithmetic.parse_integer(r).unwrap();
@@ -35,8 +107,16 @@ fn synthetic_integer_checks() {
         let n = arithmetic.multiply_integer(&p, &q).unwrap();
         let shared = arithmetic.multiply_integer(&p, &r).unwrap();
         let independent = arithmetic.multiply_integer(&r, &s).unwrap();
-        assert_eq!((n.bits(), shared.bits(), independent.bits()), (bits, bits, bits));
-        assert!(Arithmetic::new(bits - 1).unwrap().parse_integer(&n.to_string()).is_err());
+        assert_eq!(
+            (n.bits(), shared.bits(), independent.bits()),
+            (bits, bits, bits)
+        );
+        assert_eq!(
+            Arithmetic::new(bits - 1)
+                .unwrap()
+                .parse_integer(&n.to_string()),
+            Err(riemann_encabulator_arbitrary_precision::ArithmeticError::Capacity)
+        );
 
         let mut meter = arithmetic.with_work_limit(3);
         let start = std::time::Instant::now();

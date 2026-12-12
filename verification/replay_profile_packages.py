@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 from time import perf_counter_ns
@@ -28,6 +29,8 @@ RELEASE = ROOT / "verification/release-packages-alpha2.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
+# Exact call counts of the fixed public fixtures, in consumer execution order.
+SYNTHETIC_CALLS = {16: 196, 24: 3592, 32: 53188, 64: 4096, 128: 4096, 256: 4096, 512: 4096}
 
 
 def require(condition, message):
@@ -50,6 +53,65 @@ def run(args, cwd, env=None, capture=False):
         list(map(str, args)), cwd=cwd, check=True, env=env, encoding="utf-8",
         stdout=subprocess.PIPE if capture else None,
     ).stdout
+
+
+def check_synthetic_rows(rows):
+    require(isinstance(rows, list) and len(rows) == len(SYNTHETIC_CALLS), "wrong synthetic width count")
+    for row, (bits, calls) in zip(rows, SYNTHETIC_CALLS.items(), strict=True):
+        baseline = "VERIFIED_TOY_FACTOR" if bits <= 32 else "OPEN_BUDGET_EXHAUSTED"
+        require(isinstance(row, dict) and type(row.get("bits")) is int
+                and isinstance(row.get("integer"), dict) and type(row["integer"].get("baseline_calls")) is int
+                and row == {
+                    "bits": bits,
+                    "boundary": {"exact_limit": "PASS", "one_bit_over": "PASS", "signed": "PASS",
+                                 "work_limit": "PASS", "failed_charge": "PASS", "invalid_input": "PASS"},
+                    "integer": {"shared_factor": "VERIFIED", "coprime_control": "PASS",
+                                "capacity_control": "PASS", "baseline": baseline, "baseline_calls": calls},
+                }, f"invalid synthetic evidence at {bits} bits")
+
+
+def synthetic_rows(stderr):
+    def fields(line, marker):
+        kind, *items = line.split(" ")
+        require(kind == marker, f"expected {marker}")
+        values = {}
+        for item in items:
+            key, separator, value = item.partition("=")
+            require(key and separator and value and key not in values, f"invalid or duplicate {marker} field")
+            values[key] = value
+        return values
+
+    def number(values, key):
+        text = values.pop(key, "")
+        require(re.fullmatch(r"0|[1-9][0-9]*", text), f"invalid synthetic {key}")
+        return int(text)
+
+    lines = [line for line in stderr.splitlines() if line.lstrip().startswith("SYNTHETIC_")]
+    require(len(lines) == 2 * len(SYNTHETIC_CALLS), "missing or extra synthetic probe lines")
+    rows = []
+    for first, second in zip(lines[::2], lines[1::2], strict=True):
+        boundary = fields(first, "SYNTHETIC_BOUNDARY")
+        integer = fields(second, "SYNTHETIC_INTEGER")
+        bits = number(boundary, "bits")
+        require(number(integer, "bits") == bits, "synthetic boundary and integer widths differ")
+        integer["baseline_calls"] = number(integer, "baseline_calls")
+        # Host clocks may report zero. Validate their shape but keep them out of replay identity.
+        number(integer, "gcd_wall_ns")
+        number(integer, "baseline_wall_ns")
+        rows.append({"bits": bits, "boundary": boundary, "integer": integer})
+    check_synthetic_rows(rows)
+    return rows
+
+
+def run_consumer(consumer, env, toolchain, flags):
+    start = perf_counter_ns()
+    result = subprocess.run(["cargo", "+" + toolchain, "run", "--offline", "--locked", *flags],
+                            cwd=consumer, env=env, capture_output=True, encoding="utf-8", errors="replace")
+    elapsed = perf_counter_ns() - start
+    sys.stderr.write(result.stderr)
+    result.check_returncode()
+    require(result.stdout.strip() == "staged profile and analytic consumers passed", "consumer did not finish")
+    return synthetic_rows(result.stderr), elapsed
 
 
 def stage(archive, vendor, identity, commit):
@@ -223,12 +285,9 @@ def replay(work, evidence):
     require(resolved == expected and len(packages) == len(expected) + 1,
             "consumer dependency versions or archive checksums differ from the selected closure")
     consumer_wall_ns = {}
+    synthetic = {}
     for mode, toolchain, flags in [("debug", MSRV, []), ("release", PINNED, ["--release"])]:
-        start = perf_counter_ns()
-        result = run(["cargo", "+" + toolchain, "run", "--offline", "--locked", *flags],
-                     consumer, env, capture=True)
-        consumer_wall_ns[mode] = perf_counter_ns() - start
-        require(result.strip() == "staged profile and analytic consumers passed", "consumer did not finish")
+        synthetic[mode], consumer_wall_ns[mode] = run_consumer(consumer, env, toolchain, flags)
 
     replay_checkout_guide(work, env)
     shutil.copyfile(consumer / "Cargo.lock", evidence / "consumer.Cargo.lock")
@@ -236,6 +295,7 @@ def replay(work, evidence):
         "format": "encabulator-profile-package-replay-v1", "status": "technical-preview",
         "commit": commit, "archives": archives, "consumerLockSha256": digest(consumer / "Cargo.lock"),
         "consumerSourceSha256": digest(consumer / "src/main.rs"),
+        "syntheticIntegers": synthetic,
         "builds": {profile: run(["rustc", "+" + version, "-vV"], work, env, capture=True)
                    for profile, version in (("debug", MSRV), ("release", PINNED))},
     }

@@ -95,6 +95,16 @@ jobs:
           package-manager-cache: false
       - name: Replay analytical samples, audit Lean receipts and run regression tests
         run: python -B check_build.py --tests
+      - name: Preserve synthetic measurements and replayable evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: synthetic-width-${{ matrix.host }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            target/synthetic-width/results.csv
+            target/synthetic-width/evidence.json
+            target/synthetic-width/timings.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Rebuild the Weil source and check both portable rational replayers
         run: python -B verification/check_analysis_graph.py
       - name: Exercise discovery against the JavaScript proof runtime

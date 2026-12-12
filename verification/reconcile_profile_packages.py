@@ -7,7 +7,9 @@ from pathlib import Path
 import shutil
 import tarfile
 
-from replay_profile_packages import MSRV, PINNED, RELEASE, ROOT, digest, release_members, require
+from replay_profile_packages import (
+    MSRV, PINNED, RELEASE, ROOT, check_synthetic_rows, digest, release_members, require,
+)
 
 
 HOSTS = {
@@ -17,8 +19,14 @@ HOSTS = {
 }
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    require(len(fields) == len(pairs), "duplicate host receipt field")
+    return fields
+
+
 def check_host(path, host, commit, probe, expected):
-    report = json.loads((path / "replay.json").read_bytes())
+    report = json.loads((path / "replay.json").read_bytes(), object_pairs_hook=unique_fields)
     require((report["format"], report["status"], report["commit"]) ==
             ("encabulator-profile-package-replay-v1", "technical-preview", commit), "unexpected host receipt")
     require(report["consumerSourceSha256"] == probe, "changed external consumer probe")
@@ -26,7 +34,11 @@ def check_host(path, host, commit, probe, expected):
     require(lock == report["consumerLockSha256"], "incorrect consumer lock digest")
     expected_members = set(expected) | {"replay.json", "consumer.Cargo.lock", "footprint.json"}
     require({p.name for p in path.iterdir()} == expected_members, "wrong host artifact members")
+    synthetic = report.get("syntheticIntegers")
+    require(isinstance(synthetic, dict) and set(synthetic) == {"debug", "release"},
+            "wrong synthetic build coverage")
     for mode, version in (("debug", MSRV), ("release", PINNED)):
+        check_synthetic_rows(synthetic[mode])
         lines = report["builds"][mode].splitlines()
         require(f"host: {HOSTS[host]}" in lines and f"release: {version}" in lines,
                 "compiler host or version mismatch")
@@ -62,7 +74,8 @@ def check_host(path, host, commit, probe, expected):
     timings = footprint["consumerWallNs"]
     require(set(timings) == {"debug", "release"}
             and all(type(value) is int and value > 0 for value in timings.values()), "invalid consumer timing")
-    return {"archives": sorted(rows, key=lambda row: row["file"]), "consumerLockSha256": lock}, footprint
+    return {"archives": sorted(rows, key=lambda row: row["file"]), "consumerLockSha256": lock,
+            "syntheticIntegers": synthetic}, footprint
 
 
 def reconcile(directory, commit, run, attempt, output):
@@ -78,7 +91,8 @@ def reconcile(directory, commit, run, attempt, output):
     reports = {host: check_host(directory / label, host, commit, probe, expected)
                for host, label in dirs.items()}
     results = [receipt for receipt, _ in reports.values()]
-    require(all(result == results[0] for result in results[1:]), "cross-host package or consumer lock drift")
+    require(all(result == results[0] for result in results[1:]),
+            "cross-host package, consumer lock or synthetic evidence drift")
     output.mkdir(parents=True, exist_ok=False)
     for filename in expected:
         shutil.copyfile(directory / dirs["ubuntu-latest"] / filename, output / filename)

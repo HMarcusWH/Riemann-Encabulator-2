@@ -69,10 +69,15 @@ before either build runs.
 Each host archives the nine original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
 and `replay.json`. The report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
-lockfile digests, and compiler identities. A downstream job reads the raw
+lockfile digests, and compiler identities. The `syntheticIntegers` field includes
+seven ordered widths per build, with typed boundary outcomes, integer controls
+and exact baseline call counts. See the [synthetic qualification study](../companions/discovery/SYNTHETIC-CRYPTO-QUALIFICATION.md)
+for the fixtures and limits. A downstream job reads the raw
 archives from all three hosts, rehashes them, checks their internal VCS
 commit and normalized lockfile, and requires identical archives, probe and
-consumer lock for the exact run and attempt. The separate footprint report records
+consumer lock for the exact run and attempt. It also checks the deterministic
+integer results in both builds against the fixed expectations and across hosts.
+The separate footprint report records
 archive members, byte sizes and isolated consumer wall times by host. These are technical preview
 receipts for the tested commit. The published alpha.1 release has its own eight-package record. Independent production admission follows the
 [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).

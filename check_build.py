@@ -109,11 +109,18 @@ def main():
         print("Analytical regression tests", flush=True)
         run(ANALYSIS, "-m", "unittest", "discover")
         print("Discovery and strategy regression tests", flush=True)
-        run(DISCOVERY, "-m", "unittest", "test_integration", "test_verify", "strategy.test_poly",
+        run(DISCOVERY, "-m", "unittest", "test_integration", "test_verify",
+            "test_synthetic_fixtures", "test_synthetic_width_benchmark", "test_replay_synthetic_study",
+            "strategy.test_poly",
             "strategy.test_product", "strategy.test_displacement", "strategy.test_blocks",
             "strategy.test_strategy", "strategy.test_refinement")
         print("Fixed synthetic width qualification", flush=True)
-        run(DISCOVERY, "synthetic_width_benchmark.py")
+        study = ROOT / "target/synthetic-width"
+        run(DISCOVERY, "synthetic_width_benchmark.py", "--study", study, "--check-baseline")
+        archived = ROOT / "qa/analysis/synthetic-width-v2.evidence.json"
+        if (study / "evidence.json").read_bytes() != archived.read_bytes():
+            raise ValueError("synthetic evidence differs from the archived study")
+        run(DISCOVERY, "replay_synthetic_study.py", archived)
     if args.native:
         run(ROOT, "companions/analytic-core/cross_check.py",
             str(args.native.resolve()), str(ANALYSIS))
