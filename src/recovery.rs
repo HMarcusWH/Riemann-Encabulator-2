@@ -215,6 +215,55 @@ pub fn recovery_workspace_size(rank: usize) -> Result<(usize, usize), RecoveryEr
     ))
 }
 
+/// Factored measurement Gram for repeated targets of one checked system.
+pub struct PreparedMinimumNormRecovery<'a> {
+    measurement_transpose: &'a LinearSystem<'a>,
+    gram: &'a [Rational128],
+    rows: &'a [usize],
+}
+
+/// Prepare the exact Gram of the independent measurement columns once.
+/// The returned factor borrows the unchanged linear system, `r*r` rational
+/// cells, and `r` pivot indices. Application uses `r` additional rationals.
+/// Supply the verified measurement transpose `Aᵀ`, as in
+/// [`minimum_norm_recovery_into`].
+pub fn prepare_minimum_norm_recovery<'a>(
+    measurement_transpose: &'a LinearSystem<'a>,
+    gram: &'a mut [Rational128],
+    rows: &'a mut [usize],
+) -> Result<PreparedMinimumNormRecovery<'a>, RecoveryError> {
+    let rank = measurement_transpose.rank();
+    let (rationals, indices) = recovery_workspace_size(rank)?;
+    let gram = gram
+        .get_mut(..rationals - rank)
+        .ok_or(RecoveryError::InsufficientWorkspace)?;
+    let rows = rows
+        .get_mut(..indices)
+        .ok_or(RecoveryError::InsufficientWorkspace)?;
+    let a = measurement_transpose.matrix().transpose();
+    let selected = measurement_transpose.rank_certificate().row_indices;
+    // The verified independent rows of Aᵀ are independent columns of A.
+    for (i, &column) in selected.iter().enumerate() {
+        for (j, &other) in selected.iter().enumerate().skip(i) {
+            let mut element = Rational128::ZERO;
+            for row in 0..a.rows() {
+                element = element
+                    .checked_add(value(a, row, column).checked_mul(value(a, row, other))?)?;
+            }
+            gram[i * rank + j] = element;
+            gram[j * rank + i] = element;
+        }
+    }
+    if !factor(gram, rows)? {
+        return Err(RecoveryError::Invariant);
+    }
+    Ok(PreparedMinimumNormRecovery {
+        measurement_transpose,
+        gram,
+        rows,
+    })
+}
+
 /// Construct the exact minimum-norm estimator, or a checked state direction
 /// invisible to the measurements with nonzero target value. The prepared
 /// system must represent `Aᵀ`, so that an inconsistent target produces a
@@ -226,8 +275,23 @@ pub fn minimum_norm_recovery_into(
     output: RecoveryOutput<'_>,
     workspace: RecoveryWorkspace<'_>,
 ) -> Result<RecoveryOutcome, RecoveryError> {
-    let transpose = measurement_transpose.matrix();
-    let a = transpose.transpose();
+    check_recovery_shapes(measurement_transpose, target, &output)?;
+    let rank = measurement_transpose.rank();
+    let (rationals, indices) = recovery_workspace_size(rank)?;
+    if workspace.rationals.len() < rationals || workspace.indices.len() < indices {
+        return Err(RecoveryError::InsufficientWorkspace);
+    }
+    let (gram, reduced) = workspace.rationals[..rationals].split_at_mut(rationals - rank);
+    prepare_minimum_norm_recovery(measurement_transpose, gram, workspace.indices)?
+        .apply_into(target, output, reduced)
+}
+
+fn check_recovery_shapes(
+    measurement_transpose: &LinearSystem<'_>,
+    target: &[Rational128],
+    output: &RecoveryOutput<'_>,
+) -> Result<(), RecoveryError> {
+    let a = measurement_transpose.matrix().transpose();
     let (m, n) = (a.rows(), a.cols());
     if target.len() != n
         || output.estimator.len() != m
@@ -236,58 +300,56 @@ pub fn minimum_norm_recovery_into(
     {
         return Err(RecoveryError::DimensionMismatch);
     }
-    let rank = measurement_transpose.rank();
-    let (rationals, indices) = recovery_workspace_size(rank)?;
-    if workspace.rationals.len() < rationals || workspace.indices.len() < indices {
-        return Err(RecoveryError::InsufficientWorkspace);
-    }
-    let selected = measurement_transpose.rank_certificate().row_indices;
-    let (gram, reduced) = workspace.rationals[..rationals].split_at_mut(rationals - rank);
-    // The verified independent rows of Aᵀ are independent columns of A.
-    for (i, &column) in selected.iter().enumerate() {
-        for (j, &other) in selected.iter().enumerate().skip(i) {
-            let mut element = Rational128::ZERO;
-            for row in 0..m {
-                element = element
-                    .checked_add(value(a, row, column).checked_mul(value(a, row, other))?)?;
-            }
-            gram[i * rank + j] = element;
-            gram[j * rank + i] = element;
-        }
-    }
-    let rows = &mut workspace.indices[..indices];
-    if !factor(gram, rows)? {
-        return Err(RecoveryError::Invariant);
-    }
-    solve_factored(gram, rows, |i| target[selected[i]], reduced)?;
-    output.range_coordinates.fill(Rational128::ZERO);
-    for (&column, &coefficient) in selected.iter().zip(reduced.iter()) {
-        output.range_coordinates[column] = coefficient;
-    }
-    for (row, entry) in output.estimator.iter_mut().enumerate() {
-        let mut sum = Rational128::ZERO;
+    Ok(())
+}
+
+impl PreparedMinimumNormRecovery<'_> {
+    /// Solve one target and independently check the original-coordinate
+    /// estimator or obstruction. Scratch needs one entry per proved rank.
+    /// Only the outputs associated with the returned outcome are valid.
+    pub fn apply_into(
+        &self,
+        target: &[Rational128],
+        output: RecoveryOutput<'_>,
+        scratch: &mut [Rational128],
+    ) -> Result<RecoveryOutcome, RecoveryError> {
+        let measurement_transpose = self.measurement_transpose;
+        check_recovery_shapes(measurement_transpose, target, &output)?;
+        let a = measurement_transpose.matrix().transpose();
+        let selected = measurement_transpose.rank_certificate().row_indices;
+        let reduced = scratch
+            .get_mut(..selected.len())
+            .ok_or(RecoveryError::InsufficientWorkspace)?;
+        solve_factored(self.gram, self.rows, |i| target[selected[i]], reduced)?;
+        output.range_coordinates.fill(Rational128::ZERO);
         for (&column, &coefficient) in selected.iter().zip(reduced.iter()) {
-            sum = sum.checked_add(value(a, row, column).checked_mul(coefficient)?)?;
+            output.range_coordinates[column] = coefficient;
         }
-        *entry = sum;
+        for (row, entry) in output.estimator.iter_mut().enumerate() {
+            let mut sum = Rational128::ZERO;
+            for (&column, &coefficient) in selected.iter().zip(reduced.iter()) {
+                sum = sum.checked_add(value(a, row, column).checked_mul(coefficient)?)?;
+            }
+            *entry = sum;
+        }
+        if let Some(amplification) =
+            check_minimum_norm_recovery(a, target, output.estimator, output.range_coordinates)?
+        {
+            return Ok(RecoveryOutcome::Recovered(amplification));
+        }
+        if solve_into(
+            measurement_transpose,
+            target,
+            output.estimator,
+            output.obstruction,
+            reduced,
+        )? != SolveOutcome::Inconsistent
+            || !check_recovery_obstruction(a, target, output.obstruction)?
+        {
+            return Err(RecoveryError::Invariant);
+        }
+        Ok(RecoveryOutcome::Unrecoverable)
     }
-    if let Some(amplification) =
-        check_minimum_norm_recovery(a, target, output.estimator, output.range_coordinates)?
-    {
-        return Ok(RecoveryOutcome::Recovered(amplification));
-    }
-    if solve_into(
-        measurement_transpose,
-        target,
-        output.estimator,
-        output.obstruction,
-        reduced,
-    )? != SolveOutcome::Inconsistent
-        || !check_recovery_obstruction(a, target, output.obstruction)?
-    {
-        return Err(RecoveryError::Invariant);
-    }
-    Ok(RecoveryOutcome::Unrecoverable)
 }
 
 /// Verify the actual noise premise and the squared recovery error for one

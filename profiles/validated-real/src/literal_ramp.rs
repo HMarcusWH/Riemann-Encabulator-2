@@ -149,6 +149,36 @@ fn euler_constant() -> Result<Interval, WideError> {
     round_out(Interval::new(lo, hi)?)
 }
 
+fn check_frequency(frequency: Q) -> Result<(), LiteralRampError> {
+    if frequency < Q::from_i128(-32) || frequency > Q::from_i128(32) {
+        return Err(LiteralRampError::ResourceLimit);
+    }
+    Ok(())
+}
+
+fn frequency_channel(
+    frequency: Q,
+    inverse_x: Q,
+    inverse_sqrt_x: Interval,
+    log_x: Interval,
+    zero_frequency: Interval,
+) -> Result<Interval, WideError> {
+    if frequency == Q::ZERO {
+        return Ok(zero_frequency);
+    }
+    let oscillation = cosine(log_x.checked_scale(frequency)?)?;
+    let numerator = Interval::point(Q::ONE.checked_add(inverse_x)?).checked_sub(
+        inverse_sqrt_x
+            .checked_mul(oscillation)?
+            .checked_scale(Q::from_i128(2))?,
+    )?;
+    let denominator = frequency
+        .checked_mul(frequency)?
+        .checked_add(Q::new(1, 4)?)?
+        .checked_mul(Q::from_i128(2))?;
+    numerator.checked_scale(Q::ONE.checked_div(denominator)?)
+}
+
 /// Replay the finite channels of the closed literal-ramp dictionary.
 ///
 /// The caller selects the target and supplies a trusted exact byte pin out of band.
@@ -167,9 +197,7 @@ pub fn replay_literal_ramp<'a>(
     if window < 2 || exp_abs_shift < Q::ONE {
         return Err(LiteralRampError::InvalidWindow);
     }
-    if frequency < Q::from_i128(-32) || frequency > Q::from_i128(32) {
-        return Err(LiteralRampError::ResourceLimit);
-    }
+    check_frequency(frequency)?;
     if trusted_record != evidence {
         return Err(LiteralRampError::PinMismatch);
     }
@@ -194,21 +222,8 @@ pub fn replay_literal_ramp<'a>(
         .checked_square()?
         .checked_scale(Q::from_i128(2))?;
     let log_x = logarithm(window)?;
-    let real_frequency = if frequency == Q::ZERO {
-        zero_frequency
-    } else {
-        let oscillation = cosine(log_x.checked_scale(frequency)?)?;
-        let numerator = Interval::point(Q::ONE.checked_add(inverse_x)?).checked_sub(
-            inverse_sqrt_x
-                .checked_mul(oscillation)?
-                .checked_scale(Q::from_i128(2))?,
-        )?;
-        let denominator = frequency
-            .checked_mul(frequency)?
-            .checked_add(Q::new(1, 4)?)?
-            .checked_mul(Q::from_i128(2))?;
-        numerator.checked_scale(Q::ONE.checked_div(denominator)?)?
-    };
+    let real_frequency =
+        frequency_channel(frequency, inverse_x, inverse_sqrt_x, log_x, zero_frequency)?;
     let pole_sum = log_x.checked_scale(Q::ONE.checked_sub(inverse_x)?)?;
     let normalized_literal = prime_sum
         .checked_sub(log_x)?
@@ -226,4 +241,48 @@ pub fn replay_literal_ramp<'a>(
         prime_sum,
         normalized_literal,
     })
+}
+
+/// Replay independent frequencies against the same checked record, shift
+/// and window. Evidence validation, the prime channel and the gamma bound
+/// run once. Earlier outputs stay valid if a later frequency fails.
+pub fn replay_literal_ramp_batch<'a>(
+    window: u8,
+    exp_abs_shift: Q,
+    frequencies: &[Q],
+    trusted_record: &[u8],
+    evidence: &'a [u8],
+    out: &mut [Option<LiteralRampEnclosure<'a>>],
+) -> Result<(), LiteralRampError> {
+    if frequencies.len() != out.len() {
+        return Err(WideError::DimensionMismatch.into());
+    }
+    let Some((&first, remaining)) = frequencies.split_first() else {
+        return Ok(());
+    };
+    let checked = replay_literal_ramp(window, exp_abs_shift, first, trusted_record, evidence)?;
+    out[0] = Some(checked);
+    if remaining.is_empty() {
+        return Ok(());
+    }
+    let x = Q::from_i128(i128::from(window));
+    let inverse_x = Q::ONE.checked_div(x)?;
+    let inverse_sqrt_x = inverse_root(x)?;
+    let log_x = logarithm(window)?;
+    for (&frequency, slot) in remaining.iter().zip(&mut out[1..]) {
+        check_frequency(frequency)?;
+        let real_frequency = frequency_channel(
+            frequency,
+            inverse_x,
+            inverse_sqrt_x,
+            log_x,
+            checked.zero_frequency,
+        )?;
+        *slot = Some(LiteralRampEnclosure {
+            frequency,
+            real_frequency,
+            ..checked
+        });
+    }
+    Ok(())
 }

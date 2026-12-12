@@ -4,6 +4,15 @@ import { constructShortestPath, verifyShortestPath } from './shortest-paths.mjs'
 
 const edge = (from, to, weight) => ({ from, to, weight: String(weight) });
 
+test('nonnegative cyclic corridors avoid edge-order-dependent Bellman–Ford passes', () => {
+  const vertices = 128;
+  const graph = { vertices, edges: Array.from({ length: vertices }, (_, i) =>
+    edge(i, (i + 1) % vertices, 1)).reverse() };
+  const result = constructShortestPath(graph, 0, vertices - 1, 4_000);
+  assert.equal(result.cost, '127');
+  assert(verifyShortestPath(graph, 0, vertices - 1, result));
+});
+
 test('parallel edges, exact fractions, and negative cycles outside the query corridor', () => {
   const graph = { vertices: 5, edges: [edge(0, 1, 2), edge(0, 1, '1/3'), edge(1, 2, '-1/2'),
     edge(0, 2, 0), edge(0, 3, 0), edge(3, 3, -1), edge(4, 4, -2), edge(4, 2, 0)] };

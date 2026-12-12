@@ -113,8 +113,9 @@ pub fn enclose_polynomial_map(
         return Err(WideError::DimensionMismatch.into());
     }
     let mut work = Work(work_limit);
+    let mut powers = BoxPowers::new(domain);
     for (terms, bound) in map.components.iter().zip(output) {
-        *bound = component_range(terms, domain, None, &mut work)?;
+        *bound = component_range(terms, &mut powers, None, &mut work)?;
     }
     Ok(())
 }
@@ -143,7 +144,7 @@ pub fn check_polynomial_trajectory(
     }
     for pair in boxes.windows(2) {
         work.take(1)?;
-        if !check_image(map, pair[0], pair[1], &mut work)? {
+        if !check_image(map, &mut BoxPowers::new(pair[0]), pair[1], &mut work)? {
             return Ok(false);
         }
     }
@@ -160,7 +161,12 @@ pub fn check_polynomial_invariant(
     work_limit: usize,
 ) -> Result<bool, DynamicsError> {
     check_square_box(map, domain)?;
-    check_image(map, domain, domain, &mut Work(work_limit))
+    check_image(
+        map,
+        &mut BoxPowers::new(domain),
+        domain,
+        &mut Work(work_limit),
+    )
 }
 
 /// Check self-mapping and a strict Jacobian row-sum bound on the same box.
@@ -177,7 +183,8 @@ pub fn certify_polynomial_contraction<'a>(
 ) -> Result<Option<PolynomialContraction<'a>>, DynamicsError> {
     check_square_box(map, domain)?;
     let mut work = Work(work_limit);
-    if !check_image(map, domain, domain, &mut work)? {
+    let mut powers = BoxPowers::new(domain);
+    if !check_image(map, &mut powers, domain, &mut work)? {
         return Ok(None);
     }
 
@@ -185,7 +192,7 @@ pub fn certify_polynomial_contraction<'a>(
     for terms in map.components {
         let mut row = Rational128::ZERO;
         for column in 0..map.input_dimension() {
-            let partial = component_range(terms, domain, Some(column), &mut work)?;
+            let partial = component_range(terms, &mut powers, Some(column), &mut work)?;
             work.take(2)?;
             row = row.checked_add(partial.max_abs()?)?;
         }
@@ -219,12 +226,12 @@ fn check_square_box(map: PolynomialMap<'_>, domain: &[Interval]) -> Result<(), D
 
 fn check_image(
     map: PolynomialMap<'_>,
-    domain: &[Interval],
+    powers: &mut BoxPowers<'_>,
     target: &[Interval],
     work: &mut Work,
 ) -> Result<bool, DynamicsError> {
     for (terms, enclosure) in map.components.iter().zip(target) {
-        let (lower, upper) = component_range(terms, domain, None, work)?.endpoints();
+        let (lower, upper) = component_range(terms, powers, None, work)?.endpoints();
         let (target_lower, target_upper) = enclosure.endpoints();
         if lower < target_lower || upper > target_upper {
             return Ok(false);
@@ -235,7 +242,7 @@ fn check_image(
 
 fn component_range(
     terms: &[PolynomialTerm<'_>],
-    domain: &[Interval],
+    powers: &mut BoxPowers<'_>,
     derivative: Option<usize>,
     work: &mut Work,
 ) -> Result<Interval, DynamicsError> {
@@ -258,11 +265,11 @@ fn component_range(
             term.coefficient
         };
         let mut value = Interval::point(coefficient);
-        for (index, (&exponent, &coordinate)) in term.exponents.iter().zip(domain).enumerate() {
+        for (index, &exponent) in term.exponents.iter().enumerate() {
             work.take(1)?;
             let exponent = exponent - u32::from(derivative == Some(index));
             if exponent != 0 {
-                let raised = interval_power(coordinate, exponent, work)?;
+                let raised = powers.get(index, exponent, work)?;
                 work.take(1)?;
                 value = value.checked_mul(raised)?;
             }
@@ -271,6 +278,57 @@ fn component_range(
         result = result.checked_add(value)?;
     }
     Ok(result)
+}
+
+#[derive(Clone, Copy)]
+struct CachedPower {
+    coordinate: usize,
+    exponent: u32,
+    value: Interval,
+    cost: usize,
+}
+
+struct BoxPowers<'a> {
+    domain: &'a [Interval],
+    entries: [Option<CachedPower>; 16],
+}
+
+impl<'a> BoxPowers<'a> {
+    fn new(domain: &'a [Interval]) -> Self {
+        Self {
+            domain,
+            entries: [None; 16],
+        }
+    }
+
+    fn get(
+        &mut self,
+        coordinate: usize,
+        exponent: u32,
+        work: &mut Work,
+    ) -> Result<Interval, DynamicsError> {
+        if exponent == 1 {
+            return Ok(self.domain[coordinate]);
+        }
+        let slot =
+            (coordinate.wrapping_mul(31).wrapping_add(exponent as usize)) % self.entries.len();
+        let entry = &mut self.entries[slot];
+        if let Some(power) = entry {
+            if power.coordinate == coordinate && power.exponent == exponent {
+                work.take(power.cost)?;
+                return Ok(power.value);
+            }
+        }
+        let before = work.0;
+        let value = interval_power(self.domain[coordinate], exponent, work)?;
+        *entry = Some(CachedPower {
+            coordinate,
+            exponent,
+            value,
+            cost: before - work.0,
+        });
+        Ok(value)
+    }
 }
 
 fn interval_power(

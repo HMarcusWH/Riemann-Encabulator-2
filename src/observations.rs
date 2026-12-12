@@ -163,6 +163,10 @@ pub fn observation_gram_into<'a>(
                 *entry = value(sensors, sensor, col);
             }
             for step in 0..horizon {
+                // Every later power of this sensor is also exactly zero.
+                if current.iter().all(|entry| *entry == Rational128::ZERO) {
+                    break;
+                }
                 for (i, &left) in current.iter().enumerate() {
                     for (j, &right) in current.iter().enumerate().skip(i) {
                         let entry = output[i * n + j].checked_add(left.checked_mul(right)?)?;
@@ -359,14 +363,45 @@ pub struct KrylovWorkspace<'a> {
 
 /// Query constructor requirements before allocating output or scratch.
 pub fn krylov_workspace_size(order: usize) -> Result<KrylovWorkspaceSize, ObservationError> {
-    let square = square(order)?;
-    let rational_scratch = square
-        .checked_mul(2)
+    let size = capped_krylov_workspace_size(order, order)?;
+    Ok(KrylovWorkspaceSize {
+        square: size.gram,
+        vector: size.vector,
+        rational_scratch: size.rational_scratch,
+    })
+}
+
+/// Output and scratch element counts for a capped Krylov construction.
+struct CappedKrylovWorkspaceSize {
+    /// Capacity for the basis-column output.
+    basis_columns: usize,
+    /// Capacity for the Gram output.
+    gram: usize,
+    /// Capacity for each relation, pivot-row and scratch-index slice.
+    vector: usize,
+    /// Capacity for the echelon, triangular and next-vector scratch.
+    rational_scratch: usize,
+}
+
+/// Query the requirements for a state space of order `n` and rank cap `k`.
+/// The constructor needs `2*n*k + 2*k*k + n + k` rational entries in total.
+fn capped_krylov_workspace_size(
+    order: usize,
+    rank_cap: usize,
+) -> Result<CappedKrylovWorkspaceSize, ObservationError> {
+    if rank_cap > order {
+        return Err(ObservationError::DimensionMismatch);
+    }
+    let basis_columns = order.checked_mul(rank_cap).ok_or(WideError::Overflow)?;
+    let gram = square(rank_cap)?;
+    let rational_scratch = basis_columns
+        .checked_add(gram)
         .and_then(|count| count.checked_add(order))
         .ok_or(WideError::Overflow)?;
-    Ok(KrylovWorkspaceSize {
-        square,
-        vector: order,
+    Ok(CappedKrylovWorkspaceSize {
+        basis_columns,
+        gram,
+        vector: rank_cap,
         rational_scratch,
     })
 }
@@ -498,8 +533,11 @@ fn close_krylov_relation(
 
 /// Construct the exact generated invariant span by stopping at the first
 /// dependent iterate. The constructor independently rechecks the resulting
-/// certificate. Shape and capacity errors precede writes. An arithmetic
-/// failure can invalidate outputs and scratch.
+/// certificate. To opt into a rank cap `k < n`, supply exactly `n*k` basis,
+/// `k*k` Gram, `n*k+k*k+n` rational scratch, and `k` relation and pivot
+/// entries with at least `k` scratch indices. Another independent iterate
+/// past this cap returns `InsufficientWorkspace`. Shape failures precede
+/// writes. Discard mutable buffers on incomplete or failed construction.
 pub fn krylov_span_into<'a>(
     transition: Rational128Matrix<'_>,
     initial: &[Rational128],
@@ -508,9 +546,42 @@ pub fn krylov_span_into<'a>(
     workspace: KrylovWorkspace<'_>,
 ) -> Result<KrylovSpan<'a>, ObservationError> {
     let order = krylov_order(transition, initial)?;
-    let need = krylov_workspace_size(order)?;
-    if output.basis_columns.len() < need.square
-        || output.gram.len() < need.square
+    let mut rank_cap = order;
+    let candidate = output.relation.len();
+    if candidate < order && output.pivot_rows.len() == candidate {
+        let need = capped_krylov_workspace_size(order, candidate)?;
+        if output.basis_columns.len() == need.basis_columns
+            && output.gram.len() == need.gram
+            && workspace.rationals.len() == need.rational_scratch
+        {
+            rank_cap = candidate;
+        }
+    }
+    let exhaustion = if rank_cap == order {
+        ObservationError::Invariant
+    } else {
+        ObservationError::InsufficientWorkspace
+    };
+    capped_krylov_span_into(transition, initial, start, rank_cap, output, workspace)?
+        .ok_or(exhaustion)
+}
+
+/// Construct and independently check the complete Krylov span with a caller
+/// rank cap. Returns `None` if the next independent iterate exceeds the cap.
+/// A cap of zero admits only a zero start. Shape and capacity errors precede
+/// writes. Discard mutable buffers on incomplete or failed construction.
+fn capped_krylov_span_into<'a>(
+    transition: Rational128Matrix<'_>,
+    initial: &[Rational128],
+    start: KrylovStart,
+    rank_cap: usize,
+    output: KrylovOutput<'a>,
+    workspace: KrylovWorkspace<'_>,
+) -> Result<Option<KrylovSpan<'a>>, ObservationError> {
+    let order = krylov_order(transition, initial)?;
+    let need = capped_krylov_workspace_size(order, rank_cap)?;
+    if output.basis_columns.len() < need.basis_columns
+        || output.gram.len() < need.gram
         || output.relation.len() < need.vector
         || output.pivot_rows.len() < need.vector
         || workspace.rationals.len() < need.rational_scratch
@@ -518,15 +589,16 @@ pub fn krylov_span_into<'a>(
     {
         return Err(ObservationError::InsufficientWorkspace);
     }
-    let (echelon, rest) = workspace.rationals[..need.rational_scratch].split_at_mut(need.square);
-    let (triangular, next) = rest.split_at_mut(need.square);
+    let (echelon, rest) =
+        workspace.rationals[..need.rational_scratch].split_at_mut(need.basis_columns);
+    let (triangular, next) = rest.split_at_mut(need.gram);
     for (row, slot) in next.iter_mut().enumerate() {
         *slot = krylov_start(transition, initial, start, row)?;
     }
 
     let mut rank = 0;
     loop {
-        if rank < order {
+        if rank < rank_cap {
             output.basis_columns[rank * order..(rank + 1) * order].copy_from_slice(next);
         }
         for i in 0..rank {
@@ -543,15 +615,16 @@ pub fn krylov_span_into<'a>(
             }
         }
         let Some(pivot) = next.iter().position(|&entry| entry != Rational128::ZERO) else {
-            close_krylov_relation(triangular, order, &mut output.relation[..rank])?;
+            close_krylov_relation(triangular, rank_cap, &mut output.relation[..rank])?;
             break;
         };
-        if rank == order {
-            return Err(ObservationError::Invariant);
+        if rank == rank_cap {
+            return Ok(None);
         }
         output.pivot_rows[rank] = pivot;
         echelon[rank * order..(rank + 1) * order].copy_from_slice(next);
-        triangular[rank * order..rank * order + rank].copy_from_slice(&output.relation[..rank]);
+        triangular[rank * rank_cap..rank * rank_cap + rank]
+            .copy_from_slice(&output.relation[..rank]);
         let last = &output.basis_columns[rank * order..(rank + 1) * order];
         for (row, slot) in next.iter_mut().enumerate() {
             *slot = krylov_row(transition, row, |col| last[col])?;
@@ -574,6 +647,7 @@ pub fn krylov_span_into<'a>(
         relation: &output.relation[..rank],
         pivot_rows: &output.pivot_rows[..rank],
     };
-    check_krylov_span(transition, initial, start, certificate, workspace)?
-        .ok_or(ObservationError::Invariant)
+    let checked = check_krylov_span(transition, initial, start, certificate, workspace)?
+        .ok_or(ObservationError::Invariant)?;
+    Ok(Some(checked))
 }

@@ -3,7 +3,8 @@ use riemann_encabulator::{
     inertia::{symmetric_congruence_into, CongruenceOutput, Inertia, PivotBlock},
 };
 use riemann_encabulator_exact_complex::{
-    GaussianRational as G, HermitianMatrix, Rational128 as Q, Rational128Matrix, WideError,
+    matrix::ComplexMatrix, GaussianRational as G, HermitianMatrix, Rational128 as Q,
+    Rational128Matrix, WideError,
 };
 
 fn q(n: i128, d: i128) -> Q {
@@ -55,6 +56,58 @@ fn exact_products_and_quotients_match_independent_integer_formulas() {
     }
     assert_eq!(G::I.checked_mul(G::I), Ok(z(-1, 0)));
     assert_eq!(z(3, 4).checked_recip(), Ok(G::new(q(3, 25), q(-4, 25))));
+}
+
+#[test]
+fn every_operator_coordinate_matches_the_cartesian_product_rule() {
+    const N: usize = 32;
+    for mode in 0..3 {
+        let entries: Vec<_> = (0..N * N)
+            .map(|k| {
+                if mode == 0 && k % (N + 1) != 0 {
+                    return G::ZERO;
+                }
+                let imag = if mode == 2 {
+                    q((k % 9) as i128 - 4, 7)
+                } else {
+                    Q::ZERO
+                };
+                G::new(q((k % 7) as i128 - 3, 3), imag)
+            })
+            .collect();
+        let vector: Vec<_> = (0..N)
+            .map(|k| match k % 5 {
+                0 => G::ZERO,
+                1 => z(-2, 0),
+                _ => G::new(q(k as i128, 3), q(-1, 5)),
+            })
+            .collect();
+        let matrix = ComplexMatrix::new(N, N, &entries).unwrap();
+        let mut output = [G::I; N];
+        matrix.apply_into(&vector, &mut output).unwrap();
+        for (row, &actual) in entries.chunks_exact(N).zip(&output) {
+            let mut expected = G::ZERO;
+            for (&w, &v) in row.iter().zip(&vector) {
+                let ac = w.real().checked_mul(v.real()).unwrap();
+                let bd = w.imaginary().checked_mul(v.imaginary()).unwrap();
+                let ad = w.real().checked_mul(v.imaginary()).unwrap();
+                let bc = w.imaginary().checked_mul(v.real()).unwrap();
+                let term = G::new(ac.checked_sub(bd).unwrap(), ad.checked_add(bc).unwrap());
+                expected = expected.checked_add(term).unwrap();
+            }
+            assert_eq!(actual, expected);
+        }
+    }
+    let min = z(0, i128::MIN);
+    for (a, b) in [(min, z(-1, 0)), (z(-1, 0), min)] {
+        assert_eq!(a.checked_mul(b), Err(WideError::Overflow));
+    }
+    let entries = [min, z(i128::MAX, 0), G::ONE, z(-1, 0)];
+    let matrix = ComplexMatrix::new(1, 4, &entries).unwrap();
+    assert_eq!(
+        matrix.apply_into(&[G::ZERO, G::ONE, G::ONE, G::ONE], &mut [G::ZERO]),
+        Err(WideError::Overflow)
+    );
 }
 
 #[test]

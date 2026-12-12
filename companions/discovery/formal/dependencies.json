@@ -1,0 +1,47 @@
+[
+  {
+    "name": "aesop",
+    "revision": "7db8190085343afde2f5d2cdcc9bac719b6ec02c",
+    "source": "https://github.com/leanprover-community/aesop"
+  },
+  {
+    "name": "batteries",
+    "revision": "76e1c118b0700b4ceafe99532e887d6431625e1a",
+    "source": "https://github.com/leanprover-community/batteries"
+  },
+  {
+    "name": "Cli",
+    "revision": "1319485273bf87833fa472afbcefdedecb16b45f",
+    "source": "https://github.com/leanprover/lean4-cli"
+  },
+  {
+    "name": "importGraph",
+    "revision": "bb3469a87774349fe01898d8bf2fc6a1ce6411ca",
+    "source": "https://github.com/leanprover-community/import-graph"
+  },
+  {
+    "name": "LeanSearchClient",
+    "revision": "f5c090429dff3cf66cb65562526c9ea6e8edfbcb",
+    "source": "https://github.com/leanprover-community/LeanSearchClient"
+  },
+  {
+    "name": "mathlib",
+    "revision": "51e6992efd06126df61a496bebf8f49482a4e129",
+    "source": "https://github.com/leanprover-community/mathlib4"
+  },
+  {
+    "name": "plausible",
+    "revision": "123d15766ba49356c02ebad2a4462dfe12d79899",
+    "source": "https://github.com/leanprover-community/plausible"
+  },
+  {
+    "name": "proofwidgets",
+    "revision": "222c58dad7706a6e7cae46c0edd65ea881d3ee27",
+    "source": "https://github.com/leanprover-community/ProofWidgets4"
+  },
+  {
+    "name": "Qq",
+    "revision": "ef42f8944eaf5b6cbfbe75d1917d824c7dd6cf33",
+    "source": "https://github.com/leanprover-community/quote4"
+  }
+]

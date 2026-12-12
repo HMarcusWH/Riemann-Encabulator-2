@@ -1,0 +1,25 @@
+{
+  "format": "encabulator/analysis-graph/1",
+  "target": "floor",
+  "nodes": [
+    {
+      "id": "source",
+      "goal": {
+        "kind": "canonical-weil-source",
+        "aperture": "49/4"
+      }
+    },
+    {
+      "id": "floor",
+      "rule": "weil-spectrum-bracket",
+      "parents": [
+        "source"
+      ],
+      "parameters": {
+        "lower": "13871482911594030427083035030753290202925109/5000000000000000000000000000000000000000000000000000000000000000000000",
+        "upper": "13871482911594030498943080810117956838704867/5000000000000000000000000000000000000000000000000000000000000000000000",
+        "uncertainty": "adaptive-box/1"
+      }
+    }
+  ]
+}

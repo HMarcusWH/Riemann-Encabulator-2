@@ -5,9 +5,10 @@ use riemann_encabulator::{
     residual_iteration::{
         certify_step_bound, check_iterate_transition, kernel_residual_floor,
         prepare_metric_adjoint, residual_step, residual_step_with_limit, verify_residual_trace,
-        IteratedResidual, ResidualMap, ResidualWorkspace, StepRecord, StepSize,
+        IteratedResidual, ResidualError, ResidualMap, ResidualWorkspace, StepRecord, StepSize,
+        TraceBound,
     },
-    wide::{Rational128 as Q, Rational128Matrix as Matrix},
+    wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError},
 };
 
 fn q(value: &str) -> Q {
@@ -178,6 +179,41 @@ fn s01_fixed_limit_and_zero_step_distinctions() {
             Workspace::new().borrow()
         ),
         Ok(None)
+    );
+}
+
+#[test]
+fn trace_validates_shape_before_the_initial_quadratic_even_without_steps() {
+    let identity = Matrix::new(1, 1, &[Q::ONE]).unwrap();
+    let mut buffer = MetricBuffers::new();
+    let metric = buffer.factor(identity);
+    let map = prepare_metric_adjoint(identity, metric, metric).unwrap();
+    let replay = |initial: Q, steps: &[StepSize], states: &[&[Q]]| {
+        verify_residual_trace(
+            &map,
+            &[initial],
+            steps,
+            states,
+            1,
+            &mut [Q::ZERO],
+            Workspace::new().borrow(),
+        )
+    };
+    assert_eq!(
+        replay(q("-3/2"), &[], &[]),
+        Ok(Some(TraceBound {
+            accumulated_descent: Q::ZERO,
+            final_squared_norm: q("9/4")
+        }))
+    );
+    let huge = Q::from_i128(i128::MIN);
+    assert_eq!(
+        replay(huge, &[], &[]),
+        Err(ResidualError::Arithmetic(WideError::Overflow))
+    );
+    assert_eq!(
+        replay(huge, &[StepSize::Adaptive], &[&[]]),
+        Err(ResidualError::Arithmetic(WideError::DimensionMismatch))
     );
 }
 

@@ -42,12 +42,16 @@ pub fn verify_positive_factor(a: Matrix<'_>, r: Matrix<'_>, tau: i64) -> Result<
     let mut residual_sq = 0;
     for i in 0..a.rows() {
         let ri = r.row(i).ok_or(Error::DimensionMismatch)?;
-        for j in 0..a.cols() {
+        for j in i..a.cols() {
             let rj = r.row(j).ok_or(Error::DimensionMismatch)?;
             let aij = i128::from(a.get(i, j).ok_or(Error::DimensionMismatch)?);
             let shift = if i == j { i128::from(tau) } else { 0 };
             let residual = numeric::sub(numeric::sub(aij, shift)?, numeric::dot(ri, rj)?)?;
-            residual_sq = numeric::add(residual_sq, numeric::square(residual)?)?;
+            let squared = numeric::square(residual)?;
+            residual_sq = numeric::add(residual_sq, squared)?;
+            if i != j {
+                residual_sq = numeric::add(residual_sq, squared)?;
+            }
         }
     }
     Ok(if residual_sq < numeric::square(i128::from(tau))? {

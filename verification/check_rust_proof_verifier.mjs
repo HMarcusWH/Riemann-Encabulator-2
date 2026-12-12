@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,7 @@ const launcherPath = launcher[0];
 const evidence = process.env.ENCABULATOR_VERIFIER_EVIDENCE;
 const artifactBefore = evidence && await observeArtifact(artifactPath, launcherPath);
 const oracle = fileURLToPath(new URL('check_proof_v1.py', import.meta.url));
+const batchOracle = fileURLToPath(new URL('check_proof_v1_batch.py', import.meta.url));
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const fixture = file => JSON.parse(readFileSync(new URL(`../companions/proof-runtime/examples/${file}.json`, import.meta.url), 'utf8'));
 const run = args => {
@@ -45,18 +46,34 @@ try {
   let registryIdentity;
   let accepted = 0;
   let rejected = 0;
-  let independent = 0;
+  const expectedResults = [];
+  const smokeTested = new Set();
 
-  function compareOracle(expected, goal) {
-    if (target === '--wasi') return;
+  function runOracle(args, expected, check) {
     for (const mode of [[], ['-O']]) {
-      const result = spawnSync(python, ['-B', ...mode, oracle, ...paths.slice(0, 2)],
+      const result = spawnSync(python, ['-B', ...mode, ...args],
         { encoding: 'utf8', timeout: 60_000 });
       if (result.error) throw result.error;
       assert.equal(result.status, expected, result.stderr);
-      if (expected === 0) assert.equal(result.stdout, goal);
+      check(result);
     }
-    independent++;
+  }
+
+  function queueOracle(expected, goal) {
+    if (target === '--wasi') return;
+    // Keep positive and wrong-goal checks of the public one-shot CLI in both modes.
+    if (!smokeTested.has(expected)) {
+      runOracle([oracle, ...paths.slice(0, 2)], expected, result => {
+        if (expected === 0) assert.equal(result.stdout, goal);
+        else assert.match(result.stderr, /^proof-v1 replay failed: independently supplied goal differs/);
+      });
+      smokeTested.add(expected);
+    }
+    // Preserve the actual bytes read by Rust, including malformed JSON and trailing LF controls.
+    const index = expectedResults.length;
+    renameSync(paths[0], join(temporary, `${index}.proof`));
+    renameSync(paths[1], join(temporary, `${index}.goal`));
+    expectedResults.push(expected === 0 ? goal : null);
   }
 
   function established(proof, goal) {
@@ -77,7 +94,7 @@ try {
     registryIdentity ??= value.registrySha256;
     assert.equal(value.verifierSourceSha256, verifierIdentity);
     assert.equal(value.registrySha256, registryIdentity);
-    compareOracle(0, goalSource);
+    queueOracle(0, goalSource);
     accepted++;
   }
 
@@ -184,7 +201,7 @@ try {
     const result = verify(candidate, goalSource, limits);
     assert.equal(result.code, 1, JSON.stringify(result.value));
     assert.equal(result.value.status, status, JSON.stringify(result.value));
-    if (limits === fullPolicy) compareOracle(1, goalSource);
+    if (limits === fullPolicy) queueOracle(1, goalSource);
     rejected++;
   };
   const wrongGoal = fixture('signed-gram.goal');
@@ -264,6 +281,13 @@ try {
   const thresholdEquality = structuredClone(path);
   thresholdEquality.steps[1].witness.path = [0, 1];
   reject(encodeProof(thresholdEquality), encodeProof(pathGoal), fullPolicy, 'rejected');
+  const independent = expectedResults.length;
+  if (target !== '--wasi') {
+    assert.equal(smokeTested.size, 2);
+    runOracle([batchOracle, temporary, String(independent)], 0, result => {
+      assert.deepEqual(JSON.parse(result.stdout), expectedResults);
+    });
+  }
   process.stdout.write(`Rust replay verified ${accepted} portable proofs and rejected ${rejected} negative controls.\n`);
   if (independent) process.stdout.write(`Independent Fraction replay agreed on ${independent} cases in both Python modes.\n`);
   if (evidence) {

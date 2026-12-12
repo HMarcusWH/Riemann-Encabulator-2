@@ -2,13 +2,50 @@
 
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 import generate_scope as scope
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class GitBatchTests(unittest.TestCase):
+    def test_binary_frames_retain_only_requested_bytes_under_the_cap(self):
+        raw = b"\x00\xff\n" + b"a" * 131_072
+        oid = subprocess.check_output(["git", "hash-object", "--stdin", "-w"],
+                                      cwd=self.repo, input=raw).decode().strip()
+        with mock.patch.object(scope, "git", side_effect=AssertionError("unbatched read")):
+            verified = scope.batch_blobs(self.repo, [oid, oid], retain=[oid], retention_limit=len(raw) - 1)
+            self.assertEqual(verified, {oid: (None, scope.sha256(raw))})
+            self.assertEqual(scope.batch_blobs(self.repo, [oid], retain=[oid])[oid][0], raw)
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.repo = Path(work.name)
+        scope.git(self.repo, "init", "-q")
+
+    def test_missing_truncated_wrong_and_trailing_frames(self):
+        oid = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        header = oid.encode("ascii")
+        for frame, error in (
+            (header + b" missing\n", "unexpected Git blob header"),
+            (header + b" tree 0\n\n", "unexpected Git blob header"),
+            (header + b" blob 10\nabc", "truncated Git blob frame"),
+            (header + b" blob 1\na\n", "invalid Git blob frame"),
+            (header + b" blob 0\n\nextra", "trailing Git object data"),
+        ):
+            def fake_git(*_, stdout, **kwargs):
+                stdout.write(frame)
+                return mock.Mock(returncode=0)
+
+            with self.subTest(frame=frame), mock.patch.object(scope.subprocess, "run", fake_git):
+                with self.assertRaisesRegex(ValueError, error):
+                    scope.batch_blobs(self.repo, [oid])
 
 
 class ScopeGenerationTests(unittest.TestCase):

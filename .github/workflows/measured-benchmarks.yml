@@ -1,0 +1,27 @@
+name: Measured mathematical benchmarks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Check candidate, report parser and malformed controls
+        run: |
+          python3 -B verification/preview_preflight.py "$GITHUB_SHA" core
+          python3 -B verification/test_benchmark_report.py
+      - name: Record checked release batches and ordered P24 trials
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: python3 -B verification/run_benchmarks.py --p24-trials 5
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: math-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/benchmarks/math.json
+          if-no-files-found: error

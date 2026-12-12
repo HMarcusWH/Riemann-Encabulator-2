@@ -5,8 +5,9 @@ import {
 } from './exact.mjs';
 import { checkSingularSchurWitness, readProofLinearSystem, readProofPolynomial, writeProofLinearSystem } from './finite-certificate-rules.mjs';
 import { FORMAT, verifyProof } from './verify.mjs';
-import { coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
+import { complementBudgetMatrices, coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
 import { planLinearProgram } from './domains/linear-program.mjs';
+import { proposeSquares } from './domains/internal/propose-squares.mjs';
 import { describeLinearProgramCertificate, readProofLinearProgram } from './linear-program-rules.mjs';
 import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
 
@@ -154,11 +155,12 @@ export function planSpectralCoreShift(input) {
   requireThat(!positive(negate(shift)), 'shift must be nonnegative');
   const leakage = supplied ? readRational(eta, 'leakage tolerance') : maximumCoreLeakage(shift);
 
-  const { L: gramL, D: gramD } = factorLdl(coreGram(C));
+  const gram = coreGram(C);
+  const { L: gramL, D: gramD } = factorLdl(gram);
   const coordinateColumns = H.map((_, i) => solveFactor(gramL, gramD, C.map(column => column[i])));
   const coordinates = C.map((_, i) => coordinateColumns.map(column => column[i]));
   const projector = coreProjection(C, coordinates, size);
-  const { L, D } = factorLdl(shiftedCoreMatrix(H, C, shift), true);
+  const { L, D } = factorLdl(shiftedCoreMatrix(H, C, shift, gram), true);
   const ambient = writeMatrix(H);
   return checkedProof('lowerBound', [
     step('matrix', 'rationalSymmetricMatrix', [], ambient),
@@ -170,6 +172,35 @@ export function planSpectralCoreShift(input) {
     step('corePsd', 'shiftedCorePsd', ['core', 'shift'], { lower: writeMatrix(L), diagonal: writeVector(D) }),
     step('lowerBound', 'spectralCoreShift', ['leakage', 'corePsd']),
   ], { type: 'matrixLowerBound', matrix: ambient, lowerBound: writeRational(negate(shift)) });
+}
+
+/** Prove H + epsilon I is semidefinite by checking the whole orthogonal complement. */
+export function planSpectralComplementBudget(input) {
+  const { matrix, columns, epsilon, gamma } = record(input,
+    ['matrix', 'columns', 'epsilon', 'gamma'], 'whole-complement spectral problem');
+  const H = readSymmetricMatrix(matrix, 'ambient matrix');
+  const n = H.length;
+  const width = dimension(columns, 'core columns');
+  requireThat(width <= n, 'core width exceeds the ambient dimension');
+  const C = readMatrix(columns, width, n, 'core columns');
+  const shift = readRational(epsilon, 'shift');
+  const g = readRational(gamma, 'whole-complement gamma');
+  requireThat(!positive(negate(shift)) && positive(g), 'invalid shift or gamma');
+  const { columns: N } = affineSpace({ A: C, b: C.map(() => ZERO), variables: n });
+  const checked = complementBudgetMatrices(H, C, N, shift, g);
+  function witness(name, semidefinite) {
+    const { L, D } = factorLdl(checked[name], semidefinite);
+    return { lower: writeMatrix(L), diagonal: writeVector(D) };
+  }
+  return checkedProof('lowerBound', [
+    step('matrix', 'rationalSymmetricMatrix', [], writeMatrix(H)),
+    step('shift', 'rationalScalar', [], writeRational(shift)),
+    step('lowerBound', 'wholeComplementBudgetShift', ['matrix', 'shift'], {
+      columns: writeMatrix(C), complement: writeMatrix(N), gamma: writeRational(g),
+      coreGram: witness('coreGram', false), complementGram: witness('complementGram', false),
+      coreMargin: witness('coreMargin', true), complementBudget: witness('complementBudget', true),
+    }),
+  ], { type: 'matrixLowerBound', matrix: writeMatrix(H), lowerBound: writeRational(negate(shift)) });
 }
 
 /** Package a supplied exact certificate for the standard-form linear program. */
@@ -261,6 +292,11 @@ function homogeneousSpace(matrix, variables) {
 }
 
 function planSumOfSquares(input) {
+  if (input != null && Object.hasOwn(input, 'proposal')) {
+    const { coefficients, proposal } = record(input, ['coefficients', 'proposal'], 'sum-of-squares proposal');
+    requireThat(proposal === 'bounded', 'unknown sum-of-squares proposal');
+    return certifySumOfSquares(coefficients, proposeSquares(readProofPolynomial(coefficients)));
+  }
   const { coefficients, witness } = record(input, ['coefficients', 'witness'], 'sum-of-squares input');
   return certifySumOfSquares(coefficients, witness);
 }
@@ -315,6 +351,7 @@ const strategies = new Map([
   ['signed-gram', planGram],
   ['positive-definite', planPositiveDefinite],
   ['spectral-core-shift', planSpectralCoreShift],
+  ['spectral-complement-budget', planSpectralComplementBudget],
   ['linear-program', planLinearProgramProof],
   ['linear-inconsistency', planLinearInconsistency],
   ['sum-of-squares', planSumOfSquares],

@@ -9,6 +9,18 @@ const bounds = (lower, upper, curvature = 2, linear = 0) => ({
   inequalities: [['-1'], ['1']], inequalityBounds: [String(-lower), String(upper)],
 });
 
+test('drops a wrongly active constraint before exhausting a three-system budget', () => {
+  const factor = { lower: [['1', '0'], ['0', '1']], diagonal: ['1', '1'] };
+  const problem = {
+    hessian: factor.lower, linear: ['0', '0'], equalities: [], equalityBounds: [],
+    inequalities: [['-1', '0'], ['-1', '-1']], inequalityBounds: ['-1', '-3'],
+  };
+  const result = planConvexQuadraticMinimum(problem, factor, { systems: 3 });
+  assert.equal(result.status, 'verified');
+  assert.deepEqual(result.witness.point, ['3/2', '3/2']);
+  assert(verifyConvexQuadraticMinimum(problem, result.witness));
+});
+
 test('active-set construction agrees with exhaustive exact half-lattice minimization on 210 intervals', () => {
   let cases = 0;
   for (const curvature of [0, 2]) {
@@ -128,4 +140,19 @@ test('unresolved search returns no infeasibility or unboundedness verdict', () =
   assert.deepEqual(planConvexQuadraticMinimum(unbounded, scalarFactor(0)), {
     status: 'unresolved', reason: 'no-candidate-verified', systemsTried: 1,
   });
+});
+
+test('tries the violated set before enumerating active subsets', () => {
+  const size = 10;
+  const diagonal = Array(size).fill('1');
+  const matrix = value => Array.from({ length: size }, (_, i) =>
+    Array.from({ length: size }, (_, j) => i === j ? value : '0'));
+  const problem = {
+    hessian: matrix('1'), linear: Array(size).fill('0'),
+    equalities: [], equalityBounds: [],
+    inequalities: matrix('-1'), inequalityBounds: Array(size).fill('-1'),
+  };
+  const result = planConvexQuadraticMinimum(problem, { lower: matrix('1'), diagonal }, { systems: 2 });
+  assert.equal(result.status, 'verified');
+  assert(verifyConvexQuadraticMinimum(problem, result.witness));
 });

@@ -1,0 +1,12 @@
+{
+  "format": "riemann-encabulator/verified-artifact-v1",
+  "target": "native",
+  "files": {
+    "verifier": {
+      "bytes": 20527637,
+      "sha256": "83f43022c04637ccb4beacf302248f0d6de54865ad1fe9fff1fd7875bd2b3a16"
+    }
+  },
+  "verifierSourceSha256": "76f77a384b1602635cb15a60dee2b01b0c82a7d7afbf4111f7d97f4fe2075394",
+  "registrySha256": "4734797b430cff70c3afdaa909b995d2fff2060d1bdf0d8bda492e51fa21b811"
+}

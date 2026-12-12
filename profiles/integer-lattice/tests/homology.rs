@@ -414,6 +414,35 @@ fn the_transformation_limit_applies_to_each_boundary_independently() {
 }
 
 #[test]
+fn sparse_and_dense_rows_keep_dot_product_order_across_the_density_gate() {
+    for cols in [1, 7, 8, 64] {
+        for nonzero in [0, 2, 4, 6, 16] {
+            let mut left = [0; 16];
+            left[..nonzero].fill(1);
+            let outgoing = matrix(1, 16, &left);
+            let mut right: Vec<_> = (0..16 * cols)
+                .map(|k| {
+                    if k / cols % 2 == 0 {
+                        i128::MAX
+                    } else {
+                        -i128::MAX
+                    }
+                })
+                .collect();
+            let check =
+                |entries: &[i128]| check_chain_boundary(outgoing, matrix(16, cols, entries));
+            assert_eq!(check(&right), Ok(true));
+            if nonzero != 0 {
+                right[nonzero * cols - 1] += 1;
+                assert_eq!(check(&right), Ok(false));
+                right[2 * cols - 1] = 1;
+                assert_eq!(check(&right), Err(LatticeError::Capacity));
+            }
+        }
+    }
+}
+
+#[test]
 fn checked_chain_arithmetic_reports_capacity_even_if_the_exact_sum_is_zero() {
     let outgoing = matrix(1, 4, &[1, 1, 1, 1]);
     let largest = i128::MAX;

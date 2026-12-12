@@ -271,11 +271,28 @@ export function constructGroebnerBasis(problem, work = DEFAULT_WORK) {
     if (polynomial.length) basis.push({ polynomial, lead: polynomial.at(-1),
       combination: generators.map((_, j) => i === j ? [unit] : []) });
   }
-  // Process every pair, including newly appended basis elements.
+  // Each pair recorded here has a standard representation using the current
+  // basis, including a nonzero remainder if it was added as a new basis element.
+  const resolved = [];
+  const paired = (i, j) => resolved[Math.max(i, j)]?.has(Math.min(i, j));
   for (let j = 0; j < basis.length; j++) {
+    resolved[j] = new Set();
     for (let i = 0; i < j; i++) {
       const a = basis[i], b = basis[j];
+      charge();
+      if (a.lead.exponents.every((power, k) => power === 0 || b.lead.exponents[k] === 0)) {
+        resolved[j].add(i);
+        continue;
+      }
       const lcm = a.lead.exponents.map((p, k) => Math.max(p, b.lead.exponents[k]));
+      const covered = [...resolved[j]].some(k => {
+        charge();
+        return paired(i, k) && basis[k].lead.exponents.every((power, axis) => power <= lcm[axis]);
+      });
+      if (covered) {
+        resolved[j].add(i);
+        continue;
+      }
       const value = new Map(), combination = generators.map(() => new Map());
       function accumulate(element, shift, scale) {
         addMultiple(value, element.polynomial, shift, scale, charge);
@@ -295,6 +312,7 @@ export function constructGroebnerBasis(problem, work = DEFAULT_WORK) {
         accumulate(divisor, difference(lead.exponents, divisor.lead.exponents),
           divide(negate(lead.coefficient), divisor.lead.coefficient));
       }
+      resolved[j].add(i);
     }
   }
   const result = { basis: basis.map(b => wirePolynomial(b.polynomial)),

@@ -312,7 +312,7 @@ def verify_indexes(root):
         refs = "; ".join(f"[{esc(a['source_id'][4:])}]({source_link(sources[a['source_id']])}) ({a['role']})"
                          for a in b["anchors"]) or "No registered anchor"
         cases = ", ".join(code(r["id"]) for r in c["reference_cases"])
-        expected_contracts.append(f"| {code(c['id'])} — {code(c['rust_symbol'].removeprefix('riemann_encabulator::'))} | {b['relation']} | [{esc(c['spec_locator'])}]({pinned(c['spec_path'])}) | {refs} | {cases} |")
+        expected_contracts.append(f"| {code(c['id'])} â€” {code(c['rust_symbol'].removeprefix('riemann_encabulator::'))} | {b['relation']} | [{esc(c['spec_locator'])}]({pinned(c['spec_path'])}) | {refs} | {cases} |")
     require(len(actual_contracts) == len(set(actual_contracts)) == 63
             and set(actual_contracts) == set(expected_contracts), "foundations contract/source-role/case index mismatch")
     actual_sources = [l for l in doc.splitlines() if l.startswith("| " + TICK + "src:")]
@@ -409,6 +409,34 @@ def validate(root=ROOT):
     print(f"DOCS_OK: {len(recipes(root))} recipes; 161 public entries; 63 contracts; 31 sources; {count} local package links")
 
 
+def cargo_executables(root, env, args, kind, expected_sources):
+    """Build selected targets and match their executables to exact source paths."""
+    if not expected_sources:
+        return {}
+    result = subprocess.run(
+        ["cargo", "+1.85.1", *args, "--message-format=json"], cwd=root, env=env,
+        capture_output=True, text=True, encoding="utf-8")
+    require(result.returncode == 0, f"Cargo target build failed:\n{result.stdout}\n{result.stderr}")
+    expected = {name: (root / source).resolve() for name, source in expected_sources.items()}
+    executables = {}
+    for line in result.stdout.splitlines():
+        message = json.loads(line)
+        if message.get("reason") != "compiler-artifact" or not message.get("executable"):
+            continue
+        target = message["target"]
+        name = target["name"]
+        if kind not in target["kind"] or name not in expected:
+            continue
+        require(Path(target["src_path"]).resolve() == expected[name],
+                f"Cargo executable source mismatch for {name}")
+        exe = Path(message["executable"])
+        require(exe.is_absolute() and exe.is_file() and name not in executables,
+                f"invalid Cargo executable for {name}")
+        executables[name] = exe
+    require(executables.keys() == expected.keys(), "incomplete Cargo executable inventory")
+    return executables
+
+
 def run_recipes(library, consumer, env, profile, *, recipe_loader=recipes):
     require(profile in ("debug", "release"), "unknown documentation profile")
     # Read the distributed documentation bytes from the actual staged crate.
@@ -417,12 +445,20 @@ def run_recipes(library, consumer, env, profile, *, recipe_loader=recipes):
     bin_dir = consumer / "src/bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
     found = recipe_loader(library)
+    sources = {}
     for ident, r in sorted(found.items()):
         target = "doc_" + ident.replace("-", "_")
-        (bin_dir / (target + ".rs")).write_text(r["source"], encoding="utf-8", newline="\n")
-        flags = ["--release"] if profile == "release" else []
-        p = subprocess.run(["cargo", "+1.85.1", "run", "--quiet", "--offline", "--locked",
-                            *flags, "--bin", target], cwd=consumer, env=env,
+        require(target not in sources, "duplicate recipe binary")
+        source = bin_dir / (target + ".rs")
+        source.write_text(r["source"], encoding="utf-8", newline="\n")
+        sources[target] = source.relative_to(consumer)
+    flags = ["--release"] if profile == "release" else []
+    selection = [arg for target in sources for arg in ("--bin", target)]
+    executables = cargo_executables(consumer, env, ["build", "--offline", "--locked", *flags,
+                                                   *selection], "bin", sources)
+    for ident, r in sorted(found.items()):
+        target = "doc_" + ident.replace("-", "_")
+        p = subprocess.run([str(executables[target])], cwd=consumer, env=env,
                            capture_output=True, text=True, encoding="utf-8")
         require(p.returncode == 0, f"recipe failed: {ident} ({profile})\n{p.stdout}\n{p.stderr}")
         result.append(record(r, p.stdout))

@@ -1,0 +1,12 @@
+{
+  "sha256": {
+    "encabulator-discovery-native.exe": "aa07fcb0bba3842c448f28d0bc74e7760695ad377c7a43369d0ade7102065760",
+    "encabulator-proof-verifier.exe": "cc87bf314b878857a5e9a3f0bfb40e57a966093d98a2b09f44934fcb1b345760"
+  },
+  "system_path_only": true,
+  "helper_replies": [
+    "consistent 1/2 -2/3",
+    "inconsistent -1/1 1/1"
+  ],
+  "policy_sha256": "e91144fe3d78b527135af6a86240f4c44422dd3be979e752dbdaa7f2f01720be"
+}

@@ -1,0 +1,32 @@
+{
+  "format": "riemann-encabulator/verification-receipt-v1",
+  "goalSha256": "7983b495e8bb8fadedc7a36791e14ecf507d953cee8d205756e9454d288b5c8c",
+  "policySha256": "e91144fe3d78b527135af6a86240f4c44422dd3be979e752dbdaa7f2f01720be",
+  "proofSha256": "4279e9b7667b943b773479853a6e61513777ff80d10bedab16011a2ca02b53ca",
+  "registrySha256": "4734797b430cff70c3afdaa909b995d2fff2060d1bdf0d8bda492e51fa21b811",
+  "statement": {
+    "lowerBound": "-1",
+    "matrix": [
+      [
+        "4",
+        "4",
+        "0"
+      ],
+      [
+        "4",
+        "4",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1/8"
+      ]
+    ],
+    "type": "matrixLowerBound"
+  },
+  "status": "established",
+  "usedAssumptions": [],
+  "verifierSourceSha256": "76f77a384b1602635cb15a60dee2b01b0c82a7d7afbf4111f7d97f4fe2075394",
+  "work": 262
+}

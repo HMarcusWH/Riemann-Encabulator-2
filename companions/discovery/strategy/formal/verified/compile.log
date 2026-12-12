@@ -1,0 +1,9 @@
+'EncabulatorStrategy.affine_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorStrategy.polynomial_fibres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorStrategy.quotient_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorStrategy.vector_field_composition' does not depend on any axioms
+'EncabulatorStrategy.projection_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorStrategy.commuting_split' depends on axioms: [propext, Quot.sound]
+'EncabulatorStrategy.scalar_commutant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EncabulatorStrategy.diagonal_displacement' depends on axioms: [propext, Quot.sound]
+'EncabulatorStrategy.tangent_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]

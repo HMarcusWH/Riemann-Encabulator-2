@@ -1,0 +1,1 @@
+Audited one exact Jacobian coefficient criterion and its imported proof bridge.

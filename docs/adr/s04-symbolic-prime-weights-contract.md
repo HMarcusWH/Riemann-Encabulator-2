@@ -28,6 +28,13 @@ precede writes. Discard construction output following late arithmetic
 failure. The checker returns false for a mismatched exact coefficient.
 [Classical Dirichlet inversion](https://dlmf.nist.gov/27.5)
 
+`DivisorPairs::prepare` precomputes the smaller divisor of each pair for
+one fixed horizon, in ascending order for each positive index. It takes
+$N+1$ caller offsets and one entry for each pair, with a square divisor
+counted once. `DivisorPairs::verify_inverse` replays the same terms in the
+same checked arithmetic order as the direct verifier. The function and
+inverse must have the prepared horizon and satisfy the original unit check.
+
 ## Canonical prime-log linear forms
 
 A form is an immutable borrowed sequence of distinct increasing genuine
@@ -52,6 +59,13 @@ Summing the latter over the divisors of $n$ counts each prime-power
 divisor once and yields the full symbolic logarithm. One has the
 empty form. A complete prime table instead marks every composite at
 its smallest prime factor, whose square is at most that composite.
+
+`PrimeTable::logarithm_into` factors each supplied index against the
+same verified increasing table. Coverage through the original integer
+square root proves that a remaining factor is prime. Each request applies
+its own index, term and work limits, charging examined primes and factor
+removals. The trial-division API remains available for single queries or
+an index outside the table's coverage.
 
 The conditional twist helper checks the candidate prime, positive
 exponent, supported prime power and supplied character value in

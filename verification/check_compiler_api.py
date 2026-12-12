@@ -379,6 +379,14 @@ def audit(doc, inventory, spec, *, nominal_paths=LOCAL_PATHS, production=False):
     return result
 
 
+def read_rustdoc(path, *, production=False):
+    limit = MAX_PRODUCTION_RUSTDOC_BYTES if production else MAX_RUSTDOC_BYTES
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(0 < len(raw) <= limit, "invalid or oversized Rustdoc JSON")
+    return raw
+
+
 def parse_rustdoc(raw, *, production=False):
     limit = MAX_PRODUCTION_RUSTDOC_BYTES if production else MAX_RUSTDOC_BYTES
     require(isinstance(raw, bytes) and 0 < len(raw) <= limit, "invalid or oversized Rustdoc JSON")
@@ -421,7 +429,7 @@ def main():
     print("INSPECTION_TOOLCHAIN_OK:", identity["compiler_release"], identity["compiler_commit"])
     print(identity["toolchain"], end="")
     print(identity["rustdoc_toolchain"], end="")
-    raw = args.rustdoc.read_bytes()
+    raw = read_rustdoc(args.rustdoc)
     result = build_evidence(raw, inventory, spec, identity)
     require(len(result["entries"]) == 161 and len(result["function_shapes"]) == 73
             and sum(row["kind"] == "trait" for row in result["entries"]) == 47,

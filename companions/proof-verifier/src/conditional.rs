@@ -8,6 +8,7 @@ use crate::{
 use num_traits::Signed;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
+use std::sync::LazyLock;
 
 const POLICY: &str = "riemann-encabulator/conditional-policy-v1";
 const GOAL: &str = "riemann-encabulator/conditional-goal-v1";
@@ -297,14 +298,18 @@ pub fn verify_conditional(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Va
         .filter(|i| root.used & (1u64 << i) != 0)
         .collect();
     let assumptions: Vec<_> = indices.iter().map(|&i| &antecedents[i]).collect();
-    let registry = json!({"format": "riemann-encabulator/conditional-registry-v1",
-                          "rules": RULES, "closed": rules::registry()});
+    static REGISTRY: LazyLock<Result<String>> = LazyLock::new(|| {
+        let registry = json!({"format": "riemann-encabulator/conditional-registry-v1",
+                              "rules": RULES, "closed": rules::registry()});
+        Ok(digest(&canonical_bytes(&registry)?))
+    });
+    let registry_digest = REGISTRY.as_deref().map_err(|&error| error)?;
     let receipt = json!({
         "format": "riemann-encabulator/conditional-receipt-v1",
         "status": if assumptions.is_empty() { "established" } else { "conditional" },
         "statement": root.atom, "usedAssumptions": assumptions, "usedAntecedentIndices": indices,
         "work": work.used(), "proofSha256": digest(proof), "goalSha256": digest(goal),
-        "policySha256": digest(policy), "registrySha256": digest(&canonical_bytes(&registry)?),
+        "policySha256": digest(policy), "registrySha256": registry_digest,
         "verifierSourceSha256": verifier_digest(),
     });
     canonical_bytes(&receipt)?;

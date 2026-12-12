@@ -1,6 +1,7 @@
 """Prepare pinned build tools and replay the installed SDK wheel with the staged native verifier."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -96,6 +97,36 @@ def check_archives(sdist, wheel, stem):
     return expected
 
 
+def build_archives(work, output, tools, stem):
+    source = work / "sdk"
+    shutil.copytree(PACKAGE, source, ignore=shutil.ignore_patterns(
+        "__pycache__", "*.egg-info", "build", "dist", ".venv"))
+    builder = environment(work / "builder")
+    pip(builder, work, "install", "--no-index", "--no-deps", *tools)
+    source_dist = work / "source-dist"
+    source_dist.mkdir()
+    build(builder, source, source_dist, "build_sdist")
+    sdist = source_dist / (stem + ".tar.gz")
+    with tarfile.open(sdist, "r:gz") as archive:
+        archive.extractall(work / "unpacked", filter="data")
+    build(builder, work / "unpacked" / stem, output, "build_wheel")
+    [wheel] = output.glob("*.whl")
+    if wheel.name != stem + "-py3-none-any.whl":
+        raise ValueError(f"unexpected SDK wheel identity: {wheel.name}")
+    return sdist, wheel
+
+
+def prepare_consumer(work, label, interpreter, pip_tool):
+    consumer = environment(work / label, interpreter)
+    version = subprocess.check_output(
+        [consumer, "-I", "-c", "import platform; print(platform.python_version())"], cwd=work, text=True
+    ).strip()
+    if label == "minimum" and not version.startswith("3.10."):
+        raise ValueError(f"expected a Python 3.10 minimum-version consumer, got {version}")
+    pip(consumer, work, "install", "--no-index", "--no-deps", pip_tool)
+    return consumer, version
+
+
 def replay(wheelhouse, binary, verifier_source, output, minimum_python=None):
     tools = checked_tools(wheelhouse)
     binary = binary.resolve(strict=True)
@@ -105,36 +136,19 @@ def replay(wheelhouse, binary, verifier_source, output, minimum_python=None):
     project = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     with tempfile.TemporaryDirectory(prefix="encab-sdk-wheel-") as directory:
         work = Path(directory)
-        source = work / "sdk"
-        shutil.copytree(PACKAGE, source, ignore=shutil.ignore_patterns(
-            "__pycache__", "*.egg-info", "build", "dist", ".venv"))
-        builder = environment(work / "builder")
-        pip(builder, work, "install", "--no-index", "--no-deps", *tools)
         stem = project["name"].replace("-", "_") + "-" + project["version"]
-        source_dist = work / "source-dist"
-        source_dist.mkdir()
-        build(builder, source, source_dist, "build_sdist")
-        sdist = source_dist / (stem + ".tar.gz")
-        with tarfile.open(sdist, "r:gz") as archive:
-            archive.extractall(work / "unpacked", filter="data")
-        build(builder, work / "unpacked" / stem, output, "build_wheel")
-        [wheel] = output.glob("*.whl")
-        expected_name = stem + "-py3-none-any.whl"
-        if wheel.name != expected_name:
-            raise ValueError(f"unexpected SDK wheel identity: {wheel.name}")
-        expected = check_archives(sdist, wheel, stem)
-        versions = []
         consumers = [("consumer", None)]
         if minimum_python:
             consumers.append(("minimum", minimum_python))
-        for label, interpreter in consumers:
-            consumer = environment(work / label, interpreter)
-            version = subprocess.check_output(
-                [consumer, "-I", "-c", "import platform; print(platform.python_version())"], cwd=work, text=True
-            ).strip()
-            if label == "minimum" and not version.startswith("3.10."):
-                raise ValueError(f"expected a Python 3.10 minimum-version consumer, got {version}")
-            pip(consumer, work, "install", "--no-index", "--no-deps", tools[0])
+        with ThreadPoolExecutor(max_workers=1 + len(consumers)) as pool:
+            archives = pool.submit(build_archives, work, output, tools, stem)
+            environments = [pool.submit(prepare_consumer, work, label, interpreter, tools[0])
+                            for label, interpreter in consumers]
+            sdist, wheel = archives.result()
+            expected = check_archives(sdist, wheel, stem)
+            prepared = [job.result() for job in environments]
+        versions = []
+        for consumer, version in prepared:
             pip(consumer, work, "install", "--no-index", "--no-deps", wheel)
             installed = Path(subprocess.check_output(
                 [consumer, "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], cwd=work, text=True

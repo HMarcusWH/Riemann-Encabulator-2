@@ -19,6 +19,8 @@ console.log(admitProof(proofBytes, changed).status); // rejected
 
 For interchange, create canonical goal files with `encodeCanonicalGoal` and supply their original bytes directly. `parseCanonicalGoal` validates them without running a proof. Both proof and goal wire use the proof-v1 canonical JSON layout with UTF-8 bytes and a final line feed. Inputs are bounded to 1 MiB each. Duplicate keys, alternative layouts, BOMs, invalid UTF-8, and malformed or extra proposition fields are rejected.
 
+For display followed by replay, `prepareCanonicalGoal(goalBytes)` validates a private copy and returns a frozen `statement`, its `goalSha256`, and an `admit(proofBytes)` function bound to that goal. Invalid goals raise a `ProofError` during preparation. Each call to `admit` checks the proof afresh. The machine interface prepares a new goal for each request.
+
 The admitted proposition types are `uniqueGlobalMinimum`, `notPositiveSemidefinite`, `positiveDefinite`, `matrixLowerBound`, `linearProgramOptimal`, `linearProgramInfeasible`, `linearProgramUnbounded`, `linearSystemInconsistent`, `polynomialNonnegative`, `stoppingCoverExists` and `strictHighPathExists`. Each LP goal includes the original objective, constraint matrix, and right-hand side. An optimality goal also specifies the exact point and value. A linear inconsistency goal retains the original variable count, matrix and right-hand side. A polynomial nonnegativity goal retains the exact trimmed coefficient vector in ascending degree order. Each stopping-tree goal binds the original nodes, delay and cost limit. Field and dimension checks use the same domain as the proof-v1 verifier. A success carries the checked statement and SHA-256 digests of the exact copied proof and goal bytes.
 
 | Status | Meaning |

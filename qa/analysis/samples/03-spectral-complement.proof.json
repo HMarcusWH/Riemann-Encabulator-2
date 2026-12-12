@@ -1,0 +1,1 @@
+{"format":"encabulator/analysis/1","proofs":{"7fd1bba42aab9af4286ac9a35e2ce3bee3c0c260996f5b938c21ed82968cc2d6":{"result":{"kind":"psd","principalMinors":[["0"],["1/32","31/64","29/2048"],["11/64","27/64","297/4096"]]},"source":"7fd1bba42aab9af4286ac9a35e2ce3bee3c0c260996f5b938c21ed82968cc2d6"}},"target":"7fd1bba42aab9af4286ac9a35e2ce3bee3c0c260996f5b938c21ed82968cc2d6"}

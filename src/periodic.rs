@@ -133,8 +133,11 @@ pub fn periodic_cell_period(
 /// A subsequent arithmetic failure invalidates the output.
 ///
 /// The floor uses nonnegative integer positions and positive divisors.
-/// With `L` period cells and `M` terms, work is O(L(M + 1)) checked
-/// operations with constant space beyond the caller's output.
+/// With `L` period cells and `M` terms, the event path visits each
+/// positive multiple of a supplied modulus once before a length-`L`
+/// prefix sum. When a common-scale bound cannot certify both arithmetic
+/// orders, the direct path uses O(L(M + 1)) checked operations. Both paths
+/// use constant space beyond the caller's output.
 pub fn periodic_cells_into<'a>(
     coefficients: &[PeriodicCoefficient],
     period_limit: usize,
@@ -142,6 +145,29 @@ pub fn periodic_cells_into<'a>(
 ) -> Result<PeriodicCells<'a>, PeriodicError> {
     if out.len() != periodic_cell_period(coefficients, period_limit)? {
         return Err(WideError::DimensionMismatch.into());
+    }
+    if safe_event_order(coefficients, out.len() - 1) {
+        out.fill(Rational128::ZERO);
+        for term in coefficients {
+            if term.coefficient != Rational128::ZERO {
+                for position in (term.modulus..out.len()).step_by(term.modulus) {
+                    // Copy the first contribution, including after exact cancellation.
+                    out[position] = if out[position] == Rational128::ZERO {
+                        term.coefficient
+                    } else {
+                        out[position].checked_add(term.coefficient)?
+                    };
+                }
+            }
+        }
+        let mut value = Rational128::ONE;
+        for event in out.iter_mut() {
+            if *event != Rational128::ZERO {
+                value = value.checked_sub(*event)?;
+            }
+            *event = value;
+        }
+        return Ok(PeriodicCells { cells: out });
     }
     for (n, cell) in out.iter_mut().enumerate() {
         let mut value = Rational128::ONE;
@@ -152,6 +178,33 @@ pub fn periodic_cells_into<'a>(
         *cell = value;
     }
     Ok(PeriodicCells { cells: out })
+}
+
+fn safe_event_order(coefficients: &[PeriodicCoefficient], last: usize) -> bool {
+    let scale = coefficients.iter().try_fold(1i128, |scale, term| {
+        let denominator = term.coefficient.denominator();
+        let common = common_denominator_gcd(scale, denominator).ok()?;
+        (scale / common).checked_mul(denominator)
+    });
+    let Some(scale) = scale else {
+        return false;
+    };
+    // Every intermediate denominator divides this common scale. Bounding
+    // the sum of absolute scaled contributions, starting at scaled one,
+    // covers rational addition in either replay order and multiplication
+    // by each direct floor quotient before reduction.
+    coefficients
+        .iter()
+        .try_fold(scale as u128, |bound, term| {
+            let maximum = term
+                .coefficient
+                .numerator()
+                .unsigned_abs()
+                .checked_mul((scale / term.coefficient.denominator()) as u128)?
+                .checked_mul((last / term.modulus) as u128)?;
+            bound.checked_add(maximum)
+        })
+        .is_some_and(|bound| bound <= i128::MAX as u128)
 }
 
 /// Bound `sum_{n>=1} c(n)^2/[n(n+1)]` by exact finite Abel data.

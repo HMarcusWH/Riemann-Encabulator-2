@@ -27,6 +27,59 @@ fn term(modulus: usize, coefficient: Q) -> PeriodicCoefficient {
     }
 }
 
+#[test]
+fn empty_and_cancelled_events_preserve_the_rational_prefix() {
+    let coefficients = [
+        term(3, ratio("3/7")),
+        term(3, ratio("-3/7")),
+        term(13, ratio("13/11")),
+        term(17, ratio("-17/11")),
+    ];
+    let mut out = [Q::from_i128(99); 3 * 13 * 17];
+    let cells = periodic_cells_into(&coefficients, out.len(), &mut out).unwrap();
+    for (n, &cell) in cells.cells().iter().enumerate() {
+        let n = n as i128;
+        let numerator = 11 + 17 * (n / 17) - 13 * (n / 13);
+        assert_eq!(cell, Q::new(numerator, 11).unwrap());
+    }
+}
+
+#[test]
+fn rational_floor_events_match_ordered_cells_and_keep_the_wide_fallback() {
+    let coefficients = [
+        term(2, ratio("2/35")),
+        term(3, ratio("-3/35")),
+        term(175, Q::ZERO),
+    ];
+    let mut out = [Q::ZERO; 1050];
+    let cells = periodic_cells_into(&coefficients, 1050, &mut out).unwrap();
+    for (n, &cell) in cells.cells().iter().enumerate() {
+        let direct = coefficients.iter().fold(Q::ONE, |value, term| {
+            let floor = Q::from_i128((n / term.modulus) as i128);
+            value
+                .checked_sub(term.coefficient.checked_mul(floor).unwrap())
+                .unwrap()
+        });
+        assert_eq!(cell, direct);
+    }
+
+    let a = Q::new(1, i128::MAX).unwrap();
+    let b = Q::new(1, i128::MAX - 2).unwrap();
+    let wide = [
+        term(1, a),
+        term(1, a.checked_neg().unwrap()),
+        term(1, b),
+        term(1, b.checked_neg().unwrap()),
+        term(2, Q::ZERO),
+    ];
+    assert_eq!(
+        periodic_cells_into(&wide, 2, &mut out[..2])
+            .unwrap()
+            .cells(),
+        &[Q::ONE; 2]
+    );
+}
+
 fn periodic_fixture(id: &str, args: &[&str], expected: &str) {
     let [moduli, coefficients, start, limit] = args else {
         panic!("malformed period fixture {id}");

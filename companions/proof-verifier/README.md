@@ -21,8 +21,9 @@ For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` t
 From the repository root, use Bash, Node.js 22+ and the pinned Rust toolchain. Build the verifier and check the bundled affine example. The example goal describes the unique minimizer `(1, 2)` with objective `-9/2` and is supplied separately from the proof.
 
 ```sh
-cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml
-bin=companions/proof-verifier/target/debug/encabulator-proof-verifier
+target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
+cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+bin="$target_dir/debug/encabulator-proof-verifier"
 if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
 work=$(mktemp -d)
 runtime=companions/proof-runtime
@@ -74,6 +75,10 @@ aggregate exact operations. Policies may lower the published limits. Established
 receipts record an empty set of used assumptions and SHA-256 identities for the
 proof, exact goal, policy, rule table and verifier sources with their lockfile.
 
+Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
+
+The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof or `1` for a conditional proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
+
 The decoder charges each JSON value before storing it. The root has depth zero,
 each array or object counts as one value, and object keys count toward the byte
 limit. Byte, depth and node limits apply separately to the proof and goal. The
@@ -122,11 +127,12 @@ policy work and arithmetic limits, and use the explicit Wasm memory ceiling.
 
 ```sh
 rustup target add wasm32-wasip1
+target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
 cargo fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
 CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
   cargo build --release --offline --locked --target wasm32-wasip1 \
-  --manifest-path companions/proof-verifier/Cargo.toml
-module=companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
+  --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+module="$target_dir/wasm32-wasip1/release/encabulator-proof-verifier.wasm"
 node companions/proof-verifier/wasm.mjs "$module" verify "$work/proof.json" "$work/goal.json" "$work/policy.json"
 node companions/proof-verifier/wasm.mjs "$module" inspect "$work/proof.json" "$work/policy.json"
 ```

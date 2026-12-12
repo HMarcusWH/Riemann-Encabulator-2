@@ -102,6 +102,59 @@ fn weighted_norm_can_certify_when_plain_norm_cannot() {
 }
 
 #[test]
+fn sparse_and_dense_preconditioners_preserve_every_endpoint() {
+    let zero = Rational128::ZERO;
+    let one = Rational128::ONE;
+    let eighth = rational(1, 8);
+    let quarter = rational(-1, 4);
+    let trial = [one, rational(2, 1), rational(-1, 1)];
+    let matrix = [
+        point(1),
+        point(0),
+        point(0),
+        point(0),
+        point(1),
+        point(0),
+        point(0),
+        point(0),
+        point(1),
+    ];
+    let rhs = trial.map(|x| {
+        interval(
+            x.checked_sub(eighth).unwrap(),
+            x.checked_add(eighth).unwrap(),
+        )
+    });
+    // Both have maximum absolute off-diagonal row sum 1/4.
+    for mut factors in [
+        [one, zero, quarter, zero, one, zero, zero, zero, one],
+        [
+            one, eighth, eighth, eighth, one, eighth, eighth, eighth, one,
+        ],
+    ] {
+        let solve = |r: &[Rational128]| {
+            enclose_preconditioned(&matrix, &rhs, r, &trial, None, &mut [point(0); 3])
+        };
+        let result = solve(&factors).unwrap().unwrap();
+        assert_eq!(result.contraction(), rational(1, 4));
+        assert_eq!(result.residual(), rational(5, 32));
+        assert_eq!(result.radius(), rational(5, 24));
+        for (i, center) in [24, 48, -24].into_iter().enumerate() {
+            assert_eq!(
+                result.coordinate(i).unwrap().endpoints(),
+                (rational(center - 5, 24), rational(center + 5, 24))
+            );
+        }
+        factors[3..6].fill(zero);
+        assert!(solve(&factors).unwrap().is_none());
+        assert!(matches!(
+            solve(&factors[..8]),
+            Err(WideError::DimensionMismatch)
+        ));
+    }
+}
+
+#[test]
 fn boundary_and_invalid_inputs_are_distinct() {
     let zero = Rational128::ZERO;
     let one = rational(1, 1);

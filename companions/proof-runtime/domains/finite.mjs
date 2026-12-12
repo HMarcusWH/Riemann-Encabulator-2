@@ -2,7 +2,7 @@ import {
   ONE, ZERO, add, array, dimension, divide, dot, equal, matrixVector, multiply, negate, positive, readMatrix,
   readRational, readVector, record, requireThat, sameVector, subtract, writeWireRational, zero,
 } from '../exact.mjs';
-import { solveSquare } from './internal/solve-square.mjs';
+import { solveSquareMany } from './internal/solve-square.mjs';
 
 const nonnegative = value => !positive(negate(value));
 const abs = value => nonnegative(value) ? value : negate(value);
@@ -100,16 +100,16 @@ function absorptionModel(transition, stateClasses, charge) {
     requireThat(equal(rows[i][i], ONE), 'each declared terminal state must be absorbing');
     return true;
   });
-  // Every transient state needs a positive path to *some* terminal outcome.
-  for (let pass = 0; pass < n; pass++) {
-    let changed = false;
+  // Reverse reachability from all terminal states at once.
+  const queue = reachable.flatMap((reaches, i) => reaches ? [i] : []);
+  for (let head = 0; head < queue.length; head++) {
+    const target = queue[head];
     for (let i = 0; i < n; i++) {
-      if (!reachable[i] && rows[i].some((x, j) => positive(x) && reachable[j])) {
+      if (!reachable[i] && positive(rows[i][target])) {
         reachable[i] = true;
-        changed = true;
+        queue.push(i);
       }
     }
-    if (!changed) break;
   }
   requireThat(reachable.every(Boolean), 'a closed class cannot reach an absorbing boundary');
   const transient = Array.from({ length: n }, (_, i) => i).filter(i => classes[i] === 'transient');
@@ -146,9 +146,9 @@ export function markovAbsorption(transition, stateClasses, work = MARKOV_DEFAULT
   charge(6 * (m + 1) ** 3 + 5 * rows.length ** 2);
   const system = transient.map(i => transient.map(j => subtract(i === j ? ONE : ZERO, rows[i][j])));
   const toTarget = transient.map(i => sum(rows[i].filter((_, j) => classes[j] === 'target')));
-  const probabilities = solveSquare(system, toTarget);
-  const times = solveSquare(system, Array(m).fill(ONE));
-  requireThat(probabilities && times, 'singular transient system');
+  const solutions = solveSquareMany(system, [toTarget, Array(m).fill(ONE)]);
+  requireThat(solutions, 'singular transient system');
+  const [probabilities, times] = solutions;
   const u = classes.map(x => x === 'target' ? ONE : ZERO), t = classes.map(() => ZERO);
   transient.forEach((state, i) => { u[state] = probabilities[i]; t[state] = times[i]; });
   const witness = { targetProbability: u.map(x => writeWireRational(x)),

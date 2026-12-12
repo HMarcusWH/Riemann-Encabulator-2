@@ -5,8 +5,9 @@ use riemann_encabulator::observations::{
 };
 use riemann_encabulator::recovery::{
     check_minimum_norm_recovery, check_recovery_noise, check_recovery_obstruction,
-    minimum_norm_recovery_into, recovery_workspace_size, stack_measurements_into, RecoveryError,
-    RecoveryNoise, RecoveryNoiseVerdict, RecoveryOutcome, RecoveryOutput, RecoveryWorkspace,
+    minimum_norm_recovery_into, prepare_minimum_norm_recovery, recovery_workspace_size,
+    stack_measurements_into, RecoveryError, RecoveryNoise, RecoveryNoiseVerdict, RecoveryOutcome,
+    RecoveryOutput, RecoveryWorkspace,
 };
 use riemann_encabulator::solve::{prepare_linear_system, LinearSystem};
 use riemann_encabulator::wide::{Rational128, Rational128Matrix};
@@ -230,6 +231,66 @@ fn unrecoverable_targets_return_original_state_coordinate_obstructions() {
 }
 
 #[test]
+fn one_measurement_factor_rechecks_reachable_and_unreachable_targets() {
+    let entries = [1, 0, 1, 0].map(integer);
+    let a = matrix(2, 2, &entries);
+    prepared(a, |system| {
+        assert!(matches!(
+            prepare_minimum_norm_recovery(system, &mut [], &mut [0]),
+            Err(RecoveryError::InsufficientWorkspace)
+        ));
+        let mut gram = [integer(0)];
+        let mut pivots = [0];
+        let recovery = prepare_minimum_norm_recovery(system, &mut gram, &mut pivots).unwrap();
+        let mut estimator = [integer(0); 2];
+        let mut coordinates = [integer(0); 2];
+        let mut obstruction = [integer(0); 2];
+        assert_eq!(
+            recovery.apply_into(
+                &[integer(1), integer(0)],
+                RecoveryOutput {
+                    estimator: &mut estimator,
+                    range_coordinates: &mut coordinates,
+                    obstruction: &mut obstruction,
+                },
+                &mut [],
+            ),
+            Err(RecoveryError::InsufficientWorkspace)
+        );
+        for values in [[4, 0], [1, 1], [-2, 0]] {
+            let target = values.map(integer);
+            let outcome = recovery
+                .apply_into(
+                    &target,
+                    RecoveryOutput {
+                        estimator: &mut estimator,
+                        range_coordinates: &mut coordinates,
+                        obstruction: &mut obstruction,
+                    },
+                    &mut [integer(0)],
+                )
+                .unwrap();
+            match outcome {
+                RecoveryOutcome::Recovered(amplification) => {
+                    assert_eq!(estimator, [rational(values[0], 2); 2]);
+                    assert_eq!(
+                        check_minimum_norm_recovery(a, &target, &estimator, &coordinates),
+                        Ok(Some(amplification))
+                    );
+                }
+                RecoveryOutcome::Unrecoverable => {
+                    assert_eq!(values, [1, 1]);
+                    assert_eq!(
+                        check_recovery_obstruction(a, &target, &obstruction),
+                        Ok(true)
+                    );
+                }
+            }
+        }
+    });
+}
+
+#[test]
 fn finite_prefix_blindness_is_distinct_from_cayley_hamilton_saturation() {
     let transition = [0, 1, 0, 0].map(integer);
     let row = [1, 0].map(integer);
@@ -309,6 +370,32 @@ fn streamed_gram_matches_explicit_stack_and_retains_blind_negative_mode() {
     assert!(blind.covers_all_powers());
     assert_eq!(blind.basis().get(0, 0), Some(integer(0)));
     assert_eq!(blind.basis().get(1, 0), Some(integer(1)));
+}
+
+#[test]
+fn exact_zero_tails_stop_per_sensor_and_keep_the_requested_horizon() {
+    let shift = [0, 1, 0, 0];
+    let cycle = [0, 1, 1, 0];
+    for (transition, rows, horizon, expected) in [
+        (shift, [0, 0, 1, 2], 0, [0, 0, 0, 0]),
+        (shift, [0, 0, 1, 2], 1, [1, 2, 2, 4]),
+        (shift, [0, 0, 1, 2], 1024, [1, 2, 2, 5]),
+        (cycle, [0, 0, 0, 0], 1024, [0, 0, 0, 0]),
+        (cycle, [0, 0, 1, 2], 5, [11, 10, 10, 14]),
+        ([0, 0, 0, 1], [1, 0, 0, 1], 7, [1, 0, 0, 7]),
+    ] {
+        let mut output = [integer(-1); 4];
+        let gram = observation_gram_into(
+            matrix(2, 2, &transition.map(integer)),
+            matrix(2, 2, &rows.map(integer)),
+            horizon,
+            &mut output,
+            &mut [integer(99); 5],
+        )
+        .unwrap();
+        assert_eq!(gram.horizon(), horizon);
+        assert_eq!(output, expected.map(integer));
+    }
 }
 
 #[test]

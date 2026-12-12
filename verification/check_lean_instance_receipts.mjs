@@ -172,7 +172,11 @@ try {
       instances, checkerRefinement: { id: 'signed-gram-checker', receipt: refinement } };
     writeFileSync(join(scratch, 'index.json'), JSON.stringify(index, null, 2) + '\n');
     mkdirSync(args[1]);
-    cpSync(scratch, args[1], { recursive: true, errorOnExist: true, force: false });
+    // Reserve a new destination once. Node 24 also applies errorOnExist
+    // to the copy root, so copy its children into the reserved directory.
+    for (const name of readdirSync(scratch)) {
+      cpSync(join(scratch, name), join(args[1], name), { recursive: true, errorOnExist: true, force: false });
+    }
   }
 } finally {
   rmSync(scratch, { recursive: true, force: true });

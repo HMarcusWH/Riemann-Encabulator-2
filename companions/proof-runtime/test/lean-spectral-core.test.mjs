@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { encodeCanonicalGoal } from '../admission.mjs';
-import { generateLeanConsumer } from '../lean-adapter.mjs';
+import { generateLeanConsumer, generateLeanSpectralCheckerConsumer } from '../lean-adapter.mjs';
 import { planProof } from '../planner.mjs';
 import { encodeProof } from '../verify.mjs';
 
@@ -30,4 +30,17 @@ test('spectral Lean export rejects a different lower bound and a different exact
     { code: 'TARGET_MISMATCH' });
   target.matrix[2][2] = '-4';
   assert.throws(() => generateLeanConsumer(proof(), goal(target)), { code: 'TARGET_MISMATCH' });
+});
+
+test('compact spectral export binds the same external target and reflects the factored leakage check', () => {
+  const target = fixture('goal');
+  const compact = generateLeanSpectralCheckerConsumer(proof(), goal(target));
+  const standard = generateLeanConsumer(proof(), goal(target));
+  assert.equal(compact.manifest.goalSha256, standard.manifest.goalSha256);
+  assert.equal(compact.manifest.refinement.theorem, 'Encabulator.SpectralReplay.sound');
+  assert.match(compact.expected, /def targetRat/u);
+  assert.match(compact.consumer, /projector := columns \* coordinates/);
+  assert.match(compact.consumer, /decide \+kernel/);
+  assert.throws(() => generateLeanSpectralCheckerConsumer(proof(), goal({ ...target, lowerBound: '-13' })),
+    { code: 'TARGET_MISMATCH' });
 });

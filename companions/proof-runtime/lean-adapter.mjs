@@ -34,6 +34,12 @@ const SPECTRAL_BRIDGE = {
   module: 'EncabulatorSpectralCore',
   theorem: 'Encabulator.SpectralCore.shift_bound',
 };
+const SPECTRAL_CHECKER = {
+  module: 'EncabulatorSpectralReplay',
+  predicate: 'Encabulator.SpectralReplay.check',
+  theorem: 'Encabulator.SpectralReplay.sound',
+  acceptance: 'EncabulatorConsumer.premiseAccepted',
+};
 const MATRIX_MULTIPLICATION = {
   repo: 'leanprover-community/mathlib4',
   module: 'Mathlib.Data.Matrix.Mul',
@@ -72,6 +78,7 @@ const rational = value => leanLiteral(value, 'ℚ');
 const complex = value => `(${real(value)} : ℂ)`;
 const vec = (values, literal) => `![${values.map(literal).join(', ')}]`;
 const matrix = (values, literal) => `Matrix.of ${vec(values, row => vec(row, literal))}`;
+const compactRational = value => value.includes('/') ? `(${value})` : value;
 const GRAM_CHECKER = {
   module: 'EncabulatorSignedGram',
   predicate: 'Encabulator.SignedGram.check',
@@ -272,8 +279,12 @@ end EncabulatorConsumer
 `;
 }
 
-function spectralExpected(goal) {
+function spectralExpected(goal, withChecker) {
   const n = goal.matrix.length;
+  const target = withChecker
+    ? `def targetRat : Matrix (Fin ${n}) (Fin ${n}) ℚ := ${matrix(goal.matrix, compactRational)}
+def targetMatrix : Matrix (Fin ${n}) (Fin ${n}) ℂ := fun i j => (targetRat i j : ℂ)`
+    : `def targetMatrix : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(goal.matrix, complex)}`;
   return `import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.Notation
 
@@ -283,7 +294,7 @@ open Matrix
 
 namespace EncabulatorExpected
 
-def targetMatrix : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(goal.matrix, complex)}
+${target}
 def lowerBound : ℝ := ${real(goal.lowerBound)}
 def Statement : Prop := targetMatrix.IsHermitian ∧
   ∀ x : EuclideanSpace ℂ (Fin ${n}),
@@ -293,31 +304,32 @@ end EncabulatorExpected
 `;
 }
 
-function spectralConsumer(n, core, epsilon, eta, ldl) {
+function spectralConsumer(n, core, epsilon, eta, ldl, withChecker) {
   const r = core.columns.length;
-  return `import EncabulatorExpected
-import ${SPECTRAL_BRIDGE.module}
-import Mathlib.Tactic.NormNum
-
-noncomputable section
-set_option maxHeartbeats 2000000
-
-open Matrix EncabulatorExpected
-open Encabulator.SpectralCore (frobeniusSquared shift_bound)
-open scoped ComplexOrder BigOperators
-
-namespace EncabulatorConsumer
-
-private def columns : Matrix (Fin ${n}) (Fin ${r}) ℂ := (${matrix(core.columns, complex)})ᵀ
+  const coreData = withChecker
+    ? `private def columnsRat : Matrix (Fin ${n}) (Fin ${r}) ℚ := (${matrix(core.columns, compactRational)})ᵀ
+private def coordinatesRat : Matrix (Fin ${r}) (Fin ${n}) ℚ := ${matrix(core.coordinates, compactRational)}
+private def columns := Encabulator.SpectralReplay.lift columnsRat
+private def coordinates := Encabulator.SpectralReplay.lift coordinatesRat
+private def projector := columns * coordinates`
+    : `private def columns : Matrix (Fin ${n}) (Fin ${r}) ℂ := (${matrix(core.columns, complex)})ᵀ
 private def coordinates : Matrix (Fin ${r}) (Fin ${n}) ℂ := ${matrix(core.coordinates, complex)}
-private def projector : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(core.projector, complex)}
-private def factor : Matrix (Fin ${r}) (Fin ${r}) ℂ := ${matrix(ldl.lower, complex)}
-private def pivots : Fin ${r} → ℂ := ${vec(ldl.diagonal, complex)}
-private def epsilon : ℝ := ${real(epsilon)}
-private def eta : ℝ := ${real(eta)}
+private def projector : Matrix (Fin ${n}) (Fin ${n}) ℂ := ${matrix(core.projector, complex)}`;
+  const tolerance = withChecker
+    ? `private def etaRat : ℚ := ${compactRational(eta)}
+private def eta : ℝ := (etaRat : ℝ)
 
-theorem checked : EncabulatorExpected.Statement := by
-  have hH : targetMatrix.IsHermitian := by
+theorem premiseAccepted : ${SPECTRAL_CHECKER.predicate} targetRat columnsRat coordinatesRat etaRat = true := by
+  decide +kernel`
+    : `private def eta : ℝ := ${real(eta)}`;
+  const premises = withChecker
+    ? `  have checkedPremises := ${SPECTRAL_CHECKER.theorem} targetRat columnsRat coordinatesRat etaRat premiseAccepted
+  have hH : targetMatrix.IsHermitian := checkedPremises.1
+  have hP : projector = columns * coordinates := rfl
+  have hη : 0 ≤ eta := by norm_num [eta, etaRat]
+  have hbudget : eta ≤ epsilon / 4 := by norm_num [eta, etaRat, epsilon]
+  have hleak : frobeniusSquared (targetMatrix - projector * targetMatrix) ≤ eta ^ 2 := checkedPremises.2`
+    : `  have hH : targetMatrix.IsHermitian := by
     change targetMatrixᴴ = targetMatrix
     apply Matrix.ext
     intro i j
@@ -331,13 +343,35 @@ theorem checked : EncabulatorExpected.Statement := by
   have hbudget : eta ≤ epsilon / 4 := by norm_num [eta, epsilon]
   have hleak : frobeniusSquared (targetMatrix - projector * targetMatrix) ≤ eta ^ 2 := by
     norm_num [frobeniusSquared, targetMatrix, projector, eta, Matrix.sub_apply, Matrix.mul_apply,
-      Fin.sum_univ_succ]
+      Fin.sum_univ_succ]`;
+  const foldedData = withChecker ? 'columnsRat, Encabulator.SpectralReplay.lift, targetRat, ' : '';
+  return `import EncabulatorExpected
+import ${SPECTRAL_BRIDGE.module}
+${withChecker ? `import ${SPECTRAL_CHECKER.module}\n` : ''}import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 2000000
+${withChecker ? 'set_option maxRecDepth 8192\n' : ''}
+open Matrix EncabulatorExpected
+open Encabulator.SpectralCore (frobeniusSquared shift_bound)
+open scoped ComplexOrder BigOperators
+
+namespace EncabulatorConsumer
+
+${coreData}
+private def factor : Matrix (Fin ${r}) (Fin ${r}) ℂ := ${matrix(ldl.lower, complex)}
+private def pivots : Fin ${r} → ℂ := ${vec(ldl.diagonal, complex)}
+private def epsilon : ℝ := ${real(epsilon)}
+${tolerance}
+
+theorem checked : EncabulatorExpected.Statement := by
+${premises}
   have heq : columnsᴴ * targetMatrix * columns +
       ((11 * epsilon / 12 : ℝ) : ℂ) • (columnsᴴ * columns) = factor * diagonal pivots * factorᴴ := by
     apply Matrix.ext
     intro i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [columns, targetMatrix, epsilon, factor, pivots, Matrix.add_apply,
+      norm_num [${foldedData}columns, targetMatrix, epsilon, factor, pivots, Matrix.add_apply,
         Matrix.smul_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
         Matrix.diagonal_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] <;> ring
   have hdiag : (diagonal pivots).PosSemidef := by
@@ -355,7 +389,7 @@ theorem checked : EncabulatorExpected.Statement := by
 end EncabulatorConsumer
 
 #print axioms ${SPECTRAL_BRIDGE.theorem}
-#print axioms EncabulatorConsumer.checked
+${withChecker ? `#print axioms ${SPECTRAL_CHECKER.theorem}\n#print axioms ${SPECTRAL_CHECKER.acceptance}\n` : ''}#print axioms EncabulatorConsumer.checked
 `;
 }
 
@@ -900,13 +934,16 @@ end EncabulatorConsumer
   };
 }
 
-function sources(proof, goal, withGramChecker) {
+function sources(proof, goal, refinement) {
   const byId = new Map(proof.steps.map(step => [step.id, step]));
   const root = byId.get(proof.conclusion);
+  if (refinement === SPECTRAL_CHECKER && root.rule !== 'spectralCoreShift') {
+    throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no executable spectral Lean checker');
+  }
   if (root.rule === 'negativeQuadraticForm') {
     const [block, explicit] = root.premises.map(id => byId.get(id));
     const [left, right, coefficient] = block.premises.map(id => byId.get(id).witness);
-    const renderConsumer = withGramChecker ? gramCheckerConsumer : gramConsumer;
+    const renderConsumer = refinement === GRAM_CHECKER ? gramCheckerConsumer : gramConsumer;
     return {
       rule: root.rule,
       theorem: GRAM,
@@ -914,7 +951,7 @@ function sources(proof, goal, withGramChecker) {
       consumer: renderConsumer(goal.witness.length, left, right, coefficient, explicit.witness.gramDeterminant),
     };
   }
-  if (withGramChecker) {
+  if (refinement === GRAM_CHECKER) {
     throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no executable Lean checker');
   }
   if (root.rule === 'positiveByShiftedFactor') {
@@ -929,12 +966,13 @@ function sources(proof, goal, withGramChecker) {
   if (root.rule === 'spectralCoreShift') {
     const [leak, psd] = root.premises.map(id => byId.get(id));
     const [core, shift] = leak.premises.map(id => byId.get(id));
+    const withChecker = refinement === SPECTRAL_CHECKER;
     return {
       rule: root.rule,
       theorem: SPECTRAL,
       bridge: SPECTRAL_BRIDGE,
-      expected: spectralExpected(goal),
-      consumer: spectralConsumer(goal.matrix.length, core.witness, shift.witness, leak.witness.eta, psd.witness),
+      expected: spectralExpected(goal, withChecker),
+      consumer: spectralConsumer(goal.matrix.length, core.witness, shift.witness, leak.witness.eta, psd.witness, withChecker),
     };
   }
   if (root.rule === 'linearProgramCertificate' && root.witness.kind === 'infeasible') {
@@ -995,7 +1033,7 @@ function sources(proof, goal, withGramChecker) {
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
 }
 
-function generate(proofBytes, goalBytes, withGramChecker) {
+function generate(proofBytes, goalBytes, refinement) {
   const proofSnapshot = snapshot(proofBytes, 'proof');
   const goalSnapshot = snapshot(goalBytes, 'goal');
   const verdict = admitProof(proofSnapshot, goalSnapshot);
@@ -1004,7 +1042,7 @@ function generate(proofBytes, goalBytes, withGramChecker) {
   const proof = decodeProof(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(proofSnapshot));
   // The target module depends solely on the independently supplied goal bytes.
   const goal = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(goalSnapshot));
-  const rendered = sources(proof, goal, withGramChecker);
+  const rendered = sources(proof, goal, refinement);
   return {
     manifest: {
       format: 'encabulator.lean-consumer.v1',
@@ -1018,7 +1056,7 @@ function generate(proofBytes, goalBytes, withGramChecker) {
       zetaCommit: ZETA_COMMIT,
       source: { ...rendered.theorem, declarations: [...rendered.theorem.declarations] },
       ...(rendered.bridge && { bridge: { ...rendered.bridge } }),
-      ...(withGramChecker && { refinement: { ...GRAM_CHECKER } }),
+      ...(refinement && { refinement: { ...refinement } }),
       declaration: 'EncabulatorConsumer.checked',
       expectedType: 'EncabulatorExpected.Statement',
     },
@@ -1029,10 +1067,15 @@ function generate(proofBytes, goalBytes, withGramChecker) {
 
 /** Generate an offline consumer of one independently supplied proof-v1 goal. */
 export function generateLeanConsumer(proofBytes, goalBytes) {
-  return generate(proofBytes, goalBytes, false);
+  return generate(proofBytes, goalBytes);
 }
 
 /** Generate a signed Gram consumer that evaluates the Lean Boolean premise checker. */
 export function generateLeanSignedGramCheckerConsumer(proofBytes, goalBytes) {
-  return generate(proofBytes, goalBytes, true);
+  return generate(proofBytes, goalBytes, GRAM_CHECKER);
+}
+
+/** Generate a compact spectral consumer with an executable rational premise checker. */
+export function generateLeanSpectralCheckerConsumer(proofBytes, goalBytes) {
+  return generate(proofBytes, goalBytes, SPECTRAL_CHECKER);
 }

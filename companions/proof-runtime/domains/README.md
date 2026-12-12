@@ -14,7 +14,7 @@ The optional Node companion shares its rational parsing and resource checks with
 | `quadratic-program.mjs` | Search for and check [convex quadratic KKT certificates](QUADRATIC_PROGRAM.md) under a bounded active-set search. |
 | `typed-target.mjs` | Build and inspect [caller-authored typed targets](typed-target.md) for proof admission. |
 | `operators.mjs` | Apply and compose [sparse rational operators](operators.md) and check exact adjoint, reconstruction and Gram certificates. |
-| `linear-program.mjs` | Construct exact basic optimality, improving-ray and Farkas infeasibility witnesses within one solve budget. |
+| `linear-program.mjs` | [Group proportional columns](linear-program.md) and construct exact basic optimality, improving-ray and Farkas infeasibility witnesses within one solve budget. |
 | `source.mjs` | Match independently pinned source bytes and replay [piecewise polynomial, higher-pole and Laguerre-tail integrals](source-analytic.md). |
 | `finite.mjs` | Compute [moments, conditioning, joint probabilities and Markov absorption](finite-probability.md). Check [stationarity and convergence](markov.md), [planar intersections, hulls and circle predicates](planar-geometry.md), rational Betti numbers, graph certificates and finite affine trajectories. |
 | `finite.mjs`, `tensors.mjs` | Contract [finite rational tensors](tensors.md), permute axes, apply mode maps and check supplied decomposition and flattening certificates. |
@@ -33,7 +33,9 @@ exact zero for every output coordinate; a free empty extent gives an empty
 output. Rank-zero shape `[]` holds one scalar. Output shape and storage limits
 apply even when summation is empty.
 
-The LP constructor selects independent original constraint rows for the basic-point
+The LP constructor first retains the cheapest column per positive direction with all
+zero columns preserved. Set `reduceColumns: false` to search the full set directly.
+It selects independent original constraint rows for the basic-point
 search and restores every original dual coordinate. If this search finishes without a
 witness, it enumerates dual bases of the auxiliary phase-I problem with one signed
 artificial variable per original equality. Every proposed Farkas multiplier is

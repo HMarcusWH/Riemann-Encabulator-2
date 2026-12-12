@@ -1,8 +1,10 @@
 use crate::{require, rules, Result, Status, VerificationError};
 use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
+use serde::ser::{Serialize, SerializeMap, SerializeSeq, Serializer};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use std::fmt;
+use std::io::{self, Write};
 
 pub const MAX_WIRE_BYTES: usize = 1_048_576;
 pub const MAX_STEPS: usize = 64;
@@ -45,7 +47,11 @@ pub(crate) struct Policy {
 }
 
 pub(crate) fn default_policy() -> Value {
-    let mut names: Vec<_> = rules::RULES.iter().map(|(name, _)| *name).collect();
+    let mut names: Vec<_> = rules::RULES
+        .iter()
+        .map(|(name, _)| *name)
+        .filter(|name| *name != rules::COMPLEMENT_BUDGET)
+        .collect();
     names.sort_unstable();
     json!({
         "format": POLICY_FORMAT,
@@ -128,9 +134,8 @@ impl Policy {
 
 pub fn canonical_bytes(value: &Value) -> Result<Vec<u8>> {
     inspect(value, Limits::DEFAULT)?;
-    let mut bytes = serde_json::to_vec_pretty(&sorted(value))
-        .map_err(|_| VerificationError::new(Status::InvalidInput, "JSON encoding failed"))?;
-    bytes.push(b'\n');
+    let mut bytes = Vec::new();
+    write_canonical(&mut bytes, value)?;
     require(
         bytes.len() <= MAX_WIRE_BYTES,
         Status::ResourceLimit,
@@ -139,19 +144,55 @@ pub fn canonical_bytes(value: &Value) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn sorted(value: &Value) -> Value {
-    match value {
-        Value::Array(values) => Value::Array(values.iter().map(sorted).collect()),
-        Value::Object(map) => {
-            let mut keys: Vec<_> = map.keys().collect();
-            keys.sort_unstable();
-            Value::Object(
-                keys.into_iter()
-                    .map(|key| (key.clone(), sorted(&map[key])))
-                    .collect(),
-            )
+struct SortedRef<'a>(&'a Value);
+
+impl Serialize for SortedRef<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+        match self.0 {
+            Value::Array(values) => {
+                let mut sequence = serializer.serialize_seq(Some(values.len()))?;
+                for value in values {
+                    sequence.serialize_element(&Self(value))?;
+                }
+                sequence.end()
+            }
+            Value::Object(map) => {
+                let mut entries: Vec<_> = map.iter().collect();
+                entries.sort_unstable_by_key(|(key, _)| *key);
+                let mut object = serializer.serialize_map(Some(entries.len()))?;
+                for (key, value) in entries {
+                    object.serialize_entry(key, &Self(value))?;
+                }
+                object.end()
+            }
+            other => other.serialize(serializer),
         }
-        _ => value.clone(),
+    }
+}
+
+fn write_canonical(mut out: impl Write, value: &Value) -> Result<()> {
+    let failed = || VerificationError::new(Status::InvalidInput, "JSON encoding failed");
+    serde_json::to_writer_pretty(&mut out, &SortedRef(value)).map_err(|_| failed())?;
+    out.write_all(b"\n").map_err(|_| failed())
+}
+
+struct Comparison<'a> {
+    expected: &'a [u8],
+    length: usize,
+    equal: bool,
+}
+
+impl Write for Comparison<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        if self.equal {
+            self.equal = self.expected.get(self.length..self.length + bytes.len()) == Some(bytes);
+        }
+        self.length += bytes.len();
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 
@@ -179,8 +220,21 @@ pub(crate) fn parse(bytes: &[u8], limits: Limits) -> Result<Value> {
     decoder
         .end()
         .map_err(|_| VerificationError::new(Status::InvalidInput, "unexpected trailing data"))?;
+    inspect(&parsed, Limits::DEFAULT)?;
+    // Keep counting after a mismatch to preserve the encoded byte-ceiling result.
+    let mut comparison = Comparison {
+        expected: bytes,
+        length: 0,
+        equal: true,
+    };
+    write_canonical(&mut comparison, &parsed)?;
     require(
-        canonical_bytes(&parsed)? == bytes,
+        comparison.length <= MAX_WIRE_BYTES,
+        Status::ResourceLimit,
+        "encoded bytes exceed the hard wire limit",
+    )?;
+    require(
+        comparison.equal && comparison.length == bytes.len(),
         Status::InvalidInput,
         "wire input is not canonical JSON",
     )?;

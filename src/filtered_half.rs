@@ -213,18 +213,38 @@ pub fn half_aperture_form_into(
     if out.len() != width.checked_mul(width).ok_or(WideError::Overflow)? {
         return Err(WideError::DimensionMismatch);
     }
+    let radius = basis.cutoff - basis.degree;
+    out.fill(Q::ZERO);
     for i in 0..width {
-        for j in i..width {
+        let last = i.saturating_add(2 * radius).min(width - 1);
+        for j in i..=last {
             let mut value = Q::ZERO;
-            for row in 0..basis.basis.rows() {
-                let left = basis.basis.get(row, i).expect("validated basis index");
-                let right = basis.basis.get(row, j).expect("validated basis index");
-                let product = left.checked_mul(right)?;
-                value = if row.abs_diff(basis.cutoff) % 2 == 0 {
-                    value.checked_add(product)?
-                } else {
-                    value.checked_sub(product)?
-                };
+            // Each column is supported around its two signed frequencies.
+            // Process the intersections in the original row order, including
+            // any overlap at the origin just once.
+            let left = [basis.cutoff - i, basis.cutoff + i];
+            let right = [basis.cutoff - j, basis.cutoff + j];
+            let overlap = |a: usize, b: usize| (a.max(b) - radius, a.min(b) + radius);
+            let mut ranges = [
+                overlap(left[0], right[0]),
+                overlap(left[0], right[1]),
+                overlap(left[1], right[0]),
+                overlap(left[1], right[1]),
+            ];
+            ranges.sort_unstable();
+            let mut next = 0;
+            for (start, end) in ranges {
+                for row in start.max(next)..=end {
+                    let left = basis.basis.get(row, i).expect("validated basis index");
+                    let right = basis.basis.get(row, j).expect("validated basis index");
+                    let product = left.checked_mul(right)?;
+                    value = if row.abs_diff(basis.cutoff) % 2 == 0 {
+                        value.checked_add(product)?
+                    } else {
+                        value.checked_sub(product)?
+                    };
+                    next = row + 1;
+                }
             }
             out[i * width + j] = value;
             out[j * width + i] = value;

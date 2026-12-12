@@ -81,6 +81,12 @@ impl GaussianRational {
     /// Multiply using the Cartesian product rule.
     pub fn checked_mul(self, other: Self) -> Result<Self, WideError> {
         let ac = self.real.checked_mul(other.real)?;
+        if self.imaginary == Rational128::ZERO {
+            return Ok(Self::new(ac, self.real.checked_mul(other.imaginary)?));
+        }
+        if other.imaginary == Rational128::ZERO {
+            return Ok(Self::new(ac, self.imaginary.checked_mul(other.real)?));
+        }
         let bd = self.imaginary.checked_mul(other.imaginary)?;
         let ad = self.real.checked_mul(other.imaginary)?;
         let bc = self.imaginary.checked_mul(other.real)?;

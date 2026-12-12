@@ -4,6 +4,7 @@
 import argparse
 from fractions import Fraction
 from math import factorial, prod
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -37,13 +38,13 @@ def main():
     args = parser.parse_args()
     profile = "release" if args.release else "debug"
     with TemporaryDirectory(prefix="encabulator-p20a-") as temporary:
-        target = Path(temporary)
+        target = Path(os.environ.get("ENCABULATOR_PROBE_TARGET") or temporary).resolve()
         subprocess.run([
             "cargo", "+1.85.1", "build", "--offline", "--locked", "--lib", "--target-dir", str(target),
             *(["--release"] if args.release else []),
         ], cwd=ROOT, check=True)
         library = target / profile / "libriemann_encabulator.rlib"
-        probe = target / "production-probe"
+        probe = Path(temporary) / "production-probe"
         subprocess.run([
             "rustc", "+1.85.1", "--edition=2021", "--extern", f"riemann_encabulator={library}",
             "-L", f"dependency={target / profile / 'deps'}", str(PROBE), "-o", str(probe),

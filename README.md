@@ -1,10 +1,14 @@
 # Riemann Encabulator 2.0
 
+**Integrated analysis · 2.0.0-alpha.2 candidate**
+
+Run `python -B check_build.py --tests` from the repository root with Python 3.12 or later. The integrated build guide covers the analytical companion, the Rust scalar checker and the replayable examples. [Integrated build guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md)
+
 Riemann Encabulator computes with exact finite mathematical objects and checks certificates for claims about them. The core is a dependency-free Rust library for arithmetic, linear algebra, polynomial calculations and finite witnesses. The optional profiles and proof tools support larger arithmetic, additional domains and independently replayable proofs.
 
 **Research origin:** The underlying Zeta23 / RHRC programme has produced [five formally checked proof compositions of the Riemann Hypothesis](#riemann-hypothesis-research-five-formally-checked-proof-compositions), two externally reproduced. See the pinned verification evidence and review boundaries below.
 
-**The 2.0 alpha uses the Cargo package `riemann-encabulator-2`.** The core, six optional mathematics profiles and the proof verifier each have a separate package name and share version `2.0.0-alpha.1`. Check the release record for public availability, archive checksums and the scope of the alpha. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Prerelease records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
+**The 2.0 alpha uses the Cargo package `riemann-encabulator-2`.** The published alpha.1 release includes the finite core, six optional mathematics profiles and the proof verifier. The alpha.2 candidate adds a ninth package, `riemann-encabulator-2-analytic-core`, for finite Fourier decisions, hidden-rank minima and two scalar inequality checks. Its executable is `analytic-core`. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Prerelease records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
 
 
 To **run an exact calculation**, use the quick start below. To **construct and verify a proof**, follow the worked example from an independent goal through native Rust and Python replay. It includes a deliberately wrong goal that both checkers reject. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)
@@ -30,10 +34,11 @@ The core supports Rust 1.85 and uses 1.85.1 for development. It is `no_std`, for
 | Replay a certificate against a caller-supplied goal | [Offline Rust verifier and WASI](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) · [Python SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/python-sdk) |
 | Find additional domains and their bounds | [Mathematical profiles and build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md) |
 | Identify which claims have been checked in Lean | [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
+| Replay hidden-rank, spectral or analytical certificates | [Analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/discovery/analysis) |
 
 ## Quick start
 
-Once the alpha appears on crates.io, create an edition-2021 application with a host linker and rustup installed. The [source installation instructions](docs/GETTING_STARTED.md#install-from-a-local-checkout) also work before publication.
+To use the published alpha.1 release, create an edition-2021 application with a host linker and rustup installed. The source installation instructions cover the alpha.2 candidate. [Install from a local checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
@@ -147,3 +152,11 @@ This research evidence is distinct from the scope of Encabulator's finite certif
 ## License and citation
 
 Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [citation](CITATION.cff), [provenance](docs/PROVENANCE.md) and [changelog](CHANGELOG.md). Cite the exact source revision.
+
+## Optional discovery companion candidate
+
+The discovery companion constructs exact quotients, observation witnesses and spectral cores with independent verification. [Discovery companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/README.md)
+
+## Mathematical strategy discovery continuation
+
+The strategy companion verifies nonlinear quotients, structured solves, common blocks and exact composition. [Strategy guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/strategy/GUIDE.md) · [Architecture](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/strategy/ARCHITECTURE.md)

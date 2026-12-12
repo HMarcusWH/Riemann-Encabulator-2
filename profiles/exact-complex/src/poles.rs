@@ -80,6 +80,51 @@ pub fn group_complex_poles_into<'a>(
     })
 }
 
+/// Group a large pole table with one caller-owned index per input term.
+/// Equal keys are accumulated in their original order. The output retains
+/// first-occurrence order for surviving keys.
+pub fn group_complex_poles_indexed_into<'a>(
+    terms: &[ComplexPoleTerm],
+    out: &'a mut [ComplexPoleTerm],
+    indices: &mut [usize],
+) -> Result<GroupedComplexPoles<'a>, WideError> {
+    let n = terms.len();
+    if out.len() < n || indices.len() < n {
+        return Err(WideError::DimensionMismatch);
+    }
+    if terms.iter().any(|term| term.order == 0) {
+        return Err(WideError::InvalidDomain);
+    }
+    let key = |i: usize| {
+        let term = terms[i];
+        (term.pole.real(), term.pole.imaginary(), term.order)
+    };
+    let indices = &mut indices[..n];
+    for (index, slot) in indices.iter_mut().enumerate() {
+        *slot = index;
+        out[index].coefficient = G::ZERO;
+    }
+    indices.sort_unstable_by_key(|&index| (key(index), index));
+    for group in indices.chunk_by(|&left, &right| same_key(&terms[left], &terms[right])) {
+        let first = group[0];
+        let mut term = terms[first];
+        for &index in &group[1..] {
+            term.coefficient = term.coefficient.checked_add(terms[index].coefficient)?;
+        }
+        out[first] = term;
+    }
+    let mut nonzero = 0;
+    for index in 0..n {
+        if out[index].coefficient != G::ZERO {
+            out.swap(index, nonzero);
+            nonzero += 1;
+        }
+    }
+    Ok(GroupedComplexPoles {
+        terms: &out[..nonzero],
+    })
+}
+
 pub(crate) fn checked_power(mut base: G, mut power: usize) -> Result<G, WideError> {
     let mut value = G::ONE;
     while power != 0 {

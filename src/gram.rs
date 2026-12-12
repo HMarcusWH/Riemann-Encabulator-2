@@ -34,11 +34,31 @@ pub fn weighted_inner_product(w: &[i64], a: &[i64], b: &[i64]) -> Result<i128, E
 
 /// Evaluate the three exact entries. This does not require nonnegative weights.
 pub fn weighted_gram(w: &[i64], a: &[i64], b: &[i64]) -> Result<Gram2, Error> {
-    Ok(Gram2 {
-        aa: weighted_inner_product(w, a, a)?,
-        ab: weighted_inner_product(w, a, b)?,
-        bb: weighted_inner_product(w, b, b)?,
-    })
+    if w.len() != a.len() || a.len() != b.len() {
+        // The scalar reference checks aa before the first term involving b.
+        // Preserve that error order even on a malformed request.
+        weighted_inner_product(w, a, a)?;
+        return Err(Error::DimensionMismatch);
+    }
+    let mut gram = Gram2 {
+        aa: 0,
+        ab: 0,
+        bb: 0,
+    };
+    for ((&wi, &ai), &bi) in w.iter().zip(a).zip(b) {
+        // Every pair of i64 inputs multiplies exactly in i128. This lets
+        // aa and ab share w*a, without moving any accumulator boundary.
+        // The three-factor products and running sums can still overflow.
+        if wi == 0 {
+            continue;
+        }
+        let (w, a, b) = (i128::from(wi), i128::from(ai), i128::from(bi));
+        let wa = w * a;
+        gram.aa = numeric::add(gram.aa, numeric::mul(wa, a)?)?;
+        gram.ab = numeric::add(gram.ab, numeric::mul(wa, b)?)?;
+        gram.bb = numeric::add(gram.bb, numeric::mul(w * b, b)?)?;
+    }
+    Ok(gram)
 }
 
 /// Three exact bounded rational entries of a symmetric two-vector Gram form.
@@ -88,11 +108,28 @@ pub fn rational_weighted_gram(
     b: &[Rational],
 ) -> Result<RationalGram2, Error> {
     rational_gram_shape(w, a, b)?;
-    Ok(RationalGram2 {
-        aa: rational_weighted_inner_product(w, a, a)?,
-        ab: rational_weighted_inner_product(w, a, b)?,
-        bb: rational_weighted_inner_product(w, b, b)?,
-    })
+    let mut gram = RationalGram2 {
+        aa: Rational::ZERO,
+        ab: Rational::ZERO,
+        bb: Rational::ZERO,
+    };
+    for ((&wi, &ai), &bi) in w.iter().zip(a).zip(b) {
+        // Keep the original grouping even for wi == 0. Rational pair
+        // products may exceed the representation before weighting.
+        let aa = wi.checked_mul(ai.checked_mul(ai)?)?;
+        let (ab, bb) = if ai == bi {
+            (aa, aa)
+        } else {
+            (
+                wi.checked_mul(ai.checked_mul(bi)?)?,
+                wi.checked_mul(bi.checked_mul(bi)?)?,
+            )
+        };
+        gram.aa = gram.aa.checked_add(aa)?;
+        gram.ab = gram.ab.checked_add(ab)?;
+        gram.bb = gram.bb.checked_add(bb)?;
+    }
+    Ok(gram)
 }
 
 /// Exact ordered pair sum w_i*w_j*(a_i*b_j-a_j*b_i)^2.

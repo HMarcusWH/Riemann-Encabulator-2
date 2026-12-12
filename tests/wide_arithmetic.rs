@@ -53,6 +53,34 @@ fn wide_rational_preserves_signed_extrema_and_legacy_conversions() {
 }
 
 #[test]
+fn exact_zero_shortcuts_preserve_reduction_and_signed_capacity() {
+    let zero = ratio(0, i128::MAX);
+    for value in [
+        zero,
+        integer(i128::MIN),
+        integer(i128::MAX),
+        ratio(i128::MIN, i128::MAX),
+        ratio(1, i128::MAX),
+    ] {
+        assert_eq!(zero.checked_add(value), Ok(value));
+        assert_eq!(value.checked_add(zero), Ok(value));
+        assert_eq!(value.checked_sub(zero), Ok(value));
+        assert_eq!(value.checked_sub(value), Ok(zero));
+        assert_eq!(zero.checked_mul(value), Ok(zero));
+        assert_eq!(value.checked_mul(zero), Ok(zero));
+    }
+    assert_eq!(
+        zero.checked_sub(integer(i128::MIN)),
+        Err(WideError::Overflow)
+    );
+    assert_eq!(zero.checked_div(zero), Err(WideError::DivisionByZero));
+    assert_eq!(
+        Rational128::new(0, 0),
+        Err(WideError::NonPositiveDenominator)
+    );
+}
+
+#[test]
 fn wide_rational_cancels_factors_and_compares_large_fractions() {
     let max = i128::MAX;
     assert_eq!(

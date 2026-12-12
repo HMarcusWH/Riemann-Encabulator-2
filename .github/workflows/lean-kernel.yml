@@ -4,9 +4,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/lean-kernel.yml'
+      - 'companions/discovery/**'
       - 'companions/proof-runtime/**'
       - 'companions/proof-verifier/src/**'
       - 'companions/proof-verifier/Cargo.lock'
+      - 'companions/proof-verifier/Cargo.toml'
       - 'verification/*lean*'
       - 'verification/lean/**'
       - 'verification/formal/**'
@@ -15,6 +17,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -28,8 +36,9 @@ jobs:
       ZETA_PIN: '24895bed922d8a24ed8937c1cac56547260d4ddf'
       MATHLIB_PIN: '51e6992efd06126df61a496bebf8f49482a4e129'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -38,14 +47,24 @@ jobs:
         id: inventory
         shell: bash
         run: |
+          python3 -B verification/replay_discovery_lean.py audit
           python3 -B -I verification/hosted_lean_replay.py prepare "$RUNNER_TEMP/encab-kernel" > "$RUNNER_TEMP/lean-source-paths"
           {
             echo 'paths<<LEAN_MODULES'
             cat "$RUNNER_TEMP/lean-source-paths"
             echo 'LEAN_MODULES'
           } >> "$GITHUB_OUTPUT"
+      - name: Select fresh checks from the complete pull request
+        id: scope
+        shell: bash
+        env:
+          DISCOVERY_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -B verification/test_lean_selection.py
+          python3 -B verification/replay_discovery_lean.py plan --since "$DISCOVERY_BASE" | tee -a "$GITHUB_OUTPUT"
       - name: Acquire only the pinned Zeta source closure
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.scope.outputs.portable == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: HMarcusWH/zeta-23-lean
           ref: ${{ env.ZETA_PIN }}
@@ -54,18 +73,22 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ steps.inventory.outputs.paths }}
       - name: Acquire pinned Mathlib and its lockfile
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.scope.outputs.mathlib == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: leanprover-community/mathlib4
           ref: ${{ env.MATHLIB_PIN }}
           path: .kernel-sources/mathlib
           persist-credentials: false
-      - name: Install official pinned Linux Lean
-        shell: bash
+      - name: Check Mathlib identity
+        if: steps.scope.outputs.mathlib == 'true'
         run: |
-          test "$(git -C .kernel-sources/zeta rev-parse HEAD)" = "$ZETA_PIN"
           test "$(git -C .kernel-sources/mathlib rev-parse HEAD)" = "$MATHLIB_PIN"
           test "$(cat .kernel-sources/mathlib/lean-toolchain)" = 'leanprover/lean4:v4.33.0-rc2'
+      - name: Install official pinned Linux Lean
+        if: steps.scope.outputs.groups != ''
+        shell: bash
+        run: |
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 --output lean-linux.tar.zst \
             https://github.com/leanprover/lean4/releases/download/v4.33.0-rc2/lean-4.33.0-rc2-linux.tar.zst
@@ -74,16 +97,26 @@ jobs:
           rm lean-linux.tar.zst
           echo "$RUNNER_TEMP/lean-4.33.0-rc2-linux/bin" >> "$GITHUB_PATH"
       - name: Prove the native signed Gram decision on canonical rational inputs
-        run: python3 -B -I verification/check_lean_rust_gram.py "$RUNNER_TEMP/encab-kernel/native-gram"
+        if: steps.scope.outputs.portable == 'true'
+        run: |
+          test "$(git -C .kernel-sources/zeta rev-parse HEAD)" = "$ZETA_PIN"
+          python3 -B -I verification/check_lean_rust_gram.py "$RUNNER_TEMP/encab-kernel/native-gram"
       - name: Fetch selective Mathlib module caches and verify dependencies
         shell: bash
         env:
           MATHLIB_NO_CACHE_ON_UPDATE: '1'
+          PORTABLE: ${{ steps.scope.outputs.portable }}
+          GROUPS_TO_CHECK: ${{ steps.scope.outputs.groups }}
+        if: steps.scope.outputs.mathlib == 'true'
         run: |
           lean --version
           work="$RUNNER_TEMP/encab-kernel"
-          python3 -B -I verification/hosted_lean_replay.py cache-modules "$work" \
-            --zeta .kernel-sources/zeta > "$work/mathlib-roots.txt"
+          python3 -B verification/replay_discovery_lean.py imports --groups "$GROUPS_TO_CHECK" > "$work/mathlib-roots.txt"
+          if [[ "$PORTABLE" == true ]]; then
+            python3 -B -I verification/hosted_lean_replay.py cache-modules "$work" \
+              --zeta .kernel-sources/zeta >> "$work/mathlib-roots.txt"
+          fi
+          sort -u "$work/mathlib-roots.txt" -o "$work/mathlib-roots.txt"
           mapfile -t roots < "$work/mathlib-roots.txt"
           test "${#roots[@]}" -gt 0
           cd .kernel-sources/mathlib
@@ -98,14 +131,31 @@ jobs:
                   raise ValueError(f"{directory} resolved to {actual}, expected {package['rev']}")
           PY
       - name: Replay every generated goal and verify exact receipt identities
+        if: steps.scope.outputs.portable == 'true'
         shell: bash
         run: |
           cd .kernel-sources/mathlib
           lake env python3 -B -I "$GITHUB_WORKSPACE/verification/hosted_lean_replay.py" replay \
-            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib . 2>&1 | tee "$RUNNER_TEMP/encab-kernel/driver.log"
+            "$RUNNER_TEMP/encab-kernel" --zeta ../zeta --mathlib . --jobs 2 --memory-mib 8192 \
+            2>&1 | tee "$RUNNER_TEMP/encab-kernel/driver.log"
+      - name: Rebuild analytical and strategy proof targets and recheck with the kernel
+        if: steps.scope.outputs.groups != ''
+        shell: bash
+        env:
+          GROUPS_TO_CHECK: ${{ steps.scope.outputs.groups }}
+          NEEDS_MATHLIB: ${{ steps.scope.outputs.mathlib }}
+        run: |
+          packages="$RUNNER_TEMP"
+          if [[ "$NEEDS_MATHLIB" == true ]]; then
+            mathlib="$GITHUB_WORKSPACE/.kernel-sources/mathlib"
+            packages="$mathlib/.lake/packages"
+            ln -s "$mathlib" "$packages/mathlib"
+          fi
+          python3 -B verification/replay_discovery_lean.py run "$(command -v lean)" "$packages" \
+            "$RUNNER_TEMP/encab-kernel/discovery" --groups "$GROUPS_TO_CHECK"
       - name: Preserve generated proofs, independent targets, raw logs and receipt comparison
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.scope.outputs.groups != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: lean-kernel-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -113,5 +163,6 @@ jobs:
             ${{ runner.temp }}/encab-kernel/mathlib-roots.txt
             ${{ runner.temp }}/encab-kernel/driver.log
             ${{ runner.temp }}/encab-kernel/native-gram/
+            ${{ runner.temp }}/encab-kernel/discovery/
           if-no-files-found: warn
           retention-days: 14

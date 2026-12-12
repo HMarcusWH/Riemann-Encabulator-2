@@ -38,6 +38,14 @@ impl Arithmetic {
         Ok(())
     }
 
+    // Keep the logical work and the first failing tick of a skipped sequence.
+    pub fn charge_skipped(&mut self, count: usize) -> Result<()> {
+        for _ in 0..count {
+            self.tick()?;
+        }
+        Ok(())
+    }
+
     fn normalize(&self, numerator: BigInt, denominator: BigInt) -> Result<Scalar> {
         require(!denominator.is_zero(), Status::Rejected, "division by zero")?;
         let bits = self.limits.bits as u64;
@@ -46,7 +54,12 @@ impl Arithmetic {
             Status::ResourceLimit,
             "exact component bit budget exceeded",
         )?;
-        Ok(Scalar::new(numerator, denominator))
+        // A denominator of +1 is already positive and coprime to every numerator.
+        if denominator.is_one() {
+            Ok(Scalar::new_raw(numerator, denominator))
+        } else {
+            Ok(Scalar::new(numerator, denominator))
+        }
     }
 
     pub fn parse_scalar(&mut self, value: &Value) -> Result<Scalar> {
@@ -82,8 +95,11 @@ impl Arithmetic {
         }
 
         let text = string(value)?;
-        let (num, den) = text.split_once('/').unwrap_or((text, "1"));
         self.tick()?;
+        let Some((num, den)) = text.split_once('/') else {
+            // integer() already enforces the unique signed decimal representation.
+            return self.normalize(integer(text, limit)?, BigInt::one());
+        };
         let numerator = integer(num, limit)?;
         let denominator = integer(den, limit)?;
         require(
@@ -166,6 +182,12 @@ impl Arithmetic {
 
     pub fn add(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if a.is_zero() {
+            return Ok(b.clone());
+        }
+        if b.is_zero() {
+            return Ok(a.clone());
+        }
         self.normalize(
             a.numer() * b.denom() + b.numer() * a.denom(),
             a.denom() * b.denom(),
@@ -174,6 +196,12 @@ impl Arithmetic {
 
     pub fn sub(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if a.is_zero() {
+            return Ok(-b);
+        }
+        if b.is_zero() {
+            return Ok(a.clone());
+        }
         self.normalize(
             a.numer() * b.denom() - b.numer() * a.denom(),
             a.denom() * b.denom(),
@@ -182,11 +210,23 @@ impl Arithmetic {
 
     pub fn mul(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if a.is_zero() || b.is_zero() {
+            return Ok(Scalar::zero());
+        }
+        if a.is_one() {
+            return Ok(b.clone());
+        }
+        if b.is_one() {
+            return Ok(a.clone());
+        }
         self.normalize(a.numer() * b.numer(), a.denom() * b.denom())
     }
 
     pub fn div(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
+        if b.is_one() {
+            return Ok(a.clone());
+        }
         self.normalize(a.numer() * b.denom(), a.denom() * b.numer())
     }
 
@@ -196,9 +236,22 @@ impl Arithmetic {
             Status::InvalidInput,
             "dot dimensions differ",
         )?;
-        a.iter()
-            .zip(b)
+        self.dot_pairs(a.iter().zip(b))
+    }
+
+    pub fn dot_pairs<'a>(
+        &mut self,
+        pairs: impl Iterator<Item = (&'a Scalar, &'a Scalar)>,
+    ) -> Result<Scalar> {
+        pairs
+            .into_iter()
             .try_fold(Scalar::zero(), |sum, (left, right)| {
+                if left.is_zero() || right.is_zero() {
+                    // Charge the product and addition even when the sum is unchanged.
+                    self.tick()?;
+                    self.tick()?;
+                    return Ok(sum);
+                }
                 let term = self.mul(left, right)?;
                 self.add(&sum, &term)
             })
@@ -214,11 +267,13 @@ impl Arithmetic {
         vector: &[Scalar],
         width: usize,
     ) -> Result<Vector> {
+        require(
+            matrix.len() == vector.len(),
+            Status::InvalidInput,
+            "dot dimensions differ",
+        )?;
         (0..width)
-            .map(|j| {
-                let column: Vector = matrix.iter().map(|row| row[j].clone()).collect();
-                self.dot(&column, vector)
-            })
+            .map(|j| self.dot_pairs(matrix.iter().map(|row| &row[j]).zip(vector)))
             .collect()
     }
 
@@ -250,6 +305,12 @@ impl Arithmetic {
             };
             minor.swap(pivot, column);
             for i in column + 1..rows.len() {
+                if minor[i][column].is_zero() {
+                    // The pivot is nonzero and the canonical zero has denominator 1.
+                    // Its division, then all products and subtractions, fit by construction.
+                    self.charge_skipped(1 + 2 * (columns.len() - column - 1))?;
+                    continue;
+                }
                 let scale = self.div(&minor[i][column], &minor[column][column])?;
                 for j in column + 1..columns.len() {
                     let term = self.mul(&scale, &minor[column][j])?;
@@ -279,6 +340,13 @@ impl Arithmetic {
             for (j, other) in lower.iter().take(i + 1).enumerate() {
                 let mut sum = Scalar::zero();
                 for ((left, right), weight) in row.iter().zip(other).zip(&diagonal).take(j + 1) {
+                    // A zero weight alone cannot bypass the first product's bit limit.
+                    if left.is_zero() || right.is_zero() {
+                        self.tick()?;
+                        self.tick()?;
+                        self.tick()?;
+                        continue;
+                    }
                     let pairs = self.mul(left, right)?;
                     let term = self.mul(weight, &pairs)?;
                     sum = self.add(&sum, &term)?;

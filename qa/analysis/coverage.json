@@ -1,0 +1,222 @@
+{
+  "format": "encabulator-analytical-coverage-v1",
+  "archived": {
+    "01-spectral-inertia": {
+      "goal": "45be2b30b3e1e553cb360f644b8586a95ef20fd32ba8c49b6091a24c03cae4e7",
+      "proof": "315b4f2240e8f52de75e6b47b23a7d135f0de3b05d40041e7222fbeda23b7dee",
+      "result": "a14e3ee81c8a36157ffae81f597c3cb36ea1428f504d81e17b2ba2f0208cd80f"
+    },
+    "02-spectral-inertia": {
+      "goal": "c2c811be9a8b096341390430b2f36bb5aad7398d526ac15c275be3a69324fa3a",
+      "proof": "08f33d5be6598bc97005796745b7f79502475ca50ece3ff19fa143d31e25bdda",
+      "result": "cf761a462b876c1252a9666f408b9aaf1e13a987f0301843f24c29ea81ef043c"
+    },
+    "03-spectral-complement": {
+      "goal": "7fd1bba42aab9af4286ac9a35e2ce3bee3c0c260996f5b938c21ed82968cc2d6",
+      "proof": "9e5d2a5c0bc2d3b645119faf98b7e06fc017decbf13fe00cc75598d06f126b5c",
+      "result": "c2043e61edd0fae3fc3a92622153875a75150f7a9347162ca2acfd698b5c4513"
+    },
+    "04-spectral-schur-germ": {
+      "goal": "50b1260ce14b6209df96e316fb16161c49ecf3c3b64653524ca3c766d78a452f",
+      "proof": "49041ee3c44c67569751638e14a8047d6b70ea8e23f294b948b3a85b65c4fd2d",
+      "result": "fe541be1eac547f4b038024978219ef63891fe162022cf677c7740e240407429"
+    },
+    "05-spectral-sectors": {
+      "goal": "7af0bf710b9ca8a3f8189db51263988fa348066981b32f0af364b38b98a3db87",
+      "proof": "f7d719da01faac9202af73cb1215c9f70abac0ce2ba4f1ff1d8580e20086e527",
+      "result": "6ae6ffbc0b02454afe2f40743f476bafd7b05e010c78b7148dd97981abfeab3b"
+    },
+    "06-spectral-sectors": {
+      "goal": "5e95a5e3b9a0200d615aea30ee11d7f905e76fc74b12475b783dea1b897be77a",
+      "proof": "5a04bc9e949ff07e3a95c1be2f3f3462d007921222c9aae8cae4f0e4b5bf70c8",
+      "result": "23933045b12a2a21dcda8822150d253d708b57962d5056df3c5d769c43509bd8"
+    },
+    "07-uniform-positive": {
+      "goal": "5b6937d79254bb71b24380dca3c772f7cd159ebbe52779481c4e73de23ddbcad",
+      "proof": "51fe69e0d437586f1df6e04ff7ca94e426556ba0d93a391858996c75d2b518f9",
+      "result": "02b05d27de5efc78a329c6995333f05463a2737d5e482c1f991f7f50c2a75249"
+    },
+    "08-delayed-jets": {
+      "goal": "5cf9a1c6bb62186682d5c6a3acc9b5777dcc9f4884e4c5d19ef19cbd10d2712e",
+      "proof": "794d45693c4a71600d58001c890cab7957dd8e8394f9e50efc55f71cee04339a",
+      "result": "a1f1780b1792371b522ae1e121adf5fdec7762a89dd349af1cbd42014ada2bb7"
+    },
+    "09-delayed-jets": {
+      "goal": "7c9d4a7ee6c5437856b87dd61d9b29eb805e773f7941451997e75ca4caed7917",
+      "proof": "cd1fa7673dfba372a12b1ed87461141e9fed044bf6584d46b0973f81b0647066",
+      "result": "075bd78ac7cd2b74cbf0a6577fd3d5e3fba6cc0f1a46caa37af1e7ed91ed308b"
+    },
+    "10-causal-neumann": {
+      "goal": "bde7433657398dd4c79df085a4c61f6bde02698c8b9c4cd5480ddd96d07849f0",
+      "proof": "fe1c4e73f378add4da65e4a22931991a329b477cd8cf71410c17fde3abc70e6f",
+      "result": "151ec4ec806372c8c5b0956a4b46cbb4a9028e16b168f74224c2f911a257a997"
+    },
+    "11-uncertain-jets": {
+      "goal": "989e8ce0f6d684d148f9af5028f1c2eab41253339d9beadb9feafa1bd700cd8a",
+      "proof": "28a79b44e0dad7c9068f1a866e3050732596988380a1b7bb1bded4a7608a3d5d",
+      "result": "fd409ef203ee458cab933c62d05defad3b80d5c499d848ac8e5bcb7e086d155d"
+    },
+    "12-signed-comb": {
+      "goal": "18586920882633069528c5382e882b00f3c273f1e0bacf747d90635bd806be3d",
+      "proof": "5b9e8ad3a948f36231f104c1c5d0b514e1d70f3ea8ff97c9a2770c2a17db2cc7",
+      "result": "598a300d8d1017dbb876813777e243c4ae47fa2dc341a848abbed91f888cdd1e"
+    },
+    "13-signed-comb": {
+      "goal": "36f23132cac535ec296e0b65b53251d324e4a913685de78ccd810a06f4aaa221",
+      "proof": "cd34ac438207f55b54f4815d81f040e6a613a52ad0515d688ed7cfae63df39b1",
+      "result": "5dc6000e061bac33ed0a637f0a738e2e11a6e0718ce9af56d89dbef42177b2cf"
+    },
+    "14-reciprocal-ray": {
+      "goal": "ef0cff4e1c863c1f18ffe252904e30fce9f08332b252db16c0e07de12bfe1d24",
+      "proof": "3d37115e5cd368f7a4db71ad0ad958cd6f2887f8265e2e10d391c43413fb34fa",
+      "result": "58ceef29668587e1b14213e93a36e397c50ca3ec89d8ee0b58e8f6e9a9bb6afe"
+    },
+    "15-reciprocal-ray": {
+      "goal": "de0decc5fc362055ae21f3001ab3581dd35f67d70dc7c01845841b44f9456c66",
+      "proof": "2a72f3287dcb54a2a463d6373d589938087d10948e287936542245dc726dcd1e",
+      "result": "d0085b9eac9397d6940979befb3a0cdc0cfa452d30e5e4e20876f0d4ab022aab"
+    },
+    "16-nested-compression": {
+      "goal": "06a8fb88e49db1752c3b0f2f1622d63bb6a1c2ed714b8d66d0defcd5271a65b0",
+      "proof": "ff6bedce0bac5c369b6f92d6f247e0354c0949d1628fb86fe96df83e5309a0c3",
+      "result": "8852100feae390da3b6e49a980be92e76e6333bd8e7293a445b0a9fc6b671291"
+    },
+    "17-nested-compression": {
+      "goal": "7403dd3cbc748930b6cd36027d2ab1b673cb682a43c5bb4b56c46de5780d6bce",
+      "proof": "1edbe89532c45335f7bae45b1cc42a3e13bdf60d90e0e215b8345d9e6f7bdd8e",
+      "result": "bfd9719c331892eccb2db32e56c07ccbf25e0ac91e499ba5fdf3d9224bc5fdad"
+    },
+    "18-power-energy": {
+      "goal": "2f42b8f585fc7c6f57c270ec02783bfc68d6305da9b21050357bf6b0235ec890",
+      "proof": "71fc8d5e39fc797bb81cca5be4f457ad1bc8af1f17a69d5574c48a77e7246e86",
+      "result": "224a7fd76edfd71f035003b9d34bd2f1955e6d7311a041b7d5e8809397a8f715"
+    },
+    "19-power-energy": {
+      "goal": "e173ffcadfe83b705e3d440785e553027a336c7524ebc9100ee10eb836bf674d",
+      "proof": "fe1cfd5b79385da4a25c2286de14db902a991c18a58b2526a34a30737a0385db",
+      "result": "e2b9dc7a5f3a3cecafd85e08462c236d44fa5788180b195886e62b828f10656f"
+    },
+    "20-power-energy": {
+      "goal": "e9ecc79632d166f86d36144f59f69cb6d3b45a32289dc16731b6ec3ddd9f5df9",
+      "proof": "cc0ffbadc22210ec433de168351d65d26cfaaccee98d5410830f06d934e5ea54",
+      "result": "eba97859aa4567df5e18a51f665db61c30ce9a14269e70dc5b1f942c22e411be"
+    },
+    "21-weil-direction": {
+      "goal": "944480c3904b6d7803f0c8ccf7b6bcf6696475fa4af758237d1872bb4a25b792",
+      "proof": "300f1596cc3b52c428a2c93e754eb5319652b5f3a01d707522f9b66a6d2b7bb7",
+      "result": "c9a99fb9b651a163fb08c9031e1ffa111e3a700a327b4171ce9dcf1d71df1d79"
+    },
+    "22-weil-direction": {
+      "goal": "715a8a18b53332778521d94d0db7f7272d8855a6c6d3aacfe56b58a75860392c",
+      "proof": "e43a76b408683058374391d1a94ebb8f51f723661a3ab68d6e73cbbcdc42debc",
+      "result": "c2836c21a16308fac9d456db54e0d2aacafe23e033f9ff5c4d974823e2b0ef52"
+    },
+    "23-literal-ramp-energy": {
+      "goal": "a6d6d011c84f0fed6a647c6821d84121eb2350d5dbd5288bde9dab3ccc7a73c2",
+      "proof": "301c4d4072f6f226d15d4d460419d0d838656b457aa886faeb8ea014aeda4dff",
+      "result": "e9953f5d9c0dbce17a87d55c55894274d4b7b66719c065a0dd3a1b28a66b080f"
+    },
+    "24-literal-ramp-energy": {
+      "goal": "cd04c88e494cb92ac3f5ac688c9f0056dd29df361fbba35d79799aa0251a2cd9",
+      "proof": "5dc6b474fccfb1ffd3fc605a5f9bfc1751536671353d3fd5e657a3ed5000878e",
+      "result": "b274397371b71e686c05e645d9caced365e383373edf6e916fceefd1879b2adb"
+    },
+    "25-literal-ramp-energy": {
+      "goal": "840de14d0ef5d7cf11c1efbda8f14ceccd472b9e7caaae41a1bd4d9644026eb5",
+      "proof": "c3ecd26d5db28d7856505c6deb98a799913f244f4635f0ff501be00d7892e231",
+      "result": "63fb5b78ed5b311c5222c04a4aabe3b697eb4693953f47745bfe0c840c6a8474"
+    },
+    "26-trace-rank": {
+      "goal": "5fc88e79d45fcb8ffb7274ca9bb033e7a40f26e8708a3983d1f874d64b719d5c",
+      "proof": "c1b5426996dc2fa66986691d2eb157db5bef3bfa91ba28d06f7a617c3fd2c473",
+      "result": "2ac4465d4965b37fce5ffc46f65d89914ba6e76b8b4a60fa89a4ed5c4aefe96e"
+    },
+    "27-trace-rank": {
+      "goal": "01704f4af2324fbf5ede4785c20d8207760764788117f7026fd8df31f4dad088",
+      "proof": "3aa47f4d75fb0eb0e9771963c6a49b772718d076fae637f168b5bef92ad508ba",
+      "result": "9d5bb78fc375bf4ed01b415fc0fd899b99a92eaca506b88c32022824852493bd"
+    },
+    "28-trace-rank": {
+      "goal": "b2383b69cb156790976d519146b9e8e9bf69de7d3dacc6e5320aa5fc6442db9b",
+      "proof": "034e403a1beae58c2160bcb1de5496296d789e06d9ef8e99fa1133cf5367737b",
+      "result": "3047a6ec1b8dcc3de1106bc54e10e44e8ca76ed882723a1515874d94a4d606ca"
+    },
+    "29-hidden-rank": {
+      "goal": "69aa502456be98da0da1305c042cb5c1a34cdbdb7680eb62742ac818e9dd29eb",
+      "proof": "0014d07747dc150dc1a8a076993de86215e89eed87206b111b7aeac3bdd207f4",
+      "result": "af4b1e18c9f8004339a3dd748dac2bc1b28cf41520eec8cdb42ac2c2da735728"
+    },
+    "30-hidden-rank": {
+      "goal": "c0d70b643cba8453538b57a6658f043ef113cf5636d0cd40d61fbf513baeb0b7",
+      "proof": "75bcf2bcc1c82aa5c35755677a89d4dced344947fb18df70530fa2a06e87b112",
+      "result": "fa7b4d5409bfae65f9c180471fbd9835a53c26c771e96c70fa3777a162dfe963"
+    },
+    "31-hidden-rank": {
+      "goal": "246637a950776ed7dfc8b4e59d408622d4c53cb4d148a67a2b2de434b4f8c92f",
+      "proof": "e144a9991d5cc5417958b2d4e5b11b4657c07e82add45782910202be9e20c5ce",
+      "result": "55532451afc78e01cfa79755a6f68ee28ab72038c050329893dfcb30d65867fa"
+    }
+  },
+  "dynamic": {
+    "literal-ramp-moment": {
+      "goal": {
+        "kind": "literal-ramp-moment",
+        "lower": 4,
+        "upper": 8
+      },
+      "goalSha256": "00fe570561602b6998a6365d08f1b649bc0df7256b1889f047b99a86a74d1bd6",
+      "resultSha256": "b2c305e4402cdf272f8db6a5d8f87653e63b8c8aea45a3a67d313012c2e705bd"
+    },
+    "spectral-auto": {
+      "goal": {
+        "kind": "spectral-auto",
+        "interval": [
+          "-1",
+          "1"
+        ],
+        "metric": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "coefficients": [
+          [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "-2"
+            ]
+          ],
+          [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ]
+        ]
+      },
+      "goalSha256": "534ce6d436fe6381082f5c0e388009022418ce82474be6518d987c65074e5940",
+      "resultSha256": "f5372c5a45b45fc3beb0facc17997724bf661d7c70bca28889ffc69a8b144857"
+    },
+    "canonical-weil-source": {
+      "goal": {
+        "kind": "canonical-weil-source",
+        "aperture": "49/4"
+      },
+      "goalSha256": "f884aaa4dfb5d1e0739cdb232243611c83d2f0526be2b0c2a3db3ef1a6688208",
+      "resultSha256": "477dc0aaba3870d1b836eed7ba333915f10f578793ce3c08912b3a339e3b214d"
+    }
+  }
+}

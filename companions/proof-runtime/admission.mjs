@@ -95,10 +95,13 @@ function validateGoal(goal) {
   }
 }
 
-function parseWire(bytes, label) {
+const snapshots = new WeakMap();
+
+/** Hold one checked, private byte copy for a provider pin and its eventual replay. */
+export function captureProofWire(bytes, label, ceiling = MAX_WIRE_BYTES) {
   requireThat(types.isUint8Array(bytes), `${label} must be supplied as UTF-8 bytes`, 'INVALID_INPUT');
   const length = byteLengthOf.call(bytes);
-  requireThat(length <= MAX_WIRE_BYTES, `${label} exceeds the wire size budget`, 'RESOURCE_LIMIT');
+  requireThat(length <= Math.min(ceiling, MAX_WIRE_BYTES), `${label} exceeds the wire size budget`, 'RESOURCE_LIMIT');
   // Use the preflight length even for a view on a growable backing buffer.
   const snapshot = Buffer.alloc(length);
   try {
@@ -106,19 +109,27 @@ function parseWire(bytes, label) {
   } catch {
     throw new ProofError('INVALID_INPUT', `${label} could not be copied at its checked size`);
   }
+  const capture = Object.freeze({ byteLength: length, sha256: digest(snapshot) });
+  snapshots.set(capture, snapshot);
+  return capture;
+}
+
+function parseWire(capture, label) {
+  const snapshot = snapshots.get(capture);
+  requireThat(snapshot !== undefined, `${label} must be captured before replay`, 'INVALID_INPUT');
   let text;
   try {
     text = decoder.decode(snapshot);
   } catch {
     throw new ProofError('INVALID_UTF8', `${label} is not valid UTF-8`);
   }
-  return { snapshot, text, value: decodeProof(text) };
+  return { text, value: decodeProof(text) };
 }
 
-function parseGoal(bytes) {
-  const goal = parseWire(bytes, 'expected goal');
+function parseGoal(capture) {
+  const goal = parseWire(capture, 'expected goal');
   validateGoal(goal.value);
-  return goal;
+  return { ...goal, sha256: capture.sha256 };
 }
 
 function freezeData(value) {
@@ -138,7 +149,17 @@ export function encodeCanonicalGoal(statement) {
 
 /** Parse and validate an independently supplied canonical goal byte sequence. */
 export function parseCanonicalGoal(goalBytes) {
-  return freezeData(parseGoal(goalBytes).value);
+  return freezeData(parseGoal(captureProofWire(goalBytes, 'expected goal')).value);
+}
+
+/** Bind display and replay to one private snapshot. Only the proof is supplied at replay. */
+export function prepareCanonicalGoal(goalBytes) {
+  const goal = parseGoal(captureProofWire(goalBytes, 'expected goal'));
+  return Object.freeze({
+    statement: freezeData(goal.value),
+    goalSha256: goal.sha256,
+    admit: proofBytes => admit(() => captureProofWire(proofBytes, 'proof'), () => goal),
+  });
 }
 
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -156,12 +177,13 @@ function assessFailure(error, phase) {
 }
 
 /** Admit a proof-v1 proposition only against explicitly supplied goal bytes. */
-export function admitProof(proofBytes, goalBytes) {
+function admit(loadProof, loadGoal) {
   let phase = 'goal';
   try {
-    const goal = parseGoal(goalBytes);
+    const goal = loadGoal();
     phase = 'proof';
-    const proof = parseWire(proofBytes, 'proof');
+    const proofCapture = loadProof();
+    const proof = parseWire(proofCapture, 'proof');
     const format = proof.value?.format;
     if (typeof format === 'string' && format !== FORMAT) {
       throw new ProofError('UNSUPPORTED_PROOF_FORMAT', 'unsupported proof wire format');
@@ -175,12 +197,21 @@ export function admitProof(proofBytes, goalBytes) {
       status: 'established',
       format: FORMAT,
       statement: freezeData(statement),
-      proofSha256: digest(proof.snapshot),
-      goalSha256: digest(goal.snapshot),
+      proofSha256: proofCapture.sha256,
+      goalSha256: goal.sha256,
     });
   } catch (error) {
     return assessFailure(error, phase);
   }
+}
+
+export function admitProof(proofBytes, goalBytes) {
+  return admit(() => captureProofWire(proofBytes, 'proof'), () => parseGoal(captureProofWire(goalBytes, 'expected goal')));
+}
+
+/** Admit on captures previously checked against provider pins. */
+export function admitCapturedProof(proof, goal) {
+  return admit(() => proof, () => parseGoal(goal));
 }
 
 /** Check a canonical result scalar for reuse as a proof-v1 input literal. */

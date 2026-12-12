@@ -12,6 +12,9 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
+#[cfg(not(target_os = "wasi"))]
+const MAX_BATCH_ITEMS: usize = 100;
+
 fn read_bounded(path: &Path, phase: &'static str) -> Result<Vec<u8>, Box<dyn Error>> {
     let oversized = VerificationError {
         status: Status::ResourceLimit,
@@ -44,8 +47,63 @@ fn emit(value: &Value) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+// Request: command byte (0 closed, 1 conditional), then three framed inputs.
+// Response: one-shot exit code byte, then one framed canonical JSON result.
+// Every frame begins with a 32-bit big-endian byte length.
+#[cfg(not(target_os = "wasi"))]
+fn serve_batch(mut input: impl Read, mut output: impl Write) -> Result<(), Box<dyn Error>> {
+    fn document(input: &mut impl Read) -> std::io::Result<Vec<u8>> {
+        let mut length = [0; 4];
+        input.read_exact(&mut length)?;
+        let length = u32::from_be_bytes(length) as usize;
+        if length > MAX_WIRE_BYTES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "batch frame exceeds the wire limit",
+            ));
+        }
+        let mut bytes = vec![0; length];
+        input.read_exact(&mut bytes)?;
+        Ok(bytes)
+    }
+
+    for _ in 0..MAX_BATCH_ITEMS {
+        let mut command = [0];
+        if input.read(&mut command)? == 0 {
+            return Ok(());
+        }
+        let replay = match command[0] {
+            0 => verify,
+            1 => verify_conditional,
+            _ => {
+                return Err(
+                    io::Error::new(io::ErrorKind::InvalidData, "unknown batch command").into(),
+                )
+            }
+        };
+        let proof = document(&mut input)?;
+        let goal = document(&mut input)?;
+        let policy = document(&mut input)?;
+        let result = replay(&proof, &goal, &policy).and_then(|value| canonical_bytes(&value));
+        let (code, response) = match result {
+            Ok(bytes) => (0, bytes),
+            Err(error) => (1, canonical_bytes(&error.as_json())?),
+        };
+        output.write_all(&[code])?;
+        output.write_all(&(response.len() as u32).to_be_bytes())?;
+        output.write_all(&response)?;
+        output.flush()?;
+    }
+    Ok(())
+}
+
 fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
     match args {
+        #[cfg(not(target_os = "wasi"))]
+        [command] if command == "batch" => {
+            serve_batch(io::stdin().lock(), io::stdout().lock())?;
+            Ok(ExitCode::SUCCESS)
+        }
         [command] if command == "policy" => {
             emit(&default_policy())?;
             Ok(ExitCode::SUCCESS)

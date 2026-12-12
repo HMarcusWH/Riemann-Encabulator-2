@@ -4,14 +4,32 @@ on:
     branches: [main]
   push:
     branches: [main, production/finite-core, codex/2.0-qualification-and-math]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
+  preflight:
+    name: Finite core source preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate checkout identity and core manifests
+        run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" core
+      - name: Check triggers, reports, replay batching and archive transport
+        working-directory: verification
+        run: |
+          python3 -B -m unittest test_workflow_paths test_portable_instances \
+            test_benchmark_report test_qualification_support.ArchiveTransportControls
   lean-registry-preview:
     name: Lean source evidence registry
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Export registry from checked-in sources and receipts
@@ -21,29 +39,33 @@ jobs:
           cmp target/lean-registry.json target/lean-registry-optimized.json
           python3 -B verification/test_lean_registry.py
           python3 -B -O verification/test_lean_registry.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: lean-source-registry-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/lean-registry.json
           if-no-files-found: error
   preview:
     name: Finite core preview (${{ matrix.host }})
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
         host: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.host }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           fetch-depth: 0
       - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
       - name: Host and staged external consumer replay
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
+        run: >-
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
+          --timings-dir target/production-preview-timings
       - name: Docs, lint, MSRV and bare-metal checks
         if: runner.os == 'Linux'
         run: |
+          python3 -B verification/test_preview_link_timing.py
           python3 -B verification/test_markdown_links.py
           python3 -B verification/check_markdown_links.py
           cargo +1.85.1 fmt --all -- --check
@@ -56,18 +78,27 @@ jobs:
       - name: Replay public witness, completion and elimination oracles
         if: runner.os == 'Linux'
         run: |
+          # One fresh Cargo build directory per checkout. Probes and inputs stay isolated.
+          ENCABULATOR_PROBE_TARGET=$(mktemp -d "$RUNNER_TEMP/exact-probes.XXXXXXXX")
+          export ENCABULATOR_PROBE_TARGET
           python3 -B verification/p17-production/replay.py
           python3 -B -O verification/p17-production/replay.py
           python3 -B verification/p20a/verify_production.py
           python3 -B -O verification/p20a/verify_production.py --release
           python3 -B verification/run_p24_capacity.py --profile release --trials 1
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: finite-core-preview-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-preview.json
           if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: finite-core-preview-timings-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/production-preview-timings/
+          if-no-files-found: error
   companion-preview:
     name: Optional companion preview (${{ matrix.profile }})
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
@@ -91,9 +122,10 @@ jobs:
             reference: md01_reference
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          fetch-depth: ${{ matrix.reference != '' && '0' || '1' }}
       - name: Require the companion manifest
         id: profile
         env:
@@ -149,9 +181,10 @@ jobs:
           cargo +1.85.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
   proof-runtime-preview:
     name: Independent proof runtime preview
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Require the proof runtime manifest
@@ -191,19 +224,11 @@ jobs:
         run: |
           bundle=target/lean-instance-bundle
           fixtures="$bundle/instances"
-          for data in "$fixtures"/*; do
-            for mode in normal optimized; do
-              flags=()
-              if [[ "$mode" == optimized ]]; then flags=(-O); fi
-              verified="$RUNNER_TEMP/verified-goal.json"
-              python3 -B "${flags[@]}" verification/check_proof_v1.py "$data/proof.json" "$data/goal.json" > "$verified"
-              cmp "$verified" "$data/goal.json"
-            done
-          done
+          python3 -B verification/replay_portable_instances.py "$fixtures"
           python3 -B verification/test_check_proof_v1.py "$fixtures"
           python3 -B -O verification/test_check_proof_v1.py "$fixtures"
           cp docs/adr/proof-v1-lean-*.md "$bundle/"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: steps.proof.outputs.present == 'true'
         with:
           name: lean-instance-receipts-${{ github.run_id }}-${{ github.run_attempt }}
@@ -221,9 +246,10 @@ jobs:
           node --input-type=module -e 'import { admitProof } from "@riemann-encabulator/proof-runtime/admission"; import { generateLeanConsumer } from "@riemann-encabulator/proof-runtime/lean-adapter"; if (typeof admitProof !== "function" || typeof generateLeanConsumer !== "function") process.exit(1);'
   compiler-preview:
     name: Finite core compiler preview
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -246,7 +272,7 @@ jobs:
           mkdir -p target
           python3 -B -I verification/run_production_compiler_preview.py capture \
             --report target/production-compiler-preview.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: finite-core-preview-compiler-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-compiler-preview.json

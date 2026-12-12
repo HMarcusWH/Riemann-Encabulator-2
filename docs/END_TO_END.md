@@ -6,7 +6,7 @@ This walkthrough starts from a clean Git checkout, runs an exact Rust calculatio
 
 Use Git, rustup and a working host linker. Run the commands in Bash, including Git Bash on Windows, and keep the same shell through step 3. The core build needs only Rust. For the proof and package steps, use Node.js 22 and Python 3.12 with pip and venv, as in the hosted tests. On systems where that interpreter is named `python`, substitute it for `python3`. Toolchain installation, cloning the repository, and fetching the locked Rust dependencies and Python build tools require network access.
 
-The commands default to the exact candidate from the 3 December 2026 three-host rehearsal. To evaluate another revision, set `CANDIDATE_COMMIT` to its full commit hash before running the block. The commit and tree printed by Git identify the source being tested. [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+For **alpha.2**, select the [candidate checkout](GETTING_STARTED.md#install-from-a-local-checkout) and follow the [integrated build](../INTEGRATED-BUILD.md) and [crate rehearsal](RUST_CRATE_PREPARATION.md). The commands below default to the exact historical candidate from the 3 December 2026 three-host rehearsal. To evaluate another revision, set `CANDIDATE_COMMIT` to its full commit hash before running the block. The commit and tree printed by Git identify the source being tested. [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
 
 ```sh
 set -e
@@ -25,6 +25,14 @@ The last command prints `1/2 + 1/3 = 5/6`. The example also checks that division
 
 ```toml
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
+```
+
+### Current source checkout
+
+For the current alpha.2 candidate in the same sibling layout, use the renamed package entry. The Rust import stays `riemann_encabulator`. Generate and use the consumer lockfile with the same offline Cargo commands.
+
+```toml
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
 ```
 
 ## 2. Construct and independently replay a proof
@@ -140,7 +148,7 @@ The installed SDK prints `goal: established` and `wrong-goal: rejected` after pi
 
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |
-| Six Rust profiles | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Eight archives (core, six profiles and proof verifier), the external consumer lockfile and `replay.json`. The profiles cover arbitrary precision, exact complex arithmetic, finite combinatorics, integer lattices, multivariate polynomials and validated real arithmetic. |
+| Rust profiles and analytical scalar checker | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Nine candidate archives, the external consumer lockfile and `replay.json`. |
 | Python SDK | Install the delivered wheel into the fresh environment above and supply the staged native executable. [SDK example](../companions/python-sdk/README.md) | The wheel, its report, exact input bytes and result. The SDK invokes Rust. The Python checker in step 2 supplies a separate arithmetic implementation. |
 | WebAssembly | Build the verifier for `wasm32-wasip1` with the documented 64 MiB link-time cap. Run `wasm.mjs` with the module followed by the same `verify proof goal policy` arguments. [Build and launch](../companions/proof-verifier/README.md#replay-through-webassembly) | The module and launcher identities, the policy, and the result for the same goal. |
 | Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |

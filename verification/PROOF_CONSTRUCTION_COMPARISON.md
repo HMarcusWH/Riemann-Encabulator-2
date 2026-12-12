@@ -4,8 +4,9 @@ From the repository root, build the standalone verifier and run the six-case
 comparison. Supply the executable with its `.exe` suffix on Windows.
 
 ```sh
-cargo +1.85.1 build --release --locked --manifest-path companions/proof-verifier/Cargo.toml
-node verification/compare_proof_construction.mjs companions/proof-verifier/target/release/encabulator-proof-verifier
+target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
+cargo +1.85.1 build --release --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+node verification/compare_proof_construction.mjs "$target_dir/release/encabulator-proof-verifier"
 ```
 
 The command prints a JSON report. It exits unsuccessfully if any result differs

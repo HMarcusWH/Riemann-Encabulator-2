@@ -106,7 +106,7 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(receipt.proof_sha256, digest(self.proof))
         self.assertEqual(receipt.goal_sha256, digest(self.goal))
         self.assertEqual(receipt.policy_sha256, digest(self.policy))
-        self.assertEqual(receipt.statement_bytes, self.goal)
+        self.assertIs(receipt.statement_bytes, self.goal)
         self.assertEqual(receipt.statement, self.statement)
         self.assertEqual(receipt.work, 9)
 

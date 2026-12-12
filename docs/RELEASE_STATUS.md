@@ -1,6 +1,8 @@
 # Riemann Encabulator 2.0 release status
 
-The finite core and seven companions target the `2.0.0-alpha.1` prerelease. The selected
+The finite core and seven companions are published as `2.0.0-alpha.1`. The integrated `2.0.0-alpha.2` candidate prepares updated packages and adds the `riemann-encabulator-2-analytic-core` crate, which installs the `analytic-core` executable. [Crate preparation](RUST_CRATE_PREPARATION.md)
+
+The original selected
 scope has 202 contracts and 3,278 public API entries. The external Rust
 consumer probes 524 function and method signatures and 1,366 trait entries.
 The [P24 rehearsal](../.github/workflows/production-rehearsal.yml) exercises
@@ -11,7 +13,7 @@ owner's release decision. [Production epoch procedure](../verification/epochs/RE
 
 ## Rust packages
 
-Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the release commit, verified registry downloads and archive checksums. The candidate uses eight separately installable packages, each with version `2.0.0-alpha.1`.
+The table lists the eight published packages and the additional candidate package. The GitHub prerelease records the published revision and archive checksums. [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases)
 
 | Cargo package | Purpose | Rust library |
 | --- | --- | --- |
@@ -23,10 +25,11 @@ Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2
 | `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` |
 | `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` |
 | `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks · candidate only | `analytic_core` |
 
 The proof-verifier package also installs the executable `encabulator-proof-verifier`. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
-## Verified build checkpoint
+## Historical build checkpoint
 
 On 3 December 2026, all 28 jobs in nine push workflows passed on merged
 commit [`cce95268`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e),

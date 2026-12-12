@@ -1,7 +1,7 @@
 //! Public finite inverse and symbolic prime-log reference fixtures.
 
 use riemann_encabulator::{
-    dirichlet::{dirichlet_inverse, verify_inverse},
+    dirichlet::{dirichlet_inverse, verify_inverse, DivisorPairs},
     prime_hyperbola::{weighted_prime_hyperbola, PrimeHyperbolaOutput, PrimeHyperbolaWorkspace},
     prime_log::{
         conditional_twist_weight, prime_table_into, symbolic_log, symbolic_mangoldt, symbolic_ramp,
@@ -38,6 +38,139 @@ fn terms(values: &str) -> Vec<PrimeLogTerm> {
         let (p, c) = value.split_once('=').unwrap();
         term(p.parse().unwrap(), ratio(c))
     })
+}
+
+#[test]
+fn reusable_divisor_sieve_preserves_replay_order_and_capacity() {
+    let horizon = 64;
+    let (offsets_len, divisors_len) = DivisorPairs::workspace_size(horizon).unwrap();
+    let mut offsets = vec![99; offsets_len];
+    let mut divisors = vec![99; divisors_len];
+    assert_eq!(
+        DivisorPairs::prepare(horizon, &mut offsets, &mut divisors[..divisors_len - 1]).err(),
+        Some(WideError::DimensionMismatch)
+    );
+    assert!(offsets.iter().chain(&divisors).all(|&x| x == 99));
+    assert_eq!(
+        DivisorPairs::workspace_size(usize::MAX),
+        Err(WideError::Overflow)
+    );
+    let table = DivisorPairs::prepare(horizon, &mut offsets, &mut divisors).unwrap();
+    for mut function in [
+        [Q::ONE; 64],
+        std::array::from_fn(|i| Q::from_i128((i % 5) as i128 - 2)),
+    ] {
+        function[0] = Q::ONE;
+        let mut inverse = [Q::ZERO; 64];
+        dirichlet_inverse(&function, &mut inverse).unwrap();
+        assert_eq!(table.verify_inverse(&function, &inverse), Ok(true));
+        inverse[48] = inverse[48].checked_add(Q::ONE).unwrap();
+        assert_eq!(table.verify_inverse(&function, &inverse), Ok(false));
+    }
+    let mut function = [Q::ZERO; 64];
+    let mut candidate = [Q::ZERO; 64];
+    function[0] = Q::ONE;
+    function[1] = Q::from_i128(i128::MAX);
+    candidate[0] = Q::ONE;
+    candidate[1] = Q::from_i128(-i128::MAX);
+    assert_eq!(
+        verify_inverse(&function, &candidate),
+        Err(WideError::Overflow)
+    );
+    assert_eq!(
+        table.verify_inverse(&function, &candidate),
+        Err(WideError::Overflow)
+    );
+    let empty = DivisorPairs::prepare(0, &mut offsets, &mut divisors).unwrap();
+    assert_eq!(empty.verify_inverse(&[], &[]), Ok(true));
+}
+
+#[test]
+fn zero_weights_still_charge_every_prime_power_and_convolution_visit() {
+    let mut primes = [0];
+    let table = prime_table_into(&mut [false; 2], &mut primes, LIMITS).unwrap();
+    // Six setup steps, one triple and one visit each for p, its power, c and d.
+    for weight in [Q::ZERO, ratio("1/11")] {
+        let evaluate = |max_steps| {
+            weighted_prime_hyperbola(
+                &[weight; 2],
+                table,
+                PrimeLogLimits {
+                    max_steps,
+                    ..LIMITS
+                },
+                PrimeHyperbolaWorkspace {
+                    mobius: &mut [0],
+                    triple_coefficients: &mut [0],
+                },
+                PrimeHyperbolaOutput {
+                    direct: &mut [SLOT],
+                    short: &mut [SLOT],
+                    triple: &mut [SLOT],
+                },
+            )
+            .map(|result| result.direct.terms().len())
+        };
+        assert_eq!(evaluate(10), Err(PrimeLogError::WorkLimit));
+        assert_eq!(evaluate(11), Ok(usize::from(weight != Q::ZERO)));
+    }
+}
+
+#[test]
+fn reusable_prime_table_matches_direct_logs_and_bounds_work() {
+    let mut primes = [0; 16];
+    let table = prime_table_into(&mut [false; 16], &mut primes, LIMITS).unwrap();
+    let (mut direct, mut reused) = ([SLOT; 8], [SLOT; 8]);
+    for n in 1..=128 {
+        assert_eq!(
+            symbolic_log(n, LIMITS, &mut direct),
+            table.logarithm_into(n, LIMITS, &mut reused)
+        );
+    }
+    let budget = |max_steps| PrimeLogLimits {
+        max_steps,
+        ..LIMITS
+    };
+    assert_eq!(
+        table.logarithm_into(127, budget(5), &mut reused),
+        Err(PrimeLogError::WorkLimit)
+    );
+    assert_eq!(
+        symbolic_log(127, budget(6), &mut direct),
+        Err(PrimeLogError::WorkLimit)
+    );
+    assert_eq!(
+        table
+            .logarithm_into(127, budget(6), &mut reused)
+            .unwrap()
+            .terms(),
+        &[term(127, Q::ONE)]
+    );
+    assert_eq!(
+        table
+            .logarithm_into(121, LIMITS, &mut reused)
+            .unwrap()
+            .terms(),
+        &[term(11, Q::from_i128(2))]
+    );
+    let mut small = [0; 3];
+    let small = prime_table_into(&mut [false; 3], &mut small, LIMITS).unwrap();
+    assert_eq!(
+        small.logarithm_into(16, LIMITS, &mut reused),
+        Err(PrimeLogError::IndexLimit)
+    );
+    assert_eq!(
+        table.logarithm_into(0, LIMITS, &mut reused),
+        Err(WideError::InvalidDomain.into())
+    );
+    let cap = PrimeLogLimits {
+        max_terms: 1,
+        ..LIMITS
+    };
+    assert_eq!(
+        table.logarithm_into(6, cap, &mut reused),
+        Err(PrimeLogError::TermLimit)
+    );
 }
 
 #[test]

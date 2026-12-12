@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 
 BASE_COMMIT = "4f7e077576c80a10bf4c953843782e8098afbf32"
@@ -53,6 +54,80 @@ def git(root, *args):
     return proc.stdout
 
 
+def batch_blobs(root, objects, *, retain=(), retention_limit=None, env=None, timeout=None):
+    """Verify framed Git blobs in bounded chunks and keep only requested contents."""
+    objects = sorted(set(objects))
+    if any(re.fullmatch(r"[a-f0-9]{40}", oid) is None for oid in objects):
+        raise ValueError("full Git blob identities required")
+    retain = set(retain)
+    results = {}
+    retained = 0
+    for offset in range(0, len(objects), 512):
+        batch = objects[offset:offset + 512]
+        requests = ("\n".join(batch) + "\n").encode("ascii")
+        with tempfile.TemporaryFile() as frames:
+            try:
+                result = subprocess.run(
+                    ["git", "--no-replace-objects", "cat-file", "--batch"], cwd=root,
+                    input=requests, stdout=frames, stderr=subprocess.PIPE, env=env, timeout=timeout,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise ValueError("pinned Git blob lookup timed out") from exc
+            if result.returncode:
+                raise ValueError("Git blob lookup failed: " + result.stderr.decode("utf-8", "replace").strip())
+            frames.seek(0)
+            for oid in batch:
+                header = re.fullmatch(rb"([a-f0-9]{40}) blob (0|[1-9][0-9]*)\n", frames.readline(100))
+                if header is None or header[1].decode("ascii") != oid:
+                    raise ValueError("unexpected Git blob header for " + oid)
+                size = int(header[2])
+                keep = oid in retain and (retention_limit is None or size <= retention_limit - retained)
+                raw = bytearray() if keep else None
+                blob = hashlib.sha1(b"blob " + header[2] + b"\0")
+                digest = hashlib.sha256()
+                remaining = size
+                while remaining:
+                    chunk = frames.read(min(remaining, 64 * 1024))
+                    if not chunk:
+                        raise ValueError("truncated Git blob frame for " + oid)
+                    remaining -= len(chunk)
+                    blob.update(chunk)
+                    digest.update(chunk)
+                    if keep:
+                        raw.extend(chunk)
+                if frames.read(1) != b"\n" or blob.hexdigest() != oid:
+                    raise ValueError("invalid Git blob frame for " + oid)
+                results[oid] = (bytes(raw) if keep else None, digest.hexdigest())
+                if keep:
+                    retained += size
+            if frames.read(1):
+                raise ValueError("unexpected trailing Git object data")
+    return results
+
+
+def tree_blobs(raw):
+    """Decode regular-file entries from a NUL-delimited literal Git tree query."""
+    rows = raw.split(b"\0")
+    if rows[-1] != b"":
+        raise ValueError("truncated Git tree listing")
+    files = {}
+    for row in rows[:-1]:
+        metadata, name = row.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        path = name.decode("utf-8")
+        if (path in files or mode not in {"100644", "100755"} or kind != "blob"
+                or re.fullmatch(r"[a-f0-9]{40}", oid) is None):
+            raise ValueError("invalid or ambiguous source blob: " + path)
+        files[path] = oid
+    return files
+
+
+def read_tree_blobs(root, *paths):
+    names = tree_blobs(git(root, "ls-tree", "-rz", "--full-tree", BASE_COMMIT, "--", *paths))
+    verified = batch_blobs(root, names.values(), retain=names.values())
+    return {path: verified[oid][0] for path, oid in names.items()}
+
+
 def read(root, path):
     candidate = root
     for part in path.split("/"):
@@ -67,13 +142,14 @@ def materialize(root):
     tree = git(root, "rev-parse", "--verify", f"{BASE_COMMIT}^{{tree}}").decode("ascii").strip()
     if tree != BASE_TREE:
         raise ValueError("unexpected inherited Git tree")
-    return {path: git(root, "cat-file", "blob", f"{BASE_COMMIT}:{path}") for path in REGISTRY_PATHS}
+    registries = read_tree_blobs(root, *REGISTRY_PATHS)
+    if registries.keys() != set(REGISTRY_PATHS):
+        raise ValueError("missing or unexpected inherited registry path")
+    return registries
 
 
 def recipe_inputs(root):
-    paths = git(root, "ls-tree", "-r", "-z", "--name-only", BASE_COMMIT,
-                "README.md", "docs/guide").decode("utf-8").split("\0")
-    return {path: git(root, "cat-file", "blob", f"{BASE_COMMIT}:{path}") for path in paths if path}
+    return read_tree_blobs(root, "README.md", "docs/guide")
 
 
 def unique_index(rows, key, label):
@@ -86,8 +162,15 @@ def unique_index(rows, key, label):
     return [indexed[identity] for identity in sorted(indexed)]
 
 
+def decode_registries(registries):
+    return {Path(path).stem: parse(raw, path) for path, raw in registries.items()}
+
+
 def members(registries, recipes):
-    by_name = {Path(path).stem: parse(raw, path) for path, raw in registries.items()}
+    return decoded_members(decode_registries(registries), recipes)
+
+
+def decoded_members(by_name, recipes):
     contracts = unique_index(by_name["module_contracts"]["contracts"], lambda row: row["id"], "contract")
     selected_ids = by_name["release_scope"]["selected_contracts"]
     if [row["id"] for row in contracts] != selected_ids:

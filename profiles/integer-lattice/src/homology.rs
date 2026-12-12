@@ -134,8 +134,9 @@ pub fn check_chain_boundary(
         return Ok(true);
     }
     for row in 0..outgoing.rows {
+        let entry = outgoing.product_row(incoming, row);
         for col in 0..incoming.cols {
-            if outgoing.product_entry(incoming, row, col)? != 0 {
+            if entry(col)? != 0 {
                 return Ok(false);
             }
         }
