@@ -438,6 +438,36 @@ fn s12_prime_power_normalization_agrees_with_stripped_integer_oracle() {
 }
 
 #[test]
+fn residue_rows_use_canonical_inputs_and_charge_the_full_convolution() {
+    for modulus in [2, 17, u64::MAX] {
+        let left = [modulus - 1, 0, 0, modulus - 1, 0];
+        let right = [1, modulus - 1];
+        let mut out = [42; 5];
+        let budget = left.len() + right.len() + 4 * 2 + out.len();
+        assert_eq!(
+            residue::multiply_into(&left, &right, modulus, &mut out, 4, budget - 1),
+            Err(PolynomialError::Capacity)
+        );
+        assert_eq!(
+            residue::multiply_into(&left, &right, modulus, &mut out[..4], 4, budget),
+            Err(PolynomialError::Capacity)
+        );
+        assert_eq!(
+            residue::multiply_into(&[0], &[modulus], modulus, &mut out, 4, budget),
+            Err(PolynomialError::InvalidDomain)
+        );
+        assert_eq!(out, [42; 5]);
+        assert_eq!(
+            residue::multiply_into(&left, &right, modulus, &mut out, 4, budget),
+            Ok(5)
+        );
+        assert_eq!(out, [modulus - 1, 1, 0, modulus - 1, 1]);
+        residue::add_into(&left, &[modulus - 1, 1], modulus, &mut out, 4, budget).unwrap();
+        assert_eq!(out[..4], [modulus - 2, 1, 0, modulus - 1]);
+    }
+}
+
+#[test]
 fn s12_monic_product_degree_over_a_ring_with_zero_divisors() {
     // In Z/8, x^2 and (x-1)^2 are comaximal. A nonunit leading
     // coefficient in the quotient does not invalidate monic degree additivity.

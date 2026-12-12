@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "companions/proof-runtime"
 VERIFIER = ROOT / "companions/proof-verifier"
 GUIDE = ROOT / "docs/END_TO_END.md"
+CORE_ARCHIVE_INPUTS = ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE", "src",
+                       "examples/rational_arithmetic.rs")
 
 
 def blocks(path, language, heading=None):
@@ -59,8 +61,7 @@ def core_dependency_examples(directory):
         checkout.mkdir(parents=True)
         snapshot = work / "checkout.tar"
         subprocess.run(["git", "archive", "--format=tar", "--output", snapshot, revision,
-                        "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE", "src",
-                        "examples/rational_arithmetic.rs"], cwd=ROOT, check=True)
+                        *CORE_ARCHIVE_INPUTS], cwd=ROOT, check=True)
         with tarfile.open(snapshot) as archive:
             archive.extractall(checkout, filter="data")
         deps = blocks(GUIDE, "toml", heading)

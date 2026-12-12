@@ -3,9 +3,11 @@ from dataclasses import dataclass
 from heapq import heappop, heappush
 from time import perf_counter_ns, process_time_ns
 
-from . import check
+from discover import measured
+
+from . import check, observables
 from .catalog import RULES
-from .common import Budget, BudgetStop, MAX_WORK, digest, dot, require, subject
+from .common import Budget, BudgetStop, MAX_WORK, digest, dot, require
 from .exact import coordinate_blocks, dense
 from .problems import block_goal, dimension, linear_leaf, polynomial_goal, shape
 
@@ -20,6 +22,9 @@ class Route:
 
 MODES = ("auto", "direct", "structured", "compose", "classical", "fixed")
 POLICIES = ("qualified", "cheap-first", "refine", "adaptive", "comparison")
+OBSERVABLE_POLICIES = tuple(observables.PIVOTS)
+ALL_POLICIES = POLICIES + OBSERVABLE_POLICIES
+quotient_knowledge = observables.quotient_knowledge
 FALLBACKS = frozenset(("fraction_free", "exact_elimination", "ambient_tangent", "cached_tangent"))
 
 
@@ -93,6 +98,33 @@ def bareiss_estimate(n):
     return 4 * n * (n * n - 1) // 3 + 7 * n * (n + 1) + n * (n - 1) + 1
 
 
+def price_sparse_solve(problem, work):
+    """Price a monomial (possibly singular) matrix in original coordinates.
+
+    One charge per inspected entry, stopping at a second nonzero in a
+    row or column. No speculative arithmetic or test of the answer.
+    """
+    n = problem["dimension"]
+    columns = set()
+    nonunit = 0
+    for row in problem["matrix"]:
+        found = False
+        for j, value in enumerate(row):
+            work.tick()
+            if value != "0":
+                if found or j in columns:
+                    return None
+                found = True
+                columns.add(j)
+                nonunit += value != "1"
+    # Row normalization and inverse scaling, then two replay identities.
+    # An inverse is sparse but serialized as n² entries. A block proof
+    # already needs the frame, its inverse and at least one reduced map.
+    return {"exact_elimination": (1 + nonunit * (n + 2), 4 * n, n * n + n),
+            "fraction_free": (bareiss_estimate(n), n * n, n),
+            "sector_solves": (n * (n - 1), 3 * n * n, 3 * n * n + n)}
+
+
 def order_tight_linear_routes(problem, choices, work):
     """Recognize cheap original shifts and favor the appropriate exact fallback."""
     a = problem["matrix"]
@@ -134,6 +166,12 @@ class Search:
         self.policy = policy
         self.attempts = 0
         self.trace = []
+        self.stages = []
+        self.shape_work = 0
+        self.fresh_meter = Budget(MAX_WORK, meter.max_bits)
+        self.auxiliary_meter = Budget(MAX_WORK, meter.max_bits)
+        self.auxiliary = None
+        self.evidence_bytes = 0
         self.verified = {}
         self.visiting = set()
         self.represented = 0
@@ -158,7 +196,10 @@ class Search:
         state = "complete"
         reason = None
         try:
-            return operation()
+            if route == "inherited_exact":
+                return operation()  # granular closure, word and elimination stages
+            with measured(self.stages, route, self.meter, phase=phase):
+                return operation()
         except BudgetStop as error:
             state, reason = "open", str(error)
             raise
@@ -185,8 +226,21 @@ class Search:
         if self.first_representation_ns is None:
             self.first_representation_ns = perf_counter_ns() - self.start
 
-    def metric(self):
-        return {**self.meter.metrics(), "wall_ns": perf_counter_ns() - self.start,
+    def metric(self, status):
+        stop = next((s["step"] for s in reversed(self.stages)
+                     if s["status"] in ("open", "rejected")), "scheduler")
+        for stage in self.stages:
+            stage.setdefault("meter", "search")
+        return {"search_work": self.meter.work,
+                "peak_numerator_bits": self.meter.peak_numerator_bits,
+                "peak_denominator_bits": self.meter.peak_denominator_bits,
+                "stop_stage": stop if status == "open" else None,
+                "evidence_bytes": self.evidence_bytes if status == "verified" else 0,
+                "fresh_admission_work": self.fresh_meter.work,
+                "fresh_admission_peak_bits": self.fresh_meter.peak_bits,
+                "auxiliary_work": self.auxiliary_meter.work,
+                "auxiliary_peak_bits": self.auxiliary_meter.peak_bits,
+                **self.meter.metrics(), "wall_ns": perf_counter_ns() - self.start,
                 "cpu_ns": process_time_ns() - self.cpu_start,
                 "discovery_ns": self.discovery_ns, "execution_ns": self.execution_ns,
                 "verification_ns": self.verify_ns, "attempts": self.attempts,
@@ -203,17 +257,27 @@ class Search:
     def verified_claim(self, problem, evidence, depth):
         meter = self.admission_meter
         start = perf_counter_ns()
-        # A final admission independently checks the original and uses a
-        # fresh cache. It never trusts the search's prechecked subgoals.
-        cache = self.replay_cache if depth else check.ReplayCache(meter)
         try:
             if depth:
-                return check.check_envelope(problem, evidence, meter, depth, cache=cache)
-            return check.validate_bound_envelope(problem, evidence, meter, depth, subject(problem), cache)
+                with measured(self.stages, "check_subgoal", meter, meter="admission", depth=depth):
+                    return check.check_envelope(problem, evidence, meter, depth, cache=self.replay_cache)
+            # A public, fresh admission rechecks shape and all descendants.
+            # The historical aggregate already allocates shape to search.
+            # Charge only the remaining proof work there, including failures.
+            ceiling = min(MAX_WORK, meter.max_work - meter.work + self.shape_work)
+            fresh = self.fresh_meter = Budget(ceiling, meter.max_bits)
+            try:
+                with measured(self.stages, "check_primary", fresh, meter="fresh"):
+                    receipt = check.admit(problem, evidence, fresh)
+                    self.fresh_replay_saved_work += fresh.work - receipt["metrics"]["physical_work"]
+                    self.fresh_replay_hits += receipt["metrics"]["cache_hits"]
+                    return receipt["result"]
+            finally:
+                charged = max(0, fresh.work - self.shape_work)
+                self.stages[-1]["admission_work"] = charged
+                meter.tick(charged)
+                meter.peak_bits = max(meter.peak_bits, fresh.peak_bits)
         finally:
-            if depth == 0:
-                self.fresh_replay_saved_work += cache.saved_work
-                self.fresh_replay_hits += cache.hits
             self.verify_ns += perf_counter_ns() - start
             self.verify_work = meter.work
             self.verify_peak_bits = meter.peak_bits
@@ -242,9 +306,21 @@ class Search:
         open_budget = self.meter.max_work
         available = open_budget - self.meter.work
         n = problem["dimension"]
-        tight_linear = (mode == "auto" and self.policy not in ("comparison", "cheap-first")
-                        and problem["kind"] == "linear_solve" and n > 2
-                        and available < 2 * bareiss_estimate(n))
+        auto_linear = (mode == "auto" and self.policy not in ("comparison", "cheap-first")
+                       and problem["kind"] == "linear_solve" and n > 2)
+        prices = None
+        if auto_linear:
+            prices = self.track("sparse_screen", "discovery", key[0],
+                                lambda: price_sparse_solve(problem, self.meter))
+            available = open_budget - self.meter.work
+            if prices:
+                self.trace[-1]["estimated_search_replay_scalars"] = prices
+                # One estimate unit per scalar slot alongside search and
+                # admission operations. Keep all other routes for fallback.
+                preferred = min(prices, key=lambda route: sum(prices[route]))
+                choices = [Route(c.name, 0, c.obligations) if c.name == preferred else c
+                           for c in choices]
+        tight_linear = auto_linear and not prices and available < 2 * bareiss_estimate(n)
         confirmed_shift = None
         if tight_linear:
             choices, confirmed_shift = self.track(
@@ -272,7 +348,8 @@ class Search:
             while options:
                 if self.attempts >= self.max_attempts:
                     raise BudgetStop("strategy attempt cap")
-                self.meter.tick()
+                with measured(self.stages, "schedule", self.meter):
+                    self.meter.tick()
                 self.attempts += 1
                 _, index, choice = heappop(options)
                 r = choice.name
@@ -296,8 +373,10 @@ class Search:
                         raise
                     finally:
                         self.meter.max_work = open_budget
-                    if len(check.wire(evidence)) > check.EVIDENCE_BYTES:
-                        raise BudgetStop("candidate wire size")
+                    with measured(self.stages, "serialize_candidate", self.meter):
+                        self.evidence_bytes = len(check.wire(evidence))
+                        if self.evidence_bytes > check.EVIDENCE_BYTES:
+                            raise BudgetStop("candidate wire size")
                     result = self.verified_claim(problem, evidence, depth)
                 except BudgetStop as error:
                     reservation_limited |= str(error) == "remaining work reserved for conventional routes"
@@ -338,21 +417,9 @@ class Search:
             parsed = legacy_check.parse_problem(problem)
             if problem["kind"] == "quotient":
                 _, n, operators, outputs = parsed
-                value = rank_stage(lambda: prior.quotient(outputs, operators, n, work, []))
+                value = rank_stage(lambda: prior.quotient(outputs, operators, n, work, self.stages))
             else:
-                _, n, operators, rows, b, h, word = parsed
-
-                def infer():
-                    from .exact import Factor
-                    fact = Factor(rows, b, n, work)
-                    if fact.obstruction is None:
-                        target = h
-                        for i in word:
-                            target = work.action(target, operators[i], n)
-                        return fact.observe(target)
-                    return fact.observe(h)
-
-                value = stage("execution", infer)
+                value = stage("execution", lambda: observables.observe(self, problem, parsed))
             return wrap("inherited_exact", value)
         if r in ("projected_gradient_lump", "coefficient_matrix_lump"):
             from . import poly
@@ -386,7 +453,8 @@ class Search:
                         and p.get("dimension") == problem["dimension"]
                         and p.get("vector_field") == problem["vector_field"],
                         "stale quotient belongs to a different vector field")
-                shape(p, self.meter)
+                with measured(self.stages, "shape_reuse", self.meter):
+                    shape(p, self.meter)
                 self.verified_claim(p, e, depth + 1)
                 q = p, e
             cert = stage("execution", lambda: tangent.evaluate(problem, work, q, cached=r == "cached_tangent"))
@@ -433,17 +501,24 @@ class Search:
 
 
 def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, policy="qualified"):
-    require(policy in POLICIES, "unsupported scheduling policy")
+    require(policy in ALL_POLICIES, "unsupported scheduling policy")
     engine = Search(Budget(max_work, max_bits), mode, knowledge, max_attempts, policy)
+
+    def report(status, **fields):
+        return {"status": status, **fields, "trace": engine.trace,
+                "stages": engine.stages, "metrics": engine.metric(status)}
+
     try:
-        shape(problem, engine.meter)
+        with measured(engine.stages, "shape", engine.meter):
+            shape(problem, engine.meter)
+        engine.shape_work = engine.meter.work
     except BudgetStop as error:
-        return {"status": "open", "reason": str(error), "trace": engine.trace, "metrics": engine.metric()}
+        return report("open", reason=str(error))
     except ValueError as error:
-        return {"status": "unsupported", "reason": str(error), "trace": engine.trace, "metrics": engine.metric()}
+        return report("unsupported", reason=str(error))
     try:
         evidence, result = engine.visit(problem)
-        return {"status": "verified", "result": result, "evidence": evidence,
-                "trace": engine.trace, "metrics": engine.metric()}
+        auxiliary = {"auxiliary": engine.auxiliary} if engine.auxiliary is not None else {}
+        return report("verified", result=result, evidence=evidence, **auxiliary)
     except BudgetStop as error:
-        return {"status": "open", "reason": str(error), "trace": engine.trace, "metrics": engine.metric()}
+        return report("open", reason=str(error))

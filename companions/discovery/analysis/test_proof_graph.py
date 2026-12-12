@@ -20,6 +20,63 @@ def example(name):
 
 
 class Composition(unittest.TestCase):
+    def test_documented_rule_count_and_table(self):
+        guide = (HERE.parents[2] / "INTEGRATED-BUILD.md").read_text(encoding="utf-8")
+        self.assertIn(f"{len(graph.RULES)} typed graph rules", guide)
+        table = (HERE / "GRAPH.md").read_text(encoding="utf-8")
+        for rule in graph.RULES:
+            self.assertIn(f"| {rule} |", table)
+
+    def test_batch_deduplicates_construction_only(self):
+        first = example("graph-positivity")
+        second = example("graph-moment")
+        for plans, distinct in (([first, second], 2), ([first, second, first], 2),
+                                ([first] * graph.MAX_BATCH, 1)):
+            with patch.object(graph, "_construct", wraps=graph._construct) as build:
+                proofs, report = graph.construct_batch(plans)
+                self.assertEqual(build.call_count, distinct)
+            self.assertEqual([x["target"] for x in proofs], [graph.leaf.digest(p) for p in plans])
+            self.assertEqual(report["cache_replayed"], 0)
+            with patch.object(graph, "_verify", wraps=graph._verify) as verify:
+                self.assertEqual(graph.verify_batch(plans, proofs)["results"], report["results"])
+                self.assertEqual(verify.call_count, len(plans))
+            if len(plans) > distinct:
+                report["results"][-1]["conclusion"].clear()
+                self.assertTrue(report["results"][0]["conclusion"])
+                proofs[-1]["proofs"]["inertia"]["proofs"].clear()
+                self.assertTrue(proofs[0]["proofs"]["inertia"]["proofs"])
+                with self.assertRaises(ValueError):
+                    graph.verify_batch(plans, proofs)
+
+    def test_batch_counts_only_actual_persistent_replay(self):
+        plan = example("graph-positivity")
+        with TemporaryDirectory() as path:
+            cache = graph.EvidenceCache(path)
+            cold, first = graph.construct_batch([plan, plan], cache)
+            warm, second = graph.construct_batch([plan, plan], cache)
+            self.assertEqual(cold, warm)
+            self.assertEqual(first["cache_replayed"], 0)
+            self.assertEqual(second["cache_replayed"], len(plan["nodes"]))
+
+    def test_batch_bytes_and_typed_identity(self):
+        plan = example("graph-positivity")
+        copy = deepcopy(plan)
+        goal = copy["nodes"][0]["goal"]
+        goal["interval"] = tuple(goal["interval"])
+        self.assertEqual(graph.leaf.wire(plan), graph.leaf.wire(copy))
+        with self.assertRaises(ValueError):
+            graph.construct_batch([plan, copy])
+        proofs, _ = graph.construct_batch([plan, plan])
+        exact = len(graph.leaf.wire(proofs))
+        with patch.object(graph.leaf, "EVIDENCE_BYTES", exact):
+            graph.construct_batch([plan, plan])
+            graph.verify_batch([plan, plan], proofs)
+        with patch.object(graph.leaf, "EVIDENCE_BYTES", exact - 1):
+            with self.assertRaisesRegex(ValueError, "batch evidence byte limit"):
+                graph.construct_batch([plan, plan, {"invalid": True}])
+            with self.assertRaisesRegex(ValueError, "batch evidence byte limit"):
+                graph.verify_batch([plan, plan], proofs)
+
     def checked(self, plan):
         proof,hits=graph.construct(plan)
         self.assertEqual(hits,0)

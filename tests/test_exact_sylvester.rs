@@ -9,7 +9,7 @@ use riemann_encabulator::sylvester::{
     PolynomialSeparation, SeparationCertificate, SeparationWorkspace, SylvesterError,
     SylvesterScratch,
 };
-use riemann_encabulator::wide::{Rational128, Rational128Matrix};
+use riemann_encabulator::wide::{Rational128, Rational128Matrix, WideError};
 
 fn integer(value: i128) -> Rational128 {
     Rational128::from_i128(value)
@@ -238,6 +238,34 @@ fn rectangular_application_matches_basis_and_full_contraction() {
     .unwrap();
     assert_ne!(result, expected);
     println!("RUST_REFERENCE_CASE REF-P22B-RECTANGULAR-ACTION: PASS");
+}
+
+#[test]
+fn witness_contractions_preserve_coordinate_order_and_signed_overflow() {
+    let id = [1, 0, 0, 1].map(integer);
+    let form = [2, -1, -1, 3].map(integer);
+    let pencil = pair(2, &form, &id).unwrap();
+    let check = |entries: &[Rational128]| {
+        check_sylvester_kernel_witness(
+            pencil,
+            pencil,
+            Rational128Matrix::new(2, 2, entries).unwrap().transpose(),
+        )
+    };
+    assert_eq!(check(&id), Ok(KernelVerdict::Verified));
+    assert_eq!(check(&form), Ok(KernelVerdict::Verified));
+    assert_eq!(
+        check(&[1, 0, 0, -1].map(integer)),
+        Ok(KernelVerdict::NonzeroResidual { row: 0, column: 1 })
+    );
+    assert_eq!(
+        check(&[0, 0, 0, i128::MIN].map(integer)),
+        Err(SylvesterError::Arithmetic(WideError::Overflow))
+    );
+    assert_eq!(
+        check_sylvester_kernel_witness(pencil, pencil, Rational128Matrix::new(1, 4, &id).unwrap()),
+        Err(SylvesterError::DimensionMismatch)
+    );
 }
 
 #[test]

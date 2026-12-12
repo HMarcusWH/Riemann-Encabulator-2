@@ -92,14 +92,49 @@ def verify_exact(stdout, hilbert):
           "Cap 251 rejects without workspace writes.")
 
 
-def show_timings(stderr, trials):
+def parse_timings(stderr, trials):
     rows = records(stderr)
     require(set(rows) == OPERATIONS, "timing case inventory")
-    print("Informational host timings in ns (minimum, middle, maximum)")
+    results = {}
     for case, values in rows.items():
-        count, minimum, middle, maximum = map(int, values)
-        require(count == trials and 0 <= minimum <= middle <= maximum, "timing report shape")
-        print(f"  {case:26s} {minimum:>12,d} {middle:>12,d} {maximum:>12,d}")
+        require(trials > 0 and len(values) == trials and all(x.isdecimal() for x in values),
+                f"timing report shape for {case}")
+        samples = list(map(int, values))
+        ordered = sorted(samples)
+        results[case] = {"samples_ns": samples, "minimum_ns": ordered[0],
+                         "middle_ns": ordered[trials // 2], "maximum_ns": ordered[-1]}
+    return results
+
+
+def measure(version, profile, trials):
+    toolchain = f"+{version}"
+    release = profile == "release"
+    request, expected_hilbert = hilbert_32()
+    with TemporaryDirectory(prefix="encabulator-p24-capacity-") as temporary:
+        target = Path(os.environ.get("ENCABULATOR_PROBE_TARGET") or temporary).resolve()
+        subprocess.run(["cargo", toolchain, "build", "--offline", "--locked", "--lib",
+                        "--target-dir", str(target), *(["--release"] if release else [])],
+                       cwd=ROOT, check=True)
+        output = target / profile
+        probe = Path(temporary) / "p24-capacity"
+        subprocess.run(["rustc", toolchain, "--edition=2021", "-Dwarnings",
+                        "--extern", f"riemann_encabulator={output / 'libriemann_encabulator.rlib'}",
+                        "-L", f"dependency={output / 'deps'}",
+                        str(ROOT / "verification/p24_capacity.rs"), "-o", str(probe),
+                        *(["-O"] if release else [])], cwd=ROOT, check=True)
+        result = subprocess.run([probe, str(trials)], input=request, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr.decode("utf-8", errors="replace"))
+    compiler = subprocess.check_output(["rustc", toolchain, "-vV"], text=True).splitlines()
+    host = next(line for line in compiler if line.startswith("host: "))
+    print(f"{compiler[0]}, {host}, {profile} profile, {trials} trials")
+    verify_exact(result.stdout, expected_hilbert)
+    timings = parse_timings(result.stderr, trials)
+    print("Informational host timings in ns (minimum, middle, maximum)")
+    for case, row in timings.items():
+        print(f"  {case:26s} {row['minimum_ns']:>12,d} {row['middle_ns']:>12,d} {row['maximum_ns']:>12,d}")
+    return {"trials": trials, "profile": profile, "rustc": "\n".join(compiler),
+            "operations": timings, "exact": records(result.stdout)}
 
 
 def main():
@@ -110,29 +145,7 @@ def main():
     args = parser.parse_args()
     if args.trials <= 0:
         parser.error("--trials must be positive")
-    toolchain = f"+{args.toolchain}"
-    release = args.profile == "release"
-    request, expected_hilbert = hilbert_32()
-    with TemporaryDirectory(prefix="encabulator-p24-capacity-") as temporary:
-        target = Path(os.environ.get("ENCABULATOR_PROBE_TARGET") or temporary).resolve()
-        subprocess.run(["cargo", toolchain, "build", "--offline", "--locked", "--lib",
-                        "--target-dir", str(target), *(["--release"] if release else [])],
-                       cwd=ROOT, check=True)
-        output = target / args.profile
-        probe = Path(temporary) / "p24-capacity"
-        subprocess.run(["rustc", toolchain, "--edition=2021", "-Dwarnings",
-                        "--extern", f"riemann_encabulator={output / 'libriemann_encabulator.rlib'}",
-                        "-L", f"dependency={output / 'deps'}",
-                        str(ROOT / "verification/p24_capacity.rs"), "-o", str(probe),
-                        *(["-O"] if release else [])], cwd=ROOT, check=True)
-        result = subprocess.run([probe, str(args.trials)], input=request, capture_output=True)
-        if result.returncode:
-            raise RuntimeError(result.stderr.decode("utf-8", errors="replace"))
-    compiler = subprocess.check_output(["rustc", toolchain, "-vV"], text=True).splitlines()
-    host = next(line for line in compiler if line.startswith("host: "))
-    print(f"{compiler[0]}, {host}, {args.profile} profile, {args.trials} trials")
-    verify_exact(result.stdout, expected_hilbert)
-    show_timings(result.stderr, args.trials)
+    measure(args.toolchain, args.profile, args.trials)
 
 
 if __name__ == "__main__":

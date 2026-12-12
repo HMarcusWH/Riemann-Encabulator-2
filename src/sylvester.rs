@@ -561,18 +561,35 @@ pub fn check_sylvester_kernel_witness(
     witness: Rational128Matrix<'_>,
 ) -> Result<KernelVerdict, SylvesterError> {
     check_value_shape(witness, domain, codomain)?;
-    if witness.cols() == 0
-        || !(0..witness.rows())
-            .any(|i| (0..witness.cols()).any(|j| value(witness, i, j) != Rational128::ZERO))
-    {
+    if witness.cols() == 0 {
+        return Ok(KernelVerdict::ZeroWitness);
+    }
+    // Find a band containing every nonzero. A diagonal witness then needs
+    // only one term per row, with the original contraction order intact.
+    let (mut below, mut above) = (0, 0);
+    let mut nonzero = false;
+    for k in 0..witness.rows() {
+        for l in 0..witness.cols() {
+            if value(witness, k, l) != Rational128::ZERO {
+                nonzero = true;
+                below = below.max(k.saturating_sub(l));
+                above = above.max(l.saturating_sub(k));
+            }
+        }
+    }
+    if !nonzero {
         return Ok(KernelVerdict::ZeroWitness);
     }
     for i in 0..witness.rows() {
         for j in 0..witness.cols() {
             let mut residual = Rational128::ZERO;
             for k in 0..witness.rows() {
-                for l in 0..witness.cols() {
+                let end = k.saturating_add(above).min(witness.cols() - 1);
+                for l in k.saturating_sub(below)..=end {
                     let entry = value(witness, k, l);
+                    if entry == Rational128::ZERO {
+                        continue;
+                    }
                     let first = value(codomain.form(), i, k)
                         .checked_mul(entry)?
                         .checked_mul(value(domain.metric(), l, j))?;

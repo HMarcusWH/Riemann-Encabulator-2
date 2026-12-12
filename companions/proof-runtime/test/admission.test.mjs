@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  admitProof, checkScalarImport, encodeCanonicalGoal, parseCanonicalGoal,
+  admitProof, checkScalarImport, encodeCanonicalGoal, parseCanonicalGoal, prepareCanonicalGoal,
 } from '../admission.mjs';
 import { planProof, planQuadratic } from '../planner.mjs';
 import { FORMAT, MAX_WIRE_BYTES, encodeProof, verifyProof } from '../verify.mjs';
@@ -47,6 +47,27 @@ test('admission requires external byte input even though legacy replay can inspe
     assert.equal(result.status, 'invalid_input');
     assert.equal(result.code, 'INVALID_INPUT');
   }
+});
+
+test('a prepared goal owns immutable bytes and replays every proof independently', () => {
+  const { proof, goal } = example('signed-gram');
+  const target = wireGoal(goal);
+  const candidate = wireProof(proof);
+  const expected = admitProof(candidate, target);
+  const prepared = prepareCanonicalGoal(target);
+  target.fill(0);
+  assert.throws(() => prepareCanonicalGoal(target), { code: 'INVALID_PROOF' });
+  assert.throws(() => { prepared.statement.matrix[0][0] = '1'; }, TypeError);
+  assert.throws(() => { prepared.goalSha256 = '0'.repeat(64); }, TypeError);
+  assert.deepEqual(prepared.admit(candidate), expected);
+  const replay = prepared.admit.call({ statement: {} }, candidate);
+  assert.deepEqual(replay, expected);
+  assert.notEqual(replay.statement, prepared.statement);
+  candidate.fill(0);
+  const invalid = prepared.admit(candidate);
+  assert.equal(invalid.phase, 'proof');
+  assert.equal(invalid.status, 'invalid_input');
+  assert.equal(prepared.admit(wireProof(example('positive-definite').proof)).code, 'TARGET_MISMATCH');
 });
 
 test('separately authored same-shape goal substitution fails after the candidate conclusion is replayed', () => {

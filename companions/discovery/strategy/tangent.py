@@ -4,30 +4,21 @@ from .exact import Factor, position
 from .problems import polynomial_goal, tangent, vector_field
 
 
-def powers(point, degree, budget, cache):
-    """Grow each distinct anchor table only to the degrees encountered."""
-    key = tuple(point)
-    if key not in cache:
-        cache[key] = [[ONE] for _ in point]
-    values = cache[key]
-    for x, chain in zip(point, values, strict=True):
-        while len(chain) <= degree:
-            chain.append(budget.mul(chain[-1], x))
-    return values
-
-
 def weighted_gradient(polys, point, row, budget, power_cache):
     """Row-mode derivative of the scalar polynomial row·f at one anchor."""
     n = len(point)
     coeff = {}
-    degree = 0
     for a, p in zip(row, polys, strict=True):
         if not a:
             continue
         for exp, c in p:
-            degree = max(degree, max(exp, default=0))
             coeff[exp] = budget.add(coeff.get(exp, ZERO), budget.mul(a, c))
-    table = powers(point, degree, budget, power_cache)
+    # Grow a coordinate chain only after cancellation and differentiation.
+    # An unused power can exceed the width cap even if the answer is small.
+    key = tuple(point)
+    if key not in power_cache:
+        power_cache[key] = [[ONE] for _ in point]
+    table = power_cache[key]
     out = [ZERO] * n
     for exp, c in coeff.items():
         if not c:
@@ -37,8 +28,12 @@ def weighted_gradient(polys, point, row, budget, power_cache):
                 continue
             term = budget.mul(c, v)
             for i, e in enumerate(exp):
-                if e - (i == j):
-                    term = budget.mul(term, table[i][e - (i == j)])
+                degree = e - (i == j)
+                if degree:
+                    chain = table[i]
+                    while len(chain) <= degree:
+                        chain.append(budget.mul(chain[-1], point[i]))
+                    term = budget.mul(term, chain[degree])
             out[j] = budget.add(out[j], term)
     return out
 

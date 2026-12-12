@@ -30,6 +30,13 @@ class RationalWidthLimit(ArithmeticError):
         self.stage = stage
         self.limit = limit
         self.observed = observed
+        self.attempts = []
+
+    def report(self):
+        return {"status": "open", "reason": str(self), "capacity": {
+            "kind": "rational-width", "stage": self.stage,
+            "limit_bits": self.limit, "observed_bits": self.observed,
+        }}
 
 
 def _require(condition, message):

@@ -5,6 +5,7 @@ import math
 import random
 import unittest
 from fractions import Fraction
+from unittest.mock import patch
 
 import rankbound
 
@@ -27,6 +28,28 @@ def direct_rank(goal):
 
 
 class RankBounds(unittest.TestCase):
+    def test_mixed_denominators_and_sparse_entries(self):
+        goal = dict(kind="trace-rank", dimension=3, signal=[["-1/2", "0", "1/3"]],
+                    plus=[["1/3", "0", "2/5"]], minus=[["1/3", "0", "2/5"]])
+        with patch("rankbound.Fraction", wraps=Fraction) as parse:
+            self.assertEqual(rankbound._parse(goal), (3, [
+                ("signal", [-15, 0, 10]), ("plus", [10, 0, 12]), ("minus", [10, 0, 12])], 30))
+            self.assertEqual(parse.call_count, 4)
+            rankbound._parse(goal)
+            self.assertEqual(parse.call_count, 8)
+        self.assertEqual(rankbound._by_entries(goal), rankbound._by_pairings(goal))
+        self.check_bound(goal)
+
+    def test_unique_token_budget(self):
+        n = rankbound.MAX_DIMENSION
+        rows = [[str(i*n+j) for j in range(n)] for i in range(rankbound.MAX_TOTAL_ROWS)]
+        goal = dict(kind="trace-rank", dimension=n, signal=rows, plus=[], minus=[])
+        self.assertEqual(rankbound._parse(goal)[1][-1][1][-1], n*len(rows)-1)
+        with patch("rankbound.MAX_CACHED_TOKENS", 1):
+            self.assertEqual(rankbound._parse(goal)[1][-1][1][-1], n*len(rows)-1)
+        with self.assertRaisesRegex(ValueError, "factor row limit"):
+            rankbound._parse(dict(goal, plus=[rows[0]]))
+
     def check_bound(self, goal):
         cert = rankbound.propose(goal)
         answer = rankbound.verify(goal, cert)

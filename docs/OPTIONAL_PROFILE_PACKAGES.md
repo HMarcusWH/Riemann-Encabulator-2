@@ -81,3 +81,14 @@ The separate footprint report records
 archive members, byte sizes and isolated consumer wall times by host. These are technical preview
 receipts for the tested commit. The published alpha.1 release has its own eight-package record. Independent production admission follows the
 [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
+
+## Rehearse the alpha.2 package order
+
+The staged profile workflow runs [the offline rehearsal](../verification/rehearse_alpha2.py) after three-host reconciliation. The summary artifact includes `alpha2-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. To repeat the check, unpack the summary artifact into a fresh directory, check out its exact commit and supply the matching workflow identifiers.
+
+```sh
+python3 -B verification/rehearse_alpha2.py --artifacts "$SUMMARY_DIRECTORY" \
+    --commit "$(git rev-parse HEAD)" --run "$RUN_ID" --attempt "$ATTEMPT"
+```
+
+The check compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It uses no registry credentials or network access. Publication requires separate authorization. The historical publisher remains pinned to alpha.1.

@@ -86,6 +86,37 @@ fn reusable_divisor_sieve_preserves_replay_order_and_capacity() {
 }
 
 #[test]
+fn zero_weights_still_charge_every_prime_power_and_convolution_visit() {
+    let mut primes = [0];
+    let table = prime_table_into(&mut [false; 2], &mut primes, LIMITS).unwrap();
+    // Six setup steps, one triple and one visit each for p, its power, c and d.
+    for weight in [Q::ZERO, ratio("1/11")] {
+        let evaluate = |max_steps| {
+            weighted_prime_hyperbola(
+                &[weight; 2],
+                table,
+                PrimeLogLimits {
+                    max_steps,
+                    ..LIMITS
+                },
+                PrimeHyperbolaWorkspace {
+                    mobius: &mut [0],
+                    triple_coefficients: &mut [0],
+                },
+                PrimeHyperbolaOutput {
+                    direct: &mut [SLOT],
+                    short: &mut [SLOT],
+                    triple: &mut [SLOT],
+                },
+            )
+            .map(|result| result.direct.terms().len())
+        };
+        assert_eq!(evaluate(10), Err(PrimeLogError::WorkLimit));
+        assert_eq!(evaluate(11), Ok(usize::from(weight != Q::ZERO)));
+    }
+}
+
+#[test]
 fn reusable_prime_table_matches_direct_logs_and_bounds_work() {
     let mut primes = [0; 16];
     let table = prime_table_into(&mut [false; 16], &mut primes, LIMITS).unwrap();

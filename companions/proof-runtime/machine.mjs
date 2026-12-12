@@ -1,9 +1,8 @@
 import { types } from 'node:util';
-import { admitProof } from './admission.mjs';
 import { ProofError, requireThat } from './exact.mjs';
 import { planProof, supportsPlanningFamily } from './planner.mjs';
 import { MAX_WIRE_BYTES, encodeProof } from './verify.mjs';
-import { buildTypedGoal, inspectGoal } from './domains/typed-target.mjs';
+import { buildTypedGoal, inspectGoal, prepareTypedGoal } from './domains/typed-target.mjs';
 
 // A normal JSON envelope can escape both canonical wire documents, each of
 // which can consume the full proof-v1 byte budget.
@@ -84,20 +83,19 @@ function executeLine(bytes) {
     if (planning) requireThat(typeof request.family === 'string', 'planner family must be a string', 'INVALID_REQUEST');
 
     phase = 'goal';
-    const goal = wireBytes(request.goal, 'goal');
-    const display = inspectGoal(goal);
+    const goal = prepareTypedGoal(wireBytes(request.goal, 'goal'));
     if (!planning) {
       phase = 'proof';
-      const admitted = admitProof(wireBytes(request.proof, 'proof'), goal);
-      return response(id, admitted.status === 'established' ? { ...admitted, formula:display.formula } : admitted);
+      const admitted = goal.admit(wireBytes(request.proof, 'proof'));
+      return response(id, admitted.status === 'established' ? { ...admitted, formula:goal.formula } : admitted);
     }
     phase = 'planning';
     if (!supportsPlanningFamily(request.family)) {
       return failure(id, 'unsupported', 'UNSUPPORTED_FAMILY', phase, 'planner family is unsupported');
     }
     const proof = encodeProof(planProof(request.family, request.input));
-    const admitted = admitProof(Buffer.from(proof, 'utf8'), goal);
-    return response(id, admitted.status === 'established' ? { ...admitted, proof, formula:display.formula } : admitted);
+    const admitted = goal.admit(Buffer.from(proof, 'utf8'));
+    return response(id, admitted.status === 'established' ? { ...admitted, proof, formula:goal.formula } : admitted);
   } catch (error) {
     return classifyError(error, id, phase, request?.family);
   }

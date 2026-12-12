@@ -15,6 +15,7 @@ MAX_DIMENSION = 24
 MAX_TOTAL_ROWS = 64
 MAX_COMPONENT_BITS = 32
 MAX_DENOMINATOR_BITS = 64
+MAX_CACHED_TOKENS = 256
 FACTOR_KEYS = ("signal", "plus", "minus")
 RULE = "trace-rank-relative-v1"
 
@@ -32,6 +33,8 @@ def _parse(goal):
 
     denominator = 1
     rows = []
+    # Keep memory bounded even for a dense request with all distinct values.
+    known = {}
     for key in FACTOR_KEYS:
         for row in goal[key]:
             if type(row) is not list or len(row) != n:
@@ -40,6 +43,9 @@ def _parse(goal):
             for raw in row:
                 if type(raw) is not str or len(raw) > 22:
                     raise ValueError("expected a short canonical rational string")
+                if raw in known:
+                    vector.append(known[raw])
+                    continue
                 # Limit syntax before constructing Fraction, including exponents.
                 if not raw or any(c not in "-0123456789/" for c in raw):
                     raise ValueError("invalid rational syntax")
@@ -54,9 +60,12 @@ def _parse(goal):
                 denominator = math.lcm(denominator, x.denominator)
                 if denominator.bit_length() > MAX_DENOMINATOR_BITS:
                     raise ValueError("common denominator bit limit")
+                if len(known) < MAX_CACHED_TOKENS:
+                    known[raw] = x
                 vector.append(x)
             rows.append((key, vector))
-    scaled = [(key, [int(x * denominator) for x in vector]) for key, vector in rows]
+    scaled = [(key, [x.numerator * (denominator // x.denominator) for x in vector])
+              for key, vector in rows]
     return n, scaled, denominator
 
 
@@ -68,6 +77,8 @@ def _by_entries(goal):
     for key, vector in rows:
         sign = -1 if key == "minus" else 1
         for i, x in enumerate(vector):
+            if not x:
+                continue
             if key == "signal":
                 signal_trace += x * x
             for j in range(i + 1):

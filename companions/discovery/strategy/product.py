@@ -1,7 +1,7 @@
 """Compose common reducing blocks with exact nonlinear lumping."""
 
-from . import blocks, poly, product_verify
-from .common import BudgetStop, matrix
+from . import blocks, exact, poly, product_verify
+from .common import BudgetStop, matrix, plain
 
 
 MAX_MAPS = 6
@@ -48,12 +48,16 @@ def select_maps(fields, n, budget):
 
 
 def frame(problem, maps, budget):
-    return blocks.propose(
-        {"kind": "block_decomposition", "dimension": problem["dimension"],
-         "metric": problem["metric"],
-         "operators": [blocks.encode_matrix(matrix) for _, matrix in maps]},
-        budget,
-    )
+    goal = {"kind": "block_decomposition", "dimension": problem["dimension"],
+            "metric": problem["metric"],
+            "operators": [blocks.encode_matrix(a) for _, a in maps]}
+    # The metric must separate too. The product checker still checks the
+    # resulting chart against every term, including unsampled Jacobians.
+    try:
+        return plain(exact.coordinate_blocks(goal, budget))
+    except exact.ConnectedSupport:
+        return blocks.propose(goal, budget)
+
 
 def adaptive_frame(problem, fields, n, budget, trace):
     """Refine the selected Jacobians whenever a discarded one couples blocks."""

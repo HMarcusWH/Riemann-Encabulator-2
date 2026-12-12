@@ -6,7 +6,15 @@ use riemann_encabulator_integer_lattice::is_residue_unit;
 type Result<T> = core::result::Result<T, PolynomialError>;
 
 fn add(a: u64, b: u64, modulus: u64) -> u64 {
-    ((u128::from(a) + u128::from(b)) % u128::from(modulus)) as u64
+    // Both residues are canonical. Compare before adding so even the
+    // largest modulus requires neither a wide sum nor a division.
+    debug_assert!(a < modulus && b < modulus);
+    let gap = modulus - b;
+    if a >= gap {
+        a - gap
+    } else {
+        a + b
+    }
 }
 
 fn subtract(a: u64, b: u64, modulus: u64) -> u64 {
@@ -104,6 +112,10 @@ pub fn multiply_into(
     work.take(len)?;
     out[..len].fill(0);
     for (i, &a) in left[..left_len].iter().enumerate() {
+        // The entire convolution was charged before skipping zero rows.
+        if a == 0 {
+            continue;
+        }
         for (j, &b) in right[..right_len].iter().enumerate() {
             out[i + j] = add(out[i + j], multiply(a, b, modulus), modulus);
         }

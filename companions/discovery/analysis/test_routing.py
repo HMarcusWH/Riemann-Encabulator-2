@@ -3,9 +3,58 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import routing
+import analysis_cli as api
+import spectral
+
+
+def width_probe(k):
+    q, x = 1 << k, 1 << 80
+    return {"kind": "spectral-auto", "interval": ["-1", "1"],
+            "metric": [["1", "0"], ["0", "1"]],
+            "coefficients": [[[str(x), str(-q)], [str(-q), str(1 - q*q + x)]]]}
 
 
 class RoutingTests(TestCase):
+    def test_derived_width_retries_on_identical_target(self):
+        for k in (8, 10, 20, 25, 30, 35, 40, 47):
+            with self.subTest(k=k):
+                source = width_probe(k)
+                attempts = {}
+                evidence = api.construct(source, route_attempts=attempts)
+                self.assertEqual(api.replay(source, evidence)["status"], "established")
+                traces = attempts[api.digest(source)]
+                self.assertEqual(traces[-1]["status"], "established")
+                if k not in (8, 40):
+                    self.assertEqual([x["route"] for x in traces], ["sectors", "direct"])
+                    self.assertEqual(traces[0]["capacity"]["limit_bits"], 96)
+                    self.assertGreater(traces[0]["capacity"]["observed_bits"], 96)
+
+    def test_retries_derived_verification_width_only_during_proposal(self):
+        goal = routing.samples()[0]
+        cert = routing.propose(goal)
+        with patch("routing.sectors._verify", side_effect=spectral.RationalWidthLimit("check", 7, 8)):
+            self.assertEqual(routing.propose(goal)["route"], "direct")
+            with self.assertRaises(spectral.RationalWidthLimit):
+                routing.verify(goal, cert)
+
+    def test_original_width_does_not_trigger_a_route(self):
+        source = width_probe(49)
+        attempts = []
+        with self.assertRaises(spectral.RationalWidthLimit):
+            routing.propose(source, attempts=attempts)
+        self.assertEqual(attempts, [])
+
+    def test_both_routes_exhausted_stays_open(self):
+        with patch("routing.spectral._propose_inertia",
+                   side_effect=spectral.RationalWidthLimit("direct", 120, 121)):
+            with self.assertRaises(spectral.RationalWidthLimit) as caught:
+                api.construct(width_probe(10))
+        report = api.failure_report(caught.exception, proposing=True)
+        self.assertEqual(report["status"], "open")
+        self.assertEqual(report["capacity"]["stage"], "direct")
+        self.assertEqual([(x["route"], x["capacity"]["observed_bits"]) for x in report["attempts"]],
+                         [("sectors", 101), ("direct", 121)])
+
     def test_checked_sectors(self):
         source = routing.samples()[0]
         result = routing.verify(source, routing.propose(source))

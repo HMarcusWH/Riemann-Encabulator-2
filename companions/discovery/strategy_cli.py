@@ -6,14 +6,14 @@ import sys
 import tracemalloc
 
 from strategy.common import BudgetStop, EVIDENCE_BYTES, MAX_BITS, read
-from strategy.engine import MODES, POLICIES, solve
+from strategy.engine import ALL_POLICIES, MODES, quotient_knowledge, solve
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("problem", type=Path)
     parser.add_argument("--mode", choices=MODES, default="auto")
-    parser.add_argument("--policy", choices=POLICIES, default="qualified")
+    parser.add_argument("--policy", choices=ALL_POLICIES, default="qualified")
     parser.add_argument("--max-work", type=int, default=2_000_000)
     parser.add_argument("--max-bits", type=int, default=MAX_BITS)
     parser.add_argument("--max-attempts", type=int, default=120)
@@ -38,8 +38,10 @@ def main():
                 json.dump(report["evidence"], stream, sort_keys=True, separators=(",", ":"))
                 stream.write("\n")
         if args.write_knowledge and report["status"] == "verified":
+            entry = (quotient_knowledge(problem, report["auxiliary"]) if "auxiliary" in report
+                     else {"problem": problem, "evidence": report["evidence"]})
             with args.write_knowledge.open("x", encoding="utf-8", newline="\n") as stream:
-                json.dump({"problem": problem, "evidence": report["evidence"]},
+                json.dump(entry,
                           stream, sort_keys=True, separators=(",", ":"))
                 stream.write("\n")
     except BudgetStop as error:

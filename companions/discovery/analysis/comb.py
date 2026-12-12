@@ -1,8 +1,10 @@
 """Search for periodic gap witnesses by projection. Replay in a second ring."""
 from math import comb, gcd, isqrt
 from fractions import Fraction as Q
+from functools import lru_cache
 
 MAX_COEFFICIENT_BITS = 2048
+MAX_PRODUCTS = 256
 
 
 def parameters(goal):
@@ -26,8 +28,13 @@ def chebyshev_ring(n):
     polys = [[2] + [0] * d, [0, 1] + [0] * (d - 1)]
     for _ in range(2, d + 1):
         polys.append(combine([0, *polys[-1][:-1]], polys[-2], -1))
-    relation = polys[-1]
+    relation = tuple((k, c) for k, c in enumerate(polys[-1][:d]) if c)
 
+    # One proposal owns this cache. At d <= 16 each input has <= 16 entries
+    # of <= 2048 bits. Each product coefficient starts below 2**4100, and
+    # <= 15 reductions grow it by at most 673 each (largest |c| is 672).
+    # Thus 256 keys and products retain < 4.1 MiB of coefficient payload.
+    @lru_cache(maxsize=MAX_PRODUCTS)
     def multiply(a, b):
         terms = [0] * (2 * d - 1)
         for i, x in enumerate(a):
@@ -36,8 +43,8 @@ def chebyshev_ring(n):
                     terms[i + j] += x * y
         for j in reversed(range(d, len(terms))):
             if terms[j]:
-                for k in range(d):
-                    terms[j - d + k] -= terms[j] * relation[k]
+                for k, c in relation:
+                    terms[j - d + k] -= terms[j] * c
         return tuple(terms[:d])
 
     table = [tuple(values[:d]) for values in polys[:2]]
@@ -147,14 +154,16 @@ def verify(goal, cert):
         raise ValueError("invalid real cyclotomic coefficients")
     if any(any(row) for row in half[:gap]):
         raise ValueError("an atom is inside the requested gap")
-    vectors = [cyclotomic(row, n) for row in half + half[-2:0:-1]]
+    slots = [cyclotomic(row, n) for row in half]
+    vectors = slots + slots[-2:0:-1]
+    active = [(j, [(t, x) for t, x in enumerate(row) if x])
+              for j, row in enumerate(vectors) if any(row)]
     for k, expected in enumerate(vectors):
         actual = [0] * (n // 2)
-        for j, row in enumerate(vectors):
-            for t, value in enumerate(row):
-                if value:
-                    sign, slot = divmod((t - j * k) % n, n // 2)
-                    actual[slot] += -value if sign else value
+        for j, row in active:
+            for t, value in row:
+                sign, slot = divmod((t - j * k) % n, n // 2)
+                actual[slot] += -value if sign else value
         if actual != [m * x for x in expected]:
             raise ValueError("DFT eigenrelation failed")
     bounds = real_intervals(half, m)

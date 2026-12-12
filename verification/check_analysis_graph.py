@@ -11,6 +11,10 @@ GRAPH=[sys.executable,"-B",str(ANALYSIS/"proof_graph.py")]
 PY=[sys.executable,"-B",str(ROOT/"verification/check_proof_v1.py")]
 NODE=["node",str(ROOT/"companions/proof-runtime/cli.mjs"),"admit"]
 SLACK="1/"+str(10**33)
+FACTOR_ERROR = ("shifted-factor residual violates the strict bound", "INVALID_PROOF",
+                "shifted-factor residual is outside the strict bound")
+TARGET_ERROR = ("independently supplied goal differs from the exact conclusion", "TARGET_MISMATCH",
+                "verified conclusion differs from the independently supplied goal")
 
 
 def invoke(command,*args):
@@ -26,6 +30,19 @@ def result(command,*args):
 
 def portable_wire(obj):
     return (json.dumps(obj,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode("utf-8")
+
+
+def require_rejection(proof, goal, expected):
+    """A crash, malformed request or capacity stop cannot satisfy a mutation control."""
+    diagnostic, code, message = expected
+    python = invoke(PY, proof, goal)
+    if (python.returncode != 1 or python.stdout or
+            python.stderr.replace(b"\r\n", b"\n") != f"proof-v1 replay failed: {diagnostic}\n".encode()):
+        raise ValueError(f"expected Python rejection for {code}, got {python!r}")
+    node = invoke(NODE, proof, goal)
+    verdict = {"status": "rejected", "phase": "replay", "code": code, "message": message}
+    if node.returncode != 1 or node.stderr or json.loads(node.stdout) != verdict:
+        raise ValueError(f"expected Node replay rejection for {code}, got {node!r}")
 
 
 def main():
@@ -56,13 +73,11 @@ def main():
         changed=json.loads(proof.read_bytes())
         changed["steps"][1]["witness"]["factor"][0][0]="0"
         bad.write_bytes(portable_wire(changed))
-        if any(invoke(cmd,bad,goal).returncode!=1 for cmd in (PY,NODE)):
-            raise ValueError("modified factor did not reject in both replayers")
+        require_rejection(bad, goal, FACTOR_ERROR)
         changed=json.loads(goal.read_bytes())
         changed["matrix"][0][0]="0"
         bad.write_bytes(portable_wire(changed))
-        if any(invoke(cmd,proof,bad).returncode!=1 for cmd in (PY,NODE)):
-            raise ValueError("modified target did not reject in both replayers")
+        require_rejection(proof, bad, TARGET_ERROR)
         print("Canonical source, proof graph, persistent replay, and Python/Node rational claim passed.")
 
 

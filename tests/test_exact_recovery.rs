@@ -373,6 +373,32 @@ fn streamed_gram_matches_explicit_stack_and_retains_blind_negative_mode() {
 }
 
 #[test]
+fn exact_zero_tails_stop_per_sensor_and_keep_the_requested_horizon() {
+    let shift = [0, 1, 0, 0];
+    let cycle = [0, 1, 1, 0];
+    for (transition, rows, horizon, expected) in [
+        (shift, [0, 0, 1, 2], 0, [0, 0, 0, 0]),
+        (shift, [0, 0, 1, 2], 1, [1, 2, 2, 4]),
+        (shift, [0, 0, 1, 2], 1024, [1, 2, 2, 5]),
+        (cycle, [0, 0, 0, 0], 1024, [0, 0, 0, 0]),
+        (cycle, [0, 0, 1, 2], 5, [11, 10, 10, 14]),
+        ([0, 0, 0, 1], [1, 0, 0, 1], 7, [1, 0, 0, 7]),
+    ] {
+        let mut output = [integer(-1); 4];
+        let gram = observation_gram_into(
+            matrix(2, 2, &transition.map(integer)),
+            matrix(2, 2, &rows.map(integer)),
+            horizon,
+            &mut output,
+            &mut [integer(99); 5],
+        )
+        .unwrap();
+        assert_eq!(gram.horizon(), horizon);
+        assert_eq!(output, expected.map(integer));
+    }
+}
+
+#[test]
 fn empty_observations_and_failed_preflight_leave_caller_storage_safe() {
     let empty =
         observation_gram_into(matrix(0, 0, &[]), matrix(5, 0, &[]), 0, &mut [], &mut []).unwrap();

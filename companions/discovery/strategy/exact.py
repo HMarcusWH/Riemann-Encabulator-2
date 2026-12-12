@@ -20,6 +20,10 @@ def position(target, basis, n, budget):
     return coefficients
 
 
+class ConnectedSupport(ValueError):
+    """Coordinate separation failed. Other reducing frames may exist."""
+
+
 def coordinate_blocks(problem, budget):
     """Cheap exact split on the common support graph, including the metric."""
     n = problem["dimension"]
@@ -43,7 +47,8 @@ def coordinate_blocks(problem, budget):
                 todo.extend(graph[i] - group)
         remaining -= group
         groups.append(sorted(group))
-    require(len(groups) > 1, "common coordinate support is connected")
+    if len(groups) <= 1:
+        raise ConnectedSupport("common coordinate support is connected")
     order = [i for group in groups for i in group]
     basis = [[ONE if i == j else ZERO for j in order] for i in range(n)]
     inverse = [[ONE if i == j else ZERO for j in range(n)] for i in order]

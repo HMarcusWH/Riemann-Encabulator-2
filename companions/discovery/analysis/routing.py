@@ -4,19 +4,32 @@ import sectors
 import spectral
 
 
-def propose(goal):
+def propose(goal, *, attempts=None):
+    # Validate the original pencil and metric outside the retry boundary.
     direct, pencil, factor = sectors._prepared(goal, "spectral-auto")
+    if attempts is None:
+        attempts = []
     if len(pencil[2]) <= sectors.MAX_COEFFICIENT_MAPS:
-        block = sectors._block_goal(goal, pencil[2], factor)
         try:
-            proof = sectors._propose(goal, pencil, block)
-        except sectors.SectorSearchOpen:
-            pass
-        else:
-            sectors._verify(goal, proof, pencil, block)
-            return {"source": spectral._source(goal), "route": "sectors", "proof": proof}
-    proof = spectral._propose_inertia(direct, *pencil)
-    spectral._verify_inertia(direct, proof, *pencil)
+            block = sectors._block_goal(goal, pencil[2], factor)
+            try:
+                proof = sectors._propose(goal, pencil, block)
+            except sectors.SectorSearchOpen as error:
+                attempts.append({"route": "sectors", "status": "open", "reason": str(error)})
+            else:
+                sectors._verify(goal, proof, pencil, block)
+                attempts.append({"route": "sectors", "status": "established"})
+                return {"source": spectral._source(goal), "route": "sectors", "proof": proof}
+        except spectral.RationalWidthLimit as error:
+            attempts.append({"route": "sectors", **error.report()})
+    try:
+        proof = spectral._propose_inertia(direct, *pencil)
+        spectral._verify_inertia(direct, proof, *pencil)
+    except spectral.RationalWidthLimit as error:
+        attempts.append({"route": "direct", **error.report()})
+        error.attempts = attempts
+        raise
+    attempts.append({"route": "direct", "status": "established"})
     return {"source": spectral._source(goal), "route": "direct", "proof": proof}
 
 

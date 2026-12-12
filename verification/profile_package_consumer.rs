@@ -27,17 +27,45 @@ fn synthetic_boundary_checks(arithmetic: Arithmetic) {
     let negative = arithmetic.parse_integer(&format!("-00{max}")).unwrap();
     assert_eq!(negative, -&max);
     assert_eq!(arithmetic.parse_integer(&over.to_string()), Err(Capacity));
-    assert_eq!(arithmetic.parse_integer(&format!("-{over}")), Err(Capacity));
+    let signed_over = arithmetic.parse_integer(&format!("-{over}")).unwrap_err();
+    assert_eq!(signed_over, Capacity);
+    let underflow = arithmetic.subtract_integer(&negative, &one).unwrap_err();
+    assert_eq!(underflow, Capacity);
     // Even exact cancellation must reject an over-width operand.
     assert_eq!(arithmetic.subtract_integer(&over, &over), Err(Capacity));
+    let two = arithmetic.parse_integer("2").unwrap();
+    let (quotient, remainder) = arithmetic.div_rem_integer(&negative, &two).unwrap();
     assert_eq!(
-        arithmetic.div_rem_integer(&negative, &(-2).into()),
-        Ok((&over >> 1usize, one.clone()))
+        arithmetic.div_rem_integer(&negative, &-&two),
+        Ok((-&quotient, remainder.clone()))
+    );
+    // The product alone may exceed the magnitude budget by one bit.
+    // Check this identity with the consumer's unbounded integer operators.
+    assert_eq!(&quotient * &two + &remainder, negative);
+    assert!(remainder >= 0.into() && remainder < two);
+    let even = arithmetic.subtract_integer(&max, &one).unwrap();
+    let (exact, rest) = arithmetic.div_rem_integer(&even, &-&two).unwrap();
+    assert_eq!(rest, 0.into());
+    assert_eq!(arithmetic.multiply_integer(&exact, &-&two).unwrap(), even);
+
+    let reduced = arithmetic.rational(even, (-6).into()).unwrap();
+    let zero = arithmetic.rational(0.into(), negative.clone()).unwrap();
+    assert_eq!((zero.numer(), zero.denom()), (&0.into(), &one));
+    let unit = arithmetic.divide_rational(&reduced, &reduced).unwrap();
+    assert_eq!((unit.numer(), unit.denom()), (&one, &one));
+    let bad_den = arithmetic.rational(one.clone(), 0.into()).unwrap_err();
+    let bad_ratio = arithmetic.rational(over.clone(), over.clone()).unwrap_err();
+    assert_eq!(bad_den, DivisionByZero);
+    assert_eq!(bad_ratio, Capacity);
+    assert_eq!(
+        arithmetic.divide_rational(&reduced, &zero),
+        Err(DivisionByZero)
     );
 
     // A refused charge leaves enough work for an exact-length retry.
     let mut meter = arithmetic.with_work_limit(2);
-    assert_eq!(meter.parse_integer("+01"), Err(WorkLimitExceeded));
+    let refused = meter.parse_integer("+01").unwrap_err();
+    assert_eq!(refused, WorkLimitExceeded);
     assert_eq!(meter.remaining_work(), 2);
     assert_eq!(meter.parse_integer("-0"), Ok(0.into()));
     assert_eq!(meter.remaining_work(), 0);
@@ -62,6 +90,10 @@ fn synthetic_boundary_checks(arithmetic: Arithmetic) {
 
     eprintln!(
         "SYNTHETIC_BOUNDARY bits={bits} exact_limit=PASS one_bit_over=PASS signed=PASS work_limit=PASS failed_charge=PASS invalid_input=PASS"
+    );
+    eprintln!(
+        "SYNTHETIC_ARITHMETIC bits={bits} min={negative} quotient={quotient} remainder={remainder} exact={exact} fraction={}/{} zero={}/{} signed_over={signed_over:?} underflow={underflow:?} zero_denominator={bad_den:?} oversized_ratio={bad_ratio:?} refused={refused:?}",
+        reduced.numer(), reduced.denom(), zero.numer(), zero.denom()
     );
 }
 
@@ -255,6 +287,14 @@ fn main() {
         Ok(3)
     );
     assert_eq!(psd_budget(exact("5"), exact("3"), exact("2")), Ok(true));
+    assert_eq!(
+        psd_budget(
+            exact("1/100000000000000000000"),
+            exact("1/100000000000000000001"),
+            exact("1/50000000000000000000")
+        ),
+        Ok(true)
+    );
     assert!(psd_budget(exact("5"), exact("5"), exact("2")).is_err());
     println!("staged profile and analytic consumers passed");
 }

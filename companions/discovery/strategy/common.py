@@ -28,6 +28,8 @@ class Budget:
     work: int = 0
     peak_bits: int = 0
     counts: Counter = field(default_factory=Counter)
+    peak_numerator_bits: int = 0
+    peak_denominator_bits: int = 0
 
     def __post_init__(self):
         if not (type(self.max_work) is int and 0 <= self.max_work <= MAX_WORK
@@ -42,7 +44,10 @@ class Budget:
         self.work += units
 
     def observe(self, value):
-        width = max(abs(value.numerator).bit_length(), value.denominator.bit_length())
+        num_bits, den_bits = value.numerator.bit_length(), value.denominator.bit_length()
+        self.peak_numerator_bits = max(self.peak_numerator_bits, num_bits)
+        self.peak_denominator_bits = max(self.peak_denominator_bits, den_bits)
+        width = max(num_bits, den_bits)
         self.peak_bits = max(self.peak_bits, width)
         if width > self.max_bits:
             raise BudgetStop("exact rational width cap reached")

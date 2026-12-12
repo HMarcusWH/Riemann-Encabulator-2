@@ -8,7 +8,7 @@ import shutil
 import tarfile
 
 from replay_profile_packages import (
-    MSRV, PINNED, RELEASE, ROOT, check_synthetic_rows, digest, release_members, require,
+    MSRV, PINNED, RELEASE, ROOT, check_synthetic_builds, digest, release_members, require,
 )
 
 
@@ -35,10 +35,8 @@ def check_host(path, host, commit, probe, expected):
     expected_members = set(expected) | {"replay.json", "consumer.Cargo.lock", "footprint.json"}
     require({p.name for p in path.iterdir()} == expected_members, "wrong host artifact members")
     synthetic = report.get("syntheticIntegers")
-    require(isinstance(synthetic, dict) and set(synthetic) == {"debug", "release"},
-            "wrong synthetic build coverage")
+    check_synthetic_builds(synthetic)
     for mode, version in (("debug", MSRV), ("release", PINNED)):
-        check_synthetic_rows(synthetic[mode])
         lines = report["builds"][mode].splitlines()
         require(f"host: {HOSTS[host]}" in lines and f"release: {version}" in lines,
                 "compiler host or version mismatch")

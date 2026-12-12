@@ -1,5 +1,6 @@
 from fractions import Fraction
 import unittest
+from unittest.mock import patch
 
 import matrix_bounds as mb
 
@@ -9,6 +10,32 @@ def point_enclosure(matrix):
 
 
 class UpperWitnessTests(unittest.TestCase):
+    def test_refine_uses_one_frozen_box_and_external_replay_is_fresh(self):
+        bounds = point_enclosure([[3, 1], [1, 3]])
+        box = mb.check_box(bounds)
+        with self.assertRaises(TypeError):
+            box[0][0][0][0] = 0
+        with patch.object(mb, "check_box", wraps=mb.check_box) as validate:
+            endpoints = mb.refine(bounds, "1", "3", digits=3)
+            self.assertEqual(endpoints, ("999/500", "1001/500"))
+            self.assertEqual(validate.call_count, 1)
+            proof = mb.prepare(bounds, *endpoints)
+            mb.verify(bounds, *endpoints, proof)
+            self.assertEqual(validate.call_count, 3)
+            bounds[0][0] = ["3", "2"]
+            with self.assertRaisesRegex(ValueError, "reversed interval"):
+                mb.verify(bounds, *endpoints, proof)
+
+    def test_refine_preserves_caps(self):
+        bounds = point_enclosure([[3]])
+        for options in ({"steps": 0}, {"steps": 129}, {"digits": 25}, {"digits": True}):
+            with self.assertRaisesRegex(ValueError, "invalid refinement"):
+                mb.refine(bounds, "2", "4", **options)
+        with self.assertRaisesRegex(ValueError, "bounded rational"):
+            mb.refine(bounds, "2", "1"*3501)
+        with self.assertRaisesRegex(ValueError, "bracket is reversed"):
+            mb.refine(bounds, "4", "2")
+
     def test_zero_pivot_with_indefinite_pair(self):
         bounds = point_enclosure([[3, 1], [1, 3]])
         proof = mb.prepare(bounds, "1", "3")

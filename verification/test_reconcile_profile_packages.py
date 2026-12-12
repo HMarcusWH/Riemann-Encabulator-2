@@ -16,9 +16,13 @@ def synthetic_log():
     for bits, calls in ((16, 196), (24, 3592), (32, 53188), (64, 4096),
                         (128, 4096), (256, 4096), (512, 4096)):
         disposition = "VERIFIED_TOY_FACTOR" if bits < 64 else "OPEN_BUDGET_EXHAUSTED"
+        half = 1 << (bits - 1)
         lines.extend([
             f"SYNTHETIC_BOUNDARY bits={bits} exact_limit=PASS one_bit_over=PASS signed=PASS "
             "work_limit=PASS failed_charge=PASS invalid_input=PASS",
+            f"SYNTHETIC_ARITHMETIC bits={bits} min={1 - 2*half} quotient={-half} remainder=1 "
+            f"exact={1 - half} fraction={1 - half}/3 zero=0/1 signed_over=Capacity underflow=Capacity "
+            "zero_denominator=DivisionByZero oversized_ratio=Capacity refused=WorkLimitExceeded",
             f"SYNTHETIC_INTEGER bits={bits} shared_factor=VERIFIED coprime_control=PASS capacity_control=PASS "
             f"gcd_wall_ns=0 baseline={disposition} baseline_calls={calls} baseline_wall_ns=91",
         ])
@@ -33,6 +37,8 @@ class SyntheticReceiptTests(unittest.TestCase):
         self.assertEqual([r["integer"]["baseline_calls"] for r in rows], [196, 3592, 53188] + [4096] * 4)
         self.assertEqual(rows[3]["integer"]["baseline"], "OPEN_BUDGET_EXHAUSTED")
         self.assertEqual(rows[6]["boundary"]["failed_charge"], "PASS")
+        self.assertEqual(rows[0]["arithmetic"]["fraction"], "-32767/3")
+        self.assertEqual(rows[6]["arithmetic"]["min"], str(1 - 2**512))
         self.assertNotIn("wall_ns", json.dumps(rows))
         changed = log.replace("ns=0", "ns=12").replace("ns=91", "ns=123").replace("\n", "\r\n")
         self.assertEqual(packages.synthetic_rows(changed), rows)
@@ -43,12 +49,23 @@ class SyntheticReceiptTests(unittest.TestCase):
             (log.splitlines()[1], ""), ("bits=16", "bits=24"), ("bits=16", "bits=016"),
             ("SYNTHETIC_BOUNDARY", "SYNTHETIC_INTEGER"), ("signed=PASS", "signed=FAIL"),
             ("work_limit=PASS", "work_limit=PASS work_limit=PASS"), ("one_bit_over", "unknown"),
+            ("quotient=-32768", "quotient=-32767"), ("remainder=1", "remainder=-1"),
+            ("exact=-32767", "exact=32767"), ("fraction=-32767/3", "fraction=65534/-6"),
+            ("zero=0/1", "zero=0/2"), ("zero_denominator=DivisionByZero", "zero_denominator=Capacity"),
+            ("refused=WorkLimitExceeded", "refused=Capacity"), ("signed_over=Capacity", "signed_over=PASS"),
             ("shared_factor=VERIFIED", "shared_factor=PASS"), ("baseline_calls=4096", "baseline_calls=4095"),
             ("OPEN_BUDGET_EXHAUSTED", "VERIFIED_TOY_FACTOR"), ("gcd_wall_ns=0", "gcd_wall_ns=-1"),
             ("baseline_wall_ns=91", "extra=91"), ("Finished compilation", "SYNTHETIC_EXTRA"),
         ]:
             with self.subTest(before=before, after=after), self.assertRaises(ValueError):
                 packages.synthetic_rows(log.replace(before, after, 1))
+
+    def test_receipt_identity_includes_all_widths_in_execution_order(self):
+        lines = synthetic_log().splitlines()[1:]
+        for bad in (lines[3:], lines[:3] + lines, lines[:3] + lines[:3] + lines[6:],
+                    lines[3:6] + lines[:3] + lines[6:], [lines[1], lines[0], *lines[2:]]):
+            with self.assertRaises(ValueError):
+                packages.synthetic_rows("\n".join(bad))
 
     def test_consumer_preserves_stderr_and_enforces_exit_and_stdout(self):
         log = synthetic_log()
@@ -90,9 +107,17 @@ class SyntheticReceiptTests(unittest.TestCase):
                 return check_host(root, host, "commit", "probe", {})[0]
 
             self.assertEqual(read(raw)["syntheticIntegers"], report["syntheticIntegers"])
+            release = report["syntheticIntegers"]["release"]
+            original = release[-1]["arithmetic"].copy()
+            release[-1]["arithmetic"]["oversized_ratio"] = "DivisionByZero"
+            with self.assertRaisesRegex(ValueError, "512 bits"):
+                read(json.dumps(report))
+            release[-1]["arithmetic"] = original
             for bad in [raw.replace('"bits": 16', '"bits": 16.0', 1),
                         raw.replace('"bits": 16', '"bits": 32, "bits": 16', 1),
                         raw.replace('"baseline_calls": 196', '"baseline_calls": 196.0', 1),
+                        raw.replace('"zero": "0/1"', '"zero": "0/1", "zero": "0/1"', 1),
+                        raw.replace('"remainder": "1"', '"remainder": 1', 1),
                         raw.replace('"signed": "PASS"', '"signed": true', 1)]:
                 with self.assertRaises(ValueError):
                     read(bad)

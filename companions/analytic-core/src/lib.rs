@@ -125,8 +125,24 @@ impl Rational {
         Ok(Self { num, den })
     }
 
-    fn compare(self, other: Self) -> Result<Ordering, Error> {
-        Ok(self.minus(other)?.num.cmp(&0))
+    fn compare(self, other: Self) -> Ordering {
+        // Positive denominators make Euclidean quotients floors even for
+        // negative inputs. Inverting the two proper remainders reverses
+        // order and strictly decreases both denominators.
+        let (mut a, mut b) = (self.num, self.den);
+        let (mut c, mut d) = (other.num, other.den);
+        loop {
+            let order = a.div_euclid(b).cmp(&c.div_euclid(d));
+            if order != Ordering::Equal {
+                return order;
+            }
+            let (left, right) = (a.rem_euclid(b), c.rem_euclid(d));
+            if left == 0 || right == 0 {
+                return left.cmp(&right);
+            }
+            // Swap sides as we invert, so the comparison direction is fixed.
+            (a, b, c, d) = (d, right, b, left);
+        }
     }
 }
 
@@ -151,7 +167,7 @@ pub fn trace_rank(
         return Ok(0);
     }
     if b.num > 0 {
-        let order = p.times(energy)?.compare(b.squared()?)?;
+        let order = p.times(energy)?.compare(b.squared()?);
         if order == Ordering::Less || (order == Ordering::Equal && a.num != 0) {
             return Err(InvalidInput);
         }
@@ -180,14 +196,14 @@ pub fn trace_rank(
 /// self-adjoint H, an orthogonal projector P, a core floor gamma on the
 /// shifted form and a whole-complement bound ||(I-P)H|| <= eta.
 pub fn psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Result<bool, Error> {
-    if epsilon.num <= 0 || eta.num < 0 || gamma.num < 0 || eta.compare(epsilon)? != Ordering::Less {
+    if epsilon.num <= 0 || eta.num < 0 || gamma.num < 0 || eta.compare(epsilon) != Ordering::Less {
         return Err(InvalidInput);
     }
-    if gamma.compare(epsilon.times(Rational::integer(2))?)? != Ordering::Less {
+    if gamma.compare(epsilon.times(Rational::integer(2))?) != Ordering::Less {
         return Ok(true);
     }
     let allowance = gamma.times(epsilon.minus(gamma.times(Rational { num: 1, den: 4 })?)?)?;
-    Ok(eta.squared()?.compare(allowance)? != Ordering::Greater)
+    Ok(eta.squared()?.compare(allowance) != Ordering::Greater)
 }
 
 #[cfg(test)]
@@ -210,6 +226,39 @@ mod tests {
             Err(ArithmeticLimit)
         );
         assert_eq!(q(&i128::MAX.to_string()).squared(), Err(ArithmeticLimit));
+    }
+
+    #[test]
+    fn compare_without_widening_or_relaxing_arithmetic() {
+        let max = i128::MAX;
+        let ordered = [
+            Rational::integer(-max),
+            Rational::reduced(-max, max - 1).unwrap(),
+            q("-1"),
+            q("-2/3"),
+            q("-3/5"),
+            q("0"),
+            Rational::reduced(1, max).unwrap(),
+            Rational::reduced(1, max - 1).unwrap(),
+            q("3/5"),
+            q("2/3"),
+            q("1"),
+            Rational::reduced(max, max - 1).unwrap(),
+            Rational::integer(max),
+        ];
+        for (i, &left) in ordered.iter().enumerate() {
+            for (j, &right) in ordered.iter().enumerate() {
+                assert_eq!(left.compare(right), i.cmp(&j));
+            }
+        }
+        let epsilon = q("1/100000000000000000000");
+        let eta = q("1/100000000000000000001");
+        assert_eq!(eta.minus(epsilon), Err(ArithmeticLimit));
+        assert_eq!(
+            psd_budget(epsilon, eta, q("1/50000000000000000000")),
+            Ok(true)
+        );
+        assert_eq!(psd_budget(epsilon, eta, q("0")), Err(ArithmeticLimit));
     }
 
     #[test]

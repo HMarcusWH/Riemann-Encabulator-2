@@ -66,6 +66,19 @@ def check_batch(binary, cases):
     return elapsed
 
 
+def wide_budget_cases():
+    # At gamma = 2 epsilon the result depends only on the strict eta
+    # comparison. Fraction would also allow unbounded *arithmetic*, which
+    # the Rust profile deliberately rejects in the other branch.
+    for denominator in (10**20, 2**127 - 2, 2**127 - 1):
+        for numerator in (1, 7, 2**126 - 1):
+            epsilon = Fraction(numerator, denominator)
+            for other in (denominator - 1, denominator, min(denominator + 1, 2**127 - 1)):
+                eta = Fraction(numerator, other)
+                expected = 1 if eta < epsilon else "invalid-input"
+                yield ("psd-budget", epsilon, eta, 2 * epsilon), expected, (epsilon, eta)
+
+
 def check_individual(binary, cases):
     for values, expected, context in cases:
         actual = run(binary, *values)
@@ -76,6 +89,8 @@ def check_individual(binary, cases):
 def check(binary, profile, compare_individual=False):
     cases = list(reference_cases(profile))
     batch_elapsed = check_batch(binary, cases)
+    wide = list(wide_budget_cases())
+    check_batch(binary, wide)
 
     started = perf_counter()
     check_individual(binary, [cases[0], cases[-1]])
@@ -85,6 +100,7 @@ def check(binary, profile, compare_individual=False):
     run(binary, "psd-budget", 1, 1, 1, error=invalid)
     smoke_elapsed = perf_counter() - started
     print("PASS 48 trace-rank, 48 psd-budget, 3 typed refusals; batch refusal and reset checks")
+    print(f"PASS {len(wide)} wide PSD comparisons against Fraction")
     print(f"Batch subprocess {batch_elapsed:.3f}s; five individual smoke subprocesses {smoke_elapsed:.3f}s")
 
     if compare_individual:

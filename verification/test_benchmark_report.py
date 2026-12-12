@@ -3,6 +3,7 @@ import unittest
 
 from benchmark_reference import expected
 from run_benchmarks import parse_rows
+from run_p24_capacity import OPERATIONS, parse_timings
 
 
 class BenchmarkReportTests(unittest.TestCase):
@@ -24,6 +25,20 @@ class BenchmarkReportTests(unittest.TestCase):
                       [self.lines[0].replace("\t1\t2\t0\t", "\t1\t-2\t0\t"), *self.lines[1:]]):
             with self.subTest(lines=lines), self.assertRaises(ValueError):
                 self.parse(lines)
+
+
+class CapacityReportTests(unittest.TestCase):
+    def test_raw_timing_samples(self):
+        payload = "".join(f"{case}\t9\t1\t3\n" for case in sorted(OPERATIONS)).encode()
+        measured = parse_timings(payload, 3)
+        self.assertEqual(set(measured), OPERATIONS)
+        for samples in measured.values():
+            self.assertEqual(samples, {"samples_ns": [9, 1, 3], "minimum_ns": 1,
+                                       "middle_ns": 3, "maximum_ns": 9})
+        for altered in (payload.split(b"\n", 1)[1], payload + payload, payload.replace(b"9", b"-1"),
+                        payload.replace(b"\t1", b""), payload.replace(b"9", b"1.0")):
+            with self.assertRaises(ValueError):
+                parse_timings(altered, 3)
 
 
 if __name__ == "__main__":

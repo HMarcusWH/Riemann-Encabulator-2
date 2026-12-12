@@ -5,14 +5,19 @@ import json
 from fractions import Fraction
 from pathlib import Path
 import random
+import sys
 from time import perf_counter_ns, process_time_ns
 from statistics import median
 import tracemalloc
 
 import analysis_cli as api
 from test_rankbound import direct_rank
+
+# The script directory is analysis/, while strategy/ is its sibling.
+DISCOVERY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(DISCOVERY))
 from strategy import engine, check
-from strategy.common import MAX_BITS
+from strategy.common import MAX_BITS, wire
 
 
 def save(path, obj):
@@ -127,19 +132,27 @@ def rank_controls(out):
 
 
 def policy_controls(out):
-    path = Path(__file__).resolve().parents[1] / "strategy/examples/late-coupling.json"
-    rows = []
+    path = DISCOVERY / "strategy/examples/late-coupling.json"
+    rows, panel = [], []
     for weight in ("1", "-2", "7/3"):
         goal = json.loads(path.read_bytes())
         goal["vector_field"][0][-1]["coef"] = weight
-        for policy in ("qualified", "refine"):
+        for policy in engine.POLICIES:
             run = engine.solve(goal, "auto", 2_000_000, MAX_BITS, policy=policy)
+            proof_bytes = fresh = None
             if run["status"] == "verified":
-                check.admit(goal, run["evidence"])
-            rows.append({"coefficient": weight, "policy": policy, "status": run["status"],
-                         "work": run["metrics"]["work"], "replay": run["metrics"]["verified_work"],
-                         "selected": run.get("result", {}).get("selected_coefficients", 0)})
+                proof = wire(run["evidence"])
+                proof_bytes = len(proof)
+                fresh = check.admit(goal, json.loads(proof))["metrics"]["work"]
+            row = {"coefficient": weight, "policy": policy, "status": run["status"],
+                   "work": run["metrics"]["work"], "replay": run["metrics"]["verified_work"],
+                   "selected": run.get("result", {}).get("selected_coefficients", 0)}
+            if policy in ("qualified", "refine"):
+                rows.append(row)
+            panel.append({**row, "reason": run.get("reason", ""), "proof_bytes": proof_bytes,
+                          "fresh_admission": fresh})
     table(out / "policies.csv", rows)
+    table(out / "policy-panel.csv", panel)
     return rows
 
 

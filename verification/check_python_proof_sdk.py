@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 import sysconfig
+from threading import Event
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +19,7 @@ if not INSTALLED:
     sys.path.insert(0, str(PACKAGE / "src"))
 
 import encabulator_proof
-from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
+from encabulator_proof import ProofVerifier, VerificationStatus, VerifierTimeout, canonical_bytes
 
 
 FIXTURE_PLAN = """
@@ -107,7 +109,8 @@ def check_native(binary, source):
             f"native rejection did not match {wanted.value}: {result}",
         )
     print("Python SDK replayed one native proof and four structured negative controls.")
-    check_conditional(verifier, source, proof, goal_value)
+    conditional = check_conditional(verifier, source, proof, goal_value)
+    check_batch(verifier, (proof, goal, policy, canonical_bytes(bad_policy)), conditional)
 
 
 def check_conditional(verifier, source, closed_proof, closed_statement):
@@ -140,6 +143,62 @@ def check_conditional(verifier, source, closed_proof, closed_statement):
     require(grounded.status is VerificationStatus.ESTABLISHED and grounded.receipt.used_assumptions == (),
             "a closed proof replay acquired an unused premise")
     print("Python SDK checked conditional and closed sequent results, and rejected two wrong bindings.")
+    return proof, sequent, policy, default
+
+
+def check_batch(verifier, closed, conditional):
+    proof, goal, policy, limited = closed
+    candidate, sequent, allowed, denied = conditional
+    # Alternate policy on each proof across both worker boundaries.
+    commands = (
+        lambda client: client.verify(proof, goal=goal, policy=policy),
+        lambda client: client.verify_conditional(candidate, sequent=sequent, policy=allowed),
+        lambda client: client.verify(proof, goal=goal, policy=limited),
+        lambda client: client.verify_conditional(candidate, sequent=sequent, policy=denied),
+    )
+    controls = tuple(command(verifier) for command in commands)
+    require(tuple(result.status for result in controls) == (
+        VerificationStatus.ESTABLISHED, VerificationStatus.CONDITIONAL,
+        VerificationStatus.RESOURCE_LIMIT, VerificationStatus.REJECTED,
+    ), "one-shot rollover controls changed")
+
+    workers = []
+    with verifier.batch() as batch:
+        for index in range(201):
+            slot = index % len(commands)
+            require(commands[slot](batch) == controls[slot], f"batch result drift at request {index + 1}")
+            # Compare process objects because the OS can recycle a PID.
+            if not workers or batch._process is not workers[-1][1]:
+                workers.append((index, batch._process))
+        require([index for index, _ in workers] == [0, 100, 200], "expected batches of 100, 100 and 1")
+        require(all(process.poll() is not None for _, process in workers[:-1]), "old worker still running")
+
+        # Delay delivery of a real authorized result. Neither its receipt nor
+        # its policy should leak into the next call after the timeout.
+        release = Event()
+        exchange = batch._exchange
+
+        def delayed_exchange(*args):
+            result = exchange(*args)
+            release.wait(5)
+            return result
+
+        try:
+            with patch.object(batch, "_timeout_seconds", 1), patch.object(
+                    batch, "_exchange", delayed_exchange):
+                commands[1](batch)
+        except VerifierTimeout:
+            require(workers[-1][1].poll() is not None, "timeout left the verifier running")
+        else:
+            raise ValueError("the stalled exchange did not time out")
+        finally:
+            release.set()
+        for slot in (3, 1, 0):
+            require(commands[slot](batch) == controls[slot], "batch recovery changed the result")
+        replacement = batch._process
+        require(replacement is not workers[-1][1], "the timed-out worker was reused")
+    require(replacement.poll() is not None, "verifier process outlived its context")
+    print("Python SDK matched 201 batch requests against one-shot controls and recovered after timeout.")
 
 
 def main(argv):

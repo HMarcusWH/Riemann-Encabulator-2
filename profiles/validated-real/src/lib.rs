@@ -204,11 +204,19 @@ pub fn enclose_preconditioned<'a>(
     let one = Rational128::ONE;
     let mut contraction = zero;
     for row in 0..order {
+        // Trim once for all columns. Keep the original accumulation order
+        // and evaluate the diagonal defect even when the row is empty.
+        let factors = &preconditioner[row * order..(row + 1) * order];
+        let first = factors.iter().position(|&x| x != zero).unwrap_or(order);
+        let end = factors
+            .iter()
+            .rposition(|&x| x != zero)
+            .map_or(order, |i| i + 1);
         let mut row_bound = zero;
         for column in 0..order {
             let mut defect = Interval::point(if row == column { one } else { zero });
-            for middle in 0..order {
-                let factor = preconditioner[row * order + middle];
+            for middle in first..end {
+                let factor = factors[middle];
                 if factor != zero {
                     let entry = matrix[middle * order + column].checked_scale(factor)?;
                     defect = defect.checked_sub(entry)?;

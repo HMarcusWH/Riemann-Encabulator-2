@@ -1,10 +1,10 @@
 {
   "audited_boundaries": {
-    "analysis/analysis_cli.py": "dad4392bbe381c26ddf24f64adc27061878dafe0bc31f3df88f710a422b66ee7",
-    "analysis/proof_graph.py": "c4508e924e18bd11366ab449a3bb95d8590f0a1a986bae756bfb79f138bb1d5a",
+    "analysis/analysis_cli.py": "7e84e6dafd39cae4b10abc75c8d096b734b082a03683d9e08f5c10b161261af6",
+    "analysis/proof_graph.py": "44bf2e5b2205fdac3341db7c5ed5fc5725ff4821f71a5f478a7c0a5491016714",
     "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
-    "discover.py": "db6d35df09a94a8fa27a7580a52a85282e2fb87576b95ddd532abf408b63a040",
-    "strategy/common.py": "c97e5f304468899b63d49d6f4ccedbc671add56d7e388924ad571e22307622d7",
+    "discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
+    "strategy/common.py": "135e4252637b39df5afc1210a67c3d672f685f87fae8df5d0b1fa0dd66148916",
     "verify.py": "bb6b89b96df24b1ee022c48ee5f8480b40cb3464704359f838e3ca521232aba4"
   },
   "environment": {
@@ -69,6 +69,7 @@
       "strategy/displacement_verify.py",
       "strategy/engine.py",
       "strategy/exact.py",
+      "strategy/observables.py",
       "strategy/poly.py",
       "strategy/poly_verify.py",
       "strategy/problems.py",
@@ -210,6 +211,7 @@
       "strategy/displacement_verify.py",
       "strategy/engine.py",
       "strategy/exact.py",
+      "strategy/observables.py",
       "strategy/poly.py",
       "strategy/poly_verify.py",
       "strategy/problems.py",
@@ -260,6 +262,7 @@
       "strategy/displacement_verify.py",
       "strategy/engine.py",
       "strategy/exact.py",
+      "strategy/observables.py",
       "strategy/poly.py",
       "strategy/poly_verify.py",
       "strategy/problems.py",

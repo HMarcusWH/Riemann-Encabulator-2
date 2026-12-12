@@ -1,5 +1,6 @@
 """Replay a finite DAG with typed mathematical edges and an optional proof cache."""
 import argparse
+from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
@@ -395,6 +396,13 @@ def _batch_plans(plans):
     mb.require(len(leaf.wire(plans)) <= leaf.GOAL_BYTES, "graph batch input byte limit")
 
 
+def _batch_size(total, index, proof_bytes):
+    # Start with both array brackets and charge one comma after the first item.
+    total += proof_bytes + int(index > 0)
+    mb.require(total <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
+    return total
+
+
 def construct_batch(plans, cache=None):
     """Create individually replayable proofs for a bounded list of graph plans."""
     _batch_plans(plans)
@@ -402,13 +410,27 @@ def construct_batch(plans, cache=None):
     fingerprints = cache.fingerprints() if cache else None
     proofs, results = [], []
     hits = 0
-    for original in plans:
+    seen = {}
+    size = 2
+    for index, original in enumerate(plans):
         prepared = _prepare_plan(original)
+        key = prepared[2]
+        if key in seen:
+            previous, proof_bytes = seen[key]
+            # A caller using the Python API can supply a tuple that serializes
+            # like a JSON array. Only identical typed trees share construction.
+            if weil_source._same_tree(original, plans[previous]):
+                size = _batch_size(size, index, proof_bytes)
+                proofs.append(deepcopy(proofs[previous]))
+                results.append(deepcopy(results[previous]))
+                continue
         evidence, count = _construct(prepared, cache, session, fingerprints)
+        proof_bytes = len(leaf.wire(evidence))
+        size = _batch_size(size, index, proof_bytes)
         proofs.append(evidence)
         results.append(_verify(prepared, evidence, session))
+        seen[key] = index, proof_bytes
         hits += count
-    mb.require(len(leaf.wire(proofs)) <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
     return proofs, {"results": results, "cache_replayed": hits, "source_rebuilds": session.source_rebuilds}
 
 
@@ -416,7 +438,9 @@ def verify_batch(plans, proofs):
     """Independently replay a batch and rebuild each registered source once."""
     _batch_plans(plans)
     mb.require(type(proofs) is list and len(proofs) == len(plans), "graph batch evidence count")
-    mb.require(len(leaf.wire(proofs)) <= leaf.EVIDENCE_BYTES, "graph batch evidence byte limit")
+    size = 2
+    for index, proof in enumerate(proofs):
+        size = _batch_size(size, index, len(leaf.wire(proof)))
     session = _BatchSession()
     results = [_verify(_prepare_plan(original), evidence, session)
                for original, evidence in zip(plans, proofs, strict=True)]

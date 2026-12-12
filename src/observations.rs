@@ -163,6 +163,10 @@ pub fn observation_gram_into<'a>(
                 *entry = value(sensors, sensor, col);
             }
             for step in 0..horizon {
+                // Every later power of this sensor is also exactly zero.
+                if current.iter().all(|entry| *entry == Rational128::ZERO) {
+                    break;
+                }
                 for (i, &left) in current.iter().enumerate() {
                     for (j, &right) in current.iter().enumerate().skip(i) {
                         let entry = output[i * n + j].checked_add(left.checked_mul(right)?)?;

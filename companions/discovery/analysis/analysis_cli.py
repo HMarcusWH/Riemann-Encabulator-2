@@ -122,13 +122,18 @@ def _hidden_goal(goal, cert):
             "a": cert["trace_signal"], "F": cert["frobenius_squared"]}
 
 
-def construct(goal):
+def construct(goal, *, route_attempts=None):
     target, items = _prepare_request(goal)
     proofs = {}
     for key, item in items:
         if key in proofs:
             continue
-        cert = PROFILES[item["kind"]].propose(item)
+        profile = PROFILES[item["kind"]]
+        if route_attempts is not None and item["kind"] == "spectral-auto":
+            route_attempts[key] = []
+            cert = profile.propose(item, attempts=route_attempts[key])
+        else:
+            cert = profile.propose(item)
         if item["kind"] == "trace-rank":
             cert = {"moments": cert, "optimality": PROFILES["hidden-rank"].propose(_hidden_goal(item, cert))}
         proofs[key] = cert
@@ -179,10 +184,10 @@ def samples():
 
 def failure_report(error, *, proposing):
     if isinstance(error, PROFILES["spectral-inertia"].RationalWidthLimit):
-        return {"status": "open", "reason": str(error), "capacity": {
-            "kind": "rational-width", "stage": error.stage,
-            "limit_bits": error.limit, "observed_bits": error.observed,
-        }}
+        report = error.report()
+        if error.attempts:
+            report["attempts"] = error.attempts
+        return report
     return {"status": "open" if proposing or isinstance(
         error, (ArithmeticError, RecursionError, OSError)) else "rejected",
             "reason": str(error)}
@@ -202,11 +207,14 @@ def main():
     try:
         goal = read(args.goal, GOAL_BYTES)
         if args.action == "prove":
-            evidence = construct(goal)
+            route_attempts = {}
+            evidence = construct(goal, route_attempts=route_attempts)
         else:
             evidence = read(args.evidence, EVIDENCE_BYTES)
         report = replay(goal, evidence)
         if args.action == "prove":
+            if route_attempts:
+                report["route_attempts"] = route_attempts
             with args.evidence.open("xb") as out:
                 out.write(wire(evidence))
     except (ValueError, ArithmeticError, TypeError, IndexError, KeyError,

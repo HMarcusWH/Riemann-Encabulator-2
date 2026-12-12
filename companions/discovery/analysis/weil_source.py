@@ -16,6 +16,7 @@ FORMULA = "Zeta23.CCM.canonicalSourceMatrix/direct-4.4"
 K = 4
 APERTURE = Q(49, 4)
 SCALE = 1 << 180
+_SCALE_BITS = SCALE.bit_length() - 1
 INDICES = tuple(range(-K, K + 1))
 
 BERNOULLI = (
@@ -53,9 +54,21 @@ class Interval:
 
     def __mul__(self, value):
         other = _interval(value)
-        products = (self.lo * other.lo, self.lo * other.hi,
-                    self.hi * other.lo, self.hi * other.hi)
-        return Interval(min(products) // SCALE, -(-max(products) // SCALE))
+        a, b, c, d = self.lo, self.hi, other.lo, other.hi
+        # Only when both operands straddle zero are all four products needed.
+        if a >= 0:
+            lo = a*c if c >= 0 else b*c
+            hi = b*d if d >= 0 else a*d
+        elif b <= 0:
+            lo = a*d if d >= 0 else b*d
+            hi = b*c if c >= 0 else a*c
+        elif c >= 0:
+            lo, hi = a*d, b*d
+        elif d <= 0:
+            lo, hi = b*c, a*c
+        else:
+            lo, hi = min(a*d, b*c), max(a*c, b*d)
+        return Interval(lo >> _SCALE_BITS, -((-hi) >> _SCALE_BITS))
 
     __rmul__ = __mul__
 
@@ -106,7 +119,6 @@ EXP_APERTURE = EXP_HALF * EXP_HALF
 
 _LOG_COEFFICIENTS = tuple((SCALE // d, -(-SCALE // d)) for d in range(119, 0, -2))
 _LOG_TAIL = Q(2, 121 * 3**121) * Q(9, 8)
-_SCALE_BITS = SCALE.bit_length() - 1
 
 
 def _log_small(x):
@@ -125,6 +137,10 @@ LOG_TWO = _log_small(Q(1, 3))
 
 
 def _log_q(value):
+    if type(value) is int and value > 0:
+        exponent = value.bit_length() - 1
+        power = 1 << exponent
+        return exponent * LOG_TWO + _log_small(Q(value - power, value + power))
     x = Q(value)
     _require(x > 0, "nonpositive logarithm argument")
     exponent = x.numerator.bit_length() - x.denominator.bit_length()
@@ -222,6 +238,7 @@ def _prime():
     diagonal, modes = [_interval(0)] * (K+1), [_interval(0)] * K
     logs = {}
     twice_pi = 2 * PI
+    inverse_aperture = _interval(1) / APERTURE
     for value, prime, exponent in events:
         transcript.update(f"{value} {prime} {exponent}\n".encode("ascii"))
         primes += exponent == 1
@@ -231,7 +248,7 @@ def _prime():
                 logs[prime] = log_prime
         else:
             log_prime = logs[prime]
-        position = (exponent * log_prime) / APERTURE
+        position = (exponent * log_prime) * inverse_aperture
         _require(0 < position.lo <= position.hi < SCALE, "event outside aperture")
         weight = log_prime / _sqrt(value)
         cosine, sine = _trig(twice_pi * position)

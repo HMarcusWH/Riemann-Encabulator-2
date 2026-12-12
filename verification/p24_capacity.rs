@@ -30,15 +30,10 @@ fn timed<T>(samples: &mut Vec<u128>, operation: impl FnOnce() -> T) -> T {
     result
 }
 
-fn timing(label: &str, samples: &mut [u128]) {
-    samples.sort_unstable();
-    eprintln!(
-        "{label}\t{}\t{}\t{}\t{}",
-        samples.len(),
-        samples[0],
-        samples[samples.len() / 2],
-        samples[samples.len() - 1],
-    );
+fn timing(label: &str, samples: &[u128]) {
+    // Preserve trial order. The host runner derives summaries after validating every sample.
+    let values: Vec<_> = samples.iter().map(u128::to_string).collect();
+    eprintln!("{label}\t{}", values.join("\t"));
 }
 
 fn fraction(text: &str) -> Q {
@@ -84,8 +79,8 @@ fn hilbert_32(trials: usize) {
         native.len() * size_of::<i128>(),
         wide.len() * size_of::<Integer2048>(),
     );
-    timing("hilbert-32-native", &mut native_times);
-    timing("hilbert-32-wide", &mut wide_times);
+    timing("hilbert-32-native", &native_times);
+    timing("hilbert-32-wide", &wide_times);
 }
 
 fn congruent_diagonal(frame: [[i128; 4]; 4], diagonal: [i128; 4]) -> [Q; 16] {
@@ -213,8 +208,8 @@ fn dense_sylvester(trials: usize) {
         size.order, dense.len(), kernel.len(), rank_integer.len(), rank_index.len(),
         rank_rational.len(), determinant_scratch.len(),
     );
-    timing("dense-sylvester-producer", &mut producer_times);
-    timing("dense-sylvester-checker", &mut checker_times);
+    timing("dense-sylvester-producer", &producer_times);
+    timing("dense-sylvester-checker", &checker_times);
 }
 
 fn capped_cauchy_binet(trials: usize) {
@@ -280,7 +275,7 @@ fn capped_cauchy_binet(trials: usize) {
         result.gram_determinant,
         result.minor_sum,
     );
-    timing("cauchy-binet", &mut times);
+    timing("cauchy-binet", &times);
 }
 
 fn main() {

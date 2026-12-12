@@ -222,6 +222,44 @@ fn sphere_rejects_bad_domains_resources_and_any_forged_table_entry() {
 }
 
 #[test]
+fn replay_checks_perfect_squares_and_gaps_at_the_alphabet_edges() {
+    let budget = SphereBudget {
+        table_entries: usize::MAX,
+        transition_checks: usize::MAX,
+        count_bits: 128,
+    };
+    for build in [SpherePlan::new, SpherePlan::new_packed] {
+        assert_eq!(
+            build(1, 0, 1, 1, budget),
+            Err(SphereError::InvalidParameters)
+        );
+        assert_eq!(
+            build(1, usize::MAX, 1, u128::MAX, budget),
+            Err(SphereError::Capacity)
+        );
+        for alphabet in [1, 2, 128] {
+            let plan = build(1, alphabet, 1, alphabet as u128, budget).unwrap();
+            let mut table = vec![0; plan.cost().table_entries];
+            plan.construct(&mut table).unwrap();
+            let verified = plan.verify_counts(&table).unwrap().unwrap();
+            let max = (alphabet - 1).pow(2);
+            for sum in 0..=max {
+                assert_eq!(
+                    verified.bucket_count(sum),
+                    Some(u128::from(sum.isqrt().pow(2) == sum))
+                );
+            }
+            for offset in [0, max / 2, max] {
+                let cell = table.len() - 1 - offset;
+                table[cell] ^= 1;
+                assert!(plan.verify_counts(&table).unwrap().is_none());
+                table[cell] ^= 1;
+            }
+        }
+    }
+}
+
+#[test]
 fn sphere_handles_singleton_and_vacuous_ratio_domain() {
     let plan = SpherePlan::new(3, 1, 1, 1, BUDGET).unwrap();
     let mut counts = [0; 4];

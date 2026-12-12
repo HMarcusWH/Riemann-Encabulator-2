@@ -96,6 +96,19 @@ class ArchiveTransportControls(unittest.TestCase):
             self.assertEqual(request.call_count, 1)
             pause.assert_not_called()
 
+    def test_missing_archive_member_is_terminal(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w") as archive:
+            archive.writestr("other.json", "{}")
+        row = {**self.row, "digest": "sha256:" + q.sha256(raw.getvalue())}
+        with self.transport([
+            self.http_error(self.api_url, 302, self.signed_url), io.BytesIO(raw.getvalue()),
+        ]) as (request, pause):
+            with self.assertRaisesRegex(ValueError, "qualification ZIP scope"):
+                q.read_single(row, "archive.json")
+            self.assertEqual(request.call_count, 2)
+            pause.assert_not_called()
+
     def test_artifact_digest_and_archive_format_errors_are_terminal(self):
         for invalid_digest in (False, True):
             row = {**self.row, "digest": "sha256:" + "a" * 64} if invalid_digest else self.row

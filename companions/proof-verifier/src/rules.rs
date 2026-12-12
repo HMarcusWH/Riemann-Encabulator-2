@@ -679,12 +679,30 @@ fn shifted_factor(matrix: &[Vector], witness: &Value, a: &mut Arithmetic) -> Res
     )?;
     let columns = a.dimension(&rows[0], 0)?;
     let factor = a.matrix(factor, matrix.len(), columns)?;
+    // Store each upper-triangle dot in its future row, in column order.
+    // Keep the original order of all residuals and unreduced partial sums.
+    let mut pairs = (matrix.len() >= 8 && columns >= 4).then(|| {
+        (0..matrix.len())
+            .map(Vec::with_capacity)
+            .collect::<Matrix>()
+    });
     let mut norm = Scalar::zero();
     for (i, row) in matrix.iter().enumerate() {
         for (j, entry) in row.iter().enumerate() {
-            let gram = a.dot(&factor[i], &factor[j])?;
-            let shifted = if i == j { a.add(&gram, &shift)? } else { gram };
-            let difference = a.sub(entry, &shifted)?;
+            let gram = match &mut pairs {
+                Some(rows) if i > j => {
+                    // The reversed dot has identical products and partial sums.
+                    a.charge_skipped(2 * columns)?;
+                    &rows[i][j]
+                }
+                Some(rows) if i < j => {
+                    rows[j].push(a.dot(&factor[i], &factor[j])?);
+                    &rows[j][i]
+                }
+                _ => &a.dot(&factor[i], &factor[j])?,
+            };
+            let shifted = if i == j { &a.add(gram, &shift)? } else { gram };
+            let difference = a.sub(entry, shifted)?;
             let square = a.mul(&difference, &difference)?;
             norm = a.add(&norm, &square)?;
         }

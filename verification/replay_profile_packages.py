@@ -1,6 +1,7 @@
 """Package the current release crates and replay isolated offline Cargo consumers."""
 
 import argparse
+from fractions import Fraction
 import hashlib
 import json
 import os
@@ -59,15 +60,36 @@ def check_synthetic_rows(rows):
     require(isinstance(rows, list) and len(rows) == len(SYNTHETIC_CALLS), "wrong synthetic width count")
     for row, (bits, calls) in zip(rows, SYNTHETIC_CALLS.items(), strict=True):
         baseline = "VERIFIED_TOY_FACTOR" if bits <= 32 else "OPEN_BUDGET_EXHAUSTED"
+        maximum = (1 << bits) - 1
+        # A positive divisor gives the same Euclidean remainder in both languages.
+        # With a negative divisor only compare the exactly divisible case.
+        quotient, remainder = divmod(-maximum, 2)
+        fraction = Fraction(maximum - 1, -6)
         require(isinstance(row, dict) and type(row.get("bits")) is int
                 and isinstance(row.get("integer"), dict) and type(row["integer"].get("baseline_calls")) is int
                 and row == {
                     "bits": bits,
                     "boundary": {"exact_limit": "PASS", "one_bit_over": "PASS", "signed": "PASS",
                                  "work_limit": "PASS", "failed_charge": "PASS", "invalid_input": "PASS"},
+                    "arithmetic": {
+                        "min": str(-maximum), "quotient": str(quotient), "remainder": str(remainder),
+                        "exact": str((maximum - 1) // -2),
+                        "fraction": f"{fraction.numerator}/{fraction.denominator}", "zero": "0/1",
+                        "signed_over": "Capacity", "underflow": "Capacity",
+                        "zero_denominator": "DivisionByZero", "oversized_ratio": "Capacity",
+                        "refused": "WorkLimitExceeded",
+                    },
                     "integer": {"shared_factor": "VERIFIED", "coprime_control": "PASS",
                                 "capacity_control": "PASS", "baseline": baseline, "baseline_calls": calls},
                 }, f"invalid synthetic evidence at {bits} bits")
+
+
+def check_synthetic_builds(builds):
+    require(isinstance(builds, dict) and set(builds) == {"debug", "release"},
+            "wrong synthetic build coverage")
+    for rows in builds.values():
+        check_synthetic_rows(rows)
+    require(builds["debug"] == builds["release"], "cross-build synthetic outcome drift")
 
 
 def synthetic_rows(stderr):
@@ -87,18 +109,20 @@ def synthetic_rows(stderr):
         return int(text)
 
     lines = [line for line in stderr.splitlines() if line.lstrip().startswith("SYNTHETIC_")]
-    require(len(lines) == 2 * len(SYNTHETIC_CALLS), "missing or extra synthetic probe lines")
+    require(len(lines) == 3 * len(SYNTHETIC_CALLS), "missing or extra synthetic probe lines")
     rows = []
-    for first, second in zip(lines[::2], lines[1::2], strict=True):
+    for first, second, third in zip(lines[::3], lines[1::3], lines[2::3], strict=True):
         boundary = fields(first, "SYNTHETIC_BOUNDARY")
-        integer = fields(second, "SYNTHETIC_INTEGER")
+        arithmetic = fields(second, "SYNTHETIC_ARITHMETIC")
+        integer = fields(third, "SYNTHETIC_INTEGER")
         bits = number(boundary, "bits")
-        require(number(integer, "bits") == bits, "synthetic boundary and integer widths differ")
+        require(number(integer, "bits") == number(arithmetic, "bits") == bits,
+                "synthetic row widths differ")
         integer["baseline_calls"] = number(integer, "baseline_calls")
         # Host clocks may report zero. Validate their shape but keep them out of replay identity.
         number(integer, "gcd_wall_ns")
         number(integer, "baseline_wall_ns")
-        rows.append({"bits": bits, "boundary": boundary, "integer": integer})
+        rows.append({"bits": bits, "boundary": boundary, "arithmetic": arithmetic, "integer": integer})
     check_synthetic_rows(rows)
     return rows
 
@@ -288,6 +312,7 @@ def replay(work, evidence):
     synthetic = {}
     for mode, toolchain, flags in [("debug", MSRV, []), ("release", PINNED, ["--release"])]:
         synthetic[mode], consumer_wall_ns[mode] = run_consumer(consumer, env, toolchain, flags)
+    check_synthetic_builds(synthetic)
 
     replay_checkout_guide(work, env)
     shutil.copyfile(consumer / "Cargo.lock", evidence / "consumer.Cargo.lock")

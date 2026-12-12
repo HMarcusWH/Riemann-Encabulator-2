@@ -35,12 +35,12 @@ def check_box(raw):
     require(type(raw) is list and 1 <= len(raw) <= 9, "matrix enclosure dimension")
     n = len(raw)
     require(all(type(row) is list and len(row) == n for row in raw), "non-square matrix enclosure")
-    pairs = [[vector(entry, 2) for entry in row] for row in raw]
+    pairs = tuple(tuple(tuple(vector(entry, 2)) for entry in row) for row in raw)
     require(all(lo <= hi for row in pairs for lo, hi in row), "reversed interval")
     require(all(pairs[i][j] == pairs[j][i] for i in range(n) for j in range(i)),
             "matrix enclosure must be symmetric")
-    M = [[(lo+hi)/2 for lo, hi in row] for row in pairs]
-    radii = [sum((hi-lo)/2 for lo, hi in row) for row in pairs]
+    M = tuple(tuple((lo+hi)/2 for lo, hi in row) for row in pairs)
+    radii = tuple(sum((hi-lo)/2 for lo, hi in row) for row in pairs)
     return pairs, M, radii
 
 
@@ -176,7 +176,11 @@ def _prepare_upper(pairs, matrix, radius, upper):
 
 
 def prepare(enclosure, lower, upper, *, factorization=None, uncertainty=None):
-    pairs, matrix, radii = check_box(enclosure)
+    return _prepare_box(check_box(enclosure), lower, upper, factorization, uncertainty)
+
+
+def _prepare_box(box, lower, upper, factorization, uncertainty):
+    pairs, matrix, radii = box
     lo, hi = number(lower), number(upper)
     require(lo < hi, "eigenvalue bracket is reversed")
     return {
@@ -190,10 +194,11 @@ def refine(enclosure, lower, upper, *, steps=64, digits=16, factorization=None, 
     require(type(steps) is int and 1 <= steps <= 128, "invalid refinement step cap")
     require(type(digits) is int and 1 <= digits <= 24, "invalid refinement digit cap")
     original_lo, original_hi = number(lower), number(upper)
-    _, midpoint, _ = check_box(enclosure)
+    box = check_box(enclosure)
+    _, midpoint, _ = box
     options = {"factorization": factorization, "uncertainty": uncertainty}
-    certificate = prepare(enclosure, lower, upper, **options)
-    verify(enclosure, lower, upper, certificate, **options)
+    certificate = _prepare_box(box, lower, upper, **options)
+    _verify_box(box, lower, upper, certificate, **options)
     blocks = _reversal_blocks(midpoint)
     half = len(midpoint) // 2
     metrics = [([2] * half) + ([1] if len(midpoint) % 2 else []), [2] * half]
@@ -225,8 +230,8 @@ def refine(enclosure, lower, upper, *, steps=64, digits=16, factorization=None, 
             continue
         proposal = str(a), str(b)
         try:
-            witness = prepare(enclosure, *proposal, **options)
-            verify(enclosure, *proposal, witness, **options)
+            witness = _prepare_box(box, *proposal, **options)
+            _verify_box(box, *proposal, witness, **options)
         except (ValueError, ArithmeticError):
             continue
         best = proposal
@@ -290,7 +295,11 @@ def _verify_upper(pairs, upper, certificate):
 
 
 def verify(enclosure, lower, upper, certificate, *, factorization=None, uncertainty=None):
-    pairs, matrix, radii = check_box(enclosure)
+    return _verify_box(check_box(enclosure), lower, upper, certificate, factorization, uncertainty)
+
+
+def _verify_box(box, lower, upper, certificate, factorization, uncertainty):
+    pairs, matrix, radii = box
     lo, hi = number(lower), number(upper)
     require(lo < hi, "eigenvalue bracket is reversed")
     lower_fields = {"blocks"} if factorization else {"L", "D"}

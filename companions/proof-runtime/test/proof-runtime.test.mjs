@@ -78,6 +78,26 @@ test('verification binds object identity across instances with compatible types'
   assert.throws(() => verifyProof(wrongTarget), /declared statement differs/);
 });
 
+test('affine replay retains row swaps, dense elimination and singular minor checks', () => {
+  const problem = {
+    hessian: Array.from({ length: 3 }, () => ['0', '0', '0']),
+    linear: ['0', '0', '0'], rhs: ['0', '0', '0'],
+  };
+  for (const constraints of [
+    [['0','1','0'], ['1','0','0'], ['0','0','1']],
+    [['1','2','3'], ['2','5','1'], ['3','1','4']],
+  ]) {
+    const proof = planQuadratic({ ...problem, constraints });
+    const minor = find(proof, 'basis').witness;
+    minor.constraintRows = [0, 1, 2];
+    minor.constraintColumns = [0, 1, 2];
+    assert.deepEqual(verifyProof(proof).point, ['0','0','0']);
+    const rows = find(proof, 'problem').witness.constraints;
+    rows[2] = rows[0];
+    assert.throws(() => verifyProof(proof), /rank minor is singular/);
+  }
+});
+
 test('Gram proof checks determinant, signed block and the exact negative direction', () => {
   const proof = planProof('signed-gram', signed);
   assert.deepEqual(verifyProof(decodeProof(encodeProof(proof))), {
@@ -118,6 +138,24 @@ test('positive-definite planner supports either exact LDL or a supplied shifted-
   assert.deepEqual(verifyProof(shifted), verifyProof(ldl));
   assert.throws(() => planProof('positive-definite', { matrix: [['0']], shiftedFactor: { shift: '1', factor: [[]] } }), /outside the strict bound/);
   assert.throws(() => planProof('positive-definite', { matrix, shiftedFactor: { shift: '-1', factor: [['1'], ['1']] } }), /positive shift/);
+});
+
+test('direct and triangular shifted factors both count every off-diagonal residual', () => {
+  for (const [size, width] of [[4, 1], [8, 3], [8, 4], [12, 12], [24, 24]]) {
+    const factor = Array.from({ length:size }, (_, i) =>
+      Array.from({ length:width }, (_, k) => String((i + 2 * k) % 7 - 3)));
+    const matrix = factor.map((row, i) => factor.map((other, j) =>
+      String(row.reduce((total, x, k) => total + Number(x) * Number(other[k]), i === j ? 4 : 0))));
+    const proof = planProof('positive-definite', { matrix, shiftedFactor:{ shift:'4', factor } });
+    assert.deepEqual(verifyProof(proof).matrix, matrix);
+    const invalid = structuredClone(proof);
+    find(invalid, 'positive').witness.factor.at(-1).pop();
+    assert.throws(() => verifyProof(invalid), rejected('INVALID_PROOF'));
+    // One copy contributes 9 < 16, both contribute 18 > 16.
+    const changed = proof.steps[0].witness;
+    changed[0][1] = changed[1][0] = String(Number(changed[0][1]) + 3);
+    assert.throws(() => verifyProof(proof), /outside the strict bound/);
+  }
 });
 
 test('portable decoder rejects duplicate keys, alternate layout and oversized payloads', () => {

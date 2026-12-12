@@ -92,6 +92,14 @@ impl Rational128 {
 
     /// Add two fractions using the gcd of their denominators.
     pub fn checked_add(self, other: Self) -> Result<Self, WideError> {
+        // Only these wrappers discard width observations. Keep the metered
+        // arithmetic kernel intact for callers that inspect intermediates.
+        if self == Self::ZERO {
+            return Ok(other);
+        }
+        if other == Self::ZERO {
+            return Ok(self);
+        }
         self.0
             .add(other.0, &mut Widths::default())
             .map(Self)
@@ -100,6 +108,9 @@ impl Rational128 {
 
     /// Subtract two fractions without first negating the subtrahend.
     pub fn checked_sub(self, other: Self) -> Result<Self, WideError> {
+        if other == Self::ZERO {
+            return Ok(self);
+        }
         self.0
             .sub(other.0, &mut Widths::default())
             .map(Self)
@@ -108,6 +119,9 @@ impl Rational128 {
 
     /// Multiply two fractions after canceling their cross factors.
     pub fn checked_mul(self, other: Self) -> Result<Self, WideError> {
+        if self == Self::ZERO || other == Self::ZERO {
+            return Ok(Self::ZERO);
+        }
         self.0
             .mul(other.0, &mut Widths::default())
             .map(Self)

@@ -1,8 +1,10 @@
 from copy import deepcopy
 from fractions import Fraction as Q
+from itertools import combinations_with_replacement
 from math import lcm
 import unittest
 
+import analysis_cli
 import weil_source
 
 
@@ -62,6 +64,11 @@ class CanonicalSourceTests(unittest.TestCase):
         self.assertGreater(lo, 208981)
         self.assertLess(hi, 208982)
         self.assertEqual(sum(map(len, result["channels"].values())), 19)
+        # Pin every endpoint to the pre-optimization source transcript.
+        self.assertEqual(analysis_cli.digest(self.proof),
+                         "bd2555de739a1eb52c4116b19c9ae3726420c062adb1867d63aa509167f81698")
+        self.assertEqual(analysis_cli.digest(result["matrix"]),
+                         "1ec3588025b80f5a5e8475bd3f1ed3ea7fec2d9b74e3639498bc1b3ac35acdf6")
         self.assertEqual(len(result["matrix"]), 9)
         for i, row in enumerate(result["matrix"]):
             self.assertEqual(len(row), 9)
@@ -111,6 +118,23 @@ class CanonicalSourceTests(unittest.TestCase):
             self.assertLessEqual(exact, hi)
         with self.assertRaises(ValueError):
             a / weil_source._interval(0)
+
+    def test_dyadic_products_match_all_four_corners(self):
+        scale = weil_source.SCALE
+        points = (-scale-1, -scale, -1, 0, 1, scale, scale+1)
+        pairs = list(combinations_with_replacement(points, 2))
+        for a, b in pairs:
+            for c, d in pairs:
+                values = (a*c, a*d, b*c, b*d)
+                expected = weil_source.Interval(min(values)//scale, -(-max(values)//scale))
+                self.assertEqual(weil_source.Interval(a, b) * weil_source.Interval(c, d), expected)
+
+    def test_integer_logs_match_rational_reduction(self):
+        for value in (1, 2, 3, 7, 8, 127, 128, 208981):
+            self.assertEqual(weil_source._log_q(value), weil_source._log_q(Q(value)))
+        for value in (0, -1):
+            with self.assertRaisesRegex(ValueError, "nonpositive"):
+                weil_source._log_q(value)
 
     def test_trig_preserves_directed_horner_endpoints(self):
         scale = weil_source.SCALE

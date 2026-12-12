@@ -531,6 +531,18 @@ pub fn check_rank_certificate(
     certificate: RankCertificate<'_>,
     minor_scratch: &mut [Rational128],
 ) -> Result<RankVerdict, EliminationError> {
+    check_rank_with_minor(matrix, certificate, minor_scratch, invertible_minor)
+}
+
+// Share the original-coordinate extraction and both rank checks. The solver
+// can retain an LU factor while the independent checker still eliminates
+// directly, without relying on the solver or its permutation.
+pub(crate) fn check_rank_with_minor(
+    matrix: Rational128Matrix<'_>,
+    certificate: RankCertificate<'_>,
+    minor_scratch: &mut [Rational128],
+    nonsingular: impl FnOnce(&mut [Rational128], usize) -> Result<bool, EliminationError>,
+) -> Result<RankVerdict, EliminationError> {
     let rank = certificate.rank();
     if rank > matrix.rows().min(matrix.cols()) || rank != certificate.column_indices.len() {
         return Ok(RankVerdict::Rejected(RankRejection::Rank));
@@ -555,7 +567,7 @@ pub fn check_rank_certificate(
             minor[i * rank + j] = logical_entry(matrix, row, column);
         }
     }
-    if !invertible_minor(minor, rank)? {
+    if !nonsingular(minor, rank)? {
         return Ok(RankVerdict::Rejected(RankRejection::SingularMinor));
     }
     let capacity = EliminationError::Capacity(Stage::SpanVerification);

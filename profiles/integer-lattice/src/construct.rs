@@ -205,8 +205,9 @@ pub fn verify_hermite(
         return Ok(None);
     }
     for row in 0..form.rows {
+        let entry = left.product_row(matrix, row);
         for col in 0..form.cols {
-            if left.product_entry(matrix, row, col)? != form.entry(row, col) {
+            if entry(col)? != form.entry(row, col) {
                 return Ok(None);
             }
         }

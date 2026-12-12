@@ -126,10 +126,10 @@ function parseWire(capture, label) {
   return { text, value: decodeProof(text) };
 }
 
-function parseGoal(bytes) {
-  const goal = parseWire(bytes, 'expected goal');
+function parseGoal(capture) {
+  const goal = parseWire(capture, 'expected goal');
   validateGoal(goal.value);
-  return goal;
+  return { ...goal, sha256: capture.sha256 };
 }
 
 function freezeData(value) {
@@ -152,6 +152,16 @@ export function parseCanonicalGoal(goalBytes) {
   return freezeData(parseGoal(captureProofWire(goalBytes, 'expected goal')).value);
 }
 
+/** Bind display and replay to one private snapshot. Only the proof is supplied at replay. */
+export function prepareCanonicalGoal(goalBytes) {
+  const goal = parseGoal(captureProofWire(goalBytes, 'expected goal'));
+  return Object.freeze({
+    statement: freezeData(goal.value),
+    goalSha256: goal.sha256,
+    admit: proofBytes => admit(() => captureProofWire(proofBytes, 'proof'), () => goal),
+  });
+}
+
 const digest = value => createHash('sha256').update(value).digest('hex');
 const failure = (status, code, phase, message) => ({ status, code, phase, message });
 
@@ -170,8 +180,7 @@ function assessFailure(error, phase) {
 function admit(loadProof, loadGoal) {
   let phase = 'goal';
   try {
-    const goalCapture = loadGoal();
-    const goal = parseGoal(goalCapture);
+    const goal = loadGoal();
     phase = 'proof';
     const proofCapture = loadProof();
     const proof = parseWire(proofCapture, 'proof');
@@ -189,7 +198,7 @@ function admit(loadProof, loadGoal) {
       format: FORMAT,
       statement: freezeData(statement),
       proofSha256: proofCapture.sha256,
-      goalSha256: goalCapture.sha256,
+      goalSha256: goal.sha256,
     });
   } catch (error) {
     return assessFailure(error, phase);
@@ -197,12 +206,12 @@ function admit(loadProof, loadGoal) {
 }
 
 export function admitProof(proofBytes, goalBytes) {
-  return admit(() => captureProofWire(proofBytes, 'proof'), () => captureProofWire(goalBytes, 'expected goal'));
+  return admit(() => captureProofWire(proofBytes, 'proof'), () => parseGoal(captureProofWire(goalBytes, 'expected goal')));
 }
 
 /** Admit on captures previously checked against provider pins. */
 export function admitCapturedProof(proof, goal) {
-  return admit(() => proof, () => goal);
+  return admit(() => proof, () => parseGoal(goal));
 }
 
 /** Check a canonical result scalar for reuse as a proof-v1 input literal. */

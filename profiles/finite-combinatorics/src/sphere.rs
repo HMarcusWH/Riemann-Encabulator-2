@@ -262,16 +262,23 @@ impl SpherePlan {
             let previous = &table[previous_start..previous_start + previous_width];
             let next = &table[start..self.row_start(dimension + 1)];
             let (reachable, suffix) = next.split_at(dimension * self.max_square + 1);
+            // The first digit with sum - digit² < previous_width is monotone.
+            // At the last digit, digit² + previous_width equals reachable.len(),
+            // so preflight bounds both this cursor and the addition.
+            let mut first = 0usize;
             for (sum, &claimed) in reachable.iter().enumerate() {
+                while first * first + previous_width <= sum {
+                    first += 1;
+                }
                 let mut expected = 0u128;
-                for digit in 0..self.alphabet {
+                for digit in first..self.alphabet {
                     let square = digit * digit;
                     if square > sum {
                         break;
                     }
-                    if let Some(&count) = previous.get(sum - square) {
-                        expected = expected.checked_add(count).ok_or(SphereError::Capacity)?;
-                    }
+                    expected = expected
+                        .checked_add(previous[sum - square])
+                        .ok_or(SphereError::Capacity)?;
                 }
                 if claimed != expected {
                     return Ok(None);

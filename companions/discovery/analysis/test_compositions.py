@@ -68,6 +68,21 @@ class AggregateOptimality(unittest.TestCase):
 
 
 class CompositionChecks(unittest.TestCase):
+    def test_cyclotomic_product_cache_is_bounded_and_per_ring(self):
+        for n in (16, 64):
+            table, product = comb.chebyshev_ring(n)
+            zero = (0,) * (n // 4)
+            signed = tuple(-x for x in table[1])
+            self.assertEqual(product(zero, signed), zero)
+            self.assertEqual(product(signed, table[0]), tuple(2*x for x in signed))
+            hits = product.cache_info().hits
+            product(signed, table[0])
+            self.assertGreater(product.cache_info().hits, hits)
+            for i in range(2*comb.MAX_PRODUCTS):
+                product((i, *zero[1:]), signed)
+            self.assertEqual(product.cache_info().currsize, comb.MAX_PRODUCTS)
+            self.assertLess(comb.chebyshev_ring(n)[1].cache_info().currsize, comb.MAX_PRODUCTS)
+
     def test_both_cyclotomic_embeddings(self):
         for g in comb.samples():
             cert = comb.propose(g)

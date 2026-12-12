@@ -20,6 +20,11 @@ jobs:
           persist-credentials: false
       - name: Validate checkout identity and core manifests
         run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" core
+      - name: Check triggers, reports, replay batching and archive transport
+        working-directory: verification
+        run: |
+          python3 -B -m unittest test_workflow_paths test_portable_instances \
+            test_benchmark_report test_qualification_support.ArchiveTransportControls
   lean-registry-preview:
     name: Lean source evidence registry
     runs-on: ubuntu-latest
@@ -219,15 +224,7 @@ jobs:
         run: |
           bundle=target/lean-instance-bundle
           fixtures="$bundle/instances"
-          for data in "$fixtures"/*; do
-            for mode in normal optimized; do
-              flags=()
-              if [[ "$mode" == optimized ]]; then flags=(-O); fi
-              verified="$RUNNER_TEMP/verified-goal.json"
-              python3 -B "${flags[@]}" verification/check_proof_v1.py "$data/proof.json" "$data/goal.json" > "$verified"
-              cmp "$verified" "$data/goal.json"
-            done
-          done
+          python3 -B verification/replay_portable_instances.py "$fixtures"
           python3 -B verification/test_check_proof_v1.py "$fixtures"
           python3 -B -O verification/test_check_proof_v1.py "$fixtures"
           cp docs/adr/proof-v1-lean-*.md "$bundle/"

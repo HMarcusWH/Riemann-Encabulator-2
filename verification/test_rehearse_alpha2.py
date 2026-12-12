@@ -1,0 +1,50 @@
+"""Negative controls for release order, normalized locks and raw package content."""
+
+from copy import deepcopy
+from pathlib import Path
+import unittest
+
+from rehearse_alpha2 import REGISTRY, VERSION, check_blob, check_lock
+from replay_profile_packages import release_members, toml
+
+
+class ReleaseDryRun(unittest.TestCase):
+    def setUp(self):
+        self.prior = {"core": "a" * 64}
+        self.source = {"version": 4, "package": [
+            {"name": "core", "version": VERSION},
+            {"name": "profile", "version": VERSION, "dependencies": ["core"]},
+            {"name": "external", "version": "1.0", "checksum": "b" * 64, "source": REGISTRY}]}
+        self.lock = deepcopy(self.source)
+        self.lock["package"][0].update(source=REGISTRY, checksum=self.prior["core"])
+
+    def test_candidate_package_order(self):
+        version, members = release_members()
+        self.assertEqual((version, len(members)), (VERSION, 9))
+        prior = set()
+        for manifest, name, _ in members:
+            for package in toml(manifest.with_name("Cargo.lock"))["package"]:
+                if package["name"] != name and "source" not in package:
+                    self.assertIn(package["name"], prior)
+            prior.add(name)
+
+    def test_order_and_normalized_lock(self):
+        self.assertEqual(check_lock(self.lock, deepcopy(self.source), "profile", self.prior), ["core"])
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            check_lock(self.lock, deepcopy(self.source), "profile", {})
+        for index, key in [(0, "checksum"), (0, "source"), (1, "version"), (2, "checksum")]:
+            altered = deepcopy(self.lock)
+            altered["package"][index][key] = "changed"
+            with self.assertRaisesRegex(ValueError, "normalized Cargo.lock"):
+                check_lock(altered, deepcopy(self.source), "profile", self.prior)
+
+    def test_archive_content_must_match_git(self):
+        blobs = {"src/lib.rs": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"}
+        check_blob(blobs, Path("src/lib.rs"), b"")
+        for path, data in [("src/lib.rs", b"changed"), ("src/unknown.rs", b"")]:
+            with self.assertRaisesRegex(ValueError, "content differs"):
+                check_blob(blobs, Path(path), data)
+
+
+if __name__ == "__main__":
+    unittest.main()

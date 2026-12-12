@@ -38,6 +38,14 @@ impl Arithmetic {
         Ok(())
     }
 
+    // Keep the logical work and the first failing tick of a skipped sequence.
+    pub fn charge_skipped(&mut self, count: usize) -> Result<()> {
+        for _ in 0..count {
+            self.tick()?;
+        }
+        Ok(())
+    }
+
     fn normalize(&self, numerator: BigInt, denominator: BigInt) -> Result<Scalar> {
         require(!denominator.is_zero(), Status::Rejected, "division by zero")?;
         let bits = self.limits.bits as u64;
@@ -297,6 +305,12 @@ impl Arithmetic {
             };
             minor.swap(pivot, column);
             for i in column + 1..rows.len() {
+                if minor[i][column].is_zero() {
+                    // The pivot is nonzero and the canonical zero has denominator 1.
+                    // Its division, then all products and subtractions, fit by construction.
+                    self.charge_skipped(1 + 2 * (columns.len() - column - 1))?;
+                    continue;
+                }
                 let scale = self.div(&minor[i][column], &minor[column][column])?;
                 for j in column + 1..columns.len() {
                     let term = self.mul(&scale, &minor[column][j])?;
