@@ -39,15 +39,24 @@ python3 -B verification/replay_documentation_examples.py --runtime
 python3 -B verification/test_documentation_examples.py
 ```
 
-After building the native verifier and SDK wheel in [step 3 of the end-to-end guide](docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages), include the delivered artifacts in the local build check. This exercises the documented proof and installation commands on Linux.
+To replay the core build and both path dependencies, use the Rust toolchain above and a full checkout. The command reads the core files from Git archives of `HEAD` and the [December 3 rehearsal](docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal).
 
 ```sh
+python3 -B verification/replay_documentation_examples.py --core
+```
+
+For the Linux package check, start at [step 2 of the end-to-end guide](docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) in a clean checkout. That step creates `$work`, fetches the verifier dependencies and generates the proof and both targets. Run the first command block in step 3 to build the staged verifier and wheel. In the same Bash session, exercise the documented proof and installation commands against that delivery.
+
+```sh
+: "${work:?Run steps 2 and 3 of the end-to-end guide first}"
 python3 -B check_build.py --tests --native-delivery "$work/native"
 ```
 
 | Change | Check |
 | --- | --- |
 | Proof rules, planner, canonical goal or SDK | Follow the [end-to-end guide](docs/END_TO_END.md) for checkout, extracted-verifier and installed-wheel replay. Include a valid goal and a deliberately altered goal. |
+| WebAssembly verifier | Run `python3 -B verification/replay_documentation_examples.py --wasi` to exercise the verifier README and [compare the native and WASI receipts](docs/END_TO_END.md#replay-the-same-proof-through-wasi). |
+| Analytical companion | Run the [integrated build](INTEGRATED-BUILD.md#run-the-build) and check a [finite negative decision](docs/END_TO_END.md#check-an-analytical-result). |
 | Optional Rust profile | Build the [external profile consumer](docs/OPTIONAL_PROFILE_PACKAGES.md) and run the profile's operation and resource controls. |
 | Lean evidence or source bindings | Regenerate the [Lean registry](docs/LEAN_CHECKS.md) and run the pinned kernel or source replay for the evidence being changed. |
 | Core example or guide | Run the packaged consumer preview above. Preserve the cookbook's recipe ID, marked Rust program and expected stdout together. |

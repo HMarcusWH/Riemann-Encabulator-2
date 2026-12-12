@@ -7,14 +7,14 @@ default Encabulator Rust core retains its allocation-free dependency profile.
 
 ## Install the verifier
 
-Once crates.io indexes this alpha, install the locked package and print its default verification policy.
+For the published `2.0.0-alpha.1`, install the locked package from crates.io and print its default verification policy.
 
 ```sh
 cargo install --locked --version "=2.0.0-alpha.1" riemann-encabulator-2-proof-verifier
 encabulator-proof-verifier policy
 ```
 
-For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. The command below uses the source checkout and the Node planner to generate a proof and its inputs.
+For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. For the `2.0.0-alpha.2` candidate, build from the same checkout as the planner. The example below runs the freshly built executable by path so an earlier installation on your search path cannot change the result.
 
 ## Build from source and replay the example
 

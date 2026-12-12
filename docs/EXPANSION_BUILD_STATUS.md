@@ -36,6 +36,17 @@ opt-in Rust profiles as an external Cargo consumer on all three supported hosts.
 Their source is in [profiles](../profiles). Domain interfaces
 and their bounds are documented alongside the [Node proof runtime](../companions/proof-runtime).
 
+## Analytical and discovery tools
+
+| Task | Entry point | What the check establishes |
+| --- | --- | --- |
+| Find a quotient or reduce a structured problem | [Discovery](../companions/discovery/README.md) and [strategy](../companions/discovery/strategy/GUIDE.md) | The submitted witness meets the exact input equations and the specified target. An unsuccessful search leaves the target open. |
+| Check a scalar decision in Rust | [Analytical core](../companions/analytic-core/README.md) | The result for a supported Fourier gap or aggregate rank problem, or an inequality under its stated premises. The caller supplies the scalar data. |
+| Verify analytical evidence | [19 supported request types](../companions/discovery/analysis/README.md#supported-requests) | The profile checker replays the submitted evidence against its input. See the [finite Fourier example](END_TO_END.md#check-an-analytical-result) for an established impossibility. |
+| Inspect a composition | [Analytical graph](../companions/discovery/analysis/GRAPH.md#inspect-a-checked-claim) | The scope report identifies the claim at each node, its dependencies and any remaining assumptions. |
+
+The [integrated build](../INTEGRATED-BUILD.md) exercises the Python companion and its optional Rust checker. Of these components, only the Rust analytical core is a new Cargo package. See the [runtime architecture](ARCHITECTURE.md) for the supported evidence formats.
+
 ## Consumer routes
 
 | Build card | Entry point |

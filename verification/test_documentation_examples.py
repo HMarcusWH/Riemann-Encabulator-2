@@ -7,6 +7,35 @@ import replay_documentation_examples as docs
 
 
 class DocumentationExamples(unittest.TestCase):
+    def test_core_acquisition_and_archive_are_separate(self):
+        source = docs.GUIDE.read_text(encoding="utf-8")
+        build = docs.core_build(docs.GUIDE)
+        with tempfile.TemporaryDirectory() as temp:
+            guide = Path(temp) / docs.GUIDE.name
+            for old, new, diagnostic in (
+                ("git clone --branch main", "git clone --branch refs/pull/42/head", "current checkout"),
+                ("rustup toolchain install 1.85.1 --profile minimal", "", "current checkout"),
+                (build, build.replace("--locked", "", 1), "current core"),
+                ("CANDIDATE_COMMIT=" + docs.REHEARSAL_COMMIT, "CANDIDATE_COMMIT=" + "0" * 40, "historical"),
+            ):
+                with self.subTest(old=old):
+                    self.assertIn(old, source)
+                    guide.write_text(source.replace(old, new, 1), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, diagnostic):
+                        docs.core_build(guide)
+
+    def test_delivery_prerequisites(self):
+        # CI supplies cached dependencies and a staged wheel. Readers must obtain both first.
+        for section, prerequisite, operation in (
+            (docs.PROOF_SECTION, 'fetch --locked --manifest-path "$manifest"', "cargo +1.85.1 build"),
+            ("## 3. Test the checkout and extracted packages", "replay_python_wheel.py prepare",
+             "replay_rust_proof_verifier.py"),
+        ):
+            with self.subTest(section=section):
+                script = docs.blocks(docs.GUIDE, "sh", section)
+                self.assertIn(operation, script)
+                self.assertIn(prerequisite, script.split(operation, 1)[0])
+
     def test_domain_coverage(self):
         required = {
             "QUADRATIC_PROGRAM.md", "buchberger.md", "finite-probability.md",

@@ -1,6 +1,6 @@
 # Documentation
 
-This documentation covers the published alpha.1 and the integrated alpha.2 candidate. The root Cargo package is `riemann-encabulator-2` and its default library import is `riemann_encabulator`. The Rust core performs checked finite calculations. The companion tools construct certificates and replay them against a mathematical goal and policy supplied by the caller.
+Use the published **2.0.0-alpha.1** for registry installation. Use a single checkout of the **2.0.0-alpha.2 candidate** for the analytical tools and the nine-package build. The [package and API guide](API.md) maps Cargo names to Rust imports. Record the checkout commit with `git rev-parse HEAD` when you share a result.
 
 | What do you want to do? | Start here |
 | --- | --- |
@@ -11,6 +11,13 @@ This documentation covers the published alpha.1 and the integrated alpha.2 candi
 | Choose one of the six optional Rust profiles | [Supported operations and package replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md) |
 | Check which mathematics has been formalized | [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 | Replay the integrated analysis or prepare its Rust packages | [Integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) |
+
+## Follow a result from input to evidence
+
+1. **Specify the question.** Choose the exact input representation and bounds in [Numerics](NUMERICS.md). Keep your own copy of the goal and the verification policy. For a first example use the [affine minimum walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md).
+2. **Construct a candidate.** Use the [proof planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-runtime) for a supported portable rule. The [discovery tools](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/discovery) can search for additional witnesses. Exhausting a search budget leaves the question open.
+3. **Choose the checker for the artifact.** A portable proof goes to the [proof verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier). A source-bound analytical receipt goes to the [analytical checker](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/discovery/analysis). The [architecture](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) shows where those paths meet.
+4. **Report the scope.** Preserve the inputs, result, witness, version and any remaining assumptions. Compare the [worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) with the [research sources and replay instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) before generalizing a finite result.
 
 ## Learn by task
 
@@ -45,12 +52,12 @@ This documentation covers the published alpha.1 and the integrated alpha.2 candi
 ## Look up a detail
 
 - The [cookbook](COOKBOOK.md) indexes complete Rust programs and their expected output.
-- The [API reference](API.md) explains the inherited API and points to the 2.0 surface. Generate Rustdoc below to see every public signature for your checkout.
+- The [API reference](API.md) covers the nine Rust packages and the inherited API. Use the [Rustdoc instructions](API.md#generate-rustdoc) to inspect each package separately.
 - The [specification](SPEC.md), [numerical model](NUMERICS.md) and [limitations](LIMITATIONS.md) explain mathematical domains, capacities and error conditions.
 - The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) maps the 63 inherited contracts to their sources. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) tracks declarations, audits, proof instances and soundness results for the successor. The [provenance guide](PROVENANCE.md) explains attribution.
-- The [performance guide](PERFORMANCE.md) describes the fixed benchmark inputs and how to reproduce them.
+- The [performance guide](PERFORMANCE.md) describes the fixed benchmark inputs and how to reproduce them. The [campaign results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) compare how many goals each search strategy verified under the same budget.
 
-For a cloned development repository, run `cargo +1.85.1 doc --offline --locked --no-deps` and open `target/doc/riemann_encabulator/index.html`. The Rustdoc pages provide the actual compiler-facing signatures. No additional documentation generator is required.
+For the core alone, run `cargo +1.85.1 doc --lib --offline --locked --no-deps` at the root of the checkout or extracted crate. With the default target directory, open `target/doc/riemann_encabulator/index.html`.
 
 ## Release and qualification
 

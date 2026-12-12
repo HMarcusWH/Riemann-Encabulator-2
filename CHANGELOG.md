@@ -1,8 +1,10 @@
 # Changelog
 
-The `2.0.0-alpha.1` candidate uses eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
+The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
 ## 2.0.0-alpha.2 - Integrated analytical candidate
+
+For the candidate, use [one source checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) for all internal dependencies. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) explains what changes for Rust, CLI and SDK consumers.
 
 - Fuse the bounded Gram accumulations while retaining checked intermediate and shape errors. Keep the existing elimination order.
 - Decide every supported finite Fourier gap. Add checked degree obstructions, optional factor-span and eigenvalue-multiplicity inputs, and a finite prime-window coverage report.

@@ -1,35 +1,33 @@
 # Build the core and replay an exact proof
 
-This walkthrough starts from a clean Git checkout, runs an exact Rust calculation, then constructs a portable proof and checks it against a separately supplied goal. The final section describes what an independent reviewer needs to qualify that revision for release.
+Start with the **alpha.2 source candidate** on `main`. Add two fractions in Rust, then use a quadratic with a known minimum to test the proof tools. The proof should pass for `-9/2` and fail for `-4`. Finally, install the Python SDK from a wheel and repeat both checks with a verifier built from the Cargo archive.
+
+For the published **alpha.1** core, use the [crates.io quick start](../README.md#quick-start). The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
 
 ## 1. Check out the candidate and build the core
 
-Use Git, rustup and a working host linker. Run the commands in Bash, including Git Bash on Windows, and keep the same shell through step 3. The core build needs only Rust. For the proof and package steps, use Node.js 22 and Python 3.12 with pip and venv, as in the hosted tests. On systems where that interpreter is named `python`, substitute it for `python3`. Toolchain installation, cloning the repository, and fetching the locked Rust dependencies and Python build tools require network access.
-
-For **alpha.2**, select the [candidate checkout](GETTING_STARTED.md#install-from-a-local-checkout) and follow the [integrated build](../INTEGRATED-BUILD.md) and [crate rehearsal](RUST_CRATE_PREPARATION.md). The commands below default to the exact historical candidate from the 3 December 2026 three-host rehearsal. To evaluate another revision, set `CANDIDATE_COMMIT` to its full commit hash before running the block. The commit and tree printed by Git identify the source being tested. [Rehearsal results](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
+Use Bash (Git Bash on Windows), Git, rustup and a [host linker](GETTING_STARTED.md#prerequisites). For steps 2 and 3, add Node.js 22 with npm and Python 3.12 with pip and venv. Substitute `python` for `python3` if needed. Use the same shell through step 3. Cloning, installing toolchains and fetching build dependencies require network access.
 
 ```sh
 set -e
-CANDIDATE_COMMIT=${CANDIDATE_COMMIT:-cce9526816dc9e84fabfca98d345925a9939372e}
-git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
-git checkout --detach "$CANDIDATE_COMMIT"
-test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
 git rev-parse HEAD 'HEAD^{tree}'
 rustup toolchain install 1.85.1 --profile minimal
+```
+
+Save the two Git hashes with your results. The first identifies the commit and the second identifies the source tree. To repeat the run later, use `git checkout --detach <recorded-commit>` in a clean clone and confirm both hashes before building.
+
+```sh
 cargo +1.85.1 build --lib --offline --locked
 cargo +1.85.1 run --offline --locked --example rational_arithmetic
 ```
 
-The last command prints `1/2 + 1/3 = 5/6`. The example also checks that division by zero returns `Error::InvalidDomain`. The root crate is allocation-free, `no_std` and has no external dependencies. The dependency entry below reproduces the pinned historical rehearsal at `cce95268`, whose root package was named `riemann-encabulator`. For a checkout of the renamed release candidate or a crates.io installation, use the [release package instructions](GETTING_STARTED.md). For the historical checkout and a new application in a sibling directory, add the following entry to the existing `[dependencies]` table in its `Cargo.toml`. From the application directory, generate the lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The public Rust import is `riemann_encabulator`. [Getting started](GETTING_STARTED.md)
-
-```toml
-riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
-```
+Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also checks that division by zero returns `Error::InvalidDomain`. The allocation-free `no_std` core has no external dependencies.
 
 ### Current source checkout
 
-For the current alpha.2 candidate in the same sibling layout, use the renamed package entry. The Rust import stays `riemann_encabulator`. Generate and use the consumer lockfile with the same offline Cargo commands.
+For a separate Rust application in a sibling directory, add this line to its existing `[dependencies]` table. The Rust import is `riemann_encabulator`. [Build the application and generate its lockfile](GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```toml
 riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
@@ -37,10 +35,12 @@ riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-a
 
 ## 2. Construct and independently replay a proof
 
-Run these commands from the repository root in the same shell. The worked problem minimizes a quadratic on an affine space. Its independently written example goal specifies the unique point `(1, 2)` and objective `-9/2`. For another problem, obtain the expected proposition and replay policy from the caller or reviewer before taking a proof from a producer. Use exact rational strings for the mathematical data.
+Run these commands from the repository root. Keep the temporary directory and shell variables for [package replay](#3-test-the-checkout-and-extracted-packages), [WASI](#replay-the-same-proof-through-wasi) and the [analytical example](#check-an-analytical-result).
 
 ```sh
+set -e
 work=$(mktemp -d)
+printf 'Replay files in %s\n' "$work"
 runtime=companions/proof-runtime
 manifest=companions/proof-verifier/Cargo.toml
 cargo +1.85.1 fetch --locked --manifest-path "$manifest"
@@ -49,13 +49,9 @@ bin="$work/verifier-target/release/encabulator-proof-verifier"
 if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
 ```
 
-The packaged-verifier smoke test runs the complete example with a binary of your choice. It writes its proof, canonical targets, policy, inspection, Rust acceptance and rejection, and both Python replay results to a fresh directory. It requires both implementations to reject the same false target with value `-4`. The package workflow runs this command's underlying example on the binary built from the extracted archive on every supported host.
+**Set the goal before planning.** The [input](../companions/proof-runtime/examples/affine-quadratic.input.json) asks for the minimum of `-x²/2 + y² - 4y` subject to `x = 1` and `2x = 2`. Substitution gives `(y - 2)² - 9/2`. This is why the [separate goal](../companions/proof-runtime/examples/affine-quadratic.goal.json) specifies the unique point `(1, 2)` with value `-9/2`. An application should obtain its expected proposition and permitted rules from the caller or reviewer. Copying a statement from a submitted proof would let the producer choose the question.
 
-```sh
-python3 -B verification/replay_rust_proof_verifier.py --guide-smoke "$bin" --out "$work/example"
-```
-
-To run the individual operations, start with the verifier's policy and the independently supplied example goal. The example uses the default rule allowlist and budgets. Read the policy before adopting it. Then run the planner on the **problem input**.
+Save the default policy for this example and review its allowed rules and budgets. Encode both the correct goal and a control that changes only the objective value. The strings preserve exact rational values.
 
 ```sh
 "$bin" policy > "$work/policy.json"
@@ -66,7 +62,14 @@ import { encodeCanonicalGoal } from './companions/proof-runtime/admission.mjs';
 const expected = JSON.parse(readFileSync(
   'companions/proof-runtime/examples/affine-quadratic.goal.json', 'utf8'));
 writeFileSync(join(process.argv[2], 'goal.json'), encodeCanonicalGoal(expected));
+writeFileSync(join(process.argv[2], 'wrong-goal.json'),
+  encodeCanonicalGoal({ ...expected, value: '-4' }));
 JS
+```
+
+**Construct and verify.** Give the planner just the problem. Inspect the rule graph, then replay the witnesses with the Rust verifier. The independent Python checker recomputes the conclusion with `Fraction` in normal and optimized modes.
+
+```sh
 node "$runtime/cli.mjs" plan affine-quadratic \
   "$runtime/examples/affine-quadratic.input.json" > "$work/proof.json"
 "$bin" inspect "$work/proof.json" "$work/policy.json" > "$work/inspection.json"
@@ -77,15 +80,42 @@ cmp "$work/goal.json" "$work/python-goal.json"
 cmp "$work/goal.json" "$work/python-optimized-goal.json"
 ```
 
-Inspection reports the rule graph. Successful Rust verification exits zero and writes an `established` receipt containing the checked statement and identities for the proof, goal, policy, registry and verifier sources. The separately implemented Python checker recomputes the mathematical conclusion with `Fraction` and writes canonical goal bytes. Both `cmp` commands should exit zero with no output. Keep the three inputs with the receipt so another operator can replay the result. For an executable obtained from CI, check its bytes against the corresponding trusted host's `artifact.json`. [Verifier and artifact checks](../companions/proof-verifier/README.md)
+Both comparisons should succeed silently. Inspection describes the graph in `inspection.json` and can pass even for a false witness. Look for `established` in `receipt.json` alongside the checked statement and identities for the proof, goal, policy, registry and verifier sources. Keep the original three inputs with the receipt. Python checks the mathematics separately. Rust enforces the supplied policy.
 
-The Rust CLI returns exit 1 for a typed verification failure. Its JSON status distinguishes `invalid_input`, `rejected`, `unsupported` and `resource_limit`. An invocation or file error returns exit 2. A failed search can leave an open obligation. Only a successful `verify` establishes this goal under the supplied policy. [Rule contracts](../companions/proof-verifier/RULES.md) · [Typed machine interface](../companions/proof-runtime/MACHINE.md)
+**Try the false goal.** Reuse the same proof and policy. Capture each failure so Bash can check that it was the expected rejection.
+
+```sh
+rust_status=0
+"$bin" verify "$work/proof.json" "$work/wrong-goal.json" "$work/policy.json" \
+  > "$work/rejection.json" || rust_status=$?
+test "$rust_status" -eq 1
+cat "$work/rejection.json"
+python_status=0
+python3 -B verification/check_proof_v1.py "$work/proof.json" "$work/wrong-goal.json" \
+  2> "$work/python-rejection.txt" || python_status=$?
+test "$python_status" -eq 1
+grep -F 'independently supplied goal differs' "$work/python-rejection.txt"
+```
+
+Rust should report `rejected`. Exit 1 alone also covers `invalid_input`, `unsupported` and `resource_limit`. An invocation or file error returns exit 2. A planner that leaves an open obligation has yet to produce a proof. [Rule contracts](../companions/proof-verifier/RULES.md) · [Typed machine interface](../companions/proof-runtime/MACHINE.md)
+
+**Save a complete example for the SDK.** The following command repeats the example in a fresh directory, checks the Rust status and requires both Python modes to reject `-4`. Compare its results with the files you just produced. The package tests also run this example against the verifier built from the extracted archive.
+
+```sh
+python3 -B verification/replay_rust_proof_verifier.py --guide-smoke "$bin" --out "$work/example"
+cmp "$work/receipt.json" "$work/example/receipt.json"
+cmp "$work/rejection.json" "$work/example/rejection.json"
+```
+
+For your own proposition, use the [typed expression and target builder](../companions/proof-runtime/domains/typed-target.md). For an implication, follow the [conditional spectral example](../companions/proof-verifier/CONDITIONAL.md). Its receipt records the two lower bounds the proof used. Establish both premises separately before using the positivity claim unconditionally.
 
 ## 3. Test the checkout and extracted packages
 
-For a caller-authored proposition, use the [typed expression and target builder](../companions/proof-runtime/domains/typed-target.md) to create the canonical bytes and inspect the formula before submitting a proof. For a conclusion that depends on a hypothesis, follow the [conditional spectral example](../companions/proof-verifier/CONDITIONAL.md). That example binds two lower bounds to the caller's policy and returns their indices and propositions in the receipt. An application consuming that receipt must satisfy both hypotheses to use the resulting positivity claim unconditionally.
+Start with [step 2](#2-construct-and-independently-replay-a-proof) in this same shell. It creates `$work/example` and fetches the verifier's locked Rust dependencies. Run the tests from a clean checkout. The Python preparation command downloads three hash-pinned build tools. The final replay runs offline.
 
 ```sh
+: "${work:?Run step 2 in this shell first}"
+test -f "$work/example/receipt.json"
 cargo +1.85.1 test --offline --locked --all-targets
 cargo +1.85.1 test --release --offline --locked --all-targets
 cargo +1.85.1 test --offline --locked --doc
@@ -95,22 +125,34 @@ ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust
   --wheelhouse "$work/sdk-build-tools"
 ```
 
-The preparation command fetches the three hash-pinned Python build tools. The final replay runs offline. It builds and tests the checkout verifier, packages it, extracts the Cargo archive, and builds that copy in release mode. It builds the SDK wheel in a separate environment, installs the wheel into a fresh consumer environment, verifies the import location, runs the SDK unit suite, and checks an established closed proof, four closed failure outcomes and conditional spectral receipts against the extracted verifier. It saves the executables under `$work/native/checkout` and `$work/native/staged`, and the tested wheel and its SHA-256 report under `$work/native/python-sdk`. The hosted workflow exercises Python 3.12 consumers on Linux, Windows and macOS and a second Python 3.10 consumer on Linux. Each successful host report lists its actual interpreter versions in `consumerPythons`. On Linux the verifier also compares direct, manual, planner and pinned-provider routes. [Native and Python package replay](../.github/workflows/proof-verifier.yml) · [Comparison fixtures and expected outcomes](../verification/PROOF_CONSTRUCTION_COMPARISON.md)
+Look under `$work/native` for the tested artifacts.
+
+| Directory | What the replay checks |
+| --- | --- |
+| `checkout/` | The verifier built in debug mode from the checkout. |
+| `staged/` | The release executable built from the extracted Cargo package, with the original lockfile. |
+| `python-sdk/` | The source distribution, wheel built from that archive and `replay.json`. A fresh consumer imports the installed SDK, runs its unit tests and checks closed and conditional results against the staged verifier. |
+
+The [package workflow](../.github/workflows/proof-verifier.yml) exercises Python 3.12 on Linux, Windows and macOS and Python 3.10 on Linux. Each successful host report lists its interpreters in `consumerPythons`. Linux also compares [four proof construction routes](../verification/PROOF_CONSTRUCTION_COMPARISON.md).
 
 ### Replay the alpha.2 documentation on Linux
 
-In the current 2.x checkout, use Node.js 22 with npm. Run the first command before compiling Rust to catch broken imports and incorrect results. After generating `$work/native` above, run the second command to exercise the verifier README, the packed runtime, the documented proof and the installed SDK together. It uses the wheel and staged executable from the same delivery. Both commands work offline with the locked Rust dependencies already fetched.
+You can run the first check with Node.js 22, npm and Python 3.12 before compiling Rust. The second uses the delivery from step 3 to exercise the verifier README, packed runtime, proof, installed SDK and signed-comb example. Both run offline once the locked dependencies and repository toolchain are available.
 
 ```sh
 python3 -B verification/replay_documentation_examples.py --runtime
+: "${work:?Run steps 2 and 3 first}"
 CARGO_NET_OFFLINE=true python3 -B verification/replay_documentation_examples.py --native-delivery "$work/native"
 ```
 
 ### Install and verify the delivered wheel
 
-The wheel is built from the archived source distribution. Both archives include the original repository `LICENSE` and `NOTICE`. The package check compares those notices and all four SDK modules with their repository bytes. To try the delivered wheel from outside the checkout, use the local replay's `$work/native` directory as below. For a hosted delivery, set `delivery` to the absolute path of the extracted artifact for the chosen revision and host. Obtain its `replay.json` and `staged/artifact.json` from that trusted run. The installed SDK supports Python 3.10 and later.
+Use the proof files from [step 2](#2-construct-and-independently-replay-a-proof) and the delivery from step 3. The package check compares the original `LICENSE`, `NOTICE` and four SDK modules with their copies in both archives. The installed SDK supports Python 3.10 and later and invokes the staged Rust executable.
+
+The commands default to the local delivery. For a hosted delivery, set `delivery` to the absolute path of the extracted artifact for the chosen host. Obtain `python-sdk/replay.json` and `staged/artifact.json` from that trusted run. Compare `candidateCommit` with the commit recorded in step 1 before installing.
 
 ```sh
+: "${work:?Run step 2 in this shell first}"
 delivery=${delivery:-"$work/native"}
 staged="$delivery/staged/encabulator-proof-verifier"
 if [ -f "$staged.exe" ]; then staged="$staged.exe"; fi
@@ -155,16 +197,48 @@ PY
 
 The installed SDK prints `goal: established` and `wrong-goal: rejected` after pip completes. The subshell returns to the checkout for the remaining commands. [SDK verification example](../companions/python-sdk/README.md)
 
+### Replay the same proof through WASI
+
+This optional route uses the [step 2](#2-construct-and-independently-replay-a-proof) files directly. Install the WebAssembly target once with network access. The build caps linear memory at 64 MiB. Node's WASI Preview 1 launcher runs the same Rust verifier with the same three inputs.
+
+```sh
+rustup target add wasm32-wasip1 --toolchain 1.85.1
+CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
+  cargo +1.85.1 build --release --offline --locked --target wasm32-wasip1 \
+  --manifest-path "$manifest" --target-dir "$work/verifier-target"
+module="$work/verifier-target/wasm32-wasip1/release/encabulator-proof-verifier.wasm"
+node companions/proof-verifier/wasm.mjs "$module" verify \
+  "$work/proof.json" "$work/goal.json" "$work/policy.json" > "$work/wasi-receipt.json"
+cmp "$work/receipt.json" "$work/wasi-receipt.json"
+```
+
+The comparison should succeed silently. It checks that both builds of the verifier produced identical receipt bytes. Keep the module and launcher identities with the receipt. [Artifact checks](../companions/proof-verifier/README.md#identify-the-executable-used-for-replay) · [Conditional WASI replay](../companions/proof-verifier/README.md#replay-through-webassembly)
+
+### Check an analytical result
+
+The Python analytical companion uses a separate proof format. Can signed weights on a 64-point grid with spacing `1/8` satisfy the Fourier constraints with a gap of radius 17 steps? Run this from the checkout with Python 3.12. The commands create a temporary directory if you skipped step 2. The proof writer requires a fresh filename.
+
+```sh
+work=${work:-$(mktemp -d)}
+analysis=companions/discovery/analysis/analysis_cli.py
+printf '%s\n' '{"kind":"signed-comb","spacing_inverse":8,"gap_steps":17,"query":"feasibility/1"}' > "$work/comb.json"
+python3 -B "$analysis" prove "$work/comb.json" "$work/comb.proof.json"
+python3 -B "$analysis" verify "$work/comb.json" "$work/comb.proof.json" > "$work/comb-result.json"
+cat "$work/comb-result.json"
+```
+
+Expect `status` to be `established` and `results[0].feasible` to be `false`. A nonzero polynomial of degree at most 30 would need 33 distinct roots. The proof establishes impossibility for this finite problem. Without `"query":"feasibility/1"`, the planner searches only for a witness and leaves this case open. See [both sides of the gap cutoff](../companions/discovery/analysis/COMB.md) and [the integrated build](../INTEGRATED-BUILD.md) for the corresponding Rust decisions and additional examples.
+
+### Other checks
+
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |
-| Rust profiles and analytical scalar checker | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) | Nine candidate archives, the external consumer lockfile and `replay.json`. |
-| Python SDK | Install the delivered wheel into the fresh environment above and supply the staged native executable. [SDK example](../companions/python-sdk/README.md) | The wheel, its report, exact input bytes and result. The SDK invokes Rust. The Python checker in step 2 supplies a separate arithmetic implementation. |
-| WebAssembly | Build the verifier for `wasm32-wasip1` with the documented 64 MiB link-time cap. Run `wasm.mjs` with the module followed by the same `verify proof goal policy` arguments. [Build and launch](../companions/proof-verifier/README.md#replay-through-webassembly) | The module and launcher identities, the policy, and the result for the same goal. |
+| Rust profiles and analytical scalar checker | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) · [Archive audit](RUST_CRATE_PREPARATION.md) | Nine candidate archives, the external consumer lockfile and `replay.json`. |
 | Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |
 
 ## 4. Determine what qualifies for release
 
-The 2.0.0-alpha.1 bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
+The `2.0.0-alpha.2` bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
 
 For a reviewer working in a separate repository or clean checkout, assemble the following packet.
 
@@ -173,3 +247,28 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 3. **Authenticate the expectation and qualify the exact tree.** The reviewer supplies the approval through a separately controlled channel. Dispatch the production qualification workflow on the protected verifier ref with the candidate, predecessor, approval repository and commit, and authenticated digest. Capture the workflow run ID and attempt. The three host jobs produce their reports and the final job reconciles them. [Workflow and required inputs](../.github/workflows/production-qualification.yml)
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
+
+## Appendix. Reproduce the December 3 rehearsal
+
+Use a **separate directory** to check the core from the [December 3, 2026 three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199). This revision predates the package rename and the current documentation tests. Run steps 1–3 above on the current checkout.
+
+```sh
+set -e
+CANDIDATE_COMMIT=cce9526816dc9e84fabfca98d345925a9939372e
+git clone https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+cd Riemann-Encabulator-2
+git checkout --detach "$CANDIDATE_COMMIT"
+test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
+git rev-parse HEAD 'HEAD^{tree}'
+rustup toolchain install 1.85.1 --profile minimal
+cargo +1.85.1 build --lib --offline --locked
+cargo +1.85.1 run --offline --locked --example rational_arithmetic
+```
+
+The historical commit `cce95268` has tree `48066b67a929c4d65e5eb6e30c0682e1dd90f8a7`. For a sibling application at that revision, use this entry under `[dependencies]` and the same Rust import `riemann_encabulator`.
+
+```toml
+riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
+```
+
+From the application directory, generate the lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The published alpha.1 package and current candidate both use the [successor name](GETTING_STARTED.md).

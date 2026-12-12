@@ -46,3 +46,28 @@ python3 -B verification/rehearse_alpha2.py --local --artifacts "$work/archives" 
 The output directory contains nine `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json`. The separate `audit.json` reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.85.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
 
 The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha2-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
+
+## Review a hosted candidate
+
+Use the [staging workflow](../.github/workflows/profile-packages.yml) for the final commit on `main`. Record its full commit ID, numeric run ID and attempt. Check that the Linux, Windows and macOS jobs and the comparison job all succeeded on that attempt. Download the matching `optional-profile-summary-<commit>-<run>-<attempt>` artifact and verify its identity against that run. Extract it to a new directory.
+
+From a clean checkout of that same commit, set `summary` to the absolute path of the extracted directory and `run` and `attempt` to the two identifiers. Keep the downloaded files unchanged.
+
+~~~sh
+set -eu
+commit=$(git rev-parse HEAD)
+review=$(mktemp -d)
+python3 -B verification/rehearse_alpha2.py \
+  --artifacts "$summary" --commit "$commit" --run "$run" --attempt "$attempt" \
+  > "$review/replay.json"
+cmp "$summary/alpha2-dry-run.json" "$review/replay.json"
+~~~
+
+The comparison should succeed silently. The replay reads `profile-package-summary.json`, checks each archive against the checkout and lists all nine packages in dependency order. A successful dry run reports `"publicationAuthorized": false`. It establishes agreement with the supplied summary. The reviewer must independently authenticate the run and its artifacts.
+
+## Before changing the registry instructions
+
+1. **Freeze the reviewed files.** The [core manifest](../Cargo.toml) ships the README, changelog and selected guides. Changing a guide can change the package bytes. Even when the tree stays identical, Cargo embeds the new commit in every archive. Stage the final commit again after a merge.
+2. **Qualify that revision.** Follow the [production procedure](../verification/epochs/README.md#hosted-production-qualification-v1) with a protected verifier and independently authenticated scope approval. Keep the resulting bounded-core evidence separate from the nine-package comparison.
+3. **Check publication support.** The [publication workflow](../.github/workflows/publish-crates.yml) and [publisher](../verification/publish_crates.py) target eight alpha.1 packages. They cannot publish this manifest. Review nine-package support and obtain a release decision before any upload.
+4. **Verify the registry.** After an authorized release, compare all nine downloaded SHA-256 values with the approved archives. Test a new consumer using only registry dependencies and both installed commands. Record the immutable commit, run attempts, checksums and consumer results in the release record before switching the quick start.

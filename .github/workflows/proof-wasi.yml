@@ -5,6 +5,11 @@ on:
     paths:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
+      - 'docs/END_TO_END.md'
+      - 'verification/replay_rust_proof_verifier.py'
+      - 'verification/check_proof_v1.py'
+      - 'verification/test_workflow_paths.py'
+      - 'rust-toolchain.toml'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_conditional_wasi.mjs'
       - 'verification/check_conditional_proof.py'
@@ -15,6 +20,11 @@ on:
     paths:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
+      - 'docs/END_TO_END.md'
+      - 'verification/replay_rust_proof_verifier.py'
+      - 'verification/check_proof_v1.py'
+      - 'verification/test_workflow_paths.py'
+      - 'rust-toolchain.toml'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_conditional_wasi.mjs'
       - 'verification/check_conditional_proof.py'

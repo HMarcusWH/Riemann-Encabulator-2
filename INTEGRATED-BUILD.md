@@ -4,34 +4,48 @@ Integrated source candidate · 12 December 2026 · 2.0.0-alpha.2
 
 ## Run the build
 
-From the repository root, run the following commands with Python 3.12 or later.
-
-~~~text
-python -B check_build.py
-python -B check_build.py --tests
-~~~
-
-Build the optional native checker with Rust 1.85.1. Use the resulting executable as the argument to the native replay.
-
-~~~text
-cargo build --locked --manifest-path companions/analytic-core/Cargo.toml
-python -B check_build.py --native companions/analytic-core/target/debug/analytic-core
-~~~
-
-On Windows append `.exe` to the executable name.
-
-For release validation on Linux, first run the [proof runtime preflight](CONTRIBUTING.md#check-the-proof-tools-and-documentation). Build the verifier and Python SDK wheel as described in the [end-to-end guide](docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages). Use the same Bash session to run both the analytical checker and the delivered proof examples together.
+Start from the [current source checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed. The first command audits the analytical fixtures and runs a hidden-rank example with a changed target. The second adds the analytical, discovery and strategy tests. A successful run ends with `Build checks passed`.
 
 ~~~sh
-python3 -B check_build.py --tests --native companions/analytic-core/target/debug/analytic-core --native-delivery "$work/native"
+python3 -B check_build.py
+python3 -B check_build.py --tests
 ~~~
 
-For a complete example, keep the original question in a separate file. The proof writer requires a new output filename.
+To compare Python results with the optional native checker, build the dependency-free Rust executable. The explicit target directory keeps the executable path the same even if you have set `CARGO_TARGET_DIR`.
 
-~~~text
-python -B companions/discovery/analysis/analysis_cli.py prove qa/analysis/samples/29-hidden-rank.goal.json fresh.proof.json
-python -B companions/discovery/analysis/analysis_cli.py verify qa/analysis/samples/29-hidden-rank.goal.json fresh.proof.json
-python -B companions/discovery/analysis/qualify.py new-run
+~~~sh
+cargo +1.85.1 build --offline --locked --manifest-path companions/analytic-core/Cargo.toml \
+  --target-dir companions/analytic-core/target
+checker=companions/analytic-core/target/debug/analytic-core
+if [ -f "$checker.exe" ]; then checker="$checker.exe"; fi
+python3 -B check_build.py --native "$checker"
+~~~
+
+To include the installed proof tools on Linux, run the [proof runtime preflight](CONTRIBUTING.md#check-the-proof-tools-and-documentation). Follow [step 2 of the end-to-end guide](docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) to create `$work`, fetch the locked dependencies and test the proof. Then run the first block in step 3 to build the verifier from the Cargo archive and the SDK wheel from its source distribution. Keep the same shell for this combined check.
+
+~~~sh
+: "${work:?Run steps 2 and 3 of the end-to-end guide first}"
+python3 -B check_build.py --tests --native "$checker" --native-delivery "$work/native"
+~~~
+
+## Replay a hidden-rank certificate
+
+The [sample](qa/analysis/samples/29-hidden-rank.goal.json) gives aggregate measurements for a four-dimensional problem. Keep the original question separate from the proposed proof. The proof writer requires a fresh filename.
+
+~~~sh
+run_dir=$(mktemp -d)
+analysis=companions/discovery/analysis
+goal=qa/analysis/samples/29-hidden-rank.goal.json
+python3 -B "$analysis/analysis_cli.py" prove "$goal" "$run_dir/fresh.proof.json"
+python3 -B "$analysis/analysis_cli.py" verify "$goal" "$run_dir/fresh.proof.json"
+~~~
+
+Both reports should say `established`. The first entry in `results` has `feasible` set to `true`, `minimum_rank` equal to 3 and `excluded_through_rank` equal to 2. This is the least rank compatible with the supplied aggregate data. A particular signal can have higher rank.
+
+To reproduce the larger sample, rank and policy studies, run the following command and inspect `$run_dir/new-run/summary.json` alongside the CSV measurements.
+
+~~~sh
+python3 -B "$analysis/qualify.py" "$run_dir/new-run"
 ~~~
 
 The [analytical guide](companions/discovery/analysis/README.md) describes the exact domains, limits and failure modes. The default audit checks the digests of the 31 historical goal, proof and result triplets. It constructs and replays current goals for literal ramp moments, automatic spectral routing and the canonical Weil source. Every covered kind has adverse controls. The build prints the current rule count from the dispatch registry and the executed test counts when using `--tests`. The [coverage manifest](qa/analysis/coverage.json) binds the fixture identities. The [Rust sidecar](companions/analytic-core/README.md) checks the supplied scalar inequality while Python binds the measured inputs. The [earlier build instructions](qa/base/README.md) cover the original Rust core, optional profiles, JS runtime and native verifier.
@@ -43,11 +57,13 @@ The checkout stages **nine Rust packages at 2.0.0-alpha.2**. The previously rele
 The following smoke test uses a new directory for the proof files. It exercises both decisions in the native executable, generates a checked negative result for the Fourier problem and prints a per-node scope report for the sharper spectral bound.
 
 ~~~sh
+(
 set -eu
 work=$(mktemp -d)
 analysis=companions/discovery/analysis
 cargo +1.85.1 build --release --locked --offline --manifest-path companions/analytic-core/Cargo.toml --target-dir "$work/native"
 binary="$work/native/release/analytic-core"
+if [ -f "$binary.exe" ]; then binary="$binary.exe"; fi
 "$binary" signed-comb 8 16
 "$binary" signed-comb 8 17
 "$binary" hidden-rank 4 1 3 12 84
@@ -60,6 +76,7 @@ python3 -B "$analysis/proof_graph.py" prove "$plan" "$work/sharp.proof"
 python3 -B "$analysis/proof_graph.py" scope "$plan" "$work/sharp.proof"
 python3 -B "$analysis/power_windows.py" prove "$work/windows.proof"
 python3 -B "$analysis/power_windows.py" verify "$work/windows.proof"
+)
 ~~~
 
 The native answers are `1`, `0`, `3` and `-1` in order. The negative comb proof shows that a degree-30 polynomial would need 33 distinct roots. Its decision is established and its `feasible` field is false. The graph covers one finite matrix. The window report covers two intervals and leaves the uniform tail open.
