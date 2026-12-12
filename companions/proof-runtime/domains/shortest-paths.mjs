@@ -109,19 +109,48 @@ function construct(g, charge) {
   const eligible = g.edges.map((edge, id) => ({ ...edge, id })).filter(e => corridor[e.from] && corridor[e.to]);
   const d = Array(g.vertices).fill(null), parents = Array(g.vertices).fill(-1);
   d[g.source] = ZERO;
-  let improved;
-  for (let pass = 0; pass < count; pass++) {
-    improved = -1;
-    for (const { from, to, weight, id } of eligible) {
+  function relax({ from, to, weight, id }) {
+    if (d[from] === null) return false;
+    const candidate = add(d[from], weight);
+    if (d[to] !== null && !less(candidate, d[to])) return false;
+    d[to] = candidate;
+    parents[to] = id;
+    return true;
+  }
+
+  charge(g.vertices + eligible.length);
+  const outgoing = Array.from({ length: g.vertices }, () => []);
+  const indegree = Array(g.vertices).fill(0);
+  for (const edge of eligible) {
+    outgoing[edge.from].push(edge);
+    indegree[edge.to]++;
+  }
+  charge(g.vertices);
+  const ordered = indegree.flatMap((degree, i) => corridor[i] && degree === 0 ? [i] : []);
+  for (let i = 0; i < ordered.length; i++) {
+    for (const { to } of outgoing[ordered[i]]) {
       charge();
-      if (d[from] === null) continue;
-      const candidate = add(d[from], weight);
-      if (d[to] !== null && !less(candidate, d[to])) continue;
-      d[to] = candidate;
-      parents[to] = id;
-      improved = to;
+      if (--indegree[to] === 0) ordered.push(to);
     }
-    if (improved < 0) break;
+  }
+
+  let improved = -1;
+  if (ordered.length === count) {
+    for (const vertex of ordered) {
+      for (const edge of outgoing[vertex]) {
+        charge();
+        relax(edge);
+      }
+    }
+  } else {
+    for (let pass = 0; pass < count; pass++) {
+      improved = -1;
+      for (const edge of eligible) {
+        charge();
+        if (relax(edge)) improved = edge.to;
+      }
+      if (improved < 0) break;
+    }
   }
   if (improved < 0) {
     return { kind: 'shortest', path: predecessorPath(g, parents, g.source, g.target, false, charge),
@@ -147,7 +176,7 @@ function construct(g, charge) {
     cycle: cycle.reverse(), exit: predecessorPath(g, backward.parents, g.target, pivot, true, charge) };
 }
 
-/** Bounded Bellman–Ford on exactly the vertices lying on some s-to-t walk. */
+/** Bounded Bellmanâ€“Ford on exactly the vertices lying on some s-to-t walk. */
 export function constructShortestPath(graph, source, target, work) {
   const charge = graphWork(work);
   const prepared = prepare(graph, source, target, charge);

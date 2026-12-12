@@ -53,11 +53,16 @@ def _unit_log(value):
     return partial, partial + remainder
 
 
+@lru_cache(maxsize=1)
+def _log_two():
+    return _unit_log(Q(2))
+
+
 @lru_cache(maxsize=LIMIT)
 def _log(n):
     shift = n.bit_length() - 1
     unit = _unit_log(Q(n, 1 << shift))
-    return _outward(_plus(unit, _scale(_unit_log(Q(2)), shift)))
+    return _outward(_plus(unit, _scale(_log_two(), shift)))
 
 
 @lru_cache(maxsize=1)
@@ -112,13 +117,13 @@ def _primitive(x, a, b):
 
 
 def _moment_primitive(x, a, b):
-    # On a positive cell the moment density is (A-log x)/x - B/x².
+    # On a positive cell the moment density is (A-log x)/x - B/xÂ².
     d = _minus(a, _log(x))
     return _minus(_scale(b, Q(1, x)), _scale(_times(d, d), Q(1, 2)))
 
 
 def _cell(left, right, a, b, primitive):
-    # G(x)=x(A−log x)−B is strictly concave on this complete cell.
+    # G(x)=x(Aâˆ’log x)âˆ’B is strictly concave on this complete cell.
     signs = [_minus(_scale(_minus(a, _log(x)), x), b) for x in (left, right)]
     if min(s[0] for s in signs) <= 0:
         raise ValueError("unresolved positive-part cell")

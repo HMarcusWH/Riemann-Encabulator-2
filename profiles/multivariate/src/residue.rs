@@ -256,6 +256,11 @@ pub fn normalized_monomial_weight(
         ring.modulus,
         &mut work,
     )?;
+    // These stripped factorial factors are units in the validated ring.
+    // Once the scale vanishes they cannot change the residue.
+    if scale_residue == 0 {
+        return Ok(0);
+    }
     let mut unit_numerator = 1;
     for &part in exponents {
         let part_unit = factorial_unit(part.into(), ring, &mut work)?;

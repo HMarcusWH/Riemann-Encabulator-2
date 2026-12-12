@@ -129,3 +129,18 @@ test('unresolved search returns no infeasibility or unboundedness verdict', () =
     status: 'unresolved', reason: 'no-candidate-verified', systemsTried: 1,
   });
 });
+
+test('tries the violated set before enumerating active subsets', () => {
+  const size = 10;
+  const diagonal = Array(size).fill('1');
+  const matrix = value => Array.from({ length: size }, (_, i) =>
+    Array.from({ length: size }, (_, j) => i === j ? value : '0'));
+  const problem = {
+    hessian: matrix('1'), linear: Array(size).fill('0'),
+    equalities: [], equalityBounds: [],
+    inequalities: matrix('-1'), inequalityBounds: Array(size).fill('-1'),
+  };
+  const result = planConvexQuadraticMinimum(problem, { lower: matrix('1'), diagonal }, { systems: 2 });
+  assert.equal(result.status, 'verified');
+  assert(verifyConvexQuadraticMinimum(problem, result.witness));
+});

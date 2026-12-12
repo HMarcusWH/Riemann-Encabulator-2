@@ -1,5 +1,5 @@
 import {
-  ProofError, ZERO, dimension, divide, multiply, negate, readMatrix, readSymmetricMatrix,
+  ProofError, ZERO, dimension, divide, dot, multiply, negate, positive, readMatrix, readSymmetricMatrix,
   readVector, record, requireThat, subtract, writeMatrix, writeVector, writeWireRational, zero,
 } from '../exact.mjs';
 import { verifyLdl } from '../ldl-verifier.mjs';
@@ -97,22 +97,46 @@ export function planConvexQuadraticMinimum(problem, suppliedFactor, options = {}
     verifyLdl(H, factor, true);
 
     const largestActive = Math.min(G.length, MAX_KKT_ORDER - baseOrder);
-    for (let size = 0; size <= largestActive; size++) {
+    function candidate(active, solution) {
+      if (solution === null) return null;
+      const inequalityMultipliers = G.map(() => '0');
+      active.forEach((row, i) => { inequalityMultipliers[row] = writeWireRational(solution[baseOrder + i]); });
+      const witness = {
+        point: solution.slice(0, variables).map(value => writeWireRational(value)),
+        equalityMultipliers: solution.slice(variables, baseOrder).map(value => writeWireRational(value)),
+        inequalityMultipliers,
+        factor,
+      };
+      return verifyConvexQuadraticMinimum(problem, witness)
+        ? { status: 'verified', witness, systemsTried } : null;
+    }
+
+    if (systemsTried === systems) return limited('system-budget');
+    systemsTried++;
+    const equalitySolution = solveSystem(kktRows(parsed, []));
+    const equalityCandidate = candidate([], equalitySolution);
+    if (equalityCandidate) return equalityCandidate;
+
+    let preferred = [];
+    if (equalitySolution !== null && systemsTried < systems) {
+      const point = equalitySolution.slice(0, variables);
+      preferred = G.flatMap((row, i) => positive(subtract(dot(row, point), parsed.h[i])) ? [i] : []);
+      if (preferred.length && preferred.length <= largestActive) {
+        systemsTried++;
+        const result = candidate(preferred, solveSystem(kktRows(parsed, preferred)));
+        if (result) return result;
+      } else {
+        preferred = [];
+      }
+    }
+
+    for (let size = 1; size <= largestActive; size++) {
       for (const active of subsets(G.length, size)) {
+        if (active.length === preferred.length && active.every((i, j) => i === preferred[j])) continue;
         if (systemsTried === systems) return limited('system-budget');
         systemsTried++;
-        const solution = solveSystem(kktRows(parsed, active));
-        if (solution === null) continue;
-
-        const inequalityMultipliers = G.map(() => '0');
-        active.forEach((row, i) => { inequalityMultipliers[row] = writeWireRational(solution[baseOrder + i]); });
-        const witness = {
-          point: solution.slice(0, variables).map(value => writeWireRational(value)),
-          equalityMultipliers: solution.slice(variables, baseOrder).map(value => writeWireRational(value)),
-          inequalityMultipliers,
-          factor,
-        };
-        if (verifyConvexQuadraticMinimum(problem, witness)) return { status: 'verified', witness, systemsTried };
+        const result = candidate(active, solveSystem(kktRows(parsed, active)));
+        if (result) return result;
       }
     }
     if (largestActive < G.length) return limited('system-order');

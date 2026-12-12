@@ -200,8 +200,16 @@ def approved_inputs(root, approved, tracked):
     return by_name, plan, package_paths, verify_recipes
 
 
-def rust_target(root, env, flags, path, expected):
-    argv = cargo("test", [*flags, "--test", Path(path).stem, "--", "--nocapture", "--test-threads=1"])
+def rust_test_executables(root, env, flags, paths):
+    sources = {Path(path).stem: path for path in paths}
+    require(len(sources) == len(paths), "duplicate Rust test target")
+    selection = [arg for name in sources for arg in ("--test", name)]
+    return docs.cargo_executables(root, env,
+        ["test", "--offline", "--locked", "--no-run", *flags, *selection], "test", sources)
+
+
+def rust_target(root, env, executables, path, expected):
+    argv = [str(executables[Path(path).stem]), "--nocapture", "--test-threads=1"]
     output = qualification.command(argv, cwd=root, env=env).stdout
     tests = evidence.parse_rust(output, expected)
     require(bool(tests), "empty test target: " + path)
@@ -214,7 +222,9 @@ def rust_profiles(root, env, plan):
     for profile in PROFILES:
         flags = ["--release"] if profile == "release" else []
         all_targets = recorded(cargo("test", [*flags, "--all-targets"]), root, env)
-        tests = [rust_target(root, env, flags, path, names) for path, names in sorted(targets.items())]
+        executables = rust_test_executables(root, env, flags, list(targets))
+        tests = [rust_target(root, env, executables, path, names)
+                 for path, names in sorted(targets.items())]
         rows.append({"profile": profile, "all_targets": all_targets, "targets": tests,
                      "case_ids": sorted(cases), "control_ids": sorted(controls)})
     return rows
@@ -264,8 +274,10 @@ def consumer(root, env, library, work, plan, package_paths, version, inventory, 
     profiles = []
     for profile in PROFILES:
         flags = ["--release"] if profile == "release" else []
-        rows = [rust_target(app, env, flags, path, targets.get(path, {})) for path in tests]
-        interface = rust_target(app, env, flags, "tests/api_probe.rs", {})
+        api_path = "tests/api_probe.rs"
+        executables = rust_test_executables(app, env, flags, [*tests, api_path])
+        rows = [rust_target(app, env, executables, path, targets.get(path, {})) for path in tests]
+        interface = rust_target(app, env, executables, api_path, {})
         require(PROBE_TESTS <= set(interface["tests"]), "external API probe tests missing")
         recipes_run = docs.run_recipes(library, app, env, profile, recipe_loader=recipes)
         profiles.append({"profile": profile, "targets": rows, "interface": interface,

@@ -62,3 +62,13 @@ test('all one-variable pairs of small equalities agree with direct classificatio
     }
   }
 });
+
+test('zero columns do not consume the basis solve budget', () => {
+  const size = 8;
+  const constraints = Array.from({ length: size }, (_, i) =>
+    Array.from({ length: 2 * size }, (_, j) => i + size === j ? '1' : '0'));
+  const problem = { constraints, rhs: Array(size).fill('1'), objective: Array(2 * size).fill('0') };
+  const result = planLinearProgram(problem, { systems: 2 });
+  assert.equal(result.status, 'verified');
+  assert(verifyLinearProgram(problem, result.witness));
+});

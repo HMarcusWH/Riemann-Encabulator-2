@@ -51,7 +51,10 @@ export function planLinearProgram(problem, options = {}) {
   const independent = independentRows(A);
   const reduced = independent.map(i => A[i]);
   const reducedRhs = independent.map(i => b[i]);
-  for (const columns of bases(width, independent.length)) {
+  const available = Array.from({ length: width }, (_, index) => index)
+    .filter(index => reduced.some(row => !zero(row[index])));
+  for (const indices of bases(available.length, independent.length)) {
+    const columns = indices.map(index => available[index]);
     if (remaining-- === 0) return budgetStop;
     const basis = reduced.map(row => columns.map(j => row[j]));
     const basic = solveSquare(basis, reducedRhs);

@@ -77,3 +77,11 @@ test('seeded exhaustive minimum cuts and direct conservation agree on directed m
     assert.equal(verifyMaximumFlow(graph, certificate), true);
   }
 });
+
+test('a single level graph handles parallel unit capacities within the default budget', () => {
+  const edges = Array.from({ length: 2048 }, () => edge(0, 1));
+  const graph = { vertices: 2, source: 0, sink: 1, edges };
+  const witness = constructMaximumFlow(graph);
+  assert.deepEqual(witness.flows, Array(edges.length).fill('1'));
+  assert(verifyMaximumFlow(graph, witness));
+});
