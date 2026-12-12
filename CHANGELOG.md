@@ -20,6 +20,7 @@ Build all nine Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING
 - Extend the literal ramp to 125. Add robust Laplace primal and dual witnesses, adaptive coefficient search and a spectral fallback that preserves the target.
 - Reduce proportional columns in linear programs and lift certificates to the original coordinates. Add bounded rational-square suggestions and counterexample-guided coefficient selection for polynomial system decomposition. Retain the full proof-v1 checks.
 - Add optional scored refinement, dyadic Laplace search and modular spectral proposals. Compare ordered motifs and measure the direct and quotient contributions separately.
+- Isolate repeated WebAssembly verifier calls on Node.js 22 to prevent the host from crashing during batch replay. Compare all 88 Zeta-23 receipts against native Rust and check both missing and oversized input errors.
 
 ### Examples and release checks
 

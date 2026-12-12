@@ -51,6 +51,21 @@ python3 -B verification/replay_zeta23.py --out target/zeta23-native \
 
 Each `rust.json` receipt binds the proof, goal and policy by SHA-256. The runner checks the statement and requires an empty assumption list for each rational program. The [analytical integration workflow](../.github/workflows/analytical-integration.yml) runs all four configurations on Linux, macOS and Windows and retains the records for 14 days.
 
+### Compare WebAssembly receipts
+
+With the native evidence above, install the WebAssembly target and build the same verifier with the workflow's 64 MiB ceiling. The [batch regression](../verification/check_zeta23_wasi.mjs) makes repeated calls from one Node.js application.
+
+```sh
+rustup target add wasm32-wasip1 --toolchain 1.85.1
+CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
+  cargo +1.85.1 build --release --locked --offline --target wasm32-wasip1 \
+  --manifest-path companions/proof-verifier/Cargo.toml --target-dir target/zeta23-build
+node verification/check_zeta23_wasi.mjs \
+  target/zeta23-build/wasm32-wasip1/release/encabulator-proof-verifier.wasm target/zeta23-native
+```
+
+Expect 88 byte-identical native and WebAssembly receipts, 88 changed-goal rejections and two file errors passed back to the caller. This checks portability of the same Rust implementation. For details on Node.js 22 process isolation, see [repeated WebAssembly checks](../companions/proof-verifier/README.md#repeated-webassembly-checks).
+
 ## How the goals were obtained
 
 ### Two budget programs

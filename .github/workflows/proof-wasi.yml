@@ -12,6 +12,9 @@ on:
       - 'rust-toolchain.toml'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_conditional_wasi.mjs'
+      - 'verification/replay_zeta23.py'
+      - 'verification/check_zeta23_wasi.mjs'
+      - 'docs/ZETA23_CASE_STUDY.md'
       - 'verification/check_conditional_proof.py'
       - 'verification/replay_documentation_examples.py'
       - '.github/workflows/proof-wasi.yml'
@@ -27,6 +30,9 @@ on:
       - 'rust-toolchain.toml'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_conditional_wasi.mjs'
+      - 'verification/replay_zeta23.py'
+      - 'verification/check_zeta23_wasi.mjs'
+      - 'docs/ZETA23_CASE_STUDY.md'
       - 'verification/check_conditional_proof.py'
       - 'verification/replay_documentation_examples.py'
       - '.github/workflows/proof-wasi.yml'
@@ -65,6 +71,11 @@ jobs:
           companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
         env:
           ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/wasi-proof-artifacts
+      - name: Compare repeated WASI calls against all 88 native Zeta-23 receipts
+        run: |
+          verifier=companions/proof-verifier/target
+          python3 -B verification/replay_zeta23.py --native "$verifier/release/encabulator-proof-verifier" --out "$RUNNER_TEMP/filter"
+          node verification/check_zeta23_wasi.mjs "$verifier/wasm32-wasip1/release/encabulator-proof-verifier.wasm" "$RUNNER_TEMP/filter"
       - name: Run the documented native and WASI verification examples
         env:
           CARGO_NET_OFFLINE: 'true'

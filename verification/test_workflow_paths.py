@@ -63,7 +63,10 @@ class WorkflowCoverage(unittest.TestCase):
             "verification/replay_rust_proof_verifier.py", "verification/check_proof_v1.py",
             "verification/test_workflow_paths.py", "rust-toolchain.toml",
         }
-        self.assert_filters("proof-wasi.yml", shared, "companions/python-sdk/README.md")
+        self.assert_filters("proof-wasi.yml", shared | {
+            "verification/replay_zeta23.py", "verification/check_zeta23_wasi.mjs",
+            "docs/ZETA23_CASE_STUDY.md",
+        }, "companions/python-sdk/README.md")
         inputs = {path + "/**" if (ROOT / path).is_dir() else path for path in CORE_ARCHIVE_INPUTS}
         inputs.update(shared)
         inputs.update({"companions/python-sdk/**", "verification/test_documentation_examples.py",

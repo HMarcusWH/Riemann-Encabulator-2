@@ -158,3 +158,9 @@ compares rejections for altered goals, missing authorization and a zero lower
 bound at the strict positivity step. Oversized files produce matching typed
 errors for each input role. The workflow saves the case results and binary
 digests in `conditional-wasi-parity.json`.
+
+### Repeated WebAssembly checks
+
+For one verification, use the commands above. When importing `runWasiVerifier` from `wasm.mjs`, await its numeric exit status and handle rejected promises separately. On Node.js 22 the launcher starts one child process per call. This prevents a host crash observed during repeated WASI starts on 22.24.0 and adds process startup time. Node.js 24 reuses the compiled module in the calling process with fresh WASI state for every request. Both paths use the same Rust module.
+
+The [Zeta-23 batch regression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md#compare-webassembly-receipts) compares the native and WebAssembly receipts for 88 exact optimization problems. It also checks changed claims, a missing input and an oversized goal.
