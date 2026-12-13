@@ -1,11 +1,34 @@
 # Documentation
 
+Start with the research contribution, then choose the mathematical claim or executable operation you want to inspect. Five pages provide distinct entry points.
+
+| Page | Question it answers |
+| --- | --- |
+| [README](../README.md) | What is the engine, where did its mathematics come from, and what can it demonstrate? |
+| [NOVELTY](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) | What was inherited, extracted, adapted or added, and what would require a priority review? |
+| [CAPABILITIES](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) | What can I run, with which inputs, outputs, proof obligations and implementation limits? |
+| [Architecture](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) | How do research extraction, discovery, verification, composition and reuse fit together? |
+| [Research extraction map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_EXTRACTION_MAP.md) | Which mathematical source supports a contract, and where can I inspect or replay its evidence? |
+
+For a complete example, read the [spectral lineage case study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SPECTRAL_LINEAGE_CASE_STUDY.md): source inequality → generalization → Rust decision → synthetic application → attainment and exclusion certificate → separate replay. The [theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) records general results and their proof status. [Performance](PERFORMANCE.md) evaluates structural reductions, search coverage, reuse and runtime as separate questions.
+
+## Choose a reader path
+
+| Reader | Suggested path |
+| --- | --- |
+| Mathematician reviewing a contribution | NOVELTY → spectral lineage case study → theorem registry → pinned source or proof |
+| Researcher planning an experiment | CAPABILITIES → performance and original protocol → replay command → retained inputs and evidence |
+| Developer integrating the engine | CAPABILITIES → architecture → installation → API and numerical contracts |
+| Reviewer checking a claim | Research extraction map → operation contract → checker and altered-input controls → exact source revision |
+
+## Install or explore
+
 Use the published **2.0.0-alpha.1** for registry installation. For the **2.0.0-alpha.2 candidate**, [select the twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout) before running the examples. The earlier nine-package revision carries the same version. The [package and API guide](API.md) maps Cargo names to Rust imports. Record the checkout commit with `git rev-parse HEAD` when you share a result.
 
 | What do you want to do? | Start here |
 | --- | --- |
 | Inspect the mathematical results | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) · [Rule 14 proofs and axiom audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#rule-14-stability) · [All 24 generated trajectory proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#integer-trajectories) |
-| Try an exact calculation with an ambiguous input | [Recover the output from incomplete inputs](../README.md#find-an-exact-answer-with-incomplete-inputs) |
+| Try an exact calculation with an ambiguous input | [Recover the output from incomplete inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs) |
 | Run the three new libraries together | [Replay the study](GETTING_STARTED.md#run-the-recurrence-demonstration) · [Read the discovery and replay scores](PERFORMANCE.md#discovery-versus-replay) |
 | Learn, verify and reuse a recurrence in Rust | [Mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) |
 | Check a research calculation against an altered claim | [Zeta-23 spectral case study and 88 exact optimization problems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) |

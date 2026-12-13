@@ -1,12 +1,36 @@
 # Research extraction map
 
-Use this map to trace a mathematical claim in `2.0.0-alpha.2` back to its source and forward to a replay. The [worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) explain what the results mean. The [historical archive](#dated-manuscript-archive) preserves the initial P16a.1 inventory.
+Use this map to trace a mathematical claim in `2.0.0-alpha.2` back to its source and forward to an executable operation and replay. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
+
+Start with the [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) for a complete source-to-certificate example. [Research contributions and novelty](../NOVELTY.md) explains what is inherited and what is added. [Capabilities](../CAPABILITIES.md) identifies current executable coverage, [Architecture](ARCHITECTURE.md) connects the research and reuse cycles, and [Theorems](../THEOREMS.md) records statements and proof status. The [worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) explain further operations. The [historical archive](#dated-manuscript-archive) preserves the initial P16a.1 inventory.
 
 ## From source to replay
 
 For the bounded core, find the contract ID in [module contracts](../verification/module_contracts.json), then read its `relation`, `anchors` and `bridge_obligations` in the [theorem map](../verification/theorem_map.json). Match each anchor to its source ID, repository, commit, file, blob and locator. The [selected fragments](../verification/epochs/production-selection.json) identify each proposed addition. The 202 bindings comprise 23 direct specializations, 105 adaptations and 74 support operations. The [1.x index](MATHEMATICAL_FOUNDATIONS.md#operation-by-operation-index) retains the original 63 within that total.
 
+| Source correspondence | Core bindings | Meaning of the count |
+| --- | ---: | --- |
+| `DIRECT` | 23 | A direct mathematical specialization, with its finite correspondence recorded. |
+| `ADAPTED` | 105 | A mathematical adaptation with explicit bridge obligations. |
+| `SUPPORT` | 74 | A supporting operation, whose contract and authority remain explicit. |
+| **Total** | **202** | Contract bindings, including the inherited 63. This is not a count of original theorems. |
+
+The 128 direct and adapted bindings identify substantial mathematical extraction work. They do not measure a percentage of the code, establish historical priority, or show that every related Rust implementation follows automatically from its Lean source. Mathematical authority, the finite bridge, implementation correctness and independent qualification are separate evidence layers.
+
 The Python discovery and analytical companions use their own inputs and proof formats. For the Rust recurrence libraries, see [reuse a recurrence](#reuse-a-recurrence-in-rust). The [analytical dispatcher](../companions/discovery/analysis/analysis_cli.py) lists the supported leaf requests. The [graph rules](../companions/discovery/analysis/GRAPH.md#other-compositions) specify what can follow from them. Keep those claims separate from the core contract count and the [portable proof rules](../companions/proof-verifier/RULES.md).
+
+### Read a featured method in six steps
+
+The [contribution catalogue](../NOVELTY.md) applies these questions to the principal methods. The tables that follow provide the detailed source, implementation and evidence links.
+
+| Question | What to locate |
+| --- | --- |
+| Where did it originate? | Pinned mathematical source, declaration or paper argument, with attribution. |
+| What was already known? | Established theorem, identity, algorithm or representation used by the method. |
+| What is the precise addition? | The specialization, extension, composition or experimental result being claimed. |
+| What is executable? | Input domain, implementation and output, including any unresolved assumptions. |
+| Why does it matter computationally? | The computation avoided or work changed, compared with a method receiving equivalent information. |
+| What verifies it? | Written proof, formal declaration, certificate checker and finite evidence, with their respective scopes. |
 
 ### Core and portable proofs
 

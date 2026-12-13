@@ -1,6 +1,35 @@
-# Fixed mathematical benchmark protocol
+# Mathematical evaluation and performance
 
-Use the [Rust example](../examples/math_benchmark.rs) to check a build and time ten fixed mathematical operations on the host. The optional P24 probe tests larger capacity boundaries. For search algorithms, the [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) counts how many goals each policy verifies for a fixed work allowance.
+Evaluate the Encabulator as both research-derived mathematical machinery and executable software. First identify what information a problem supplies, what conclusion is required and what proof obligations remain. Then compare methods that answer the same question from the same information. The [contribution catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) concerns mathematical and architectural contributions; this page separates those claims from measurements of search coverage, capacity and runtime.
+
+## Questions the evidence can answer
+
+| Research question | Relevant evidence | Appropriate comparison |
+| --- | --- | --- |
+| Can mathematical structure remove the need to materialize an object? | [Hidden-rank derivation and certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SPECTRAL_LINEAGE_CASE_STUDY.md); an attaining construction and exclusion of every smaller rank | Other exact methods using the same trace, norm and positive-index constraints, including optimized spectral bounds |
+| Can a smaller representation preserve a requested output? | [Observable-reduction study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md); invariance, dimension and adversarial controls | Structure-aware observable or reachable-space reductions; include the cost of obtaining a representation |
+| Does a search policy finish more proofs under a fixed allowance? | [Observable campaign and ablation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md); completions, charged work, wall time and verifier cost | Policies in the same engine with the same problems, ordering, arithmetic limits and budget |
+| Does accumulated knowledge help discover new laws? | [Ten-generation recurrence study](#discovery-versus-replay); held-out results, conventional baselines and transfer interventions | Fresh search on the same models; supplied-answer replay is a separate task |
+| Is a mathematical conclusion established at the claimed scope? | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md); written arguments, kernel checks, finite certificates and explicit assumptions | Compare the statements proved, including domains and conditional premises, before comparing counts |
+| Is an implementation faster or able to represent a larger exact result? | [Paired version measurements](#alpha1-and-alpha2-on-the-same-inputs) and [capacity checks](#p24-capacity-checks) | Identical inputs, outcomes, representations, hardware and timing boundaries |
+
+## Structural reduction and avoided computation
+
+The hidden-rank example starts with aggregate constraints on unknown Hermitian matrices in dimension $10^9$. The scalar optimizer establishes minimum feasible rank **999,900**. A separate **266-byte certificate** records a diagonal attainment witness and dual slopes excluding every smaller rank. The input goal, checker and mathematical derivation are additional information. The [recorded result](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7652cb5d94b56928b2fafe29a24642600b0c4274/qa/analysis/samples/31-hidden-rank.result.json) identifies the exact constraints and conclusion.
+
+The hypothetical dense representation would have $10^{18}$ entries, but no such matrix is supplied or reconstructed. Dividing that entry count by certificate bytes measures neither data compression nor a speedup. Computing the rank of a supplied dense matrix is a different input problem. A useful baseline receives the same scalar summaries and may use the same known rank–trace inequalities. Report separately the dimension, scalar bit lengths, rank-search probes, construction time, checker time and proof bytes.
+
+The [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) similarly reports a rank-four representation for a synthetic signed-cycle family of dimension 268,435,456. Changing one sign can require full dimension. The dimension ratio describes a family-specific invariant structure, not a measured runtime ratio. Factorized-input experiments also begin with supplied factors. Tests of discovering structure must charge any search or preprocessing needed to obtain those factors.
+
+## Search coverage and computational cost
+
+In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.
+
+That improvement consumed more CPU time across all attempts: verified goals per CPU hour fell from **265,125 to 236,821**, and p95 wall time rose from **18.31 to 24.51 ms**. At a construction budget of 100,000, every policy completed every case. The default remains `qualified`. These outcomes motivate a choice between coverage under the engine's work accounting and throughput on those synthetic families; they do not establish a general speed advantage.
+
+The [forced-value example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs) answers **5,952** despite incomplete input information. It uses 274 construction work units, 240 separately accounted auxiliary units and 438 units for independent replay. Preserve those boundaries when reporting the 300-unit construction limit. A failed search leaves the question open; it does not establish mathematical infeasibility.
+
+For fixed execution workloads, the [Rust example](../examples/math_benchmark.rs) times ten mathematical operations. The optional P24 probe tests larger exact-capacity boundaries. The protocols below preserve the existing measurements and their source revisions.
 
 ## Discovery versus replay
 
@@ -87,7 +116,7 @@ git worktree remove "$out/candidate"
 
 On Linux the recorded runs used `taskset -c 1` for the core and `taskset -c 3` for the optional profiles. Use a CPU available to your process. The JSON reports record both Git revisions, source trees, compiler, probe hashes, call counts, execution order and timing samples. Check those identities before comparing runs.
 
-Run `python3 -B verification/test_alpha2_measurements.py` from the checkout containing these reports to recompute the Rust and Node summaries and verify the [worked example](../README.md#here-is-what-you-can-do-with-it). The tests check the recorded samples without imposing speed thresholds on your machine.
+Run `python3 -B verification/test_alpha2_measurements.py` from the checkout containing these reports to recompute the Rust and Node summaries and verify the [forced-value example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs). The tests check the recorded samples without imposing speed thresholds on your machine.
 
 ## Reproduce
 
