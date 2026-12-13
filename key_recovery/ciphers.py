@@ -1,6 +1,6 @@
 """Deterministic, deliberately weak educational ciphers for key-recovery tests.
 
-Nothing in this module is suitable for protecting data.  The bounded key spaces
+Nothing in this module is suitable for protecting data. The bounded key spaces
 and public known-plaintext transcripts exist only for reproducible experiments.
 The functions never read accounts, wallets, network services, or third-party
 material.
@@ -392,15 +392,12 @@ def _unique_pairs(encrypt, keys: Iterable[int], secret: int, rng: random.Random,
 
 def generate_challenge(family: str, seed: int | str, difficulty: str = "easy",
                        control: str = "random") -> tuple[dict, dict]:
-    """Return ``(public_challenge, withheld_answer)`` for one bounded experiment.
+    """Return a public challenge and separately withheld answer.
 
-    ``control`` is either ``random`` or ``structured``.  No secret is included in
-    the public dictionary.  The caller is expected to store it separately and
-    commit to its digest before invoking a solver.
+    The control is random or structured. No secret is included in the public
+    dictionary. The caller stores it separately and commits to its digest before
+    invoking a solver.
     """
-    # Also accept the harness-friendly positional order
-    # ``(family, difficulty, seed, control)`` without weakening the explicit
-    # keyword API used by the report scripts.
     if seed in _LEVEL and difficulty not in _LEVEL:
         seed, difficulty = difficulty, str(seed)
     if difficulty not in _LEVEL:
@@ -421,8 +418,6 @@ def generate_challenge(family: str, seed: int | str, difficulty: str = "easy",
         if control == "structured":
             plaintext = "BAAB" + LATIN[: 4 + 2 * level]
         else:
-            # Retain two basis blocks so the declared key, rather than merely
-            # an equivalent action on the sampled blocks, is identifiable.
             plaintext = "BAAB" + "".join(rng.choice(LATIN) for _ in range(4 + 4 * level))
         public = {**common, "modulus": 26, "dimension": 2,
                   "coefficient_values": list(range(domain_size)),
@@ -468,6 +463,7 @@ def generate_challenge(family: str, seed: int | str, difficulty: str = "easy",
         if control == "structured":
             fixed = iter((0x00, 0xFF, 0xAA, 0x55, 0x81, 0x18))
             pair_rng = random.Random(rng.random())
+
             def choose_plain() -> int:
                 return next(fixed, pair_rng.randrange(256))
         else:
@@ -522,6 +518,7 @@ def generate_challenge(family: str, seed: int | str, difficulty: str = "easy",
         if control == "structured":
             fixed = iter((0x00, 0xFF, 0x0F, 0xF0, 0xAA, 0x55))
             pair_rng = random.Random(rng.random())
+
             def choose_plain() -> int:
                 return next(fixed, pair_rng.randrange(256))
         else:
@@ -553,7 +550,7 @@ def generate_challenge(family: str, seed: int | str, difficulty: str = "easy",
 
 
 def public_key_matches(challenge: dict, recovered: dict) -> bool:
-    """Check a recovered key only from the public transcript (not the answer)."""
+    """Check a recovered key only from the public transcript."""
     family = {"rsa": "toy_rsa", "spn": "toy_spn"}.get(
         challenge.get("family"), challenge.get("family"))
     try:
@@ -772,8 +769,6 @@ def recover_conventional(challenge: dict, meter=None) -> dict:
                 matches.append({name: key[name] for name in ("p", "q", "d")})
 
     else:
-        # There is no stronger general classroom solver in this controlled
-        # implementation for S-DES or the tiny SPN; use their bounded keyspace.
         return recover_exhaustive(challenge, meter)
 
     matches = [candidate for candidate in matches if public_key_matches(challenge, candidate)]
@@ -785,11 +780,9 @@ def verify_certificate(challenge: dict, candidate: dict | None, certificate: dic
     """Replay the certificate with the same independently selected method.
 
     A conventional certificate is replayed by the applicable direct algebra or
-    bounded trial-division solver.  An exhaustive certificate is replayed by
-    complete declared-keyspace enumeration.  This prevents certificate checking
+    bounded trial-division solver. An exhaustive certificate is replayed by
+    complete declared-keyspace enumeration. This prevents certificate checking
     from silently charging an exhaustive uniqueness proof to a direct solver.
-    ``solver`` is accepted as harness metadata; the bound method comes from the
-    certificate itself.
     """
     fields = {"format", "family", "method", "equivalent_candidates",
               "public_sha256", "transcript_sha256", "candidate_sha256"}
@@ -804,7 +797,6 @@ def verify_certificate(challenge: dict, candidate: dict | None, certificate: dic
             or certificate.get("candidate_sha256") != _canonical_digest(candidate)
             or not public_key_matches(challenge, candidate)):
         return False
-
     try:
         if certificate["method"] == "conventional":
             replay = recover_conventional(challenge, meter)

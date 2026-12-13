@@ -1,5 +1,5 @@
-import pathlib
 from math import factorial, isqrt
+import pathlib
 import sys
 import unittest
 
@@ -41,7 +41,6 @@ class ClassicalCipherTests(unittest.TestCase):
 
 class SDESTests(unittest.TestCase):
     def test_textbook_vector_and_all_blocks_round_trip(self):
-        # Common S-DES teaching vector: key 1010000010, plaintext 11010111.
         key, plain = 0b1010000010, 0b11010111
         self.assertEqual(c.sdes_encrypt_block(plain, key), 0b10101000)
         for value in range(256):
