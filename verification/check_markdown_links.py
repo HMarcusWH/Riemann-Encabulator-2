@@ -2,7 +2,7 @@
 
 Checks repository paths, current-main GitHub links, fragments and relative
 package links. Immutable upstream citations and other remote URLs remain
-external. Fenced examples, inline code and comments are excluded.
+external. Fenced examples, display math, inline code and comments are excluded.
 """
 import html
 import json
@@ -26,6 +26,7 @@ INLINE = re.compile(LABEL + r"\(\s*" + DEST + r"""(?:\s+(?:"[^"]*"|'[^']*'|\([^(
 DEFINITION = re.compile(r"^ {0,3}(?P<label>" + LABEL + r"):[ \t]*(?:\n[ \t]*)?" + DEST, re.M)
 REFERENCE = re.compile(r"(?P<label>" + LABEL + r")\[(?P<ref>[^\[\]\n]*)\]")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+MATH_DELIMITER = re.compile(r"^ {0,3}\$\$[ \t]*$", re.M)
 CODE = re.compile(r"(?<!`)(`+)(?!`)((?:[^\n]|\n(?![ \t]*\n))*?)(?<!`)\1(?!`)")
 HTML_LINK = re.compile(r"""<(?:a\s+[^>]*?\bhref|img\s+[^>]*?\bsrc)\s*=\s*(["'])(.*?)\1""", re.I)
 HTML_ANCHOR = re.compile(r"""<[a-z][^>]*?\b(?:id|name)\s*=\s*(["'])(.*?)\1""", re.I)
@@ -33,6 +34,22 @@ HTML_ANCHOR = re.compile(r"""<[a-z][^>]*?\b(?:id|name)\s*=\s*(["'])(.*?)\1""", r
 
 def mask(text):
     return re.sub(r"[^\n]", " ", text)
+
+
+def mask_display_math(text):
+    """Keep offsets while hiding coefficient expressions such as [z^n](f)."""
+    markers = list(MATH_DELIMITER.finditer(text))
+    # An unpaired delimiter makes the boundaries ambiguous. Check all links.
+    if not markers or len(markers) % 2:
+        return text
+    result = []
+    start = 0
+    for left, right in zip(markers[::2], markers[1::2]):
+        result.append(text[start:left.start()])
+        result.append(mask(text[left.start():right.end()]))
+        start = right.end()
+    result.append(text[start:])
+    return "".join(result)
 
 
 def prose(source, errors):
@@ -52,7 +69,8 @@ def prose(source, errors):
             lines.append(line)
     if fence:
         errors.append(f"line {start}: unclosed code fence")
-    return re.sub(r"<!--.*?-->", lambda m: mask(m[0]), "\n".join(lines), flags=re.S)
+    body = re.sub(r"<!--.*?-->", lambda m: mask(m[0]), "\n".join(lines), flags=re.S)
+    return mask_display_math(body)
 
 
 def heading_slug(heading):

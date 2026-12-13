@@ -1,0 +1,65 @@
+"""Regression controls for research manifests and the finite core package."""
+import json
+import unittest
+from unittest.mock import patch
+
+import check_policy as policy
+
+
+class SourceInventory(unittest.TestCase):
+    def check(self, files, package=("Cargo.toml",)):
+        policy.check_source_inventory(policy.ROOT, set(files), set(package))
+
+    def test_tracked_manifests_and_release_inventory(self):
+        files = policy.inventory()
+        self.check(files)
+        release = policy.ROOT / "verification/release-packages-alpha2.json"
+        packages = json.loads(release.read_bytes())["packages"]
+        self.assertEqual(len(packages), 9)
+        self.assertFalse(any(row["manifest"].startswith("research/") for row in packages))
+
+    def test_accumulation_manifests_are_standalone(self):
+        for crate in ("engine", "native/profiles/arbitrary-precision", "rep/core"):
+            prefix = f"research/accumulation/{crate}/"
+            manifest = prefix + "Cargo.toml"
+            files = ["Cargo.toml", manifest]
+            with self.subTest(crate=crate):
+                self.assertIn(manifest, policy.inventory())
+                self.check(files)
+                with self.assertRaisesRegex(ValueError, "in the core package"):
+                    self.check(files, files)
+                with self.assertRaisesRegex(ValueError, "unexpected companion"):
+                    self.check(files + [prefix + "nested/Cargo.toml"])
+                with self.assertRaisesRegex(ValueError, "unexpected build.rs"):
+                    self.check(files + [prefix + "build.rs"])
+
+    def test_unreviewed_manifests_are_named(self):
+        for path in ("research/extra/Cargo.toml", "research/autonomous/core/nested/Cargo.toml",
+                     "companions/extra/Cargo.toml", "unknown/Cargo.toml"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "unexpected companion") as failure:
+                self.check(["Cargo.toml", path])
+            self.assertIn(path, str(failure.exception))
+
+    def test_non_core_files_cannot_enter_reviewed_package(self):
+        for path in ("research/autonomous/core/Cargo.toml", "research/example.rs",
+                     "companions/proof-verifier/src/lib.rs", "profiles/example.rs"):
+            files = ["Cargo.toml", path]
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "in the core package"):
+                self.check(files, files)
+
+    def test_root_tracking_and_build_script_guards(self):
+        with self.assertRaisesRegex(ValueError, "missing root"):
+            self.check(["README.md"], ["README.md"])
+        with self.assertRaisesRegex(ValueError, "untracked"):
+            self.check(["Cargo.toml"], ["Cargo.toml", "missing.rs"])
+        with self.assertRaisesRegex(ValueError, "unexpected build.rs"):
+            self.check(["Cargo.toml", "research/autonomous/core/build.rs"])
+
+    def test_legacy_inventory_still_requires_a_single_manifest(self):
+        files = {"Cargo.toml", "research/autonomous/core/Cargo.toml"}
+        with patch.object(policy.documentation, "package_paths"), self.assertRaisesRegex(ValueError, "single manifest"):
+            policy.check_source_inventory(policy.ROOT, files, None)
+
+
+if __name__ == "__main__":
+    unittest.main()
