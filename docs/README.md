@@ -4,6 +4,7 @@ Use the published **2.0.0-alpha.1** for registry installation. For the **2.0.0-a
 
 | What do you want to do? | Start here |
 | --- | --- |
+| Inspect the mathematical results | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md) · [Rule 14 proofs and axiom audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md#rule-14-stability) · [All 24 generated trajectory proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md#integer-trajectories) |
 | Try an exact calculation with an ambiguous input | [Recover the output from incomplete inputs](../README.md#find-an-exact-answer-with-incomplete-inputs) |
 | Run the three new libraries together | [Replay the study](GETTING_STARTED.md#run-the-recurrence-demonstration) · [Read the discovery and replay scores](PERFORMANCE.md#discovery-versus-replay) |
 | Learn, verify and reuse a recurrence in Rust | [Mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) |

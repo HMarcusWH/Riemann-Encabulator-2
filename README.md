@@ -1,6 +1,44 @@
 # Riemann Encabulator 2.0
 
-Riemann Encabulator is a toolkit for exact arithmetic, linear algebra and mathematical proofs. You can compute an exact result, check a claim against the original problem, or discover a recurrence and reuse it in a second calculation.
+**Discover mathematics. Construct proofs. Verify independently. Accumulate knowledge.**
+
+Riemann Encabulator is a mathematical discovery, exact computation and proof verification engine for AI-assisted research. It searches for hidden structure, generates conjectures and constructs proofs that a separate checker can verify.
+
+## Mathematical research results
+
+**How much can two ring lengths tell us about every ring?** The Encabulator recovered a known conservation law for Rule 14, a binary cellular automaton. Each update preserves the number of times a `1` is followed by a `0` around the ring. That observation led to a quantitative stability theorem.
+
+Call a ring **critical** when half its adjacent pairs differ. Take any real function of four consecutive bits and average it around the ring. Suppose one update changes the average by at most $10^{-6}$ on every critical ring of length **20 or 52**. Then the frequency of `10` and the averages on the all-zero and alternating rings predict the average on **any** ring to within **0.000232**. [See the bound and proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md#rule-14-stability).
+
+| Mathematical result | Verification and scope |
+| --- | --- |
+| [Rule 14 stability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/lean/Improved.lean#L53) | Lean checked the original error bound $1950r\delta$ for window width $r\ge2$ and maximum tested one-step change $\delta$. |
+| [Improved bound](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/lean/Optimize.lean#L51) | Lean checked $(985/17)r\delta$ using just two test lengths determined by $r$. |
+| [Linear growth is necessary](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/lean/Obstruction.lean#L125) | Lean checked a family showing that even the best affine approximation needs a multiplier that grows at least linearly with width. |
+| [Sharp single-period sampling theorem](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/ca/THEOREMS.md#c2-sharp-finite-single-period-sampling-of-arbitrary-local-observables) | Written proof and stress tests. If the mean of a width-$R$ observable is constant on the critical rings of one length $N$, it is affine in the frequency of `10` on every ring, provided $N$ is divisible by four and $N\ge2R$. This threshold is sharp for arbitrary observables of width $R\ge2$. |
+| [Finite conservation test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md#single-period-sampling) | Written corollary. For **any** binary cellular automaton of radius $d$, testing every critical word at one multiple of four $N\ge2(r+2d)$ suffices to certify exact conservation at all lengths for a width-$r$ observable. |
+| [24 automatically generated integer-trajectory theorems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md#integer-trajectories) | Lean checked each recurrence at every step under the stated model equations. These are part of the 50 results below. |
+| [50 verified results across 71 blinded problems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md#generated-laws-and-model-proofs) | Exact model checks established 31 sequence laws and 19 differential-equation results. Two laws repeated supplied claims. |
+
+[**Theorem registry**](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/15da4294d2c847f01e7ae54331672c988ec06488/THEOREMS.md) · [Mathematical proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/ca/THEOREMS.md) · [Lean formalization](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/lean/README.md) · [Axiom audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/51a77b4a07f8823d7fd74a91177deeafd22b4f1e/research/accumulation/lean/checked.log)
+
+**Research status.** The search selected Rules 12 and 14. AI-assisted analysis developed the general proofs. The quantitative bounds and sharp sampling theorem may be original. Historical priority and external peer review remain open. The draft research PRs contain the project’s Lean checks and evidence files. The published Rust crates do not include them.
+
+## From discovery to reusable mathematics
+
+```mermaid
+flowchart TD
+    A["#22 · Discover hidden structure"] --> B["#23 · Generate conjectures and prove laws"]
+    B --> C["#24 · Strengthen and formalize Rule 14 bounds"]
+    B --> D["#24 · Test reuse on unseen systems"]
+    D --> E["#25 · Integrate recurrence methods in Rust"]
+```
+
+[PR #22](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/22) searched for smaller models that preserve an observable. [PR #23](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/23) proposed laws and checked them against the original equations. [PR #24](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/24) improved the stability proof and tested whether a method learned on one system could solve another. [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) lets a Rust application save verified laws, recheck them on reload and reuse their structure.
+
+One [transfer chain](#reuse-a-result-on-an-unseen-system) worked across three systems. In the ten-generation experiment, the method-reuse search verified **34/50** unseen recurrences at generation ten. The conventional search verified **47/50**, and full Hankel and rational Berlekamp–Massey each verified **50/50**. The experiment demonstrates a specific case of knowledge transfer. It establishes neither general mathematical superiority nor unrestricted autonomous discovery.
+
+## Try the engine
 
 | Start here | What you get |
 | --- | --- |
