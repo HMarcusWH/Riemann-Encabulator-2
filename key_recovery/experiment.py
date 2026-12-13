@@ -902,7 +902,9 @@ def _flatten_result(result: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _write_results_csv(path: Path, results: Sequence[Mapping[str, Any]]) -> None:
+def _results_csv_bytes(results: Sequence[Mapping[str, Any]]) -> bytes:
+    """Render the canonical CSV projection shared by writing and replay."""
+
     rows = [_flatten_result(result) for result in results]
     fields = list(rows[0]) if rows else list(_flatten_result({
         "challenge_id": "", "family": "", "difficulty": "", "control": "", "solver": "",
@@ -913,11 +915,18 @@ def _write_results_csv(path: Path, results: Sequence[Mapping[str, Any]]) -> None
         "certificate_valid": None, "output_bytes": 0, "freeze_sha256": "",
         "public_sha256": "", "answer_commitment_sha256": "", "candidate": None,
     }))
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue().encode("utf-8")
+
+
+def _write_results_csv(path: Path, results: Sequence[Mapping[str, Any]]) -> None:
+    raw = _results_csv_bytes(results)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    with path.open("xb") as stream:
+        stream.write(raw)
 
 
 def _median(values: Iterable[int | float]) -> float | None:
@@ -1942,6 +1951,13 @@ def replay_study(directory: Path) -> dict[str, Any]:
             raise ProtocolError(
                 f"score ledger differs for {challenge_id}/{solver}"
             )
+
+    expected_csv = _results_csv_bytes(recorded_results)
+    actual_csv = (directory / "results.csv").read_bytes()
+    if actual_csv != expected_csv:
+        raise ProtocolError(
+            "results.csv is not the exact projection of validated results.jsonl"
+        )
 
     validated_summary = _validate_recorded_summary(
         directory,

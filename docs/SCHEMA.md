@@ -133,6 +133,9 @@ A flattened projection of `results.jsonl`. Empty cells represent JSON
 - `certificate_correct` = `certificate_valid`.
 
 The CSV and JSONL report paths must render the same full end-to-end values.
+Replay regenerates this entire CSV projection from the validated JSONL rows and
+requires byte-for-byte equality, including header order, row order, empty/null
+encoding, candidate accounting, outcomes, and resource fields.
 
 ## `summary.json`
 

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import copy
+import csv
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -260,6 +262,42 @@ class EndToEndProtocolTests(unittest.TestCase):
             rows[0]["classification"] = "incorrect"
             self.rewrite_jsonl_artifact(target, "results.jsonl", rows)
             with self.assertRaises(study.ProtocolError):
+                study.replay_study(target)
+
+    def test_replay_rejects_tampered_csv_with_updated_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "study"
+            study.run_study(
+                target, study_seed="csv-projection-tamper", repetitions=1,
+                families=("vigenere",), difficulties=("easy",),
+                controls=("random",), solvers=("conventional",),
+                run_kats=False, invoke_worker=self.fake_worker,
+            )
+
+            csv_path = target / "results.csv"
+            reader = csv.DictReader(io.StringIO(csv_path.read_text(encoding="utf-8")))
+            rows = list(reader)
+            self.assertEqual(len(rows), 1)
+            rows[0]["exact_recovery"] = "0"
+            rows[0]["wall_ns"] = "1"
+
+            rendered = io.StringIO(newline="")
+            writer = csv.DictWriter(
+                rendered, fieldnames=reader.fieldnames, lineterminator="\n"
+            )
+            writer.writeheader()
+            writer.writerows(rows)
+            raw = rendered.getvalue().encode("utf-8")
+            csv_path.write_bytes(raw)
+
+            manifest_path = target / "manifest.json"
+            manifest = study.read_json(manifest_path)
+            manifest["files"]["results.csv"] = study.digest_bytes(raw)
+            manifest_path.write_bytes(study.canonical(manifest) + b"\n")
+
+            with self.assertRaisesRegex(
+                study.ProtocolError, "exact projection of validated results.jsonl"
+            ):
                 study.replay_study(target)
 
     def test_replay_rejects_fabricated_full_cost_with_consistent_summary(self):

@@ -121,6 +121,8 @@ The ledger is hash chained. Replay requires:
   solver-plus-verifier arithmetic before fresh verifier timings are ignored;
 - the evidence-derived summary, decision fields, negative results and
   limitations recompute from the validated rows;
+- `results.csv` is the byte-exact `_flatten_result` projection of those
+  validated JSONL rows, so dashboard/workflow reporting cannot diverge;
 - recorded control claims match the actual trust boundary (including no
   hostile-code sandbox and no executed leakage sentinel);
 - every claimed certificate passes its verifier again.
