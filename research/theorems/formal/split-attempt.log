@@ -1,0 +1,6 @@
+0 0 'orbit_376527d8246f9161f5c5e290' depends on axioms: [propext, Quot.sound] 
+1 0 'orbit_666d7e6c8206c71dbfae252b' depends on axioms: [propext, Quot.sound] 
+2 0 'orbit_4fda3c6deaced7c78a0410d3' depends on axioms: [propext, Quot.sound] 
+3 0 'orbit_bdcc81520142823ca305b702' depends on axioms: [propext, Quot.sound] 
+4 0 'orbit_d33e132ef9da7483b9ac3ed9' depends on axioms: [propext, Quot.sound] 
+5 -9  

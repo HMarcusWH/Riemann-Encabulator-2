@@ -1,0 +1,65 @@
+[
+  {
+    "width": 2,
+    "words": 129,
+    "paths": 40,
+    "longest": 64,
+    "max_cost": 1984,
+    "rejected": 130,
+    "sha256": "dbc8adf1415ca03608ef84a28bbba38eca8f968379999f6c3b2172631317bd2d"
+  },
+  {
+    "width": 3,
+    "words": 129,
+    "paths": 144,
+    "longest": 96,
+    "max_cost": 4512,
+    "rejected": 130,
+    "sha256": "2bda908b81a307930f895a4e7c2c55a557b79205854247674285d77378c2cbaf"
+  },
+  {
+    "width": 4,
+    "words": 129,
+    "paths": 284,
+    "longest": 128,
+    "max_cost": 8064,
+    "rejected": 130,
+    "sha256": "4537b578dd9b4e4329934c30789f0ab9b3ac46fa3c49615401e7e80034f88382"
+  },
+  {
+    "width": 5,
+    "words": 129,
+    "paths": 342,
+    "longest": 160,
+    "max_cost": 12640,
+    "rejected": 130,
+    "sha256": "4e706aecf7dec22b4191edded30599f6641e9d78d9cbc6f75416e7d2eb8b2b1b"
+  },
+  {
+    "width": 6,
+    "words": 129,
+    "paths": 410,
+    "longest": 192,
+    "max_cost": 18240,
+    "rejected": 130,
+    "sha256": "20f554c1adbc0797afcf645171c7468fb357120c0eb53a050b7d0e896a2f7856"
+  },
+  {
+    "width": 7,
+    "words": 129,
+    "paths": 506,
+    "longest": 224,
+    "max_cost": 24864,
+    "rejected": 130,
+    "sha256": "39849e4cee870b845ac98a97e54930145143ec8258aa2746ff1c547a93928c23"
+  },
+  {
+    "width": 8,
+    "words": 129,
+    "paths": 558,
+    "longest": 256,
+    "max_cost": 32512,
+    "rejected": 130,
+    "sha256": "ee842e0a9294a200f50f95c12d75aed9744f37cbb34e0e3b02be62dfd46778ac"
+  }
+]

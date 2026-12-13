@@ -1,0 +1,50 @@
+data/private.json: OK
+data/seed: OK
+data/public.json: OK
+lab/gen.py: OK
+PROTOCOL.md: OK
+search.py: OK
+engine/src/main.rs: OK
+engine/Cargo.lock: OK
+engine/Cargo.toml: OK
+AI.md: OK
+data/predictions.json: OK
+data/subset.json: OK
+data/hints.json: OK
+data/cold.json: OK
+data/assisted.json: OK
+verify.py: OK
+score.py: OK
+PREDICTIONS.sha256: OK
+SEARCH.sha256: OK
+BANK.sha256: OK
+PROTOCOL.sha256: OK
+EXTENSIONS.md: OK
+BM.md: OK
+profiles/arbitrary-precision/Cargo.lock: OK
+profiles/arbitrary-precision/Cargo.toml: OK
+profiles/arbitrary-precision/LICENSE: OK
+profiles/arbitrary-precision/NOTICE: OK
+profiles/arbitrary-precision/src/lib.rs: OK
+profiles/arbitrary-precision/src/metered.rs: OK
+profiles/arbitrary-precision/tests/fixtures/md01.tsv: OK
+profiles/arbitrary-precision/tests/md01_reference.rs: OK
+Registry replay verified all 384 records including AI and transfer. AI outputs are fixed submissions.
+71 46 25
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.46
+   Compiling serde_core v1.0.230
+   Compiling num-bigint v0.4.6
+error: could not compile `num-bigint` (lib)
+
+Caused by:
+  process didn't exit successfully: `HOME/.rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name num_bigint --edition=2021 HOME/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.6/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no -C overflow-checks=on --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("arbitrary", "default", "quickcheck", "rand", "serde", "std"))' -C metadata=04df0f8cf97d8167 -C extra-filename=-b7c2a76d3dfb68e8 --out-dir TEMP/target/release/deps -C strip=debuginfo -L dependency=TEMP/target/release/deps --extern num_integer=TEMP/target/release/deps/libnum_integer-2be9be21c5177c26.rmeta --extern num_traits=TEMP/target/release/deps/libnum_traits-c8879c9f9d9a86f2.rmeta --cap-lints allow` (signal: 9, SIGKILL: kill)
+Traceback (most recent call last):
+  File "STUDY/replay.py", line 36, in <module>
+    run('cargo','build','--manifest-path','engine/Cargo.toml','--target-dir',t/'target','--release','-j1','--locked',*(['--offline'] if '--offline' in sys.argv else []))
+  File "STUDY/replay.py", line 11, in run
+    subprocess.run(list(map(str,cmd)),cwd=cwd,check=True,timeout=240)
+  File "PYTHON/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cargo', 'build', '--manifest-path', 'engine/Cargo.toml', '--target-dir', 'TEMP/target', '--release', '-j1', '--locked', '--offline']' returned non-zero exit status 101.

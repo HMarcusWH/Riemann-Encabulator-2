@@ -1,0 +1,81 @@
+data/private.json: OK
+data/seed: OK
+data/public.json: OK
+lab/gen.py: OK
+PROTOCOL.md: OK
+search.py: OK
+engine/src/main.rs: OK
+engine/Cargo.lock: OK
+engine/Cargo.toml: OK
+AI.md: OK
+data/predictions.json: OK
+data/subset.json: OK
+data/hints.json: OK
+data/cold.json: OK
+data/assisted.json: OK
+verify.py: OK
+score.py: OK
+PREDICTIONS.sha256: OK
+SEARCH.sha256: OK
+BANK.sha256: OK
+PROTOCOL.sha256: OK
+EXTENSIONS.md: OK
+BM.md: OK
+profiles/arbitrary-precision/Cargo.lock: OK
+profiles/arbitrary-precision/Cargo.toml: OK
+profiles/arbitrary-precision/LICENSE: OK
+profiles/arbitrary-precision/NOTICE: OK
+profiles/arbitrary-precision/src/lib.rs: OK
+profiles/arbitrary-precision/src/metered.rs: OK
+profiles/arbitrary-precision/tests/fixtures/md01.tsv: OK
+profiles/arbitrary-precision/tests/md01_reference.rs: OK
+Registry replay verified all 384 records including AI and transfer. AI outputs are fixed submissions.
+71 46 25
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.46
+   Compiling serde_core v1.0.230
+   Compiling num-bigint v0.4.6
+   Compiling serde_json v1.0.145
+   Compiling num-rational v0.4.2
+   Compiling memchr v2.8.3
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling riemann-encabulator-2-arbitrary-precision v2.0.0-alpha.2 (STUDY/native/profiles/arbitrary-precision)
+   Compiling theorem-lab v0.1.0 (STUDY/engine)
+    Finished `release` profile [optimized] target(s) in 15.86s
+71 598ca67914e64489b83e7b80fa48111324fea2efa0138f463c475d14a2002620
+0 0 'orbit_376527d8246f9161f5c5e290' depends on axioms: [propext, Quot.sound] 
+1 0 'orbit_666d7e6c8206c71dbfae252b' depends on axioms: [propext, Quot.sound] 
+2 0 'orbit_4fda3c6deaced7c78a0410d3' depends on axioms: [propext, Quot.sound] 
+3 0 'orbit_bdcc81520142823ca305b702' depends on axioms: [propext, Quot.sound] 
+4 0 'orbit_d33e132ef9da7483b9ac3ed9' depends on axioms: [propext, Quot.sound] 
+5 0 'orbit_aeb33ca36fca82a5a3b522de' depends on axioms: [propext, Quot.sound] 
+6 0 'orbit_5502a19418a58e058cfbc505' depends on axioms: [propext, Quot.sound] 
+7 0 'orbit_27defc1b44cfd4049cd541b2' depends on axioms: [propext, Quot.sound] 
+8 0 'orbit_ef363f85143b16237b63ba2f' depends on axioms: [propext, Quot.sound] 
+9 0 'orbit_cac0ef3e2dbb49bec58d013d' depends on axioms: [propext, Quot.sound] 
+10 0 'orbit_3969ec20b59ebfd0e7d11b71' depends on axioms: [propext, Quot.sound] 
+11 0 'orbit_2d738eb247b21cd01e961bc1' depends on axioms: [propext, Quot.sound] 
+12 0 'orbit_e2f743f3d8dae6e8f9fd0ab2' depends on axioms: [propext, Quot.sound] 
+13 -9  
+Traceback (most recent call last):
+  File "STUDY/leancheck.py", line 15, in <module>
+    if __name__=='__main__':run(sys.argv[1])
+                            ^^^^^^^^^^^^^^^^
+  File "STUDY/leancheck.py", line 14, in run
+    if r.returncode!=0 or 'depends on axioms' not in r.stdout or 'sorry' in r.stdout:raise RuntimeError(i)
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: 13
+Traceback (most recent call last):
+  File "STUDY/replay.py", line 50, in <module>
+    py('leancheck.py',t/'Orbits.lean')
+  File "STUDY/replay.py", line 16, in py
+    def py(*args,cwd=here):run(sys.executable,'-B',*args,cwd=cwd)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "STUDY/replay.py", line 14, in run
+    if i==5 or (result.returncode!=-9 and cmd[0]!='cargo'):result.check_returncode()
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "PYTHON/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['PYTHON/bin/python', '-B', 'leancheck.py', 'TEMP/Orbits.lean']' returned non-zero exit status 1.
