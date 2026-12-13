@@ -8,7 +8,7 @@ A certificate can describe one direction, every matrix in an interval box or eve
 | --- | --- |
 | What does the Rust call check, and can it finish on my data? | [Specification](SPEC.md), [API](API.md), [numerical contracts](NUMERICS.md) and [limitations](LIMITATIONS.md) |
 | What is the mathematical source for a selected core operation? | The [2.0 theorem map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3/verification/theorem_map.json) records 202 bindings. The [inherited index](#operation-by-operation-index) below covers the original 63. |
-| How do I reproduce a discovery or analytical result? | The [research extraction map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) pairs source arguments with examples and tests. These companions have separate checkers. |
+| How do I reproduce a discovery or analytical result? | The [research extraction map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) pairs source arguments with examples and tests. These companions have separate checkers. |
 | Which claims were checked in Lean? | [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes declaration references, source audits, proofs of particular instances and general soundness theorems. |
 
 The [provenance](PROVENANCE.md) includes research on the Riemann hypothesis. No result here establishes that hypothesis. The Rust core runs without Lean.

@@ -51,6 +51,6 @@ To check taps from another process, call `replay` with the original matrix and o
 
 - Supply a square matrix of dimension 1–128 with matching vectors. Each call accepts a sample count of 0–4,096. Check for `Error::Shape` and `Error::Limit` when validating a request.
 - `Error::InvalidCertificate` means the supplied relation failed its form, identity or minimality check. `Error::Overflow` leaves the question open. The direct and reduced paths can encounter different intermediate values in checked `i128` arithmetic.
-- A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
+- A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
 
 From this package directory, run `cargo +1.85.1 test --locked --offline` to check the example and the regression suite. The [research implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/autonomous/README.md) also explores multiple operators and arbitrary precision.

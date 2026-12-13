@@ -40,7 +40,7 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 | `verify` | The law holds at every shift for the specified transition, output and initial state. Multiples of the shortest law also qualify. |
 | `verify_minimal` | The law holds and no nonzero lower-degree polynomial over the rationals gives a law for this orbit. |
 
-For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
+For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 
 ## What the proof checks
 

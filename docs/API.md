@@ -2,7 +2,7 @@
 
 ## Rust packages and entry points
 
-Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.2 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/release-packages-alpha2.json) has twelve packages. The published `2.0.0-alpha.1` has the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/RELEASE_STATUS.md)
+Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.2 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/release-packages-alpha2.json) has twelve packages. The published `2.0.0-alpha.1` has the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/RELEASE_STATUS.md)
 
 | Cargo package | Rust library | Where to start |
 | --- | --- | --- |
@@ -19,9 +19,9 @@ Use the **Cargo package** name in `[dependencies]` and the **Rust library** name
 | `riemann-encabulator-2-theorems` | `riemann_encabulator_theorems` | Use `conjecture` to fit a recurrence to samples and `verify` to check it against the state model. |
 | `riemann-encabulator-2-accumulation` | `riemann_encabulator_accumulation` | Admit a law with `Memory::admit`, serialize it with `to_bytes` and recheck it with `Memory::from_bytes`. |
 
-The [three mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md) share integer coefficient slices. Their checked `i128` operations can return an overflow error even when the final answer would fit. A fit checks the supplied samples. Verify the law against its intended model before reuse.
+The [three mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) share integer coefficient slices. Their checked `i128` operations can return an overflow error even when the final answer would fit. A fit checks the supplied samples. Verify the law against its intended model before reuse.
 
-The proof verifier and analytical checker provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
+The proof verifier and analytical checker provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
 
 ## Working with recurrences
 
@@ -37,7 +37,7 @@ Use a square integer matrix `A`, an output row `c` and a column state `x`. The f
 | Reuse a filter | `accumulation::filter`, `accumulation::convolve` | Apply a known law to a new sequence, fit the residual, then multiply the polynomials. Verify the product on the new model. |
 | Retain a law | `Memory::admit`, `to_bytes`, `Memory::from_bytes` | A verifier supplied by the caller checks admission and reload. The application stores the bytes and source models. |
 
-The table abbreviates the three library names to their final component. Use the full Rust names in the [package table](#rust-packages-and-entry-points) or import them with `as`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md) includes complete imports.
+The table abbreviates the three library names to their final component. Use the full Rust names in the [package table](#rust-packages-and-entry-points) or import them with `as`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) includes complete imports.
 
 Discovery accepts dimensions 1–128. Model verification accepts dimensions 1–64. Both sample generation and fitting allow up to 4,096 observations. Fitting and proof allow degree zero through 64. Filters and stored laws require positive degree through 64. Memory holds at most 1,024 sources with identifiers of 1–128 ASCII bytes. Bound reads with `MAX_SNAPSHOT_BYTES` and check for excess input. See [integer recurrence arithmetic](NUMERICS.md#integer-recurrences) and [the scope of a verified law](LIMITATIONS.md#recurrence-proofs-and-memory).
 
@@ -51,7 +51,7 @@ The [proof verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/mai
 | `verify(proof, goal, policy)` | `established` means replay derived the specified closed statement. |
 | [`verify_conditional(proof, goal, policy)`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/CONDITIONAL.md) | The goal includes the allowed premises and conclusion. If `usedAssumptions` is nonempty, the receipt is `conditional`. Use `usedAntecedentIndices` to locate the premises in the goal. Otherwise the result is `established`. |
 
-On failure, read `VerificationError.status`, `phase` and `message`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) keeps the proof fixed and changes only the requested minimum. The verifier rejects this mismatch, leaving the original receipt valid for its original goal.
+On failure, read `VerificationError.status`, `phase` and `message`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) keeps the proof fixed and changes only the requested minimum. The verifier rejects this mismatch, leaving the original receipt valid for its original goal.
 
 ## Generate Rustdoc
 
@@ -69,7 +69,7 @@ cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manif
 cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/discovery/rust/Cargo.toml
 ```
 
-For `arbitrary-precision` or `proof-verifier`, first fetch any uncached dependencies online with `cargo +1.85.1 fetch --locked --manifest-path` followed by the chosen manifest path. The core archive includes the [core source](../src/lib.rs) and [worked recipes](COOKBOOK.md). The [optional profile guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/OPTIONAL_PROFILE_PACKAGES.md) and tool sources are separate.
+For `arbitrary-precision` or `proof-verifier`, first fetch any uncached dependencies online with `cargo +1.85.1 fetch --locked --manifest-path` followed by the chosen manifest path. The core archive includes the [core source](../src/lib.rs) and [worked recipes](COOKBOOK.md). The [optional profile guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/OPTIONAL_PROFILE_PACKAGES.md) and tool sources are separate.
 
 ## Core operations
 
