@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 · Build and test the alpha.2 candidate
 
-Choose a check for the part of `2.0.0-alpha.2` you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone.
+Choose a check for the part of the integrated `2.0.0-alpha.2` source candidate you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone. Start from `main` and record the selected commit; the historical result tables below retain the revisions that produced them.
 
 | Goal | Start here |
 | --- | --- |
@@ -58,7 +58,7 @@ On Linux x86-64 at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-
 | Accumulation | 8 | 1 | 9 |
 | **All twelve packages** | **527** | **17** | **544** |
 
-The earlier [nine-package count](#what-passed-in-the-full-rerun) listed 503 tests and 13 core documentation tests separately. The three new libraries add 28 passes, including four documentation tests. The 50 reference laws and their altered controls run separately from Cargo's test count. The [release status](docs/RELEASE_STATUS.md#what-has-been-tested) records the package audit and remaining verification issues.
+The earlier [nine-package count](#what-passed-in-the-full-rerun) listed 503 tests and 13 core documentation tests separately. The three new libraries add 28 passes, including four documentation tests. The 50 reference laws and their altered controls run separately from Cargo's test count. The [release status](docs/RELEASE_STATUS.md#what-has-been-tested) records the package audit, historical Python discovery failures and the post-merge harness fixes.
 
 ## Run the build
 

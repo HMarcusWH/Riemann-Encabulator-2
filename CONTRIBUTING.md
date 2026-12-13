@@ -80,6 +80,16 @@ python3 -B verification/test_publish_crates.py
 
 From a clean checkout of the proposed commit, [audit all twelve archives locally](docs/RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit). A change to a shipped guide can change archive checksums. Repeat [hosted staging](docs/RUST_CRATE_PREPARATION.md#review-a-hosted-candidate) for the final merged commit. Publication is a separate owner decision.
 
+## Check verification regressions
+
+Use a full Git checkout and Node.js 22 for these Python suites. The graph, frozen-evidence and historical final-join tests isolate the exact inherited commit and tree. The production-scope tests exercise the current additive selection. Keeping those inputs separate preserves the legacy validators' original source pins and package policy.
+
+```sh
+python3 -B -m unittest discover -s verification -p 'test_*.py'
+```
+
+Ordinary discovery generates temporary proof-v1 fixtures. The existing receipt replay also accepts an explicit fixture directory through `python3 -B verification/test_check_proof_v1.py <directory>`; that mode uses the supplied bundle. Missing historical commits or a failed fixture generator must fail the tests. Fetch the repository's full history before retrying a shallow checkout.
+
 ## Change a mathematical contract
 
 State the proposition, input domain, arithmetic and storage limits, and error behavior. Supply independent exact cases and rejection tests. Update the owning scope fragment, source bindings, public API inventory and external probes affected by the change. Preserve frozen historical inputs and their recorded identities. [Scope and qualification](verification/epochs/README.md)

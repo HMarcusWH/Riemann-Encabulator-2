@@ -4,11 +4,13 @@ Fit an integer recurrence to a finite sequence, then check whether the law holds
 
 ## Use the alpha.2 candidate
 
-Add this entry under `[dependencies]` in your application's `Cargo.toml`. Cargo fetches the pinned source on the first build.
+The `2.0.0-alpha.2` candidate is integrated into `main`; this package is not yet published on crates.io. Add this entry under `[dependencies]` in your application's `Cargo.toml`. Cargo fetches the source pinned to the integration commit on the first build.
 
 ```toml
-riemann-encabulator-2-theorems = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "78742b2311392f5046ca0cc94400d14b13d30992", version = "=2.0.0-alpha.2" }
+riemann-encabulator-2-theorems = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }
 ```
+
+For a checkout of the current `main`, use the path dependencies in the [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
 
 ## Prove the shortest law for a given orbit
 
@@ -40,7 +42,7 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 | `verify` | The law holds at every shift for the specified transition, output and initial state. Multiples of the shortest law also qualify. |
 | `verify_minimal` | The law holds and no nonzero lower-degree polynomial over the rationals gives a law for this orbit. |
 
-For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
+For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 
 ## What the proof checks
 

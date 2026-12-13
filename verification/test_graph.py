@@ -2,15 +2,12 @@
 import copy
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
 
 import check_graph as g
-
-ROOT = Path(__file__).resolve().parents[1]
-
+from legacy_test_fixture import checkout
 
 def run_git(root, *args):
     p = subprocess.run(["git", *args], cwd=root, capture_output=True, check=False)
@@ -22,32 +19,14 @@ def run_git(root, *args):
 class GraphControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory(prefix="rekg-isolated-")
-        cls.root = Path(cls.tmp.name)
-        # Copy only tracked bytes into a disposable Git repository. No fake
-        # receipt or malformed fixture can touch the production checkout.
-        for raw in run_git(ROOT, "ls-files", "-z").split(b"\0"):
-            if not raw:
-                continue
-            path = raw.decode("utf-8")
-            source = ROOT / path
-            if not source.is_file() or source.is_symlink():
-                raise RuntimeError("fixture input not regular: " + path)
-            target = cls.root / path
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
-        run_git(cls.root, "init", "-q")
+        # The 63-contract, single-source-pin graph is the inherited verifier's
+        # scope. Production additions are tested by test_production_scope.
+        cls.root = cls.enterClassContext(checkout())
         run_git(cls.root, "config", "user.name", "REKG test fixture")
         run_git(cls.root, "config", "user.email", "rekg-fixture@example.invalid")
         run_git(cls.root, "config", "core.autocrlf", "false")
-        run_git(cls.root, "add", ".")
-        run_git(cls.root, "commit", "-qm", "isolated structural fixture")
         cls.co = g.Checkout(cls.root)
         cls.raw = cls.co.raw_inputs()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
 
     def reg(self, changes=None):
         raw = dict(self.raw)
@@ -551,7 +530,9 @@ class GraphControls(unittest.TestCase):
         # Git versions CRLF under the production eol=lf policy is itself dirty.
         with tempfile.TemporaryDirectory(prefix="rekg-crlf-") as t:
             clone = Path(t) / "checkout"
-            run_git(Path(t), "clone", "-q", str(self.root), str(clone))
+            # Use Git transport instead of hardlinking mutable object-store
+            # metadata while other isolated regression fixtures may run.
+            run_git(Path(t), "clone", "-q", "--no-local", str(self.root), str(clone))
             run_git(clone, "config", "user.name", "REKG fixture")
             run_git(clone, "config", "user.email", "fixture@example.invalid")
             attr = clone / ".gitattributes"
@@ -559,7 +540,7 @@ class GraphControls(unittest.TestCase):
             run_git(clone, "add", ".gitattributes")
             run_git(clone, "commit", "-qm", "isolated CRLF policy control")
             clean_clone = Path(t) / "crlf-checkout"
-            run_git(Path(t), "clone", "-q", str(clone), str(clean_clone))
+            run_git(Path(t), "clone", "-q", "--no-local", str(clone), str(clean_clone))
             co = g.Checkout(clean_clone)
             self.assertIn(b"\r\n", (clean_clone / "verification/theorem_map.json").read_bytes())
             self.assertFalse(co.source["dirty"])

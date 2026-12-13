@@ -8,6 +8,8 @@ For the published `2.0.0-alpha.1`, add this crates.io dependency to your applica
 riemann-encabulator-2-validated-real = "=2.0.0-alpha.1"
 ```
 
+The integrated `main` checkout contains the `2.0.0-alpha.2` candidate. The source-test commands below exercise the revision you have checked out.
+
 ## Native compact exponential literal ramp
 
 `replay_literal_ramp(x, y, frequency, trusted_record, evidence)` checks the

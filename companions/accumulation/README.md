@@ -4,11 +4,13 @@ Save a verified integer recurrence, recheck it on load and reuse it to simplify 
 
 ## Use the alpha.2 candidate
 
-Add this entry under `[dependencies]` in your application's `Cargo.toml`. Cargo fetches the pinned source on the first build.
+The `2.0.0-alpha.2` candidate is integrated into `main`; this package is not yet published on crates.io. Add this entry under `[dependencies]` in your application's `Cargo.toml`. Cargo fetches the source pinned to the integration commit on the first build.
 
 ```toml
-riemann-encabulator-2-accumulation = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "78742b2311392f5046ca0cc94400d14b13d30992", version = "=2.0.0-alpha.2" }
+riemann-encabulator-2-accumulation = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }
 ```
+
+For a checkout of the current `main`, use the path dependencies in the [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
 
 ## Reuse a law on a second problem
 
@@ -41,7 +43,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The program prints `[2, -3, 1]`. Multiplying the two filter polynomials gives `2x[k] - 3x[k+1] + x[k+2] = 0`. The last assertion checks the three available windows. Check the law against the complete target model before admitting it as a new record.
 
-To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
+To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
 
 ## Persistence and bounds
 

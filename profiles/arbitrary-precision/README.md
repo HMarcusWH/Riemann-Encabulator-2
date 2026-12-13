@@ -8,6 +8,8 @@ For the published `2.0.0-alpha.1`, add this crates.io dependency to your applica
 riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.1"
 ```
 
+The integrated `main` checkout contains the `2.0.0-alpha.2` candidate. The source-test commands below exercise the revision you have checked out.
+
 Multiplication cancels common factors before forming rational products, and addition scales through the denominator gcd. Euclidean division returns a nonnegative remainder for either nonzero divisor sign. The allocation-backed profile is classified as heavy arithmetic.
 
 Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. Allocator enforcement and wall-clock limits are deployment concerns.

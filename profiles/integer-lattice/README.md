@@ -8,6 +8,8 @@ For the published `2.0.0-alpha.1`, add this crates.io dependency to your applica
 riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.1"
 ```
 
+The integrated `main` checkout contains the `2.0.0-alpha.2` candidate. The source-test commands below exercise the revision you have checked out.
+
 | Operation | Exact result |
 |---|---|
 | `construct_smith` | Rectangular diagonal \(D\) with positive invariant factors and integer transforms \(U,V,U^{-1},V^{-1}\) satisfying \(U A V=D\) |
