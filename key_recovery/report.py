@@ -305,7 +305,12 @@ def _certificate(row: Mapping[str, Any]) -> bool | None:
 
 
 def _metric(row: Mapping[str, Any], names: Sequence[str]) -> float | None:
-    return _number(_pick(row, names))
+    # Preserve semantic alias priority across flattened and nested schemas.
+    for name in names:
+        value = _number(_pick(row, (name,)))
+        if value is not None:
+            return value
+    return None
 
 
 def _groups(rows: Iterable[Mapping[str, Any]]) -> list[tuple[tuple[str, str, str], list[Mapping[str, Any]]]]:
@@ -344,19 +349,25 @@ def _performance_table(rows: list[Mapping[str, Any]]) -> str:
         cpus = [
             value
             for row in group
-            if (value := _metric(row, ("total_cpu_ns", "cpu_ns", "execution_cpu_ns"))) is not None
+            if (value := _metric(
+                row, ("full_cpu_ns", "total_cpu_ns", "cpu_ns", "execution_cpu_ns")
+            )) is not None
         ]
         walls = [
             value
             for row in group
             if (value := _metric(
-                row, ("total_wall_ns", "execution_time_ns", "wall_ns", "time_ns")
+                row,
+                ("full_wall_ns", "total_wall_ns", "execution_time_ns", "wall_ns", "time_ns"),
             )) is not None
         ]
         operations = [
             value
             for row in group
-            if (value := _metric(row, ("total_operations", "operations", "mathematical_operations")))
+            if (value := _metric(
+                row,
+                ("full_operations", "total_operations", "operations", "mathematical_operations"),
+            ))
             is not None
         ]
         memories = [

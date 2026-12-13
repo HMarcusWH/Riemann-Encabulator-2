@@ -133,14 +133,24 @@ class RenderingTests(unittest.TestCase):
         nested = [{
             "case": {"family": "sdes", "difficulty": "easy"},
             "solver": "encabulator",
+            "total_wall_ns": 700,
+            "total_operations": 2,
             "correctness": {"literal_recovery": True},
-            "metrics": {"total_cpu_ns": 1000, "total_wall_ns": 2000, "total_operations": 3},
+            "metrics": {
+                "total_cpu_ns": 1000,
+                "wall_ns": 500,
+                "full_wall_ns": 2000,
+                "operations": 1,
+                "full_operations": 3,
+            },
             "resources": {"peak_rss_bytes": 1024},
             "certificate": {"certificate_verified": True},
         }]
         text = report.build_report(self.summary, nested, self.kats)
-        self.assertIn("sdes", text)
-        self.assertIn("2.000 us", text)
+        self.assertIn(
+            "| sdes | easy | encabulator | 1.00 us | 2.00 us | 3.0 | 1.0 KiB |",
+            text,
+        )
 
     def test_benchmark_runner_flattened_aliases(self):
         flattened = [{

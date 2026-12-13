@@ -1,8 +1,10 @@
 """Unit tests for the transparent Encabulator attribution boundary."""
 
 from fractions import Fraction
+import gc
 from pathlib import Path
 import sys
+import tracemalloc
 from types import SimpleNamespace
 import unittest
 
@@ -10,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from key_recovery import encabulator as encabulator_module  # noqa: E402
 from key_recovery.encabulator import (  # noqa: E402
     CertificateError,
     EncabulatorAdapter,
@@ -179,6 +182,34 @@ class EncabulatorAdapterTests(unittest.TestCase):
         self.assertEqual(result["solution"], [2, 3])
         self.assertEqual(result["metrics"]["preprocessing_branches"], 1)
         self.assertTrue(result["encabulator_math_used"])
+
+    def test_modular_lift_preserves_open_exact_branch(self):
+        result = self.adapter.solve_modular_linear(
+            [[1]], [1], 26, max_work=0
+        )
+        self.assertEqual(result["status"], "open")
+        self.assertIsNone(result["solution"])
+        self.assertEqual(result["metrics"]["preprocessing_branches"], 1)
+        self.assertEqual(result["metrics"]["exact_branches_solved"], 1)
+        self.assertEqual(result["metrics"]["exact_branches_open"], 1)
+
+    def test_nested_memory_probe_preserves_enclosing_high_water_mark(self):
+        if tracemalloc.is_tracing():
+            tracemalloc.stop()
+        tracemalloc.start()
+        try:
+            payload = bytearray(512 * 1024)
+            _current, before_peak = tracemalloc.get_traced_memory()
+            del payload
+            gc.collect()
+            with encabulator_module._MemoryProbe() as probe:
+                pass
+            _current, after_peak = tracemalloc.get_traced_memory()
+            self.assertFalse(probe.owned)
+            self.assertGreaterEqual(after_peak, before_peak)
+            self.assertGreaterEqual(probe.peak, before_peak)
+        finally:
+            tracemalloc.stop()
 
     def test_nonlinear_fallback_never_claims_encabulator_solver(self):
         public = {"cipher": "sdes", "pairs": [[1, 7]]}

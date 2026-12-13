@@ -1,144 +1,186 @@
 # Key-recovery artifact schema
 
-This document defines the logical schema for the blinded educational key-recovery artifacts. Implementations may publish JSON Schema files as an additional validation layer; these invariants remain normative.
+This schema describes the files emitted by the bounded educational
+key-recovery harness. All JSON objects are encoded canonically with sorted keys,
+compact separators, ASCII escaping, finite values only, and a final newline
+outside the hashed bytes. Digests are lowercase SHA-256 hex strings.
 
-## Canonical encoding
+Missing measurements are JSON `null` and empty CSV cells. They are never
+encoded as measured zero.
 
-All hash-bound JSON is encoded as UTF-8 with sorted object keys, compact `,` and `:` separators, ASCII escaping enabled, finite JSON numbers only, and no trailing newline in the hashed byte sequence. Digests are lowercase 64-character SHA-256 hex strings. Durations are non-negative integer nanoseconds. Byte counts and operation counts are non-negative integers.
+## `challenges.jsonl`
 
-Identifiers are ASCII strings unique within a run. Enumerated values are case-sensitive. Unknown fields are rejected in hash-bound envelopes unless the envelope declares a newer schema version.
-
-## `public-challenges.json`
-
-Top-level fields:
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `format` | string | `encabulator-key-recovery-public/1` |
-| `run_id` | string | Unique run identifier |
-| `generator` | object | Source revision, tree hash, runtime, public layout seed |
-| `private_seed_commitment` | digest | Hash of the private seed envelope |
-| `created_utc` | string | RFC 3339 timestamp; excluded from deterministic replay comparison when declared |
-| `cases` | array | Ordered public challenge objects |
-
-Every case contains:
+One canonical object per admitted challenge:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `case_id` | string | Unique stable identifier |
-| `family` | enum | `hill`, `vigenere`, `substitution`, `sdes`, `toy_rsa`, `toy_spn` |
-| `difficulty` | string | Declared parameter tier |
+| `format` | string | Educational challenge schema version |
+| `challenge_id` | string | Unique family/difficulty/control/repetition identity |
+| `family` | enum | `hill`, `vigenere`, `substitution`, `sdes`, `toy_rsa`, or `toy_spn` |
+| `difficulty` | enum | `easy`, `medium`, or `hard` |
 | `control` | enum | `structured` or `random` |
-| `key_domain` | object | Domain encoding, cardinality, canonical enumeration order |
-| `observations` | object | Family-specific public data only |
-| `limits` | object | Wall, CPU/work, memory, certificate limits |
-| `equivalence` | object | Equivalence rule name and parameters |
-| `expected_certificate` | string | Required certificate format |
-| `case_sha256` | digest | Hash of the case with this field omitted |
+| `keyspace_size` | integer | Exact cardinality of the declared finite domain |
+| `keyspace_definition` | string | Human-readable domain definition |
+| family fields | object/array | Public observations and parameters only |
+| `answer_commitment_sha256` | digest | Salted commitment to the private answer |
 
-The public schema rejects fields named `secret`, `answer`, `private_seed`, or `planted_key` at any depth.
+A public challenge must not contain the master seed, generator seed,
+commitment salt, planted key, or answer object.
 
-## `private-answers.json`
+## `answers.revealed.jsonl`
 
-Top-level fields:
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `format` | string | `encabulator-key-recovery-answers/1` |
-| `run_id` | string | Must match public run |
-| `public_sha256` | digest | Canonical public envelope digest |
-| `private_seed` | string | Revealed only after freeze |
-| `answers` | array | One answer per generated case, including rejected cases |
-
-Each answer has `case_id`, canonical `literal_key`, optional `equivalent_keys` or a canonical equivalence-class certificate, forward-oracle outputs, generator trace digest, and `answer_sha256`. The equivalence set must be complete within the declared bounded key domain. The committed answer-envelope digest is published before solvers run.
-
-## `solver-output.json`
-
-Top-level fields:
+Written only after the freeze barrier. One object per challenge:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `format` | string | `encabulator-key-recovery-solver-output/1` |
-| `run_id` | string | Run identity |
-| `solver` | object | Name, class, revision, source hash, configuration hash |
-| `public_sha256` | digest | Exact solver input |
-| `started_utc` / `finished_utc` | string | Audit timestamps, not benchmark durations |
-| `results` | array | Exactly one result per accepted public case |
+| `challenge_id` | string | Must match exactly one public challenge |
+| `secret_key` | object | Canonical planted key |
+| `equivalent_keys` | array | Complete predeclared equivalent set, otherwise empty |
+| `ambiguous` | boolean | True only with an explicit equivalence policy |
+| `commitment_salt_hex` | string | 32-byte salt revealed after freezing |
+| `generator_seed` | string | Domain-separated seed revealed after freezing |
 
-Each result contains `case_id`, `status`, optional `recovered_key`, `candidate_count`, versioned `operations` object, timing phases, memory fields, optional certificate path/hash/bytes, diagnostics, and `result_sha256`. Allowed statuses are `recovered`, `open`, `timeout`, `resource_limit`, `unsupported`, and `error`. A key on any status other than `recovered` is invalid. The output must not contain answer data for another case.
+The manifest separately reveals `study_seed_revealed_after_freeze`. An
+explicitly supplied seed that was public before freezing makes the packet
+reproducible but not blinded.
 
-## `freeze.json`
+## `frozen/*.json`
 
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `format` | string | `encabulator-key-recovery-freeze/1` |
-| `run_id` | string | Run identity |
-| `public_sha256` | digest | Public input |
-| `answer_commitment` | digest | Commitment published before solve |
-| `outputs` | array | Solver name, output digest, byte count, completion status |
-| `frozen_utc` | string | Freeze timestamp |
-| `ledger_head` | digest | Hash of latest pre-reveal event |
+Each file is the exact canonical output of one solver for one challenge.
+Required identity fields are `format`, `challenge_id`, and `solver`.
+Typical fields include `status`, `candidate`, `certificate`,
+`encabulator_math_used`, `method`, and `metrics`.
 
-After this envelope is written, solver outputs are immutable. Reveal fails if any output digest or byte count changes.
-
-## `rejected-cases.json`
-
-This envelope records cases excluded before solver timing. Each record contains `case_id`, family, difficulty, reason, matching-key count, enumeration certificate hash, and public/answer record hashes. Reasons include `ambiguous_non_equivalent`, `no_matching_key`, `domain_mismatch`, `forward_oracle_disagreement`, and `generator_error`. Rejected cases remain visible in totals.
-
-## `raw-results.json` and `raw-results.csv`
-
-The JSON envelope has format `encabulator-key-recovery-results/1`, run hashes, counter-schema registry, host metadata, and a `rows` array. The CSV is a lossless flattened projection for analysis. One row represents one `run_id x repetition x case_id x solver` tuple.
-
-Required row groups:
-
-- **identity:** run, repetition, case, family, difficulty, control, solver, solver class;
-- **binding:** public, case, answer, solver source/configuration, output, certificate hashes;
-- **correctness:** disposition, literal recovery, functional recovery, matching-key count, certificate replay status;
-- **work:** candidates, typed operation counters, preprocessing/search/certificate/verification/total CPU and wall nanoseconds;
-- **resources:** peak RSS bytes, method, timeout and memory limits;
-- **diagnostics:** exit code, failure category, deterministic-output flag, leakage-control status.
-
-`total_*` must equal the sum of the declared mutually exclusive timing phases or include an explicit `unattributed_*` field. Missing measurements are JSON `null` and empty CSV cells, never zero. Counter objects name a schema such as `candidate-validation/1` or `exact-rational/1`; unlike counters are not summed as if they were identical operations.
-
-## `certificate.json`
-
-Every certificate envelope contains:
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `format` | string | Versioned certificate format |
-| `run_id`, `case_id` | string | Bound identities |
-| `solver_output_sha256` | digest | Frozen proposal containing the claimed key |
-| `public_case_sha256` | digest | Exact proposition input |
-| `claim` | object | Recovered key or equivalence-class claim |
-| `witness` | object | Route-specific finite witness/reduction |
-| `source` | object | Encabulator revision/tree and rule identities |
-| `limits` | object | Construction and verification limits |
-| `certificate_sha256` | digest | Hash with this field omitted |
-
-The verifier emits a separate receipt. A receipt contains status, proposition hashes, verifier source hash, typed checks performed, operations, duration, and expected rejection reason when used as a control. Allowed positive status is `accepted`; negative controls require `rejected`, not `error` or `resource_limit`.
-
-## `kat-results.json`
-
-This compatibility-only envelope has format `encabulator-crypto-kat/1`. Each vector record contains primitive, variant, vector identifier, standards provenance URL/citation, input and expected-output hashes, actual output, pass boolean, implementation source hash, and duration. It has no recovered-key field and must not be joined to recovery success counts.
+Exactly one frozen file and ledger event must exist for every declared
+`challenge_id x solver` pair. No frozen event may occur at or after the
+barrier.
 
 ## `ledger.jsonl`
 
-Each line is one canonical JSON event:
+Each canonical event contains:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `sequence` | integer | Starts at zero and increments by one |
-| `phase` | enum | `generated`, `committed`, `solved`, `frozen`, `revealed`, `evaluated`, `reported` |
-| `payload_sha256` | digest | Hash of the referenced phase artifact |
-| `previous_event_sha256` | digest/null | Null only for sequence zero |
-| `event_sha256` | digest | Hash of the event with this field omitted |
-| `created_utc` | string | RFC 3339 audit timestamp |
+| `format` | string | Ledger schema version |
+| `sequence` | integer | Zero-based contiguous sequence |
+| `phase` | string | Protocol event name |
+| `previous_event_sha256` | digest | Prior event hash, or 64 zeroes for sequence zero |
+| `payload` | object | Phase-specific identities and digests |
+| `event_sha256` | digest | Hash of the event without this field |
 
-A phase may have multiple `solved` events only when their solver identities differ. `revealed` cannot precede a complete `frozen` event. Ledger validation is a prerequisite for reporting.
+Relevant phases include `challenge_committed`,
+`solver_output_frozen`, `freeze_barrier`, `answer_revealed`, and
+`result_scored`. Replay requires one barrier; a complete unique freeze set
+before it; complete reveals after it; and complete scored identities after
+reveal.
+
+## `results.jsonl`
+
+One scored object per declared challenge and solver:
+
+| Group | Fields |
+| --- | --- |
+| identity | `challenge_id`, `family`, `difficulty`, `control`, `solver`, `method` |
+| outcome | `status`, `classification`, `exact_success`, `equivalent_success`, `recovery_success`, `candidate_observes_public` |
+| ambiguity | `valid_challenge`, `ambiguous`, `keyspace_size` |
+| certificate | `certificate_present`, `certificate_valid`, `certificate_error`, `certificate_verify_ns` |
+| binding | `freeze_sha256`, `output_bytes`, `public_sha256`, `answer_commitment_sha256` |
+| work | nested `metrics` object |
+| diagnostics | `solver_error` |
+
+The replay command recomputes scoring and certificate verification. It compares
+all deterministic fields with the published row. Recomputed verification
+duration and derived full wall time are excluded from byte equality because
+they are measurements, not propositions.
+
+## Metrics
+
+The `metrics` object may contain:
+
+- `operations` and `operation_categories`;
+- `candidate_trials` (with adapter `candidate_tests` normalized on export);
+- `wall_ns`, `cpu_ns`, `preprocess_wall_ns`, and `solve_wall_ns`;
+- `certificate_generation_ns`;
+- `certificate_verify_cpu_ns` and verifier memory when available (wall time
+  remains the row-level `certificate_verify_ns` field);
+- `certificate_verify_operations`;
+- `full_wall_ns`, `full_cpu_ns`, `full_operations`, and full peak memory;
+- `peak_tracemalloc_bytes`.
+
+The solver wall interval begins before preprocessing and ends after the solver
+returns its candidate and certificate, so certificate creation and
+serialization are enclosed. `certificate_generation_ns` remains `null`
+unless separately instrumented. On timeout or worker failure, observed parent
+wall time may be present while operations, CPU, phase times, and memory remain
+`null`.
+
+Operation-category schemas remain separate; unlike counters are not combined as
+a claim of comparable mathematical work.
+
+## `results.csv`
+
+A flattened projection of `results.jsonl`. Empty cells represent JSON
+`null`. Important aliases include:
+
+- `operations` = `full_operations` when available;
+- `wall_ns` = `full_wall_ns` when available;
+- `candidate_trials` = solver `candidate_trials` or adapter
+  `candidate_tests`;
+- `certificate_correct` = `certificate_valid`.
+
+The CSV and JSONL report paths must render the same full end-to-end values.
 
 ## `summary.json`
 
-The summary is a pure derivation from validated raw rows. It contains run/artifact hashes, case-flow counts, correctness by family/difficulty/solver, paired performance statistics and intervals, certificate-control counts, reproducibility checks, KAT results under a separate key, decision-rule outcomes, limitations, and the raw-data digest. It contains no timing value not traceable to raw rows.
+A deterministic derivation containing:
 
-The HTML dashboard embeds or loads this summary and displays the raw-data digest. The report and dashboard are invalid if they disagree with `summary.json`.
+- run identity, repetitions, runtime, source and aggregate artifact hashes;
+- case and solver counts;
+- grouped recovery, time, memory, operations, and certificate results;
+- paired Encabulator-to-fastest-successful-baseline ratios;
+- primary bootstrap interval and held-out within-run direction;
+- the seven decision criteria;
+- negative results, controls, and limitations.
+
+Within-run held-out evidence never sets
+`independent_rerun_same_direction = true`. Missing Encabulator or baseline
+coverage produces JSON `null` for comparison evidence and an inconclusive
+assessment.
+
+## `kat_results.json`
+
+Compatibility-only object with exactly seven rows: AES-128, AES-256, ChaCha20,
+RSA-2048, Poly1305, SHA-256, and SHA3-256. It includes `passed`, `total`,
+vector provenance, and exact comparisons. It has no recovery outcome and cannot
+enter the key-recovery decision.
+
+## `manifest.json`
+
+Contains:
+
+- schema format and host/runtime metadata;
+- generated run parameters and declared solver list;
+- challenge and frozen-output counts;
+- `study_seed_revealed_after_freeze`;
+- SHA-256 for each preserved top-level artifact.
+
+Replay rejects a digest mismatch, unexpected or missing frozen file, duplicate
+identity, incomplete set, reordered freeze/reveal, changed score, or rejected
+certificate.
+
+## `research-report.md` and `dashboard.html`
+
+Both are generated only from `summary.json`, `results.csv`, and
+`kat_results.json`. Their assessment is derived from the seven criteria.
+Caller-provided prose cannot override the decision gate. The dashboard is a
+standalone HTML file and embeds the raw packet required for filtering and
+export.
+
+## Trust metadata
+
+`controls` and `limitations` must disclose the actual boundary. The current
+harness uses fresh processes, a temporary working directory, and a sanitized
+worker environment, but it is not a hostile-code OS sandbox, does not disable
+network access, and shares cipher primitives across roles. Consequently
+`leakage_excluded` is false until adversarial controls and isolation are
+implemented.

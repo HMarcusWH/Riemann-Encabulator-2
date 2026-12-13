@@ -4,14 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       repetitions:
-        description: Independent challenge repetitions per family/difficulty/control
+        description: Challenge repetitions per family/difficulty/control
         required: true
         default: "3"
-        type: string
-      seed:
-        description: Study seed revealed only after the freeze barrier
-        required: true
-        default: blinded-key-recovery-v1
         type: string
   push:
     branches:
@@ -33,40 +28,194 @@ permissions:
 
 env:
   PYTHONDONTWRITEBYTECODE: "1"
-  STUDY_SEED: ${{ inputs.seed || 'blinded-key-recovery-v1' }}
   REPETITIONS: ${{ inputs.repetitions || '3' }}
 
 jobs:
   test-and-study:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
+
+      - name: Compile Python sources
+        run: python -B -m compileall -q key_recovery tests
+
       - name: Run the complete unit suite
         run: python -B -m unittest discover -s tests -v
-      - name: Run the blinded full study
-        run: python -B -m key_recovery run --out target/key-recovery --seed "$STUDY_SEED" --repetitions "$REPETITIONS"
-      - name: Replay commitments, freeze barrier, ledger and artifact hashes
-        run: python -B -m key_recovery replay target/key-recovery
-      - name: Require full declared toy-RSA candidate accounting
+
+      - name: Run primary blinded study
+        run: python -B -m key_recovery run --out target/key-recovery/primary --repetitions "$REPETITIONS"
+
+      - name: Replay primary packet
+        run: python -B -m key_recovery replay target/key-recovery/primary
+
+      - name: Run clean blinded replication
+        run: python -B -m key_recovery run --out target/key-recovery/replication --repetitions "$REPETITIONS"
+
+      - name: Replay replication packet
+        run: python -B -m key_recovery replay target/key-recovery/replication
+
+      - name: Validate complete evidence packets and replication
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           python -B - <<'PY'
           import csv
+          import hashlib
+          import json
+          import os
           from pathlib import Path
-          rows = list(csv.DictReader(Path("target/key-recovery/results.csv").open()))
-          relevant = [row for row in rows if row["family"] == "toy_rsa" and row["solver"] == "encabulator"]
-          if not relevant:
-              raise SystemExit("missing toy-RSA Encabulator rows")
-          for row in relevant:
-              if int(row["candidate_trials"]) != int(row["keyspace_size"]):
-                  raise SystemExit(f"candidate accounting mismatch: {row['challenge_id']}")
-          print(f"verified {len(relevant)} toy-RSA rows")
+
+          root = Path("target/key-recovery")
+          packet_names = ("primary", "replication")
+          required = {
+              "challenges.jsonl",
+              "answers.revealed.jsonl",
+              "ledger.jsonl",
+              "results.jsonl",
+              "results.csv",
+              "summary.json",
+              "kat_results.json",
+              "research-report.md",
+              "dashboard.html",
+              "manifest.json",
+          }
+          expected_kats = {
+              "AES-128", "AES-256", "ChaCha20", "RSA-2048",
+              "Poly1305", "SHA-256", "SHA3-256",
+          }
+
+          packets = {}
+          for name in packet_names:
+              directory = root / name
+              missing = sorted(item for item in required if not (directory / item).is_file())
+              frozen = directory / "frozen"
+              if missing or not frozen.is_dir() or not any(frozen.iterdir()):
+                  raise SystemExit(f"{name}: incomplete evidence packet: missing={missing}")
+
+              manifest = json.loads((directory / "manifest.json").read_text())
+              summary = json.loads((directory / "summary.json").read_text())
+              kats = json.loads((directory / "kat_results.json").read_text())
+              rows = list(csv.DictReader((directory / "results.csv").open(newline="", encoding="utf-8")))
+
+              if manifest.get("study_seed_origin") != "cryptographically-random-parent-process":
+                  raise SystemExit(f"{name}: study was not privately seeded at runtime")
+              if summary.get("study_seed_origin") != "cryptographically-random-parent-process":
+                  raise SystemExit(f"{name}: summary does not record private runtime seeding")
+
+              kat_rows = kats.get("results") or kats.get("vectors") or []
+              observed = {
+                  str(row.get("algorithm") or row.get("primitive") or row.get("name"))
+                  for row in kat_rows
+                  if isinstance(row, dict)
+              }
+              if (
+                  kats.get("passed") != 7
+                  or kats.get("total") != 7
+                  or len(kat_rows) != 7
+                  or observed != expected_kats
+                  or any(not bool(row.get("passed")) for row in kat_rows)
+              ):
+                  raise SystemExit(f"{name}: expected all seven compatibility KATs to pass")
+
+              rsa_rows = [
+                  row for row in rows
+                  if row.get("family") == "toy_rsa" and row.get("solver") == "encabulator"
+              ]
+              if not rsa_rows:
+                  raise SystemExit(f"{name}: missing toy-RSA Encabulator rows")
+              for row in rsa_rows:
+                  trials = row.get("candidate_trials")
+                  domain = row.get("keyspace_size")
+                  if not trials or not domain or int(trials) != int(domain):
+                      raise SystemExit(
+                          f"{name}: candidate accounting mismatch for {row.get('challenge_id')}"
+                      )
+
+              packets[name] = {
+                  "seed": manifest.get("study_seed_revealed_after_freeze"),
+                  "run_id": summary.get("run_id"),
+                  "primary_median_ratio": (summary.get("paired_cost") or {}).get(
+                      "primary_median_ratio"
+                  ),
+                  "held_out_median_ratio": (summary.get("paired_cost") or {}).get(
+                      "held_out_repetition_median_ratio"
+                  ),
+                  "decision_criteria": (summary.get("decision") or {}).get("criteria"),
+                  "manifest_sha256": hashlib.sha256(
+                      (directory / "manifest.json").read_bytes()
+                  ).hexdigest(),
+                  "results_sha256": hashlib.sha256(
+                      (directory / "results.jsonl").read_bytes()
+                  ).hexdigest(),
+              }
+
+          if not packets["primary"]["seed"] or not packets["replication"]["seed"]:
+              raise SystemExit("revealed post-freeze seeds are missing")
+          if packets["primary"]["seed"] == packets["replication"]["seed"]:
+              raise SystemExit("primary and replication unexpectedly used the same master seed")
+
+          def direction(value):
+              if not isinstance(value, (int, float)):
+                  return "unavailable"
+              if value < 1:
+                  return "encabulator_lower"
+              if value > 1:
+                  return "encabulator_higher"
+              return "equal"
+
+          primary_direction = direction(packets["primary"]["primary_median_ratio"])
+          replication_direction = direction(packets["replication"]["primary_median_ratio"])
+          same_direction = (
+              primary_direction != "unavailable"
+              and primary_direction == replication_direction
+          )
+
+          comparison = {
+              "format": "riemann-encabulator-key-recovery-replication/1",
+              "source_sha": os.environ["SOURCE_SHA"],
+              "github_run_id": os.environ["RUN_ID"],
+              "github_run_attempt": os.environ["RUN_ATTEMPT"],
+              "primary": packets["primary"],
+              "replication": packets["replication"],
+              "primary_direction": primary_direction,
+              "replication_direction": replication_direction,
+              "same_direction": same_direction,
+              "note": (
+                  "Two separately seeded clean executions. This comparison does not "
+                  "override ablation or leakage criteria in either study."
+              ),
+          }
+          comparison_path = root / "replication-comparison.json"
+          comparison_path.write_text(
+              json.dumps(comparison, sort_keys=True, separators=(",", ":")) + "\n",
+              encoding="utf-8",
+          )
+
+          packet_manifest = {
+              "format": "riemann-encabulator-key-recovery-packet/1",
+              "source_sha": os.environ["SOURCE_SHA"],
+              "primary_manifest_sha256": packets["primary"]["manifest_sha256"],
+              "replication_manifest_sha256": packets["replication"]["manifest_sha256"],
+              "replication_comparison_sha256": hashlib.sha256(
+                  comparison_path.read_bytes()
+              ).hexdigest(),
+          }
+          (root / "packet-manifest.json").write_text(
+              json.dumps(packet_manifest, sort_keys=True, separators=(",", ":")) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(comparison, indent=2, sort_keys=True))
           PY
+
       - name: Preserve the full research packet
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
@@ -84,5 +233,5 @@ jobs:
           mkdir -p results/key-recovery
           cp -a target/key-recovery/. results/key-recovery/
           git add results/key-recovery
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record blinded key-recovery study ${GITHUB_SHA::12}"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+          git -c user.name='github-actions[bot]'               -c user.email='41898282+github-actions[bot]@users.noreply.github.com'               commit -m "Record blinded key-recovery qualification ${GITHUB_SHA::12}"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"               "HEAD:${GITHUB_REF_NAME}"

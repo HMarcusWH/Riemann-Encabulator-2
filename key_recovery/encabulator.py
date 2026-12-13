@@ -147,8 +147,9 @@ class _MemoryProbe:
         self.owned = not tracemalloc.is_tracing()
         if self.owned:
             tracemalloc.start()
-        else:
-            tracemalloc.reset_peak()
+        # If an enclosing worker already owns tracemalloc, do not reset its
+        # accumulated peak.  The exported comparison must preserve the full
+        # solver-call high-water mark, including preprocessing/import costs.
         return self
 
     def __exit__(self, _kind: Any, _value: Any, _traceback: Any) -> None:
@@ -361,8 +362,19 @@ class EncabulatorAdapter:
                                 for item in exact_results)
         total_replay = sum(item.get("metrics", {}).get("replay_operations", 0)
                            for item in exact_results)
-        status = "recovered" if len(candidates) == 1 else "ambiguous" if candidates else "not_found"
-        key = next(iter(candidates)) if len(candidates) == 1 else None
+        open_branches = sum(item["status"] == "open" for item in exact_results)
+        # Two completed distinct candidates prove ambiguity even if another
+        # branch remains open.  Otherwise an unresolved branch prevents a
+        # uniqueness or non-existence conclusion.
+        if len(candidates) > 1:
+            status = "ambiguous"
+        elif open_branches:
+            status = "open"
+        elif len(candidates) == 1:
+            status = "recovered"
+        else:
+            status = "not_found"
+        key = next(iter(candidates)) if status == "recovered" else None
         return {
             "status": status,
             "method": "encabulator-modular-lift",
@@ -375,6 +387,7 @@ class EncabulatorAdapter:
                 "preprocessing_branches": branch_count,
                 "preprocessing_operations": preprocessing_operations,
                 "exact_branches_solved": len(exact_results),
+                "exact_branches_open": open_branches,
                 "constructor_operations": total_constructor,
                 "replay_operations": total_replay,
                 "total_operations": total_constructor + total_replay + preprocessing_operations,
