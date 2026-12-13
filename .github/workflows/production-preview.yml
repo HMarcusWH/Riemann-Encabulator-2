@@ -23,7 +23,7 @@ jobs:
       - name: Check triggers, reports, replay batching and archive transport
         working-directory: verification
         run: |
-          python3 -B -m unittest test_docs test_workflow_paths test_portable_instances \
+          python3 -B -m unittest test_policy test_docs test_workflow_paths test_portable_instances \
             test_benchmark_report test_qualification_support.ArchiveTransportControls
   lean-registry-preview:
     name: Lean source evidence registry
