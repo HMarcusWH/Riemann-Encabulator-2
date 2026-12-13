@@ -1,0 +1,29 @@
+# A finite reduction for Zeta-23 PR 340
+
+The experiment addresses the fixed-center comparison in [Filter.md](https://github.com/HMarcusWH/zeta-23-lean/blob/22f55b2e145b5b2c665d023a842163ef700ed67e/research/step4-local-20261212/descent/filter/Filter.md). The research note requires a descent comparison at arbitrarily large indices. The exercise here simplifies the finite coefficient work, leaving that analytic requirement open. It is a separate symbolic experiment after the blind matrix study. The mathematical filter and order convention are given. No automatic identification of this research target is claimed.
+
+## Input and provenance
+
+The file bounds.json is a numerical extract of the first 256 real coefficient intervals from [the fixed table](https://github.com/HMarcusWH/zeta-23-lean/blob/22f55b2e145b5b2c665d023a842163ef700ed67e/research/step4-local-20261212/descent/xi/fixed.json), Git blob 784c804682e97c3a0d08fd1331942fd5dd615922. Only h_re and the common denominator 10^90 are needed. All 256 imaginary intervals equal zero. The included reference is the SHA-256 of the canonicalized [published 15-record comparison](https://github.com/HMarcusWH/zeta-23-lean/blob/22f55b2e145b5b2c665d023a842163ef700ed67e/research/step4-local-20261212/descent/filter/records/intervals.json) using sorted keys, no insignificant spaces. The independent replay recomputes that digest. The enclosure input is trusted. This experiment does not derive it anew from the completed zeta function.
+
+## Find an identity from coefficients
+
+Write P = (1−X)(1+iX) and a(m,k) = [X^k]P^m. The input to the new search is just the table of Gaussian integer coefficients at m = 2 through 7. It gets indices, no polynomial. It looks for a homogeneous relation among a(m,k−j) with coefficients affine in k and m for lags j from zero to one, then two, then three. Each complex constraint becomes two rational linear equations in real and imaginary unknowns. The lag-one design has shape 108 × 12 and nullity zero. At lag two the 108 × 18 system has rational nullity two, one complex direction. Normalizing the k term of the first multiplier to 1 gives
+
+```math
+k a_{m,k} = (m-k+1)(-1+i)a_{m,k-1} - i(2m-k+2)a_{m,k-2}.
+```
+
+The universal proof uses the supplied polynomial only after the search. Differentiating A = P^m gives P A′ = m P′ A. Coefficient k−1 gives multipliers p_j(k−j−mj) on the left after collecting terms, with p_j = [X^j]P. These are exactly the discovered coefficients. With a(m,0) = 1 and a(m,−1) = 0 the leading term k is nonzero at every subsequent integer index. This proves uniqueness and exact division at every order. Nullity zero at lag one is a lower bound only for this affine ansatz. We make no claim about general minimal symbolic representations.
+
+This is a rediscovery of the classical power-series recurrence usually associated with Miller. See [Bhatnagar on generating-function recurrences](https://cs.uwaterloo.ca/journals/JIS/VOL27/Bhatnagar/bhat4.pdf) and [Salvy's gfun description](https://perso.ens-lyon.fr/bruno.salvy/software/the-gfun-package/index.html) for related automatic inference. The actual search uses SymPy exact nullspace, with new problem-specific Python generation and replay. The Encabulator does not contain this discovery algorithm. An extra candidate groups signed interval coefficients by absolute multiplier within each scalar component. For rectangular intervals it adds signed endpoints before scaling, preserving the same bounds. At m = 15 this changes 46 scalar occurrences to 32 groups and costs more in the second run.
+
+## Results and limits
+
+The generic rule requires 2m updates versus (m+1)² pairs in direct convolution. The integer coefficient magnitudes have O(m) bits by the product 1-norm. Thus linear update count does not imply linear bit cost. Storing the resulting row can require O(m²) bits. The specialized formula has the same asymptotic update count. It is faster than the general program. At m = 256 the observed medians in milliseconds were 1.60 / 1.49 for the discovered program, 0.52 / 0.51 for the specialization and 19.85 / 18.63 for direct convolution. The one-time search took 7.88 / 7.73 ms after importing SymPy, with training arrays supplied. The search timer excludes the generation of those six short training rows. At 1024 the convolution pair count is a formula only. Generic query medians were 8.21 / 8.34 ms and direct recurrence 3.76 / 3.18 ms. The per-trial records are in evidence/raw*.csv. Each order was measured five times after warm-up in each fresh process. Trials have a 120-second subprocess budget, with observed peak RSS recorded. No numerical failure occurred.
+
+The independent polynomial replay uses repeated additions of shifted rows through order 1024, checking all orders 1–15 and the higher dyadic grid. The 24,034-byte certificate also contains exact interval results. Both passes give identical certificates. All nine changed rule coefficients were rejected in each pass. Complete replay includes the intentionally independent polynomial computation. The short algebraic identity check is recorded separately.
+
+Given the published h intervals, form D_m by dividing the coefficient dot product starting at h_(m²) by 4^m. The reconstructed 15 complex rectangles and squared-magnitude enclosures exactly match the published record. The maximum of the 14 rigorous upper bounds on successive squared ratios is about 0.0165902232. The order-1024 experiment concerns polynomial coefficients alone. It uses no h inputs beyond index 255. There is no new verified zero height, no proof of arbitrarily late descent and no resolution of RH, C1 or Step 4.
+
+Run `python3 -IB run.py check evidence` for replay or `python3 -IB run.py NEW_PATH` to measure again. The checker uses standard Python. Search also requires SymPy.

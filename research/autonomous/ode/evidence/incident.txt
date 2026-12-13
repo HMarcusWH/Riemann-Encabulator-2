@@ -1,0 +1,1 @@
+Pass 1 finished normally. The first pass 2 worker received SIGKILL before writing any output. Cause unconfirmed. No attempt to tune methods or choose timings. Retried the entire pass 2 in a fresh child using the same committed worker, projected inputs and settings, keeping pass 1 unchanged.

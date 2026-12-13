@@ -1,0 +1,15 @@
+[package]
+name = "local-pencils"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+enc = {package="riemann-encabulator-2",path="../native"}
+
+[lib]
+crate-type=["cdylib"]
+path="local.rs"
+
+[profile.release]
+overflow-checks=true
