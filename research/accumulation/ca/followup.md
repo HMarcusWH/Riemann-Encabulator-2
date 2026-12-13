@@ -1,0 +1,2 @@
+# Noncritical transfer and negative controls
+After the sharp balanced test, extend the flip argument to every transition count T with R ≤ T ≤ N−R and T even. Verify full ranks for R=2..6, N=4..12 and every allowed T. Include an independent negative below the threshold and a non-preserving rule when the test stops too early. Repeat queries on 14, 43, 54, and 204 while corrupting arguments. Treat this as a transfer test after inspecting the initial table.

@@ -1,0 +1,26 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+CA 0
+Relax 0
+'Stability.relax' depends on axioms: [propext, Quot.sound]
+Comparison 0
+'Stability.compare8' depends on axioms: [propext, Classical.choice, Quot.sound]
+Segments 0
+Counts 0
+'Stability.critical' depends on axioms: [propext, Quot.sound]
+Reduction 0
+'Stability.padded_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bounds 0
+'Stability.stability128' depends on axioms: [propext, Classical.choice, Quot.sound]
+Improved 0
+'Stability.stability100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+Obstruction 0
+'Stability.width_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Optimize 0
+Variants 0
+'Stability.local_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.budget_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.stability58' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.stability_opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.one_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 11 Lean files and 13 axiom audits

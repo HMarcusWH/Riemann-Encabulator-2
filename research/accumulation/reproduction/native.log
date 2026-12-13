@@ -1,0 +1,90 @@
+PROTOCOL.md: OK
+admission.py: OK
+AMENDMENT.md: OK
+gen.py: OK
+profiles/arbitrary-precision/Cargo.lock: OK
+profiles/arbitrary-precision/Cargo.toml: OK
+profiles/arbitrary-precision/LICENSE: OK
+profiles/arbitrary-precision/NOTICE: OK
+profiles/arbitrary-precision/src/lib.rs: OK
+profiles/arbitrary-precision/src/metered.rs: OK
+profiles/arbitrary-precision/tests/fixtures/md01.tsv: OK
+profiles/arbitrary-precision/tests/md01_reference.rs: OK
+PROTOCOL.md: OK
+check.py: OK
+check.py: OK
+PROTOCOL.md: OK
+catalog 370
+graph 2891
+rejections 967
+counterexamples 104
+transfers 91
+Admitted all 130 challenge models.
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.46
+   Compiling serde_core v1.0.230
+   Compiling num-bigint v0.4.6
+   Compiling serde_json v1.0.145
+   Compiling num-rational v0.4.2
+   Compiling ryu v1.0.23
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling riemann-encabulator-2-arbitrary-precision v2.0.0-alpha.2 (STUDY/native/profiles/arbitrary-precision)
+   Compiling accumulate v0.1.0 (STUDY/engine)
+    Finished `release` profile [optimized] target(s) in 16.64s
+   Compiling blind-quotient v0.1.0 (STUDY/rep/core)
+    Finished `release` profile [optimized] target(s) in 2.89s
+FROZEN 35 6ec3eef93ed26077c120aaf00fe7bd3d7d4742d38d6e981dbaf7d177b99fe4aa
+[('f00-A', 29), ('f00-B', 29), ('f00-C', 29), ('f00-D', 50), ('f01-B', 29), ('f01-C', 35), ('f01-D', 50), ('f01-A', 29), ('f02-C', 35), ('f02-D', 50), ('f02-A', 29), ('f02-B', 29), ('f03-D', 50), ('f03-A', 29), ('f03-B', 29), ('f03-C', 35), ('f04-A', 29), ('f04-B', 29), ('f04-C', 35), ('f04-D', 50), ('f05-B', 29), ('f05-C', 35), ('f05-D', 50), ('f05-A', 29), ('f06-C', 34), ('f06-D', 49), ('f06-A', 29), ('f06-B', 28), ('f07-D', 48), ('f07-A', 29), ('f07-B', 27), ('f07-C', 34), ('f08-A', 29), ('f08-B', 27), ('f08-C', 35), ('f08-D', 48), ('f09-B', 27), ('f09-C', 34), ('f09-D', 47), ('f09-A', 29), ('f10-C', 34), ('f10-D', 47), ('f10-A', 29), ('f10-B', 27), ('wide', 50), ('BM', 50), ('mirror', 34), ('no-policy', 32), ('no-knowledge', 29), ('no-lookup', 37), ('no-programs', 26), ('no-support', 26), ('no-filter', 34), ('drop-fb3c7d9ab5e47dd3', 34), ('drop-8f329016e0ca86dc', 33), ('drop-c8a774e73e0123f8', 34), ('drop-62d884a295c642a1', 33), ('ancestor-L2072eeec7d6a87a', 33), ('ancestor-L63d7e02adb1b3f8', 33), ('ancestor-L8cf0887ec56f2eb', 35), ('ancestor-Lb13f06247db2ba1', 34), ('ancestor-Ld948a150b9cd89a', 34), ('ancestor-Ldfc9b009b34948b', 35), ('ancestor-Lfb63686f4542edb', 34)]
+Matched 26 deterministic output files.
+C-block-62d884a295c642a1 33 1 0
+C-block-8f329016e0ca86dc 34 0 0
+C-block-9a94d2a69cae5c6f 34 0 0
+C-block-9cdb3bb32856ebde 33 1 0
+C-block-c8a774e73e0123f8 34 0 0
+C-block-fb3c7d9ab5e47dd3 34 0 0
+C-shape-62d884a295c642a1 33 1 0
+C-shape-8f329016e0ca86dc 33 1 0
+C-shape-c8a774e73e0123f8 34 0 0
+C-shape-fb3c7d9ab5e47dd3 34 0 0
+C-omit-support 26 8 0
+C-omit-filter 33 1 0
+C-omit-policy 33 2 1
+B-guard 29 0 2
+C-guard 38 0 4
+D-guard 50 0 3
+C-even 37 0 3
+All interventions replayed.
+[('energy', 3, 1, 3), ('position', 3, 3, 3), ('coupled', 3, 6, 3), ('simultaneous', 3, 4, 3), ('energy', 4, 1, 4), ('position', 4, 4, 4), ('coupled', 4, 10, 4), ('simultaneous', 4, 5, 4), ('energy', 5, 1, 5), ('position', 5, 5, 5), ('coupled', 5, 15, 5), ('simultaneous', 5, 6, 5), ('energy', 6, 1, 6), ('position', 6, 6, 6), ('coupled', 6, 21, 6), ('simultaneous', 6, 7, 6)]
+3840 tested 1473 invariants 0 new disagreements 382 weak disagreements
+replay PASS 64 filters 96 power-sum cases 128 mutations rejected
+gated 64 / 64 native outputs 15340 models 96
+PROTOCOL.md: OK
+classify.py: OK
+discover.py: OK
+verify.py: OK
+ONE.md: OK
+one.py: OK
+extra.py: OK
+followup.md: OK
+{"classes": 768, "certificates": 14, "rejected": 42, "padding": 807, "classification_ns": 1227299009, "lp_ns": 840946553, "padding_ns": 307522840, "peak_kib": 27936}
+one-period comparisons 28 contexts 21844 ns 1761970564
+Tested 49 sectors. {'rule': 54, 'width': 4, 'coefficients': ['-2', '1', '0', '0', '1', '0', '0', '0'], 'input': '000000010101', 'output': '100000111111', 'sum_change': '2'}
+{"sets": [2048, 3, 19, 156], "elapsed_ns": 2426805818}
+14 2 anchored 2 1 1
+14 2 best 1 1 1
+14 3 anchored 3 4 1
+14 3 best 7/4 13 1
+14 4 anchored 8 19 2
+14 4 best 4 567 4
+84 2 anchored 2 1 1
+84 2 best 1 1 1
+84 3 anchored 3 4 1
+84 3 best 7/4 13 1
+43 2 anchored 72/35 2 2
+43 2 best 36/35 2 2
+43 3 anchored 5/2 5 2
+43 3 best 256/153 14 2
+All exact fit records and proof objects are identical.
+PASS. Run lean replay separately as documented.

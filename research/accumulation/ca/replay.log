@@ -1,0 +1,27 @@
+PROTOCOL.md: OK
+classify.py: OK
+discover.py: OK
+verify.py: OK
+ONE.md: OK
+one.py: OK
+extra.py: OK
+followup.md: OK
+{"classes": 768, "certificates": 14, "rejected": 42, "padding": 807, "classification_ns": 1243319252, "lp_ns": 489404018, "padding_ns": 315934930, "peak_kib": 27932}
+one-period comparisons 28 contexts 21844 ns 1561903970
+Tested 49 sectors. {'rule': 54, 'width': 4, 'coefficients': ['-2', '1', '0', '0', '1', '0', '0', '0'], 'input': '000000010101', 'output': '100000111111', 'sum_change': '2'}
+{"sets": [2048, 3, 19, 156], "elapsed_ns": 2316518058}
+14 2 anchored 2 1 1
+14 2 best 1 1 1
+14 3 anchored 3 4 1
+14 3 best 7/4 13 1
+14 4 anchored 8 19 2
+14 4 best 4 567 4
+84 2 anchored 2 1 1
+84 2 best 1 1 1
+84 3 anchored 3 4 1
+84 3 best 7/4 13 1
+43 2 anchored 72/35 2 2
+43 2 best 36/35 2 2
+43 3 anchored 5/2 5 2
+43 3 best 256/153 14 2
+All exact fit records and proof objects are identical.

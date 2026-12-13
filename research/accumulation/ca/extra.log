@@ -1,0 +1,1 @@
+Tested 49 sectors. {'rule': 54, 'width': 4, 'coefficients': ['-2', '1', '0', '0', '1', '0', '0', '0'], 'input': '000000010101', 'output': '100000111111', 'sum_change': '2'}
