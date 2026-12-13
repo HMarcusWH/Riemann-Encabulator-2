@@ -1529,6 +1529,183 @@ def _stable_score_for_replay(result: Mapping[str, Any]) -> dict[str, Any]:
     return stable
 
 
+def _recorded_nonnegative_int(value: Any, label: str) -> int:
+    if type(value) is not int or value < 0:
+        raise ProtocolError(f"recorded {label} must be a non-negative integer")
+    return value
+
+
+def _validate_recorded_full_cost(result: Mapping[str, Any]) -> None:
+    """Check historical end-to-end totals before verifier timings are ignored.
+
+    Certificate verification is remeasured during replay, so its durations
+    cannot be compared byte-for-byte to the original run.  The historical row
+    must nevertheless be internally self-consistent with the verifier
+    measurements it records.
+    """
+
+    metrics_value = result.get("metrics")
+    if not isinstance(metrics_value, Mapping):
+        raise ProtocolError("recorded result lacks a metrics object")
+    metrics = dict(metrics_value)
+
+    verify_wall = _recorded_nonnegative_int(
+        result.get("certificate_verify_ns"), "certificate_verify_ns"
+    )
+    verify_cpu = _recorded_nonnegative_int(
+        result.get("certificate_verify_cpu_ns"), "certificate_verify_cpu_ns"
+    )
+    verify_peak = _recorded_nonnegative_int(
+        result.get("certificate_verify_peak_tracemalloc_bytes"),
+        "certificate_verify_peak_tracemalloc_bytes",
+    )
+    verify_operations = _recorded_nonnegative_int(
+        metrics.get("certificate_verify_operations"),
+        "metrics.certificate_verify_operations",
+    )
+
+    if metrics.get("certificate_verify_cpu_ns") != verify_cpu:
+        raise ProtocolError("recorded certificate verifier CPU fields disagree")
+    if metrics.get("certificate_verify_peak_tracemalloc_bytes") != verify_peak:
+        raise ProtocolError("recorded certificate verifier memory fields disagree")
+
+    if result.get("certificate_present") is False and any(
+        (verify_wall, verify_cpu, verify_peak, verify_operations)
+    ):
+        raise ProtocolError(
+            "recorded certificate verifier cost is non-zero without a certificate"
+        )
+
+    constructor_operations = metrics.get("operations")
+    if constructor_operations is not None:
+        constructor_operations = _recorded_nonnegative_int(
+            constructor_operations, "metrics.operations"
+        )
+    expected_full_operations = (
+        None
+        if constructor_operations is None
+        else constructor_operations + verify_operations
+    )
+    if metrics.get("full_operations") != expected_full_operations:
+        raise ProtocolError("recorded metrics.full_operations arithmetic is inconsistent")
+
+    solver_wall = metrics.get("wall_ns")
+    if solver_wall is not None:
+        solver_wall = _recorded_nonnegative_int(solver_wall, "metrics.wall_ns")
+    expected_full_wall = (
+        None if solver_wall is None else solver_wall + verify_wall
+    )
+    if metrics.get("full_wall_ns") != expected_full_wall:
+        raise ProtocolError("recorded metrics.full_wall_ns arithmetic is inconsistent")
+
+    solver_cpu = metrics.get("cpu_ns")
+    if solver_cpu is not None:
+        solver_cpu = _recorded_nonnegative_int(solver_cpu, "metrics.cpu_ns")
+    expected_full_cpu = None if solver_cpu is None else solver_cpu + verify_cpu
+    if metrics.get("full_cpu_ns") != expected_full_cpu:
+        raise ProtocolError("recorded metrics.full_cpu_ns arithmetic is inconsistent")
+
+    solver_peak = metrics.get("peak_tracemalloc_bytes")
+    if solver_peak is not None:
+        solver_peak = _recorded_nonnegative_int(
+            solver_peak, "metrics.peak_tracemalloc_bytes"
+        )
+    expected_full_peak = (
+        None if solver_peak is None else max(solver_peak, verify_peak)
+    )
+    if metrics.get("full_peak_tracemalloc_bytes") != expected_full_peak:
+        raise ProtocolError(
+            "recorded metrics.full_peak_tracemalloc_bytes arithmetic is inconsistent"
+        )
+
+
+def _validate_recorded_summary(
+    directory: Path,
+    manifest: Mapping[str, Any],
+    publics: Sequence[Mapping[str, Any]],
+    recorded_results: Sequence[Mapping[str, Any]],
+    freeze_by_pair: Mapping[tuple[str, str], Mapping[str, Any]],
+    admission_entries: Sequence[tuple[int, Mapping[str, Any]]],
+) -> dict[str, Any]:
+    """Recompute evidence-derived conclusions and bind protocol-control claims."""
+
+    recorded = read_json(directory / "summary.json")
+    if not isinstance(recorded, Mapping):
+        raise ProtocolError("summary.json must contain an object")
+
+    recomputed = summarise(recorded_results)
+    for key, expected in recomputed.items():
+        if key not in recorded or not _json_equal(recorded[key], expected):
+            raise ProtocolError(f"summary evidence mismatch for {key}")
+
+    origin = manifest.get("study_seed_origin")
+    if origin not in {
+        "cryptographically-random-parent-process",
+        "caller-supplied-reproducibility-seed",
+    }:
+        raise ProtocolError("manifest has an invalid study seed origin")
+    expected_controls = {
+        "fresh_parent_private_seed": (
+            origin == "cryptographically-random-parent-process"
+        ),
+        "fresh_solver_process": True,
+        "sanitised_solver_environment": True,
+        "separate_process_exhaustive_admission": True,
+        "independent_admission_implementation": False,
+        "shared_cipher_primitives": True,
+        "os_network_filesystem_isolation": False,
+        "executed_leakage_sentinel": False,
+    }
+    if not _json_equal(recorded.get("controls"), expected_controls):
+        raise ProtocolError("summary control claims exceed the implemented protocol")
+
+    repetitions = manifest.get("repetitions")
+    if type(repetitions) is not int or repetitions < 1:
+        raise ProtocolError("manifest has an invalid repetition count")
+
+    challenges_sha = digest_bytes((directory / "challenges.jsonl").read_bytes())
+    answers_sha = digest_bytes((directory / "answers.revealed.jsonl").read_bytes())
+    results_sha = digest_bytes((directory / "results.jsonl").read_bytes())
+    frozen_digest = digest([
+        {
+            "challenge_id": challenge_id,
+            "solver": solver,
+            "freeze_sha256": freeze_by_pair[(challenge_id, solver)]["freeze_sha256"],
+        }
+        for challenge_id, solver in sorted(freeze_by_pair)
+    ])
+    expected_provenance = {
+        "run_id": digest([challenges_sha, frozen_digest, results_sha])[:24],
+        "repetitions": repetitions,
+        "challenge_count": len(publics),
+        "frozen_output_count": len(freeze_by_pair),
+        "admission_count": len(admission_entries),
+        "admission_candidate_trials": sum(
+            payload["candidate_trials"] for _index, payload in admission_entries
+        ),
+        "public_sha256": challenges_sha,
+        "answer_reveal_sha256": answers_sha,
+        "answer_commitment": digest([
+            public["answer_commitment_sha256"] for public in publics
+        ]),
+        "output_sha256": frozen_digest,
+        "raw_sha256": results_sha,
+        "study_seed_origin": origin,
+        "reproducibility": [
+            f"{repetitions} independently generated challenge repetitions",
+            "The private seed and answer salts are disclosed only in post-freeze artifacts.",
+            "The replay command recomputes answer commitments, scores and certificates.",
+        ],
+    }
+    for key, expected in expected_provenance.items():
+        if key not in recorded or not _json_equal(recorded[key], expected):
+            raise ProtocolError(f"summary provenance mismatch for {key}")
+
+    if manifest.get("challenge_count") != len(publics):
+        raise ProtocolError("manifest challenge count disagrees with the packet")
+    return dict(recorded)
+
+
 def replay_study(directory: Path) -> dict[str, Any]:
     """Replay hashes, ordering, scores and certificates without solving anew."""
 
@@ -1750,6 +1927,7 @@ def replay_study(directory: Path) -> dict[str, Any]:
                     f"certificate replay failed for {challenge_id}/{solver}"
                 )
         recorded = recorded_by_pair[(challenge_id, solver)]
+        _validate_recorded_full_cost(recorded)
         if canonical(_stable_score_for_replay(replayed)) != canonical(
             _stable_score_for_replay(recorded)
         ):
@@ -1765,13 +1943,21 @@ def replay_study(directory: Path) -> dict[str, Any]:
                 f"score ledger differs for {challenge_id}/{solver}"
             )
 
+    validated_summary = _validate_recorded_summary(
+        directory,
+        manifest,
+        publics,
+        recorded_results,
+        freeze_by_pair,
+        admission_entries,
+    )
     return {
         "status": "verified",
         "challenges": len(publics),
         "frozen_outputs": len(expected_pairs),
         "certificates_replayed": certificates_replayed,
         "ledger_events": len(ledger),
-        "summary": read_json(directory / "summary.json"),
+        "summary": validated_summary,
     }
 
 def _csv_list(value: str) -> tuple[str, ...]:

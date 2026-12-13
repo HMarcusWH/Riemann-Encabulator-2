@@ -117,6 +117,12 @@ The ledger is hash chained. Replay requires:
 - exactly one scored row for every declared pair after reveal;
 - manifest hashes, commitments, frozen bytes, and ledger links all match;
 - recomputed deterministic score fields equal the published rows;
+- recorded full wall/CPU/operation/memory totals satisfy their historical
+  solver-plus-verifier arithmetic before fresh verifier timings are ignored;
+- the evidence-derived summary, decision fields, negative results and
+  limitations recompute from the validated rows;
+- recorded control claims match the actual trust boundary (including no
+  hostile-code sandbox and no executed leakage sentinel);
 - every claimed certificate passes its verifier again.
 
 Verification duration is intentionally recomputed and is excluded from the

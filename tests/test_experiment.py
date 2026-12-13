@@ -238,6 +238,15 @@ class EndToEndProtocolTests(unittest.TestCase):
         manifest["files"][name] = study.digest_bytes(raw)
         manifest_path.write_bytes(study.canonical(manifest) + b"\n")
 
+    @staticmethod
+    def rewrite_json_artifact(target, name, value):
+        raw = study.canonical(value) + b"\n"
+        (target / name).write_bytes(raw)
+        manifest_path = target / "manifest.json"
+        manifest = study.read_json(manifest_path)
+        manifest["files"][name] = study.digest_bytes(raw)
+        manifest_path.write_bytes(study.canonical(manifest) + b"\n")
+
     def test_replay_rejects_a_changed_scored_row_even_with_updated_manifest(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "study"
@@ -251,6 +260,62 @@ class EndToEndProtocolTests(unittest.TestCase):
             rows[0]["classification"] = "incorrect"
             self.rewrite_jsonl_artifact(target, "results.jsonl", rows)
             with self.assertRaises(study.ProtocolError):
+                study.replay_study(target)
+
+    def test_replay_rejects_fabricated_full_cost_with_consistent_summary(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "study"
+            study.run_study(
+                target, study_seed="cost-arithmetic-tamper", repetitions=1,
+                families=("vigenere",), difficulties=("easy",),
+                controls=("random",), solvers=("conventional",),
+                run_kats=False, invoke_worker=self.fake_worker,
+            )
+            rows = study._read_jsonl(target / "results.jsonl")
+            rows[0]["metrics"]["full_wall_ns"] += 1
+            self.rewrite_jsonl_artifact(target, "results.jsonl", rows)
+
+            summary = study.read_json(target / "summary.json")
+            summary.update(study.summarise(rows))
+            self.rewrite_json_artifact(target, "summary.json", summary)
+
+            with self.assertRaisesRegex(
+                study.ProtocolError, "metrics.full_wall_ns arithmetic"
+            ):
+                study.replay_study(target)
+
+    def test_replay_rejects_fabricated_summary_decision_with_updated_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "study"
+            study.run_study(
+                target, study_seed="summary-decision-tamper", repetitions=1,
+                families=("vigenere",), difficulties=("easy",),
+                controls=("random",), solvers=("conventional",),
+                run_kats=False, invoke_worker=self.fake_worker,
+            )
+            summary = study.read_json(target / "summary.json")
+            for name in summary["decision"]["criteria"]:
+                summary["decision"]["criteria"][name] = True
+            self.rewrite_json_artifact(target, "summary.json", summary)
+
+            with self.assertRaisesRegex(study.ProtocolError, "summary evidence mismatch"):
+                study.replay_study(target)
+
+    def test_replay_rejects_overstated_summary_controls(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "study"
+            study.run_study(
+                target, study_seed="summary-control-tamper", repetitions=1,
+                families=("vigenere",), difficulties=("easy",),
+                controls=("random",), solvers=("conventional",),
+                run_kats=False, invoke_worker=self.fake_worker,
+            )
+            summary = study.read_json(target / "summary.json")
+            summary["controls"]["os_network_filesystem_isolation"] = True
+            summary["controls"]["executed_leakage_sentinel"] = True
+            self.rewrite_json_artifact(target, "summary.json", summary)
+
+            with self.assertRaisesRegex(study.ProtocolError, "summary control claims"):
                 study.replay_study(target)
 
     def test_replay_rejects_tampered_certificate_after_rehashed_freeze(self):

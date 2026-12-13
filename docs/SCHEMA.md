@@ -90,8 +90,12 @@ One scored object per declared challenge and solver:
 
 The replay command recomputes scoring and certificate verification. It compares
 all deterministic fields with the published row. Recomputed verification
-duration and derived full wall time are excluded from byte equality because
-they are measurements, not propositions.
+duration is excluded from byte equality because it is a fresh measurement, but
+the recorded historical full-cost totals must satisfy their original arithmetic:
+solver cost plus the recorded verifier cost, and the maximum of the recorded
+memory peaks. Replay also recomputes the evidence-derived summary, decision
+criteria, negative results and limitations from the validated rows and rejects
+summary/control claims that exceed the implemented protocol.
 
 ## Metrics
 
