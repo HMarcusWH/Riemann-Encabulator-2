@@ -46,6 +46,23 @@ class Navigation(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(counts["local"], 7)
 
+    def test_display_math_preserves_surrounding_links_and_line_numbers(self):
+        source = r"""[valid](../code.py)
+$$
+h_n=[z^n](\xi'/\xi)(3/2+2z/(1-z))
+$$
+[broken](missing.md)
+"""
+        counts, errors = self.audit(source)
+        self.assertEqual(counts["local"], 2)
+        self.assertEqual(errors, ["docs/index.md:5: missing target: missing.md"])
+
+    def test_unpaired_or_midline_dollars_do_not_hide_links(self):
+        for source in ("$$\n[link](missing.md)", "Cost $$ [link](missing.md) $$",
+                       "$$\n[link](missing.md)\n$$\nx=1\n$$"):
+            with self.subTest(source=source):
+                self.assertIn("missing target: missing.md", self.audit(source)[1][0])
+
     def test_falsified_anchors_paths_and_refs(self):
         for href in ("missing", "../CODE.py", "../code.py#L3", "../code.py#L2-L1",
                      "target%20(1).md#manual", "../dir#absent", "../../outside"):
