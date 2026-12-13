@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "REVIEW_INPUT_PENDING_APPROVAL",
+  "candidate_commit": "f8169b150b069919f16097961994059162c61d1e",
+  "candidate_tree": "9cf9e28eb52bd91ca58dfe44c23a46d3945da776",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "proposed_trusted_commit": "f8169b150b069919f16097961994059162c61d1e",
+  "proposal_sha256": "afeb0fad6ef86045b457ac37dd36755aa2611b3105b6e69d36e314d563631b0c",
+  "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
+  "version": "2.0.0-alpha.2",
+  "staging": {
+    "run": 49131014596,
+    "attempt": 1,
+    "artifact": 16683034026,
+    "artifact_sha256": "ff7bb5836944bb44d0d2f9e5355b1cebbe73beb0d38c56e6402c5d71fceadb05",
+    "core_sha256": "1e49bb94ad07463a95d88d259bf51b68f5bf9e50c47d84050626d5c710f811c6",
+    "core_bytes": 529762
+  },
+  "rehearsal": {
+    "run": 49131014545,
+    "attempt": 1,
+    "artifact": 16683064232,
+    "artifact_sha256": "f3951d312bd6315220d59777145f748f03fef6cb7c1aebf7c49e9aadbf591f09"
+  },
+  "scope": {
+    "run": 49131014516,
+    "attempt": 1,
+    "artifact": 16683402264,
+    "artifact_sha256": "21d429db99047ace7e0673c71ae19cba61b27f2cb14dc1f577eb39a62c6294c7",
+    "observation_artifact": 16683670482,
+    "observation_artifact_sha256": "8e5417a6d1d90e9241e8ea635400284e77ea068e3ce46cd149b5654dc3e66ade"
+  },
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "review_file_sha256": {
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/production_qualification.py": "0f9f2455c09ec9c43ba55d3ff509b1955e9396584b072c821b8044b175dbbfd8",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    ".github/workflows/production-qualification.yml": "c942aff0d04e1bf2d69496fdc7c85126d6dbe8608e7e9a8a1159581fcaf84c27",
+    ".github/workflows/publish-crates.yml": "805712a7f6d12b46314f1d85ce799a6c3772c89aa361f4bdcec5544051c4c983"
+  },
+  "qualification_run": null,
+  "independent_e6": "PENDING",
+  "publication_authorized": false
+}

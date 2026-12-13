@@ -1,0 +1,39 @@
+name: Prepare alpha.2 scope review inputs
+on:
+  push:
+    branches: ['release-control/alpha2-qualify-f8169b15']
+    paths:
+      - 'release-control/alpha2-evidence.json'
+      - 'release-control/prepare_alpha2.py'
+      - '.github/workflows/prepare-alpha2-review.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the release-control helpers
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - name: Check out the exact candidate and its history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 'f8169b150b069919f16097961994059162c61d1e'
+          fetch-depth: 0
+          path: candidate
+          persist-credentials: false
+      - name: Reconstruct proposed scope and compare pinned identities
+        shell: bash
+        run: |
+          set -eu
+          python3 -B -I control/release-control/prepare_alpha2.py --repo candidate --output "$RUNNER_TEMP/alpha2-review-inputs"
+      - name: Upload unauthenticated review input
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: alpha2-scope-review-input-f8169b150b069919f16097961994059162c61d1e
+          path: ${{ runner.temp }}/alpha2-review-inputs/
+          if-no-files-found: error
+          retention-days: 14
