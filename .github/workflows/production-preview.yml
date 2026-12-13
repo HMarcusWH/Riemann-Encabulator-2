@@ -18,13 +18,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Validate checkout identity and core manifests
         run: python3 -B verification/preview_preflight.py "$GITHUB_SHA" core
       - name: Check triggers, reports, replay batching and archive transport
         working-directory: verification
         run: |
           python3 -B -m unittest test_policy test_docs test_workflow_paths test_portable_instances \
-            test_benchmark_report test_qualification_support.ArchiveTransportControls
+            test_benchmark_report test_graph test_evidence test_qualification_support
   lean-registry-preview:
     name: Lean source evidence registry
     runs-on: ubuntu-latest
@@ -222,6 +223,7 @@ jobs:
       - name: Replay the portable instances with exact Python arithmetic
         if: steps.proof.outputs.present == 'true'
         run: |
+          python3 -B -m unittest discover -s verification -p 'test_check_proof_v1.py'
           bundle=target/lean-instance-bundle
           fixtures="$bundle/instances"
           python3 -B verification/replay_portable_instances.py "$fixtures"

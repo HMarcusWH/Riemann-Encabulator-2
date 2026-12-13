@@ -15,6 +15,7 @@ import check_graph as g
 import qualification_support as q
 import reconcile_evidence as replay
 import review_bundle as bundle
+from legacy_test_fixture import checkout
 
 
 class ArchiveTransportControls(unittest.TestCase):
@@ -254,6 +255,10 @@ class RunControls(unittest.TestCase):
                         q.read_single({}, "archive.json")
 
     def test_final_join_rejects_missing_or_mismatched_evidence(self):
+        # This joiner predates the additive production scope. Keep its exact
+        # package, recipes and registries together instead of mixing epochs.
+        root = self.enterContext(checkout())
+        self.enterContext(patch.object(q, "ROOT", root))
         registry = bundle.parse((q.ROOT / "verification/module_contracts.json").read_bytes())
         negative = bundle.parse((q.ROOT / "verification/counterexamples.json").read_bytes())
         inventory = bundle.parse((q.ROOT / "verification/api_inventory.json").read_bytes())["items"]

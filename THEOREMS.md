@@ -10,7 +10,7 @@ Start with [Rule 14 stability](#rule-14-stability) for a quantitative theorem or
 | Can a proof help solve the next problem? | [Transfer and its limits](#reusing-a-learned-method) · [Rust replay](#replay-in-rust) |
 | Which spectral and core results can I check? | [Spectral estimates](#spectral-estimates) · [Earlier proof registries](#earlier-proof-registries) |
 
-This index follows the research branches integrated in [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). Each family shares its provenance, prior-art assessment and replay instructions. Follow the links in each record for the full hypotheses, proof or counterexample. Retain the commit from `git rev-parse HEAD` when citing a result.
+This index covers the research now integrated on `main` through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). Each family shares its provenance, prior-art assessment and replay instructions. The links open the records in this checkout; earlier PR numbers identify their development history. Follow each record for the full hypotheses, proof or counterexample. Retain the commit from `git rev-parse HEAD` when citing a result.
 
 **Evidence levels.** A Lean check covers the named declaration under its explicit hypotheses. A written proof presents the argument for mathematical review. An exact computation checks its specified inputs or certificate. Experiments measure a method on a particular set of tasks. Passing any of these checks leaves historical priority and external peer review separate questions.
 

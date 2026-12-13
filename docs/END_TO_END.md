@@ -1,6 +1,6 @@
 # Build the core and replay an exact proof
 
-Choose the version before you build. The **twelve-package alpha.2 candidate** is available in [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). Earlier alpha.2 checkouts have the same version number and fewer packages. For the full walkthrough, select the [tested revision](#select-the-twelve-package-revision) in step 1. Keep the same shell open for steps 2 and 3.
+Choose the version before you build. The **twelve-package alpha.2 candidate** is integrated on `main` through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). Earlier alpha.2 checkouts have the same version number and fewer packages. For the full walkthrough, [validate the selected revision](#select-the-twelve-package-revision) in step 1. Keep the same shell open for steps 2 and 3.
 
 For the recurrence example alone, [start with the three companion libraries](MATHEMATICAL_COMPANIONS.md#run-the-example). You can skip the Node and Python SDK setup.
 
@@ -27,7 +27,7 @@ git rev-parse HEAD 'HEAD^{tree}'
 rustup toolchain install 1.85.1 --profile minimal
 ```
 
-This first build checks the finite core on `main`. Record the commit and tree printed by Git. The same two commands also run at the pinned revision below.
+This first build checks the finite core on `main`. Record the commit and tree printed by Git so the result identifies the source you actually built.
 
 ```sh
 cargo +1.85.1 build --lib --offline --locked
@@ -38,10 +38,9 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-From the fresh clone above, run these commands to reproduce the [tested source](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992). If you are reviewing a newer commit of this PR, keep that checkout and skip the first command. Run the rest to record its identity, validate its inventory and repeat the core check at the selected revision.
+Keep the merged `main` checkout from above, or the exact candidate you are reviewing. Run these commands to record its identity, validate the twelve-package inventory and repeat the core check at that revision. To reproduce the earlier [measured source](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992) instead, first run `git checkout --detach 78742b2311392f5046ca0cc94400d14b13d30992`. Its recorded results apply to that commit, not automatically to later checkouts.
 
 ```sh
-git checkout --detach 78742b2311392f5046ca0cc94400d14b13d30992
 git rev-parse HEAD 'HEAD^{tree}'
 python3 -B verification/replay_profile_packages.py --check-manifest
 cargo +1.85.1 run --offline --locked --example rational_arithmetic

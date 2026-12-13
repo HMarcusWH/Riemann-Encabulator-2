@@ -10,6 +10,7 @@ import zipfile
 
 import reconcile_evidence as e
 import review_bundle as bundle
+from legacy_test_fixture import checkout
 
 
 class EvidenceControls(unittest.TestCase):
@@ -138,12 +139,16 @@ class EvidenceControls(unittest.TestCase):
 
 
 class FrozenCheckoutControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.root = cls.enterClassContext(checkout())
+
     def test_frozen_bytes_survive_autocrlf_checkout(self):
-        """Exercise the actual frozen inventory under Windows-style Git checkout."""
+        """Exercise the inherited frozen inventory under Windows-style checkout."""
         import check_graph as graph
 
-        scope = json.loads((e.ROOT / "verification/release_scope.json").read_text(encoding="utf-8"))
-        frozen = e.transitioned_frozen_files(scope["frozen_files"], graph.Checkout(e.ROOT))
+        scope = json.loads((self.root / "verification/release_scope.json").read_text(encoding="utf-8"))
+        frozen = e.transitioned_frozen_files(scope["frozen_files"], graph.Checkout(self.root))
         self.assertTrue(frozen)
         self.assertIn("LICENSE", frozen)
         self.assertIn("NOTICE", frozen)
@@ -161,9 +166,11 @@ class FrozenCheckoutControls(unittest.TestCase):
                                       cwd=root, env=env, check=True, capture_output=True)
 
             git("init", "--quiet", "--template=")
+            # The bytes and inventory belong to the inherited scope, but the
+            # current checkout policy must still preserve them on Windows.
             (root / ".gitattributes").write_bytes((e.ROOT / ".gitattributes").read_bytes())
             for path, blob in sorted(frozen.items()):
-                data = (e.ROOT / path).read_bytes()
+                data = (self.root / path).read_bytes()
                 self.assertEqual(e.blob_sha(data), blob, path)
                 fixture = root / path
                 fixture.parent.mkdir(parents=True, exist_ok=True)
@@ -182,8 +189,8 @@ class FrozenCheckoutControls(unittest.TestCase):
         import check_graph as graph
         from unittest.mock import Mock
 
-        scope = json.loads((e.ROOT / "verification/release_scope.json").read_text(encoding="utf-8"))
-        transition = graph.parse((e.ROOT / e.TRANSITION).read_bytes(), e.TRANSITION)
+        scope = json.loads((self.root / "verification/release_scope.json").read_text(encoding="utf-8"))
+        transition = graph.parse((self.root / e.TRANSITION).read_bytes(), e.TRANSITION)
         transition["changed_paths"]["src/rational.rs"] = {"old_blob": "a" * 40, "new_blob": "b" * 40}
         checkout = Mock()
         checkout.regular.return_value.read_bytes.return_value = graph.canonical(transition)

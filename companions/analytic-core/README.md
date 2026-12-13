@@ -4,7 +4,7 @@ The dependency-free `riemann-encabulator-2-analytic-core` crate provides two fin
 
 ## Run
 
-Use the `2.0.0-alpha.2` source checkout. From this crate's directory (`companions/analytic-core` in the repository), run the tests and compare two neighboring gaps. These commands use the locked local source and Rust 1.85.1.
+The `2.0.0-alpha.2` candidate is integrated into `main`. Start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-a-local-checkout). From this crate's directory (`companions/analytic-core` in the repository), run the tests and compare two neighboring gaps. These commands use the locked local source and Rust 1.85.1.
 
 ~~~sh
 cargo +1.85.1 test --locked --offline
@@ -12,7 +12,7 @@ cargo +1.85.1 run --quiet --release --locked --offline -- signed-comb 8 16
 cargo +1.85.1 run --quiet --release --locked --offline -- signed-comb 8 17
 ~~~
 
-The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
+The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
 
 The examples below use the executable directly. With default Cargo settings, replace `analytic-core` by `./target/release/analytic-core` on Unix or `.\target\release\analytic-core.exe` on Windows.
 

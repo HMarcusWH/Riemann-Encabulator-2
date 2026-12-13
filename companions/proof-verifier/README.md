@@ -14,7 +14,7 @@ cargo install --locked --version "=2.0.0-alpha.1" riemann-encabulator-2-proof-ve
 encabulator-proof-verifier policy
 ```
 
-For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. For the `2.0.0-alpha.2` candidate, build from the same checkout as the planner. The example below runs the freshly built executable by path so an earlier installation on your search path cannot change the result.
+For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. For the `2.0.0-alpha.2` candidate integrated into `main`, build from the same checkout as the planner. The example below runs the freshly built executable by path so an earlier installation on your search path cannot change the result.
 
 ## Build from source and replay the example
 
@@ -163,4 +163,4 @@ digests in `conditional-wasi-parity.json`.
 
 For one verification, use the commands above. When importing `runWasiVerifier` from `wasm.mjs`, await its numeric exit status and handle rejected promises separately. On Node.js 22 the launcher starts one child process per call. This prevents a host crash observed during repeated WASI starts on 22.24.0 and adds process startup time. Node.js 24 reuses the compiled module in the calling process with fresh WASI state for every request. Both paths use the same Rust module.
 
-The [Zeta-23 batch regression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/ZETA23_CASE_STUDY.md#compare-webassembly-receipts) compares the native and WebAssembly receipts for 88 exact optimization problems. It also checks changed claims, a missing input and an oversized goal.
+The [Zeta-23 batch regression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md#compare-webassembly-receipts) compares the native and WebAssembly receipts for 88 exact optimization problems. It also checks changed claims, a missing input and an oversized goal.

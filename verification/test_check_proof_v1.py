@@ -2,6 +2,7 @@
 """Exercise the exact Python oracle on portable fixtures and independently specified controls."""
 
 import copy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -27,6 +28,23 @@ def certificate(fact, source, rule, witness, goal):
 
 
 class ProofV1OracleTests(unittest.TestCase):
+    fixtures = None
+
+    @classmethod
+    def setUpClass(cls):
+        if cls.fixtures is not None:
+            # The receipt-replay workflow supplies its already checked bundle.
+            return
+        work = tempfile.TemporaryDirectory(prefix="encabulator-proof-tests-")
+        cls.addClassCleanup(work.cleanup)
+        cls.addClassCleanup(setattr, cls, "fixtures", None)
+        cls.fixtures = Path(work.name) / "instances"
+        root = Path(__file__).resolve().parents[1]
+        subprocess.run(
+            ["node", str(root / "verification/lean_adapter_fixtures.mjs"), str(cls.fixtures)],
+            cwd=root, check=True, capture_output=True,
+        )
+
     def fixture(self, name):
         case = self.fixtures / name
         return read_wire(case / "proof.json"), read_wire(case / "goal.json")
@@ -269,7 +287,8 @@ class ProofV1OracleTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: python test_check_proof_v1.py <generated fixture directory>")
-    ProofV1OracleTests.fixtures = Path(sys.argv[1])
+    if len(sys.argv) not in (1, 2):
+        raise SystemExit("usage: python test_check_proof_v1.py [generated fixture directory]")
+    if len(sys.argv) == 2:
+        ProofV1OracleTests.fixtures = Path(sys.argv[1])
     unittest.main(argv=[sys.argv[0]], verbosity=2)
