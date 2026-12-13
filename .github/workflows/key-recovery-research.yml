@@ -24,8 +24,12 @@ on:
       - "README-key-recovery.md"
       - ".github/workflows/key-recovery-research.yml"
 
+concurrency:
+  group: blinded-key-recovery-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
-  contents: read
+  contents: write
 
 env:
   PYTHONDONTWRITEBYTECODE: "1"
@@ -70,3 +74,15 @@ jobs:
           path: target/key-recovery
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit the verified research packet
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf results/key-recovery
+          mkdir -p results/key-recovery
+          cp -a target/key-recovery/. results/key-recovery/
+          git add results/key-recovery
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record blinded key-recovery study ${GITHUB_SHA::12}"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
