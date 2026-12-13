@@ -140,7 +140,7 @@ class RenderingTests(unittest.TestCase):
         }]
         text = report.build_report(self.summary, nested, self.kats)
         self.assertIn("sdes", text)
-        self.assertIn("2.00 us", text)
+        self.assertIn("2.000 us", text)
 
     def test_benchmark_runner_flattened_aliases(self):
         flattened = [{
