@@ -1,4 +1,4 @@
-name: Publish nine Rust crates
+name: Publish twelve Rust crates
 on:
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ on:
         required: true
         type: string
       release_approved:
-        description: The owner authorized publication of all nine crates after review of this candidate and both attempts
+        description: The owner authorized publication of all twelve crates after review of this candidate and both attempts
         type: boolean
         required: true
         default: false
@@ -58,7 +58,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Verify the qualification and replay the nine reviewed archives
+      - name: Verify the qualification and replay the twelve reviewed archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

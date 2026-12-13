@@ -6,7 +6,7 @@ Use this map to trace a mathematical claim in `2.0.0-alpha.2` back to its source
 
 For the bounded core, find the contract ID in [module contracts](../verification/module_contracts.json), then read its `relation`, `anchors` and `bridge_obligations` in the [theorem map](../verification/theorem_map.json). Match each anchor to its source ID, repository, commit, file, blob and locator. The [selected fragments](../verification/epochs/production-selection.json) identify each proposed addition. The 202 bindings comprise 23 direct specializations, 105 adaptations and 74 support operations. The [1.x index](MATHEMATICAL_FOUNDATIONS.md#operation-by-operation-index) retains the original 63 within that total.
 
-The discovery and analytical companions use their own inputs and proof formats. The [analytical dispatcher](../companions/discovery/analysis/analysis_cli.py) lists the supported leaf requests. The [graph rules](../companions/discovery/analysis/GRAPH.md#other-compositions) specify what can follow from them. Keep those claims separate from the core contract count and the [portable proof rules](../companions/proof-verifier/RULES.md).
+The Python discovery and analytical companions use their own inputs and proof formats. For the Rust recurrence libraries, see [reuse a recurrence](#reuse-a-recurrence-in-rust). The [analytical dispatcher](../companions/discovery/analysis/analysis_cli.py) lists the supported leaf requests. The [graph rules](../companions/discovery/analysis/GRAPH.md#other-compositions) specify what can follow from them. Keep those claims separate from the core contract count and the [portable proof rules](../companions/proof-verifier/RULES.md).
 
 ### Core and portable proofs
 
@@ -63,6 +63,18 @@ python3 -B "$a/proof_graph.py" scope "$plan" "$work/moment.json"
 The quotient verifier accepts two independent rows. Case 29 has minimum rank three and strict energy gap $3/2$. Case 30 establishes infeasibility with gap one. Both reports have status `established`. Inspect `results[0].feasible` to distinguish them. The graph derives a strict first-moment upper bound of $1/25$ on $[50,125]$. Its `result.unresolved` list is empty. Compare [case 21](../qa/analysis/samples/21-weil-direction.result.json), which depends on supplied source enclosures.
 
 For the two finite decisions and two scalar inequality checks see [analytic-core](../companions/analytic-core/README.md). For method comparisons see the [campaign](../companions/discovery/CAMPAIGN.md) and [ablation](../companions/discovery/ABLATION.md). Timings and completion rates describe their recorded input families. The [integrated build](../INTEGRATED-BUILD.md) identifies research influences on search and evaluation separately from the mathematical arguments above.
+
+### Reuse a recurrence in Rust
+
+The [worked example](MATHEMATICAL_COMPANIONS.md) combines three bounded operations. Run `python3 -B verification/replay_mathematical_companions.py` from the repository root to exercise the [consumer](../verification/mathematical_consumer.rs).
+
+| Research source | Candidate library | What to check |
+| --- | --- | --- |
+| [Observable reductions](../research/autonomous/README.md) | [Discovery](../companions/discovery/rust/README.md) | Replay the reduction with the original integer matrix and output row. It preserves that output for every initial state. |
+| [Conjecture and replay](../research/theorems/README.md) | [Theorems](../companions/theorems/README.md) | Fit a monic integer recurrence to a sample, then verify it for the supplied matrix, output and initial state. |
+| [Ten generations of reuse](../research/accumulation/README.md) | [Accumulation](../companions/accumulation/README.md) | Check saved laws on admission and reload. Apply a filter to a second sequence and reuse its new law’s nonzero powers on a third. Check each resulting law against its model. |
+
+The libraries use checked `i128` arithmetic. The experiments ran separate research implementations. Their benchmark scores, Lean results and intervention histories apply to the programs and statements documented in each study.
 
 ## Research revisions
 

@@ -316,7 +316,8 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.published, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        analytic = d.code("riemann-encabulator-2-analytic-core")
+        candidates = [d.code("riemann-encabulator-2-" + suffix)
+                      for suffix in ("analytic-core", "discovery", "theorems", "accumulation")]
         for doc, column in (("docs/RELEASE_STATUS.md", 2), ("docs/API.md", 1)):
             with self.subTest(doc=doc):
                 rows = [line.strip("| ").split(" | ") for line in d.read(d.ROOT, doc).splitlines()
@@ -324,9 +325,9 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertCountEqual([(row[0], row[column]) for row in rows], expected)
                 if doc == "docs/API.md":
                     # The API guide identifies the first eight entries as published.
-                    self.assertEqual(rows[-1][0], analytic)
+                    self.assertEqual([row[0] for row in rows[8:]], candidates)
                 else:
-                    self.assertEqual([row[0] for row in rows if "candidate only" in row[1]], [analytic])
+                    self.assertEqual([row[0] for row in rows if "candidate only" in row[1]], candidates)
 
     def test_companion_registry_examples(self):
         for manifest, name, _ in self.members:

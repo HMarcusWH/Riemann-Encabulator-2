@@ -5,6 +5,7 @@ To try the library in an existing checkout, [run a supplied example](#run-the-su
 | What you want to run | Source |
 | --- | --- |
 | Current alpha.2 candidate and its examples | [Local checkout of main](#install-from-a-local-checkout) |
+| Reusable mathematical laws in Rust | [Candidate libraries and joint example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) |
 | Published alpha.1 core in an application | [crates.io](#install-from-cratesio) |
 | Source at the alpha.1 release commit | [Pinned Git dependency](#install-from-a-pinned-git-dependency) |
 
@@ -25,6 +26,8 @@ git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 cargo +1.85.1 new encabulator-path-demo --edition 2021 --bin
 cd encabulator-path-demo
 ```
+
+For a proposed revision, run `git -C ../Riemann-Encabulator-2 checkout --detach <commit>` from the demo directory and repeat `git -C ../Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'`. Confirm the packages you need appear in `verification/release-packages-alpha2.json` at that revision.
 
 Keep the commit and tree printed by Git with your application's lockfile. Cargo reads a path dependency directly from disk, including uncommitted changes. To reproduce a result, use a clean checkout at the recorded commit. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
 

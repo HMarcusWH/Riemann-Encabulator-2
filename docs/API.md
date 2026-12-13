@@ -2,7 +2,7 @@
 
 ## Rust packages and entry points
 
-Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.2 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha2.json) has nine packages. The published `2.0.0-alpha.1` has the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
+Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.2 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha2.json) has twelve packages. The published `2.0.0-alpha.1` has the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
 
 | Cargo package | Rust library | Where to start |
 | --- | --- | --- |
@@ -15,8 +15,13 @@ Use the **Cargo package** name in `[dependencies]` and the **Rust library** name
 | `riemann-encabulator-2-validated-real` | `riemann_encabulator_validated_real` | Enclose real values with `Interval` and check source records with `replay_literal_ramp` and `replay_euler_maclaurin`. |
 | `riemann-encabulator-2-proof-verifier` | `encabulator_proof_verifier` | Call `verify` for a closed proof or `verify_conditional` for a sequent with explicit hypotheses. |
 | `riemann-encabulator-2-analytic-core` | `analytic_core` | Decide finite Fourier gaps and minimum rank with `signed_comb_feasible` and `minimum_rank`. Check conditional bounds with `trace_rank` and `psd_budget`. |
+| `riemann-encabulator-2-discovery` | `riemann_encabulator_discovery` | Use `discover` to find a linear observable reduction and `samples` to compute exact outputs. |
+| `riemann-encabulator-2-theorems` | `riemann_encabulator_theorems` | Use `conjecture` to fit a recurrence to samples and `verify` to check it against the state model. |
+| `riemann-encabulator-2-accumulation` | `riemann_encabulator_accumulation` | Admit a law with `Memory::admit`, serialize it with `to_bytes` and recheck it with `Memory::from_bytes`. |
 
-The last two packages also provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
+The [three mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) share integer coefficient slices. Their checked `i128` operations can return an overflow error even when the final answer would fit. A fit checks the supplied samples. Verify the law against its intended model before reuse.
+
+The proof verifier and analytical checker provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
 
 ## Checking a portable proof in Rust
 
@@ -38,11 +43,12 @@ Run this command from the repository root or the extracted core package. With Ca
 cargo +1.85.1 doc --lib --locked --offline --no-deps
 ```
 
-The other eight packages have separate manifests. From a full checkout, use `profiles/<profile>/Cargo.toml` for the six profiles or `companions/<tool>/Cargo.toml` for the two tools. The directory name is the package suffix after `riemann-encabulator-2-`. These examples put the generated pages under `target/doc/<Rust library>/index.html` at the repository root.
+The other eleven packages have separate manifests. From a full checkout, use `profiles/<profile>/Cargo.toml` for the six profiles, `companions/discovery/rust/Cargo.toml` for discovery and `companions/<suffix>/Cargo.toml` for the remaining four packages. The suffix follows `riemann-encabulator-2-` in the package name. These examples put the generated pages under `target/doc/<Rust library>/index.html` at the repository root.
 
 ```sh
 cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path profiles/finite-combinatorics/Cargo.toml
 cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/analytic-core/Cargo.toml
+cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/discovery/rust/Cargo.toml
 ```
 
 For `arbitrary-precision` or `proof-verifier`, first fetch any uncached dependencies online with `cargo +1.85.1 fetch --locked --manifest-path` followed by the chosen manifest path. The core archive includes the [core source](../src/lib.rs) and [worked recipes](COOKBOOK.md). The [optional profile guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md) and tool sources are separate.

@@ -2,6 +2,8 @@
 
 This companion takes raw exact mathematical problems, constructs candidate representations and emits evidence. The verifier derives the target from its own copy of the input. The Python and Node commands require only their standard libraries and the bundled source. The optional helper builds with Rust 1.85.1. The analytical companion adds interval inertia, hidden-rank certificates and other checked operations. [Analytical companion](analysis/README.md)
 
+For an application with a single linear state transition and output, use the [Rust discovery library](rust/README.md). The [mathematical companions guide](../../docs/MATHEMATICAL_COMPANIONS.md) shows how to verify and reuse a recurrence in Rust.
+
 The [v3 experiment guide](CAMPAIGN.md) covers the optional checked quotient routes, reproducible batches, recovery and independent replay.
 
 ## Run a raw problem

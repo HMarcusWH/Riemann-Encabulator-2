@@ -48,6 +48,15 @@ class WorkflowCoverage(unittest.TestCase):
         inputs = {path.removeprefix("/") for path in manifest["package"]["include"]}
         self.assert_filters("profile-packages.yml", inputs, "companions/discovery/README.md")
 
+    def test_mathematical_companions(self):
+        self.assert_filters("profile-packages.yml", {
+            "companions/discovery/rust/**", "companions/theorems/**", "companions/accumulation/**",
+            "verification/mathematical_consumer.rs", "verification/replay_mathematical_companions.py",
+            "verification/test_mathematical_companions.py", "docs/MATHEMATICAL_COMPANIONS.md",
+            "research/accumulation/bank/BANK.sha256",
+            *(f"research/accumulation/bank/data/{i}.json" for i in ("07", "08", "final")),
+        }, "research/accumulation/engine/src/main.rs")
+
     def test_publisher_inputs(self):
         self.assert_filters("profile-packages.yml", {
             "verification/publish_crates.py", "verification/test_publish_crates.py",

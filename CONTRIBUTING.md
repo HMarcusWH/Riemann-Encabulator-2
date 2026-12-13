@@ -67,17 +67,18 @@ python3 -B check_build.py --tests --native-delivery "$work/native"
 
 ## Check candidate packages
 
-For changes to the nine-package manifest, packaged guides, staging workflow or publisher, run these offline checks first. The publisher tests use simulated runs and archives.
+For changes to the twelve-package manifest, packaged guides, staging workflow or publisher, run these offline checks first. The publisher tests use simulated runs and archives.
 
 ```sh
 python3 -B verification/replay_profile_packages.py --check-manifest
+python3 -B verification/replay_mathematical_companions.py
 python3 -B verification/test_workflow_paths.py
 python3 -B verification/test_reconcile_profile_packages.py
 python3 -B verification/test_rehearse_alpha2.py
 python3 -B verification/test_publish_crates.py
 ```
 
-From a clean checkout of the proposed commit, [audit all nine archives locally](docs/RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit). A change to a shipped guide can change archive checksums. Repeat [hosted staging](docs/RUST_CRATE_PREPARATION.md#review-a-hosted-candidate) for the final merged commit. Publication is a separate owner decision.
+From a clean checkout of the proposed commit, [audit all twelve archives locally](docs/RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit). A change to a shipped guide can change archive checksums. Repeat [hosted staging](docs/RUST_CRATE_PREPARATION.md#review-a-hosted-candidate) for the final merged commit. Publication is a separate owner decision.
 
 ## Change a mathematical contract
 

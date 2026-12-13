@@ -5,7 +5,7 @@ Riemann Encabulator computes with exact finite mathematical objects. Add fractio
 | What you need | Where to start | What to expect |
 | --- | --- | --- |
 | A Rust application using crates.io | [Quick start](#quick-start) | The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) core prints `5/6`. Six profiles and a proof verifier are also available. |
-| The integrated 2.0.0-alpha.2 candidate | [Install from source](docs/GETTING_STARTED.md#install-from-a-local-checkout) · [Integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) | The checkout adds a ninth Rust package, `riemann-encabulator-2-analytic-core`, and Python tools for analytical certificates. |
+| The integrated 2.0.0-alpha.2 candidate | [Install from source](docs/GETTING_STARTED.md#install-from-a-local-checkout) · [Integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) | The twelve Rust packages include an analytical checker and three libraries for discovering, proving and reusing recurrences. |
 | An independently checked result | [End-to-end walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) | Construct a proof of an exact minimum, verify it in Rust and Python, then see the checkers reject a changed goal. |
 
 The core Cargo package is `riemann-encabulator-2`. Import it as `riemann_encabulator`. It supports Rust 1.85, uses caller-owned buffers, has no dependencies, runs under `no_std` and forbids unsafe Rust. The examples use Rust 1.85.1. A Rust compiler and host linker suffice for the core.
@@ -29,6 +29,7 @@ Look for `verified` in the first report and `accepted` in the second. Both give 
 
 | If you need to… | Try this example | What you can check |
 | --- | --- | --- |
+| Reuse a mathematical result | [Learn a recurrence in Rust](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) | Use a degree-12 recurrence to find a degree-14 law, then reuse its pattern of powers on a third problem. |
 | Audit an optimizer's answer | [Constrained quadratic minimum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) | Rust and Python accept the minimum `−9/2` at `(1, 2)`. Change the claim to `−4` and both reject it. |
 | Compute a determinant beyond native capacity | [32 × 32 Hilbert matrix](docs/PERFORMANCE.md#p24-capacity-checks) | The wide calculation returns an exact fraction with numerator 1 and a 1,966-bit denominator. |
 | Bound rank when only summaries survive | [Hidden rank from measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#rank-from-measurements-or-from-factors) | A 266-byte certificate proves the smallest feasible rank is 999,900 in dimension one billion using only scalar data. |
@@ -136,7 +137,7 @@ For example, the [finite Fourier decision](https://github.com/HMarcusWH/Riemann-
 
 ## Release status and evidence
 
-[PR #19](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/19) integrated the analytical candidate into `main`. To review a build, start with the [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) and [nine-package replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RUST_CRATE_PREPARATION.md). Match the commit on the archive to the commit in the verification report.
+[PR #19](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/19) integrated the analytical candidate into `main`. To review a build, start with the [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) and [twelve-package replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RUST_CRATE_PREPARATION.md). Match the commit on the archive to the commit in the verification report.
 
 The 3 December rehearsal at [`cce95268`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e) passed 28 jobs across nine workflows. Its bounded-core proposal covers 202 contracts, 5,271 exact cases and 264 controls. The release rehearsal built the staged Cargo package on Linux, Windows and macOS and compared the archive bytes. Check the commit attached to each run when evaluating another revision. [Scope report](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005642) · [Release rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/47134005199)
 

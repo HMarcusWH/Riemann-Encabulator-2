@@ -63,6 +63,9 @@ def check_source_inventory(root, files, expected_paths):
         allowed = {
             "Cargo.toml",
             "companions/analytic-core/Cargo.toml",
+            "companions/discovery/rust/Cargo.toml",
+            "companions/theorems/Cargo.toml",
+            "companions/accumulation/Cargo.toml",
             "companions/discovery/native/Cargo.toml",
             "companions/proof-verifier/Cargo.toml",
             "profiles/arbitrary-precision/Cargo.toml",

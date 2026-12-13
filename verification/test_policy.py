@@ -15,7 +15,7 @@ class SourceInventory(unittest.TestCase):
         self.check(files)
         release = policy.ROOT / "verification/release-packages-alpha2.json"
         packages = json.loads(release.read_bytes())["packages"]
-        self.assertEqual(len(packages), 9)
+        self.assertEqual(len(packages), 12)
         self.assertFalse(any(row["manifest"].startswith("research/") for row in packages))
 
     def test_accumulation_manifests_are_standalone(self):

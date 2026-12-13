@@ -13,7 +13,7 @@ Baseline commit 488b503371d1d573824d6c4b9493afd468dec7fa. Baseline Git tree 24cb
 
 ## Compatibility
 
-The [coordinated candidate](../../docs/RUST_CRATE_PREPARATION.md) stages nine Cargo packages. The new `analytic-core` binary covers finite Fourier and aggregate rank decisions as well as two conditional scalar tests. Discovery, Python proof graphs and the Node planner remain checkout tools. The discovery native helper is private. Archived trial results stay bound to the exact source revision and protocol that produced them.
+The [coordinated candidate](../../docs/RUST_CRATE_PREPARATION.md) stages twelve Cargo packages. The new `analytic-core` binary covers finite Fourier and aggregate rank decisions as well as two conditional scalar tests. The [Rust discovery crate](rust/README.md) supports a single linear transition and output. It works with the [theorems and accumulation crates](../../docs/MATHEMATICAL_COMPANIONS.md). Python discovery, Python proof graphs and the Node planner remain checkout tools. The discovery native helper is private. Archived trial results stay bound to the exact source revision and protocol that produced them.
 
 For the integrated feature list and commands see the [build guide](../../INTEGRATED-BUILD.md). Existing positive comb witnesses and portable proof-v1 receipts remain replayable. Use the explicit feasibility request for a negative comb answer. A finite result leaves the stated analytic premises in place.
 

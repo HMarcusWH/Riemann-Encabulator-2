@@ -143,7 +143,8 @@ class SyntheticReceiptTests(unittest.TestCase):
 class ArchiveInventoryTests(unittest.TestCase):
     def test_release_manifest_cannot_change_embedded_coverage(self):
         baseline = packages.RELEASE.read_bytes()
-        for manifest in ("Cargo.toml", "companions/analytic-core/Cargo.toml"):
+        for manifest in ("Cargo.toml", "companions/analytic-core/Cargo.toml",
+                         *(p.relative_to(packages.ROOT).as_posix() for p in packages.COMPANIONS)):
             with self.subTest(manifest=manifest), tempfile.TemporaryDirectory() as temp:
                 release = json.loads(baseline)
                 [row] = [row for row in release["packages"] if row["manifest"] == manifest]
@@ -157,12 +158,12 @@ class ArchiveInventoryTests(unittest.TestCase):
     def test_missing_and_unexpected_candidate_archives(self):
         version, release = release_members()
         names = {f"{name}-{version}.crate" for _, name, _ in release}
-        self.assertEqual(len(names), 9)
+        self.assertEqual(len(names), 12)
         analytic = f"riemann-encabulator-2-analytic-core-{version}.crate"
         self.assertIn(analytic, names)
         checkout = "1" * 40
         probe = "2" * 64
-        for archives in (names - {analytic}, names | {"unexpected.crate"}):
+        for archives in [names - {name} for name in sorted(names)] + [names | {"unexpected.crate"}]:
             with self.subTest(archives=archives), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 lock = root / "consumer.Cargo.lock"

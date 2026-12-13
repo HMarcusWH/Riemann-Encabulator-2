@@ -1,4 +1,4 @@
-"""Publish the nine reconciled alpha.2 archives from a protected, qualified main revision."""
+"""Publish the twelve reconciled alpha.2 archives from a protected, qualified main revision."""
 
 import argparse
 from datetime import datetime, timezone
@@ -16,13 +16,14 @@ import urllib.request
 
 from reconcile_profile_packages import unique_fields
 from rehearse_alpha2 import REGISTRY, VERSION, rehearse
+from replay_mathematical_companions import consumer_source
 from replay_profile_packages import FAMILY as CORE, PINNED, ROOT, digest as sha256, release_members, require, toml
 
 
 TOOLCHAIN = "+" + PINNED
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
 version, members = release_members()
-require(version == VERSION and len(members) == 9, "expected the nine alpha.2 packages")
+require(version == VERSION and len(members) == 12, "expected the twelve alpha.2 packages")
 PACKAGES = {name: manifest.parent for manifest, name, _ in members}
 USER_AGENT = f"Encabulator-release (https://github.com/{REPOSITORY})"
 
@@ -88,7 +89,7 @@ def archives(evidence):
     bundle = evidence / "packages"
     records = json.loads((bundle / "profile-package-summary.json").read_bytes(), object_pairs_hook=unique_fields)["archives"]
     require(len(records) == len(PACKAGES) and {r["name"] for r in records} == set(PACKAGES),
-            "expected all nine distinct packages")
+            "expected all twelve distinct packages")
     rows = {r["name"]: r for r in records}
     for name, folder in PACKAGES.items():
         spec = toml(folder / "Cargo.toml")["package"]
@@ -229,8 +230,7 @@ def smoke(evidence):
         app = Path(work) / "consumer"
         (app / "src").mkdir(parents=True)
         (app / "Cargo.toml").write_text(registry_manifest())
-        probe = (ROOT / "verification/profile_package_consumer.rs").read_text()
-        (app / "src/main.rs").write_text(probe)
+        (app / "src/main.rs").write_bytes(consumer_source())
         (app / "tests").mkdir()
         (app / "tests/both_generations.rs").write_text("""
 #[test]
@@ -296,7 +296,7 @@ def release(args):
                         "-f", "ref=refs/tags/" + tag, "-f", "sha=" + commit, "--silent"], check=True)
     require(verify_tag(commit), "could not confirm release tag")
     lines = [f"Riemann Encabulator {VERSION}", "",
-             "The nine Rust packages below passed registry consumer and documentation checks.",
+             "The twelve Rust packages below passed registry consumer and documentation checks.",
              "", f"Source commit: `{commit}`.", "",
              f"[Archive rehearsal](https://github.com/{REPOSITORY}/actions/runs/{args.staging}/attempts/{args.staging_attempt}) · "
              f"[Production qualification](https://github.com/{REPOSITORY}/actions/runs/{args.qualification}/attempts/{args.qualification_attempt})",

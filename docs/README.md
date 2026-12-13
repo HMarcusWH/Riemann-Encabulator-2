@@ -1,10 +1,11 @@
 # Documentation
 
-Use the published **2.0.0-alpha.1** for registry installation. Use a single checkout of the **2.0.0-alpha.2 candidate** for the analytical tools and the nine-package build. The [package and API guide](API.md) maps Cargo names to Rust imports. Record the checkout commit with `git rev-parse HEAD` when you share a result.
+Use the published **2.0.0-alpha.1** for registry installation. Use a single checkout of the **2.0.0-alpha.2 candidate** for the analytical tools and the twelve-package build. The [package and API guide](API.md) maps Cargo names to Rust imports. Record the checkout commit with `git rev-parse HEAD` when you share a result.
 
 | What do you want to do? | Start here |
 | --- | --- |
 | Try an exact calculation with an ambiguous input | [Here is what you can do with it](../README.md#here-is-what-you-can-do-with-it) |
+| Learn, verify and reuse a recurrence in Rust | [Mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) |
 | Check a research calculation against an altered claim | [Zeta-23 spectral case study and 88 exact optimization problems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) |
 | Compare the two versions on the same inputs | [Measured performance and reproduction commands](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) |
 | Use the core from a Rust application | [Quick start](../README.md#quick-start) · [Installation and troubleshooting](GETTING_STARTED.md) |
@@ -55,7 +56,7 @@ Use the published **2.0.0-alpha.1** for registry installation. Use a single chec
 ## Look up a detail
 
 - The [cookbook](COOKBOOK.md) indexes complete Rust programs and their expected output.
-- The [API reference](API.md) covers the nine Rust packages and the inherited API. Use the [Rustdoc instructions](API.md#generate-rustdoc) to inspect each package separately.
+- The [API reference](API.md) covers the twelve Rust packages and the inherited API. Use the [Rustdoc instructions](API.md#generate-rustdoc) to inspect each package separately.
 - The [specification](SPEC.md), [numerical model](NUMERICS.md) and [limitations](LIMITATIONS.md) explain mathematical domains, capacities and error conditions.
 - The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) maps the 63 inherited contracts to their sources. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) tracks declarations, audits, proof instances and soundness results for the successor. The [provenance guide](PROVENANCE.md) explains attribution.
 - The [performance guide](PERFORMANCE.md) describes the fixed benchmark inputs and how to reproduce them. The [campaign results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) compare how many goals each search strategy verified under the same budget.

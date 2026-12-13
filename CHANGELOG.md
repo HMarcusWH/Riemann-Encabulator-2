@@ -4,11 +4,12 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.2 - Integrated analytical candidate
 
-Build all nine Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK.
+Build all twelve Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK.
 
 ### Rust libraries and commands
 
 - Add the dependency-free `riemann-encabulator-2-analytic-core` crate. Its `analytic_core` library and `analytic-core` command decide finite signed-comb feasibility, compute the minimum rank compatible with aggregate data and check two scalar inequalities.
+- Add three [mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md). `riemann-encabulator-2-discovery` reduces linear models to their observable coordinates. `riemann-encabulator-2-theorems` proposes integer recurrences and verifies them against a supplied model. `riemann-encabulator-2-accumulation` lets an application save, recheck and reuse those laws. Each library uses checked `i128` arithmetic and has no external dependencies.
 - Fuse bounded Gram accumulations while preserving checked intermediates, shape errors and elimination order. Compare [alpha.1 and alpha.2 on the same inputs](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs).
 - Move the proof verifier to the Serde 1.0.230 family. The installed command remains `encabulator-proof-verifier`.
 
@@ -26,7 +27,7 @@ Build all nine Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING
 
 - Show how [Zeta-23](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) used the Node planner and independent goals to test 88 exact rational linear programs. The new offline regression compares the research goals and proof bytes and adds native Rust replay of the finite certificates. The spectral arguments remain separate paper proofs.
 - Record 11 checked general Lean statements for the analytical and optimization work in the [integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md).
-- Exercise both installed commands and an external Rust consumer. Add a [local archive audit and three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RUST_CRATE_PREPARATION.md) for all nine crates and update the manual publisher to check the hosted rehearsal.
+- Exercise both installed commands and an external Rust consumer. Add a [local archive audit and three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RUST_CRATE_PREPARATION.md) for all twelve crates and update the manual publisher to check the hosted rehearsal.
 
 ## 2.0.0-alpha.1 - Finite core preview
 

@@ -97,19 +97,26 @@ class ReleaseGate(unittest.TestCase):
             with self.subTest(key=key), patch.dict(self.review, {key: wrong}), self.assertRaises(ValueError):
                 self.gate()
 
-    def test_rejects_changed_ninth_archive(self):
-        (self.bundle / self.summary["archives"][-1]["file"]).write_bytes(b"changed")
-        with self.assertRaisesRegex(ValueError, "candidate package mismatch"):
-            self.gate()
+    def test_rejects_changed_candidate_archives(self):
+        for row in self.summary["archives"][8:]:
+            path = self.bundle / row["file"]
+            original = path.read_bytes()
+            with self.subTest(package=row["name"]):
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "candidate package mismatch"):
+                    self.gate()
+                path.write_bytes(original)
 
 
 class RegistryConsumer(unittest.TestCase):
-    def test_all_nine_exact_packages_and_legacy(self):
+    def test_all_twelve_exact_packages_and_legacy(self):
         version, members = release_members()
         self.assertEqual(list(publisher.PACKAGES), [name for _, name, _ in members])
         deps = tomllib.loads(publisher.registry_manifest())["dependencies"]
         self.assertEqual(deps.pop("legacy"), {"package": "riemann-encabulator", "version": "=1.0.0-rc.1"})
         self.assertEqual(deps["analytic_core"]["package"], publisher.CORE + "-analytic-core")
+        for suffix in ("discovery", "theorems", "accumulation"):
+            self.assertEqual(deps["riemann_encabulator_" + suffix]["package"], publisher.CORE + "-" + suffix)
         self.assertEqual(list(deps.values()), [{"package": name, "version": "=" + version} for _, name, _ in members])
 
     def test_installed_commands_and_analytic_boundaries(self):

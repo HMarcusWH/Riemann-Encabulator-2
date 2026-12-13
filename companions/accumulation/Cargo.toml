@@ -1,0 +1,18 @@
+[package]
+name = "riemann-encabulator-2-accumulation"
+version = "2.0.0-alpha.2"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Reusable recurrence filters, sparse supports and replay-checked mathematical memory"
+repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+readme = "README.md"
+publish = ["crates-io"]
+
+[lib]
+name = "riemann_encabulator_accumulation"
+
+[profile.release]
+overflow-checks = true
+
+[dependencies]

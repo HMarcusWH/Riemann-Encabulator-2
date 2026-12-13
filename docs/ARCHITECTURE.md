@@ -10,6 +10,14 @@ The [six optional profiles](OPTIONAL_PROFILE_PACKAGES.md) are separate crates. E
 
 The two host tools, [`encabulator-proof-verifier`](../companions/proof-verifier/README.md) and [`analytic-core`](../companions/analytic-core/README.md), each provide a library and an executable. Both build independently of the bounded core. The first replays proof documents. The second takes scalar arguments and returns a decision or bound.
 
+## From a linear model to a reusable law
+
+The [mathematical companions](MATHEMATICAL_COMPANIONS.md) exchange integer coefficient slices. Each builds independently and uses checked `i128` arithmetic.
+
+1. [Discovery](../companions/discovery/rust/README.md) reduces a linear state model to the part visible in its output and generates samples.
+2. [Theorems](../companions/theorems/README.md) fits a recurrence to those samples. A separate call checks the proposed law against the matrix, output and initial state.
+3. [Accumulation](../companions/accumulation/README.md) records laws accepted by the application's verifier. The application chooses where to persist the bytes and checks the entries again on load. A reused filter suggests another law that needs verification against the new model.
+
 ## Portable proof replay
 
 1. **Choose the target.** Keep the expected statement separate from the proposed proof. For Rust replay, select the policy's allowed rules and resource limits independently as well.
@@ -68,6 +76,6 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 ## Distribution boundary
 
-The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
+The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, Python discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
 
-The [alpha.2 candidate manifest](../verification/release-packages-alpha2.json) stages nine Cargo packages, adding `analytic-core` to the eight published at alpha.1. The [manual publisher](../.github/workflows/publish-crates.yml) targets all nine. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml) and [production qualification](../.github/workflows/production-qualification.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
+The [alpha.2 candidate manifest](../verification/release-packages-alpha2.json) stages twelve Cargo packages, adding `analytic-core`, `discovery`, `theorems` and `accumulation` to the eight published at alpha.1. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml) and [production qualification](../.github/workflows/production-qualification.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)

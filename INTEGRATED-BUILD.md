@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 · Integrated analysis build
 
-Integrated source candidate · 12 December 2026 · 2.0.0-alpha.2
+Integrated source candidate · 2.0.0-alpha.2
 
 ## Run the build
 
@@ -23,7 +23,7 @@ To repeat the analytical tests with optimization, use `(cd companions/discovery/
 
 ### What passed in the full rerun
 
-The following checks ran separately on the same source revision. The [practical examples](README.md#here-is-what-you-can-do-with-it) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
+The following checks ran separately on the 12 December revision, before the addition of the three mathematical companions. The [practical examples](README.md#here-is-what-you-can-do-with-it) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
 
 | Component | Result on Linux x86-64 |
 | --- | --- |
@@ -85,7 +85,9 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 ## What is new in this candidate
 
-The checkout stages **nine Rust packages at 2.0.0-alpha.2**. The previously released version is alpha.1. The source checkout also supplies the Python analysis and discovery tools and the Node proof planner. Only the finite decision and scalar subset described in [analytic-core](companions/analytic-core/README.md) is in the new Rust crate. See [crate preparation](docs/RUST_CRATE_PREPARATION.md) for the offline consumer, archive checks and publication boundary.
+The checkout stages **twelve Rust packages at 2.0.0-alpha.2**. In addition to the eight packages released at alpha.1, the candidate includes [analytic-core](companions/analytic-core/README.md) and [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). Run `python3 -B verification/replay_mathematical_companions.py` to test how an application checks and reuses a recurrence.
+
+The Python analysis and discovery tools and the Node proof planner remain available in the checkout. The `analytic-core` command handles finite decisions and scalar checks. See [crate preparation](docs/RUST_CRATE_PREPARATION.md) for the offline consumer, archive checks and publication boundary.
 
 The following smoke test uses a new directory for the proof files. It exercises both decisions in the native executable, generates a checked negative result for the Fourier problem and prints a per-node scope report for the sharper spectral bound.
 

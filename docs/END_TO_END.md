@@ -7,6 +7,7 @@ Start with the **alpha.2 source candidate** on `main`. Steps 1–3 build on each
 | [1. Build the Rust core](#1-check-out-the-candidate-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
 | [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |
 | [3. Test the delivered packages](#3-test-the-checkout-and-extracted-packages) | The installed Python SDK invokes the verifier built from the Cargo archive and reproduces both decisions. |
+| [Reuse a recurrence in another problem](#reuse-a-recurrence-in-another-problem) | The application checks each proposed recurrence against its own linear model. |
 | [Apply the method to research](#check-a-research-calculation) | Zeta-23 uses separately supplied goals to check 88 exact linear programs. |
 | [4. Review the release evidence](#4-determine-what-qualifies-for-release) | The reviewer can identify the exact source, scope and archives covered by a run. |
 
@@ -237,6 +238,16 @@ cat "$work/comb-result.json"
 
 Expect `status` to be `established` and `results[0].feasible` to be `false`. A nonzero polynomial of degree at most 30 would need 33 distinct roots. The proof establishes impossibility for this finite problem. Without `"query":"feasibility/1"`, the planner searches only for a witness and leaves this case open. See [both sides of the gap cutoff](../companions/discovery/analysis/COMB.md) and [the integrated build](../INTEGRATED-BUILD.md) for the corresponding Rust decisions and additional examples.
 
+### Reuse a recurrence in another problem
+
+Use a checkout whose [manifest](../verification/release-packages-alpha2.json) includes `discovery`, `theorems` and `accumulation`. From the repository root, run `python3 -B verification/replay_mathematical_companions.py`. The [Rust example](../verification/mathematical_consumer.rs) checks three recorded cases in debug and release.
+
+1. Recover a degree-12 recurrence from a linear model. Serialize it and check it again on loading.
+2. Apply it as a filter to a second sequence. The residual repeats after two steps. Multiplying the original polynomial by $x^2-1$ gives a degree-14 law for the second model.
+3. Keep the even powers from 0 to 14 and fit new coefficients on a held-out sequence. Verify the result against the third model and reject a changed constant term.
+
+This exercise replays one chain from the study. See [the three libraries and their limits](MATHEMATICAL_COMPANIONS.md) for what transfers to other inputs.
+
 ### Check a research calculation
 
 The [Zeta-23 case study](ZETA23_CASE_STUDY.md) applies the changed-goal test from step 2 to two rational budget problems and 86 blocks of a Schur bound. The research scripts send each problem to the Node planner and construct its expected goal separately. They test each of the 88 certificates in three configurations — Node, Python and Python with `-O`. Each configuration accepted the original goal and rejected the altered goal, yielding **264 successful replays and 264 expected rejections**.
@@ -249,7 +260,7 @@ These checks cover finite arithmetic used in the filter argument. The paper draw
 
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |
-| Rust profiles and analytical scalar checker | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) · [Archive audit](RUST_CRATE_PREPARATION.md) | Nine candidate archives, the external consumer lockfile and `replay.json`. |
+| Rust package replay | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) · [Archive audit](RUST_CRATE_PREPARATION.md) | Twelve candidate archives, the external consumer lockfile and `replay.json`. |
 | Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |
 
 ## 4. Determine what qualifies for release
@@ -264,7 +275,7 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all nine alpha.2 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit and the production qualification run covering that candidate. Merging a PR leaves publication pending.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.2 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit and the production qualification run covering that candidate. Merging a PR leaves publication pending.
 
 ## Appendix. Reproduce the December 3 rehearsal
 

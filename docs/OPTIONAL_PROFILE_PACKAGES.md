@@ -11,7 +11,7 @@ Each profile is a separate Rust crate. Choose the domain you need and use its [C
 | [Validated real](../profiles/validated-real/README.md) | Rational enclosures, interval systems and source evidence | Check interval products and reciprocals, then replay literal-ramp and Euler–Maclaurin evidence. |
 | [Arbitrary precision](../profiles/arbitrary-precision/README.md) | Owned integers and rationals with bit and work budgets | Add one to a 129-bit integer with a caller-selected bit limit. |
 
-For portable proofs use the [proof verifier](../companions/proof-verifier/README.md). For finite Fourier decisions, minimum rank and conditional scalar bounds use [analytic-core](../companions/analytic-core/README.md). These two standalone packages each provide a library and a CLI.
+For portable proofs use the [proof verifier](../companions/proof-verifier/README.md). For finite Fourier decisions, minimum rank and conditional scalar bounds use [analytic-core](../companions/analytic-core/README.md). These two standalone packages each provide a library and a CLI. The [mathematical companions](MATHEMATICAL_COMPANIONS.md) provide Rust libraries for observable reduction, recurrence verification and reuse.
 
 ## Install one profile from crates.io
 
@@ -43,7 +43,7 @@ Cargo follows the local paths to the core for `exact-complex`, `finite-combinato
 
 ## Reproduce the package check
 
-The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles and two standalone tools with Cargo 1.85.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above and checks the four analytical functions, including malformed bounds and infeasible cases. It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
+The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.85.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
 From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. To include the release manifest and source-byte checks, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 
@@ -59,9 +59,9 @@ The runner extracts the TOML and Rust examples on this page and runs the applica
 
 The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
 
-The external application declares exact versions of the six profiles and the analytical library. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
+The external application declares exact versions of the six profiles, the analytical library and the three mathematical companions. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
 
-Each host archives the nine original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
+Each host archives the twelve original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
 and `replay.json`. The report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. The `syntheticIntegers` field includes

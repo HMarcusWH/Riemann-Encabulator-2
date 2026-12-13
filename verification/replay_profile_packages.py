@@ -15,6 +15,8 @@ import tempfile
 from time import perf_counter_ns
 import tomllib
 
+from replay_mathematical_companions import COMPANIONS, consumer_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PINNED = "1.85.1"
@@ -209,7 +211,7 @@ def release_members():
     require(f"version: {version}" in (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines(),
             "citation version differs from candidate")
     rows = release["packages"]
-    paths = {ROOT / "Cargo.toml", VERIFIER, ANALYTIC} | {
+    paths = {ROOT / "Cargo.toml", VERIFIER, ANALYTIC, *COMPANIONS} | {
         ROOT / "profiles" / profile / "Cargo.toml" for profile in PROFILES
     }
     require(len(rows) == len(paths) and {ROOT / row["manifest"] for row in rows} == paths,
@@ -222,10 +224,15 @@ def release_members():
         package = toml(manifest)["package"]
         require((package["name"], package["version"], package["publish"]) ==
                 (row["name"], version, ["crates-io"]), f"incorrect candidate package identity {manifest}")
-        embedded = manifest not in {ARBITRARY, VERIFIER, ANALYTIC}
+        if manifest in COMPANIONS:
+            require(package["name"] == FAMILY + "-" + COMPANIONS[manifest],
+                    f"wrong mathematical companion for {manifest}")
+        embedded = manifest not in {ARBITRARY, VERIFIER, ANALYTIC, *COMPANIONS}
         require(row["embedded"] is embedded, f"embedded portability coverage differs for {manifest}")
         require(manifest.with_name("Cargo.lock").is_file(), f"missing release lock for {manifest}")
         lock = toml(manifest.with_name("Cargo.lock"))["package"]
+        if manifest in COMPANIONS:
+            require(len(lock) == 1, f"mathematical companion must be standalone: {manifest}")
         local = [item for item in lock if "source" not in item]
         require(sum(item["name"] == package["name"] for item in local) == 1
                 and all(item["version"] == version and item["name"] in staged | {package["name"]}
@@ -315,7 +322,7 @@ def replay(work, evidence):
 
     consumer = work / "consumer"
     (consumer / "src").mkdir(parents=True)
-    shutil.copyfile(ROOT / "verification/profile_package_consumer.rs", consumer / "src/main.rs")
+    (consumer / "src/main.rs").write_bytes(consumer_source())
     (consumer / "Cargo.toml").write_text(
         f'[package]\nname = "{PROBE}"\nversion = "0.0.0"\nedition = "2021"\npublish = false\n'
         + "\n[dependencies]\n" + "\n".join(dependencies) + "\n", encoding="utf-8",
