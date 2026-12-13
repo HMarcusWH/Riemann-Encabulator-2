@@ -1,14 +1,18 @@
-# Riemann Encabulator 2.0 · Discovery
+# Riemann Encabulator 2.0 · Observable discovery
 
-Find the smallest linear state summary over the rationals that preserves one
-observable of an integer matrix for **every** initial state and every time step.
-The crate uses Rust 1.85 or later and the standard library, with no external
-dependencies.
+Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-## Example
+## Use the alpha.2 candidate
 
-A three-dimensional state has a Fibonacci subsystem and an unobserved third
-coordinate. The same two-dimensional summary works for any initial state.
+Add this entry under `[dependencies]` in your application's `Cargo.toml`. Cargo fetches the pinned source on the first build.
+
+```toml
+riemann-encabulator-2-discovery = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "78742b2311392f5046ca0cc94400d14b13d30992", version = "=2.0.0-alpha.2" }
+```
+
+## Recover the Fibonacci recurrence
+
+The first two coordinates produce Fibonacci numbers. The third coordinate triples at every step but never reaches the output. Save this program in `src/main.rs` and run `cargo run`.
 
 ```rust
 use riemann_encabulator_discovery::{discover, replay, samples, Error};
@@ -26,37 +30,27 @@ fn main() -> Result<(), Error> {
     let values = restored.samples(&x, 7)?;
     assert_eq!(values, [0, 1, 1, 2, 3, 5, 8]);
     assert_eq!(values, samples(&a, &c, &x, 7)?);
+    assert_eq!(values, restored.samples(&[0, 1, 99], 7)?);
     assert!(replay(&a, &c, &[-1, 1, 1]).is_err());
+    println!("{values:?}");
     Ok(())
 }
 ```
 
-## Mathematical contract
+The program prints `[0, 1, 1, 2, 3, 5, 8]`. The coefficients `[-1, -1, 1]` express the law `y[k+2] = y[k+1] + y[k]`. Changing only the invisible coordinate from 7 to 99 preserves every observation. Changing a coefficient breaks the law and replay rejects it.
 
-Use row-major matrices, column states and an output row. At time `t` the
-sample is `c A^t x`, starting at time zero. Discovery applies the exact
-Krylov row closure from the autonomous discovery study to a single operator
-and a single output. It stores successive rows `c, c A, ..., c A^(r-1)`
-until the next row is dependent. Those rows give the projection of a
-state onto its first `r` observations.
+## What the reduction proves
 
-The returned taps are in ascending powers with final coefficient 1.
-For every `t`, the sum of `taps[i] * y[t+i]` is zero. This polynomial is
-integral because the monic minimal relation divides the matrix's monic
-integer characteristic polynomial over the rationals. A zero output has
-rank zero and taps `[1]`.
+Use a row-major matrix `A`, an output row `c` and an initial column `x`. The output at time `k` is `c A^k x`. Discovery builds the history rows `c, c A, ..., c A^(r-1)` until the next row is dependent over the rationals. The number of independent rows gives the smallest possible dimension for a linear summary. `Reduction::basis()` returns those rows.
 
-To check taps from another process, call `replay` with the original input.
-It checks the row identity directly and checks independence by elimination
-on the transposed history. Closure proves sufficiency by induction.
-Independence gives a lower bound because any linear summary must recover
-all the history rows. A single initial state may have a shorter recurrence.
+The taps give coefficients in ascending powers with final coefficient 1. At every shift `k`, the sum of `taps[i] * y[k+i]` is zero. The monic minimal relation divides the matrix's monic integer characteristic polynomial over the rationals, so its coefficients are integers. A zero output has rank zero and taps `[1]`.
 
-## Limits
+To check taps from another process, call `replay` with the original matrix and output. It tests the row identity directly and checks independence by elimination on the transposed history. `Reduction::verify` also compares the stored projection with the reconstructed one.
 
-Matrices are square with dimensions 1 through 128. A request can return
-up to 4,096 observations. All products, sums and elimination steps use
-checked `i128`. Overflow leaves the question unresolved, even if a wider
-calculation would produce a representable answer. The direct and reduced
-paths can encounter different intermediate values. The arbitrary-precision
-portfolio and multi-operator experiments remain in the research project.
+## Limits and reuse
+
+- Supply a square matrix of dimension 1–128 with matching vectors. Each call accepts a sample count of 0–4,096. Check for `Error::Shape` and `Error::Limit` when validating a request.
+- `Error::InvalidCertificate` means the supplied relation failed its form, identity or minimality check. `Error::Overflow` leaves the question open. The direct and reduced paths can encounter different intermediate values in checked `i128` arithmetic.
+- A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
+
+From this package directory, run `cargo +1.85.1 test --locked --offline` to check the example and the regression suite. The [research implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/autonomous/README.md) also explores multiple operators and arbitrary precision.

@@ -11,7 +11,11 @@ Each profile is a separate Rust crate. Choose the domain you need and use its [C
 | [Validated real](../profiles/validated-real/README.md) | Rational enclosures, interval systems and source evidence | Check interval products and reciprocals, then replay literal-ramp and Euler–Maclaurin evidence. |
 | [Arbitrary precision](../profiles/arbitrary-precision/README.md) | Owned integers and rationals with bit and work budgets | Add one to a 129-bit integer with a caller-selected bit limit. |
 
-For portable proofs use the [proof verifier](../companions/proof-verifier/README.md). For finite Fourier decisions, minimum rank and conditional scalar bounds use [analytic-core](../companions/analytic-core/README.md). These two standalone packages each provide a library and a CLI. The [mathematical companions](MATHEMATICAL_COMPANIONS.md) provide Rust libraries for observable reduction, recurrence verification and reuse.
+## Choose a companion alongside a profile
+
+The other five optional crates are host tools, each installed separately. The [proof verifier](../companions/proof-verifier/README.md) checks portable proofs. [Analytic core](../companions/analytic-core/README.md) handles finite Fourier decisions, minimum rank and conditional scalar bounds. Both provide a library and a CLI.
+
+For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), start with the standalone Rust library that matches your task. All three exchange integer coefficients in ascending powers of the shift. Adding the arbitrary-precision profile does not widen their checked `i128` arithmetic.
 
 ## Install one profile from crates.io
 
@@ -19,7 +23,7 @@ To use the published alpha.1, choose the package for the mathematical operation 
 
 ## Use one profile from a checkout
 
-For the `2.0.0-alpha.2` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, add this entry under the application's `[dependencies]`. The finite-combinatorics crate re-exports its exact scalar type.
+For the `2.0.0-alpha.2` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml
 [dependencies]
@@ -45,7 +49,7 @@ Cargo follows the local paths to the core for `exact-complex`, `finite-combinato
 
 The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.85.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
-From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. To include the release manifest and source-byte checks, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
+From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. For the full mathematical replay and comparison with Git source bytes, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 
 ```sh
 rustup toolchain install 1.85.0 --profile minimal
@@ -61,8 +65,8 @@ The runner installs the proof verifier from its archive using a separate Cargo d
 
 The external application declares exact versions of the six profiles, the analytical library and the three mathematical companions. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
 
-Each host archives the twelve original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
-and `replay.json`. The report records the checkout commit, archive SHA-256
+Each host archives the twelve original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), `consumer.Cargo.lock`,
+`footprint.json` and `replay.json`. The replay report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. The `syntheticIntegers` field includes
 seven ordered widths per build, with typed boundary outcomes, integer controls

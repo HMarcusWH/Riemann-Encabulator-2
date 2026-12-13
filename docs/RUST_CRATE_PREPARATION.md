@@ -1,8 +1,14 @@
 # Rust crate preparation
 
-The `2.0.0-alpha.2` candidate updates the eight packages published at `2.0.0-alpha.1` and adds four independent host packages. One combines the `analytic_core` library and `analytic-core` CLI. The other three support [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md). The checker verifies trace-rank and scalar compression inequalities, decides supported finite Fourier gaps and computes the aggregate minimum rank. The Python analytical companion handles source binding and full analytical receipts.
+The `2.0.0-alpha.2` candidate updates eight published crates and adds four host libraries. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
 
-Use the [local audit](#reproduce-the-local-archive-audit) to test a checkout or [review a hosted candidate](#review-a-hosted-candidate) to reproduce the three-host report. Both procedures run without registry credentials and leave publication pending. For installation, see [release status](RELEASE_STATUS.md).
+| What you want to test | Procedure | Evidence |
+| --- | --- | --- |
+| Source APIs and examples | [Test all twelve packages](../INTEGRATED-BUILD.md#test-all-twelve-rust-packages) | Cargo tests and doctests from each manifest |
+| What a consumer receives | [Audit a clean checkout](#reproduce-the-local-archive-audit) | Twelve archives, two installed commands and an external Rust application on one host |
+| Whether the same revision produced matching artifacts | [Review the hosted candidate](#review-a-hosted-candidate) | Reconciled archives and a replay for one run and attempt on three hosts |
+
+These checks require no registry credentials. The [release status](RELEASE_STATUS.md#what-has-been-tested) identifies the tested source and the limits of each result.
 
 ## Package order and dependencies
 
@@ -29,7 +35,12 @@ Four profiles depend on the core. Their checkout manifests use local paths and p
 
 Only `arbitrary-precision` and `proof-verifier` require third-party crates. Fetch both sets of locked dependencies. Their lockfiles select different versions of `num-integer` and `autocfg`, so the [replay](../verification/replay_profile_packages.py) uses a separate Cargo directory source for the verifier.
 
-The replay packages all twelve crates with Cargo 1.85.1 and records each archive's checksum and Git commit. It installs and exercises both CLIs, then runs an isolated Rust application against the six profiles, the analytical library and the three mathematical companions. The application resolves the core through the four dependent profiles. It runs the [recurrence example](../verification/mathematical_consumer.rs) against the staged libraries. The [replay script](../verification/replay_mathematical_companions.py) binds three cases from the study to the consumer source after checking the data files against their SHA-256 values. Both the installed `analytic-core` CLI and the application exercise all four analytical operations. See the [integrated verification instructions](../INTEGRATED-BUILD.md) for the analytical tests and native fixtures.
+The two replay commands exercise different artifacts.
+
+- [Mathematical replay](../verification/replay_mathematical_companions.py) runs the three libraries' own tests, checks 50 supplied laws and their altered controls, and runs an example twice to reload a snapshot. It also checks that a truncated snapshot fails to load.
+- [Package replay](../verification/replay_profile_packages.py) builds twelve archives with Cargo 1.85.1, records the commit and checksums, and tests both installed commands. The isolated application imports the six profiles, analytical library and three mathematical companions. It resolves the core through four dependent profiles. Both the application and the installed `analytic-core` command exercise all four analytical operations.
+
+Both replays run the [three-system recurrence example](../verification/mathematical_consumer.rs). The runner checks the source data against the [study checksums](../research/accumulation/bank/BANK.sha256) before generating the consumer. Study data stays outside the crates. The hosted comparison checks the digest of the complete generated source, including the selected cases.
 
 ## Reproduce the local archive audit
 

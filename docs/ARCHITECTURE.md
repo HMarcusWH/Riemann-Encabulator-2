@@ -18,6 +18,12 @@ The [mathematical companions](MATHEMATICAL_COMPANIONS.md) exchange integer coeff
 2. [Theorems](../companions/theorems/README.md) fits a recurrence to those samples. A separate call checks the proposed law against the matrix, output and initial state.
 3. [Accumulation](../companions/accumulation/README.md) records laws accepted by the application's verifier. The application chooses where to persist the bytes and checks the entries again on load. A reused filter suggests another law that needs verification against the new model.
 
+### Who owns state and verification
+
+The application owns the source models and chooses where to persist a snapshot. A law consists of integer coefficients in ascending shift order. The library stores that vector and a caller-chosen identifier. At load time, the application resolves each identifier to a trusted model and decides which checker to invoke. The [example](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) requires a minimal law for the supplied initial state. An application that needs a rule for every starting state can use `discovery::replay` with the transition matrix and output row.
+
+A filter can help a search on a second problem. Its original proof still applies only to the first model. Validate the new result against the second model before recording it. [Numerical bounds](NUMERICS.md#integer-recurrences) · [Verification scope](LIMITATIONS.md#recurrence-proofs-and-memory)
+
 ## Portable proof replay
 
 1. **Choose the target.** Keep the expected statement separate from the proposed proof. For Rust replay, select the policy's allowed rules and resource limits independently as well.

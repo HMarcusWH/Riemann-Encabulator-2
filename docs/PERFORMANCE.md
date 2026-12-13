@@ -1,6 +1,21 @@
 # Fixed mathematical benchmark protocol
 
-Use the [Rust example](../examples/math_benchmark.rs) to check a build and time ten fixed mathematical operations on the host. The optional P24 probe tests larger capacity boundaries. For search algorithms, the [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) counts how many goals each policy verifies for a fixed work allowance.
+Use the [Rust example](../examples/math_benchmark.rs) to check a build and time ten fixed mathematical operations on the host. The optional P24 probe tests larger capacity boundaries. For search algorithms, the [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/EXACT_UPGRADES.md) counts how many goals each policy verifies for a fixed work allowance.
+
+## Discovery versus replay
+
+The [ten-generation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md) asked how often different search strategies **found** a law on the same 50 unseen systems. The [Rust replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md#replay-the-research-result) asks whether **supplied** laws hold and have minimum degree.
+
+| Experiment | Result on the 50 systems |
+| --- | --- |
+| Static search at generation 10 | 29 verified |
+| Reuse of stored facts | 27 verified |
+| Reuse of executable mathematical methods | 34 verified |
+| Conventional reuse | 47 verified |
+| Full Hankel solve and rational Berlekamp–Massey | 50 verified by each |
+| Rust replay of the archived answers | 50 minimal laws confirmed and 50 altered laws rejected |
+
+The search using learned methods peaked at 35 in generation one. Excluding the five late-feedback controls leaves both the static and methods runs at 29 of 45. The [per-generation results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/analysis/growth.csv) show why one successful transfer is insufficient evidence of sustained improvement. The paired timings below were recorded before the three Rust recurrence libraries were added.
 
 ## Alpha.1 and alpha.2 on the same inputs
 
@@ -20,11 +35,11 @@ The comparison used [alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 After one warm-up per version, the runner alternated which version went first over 16 pairs. A round uses the median of three batch averages for ordinary operations, five individual timings for each P24 operation and one batch average for each 1,024-row Gram input. Integer batches contain 256 calls and rational batches contain eight. The time columns give the median of each version's 16 round values. **Paired change** takes the median of the 16 within-pair ratios, subtracts one and multiplies by 100. Dividing the displayed medians can give a different percentage.
 
-The [19 core cases and raw timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha2/core.json) include the time to refuse Hilbert-32 at native width. Compare that refusal only to another refusal. See [exact outputs and memory requirements](#p24-capacity-checks) for the calculation that completed.
+The [19 core cases and raw timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/measurements/alpha2/core.json) include the time to refuse Hilbert-32 at native width. Compare that refusal only to another refusal. See [exact outputs and memory requirements](#p24-capacity-checks) for the calculation that completed.
 
 ### Where structure makes a difference
 
-The [six optional profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha2/profiles.json) contributed 29 paired workloads. The diagonal and dense matrix cases below have the same dimensions. Sparsity and the type of the entries change which operations the implementation can skip.
+The [six optional profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/measurements/alpha2/profiles.json) contributed 29 paired workloads. The diagonal and dense matrix cases below have the same dimensions. Sparsity and the type of the entries change which operations the implementation can skip.
 
 | Optional workload | Alpha.1 median | Alpha.2 median | Paired time change | Alpha.2 faster |
 | --- | ---: | ---: | ---: | ---: |
@@ -45,13 +60,13 @@ Five additional comparisons used only alpha.2, with the original implementation 
 
 ### Proof construction and search
 
-For a 24-dimensional positivity problem, replay with a supplied shifted factor took **27.20 ms on alpha.1 and 10.01 ms on alpha.2**. All nine pairs favored alpha.2. Both versions accepted the same 29,629-byte proof. LDL planning favored alpha.2 in only four pairs. See [all six Node examples and samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/PROOF_CONSTRUCTION_COMPARISON.md#node-proof-runtime).
+For a 24-dimensional positivity problem, replay with a supplied shifted factor took **27.20 ms on alpha.1 and 10.01 ms on alpha.2**. All nine pairs favored alpha.2. Both versions accepted the same 29,629-byte proof. LDL planning favored alpha.2 in only four pairs. See [all six Node examples and samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/PROOF_CONSTRUCTION_COMPARISON.md#node-proof-runtime).
 
-Search quality has another dimension. For an [observable with missing information](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), an alternative search policy can finish within a work limit even when it takes more CPU time. The [campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision) compares policies within alpha.2. The [analytical examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#what-the-measurements-show) cover rank bounds and proof graphs with no alpha.1 counterpart.
+Search quality has another dimension. For an [observable with missing information](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), an alternative search policy can finish within a work limit even when it takes more CPU time. The [campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/EXACT_UPGRADES.md#decision) compares policies within alpha.2. The [analytical examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/INTEGRATED-BUILD.md#what-the-measurements-show) cover rank bounds and proof graphs with no alpha.1 counterpart.
 
 ### Reproduce the paired Rust measurements
 
-Run in Bash from a full checkout containing the [comparison scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification) and both commits. Use Python 3.12 and Rust 1.85.1. The fetch step prepares the optional arbitrary-precision dependencies. The core comparison works offline without that step. Keep the two source trees clean and write the reports outside them.
+Run in Bash from a full checkout containing the [comparison scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/78742b2311392f5046ca0cc94400d14b13d30992/verification) and both commits. Use Python 3.12 and Rust 1.85.1. The fetch step prepares the optional arbitrary-precision dependencies. The core comparison works offline without that step. Keep the two source trees clean and write the reports outside them.
 
 ```sh
 (

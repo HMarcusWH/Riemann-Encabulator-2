@@ -2,13 +2,21 @@
 
 Choose the arithmetic representation for the operation. `numeric` uses checked signed 128-bit scalars and accepts 64-bit entries for integer dot products. `rational::Rational` stores reduced 64-bit components. `wide::Rational128` stores reduced 128-bit components and reports its own capacity errors. Selected elimination routines also accept the fixed 2,048-bit integer workspace. None of these core paths allocates a wider representation automatically. [Wide fractions](guide/wide-factors.md) · [Elimination workspace](guide/exact-elimination.md)
 
-The rational and interval contracts below describe the inherited 64-bit types. For a separate, allocation-backed arbitrary-precision profile or directed enclosures of elementary functions, use the relevant [optional Rust profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+The rational and interval contracts below describe the inherited 64-bit types. For a separate, allocation-backed arbitrary-precision profile or directed enclosures of elementary functions, use the relevant [optional Rust profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 The proof of the abstract shifted-factor criterion is separate from the Rust representation argument. Successful checked arithmetic evaluates exact integer expressions. Rust's checked operations detect representational overflow. Matrix shape checks guard all indexing arithmetic. Exact integer and rational inputs are the stated mathematical objects, not unverified enclosures of different real objects.
 
 The rational and interval extension uses exact integer arithmetic only. Rational normalization computes the greatest common divisor of the unsigned numerator magnitude and positive denominator, so the most negative signed integer is supported without an overflowing absolute value. Intermediate operations use checked i128 arithmetic and the reduced result is range-checked before narrowing. Exact rational cross products fit in i128 for all stored pairs. Interval endpoint operations have no rounding error when they succeed; they may reject an unrepresentable endpoint rather than widen it. The real containment argument is recorded in SPEC. No claim extends to future floating-point modules; those require a separately reviewed rounding and containment contract. Cross-target compilation alone does not establish formal implementation correctness.
 
 Algorithmic repeatability follows the fixed integer expressions and iteration order for supported inputs. Hosted tests and bare-metal compile checks provide separate, limited evidence. A compile check does not certify behavior on actual hardware.
+
+## Integer recurrences
+
+The [recurrence libraries](API.md#working-with-recurrences) operate on signed `i128` integers and allocate their own vectors. They use checked arithmetic for observation, elimination and polynomial products. A valid final coefficient can fit even when a product needed to compute it overflows. Selecting the arbitrary-precision profile elsewhere does not change this behavior.
+
+For an order-$r$ law, `verify_minimal` first proves validity on the supplied orbit. It then tests the rank of the leading $r$ by $r$ Hankel matrix, whose entry in row $i$ and column $j$ is $y_{i+j}$, counting from zero. If exact rank computation overflows, the verifier can prove full rank by obtaining a nonzero determinant modulo $2^{31}-1$. A zero determinant modulo that prime leaves the overflow unresolved because a nonzero integer determinant could be divisible by the prime.
+
+A zero output has the order-zero relation `[1]`. An all-zero prefix alone cannot establish that the output stays zero. [Model checks and memory](LIMITATIONS.md#recurrence-proofs-and-memory)
 
 ## Representation boundaries
 

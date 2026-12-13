@@ -1,6 +1,10 @@
 # Learn a recurrence and reuse it on another problem
 
-This example uses three optional Rust libraries from the 2.0.0-alpha.2 candidate. The first problem produces a law for powers of two. Saving that law lets the second problem isolate powers of three inside a sum. The last step checks the combined law against the second problem's original matrix.
+Suppose you know that one component of a signal doubles at each step. Can you use that knowledge to explain the sequence **2, 5, 13, 35, 97, 275**?
+
+The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
+
+Three independent libraries in `2.0.0-alpha.2` share the calculation.
 
 | Library | Input | Result |
 | --- | --- | --- |
@@ -12,13 +16,24 @@ All three use the Rust standard library, checked `i128` arithmetic and no third-
 
 ## Run the example
 
-From a checkout, run the following command with Python 3.12 and Rust 1.85.1 installed. It exercises the three libraries in debug and release mode, compiles the example below in a temporary directory, and replays the historical cases offline.
+Use a [twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout) with Rust 1.85.1, a host linker and Python 3.12. This command runs the example in a temporary directory, tests the libraries in debug and release and replays the [three research cases](#replay-the-research-result). After you have the source and toolchain, it works offline.
 
 ```sh
 python3 -B verification/replay_mathematical_companions.py
 ```
 
-To use a separate Rust 2021 application, place it next to the checkout and add these entries to its Cargo manifest. The hyphenated package names and the import names are different.
+The last line reports the transfer, 50 minimal laws, 50 rejected alterations and the snapshot checks. If the script is missing, check the selected Git revision. The original nine-package alpha.2 checkout predates these libraries.
+
+## Build your own Rust application
+
+Python is only needed for the replay harness. To run the calculation directly in Rust, start **one directory above** the `Riemann-Encabulator-2` checkout. Create a sibling application.
+
+```sh
+cargo +1.85.1 new law-demo --edition 2021 --bin
+cd law-demo
+```
+
+Replace the empty `[dependencies]` section of `Cargo.toml` with the block below. The package names include `-2-`. The Rust imports use the library names listed in the [API reference](API.md#rust-packages-and-entry-points).
 
 ```toml
 [dependencies]
@@ -27,7 +42,7 @@ riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/t
 riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.2" }
 ```
 
-Save the following as `src/main.rs`. Run `cargo run -- laws.bin` twice from the same directory. The first run creates a snapshot. Later runs read the existing file and check every record against the source model before using it. The application chooses the file and performs all writes.
+Save this program as `src/main.rs`. The application chooses the file and performs all writes. The library stores a source identifier and a vector of integer coefficients.
 
 ```rust
 use riemann_encabulator_accumulation::{convolve, filter, Memory, MAX_SNAPSHOT_BYTES};
@@ -73,19 +88,55 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Both runs print `Verified [6, -5, 1]`. In ascending powers of the shift, this means
-\(6y_k-5y_{k+1}+y_{k+2}=0\). For the supplied model \(y_k=2^k+3^k\), applying the first filter removes \(2^k\). Multiplying the two filter polynomials restores the recurrence for the original sequence.
+From `law-demo`, run the program twice with the same file name.
+
+```sh
+cargo +1.85.1 generate-lockfile --offline
+cargo +1.85.1 run --offline --locked -- laws.bin
+cargo +1.85.1 run --offline --locked -- laws.bin
+```
+
+Both runs print `Verified [6, -5, 1]`. The first creates `laws.bin`. The second loads the file and checks the law against its model before reusing it. The replay harness also truncates its own temporary copy and checks that loading fails.
+
+## Read the coefficients
+
+The coefficient at position $i$ multiplies $y_{k+i}$. The final coefficient is one. For the model $y_k=2^k+3^k$ the three stages are as follows.
+
+| Operation | Coefficients in ascending powers | Meaning |
+| --- | --- | --- |
+| Discover the first law | `[-2, 1]` | The first model doubles. Its filter sends $y_k$ to $y_{k+1}-2y_k$. |
+| Fit the residual | `[-3, 1]` | The remaining sequence triples. |
+| Multiply the two polynomials | `[6, -5, 1]` | The original sequence satisfies $6y_k-5y_{k+1}+y_{k+2}=0$. |
 
 ## What counts as evidence
 
-A prefix can fit a false law. For \(y_k=cA^kx\), the theorem checker computes \(v=p(A)x\) and checks \(cA^kv=0\) for the first \(n\) shifts in dimension \(n\). Cayley–Hamilton extends those zeros to every later shift. `verify_minimal` additionally checks the rank needed to exclude shorter recurrences on that orbit. The discovery crate checks a stronger condition for a fixed output and **all** initial states. These orders can differ.
+For the model $y_k=cA^kx$, a finite prefix is enough to **propose** a law. The model makes it possible to **prove** one.
 
-The snapshot stores identifiers and coefficients. Keep the corresponding models independently and reject unknown identifiers. Check each restored law and every newly proposed law before admitting it. A snapshot can omit records and provides no authentication or rollback protection. The format does not store executable code. Multiple writers need application-level coordination.
+| Call | What success establishes |
+| --- | --- |
+| `conjecture` or `conjecture_on_support` | The proposed coefficients fit the supplied windows. New samples can still contradict them. |
+| `verify` | The law holds for every nonnegative time on the specified orbit. A multiple of a shorter valid polynomial can pass. |
+| `verify_minimal` | The law holds on that orbit and has the least possible degree over the rationals. |
+| `discover` followed by `Reduction::verify` | The reduction preserves the chosen output for every initial state. Its order can exceed the order for just one state. |
 
-A shared workflow supports matrices of dimension at most 64, at most 4,096 samples, and positive-order monic laws through order 64. Discovery alone accepts dimensions through 128. The zero observable can have order zero, which is not an admissible reusable filter. Overflow leaves the answer unresolved. See each library's limits before choosing a representation.
+For a polynomial $p$ and a matrix of dimension $n$, the checker evaluates $v=p(A)x$ and checks $cA^kv=0$ at the first $n$ shifts. Cayley–Hamilton extends those zeros to every later shift. Minimality additionally requires full rank of a Hankel matrix of observations. See the [numerical contract](NUMERICS.md#integer-recurrences) for the modular rank check.
+
+### Reuse and recovery
+
+- Keep the original models independently. Bind each source identifier to one model version and reject unknown identifiers. The example uses `verify_minimal` on admission and reload. Your callback determines which claims may enter memory.
+- Keep a previous snapshot if you need recovery. A load fails as a whole if an entry fails validation. Snapshots contain no executable code, and checking the laws cannot detect missing records or a rollback to an older valid file. Applications coordinate concurrent writers.
+- Verify every proposed law against the **new** model. If the fit returns `Ok(None)`, the selected search found no supported law. If arithmetic returns `Err(Overflow)`, the calculation remains unresolved. Neither outcome disproves a recurrence.
+
+The common workflow supports up to 64 state coordinates, 4,096 observations and positive orders through 64. Discovery alone accepts dimensions through 128. A zero output may have order zero, which memory rejects as a reusable filter. [Operation limits and failure modes](API.md#working-with-recurrences)
 
 ## Replay the research result
 
-The [consumer](../verification/mathematical_consumer.rs) uses three frozen systems from [the ten-generation study](../research/accumulation/README.md). It checks generated samples against the recorded prefixes, derives a degree-12 filter at generation seven, reloads it and fits a degree-two law on the filtered generation-eight samples. Convolution reconstructs the degree-14 law. The consumer transfers its nonzero powers and fits new coefficients on the held-out system. It checks all three results against their original models and rejects a changed coefficient.
+The [external Rust consumer](../verification/mathematical_consumer.rs) follows one documented chain in the [ten-generation study](../research/accumulation/README.md). Each row uses a different system. The replay compares the recovered law with the archived answer and checks minimality against the supplied matrix, output and initial state.
 
-The [replay script](../verification/replay_mathematical_companions.py) also checks the 50 supplied final-bank reference laws and their minimality. This is certificate replay. It does not measure how many laws a solver discovers unaided. The historical ten-generation benchmarks describe the research implementation. The [package rehearsal](RUST_CRATE_PREPARATION.md) compiles the three-system example against the actual staged archives.
+| Input | What carries over | Result |
+| --- | --- | --- |
+| [Generation 7](../research/accumulation/bank/data/07.json) · `9816f2782ce5ba026f3d4dcc` | An observable reduction from the first model | Discover a degree-12 law. Save it and revalidate it on reload. |
+| [Generation 8](../research/accumulation/bank/data/08.json) · `9cdeeeb393ddcdd0a48b70b8` | The degree-12 law as a filter | Fit `[-1, 0, 1]` to the residual. Convolution gives a degree-14 law. |
+| [Held-out system](../research/accumulation/bank/data/final.json) · `4439d495135cd7110e23d0fb` | Only the even powers from 0 to 14 | Fit new coefficients, prove the result and reject a changed constant term. |
+
+The [replay script](../verification/replay_mathematical_companions.py) separately checks all 50 **supplied** final-bank laws and their minimality. It changes the constant term of each and requires all 50 altered laws to fail. For the original search scores, see [discovery versus replay](PERFORMANCE.md#discovery-versus-replay). The [package rehearsal](RUST_CRATE_PREPARATION.md) compiles the three-system consumer against the staged archives.

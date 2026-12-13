@@ -1,33 +1,40 @@
 # Getting started
 
-To try the library in an existing checkout, [run a supplied example](#run-the-supplied-examples). To build your own Rust application that adds two exact fractions and prints `5/6`, choose one source below. Each uses the Cargo package `riemann-encabulator-2` and the Rust import `riemann_encabulator`.
+The **published alpha.1 release** provides eight crates on crates.io. The **alpha.2 source candidate** adds the analytical checker and three mathematical libraries. Earlier builds with the same alpha.2 version number have only nine packages. Use the commit below to reproduce the twelve-package build.
 
-| What you want to run | Source |
-| --- | --- |
-| Current alpha.2 candidate and its examples | [Local checkout of main](#install-from-a-local-checkout) |
-| Reusable mathematical laws in Rust | [Candidate libraries and joint example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) |
-| Published alpha.1 core in an application | [crates.io](#install-from-cratesio) |
-| Source at the alpha.1 release commit | [Pinned Git dependency](#install-from-a-pinned-git-dependency) |
+| Goal | Start here | Expected result |
+| --- | --- | --- |
+| Calculate with fractions using the published core | [Install from crates.io](#install-from-cratesio) | `5/6` |
+| Build the twelve-package candidate from source | [Select the tested checkout](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
+| Learn a law, store it and use it again | [Run the recurrence demonstration](#run-the-recurrence-demonstration) | `Verified [6, -5, 1]` in the example application |
+| Reproduce the alpha.1 source | [Pinned Git dependency](#install-from-a-pinned-git-dependency) | The application locks the original release commit |
 
 ## Prerequisites
 
 - Install [rustup](https://rustup.rs/) and a host linker. For the Windows MSVC target, install the Visual Studio C++ build tools. On macOS, install the Xcode Command Line Tools. On Linux, install the distribution's C toolchain. The core supports Rust 1.85 and the examples use the pinned Rust 1.85.1 toolchain.
 - Install Git for a source dependency. Use Bash or PowerShell. The initial toolchain and source downloads need network access.
-- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md).
+- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/END_TO_END.md).
 
 ## Install from a local checkout
 
-From an empty parent directory, create the library checkout and application as siblings.
+Start in an empty parent directory. Clone the repository and select the [tested source from PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992) before building. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 checkout --detach 78742b2311392f5046ca0cc94400d14b13d30992
 git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
+python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
+```
+
+The inventory check should print `Validated 12 release manifests and locks at 2.0.0-alpha.2`. It checks package identity and order. The repository has separate Cargo manifests, so a build at the root builds the finite core only.
+
+**For recurrence reuse**, continue directly to the [demonstration](#run-the-recurrence-demonstration). **For the core**, stay in the parent directory and create a sibling application.
+
+```sh
 cargo +1.85.1 new encabulator-path-demo --edition 2021 --bin
 cd encabulator-path-demo
 ```
-
-For a proposed revision, run `git -C ../Riemann-Encabulator-2 checkout --detach <commit>` from the demo directory and repeat `git -C ../Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'`. Confirm the packages you need appear in `verification/release-packages-alpha2.json` at that revision.
 
 Keep the commit and tree printed by Git with your application's lockfile. Cargo reads a path dependency directly from disk, including uncommitted changes. To reproduce a result, use a clean checkout at the recorded commit. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
 
@@ -42,7 +49,18 @@ cargo +1.85.1 generate-lockfile --offline
 cargo +1.85.1 run --offline --locked
 ```
 
-Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
+Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
+
+## Run the recurrence demonstration
+
+From the parent directory used above, enter the checkout. The command builds all three companion libraries, checks the saved law after reloading it and reruns the research examples with the original inputs. It uses only Python 3.12, Rust 1.85.1 and a host linker.
+
+```sh
+cd Riemann-Encabulator-2
+python3 -B verification/replay_mathematical_companions.py
+```
+
+Look for `Debug and release passed` on the final line. To build the [standalone application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/MATHEMATICAL_COMPANIONS.md#run-the-example) yourself, return to the parent directory. That application writes `laws.bin` in your chosen directory and prints `Verified [6, -5, 1]`. The automatic replay uses a temporary directory instead.
 
 ## Install from crates.io
 
@@ -72,7 +90,7 @@ cargo +1.85.1 fetch --locked
 cargo +1.85.1 run --offline --locked
 ```
 
-The consumer lockfile records the resolved Git revision. For another revision, match both the commit and the package version in its manifest. The earlier [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) at `cce95268` used an older package name.
+The consumer lockfile records the resolved Git revision. For another revision, match both the commit and the package version in its manifest. The earlier [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) at `cce95268` used an older package name.
 
 ## Your first program
 
@@ -106,6 +124,8 @@ Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The
 
 | Symptom or result | What to check |
 | --- | --- |
+| The manifest lists nine packages or the recurrence script is missing | Check `git rev-parse HEAD`. [Select the twelve-package revision](#install-from-a-local-checkout) in a fresh directory. |
+| A stored law fails on reload | Keep the rejected file and check the source identifier, model and coefficients against the original. [Snapshot limits](API.md#working-with-recurrences) |
 | Cargo cannot find the package | Check the package name and prerelease version on crates.io. For a source install, check the local path or pinned Git revision. |
 | Native linker or compiler missing | Install the host build tools appropriate to your Rust target. |
 | Checkout or lockfile points to another revision | Compare the local Git commit or resolved Git source with the intended commit. |

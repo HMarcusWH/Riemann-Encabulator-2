@@ -1,10 +1,68 @@
-# Riemann Encabulator 2 · Integrated analysis build
+# Riemann Encabulator 2 · Build and test the alpha.2 candidate
 
-Integrated source candidate · 2.0.0-alpha.2
+Choose a check for the part of `2.0.0-alpha.2` you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone.
+
+| Goal | Start here |
+| --- | --- |
+| Discover a recurrence, save it and use it in another calculation | [Run the mathematical companions](#run-the-mathematical-companions) |
+| Test every Rust library and its examples | [Test all twelve Rust packages](#test-all-twelve-rust-packages) |
+| Verify the packaged libraries and both installed commands | [Reproduce the local archive audit](docs/RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) |
+| Check the Python analytical engine and existing discovery tools | [Run the build](#run-the-build) |
+| Reproduce an application to the Zeta-23 spectral study | [Replay the finite calculations](#reproduce-a-research-calculation) |
+
+Start from the [candidate checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed.
+
+## Run the mathematical companions
+
+With Rust 1.85.1 and a host linker installed, this command works offline. It builds the three libraries in temporary directories, tests them in both modes and runs the [worked example](docs/MATHEMATICAL_COMPANIONS.md) twice per mode so that the second process reads what the first saved.
+
+~~~sh
+python3 -B verification/replay_mathematical_companions.py
+~~~
+
+The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A separate [transfer test](verification/mathematical_consumer.rs) reconstructs the filter learned at generation seven, uses it to obtain a degree-14 law at generation eight and fits new coefficients on a held-out problem. The [replay script](verification/replay_mathematical_companions.py) also verifies minimality for 50 supplied laws and rejects a changed coefficient in each. See the [research study](research/accumulation/README.md) for the separate experiment measuring unaided discovery and transfer.
+
+## Test all twelve Rust packages
+
+Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha2.json) and runs each package's tests, including documentation tests, with its own lockfile.
+
+~~~sh
+set -eu
+rustup toolchain install 1.85.1 --profile minimal
+cargo +1.85.1 fetch --locked --manifest-path profiles/arbitrary-precision/Cargo.toml
+cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+python3 -B verification/replay_profile_packages.py --check-manifest
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+import subprocess
+
+packages = json.loads(Path("verification/release-packages-alpha2.json").read_bytes())["packages"]
+for flags in ([], ["--release"]):
+    for package in packages:
+        subprocess.run(["cargo", "+1.85.1", "test", "--offline", "--locked",
+                        "--manifest-path", package["manifest"], *flags], check=True)
+PYTHON
+~~~
+
+On Linux x86-64 at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), Rust 1.85.1 reported **544 passes in debug and 544 in release**. The table gives the breakdown for one mode.
+
+| Component | Unit and integration tests | Documentation tests | Total per mode |
+| --- | ---: | ---: | ---: |
+| Finite core | 377 | 13 | 390 |
+| Six optional profiles | 106 | 0 | 106 |
+| Proof verifier | 11 | 0 | 11 |
+| Analytical core | 9 | 0 | 9 |
+| Discovery | 8 | 1 | 9 |
+| Theorems | 8 | 2 | 10 |
+| Accumulation | 8 | 1 | 9 |
+| **All twelve packages** | **527** | **17** | **544** |
+
+The earlier [nine-package count](#what-passed-in-the-full-rerun) listed 503 tests and 13 core documentation tests separately. The three new libraries add 28 passes, including four documentation tests. The 50 reference laws and their altered controls run separately from Cargo's test count. The [release status](docs/RELEASE_STATUS.md#what-has-been-tested) records the package audit and remaining verification issues.
 
 ## Run the build
 
-Start from the [current source checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed. The first command audits the analytical fixtures, replays a hidden-rank certificate and checks that a changed target is rejected. The second adds regression tests and the fixed synthetic width study. Both commands end with `Build checks passed` on success.
+The first command audits the analytical fixtures, replays a hidden-rank certificate and checks that a changed target is rejected. The second adds regression tests and the fixed synthetic width study. Both commands end with `Build checks passed` on success.
 
 ~~~sh
 python3 -B check_build.py
@@ -23,7 +81,7 @@ To repeat the analytical tests with optimization, use `(cd companions/discovery/
 
 ### What passed in the full rerun
 
-The following checks ran separately on the 12 December revision, before the addition of the three mathematical companions. The [practical examples](README.md#here-is-what-you-can-do-with-it) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
+These historical results cover the 12 December revision, before the addition of the three mathematical companions. The [practical examples](README.md#here-is-what-you-can-do-with-it) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
 
 | Component | Result on Linux x86-64 |
 | --- | --- |
@@ -85,7 +143,7 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 ## What is new in this candidate
 
-The checkout stages **twelve Rust packages at 2.0.0-alpha.2**. In addition to the eight packages released at alpha.1, the candidate includes [analytic-core](companions/analytic-core/README.md) and [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). Run `python3 -B verification/replay_mathematical_companions.py` to test how an application checks and reuses a recurrence.
+The checkout stages **twelve Rust packages at 2.0.0-alpha.2**. In addition to the eight packages released at alpha.1, the candidate includes [analytic-core](companions/analytic-core/README.md) and [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). The [recurrence replay](#run-the-mathematical-companions) shows how the three libraries work together.
 
 The Python analysis and discovery tools and the Node proof planner remain available in the checkout. The `analytic-core` command handles finite decisions and scalar checks. See [crate preparation](docs/RUST_CRATE_PREPARATION.md) for the offline consumer, archive checks and publication boundary.
 
