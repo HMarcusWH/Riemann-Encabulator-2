@@ -5,6 +5,8 @@ on:
     paths:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
+      - 'companions/discovery/analysis/analysis_cli.py'
+      - 'companions/discovery/analysis/comb.py'
       - 'companions/python-sdk/**'
       - 'docs/END_TO_END.md'
       - 'src/**'
@@ -34,6 +36,8 @@ on:
     paths:
       - 'companions/proof-verifier/**'
       - 'companions/proof-runtime/**'
+      - 'companions/discovery/analysis/analysis_cli.py'
+      - 'companions/discovery/analysis/comb.py'
       - 'companions/python-sdk/**'
       - 'docs/END_TO_END.md'
       - 'src/**'

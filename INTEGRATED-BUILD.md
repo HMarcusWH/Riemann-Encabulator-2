@@ -4,37 +4,84 @@ Integrated source candidate · 12 December 2026 · 2.0.0-alpha.2
 
 ## Run the build
 
-From the repository root, run the following commands with Python 3.12 or later.
-
-~~~text
-python -B check_build.py
-python -B check_build.py --tests
-~~~
-
-Build the optional native checker with Rust 1.85.1. Use the resulting executable as the argument to the native replay.
-
-~~~text
-cargo build --locked --manifest-path companions/analytic-core/Cargo.toml
-python -B check_build.py --native companions/analytic-core/target/debug/analytic-core
-~~~
-
-On Windows append `.exe` to the executable name.
-
-For release validation on Linux, first run the [proof runtime preflight](CONTRIBUTING.md#check-the-proof-tools-and-documentation). Build the verifier and Python SDK wheel as described in the [end-to-end guide](docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages). Use the same Bash session to run both the analytical checker and the delivered proof examples together.
+Start from the [current source checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed. The first command audits the analytical fixtures, replays a hidden-rank certificate and checks that a changed target is rejected. The second adds regression tests and the fixed synthetic width study. Both commands end with `Build checks passed` on success.
 
 ~~~sh
-python3 -B check_build.py --tests --native companions/analytic-core/target/debug/analytic-core --native-delivery "$work/native"
+python3 -B check_build.py
+python3 -B check_build.py --tests
 ~~~
 
-For a complete example, keep the original question in a separate file. The proof writer requires a new output filename.
+On 12 December 2026, a clean export of [`e4eb516`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/e4eb516643ceeae2cd2cce9cced053bfd22baafe) passed **283 Python tests** in the second command. The run took 51.5 seconds on a shared Linux x86-64 host with CPython 3.12.16 and an AMD EPYC 7763. The timings [below](#what-the-measurements-show) use the same host and revision. They describe local runs and will vary with load.
 
-~~~text
-python -B companions/discovery/analysis/analysis_cli.py prove qa/analysis/samples/29-hidden-rank.goal.json fresh.proof.json
-python -B companions/discovery/analysis/analysis_cli.py verify qa/analysis/samples/29-hidden-rank.goal.json fresh.proof.json
-python -B companions/discovery/analysis/qualify.py new-run
+| Check | Result |
+|---|---|
+| [Analytical coverage](qa/analysis/coverage.json) | Replayed 31 archived receipts and checked three newly constructed proofs. All 19 kinds rejected a changed target and malformed evidence. |
+| Regression tests | 156 analytical, 122 discovery and strategy, five pivot tests. The 156 analytical tests also passed with Python optimization enabled. |
+| Fixed synthetic width study | Evidence matched the archive byte for byte. Replay performed 306 certificate checks across 24 cases and 48 route results. |
+
+To repeat the analytical tests with optimization, use `(cd companions/discovery/analysis && python3 -B -O -m unittest discover)`. The build also audits archived Lean receipts. See [Lean checks](docs/LEAN_CHECKS.md) for a fresh kernel replay.
+
+### What passed in the full rerun
+
+The following checks ran separately on the same source revision. The [practical examples](README.md#here-is-what-you-can-do-with-it) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
+
+| Component | Result on Linux x86-64 |
+| --- | --- |
+| Nine Rust packages | **503 passed in debug and 503 in release** with Rust 1.85.1. Each run covered 377 core tests, 106 across six profiles, nine analytical core tests and 11 proof verifier tests. The core also passed 13 documentation tests. |
+| Weighted Gram checks | A separate Python integer and fraction reference agreed on 50,000 comparisons, including overflow and dimension errors. |
+| [Node.js 22.24.0](verification/PROOF_CONSTRUCTION_COMPARISON.md#node-proof-runtime) | All 240 runtime, two artifact and 11 spectral tests passed. All 24 construction and replay attempts returned the expected verdict. |
+| [Native and WASI verification](docs/END_TO_END.md#replay-the-same-proof-through-wasi) | Each accepted 25 proofs and rejected 19 controls. All 12 conditional cases passed. Independent Python arithmetic agreed on 38 cases in both modes. |
+| [Installed Python SDK](docs/END_TO_END.md#install-and-verify-the-delivered-wheel) | 16 tests passed. The installed wheel matched 201 batch requests against individual calls and recovered after a simulated timeout. |
+| [Observable search](docs/EXACT_UPGRADES.md#replay-on-the-alpha2-source) | Both partitions replayed. Of 55,296 attempts, 38,451 produced verified answers and 16,845 exhausted the smaller construction budget. All 27,648 high-budget controls verified. |
+
+These are local checks of the pinned source. A hosted cross-platform run, fresh formal verification and [release qualification](docs/RELEASE_STATUS.md) have separate evidence requirements.
+
+### Reproduce a research calculation
+
+Run `python3 -B verification/replay_zeta23.py` with Node.js 22 and Python 3.12. This separate [Zeta-23 regression](docs/ZETA23_CASE_STUDY.md) rebuilds 88 linear programs and compares their portable proofs with the original research run. Node and both Python modes accepted 264 goals and rejected all 264 altered claims. The [native Rust replay](docs/ZETA23_CASE_STUDY.md#add-native-rust-verification) adds 88 acceptances and 88 rejections. These counts apply to the finite filter calculations. The spectral estimates also require the paper's analytic arguments.
+
+### Compare native and installed tools
+
+To compare Python results with the optional native checker, build the dependency-free Rust executable. The explicit target directory keeps the executable path the same even if you have set `CARGO_TARGET_DIR`.
+
+~~~sh
+cargo +1.85.1 build --offline --locked --manifest-path companions/analytic-core/Cargo.toml \
+  --target-dir companions/analytic-core/target
+checker=companions/analytic-core/target/debug/analytic-core
+if [ -f "$checker.exe" ]; then checker="$checker.exe"; fi
+python3 -B check_build.py --native "$checker"
 ~~~
 
-The [analytical guide](companions/discovery/analysis/README.md) describes the exact domains, limits and failure modes. The default audit checks the digests of the 31 historical goal, proof and result triplets. It constructs and replays current goals for literal ramp moments, automatic spectral routing and the canonical Weil source. Every covered kind has adverse controls. The build prints the current rule count from the dispatch registry and the executed test counts when using `--tests`. The [coverage manifest](qa/analysis/coverage.json) binds the fixture identities. The [Rust sidecar](companions/analytic-core/README.md) checks the supplied scalar inequality while Python binds the measured inputs. The [earlier build instructions](qa/base/README.md) cover the original Rust core, optional profiles, JS runtime and native verifier.
+To include the installed proof tools on Linux, run the [proof runtime preflight](CONTRIBUTING.md#check-the-proof-tools-and-documentation). Follow [step 2 of the end-to-end guide](docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) to create `$work`, fetch the locked dependencies and test the proof. Then run the first block in step 3 to build the verifier from the Cargo archive and the SDK wheel from its source distribution. Keep the same shell for this combined check.
+
+~~~sh
+: "${work:?Run steps 2 and 3 of the end-to-end guide first}"
+python3 -B check_build.py --tests --native "$checker" --native-delivery "$work/native"
+~~~
+
+## Replay a hidden-rank certificate
+
+The [sample](qa/analysis/samples/29-hidden-rank.goal.json) gives aggregate measurements for a four-dimensional problem. Keep the original question separate from the proposed proof. The proof writer requires a fresh filename.
+
+~~~sh
+run_dir=$(mktemp -d)
+analysis=companions/discovery/analysis
+goal=qa/analysis/samples/29-hidden-rank.goal.json
+python3 -B "$analysis/analysis_cli.py" prove "$goal" "$run_dir/fresh.proof.json"
+python3 -B "$analysis/analysis_cli.py" verify "$goal" "$run_dir/fresh.proof.json"
+~~~
+
+Both reports should say `established`. The first entry in `results` has `feasible` set to `true`, `minimum_rank` equal to 3 and `excluded_through_rank` equal to 2. This is the least rank compatible with the supplied aggregate data. A particular signal can have higher rank.
+
+To reproduce the larger sample, rank and policy studies, run the following command and inspect `$run_dir/new-run/summary.json` alongside the CSV measurements.
+
+~~~sh
+python3 -B "$analysis/qualify.py" "$run_dir/new-run"
+~~~
+
+`check_build.py` and `qualify.py` exercise different sets of 34 goals. The build audit adds a literal ramp moment, automatic spectral routing and the canonical Weil source to the 31 archived goals. The timing study generates two routing examples and the source alongside the same 31 inputs. It covers 18 kinds. The rerun gave **32 established primary results and two conditional Weil directions**. All 34 proofs survived serialization and all 34 rejected an added field.
+
+Match samples by `input_sha256` in `samples.csv` because numbering changes. The hidden-rank examples are 29–31 in the archive and 32–34 in a fresh run. The old receipts remain valid. Fresh proofs can differ, as they did for the two signed combs, the additional Volterra bound and the upper bound for uncertain jets. See the [analytical guide](companions/discovery/analysis/README.md) for limits and [the Rust checker](companions/analytic-core/README.md) for the subset that checks scalar inequalities using caller-supplied premises.
 
 ## What is new in this candidate
 
@@ -43,11 +90,13 @@ The checkout stages **nine Rust packages at 2.0.0-alpha.2**. The previously rele
 The following smoke test uses a new directory for the proof files. It exercises both decisions in the native executable, generates a checked negative result for the Fourier problem and prints a per-node scope report for the sharper spectral bound.
 
 ~~~sh
+(
 set -eu
 work=$(mktemp -d)
 analysis=companions/discovery/analysis
 cargo +1.85.1 build --release --locked --offline --manifest-path companions/analytic-core/Cargo.toml --target-dir "$work/native"
 binary="$work/native/release/analytic-core"
+if [ -f "$binary.exe" ]; then binary="$binary.exe"; fi
 "$binary" signed-comb 8 16
 "$binary" signed-comb 8 17
 "$binary" hidden-rank 4 1 3 12 84
@@ -60,6 +109,7 @@ python3 -B "$analysis/proof_graph.py" prove "$plan" "$work/sharp.proof"
 python3 -B "$analysis/proof_graph.py" scope "$plan" "$work/sharp.proof"
 python3 -B "$analysis/power_windows.py" prove "$work/windows.proof"
 python3 -B "$analysis/power_windows.py" verify "$work/windows.proof"
+)
 ~~~
 
 The native answers are `1`, `0`, `3` and `-1` in order. The negative comb proof shows that a degree-30 polynomial would need 33 distinct roots. Its decision is established and its `feasible` field is false. The graph covers one finite matrix. The window report covers two intervals and leaves the uniform tail open.
@@ -89,7 +139,6 @@ The identifiers follow the December mathematical study. Each link gives the inpu
 
 ## Analytical composition
 
-
 The composition extension adds caller-owned analytical graphs, same-target spectral fallback, robust Laplace search and a source-to-spectrum check for the complete nine-dimensional canonical Weil matrix at aperture $49/4$. The check regenerates 18,855 prime-power events, builds 19 channel enclosures, includes the full pole, and proves $2.77429\times10^{-27}<\lambda_{\min}<2.77430\times10^{-27}$ in centered Euclidean coordinates. The rational positive-definiteness child replays under the standard Python and Node checkers. This is a finite computational result. Lean verifies the composition principle and algebraic transport given authenticated entry enclosures. Formal refinement of the source evaluator and the cofinal RH implication remain open. [Proof graph](companions/discovery/analysis/GRAPH.md) · [Source derivations](companions/discovery/analysis/WEIL-SOURCE.md)
 
 The build exposes the analytical leaf requests listed in the coverage manifest, 8 typed graph rules, optional discovery policies and four checked-arithmetic Rust functions. The analytics companion sits beside the earlier exact strategy system. It takes independent requests and proof files, checks source identity, groups shared proofs, and exposes the remaining assumptions in the result. Existing proof-v1 callers keep their original languages. The source package continues the earlier local alpha.2 strategy candidate on the published alpha.1 base.
@@ -110,21 +159,64 @@ $$
 
 An empty block can carry only zero trace. An attaining diagonal construction and a separate strict inequality excluding every smaller rank make replay independent of the search. The underlying decomposition uses positive compression on a nonpositive subspace for $B$. The proof covers general finite Hermitian matrices. The executable input is bounded rational data. [Derivation, boundary cases and limitations](companions/discovery/analysis/OPTIMALITY.md)
 
-With $n=4,p=1,a=3,T=12,F=84$, the fixed source lemma certifies zero as a lower bound. Optimizing its common scale certifies two. Optimizing the relative weight certifies three. The diagonal blocks of sizes three and one attain three. Every rank at most two needs at least $85.5$ units of squared Frobenius norm. The strict gap is $1.5$. Changing $F$ to $83$ makes this full set of measurements infeasible. Case 31 treats a dimension of one billion using only scalar inputs and witnesses. There is no billion-dimensional matrix construction in that calculation.
+With $n=4,p=1,a=3,T=12,F=84$, the fixed source lemma certifies zero as a lower bound. Optimizing its common scale certifies two. Optimizing the relative weight certifies three. The diagonal blocks of sizes three and one attain three. Every rank at most two needs at least $85.5$ units of squared Frobenius norm. The strict gap is $1.5$. Changing $F$ to $83$ makes this full set of measurements infeasible.
 
 ## What the measurements show
 
-The seeded comparison uses three seeds, dimensions 4, 8 and 12 and eight cases per family and dimension per seed. The complete 216 rows include input digests, times and certificate sizes. The first comparison column counts improvements over the source inequality after its common scale was already optimized.
+### Rank from measurements or from factors
+
+**Use direct elimination if you have the signal rows and need their rank.** Use `hidden-rank` to decide what the measurements force, or `trace-rank` to derive and check those measurements from factors. For example, [case 31](qa/analysis/samples/31-hidden-rank.goal.json) certifies a minimum of 999,900 in dimension one billion with a 266-byte proof. Both construction and replay use scalars throughout. The median for the pair was 0.175 ms over 101 in-process repetitions of `analysis_cli.construct(goal)` followed by `analysis_cli.replay(goal, proof)` after one warm-up, excluding file I/O.
+
+The [qualification script](companions/discovery/analysis/qualify.py) uses seeds 1789, 8161 and 22717, dimensions 4, 8 and 12 and eight inputs per family, dimension and seed. All **216 rows** matched the [archived comparison](qa/analysis/rank.csv) on input digest, mathematical results and proof size. Times below are fresh in-process medians over each group of 72. The first column of counts compares the new guarantee to the source inequality after optimizing its common scale.
 
 | Family | Stronger rank guarantee | Aggregate minimum equals actual factor rank | Median construction + replay | Median direct factor rank |
 |---|---:|---:|---:|---:|
-| Orthogonal separated factors | 51 / 72 | 72 / 72 | 1.129 ms | 0.092 ms |
-| Mixed signed factors | 15 / 72 | 1 / 72 | 1.595 ms | 0.098 ms |
-| Complete cancellation | 0 / 72 | 0 / 72 | 1.068 ms | 0.103 ms |
+| Orthogonal separated factors | 51 / 72 | 72 / 72 | 0.391 ms | 0.075 ms |
+| Mixed signed factors | 15 / 72 | 1 / 72 | 0.667 ms | 0.084 ms |
+| Complete cancellation | 0 / 72 | 0 / 72 | 0.400 ms | 0.082 ms |
 
-Direct elimination was faster when the factor rows were available. It answers the rank of that specific signal. The new optimum answers what every pair with the stated aggregate data must satisfy. The large discrepancy on mixed data shows how much information the measurement model loses. Complete cancellation lets even a nonzero signal share all the bounds with the zero pair. Tightening the certificate beyond the optimum requires stronger source information.
+On mixed inputs, all 15 improved guarantees still fell short of the actual rank. The single exact match was already exact under common scaling. Complete cancellation lets a nonzero signal share all its aggregate bounds with the zero pair. In a [separate control](companions/discovery/analysis/test_rank_extensions.py), splitting positive rows into proportional pairs preserved the matrix but weakened 84 of 216 bounds when the checker counted rows. Certifying the [positive span](companions/discovery/analysis/RANKBOUND.md#certifying-a-smaller-cap-from-the-positive-span) restored all 84.
 
-These are local exploratory timings on small inputs and test families selected to expose boundary behavior. The repeated inputs and seeded examples are regression data. The work establishes neither a speed ranking for general mathematics nor an AI research productivity comparison. [Raw rank rows](qa/analysis/rank.csv) · [Per-case costs and Python allocation peaks](qa/analysis/samples.csv) · [Policy controls](qa/analysis/policies.csv)
+### Time to replay a proof graph
+
+Each entry is the median of three runs of the Python CLI in fresh processes without a persistent cache. The wall times include startup and file I/O. The `prove` command checks its proposed proof before writing it. The `verify` command starts again from the supplied plan and proof. All three runs produced identical proof bytes for each row.
+
+| Verified target | Prove | Verify | Proof bytes |
+|---|---:|---:|---:|
+| Strict positivity of a polynomial matrix on $[-1,1]$ | 0.171 s | 0.140 s | 760 |
+| First moment below $1/25$ on $[50,125]$ | 0.193 s | 0.121 s | 23,950 |
+| Original Weil bracket | 4.286 s | 3.920 s | 29,124 |
+| Sharper Weil bracket | 4.520 s | 4.212 s | 6,390 |
+| Both Weil brackets in one batch | 4.959 s | 4.470 s | 35,517 |
+
+The [sharper bracket](companions/discovery/analysis/WEIL-SOURCE.md#tight-independent-box-bounds) used positive diagonal weights. Its width was about $1.4372\times10^{-44}$ for the same nine-dimensional source. In the batch, each command rebuilt that source once and returned both individual results unchanged. The two exported rational children passed Python replay. A child by itself checks only the shifted rational matrix. The full graph also checks the source and upper witness.
+
+Run the following from the repository root to compare individual and batch costs. Repeat with a fresh directory for each trial. The two batch reports should each give `source_rebuilds` equal to 1.
+
+~~~sh
+(
+set -eu
+out=$(mktemp -d)
+analysis=companions/discovery/analysis
+graph="$analysis/proof_graph.py"
+for name in positivity moment weil weil-sharp; do
+  goal="$analysis/examples/graph-$name.goal.json"
+  time python3 -B "$graph" prove "$goal" "$out/$name.proof"
+  time python3 -B "$graph" verify "$goal" "$out/$name.proof"
+done
+printf '[%s,%s]\n' "$(cat "$analysis/examples/graph-weil.goal.json")" \
+  "$(cat "$analysis/examples/graph-weil-sharp.goal.json")" > "$out/plans.json"
+time python3 -B "$graph" prove-batch "$out/plans.json" "$out/both.proof"
+time python3 -B "$graph" verify-batch "$out/plans.json" "$out/both.proof"
+wc -c "$out"/*.proof
+)
+~~~
+
+### Search and arithmetic limits
+
+The fresh `policy-panel.csv` covers three late-coupling coefficients under five policies. Both `refine` and `adaptive` verified all three inputs with two selected coefficients each. The other three policies left them open. The six overlapping [historical rows](qa/analysis/policies.csv) agree on status and selected counts, but the work counters changed. Use the fresh panel for current costs. These related examples measure regressions within one family.
+
+Running `python3 -B verification/compare_pivot_policies.py` checked three pivot orders by independent rational elimination on 21,246 small matrices and 133 stress inputs. The simulated signed 128-bit arithmetic completed 45, 50 and 49 stress inputs for `first`, `width` and `fill`. The latter two lost one and two cases respectively that `first` handled. The [comparison](verification/PIVOT_POLICIES.md) explains why the default remains unchanged.
 
 ## Integration across the research programme
 
@@ -139,10 +231,10 @@ These are local exploratory timings on small inputs and test families selected t
 | EA07 | Causal exponential Volterra trials, exact error and two independent upper bounds, observable lower witnesses | General infinite kernels and convergence outside the admitted model |
 | EA08 | Caller-owned targets, bounded proof graph, typed edges, inherited assumptions, checked persistent reuse and Lean composition principles | Full executable refinement and distributed admission |
 
-On one dense pencil a verified rational metric decomposition exposes three scalar sectors. A second pencil reuses one sector certificate twice. The mixed-sign comb now uses an explicit endpoint polynomial for each period. Its verifier retains the 2,048-bit coefficient ceiling and rejects invalid gap or sign evidence. The adaptive nonlinear policy found the late interaction with two coefficients on each of three related controls. The fixed six-coefficient prefix left all three open. The final full-field verifier checks both paths.
+On one dense pencil a verified rational metric decomposition exposes three scalar sectors. A second pencil reuses one sector certificate twice. The mixed-sign comb uses an explicit endpoint polynomial for each period. Its verifier retains the 2,048-bit coefficient ceiling and rejects invalid gap or sign evidence. To inspect the nonlinear refinement example, run the following command.
 
 ~~~text
-python -B companions/discovery/strategy_cli.py companions/discovery/strategy/examples/late-coupling.json --policy refine
+python3 -B companions/discovery/strategy_cli.py companions/discovery/strategy/examples/late-coupling.json --policy refine
 ~~~
 
 ## Research sources and attribution

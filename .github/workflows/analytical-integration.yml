@@ -15,6 +15,9 @@ on:
       - 'verification/check_proof_v1.py'
       - 'verification/check_proof_v1_batch.py'
       - 'verification/check_analysis_graph.py'
+      - 'verification/replay_zeta23.py'
+      - 'verification/test_replay_zeta23.py'
+      - 'docs/ZETA23_CASE_STUDY.md'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/preview_preflight.py'
       - 'verification/replay_discovery_lean.py'
@@ -35,6 +38,9 @@ on:
       - 'verification/check_proof_v1.py'
       - 'verification/check_proof_v1_batch.py'
       - 'verification/check_analysis_graph.py'
+      - 'verification/replay_zeta23.py'
+      - 'verification/test_replay_zeta23.py'
+      - 'docs/ZETA23_CASE_STUDY.md'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/preview_preflight.py'
       - 'verification/replay_discovery_lean.py'
@@ -127,3 +133,14 @@ jobs:
         run: cargo +1.85.1 build --manifest-path companions/proof-verifier/Cargo.toml --locked --offline --release --bin encabulator-proof-verifier
       - name: Replay portable proofs and rejection controls with the native verifier
         run: node verification/check_rust_proof_verifier.mjs "${{ env.CARGO_TARGET_DIR }}/release/encabulator-proof-verifier${{ matrix.suffix }}"
+      - name: Replay 88 Zeta-23 filter certificates and altered goals
+        run: |
+          python -B verification/test_replay_zeta23.py
+          python -B verification/replay_zeta23.py --native "${{ env.CARGO_TARGET_DIR }}/release/encabulator-proof-verifier${{ matrix.suffix }}" --out target/zeta23
+      - name: Preserve the Zeta-23 goals, proofs and verifier receipts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: zeta23-filter-${{ matrix.host }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: target/zeta23
+          if-no-files-found: error
+          retention-days: 14

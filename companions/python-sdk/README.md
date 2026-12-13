@@ -1,17 +1,22 @@
 # Encabulator Python proof SDK
 
-This Python 3.10+ package runs the standalone Encabulator Rust proof verifier.
-The Python client has no runtime dependencies. From the repository root in an activated Python virtual environment, install it and build the verifier using its pinned Cargo manifest. The closed-proof example below also uses Node.js 22+ to construct a proof.
+The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
+
+## Run from the checkout
+
+Use Bash at the repository root with a Python virtual environment activated, rustup, a host linker and Node.js 22. Node constructs the sample proof. An application replaying an existing proof only needs Python, the SDK and the verifier. The initial installation and dependency fetch require network access.
 
 ```sh
 python -m pip install ./companions/python-sdk
+rustup toolchain install 1.85.1 --profile minimal
 target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
-cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+cargo +1.85.1 build --offline --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
 ```
 
-Supply proof, goal and policy as their exact canonical UTF-8 bytes. The SDK
-passes those bytes through unchanged. Select the goal and policy independently
-before replay.
+## Check a closed proof and reject a changed goal
+
+Run the Python examples in order from the repository root. Read the expected answer from the caller's separate goal file before running the planner. The SDK passes canonical UTF-8 bytes through unchanged. Review the default policy before using it with your own inputs.
 
 ```python
 import json
@@ -40,12 +45,18 @@ if result.status is VerificationStatus.ESTABLISHED:
     print(result.receipt.statement)
     print(result.receipt.receipt_sha256)
 else:
-    print(result.status.value, result.phase, result.message)
+    raise RuntimeError(result.status.value, result.phase, result.message)
+
+wrong_goal = canonical_bytes({**expected, "value": "-4"})
+changed = verifier.verify(proof, goal=wrong_goal, policy=policy)
+if changed.status is not VerificationStatus.REJECTED or changed.receipt is not None:
+    raise RuntimeError("expected rejection without a receipt")
+print(changed.status.value)
 
 assert canonical_bytes({"coordinate": Fraction(-2, 6)}) == b'{\n  "coordinate": "-1/3"\n}\n'
 ```
 
-The example establishes the minimizer `(1, 2)` and value `-9/2`. Use `Fraction` with integer or
+Expect the statement with minimizer `(1, 2)` and value `-9/2`, a receipt digest and then `rejected`. The control changes only the requested value to `-4`. Use `Fraction` with integer or
 decimal-string input when assembling rational data, or call `rational` on an
 exact integer or `Fraction`. JSON integers are reserved for bounded metadata
 such as indices and dimensions. The canonical encoder rejects floats and
@@ -163,10 +174,18 @@ ceilings. Input and enclosure endpoints accept only `int` or `Fraction`.
 
 ## Checks
 
+Use the same Bash session as the checkout setup. The first command runs unit tests and the second exercises the local verifier.
+
 ```sh
 python -B verification/check_python_proof_sdk.py --unit
-python -B verification/check_python_proof_sdk.py /path/to/encabulator-proof-verifier companions/proof-verifier
+binary="$target_dir/debug/encabulator-proof-verifier"
+if [ -f "$binary.exe" ]; then binary="$binary.exe"; fi
+python -B verification/check_python_proof_sdk.py "$binary" companions/proof-verifier
 ```
+
+## Use the delivered wheel
+
+For a complete local run, start at [step 2 of the end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof). It creates the working directory and proof files and fetches the Rust dependencies. Continue through step 3 in the same shell to build the packages, check their hashes and replay both goals outside the checkout.
 
 The [three-host package workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/proof-verifier.yml) builds
 the source distribution, builds the universal wheel from that archive and installs
@@ -177,12 +196,11 @@ built from the extracted Rust package. The conditional checks cover a spectral
 derivation with two used assumptions, a closed proof with zero dependencies,
 an unauthorized premise and a changed consequent.
 
+The SDK has its own version, `2.0.0a1`, including in the alpha.2 Rust checkout.
 The workflow artifact's `python-sdk/` directory contains the wheel, source
 distribution and `replay.json`. The report identifies the tested interpreter
 versions, archive and native executable hashes, and the package modules and
 notices checked against the repository. Both distributions contain the repository
-`LICENSE` and `NOTICE`. From outside the checkout, point pip in a fresh virtual
-environment at the downloaded wheel with
-`python -m pip install --no-index --no-deps path/to/riemann_encabulator_proof-2.0.0a1-py3-none-any.whl`.
+`LICENSE` and `NOTICE`. Use the reports from the trusted run for your host and commit to check the wheel and executable. In a fresh virtual environment, install from the extracted artifact root with
+`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a1-py3-none-any.whl`.
 Pass the matching `staged/` executable to `ProofVerifier`.
-[Build, install and replay the delivered artifacts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#3-test-the-checkout-and-extracted-packages)

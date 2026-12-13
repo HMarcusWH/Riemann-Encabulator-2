@@ -1,4 +1,4 @@
-"""Check both event filters against the inputs the Cargo and guide runners actually consume."""
+"""Check push and pull request filters against the inputs consumed by the package and guide runners."""
 
 from pathlib import Path
 import re
@@ -48,11 +48,29 @@ class WorkflowCoverage(unittest.TestCase):
         inputs = {path.removeprefix("/") for path in manifest["package"]["include"]}
         self.assert_filters("profile-packages.yml", inputs, "companions/discovery/README.md")
 
+    def test_publisher_inputs(self):
+        self.assert_filters("profile-packages.yml", {
+            "verification/publish_crates.py", "verification/test_publish_crates.py",
+            ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
+            "verification/rehearse_alpha2.py", "verification/release-packages-alpha2.json",
+        }, "companions/discovery/README.md")
+
     def test_guide_inputs(self):
+        # Both replay the shared proof setup in step 2 before testing a delivery.
+        shared = {
+            GUIDE.relative_to(ROOT).as_posix(), "companions/proof-runtime/**",
+            "companions/proof-verifier/**", "verification/replay_documentation_examples.py",
+            "verification/replay_rust_proof_verifier.py", "verification/check_proof_v1.py",
+            "verification/test_workflow_paths.py", "rust-toolchain.toml",
+        }
+        self.assert_filters("proof-wasi.yml", shared | {
+            "verification/replay_zeta23.py", "verification/check_zeta23_wasi.mjs",
+            "docs/ZETA23_CASE_STUDY.md",
+        }, "companions/python-sdk/README.md")
         inputs = {path + "/**" if (ROOT / path).is_dir() else path for path in CORE_ARCHIVE_INPUTS}
-        inputs.add(GUIDE.relative_to(ROOT).as_posix())
-        inputs.update({"companions/proof-runtime/**", "verification/replay_documentation_examples.py",
-                       "verification/test_documentation_examples.py"})
+        inputs.update(shared)
+        inputs.update({"companions/python-sdk/**", "verification/test_documentation_examples.py",
+                       "companions/discovery/analysis/analysis_cli.py", "companions/discovery/analysis/comb.py"})
         self.assertIn("examples/rational_arithmetic.rs", inputs)
         self.assert_filters("proof-verifier.yml", inputs, "examples/math_benchmark.rs")
 

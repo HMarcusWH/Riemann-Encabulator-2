@@ -1,36 +1,138 @@
 # Fixed mathematical benchmark protocol
 
-This host-only harness measures the library's existing ordinary finite mathematical operations. It makes no application-specific performance, superiority, hardware-certification, or asymptotic extrapolation claim. The harness does not optimize or replace a core algorithm.
+Use the [Rust example](../examples/math_benchmark.rs) to check a build and time ten fixed mathematical operations on the host. The optional P24 probe tests larger capacity boundaries. For search algorithms, the [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) counts how many goals each policy verifies for a fixed work allowance.
+
+## Alpha.1 and alpha.2 on the same inputs
+
+The strongest repeatable gains in the core were in **wide exact determinants and Sylvester certificates**. Both versions returned the same exact results. Applications dominated by small fractions should expect much less change. For example, adding two rationals took about 23 ns in both builds.
+
+The comparison used [alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa) and [the alpha.2 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/e4eb516643ceeae2cd2cce9cced053bfd22baafe) on 12 December 2026. Each Rust comparison ran on one logical CPU of a shared Linux x86-64 AMD EPYC 7763 host with Rust 1.85.1 in release mode. Other tasks were running on the host. The tables report measured wall time per call.
+
+| Core workload | Alpha.1 median | Alpha.2 median | Paired time change | Alpha.2 faster |
+| --- | ---: | ---: | ---: | ---: |
+| 32 × 32 Hilbert determinant, 2,048-bit | 178.50 ms | 8.71 ms | −94.73% | 16/16 |
+| Construct a dense Sylvester certificate | 146.68 µs | 56.66 µs | −60.41% | 16/16 |
+| Check that certificate independently | 114.12 µs | 28.12 µs | −75.25% | 16/16 |
+| Signed Cauchy–Binet, 252 subsets | 322.54 µs | 206.52 µs | −30.29% | 11/16 |
+| Weighted rational Gram, two equal columns | 230.18 µs | 107.06 µs | −50.58% | 13/16 |
+| Weighted rational Gram, distinct columns | 303.77 µs | 210.53 µs | −21.75% | 11/16 |
+| Add two rationals | 22.60 ns | 22.54 ns | −0.44% | 9/16 |
+
+After one warm-up per version, the runner alternated which version went first over 16 pairs. A round uses the median of three batch averages for ordinary operations, five individual timings for each P24 operation and one batch average for each 1,024-row Gram input. Integer batches contain 256 calls and rational batches contain eight. The time columns give the median of each version's 16 round values. **Paired change** takes the median of the 16 within-pair ratios, subtracts one and multiplies by 100. Dividing the displayed medians can give a different percentage.
+
+The [19 core cases and raw timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha2/core.json) include the time to refuse Hilbert-32 at native width. Compare that refusal only to another refusal. See [exact outputs and memory requirements](#p24-capacity-checks) for the calculation that completed.
+
+### Where structure makes a difference
+
+The [six optional profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha2/profiles.json) contributed 29 paired workloads. The diagonal and dense matrix cases below have the same dimensions. Sparsity and the type of the entries change which operations the implementation can skip.
+
+| Optional workload | Alpha.1 median | Alpha.2 median | Paired time change | Alpha.2 faster |
+| --- | ---: | ---: | ---: | ---: |
+| Validated real, identity preconditioner | 13.54 ms | 69.99 µs | −99.44% | 16/16 |
+| Validated real, dense preconditioner | 14.59 ms | 1.48 ms | −89.21% | 16/16 |
+| Exact complex matrix-vector product, real diagonal | 685.54 µs | 12.67 µs | −98.47% | 16/16 |
+| Same shape, dense real entries | 712.75 µs | 353.57 µs | −47.68% | 16/16 |
+| Same shape, dense complex entries | 736.25 µs | 779.58 µs | +3.95% | 5/16 |
+| Integer lattice boundary check, 1 nonzero per row | 1.53 ms | 273.15 µs | −83.91% | 16/16 |
+| Same check, 48 nonzeros per row | 1.39 ms | 2.01 ms | +0.16% | 8/16 |
+| Full sphere count check, dimension 1, alphabet 128 | 2.25 ms | 62.28 µs | −96.93% | 16/16 |
+| Modular product, 16 of 256 left coefficients nonzero | 307.18 µs | 19.00 µs | −94.86% | 16/16 |
+| Add fractions with the same 4,096-bit denominator | 122.95 µs | 150.31 µs | +2.67% | 7/16 |
+
+Both validated-real trials used the same 32 × 32 identity system and an exact all-ones solution. Only the preconditioner changed, from identity to one with off-diagonal entries of 1/1,000. The complex products were 32 × 32, the boundary checks 64 × 64 and the modular products used modulus 1,000,000,007. The small increases varied across runs. Recheck dense inputs on your own hardware before choosing a path.
+
+Five additional comparisons used only alpha.2, with the original implementation measured first each time. For a 64 × 64 term polynomial product, providing scratch space reduced the median from 4.45 ms to 688.39 µs (−83.45% paired, 16/16). This measures the benefit of a different API and more caller memory on that input. The other four comparisons cover packed and rectangular sphere tables.
+
+### Proof construction and search
+
+For a 24-dimensional positivity problem, replay with a supplied shifted factor took **27.20 ms on alpha.1 and 10.01 ms on alpha.2**. All nine pairs favored alpha.2. Both versions accepted the same 29,629-byte proof. LDL planning favored alpha.2 in only four pairs. See [all six Node examples and samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/PROOF_CONSTRUCTION_COMPARISON.md#node-proof-runtime).
+
+Search quality has another dimension. For an [observable with missing information](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), an alternative search policy can finish within a work limit even when it takes more CPU time. The [campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision) compares policies within alpha.2. The [analytical examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#what-the-measurements-show) cover rank bounds and proof graphs with no alpha.1 counterpart.
+
+### Reproduce the paired Rust measurements
+
+Run in Bash from a full checkout containing the [comparison scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification) and both commits. Use Python 3.12 and Rust 1.85.1. The fetch step prepares the optional arbitrary-precision dependencies. The core comparison works offline without that step. Keep the two source trees clean and write the reports outside them.
+
+```sh
+(
+set -eu
+out=$(mktemp -d)
+echo "Comparison files in $out"
+git worktree add --detach "$out/base" 488b503371d1d573824d6c4b9493afd468dec7fa
+git worktree add --detach "$out/candidate" e4eb516643ceeae2cd2cce9cced053bfd22baafe
+python3 -B verification/compare_core.py "$out/base" "$out/candidate" --out "$out/core.json"
+for tree in "$out/base" "$out/candidate"; do
+  cargo +1.85.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
+done
+python3 -B verification/compare_optional_profiles.py "$out/base" "$out/candidate" --out "$out/profiles.json"
+git worktree remove "$out/base"
+git worktree remove "$out/candidate"
+)
+```
+
+On Linux the recorded runs used `taskset -c 1` for the core and `taskset -c 3` for the optional profiles. Use a CPU available to your process. The JSON reports record both Git revisions, source trees, compiler, probe hashes, call counts, execution order and timing samples. Check those identities before comparing runs.
+
+Run `python3 -B verification/test_alpha2_measurements.py` from the checkout containing these reports to recompute the Rust and Node summaries and verify the [worked example](../README.md#here-is-what-you-can-do-with-it). The tests check the recorded samples without imposing speed thresholds on your machine.
 
 ## Reproduce
 
-From an unpacked source package with Rust 1.85.1, the direct Rust example supports:
+### Run from the unpacked core crate or a checkout
+
+Run from the directory containing the root `Cargo.toml` with Rust 1.85.1 and a host linker. The example prints tab-separated `BENCHMARK` rows to standard output.
 
 ```sh
 cargo +1.85.1 run --offline --locked --example math_benchmark -- --smoke
 cargo +1.85.1 run --offline --locked --release --example math_benchmark -- --measure
 ```
 
-For the full revision-bound host JSON and independent reference checks, use a clean **development repository** checkout with the pinned toolchain and Python 3.12 or newer. The host verification scripts are intentionally not part of the consumer crate:
+| Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected rejections |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `--smoke` | 1 | 1 | 10 | 9 | 1 |
+| `--measure` | 3 | 1,000 | 30 | 27,000 | 3,000 |
+
+Only `rational_reject` should fail. It divides by zero and must return `InvalidDomain`. The totals exclude one untimed check per case. The ordinary test suite skips the long measurement.
+
+### Record a report from a Git checkout
+
+The reporting scripts require the [development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2). Start at its root with Python 3.12 or later and the pinned Rust 1.85.1 toolchain. The runner checks for a clean tree, including untracked files, before and after measurement. The first command should print nothing.
 
 ```sh
+git status --porcelain=v1 --untracked-files=all
+git rev-parse HEAD 'HEAD^{tree}'
 python3 -B verification/benchmark_reference.py
-cargo run --offline --locked --example math_benchmark -- --smoke
-python3 -B verification/run_benchmarks.py
+python3 -B verification/test_benchmark_report.py
+python3 -B verification/run_benchmarks.py --p24-trials 5
 ```
 
-The last command builds the release-profile example and executes the actual compiled host binary. It checks a complete record for all ten fixed cases, each with three batches of 1,000 calls. `--smoke` on the Python runner selects one batch of one invocation per case. The Rust example also supports direct `--smoke` and `--measure` execution. Default ordinary test compilation does not run a long benchmark. The manual **Measured mathematical benchmarks** workflow runs the measured mode on Linux. Production preview keeps a single P24 trial as a smoke check.
+Expect ten reference cases, passing parser tests and `BENCHMARK_REPORT: 30 checked batches` followed by the report path. Each successful run replaces `target/benchmarks/math.json` in the checkout, even with an external `CARGO_TARGET_DIR`. Save a copy before repeating a measurement.
+
+The Python runner always builds in release mode. Omit `--p24-trials 5` for the ten ordinary cases alone, or replace it with `--smoke` for ten single-call batches. The combined runner accepts odd P24 counts from 3 through 31 in measured mode only.
 
 ## Correctness and measurement scope
 
-The independent [Fraction oracle](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/benchmark_reference.py) specifies the exact results in [supplementary fixtures](../tests/fixtures/benchmark.tsv). These ten examples are additional usability/measurement controls, not replacements for the 279 operation-level mapped reference cases. The Rust harness checks the full result against its reference before timing and checks every timed result against that preflight result. Rejection of division by zero is the expected error case; the report records accepted and rejected counts separately. The matrix, polynomial, certificate, block and static tree cases have fixed manufactured inputs. Neither timing nor a passing sample proves a general mathematical contract.
+The [independent Fraction calculation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/benchmark_reference.py) checks the [fixture table](../tests/fixtures/benchmark.tsv). The ten cases supplement the 279 inherited operation-level references. They cover rational addition and refusal, matrix products and a quadratic form, polynomial evaluation and interpolation, a positivity certificate, block assembly and extraction, and a static tree value. The Rust example matches the complete result to the fixture before timing and compares every timed result to that first result.
 
-The elapsed value is wall-clock monotonic nanoseconds for each batch, **including invocation, `black_box`, result comparison, count updates and loop overhead**. It is not an isolated CPU-cycle estimate. Setup times describe incremental construction of inputs and caller buffers for each workload; a workload that reuses an earlier input does not charge construction twice. The Python wrapper separately records build time, not included in batch time. The preflight is outside the timed interval. No subtraction of guessed overhead, adaptive workload tuning or cross-language speed ratio is used. Zero elapsed ticks are permitted on coarse clocks and do not imply zero execution time. No fixed throughput or timing threshold is a qualification gate.
+| Report field | How to read it |
+| --- | --- |
+| `commit`, `tree`, `rustc`, `cargo`, `profile`, `host` | Match the revision to the Git output above. Record the compiler and host alongside every timing. |
+| `rows` | Each case has a distinct row for each zero-based batch. Check dimensions, exact result, iterations and acceptance counts first. |
+| `elapsed_ns` | Monotonic wall time for a batch, including calls, `black_box`, comparisons, counters and loop overhead. Divide by `iterations` for the **batch average** per checked call. Individual call latencies are unavailable. |
+| `setup_ns` | Incremental preparation of inputs and caller buffers, measured once per case and repeated on its rows. Count it once. Some cases reuse earlier inputs. |
+| `build_ns` | Time for the example's Cargo build, separate from setup and timed calls. |
+| `caller_workspace_bytes` | Size of the explicit output and scratch arrays. Excludes immutable inputs, return values, host machinery and other stack use. See the [API inventory](API.md) and [resource guide](guide/08-errors-and-resources.md). |
 
-The generated ignored `target/benchmarks/math.json` binds observations to the checked commit/tree, toolchain and release profile, host metadata, run/attempt when in CI, input dimensions, batch counts, exact expected outputs and elapsed/setup nanoseconds. `caller_workspace_bytes` is the measured `size_of_val` of explicit output/scratch arrays used by the case, excluding immutable inputs, return values and host machinery. It is not a stack high-water measurement. Core resource bounds are documented in [API and resource inventory](API.md) and the operation contracts. Host allocations for formatting, process execution and recording are outside the `no_std` core.
+## P24 capacity checks
+
+The [capacity probe](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/adr/p24-production-capacity.md) reuses preallocated buffers and times five operations individually. Read `p24.exact` before `p24.operations`. Each `samples_ns` array keeps execution order. The minimum, middle (median) and maximum come from sorting those samples.
+
+| Operation | Expected result |
+| --- | --- |
+| Hilbert-32, native and wide | Native arithmetic stops at `Capacity(EliminationProduct)`. The 2,048-bit path completes with numerator 1 and a 1,966-bit denominator. The caller supplies 1,056 entries in both cases, occupying 16,896 and 287,232 bytes respectively on this host. |
+| Dense Sylvester construction and checking | Two order-four pencils give a rank-16 operator with determinant 212,625. Cap 15 refuses before workspace writes. Construction and independent checking have separate clocks. |
+| Signed Cauchy–Binet | Both sides equal 81,431,559,705,600. The logical count includes all 252 subsets, including those with zero weight. Cap 251 refuses before workspace writes. |
 
 ## Evidence and limits
 
-To measure a candidate, dispatch **Measured mathematical benchmarks** at the desired revision. Download its `math-benchmark-<run>-<attempt>` artifact and inspect `math.json`. Check the commit, tree, run, attempt and exact results before interpreting the timings. CI runner sharing, compiler settings, scheduling and clock resolution affect repeatability.
+The manual Linux [Measured mathematical benchmarks workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/measured-benchmarks.yml) uses five P24 trials. Download `math-benchmark-<run>-<attempt>` and match `run_id`, `run_attempt`, commit and tree in `math.json` to the chosen run. The separate production preview runs one P24 trial as a smoke check.
 
-The workflow runs `python3 -B verification/run_benchmarks.py --p24-trials 5`. This adds five raw observations per operation under `p24.operations`, in execution order, with the minimum, middle and maximum computed from sorted samples. The P24 probe independently checks the Hilbert-32 capacity result, dense Sylvester construction and verification, and signed Cauchy–Binet equality before the report is written. Its times measure individual calls. Compare them separately from the thousand-call math batches. A comparative performance claim would require a separately specified equivalent baseline and controlled experiments. The existing reference tests remain correctness gates, not a language-speed comparison. The host record and its parser checks do not authenticate an E6 review or grant publication permission.
+Compare equivalent inputs, outcomes, profiles and timing boundaries on the same host. Retain the raw samples. Shared runners, scheduling and clock resolution affect the results. A zero tick can reflect clock granularity. These timings establish no general speed ranking, scaling law or hardware guarantee. No timing threshold determines qualification or publication.
