@@ -62,8 +62,10 @@ These Git blobs exist in the repository object database but are **not referenced
 
 | Path | Blob SHA | Contents |
 | --- | --- | --- |
-| `key_recovery/experiment.py` | `cc87e157015cee73b37b4c3644fef7a706abb777` | Candidate alias, missing-evidence handling, null failure metrics, strict freeze-set/barrier replay. Superseded when the full hardening blob is ready. |
-| `tests/test_experiment.py` | `93d343e9a75e72766fab399aaa4ea90a64c691f7` | Regression tests for the four fixes above. |
+| `key_recovery/experiment.py` | `206d63fedf3769586e25614cd7693b5c6eb6c835` | Superseding full hardening: internal CSPRNG seed, exhaustive admission, strict KAT/report/dashboard, verifier resources, honest criteria, replayed scoring/certificates and provenance. **Compile/tests not yet run.** |
+| `tests/test_experiment.py` | `018b0c83f884e63520b6fd2a3829bd3ecf539343` | Superseding hardening regressions. **Compile/tests not yet run.** |
+| `key_recovery/experiment.py` | `cc87e157015cee73b37b4c3644fef7a706abb777` | Earlier four-finding correction retained only as a fallback/reference; superseded by `206d63f...`. |
+| `tests/test_experiment.py` | `93d343e9a75e72766fab399aaa4ea90a64c691f7` | Earlier regression set retained only as a fallback/reference; superseded by `018b0c8...`. |
 | `key_recovery/report.py` | `99652ca7f62109ebdf2492ba415282f54237246d` | Full-cost alias priority. |
 | `tests/test_report.py` | `42248f0a4c18b247dadbc3a3aa256725d57472c8` | Correct `2.00 us` assertion and full-cost JSONL regression. |
 | `key_recovery/encabulator.py` | `9aea529b36137f91dd39ee4a0132f5bcfb6b4940` | Preserve unresolved modular branches as `open`. |
@@ -72,11 +74,11 @@ These Git blobs exist in the repository object database but are **not referenced
 | `docs/SCHEMA.md` | `bf56ef86a1908cc081a00eac4688950264f8055c` | Hardened schema and nullable metrics. |
 | `README-key-recovery.md` | `442e78ebb22d2783e39d31b778208815d5b117c5` | Correct reproduction and claim boundary. |
 
-A separate hardening pass was still preparing a superseding `experiment.py`/test pair at handover time. Do not combine `cc87e157...` with ad-hoc edits until that pass is either recovered or explicitly abandoned.
+The superseding hardening pair is now available as `206d63f...` / `018b0c8...`, but it was produced without an executable local Python environment. Its strict KAT gate expects the seven exact labels including `SHA3-256`. Treat syntax, imports, tuple signatures and those labels as the first CI/static-validation target; do not update the branch ref until that validation is complete.
 
 ## Recommended finish order
 
-1. **Recover the full hardening experiment/test blobs.** Review them against every row in the blocker table. If unavailable, start from `cc87e157...` and implement the remaining seed, admission, verifier-resource, strict-KAT and score-replay work.
+1. **Validate the full hardening blobs** `206d63f...` and `018b0c8...` against every blocker row. Check Python syntax/imports, changed verifier tuple signatures, strict KAT labels and the admission worker before referencing them from a tree.
 2. **Assemble one commit** from the final experiment/test blobs plus the prepared report, Encabulator and documentation blobs. Avoid sequential partial branch states.
 3. **Replace the workflow** so it:
    - runs without a public seed;
