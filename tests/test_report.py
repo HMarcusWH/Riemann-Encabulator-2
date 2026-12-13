@@ -152,6 +152,30 @@ class RenderingTests(unittest.TestCase):
             text,
         )
 
+    def test_jsonl_prefers_full_peak_memory_over_solver_peak(self):
+        nested = [{
+            "family": "hill",
+            "difficulty": "easy",
+            "solver": "encabulator",
+            "exact_success": True,
+            "equivalent_success": False,
+            "recovery_success": True,
+            "certificate_valid": True,
+            "metrics": {
+                "full_cpu_ns": 1000,
+                "full_wall_ns": 2000,
+                "full_operations": 3,
+                "peak_tracemalloc_bytes": 1024,
+                "full_peak_tracemalloc_bytes": 8192,
+            },
+        }]
+        text = report.build_report(self.summary, nested, self.kats)
+        self.assertIn("8.0 KiB", text)
+        self.assertNotIn(
+            "| hill | easy | encabulator | 1.00 us | 2.00 us | 3.0 | 1.0 KiB |",
+            text,
+        )
+
     def test_benchmark_runner_flattened_aliases(self):
         flattened = [{
             "family": "toy_rsa",

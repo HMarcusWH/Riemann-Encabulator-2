@@ -179,7 +179,7 @@ const $=id=>document.getElementById(id);
 const pick=(row,names,fallback="")=>{for(const n of names){if(row[n]!==undefined&&row[n]!==null&&row[n]!=="")return row[n]}return fallback};
 const text=v=>v===null||v===undefined?"":String(v);
 const bool=v=>v===true||v===1||["true","yes","pass","passed","accepted","verified","recovered","success"].includes(String(v).toLowerCase());
-const finite=v=>Number.isFinite(Number(v))?Number(v):null;
+const finite=v=>{if(v===null||v===undefined)return null;if(typeof v==="string"&&v.trim()==="")return null;const n=Number(v);return Number.isFinite(n)?n:null};
 const cipher=r=>text(pick(r,["cipher","family","cipher_family","system"]));
 const difficulty=r=>text(pick(r,["difficulty","level","difficulty_level"]));
 const solver=r=>text(pick(r,["solver","method","route"]));

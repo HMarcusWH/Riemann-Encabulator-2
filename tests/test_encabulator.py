@@ -193,6 +193,21 @@ class EncabulatorAdapterTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["exact_branches_solved"], 1)
         self.assertEqual(result["metrics"]["exact_branches_open"], 1)
 
+    def test_modular_ambiguous_exact_lift_is_open_not_not_found(self):
+        result = self.adapter.solve_modular_linear([[1, 1]], [1], 26)
+        self.assertEqual(result["status"], "open")
+        self.assertIsNone(result["solution"])
+        self.assertGreater(result["metrics"]["exact_branches_ambiguous"], 0)
+        self.assertGreater(result["metrics"]["exact_branches_unresolved"], 0)
+
+    def test_modular_box_collapsing_ambiguous_lift_remains_conservatively_open(self):
+        result = self.adapter.solve_modular_linear(
+            [[1, 1]], [0], 26, bounds=[(0, 0), (0, 0)]
+        )
+        self.assertEqual(result["status"], "open")
+        self.assertIsNone(result["solution"])
+        self.assertGreater(result["metrics"]["exact_branches_ambiguous"], 0)
+
     def test_nested_memory_probe_preserves_enclosing_high_water_mark(self):
         if tracemalloc.is_tracing():
             tracemalloc.stop()

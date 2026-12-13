@@ -363,12 +363,18 @@ class EncabulatorAdapter:
         total_replay = sum(item.get("metrics", {}).get("replay_operations", 0)
                            for item in exact_results)
         open_branches = sum(item["status"] == "open" for item in exact_results)
-        # Two completed distinct candidates prove ambiguity even if another
-        # branch remains open.  Otherwise an unresolved branch prevents a
-        # uniqueness or non-existence conclusion.
+        ambiguous_branches = sum(
+            item["status"] == "ambiguous" for item in exact_results
+        )
+        unresolved_branches = open_branches + ambiguous_branches
+        # A rationally ambiguous exact lift can still contain zero, one, or
+        # multiple bounded integer points.  Until bounded feasibility for that
+        # affine branch is proved, it is unresolved rather than evidence for
+        # non-existence or uniqueness.  Two completed distinct candidates do
+        # still prove ambiguity immediately.
         if len(candidates) > 1:
             status = "ambiguous"
-        elif open_branches:
+        elif unresolved_branches:
             status = "open"
         elif len(candidates) == 1:
             status = "recovered"
@@ -388,6 +394,8 @@ class EncabulatorAdapter:
                 "preprocessing_operations": preprocessing_operations,
                 "exact_branches_solved": len(exact_results),
                 "exact_branches_open": open_branches,
+                "exact_branches_ambiguous": ambiguous_branches,
+                "exact_branches_unresolved": unresolved_branches,
                 "constructor_operations": total_constructor,
                 "replay_operations": total_replay,
                 "total_operations": total_constructor + total_replay + preprocessing_operations,

@@ -376,6 +376,7 @@ def _performance_table(rows: list[Mapping[str, Any]]) -> str:
             if (value := _metric(
                 row,
                 (
+                    "full_peak_tracemalloc_bytes",
                     "peak_rss_bytes",
                     "peak_memory_bytes",
                     "memory_peak_bytes",

@@ -95,6 +95,42 @@ class DashboardTests(unittest.TestCase):
             dashboard.build_dashboard(summary, rows, kats),
         )
 
+    def test_numeric_conversion_preserves_missing_measurements(self):
+        page = dashboard.build_dashboard(
+            {},
+            [{
+                "cipher": "Hill",
+                "solver": "exact",
+                "wall_ns": "",
+                "operations": "",
+                "peak_memory_bytes": "",
+            }],
+            [],
+        )
+        self.assertIn(
+            'const finite=v=>{if(v===null||v===undefined)return null;'
+            'if(typeof v==="string"&&v.trim()==="")return null;',
+            page,
+        )
+        self.assertNotIn(
+            'const finite=v=>Number.isFinite(Number(v))?Number(v):null;',
+            page,
+        )
+
+    def test_numeric_conversion_keeps_measured_zero_distinct_from_missing(self):
+        page = dashboard.build_dashboard(
+            {},
+            [{
+                "cipher": "Hill",
+                "solver": "exact",
+                "wall_ns": "0",
+                "operations": "0",
+                "peak_memory_bytes": "0",
+            }],
+            [],
+        )
+        self.assertIn('const n=Number(v);return Number.isFinite(n)?n:null', page)
+
     def test_accepts_algorithm_keyed_kat_map(self):
         page = dashboard.build_dashboard(
             {}, [], {"AES-256": {"status": "passed", "vector_id": "C.3"}}

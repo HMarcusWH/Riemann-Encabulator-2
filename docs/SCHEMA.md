@@ -6,7 +6,9 @@ compact separators, ASCII escaping, finite values only, and a final newline
 outside the hashed bytes. Digests are lowercase SHA-256 hex strings.
 
 Missing measurements are JSON `null` and empty CSV cells. They are never
-encoded as measured zero.
+encoded as measured zero. Dashboard numeric conversion preserves that distinction:
+empty/null fields remain unavailable and are excluded from numeric aggregates,
+while an explicit numeric zero remains a measured zero.
 
 ## `challenges.jsonl`
 
@@ -109,7 +111,7 @@ The `metrics` object may contain:
   remains the row-level `certificate_verify_ns` field);
 - `certificate_verify_operations`;
 - `full_wall_ns`, `full_cpu_ns`, `full_operations`, and full peak memory;
-- `peak_tracemalloc_bytes`.
+- `peak_tracemalloc_bytes`; `full_peak_tracemalloc_bytes` is the authoritative end-to-end traced-memory peak when present.
 
 The solver wall interval begins before preprocessing and ends after the solver
 returns its candidate and certificate, so certificate creation and

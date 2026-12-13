@@ -150,6 +150,12 @@ inclusive declared interval, including candidates incompatible with the public
 exponent. The workflow rejects any Encabulator toy-RSA row whose candidate
 count differs from the declared domain.
 
+For modular linear lifting, a rationally ambiguous exact branch is never treated
+as proof that no bounded integer solution exists or that another candidate is
+unique. Until bounded feasibility of that affine branch is established, the
+overall modular result remains `open` unless two distinct completed bounded
+candidates already prove ambiguity.
+
 ## Measurements
 
 One raw row per challenge and solver records:
@@ -189,7 +195,8 @@ The primary paired ratio is:
 The primary estimate is the median ratio on non-held-out repetitions with a
 deterministic percentile-bootstrap 95% interval. Held-out direction is reported
 separately. Null measurements and unsuccessful baseline rows do not become
-zero-cost observations.
+zero-cost observations. The dashboard likewise preserves empty/null resource
+fields as unavailable; only explicit numeric zero is treated as a measured zero.
 
 A second clean execution is required before the
 `independent_rerun_same_direction` criterion may be true. The current
