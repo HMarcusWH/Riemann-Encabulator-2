@@ -1,6 +1,47 @@
 # Architecture
 
+The Encabulator connects mathematical research to executable reasoning through two cycles. The outer cycle extracts and generalizes mathematics into new operations and proof methods. The inner cycle uses the implemented machinery to discover structure, check a consequence and retain something useful for the next problem. The [capability catalogue](../CAPABILITIES.md) identifies today's executable surfaces; [NOVELTY](../NOVELTY.md) separates their mathematical and architectural contributions.
+
+## Two research cycles
+
+```mermaid
+flowchart TB
+    subgraph outer[Research and engineering]
+        R[Mathematical research] --> G[Generalization and proof]
+        G --> I[Implementation and validation]
+        I --> R
+    end
+    subgraph inner[Supported discovery and reuse]
+        P[Problem and model] --> D[Structure or conjecture]
+        D --> V[Certificate and replay]
+        V --> K[Retained law or method]
+        K --> P
+    end
+    I --> D
+    V --> R
+```
+
+**The outer cycle expands the available mathematics.** The Zeta23 / RHRC programme supplied spectral, algebraic and analytical constructions. A finite extraction identifies the domain, assumptions and useful consequence; implementation adds a bounded algorithm and, where supported, a constructive witness and checker. The [research extraction map](RESEARCH_EXTRACTION_MAP.md) records those source-to-contract correspondences. The [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) follows one path from a rank inequality to aggregate optimization, a native decision and a separately replayed certificate.
+
+This cycle currently involves mathematical research and human/AI-assisted engineering. Research-specific theorems and scripts are not automatically new public operators. The experiments do not establish sustained autonomous expansion of the engine's mathematical language, proof rules or implementation architecture.
+
+**The inner cycle reuses what has already been implemented.** A supported input enters a bounded search. A proposed quotient, law or witness must pass its corresponding checker against the original problem. Accepted knowledge can then guide another search: a recurrence becomes a filter, a learned support supplies candidate powers, or an analytical claim becomes a premise of a checked graph. The next target needs a new check. The [recurrence application](MATHEMATICAL_COMPANIONS.md) makes that admission, persistence, reload and transfer sequence executable.
+
+The current search spaces and proof rules remain explicit. A retained discovery method changes which supported calculation is tried; it does not acquire authority to accept its own unchecked conclusion. Reuse histories explain how a candidate was found, while the new model and witness justify its mathematics. The [accumulation study](../research/accumulation/README.md) reports both a successful transfer chain and the conventional baselines that solved more of its final bank.
+
+## Choose an execution path
+
 For a calculation in a Rust application, start with the [core or a profile](API.md#rust-packages-and-entry-points). For a claim you need to check in another process, keep an independent copy of the problem or goal and choose the checker for the evidence format below. [Build and replay an exact proof](END_TO_END.md)
+
+| Need | Path through the architecture |
+| --- | --- |
+| Exact finite value or witness | Rust core/profile operation → operation-specific check |
+| Portable proof | Planner or supplied document → independent goal and policy → native or WASI replay |
+| Law to retain and reuse | Model → discovery or fitting → model-based proof → verified admission/reload → new target proof |
+| Analytical consequence | Goal → analytical evidence → leaf replay → graph composition with unresolved premises retained |
+| Additional mathematical capability | Research argument → explicit extraction contract → implementation and validation → supported operation |
+
+These paths share mathematical ideas without sharing every wire format. The native analytical CLI returns scalar decisions; Python analytical evidence and portable proof-v1 documents have their own checkers.
 
 ## Runtime library
 

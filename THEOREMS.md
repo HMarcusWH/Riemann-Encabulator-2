@@ -1,18 +1,29 @@
 # Mathematical results and proof registry
 
-Start with [Rule 14 stability](#rule-14-stability) for a quantitative theorem or [single-period sampling](#single-period-sampling) for a finite test that applies to any binary cellular automaton of finite radius. The first bounds the effect of small errors. The second detects exact conservation.
+This registry covers mathematics extracted from the research programme and results developed through subsequent discovery studies. Start with [spectral research](#spectral-research) for the analytical machinery, [Rule 14 stability](#rule-14-stability) for a quantitative theorem, or [single-period sampling](#single-period-sampling) for a finite test implying exact conservation at every ring length. The [hidden-rank lineage case study](docs/SPECTRAL_LINEAGE_CASE_STUDY.md) follows one source theorem all the way to an executable decision and a checked certificate.
 
 | Research question | Records |
 | --- | --- |
+| What does the spectral research establish? | [Countable-divisor estimates and finite checks](#spectral-research) · [Research contributions](NOVELTY.md) |
 | What did the rule search find? | [Cellular dynamics](#cellular-dynamics) · [Exact constants and cutoffs](#exact-constants-and-cutoffs) |
 | What did the engine prove from supplied models? | [71 blinded problems](#generated-laws-and-model-proofs) · [24 generated Lean proofs](#integer-trajectories) |
 | How small can a representation be? | [Observable discovery](#discovering-smaller-representations) |
 | Can a proof help solve the next problem? | [Transfer and its limits](#reusing-a-learned-method) · [Rust replay](#replay-in-rust) |
-| Which spectral and core results can I check? | [Spectral estimates](#spectral-estimates) · [Earlier proof registries](#earlier-proof-registries) |
+| Which extracted operations can I check? | [Source-to-operation map](docs/RESEARCH_EXTRACTION_MAP.md) · [Earlier proof registries](#earlier-proof-registries) · [Current capabilities](CAPABILITIES.md) |
 
 This index covers the research now integrated on `main` through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). Each family shares its provenance, prior-art assessment and replay instructions. The links open the records in this checkout; earlier PR numbers identify their development history. Follow each record for the full hypotheses, proof or counterexample. Retain the commit from `git rev-parse HEAD` when citing a result.
 
 **Evidence levels.** A Lean check covers the named declaration under its explicit hypotheses. A written proof presents the argument for mathematical review. An exact computation checks its specified inputs or certificate. Experiments measure a method on a particular set of tasks. Passing any of these checks leaves historical priority and external peer review separate questions.
+
+<a id="spectral-estimates"></a>
+
+## Spectral research
+
+The [Zeta-23 case study](docs/ZETA23_CASE_STUDY.md) and later AI-assisted studies develop spectral tools for controlling structured operators and coefficient families. They include an analytic estimate for a countable divisor, alongside finite certificates and local formal checks. The independent spectral route still lacks an upper bound valid along an unbounded sequence; the finite certificates below do not establish that missing step.
+
+- **Finite inequalities · [PR #20](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/20).** The maximum of 2,048 row ratios is below 22.351106. The Encabulator certified 86 blocks and two further cost estimates. Run `python3 -B verification/replay_zeta23.py` with Python 3.12 and Node.js 22 for 264 successful replays and 264 changed-goal rejections in three configurations. The [reported spectral ranges](docs/ZETA23_CASE_STUDY.md#what-the-spectral-argument-adds), including unrestricted Fourier cutoff for $0<L\le5.87$, depend on additional paper arguments.
+- **Weighted difference Gram determinant · #23.** For the specified divisor at fixed rank $k$, the [written proof](research/theorems/spectral/README.md) gives $\lvert T-Z\rvert\le C_k\eta_k^L Z$ with $0<\eta_k<1$, uniformly for $n\ge1$, $m\ge0$, $L\ge k-1$. This controls the diagonal approximation even when leading magnitudes tie. The constants depend on the actual divisor, and no effective divisor-independent onset is asserted. The result is a research theorem on paper, not an integrated Rust operation. [Lean](research/theorems/spectral/Gap.lean) checks two local identities. The [claim register](research/theorems/spectral/claims.json) distinguishes the analytic arguments, conditional finite band and open upper bound. The kernel has precedents and priority for the uniform estimate remains open. Run `python3 -IB run.py` and `lean -j1 Gap.lean` in `research/theorems/spectral` with Lean 4.35.0 including Std.
+- **Filtered displacement · #24.** Under the stated finite-height and polynomial hypotheses, a strided coefficient block bounds the maximum logarithmic radius from both sides. All 62 development laws passed the filter test. The identity minimizes the filter penalty in this estimate. [Arguments S0–S8](research/accumulation/spectral/README.md) and [claim dependencies](research/accumulation/spectral/claims.json) explain the inherited inputs and the open step. Run `python3 -IB check.py` in `research/accumulation/spectral` for the finite checks. The analytic result is on paper.
 
 ## Rule 14 stability
 
@@ -142,14 +153,6 @@ For each of 24 specified integer systems $x(t+1)=Ax(t)$, the generated proof est
 | [Accumulation](companions/accumulation/README.md) | A saved law passes verification against its source on reload. Reusing the law’s filter or pattern on another model still requires a proof for that model. |
 
 **Replay.** Run `python3 -B verification/replay_mathematical_companions.py` with Rust 1.85.1. The [probe](verification/mathematical_consumer.rs) tests the three-system transfer, checks 50 supplied laws and rejects 50 alterations. Those are implementation tests of established methods. Both research scores exclude these replays. See the [score comparison](docs/PERFORMANCE.md#discovery-versus-replay).
-
-## Spectral estimates
-
-The [Zeta-23 case study](docs/ZETA23_CASE_STUDY.md) and the later AI-assisted studies below distinguish exact finite statements from analytic arguments. The independent spectral route still lacks an upper bound valid along an unbounded sequence. **None of these certificates proves the Riemann Hypothesis.**
-
-- **Finite inequalities · [PR #20](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/20).** The maximum of 2,048 row ratios is below 22.351106. The Encabulator certified 86 blocks and two further cost estimates. Run `python3 -B verification/replay_zeta23.py` with Python 3.12 and Node.js 22 for 264 successful replays and 264 changed-goal rejections in three configurations. The [reported spectral ranges](docs/ZETA23_CASE_STUDY.md#what-the-spectral-argument-adds), including unrestricted Fourier cutoff for $0<L\le5.87$, depend on additional paper arguments.
-- **Weighted difference Gram determinant · #23.** For the specified divisor at fixed rank $k$, the [written proof](research/theorems/spectral/README.md) gives $\lvert T-Z\rvert\le C_k\eta_k^L Z$ with $0<\eta_k<1$, uniformly for $n\ge1$, $m\ge0$, $L\ge k-1$. This controls the diagonal approximation even when leading magnitudes tie. [Lean](research/theorems/spectral/Gap.lean) checks two local identities. The [claim register](research/theorems/spectral/claims.json) distinguishes the analytic arguments, conditional finite band and open upper bound. The kernel has precedents and priority for the uniform estimate remains open. Run `python3 -IB run.py` and `lean -j1 Gap.lean` in `research/theorems/spectral` with Lean 4.35.0 including Std.
-- **Filtered displacement · #24.** Under the stated finite-height and polynomial hypotheses, a strided coefficient block bounds the maximum logarithmic radius from both sides. All 62 development laws passed the filter test. The identity minimizes the filter penalty in this estimate. [Arguments S0–S8](research/accumulation/spectral/README.md) and [claim dependencies](research/accumulation/spectral/claims.json) explain the inherited inputs and the open step. Run `python3 -IB check.py` in `research/accumulation/spectral` for the finite checks. The analytic result is on paper.
 
 ## Earlier proof registries
 
