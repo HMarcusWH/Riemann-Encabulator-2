@@ -1,0 +1,19 @@
+{
+  "candidate_commit": "f8169b150b069919f16097961994059162c61d1e",
+  "candidate_tree": "9cf9e28eb52bd91ca58dfe44c23a46d3945da776",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "review_input_run": 49134088771,
+  "review_input_attempt": 1,
+  "expected_sha256": "afeb0fad6ef86045b457ac37dd36755aa2611b3105b6e69d36e314d563631b0c",
+  "approval_sha256": "d2e09b3414ea5d7785590eadd8937dd38353ec9b64c3c94b214ec741d65c14ec",
+  "approval_blob_sha1": "b966183ab32c8461bda5a230188f4861d8374f02",
+  "review_ref": "Owner-directed technical scope authorization to execute qualification, recorded by ChatGPT after author-side technical review: https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/27#issuecomment-7676156077 . Not an independent source-semantic review, E6 attestation, or final publication decision.",
+  "trusted_verifier_sha256": {
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f",
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70"
+  },
+  "status": "OWNER_DIRECTED_TECHNICAL_SCOPE_AUTHORIZATION",
+  "independent_source_review": "PENDING",
+  "independent_e6": "PENDING",
+  "publication_authorized": false
+}

@@ -1,0 +1,86 @@
+name: Record authorized alpha.2 scope bytes
+on:
+  push:
+    branches: ['release-control/alpha2-qualify-f8169b15']
+    paths:
+      - 'release-control/scope-authorization.json'
+      - '.github/workflows/record-alpha2-scope.yml'
+permissions: {}
+concurrency:
+  group: record-alpha2-scope
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.ref == 'refs/heads/release-control/alpha2-qualify-f8169b15'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the owner-controlled branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+      - name: Retrieve the previously generated review inputs
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: alpha2-scope-review-input-f8169b150b069919f16097961994059162c61d1e
+          github-token: ${{ github.token }}
+          run-id: 49134088771
+          repository: HMarcusWH/Riemann-Encabulator-2
+          path: ${{ runner.temp }}/alpha2-reviewed-scope
+      - name: Serialize only the exact owner-directed scope record
+        shell: bash
+        run: |
+          set -eu
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'f8169b150b069919f16097961994059162c61d1e'
+          test "$(git ls-remote origin refs/heads/release-control/alpha2-qualify-f8169b15 | cut -f1)" = "$GITHUB_SHA"
+          test ! -e approval.json
+          python3 -B -I - "$RUNNER_TEMP/alpha2-reviewed-scope" <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import sys
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          def canonical(value):
+              return (json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                 separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+          source = Path(sys.argv[1])
+          request = json.loads(Path("release-control/scope-authorization.json").read_bytes())
+          raw = (source / "expected.json").read_bytes()
+          expected = json.loads(raw)
+          review = json.loads((source / "review-input.json").read_bytes())
+          require(raw == canonical(expected), "noncanonical expected scope")
+          require(sha(raw) == request["expected_sha256"] == "afeb0fad6ef86045b457ac37dd36755aa2611b3105b6e69d36e314d563631b0c", "scope digest differs")
+          require(review["expected"] == expected and review["expected_sha256"] == sha(raw), "review mismatch")
+          require(review["candidate_commit"] == request["candidate_commit"] == "f8169b150b069919f16097961994059162c61d1e", "candidate mismatch")
+          require(expected["candidate_tree"] == request["candidate_tree"] == "9cf9e28eb52bd91ca58dfe44c23a46d3945da776", "tree mismatch")
+          require(expected["base"]["commit"] == request["predecessor_commit"] == "f9c3d7afac9c94215509c7768f016b300a28c037", "predecessor mismatch")
+          require(expected["candidate_version"] == "2.0.0-alpha.2", "version mismatch")
+          require(review["trusted_verifier"] == {"commit": "f8169b150b069919f16097961994059162c61d1e", "tree": "9cf9e28eb52bd91ca58dfe44c23a46d3945da776"}, "verifier mismatch")
+          require(review["trusted_verifier_sha256"] == request["trusted_verifier_sha256"], "verifier hash mismatch")
+          require(review["release_state"] == "BLOCKED" and review["publication_authorized"] is False, "wrong review status")
+          require(request["status"] == "OWNER_DIRECTED_TECHNICAL_SCOPE_AUTHORIZATION"
+                  and request["independent_source_review"] == "PENDING"
+                  and request["independent_e6"] == "PENDING"
+                  and request["publication_authorized"] is False, "wrong authorization scope")
+          approval = canonical({"schema_version": 1, "review_ref": request["review_ref"],
+                                "trusted_verifier_sha256": request["trusted_verifier_sha256"], "expected": expected})
+          require(sha(approval) == request["approval_sha256"] == "d2e09b3414ea5d7785590eadd8937dd38353ec9b64c3c94b214ec741d65c14ec", "approval digest differs")
+          with Path("approval.json").open("xb") as f:
+              f.write(approval)
+          print("Recorded owner-directed technical scope SHA-256:", sha(approval))
+          PY
+          test "$(git hash-object approval.json)" = 'b966183ab32c8461bda5a230188f4861d8374f02'
+          git add -- approval.json
+          test "$(git diff --cached --name-only)" = approval.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record exact owner-directed alpha.2 scope authorization'
+          git push origin HEAD:refs/heads/release-control/alpha2-qualify-f8169b15
+          printf 'Approval commit: %s\nApproval SHA-256: %s\n' "$(git rev-parse HEAD)" 'd2e09b3414ea5d7785590eadd8937dd38353ec9b64c3c94b214ec741d65c14ec' >> "$GITHUB_STEP_SUMMARY"
