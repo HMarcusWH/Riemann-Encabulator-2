@@ -52,17 +52,20 @@ def empty_dependencies(obj, location="Cargo.toml"):
             empty_dependencies(v, location)
 
 
-def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env=None):
-    files = inventory(root)
+def check_source_inventory(root, files, expected_paths):
+    """Check all tracked manifests separately from the reviewed core archive."""
     manifests = {p for p in files if p.endswith("Cargo.toml")}
     if expected_paths is None:
         documentation.package_paths(root, files)
         require(manifests == {"Cargo.toml"}, "not a single manifest")
     else:
         require(set(expected_paths) <= files, "reviewed package contains untracked paths")
-        require("Cargo.toml" in manifests and manifests <= {
+        allowed = {
             "Cargo.toml",
             "companions/analytic-core/Cargo.toml",
+            "companions/discovery/rust/Cargo.toml",
+            "companions/theorems/Cargo.toml",
+            "companions/accumulation/Cargo.toml",
             "companions/discovery/native/Cargo.toml",
             "companions/proof-verifier/Cargo.toml",
             "profiles/arbitrary-precision/Cargo.toml",
@@ -71,10 +74,27 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
             "profiles/integer-lattice/Cargo.toml",
             "profiles/multivariate/Cargo.toml",
             "profiles/validated-real/Cargo.toml",
-        }, "unexpected companion manifest")
-        require(not any(p.startswith(("profiles/", "companions/")) for p in expected_paths),
-                "companion files in the core package")
+            # Standalone experiments are checked into Git but never shipped in the core.
+            "research/accumulation/engine/Cargo.toml",
+            "research/accumulation/native/profiles/arbitrary-precision/Cargo.toml",
+            "research/accumulation/rep/core/Cargo.toml",
+            "research/autonomous/core/Cargo.toml",
+            "research/autonomous/implicit/Cargo.toml",
+            "research/autonomous/wide/Cargo.toml",
+            "research/theorems/engine/Cargo.toml",
+            "research/theorems/native/profiles/arbitrary-precision/Cargo.toml",
+        }
+        require("Cargo.toml" in manifests, "missing root Cargo.toml")
+        unexpected = sorted(manifests - allowed)
+        require(not unexpected, f"unexpected companion manifest: {', '.join(unexpected)}")
+        require(not any(p.startswith(("profiles/", "companions/", "research/")) for p in expected_paths),
+                "companion or research files in the core package")
     require(not any(Path(p).name == "build.rs" for p in files), "unexpected build.rs")
+
+
+def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env=None):
+    files = inventory(root)
+    check_source_inventory(root, files, expected_paths)
     m = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
     empty_dependencies(m)
     require("workspace" not in m and "patch" not in m and "replace" not in m, "unexpected Cargo workspace/override")
@@ -104,12 +124,15 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
 
 
 def links():
+    from check_markdown_links import mask_display_math
+
     files = inventory()
     count = 0
     for p in sorted(f for f in files if f.endswith(".md") and f != "docs/BUILD_PLAN.md"):
         # The preserved design document has prospective file paths and its own pinned bibliography.
         text = (ROOT / p).read_text(encoding="utf-8")
         text = re.sub(r"```[\s\S]*?```", "", text)
+        text = mask_display_math(text)
         for raw in re.findall(r"\[[^\]\n]+\]\(([^)\n]+)\)", text):
             u = urlsplit(raw.strip())
             if u.scheme or u.netloc or not u.path:

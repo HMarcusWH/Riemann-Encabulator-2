@@ -1,0 +1,3 @@
+'Ring.conservation' depends on axioms: [propext, Quot.sound]
+'Ring.output' does not depend on any axioms
+'Ring.maximality' does not depend on any axioms

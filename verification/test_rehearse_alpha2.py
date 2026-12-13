@@ -41,7 +41,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_candidate_package_order(self):
         version, members = release_members()
-        self.assertEqual((version, len(members)), (VERSION, 9))
+        self.assertEqual((version, len(members)), (VERSION, 12))
         prior = set()
         for manifest, name, _ in members:
             for package in toml(manifest.with_name("Cargo.lock"))["package"]:

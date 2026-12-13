@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "STUDY/rep/demo.py", line 54, in <module>
+    R,T=run();root=Path(__file__).parent
+        ^^^^^
+  File "STUDY/rep/demo.py", line 46, in run
+    g=predict(seq,st,e,'C');need(holds(seq,g['v']) and len(g['v'])-1<=n)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "STUDY/verify.py", line 6, in need
+    if not x:raise ValueError('rejected')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: rejected

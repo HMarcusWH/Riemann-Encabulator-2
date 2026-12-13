@@ -1,0 +1,209 @@
+{
+ "census": [
+  {
+   "width": 2,
+   "n": 4,
+   "rank_lower": 2,
+   "necklaces": 3
+  },
+  {
+   "width": 2,
+   "n": 8,
+   "rank_lower": 2,
+   "necklaces": 19
+  },
+  {
+   "width": 2,
+   "n": 12,
+   "rank_lower": 2,
+   "necklaces": 156
+  },
+  {
+   "width": 2,
+   "n": 16,
+   "rank_lower": 2,
+   "necklaces": 1619
+  },
+  {
+   "width": 3,
+   "n": 4,
+   "rank_lower": 3,
+   "necklaces": 3
+  },
+  {
+   "width": 3,
+   "n": 8,
+   "rank_lower": 4,
+   "necklaces": 19
+  },
+  {
+   "width": 3,
+   "n": 12,
+   "rank_lower": 4,
+   "necklaces": 156
+  },
+  {
+   "width": 3,
+   "n": 16,
+   "rank_lower": 4,
+   "necklaces": 1619
+  },
+  {
+   "width": 4,
+   "n": 4,
+   "rank_lower": 3,
+   "necklaces": 3
+  },
+  {
+   "width": 4,
+   "n": 8,
+   "rank_lower": 8,
+   "necklaces": 19
+  },
+  {
+   "width": 4,
+   "n": 12,
+   "rank_lower": 8,
+   "necklaces": 156
+  },
+  {
+   "width": 4,
+   "n": 16,
+   "rank_lower": 8,
+   "necklaces": 1619
+  },
+  {
+   "width": 5,
+   "n": 4,
+   "rank_lower": 3,
+   "necklaces": 3
+  },
+  {
+   "width": 5,
+   "n": 8,
+   "rank_lower": 14,
+   "necklaces": 19
+  },
+  {
+   "width": 5,
+   "n": 12,
+   "rank_lower": 16,
+   "necklaces": 156
+  },
+  {
+   "width": 5,
+   "n": 16,
+   "rank_lower": 16,
+   "necklaces": 1619
+  },
+  {
+   "width": 6,
+   "n": 4,
+   "rank_lower": 3,
+   "necklaces": 3
+  },
+  {
+   "width": 6,
+   "n": 8,
+   "rank_lower": 18,
+   "necklaces": 19
+  },
+  {
+   "width": 6,
+   "n": 12,
+   "rank_lower": 32,
+   "necklaces": 156
+  },
+  {
+   "width": 6,
+   "n": 16,
+   "rank_lower": 32,
+   "necklaces": 1619
+  },
+  {
+   "width": 7,
+   "n": 4,
+   "rank_lower": 3,
+   "necklaces": 3
+  },
+  {
+   "width": 7,
+   "n": 8,
+   "rank_lower": 19,
+   "necklaces": 19
+  },
+  {
+   "width": 7,
+   "n": 12,
+   "rank_lower": 59,
+   "necklaces": 156
+  },
+  {
+   "width": 7,
+   "n": 16,
+   "rank_lower": 64,
+   "necklaces": 1619
+  },
+  {
+   "width": 8,
+   "n": 4,
+   "rank_lower": 3,
+   "necklaces": 3
+  },
+  {
+   "width": 8,
+   "n": 8,
+   "rank_lower": 19,
+   "necklaces": 19
+  },
+  {
+   "width": 8,
+   "n": 12,
+   "rank_lower": 103,
+   "necklaces": 156
+  },
+  {
+   "width": 8,
+   "n": 16,
+   "rank_lower": 128,
+   "necklaces": 1619
+  }
+ ],
+ "flip": [
+  {
+   "width": 2,
+   "filled": 4,
+   "interpolated": 0
+  },
+  {
+   "width": 3,
+   "filled": 16,
+   "interpolated": 0
+  },
+  {
+   "width": 4,
+   "filled": 56,
+   "interpolated": 8
+  },
+  {
+   "width": 5,
+   "filled": 248,
+   "interpolated": 8
+  },
+  {
+   "width": 6,
+   "filled": 728,
+   "interpolated": 296
+  },
+  {
+   "width": 7,
+   "filled": 3648,
+   "interpolated": 448
+  },
+  {
+   "width": 8,
+   "filled": 10032,
+   "interpolated": 6352
+  }
+ ]
+}

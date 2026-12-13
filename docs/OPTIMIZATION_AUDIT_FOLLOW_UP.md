@@ -1,10 +1,20 @@
 # Encabulator 2 optimization audit follow-up
 
-The audit evaluated `3a790f9`. The first follow-up started from `3a2f78a`, the draft PR #19 head after ten initial optimization commits. The remaining work extends that follow-up from `4a988a5`. The default branch carries the alpha.1 release. This work advances the alpha.2 candidate and its qualification evidence. [Draft PR #19](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/19)
+[PR #19](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/19) merged the alpha.2 source at [7203ed0](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3). This register preserves the earlier measurements. The audit evaluated `3a790f9`. The first follow-up started from `3a2f78a`, after ten optimization commits. The remaining work extended `4a988a5`. Each observation belongs to its stated workload and revision.
 
-The integrated build covers bounded exact discovery, analytical proof composition, the finite canonical Weil source, portable replay, and the optional Rust packages. Archived Lean receipts and fresh kernel replay have distinct roles. Preserve the checker’s original-goal binding, pinned inputs, exact hypotheses, and typed capacity refusals. [Integrated build](../INTEGRATED-BUILD.md)
+## How to check a change
 
-The [additional 41 improvements and measured campaign](EXACT_UPGRADES.md) follow the earlier register below.
+Start with the exact answer or expected refusal on the original input. Then compare work, capacity and elapsed time separately. A charged operation is a unit of a particular algorithm's budget. Its elapsed cost varies with operand width and host conditions. Python allocation traces, worker peak resident memory and caller-owned Rust buffers also measure different resources.
+
+| Question | Evidence and scope |
+| --- | --- |
+| Did the kernel preserve exact results? | [Gram controls](../tests/gram_schedule.rs) compare the fused traversal with three separate inner products, including signed weights and overflow. The [API guide](API.md#current-gram-evaluation) explains the accumulation order. |
+| Did more searches fit a fixed allowance? | The [41 additional changes and campaign](EXACT_UPGRADES.md) report successes, losses and time spent on open attempts. The [three-way comparison](../companions/discovery/ABLATION.md) separates direct arithmetic savings from routing. |
+| Did a new pivot choice preserve existing successes? | On 133 stress inputs, the [integer trace experiment](../verification/PIVOT_POLICIES.md) simulated 45 signed 128-bit completions for first-row selection and 50 for width scoring. Width scoring gained six and lost one. The native default remains first-row selection. |
+| Did fewer solves give equally tight bounds? | In the [scalar Laplace example](../companions/discovery/analysis/LAPLACE.md#optional-dyadic-search-for-uncertain-jets), the dyadic proposal used two dense solves instead of 24. The certified squared-energy gap increased from about $1.25 \times 10^{-33}$ to $2.11 \times 10^{-20}$. |
+| Did wall time improve for the same work? | The [benchmark protocol](PERFORMANCE.md) records checked batches and capacity probes. The [paired Linux observations](#pr-19-log-review-and-additional-optimizations) below describe separate experiments. The standard harness covers only its own fixed cases. |
+
+Use the [integrated build](../INTEGRATED-BUILD.md) for the analytical companion, finite canonical Weil source, portable replay and optional Rust packages. The [Lean guide](LEAN_CHECKS.md) distinguishes archived receipt checks from fresh kernel replay. The [release status](RELEASE_STATUS.md) tracks qualification separately.
 
 ## Implementation order
 
@@ -89,11 +99,11 @@ The paired Linux replay matched all 34 public sample receipt bytes, the default 
 | --- | --- |
 | V01 | Skip dependent basis prefixes and reuse exact square-system factors for primal and transposed solves. |
 | V02 | Seed active-set search from violated constraints and preserve exact KKT replay with the general fallback. |
-| V03 | Keep the blocking-flow implementation already on the draft branch. Replay conservation and the cut certificate separately. |
+| V03 | Retain the existing blocking-flow implementation. Replay conservation and the cut certificate separately. |
 | V04 | Route graph queries through structure-aware DAG, nonnegative, or signed-weight algorithms while retaining the terminal witness checks. |
 | V05 | Derive projector and compression identities from checked factors. Evaluate the remaining leakage obligations against the original matrix. |
 | V06 | Add opt-in whole-complement budget transport to portable replay. The stricter audit example established the bound `−199/200` in Node, Rust, and the independent Fraction checker. |
-| V07 | Keep shared Markov reachability and the single-factorization solve from the draft branch. |
+| V07 | Retain shared Markov reachability and the single-factorization solve. |
 | V08 | Prune redundant polynomial critical pairs while preserving exact ideal identity replay. |
 | V09 | Reuse spectral polynomial work in the bounded small-domain path. Compare exact characteristic data with the general construction. |
 | V10 | Reduce temporary arithmetic and wire allocations while retaining canonical byte, size, and exact rational checks. |
@@ -125,7 +135,7 @@ On `07e9682`, nine workflows passed. The [Linux verifier job](https://github.com
 
 The PR workflows use pinned Node 24 actions for checkout, setup and artifact transfer. The proof runtime still runs on Node 22 in CI. The Lean exporter reserves a new destination and copies each child into it. This preserves overwrite refusal and avoids a Node 24 copy error on the newly created root. Node 22 and 24 produced byte-identical bundles for the 13 instances and the signed Gram checker.
 
-The following paired Linux measurements use `07e9682` as the baseline. Each row describes a specific workload. Timings are local observations and carry no release or cross-platform performance guarantee.
+The paired Linux measurements below use [07e9682](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/07e9682d531acf60820eb02aa31dbf42d2fb1d69) as the baseline. The [follow-up change](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c6a46534b1efe313e4332a634b14a7d696f3fc22) records the results. The rows have different workloads, sample counts and timing boundaries. Compare the two columns within a row only.
 
 | Workload | Before | After | Checks retained |
 | --- | ---: | ---: | --- |
@@ -137,6 +147,6 @@ The following paired Linux measurements use `07e9682` as the baseline. Each row 
 | Characteristic Bézout check with two length-4,096 multipliers on scalar pencils | 12.73 ms | 0.70 ms | Restrict convolution to overlapping indices in order. Check the highest coefficient and reject a malformed tail. |
 | Normalized transpose pairing with a dense 4×4 all-ones matrix and exponents (3,3,3,3) on each side | 909 µs | 95 µs | Compute both weighted coefficients independently. Terms past the requested exponents cannot contribute. The live-term cap now applies to reachable partial sums. |
 
-Two small tradeoffs appeared in the controls. The metered dense all-1/24 discovery case took 246.4 ms versus 238.2 ms. A two-term Bézout example took 0.37 µs versus 0.34 µs.
+Two controls took longer. The metered dense all-1/24 discovery case rose from 238.2 to 246.4 ms. A two-term Bézout example rose from 0.34 to 0.37 µs. The 149,808-unit observable example above kept the same work charge while its measured time fell. None of these timings sets a performance threshold.
 
 The Linux preview gives the P17, P20a and P24 checks one fresh Cargo target directory for that step. Seven locked build invocations now compile the library twice, once in each profile. Each probe still builds in private scratch space. Separate invocations without `ENCABULATOR_PROBE_TARGET` remain isolated.

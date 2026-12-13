@@ -1,6 +1,7 @@
 """Negative controls for the authored documentation verifier."""
 import json
 import tempfile
+import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -11,6 +12,9 @@ import check_docs as d
 RUST = "use riemann_encabulator::Error;\nfn main() -> Result<(), Error> { assert!(true); println!(\"ok\"); Ok(()) }"
 F = d.FENCE
 SUCCESSOR = (d.ROOT / "verification/epochs/production-selection.json").is_file()
+if SUCCESSOR:
+    from replay_documentation_examples import blocks
+    from replay_profile_packages import release_members, toml
 
 
 def sample(ident="sample", output="ok"):
@@ -289,6 +293,84 @@ class DocsControls(unittest.TestCase):
             return original(root, path).replace("<!-- recipe: first-calculation -->", "<!-- removed -->") if path == "README.md" else original(root, path)
         with patch.object(d, "read", side_effect=missing), self.assertRaises(ValueError):
             d.recipes(d.ROOT)
+
+
+@unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
+class SuccessorDocs(unittest.TestCase):
+    # Keep the published release independent of both the checkout and publisher upgrades.
+    published = "2.0.0-alpha.1"
+    published_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
+    getting = d.ROOT / "docs/GETTING_STARTED.md"
+    readme = d.ROOT / "README.md"
+    local = "## Install from a local checkout"
+    pinned = "## Install from a pinned Git dependency"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.version, cls.members = release_members()
+        cls.core = toml(d.ROOT / "Cargo.toml")["package"]
+
+    def test_release_packages(self):
+        status = d.read(d.ROOT, "docs/RELEASE_STATUS.md")
+        for doc in (status, d.read(d.ROOT, "README.md")):
+            self.assertIn(self.core["repository"] + "/releases/tag/v" + self.published, doc)
+            self.assertIn(self.version, doc)
+        expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
+        candidates = [d.code("riemann-encabulator-2-" + suffix)
+                      for suffix in ("analytic-core", "discovery", "theorems", "accumulation")]
+        for doc, column in (("docs/RELEASE_STATUS.md", 2), ("docs/API.md", 1)):
+            with self.subTest(doc=doc):
+                rows = [line.strip("| ").split(" | ") for line in d.read(d.ROOT, doc).splitlines()
+                        if line.startswith("| `riemann-encabulator")]
+                self.assertCountEqual([(row[0], row[column]) for row in rows], expected)
+                if doc == "docs/API.md":
+                    # The API guide identifies the first eight entries as published.
+                    self.assertEqual([row[0] for row in rows[8:]], candidates)
+                else:
+                    self.assertEqual([row[0] for row in rows if "candidate only" in row[1]], candidates)
+
+    def test_companion_registry_examples(self):
+        for manifest, name, _ in self.members:
+            if manifest.parent.parent == d.ROOT / "profiles":
+                with self.subTest(profile=name):
+                    readme = manifest.with_name("README.md")
+                    self.assertEqual(tomllib.loads(blocks(readme, "toml")), {name: "=" + self.published})
+        verifier = d.ROOT / "companions/proof-verifier/README.md"
+        self.assertIn(f'--version "={self.published}" riemann-encabulator-2-proof-verifier',
+                      blocks(verifier, "sh", "## Install the verifier"))
+
+    def test_registry_and_source_dependencies(self):
+        name = self.core["name"]
+        published = "=" + self.published
+        self.assertEqual(tomllib.loads(blocks(self.readme, "toml", "## Quick start")), {name: published})
+        aliases = tomllib.loads(blocks(self.getting, "toml", "## Install from crates.io"))["dependencies"]
+        self.assertEqual(aliases["encabulator_v2"], {"package": name, "version": published})
+        self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.local)), {
+            name: {"path": "../Riemann-Encabulator-2", "version": "=" + self.version},
+        })
+        self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.pinned)), {
+            name: {"git": self.core["repository"] + ".git", "rev": self.published_commit, "version": published},
+        })
+
+    def test_acquisition_before_offline_runs(self):
+        # A warm CI cache would otherwise hide a missing toolchain, fetch or lockfile step.
+        install = "rustup toolchain install 1.85.1 --profile minimal"
+        lock = "cargo +1.85.1 generate-lockfile"
+        fetch = "cargo +1.85.1 fetch --locked"
+        run = "cargo +1.85.1 run --offline --locked"
+        for path, heading, steps in (
+            (self.readme, None, [install, lock, fetch, run]),
+            (self.getting, self.local, [install, "git clone --branch main " + self.core["repository"] + ".git",
+                                       "git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'",
+                                       lock + " --offline", run]),
+            (self.getting, self.pinned, [lock, fetch, run]),
+        ):
+            with self.subTest(path=path, heading=heading):
+                script = blocks(path, "sh", heading)
+                self.assertNotRegex(script, r"refs/pull/|FETCH_HEAD")
+                lines = iter(script.splitlines())
+                for step in steps:
+                    self.assertIn(step, lines, f"missing or out of order: {step}")
 
 
 if __name__ == "__main__":

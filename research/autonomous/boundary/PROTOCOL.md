@@ -1,0 +1,3 @@
+# Analytic stress tests after initial scoring
+
+This supplemental study tests limits, with no blinded claim or timing advantage. For the disclosed paired blocks use the normalized four-cycle at perturbations 1, 2^-20, 2^-80, 2^-384. Generalize to 1, 2, 3, 4, 8 and 16 blocks reachable in a chain. Also add a closing link to a scalar shift by identity so that some matrices are dense after a fixed integral change of basis. Compare exact and truncated outputs over a finite grid. Verify the sharp infinity-ball error formula for up to 64 steps by independently propagating the entire row, and test huge times symbolically. Check lower bounds for intermediate rank, finite-horizon rank and rejection of modified errors. Do not classify approximation as exact.

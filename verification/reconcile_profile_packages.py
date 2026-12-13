@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import tarfile
 
+from replay_mathematical_companions import consumer_source
 from replay_profile_packages import (
     MSRV, PINNED, RELEASE, ROOT, check_synthetic_builds, digest, release_members, require,
 )
@@ -79,7 +80,7 @@ def check_host(path, host, commit, probe, expected):
 def reconcile(directory, commit, run, attempt, output):
     dirs = {host: f"optional-profile-packages-{host}-{commit}-{run}-{attempt}" for host in HOSTS}
     require({p.name for p in directory.iterdir()} == set(dirs.values()), "wrong host or run artifact set")
-    probe = digest(ROOT / "verification/profile_package_consumer.rs")
+    probe = hashlib.sha256(consumer_source()).hexdigest()
     expected = {}
     version, members = release_members()
     for manifest, name, embedded in members:

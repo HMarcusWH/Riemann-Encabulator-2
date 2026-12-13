@@ -1,0 +1,1 @@
+The unguarded generation-ten lookup returned a multiple of the shortest recurrence and the scalar restriction test stopped at its length check. Preserve the original submission on every case. Re-evaluate the protected lookup separately, require the same length test and add a nonzero Hankel minor. The precommitted independent verifier for the switched reductions is unchanged.

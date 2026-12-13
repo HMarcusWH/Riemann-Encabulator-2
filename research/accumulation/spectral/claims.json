@@ -1,0 +1,87 @@
+{
+  "scope": "Analytic proofs in README.md, finite replay only via check.py. S8 dependencies give context and do not prove it.",
+  "nodes": [
+    {
+      "id": "S0",
+      "claim": "Pinned Filter and verified-height hypotheses",
+      "status": "inherited",
+      "dependencies": []
+    },
+    {
+      "id": "S1",
+      "claim": "Bilateral gate and off-axis positivity",
+      "status": "paper",
+      "dependencies": [
+        "S0"
+      ]
+    },
+    {
+      "id": "S2",
+      "claim": "Effective right-site count",
+      "status": "paper",
+      "dependencies": [
+        "S0"
+      ]
+    },
+    {
+      "id": "S3",
+      "claim": "Tur\u00e1n power sum theorem",
+      "status": "prior-art-rederived",
+      "dependencies": []
+    },
+    {
+      "id": "S4",
+      "claim": "Strided block sandwich",
+      "status": "paper",
+      "dependencies": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "S5",
+      "claim": "Adaptive cofinal equivalence",
+      "status": "paper",
+      "dependencies": [
+        "S4"
+      ]
+    },
+    {
+      "id": "S5b",
+      "claim": "Horizontal exclusion and original descent disjunction",
+      "status": "paper",
+      "dependencies": [
+        "S0",
+        "S4"
+      ]
+    },
+    {
+      "id": "S6",
+      "claim": "Identity minimizes penalty",
+      "status": "paper",
+      "dependencies": [
+        "S1"
+      ]
+    },
+    {
+      "id": "S7",
+      "claim": "Prior coefficients, law gates and finite controls",
+      "status": "finite-replay",
+      "dependencies": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "id": "S8",
+      "claim": "Independent cofinal upper or original sign",
+      "status": "open",
+      "dependencies": [
+        "S0",
+        "S5",
+        "S5b"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+'Stability.coding' does not depend on any axioms
+'Stability.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.obstruction' depends on axioms: [propext, Quot.sound]

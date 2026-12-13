@@ -1,17 +1,69 @@
 # Architecture
 
-The bounded Rust core supplies exact arithmetic, finite mathematical constructions and certificate checks. Applications can use the core alone, select additional arithmetic profiles, or exchange proofs through the separate proof tools. [Build and replay an exact proof](END_TO_END.md)
+For a calculation in a Rust application, start with the [core or a profile](API.md#rust-packages-and-entry-points). For a claim you need to check in another process, keep an independent copy of the problem or goal and choose the checker for the evidence format below. [Build and replay an exact proof](END_TO_END.md)
 
 ## Runtime library
 
-| Layer | Entry points | What the caller supplies or receives |
-| --- | --- | --- |
-| Bounded Rust core | [Crate modules](../src/lib.rs), [worked recipes](COOKBOOK.md) | Exact scalars or borrowed arrays, caller-owned output and scratch. Supported operations include arithmetic, rank and linear systems, Gram and Schur witnesses, finite moment and spectral certificates, and stopping trees. |
-| Optional Rust profiles | [Profile packages](OPTIONAL_PROFILE_PACKAGES.md) | Select one or more separate crates for arbitrary precision, Gaussian rationals, validated intervals, sparse multivariate polynomials, integer lattices or finite combinatorics. Each profile has its own bounds and errors. |
-| Proof construction and inspection | [Node proof runtime](../companions/proof-runtime/README.md) | Supply a problem or typed goal. The bounded planner can produce a candidate proof or report an open obligation. |
-| Proof verification | [Rust verifier](../companions/proof-verifier/README.md), [Python SDK](../companions/python-sdk/README.md) | Provide the proof, a separately chosen goal and the caller's policy. Native Rust and WASI check the portable rules. The SDK invokes a supplied verifier binary. Conditional spectral receipts also identify the hypotheses used. |
+The [bounded core](../src/lib.rs) has no dependencies, forbids unsafe code and uses `no_std` without heap allocation. It borrows matrix data and uses caller-owned output and scratch buffers. The caller chooses the arithmetic representation. A capacity error can occur before cancellation even when the final answer would fit. [Numerical contracts](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md)
 
-The core has no external Rust dependencies, forbids unsafe code, and uses `no_std` without heap allocation. Its matrix views borrow caller-owned data. The arithmetic representation and workspace depend on the operation. [Numerical contracts](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md)
+The [six optional profiles](OPTIONAL_PROFILE_PACKAGES.md) are separate crates. Exact complex, finite combinatorics, multivariate and validated real use the core. Multivariate also uses the independent integer-lattice crate. Arbitrary precision uses owned Num values with explicit bit and optional work limits. Selecting it leaves the core's fixed-width operations unchanged.
+
+The two host tools, [`encabulator-proof-verifier`](../companions/proof-verifier/README.md) and [`analytic-core`](../companions/analytic-core/README.md), each provide a library and an executable. Both build independently of the bounded core. The first replays proof documents. The second takes scalar arguments and returns a decision or bound.
+
+## From a linear model to a reusable law
+
+The [mathematical companions](MATHEMATICAL_COMPANIONS.md) exchange integer coefficient slices. Each builds independently and uses checked `i128` arithmetic.
+
+1. [Discovery](../companions/discovery/rust/README.md) reduces a linear state model to the part visible in its output and generates samples.
+2. [Theorems](../companions/theorems/README.md) fits a recurrence to those samples. A separate call checks the proposed law against the matrix, output and initial state.
+3. [Accumulation](../companions/accumulation/README.md) records laws accepted by the application's verifier. The application chooses where to persist the bytes and checks the entries again on load. A reused filter suggests another law that needs verification against the new model.
+
+### Who owns state and verification
+
+The application owns the source models and chooses where to persist a snapshot. A law consists of integer coefficients in ascending shift order. The library stores that vector and a caller-chosen identifier. At load time, the application resolves each identifier to a trusted model and decides which checker to invoke. The [example](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) requires a minimal law for the supplied initial state. An application that needs a rule for every starting state can use `discovery::replay` with the transition matrix and output row.
+
+A filter can help a search on a second problem. Its original proof still applies only to the first model. Validate the new result against the second model before recording it. [Numerical bounds](NUMERICS.md#integer-recurrences) · [Verification scope](LIMITATIONS.md#recurrence-proofs-and-memory)
+
+## Portable proof replay
+
+1. **Choose the target.** Keep the expected statement separate from the proposed proof. For Rust replay, select the policy's allowed rules and resource limits independently as well.
+2. **Construct a candidate.** The [Node.js 22+ planner](../companions/proof-runtime/README.md) can build a `riemann-encabulator/proof-v1` document from an exact problem. A bounded search can end without a certificate. A supplied proof can go directly to replay.
+3. **Check the goal.** Use [Node admission](../companions/proof-runtime/ADMISSION.md) with the canonical proof and goal, or pass those bytes and a policy to Rust `verify` natively or through WASI. Rust `inspect` checks the structure and declared target while leaving witnesses unevaluated. Only replay checks their mathematics.
+4. **Read the receipt.** Closed replay returns `established` on an exact match. For [conditional spectral replay](../companions/proof-verifier/CONDITIONAL.md), supply the sequent and authorize the hypotheses explicitly. The receipt lists the hypotheses used. Its status is `conditional` when that list is nonempty and `established` when it is empty.
+
+### Which checks are independent?
+
+| Route | What it checks |
+| --- | --- |
+| [Python 3.10+ SDK](../companions/python-sdk/README.md) | Invokes a caller-supplied native Rust verifier for closed or conditional replay. This checks integration with the executable. |
+| [WASI](../companions/proof-verifier/README.md#replay-through-webassembly) | Runs the same Rust verifier under WebAssembly. Compare the receipt bytes with the native result for identical inputs. |
+| [Standalone Python checker](../verification/check_proof_v1.py) | Recomputes closed proofs in a separate implementation. Running with `-O` tests the same checker with Python assertions disabled. |
+
+Keep the original goal fixed when comparing implementations. Then change just the goal and require each checker to reject the same certificate. The [Zeta-23 case study](ZETA23_CASE_STUDY.md) shows this test on a batch of linear programs. A rejected proof or exhausted budget leaves the requested proposition open.
+
+## Discovery and analytical evidence
+
+These checkout tools use their own formats. Pair the saved evidence with the original input, even when the evidence includes a target digest. Discovery and strategy examples require Python 3.11 or later. The analytical tools require Python 3.12 or later.
+
+| Input | Construct | Replay |
+| --- | --- | --- |
+| [Observations and operator words](../companions/discovery/README.md) | `discover.py` proposes a quotient, value or obstruction. The optional [native solver](../companions/discovery/native/Cargo.toml) can help with coefficient systems. | Use `verify.py` for the evidence written by `--write-evidence` or `replay.py` for a full report. Both use the original problem. |
+| [Structured systems and polynomial maps](../companions/discovery/strategy/GUIDE.md) | `strategy_cli.py` searches bounded routes and saves accepted evidence with `--write-evidence`. | `strategy_check.py` rechecks the evidence against the caller's problem, including the original equations. |
+| [Analytical goals](../companions/discovery/analysis/README.md) | `analysis_cli.py prove` writes `encabulator/analysis/1` evidence to a fresh path. | `analysis_cli.py verify` derives the result for each requested goal. Keep any assumptions attached to conditional claims. |
+| [Composed analytical claims](../companions/discovery/analysis/GRAPH.md) | `proof_graph.py prove` builds evidence for a caller-supplied graph. | `proof_graph.py verify` checks the leaves and their composition. `scope` also replays the graph and reports each node's dependencies and unresolved premises. |
+
+An adapter can export a specific claim to proof-v1. For example, the [Weil graph](../companions/discovery/analysis/GRAPH.md#reproduce-the-full-canonical-matrix-check) can export positive definiteness of a rational shifted matrix. The source enclosures and the upper spectral witness still require graph replay. The bracket applies to the specified finite matrix.
+
+### Reading a native result
+
+For the [hidden-rank sample](../qa/analysis/samples/29-hidden-rank.goal.json), `analytic-core hidden-rank 4 1 3 12 84` returns `3`. With the last argument changed to `83`, it returns `-1` for infeasible budgets. To see the attaining blocks and the exclusion of ranks through two for the first case, replay the saved Python evidence from the checkout root.
+
+```sh
+python3 -B companions/discovery/analysis/analysis_cli.py verify \
+  qa/analysis/samples/29-hidden-rank.goal.json qa/analysis/samples/29-hidden-rank.proof.json
+```
+
+Read a zero result according to the command. For `signed-comb`, `0` rules out the requested gap in the supported finite profile. For `psd-budget`, `0` leaves positivity open. Both `psd-budget` and `trace-rank` depend on matrix premises supplied by the caller. An arithmetic or input error gives no mathematical decision. [Input domains and limits](../companions/analytic-core/README.md) · [Integrated checks](../INTEGRATED-BUILD.md)
 
 ## Host-only tooling
 
@@ -30,4 +82,6 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 ## Distribution boundary
 
-The core Cargo archive includes its source, tests, examples, selected consumer guides, and attribution files. Each optional Rust profile and proof tool has its own package and consumer instructions. Hosted qualification scripts, evidence registries and research-source checks run from the development checkout. [Cargo package manifest](../Cargo.toml) · [Release status](RELEASE_STATUS.md)
+The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, Python discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
+
+The [alpha.2 candidate manifest](../verification/release-packages-alpha2.json) stages twelve Cargo packages, adding `analytic-core`, `discovery`, `theorems` and `accumulation` to the eight published at alpha.1. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml) and [production qualification](../.github/workflows/production-qualification.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)

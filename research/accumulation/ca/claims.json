@@ -1,0 +1,115 @@
+[
+ {
+  "id": "ca.pr23",
+  "kind": "prior paper",
+  "domain": "elementary rule 14, real cyclic width r>=2",
+  "statement": "Prior bound 1950r at lengths through 36r",
+  "parents": [],
+  "authority": "paper only"
+ },
+ {
+  "id": "ca.traffic",
+  "kind": "established ingredients",
+  "domain": "critical N-words",
+  "statement": "Rule 14 relaxes within N/2 iterations",
+  "parents": [],
+  "evidence": "THEOREMS.md, first section",
+  "authority": "paper derivation, inherited coding"
+ },
+ {
+  "id": "ca.pad",
+  "kind": "candidate generalization",
+  "domain": "real width r>=2, all cyclic words, same terminal value per critical length within tau*N steps",
+  "statement": "Anchored upper 116*tau*r under cutoff 14r-4, or 200*tau*r under cutoff 8r-4",
+  "parents": [],
+  "inspiration": [
+   "ca.pr23"
+  ],
+  "evidence": "THEOREMS.md C1",
+  "authority": "paper only"
+ },
+ {
+  "id": "ca.short",
+  "kind": "application",
+  "domain": "rule 14, r>=2",
+  "statement": "Anchored upper 58r at cutoff 14r-4",
+  "parents": [
+   "ca.pad",
+   "ca.traffic"
+  ],
+  "evidence": "THEOREMS.md C1, verify.py padding",
+  "authority": "paper plus finite checks"
+ },
+ {
+  "id": "ca.lower",
+  "kind": "candidate estimate",
+  "domain": "rule 14, r>=3, original cutoff",
+  "statement": "Best affine lower floor((r-1)/2)/2",
+  "parents": [],
+  "evidence": "THEOREMS.md C1",
+  "authority": "paper plus finite checks",
+  "prior_check": [
+   "ca.traffic"
+  ]
+ },
+ {
+  "id": "ca.rank",
+  "kind": "algorithm",
+  "domain": "elementary rules 0 to 255, width 2..4, exact critical cutoff",
+  "statement": "Change-kernel equivalence and minimum tested cutoff for all 768 pairs",
+  "parents": [],
+  "evidence": "classes.json",
+  "operator": "python3 -IB verify.py query RULE WIDTH",
+  "authority": "replayable rank certificate"
+ },
+ {
+  "id": "ca.lp",
+  "kind": "certified constants",
+  "domain": "rules 14,84,43 at archived widths, L=36r",
+  "statement": "Fourteen sharp constants, 635 objective decompositions",
+  "parents": [],
+  "evidence": "certificates.json",
+  "operator": "python3 -IB verify.py",
+  "authority": "finite certificates, LP duality and closed-walk argument",
+  "prior_check": [
+   "ca.rank"
+  ]
+ },
+ {
+  "id": "ca.sector",
+  "kind": "candidate theorem",
+  "domain": "all binary cyclic words, even T with R<=T<=N-R",
+  "statement": "One sector suffices for affine dependence",
+  "parents": [],
+  "evidence": "THEOREMS.md C2, extra.json",
+  "authority": "same paper proof, 49 supplementary checks",
+  "inspiration": [
+   "ca.rank"
+  ]
+ },
+ {
+  "id": "ca.single",
+  "kind": "candidate theorem",
+  "domain": "real width R>=2 local block observables, binary periodic words, 4 divides N",
+  "statement": "A single balanced test determines affine dependence exactly when N>=2R",
+  "parents": [
+   "ca.sector"
+  ],
+  "inspiration": [
+   "ca.rank"
+  ],
+  "evidence": "THEOREMS.md C2, one.json",
+  "authority": "paper plus finite checks"
+ },
+ {
+  "id": "ca.global",
+  "kind": "inference",
+  "domain": "binary finite-radius d maps and real observables of width r",
+  "statement": "Conservation on the tested sector at R=r+2d suffices for all lengths",
+  "parents": [
+   "ca.sector"
+  ],
+  "evidence": "THEOREMS.md C3",
+  "authority": "paper only"
+ }
+]

@@ -1,18 +1,76 @@
 # Mathematical foundations and Lean source index
 
-For the 2.0 selection, use the [current Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) to distinguish pinned declaration references, audited sources, checked proof instances and checker soundness. The tables below preserve the original 1.x mapping.
-
-**Scope:** Riemann Encabulator 1.0.0-rc.1, frozen finite-mathematics inventory. This is a navigation view of the existing mathematical registries, not a new proof of Rust correctness or a release-admission receipt.
-
 ## Start here
 
-The library implements bounded exact finite mathematics. The RH research is its mathematical provenance, not a runtime dependency. The entire RH proof stack is not ported into Rust, and no implication from passing Rust tests to the truth of RH is claimed.
+A certificate can describe one direction, every matrix in an interval box or every pair of matrices consistent with a few measurements. The examples below show how to tell which claim the `2.0.0-alpha.2` source checks.
 
-- [Mathematical specification](SPEC.md)
-- [Numerical contracts](NUMERICS.md)
-- [Public API and resource contracts](API.md)
-- [Provenance](PROVENANCE.md)
-- [Frozen theorem map](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/theorem_map.json), [operation contracts](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/module_contracts.json), [API inventory](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/api_inventory.json), and [release scope](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/release_scope.json)
+| Question | Where to look |
+| --- | --- |
+| What does the Rust call check, and can it finish on my data? | [Specification](SPEC.md), [API](API.md), [numerical contracts](NUMERICS.md) and [limitations](LIMITATIONS.md) |
+| What is the mathematical source for a selected core operation? | The [2.0 theorem map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3/verification/theorem_map.json) records 202 bindings. The [inherited index](#operation-by-operation-index) below covers the original 63. |
+| How do I reproduce a discovery or analytical result? | The [research extraction map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) pairs source arguments with examples and tests. These companions have separate checkers. |
+| Which claims were checked in Lean? | [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes declaration references, source audits, proofs of particular instances and general soundness theorems. |
+
+The [provenance](PROVENANCE.md) includes research on the Riemann hypothesis. No result here establishes that hypothesis. The Rust core runs without Lean.
+
+## Worked examples
+
+### A negative direction for a signed block
+
+For $B=c(xx^\top-yy^\top)$, set $a=x^\top x$, $g=x^\top y$ and $\Delta=a\,y^\top y-g^2$. The vector $w=ay-gx$ has $x^\top w=0$ and $y^\top w=\Delta$, so
+
+$$
+w^\top Bw=-c\Delta^2.
+$$
+
+With $c=1$, $x=(1,0)$ and $y=(1,2)$ the [Rust example](guide/gram-witness.md) gives $\Delta=4$, $w=(0,2)$ and energy $-16$. The [checker](../src/gram_witness.rs) verifies the coordinates and contractions. Adding $4I$ raises this direction's energy to zero. A claim about the full target therefore needs its own contraction. If $\Delta=0$, the transverse test alone settles nothing about strict negativity in other directions.
+
+The Gram entries above use the Euclidean inner product. The [weighted routines](guide/03-gram-and-energy.md) also accept signed weights. Weights $(1,-1)$ on the coordinate vectors give determinant $-1$. Nonnegativity of the determinant needs the stated weight hypothesis. The [schedule tests](../tests/gram_schedule.rs) compare the fused computation with three separate products, including cases where an intermediate overflows before cancellation.
+
+### A quotient valid for every word
+
+The [discovery example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3/companions/discovery/examples/common-quotient.json) supplies two rational maps in dimension four and the output row $C=(1,1,1,0)$. Form $D$ with rows $C$ and $CA_0=(0,1,-1,1)$. The second row times $A_0$ equals twice the first row plus the second. Multiplying the two rows by $A_1$ gives their sum and twice the second row, respectively.
+
+These identities give $C=LD$ and $DA_i=R_iD$ with $L=(1,0)$. By induction $CA_{i_1}\cdots A_{i_k}x=L R_{i_1}\cdots R_{i_k}Dx$ for every word and state. Any linear encoding preserving all these outputs must preserve both independent rows, already required by the empty word and the word $[0]$. Thus two coordinates suffice and are minimal. The [derivation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/METHOD.md) uses the row origins for this lower bound. Restricting the states or asking for one word changes the problem.
+
+### A singular response at one point
+
+In the symmetric block matrix with $A(t)=t^2$, $b(t)=t$ and $d(t)=1$, the equation $A(t)x=b(t)$ gives $x=1/t$ for $t\ne0$. The scalar $b(t)x$ equals one and the Schur complement $d(t)-b(t)x$ vanishes. At zero every $x$ solves the equation. The [canonical response](guide/11-canonical-schur.md) is orthogonal to the kernel, forcing $x=0$. Now the scalar is zero and the complement is one.
+
+The [analytical replay of case 04](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3/qa/analysis/samples/04-spectral-schur-germ.result.json) records the pole of order one, the identically zero punctured complement and the value at the singular point separately.
+
+### The least rank compatible with measurements
+
+Take Hermitian $n\times n$ matrices $A,B$ with $A\succeq0$. Suppose $B$ has at most $p$ positive eigenvalues counted with multiplicity. We know only $\operatorname{tr}A\le a$, $\operatorname{tr}(A+B)\ge T$ and $\lVert A+B\rVert_F^2\le F$, with $a,F\ge0$. Put $t=\max(T,0)$. For the ordinary problem the least feasible rank is the first integer $0\le r\le n-p$ for which
+
+$$
+E_r=\min_{0\le x\le\min(a,t)}
+\left(\frac{x^2}{r}+\frac{(t-x)^2}{p}\right)\le F .
+$$
+
+An empty block can carry only zero trace, at zero cost. If both blocks are nonempty the minimizer is $\min(a,tr/(r+p))$. To see why two blocks suffice, compress $A+B$ to a subspace of dimension $n-p$ on which $B$ is nonpositive. Its positive part has rank at most $\operatorname{rank}A$ and trace at most $a$. Cauchy–Schwarz on this part and the complementary compression bounds the energy below. Constant diagonal entries on disjoint supports attain the bound. The [full derivation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/OPTIMALITY.md) includes zero capacities and a separate problem with prescribed eigenvalue multiplicities.
+
+For $n=4,p=1,a=3,T=12$ we get $E_2=9/2+81=171/2$ and $E_3=3+81=84$. At $F=84$ the pair $A=\operatorname{diag}(1,1,1,0)$, $B=\operatorname{diag}(0,0,0,9)$ attains rank three. Every smaller rank misses the budget by at least $3/2$. At $F=83$ no pair works. The [native decision](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/analytic-core/README.md) returns the minimum or infeasibility. To find the rank of a particular supplied matrix use [exact elimination](guide/exact-elimination.md).
+
+### An interval bound for the full matrix
+
+Let $M$ and $R$ be symmetric matrices of midpoints and radii. Consider any symmetric $H=M+E$ satisfying $|E_{ij}|\le R_{ij}$. For any positive weights $d_i$ set $w_i=(Rd)_i/d_i$. Pairing the two off-diagonal terms with the weighted arithmetic–geometric mean inequality gives
+
+$$
+|x^\top Ex|\le\sum_i w_i x_i^2.
+$$
+
+Thus a positive-definite $M-aI-\operatorname{diag}(w)$ certifies $\lambda_{\min}(H)>a$ throughout the box. A separate nonzero rational vector whose interval Rayleigh quotient lies strictly below $b$ certifies the upper endpoint. The [canonical Weil calculation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/WEIL-SOURCE.md) encloses one nine-dimensional matrix at aperture $49/4$ in centered Euclidean coordinates. Rounding the sharp bracket outwards gives
+
+$$
+2.77429\times10^{-27}<\lambda_{\min}(H)<2.77430\times10^{-27}.
+$$
+
+The [graph](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/GRAPH.md) rebuilds the source enclosures and checks both bounds. Its exported rational child establishes positivity of the shifted matrix alone. A claim at another aperture requires new source evidence.
+
+## Historical 1.x inventory
+
+The following index preserves the 1.0.0-rc.1 [theorem map](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/theorem_map.json), [operation contracts](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/module_contracts.json), [API inventory](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/api_inventory.json) and [release scope](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/release_scope.json).
 
 The extraction pin is [d649f57310bb05a306d3d488ba019e4ab45b0b20](https://github.com/HMarcusWH/zeta-23-lean/tree/d649f57310bb05a306d3d488ba019e4ab45b0b20). The following table covers all **63** operation contracts and their **31** registered source records, including **21** Lean declaration records across **nine** Lean files. The 161 source-authored API items inherit their respective operation contracts through the existing API inventory. Module exports have no separate mathematical theorem.
 
@@ -21,10 +79,10 @@ The extraction pin is [d649f57310bb05a306d3d488ba019e4ab45b0b20](https://github.
 | Relation | Count | Meaning |
 | --- | ---: | --- |
 | DIRECT | 20 | Finite mathematical statement or definition directly specialized from the registered primary source. The representation and specialization bridge still require review. |
-| ADAPTED | 12 | A related mathematical result motivates the implemented contract; the local argument and actual assumptions are authoritative for the adaptation. |
+| ADAPTED | 12 | A related mathematical result motivates the implemented contract. The local argument and actual assumptions govern the adaptation. |
 | SUPPORT | 31 | Independently specified support operation. Consumer and contextual Lean links are not proofs of this operation. |
 
-The per-contract links retain the registered anchor roles (primary, context, consumer). Some Lean links lead to definitions rather than theorems. For operations without a direct Lean theorem, the local soundness specification is the mathematical justification; do not promote an analogy or a contextual reference to an implementation proof. The full contract registry records the exact proposition, domain, representation, error, resource and mutation requirements, cases and acceptance gates. The theorem map records bridge obligations. The table links to the relevant source declaration start, not a fresh compiler or axiom receipt.
+The links retain the registered anchor roles (primary, context, consumer). Some Lean links identify definitions. Where there is no direct theorem, consult the local soundness argument. The full registry records each proposition, domain, representation, errors, resources, mutation requirements, cases and acceptance gates. The theorem map lists what must be shown to apply a source result to the implementation. A link to a declaration carries no compiler or axiom receipt.
 
 ## Operation-by-operation index
 
@@ -220,15 +278,15 @@ All nine referenced Lean blobs were fetched at the frozen extraction pin and mat
 | `src:STOPPING-HIGH` | `Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath` | [StoppingAlgebra.lean:L91](https://github.com/HMarcusWH/zeta-23-lean/blob/d649f57310bb05a306d3d488ba019e4ab45b0b20/Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean#L91) | `8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2` |
 | `src:STOPPING-NO-COVER` | `Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.no_cover_iff_highPath` | [StoppingAlgebra.lean:L98](https://github.com/HMarcusWH/zeta-23-lean/blob/d649f57310bb05a306d3d488ba019e4ab45b0b20/Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean#L98) | `8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2` |
 
-## Current RH manuscript bibliography
+## RH manuscript bibliography from November 2026
 
-This bibliography is a separate navigation snapshot at RH repository [24895bed922d8a24ed8937c1cac56547260d4ddf](https://github.com/HMarcusWH/zeta-23-lean/tree/24895bed922d8a24ed8937c1cac56547260d4ddf), inspected 30 November 2026. It is not a change to the extraction pin, registered source records, or mathematical release scope.
+The bibliography records a snapshot of the RH repository at [24895bed922d8a24ed8937c1cac56547260d4ddf](https://github.com/HMarcusWH/zeta-23-lean/tree/24895bed922d8a24ed8937c1cac56547260d4ddf), inspected 30 November 2026. The original extraction pin, source records and mathematical scope remain unchanged.
 
 | Archive | Role |
 | --- | --- |
 | [21 November 2026](https://github.com/HMarcusWH/zeta-23-lean/tree/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-21) | Original 43-manuscript PDF collection |
 | [26 November 2026](https://github.com/HMarcusWH/zeta-23-lean/tree/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-26) | Six additional PDFs and the Paper XXXIII v0.1 Markdown composition |
-| [29 November 2026](https://github.com/HMarcusWH/zeta-23-lean/tree/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29) | Six PDFs: four revised manuscripts and two new papers |
+| [29 November 2026](https://github.com/HMarcusWH/zeta-23-lean/tree/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29) | Four revised manuscripts and two new papers in PDF form |
 
 ### 29 November revisions and additions
 
@@ -237,14 +295,14 @@ This bibliography is a separate navigation snapshot at RH repository [24895bed92
 | XXX | 0.3.1 | [Revised manuscript](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXX_Literal_Prime_Ramp_Normalization_Positive_Energy_Localization_v0_3_1_PROOFREAD.pdf) | `6a868f326ed4fbdd80412ac0c91b05a00cc84f49` |
 | XXXI | 0.3.1 | [Revised manuscript](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXI_Both_Parity_Power_Comparison_Cofinal_Moment_Slice_Closure_v0_3_1_PROOFREAD.pdf) | `5c47431e964e5013f16786674ea82cb2ccce270d` |
 | XXXII | 0.3.1 | [Revised review candidate](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXII_Principal_Character_Arithmetic_Supply_Terminal_Composition_v0_3_1_PROOFREAD_CANDIDATE.pdf) | `e967744e3e584a830afe46c6b966bba89e857e36` |
-| XXXIII | 0.2.1 | [Revised review candidate; PDF successor to archived Markdown](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXIII_Compact_Arithmetic_and_Native_Terminal_Closure_v0_2_1_PROOFREAD_CANDIDATE.pdf) | `3a00aaca006709aaa3400e8c51310d1a6824000b` |
+| XXXIII | 0.2.1 | [Revised review candidate in PDF, following the archived Markdown](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXIII_Compact_Arithmetic_and_Native_Terminal_Closure_v0_2_1_PROOFREAD_CANDIDATE.pdf) | `3a00aaca006709aaa3400e8c51310d1a6824000b` |
 | XXXIV | 1.0.1 | [New manuscript](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXIV_Fixed_Twist_Positive_Energy_Zero_Confinement_v1_0_1_PROOFREAD.pdf) | `0e421191eaf4459e258aa98ba44b89db98d65a4d` |
 | XXXV | 1.0.1 | [New manuscript](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/Paper_XXXV_Compact_Weil_Tests_Weighted_Literal_Rate_Transfer_v1_0_1_PROOFREAD.pdf) | `5b6d10cc0f63391bb5043582f90b11908b7bbd75` |
 
-See the [26 November archive manifest](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-26/MANIFEST.json) and [29 November archive manifest](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/MANIFEST.json) for exact file identities and historical status. The newer versions are recorded for reading and follow-up comparison; their full mathematical contents have not been independently reviewed against every frozen Rust contract by this navigation pass.
+See the [26 November archive manifest](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-26/MANIFEST.json) and [29 November archive manifest](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/papers/2026-11-29/MANIFEST.json) for exact file identities and historical status. The inventory records the newer versions for comparison. It does not independently check their full mathematical contents against each frozen Rust contract.
 
-The RH repository also maintains its own [results, manuscripts and formalization guide](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/docs/RESULTS_AND_FORMALIZATION.md), [reusable mathematics catalogue](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/docs/REUSABLE_COMPONENTS.md), and [Papers XXXIV–XXXV generalized proof guide](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/docs/master-paper-generalizations.md). The results guide is a representative result-level map of the original 43 manuscripts, not a proof of every proposition in every subsequent revision. The archive's manuscript status is distinct from independently admitted mathematical results.
+The RH repository also maintains its own [results, manuscripts and formalization guide](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/docs/RESULTS_AND_FORMALIZATION.md), [reusable mathematics catalogue](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/docs/REUSABLE_COMPONENTS.md), and [Papers XXXIV–XXXV generalized proof guide](https://github.com/HMarcusWH/zeta-23-lean/blob/24895bed922d8a24ed8937c1cac56547260d4ddf/docs/master-paper-generalizations.md). The results guide maps representative results from the original 43 manuscripts. Check later revisions separately before relying on a statement.
 
 ## Reading from a packaged crate
 
-The linked local Rust source is included in the consumer package. The internal registries and frozen soundness pages are available through immutable repository URLs at the reviewed Encabulator revision. This keeps the package's local navigation complete without duplicating all host verification infrastructure. Changes to source bindings or premises require a separately reviewed update; never replace the extraction pin by a moving branch. Documentation verification checks the selected contracts, roles, source locations and API index. Passing that check is not independent mathematical review.
+The core package includes the linked Rust files, tests and guides. The historical registries and soundness arguments use immutable repository URLs. For the companion commands, use the [full source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3). Documentation checks compare contract IDs, anchor roles, source locations and API entries. Changes to the mathematics or its source bindings still need independent review.

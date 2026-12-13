@@ -1,38 +1,56 @@
-name: Publish eight Rust crates
+name: Publish twelve Rust crates
 on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Exact protected main SHA to publish as 2.0.0-alpha.1
+        description: Exact protected main SHA to publish as 2.0.0-alpha.2
         required: true
         type: string
       staging_run:
         description: Successful main run of Staged optional Rust profiles for this SHA
         required: true
         type: string
+      staging_attempt:
+        description: Reviewed staging attempt
+        required: true
+        type: string
       qualification_run:
         description: Successful Production qualification v1 run for this candidate
         required: true
         type: string
+      qualification_attempt:
+        description: Reviewed production qualification attempt
+        required: true
+        type: string
+      release_approved:
+        description: The owner authorized publication of all twelve crates after review of this candidate and both attempts
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: crates-io-eight-package-release
+  group: crates-io-package-release
   cancel-in-progress: false
+env:
+  CANDIDATE: ${{ inputs.candidate }}
+  STAGING: ${{ inputs.staging_run }}
+  STAGING_ATTEMPT: ${{ inputs.staging_attempt }}
+  QUALIFICATION: ${{ inputs.qualification_run }}
+  QUALIFICATION_ATTEMPT: ${{ inputs.qualification_attempt }}
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      CANDIDATE: ${{ inputs.candidate }}
-      STAGING: ${{ inputs.staging_run }}
-      QUALIFICATION: ${{ inputs.qualification_run }}
       PROTECTED: ${{ github.ref_protected }}
+      RELEASE_APPROVED: ${{ inputs.release_approved }}
     steps:
       - name: Require authorized revision on protected main
         run: |
           set -eu
+          [[ "$RELEASE_APPROVED" == true ]]
           [[ "$GITHUB_REPOSITORY" == HMarcusWH/Riemann-Encabulator-2 && "$GITHUB_REF" == refs/heads/main ]]
           [[ "$PROTECTED" == true && "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
           [[ "$GITHUB_SHA" == "$CANDIDATE" && "$GITHUB_WORKFLOW_SHA" == "$CANDIDATE" ]]
@@ -40,12 +58,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Authenticate candidate qualification and reviewed archive identities
+      - name: Verify the qualification and replay the twelve reviewed archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B verification/publish_crates.py gate --evidence "$RUNNER_TEMP/release" \
-            --candidate "$CANDIDATE" --staging "$STAGING" --qualification "$QUALIFICATION"
+            --candidate "$CANDIDATE" --staging "$STAGING" --staging-attempt "$STAGING_ATTEMPT" \
+            --qualification "$QUALIFICATION" --qualification-attempt "$QUALIFICATION_ATTEMPT"
       - run: rustup toolchain install 1.85.1 --profile minimal
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -54,7 +73,7 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: python3 -B verification/publish_crates.py publish --evidence "$RUNNER_TEMP/release"
-      - name: Verify registry-only consumers, installed CLI and hosted rustdoc
+      - name: Verify registry-only consumers, both installed CLIs and hosted rustdoc
         run: python3 -B verification/publish_crates.py smoke --evidence "$RUNNER_TEMP/release"
   release:
     needs: publish
@@ -63,10 +82,6 @@ jobs:
       actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      CANDIDATE: ${{ inputs.candidate }}
-      STAGING: ${{ inputs.staging_run }}
-      QUALIFICATION: ${{ inputs.qualification_run }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -78,5 +93,6 @@ jobs:
         run: |
           for command in gate release; do
             python3 -B verification/publish_crates.py "$command" --evidence "$RUNNER_TEMP/release" \
-              --candidate "$CANDIDATE" --staging "$STAGING" --qualification "$QUALIFICATION"
+              --candidate "$CANDIDATE" --staging "$STAGING" --staging-attempt "$STAGING_ATTEMPT" \
+              --qualification "$QUALIFICATION" --qualification-attempt "$QUALIFICATION_ATTEMPT"
           done

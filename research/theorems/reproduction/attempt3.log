@@ -1,0 +1,255 @@
+data/private.json: OK
+data/seed: OK
+data/public.json: OK
+lab/gen.py: OK
+PROTOCOL.md: OK
+search.py: OK
+engine/src/main.rs: OK
+engine/Cargo.lock: OK
+engine/Cargo.toml: OK
+AI.md: OK
+data/predictions.json: OK
+data/subset.json: OK
+data/hints.json: OK
+data/cold.json: OK
+data/assisted.json: OK
+verify.py: OK
+score.py: OK
+PREDICTIONS.sha256: OK
+SEARCH.sha256: OK
+BANK.sha256: OK
+PROTOCOL.sha256: OK
+EXTENSIONS.md: OK
+BM.md: OK
+profiles/arbitrary-precision/Cargo.lock: OK
+profiles/arbitrary-precision/Cargo.toml: OK
+profiles/arbitrary-precision/LICENSE: OK
+profiles/arbitrary-precision/NOTICE: OK
+profiles/arbitrary-precision/src/lib.rs: OK
+profiles/arbitrary-precision/src/metered.rs: OK
+profiles/arbitrary-precision/tests/fixtures/md01.tsv: OK
+profiles/arbitrary-precision/tests/md01_reference.rs: OK
+Registry replay verified all 384 records including AI and transfer. AI outputs are fixed submissions.
+71 46 25
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.46
+   Compiling serde_core v1.0.230
+   Compiling num-bigint v0.4.6
+   Compiling serde_json v1.0.145
+   Compiling num-rational v0.4.2
+error: could not compile `serde_core` (lib)
+
+Caused by:
+  process didn't exit successfully: `HOME/.rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name serde_core --edition=2021 HOME/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.230/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no -C overflow-checks=on --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("alloc", "default", "rc", "result", "std", "unstable"))' -C metadata=20e2c9f37224ee3c -C extra-filename=-21e2a680e3020a74 --out-dir TEMP/target/release/deps -C strip=debuginfo -L dependency=TEMP/target/release/deps --cap-lints allow --check-cfg 'cfg(if_docsrs_then_no_serde_core)' --check-cfg 'cfg(no_core_error)' --check-cfg 'cfg(no_core_net)' --check-cfg 'cfg(no_core_num_saturating)' --check-cfg 'cfg(no_diagnostic_namespace)'` (signal: 9, SIGKILL: kill)
+Retaining failed attempt. Retrying process cargo 1
+   Compiling serde_core v1.0.230
+   Compiling memchr v2.8.3
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling serde_json v1.0.145
+   Compiling riemann-encabulator-2-arbitrary-precision v2.0.0-alpha.2 (STUDY/native/profiles/arbitrary-precision)
+   Compiling theorem-lab v0.1.0 (STUDY/engine)
+    Finished `release` profile [optimized] target(s) in 9.62s
+71 598ca67914e64489b83e7b80fa48111324fea2efa0138f463c475d14a2002620
+native 706977
+single 709021
+plain 883919
+sympy 4806803
+hybrid 713490
+[['kernel', 'cols'], ['seq', 'noncanonical'], ['seq', 'input-width'], ['ode', 'goal'], ['orbit', 'steps'], ['symbolic-general', 'grammar']]
+0 0 'orbit_376527d8246f9161f5c5e290' depends on axioms: [propext, Quot.sound] 
+1 0 'orbit_666d7e6c8206c71dbfae252b' depends on axioms: [propext, Quot.sound] 
+2 0 'orbit_4fda3c6deaced7c78a0410d3' depends on axioms: [propext, Quot.sound] 
+3 0 'orbit_bdcc81520142823ca305b702' depends on axioms: [propext, Quot.sound] 
+4 0 'orbit_d33e132ef9da7483b9ac3ed9' depends on axioms: [propext, Quot.sound] 
+5 0 'orbit_aeb33ca36fca82a5a3b522de' depends on axioms: [propext, Quot.sound] 
+6 0 'orbit_5502a19418a58e058cfbc505' depends on axioms: [propext, Quot.sound] 
+7 0 'orbit_27defc1b44cfd4049cd541b2' depends on axioms: [propext, Quot.sound] 
+8 0 'orbit_ef363f85143b16237b63ba2f' depends on axioms: [propext, Quot.sound] 
+9 0 'orbit_cac0ef3e2dbb49bec58d013d' depends on axioms: [propext, Quot.sound] 
+10 0 'orbit_3969ec20b59ebfd0e7d11b71' depends on axioms: [propext, Quot.sound] 
+11 0 'orbit_2d738eb247b21cd01e961bc1' depends on axioms: [propext, Quot.sound] 
+12 0 'orbit_e2f743f3d8dae6e8f9fd0ab2' depends on axioms: [propext, Quot.sound] 
+13 0 'orbit_1409d8ead5f9f9a8a1b5ec73' depends on axioms: [propext, Quot.sound] 
+14 0 'orbit_7377b1229c4a07b24c7bd79d' depends on axioms: [propext, Quot.sound] 
+15 0 'orbit_8b343ae4dd46d2886c0e3c0e' depends on axioms: [propext, Quot.sound] 
+16 0 'orbit_965c092887b26403f038ee9a' depends on axioms: [propext, Quot.sound] 
+17 0 'orbit_b3b86b1f3b2e0addb81a40db' depends on axioms: [propext, Quot.sound] 
+18 0 'orbit_c7e1464c8e4609d1f0e48ff7' depends on axioms: [propext, Quot.sound] 
+19 0 'orbit_0c69f0f4f7340943f3324f7c' depends on axioms: [propext, Quot.sound] 
+20 0 'orbit_f4d8b96ac640204cb62a42cd' depends on axioms: [propext, Quot.sound] 
+21 0 'orbit_3d7164118e605cf76a2108de' depends on axioms: [propext, Quot.sound] 
+22 0 'orbit_969af3ac56d1fd53a44c4af0' depends on axioms: [propext, Quot.sound] 
+23 0 'orbit_905c1bd217a34085e27411b0' depends on axioms: [propext, Quot.sound] 
+All exact outputs regenerated. Timings and memory are host-dependent.
+{
+  "local_exceptions": [
+    "0111",
+    "1110"
+  ],
+  "critical": [
+    {
+      "n": 4,
+      "total": 12,
+      "times": {
+        "0": 4,
+        "1": 4,
+        "2": 4
+      }
+    },
+    {
+      "n": 8,
+      "total": 140,
+      "times": {
+        "0": 4,
+        "1": 12,
+        "2": 28,
+        "3": 56,
+        "4": 40
+      }
+    },
+    {
+      "n": 12,
+      "total": 1848,
+      "times": {
+        "0": 4,
+        "1": 28,
+        "2": 112,
+        "3": 240,
+        "4": 288,
+        "5": 672,
+        "6": 504
+      }
+    },
+    {
+      "n": 16,
+      "total": 25740,
+      "times": {
+        "0": 4,
+        "1": 60,
+        "2": 412,
+        "3": 1464,
+        "4": 2040,
+        "5": 2464,
+        "6": 3456,
+        "7": 8976,
+        "8": 6864
+      }
+    }
+  ],
+  "traffic": [
+    {
+      "q": 1,
+      "total": 2,
+      "longest": 0
+    },
+    {
+      "q": 2,
+      "total": 6,
+      "longest": 1
+    },
+    {
+      "q": 3,
+      "total": 20,
+      "longest": 2
+    },
+    {
+      "q": 4,
+      "total": 70,
+      "longest": 3
+    },
+    {
+      "q": 5,
+      "total": 252,
+      "longest": 4
+    },
+    {
+      "q": 6,
+      "total": 924,
+      "longest": 5
+    },
+    {
+      "q": 7,
+      "total": 3432,
+      "longest": 6
+    },
+    {
+      "q": 8,
+      "total": 12870,
+      "longest": 7
+    },
+    {
+      "q": 9,
+      "total": 48620,
+      "longest": 8
+    }
+  ],
+  "padding": {
+    "bound_checks": 13770,
+    "padded_relaxations": 510,
+    "unrotated_failure": "10"
+  }
+}
+Checked 903 vector identities, 2284 paths per-width deduplicated
+'Stability.coding' does not depend on any axioms
+'Stability.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stability.obstruction' depends on axioms: [propext, Quot.sound]
+replayed from kernel & Pascal expansion, mutations rejected 6
+finite signs for −/0/+ [520, 0, 152]
+real pass/fail/unknown [164, 76, 0]
+last real n,L [240, 15]
+Verified fixed margins. n range 400000000 5183999999999999999999712000000000000000000003
+Prony polynomial identities 25 both ratios accurate 10
+'DifferenceGram.overlap_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DifferenceGram.two_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+PROTOCOL.md: OK
+rings.rs: OK
+kernel.py: OK
+acquire.py: OK
+measure.py: OK
+transfer.py: OK
+EXTENSION.md: OK
+MIXED.md: OK
+acquire.py: OK
+components.py: OK
+kernel.py: OK
+measure.py: OK
+mixed.py: OK
+replay.py: OK
+transfer.py: OK
+verify.py: OK
+rings.rs: OK
+Ring.lean: OK
+EXTENSION.md: OK
+MIXED.md: OK
+PROTOCOL.md: OK
+README.md: OK
+evidence/build.json: OK
+evidence/components.json: OK
+evidence/explicit.csv: OK
+evidence/frozen.json: OK
+evidence/host.json: OK
+evidence/implicit.csv: OK
+evidence/lean.txt: OK
+evidence/mixed.json: OK
+evidence/pair.json: OK
+evidence/potentials.json: OK
+evidence/process.csv: OK
+evidence/refuted.json: OK
+evidence/search.csv: OK
+evidence/summary.json: OK
+evidence/weighted.json: OK
+{"nullity_histograms": [{"0": 251, "1": 5}, {"0": 218, "1": 35, "2": 3}, {"0": 190, "1": 54, "2": 9, "4": 3}], "currents": 130, "rejected": 898, "prefix_candidates": 722, "prefix_refuted": 611, "pair_tests": 14336, "local_recheck_ns": 2313556405, "transfer": [{"m": 2, "verify_ns": 76333, "density": 0.24444444444444444, "z_bits": 10, "s_bits": 10, "record_bytes": 25}, {"m": 3, "verify_ns": 37029, "density": 0.23639943741209565, "z_bits": 20, "s_bits": 21, "record_bytes": 32}, {"m": 4, "verify_ns": 59883, "density": 0.23255157055789968, "z_bits": 39, "s_bits": 41, "record_bytes": 47}, {"m": 8, "verify_ns": 799050, "density": 0.23577697701143915, "z_bits": 612, "s_bits": 618, "record_bytes": 477}, {"m": 10, "verify_ns": 4006190, "density": 0.23577103732116336, "z_bits": 2447, "s_bits": 2455, "record_bytes": 1854}, {"m": 11, "verify_ns": 9805677, "density": 0.2357962316002639, "z_bits": 4894, "s_bits": 4903, "record_bytes": 3690}, {"m": 12, "verify_ns": 29162602, "density": 0.23577966955831123, "z_bits": 9788, "s_bits": 9798, "record_bytes": 7360}, {"m": 13, "verify_ns": 94403778, "density": 0.23578402362093095, "z_bits": 19575, "s_bits": 19586, "record_bytes": 14701}, {"m": 14, "verify_ns": 330430590, "density": 0.23578742223362448, "z_bits": 39150, "s_bits": 39162, "record_bytes": 29382}, {"m": 15, "verify_ns": 1168592366, "density": 0.23578548072619288, "z_bits": 78299, "s_bits": 78312, "record_bytes": 58744}], "bad_totals": 30, "component_states": 524286, "component_moves": 2652, "verify_peak_kib": 22620}
+
+Pair {'a': 12, 'b': 14, 'v': [1, -1, 0, 0], 'x': (0, 0, 0, 0, 1), 'ab': (0, 0, 0, 1, 1), 'ba': (0, 0, 0, 1, 0), 'frozen_sha256': 'dc19781f7310b671cde131faf4c749cee8f3ed9cef743ebbf02af1331151ccfb'}
+
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+
+'Ring.conservation' depends on axioms: [propext, Quot.sound]
+'Ring.output' does not depend on any axioms
+'Ring.maximality' does not depend on any axioms
+
+Exact scale witnesses and non-time solver outcomes match.
+FULL REPLAY PASS

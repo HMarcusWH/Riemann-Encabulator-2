@@ -1,18 +1,107 @@
 # Public API reference and resource contracts
 
-For the 2.0 core, generate the full API reference from the checkout or extracted Cargo package with `cargo +1.85.1 doc --lib --locked --offline --no-deps`. Open `target/doc/riemann_encabulator/index.html`. The current core includes checked wide fractions, exact elimination, original-coordinate solves, constructive witnesses and finite spectral tools. [All public modules](../src/lib.rs) · [Worked recipes](COOKBOOK.md) · [Selected 2.0 contracts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/production-selection.json)
+## Rust packages and entry points
+
+Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.2 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/release-packages-alpha2.json) has twelve packages. The published `2.0.0-alpha.1` has the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/RELEASE_STATUS.md)
+
+| Cargo package | Rust library | Where to start |
+| --- | --- | --- |
+| `riemann-encabulator-2` | `riemann_encabulator` | Use `rational::Rational` or `wide::Rational128` for bounded exact arithmetic. See the [core operations](#core-operations) below. |
+| `riemann-encabulator-2-integer-lattice` | `riemann_encabulator_integer_lattice` | Construct and replay Smith transformations with `construct_smith_log` and `verify_smith_log`. |
+| `riemann-encabulator-2-arbitrary-precision` | `riemann_encabulator_arbitrary_precision` | Set a magnitude limit with `Arithmetic::new` and an optional work limit with `Arithmetic::with_work_limit`. |
+| `riemann-encabulator-2-exact-complex` | `riemann_encabulator_exact_complex` | Represent exact complex entries and forms with `GaussianRational` and `HermitianMatrix`. |
+| `riemann-encabulator-2-finite-combinatorics` | `riemann_encabulator_finite_combinatorics` | Check interlacing with `threshold_determinant` or budget sphere enumeration with `sphere::SpherePlan`. |
+| `riemann-encabulator-2-multivariate` | `riemann_encabulator_multivariate` | Evaluate sparse polynomials with `sparse::evaluate_at` or work modulo a prime power with `residue::PrimePower`. |
+| `riemann-encabulator-2-validated-real` | `riemann_encabulator_validated_real` | Enclose real values with `Interval` and check source records with `replay_literal_ramp` and `replay_euler_maclaurin`. |
+| `riemann-encabulator-2-proof-verifier` | `encabulator_proof_verifier` | Call `verify` for a closed proof or `verify_conditional` for a sequent with explicit hypotheses. |
+| `riemann-encabulator-2-analytic-core` | `analytic_core` | Decide finite Fourier gaps and minimum rank with `signed_comb_feasible` and `minimum_rank`. Check conditional bounds with `trace_rank` and `psd_budget`. |
+| `riemann-encabulator-2-discovery` | `riemann_encabulator_discovery` | Use `discover` to find a linear observable reduction and `samples` to compute exact outputs. |
+| `riemann-encabulator-2-theorems` | `riemann_encabulator_theorems` | Use `conjecture` to fit a recurrence to samples and `verify` to check it against the state model. |
+| `riemann-encabulator-2-accumulation` | `riemann_encabulator_accumulation` | Admit a law with `Memory::admit`, serialize it with `to_bytes` and recheck it with `Memory::from_bytes`. |
+
+The [three mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) share integer coefficient slices. Their checked `i128` operations can return an overflow error even when the final answer would fit. A fit checks the supplied samples. Verify the law against its intended model before reuse.
+
+The proof verifier and analytical checker provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
+
+## Working with recurrences
+
+Use a square integer matrix `A`, an output row `c` and a column state `x`. The first observation is `c x` and the next is `c A x`. The three libraries exchange integer slices in ascending powers of the shift. For example, `[-1, -1, 1]` encodes the Fibonacci recurrence. Each call returns a Rust `Result`.
+
+| Task | Entry point | How to read the result |
+| --- | --- | --- |
+| Generate observations | `discovery::samples` | Requested prefix starting at time zero. |
+| Preserve the output for any starting state | `discovery::discover`, `discovery::replay` | A `Reduction` with `rank()`, `basis()`, `taps()` and `samples()`. Replay checks supplied coefficients against the matrix and output. |
+| Fit a law from a prefix | `theorems::conjecture` | A monic integer relation or `Ok(None)` if the search finds no admissible fit. |
+| Refit only selected terms | `accumulation::support`, `theorems::conjecture_on_support` | Reuse the nonzero powers and solve for coefficients on the new samples. |
+| Prove the law for a fixed starting state | `theorems::verify`, `theorems::verify_minimal` | The first accepts valid multiples. The second also rules out shorter laws. |
+| Reuse a filter | `accumulation::filter`, `accumulation::convolve` | Apply a known law to a new sequence, fit the residual, then multiply the polynomials. Verify the product on the new model. |
+| Retain a law | `Memory::admit`, `to_bytes`, `Memory::from_bytes` | A verifier supplied by the caller checks admission and reload. The application stores the bytes and source models. |
+
+The table abbreviates the three library names to their final component. Use the full Rust names in the [package table](#rust-packages-and-entry-points) or import them with `as`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) includes complete imports.
+
+Discovery accepts dimensions 1–128. Model verification accepts dimensions 1–64. Both sample generation and fitting allow up to 4,096 observations. Fitting and proof allow degree zero through 64. Filters and stored laws require positive degree through 64. Memory holds at most 1,024 sources with identifiers of 1–128 ASCII bytes. Bound reads with `MAX_SNAPSHOT_BYTES` and check for excess input. See [integer recurrence arithmetic](NUMERICS.md#integer-recurrences) and [the scope of a verified law](LIMITATIONS.md#recurrence-proofs-and-memory).
+
+## Checking a portable proof in Rust
+
+The [proof verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/src/lib.rs) takes canonical JSON byte slices. Supply the expected goal and policy independently of the proof. Save the original bytes with the receipt so a reviewer can reproduce the input hashes.
+
+| Call in `encabulator_proof_verifier` | How to interpret success |
+| --- | --- |
+| `inspect(proof, policy)` | `inspected` describes the dependency graph and declared target. Witnesses remain unchecked. |
+| `verify(proof, goal, policy)` | `established` means replay derived the specified closed statement. |
+| [`verify_conditional(proof, goal, policy)`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/CONDITIONAL.md) | The goal includes the allowed premises and conclusion. If `usedAssumptions` is nonempty, the receipt is `conditional`. Use `usedAntecedentIndices` to locate the premises in the goal. Otherwise the result is `established`. |
+
+On failure, read `VerificationError.status`, `phase` and `message`. The [worked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof) keeps the proof fixed and changes only the requested minimum. The verifier rejects this mismatch, leaving the original receipt valid for its original goal.
+
+## Generate Rustdoc
+
+Run this command from the repository root or the extracted core package. With Cargo's default settings, open `target/doc/riemann_encabulator/index.html`.
+
+```sh
+cargo +1.85.1 doc --lib --locked --offline --no-deps
+```
+
+The other eleven packages have separate manifests. From a full checkout, use `profiles/<profile>/Cargo.toml` for the six profiles, `companions/discovery/rust/Cargo.toml` for discovery and `companions/<suffix>/Cargo.toml` for the remaining four packages. The suffix follows `riemann-encabulator-2-` in the package name. These examples put the generated pages under `target/doc/<Rust library>/index.html` at the repository root.
+
+```sh
+cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path profiles/finite-combinatorics/Cargo.toml
+cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/analytic-core/Cargo.toml
+cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/discovery/rust/Cargo.toml
+```
+
+For `arbitrary-precision` or `proof-verifier`, first fetch any uncached dependencies online with `cargo +1.85.1 fetch --locked --manifest-path` followed by the chosen manifest path. The core archive includes the [core source](../src/lib.rs) and [worked recipes](COOKBOOK.md). The [optional profile guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/OPTIONAL_PROFILE_PACKAGES.md) and tool sources are separate.
+
+## Core operations
+
+Paths here are relative to `riemann_encabulator`. For complete signatures, errors and buffer requirements, generate Rustdoc for the version you use. The [inherited index](#inherited-1x-contracts) below covers the original 1.x selection only.
+
+| Task | Entry points | Example or contract |
+| --- | --- | --- |
+| Prepare a linear system | `elimination::rank_workspace_size`, `elimination::rank_with_certificate`, `solve::prepare_linear_system`, `solve::solve_into` | [Rank, solutions and obstructions](guide/10-linear-systems.md) |
+| Construct and check Gram or Schur witnesses | `gram_witness::SignedBlock::witness_into`, `gram_witness::SignedBlock::check_witness`, `schur_construct::resonant_witness_into`, `schur_construct::check_negative_witness` | [Constructive certificates](guide/16-construct-and-check.md) · [Schur operations](guide/11-canonical-schur.md) |
+| Compute moments and integrate polynomial cells | `moments::centered_moment`, `moment_jets::scaled_ordinary_moment_jet`, `piecewise::integrate_product` | [Moments and jets](guide/09-moments-and-jets.md) · [Piecewise energy](guide/14-piecewise-energy-and-laplace.md) |
+| Check spectral bounds | `spectral_bounds::bracket_eigenvalue`, `core_certificate::core_shift_certificate` | [Spectral pencils](../src/spectral_bounds.rs) · [Core shifts](../src/core_certificate.rs) |
+| Evaluate finite arithmetic identities | `dirichlet::convolve_into`, `dirichlet::verify_inverse`, `mobius::hyperbola_terms` | [Finite arithmetic](guide/12-finite-arithmetic.md) |
+| Construct and check stopping witnesses | `tree_construct::stopping_cover_into`, `tree_construct::check_stopping_cover`, `tree_construct::high_path_into`, `tree_construct::check_high_path` | [Finite trees](guide/07-finite-trees.md) · [Witnesses](../src/tree_construct.rs) |
+
+For a matrix with `m` rows, `n` columns and rank `r`, `prepare_linear_system` borrows scratch for `r*r` wide rationals and `r` indices. Reuse that factor for each right-hand side of the same matrix. Each `solve_into` call needs another `r` wide rationals of scratch and two output buffers.
+
+- On `Ok(SolveOutcome::Consistent)`, read the `n` solution coordinates.
+- On `Ok(SolveOutcome::Inconsistent)`, read the `m` coordinates of the left-kernel obstruction.
+
+The unused output stays untouched on success. Discard both outputs after a late error. [Solver source](../src/solve.rs) · [Workspace and errors](guide/08-errors-and-resources.md) · [Selected 2.0 contracts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/production-selection.json)
 
 ## Current Gram evaluation
 
-The alpha.2 kernels fuse the three sums into one traversal. Each integer pair fits in signed 128-bit storage. For nonzero weights, computing $w a$ once and using it for both $w a^2$ and $w a b$ takes five multiplications per row across all three entries. A zero integer weight contributes zero. The order of partial sums within each entry stays fixed, including overflow before cancellation. For a malformed integer input the first self-sum retains precedence over a length error in the second vector.
+In alpha.2, [`gram::weighted_gram` and `gram::rational_weighted_gram`](../src/gram.rs) compute the three sums in one traversal. Each product of two `i64` inputs fits in signed 128-bit storage. For nonzero integer weights, computing $w a$ once and using it for both $w a^2$ and $w a b$ takes five multiplications per row across all three entries. A zero integer weight contributes zero. The order of partial sums within each entry stays fixed, including overflow before cancellation. For a malformed integer input the first self-sum retains precedence over a length error in the second vector.
 
 The rational path still multiplies the coordinates before weighting, including when the weight is zero. It reuses the same product for all entries when the two coordinates coincide. The inherited three-pass description below records the earlier schedule. Both implementations require constant auxiliary storage.
 
 ## Inherited 1.x contracts
 
-This reference covers the 14 tracked core files, 12 public modules and 63 selected contracts of the 1.0.0-rc.1 candidate. The [machine-readable API inventory](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/api_inventory.json) pins exact reviewed core file bytes and lists 161 source-authored items, including module exports, the crate-root Error re-export, explicit functions/methods/constants, public fields and enum variants, and declared/derived trait implementations. Trait labels describe implementations rather than Rust path syntax. The [census checker](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/check_api.py) reconciles declarations and ownership with the operation registry; any changed source byte requires a new review. The authored census is a conservative source-layout check, distinct from the separate compiler-derived Rustdoc inspection and external typed probes. Blanket and automatic traits, layout, ABI, debug text and hash digests are not separately stable wire contracts.
+The remaining tables record the 14 tracked core files, 12 public modules and 63 selected contracts of `1.0.0-rc.1`. Its [machine-readable API inventory](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/api_inventory.json) pins the reviewed source bytes and lists 161 authored items. The [census checker](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/verification/check_api.py) reconciles declarations and ownership with that operation registry. Compiler-derived Rustdoc inspection and external typed probes are separate checks.
 
-## Grouped type contracts
+### Grouped type contracts
 
 The original representation contracts already explicitly cover constructors, accessors, fields and relevant traits. No extra mathematical contract is introduced solely to split those members into individual census rows. Independent review must check their complete coverage.
 
@@ -28,7 +117,7 @@ The original representation contracts already explicitly cover constructors, acc
 | `ctr:RAT-GRAM-TYPE` | `aa`, `ab`, `bb`, `(type)`, `[Clone]`, `[Copy]`, `[Debug]`, `[Eq]`, `[PartialEq]` |
 | `ctr:TREE-NODE` | `(type)`, `Fork::cost`, `Fork::left`, `Fork::right`, `[Clone]`, `[Copy]`, `[Debug]`, `[Eq]`, `[PartialEq]`, `Fork`, `Leaf` |
 
-## Resource and error review
+### Resource and error review
 
 The operation-level resource statements below are retained from the existing audited contract registry; they are the intended bounds to review, not newly measured stack high-water marks or independent certification. Fixed-width integer work and bounded rational normalization have their distinct costs. No source algorithm is changed. In particular output and scratch belong to the caller, and O(1) additional storage does not mean O(1) total storage. Rust safe borrowing prevents caller aliasing through these APIs. Debug formatting and host example allocations are not core workspace guarantees.
 
@@ -47,7 +136,7 @@ The operation-level resource statements below are retained from the existing aud
 | `schur` | Full supplied finite equalities; no materialized inverse or product, and false does not hide a later error. |
 | `tree` | Linear in validated node count; explicit depth/value arrays and constant additional stack depth; no delay-sized workspace. |
 
-## Operation contracts
+### Operation contracts
 
 The table is a review index for the existing mathematical claims. Read the complete linked contract for domain, error precedence, exact order of arithmetic and source correspondence. The machine-readable registries retain the full text and fixtures; no table cell replaces an operation contract.
 
@@ -120,15 +209,9 @@ The table is a review index for the existing mathematical claims. Read the compl
 All selected contracts and type members remain pre-release; the index is not an independent API-stability decision. See [release qualification](https://github.com/HMarcusWH/Riemann-Encabulator/blob/5715232642c58e092aec90460bb92dbabf36b60d/docs/RELEASE_QUALIFICATION.md).
 
 
-## Complete public declaration index
+### Complete public declaration index
 
-For actual compiler-facing signatures, generate Rustdoc with `cargo +1.85.1 doc --offline --locked --no-deps`. Open `target/doc/riemann_encabulator/index.html`. Each listed item also links to the actual included source file. Function and method names denote 73 callables; traits, fields, variants, constants, types, module declarations and the root re-export are separate entries. Trait rows are implementation labels, not callable Rust syntax. Contract IDs refer to the operation contracts above and the [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md). `PLANNED-*` identifiers retained by the registry are implemented contracts, not feature promises.
-
-The table below records the inherited reviewed 1.x API. The new
-2.0 preview modules have compiler-derived documentation. From the
-checkout, run `cargo +1.85.1 doc --offline --locked --no-deps` and open
-`target/doc/riemann_encabulator/index.html`. The [cookbook](COOKBOOK.md)
-contains runnable examples from the new API.
+The 1.x inventory includes 73 functions and methods. Trait rows identify implementations. The source links open the corresponding files in this package. Contract IDs refer to the operation contracts above and the [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md). The inherited `PLANNED-*` IDs identify implemented contracts. For the full current API, [generate Rustdoc](#generate-rustdoc).
 
 <!-- api-index: begin -->
 | Kind | Public symbol | Contract | Source |

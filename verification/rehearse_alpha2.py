@@ -9,6 +9,7 @@ import tarfile
 import tomllib
 
 from reconcile_profile_packages import HOSTS, check_host, unique_fields
+from replay_mathematical_companions import consumer_source
 from replay_profile_packages import RELEASE, ROOT, digest, release_members, require, toml
 
 
@@ -94,7 +95,7 @@ def inspect_archives(directory, commit, receipt, summary):
             blobs[path] = info.split()[2]
     check_blob(blobs, RELEASE.relative_to(ROOT), RELEASE.read_bytes())
     version, members = release_members()
-    require(version == VERSION and len(members) == 9, "expected the nine alpha.2 packages")
+    require(version == VERSION and len(members) == 12, "expected the twelve alpha.2 packages")
     rows = {row["name"]: row for row in receipt["archives"]}
     require(len(receipt["archives"]) == len(members) and set(rows) == {name for _, name, _ in members},
             "archive set differs from release manifest")
@@ -135,7 +136,7 @@ def audit_local(directory, commit):
     version, members = release_members()
     expected = {f"{name}-{version}.crate": (name, version, digest(path.with_name("Cargo.lock")), embedded)
                 for path, name, embedded in members}
-    probe = digest(ROOT / "verification/profile_package_consumer.rs")
+    probe = hashlib.sha256(consumer_source()).hexdigest()
     receipt, _ = check_host(directory, hosts[0], commit, probe, expected)
     return {"format": "encabulator-alpha2-local-audit-v1", "host": triple,
             **inspect_archives(directory, commit, receipt, summary)}

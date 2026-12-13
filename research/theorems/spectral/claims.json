@@ -1,0 +1,19 @@
+[
+  ["source","input","Centered divisor, logarithmic derivative and symmetry, section 1",[]],
+  ["height","input","Finite verification and mass inequalities from Filter sections 2–4",[]],
+  ["intervals","input","Trusted rational intervals for the first 256 coefficients",[]],
+  ["kernel","Lean","overlap_gap, identity over commutative rings",[]],
+  ["two","Lean","two_site, second determinant identity over commutative rings",[]],
+  ["uniform","paper","Uniform relative approximation, section 2",["source","kernel"]],
+  ["lower","paper","Uniform one-sided lower and radius-product upper, section 3",["uniform"]],
+  ["convex","paper","Relative log convexity by Cauchy–Schwarz, section 3",["uniform"]],
+  ["selection","paper","Real coefficient leading constants at fixed ranks, section 4",["uniform"]],
+  ["identification","paper","Radii, conjugate pairs and multiplicities by limits, section 4",["selection"]],
+  ["equivalence","paper","Cofinal criterion equivalent to RH, section 4",["selection"]],
+  ["cofinal","open","Unbounded upper from spectral data alone",[]],
+  ["band","conditional paper","Finite band conditional on inherited height and mass inputs, section 5",["source","height","kernel"]],
+  ["all-indices","falsified","All square-root width tests pass, counterexample n=31",["intervals"]],
+  ["exact","falsified","T always equals Z on finite model controls, section 6",[]],
+  ["uniform-over-models","falsified","Divisor-independent exponential rate on the abstract class, section 6",[]],
+  ["prony","finite","25 exact finite annihilators, 10 accurate ratio pairs, section 6",[]]
+]

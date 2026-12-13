@@ -1,23 +1,21 @@
 # Use the optional Rust profiles
 
-The staged-profile workflow packages the finite core, six optional profiles, the Rust proof verifier and
-the analytical scalar checker with Cargo 1.85.1. On Linux, Windows and macOS, a separate application consumes
-the normalized packages at their exact versions and runs these checks.
+Each profile is a separate Rust crate. Choose the domain you need and use its [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles below use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 
-| Profile | Consumer assertion |
-| --- | --- |
-| Arbitrary precision | Add one to a 129-bit integer with a caller-selected bit limit. |
-| Exact complex | Multiply the imaginary unit by itself over exact rationals. |
-| Finite combinatorics | Distinguish a nonzero interlacing determinant from the equal-coordinate case. |
-| Integer lattice | Verify a signed matrix's Smith certificate and compact log, then check compatible and incompatible right-hand sides. |
-| Multivariate | Evaluate a sparse two-variable monomial at signed integer coordinates. |
-| Validated real | Check interval multiplication and reciprocal behavior, then replay the literal-ramp and Euler–Maclaurin source adapters. |
-| Analytical scalar checker | Check trace rank and compression bounds, reject a malformed bound, and test feasible and infeasible cases for Fourier gaps and minimum rank. |
+| Profile guide | Use it for | Example checked by the packaged consumer |
+| --- | --- | --- |
+| [Exact complex](../profiles/exact-complex/README.md) | Gaussian rationals and Hermitian forms | Multiply the imaginary unit by itself. |
+| [Finite combinatorics](../profiles/finite-combinatorics/README.md) | Threshold determinants and bounded sphere enumeration | Distinguish strict interlacing from an equal endpoint. |
+| [Integer lattice](../profiles/integer-lattice/README.md) | Smith and Hermite forms, integer systems and homology | Replay a compact Smith log and check compatible and incompatible right-hand sides. |
+| [Multivariate](../profiles/multivariate/README.md) | Sparse rational polynomials and residue rings | Evaluate a two-variable monomial at signed integer coordinates. |
+| [Validated real](../profiles/validated-real/README.md) | Rational enclosures, interval systems and source evidence | Check interval products and reciprocals, then replay literal-ramp and Euler–Maclaurin evidence. |
+| [Arbitrary precision](../profiles/arbitrary-precision/README.md) | Owned integers and rationals with bit and work budgets | Add one to a 129-bit integer with a caller-selected bit limit. |
 
-The external application runs in debug mode on the minimum Rust version 1.85.0
-and in release mode on 1.85.1. The workflow also checks the extracted core and
-the five fixed-capacity libraries individually for `thumbv7em-none-eabi`. The
-allocation-backed arbitrary-precision profile uses the host target.
+## Choose a companion alongside a profile
+
+The other five optional crates are host tools, each installed separately. The [proof verifier](../companions/proof-verifier/README.md) checks portable proofs. [Analytic core](../companions/analytic-core/README.md) handles finite Fourier decisions, minimum rank and conditional scalar bounds. Both provide a library and a CLI.
+
+For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), start with the standalone Rust library that matches your task. All three exchange integer coefficients in ascending powers of the shift. Adding the arbitrary-precision profile does not widen their checked `i128` arithmetic.
 
 ## Install one profile from crates.io
 
@@ -25,7 +23,7 @@ To use the published alpha.1, choose the package for the mathematical operation 
 
 ## Use one profile from a checkout
 
-If your application and `Riemann-Encabulator-2` are sibling directories, add the chosen profile to the application's `[dependencies]`. For example, the finite-combinatorics crate re-exports its exact scalar type.
+For the `2.0.0-alpha.2` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml
 [dependencies]
@@ -43,15 +41,15 @@ fn main() {
 }
 ```
 
-For another profile, use its manifest's package name and path. Cargo follows the local paths to the core for `exact-complex`, `finite-combinatorics`, `multivariate` and `validated-real`. The `multivariate` profile also uses `integer-lattice`, which has no dependencies. The only direct dependencies of `arbitrary-precision` are third-party Num crates. See the [package order](RUST_CRATE_PREPARATION.md#package-order-and-dependencies) and the [profile directories](../profiles) for details.
+Both assertions pass silently. To run the profile's own tests from the checkout root, use `cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked`. For another profile, substitute its manifest path. [Generate Rustdoc](API.md#generate-rustdoc)
+
+Cargo follows the local paths to the core for `exact-complex`, `finite-combinatorics`, `multivariate` and `validated-real`. The `multivariate` profile also uses `integer-lattice`, which has no dependencies. For `arbitrary-precision`, fetch its locked Num dependencies before offline tests. A new application using this profile may need network access for its initial lockfile and fetch. [Package order and dependencies](RUST_CRATE_PREPARATION.md#package-order-and-dependencies)
 
 ## Reproduce the package check
 
-The [external consumer](../verification/profile_package_consumer.rs) constructs a compact Smith log, replays it on the original integer matrix, and checks literal-ramp and Euler–Maclaurin evidence using the packaged validated-real crate. The profile test suites exercise Hermite logs, malformed input, resource limits and the mathematical boundary cases. See the [integer-lattice](../profiles/integer-lattice/README.md) and [validated-real](../profiles/validated-real/README.md) guides for the wire records, worked examples and supported domains.
+The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.85.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
-Install the two Rust toolchains and the embedded target. Fetch the separately locked
-dependencies for arbitrary precision and the proof verifier, then run the offline build with
-Python 3.12 or later. Run from the repository root and choose an output path that does not exist.
+From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. For the full mathematical replay and comparison with Git source bytes, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 
 ```sh
 rustup toolchain install 1.85.0 --profile minimal
@@ -61,12 +59,14 @@ cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locke
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
+The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the candidate commit.
+
 The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
 
-The external application declares exact versions of the six profiles and the analytical library. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
+The external application declares exact versions of the six profiles, the analytical library and the three mathematical companions. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
 
-Each host archives the nine original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), the consumer lockfile
-and `replay.json`. The report records the checkout commit, archive SHA-256
+Each host archives the twelve original `.crate` files listed in the [alpha.2 release manifest](../verification/release-packages-alpha2.json), `consumer.Cargo.lock`,
+`footprint.json` and `replay.json`. The replay report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. The `syntheticIntegers` field includes
 seven ordered widths per build, with typed boundary outcomes, integer controls
@@ -83,11 +83,6 @@ receipts for the tested commit. The published alpha.1 release has its own eight-
 
 ## Rehearse the alpha.2 package order
 
-The staged profile workflow runs [the offline rehearsal](../verification/rehearse_alpha2.py) after three-host reconciliation. The summary artifact includes `alpha2-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. To repeat the check, unpack the summary artifact into a fresh directory, check out its exact commit and supply the matching workflow identifiers.
+After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha2-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
 
-```sh
-python3 -B verification/rehearse_alpha2.py --artifacts "$SUMMARY_DIRECTORY" \
-    --commit "$(git rev-parse HEAD)" --run "$RUN_ID" --attempt "$ATTEMPT"
-```
-
-The check compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It uses no registry credentials or network access. Publication requires separate authorization. The historical publisher remains pinned to alpha.1.
+The rehearsal compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It runs offline without registry credentials. The [manual publisher](../.github/workflows/publish-crates.yml) requires independent [release review and authorization](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions).

@@ -1,32 +1,39 @@
 # Encabulator 2.0 discovery companion
 
-This companion takes raw exact mathematical problems, constructs candidate representations and emits evidence. The verifier derives the target from its own copy of the input. The Python and Node commands require only their standard libraries and the bundled source. The optional helper builds with Rust 1.85.1. The analytical companion adds interval inertia, hidden-rank certificates and other checked operations. [Analytical companion](analysis/README.md)
+Choose the tool by the mathematical object you have and the result you need.
 
-The [v3 experiment guide](CAMPAIGN.md) covers the optional checked quotient routes, reproducible batches, recovery and independent replay.
+| Starting point | Tool | Result |
+| --- | --- | --- |
+| One integer matrix and one output row | [Rust discovery library](rust/README.md) | The smallest linear summary for that output across all initial states |
+| Samples and a specified linear model | [Recurrence proof and memory guide](../../docs/MATHEMATICAL_COMPANIONS.md) | A law checked for one trajectory, with an example of saving and reusing it |
+| Several rational operators, a word or incomplete observations | [Python commands below](#run-a-raw-problem) | A proposed quotient or a specific answer with evidence for a separate checker |
+| Interval matrices, partial rank information or a finite spectral problem | [Analytical companion](analysis/README.md) | Certificates for the supported analytical operations |
+
+The Python and Node commands use their standard libraries and the bundled source. The optional helper in `native/` builds with Rust 1.85.1. The separate Rust library in `rust/` has no external dependencies. To try it from this directory, run `cargo +1.85.1 test --manifest-path rust/Cargo.toml --locked --offline`.
 
 ## Run a raw problem
 
-From this directory with Python 3.11 or newer:
+Use Python 3.11 or newer from this directory. The first command constructs a common quotient. The second checks the evidence against its own copy of the input.
 
-~~~text
+~~~sh
 python -B discover.py examples/common-quotient.json --write-evidence quotient-evidence.json
 python -B verify.py examples/common-quotient.json quotient-evidence.json
 ~~~
 
-Starting with four-dimensional operators and a single output, the constructor discovers a two-dimensional invariant row space. It was not given the two rows. The example uses noncommuting maps. A single operator on its own can miss a necessary direction. For a word target and its checked lift, use:
+Starting with four-dimensional operators and a single output, the constructor discovers a two-dimensional invariant row space. The example uses noncommuting maps. A single operator on its own can miss a necessary direction.
 
-~~~text
+The next example certifies **5,952**. It evaluates a particular composition of operators and then replays the result.
+
+~~~sh
 python -B discover.py examples/observable-word.json --route quotient > observable-report.json
 python -B replay.py examples/observable-word.json observable-report.json
 ~~~
 
-On Windows use PowerShell 7 or another shell that writes redirection as UTF-8. On any platform use --write-evidence with verify.py for direct, separate envelope output. This example certifies 5952. The terminal checker evaluates the original word independently. For a quotient-assisted report it also reconstructs the original quotient subgoal and checks the certificate's original output and operators. The CLI status candidate has no admission authority. Rejected geometry, certificates, or wrong inputs may be diagnosed without changing the original problem.
+On Windows use PowerShell 7 or another shell that writes redirection as UTF-8. On any platform use `--write-evidence` with `verify.py` for direct, separate evidence output. A CLI proposal still needs replay. The terminal checker evaluates the original word independently. For a quotient-assisted report it also reconstructs the quotient subgoal and checks the certificate's original output and operators.
 
-~~~~
-Matrix action word convention: [0,1] requests h A0 A1 x.
-~~~~
+The word `[0, 1]` requests `h A0 A1 x`. For column states, that applies `A1` and then `A0` in chronological order. Zero observations, a zero output space, an empty operator alphabet, singular operators and nontrivial invisible spaces are valid under the input schema.
 
-For column states, that applies A1 and then A0 in chronological order. Zero observations, a zero output space, an empty operator alphabet, singular operators and nontrivial invisible spaces are valid under the input schema.
+The [v3 experiment guide](CAMPAIGN.md) covers the optional checked quotient routes, reproducible batches, recovery and independent replay.
 
 ## Bound the search
 

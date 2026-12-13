@@ -1,15 +1,52 @@
 # Limitations
 
+Keep the original question with the evidence. A mathematical result applies to the target, domain and assumptions the checker actually used. [Worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) illustrate how changing one of these changes the conclusion.
+
 ## Choosing a component
 
 | Component | Mathematical and operational boundary |
 | --- | --- |
 | Bounded Rust core | Exact integer and rational operations on represented finite inputs. Each function has a shape, capacity and scratch contract. A valid mathematical result may exceed the capacity of an intermediate. The caller budgets input sizes and storage. [Numerics](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md) |
-| Optional Rust profiles | Separate crates provide metered arbitrary precision, Gaussian rational arithmetic, directed rational enclosures and other finite domains. Validated interval claims apply to the entire supplied box or cell under the operation's stated premises. [Profile guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md) |
+| Optional Rust profiles | Separate crates provide metered arbitrary precision, Gaussian rational arithmetic, directed rational enclosures and other finite domains. Validated interval claims apply to the entire supplied box or cell under the operation's stated premises. [Profile guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/OPTIONAL_PROFILE_PACKAGES.md) |
+| [Mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md) | A sample fit proposes a recurrence. Model verification covers the specified transition, output and initial state. Memory relies on the application to bind a source identifier to those inputs and recheck each law on loading. Reuse on another problem requires a new check. |
 | Portable proof tools | A verifier replays a finite proof against a separately supplied goal and resource policy. Closed proofs and conditional spectral derivations have distinct results. A conditional result records the hypotheses the caller must establish. [Rule contracts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md) |
+| Discovery and strategy | A verified quotient preserves the requested outputs in its stated class. A failed search or work limit cannot rule out every possible reduction. An accepted solution to a transformed system needs a checked link to the original target. [Quotients](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/METHOD.md) · [Strategy](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/strategy/GUIDE.md) |
+| Python analytical companion | Replays independent goals, checks source evidence where available and reports unresolved assumptions. Analytical goals and graphs have their own formats and limits. [Requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/README.md) · [Graph scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/GRAPH.md#inspect-a-checked-claim) |
+| Rust `analytic-core` | Decides supported Fourier gaps and ordinary aggregate minimum rank. Evaluates the supplied trace weight and a sufficient positivity budget. Callers must justify the scalar inputs. The executable accepts no analytical proof files. [Operations and refusals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/analytic-core/README.md) |
 | Formal evidence | Source links, kernel-checked instances and general typed-checker results have different scopes. The implementation proof for the native signed-Gram terminal decision assumes normalized rationals. A whole-program proof for the Rust verifier and its parser remains open. [Lean coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 
-The core and profiles operate on supplied mathematical data. To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The 2.0 candidate is an unpublished prerelease. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
+To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/RELEASE_STATUS.md) distinguishes the published alpha.1 packages from the alpha.2 source candidate.
+
+## Recurrence proofs and memory
+
+A law can be minimal for an observable yet longer than necessary for one starting state. For example, let the two coordinates double and triple independently and let the output be their sum. Both terms are needed to handle every initial state. Starting at `[1, 0]` eliminates the second term, so a first-order law suffices for that orbit.
+
+| Result | Interpretation |
+| --- | --- |
+| `conjecture` returns `Ok(Some(law))` | The supplied prefix fits. Check the original model before using the law to predict future observations. |
+| `verify` succeeds and `verify_minimal` returns `Ok(false)` | A shorter law exists for this orbit. |
+| A check returns `Err(Overflow)` | A required calculation exceeded its representation. The error leaves the mathematical question open. |
+| `Memory::from_bytes` succeeds | Every **present** entry passed the callback for its identifier. The application still needs an independent source catalog and a way to identify the intended snapshot. |
+
+The [three-library replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c91525273a62c5541fa90553a212ef8df736f86f/docs/MATHEMATICAL_COMPANIONS.md#replay-the-research-result) demonstrates a specific transfer. Stored laws are data. A caller chooses what to try, checks the new result and decides whether to retain it. See [discovery versus replay](PERFORMANCE.md#discovery-versus-replay) before using the study to predict search performance.
+
+## Reading analytical outcomes
+
+| Observed result | What you can conclude |
+| --- | --- |
+| `established` with `feasible: false` | Replay proved impossibility in the specified class. For signed combs request `feasibility/1` to allow a degree obstruction. A witness-only request can remain open on the same input. |
+| `conditional` | Record the unresolved premises with the result. A graph inherits its parents' premises. A positive signed-comb result can be established while its separate continuous lift remains conditional. |
+| `open` | The method left a question unresolved. Check which witness, estimate or resource was missing. |
+| `rejected` | The submitted evidence failed a check. Compare the supplied goal with the claim and inspect the reason. The proposition may still be true. |
+| Native integer `0` | The command matters. For `signed-comb` the gap is impossible. For `hidden-rank` rank zero is attainable and `-1` denotes infeasibility. For `trace-rank` the certified lower bound is zero. For `psd-budget` the sufficient test is inconclusive. |
+
+The [hidden-rank optimum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/OPTIMALITY.md) applies to all Hermitian pairs satisfying the specified one-sided bounds, including the **squared** Frobenius budget. A particular signal can have larger rank. The optional Python multiplicity condition applies to each positive eigenvalue of the signal. Divisibility of its total rank alone is insufficient.
+
+## Spectral evidence and the Riemann hypothesis
+
+The [canonical Weil graph](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/WEIL-SOURCE.md) covers one nine-dimensional matrix at $L=49/4$ and $K=4$. The weighted lower proof can export a shifted rational matrix. Replaying that child alone omits the source computation and upper bound. Sign enumeration has no single matrix export. The [prime-window audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/POWER-WINDOWS.md) checks two windows within the endpoint cap of 125.
+
+The [Zeta-23 research scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/docs/ZETA23_CASE_STUDY.md) use the Encabulator to check finite steps such as 88 exact linear programs. The paper arguments connect this arithmetic to ranges of support length $L$ and Fourier cutoff $K$. In particular, the range $12<L\le620$ concerns **one nine-index direction per admissible stride**. Positivity on those directions alone cannot establish positive definiteness on the whole space. The independent spectral proof still requires $H(L,\lfloor L/4\rfloor)\succ0$ for arbitrarily large $L$. The Riemann hypothesis remains open.
 
 ## Exact rational certificate boundary
 
@@ -27,8 +64,8 @@ premises. [Moments and jets](guide/09-moments-and-jets.md) · [Rational cells](g
 ## Abstract block-matrix boundary
 
 The inherited block checks verify the specific supplied finite equality.
-The successor core constructs exact rank, range and kernel witnesses,
-and separately verify a canonical response for a symmetric singular matrix.
+The successor core constructs exact rank, range and kernel witnesses
+and separately verifies a canonical response for a symmetric singular matrix.
 Positive definiteness, invertibility and complete eigenvalue information
 require their own checks. Arithmetic and resource errors carry no mathematical
 verdict. [Linear systems](guide/10-linear-systems.md) · [Canonical Schur operations](guide/11-canonical-schur.md)

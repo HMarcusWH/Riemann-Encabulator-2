@@ -1,0 +1,92 @@
+run,id,via,source,source_domain,target_domain,source_family,target_family,same_law
+f01-C,10cd849f78044487b58e5945,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f01-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f01-C,27af1bbbdb827633b390af8e,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f01-C,3aeef0bc13d14e62bbd4ac27,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f01-C,42a2e127f3648e502f7a23c7,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f01-C,59eb3adc533f75def2e41821,5b6ddc6f50581cdf,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f01-C,8b853c9f9336ed8e33f38d80,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f02-C,10cd849f78044487b58e5945,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f02-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f02-C,27af1bbbdb827633b390af8e,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f02-C,3aeef0bc13d14e62bbd4ac27,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f02-C,42a2e127f3648e502f7a23c7,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f02-C,59eb3adc533f75def2e41821,5b6ddc6f50581cdf,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f02-C,8b853c9f9336ed8e33f38d80,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f03-C,10cd849f78044487b58e5945,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f03-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f03-C,27af1bbbdb827633b390af8e,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f03-C,3aeef0bc13d14e62bbd4ac27,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f03-C,42a2e127f3648e502f7a23c7,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f03-C,59eb3adc533f75def2e41821,5b6ddc6f50581cdf,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f03-C,8b853c9f9336ed8e33f38d80,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f04-C,10cd849f78044487b58e5945,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f04-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f04-C,27af1bbbdb827633b390af8e,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f04-C,3aeef0bc13d14e62bbd4ac27,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f04-C,42a2e127f3648e502f7a23c7,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f04-C,59eb3adc533f75def2e41821,672e957dc975b4c2,f6bc9288314855e052ac3cd5,Dynamical systems,Quantum-system simulation,Two hidden Jordan blocks,Tensor phase shift,False
+f04-C,8b853c9f9336ed8e33f38d80,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f05-C,10cd849f78044487b58e5945,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f05-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f05-C,27af1bbbdb827633b390af8e,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f05-C,3aeef0bc13d14e62bbd4ac27,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f05-C,42a2e127f3648e502f7a23c7,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f05-C,59eb3adc533f75def2e41821,5ed2f099d39dc141,09459836cac3a66217112716,Spectral theory,Quantum-system simulation,Jacobi moments,Tensor phase shift,False
+f05-C,8b853c9f9336ed8e33f38d80,5b415bb6ebcfb599,bcb3e2c5396adbcd1a48ba53,Graph theory,Linear algebra,Path walks,Late feedback,False
+f06-C,10cd849f78044487b58e5945,d65ad723ab5c65a8,09459836cac3a66217112716,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f06-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f06-C,27af1bbbdb827633b390af8e,d65ad723ab5c65a8,09459836cac3a66217112716,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f06-C,3aeef0bc13d14e62bbd4ac27,d65ad723ab5c65a8,09459836cac3a66217112716,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f06-C,42a2e127f3648e502f7a23c7,d65ad723ab5c65a8,09459836cac3a66217112716,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f06-C,59eb3adc533f75def2e41821,5ed2f099d39dc141,09459836cac3a66217112716,Spectral theory,Quantum-system simulation,Jacobi moments,Tensor phase shift,False
+f06-C,8b853c9f9336ed8e33f38d80,d65ad723ab5c65a8,09459836cac3a66217112716,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f06-C,a2244c03734393d9c6d27434,L63d7e02adb1b3f8,112fe6745bd22bdd56c4de04,Quantum-system simulation,Quantum-system simulation,Quantum rotor,Tensor phase shift,True
+f06-C,a67283d436f9c9df56a230ba,c8a774e73e0123f8,cabf76c526740823183ffb89,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f07-C,10cd849f78044487b58e5945,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f07-C,18ae1d90ccd025d81895b8be,8d908f392e9fd01a,bcb3e2c5396adbcd1a48ba53,Graph theory,Quantum-system simulation,Path walks,Tensor phase shift,False
+f07-C,27af1bbbdb827633b390af8e,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f07-C,321ecc64d12fee82fbb44f5e,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Graph theory,Quadratic unit moments,Cartesian grid walks,False
+f07-C,3aeef0bc13d14e62bbd4ac27,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f07-C,42a2e127f3648e502f7a23c7,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f07-C,59eb3adc533f75def2e41821,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Quantum-system simulation,Quadratic unit moments,Tensor phase shift,False
+f07-C,8b853c9f9336ed8e33f38d80,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f07-C,a2244c03734393d9c6d27434,L63d7e02adb1b3f8,112fe6745bd22bdd56c4de04,Quantum-system simulation,Quantum-system simulation,Quantum rotor,Tensor phase shift,True
+f07-C,a67283d436f9c9df56a230ba,c8a774e73e0123f8,cabf76c526740823183ffb89,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f07-C,e96ffa13bb60926cd664e823,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Combinatorics,Forbidden consecutive ones,Alternating coloured language,False
+f08-C,10cd849f78044487b58e5945,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f08-C,18ae1d90ccd025d81895b8be,62d884a295c642a1,9cdeeeb393ddcdd0a48b70b8,Dynamical systems,Quantum-system simulation,Two hidden Jordan blocks,Tensor phase shift,False
+f08-C,27af1bbbdb827633b390af8e,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f08-C,321ecc64d12fee82fbb44f5e,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Graph theory,Quadratic unit moments,Cartesian grid walks,False
+f08-C,3aeef0bc13d14e62bbd4ac27,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f08-C,42a2e127f3648e502f7a23c7,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f08-C,4439d495135cd7110e23d0fb,62d884a295c642a1,9cdeeeb393ddcdd0a48b70b8,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f08-C,59eb3adc533f75def2e41821,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Quantum-system simulation,Quadratic unit moments,Tensor phase shift,False
+f08-C,8b853c9f9336ed8e33f38d80,4c4fad69180860cb,0a6542cc6a5ec4b8a3ac1818,Spectral theory,Linear algebra,Jacobi moments,Late feedback,False
+f08-C,a2244c03734393d9c6d27434,L63d7e02adb1b3f8,112fe6745bd22bdd56c4de04,Quantum-system simulation,Quantum-system simulation,Quantum rotor,Tensor phase shift,True
+f08-C,a67283d436f9c9df56a230ba,c8a774e73e0123f8,cabf76c526740823183ffb89,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f08-C,e96ffa13bb60926cd664e823,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Combinatorics,Forbidden consecutive ones,Alternating coloured language,False
+f09-C,10cd849f78044487b58e5945,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f09-C,18ae1d90ccd025d81895b8be,62d884a295c642a1,9cdeeeb393ddcdd0a48b70b8,Dynamical systems,Quantum-system simulation,Two hidden Jordan blocks,Tensor phase shift,False
+f09-C,27af1bbbdb827633b390af8e,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f09-C,321ecc64d12fee82fbb44f5e,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Graph theory,Quadratic unit moments,Cartesian grid walks,False
+f09-C,3aeef0bc13d14e62bbd4ac27,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f09-C,42a2e127f3648e502f7a23c7,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f09-C,4439d495135cd7110e23d0fb,62d884a295c642a1,9cdeeeb393ddcdd0a48b70b8,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f09-C,59eb3adc533f75def2e41821,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Quantum-system simulation,Quadratic unit moments,Tensor phase shift,False
+f09-C,8b853c9f9336ed8e33f38d80,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f09-C,a2244c03734393d9c6d27434,L63d7e02adb1b3f8,112fe6745bd22bdd56c4de04,Quantum-system simulation,Quantum-system simulation,Quantum rotor,Tensor phase shift,True
+f09-C,a67283d436f9c9df56a230ba,c8a774e73e0123f8,cabf76c526740823183ffb89,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f09-C,e96ffa13bb60926cd664e823,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Combinatorics,Forbidden consecutive ones,Alternating coloured language,False
+f10-C,10cd849f78044487b58e5945,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f10-C,18ae1d90ccd025d81895b8be,62d884a295c642a1,9cdeeeb393ddcdd0a48b70b8,Dynamical systems,Quantum-system simulation,Two hidden Jordan blocks,Tensor phase shift,False
+f10-C,27af1bbbdb827633b390af8e,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f10-C,321ecc64d12fee82fbb44f5e,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Graph theory,Quadratic unit moments,Cartesian grid walks,False
+f10-C,3aeef0bc13d14e62bbd4ac27,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f10-C,42a2e127f3648e502f7a23c7,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f10-C,4439d495135cd7110e23d0fb,62d884a295c642a1,9cdeeeb393ddcdd0a48b70b8,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f10-C,59eb3adc533f75def2e41821,fb3c7d9ab5e47dd3,b9e5e070469b56a994ecd2b0,Number theory,Quantum-system simulation,Quadratic unit moments,Tensor phase shift,False
+f10-C,8b853c9f9336ed8e33f38d80,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Linear algebra,Forbidden consecutive ones,Late feedback,False
+f10-C,a2244c03734393d9c6d27434,L63d7e02adb1b3f8,112fe6745bd22bdd56c4de04,Quantum-system simulation,Quantum-system simulation,Quantum rotor,Tensor phase shift,True
+f10-C,a67283d436f9c9df56a230ba,c8a774e73e0123f8,cabf76c526740823183ffb89,Dynamical systems,Combinatorics,Two hidden Jordan blocks,Alternating coloured language,False
+f10-C,e96ffa13bb60926cd664e823,8f329016e0ca86dc,39353777f8dbf36a2bfc7c1a,Combinatorics,Combinatorics,Forbidden consecutive ones,Alternating coloured language,False

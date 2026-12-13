@@ -1,0 +1,228 @@
+formal/Orbits.lean:15:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_376527d8246f9161f5c5e290' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:37:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_666d7e6c8206c71dbfae252b' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:59:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_4fda3c6deaced7c78a0410d3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'orbit_bdcc81520142823ca305b702' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:103:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_d33e132ef9da7483b9ac3ed9' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:126:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:126:23: warning: This simp argument is unused:
+  h2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:130:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1, h2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_aeb33ca36fca82a5a3b522de' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:148:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_5502a19418a58e058cfbc505' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:170:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:174:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_27defc1b44cfd4049cd541b2' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:199:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h2, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:199:23: warning: This simp argument is unused:
+  h2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:199:27: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:199:31: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:199:35: warning: This simp argument is unused:
+  h5
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h4, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:199:39: warning: This simp argument is unused:
+  h6
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h4, h5]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:203:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1, h2, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:203:23: warning: This simp argument is unused:
+  h2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:203:27: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:203:31: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:203:35: warning: This simp argument is unused:
+  h5
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h4, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:207:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h2, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:207:27: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:207:31: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:207:39: warning: This simp argument is unused:
+  h6
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h4, h5]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:211:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1, h2, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:211:23: warning: This simp argument is unused:
+  h2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h3, h4, h5, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:211:35: warning: This simp argument is unused:
+  h5
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1, h2, h3, h4, h6]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_ef363f85143b16237b63ba2f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'orbit_cac0ef3e2dbb49bec58d013d' depends on axioms: [propext, Classical.choice, Quot.sound]
+formal/Orbits.lean:254:19: warning: This simp argument is unused:
+  h1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:254:23: warning: This simp argument is unused:
+  h2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+formal/Orbits.lean:258:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h1, h2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'orbit_3969ec20b59ebfd0e7d11b71' depends

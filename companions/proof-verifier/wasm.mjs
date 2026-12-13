@@ -1,3 +1,4 @@
+import { fork } from 'node:child_process';
 import { closeSync, fstatSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -57,8 +58,31 @@ function verifiedModule(path) {
   return compiled;
 }
 
-/** Use one compiled module for equal bytes, with fresh WASI state and input files per invocation. */
-export async function runWasiVerifier([module, command, ...sources], streams = {}) {
+/** Repeated WASI starts can terminate a Node 22 host. Keep one start per
+ * process there, including when a caller imports the launcher for a batch. */
+export async function runWasiVerifier(args, streams = {}) {
+  if (!process.versions.node.startsWith('22.')) return runLocal(args, streams);
+  return new Promise((resolve, reject) => {
+    const child = fork(new URL(import.meta.url), ['--single-call', ...args], {
+      execArgv: ['--disable-warning=ExperimentalWarning'],
+      stdio: [streams.stdin ?? 0, streams.stdout ?? 1, streams.stderr ?? 2, 'ipc'],
+    });
+    let reply;
+    child.once('message', message => { reply = message; });
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (code !== 0 || !reply) return reject(new Error(`WASI host exited without a result (${signal ?? code})`));
+      if (reply.error) {
+        const error = reply.error.phase ? new WireLimit(reply.error.phase) : new Error(reply.error.message);
+        return reject(Object.assign(error, reply.error));
+      }
+      if (!Number.isInteger(reply.status)) return reject(new Error('Invalid WASI host result'));
+      resolve(reply.status);
+    });
+  });
+}
+
+async function runLocal([module, command, ...sources], streams = {}) {
   const layouts = new Map([
     ['policy', []],
     ['conditional-policy', []],
@@ -101,9 +125,18 @@ function invokedDirectly() {
   }
 }
 
-if (import.meta.main ?? invokedDirectly()) {
+const direct = import.meta.main ?? invokedDirectly();
+if (direct && process.send && process.argv[2] === '--single-call') {
+  // Keep the numeric verifier status separate from launcher exceptions
+  // and from the verifier's own output on the caller's file descriptors.
   try {
-    process.exitCode = await runWasiVerifier(process.argv.slice(2));
+    process.send({ status: await runLocal(process.argv.slice(3)) });
+  } catch (error) {
+    process.send({ error: { ...error, name: error.name, message: error.message } });
+  }
+} else if (direct) {
+  try {
+    process.exitCode = await runLocal(process.argv.slice(2));
   } catch (error) {
     const limited = error instanceof WireLimit;
     process.stdout.write(`${JSON.stringify({

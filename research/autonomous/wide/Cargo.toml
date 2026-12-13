@@ -1,0 +1,9 @@
+[package]
+name="explicit-study"
+version="0.1.0"
+edition="2021"
+publish=false
+[dependencies]
+enc={package="riemann-encabulator-2", path="../native"}
+[profile.release]
+overflow-checks=true

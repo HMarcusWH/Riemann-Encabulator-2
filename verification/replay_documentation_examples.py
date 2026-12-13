@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "companions/proof-runtime"
 VERIFIER = ROOT / "companions/proof-verifier"
 GUIDE = ROOT / "docs/END_TO_END.md"
+CORE_SECTION = "## 1. Check out the candidate and build the core"
+PROOF_SECTION = "## 2. Construct and independently replay a proof"
+REHEARSAL_SECTION = "## Appendix. Reproduce the December 3 rehearsal"
+REHEARSAL_COMMIT = "cce9526816dc9e84fabfca98d345925a9939372e"
 NODE = ["node", "--input-type=module", "-"]
 BASH = ["bash", "-eu", "-o", "pipefail", "-s"]
 CORE_ARCHIVE_INPUTS = ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE", "src",
@@ -61,16 +65,32 @@ def shell(script, directory, cwd=ROOT, **environment):
     )
 
 
+def core_build(guide):
+    """Validate acquisition offline. Only the second fence runs in the archived checkout."""
+    setup, build = (script for _, script in examples(guide, "sh", CORE_SECTION))
+    if (re.findall(r"^git .*", setup, re.MULTILINE) != [
+            "git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git",
+            "git rev-parse HEAD 'HEAD^{tree}'"]
+            or "cd Riemann-Encabulator-2" not in setup.splitlines()
+            or "rustup toolchain install 1.85.1 --profile minimal" not in setup.splitlines()):
+        raise ValueError("current checkout must acquire main, record its identity and install Rust")
+    commands = [line.split() for line in build.splitlines() if line.startswith("cargo ")]
+    if ([args[:3] for args in commands] != [["cargo", "+1.85.1", "build"], ["cargo", "+1.85.1", "run"]]
+            or any(not {"--offline", "--locked"}.issubset(args) for args in commands)):
+        raise ValueError("current core needs a locked offline build and example")
+    historical = blocks(guide, "sh", REHEARSAL_SECTION)
+    if (re.findall(r"^CANDIDATE_COMMIT=(.*)$", historical, re.MULTILINE) != [REHEARSAL_COMMIT]
+            or 'git checkout --detach "$CANDIDATE_COMMIT"' not in historical.splitlines()):
+        raise ValueError("the historical checkout must select the December 3 rehearsal commit")
+    return build
+
+
 def core_dependency_examples(directory):
-    examples = (
-        ("historical", "## 1. Check out the candidate and build the core", "riemann-encabulator"),
-        ("current", "### Current source checkout", "riemann-encabulator-2"),
-    )
-    commands = blocks(GUIDE, "sh", examples[0][1])
-    pin = re.search(r"^CANDIDATE_COMMIT=\$\{CANDIDATE_COMMIT:-([0-9a-f]{40})\}$", commands, re.MULTILINE)
-    if not pin:
-        raise ValueError("the historical guide must name an exact candidate commit")
-    for (label, heading, package), revision in zip(examples, (pin[1], "HEAD"), strict=True):
+    build = core_build(GUIDE)
+    for label, heading, package, revision in (
+        ("current", "### Current source checkout", "riemann-encabulator-2", "HEAD"),
+        ("historical", REHEARSAL_SECTION, "riemann-encabulator", REHEARSAL_COMMIT),
+    ):
         work = directory / label
         checkout = work / "Riemann-Encabulator-2"
         checkout.mkdir(parents=True)
@@ -87,6 +107,11 @@ def core_dependency_examples(directory):
                 or source_manifest["package"]["name"] != package
                 or source_lock["package"] != [{"name": package, "version": version}]):
             raise ValueError(f"{label} guide does not select the locked source package")
+        target = str(work / "target")
+        if label == "current":
+            result = output(BASH, build, checkout, "current core walkthrough", CARGO_TARGET_DIR=target)
+            if result != "1/2 + 1/3 = 5/6":
+                raise ValueError(f"current core walkthrough returned {result!r}")
         app = work / "consumer"
         (app / "src").mkdir(parents=True)
         shutil.copyfile(checkout / "examples/rational_arithmetic.rs", app / "src/main.rs")
@@ -95,7 +120,7 @@ def core_dependency_examples(directory):
             + deps, encoding="utf-8",
         )
         command = ["cargo", "+1.85.1"]
-        env = {**os.environ, "CARGO_TARGET_DIR": str(work / "target")}
+        env = {**os.environ, "CARGO_TARGET_DIR": target}
         subprocess.run([*command, "generate-lockfile", "--offline"], cwd=app, env=env, check=True)
         lock = app / "Cargo.lock"
         lock_bytes = lock.read_bytes()
@@ -195,6 +220,20 @@ def verifier_examples(directory, include_wasi):
     if include_wasi:
         sections.append(blocks(readme, "sh", "## Replay through WebAssembly"))
     shell("\n".join(sections), directory)
+    if include_wasi:
+        # Use the guide's own policy, proof and receipt, independent of README shell variables.
+        shell("\n".join([blocks(GUIDE, "sh", PROOF_SECTION),
+                         blocks(GUIDE, "sh", "### Replay the same proof through WASI")]), directory)
+
+
+def analytical_example(directory):
+    script = blocks(GUIDE, "sh", "### Check an analytical result")
+    shell(script, directory, work=str(directory))
+    report = json.loads((directory / "comb-result.json").read_bytes())
+    result, = report["results"]
+    if (report["status"] != "established" or result["kind"] != "signed-comb"
+            or result["feasible"] is not False or result["degree_bound"] != 30 or result["required_roots"] != 33):
+        raise ValueError("expected an established signed-comb obstruction with 33 roots and degree at most 30")
 
 
 def installed_consumer(directory, delivery):
@@ -202,7 +241,7 @@ def installed_consumer(directory, delivery):
     # Execute the shell blocks in one environment to preserve their variables.
     sdk = blocks(ROOT / "companions/python-sdk/README.md", "python")
     script = "\n".join([
-        blocks(GUIDE, "sh", "## 2. Construct and independently replay a proof"),
+        blocks(GUIDE, "sh", PROOF_SECTION),
         blocks(GUIDE, "sh", "### Install and verify the delivered wheel"),
         '"$consumer" -I - <<\'DOCUMENTED_SDK\'',
         sdk,
@@ -217,9 +256,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--runtime", action="store_true", help="check the Node examples before building Rust")
-    mode.add_argument("--native-delivery", type=Path, help="directory with the staged binary and tested SDK wheel")
-    mode.add_argument("--wasi", action="store_true", help="replay the native and WebAssembly README commands")
-    mode.add_argument("--core", action="store_true", help="replay both core package dependency examples")
+    mode.add_argument("--native-delivery", type=Path, metavar="DIRECTORY",
+                      help="replay the staged binary, installed SDK wheel and signed-comb walkthrough")
+    mode.add_argument("--wasi", action="store_true", help="replay native and WASI examples in the README and guide")
+    mode.add_argument("--core", action="store_true", help="replay the current core build and both path dependencies")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="encab-doc-examples-") as temp:
         directory = Path(temp)
@@ -231,3 +271,4 @@ if __name__ == "__main__":
             verifier_examples(directory, include_wasi=args.wasi)
             if args.native_delivery:
                 installed_consumer(directory, args.native_delivery.resolve())
+                analytical_example(directory)

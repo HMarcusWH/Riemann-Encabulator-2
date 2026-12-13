@@ -199,6 +199,7 @@ fn synthetic_integer_checks() {
 }
 
 fn main() {
+    mathematical_consumer::replay();
     synthetic_integer_checks();
     let arithmetic = Arithmetic::new(192).unwrap();
     let wide = arithmetic
