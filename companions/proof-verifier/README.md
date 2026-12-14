@@ -14,7 +14,7 @@ cargo install --locked --version "=2.0.0-alpha.1" riemann-encabulator-2-proof-ve
 encabulator-proof-verifier policy
 ```
 
-For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. For the `2.0.0-alpha.2` candidate integrated into `main`, build from the same checkout as the planner. The example below runs the freshly built executable by path so an earlier installation on your search path cannot change the result.
+For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. Alpha.2 is also published, but its verifier dependency has the three reported advisories addressed by the alpha.3 candidate. For the updated dependency, use a checkout containing PR #29 until alpha.3 is published. For the `2.0.0-alpha.3` security-update candidate (with `serde_json = 1.0.157`), build from the same checkout as the planner. The example below runs the freshly built executable by path so an earlier installation on your search path cannot change the result.
 
 ## Build from source and replay the example
 

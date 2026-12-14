@@ -2,13 +2,13 @@
 
 This opt-in profile provides owned signed integers and reduced rationals for operations that exceed the bounded core's exact capacities. It uses the Rust Num integer and rational representations. Callers set a maximum magnitude in bits through `Arithmetic::new`. The bound applies to operands and checked arithmetic results. Comparison and arithmetic can return a capacity error if a required cross product or least common denominator exceeds the bound. There is no implicit fallback from the core.
 
-For the published `2.0.0-alpha.1`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_arbitrary_precision`.
+For the published `2.0.0-alpha.2`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.1"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.2"
 ```
 
-The integrated `main` checkout contains the `2.0.0-alpha.2` candidate. The source-test commands below exercise the revision you have checked out.
+The integrated `main` checkout contains the `2.0.0-alpha.3` candidate. The source-test commands below exercise the revision you have checked out.
 
 Multiplication cancels common factors before forming rational products, and addition scales through the denominator gcd. Euclidean division returns a nonnegative remainder for either nonzero divisor sign. The allocation-backed profile is classified as heavy arithmetic.
 

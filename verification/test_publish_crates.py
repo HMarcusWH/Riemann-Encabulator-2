@@ -47,7 +47,7 @@ class ReleaseGate(unittest.TestCase):
         self.inspection = {"version": publisher.VERSION, "publicationAuthorized": False, "commit": self.commit,
                            "tree": self.tree, "summarySha256": digest(self.summary_path),
                            "releaseManifestSha256": digest(RELEASE), "order": rows}
-        self.dry_run = {"format": "encabulator-alpha2-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
+        self.dry_run = {"format": "encabulator-alpha3-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
         core = next(row for row in rows if row["name"] == publisher.CORE)
         self.review = {"kind": "production-hosted-technical-reconciliation",
                        "provider_run": run_context(456, 3, 789, self.verifier),
@@ -57,7 +57,7 @@ class ReleaseGate(unittest.TestCase):
                        "package_size_bytes": core["bytes"]}
 
     def gate(self):
-        (self.bundle / "alpha2-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
+        (self.bundle / "alpha3-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY}
         responses = [self.commit, json.dumps(self.stage), json.dumps(self.qualification)]

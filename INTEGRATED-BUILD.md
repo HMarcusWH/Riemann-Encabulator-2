@@ -1,6 +1,6 @@
-# Riemann Encabulator 2 · Build and test the alpha.2 candidate
+# Riemann Encabulator 2 · Build and test the alpha.3 candidate
 
-Choose a check for the part of the integrated `2.0.0-alpha.2` source candidate you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone. Start from `main` and record the selected commit; the historical result tables below retain the revisions that produced them.
+Choose a check for the part of the integrated `2.0.0-alpha.3` source candidate you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone. Start from `main` and record the selected commit; the historical result tables below retain the revisions that produced them.
 
 | Goal | Start here |
 | --- | --- |
@@ -24,7 +24,7 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha2.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha3.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
@@ -37,7 +37,7 @@ import json
 from pathlib import Path
 import subprocess
 
-packages = json.loads(Path("verification/release-packages-alpha2.json").read_bytes())["packages"]
+packages = json.loads(Path("verification/release-packages-alpha3.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
         subprocess.run(["cargo", "+1.85.1", "test", "--offline", "--locked",
@@ -143,7 +143,7 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 ## What is new in this candidate
 
-The checkout stages **twelve Rust packages at 2.0.0-alpha.2**. In addition to the eight packages released at alpha.1, the candidate includes [analytic-core](companions/analytic-core/README.md) and [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). The [recurrence replay](#run-the-mathematical-companions) shows how the three libraries work together.
+The checkout stages **twelve Rust packages at 2.0.0-alpha.3**. In addition to the eight packages released at alpha.1, the candidate includes [analytic-core](companions/analytic-core/README.md) and [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). The [recurrence replay](#run-the-mathematical-companions) shows how the three libraries work together.
 
 The Python analysis and discovery tools and the Node proof planner remain available in the checkout. The `analytic-core` command handles finite decisions and scalar checks. See [crate preparation](docs/RUST_CRATE_PREPARATION.md) for the offline consumer, archive checks and publication boundary.
 
@@ -332,4 +332,4 @@ The original test-discovery invocation for the Python strategy suite lost packag
 
 The build also uses the preceding local Strategy source archive with SHA-256 4908f6ea01784c6ae17971deaf8c7cfa150a12f0a84a9ec27fec78bd3d5474b9. The 202 upstream contract rows and package versions describe the original alpha.1 release. Analytical rules have their own explicit dispatch and documentation. The original proof runtime and verifier retain their registered theorem inventory. Existing earlier studies and dormant research branches provide context only.
 
-The alpha.2 candidate uses the active Serde 1.0.230 family for the proof verifier. The analytical integration workflow runs on Windows, Linux and macOS. Publication requires a separate release decision and current release evidence. [Rust crate preparation](docs/RUST_CRATE_PREPARATION.md)
+The alpha.3 candidate retains the Serde 1.0.230 family and updates the proof verifier's exact `serde_json` pin to `1.0.157`. The analytical integration workflow runs on Windows, Linux and macOS. Publication requires a separate release decision and current release evidence. [Rust crate preparation](docs/RUST_CRATE_PREPARATION.md)

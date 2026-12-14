@@ -1,6 +1,6 @@
 # Rust crate preparation
 
-The `2.0.0-alpha.2` candidate updates eight published crates and adds four host libraries. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
+The `2.0.0-alpha.3` candidate updates the proof verifier's JSON dependency and stages the same twelve Rust packages published at alpha.2. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
 
 | What you want to test | Procedure | Evidence |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ These checks require no registry credentials. The [release status](RELEASE_STATU
 
 ## Package order and dependencies
 
-The [alpha.2 release manifest](../verification/release-packages-alpha2.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
+The [alpha.3 release manifest](../verification/release-packages-alpha3.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
 
 | Package | Direct dependencies within this release |
 | --- | --- |
@@ -29,7 +29,7 @@ The [alpha.2 release manifest](../verification/release-packages-alpha2.json) sta
 | [theorems](../companions/theorems/Cargo.toml) | None |
 | [accumulation](../companions/accumulation/Cargo.toml) | None |
 
-Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.2`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
+Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.3`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
 
 ## Prepare and verify
 
@@ -66,9 +66,9 @@ python3 -B verification/rehearse_alpha2.py --local --artifacts "$work/archives" 
 printf 'Archive audit for %s saved in %s/audit.json\n' "$commit" "$work"
 ~~~
 
-The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.85.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
+The existing `rehearse_alpha2.py` entry point retains its historical filename; this checkout targets alpha.3 and emits alpha.3-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.85.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
 
-The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha2-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
+The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha3-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
 
 ## Review a hosted candidate
 
@@ -83,7 +83,7 @@ review=$(mktemp -d)
 python3 -B verification/rehearse_alpha2.py \
   --artifacts "$summary" --commit "$commit" --run "$run" --attempt "$attempt" \
   > "$review/replay.json"
-cmp "$summary/alpha2-dry-run.json" "$review/replay.json"
+cmp "$summary/alpha3-dry-run.json" "$review/replay.json"
 ~~~
 
 The comparison should succeed silently. The replay reads `profile-package-summary.json`, checks each archive against the checkout and lists all twelve packages in dependency order. A successful dry run reports `"publicationAuthorized": false`. It establishes agreement with the supplied summary. The reviewer must independently authenticate the run and its artifacts.

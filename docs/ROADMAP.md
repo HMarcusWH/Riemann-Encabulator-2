@@ -1,10 +1,10 @@
 # Roadmap
 
-The successor repository develops Riemann Encabulator 2.0. The published finite core preview is `2.0.0-alpha.1`. The integrated alpha.2 candidate adds analytical certificates, a scalar Rust checker and [three mathematical libraries](MATHEMATICAL_COMPANIONS.md). The historical `1.0.0-rc.1` candidate has its own immutable qualification epoch. [Integrated build](../INTEGRATED-BUILD.md)
+The successor repository develops Riemann Encabulator 2.0. The published `2.0.0-alpha.2` release contains the core, analytical checker, profiles, proof verifier and [three mathematical libraries](MATHEMATICAL_COMPANIONS.md). The alpha.3 candidate updates the proof verifier dependency. The historical `1.0.0-rc.1` candidate has its own immutable qualification epoch. [Integrated build](../INTEGRATED-BUILD.md)
 
 ## Current release work
 
-The [alpha.2 build](RUST_CRATE_PREPARATION.md) stages twelve packages. Review the [manual publisher](../.github/workflows/publish-crates.yml) against the [manifest](../verification/release-packages-alpha2.json), including both CLIs, dependency order, archive identities and the registry-only consumer. Freeze the source and documentation, then collect new three-host staging and protected production evidence for the final `main` commit. Publication requires a separate release decision.
+The [alpha.3 build](RUST_CRATE_PREPARATION.md) stages twelve packages. Review the [manual publisher](../.github/workflows/publish-crates.yml) against the [manifest](../verification/release-packages-alpha3.json), including both CLIs, dependency order, archive identities and the registry-only consumer. Freeze the source and documentation, then collect new three-host staging and protected production evidence for the final `main` commit. Publication requires a separate release decision.
 
 The bounded-core proposal selects 202 contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A stable release also requires independent evidence review (E6) and a recorded decision from the owner. [Current release status](RELEASE_STATUS.md) · [Production epoch procedure](../verification/epochs/README.md) · [Expansion status](EXPANSION_BUILD_STATUS.md)
 

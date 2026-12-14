@@ -1,13 +1,13 @@
 # Riemann Encabulator 2.0 release status
 
-**Install `2.0.0-alpha.1` from crates.io. Build `2.0.0-alpha.2` from the integrated `main`.** The [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) contains the core, six mathematical profiles and the proof verifier. The [candidate manifest](../verification/release-packages-alpha2.json) updates those eight packages and adds four more. One supplies the `analytic_core` library and `analytic-core` command. The other three [discover, verify and reuse recurrences](MATHEMATICAL_COMPANIONS.md). The [alpha.2 release checklist](ALPHA2_RELEASE_CHECKLIST.md) identifies the evidence and decision required for publication.
+**Install `2.0.0-alpha.2` from crates.io. Build `2.0.0-alpha.3` from the release candidate checkout.** The [published alpha.2 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) identifies all twelve packages, their reviewed checksums and the exact source revision. The [alpha.3 manifest](../verification/release-packages-alpha3.json) retains all twelve and updates the proof verifier's exact `serde_json` dependency to `1.0.157` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The verifier source digest changes; consumers that pin it must refresh the pin. The [alpha.3 checklist](ALPHA3_RELEASE_CHECKLIST.md) identifies the new evidence and decision required for publication.
 
 | Question | Evidence to inspect |
 | --- | --- |
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#twelve-package-candidate) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.2 crates. A merge leaves publication pending. |
+| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.3 crates. A merge leaves publication pending. |
 
 ## What has been tested
 
@@ -48,7 +48,7 @@ Before any upload, review the [twelve-package publisher](../verification/publish
 
 ## Rust packages
 
-The first eight packages are available at `2.0.0-alpha.1`. All twelve use `2.0.0-alpha.2` in the candidate checkout.
+All twelve packages are published at `2.0.0-alpha.2`. The alpha.3 candidate uses `2.0.0-alpha.3` for the same twelve packages. The historical alpha.1 release contained eight.
 
 | Cargo package | Purpose | Rust library |
 | --- | --- | --- |
