@@ -1,0 +1,51 @@
+# Research experiments and replay
+
+Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence method, or [run a checked filter](../docs/RESEARCH_METHODS.md#first-result-in-three-commands) to see a proof constructed and checked. These experiments run from a source checkout. The [crate catalogue](../docs/API.md#rust-packages-and-entry-points) lists the separate Rust libraries.
+
+## Run a current method
+
+| Question | Entry point | Evidence to keep |
+| --- | --- | --- |
+| Which method works on my sequence? | [Matched recurrence benchmarks](recurrence-benchmarks/README.md) | Inputs or generators, per-case outcomes, timing definitions and controls. Compare solvers with the same model assumptions and verification target. |
+| Can a learned law help on a new orbit? | [Screened worker](../docs/RESEARCH_METHODS.md#screened-recurrence-search) · [Rust transfer example](../docs/MATHEMATICAL_COMPANIONS.md) | The original model and its identifier, the coefficients, the minimum-degree certificate and the search record. A sample-only answer is a proposal. |
+| Does a ratio law explain the next terms? | [Factorial example](../docs/RESEARCH_METHODS.md#try-a-factorial-prefix) · [Prediction and identity checks](recurrence-benchmarks/poly/README.md) | Withheld terms measure prediction. A supplied generating rule lets the checker establish a polynomial identity. |
+| Can I replay a bound, ordered sum or counterexample? | [Research methods](../docs/RESEARCH_METHODS.md) · [Case inventory](../qa/integration/README.md) | The original goal, witness and policy. Keep the weight file for streamed sums. An obstruction record names the specific inference it challenges. |
+
+## Read the original studies
+
+These studies preserve their original task sets, methods and scoring rules. A rerun after disclosure checks reproducibility. Use the linked study instructions for the exact dependencies, input commitments and working directory.
+
+| Study | Question | How to interpret the result |
+| --- | --- | --- |
+| [Structure discovery](autonomous/README.md) | Can a smaller state preserve the requested output? | All 72 original ranks matched. A discrepancy in operator order affected 17 controls. The [order audit](autonomous/ORDER.md) retains the original results alongside the correction. |
+| [Generated laws](theorems/README.md) | Can a candidate be proved against the supplied model? | The recursive Rust arm verified 50 of 71 tasks. The 24 generated Lean trajectory proofs are a subset of those results. |
+| [Method accumulation](accumulation/README.md) | Can a verified law supply a filter or coefficient pattern for another system? | The study found a specific transfer chain. At generation ten, the learned methods verified 34 of 50 cases. Full Hankel and rational Berlekamp–Massey each verified all 50. |
+
+The historical accumulation replay uses its original policy. The newer [screened search](accumulation/screened.py) can use the same recorded state, skip nonminimal matches and retry eligible misses with full Hankel. Its results belong to a separate comparison. The [performance guide](../docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) records both search and verification costs.
+
+## Reproduce a result
+
+Run these quick checks on Linux with Python 3.12 and the packages specified by the original studies. Start at the repository root. Record `git rev-parse HEAD` and the selected toolchain. The theorem and accumulation studies carry their own pinned native sources.
+
+```sh
+python3 -IB research/theorems/replay.py --quick
+OPENBLAS_NUM_THREADS=1 python3 -IB research/accumulation/reproduce.py --quick
+```
+
+### Replay the original structure study
+
+The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. The alpha.4 checkout has changed several of these files. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
+
+```sh
+archived=$(mktemp -d)
+git archive v2.0.0-alpha.2 Cargo.toml Cargo.lock LICENSE NOTICE \
+  companions/discovery profiles/arbitrary-precision src research/autonomous \
+  | tar -x -C "$archived"
+python3 -IB "$archived/research/autonomous/replay.py" --quick
+```
+
+A successful run ends with `Replay finished successfully.` For the full study, follow the [reproduction instructions](autonomous/README.md#reproduction) in the extracted directory. The [December measurements](../verification/measurements/alpha4/README.md#comparisons-with-conventional-methods) describe the separate comparisons with newer components.
+
+### Compare methods
+
+For the newer solver comparisons, use the [benchmark replay instructions](recurrence-benchmarks/README.md). For claims that extend beyond the observed tests, follow the [theorem registry](../THEOREMS.md) to the hypotheses, written argument or Lean declaration. The [novelty review](../NOVELTY.md) identifies the established techniques behind the experiments.

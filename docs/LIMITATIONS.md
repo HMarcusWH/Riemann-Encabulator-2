@@ -24,11 +24,28 @@ A law can be minimal for an observable yet longer than necessary for one startin
 | Result | Interpretation |
 | --- | --- |
 | `conjecture` returns `Ok(Some(law))` | The supplied prefix fits. Check the original model before using the law to predict future observations. |
-| `verify` succeeds and `verify_minimal` returns `Ok(false)` | A shorter law exists for this orbit. |
+| `verify` returns `Ok(true)` and `verify_minimal` returns `Ok(false)` | A shorter law exists for this orbit. |
+| `verify_minimal` returns `Ok(true)` | The law has minimum degree on this orbit. A different initial state can require a different law. Use the discovery companion’s `replay` for the minimum law across all initial states. |
+| `conjecture_on_support` returns a fit | The supplied coefficient positions admit those coefficients. Fewer nonzero entries can require a higher degree. This call leaves global sparsity undecided. |
 | A check returns `Err(Overflow)` | A required calculation exceeded its representation. The error leaves the mathematical question open. |
 | `Memory::from_bytes` succeeds | Every **present** entry passed the callback for its identifier. The application still needs an independent source catalog and a way to identify the intended snapshot. |
 
 The [three-library replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#replay-the-research-result) demonstrates a specific transfer. Stored laws are data. A caller chooses what to try, checks the new result and decides whether to retain it. See [discovery versus replay](PERFORMANCE.md#discovery-versus-replay) before using the study to predict search performance.
+
+### What samples alone leave open
+
+- **Short prefixes.** Two different integer laws of order four can fit `2, 6, 19, 45, 110, 282, 730`. One predicts 1,860 and the other 2,091. Specifying allowed coefficient positions or an underlying model adds information.
+- **Changing coefficients.** A constant-coefficient recurrence can fit 32 consecutive factorials and fail on the next one. The research worker can search a bounded first-order ratio family. It needs a supplied generating rule to certify the resulting identity beyond the tested terms.
+- **Suspect terms.** A changed observation can still fit a different exact law. Comparing with a trusted source model can reject a proposed law for that model. The checker cannot generally locate or repair faulty inputs.
+- **Several indices.** The multivariate profile checks finite polynomial operations. Discovering recurrences on a lattice requires additional methods.
+
+See the [matched solver comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) for the controls and measurements. The screened worker and ratio experiments require a source checkout.
+
+## Filter and ordered-sum evidence
+
+A checked filter optimum concerns the specified rows, normalization and sign choices. A narrow interval with different endpoints still leaves the exact optimum unresolved. Increasing the height changes the finite problem. The [filter guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#try-both-signs) explains how to replay both endpoints.
+
+For ordered sums, keep the slot order and the weight representation with the evidence. A dense stream requires the entire weight file for replay. A small certificate can therefore accompany a large input. The [source examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#use-correlated-or-dense-weights) give the input and work limits.
 
 ## Reading analytical outcomes
 
@@ -82,7 +99,7 @@ tree guide](guide/07-finite-trees.md).
 
 ## Qualification and measurement boundary
 
-An archived test run records what its particular revision and inputs exercised. Package reconciliation checks archive identity across hosts. A benchmark on fixed examples describes those examples and includes result-checking overhead. The proposed release also requires separately authenticated scope approval, protected-verifier qualification, independent E6 review and the owner's decision. [Performance protocol](PERFORMANCE.md) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md#hosted-production-qualification-v1)
+An archived test run records what its particular revision and inputs exercised. Package reconciliation checks archive identity across hosts. A benchmark on fixed examples describes those examples. Check whether each reported time includes construction, result verification or both. The proposed release also requires separately authenticated scope approval, protected-verifier qualification, independent E6 review and the owner's decision. [Performance protocol](PERFORMANCE.md) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md#hosted-production-qualification-v1)
 
 ## Operational interpretation
 

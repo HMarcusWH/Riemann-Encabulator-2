@@ -2,6 +2,8 @@
 
 The optional Node companion shares its rational parsing and resource checks with the proof runtime. These are separate exact consumer contracts over canonical rational strings. From a local package installation, import a module as `@riemann-encabulator/proof-runtime/domains/<name>`, omitting `.mjs`. The examples also run from `companions/proof-runtime` with `node --input-type=module`.
 
+For signed arithmetic, polynomial filters, covariance, joint rounding and ordered tensor operations, start with the [research methods index](research.md). It distinguishes local checks from portable filter proofs.
+
 | Module | Operations |
 | --- | --- |
 | `algebra.mjs` | Construct and verify isolating intervals for real algebraic roots. Compare roots, evaluate signs, and construct exact rational affine images, [sums and products](real-root-arithmetic.md). Compare rational functions on their common domain and retain exclusions after cancellation. Verify supplied factor products. |

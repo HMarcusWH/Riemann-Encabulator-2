@@ -1,9 +1,16 @@
 # Encabulator Rust proof verifier
 
-The opt-in Rust library and offline command verify `riemann-encabulator/proof-v1`
-certificates against a separately supplied canonical goal and closed policy. The
-verifier replays the finite dependency DAG using checked exact rationals. The
-default Encabulator Rust core retains its allocation-free dependency profile.
+Check a portable proof against a goal you kept independently. The Rust library and offline command replay each step of the `riemann-encabulator/proof-v1` certificate with exact rational arithmetic. The caller chooses which rules and resource limits to accept.
+
+| What you need | Start here |
+| --- | --- |
+| A closed proof against an exact goal | [Construct and replay the example](#build-from-source-and-replay-the-example) |
+| A result that depends on stated assumptions | [Supply a sequent and check the assumptions used](CONDITIONAL.md) |
+| A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) in the alpha.4 checkout |
+| Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) in the alpha.4 checkout |
+| The same proof in a WASI runtime | [Replay through WebAssembly](#replay-through-webassembly) |
+
+The two filter conclusions require explicit policies. Keep the original problem and form the expected goal before reading the proof. A successful inspection alone does not establish that the proof matches that goal.
 
 ## Install the verifier
 

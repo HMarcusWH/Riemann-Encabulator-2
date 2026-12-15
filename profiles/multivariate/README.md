@@ -1,19 +1,32 @@
-# Multivariate and residue-ring companion
+# Sparse rational and residue-ring polynomials
 
-This is the optional S12 finite polynomial profile. It uses the finite core's
-bounded exact Rational128 arithmetic and the integer-lattice residue-unit
-predicate. It requires no allocation, floating-point arithmetic, or external
-dependency.
+Use `sparse` for exact polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer. This `no_std` profile uses the core's `Rational128` and the integer-lattice unit test. The operations check finite polynomial identities. General discovery of recurrences indexed by several variables is outside this profile.
 
-For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_multivariate`.
+## Multiply modulo eight
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2-multivariate = "=2.0.0-alpha.3"
 ```
 
-The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/multivariate` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+
+```rust
+use riemann_encabulator_multivariate::residue::multiply_into;
+
+fn main() {
+    let mut out = [0; 3];
+    let len = multiply_into(&[1, 2], &[1, 4], 8, &mut out, 2, 32).unwrap();
+    assert_eq!(&out[..len], &[1, 6]);
+}
+```
+
+The coefficient of x² in (1 + 2x)(1 + 4x) is 8, which vanishes modulo 8. Reserve space for degree two before cancellation and read only the returned prefix. The final argument limits work to 32 units.
 
 ## Exact sparse rational polynomials
+
+For rational coefficients, also add the matching `riemann-encabulator-2` core package to your application and import `riemann_encabulator::wide::Rational128`. The residue example above needs only the profile dependency.
 
 Choose the number and order of variables in `Term<N>`. List nonzero terms by
 ascending lexicographic exponent vector. Use the empty slice for zero. Limits
@@ -81,6 +94,8 @@ their difference is a nonunit.
 These are finite classical specializations of the S12 H.75 factorial,
 H.81 multiplicity and H.83 pairing motifs. Source admission and release
 qualification use the exact candidate's profile and contract review.
+
+## Verify from a checkout
 
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
 

@@ -1,25 +1,30 @@
-# Exact complex companion
+# Exact complex arithmetic and Hermitian forms
 
-This C22a preview provides bounded Gaussian rational arithmetic and finite
-linear algebra over those scalars. It depends only on the local finite core's
-`Rational128`. All variable-size output and workspace belong to the caller.
-The companion is `no_std` and uses no heap, floating-point arithmetic, or
-external dependencies.
+Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
-For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_exact_complex`.
+## Check the squared modulus
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2-exact-complex = "=2.0.0-alpha.3"
 ```
 
-The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/exact-complex` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+```rust
+use riemann_encabulator_exact_complex::{GaussianRational, Rational128 as Q};
 
-```bash
-cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked --release
+fn main() {
+    let z = GaussianRational::new(Q::new(3, 5).unwrap(), Q::new(4, 5).unwrap());
+    assert_eq!(z.checked_norm_squared(), Ok(Q::ONE));
+    assert_eq!(z.checked_mul(z.checked_conj().unwrap()), Ok(GaussianRational::ONE));
+}
 ```
+
+The point (3/5, 4/5) lies exactly on the unit circle. Both computations use reduced rationals. A capacity error leaves the requested identity undecided.
+
+## Choose a matrix operation
 
 | Use case | Main entry points |
 | --- | --- |
@@ -98,4 +103,13 @@ matrix, plus its own realification, factor, and vector storage. Query
 strategy. Gram output is square in the number of input columns. A form
 pullback needs one scratch vector of the form's order in addition to its
 output. Exact capacity failures remain distinct from invalid evidence.
-Profile and source admission remain open under build specification v1.8.
+The C22a profile and its sources still require separate admission under build specification v1.8.
+
+## Verify from a checkout
+
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+
+```bash
+cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked
+cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked --release
+```

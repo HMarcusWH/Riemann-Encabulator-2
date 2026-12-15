@@ -1,6 +1,8 @@
 # Encabulator proof runtime
 
-This opt-in companion constructs and independently replays finite proofs over exact rational inputs. It uses Node.js 22 or later and its built-in `BigInt` arithmetic. The companion has no package dependencies.
+Construct and replay finite proofs over exact rational inputs. Run this private package from a checkout or install a locally packed copy. It uses Node.js 22 or later, built-in `BigInt` arithmetic and no package dependencies.
+
+[First proof](#run-a-proof) · [Check a separate goal](ADMISSION.md) · [Finite calculations](domains/README.md) · [Research methods](domains/research.md) · [Streaming requests](MACHINE.md)
 
 ## Run a proof
 
@@ -40,10 +42,13 @@ domain operations and their exact scope. For a finite filter optimum, use
 the [standalone example](domains/positive-real.md) with
 `planPositiveRealOptimum`, a separately retained `positiveRealGoal` and
 `admitPositiveRealOptimum` under an explicit `positiveRealPolicy()`.
-For a rational interval use `admitPositiveRealBounds` and
-`positiveRealBoundsPolicy()` from the same admission module. Each policy
-permits the common problem rule and one conclusion. See also the
-[ordered-word checker](domains/ordered-transform.md) for finite-state and streamed weights.
+For a [certified interval](domains/positive-real.md#check-a-portable-interval), use
+`admitPositiveRealBounds` and `positiveRealBoundsPolicy()` from the same admission module.
+Each policy permits the common problem rule and one conclusion. Matching endpoints
+establish an exact value. Distinct endpoints establish only the stated bounds.
+
+Use the [ordered-word checker](domains/ordered-transform.md) for finite-state
+and streamed weights. It checks ordered sums directly under its own contract.
 The existing Node CLI, `verifyProof`, and `admitProof` keep their previous
 admission rules. The native verifier requires explicit policy selection too.
 

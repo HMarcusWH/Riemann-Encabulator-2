@@ -1,18 +1,43 @@
-# Arbitrary precision
+# Arbitrary-precision integers and rationals
 
-This opt-in profile provides owned signed integers and reduced rationals for operations that exceed the bounded core's exact capacities. It uses the Rust Num integer and rational representations. Callers set a maximum magnitude in bits through `Arithmetic::new`. The bound applies to operands and checked arithmetic results. Comparison and arithmetic can return a capacity error if a required cross product or least common denominator exceeds the bound. There is no implicit fallback from the core.
+Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit.
 
-For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_arbitrary_precision`.
+## Try a 129-bit integer
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.3"
 ```
 
-The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/arbitrary-precision` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
 
-Multiplication cancels common factors before forming rational products, and addition scales through the denominator gcd. Euclidean division returns a nonnegative remainder for either nonzero divisor sign. The allocation-backed profile is classified as heavy arithmetic.
+```rust
+use riemann_encabulator_arbitrary_precision::{Arithmetic, ArithmeticError};
 
-Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. Allocator enforcement and wall-clock limits are deployment concerns.
+fn main() {
+    let n = "340282366920938463463374607431768211456";
+    let narrow = Arithmetic::new(128).unwrap();
+    assert_eq!(narrow.parse_integer(n), Err(ArithmeticError::Capacity));
+
+    let wide = Arithmetic::new(192).unwrap();
+    let x = wide.parse_integer(n).unwrap();
+    let next = wide.add_integer(&x, &1.into()).unwrap();
+    assert_eq!(next.to_string(), "340282366920938463463374607431768211457");
+}
+```
+
+The value is 2¹²⁸, the first power of two that needs 129 magnitude bits. Either sign uses the same budget.
+
+## Choose a budget
+
+Use `Arithmetic::new` for the bit bound. Comparison and arithmetic can return `ArithmeticError::Capacity` if a cross product or least common denominator is too wide, even when the final answer is small.
+
+Multiplication cancels common factors before forming rational products, and addition scales through the denominator gcd. Euclidean division returns a nonnegative remainder for either nonzero divisor sign. For a bounded deployment, set an allocation limit independently of the bit budget.
+
+Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. The meter counts mathematical work. A separate timeout can bound elapsed time.
+
+## Verify from a checkout
 
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
 

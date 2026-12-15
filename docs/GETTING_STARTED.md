@@ -1,13 +1,14 @@
 # Getting started
 
-The **published alpha.3 release** provides twelve crates on crates.io. The **alpha.4 source candidate** adds research interfaces and keeps the twelve-package inventory. Record the checkout commit and validate its inventory before building.
+The shortest path is a Rust program that prints `5/6`. Use the published core for that calculation. The research examples below start from a separate checkout.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
 | Calculate with fractions using the published core | [Install from crates.io](#install-from-cratesio) | `5/6` |
-| Build the twelve-package candidate from source | [Use the current main checkout](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
-| Learn a law, store it and use it again | [Run the recurrence demonstration](#run-the-recurrence-demonstration) | `Verified [6, -5, 1]` in the example application |
-| Reproduce the alpha.1 source | [Pinned Git dependency](#install-from-a-pinned-git-dependency) | The application locks the original release commit |
+| Build the alpha.4 candidate | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
+| Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |
+| Try a new sequence with a supplied model | [Run the screened worker](#try-a-new-model) | `verified` is true for the doubling law |
+| Pin a Rust application to the measured source | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
 
 ## Prerequisites
 
@@ -15,18 +16,36 @@ The **published alpha.3 release** provides twelve crates on crates.io. The **alp
 - Install Git for a source dependency. Use Bash or PowerShell. The initial toolchain and source downloads need network access.
 - The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md).
 
+## Install from crates.io
+
+All twelve packages are published at **2.0.0-alpha.3**. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
+
+```toml
+riemann-encabulator-2 = "=2.0.0-alpha.3"
+```
+
+The Rust import uses `riemann_encabulator`. Other packages have their own [Cargo names and Rust imports](API.md#rust-packages-and-entry-points).
+
+## Your first program
+
+The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)?`, then uses `checked_add` to obtain the reduced fraction `5/6`. Its `main` returns `Result<(), Error>` so the `?` operator propagates a domain or overflow error to the caller. [Complete program](../README.md#your-first-exact-calculation)
+
 ## Install from a local checkout
 
-Start in an empty parent directory. Until the candidate merges, replace `--branch main` with `--branch integration/research-methods-alpha4` when reviewing this branch. Record the exact revision before building. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. These commands select the [measured alpha.4 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 fetch origin dc1c65393cf2e6f25d27aaace2162cd1d4782001
+git -C Riemann-Encabulator-2 checkout --detach dc1c65393cf2e6f25d27aaace2162cd1d4782001
 git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-The inventory check should print `Validated 12 release manifests and locks at 2.0.0-alpha.4`. It checks package identity and order. To reproduce the earlier measured build instead, select commit `78742b2311392f5046ca0cc94400d14b13d30992` before running the check; its results remain recorded in the [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The repository has separate Cargo manifests, so a build at the root builds the finite core only.
+Expect `Validated 12 release manifests and locks at 2.0.0-alpha.4`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+
+For a release review, use the candidate's full commit hash in both Git commands in place of the measured revision. The [comparison drivers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/README.md) were added after this measurement. Run them from a separate copy of the newer repository with the measured checkout as their target.
 
 **For recurrence reuse**, continue directly to the [demonstration](#run-the-recurrence-demonstration). **For the core**, stay in the parent directory and create a sibling application.
 
@@ -52,7 +71,7 @@ Expect `5/6`. For an existing application, set the path relative to its manifest
 
 ## Run the recurrence demonstration
 
-From the parent directory used above, enter the checkout. The command builds all three companion libraries, checks the saved law after reloading it and reruns the research examples with the original inputs. It uses only Python 3.12, Rust 1.85.1 and a host linker.
+From the parent directory used above, enter the checkout. If you are in the path demo's directory, use `cd ../Riemann-Encabulator-2` for the first command. The replay script builds all three companion libraries, checks the saved law after reloading it and reruns the research examples with the original inputs. It uses only Python 3.12, Rust 1.85.1 and a host linker.
 
 ```sh
 cd Riemann-Encabulator-2
@@ -61,39 +80,11 @@ python3 -B verification/replay_mathematical_companions.py
 
 Look for `Debug and release passed` on the final line. To build the [standalone application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) yourself, return to the parent directory. That application writes `laws.bin` in your chosen directory and prints `Verified [6, -5, 1]`. The automatic replay uses a temporary directory instead.
 
-## Install from crates.io
+## Try a new model
 
-The [quick start](../README.md#quick-start) creates a new application, adds `riemann-encabulator-2 = "=2.0.0-alpha.3"` to its existing `[dependencies]` table and runs the same calculation. Generate the lockfile and fetch once online before running offline.
+The [screened search example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#run-a-checked-model) uses the source worker with Python, SymPy and Rust. It supplies 32 terms, an integer transition matrix, an initial state and an output row. The worker proposes a recurrence and the checker tests it against the model. For the powers of two, expect `[-2, 1]` and a successful verification.
 
-To import the predecessor and the successor together, assign each package its own dependency key. Cargo exposes those keys as Rust crate names.
-
-```toml
-[dependencies]
-encabulator_v1 = { package = "riemann-encabulator", version = "=1.0.0-rc.1" }
-encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.3" }
-```
-
-For example, use `encabulator_v1::rational::Rational` and `encabulator_v2::rational::Rational` to distinguish the two types in the same source file.
-
-## Install from a pinned Git dependency
-
-For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), create a new application with the [quick start](../README.md#quick-start). Use this dependency in place of its registry entry.
-
-```toml
-riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "488b503371d1d573824d6c4b9493afd468dec7fa", version = "=2.0.0-alpha.1" }
-```
-
-```sh
-cargo +1.85.1 generate-lockfile
-cargo +1.85.1 fetch --locked
-cargo +1.85.1 run --offline --locked
-```
-
-The consumer lockfile records the resolved Git revision. For another revision, match both the commit and the package version in its manifest. The earlier [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) at `cce95268` used an older package name.
-
-## Your first program
-
-The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)?`, then uses `checked_add` to obtain the reduced fraction `5/6`. Its `main` returns `Result<(), Error>` so the `?` operator propagates a domain or overflow error to the caller. [Complete program](../README.md#your-first-exact-calculation)
+The Rust accumulation crate stores laws under a verifier you supply. The search policy lives separately in the checkout. If your coefficients vary with the index or your claim must hold across every starting state, [compare solvers](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) before choosing an API.
 
 ## Run the supplied examples
 
@@ -119,11 +110,42 @@ cargo +1.85.1 doc --offline --locked --no-deps
 
 Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The [cookbook](COOKBOOK.md) includes complete programs for more operations. Copy a recipe's Rust block into the consumer's `src/main.rs` and run the consumer again. The text block following the recipe gives the expected stdout.
 
+## Install from a pinned Git dependency
+
+To use the core at the [measured recurrence revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
+
+```toml
+riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "dc1c65393cf2e6f25d27aaace2162cd1d4782001", version = "=2.0.0-alpha.4" }
+```
+
+```sh
+cargo +1.85.1 generate-lockfile
+cargo +1.85.1 fetch --locked
+cargo +1.85.1 run --offline --locked
+```
+
+Keep the consumer lockfile. A Git dependency selects the core library. For the research drivers, use the [full checkout](#install-from-a-local-checkout).
+
+## Working with earlier releases
+
+For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), use `rev = "488b503371d1d573824d6c4b9493afd468dec7fa"` and `version = "=2.0.0-alpha.1"` together in the Git dependency. The [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) used an older package name.
+
+To import the predecessor and the successor together, assign each package its own dependency key. Cargo exposes those keys as Rust crate names.
+
+```toml
+[dependencies]
+encabulator_v1 = { package = "riemann-encabulator", version = "=1.0.0-rc.1" }
+encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.3" }
+```
+
+For example, use `encabulator_v1::rational::Rational` and `encabulator_v2::rational::Rational` to distinguish the two types in the same source file.
+
 ## Troubleshooting
 
 | Symptom or result | What to check |
 | --- | --- |
 | The manifest lists nine packages or the recurrence script is missing | Check `git rev-parse HEAD`. [Select the twelve-package revision](#install-from-a-local-checkout) in a fresh directory. |
+| A recurrence fits the samples but fails verification | Check the supplied model, output row, initial state and coefficient order. A finite fit can predict the next term incorrectly. [Solver comparison](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) |
 | A stored law fails on reload | Keep the rejected file and check the source identifier, model and coefficients against the original. [Snapshot limits](API.md#working-with-recurrences) |
 | Cargo cannot find the package | Check the package name and prerelease version on crates.io. For a source install, check the local path or pinned Git revision. |
 | Native linker or compiler missing | Install the host build tools appropriate to your Rust target. |

@@ -29,6 +29,8 @@ All original and follow-up inputs were generated independently of the solver fro
 
 ## Reproduction
 
+> **Replaying from a later checkout?** First [extract the alpha.2 study and its matching sources](../README.md#replay-the-original-structure-study). The launcher checks [native dependency hashes](NATIVE.sha256) before it runs, even with `--quick`. Newer package manifests and helper sources have different hashes. Use the extracted `research/autonomous` directory for the commands below.
+
 Use 64-bit Linux, Python 3.12, SymPy 1.14.0 and Rust 1.85.1 installed with rustup. From this directory run the following.
 
 ```sh

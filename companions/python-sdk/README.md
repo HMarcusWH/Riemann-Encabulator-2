@@ -2,6 +2,16 @@
 
 The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
 
+Use the SDK and verifier from the same checkout for the alpha.4 filter examples. The Python package has its own version (`2.0.0a2`). The published alpha.3 Rust verifier predates these filter rules.
+
+| Task | SDK entry point |
+| --- | --- |
+| Check a closed proof against a separate goal | [`verify` and `policy`](#check-a-closed-proof-and-reject-a-changed-goal) |
+| Inspect the assumptions a spectral proof used | [`verify_conditional` and `conditional_policy`](#conditional-spectral-proofs) |
+| Check an integral against pinned polynomial data | [`verify_polynomial_source_integral`](#pinned-finite-polynomial-sources) |
+| Establish a finite filter optimum | [`filter_goal` and `filter_policy`](#replay-a-positive-real-filter-certificate) |
+| Establish a lower and upper bound | [`filter_bounds_goal` and `bounds_policy`](#verify-an-interval-with-a-separate-policy) |
+
 ## Run from the checkout
 
 Use Bash at the repository root with a Python virtual environment activated, rustup, a host linker and Node.js 22. Node constructs the sample proof. An application replaying an existing proof only needs Python, the SDK and the verifier. The initial installation and dependency fetch require network access.

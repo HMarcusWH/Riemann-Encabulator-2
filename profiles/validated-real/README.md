@@ -1,14 +1,32 @@
-# Riemann Encabulator validated enclosures
+# Validated real intervals and enclosures
 
-This opt-in companion implements bounded rational enclosures for elementary functions, interval matrices, and selected integrals. It uses caller-owned storage and the core's `Rational128` for arithmetic. Any unrepresentable result or intermediate is an explicit `WideError::Overflow`.
+Use exact rational intervals to bound elementary functions, solve interval systems and check selected integrals. This `no_std` library uses caller-owned storage and the core's `Rational128`. An unrepresentable result or intermediate yields `WideError::Overflow`.
 
-For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_validated_real`.
+## Enclose a product across zero
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2-validated-real = "=2.0.0-alpha.3"
 ```
 
-The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/validated-real` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+
+```rust
+use riemann_encabulator_validated_real::{Interval, Rational128 as Q};
+
+fn main() {
+    let x = Interval::new(Q::from_i128(-2), Q::ONE).unwrap();
+    let y = Interval::new(Q::from_i128(-4), Q::from_i128(-2)).unwrap();
+    let product = x.checked_mul(y).unwrap();
+    assert_eq!(product.endpoints(), (Q::from_i128(-4), Q::from_i128(8)));
+    assert_eq!(x.checked_reciprocal(), Ok(None));
+}
+```
+
+The product spans [−4, 8]. The first interval contains zero, so its reciprocal has no finite interval enclosure. That outcome is distinct from arithmetic overflow.
+
+Continue with [elementary functions](#elementary-enclosures), [interval systems](#uniform-interval-systems), [integrals](#integrals-and-source-evidence) or [polynomial dynamics](#finite-polynomial-dynamics).
 
 ## Native compact exponential literal ramp
 
@@ -117,8 +135,6 @@ For the generic S10 factorial kernel `u^k exp(-a u) / k!` with `a>0`, `factorial
 
 `bind_integral` matches pinned source, convention, and evidence identifiers. It checks full finite-window coverage and includes the supplied endpoint corrections and both tails. Its result is conditional on independently authenticating the evidence and justifying its complete range, correction, and tail bounds. Admitting a particular named analytic source requires the corresponding domain, support, permission, and independent source review records. The project runs an independent [256-bit Arb comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/native_analytic_reference/README.md) for the two native adapters and a [pinned Lean source audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/source_audits/native_analytic/README.md). The external production review decides admission of these source specializations.
 
-From the repository root, run `cargo +1.85.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
-
 ## Finite polynomial dynamics
 
 A `PolynomialMap` borrows a complete list of output components with a
@@ -153,3 +169,7 @@ borrowed and the verifier uses constant auxiliary space. The enclosure
 writes only to caller output, which the caller must discard on a late
 capacity or work error. The companion retains its existing rational and
 interval representation and has no new dependencies.
+
+## Verify from a checkout
+
+From the repository root, run `cargo +1.85.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).

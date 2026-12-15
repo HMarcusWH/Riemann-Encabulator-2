@@ -2,9 +2,31 @@
 
 The dependency-free `riemann-encabulator-2-analytic-core` crate provides two finite decisions and two conditional inequality checks. Import the library as `analytic_core` or run the `analytic-core` executable. The calculations use checked signed 128-bit rational arithmetic. The analytical Python companion separately checks source data and witnesses.
 
+## Check neighboring gaps in Rust
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+
+```toml
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.3"
+```
+
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/analytic-core` in your checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+
+```rust
+use analytic_core::signed_comb_feasible;
+
+fn main() {
+    assert_eq!(signed_comb_feasible(8, 16), Ok(true));
+    assert_eq!(signed_comb_feasible(8, 17), Ok(false));
+    assert!(signed_comb_feasible(4, 3).is_err());
+}
+```
+
+The first two calls decide feasibility within the finite signed-comb problem. The third gap is outside the input domain. A refusal leaves the mathematical question open.
+
 ## Run
 
-The analytical core was published at `2.0.0-alpha.3`. The `2.0.0-alpha.4` candidate retains the same library and command. Start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-a-local-checkout). From this crate's directory (`companions/analytic-core` in the repository), run the tests and compare two neighboring gaps. These commands use the locked local source and Rust 1.85.1.
+To use the command line, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.85.1.
 
 ~~~sh
 cargo +1.85.1 test --locked --offline

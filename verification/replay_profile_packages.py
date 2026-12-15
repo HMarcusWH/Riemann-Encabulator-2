@@ -162,6 +162,23 @@ def stage(archive, vendor, identity, commit):
     return crate
 
 
+def replay_packaged_examples(consumer, vendor, version, members, env):
+    """Run each profile and mathematical library README against the unpacked candidate."""
+    examples = consumer / "examples"
+    examples.mkdir()
+    for manifest, name, _ in members:
+        # The core recipes and standalone verifier have dedicated consumer replays.
+        if manifest.parent == ROOT or manifest == VERIFIER:
+            continue
+        readme = vendor / f"{name}-{version}" / "README.md"
+        programs = re.findall(r"^`{3}rust\n(.*?)^`{3}$", readme.read_text(encoding="utf-8"), re.S | re.M)
+        require(len(programs) == 1, f"expected one runnable Rust example in {name}")
+        example = name.removeprefix(FAMILY + "-").replace("-", "_")
+        (examples / (example + ".rs")).write_text(programs[0], encoding="utf-8")
+        run(["cargo", "+" + MSRV, "run", "--offline", "--locked", "--example", example], consumer, env)
+        print(f"Packaged README passed for {name}", flush=True)
+
+
 def replay_checkout_guide(work, env):
     guide = (ROOT / "docs/OPTIONAL_PROFILE_PACKAGES.md").read_text(encoding="utf-8")
     blocks = {}
@@ -354,6 +371,7 @@ def replay(work, evidence):
         synthetic[mode], consumer_wall_ns[mode] = run_consumer(consumer, env, toolchain, flags)
     check_synthetic_builds(synthetic)
 
+    replay_packaged_examples(consumer, vendor, version, members, env)
     replay_checkout_guide(work, env)
     shutil.copyfile(consumer / "Cargo.lock", evidence / "consumer.Cargo.lock")
     report = {

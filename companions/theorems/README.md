@@ -2,15 +2,17 @@
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
-## Reproduce the alpha.2 integration commit
+**Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md). This crate fits constant coefficients. The checkout's separate research worker also searches first-order polynomial ratios.
 
-This package is published at `2.0.0-alpha.3`. The pinned Git dependency below reproduces the earlier alpha.2 integration commit. For the `2.0.0-alpha.4` source candidate, use the [local checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application). Add the entry under `[dependencies]` in your application's `Cargo.toml`.
+## Add the library
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
-riemann-encabulator-2-theorems = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }
+riemann-encabulator-2-theorems = "=2.0.0-alpha.3"
 ```
 
-For a checkout of the current `main`, use the path dependencies in the [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/theorems` in your checkout instead. The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Prove the shortest law for a given orbit
 
@@ -44,6 +46,10 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 
 For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 
+## Degree and sparsity answer different questions
+
+For `1, −1, 0` repeating, the shortest law has taps `[1, 1, 1]`. Giving `conjecture_on_support` the positions `[0, 3]` yields `[-1, 0, 0, 1]`. The latter uses fewer nonzero terms but has higher degree. Both pass `verify` against the matching model. Only the degree-two law passes `verify_minimal`. The caller chooses the allowed positions.
+
 ## What the proof checks
 
 For transition `A`, initial column `x` and output row `c`, the model specifies `y[k] = c A^k x`. For a polynomial `p` given by the taps, `verify` evaluates `v = p(A)x` by Horner's rule. It checks `c A^k v = 0` for the first `n` shifts, where `n` is the state dimension. Cayley–Hamilton propagates these equalities to all later shifts. Changing any part of the model requires a fresh proof.
@@ -57,3 +63,9 @@ For order `r`, `verify_minimal` also checks that the leading `r × r` Hankel mat
 - Proofs accept square matrices of dimension 1–64 with matching vectors and monic laws of order 0–64. An `Err` reports invalid input, a size limit or unresolved overflow. It leaves the claim undecided.
 
 From this package directory run `cargo +1.85.1 test --locked --offline` and repeat with `--release`. Tests include a prefix that fails on the next term, all 6,561 two-state models with entries in `{-1, 0, 1}`, and the [held-out recurrence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md) with ID `4439d495135cd7110e23d0fb`.
+
+## Reproduce the alpha.2 integration commit
+
+For historical comparisons, replace the registry line with this Git dependency. It selects the [integration commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694), which already contained this library under the older version number.
+
+`riemann-encabulator-2-theorems = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }`

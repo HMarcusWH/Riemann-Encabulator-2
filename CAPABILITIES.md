@@ -1,10 +1,19 @@
 # Executable capabilities
 
-The Encabulator turns research mathematics into exact operations, constructive witnesses, analytical decisions and reusable discovery methods. This catalogue identifies **what you can run, what its output establishes, and which implementation checks it**. For the mathematical contribution and prior art, use [NOVELTY](NOVELTY.md); for source declarations and finite adaptations, use the [research extraction map](docs/RESEARCH_EXTRACTION_MAP.md).
+Choose the result you need first. The tables below describe the inputs, the implementation to run and the evidence to keep.
 
-All twelve Cargo packages are published at [2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3). In the **2.0.0-alpha.4 candidate**, the [research methods guide](docs/RESEARCH_METHODS.md) identifies source interfaces and their verification boundaries. Use the [checkout verifier](companions/proof-verifier/README.md#install-the-verifier) for candidate proof rules. [Package identities](docs/API.md#rust-packages-and-entry-points) · [Release status](docs/RELEASE_STATUS.md)
+| I want to… | Start here |
+| --- | --- |
+| Calculate with exact data or verify a portable proof | [Core, profiles and proof tools](#exact-libraries-and-portable-proofs) |
+| Decide a finite Fourier gap or bound a hidden rank | [Native analytical decisions](#native-analytical-decisions) |
+| Find a recurrence, prove it or reuse it | [Discovery and memory](#discovery-recurrence-proofs-and-memory) · [Which recurrence solver should I use?](docs/RECURRENCE_SOLVERS.md) |
+| Check a spectral claim or combine several bounds | [Analytical evidence](#analytical-reasoning-and-composition) |
+| Optimize a filter, replay a weighted sum or investigate a failed construction | [Research methods in this checkout](#research-methods-in-this-checkout) |
+| Trace a result to its assumptions or prior art | [Research results](#research-results-and-their-implementation-status) · [Theorem registry](THEOREMS.md) · [Novelty](NOVELTY.md) |
 
-The candidate can [recover tied weights and retry both signs](docs/RESEARCH_METHODS.md#try-both-signs) in filter optimization and [check ordered sums](docs/RESEARCH_METHODS.md#replay-a-million-ordered-words) with one proof for up to 1,048,576 separable words. The [Lean results](docs/RESEARCH_METHODS.md#what-lean-establishes) specify when each mathematical argument applies.
+**Published.** All twelve Cargo packages are available at [2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3). The [API reference](docs/API.md#rust-packages-and-entry-points) lists the package and import names.
+
+**Source candidate.** Use the [2.0.0-alpha.4 checkout](docs/RELEASE_STATUS.md) and its [matching verifier](companions/proof-verifier/README.md#install-the-verifier) for the new proof rules. Research scripts, datasets and orchestration require the source tree.
 
 ## Exact libraries and portable proofs
 
@@ -37,16 +46,20 @@ For formulas, error codes, batch limits and the Rust/Python comparison harness, 
 
 ## Discovery, recurrence proofs and memory
 
+**For a clean sequence with a known order bound**, start with ordinary Hankel or Berlekamp–Massey. If the bound is $d$ and a constant-coefficient recurrence holds from the start, $2d$ exact terms suffice. The Rust theorem library uses Hankel equations for integer fits. The [solver guide](docs/RECURRENCE_SOLVERS.md) compares that route with restricted fits, ratio laws and direct model reduction.
+
+**For a supplied model**, decide whether the result must cover one starting state or every starting state. On the [paired systems](research/recurrence-benchmarks/universal/README.md), two machines emit identical observations forever from one start. Their minimum laws across all starts differ. That distinction determines which checker to call.
+
 | Surface | Input | Output and scope | Check or replay | Availability |
 | --- | --- | --- | --- | --- |
-| Observable reduction | Integer transition matrix and output row | Minimal linear representation of that output for every starting state | `discover`, `replay` and `Reduction::verify` check the reduction against the original model | Alpha.2 Rust [discovery](companions/discovery/rust/README.md); dimensions through 128 |
-| Recurrence fitting | Finite integer observations, optionally selected powers | Proposed monic integer recurrence fitting those windows | A successful fit remains a conjecture about later observations | Alpha.2 Rust [theorems](companions/theorems/README.md); up to 4,096 observations and degree 64 |
+| Observable reduction | Integer transition matrix and output row | Minimal linear representation of that output for every starting state | `discover`, `replay` and `Reduction::verify` check the reduction against the original model | Alpha.3 Rust [discovery](companions/discovery/rust/README.md); dimensions through 128 |
+| Recurrence fitting | Finite integer observations, optionally selected powers | Proposed monic integer recurrence fitting those windows | A successful fit remains a conjecture about later observations | Alpha.3 Rust [theorems](companions/theorems/README.md); up to 4,096 observations and degree 64 |
 | Model-based recurrence proof | Integer matrix, output row, starting state and proposed coefficients | Law valid at every nonnegative time on that orbit; optional minimality over the rationals | `verify` checks the law; `verify_minimal` also excludes shorter laws. The supplied model is a premise. | Same theorem library; model dimension through 64 |
-| Knowledge and method reuse | Source identifiers, accepted coefficients and a caller-supplied verifier | Stored laws, filters, nonzero-power supports and versioned snapshots | Admission and reload invoke the caller's verifier. A filter or support proposes a new law requiring a fresh check on the new model. | Alpha.2 Rust [accumulation](companions/accumulation/README.md); the application owns models, persistence and recovery |
+| Knowledge and method reuse | Source identifiers, accepted coefficients and a caller-supplied verifier | Stored laws, filters, nonzero-power supports and versioned snapshots | Admission and reload invoke the caller's verifier. A filter or support proposes a new law requiring a fresh check on the new model. | Alpha.3 Rust [accumulation](companions/accumulation/README.md); the application owns models, persistence and recovery |
 | Rational discovery | Observations, rational operators and operator words | Common quotient, forced value or obstruction | `verify.py` checks evidence against the original problem; `replay.py` checks a report | Checkout [Python discovery](companions/discovery/README.md), Python 3.11+ |
 | Structured search | Polynomial maps, metrics, observations and a bounded search policy | Candidate decomposition, invariant structure or exact consequence | `strategy_check.py` checks accepted evidence, including the original equations and full-field cross terms where required | Checkout [strategy engine](companions/discovery/strategy/GUIDE.md), Python 3.11+ |
 
-The Rust libraries implement selected bounded methods from the broader experiments. Their [joint consumer](docs/MATHEMATICAL_COMPANIONS.md) demonstrates discovery, storage, reload, filter transfer and model-based verification. Replaying all 50 supplied final-bank laws checks the implementation; it is a different task from discovering those laws unaided. The [original study](research/accumulation/README.md) reports generation-10 scores of 34/50 for method reuse, 29/50 static, 47/50 conventional, and 50/50 for both full Hankel and rational Berlekamp–Massey. The observed transfer chain and the stronger conventional baselines should be read together. [Evaluation](docs/PERFORMANCE.md#discovery-versus-replay)
+The [three-library example](docs/MATHEMATICAL_COMPANIONS.md) connects discovery, storage, reload, filter transfer and model-based verification. Replaying all 50 supplied final-bank laws checks the implementation. In the [original search](research/accumulation/README.md), generation 10 verified 34/50 with method reuse, 29/50 with static search, 47/50 with conventional reuse and 50/50 each with full Hankel and rational Berlekamp–Massey. The [evaluation](docs/PERFORMANCE.md#discovery-versus-replay) distinguishes search from replay.
 
 ## Analytical reasoning and composition
 
@@ -61,7 +74,22 @@ These tools use the separate `encabulator/analysis/1` format in a full checkout 
 | Finite arithmetic source reconstruction | Supported literal-ramp windows or the specified canonical Weil channels | Exact interval source records, finite energies and a finite-matrix spectral bracket | [Power windows](companions/discovery/analysis/POWER-WINDOWS.md), [source reconstruction](companions/discovery/analysis/WEIL-SOURCE.md), [case study](docs/ZETA23_CASE_STUDY.md). These do not supply a uniform infinite tail. |
 | Composition of analytical knowledge | Caller-supplied graph, leaf goals, evidence and explicit premises | Checked consequences with a dependency and unresolved-premise report | `proof_graph.py verify` and `scope`; [graph rules](companions/discovery/analysis/GRAPH.md). The composition theorem assumes sound local rules and valid implications along edges. |
 
-A particular analytical claim can have a proof-v1 adapter. Exporting a shifted finite matrix's positive definiteness does not export every source enclosure or upper-bound witness used to derive its bracket. Choose the checker for the saved artifact, not merely for the mathematical topic. [Evidence paths](docs/ARCHITECTURE.md#discovery-and-analytical-evidence)
+A particular analytical claim can have a proof-v1 adapter. Exporting a shifted finite matrix's positive definiteness does not export every source enclosure or upper-bound witness used to derive its bracket. Choose the checker for the saved artifact. [Evidence paths](docs/ARCHITECTURE.md#discovery-and-analytical-evidence)
+
+## Research methods in this checkout
+
+Start with the [three-command filter example](docs/RESEARCH_METHODS.md#first-result-in-three-commands). A checker needs the original problem independently of the proposed witness.
+
+| Task | Entry point | What success establishes |
+| --- | --- | --- |
+| Screen stored recurrence laws and retry a miss | [Screened worker](docs/RESEARCH_METHODS.md#screened-recurrence-search) | A sample-only request makes a proposal. A verified model request certifies a minimum positive-order law for the supplied orbit. The worker takes 32 observations and supports models of dimension 1 through 16. |
+| Fit a first-order polynomial-coefficient law | [Ratio benchmark](research/recurrence-benchmarks/poly/README.md) | The worker tries polynomial ratios through degree three. A separate checker compares the proposed relation with a supplied rule. The experiment measures prediction on withheld terms separately. |
+| Find a positive-real filter | [Tied constraints and both signs](docs/RESEARCH_METHODS.md#try-both-signs) · [Interval replay](docs/RESEARCH_METHODS.md#replay-intervals-independently) | An exact optimum or a rational enclosure for the given matrix and allowed signs. A strict interval leaves the exact optimum open. |
+| Sum ordered operator products | [Slot weights](docs/RESEARCH_METHODS.md#replay-a-million-ordered-words) · [Correlated and dense weights](docs/RESEARCH_METHODS.md#use-correlated-or-dense-weights) | The strategy checker replays the ordered sum. Each demonstrated representation supports 1,048,576 words. A dense stream requires the original weight file. |
+| Audit signed arithmetic or rounding | [Arithmetic examples](docs/RESEARCH_ARITHMETIC.md) | Exact finite sums, bounds or supplied coupling checks. Uniform estimates at arbitrarily large heights still need a separate argument. |
+| Test a known obstruction | [Case inventory](qa/integration/README.md) · [Obstruction index](qa/integration/obstructions/index.json) | A counterexample rejects the stated inference. A review entry records an unresolved question. |
+
+The [research index](research/README.md) separates reproducible studies from current source interfaces. The [Lean results](docs/RESEARCH_METHODS.md#what-lean-establishes) list hypotheses and formal coverage.
 
 ## Research results and their implementation status
 

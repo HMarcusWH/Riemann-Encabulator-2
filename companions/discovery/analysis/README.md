@@ -1,6 +1,8 @@
 # Certified analysis companion
 
-Use Python 3.12 or later with the standard library. Run the following commands from this directory with its parent strategy companion in place.
+Use Python 3.12 or later with the standard library for the examples below. Run the commands from this directory with its parent strategy companion in place.
+
+[Supported requests](#supported-requests) · [Proof composition](#how-the-compositions-work) · [Verification scope](#verification-scope) · [Optional filter search](../../../docs/RESEARCH_METHODS.md#try-both-signs)
 
 ~~~text
 python -B analysis_cli.py samples
@@ -20,7 +22,7 @@ Qualification requires a new destination directory. It records the 35 sample rep
 
 | Input kind | Meaning of an accepted receipt | Implementation and scope |
 |---|---|---|
-| positive-real-filter | Exact finite optimum for one normalized filter and all allowed signs | [Filter specification](../strategy/RESEARCH-METHODS.md) and [optional LP search](../../../docs/RESEARCH_METHODS.md#try-both-signs) |
+| positive-real-filter | Exact finite optimum across the allowed signs or, with `--filter-bounds`, a certified interval | [Filter specification](../strategy/RESEARCH-METHODS.md), [optional LP search](../../../docs/RESEARCH_METHODS.md#try-both-signs) and [interval replay](../../../docs/RESEARCH_METHODS.md#replay-intervals-independently) |
 | spectral-inertia | All endpoint, generic and exceptional inertias with algebraic root isolators and unsigned orders | [Exact univariate polynomial matrices](SPECTRAL.md) |
 | spectral-complement | Full positive semidefiniteness from the squared joint operator budget | [Block criteria](SPECTRAL.md) |
 | spectral-schur-germ | Pointwise range and canonical response or obstruction, plus Laurent orders and local series | [Rational germs](SPECTRAL.md) |

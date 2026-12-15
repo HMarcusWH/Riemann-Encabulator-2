@@ -18,7 +18,7 @@ Use the module names below under `@riemann-encabulator/proof-runtime/domains/`. 
 | `inequality-lift` | `planInequalityLift`, `verifyInequalityLift` | Return a candidate for an inequality LP and replay in the original coordinates. |
 | `sunflower` | `findSunflowers`, `verifySunflower` | A finite family with a common intersection and disjoint, nonempty remainders. |
 
-These interfaces expose finite calculations. Only the positive-real optimum adds a new portable conclusion. Existing portable subproofs, such as a quadratic minimum, cover exactly the proposition they state. A standalone mathematical argument, a formal theorem and an executable witness have distinct scopes.
+These interfaces cover finite calculations. The filter extension adds two portable conclusions, an [exact optimum](positive-real.md#replay-the-two-row-tie) and a [certified interval](positive-real.md#check-a-portable-interval). Each requires its own admission policy and a separate goal. A local bound can carry partial information. Portable interval replay requires coverage of every permitted sign. Existing portable subproofs, such as a quadratic minimum, cover exactly the proposition they state.
 
 ## Compare candidate and original targets
 

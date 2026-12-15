@@ -1,14 +1,40 @@
-# Integer lattice companion
+# Integer lattices and exact linear systems
 
-This bounded S11 companion constructs and checks Smith and row Hermite normal forms over the integers. It uses checked signed 128-bit arithmetic and caller-owned storage.
+Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
-For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_integer_lattice`.
+## Check whether an integer solution exists
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.3"
 ```
 
-The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/integer-lattice` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+
+```rust
+use riemann_encabulator_integer_lattice::{verify_smith, IntegerMatrix, SmithCertificate};
+
+fn main() {
+    let a = IntegerMatrix::new(1, 1, &[-6]).unwrap();
+    let minus = IntegerMatrix::new(1, 1, &[-1]).unwrap();
+    let plus = IntegerMatrix::new(1, 1, &[1]).unwrap();
+    let certificate = SmithCertificate {
+        left: minus,
+        left_inverse: minus,
+        right: plus,
+        right_inverse: plus,
+        diagonal: &[6],
+    };
+    let smith = verify_smith(a, certificate, &mut [0]).unwrap().unwrap();
+    assert_eq!(smith.integral_rhs_compatible(&[18]), Ok(true));
+    assert_eq!(smith.integral_rhs_compatible(&[2]), Ok(false));
+}
+```
+
+Multiplying the row by −1 makes the Smith diagonal positive. The verified form certifies that `−6x = 18` has an integer solution and `−6x = 2` does not. In application code, distinguish a rejected certificate (`Ok(None)`) from an error before using the verified object.
+
+## Choose a certificate
 
 | Operation | Exact result |
 |---|---|
@@ -108,4 +134,4 @@ cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked --release
 ```
 
-The regression suite compares Smith factors with independent determinantal minors, checks inverse transforms, and tests noncommuting right updates, saturated kernels, canonical Hermite forms, zero-dimensional inputs, and resource exhaustion. It also compares full modular solution families with brute-force enumeration, checks obstruction witnesses against the original input, and exercises full-width modular arithmetic and factored counts. The profile remains subject to source review and production admission under v1.8 §13.6.
+The regression suite compares Smith factors with independent determinantal minors, checks inverse transforms, and tests noncommuting right updates, saturated kernels, canonical Hermite forms, zero-dimensional inputs, and resource exhaustion. It also compares full modular solution families with brute-force enumeration, checks obstruction witnesses against the original input, and exercises full-width modular arithmetic and factored counts. The S11 profile remains subject to source review and production admission under v1.8 §13.6.
