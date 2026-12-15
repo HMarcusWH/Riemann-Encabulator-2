@@ -1,4 +1,4 @@
-"""Verify the Actions checkout and committed manifests before preview fan-out."""
+"""Verify the checkout, manifests and core package links before preview fan-out."""
 
 import argparse
 from pathlib import Path
@@ -42,6 +42,12 @@ def check(candidate, lane):
         if sum((row["name"], row["version"]) == (package["name"], package["version"])
                and "source" not in row for row in packages) != 1:
             raise ValueError(f"{lock} does not lock the selected package")
+    if lane == "core":
+        from check_docs import inventory
+        from check_markdown_links import check_core_links
+
+        count = check_core_links(ROOT, inventory(ROOT))
+        print(f"Checked {count} local links in the proposed core package")
     print(f"Preview {lane} candidate {candidate} tree {tree}")
 
 

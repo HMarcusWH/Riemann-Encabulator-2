@@ -4,7 +4,7 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.4 - Research methods and independent replay (source candidate)
 
-- Add [screened recurrence search](docs/RESEARCH_METHODS.md#screened-recurrence-search) for the accumulation research worker. Skip nonminimal saved laws, retry mathematical misses with full native Hankel search, and replay all 50 archived models in the finite research job.
+- Add [screened recurrence search](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) for the accumulation research worker. Skip nonminimal saved laws, retry mathematical misses with full native Hankel search, and replay all 50 archived models in the finite research job.
 - Recover rational weights across tied filter constraints, try both orientations with optional LP discovery, and export accepted analysis results to portable proof-v1.
 - Recover nonflat dual witnesses. Add an opt-in interval rule with rational contact lower bounds and Bernstein positivity. The 63 arithmetic cases yielded 40 exact values and 23 strict intervals. The default policy remains at 28 rules. Refresh source and registry pins for the new verifier.
 - Support finite-state weights and streamed dense tables in the Python and Node ordered-word checks. Replay three different million-word examples, including arbitrary signed weights with a caller-supplied file.

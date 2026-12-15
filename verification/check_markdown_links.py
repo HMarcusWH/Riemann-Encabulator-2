@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import unicodedata
 from urllib.parse import unquote, urlsplit
 
-from check_docs import ROOT, inventory
+from check_docs import ROOT, check_links, inventory
 from production_scope import REPOSITORY, package_policy
 
 
@@ -141,10 +141,20 @@ def destinations(body, errors):
             for offset, url in links]
 
 
-def package_memberships(root, tracked):
+def core_package_paths(root, tracked):
     tree = SimpleNamespace(files=tracked, read=lambda name: (root / name).read_bytes())
     _, core = package_policy(tree)
-    packages = [core]
+    return core
+
+
+def check_core_links(root, tracked):
+    """Run the staged archive's link check on the core include list before building."""
+    paths = core_package_paths(root, tracked)
+    return check_links(root, paths, docs={p for p in paths if p.endswith(".md")})
+
+
+def package_memberships(root, tracked):
+    packages = [core_package_paths(root, tracked)]
     for name in sorted(tracked):
         if name.startswith(("profiles/", "companions/")) and name.endswith(("/Cargo.toml", "/pyproject.toml", "/package.json")):
             prefix = posixpath.dirname(name) + "/"
