@@ -111,35 +111,35 @@ def log_interval(n):
     return tuple(x + k * y for x, y in zip(reduced, log_series(Q(1, 3))))
 
 
-def shifts():
-    require(log_interval(513)[0] > PADDED_LENGTH, "prime-power table too short")
+def shifts(cells=CELLS, length=PADDED_LENGTH):
+    require(log_interval(513)[0] > length, "prime-power table too short")
     for p in range(2, 513):
         if any(p % d == 0 for d in range(2, isqrt(p) + 1)):
             continue
         n = p
         while n <= 512:
             low, high = log_interval(n)
-            if low >= PADDED_LENGTH:
+            if low >= length:
                 break
-            offset = CELLS * low // PADDED_LENGTH
-            require(CELLS * high < (offset + 1) * PADDED_LENGTH, "ambiguous cell")
+            offset = cells * low // length
+            require(cells * high < (offset + 1) * length, "ambiguous cell")
             # Round log(p) up, sqrt(n) down, then round the weight up.
             weight = -(-SCALE**2 * log_interval(p)[1] // isqrt(n * SCALE**2))
             yield offset, weight
             n *= p
 
 
-def schur_ratios():
-    moves = list(shifts())
-    require(len(moves) == 96, "unexpected shift count")
-    weights = [SCALE] * CELLS
+def schur_ratios(cells=CELLS, length=PADDED_LENGTH, count=96):
+    moves = list(shifts(cells, length))
+    require(len(moves) == count, "unexpected shift count")
+    weights = [SCALE] * cells
     for step in range(25):
         # A non-integral shift can land in either adjacent cell.
         forward = list(map(max, weights, weights[1:] + [0]))
         backward = list(map(max, weights, [0] + weights[:-1]))
-        totals = [0] * CELLS
+        totals = [0] * cells
         for offset, factor in moves:
-            for i in range(CELLS - offset):
+            for i in range(cells - offset):
                 totals[i] += factor * forward[i + offset]
                 totals[i + offset] += factor * backward[i]
         if step < 24:
@@ -148,9 +148,9 @@ def schur_ratios():
     return [Q(t, w * SCALE) for t, w in zip(totals, weights)]
 
 
-def blocks(ratios):
-    require(len(ratios) == CELLS and max(ratios) <= CAP, "incomplete or excessive Schur rows")
-    for start in range(0, CELLS, BLOCK):
+def blocks(ratios, cells=CELLS, cap=CAP):
+    require(len(ratios) == cells and max(ratios) <= cap, "incomplete or excessive Schur rows")
+    for start in range(0, cells, BLOCK):
         values = ratios[start:start + BLOCK]
         # The maximum over a simplex occurs at the largest coordinate.
         point = [0] * len(values)
