@@ -1,6 +1,6 @@
 # Release documentation and consumer usability plan
 
-This design record concerns PRs in the original 1.x repository. For the successor's actual consumer instructions, use the [2.0 end-to-end guide](END_TO_END.md).
+This design record covers the original 1.x repository. For 2.0, use the [consumer walkthrough](END_TO_END.md), [documentation checks](../CONTRIBUTING.md#check-the-proof-tools-and-documentation) and [alpha.4 checklist](ALPHA4_RELEASE_CHECKLIST.md). Historical counts and package policies below apply to the original project.
 
 **Implementation candidate:** PR #14, synchronized with the merged technical qualification branch. The plan below records the design; the new guide, package and verification implementation requires hosted qualification and independent usability review. No release decision or fresh passing receipt is asserted.
 

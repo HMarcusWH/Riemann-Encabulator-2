@@ -8,6 +8,10 @@ proposed production package and the [release status](RELEASE_STATUS.md) for
 admission. The [end-to-end guide](END_TO_END.md) includes the build, replay and
 packaging commands for consumers and the handoff to independent reviewers.
 
+## Current release boundary
+
+[Alpha.3](RELEASE_STATUS.md) is the published set of twelve Rust packages. The [alpha.4 checklist](ALPHA4_RELEASE_CHECKLIST.md) covers the candidate. Start with [research methods](RESEARCH_METHODS.md) for the opt-in filter policies and ordered products. Use the [solver guide](RECURRENCE_SOLVERS.md) to separate the three Rust recurrence libraries from the source-only search worker. The build cards below describe the scope of each earlier check.
+
 ## Release and proof composition
 
 | Build card | Implemented scope and replay route |

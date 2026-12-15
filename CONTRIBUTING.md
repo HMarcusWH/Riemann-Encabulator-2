@@ -24,13 +24,18 @@ python3 -B verification/run_production_preview.py
 
 ## Check the proof tools and documentation
 
-After changing a guide, run the navigation check from the repository root. It checks tracked Markdown paths, anchors, current-repository links and the files available in the packaged guides. Stage newly added files first so they enter the tracked inventory.
+After changing a guide, run the navigation and package checks from the repository root. It checks tracked Markdown paths, anchors, current-repository links and the files available in the packaged guides. Stage newly added files first so they enter the tracked inventory.
 
 ```sh
+python3 -B verification/preview_preflight.py "$(git rev-parse HEAD)" core
 python3 -B verification/check_markdown_links.py
 python3 -B verification/test_markdown_links.py
 python3 -B verification/test_docs.py
 ```
+
+The core preview and P24 rehearsal check links against the proposed core package before running host jobs. Use relative links within the archive. For a checkout-only page, link to the public GitHub source and verify the target at the selected revision. Keep the published dependency and the source example separate. The package replay runs the ten standalone Rust examples from the unpacked profile and mathematical companion READMEs.
+
+When changing a recurrence solver, keep the same input information and success criterion on both sides of each [comparison](docs/RECURRENCE_SOLVERS.md). Run the [record audit](research/recurrence-benchmarks/README.md#check-the-records-locally) before updating any numbers. Record fresh timings separately from historical inputs and explain every change to a mathematical outcome.
 
 For performance claims, run `python3 -B verification/test_alpha2_measurements.py` for the historical samples and README example, then `python3 -B verification/test_integration.py` for the alpha.4 records. Keep inputs, checkout IDs, host, toolchain and paired samples with the [comparison](docs/PERFORMANCE.md#repeat-the-measurements). Use the same probe flags on both sides and separate timing from changes in what the solver can prove.
 
