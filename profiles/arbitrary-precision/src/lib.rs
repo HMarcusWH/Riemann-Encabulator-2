@@ -9,6 +9,7 @@ use num_rational::BigRational;
 use num_traits::Zero;
 
 mod metered;
+pub mod ratio;
 
 pub use metered::{MeteredArithmetic, MeteredArithmeticError};
 

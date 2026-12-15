@@ -1,5 +1,6 @@
 """Reproduce the published G7 → G8 → held-out chain with the three standalone Rust libraries."""
 
+import gzip
 import hashlib
 import json
 import os
@@ -86,11 +87,34 @@ def guide_source(version):
     return source
 
 
+RATIO_BANK = ROOT / "research/recurrence-benchmarks/poly/results/inputs.json.gz"
+RATIO_SHA256 = "a9d3699c14dfa00830d9decd71946ce21464881ae559678e84ba9ba2b3033a6b"
+
+
+def ratio_source(path):
+    """Embed only signed decimal observations, never the recorded answers or model labels."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != RATIO_SHA256:
+        raise ValueError("ratio benchmark drift")
+    rows = json.loads(gzip.decompress(raw))
+    if len(rows) != 107 or len({row["id"] for row in rows}) != 107:
+        raise ValueError("expected 107 distinct ratio cases")
+    lines = []
+    for row in rows:
+        terms = row["terms"]
+        if len(terms) != 80 or any(type(x) is not int for x in terms):
+            raise ValueError("expected 80 integer observations")
+        lines.append(" ".join(map(str, terms)))
+    return ('\nconst RATIO_INPUTS: &str = "' + "\n".join(lines) + '";\n').encode("ascii")
+
+
 def consumer_source(*, standalone=False):
     """Bind the compiled probe and the selected evidence to one cross-host source digest."""
     folder = ROOT / "verification"
     entry = (b"fn main() { mathematical_consumer::replay(); }\n" if standalone else
              (folder / "profile_package_consumer.rs").read_bytes())
+    if not standalone:
+        entry += ratio_source(RATIO_BANK)
     probe = (folder / "mathematical_consumer.rs").read_bytes()
     cases = ",\n".join(fixture(BANK, *item) for item in CASES).encode("ascii")
     return (entry + b"\nmod mathematical_consumer {\n" + probe

@@ -135,6 +135,14 @@ pub fn default_policy() -> Value {
     wire::default_policy()
 }
 
+/// Opt into only the filter problem and exact optimum rules.
+/// This does not authorize interval or conditional proofs.
+pub fn optimum_policy() -> Value {
+    let mut policy = default_policy();
+    policy["allowedRules"] = json!([filter::OPTIMUM, filter::PROBLEM]);
+    policy
+}
+
 /// Opt into only the problem and the exact rational bounds rule.
 pub fn bounds_policy() -> Value {
     let mut policy = default_policy();

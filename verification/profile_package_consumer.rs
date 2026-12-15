@@ -198,7 +198,40 @@ fn synthetic_integer_checks() {
     }
 }
 
+fn native_profiles() {
+    use riemann_encabulator_arbitrary_precision::ratio::discover_ratio;
+    use riemann_encabulator_finite_combinatorics::mobius::SignedPrefixPlan;
+
+    let plan = SignedPrefixPlan::new(8, 9, 8).unwrap();
+    let mut cells = [0; 8];
+    let mut sieve = vec![0; plan.sieve_len()];
+    plan.fill(&mut sieve, &mut cells).unwrap();
+    assert_eq!(cells[3], 1);
+
+    // Recur on predictions. No held-out observation is used to fit or correct the law.
+    assert_eq!(RATIO_INPUTS.lines().count(), 107);
+    for (row, line) in RATIO_INPUTS.lines().enumerate() {
+        let mut m = Arithmetic::new(16384).unwrap().with_work_limit(1_000_000);
+        let mut terms = line.split_ascii_whitespace();
+        let train: Vec<_> = terms
+            .by_ref()
+            .take(32)
+            .map(|s| m.parse_integer(s).unwrap())
+            .collect();
+        let law = discover_ratio(&train, &mut m).unwrap().unwrap();
+        let mut value = train[31].clone();
+        for n in 31..79 {
+            let prediction = law.next(n, &value, &mut m).unwrap();
+            assert!(prediction.is_integer());
+            value = prediction.to_integer();
+            assert_eq!(value.to_string(), terms.next().unwrap(), "row {row}, n={n}");
+        }
+        assert!(terms.next().is_none());
+    }
+}
+
 fn main() {
+    native_profiles();
     mathematical_consumer::replay();
     synthetic_integer_checks();
     let arithmetic = Arithmetic::new(192).unwrap();

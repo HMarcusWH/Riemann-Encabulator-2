@@ -3,6 +3,7 @@
 
 //! Checked finite interlacing determinants and bounded sphere enumeration.
 
+pub mod mobius;
 pub mod sphere;
 
 pub use riemann_encabulator::wide::{Rational128, WideError};

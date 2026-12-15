@@ -46,6 +46,8 @@ class WorkflowCoverage(unittest.TestCase):
     def test_integration_replay_inputs(self):
         self.assert_filters("analytical-integration.yml", {
             "qa/integration/**", "verification/compare_research_routes.py", "check_build.py",
+            "profiles/finite-combinatorics/src/**", "profiles/finite-combinatorics/Cargo.toml",
+            "profiles/finite-combinatorics/Cargo.lock",
         }, "profiles/finite-combinatorics/README.md")
 
     def test_root_package_includes(self):
@@ -58,7 +60,8 @@ class WorkflowCoverage(unittest.TestCase):
             "companions/discovery/rust/**", "companions/theorems/**", "companions/accumulation/**",
             "verification/mathematical_consumer.rs", "verification/replay_mathematical_companions.py",
             "verification/test_mathematical_companions.py", "docs/MATHEMATICAL_COMPANIONS.md",
-            "research/accumulation/bank/BANK.sha256",
+            "research/accumulation/bank/BANK.sha256", "companions/discovery/native/Cargo.toml",
+            "research/recurrence-benchmarks/poly/results/inputs.json.gz",
             *(f"research/accumulation/bank/data/{i}.json" for i in ("07", "08", "final")),
         }, "research/accumulation/engine/src/main.rs")
 
