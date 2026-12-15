@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "status": "REVIEW_INPUT_PENDING_APPROVAL",
+  "candidate_commit": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+  "candidate_tree": "b944e3e9215308fbb8b763179218689cb375c06d",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "proposed_trusted_commit": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+  "proposal_sha256": "6b354f2d5dbbea8624bde3533a27733c2d8633c30f0c38a5a844fd0cb0ca556b",
+  "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
+  "version": "2.0.0-alpha.3",
+  "zeta_commits": [
+    "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "d649f57310bb05a306d3d488ba019e4ab45b0b20"
+  ],
+  "source_counts": {
+    "CANDIDATE_SOURCE_BLOB_MATCH": 86,
+    "PINNED_GIT_SOURCE_BLOB_MATCH": 146
+  },
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "review_file_sha256": {
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/production_qualification.py": "0f9f2455c09ec9c43ba55d3ff509b1955e9396584b072c821b8044b175dbbfd8",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    ".github/workflows/production-qualification.yml": "c942aff0d04e1bf2d69496fdc7c85126d6dbe8608e7e9a8a1159581fcaf84c27",
+    ".github/workflows/publish-crates.yml": "07ca2af723fcf01be16d478462aa34dbcd7777d099be312f482c10a5882f9746",
+    "verification/publish_crates.py": "9a48b1dbfe81b80fde965e9580241fd5130fe0d92e89d8111ceb0d930bc7454a",
+    "verification/rehearse_alpha2.py": "d56ebcba83b4158bb63c6aeaba3017e6adadf2d26275f9305b997f8aa1a087f9",
+    "verification/release-packages-alpha3.json": "3e891cdbc939e16a084bf01855dd2af63d42384d44773cea502ba0bba10bccaf",
+    "verification/theorem_map.json": "15d3d99fa8d2b71c1f53d8593bed046253c40c7d9434c4e82d573f144e08156f"
+  },
+  "qualification_run": null,
+  "independent_e6": "PENDING",
+  "publication_authorized": false,
+  "staging": {
+    "run": 49434894026,
+    "attempt": 1,
+    "artifact": 16831306272,
+    "artifact_sha256": "f44082da72f3d620e0a8b3a76ccc41aa51ed23de460e569479f1fcc533bf6259",
+    "core_sha256": "5f856864b4f3d73a25ca44bd7d6e17b925d4fc7334159602e5e68df33d0d89d4",
+    "core_bytes": 530118
+  },
+  "rehearsal": {
+    "run": 49434893973,
+    "attempt": 1,
+    "artifact": 16831221696,
+    "artifact_sha256": "70705a4f26ac1e710eac4554a87aa62e7f2802eada007f6e2573dc547c185c8d"
+  },
+  "scope": {
+    "run": 49434893948,
+    "attempt": 1,
+    "artifact": 16831156177,
+    "artifact_sha256": "a00dcf8fb1b948d7bccc72d05d4e11eea0a00ee10cd6b071c5ebf7236b165e0f",
+    "observation_artifact": 16832000346,
+    "observation_artifact_sha256": "5cbef74672bba21beb86e9a19a2951eeb87681cba1505378470ed09ac9c0a3b7"
+  },
+  "packages": {
+    "riemann-encabulator-2": {
+      "sha256": "5f856864b4f3d73a25ca44bd7d6e17b925d4fc7334159602e5e68df33d0d89d4",
+      "bytes": 530118
+    },
+    "riemann-encabulator-2-accumulation": {
+      "sha256": "2476d3ca23f353749ad1a5c46ee95b2fc670d5d77e42cf5f019b7423ef84f43b",
+      "bytes": 12788
+    },
+    "riemann-encabulator-2-analytic-core": {
+      "sha256": "b6b9032eb0bc9423af976ecd188d4c157764ed86f60d95d3b6dbbe1bd5bb2c23",
+      "bytes": 16097
+    },
+    "riemann-encabulator-2-arbitrary-precision": {
+      "sha256": "56ab6aade731fe180be0b288a8b5715f07201952a4df89a295d29834f43ea4a2",
+      "bytes": 15776
+    },
+    "riemann-encabulator-2-discovery": {
+      "sha256": "11c5a255c2da76dcc41f72ecf453f1c3d06ce439d21b9871de5d6e3e55a0ad81",
+      "bytes": 11271
+    },
+    "riemann-encabulator-2-exact-complex": {
+      "sha256": "55b849bf6ebee03991d53da4c9b22fd72d7cd6b7f6d90c774b176240665d2772",
+      "bytes": 29224
+    },
+    "riemann-encabulator-2-finite-combinatorics": {
+      "sha256": "78262f51b7eee727bc66f8bd30b4cf2f16d07d7dbcaeb9641243a15490a244d8",
+      "bytes": 24968
+    },
+    "riemann-encabulator-2-integer-lattice": {
+      "sha256": "b2127797525d40859ffc30a73cb0ab9dfdc73ff3d2296c806a3214333c8d06b2",
+      "bytes": 29079
+    },
+    "riemann-encabulator-2-multivariate": {
+      "sha256": "a362c3797925ee467af7f1956e0e706e6f401eaf2ce52fce8d653fb5ae4fa266",
+      "bytes": 24171
+    },
+    "riemann-encabulator-2-proof-verifier": {
+      "sha256": "3f84b9ea04eefd6dc9305f207bb029e7597826e73361dbf7beb77aa3ba35a1d2",
+      "bytes": 44669
+    },
+    "riemann-encabulator-2-theorems": {
+      "sha256": "71d39ee7aef9bfe292f37057fc0006dfba929a828ea98f0cc4add0d08a950395",
+      "bytes": 12895
+    },
+    "riemann-encabulator-2-validated-real": {
+      "sha256": "a9cc9bb5d074a84f6b48f6dfed00396dd56cc48e42c55e1683fc13d9337ce5b3",
+      "bytes": 32763
+    }
+  },
+  "push_checks": [
+    {
+      "id": 49434893987,
+      "attempt": 1,
+      "name": "Analytical integration",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434893973,
+      "attempt": 1,
+      "name": "Bounded-core P24 rehearsal",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434893925,
+      "attempt": 1,
+      "name": "Finite core production preview",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434893960,
+      "attempt": 1,
+      "name": "Native analytic Arb comparison",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434894006,
+      "attempt": 1,
+      "name": "Native analytic source replay",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434893943,
+      "attempt": 1,
+      "name": "Portable Lean kernel replay",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434893948,
+      "attempt": 1,
+      "name": "Production scope draft",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434894016,
+      "attempt": 1,
+      "name": "Rust proof verifier",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434894026,
+      "attempt": 1,
+      "name": "Staged optional Rust profiles",
+      "conclusion": "success"
+    },
+    {
+      "id": 49434894155,
+      "attempt": 1,
+      "name": "WebAssembly proof verification",
+      "conclusion": "success"
+    }
+  ],
+  "verified_push_jobs": 36,
+  "review_input": {
+    "branch": "release-control/alpha3-qualify-c30854aa",
+    "commit": "cbc859dd430b1a9dba77b68cca94d110c9933aad",
+    "run": 49435639833,
+    "attempt": 1,
+    "artifact": 16830672320,
+    "artifact_sha256": "30e0c026f279f566ba5278fe638a19b92bb51a3f75bac492d1fe3990f7694e81",
+    "review_input_sha256": "8478d60675a2f84dba55f427bdabdf89583ac12c485e234ebdaccec08448bec7",
+    "expected_sha256": "6b354f2d5dbbea8624bde3533a27733c2d8633c30f0c38a5a844fd0cb0ca556b"
+  },
+  "replay_sha256": {
+    "profile-package-summary.json": "5a3a1db2173634e2b393a1bf2b917ef60846e2e34943a7ff62efdd992d9a7718",
+    "alpha3-dry-run.json": "9cc180410e25db4a5e5c1c573b0de26d56a299d8dc7075521fa2079176f1f05d",
+    "rehearsal-summary.json": "dce45aff0258b490fd9be0cd1ed97754ee9a179f855b62a531f7005341d71936"
+  },
+  "provider_archives": {
+    "49434894026": [
+      {
+        "id": 16831306272,
+        "name": "optional-profile-summary-c30854aaafbf9f6f29304fc752734cf9ab77c053-49434894026-1",
+        "digest": "sha256:f44082da72f3d620e0a8b3a76ccc41aa51ed23de460e569479f1fcc533bf6259",
+        "size_in_bytes": 790315
+      },
+      {
+        "id": 16831146466,
+        "name": "optional-profile-packages-macos-15-intel-c30854aaafbf9f6f29304fc752734cf9ab77c053-49434894026-1",
+        "digest": "sha256:0e2a08b513623382534599f97afb15b17069dd7bfab06c145e558b0e077a1911",
+        "size_in_bytes": 790000
+      },
+      {
+        "id": 16830667419,
+        "name": "optional-profile-packages-ubuntu-latest-c30854aaafbf9f6f29304fc752734cf9ab77c053-49434894026-1",
+        "digest": "sha256:8711135103fe25b68f98eba81cc72de31d1c967a7706d2fbb47c7c017bdfa48b",
+        "size_in_bytes": 790008
+      },
+      {
+        "id": 16830528604,
+        "name": "optional-profile-packages-windows-latest-c30854aaafbf9f6f29304fc752734cf9ab77c053-49434894026-1",
+        "digest": "sha256:6dceb9e5bc0ba1e789d7011f6a945a9d55b82dad22fed67775720348e28c4306",
+        "size_in_bytes": 790016
+      }
+    ],
+    "49434893973": [
+      {
+        "id": 16832360215,
+        "name": "p24-rehearsal-macos-49434893973-1",
+        "digest": "sha256:8f21189ac864a2e133393b1d08842362fbaaf3d191e279f4ccdbac939c365e2b",
+        "size_in_bytes": 255513
+      },
+      {
+        "id": 16832215085,
+        "name": "p24-rehearsal-linux-49434893973-1",
+        "digest": "sha256:8c5c58910854a6e5be3f692b9e6a01d5256dce9312c7a9472283f2823f66cb1e",
+        "size_in_bytes": 966761
+      },
+      {
+        "id": 16831627171,
+        "name": "p24-rehearsal-windows-49434893973-1",
+        "digest": "sha256:18e9d9fb516d0dfe3bc6f6fe44d4dbeea64a1d7a44471a934df7a0fea1d1d160",
+        "size_in_bytes": 255411
+      },
+      {
+        "id": 16831221696,
+        "name": "p24-rehearsal-summary-49434893973-1",
+        "digest": "sha256:70705a4f26ac1e710eac4554a87aa62e7f2802eada007f6e2573dc547c185c8d",
+        "size_in_bytes": 724
+      }
+    ],
+    "49434893948": [
+      {
+        "id": 16832000346,
+        "name": "production-scope-draft-c30854aaafbf9f6f29304fc752734cf9ab77c053-49434893948-1",
+        "digest": "sha256:5cbef74672bba21beb86e9a19a2951eeb87681cba1505378470ed09ac9c0a3b7",
+        "size_in_bytes": 1512896
+      },
+      {
+        "id": 16831156177,
+        "name": "production-proposal-c30854aaafbf9f6f29304fc752734cf9ab77c053-49434893948-1",
+        "digest": "sha256:a00dcf8fb1b948d7bccc72d05d4e11eea0a00ee10cd6b071c5ebf7236b165e0f",
+        "size_in_bytes": 288178
+      }
+    ],
+    "49435639833": [
+      {
+        "id": 16830672320,
+        "name": "alpha3-scope-review-input-c30854aaafbf9f6f29304fc752734cf9ab77c053",
+        "digest": "sha256:30e0c026f279f566ba5278fe638a19b92bb51a3f75bac492d1fe3990f7694e81",
+        "size_in_bytes": 1144263
+      }
+    ]
+  },
+  "scope_approval": null
+}

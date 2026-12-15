@@ -27,6 +27,20 @@ python3 -B -I control/release-control/prepare_alpha3.py \
 
 The output contains `review-input.json` and `expected.json`. These files are proposed review material. The [approval procedure](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c30854aaafbf9f6f29304fc752734cf9ab77c053/verification/epochs/README.md#hosted-production-qualification-v1) requires a separately controlled review record, approval commit and authenticated digest of the actual approval file. The proposal hash is a different value.
 
+## Evidence from protected main
+
+All [ten main workflows](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053) passed on attempt 1, covering 36 jobs. The [evidence record](release-control/alpha3-evidence.json) includes the twelve package sizes and checksums, workflow attempts and archive digests. The control branch remains separate from the candidate.
+
+| Evidence | What was verified |
+| --- | --- |
+| [Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434894026/attempts/1) · [summary](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434894026/artifacts/16831306272) | The three host ZIPs reproduced all twelve archive files and both reports from the summary. Compared with PR staging, the changes are the commit in Cargo metadata and updated internal package checksums in four packaged lockfiles. |
+| [P24 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434893973/attempts/1) | All three host reports reproduced the hosted summary. The 5,271 cases, 264 negative controls and 65 recipes cover the proposed scope. Staging and rehearsal matched the core archive at 530,118 bytes and SHA-256 `5f856864b4f3d73a25ca44bd7d6e17b925d4fc7334159602e5e68df33d0d89d4`. |
+| [Scope draft](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434893948/attempts/1) | The nine generated files matched the reviewed Git tree. The observation covered 3,305 API entries, 202 contracts and 271 package paths. Normal and optimized Python reference outputs matched. |
+| [Scope reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49435639833/attempts/1) · [review inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49435639833/artifacts/16830672320) | The [preparation commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cbc859dd430b1a9dba77b68cca94d110c9933aad) reconstructed the same 4,946,113 bytes of expected scope. The inspector matched 86 local source records and 146 at the two research commits. The workflow recorded independent review as pending. |
+| [Rust](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434894016/attempts/1) and [WebAssembly](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434894155/attempts/1) | All three native hosts and the Wasm module matched the packaged verifier source SHA-256 `a1c52791c71e129d6adf63b98ce85678ff0d2c6118598289f5e11dd04e0a18f4`. The WASI run matched 88 native Zeta receipts and rejected 88 altered goals. |
+
+The expected scope file SHA-256 above is the digest to compare before authorizing technical qualification. The review ZIP SHA-256 is `30e0c026f279f566ba5278fe638a19b92bb51a3f75bac492d1fe3990f7694e81`. Neither is an approval file digest.
+
 ## Remaining decisions
 
 Follow the [alpha.3 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c30854aaafbf9f6f29304fc752734cf9ab77c053/docs/ALPHA3_RELEASE_CHECKLIST.md). Reconcile all twelve staged archives and retain the exact attempt. After scope approval, run production qualification, independently replay its three hosts and final report, and match the core bytes to staging. Record independent E6 findings and the owner's decision on the exact staging and qualification attempts before any publication. This workflow has read-only repository access and cannot publish.
