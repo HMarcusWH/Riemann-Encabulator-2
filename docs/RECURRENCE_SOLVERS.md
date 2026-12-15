@@ -10,7 +10,7 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 | Few terms, plausible nonzero coefficient positions and a model | [Refit those positions](#seven-numbers-two-next-values), then check the candidate | Minimum law for the supplied starting state |
 | A proposed sparse law or possible data error | [Structural checks](#other-objectives-and-limits) | Whether a specific claim holds for the supplied model |
 
-**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search), ratio search and comparison scripts require a source checkout. The comparisons use explicit benchmark drivers. Choosing a method here is a decision for the caller.
+**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.4 [native APIs](API.md#native-additions-in-alpha4) add `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The comparisons use explicit benchmark drivers. Choosing a method here is a decision for the caller.
 
 [Measured results and timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the experiments](../research/recurrence-benchmarks/README.md)
 
@@ -29,6 +29,8 @@ The full native Hankel pass recovered every miss. Calling it directly was **2.23
 Consider $0!,1!,2!,\ldots$ starting with $1,1,2,6,24,120,720$. The next term obeys $a_{n+1}=(n+1)a_n$. A fixed-coefficient fit to the first 32 factorials got every visible term right. Its first prediction fell short of $32!$ by exactly $(16!)^2$.
 
 **Why more data cannot fix this model.** Assume a constant law $\sum_{j=0}^r c_j(n+j)!=0$ with $c_r\ne0$ holds for all sufficiently large $n$. Divide by $n!$. Each quotient is a polynomial in $n$ of degree $j$ with leading coefficient one. Only the last term contributes to degree $r$. Its nonzero coefficient rules out the identity.
+
+**For a Rust application**, use the [arbitrary-precision profile](../profiles/arbitrary-precision/README.md#find-a-changing-ratio-in-alpha4) to fit `Q(n) a[n+1] = P(n) a[n]` directly. It accepts arbitrary-length integer observations under bit and work budgets. It matched [all 107 archived cases](PERFORMANCE.md#native-ratio-replay) in finite forecast checks. When exchanging results with the worker, negate the numerator to express the same relation as a zero sum.
 
 The research worker’s [sequence search](RESEARCH_METHODS.md#try-a-factorial-prefix) tries low orders first, then tests $P(n)a_n+Q(n)a_{n+1}=0$ with both polynomial degrees at most three. On 100 shifts from four related families and seven archived cases, this route and direct rational interpolation predicted **all 48 hidden terms in every case**. Full scalar Hankel and rational BM fit every prefix but missed the next term each time. If you already expect a low-degree rational ratio, direct interpolation was the fastest fit in this test.
 

@@ -76,6 +76,17 @@ These tools use the separate `encabulator/analysis/1` format in a full checkout 
 
 A particular analytical claim can have a proof-v1 adapter. Exporting a shifted finite matrix's positive definiteness does not export every source enclosure or upper-bound witness used to derive its bracket. Choose the checker for the saved artifact. [Evidence paths](docs/ARCHITECTURE.md#discovery-and-analytical-evidence)
 
+## Four native additions in the alpha.4 source
+
+The [Rust API guide](docs/API.md#native-additions-in-alpha4) gives the input limits. Each addition runs independently of the Python and JavaScript research drivers.
+
+| Operation | Existing crate | What the caller gets |
+| --- | --- | --- |
+| Signed Möbius cells | [Finite combinatorics](profiles/finite-combinatorics/README.md) | Exact open-interval sums and a storage and work estimate before allocation |
+| Rational-ratio discovery | [Arbitrary precision](profiles/arbitrary-precision/README.md) | A fitted relation of degree at most three and exact rational forecasts |
+| Reuse and fallback | [Theorems](companions/theorems/README.md) | A checked prefix fit and its route. Call `verify_minimal` for the supplied model |
+| Exact optimum replay | [Proof verifier](companions/proof-verifier/README.md) | A two-rule opt-in policy for an independently supplied filter goal and proof |
+
 ## Research methods in this checkout
 
 Start with the [three-command filter example](docs/RESEARCH_METHODS.md#first-result-in-three-commands). A checker needs the original problem independently of the proposed witness.

@@ -47,7 +47,7 @@ Save this program as `src/main.rs`. The application chooses the file and perform
 ```rust
 use riemann_encabulator_accumulation::{convolve, filter, Memory, MAX_SNAPSHOT_BYTES};
 use riemann_encabulator_discovery::{discover, replay, samples, Error as DiscoveryError};
-use riemann_encabulator_theorems::{conjecture, verify, verify_minimal};
+use riemann_encabulator_theorems::{conjecture, screened_conjecture, verify, verify_minimal, Route};
 use std::fs::File;
 use std::io::{ErrorKind, Read, Write};
 
@@ -77,11 +77,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let second = vec![vec![2, 0], vec![0, 3]];
     let y = samples(&second, &[1, 1], &[1, 1], 6)?;
     assert_eq!(y, [2, 5, 13, 35, 97, 275]);
+    // Doubling alone fails on this model. Extend a degree-one miss through degree two.
+    let saved = memory.iter().map(|(_, taps)| taps);
+    let screened = screened_conjecture(&y, saved, 1, 2)?.ok_or("no screened fit")?;
+    assert_eq!(screened.route, Route::Fallback);
+    assert!(verify_minimal(&second, &[1, 1], &[1, 1], &screened.taps)?);
+
+    // Reconstruct independently by removing the saved factor.
     let remaining = filter(&y, known)?;
     assert_eq!(remaining, [1, 3, 9, 27, 81]);
     let other = conjecture(&remaining, 1)?.ok_or("no linear fit")?;
     let combined = convolve(known, &other)?;
     assert_eq!(combined, [6, -5, 1]);
+    assert_eq!(combined, screened.taps);
     assert!(verify_minimal(&second, &[1, 1], &[1, 1], &combined)?);
     replay(&second, &[1, 1], &combined)?;
 
@@ -139,6 +147,8 @@ In the example above, both coordinates start at one. Keep the matrix and output 
 The [solver guide](RECURRENCE_SOLVERS.md) compares these two questions with fitting a short prefix and finding an index-dependent ratio. For a model with 32 training observations, you can separately try the [screened worker](RESEARCH_METHODS.md#screened-recurrence-search). Its Python driver and native executable require the source checkout. The Rust memory library leaves the search policy to your application.
 
 ### Reuse and recovery
+
+The alpha.4 theorem crate can screen `Memory` directly. A verified fit to the original doubling model fails on the sum `2ᵏ + 3ᵏ`. Here the degree-one search also misses. Extending to degree two and independently removing the known factor both yield `[6, -5, 1]`. Use `Route::Stored(i)` to locate a hit in the submitted iterator. With equal bounds the search stops after the bounded pass.
 
 - Keep the original models independently. Bind each source identifier to one model version and reject unknown identifiers. The example uses `verify_minimal` on admission and reload. Your callback determines which claims may enter memory.
 - Keep a previous snapshot if you need recovery. A load fails as a whole if an entry fails validation. Snapshots contain no executable code, and checking the laws cannot detect missing records or a rollback to an older valid file. Applications coordinate concurrent writers.

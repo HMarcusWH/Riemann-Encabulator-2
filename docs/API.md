@@ -27,6 +27,19 @@ The [three mathematical companions](https://github.com/HMarcusWH/Riemann-Encabul
 
 The proof verifier and analytical checker provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
 
+## Native additions in alpha.4
+
+Use the [source checkout](GETTING_STARTED.md#install-from-a-local-checkout). Each operation lives in an existing package. All four run without Python or Node. The core stays allocation-free and dependency-free.
+
+| Given | Rust entry point | Result and limit |
+| --- | --- | --- |
+| A height `H` and rational scale `p/q` | Finite combinatorics · `mobius::SignedPrefixPlan::new(H, p, q)`, then `fill` | One signed sum of μ over `k² < n < p·k²/q` for every `0 ≤ k < H`. Supply exactly `sieve_len()` bytes of `i8` scratch and `H` output cells of `i64`. Heights are powers of two from 4 to 4,096 and `1 < p/q ≤ 5/4`. |
+| Integer samples with an index-dependent ratio | Arbitrary precision · `ratio::discover_ratio(&samples, &mut meter)` | A finite fit `Q(n) a[n+1] = P(n) a[n]` through degree three. Coefficients ascend from degree zero. `Q(0) = 1` and its coefficients are nonnegative. `RatioLaw::next` returns a rational under the caller’s bit and work limits. |
+| Samples and possible saved laws | Theorems · `screened_conjecture(&samples, saved, bounded_order, max_order)` | Returns taps with `Route::Stored(i)`, `Bounded` or `Fallback`. Pass `memory.iter().map(\|(_, taps)\| taps)`. At most 1,024 entries are examined. Set equal order bounds to disable fallback. |
+| An optimum proof and a separate goal | Proof verifier · `optimum_policy()` | Opt into just the problem and exact optimum rules. Use `bounds_policy()` for an interval. Preserve independent pins for the verifier and the goal. |
+
+A fit returns `Ok(None)` when the data and search limits do not identify a supported candidate. A resource error leaves the question open. A forecast may be fractional. Check `is_integer()` before converting to an integer. The [ratio replay](PERFORMANCE.md#native-ratio-replay) measures held-out prediction only.
+
 ## Working with recurrences
 
 **Which Hankel operation?** The core's [`hankel::check_hankel_decomposition`](../src/hankel.rs) checks a supplied [product kernel](guide/product-kernel.md). For a recurrence from scalar observations, start with the theorem companion's `conjecture`. For a recurrence valid across every starting state, pass the matrix and output row to `discover`. [Compare methods on matched inputs](PERFORMANCE.md#recurrence-solvers-on-matched-inputs)
@@ -49,7 +62,7 @@ Discovery accepts dimensions 1–128. Model verification accepts dimensions 1–
 
 ### Source-only recurrence experiments
 
-The [screened worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md#screened-recurrence-search) tries a bounded search with learned methods and can fall back to a full scalar Hankel solve. The [factorial example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md#try-a-factorial-prefix) uses a separate search for first-order ratios that depend on the index. Both run from a source checkout. Adding the Rust accumulation crate to an application gives it storage, filters and coefficient positions. The application supplies the verifier and decides when to search.
+The [screened worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md#screened-recurrence-search) tries a bounded search with learned methods and can fall back to a full scalar Hankel solve. The [factorial example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md#try-a-factorial-prefix) uses a separate search for first-order ratios that depend on the index. Those worker examples use the checkout. For native applications, the [alpha.4 APIs](#native-additions-in-alpha4) expose direct screening and ratio fitting. Adding the Rust accumulation crate to an application gives it storage, filters and coefficient positions. The application supplies the verifier and decides when to search.
 
 ## Checking a portable proof in Rust
 
@@ -69,7 +82,7 @@ For a closed finite filter problem, choose the policy that authorizes the target
 
 | Target | Policy and result |
 | --- | --- |
-| [An exact optimum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/companions/proof-verifier/RULES.md#positive-real-filter-optimum) | Explicitly allow `positiveRealFilterProblem` and `positiveRealFilterOptimum`. The checker verifies a feasible witness and a matching lower bound for each permitted sign. |
+| [An exact optimum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/companions/proof-verifier/RULES.md#positive-real-filter-optimum) | `optimum_policy()` or the `optimum-policy` command enables `positiveRealFilterProblem` and `positiveRealFilterOptimum`. The checker verifies a feasible witness and a matching lower bound for each permitted sign. |
 | [A rational interval](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/companions/proof-verifier/RULES.md#positive-real-filter-bounds) | `bounds_policy()` or the `bounds-policy` command enables the problem and `positiveRealFilterBoundsV1`. Equal endpoints establish the exact value and preserve the interval statement type. |
 
 Bind the expected goal to the canonical problem bytes, including the final newline. The result covers the supplied finite matrix. See the [worked certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md#recreate-an-optimum) for the separate source construction and replay steps.
