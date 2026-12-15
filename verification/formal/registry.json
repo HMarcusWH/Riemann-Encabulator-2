@@ -26,6 +26,9 @@
     "PortableSchurCheck": [
       ["singularSchurWitness", "Encabulator.PortableSchur.check", "Encabulator.PortableSchur.check_sound"]
     ],
+    "PortableFilterCheck": [
+      ["positiveRealFilterOptimum/flat", "Encabulator.PortableFilter.check", "Encabulator.PortableFilter.check_sound"]
+    ],
     "PortableSOSCheck": [
       ["sumOfSquares", "Encabulator.PortableSOS.check", "Encabulator.PortableSOS.check_sound"]
     ]
@@ -38,6 +41,7 @@
     "Encabulator.PortableControls.schurControls",
     "Encabulator.PortableControls.sosControls"
   ],
+    "PortableFilterControls": ["Encabulator.PortableFilterControls.controls"],
     "PortableAffineControls": ["Encabulator.PortableAffineControls.controls"],
     "PortableSpectralControls": ["Encabulator.PortableSpectralControls.controls"]
   }

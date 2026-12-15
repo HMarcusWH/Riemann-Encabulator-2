@@ -1,10 +1,16 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { admitProof } from '../../companions/proof-runtime/admission.mjs';
+import { fileURLToPath } from 'node:url';
+import { admitProof, admitPositiveRealOptimum, positiveRealPolicy } from '../../companions/proof-runtime/admission.mjs';
+import { ZERO, add, multiply, readRational, zero } from '../../companions/proof-runtime/exact.mjs';
 import { affineLeanWitness } from '../../companions/proof-runtime/lean-affine-witness.mjs';
 
-const [fixtures, output] = process.argv.slice(2);
+const [fixtures, output, option] = process.argv.slice(2);
+const filterOnly = option === '--filter-only';
+if (process.argv.length !== (filterOnly ? 5 : 4)) {
+  throw new Error('expected fixture directory, output directory and optional --filter-only');
+}
 const digest = data => createHash('sha256').update(data).digest('hex');
 function rat(value) {
   if (typeof value !== 'string' || !/^-?\d+(?:\/[1-9]\d*)?$/.test(value)) throw new Error('invalid rational literal');
@@ -43,6 +49,24 @@ function render(goal, proof) {
   const root = byId.get(proof.conclusion);
   const w = root.witness;
   const children = step => step.premises.map(id => byId.get(id));
+  if (root.rule === 'positiveRealFilterOptimum') {
+    // Admission has already bound the original matrix and sign list to the caller's goal.
+    // The Lean subcase also requires every nonconstant box moment to vanish.
+    const { rows, columns, signs, rowMajor } = children(root)[0].witness;
+    const matrix = Array.from({ length: rows }, (_, i) => rowMajor.slice(i*columns, (i+1)*columns));
+    const boxes = w.lower.map(({ sign, box }) => {
+      const weights = Array(rows).fill('0');
+      for (const [i, x] of box) weights[i] = x;
+      for (let j = 1; j < columns; j++) {
+        const sum = box.reduce((t, [i, x]) => add(t, multiply(readRational(x), readRational(matrix[i][j]))), ZERO);
+        if (!zero(sum)) throw new Error('nonzero moment outside the flat-dual theorem');
+      }
+      return `if t = ${rat(sign)} then ${vec(weights)} else `;
+    });
+    const data = `(![${matrix.map(vec).join(', ')}] : PortableFilter.Rows ${rows} ${columns-1})`;
+    return args('PortableFilter.check', data, list(signs), rat(w.sign), rat(goal.value), vec(w.a),
+      `(fun t => ${boxes.join('')}(fun _ => 0))`, w.boundary === 'l1' ? 'none' : '(some 18)');
+  }
   if (root.rule === 'linearInconsistency') {
     return args('PortableLinear.checkInconsistency', mat(goal.system.matrix, goal.system.variables), vec(goal.system.rhs), vec(w.left));
   }
@@ -86,24 +110,32 @@ function render(goal, proof) {
 }
 
 const registry = JSON.parse(readFileSync(new URL('./registry.json', import.meta.url), 'utf8'));
-const modules = Object.keys(registry.modules);
+const modules = filterOnly ? ['PortableFilterCheck'] : Object.keys(registry.modules);
 const acceptedRules = new Map(Object.values(registry.modules).flat().map(([rule, predicate, theorem]) => [rule, { predicate, theorem }]));
-const ids = ['affine-quadratic', 'linear-inconsistency', 'linear-program-infeasible', 'linear-program-optimal',
+const ids = filterOnly ? ['positive-real-flat'] : ['affine-quadratic', 'linear-inconsistency', 'linear-program-infeasible', 'linear-program-optimal',
   'linear-program-unbounded', 'positive-ldl', 'shifted-factor', 'singular-schur', 'spectral-core-shift',
-  'stopping-cover', 'strict-high-path', 'sum-of-squares'];
-const source = [...modules.map(name => 'import ' + name), 'import Mathlib.LinearAlgebra.Matrix.Notation', '',
+  'stopping-cover', 'strict-high-path', 'sum-of-squares', 'positive-real-flat'];
+const imports = [...modules, 'Mathlib.LinearAlgebra.Matrix.Notation'];
+const source = [...(filterOnly ? ['module', ''] : []),
+  ...imports.map(name => (filterOnly ? 'public import ' : 'import ') + name),
+  ...(filterOnly ? ['', 'public section'] : []), '',
   'set_option maxHeartbeats 4000000', 'open Matrix Encabulator', 'namespace Encabulator.PortableFixtureControls',
-  'private abbrev conclusionOf {p : Prop} (_ : p) : Prop := p'];
+  (filterOnly ? '' : 'private ') + 'abbrev conclusionOf {p : Prop} (_ : p) : Prop := p'];
 const bindings = [];
 for (const id of ids) {
-  const proofBytes = readFileSync(join(fixtures, id, 'proof.json'));
-  const goalBytes = readFileSync(join(fixtures, id, 'goal.json'));
+  const filter = id === 'positive-real-flat';
+  const path = filterOnly ? fixtures : filter
+    ? fileURLToPath(new URL('../../qa/integration/filter/multitie', import.meta.url)) : join(fixtures, id);
+  const proofBytes = readFileSync(join(path, 'proof.json'));
+  const goalBytes = readFileSync(join(path, 'goal.json'));
+  const verdict = filter ? admitPositiveRealOptimum(goalBytes, proofBytes, positiveRealPolicy())
+                         : admitProof(proofBytes, goalBytes);
+  if (verdict.status !== 'established') throw new Error(`${id}: ${verdict.message}`);
   const proof = JSON.parse(proofBytes);
   const root = proof.steps.find(s => s.id === proof.conclusion);
-  const rule = root.rule === 'linearProgramCertificate' ? root.rule + '/' + root.witness.kind : root.rule;
+  const rule = filter ? root.rule + '/flat' :
+    root.rule === 'linearProgramCertificate' ? root.rule + '/' + root.witness.kind : root.rule;
   if (!acceptedRules.has(rule)) throw new Error(`${id}: terminal rule missing from formal registry`);
-  const verdict = admitProof(proofBytes, goalBytes);
-  if (verdict.status !== 'established') throw new Error(`${id}: ${verdict.message}`);
   const terms = render(JSON.parse(goalBytes), proof);
   const call = typeof terms === 'string' ? terms : terms.call;
   const theoremArguments = typeof terms === 'string' ? terms.slice(terms.indexOf(' ') + 1) : terms.theoremArguments;
@@ -117,7 +149,9 @@ for (const id of ids) {
     conclusion: `Encabulator.PortableFixtureControls.${name}_conclusion`,
     proofSha256: digest(proofBytes), goalSha256: digest(goalBytes) });
 }
-if (new Set(bindings.map(row => row.rule)).size !== acceptedRules.size) throw new Error('missing registered fixture');
+if (!filterOnly && new Set(bindings.map(row => row.rule)).size !== acceptedRules.size) {
+  throw new Error('missing registered fixture');
+}
 source.push('', 'end Encabulator.PortableFixtureControls', '',
   ...bindings.flatMap(row => [row.declaration, row.conclusion].map(name => '#print axioms ' + name)));
 writeFileSync(join(output, 'PortableFixtureControls.lean'), source.join('\n') + '\n', { flag: 'wx' });
