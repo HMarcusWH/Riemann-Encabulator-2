@@ -44,6 +44,35 @@ class Integration(unittest.TestCase):
         for field in ('goalSha256', 'proofSha256', 'rows', 'work'):
             with patch.dict(item['records'][0], {field: 'wrong'}), self.assertRaises(ValueError):
                 r.check_delivery(item)
+        with patch.dict(item, discovered=item['discovered'][:-1]), self.assertRaises(ValueError):
+            r.check_delivery(item)
+
+    def test_flat_theorem_follows_exact_replay(self):
+        exporter = r.V / 'formal/fixture_controls.mjs'
+        fixture = r.QA / 'filter/multitie'
+        with r.tempfile.TemporaryDirectory() as name:
+            root = r.Path(name)
+            r.execute('node', exporter, fixture, root, '--filter-only')
+            binding, = r.read(root / 'portable-checker-bindings.json')
+            self.assertEqual(binding['rule'], 'positiveRealFilterOptimum/flat')
+            self.assertEqual(binding['proofSha256'], r.hashlib.sha256((fixture / 'proof.json').read_bytes()).hexdigest())
+            self.assertEqual(binding['goalSha256'], r.hashlib.sha256((fixture / 'goal.json').read_bytes()).hexdigest())
+
+            # A valid Toeplitz lower bound can fail the stronger flat condition.
+            # A changed target must also be rejected before Lean output is written.
+            sub = root / 'nonflat'
+            sub.mkdir()
+            source = r.QA / 'filter/tie.json'
+            evidence = sub / 'strategy.json'
+            found = r.last(*r.PY, r.D / 'strategy_cli.py', source, '--write-evidence', evidence)
+            r.last(*r.PY, r.D / 'strategy_check.py', source, evidence, '--export-filter', sub / 'proof.json')
+            for value, reason in [('1', b'nonzero moment'), ('2', b'positive-real-flat')]:
+                goal = sub / 'goal.json'
+                goal.write_bytes(r.wire(dict(found['result'], value=value)))
+                proc = r.subprocess.run(['node', exporter, sub, sub, '--filter-only'], capture_output=True)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn(reason, proc.stderr)
+                self.assertFalse((sub / 'PortableFixtureControls.lean').exists())
 
     def test_preview_cannot_release(self):
         c, t, run, attempt, h = self.identity

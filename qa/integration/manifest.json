@@ -75,7 +75,7 @@
     },
     {
       "adverse": "Timeout, missing sign, cost gap or stale cached answer must leave the optimum unverified.",
-      "check": "Recover both winning signs on unseen inputs without saved answers. Require independently replayed status.",
+      "check": "Recover both winning signs, including full and fractional weights on tied rows. Require independently replayed status.",
       "id": "SEARCH",
       "papers": [
         "O028"
@@ -240,8 +240,8 @@
       "unit": "C17"
     },
     {
-      "adverse": "Change commutation, masks or per-word weights and require refusal of grouping or ordered fallback.",
-      "check": "Obtain [34992,6561] from 256 words and nine classes. Match a direct evaluator under common budgets.",
+      "adverse": "Change a prefix while preserving the final value. Reject flat weights on the slot route and invalid grouping.",
+      "check": "Match direct and grouped sums on 256 words. Compare a single 1,048,576-word certificate across the Python and installed Node checks.",
       "id": "WORDS",
       "papers": [
         "O027"

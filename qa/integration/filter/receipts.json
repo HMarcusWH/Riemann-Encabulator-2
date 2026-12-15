@@ -26,6 +26,12 @@
       "proofSha256": "9d2ce46a655901d6e8d973ea9d9d69391b38438a5964b613a671dc317aac1189",
       "value": "18",
       "work": 47
+    },
+    {
+      "goalSha256": "6c3481ec83b88e86c99a4f319f89811ab6085662496706376e7f5dcf82bd2681",
+      "proofSha256": "0e743c7de9f785baca8ce6a9c93d2db2a199ce88ee621c55b3599d3d8dc1b248",
+      "value": "17/2",
+      "work": 72
     }
   ],
   "established": 27,

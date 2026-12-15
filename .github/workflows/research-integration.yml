@@ -69,6 +69,22 @@ jobs:
           node-version: '22'
       - if: matrix.shard == 'finite'
         run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Exercise numerical proposals with independent exact admission
+        if: matrix.shard == 'finite'
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python -m venv "$RUNNER_TEMP/filter-lp"
+          "$RUNNER_TEMP/filter-lp/bin/python" -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0
+          "$RUNNER_TEMP/filter-lp/bin/python" -B qa/integration/filter/test_discover.py
+          "$RUNNER_TEMP/filter-lp/bin/python" -B verification/research/filter_panels.py > "$RUNNER_TEMP/filter-panels.json"
+      - if: matrix.shard == 'finite'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: filter-panels-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/filter-panels.json
+          if-no-files-found: error
       - if: matrix.shard == 'delivery'
         run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
       - if: github.event_name == 'workflow_dispatch' && matrix.shard == 'delivery'

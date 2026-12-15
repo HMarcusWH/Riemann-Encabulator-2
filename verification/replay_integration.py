@@ -142,6 +142,21 @@ def install(work):
     return consumer
 
 
+def replay_words(work, consumer):
+    """One external target, two independent implementations and one bound proof."""
+    goal = work / 'words.json'
+    proof = work / 'words.proof'
+    shutil.copyfile(QA / 'strategies/million.json', goal)
+    found = last(*PY, D / 'strategy_cli.py', goal, '--policy', 'research', '--write-evidence', proof)
+    require(found['status'] == 'verified' and found['result']['value'] ==
+            ['1698126615439951/24690355200', '7824451723416283/74071065600'], 'ordered sum drift')
+    expected = read(proof)['proof']
+    require(expected['rule'] == 'slot_sum_words', 'missing composite proof')
+    require(last('node', consumer, 'words', work) == expected['certificate'], 'installed prefix mismatch')
+    checked = last(*PY, D / 'strategy_check.py', goal, proof)
+    require(checked['status'] == 'accepted' and checked['result'] == found['result'], 'ordered replay')
+
+
 def delivery(work, staging):
     target = work / 'host'
     mf = D / 'native/Cargo.toml'
@@ -151,6 +166,7 @@ def delivery(work, staging):
     cases = work / 'cases'
     execute(*PY, QA / 'filter/regenerate.py', '--host', host, '--out', cases)
     consumer = install(work)
+    replay_words(work, consumer)
     node = last('node', consumer, 'filters', cases)
     ref = read(QA / 'filter/receipts.json')
     expected = [{k: v for k, v in r.items() if k != 'receiptSha256'} for r in ref['records']]

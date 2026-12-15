@@ -130,14 +130,18 @@ print(len(items))
 
 
 def discovered(work, compare, policy, default):
-    """Freeze three new targets before searching. Costs follow directly from |a1| <= 1."""
+    """Freeze the targets before searching. Bind the tied case to the formal fixture."""
     discovery = ROOT / "companions/discovery"
     appendix = []
-    for r, s, t in ((23, 31, 5), (37, 17, 7), (29, 29, 11)):
-        name = f"fresh-{r}"
-        p = dict(kind="positiveRealHingeV1", rows=2, columns=2, signs=["-1", "1"],
-                 rowMajor=list(map(str, (r, t, -s, t))))
-        target = dict(type="positiveRealFilterOptimum", problemSha256=sha(wire(p)), value=str(min(r, s)-t))
+    cases = [(str(r), (r, t, -s, t), str(min(r, s)-t))
+             for r, s, t in ((23, 31, 5), (37, 17, 7), (29, 29, 11))]
+    # Slope -3 switches to +1 at a1 = 1/2. The other sign costs at least 9.
+    cases.append(("multitie", (10, -3, -1, 2, -1, 2, -9, 0), "17/2"))
+    for label, entries, value in cases:
+        name = f"fresh-{label}"
+        p = dict(kind="positiveRealHingeV1", rows=len(entries)//2, columns=2, signs=["-1", "1"],
+                 rowMajor=list(map(str, entries)))
+        target = dict(type="positiveRealFilterOptimum", problemSha256=sha(wire(p)), value=value)
         goal = store(work / (name + ".goal"), wire(target))
         source = store(work / (name + ".input"), wire(dict(p, dimension=2)))
         evidence = work / (name + ".strategy")
@@ -149,6 +153,10 @@ def discovered(work, compare, policy, default):
         require(found["status"] == "verified" and found["result"] == target, "fresh proposal")
         checked = invoke("strategy_check.py", source, evidence, "--export-filter", proof)
         require(checked["status"] == "accepted" and checked["result"] == target, "fresh replay")
+        if label == "multitie":
+            fixture = EXPECTED.parent / label
+            require(proof.read_bytes() == (fixture / "proof.json").read_bytes()
+                    and goal.read_bytes() == (fixture / "goal.json").read_bytes(), "formal input drift")
         result = compare(proof, goal, policy, "established")
         compare(proof, goal, default, "rejected")
         changed = store(work / (name + ".wrong"), wire({**target, "value": "0"}))
@@ -216,7 +224,7 @@ def run(cases, staging, work, consumer):
     fresh = discovered(work, compare, policy, default)
     from replay_integration import install, last
     npm = last("node", consumer or install(work), "discovered", work)
-    require(npm == dict(count=3, filters=fresh), "installed Node discovery replay disagrees")
+    require(npm == dict(count=len(fresh), filters=fresh), "installed Node discovery replay disagrees")
     for n in range(4, 13):
         h = 1 << n
         proof = store(work / f"{h}.proof.json", (cases / f"{h}.proof.json").read_bytes())

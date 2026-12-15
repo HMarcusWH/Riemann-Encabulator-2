@@ -7,6 +7,7 @@ import { encodeProof } from '@riemann-encabulator/proof-runtime';
 import { planProof } from '@riemann-encabulator/proof-runtime/planner';
 import { admitProof, admitPositiveRealOptimum, positiveRealPolicy } from '@riemann-encabulator/proof-runtime/admission';
 import { signedPrefixProblem } from '@riemann-encabulator/proof-runtime/domains/signed-prefix';
+import { evaluateWordSum, verifyWordSum } from '@riemann-encabulator/proof-runtime/domains/word-compression';
 const [mode, dir] = process.argv.slice(2);
 const read = name => readFileSync(join(dir, name));
 const wire = data => Buffer.from(encodeProof(data));
@@ -37,8 +38,20 @@ if (mode === 'filters') {
     }
     rows.push({ rows: h, goalSha256: digest(target), proofSha256: digest(packet), work: result.work });
   }
+} else if (mode === 'words') {
+  const goal = JSON.parse(read('words.json'));
+  const supplied = JSON.parse(read('words.proof')).proof.certificate;
+  assert.equal(verifyWordSum(goal, supplied), true);
+  const { route, words, terms, prefixes, value } = evaluateWordSum(goal);
+  assert.equal(route, 'slot_sum_words');
+  assert.equal(words, 2**20);
+  assert.equal(terms, 40);
+  assert.deepEqual({ prefixes, value }, supplied);
+  supplied.prefixes[0][0] = '0';
+  assert.equal(verifyWordSum(goal, supplied), false);
+  console.log(JSON.stringify({ prefixes, value }));
 } else if (mode === 'discovered') {
-  for (const id of ['23', '37', '29']) {
+  for (const id of ['23', '37', '29', 'multitie']) {
     const prefix = 'fresh-' + id;
     const goal = read(prefix + '.goal');
     const proof = read(prefix + '.packet');
@@ -72,5 +85,7 @@ if (mode === 'filters') {
 } else {
   throw Error('unknown replay mode');
 }
-assert.ok(rows.length);
-console.log(JSON.stringify({ count: rows.length, filters: mode === 'lp' ? [] : rows }));
+if (mode !== 'words') {
+  assert.ok(rows.length);
+  console.log(JSON.stringify({ count: rows.length, filters: mode === 'lp' ? [] : rows }));
+}
