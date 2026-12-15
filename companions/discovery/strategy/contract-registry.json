@@ -7775,6 +7775,38 @@
       "preserves": "existence and uniqueness, ambiguity or inconsistency",
       "relation": "original exact system"
     },
+    "filter_active": {
+      "admission": "filter_optimum",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "Fejér–Riesz factorization",
+        "positive-part box duality"
+      ],
+      "failure": "incomplete sign coverage or a gap leaves the optimum open",
+      "hypotheses": "rational intersections of active hinge rows in the l1 ball",
+      "input_goal_types": [
+        "positiveRealHingeV1"
+      ],
+      "output": "exact global positive-real hinge optimum",
+      "preserves": "one polynomial, one permitted sign, original row order",
+      "relation": "upper cost equals the common Toeplitz lower bound"
+    },
+    "filter_dictionary": {
+      "admission": "filter_optimum",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "Fejér–Riesz factorization",
+        "positive-part box duality"
+      ],
+      "failure": "incomplete sign coverage or a gap leaves the optimum open",
+      "hypotheses": "a normalized filter from the coordinate dictionary",
+      "input_goal_types": [
+        "positiveRealHingeV1"
+      ],
+      "output": "exact global positive-real hinge optimum",
+      "preserves": "one polynomial, one permitted sign, original row order",
+      "relation": "upper cost equals the common Toeplitz lower bound"
+    },
     "fraction_free": {
       "admission": "fraction_free",
       "arithmetic": "exact rational with explicit work and width caps",
@@ -7789,6 +7821,21 @@
       "output": "unique solution",
       "preserves": "rational solution and uniqueness",
       "relation": "original exact system"
+    },
+    "grouped_words": {
+      "admission": "grouped_words",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "multinomial expansion"
+      ],
+      "failure": "failed grouping leaves the ordered route available",
+      "hypotheses": "commuting letters, identical masks and class-symmetric weights",
+      "input_goal_types": [
+        "orderedWordSumV1"
+      ],
+      "output": "exact weighted word sum",
+      "preserves": "all slot masks, multiplicities and original weights",
+      "relation": "linear action on a column vector"
     },
     "inherited_exact": {
       "admission": "inherited_exact",
@@ -7854,6 +7901,21 @@
       "preserves": "all operators in the original metric",
       "relation": "invertible similarity with metric congruence"
     },
+    "ordered_words": {
+      "admission": "ordered_words",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "multinomial expansion"
+      ],
+      "failure": "failed grouping leaves the ordered route available",
+      "hypotheses": "bounded ordered Cartesian product",
+      "input_goal_types": [
+        "orderedWordSumV1"
+      ],
+      "output": "exact weighted word sum",
+      "preserves": "all slot masks, multiplicities and original weights",
+      "relation": "linear action on a column vector"
+    },
     "permuted_shift": {
       "admission": "structured",
       "arithmetic": "exact rational with explicit work and width caps",
@@ -7905,6 +7967,22 @@
       "output": "unique solution",
       "preserves": "same full matrix and right-hand side",
       "relation": "invertible coordinate representation"
+    },
+    "research_replay": {
+      "admission": "original_leaf",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "independent leaf replay"
+      ],
+      "failure": "stale evidence declines this route",
+      "hypotheses": "exact retained record",
+      "input_goal_types": [
+        "positiveRealHingeV1",
+        "orderedWordSumV1"
+      ],
+      "output": "freshly admitted result",
+      "preserves": "original problem, checker version, conventions and policy",
+      "relation": "same typed subject"
     },
     "reuse_quotient": {
       "admission": "tangent_quotient",

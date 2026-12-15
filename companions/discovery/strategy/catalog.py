@@ -100,6 +100,29 @@ RULES["commutant_sector_solves"] = {
     "guards": "cheap-first automatic mode attempts this after displacement when auxiliary maps are present"}
 
 
+FILTER = "positiveRealHingeV1"
+WORDS = "orderedWordSumV1"
+
+for name, requirement in (
+        ("filter_dictionary", "a normalized filter from the coordinate dictionary"),
+        ("filter_active", "rational intersections of active hinge rows in the l1 ball")):
+    RULES[name] = contract((FILTER,), "exact global positive-real hinge optimum",
+                           "upper cost equals the common Toeplitz lower bound",
+                           "one polynomial, one permitted sign, original row order",
+                           requirement, "incomplete sign coverage or a gap leaves the optimum open",
+                           "filter_optimum", ["Fejér–Riesz factorization", "positive-part box duality"])
+
+for name, requirement in (("ordered_words", "bounded ordered Cartesian product"),
+                          ("grouped_words", "commuting letters, identical masks and class-symmetric weights")):
+    RULES[name] = contract((WORDS,), "exact weighted word sum", "linear action on a column vector",
+                           "all slot masks, multiplicities and original weights", requirement,
+                           "failed grouping leaves the ordered route available", name,
+                           ["multinomial expansion"])
+RULES["research_replay"] = contract((FILTER, WORDS), "freshly admitted result", "same typed subject",
+    "original problem, checker version, conventions and policy", "exact retained record",
+    "stale evidence declines this route", "original_leaf", ["independent leaf replay"])
+
+
 if __name__ == "__main__":
     print(json.dumps({"format": "encabulator/strategy-contracts/1", "rules": RULES},
                      indent=2, sort_keys=True))

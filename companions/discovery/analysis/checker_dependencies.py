@@ -99,10 +99,10 @@ class Sources:
 
     def resolve(self, module):
         base = module.split(".", 1)[0]
-        if base == "strategy":
+        if base in {"strategy", "analysis"}:
             # An initializer or a foreign namespace component could run before a deferred import.
             loaded = sys.modules.get(base)
-            expected = self.root / "strategy"
+            expected = self.root / base
             if loaded is None:
                 # The reviewed sectors loader prepends this discovery directory.
                 spec = PathFinder.find_spec(base, [str(self.root), *sys.path])
@@ -111,7 +111,7 @@ class Sources:
                 search = getattr(loaded, "__path__", ())
             origins = {Path(p).resolve() for p in search}
             if (expected / "__init__.py").exists() or origins != {expected}:
-                raise UnaccountedSource("unexpected strategy package origin")
+                raise UnaccountedSource(f"unexpected {base} package origin")
             if module == base:
                 return None
         path = module.replace(".", "/")
@@ -123,8 +123,8 @@ class Sources:
             source, = candidates
             expected = self.root / source
             loaded = sys.modules.get(module)
-            if loaded is None and base == "strategy":
-                spec = PathFinder.find_spec(module, [str(self.root / "strategy")])
+            if loaded is None and base in {"strategy", "analysis"}:
+                spec = PathFinder.find_spec(module, [str(self.root / base)])
             elif loaded is None and source in {"discover.py", "verify.py"}:
                 spec = PathFinder.find_spec(module, [str(self.root), *sys.path])
             else:

@@ -1,6 +1,6 @@
 {
   "audited_boundaries": {
-    "analysis/analysis_cli.py": "7e84e6dafd39cae4b10abc75c8d096b734b082a03683d9e08f5c10b161261af6",
+    "analysis/analysis_cli.py": "132aafd7bbf71a7a943e4c6d95fe167362725a8023fc88762d90c5afcf6660d5",
     "analysis/proof_graph.py": "cf9480240688f6c08de01afe03c7843839647b5298c646689d99914e577f4a5b",
     "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
     "discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
@@ -54,6 +54,7 @@
       "analysis/analysis_cli.py",
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
+      "analysis/positive_real.py",
       "analysis/proof_graph.py",
       "analysis/routing.py",
       "analysis/sectors.py",
@@ -65,6 +66,7 @@
       "strategy/catalog.py",
       "strategy/check.py",
       "strategy/common.py",
+      "strategy/commuting_words.py",
       "strategy/displacement.py",
       "strategy/displacement_verify.py",
       "strategy/engine.py",
@@ -72,10 +74,13 @@
       "strategy/observables.py",
       "strategy/poly.py",
       "strategy/poly_verify.py",
+      "strategy/positive_real_search.py",
       "strategy/problems.py",
       "strategy/product.py",
       "strategy/product_verify.py",
+      "strategy/research_budget.py",
       "strategy/tangent.py",
+      "strategy/word_check.py",
       "verify.py"
     ],
     "edge:join-literal-energy": [
@@ -168,6 +173,14 @@
       "analysis/proof_graph.py",
       "analysis/weil_source.py"
     ],
+    "leaf:positive-real-filter": [
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/positive_real.py",
+      "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
     "leaf:power-energy": [
       "analysis/analysis_cli.py",
       "analysis/checker_dependencies.py",
@@ -196,6 +209,7 @@
       "analysis/analysis_cli.py",
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
+      "analysis/positive_real.py",
       "analysis/proof_graph.py",
       "analysis/routing.py",
       "analysis/sectors.py",
@@ -207,6 +221,7 @@
       "strategy/catalog.py",
       "strategy/check.py",
       "strategy/common.py",
+      "strategy/commuting_words.py",
       "strategy/displacement.py",
       "strategy/displacement_verify.py",
       "strategy/engine.py",
@@ -214,10 +229,13 @@
       "strategy/observables.py",
       "strategy/poly.py",
       "strategy/poly_verify.py",
+      "strategy/positive_real_search.py",
       "strategy/problems.py",
       "strategy/product.py",
       "strategy/product_verify.py",
+      "strategy/research_budget.py",
       "strategy/tangent.py",
+      "strategy/word_check.py",
       "verify.py"
     ],
     "leaf:spectral-complement": [
@@ -248,6 +266,7 @@
       "analysis/analysis_cli.py",
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
+      "analysis/positive_real.py",
       "analysis/proof_graph.py",
       "analysis/sectors.py",
       "analysis/spectral.py",
@@ -258,6 +277,7 @@
       "strategy/catalog.py",
       "strategy/check.py",
       "strategy/common.py",
+      "strategy/commuting_words.py",
       "strategy/displacement.py",
       "strategy/displacement_verify.py",
       "strategy/engine.py",
@@ -265,10 +285,13 @@
       "strategy/observables.py",
       "strategy/poly.py",
       "strategy/poly_verify.py",
+      "strategy/positive_real_search.py",
       "strategy/problems.py",
       "strategy/product.py",
       "strategy/product_verify.py",
+      "strategy/research_budget.py",
       "strategy/tangent.py",
+      "strategy/word_check.py",
       "verify.py"
     ],
     "leaf:trace-rank": [

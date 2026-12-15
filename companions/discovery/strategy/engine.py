@@ -1,11 +1,12 @@
 """Bounded best-first search over exact mathematical goals and proof obligations."""
 from dataclasses import dataclass
-from heapq import heappop, heappush
+from heapq import heapify, heappop, heappush
+from math import comb, prod
 from time import perf_counter_ns, process_time_ns
 
 from discover import measured
 
-from . import check, observables
+from . import check, observables, research_budget
 from .catalog import RULES
 from .common import Budget, BudgetStop, MAX_WORK, digest, dot, require
 from .exact import coordinate_blocks, dense
@@ -25,9 +26,9 @@ POLICIES = ("qualified", "cheap-first", "refine", "adaptive", "comparison")
 OBSERVABLE_POLICIES = tuple(observables.PIVOTS)
 # Keep the qualification panel and observable study groups unchanged.
 PRODUCT_POLICIES = ("refine-scored",)
-ALL_POLICIES = POLICIES + OBSERVABLE_POLICIES + PRODUCT_POLICIES
+ALL_POLICIES = POLICIES + OBSERVABLE_POLICIES + PRODUCT_POLICIES + ("research",)
 quotient_knowledge = observables.quotient_knowledge
-FALLBACKS = frozenset(("fraction_free", "exact_elimination", "ambient_tangent", "cached_tangent"))
+FALLBACKS = frozenset(("fraction_free", "exact_elimination", "ambient_tangent", "cached_tangent", "ordered_words"))
 
 
 def routes(problem, mode, reusable=False, policy="qualified"):
@@ -38,6 +39,31 @@ def routes(problem, mode, reusable=False, policy="qualified"):
         require(tag in RULES[name]["input_goal_types"], "route source type is not registered")
         return Route(name, priority, obligations)
 
+    if tag in research_budget.KINDS:
+        prior = ([option("research_replay", 0, "source identity", "fresh independent replay")]
+                 if reusable and mode == "auto" else [])
+        if tag == "positiveRealHingeV1":
+            size = problem["rows"] * n
+            direct = option("filter_dictionary", size, "global sign", "exact hinge", "every dual")
+            active = option("filter_active", 2*size+n**3, "rational recovery", "boundary", "every dual")
+            if mode in ("direct", "classical", "fixed"):
+                return [direct]
+            if mode in ("structured", "compose"):
+                return [active]
+            return [*prior, direct, active]
+        masks = problem["masks"]
+        count = prod(map(len, masks))
+        # Reserve a conservative complete ordered construction if possible.
+        cost = count*(1 + len(masks)*(n+2*n*n) + 2*n)
+        direct = option("ordered_words", cost, "weighted ordered execution")
+        classes = comb(len(masks)+len(masks[0])-1, len(masks))
+        grouped = option("grouped_words", classes*len(masks)*n*n,
+                         "commutation", "slot symmetry", "weight exchangeability")
+        if mode in ("direct", "classical", "fixed"):
+            return [direct]
+        if mode in ("structured", "compose"):
+            return [grouped]
+        return [*prior, grouped, direct]
     if tag in ("quotient", "observable"):
         return [option("inherited_exact", n, "original-coordinate certificate")]
     if tag == "polynomial":
@@ -160,7 +186,7 @@ def order_tight_linear_routes(problem, choices, work):
 
 
 class Search:
-    def __init__(self, meter, mode="auto", knowledge=None, max_attempts=120, policy="qualified"):
+    def __init__(self, meter, mode="auto", knowledge=None, max_attempts=120, policy="qualified", total=None):
         self.meter = meter
         self.mode = mode
         self.knowledge = knowledge
@@ -171,7 +197,7 @@ class Search:
         self.stages = []
         self.shape_work = 0
         self.fresh_meter = Budget(MAX_WORK, meter.max_bits)
-        self.auxiliary_meter = Budget(MAX_WORK, meter.max_bits)
+        self.auxiliary_meter = research_budget.budget(MAX_WORK, meter.max_bits, total)
         self.auxiliary = None
         self.evidence_bytes = 0
         self.verified = {}
@@ -184,7 +210,7 @@ class Search:
         self.execution_work = 0
         self.verify_work = 0
         self.verify_peak_bits = 0
-        self.admission_meter = Budget(MAX_WORK, meter.max_bits)
+        self.admission_meter = research_budget.budget(MAX_WORK, meter.max_bits, total)
         self.replay_cache = check.ReplayCache(self.admission_meter)
         self.fresh_replay_saved_work = 0
         self.fresh_replay_hits = 0
@@ -234,6 +260,7 @@ class Search:
         for stage in self.stages:
             stage.setdefault("meter", "search")
         return {"search_work": self.meter.work,
+                "aggregate_work": self.meter.work + self.auxiliary_meter.work + self.admission_meter.work,
                 "peak_numerator_bits": self.meter.peak_numerator_bits,
                 "peak_denominator_bits": self.meter.peak_denominator_bits,
                 "stop_stage": stop if status == "open" else None,
@@ -266,7 +293,7 @@ class Search:
             # A public, fresh admission rechecks shape and all descendants.
             # The historical aggregate already allocates shape to search.
             # Charge only the remaining proof work there, including failures.
-            ceiling = min(MAX_WORK, meter.max_work - meter.work + self.shape_work)
+            ceiling = min(MAX_WORK, research_budget.remaining(meter) + self.shape_work)
             fresh = self.fresh_meter = Budget(ceiling, meter.max_bits)
             try:
                 with measured(self.stages, "check_primary", fresh, meter="fresh"):
@@ -336,7 +363,10 @@ class Search:
         # screening. If even that estimate does not fit, keep room for an
         # original-coordinate structured attempt as well.
         reserve = 0
-        if tight_linear and (confirmed_shift is not None or available < bareiss_estimate(n)):
+        if mode == "auto" and problem["kind"] == "orderedWordSumV1":
+            direct = next(c for c in choices if c.name == "ordered_words")
+            reserve = direct.estimate+1 if direct.estimate+1 <= available else available//4
+        elif tight_linear and (confirmed_shift is not None or available < bareiss_estimate(n)):
             reserve = available // 4
         elif tight_linear:
             reserve = min(available, bareiss_estimate(n))
@@ -350,10 +380,19 @@ class Search:
             while options:
                 if self.attempts >= self.max_attempts:
                     raise BudgetStop("strategy attempt cap")
+                # Even under nested speculation keep one try for the existing route.
+                conventional = [x for x in options if x[2].name in FALLBACKS] if mode == "auto" else []
+                attempts_left = self.max_attempts - self.attempts
+                if conventional and (attempts_left == 1 or self.meter.work+reserve >= open_budget):
+                    chosen = min(conventional)
+                    options.remove(chosen)
+                    _, index, choice = chosen
+                    heapify(options)
+                else:
+                    _, index, choice = heappop(options)
                 with measured(self.stages, "schedule", self.meter):
                     self.meter.tick()
                 self.attempts += 1
-                _, index, choice = heappop(options)
                 r = choice.name
                 header = {"route": r, "phase": "strategy", "subject": key[0],
                           "open_obligations": list(choice.obligations),
@@ -367,6 +406,9 @@ class Search:
                         if self.meter.work >= speculative_limit:
                             raise BudgetStop("remaining work reserved for conventional routes")
                         self.meter.max_work = speculative_limit
+                    cap = self.max_attempts
+                    if conventional and r not in FALLBACKS:
+                        self.max_attempts -= 1
                     try:
                         evidence = self.construct(problem, r, depth, key[0], choice.product_policy)
                     except BudgetStop as error:
@@ -374,6 +416,7 @@ class Search:
                             raise BudgetStop("remaining work reserved for conventional routes") from error
                         raise
                     finally:
+                        self.max_attempts = cap
                         self.meter.max_work = open_budget
                     with measured(self.stages, "serialize_candidate", self.meter):
                         self.evidence_bytes = len(check.wire(evidence))
@@ -413,6 +456,17 @@ class Search:
             return value
 
         work = self.meter
+        if r == "research_replay":
+            return stage("discovery", lambda: research_budget.retained(
+                problem, self.knowledge, self.policy, work))
+        if r in ("filter_dictionary", "filter_active"):
+            from . import positive_real_search
+            return wrap("filter_optimum", rank_stage(lambda: positive_real_search.propose(
+                problem, work, active=r == "filter_active")))
+        if r in ("ordered_words", "grouped_words"):
+            from . import commuting_words
+            return wrap(r, stage("execution", lambda: commuting_words.propose(
+                problem, work, grouped=r == "grouped_words")))
         if r == "inherited_exact":
             import discover as prior
             import verify as legacy_check
@@ -506,9 +560,10 @@ class Search:
         raise ValueError("unsupported route")
 
 
-def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, policy="qualified"):
+def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, policy="qualified", *, max_total_work=None):
     require(policy in ALL_POLICIES, "unsupported scheduling policy")
-    engine = Search(Budget(max_work, max_bits), mode, knowledge, max_attempts, policy)
+    total = research_budget.Total(max_total_work) if max_total_work is not None else None
+    engine = Search(research_budget.budget(max_work, max_bits, total), mode, knowledge, max_attempts, policy, total)
 
     def report(status, **fields):
         return {"status": status, **fields, "trace": engine.trace,
@@ -517,6 +572,8 @@ def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, p
     try:
         with measured(engine.stages, "shape", engine.meter):
             shape(problem, engine.meter)
+            require(policy != "research" or problem["kind"] in research_budget.KINDS,
+                    "research policy requires a research goal")
             require(policy not in PRODUCT_POLICIES or problem["kind"] == "polynomial_blocks",
                     "scored refinement requires a polynomial_blocks goal")
         engine.shape_work = engine.meter.work

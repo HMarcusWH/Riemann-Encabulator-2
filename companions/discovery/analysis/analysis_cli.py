@@ -31,6 +31,7 @@ PROFILE_MODULES = {
     "canonical-weil-source": "weil_source",
     "trace-rank": "rankbound",
     "hidden-rank": "minrank",
+    "positive-real-filter": "positive_real",
 }
 
 

@@ -97,10 +97,48 @@ def polynomial_goal(problem):
             "vector_field": problem["vector_field"], "outputs": [problem["target"]]}
 
 
+def filter_problem(problem):
+    return {k: v for k, v in problem.items() if k != "dimension"}
+
+
+def filter_shape(problem, n, budget):
+    fields(problem, ("kind", "dimension", "rows", "columns", "rowMajor", "signs"))
+    h = bounded_int(problem["rows"], 1, 4096, "filter rows")
+    require(bounded_int(problem["columns"], 1, 24, "columns") == n, "filter dimension mismatch")
+    require(problem["signs"] in (["-1"], ["1"], ["-1", "1"]), "filter signs")
+    budget.tick(n*h)
+    vector(problem["rowMajor"], n*h, budget)
+
+
+def word_shape(problem, n, budget):
+    fields(problem, ("kind", "dimension", "operators", "initial", "masks"), ("weights",))
+    ops, masks = problem["operators"], problem["masks"]
+    require(type(ops) is list and 1 <= len(ops) <= 8, "operator alphabet size")
+    require(type(masks) is list and 1 <= len(masks) <= 8, "word length")
+    budget.tick(n+n*n*len(ops))
+    vector(problem["initial"], n, budget)
+    for op in ops:
+        matrix(op, n, n, budget)
+    count = 1
+    for m in masks:
+        require(type(m) is list and 1 <= len(m) <= len(ops) and
+                all(type(i) is int and 0 <= i < len(ops) for i in m) and
+                sorted(set(m)) == m, "slot mask")
+        count *= len(m)
+        require(count <= 65536, "ordered word count")
+    if "weights" in problem:
+        budget.tick(count)
+        vector(problem["weights"], count, budget)
+
+
 def shape(problem, budget):
     n = dimension(problem)
     tag = problem.get("kind")
-    if tag == "linear_solve":
+    if tag == "positiveRealHingeV1":
+        filter_shape(problem, n, budget)
+    elif tag == "orderedWordSumV1":
+        word_shape(problem, n, budget)
+    elif tag == "linear_solve":
         system(problem, budget)
     elif tag == "tangent_observable":
         tangent(problem, budget)

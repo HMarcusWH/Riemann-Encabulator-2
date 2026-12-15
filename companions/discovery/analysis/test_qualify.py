@@ -36,7 +36,7 @@ class QualificationTests(unittest.TestCase):
                     self.assertEqual(list(Path(folder).iterdir()), [])
 
     def test_sample_count_rank_controls_and_policy_panel(self):
-        self.assertEqual(len(qualify.api.samples()), 34)
+        self.assertEqual(len(qualify.api.samples()), 35)
         with TemporaryDirectory() as folder:
             out = Path(folder)
             qualify.rank_controls(out)

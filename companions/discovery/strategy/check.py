@@ -10,7 +10,7 @@ from .common import (
     matrix, plain, require, rows_times, subject, vector, wire,
 )
 from .problems import (
-    block_goal, dimension, linear_leaf, shape, system, tangent, vector_field,
+    block_goal, dimension, filter_problem, linear_leaf, shape, system, tangent, vector_field,
 )
 
 FORMAT = "encabulator/discovery-strategy/1"
@@ -193,6 +193,15 @@ def check_proof(problem, proof, meter, depth, cache=None):
     require(depth <= 4, "proof depth exceeds supported bound")
     fields(proof, ("rule", "certificate"))
     tag, rule, cert = problem["kind"], proof["rule"], proof["certificate"]
+    if tag == "positiveRealHingeV1" and rule == "filter_optimum":
+        import analysis.positive_real as positive_real
+        from .research_budget import remaining
+        return replay_external(
+            positive_real.verify, filter_problem(problem), cert, meter, positive_real.Capacity,
+            max_work=min(positive_real.MAX_WORK, remaining(meter)), max_bits=meter.max_bits)
+    if tag == "orderedWordSumV1" and rule in ("ordered_words", "grouped_words"):
+        from . import word_check
+        return word_check.verify(problem, cert, rule == "grouped_words", meter)
     if tag in ("quotient", "observable") and rule == "inherited_exact":
         from verify import parse_problem, verify_observable, verify_quotient
         require(type(cert) is dict, "malformed inherited certificate")
