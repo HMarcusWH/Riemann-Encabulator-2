@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass
+from hashlib import sha256
 from fractions import Fraction
 from pathlib import Path
 
@@ -16,6 +17,8 @@ MAX_STEPS = 64
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,47}")
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]{0,255})(?:/[1-9][0-9]{0,255})?")
 PREMISES = {
+    "positiveRealFilterProblem": (),
+    "positiveRealFilterOptimum": ("positiveRealFilterProblem",),
     "rationalVector": (),
     "rationalScalar": (),
     "rationalSymmetricMatrix": (),
@@ -572,7 +575,137 @@ def replay_tree(nodes, root):
     return {"type": "strictHighPathExists", "problem": problem}
 
 
+class FilterBudget:
+    """Fixed limits for the independent oracle; native policies may be stricter."""
+
+    def __init__(self):
+        # Two graph steps and one separately parsed goal value.
+        self.left = 1_000_000 - 3
+
+    def charge(self, n=1):
+        self.left -= n
+        require(self.left >= 0, "filter work limit")
+
+    def scalar(self, raw):
+        self.charge()
+        return rational(raw)
+
+    def arithmetic(self, n, d):
+        self.charge()
+        require(max(n.bit_length(), d.bit_length()) <= 16_384, "filter component bit limit")
+        return Fraction(n, d)
+
+    def add(self, x, y):
+        return self.arithmetic(x.numerator*y.denominator + y.numerator*x.denominator, x.denominator*y.denominator)
+
+    def mul(self, x, y):
+        return self.arithmetic(x.numerator*y.numerator, x.denominator*y.denominator)
+
+    def div(self, x, y):
+        return self.arithmetic(x.numerator*y.denominator, x.denominator*y.numerator)
+
+
+def check_filter_boundary(a, method, meter):
+    require(a[0] == 1, "wrong constant term")
+    if method == "l1":
+        require(sum_metered(map(abs, a[1:]), meter) <= 1, "l1 bound failed")
+        return
+    require(method == "chebyshev", "unsupported boundary certificate")
+    slope = sum_metered((meter.mul(j*j, abs(a[j])) for j in range(1, len(a))), meter)
+    # Cover [-1,1] with dyadic cells. The Chebyshev derivative bound
+    # controls the whole cell, including both endpoints.
+    def cover(left, right, depth):
+        meter.charge()
+        mid = meter.div(meter.add(left, right), 2)
+        radius = meter.div(meter.add(right, -left), 2)
+        val = prev = Fraction(1)
+        term = mid
+        for coef in a[1:]:
+            val = meter.add(val, meter.mul(coef, term))
+            prev, term = term, meter.add(meter.mul(meter.mul(2, mid), term), -prev)
+        require(val >= 0, "negative real part")
+        if val < meter.mul(slope, radius):
+            require(depth < 18, "unresolved boundary at depth limit")
+            cover(left, mid, depth + 1)
+            cover(mid, right, depth + 1)
+    cover(-1, 1, 0)
+
+
+def sum_metered(values, meter):
+    total = Fraction(0)
+    for x in values:
+        total = meter.add(total, x)
+    return total
+
+
+def check_filter_psd(moments, q, meter):
+    # Work on successively smaller symmetric forms. In a PSD matrix, a zero
+    # diagonal element forces its entire row to vanish.
+    moments[0] = meter.add(moments[0], -q)
+    form = [[moments[abs(i - j)] for j in range(len(moments))] for i in range(len(moments))]
+    while form:
+        meter.charge()
+        pivot, *tail = form[0]
+        require(pivot >= 0, "negative shifted Toeplitz pivot")
+        form = [row[1:] for row in form[1:]]
+        if pivot == 0:
+            require(not any(tail), "nonzero cross term at a zero pivot")
+            continue
+        for i, v in enumerate(tail):
+            ratio = meter.div(v, pivot)
+            for j in range(i, len(tail)):
+                form[i][j] = form[j][i] = meter.add(form[i][j], -meter.mul(ratio, tail[j]))
+
+
+def replay_positive_real(nodes, root):
+    meter = FilterBudget()
+    p = fields(nodes[root.premises[0]].witness, "filter problem", "kind", "rows", "columns", "signs", "rowMajor")
+    h, d, signs = p["rows"], p["columns"], p["signs"]
+    require(p["kind"] == "positiveRealHingeV1", "unknown filter problem")
+    require(type(h) is int and 1 <= h <= 4096 and type(d) is int and 1 <= d <= MAX_DIMENSION,
+            "invalid filter dimensions")
+    require(signs in (["-1"], ["1"], ["-1", "1"]), "expected sorted string signs")
+    raw = p["rowMajor"]
+    require(isinstance(raw, list) and len(raw) == h*d, "invalid row-major matrix size")
+    w = fields(root.witness, "filter witness", "a", "sign", "lower", "value", "boundary")
+    require(w["sign"] in signs, "invalid filter sign")
+    require(isinstance(w["a"], list) and len(w["a"]) == d, "invalid filter length")
+    q = meter.scalar(w["value"])
+    a = list(map(meter.scalar, w["a"]))
+    check_filter_boundary(a, w["boundary"], meter)
+    require(isinstance(w["lower"], list) and len(w["lower"]) == len(signs), "missing sign-specific certificate")
+    duals = []
+    for sign, lower in zip(signs, w["lower"], strict=True):
+        fields(lower, "filter dual", "sign", "box")
+        pairs = lower["box"]
+        require(lower["sign"] == sign and isinstance(pairs, list) and len(pairs) <= h, "invalid dual sign or size")
+        prev = -1
+        weights = {}
+        for pair in pairs:
+            meter.charge()
+            require(isinstance(pair, list) and len(pair) == 2, "invalid box entry")
+            index, raw_weight = pair
+            require(type(index) is int and prev < index < h, "invalid sparse index")
+            weight = meter.scalar(raw_weight)
+            require(0 < weight <= 1, "invalid box coefficient")
+            weights[index] = int(sign)*weight
+            prev = index
+        duals.append(weights)
+    matrix_rows = [list(map(meter.scalar, raw[i:i+d])) for i in range(0, h*d, d)]
+    meter.charge(h)
+    products = (sum_metered((meter.mul(x, y) for x, y in zip(row, a, strict=True)), meter)
+                for row in matrix_rows)
+    cost = sum_metered((max(0, int(w["sign"])*z) for z in products), meter)
+    require(cost == q, "incorrect feasible value")
+    for weights in duals:
+        moments = [sum_metered((meter.mul(u, matrix_rows[i][j]) for i, u in weights.items()), meter)
+                   for j in range(d)]
+        check_filter_psd(moments, q, meter)
+    return {"type": "positiveRealFilterOptimum", "problemSha256": sha256(canonical(p)).hexdigest(), "value": str(q)}
+
+
 CONCLUSIONS = {
+    "positiveRealFilterOptimum": replay_positive_real,
     "uniqueGlobalMinimum": replay_affine_minimum,
     "negativeQuadraticForm": replay_signed_gram,
     "positiveByShiftedFactor": replay_shifted_factor,
@@ -588,9 +721,12 @@ CONCLUSIONS = {
 }
 
 
-def replay(proof, goal):
+def replay(proof, goal, *, allow_filter=False):
     nodes, root = proof_graph(proof)
     require(root.rule in CONCLUSIONS, "unsupported conclusion rule")
+    if root.rule == "positiveRealFilterOptimum":
+        require(allow_filter is True, "positive-real proof rules require explicit opt-in")
+        require(len(canonical(proof)) <= MAX_BYTES and len(canonical(goal)) <= MAX_BYTES, "filter wire too large")
     computed = CONCLUSIONS[root.rule](nodes, root)
     # Python equates True with 1; the portable wire format distinguishes them.
     expected = canonical(computed)
@@ -603,9 +739,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("proof", type=Path)
     parser.add_argument("goal", type=Path)
+    parser.add_argument("--allow-filter", action="store_true", help="permit standalone positive-real filter proofs")
     args = parser.parse_args()
     try:
-        result = replay(read_wire(args.proof), read_wire(args.goal))
+        result = replay(read_wire(args.proof), read_wire(args.goal), allow_filter=args.allow_filter)
     except (OSError, ReplayError) as error:
         parser.exit(1, f"proof-v1 replay failed: {error}\n")
     sys.stdout.buffer.write(canonical(result))

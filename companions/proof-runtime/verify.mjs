@@ -4,6 +4,7 @@ import {
   record, requireThat, restriction, sameMatrix, sameVector, signedGram, subtract, vectorAdd,
   writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
+import { filterRules } from './positive-real-rules.mjs';
 import { finiteCertificateRules } from './finite-certificate-rules.mjs';
 import { verifyLdl } from './ldl-verifier.mjs';
 import { linearProgramRules } from './linear-program-rules.mjs';
@@ -221,6 +222,17 @@ const rules = new Map([
 ]);
 
 export function verifyProof(proof, expectedStatement) {
+  return replay(proof, expectedStatement, rules);
+}
+
+/** Replay only a closed filter optimum against a separate target and explicit policy. */
+export function verifyPositiveRealOptimum(proof, expectedStatement, policy) {
+  const filter = filterRules(proof, expectedStatement, policy, encodeProof, name => rules.has(name));
+  const statement = replay(proof, expectedStatement, filter.rules);
+  return { statement, work: filter.meter.work };
+}
+
+function replay(proof, expectedStatement, registry) {
   const { format, conclusion, steps, statement } = record(proof, ['format', 'conclusion', 'steps', 'statement'], 'proof');
   requireThat(format === FORMAT, 'unknown proof format');
   requireThat(Array.isArray(steps) && steps.length >= 1, 'proof needs at least one step');
@@ -229,8 +241,8 @@ export function verifyProof(proof, expectedStatement) {
   for (const step of steps) {
     const { id, rule, premises, witness } = record(step, ['id', 'rule', 'premises', 'witness'], 'proof step');
     requireThat(typeof id === 'string' && ID.test(id) && !facts.has(id), 'step ID is invalid or duplicated');
-    requireThat(rules.has(rule), `step ${id} uses an unknown rule`);
-    const contract = rules.get(rule);
+    requireThat(registry.has(rule), `step ${id} uses an unknown rule`);
+    const contract = registry.get(rule);
     const inputs = array(premises, contract.inputs.length, `premises for ${id}`).map((premise, i) => {
       const node = facts.get(premise);
       requireThat(node?.rule === contract.inputs[i], `premise ${i + 1} for ${id} is missing, forward, or of the wrong type`);
@@ -245,8 +257,9 @@ export function verifyProof(proof, expectedStatement) {
     for (const premise of facts.get(id).premises) reachable.add(premise);
   }
   requireThat(reachable.size === facts.size, 'proof has steps unrelated to the conclusion');
-  requireThat(encode(verified) === encode(statement), 'declared statement differs from the verified conclusion');
+  requireThat(encode(verified) === encode(statement), 'declared statement differs from the verified conclusion',
+    registry === rules ? 'INVALID_PROOF' : 'REJECTED');
   requireThat(expectedStatement === undefined || encode(verified) === encode(expectedStatement),
-    'verified conclusion differs from the independently supplied statement');
+    'verified conclusion differs from the independently supplied statement', registry === rules ? 'INVALID_PROOF' : 'TARGET_MISMATCH');
   return verified;
 }

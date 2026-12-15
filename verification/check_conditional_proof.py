@@ -160,6 +160,9 @@ def check_atom(atom, bits):
         raise ReplayError("unknown goal proposition")
 
 
+FILTER_RULES = {"positiveRealFilterProblem", "positiveRealFilterOptimum"}
+
+
 def check_policy(policy):
     document(policy, "conditional policy", POLICY_FORMAT, "allowedAssumptions", "allowedRules", "closedPolicy")
     unique(policy["allowedRules"], "conditional rule", RULES)
@@ -169,6 +172,7 @@ def check_policy(policy):
     document(inner, "closed policy", PREFIX + "rust-proof-policy-v1", "allowedAssumptions", "allowedRules", "limits")
     require(inner["allowedAssumptions"] == [], "closed policy must allow no assumptions")
     unique(inner["allowedRules"], "closed rule", closed.PREMISES)
+    require(FILTER_RULES.isdisjoint(inner["allowedRules"]), "filter rules require standalone closed replay")
     limits = fields(inner["limits"], "limits", *CEILINGS)
     for name, ceiling in CEILINGS.items():
         require(type(limits[name]) is int and 1 <= limits[name] <= ceiling, f"invalid {name}")

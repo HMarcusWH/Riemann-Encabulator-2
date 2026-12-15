@@ -37,7 +37,7 @@ def documents(steps, antecedents, consequent, allowed=None):
     p = {"format": oracle.PROOF_FORMAT, "steps": steps}
     g = {"format": oracle.GOAL_FORMAT, "antecedents": antecedents, "consequent": consequent}
     closed_policy = {"format": oracle.PREFIX + "rust-proof-policy-v1", "allowedAssumptions": [],
-                     "allowedRules": sorted(oracle.closed.PREMISES), "limits": dict(oracle.CEILINGS)}
+                     "allowedRules": sorted(oracle.closed.PREMISES.keys() - oracle.FILTER_RULES), "limits": dict(oracle.CEILINGS)}
     policy = {"format": oracle.POLICY_FORMAT, "allowedRules": sorted(oracle.RULES),
               "allowedAssumptions": list(antecedents) if allowed is None else allowed,
               "closedPolicy": closed_policy}
@@ -91,6 +91,16 @@ class ConditionalTests(unittest.TestCase):
             else:
                 oracle.compare_receipt(report, native)
                 self.assertEqual(native["usedAntecedentIndices"], expected)
+
+    def test_filter_extension_is_closed_only(self):
+        value = bound([["1"]], "0")
+        for rule in sorted(oracle.FILTER_RULES):
+            docs = documents([assume(0)], [value], value)
+            docs[2]["closedPolicy"]["allowedRules"].append(rule)
+            self.evaluate(docs)
+        atom = {"type": "positiveRealFilterOptimum", "problemSha256": "a" * 64, "value": "1"}
+        self.evaluate(documents([assume(0)], [atom], atom))
+        self.evaluate(documents([assume(0)], [value], atom))
 
     def test_exact_fractions_indices_union_and_weakening(self):
         a = bound([["1/2", "-2"], ["-2", "7"]], "1/2")

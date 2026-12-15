@@ -4,7 +4,9 @@ import {
   vectorAdd, writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
 import { checkSingularSchurWitness, readProofLinearSystem, readProofPolynomial, writeProofLinearSystem } from './finite-certificate-rules.mjs';
-import { FORMAT, verifyProof } from './verify.mjs';
+import { FORMAT, decodeProof, encodeProof, verifyProof, verifyPositiveRealOptimum } from './verify.mjs';
+import { filterArithmetic, readPositiveRealProblem } from './domains/positive-real.mjs';
+import { OPTIMUM, PROBLEM, positiveRealPolicy, problemHash } from './positive-real-rules.mjs';
 import { complementBudgetMatrices, coreGram, coreProjection, maximumCoreLeakage, shiftedCoreMatrix } from './spectral-core.mjs';
 import { planLinearProgram } from './domains/linear-program.mjs';
 import { proposeSquares } from './domains/internal/propose-squares.mjs';
@@ -366,4 +368,24 @@ export function planProof(kind, input) {
   const strategy = strategies.get(kind);
   noCertificate(strategy !== undefined, 'no planner strategy for this proposition family');
   return strategy(input);
+}
+
+/** Retain this goal independently of the proposer. Hash only the canonical matrix problem. */
+export function positiveRealGoal(problem, value) {
+  const snapshot = decodeProof(encodeProof(problem));
+  const m = filterArithmetic();
+  readPositiveRealProblem(snapshot, m);
+  m.scalar(value);
+  return { type: OPTIMUM, problemSha256: problemHash(snapshot, encodeProof), value };
+}
+
+/** Package a candidate after replay. The consumer must still supply its own expected goal. */
+export function planPositiveRealOptimum(problem, witness) {
+  const proposal = decodeProof(encodeProof({
+    format: FORMAT,
+    steps: [step('P', PROBLEM, [], problem), step('Q', OPTIMUM, ['P'], witness)],
+    conclusion: 'Q', statement: positiveRealGoal(problem, witness?.value),
+  }));
+  verifyPositiveRealOptimum(proposal, proposal.statement, positiveRealPolicy());
+  return proposal;
 }
