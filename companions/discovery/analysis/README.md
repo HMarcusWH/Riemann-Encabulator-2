@@ -20,7 +20,7 @@ Qualification requires a new destination directory. It records the 35 sample rep
 
 | Input kind | Meaning of an accepted receipt | Implementation and scope |
 |---|---|---|
-| positive-real-filter | Exact finite optimum for one normalized filter and all allowed signs | [Filter specification](../strategy/RESEARCH-METHODS.md) |
+| positive-real-filter | Exact finite optimum for one normalized filter and all allowed signs | [Filter specification](../strategy/RESEARCH-METHODS.md) and [optional LP search](../../../docs/RESEARCH_METHODS.md#try-both-signs) |
 | spectral-inertia | All endpoint, generic and exceptional inertias with algebraic root isolators and unsigned orders | [Exact univariate polynomial matrices](SPECTRAL.md) |
 | spectral-complement | Full positive semidefiniteness from the squared joint operator budget | [Block criteria](SPECTRAL.md) |
 | spectral-schur-germ | Pointwise range and canonical response or obstruction, plus Laurent orders and local series | [Rational germs](SPECTRAL.md) |

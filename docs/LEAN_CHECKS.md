@@ -154,6 +154,8 @@ node verification/check_lean_instance_receipts.mjs
 
 To export the verified records, run `node verification/check_lean_instance_receipts.mjs --bundle NEW_DIRECTORY`. The resulting `index.json` maps each reference instance to its rule, proposition, proof and goal digests, receipt and kernel report. The bundle includes the generated source and bridge for each instance and a separate entry for the signed Gram checker refinement.
 
+The [flat-dual filter checker](../verification/formal/README.md#flat-filter-certificates) proves a general optimality implication and replays a tied-row certificate. The [slot-sum identity](../companions/discovery/strategy/slot-sum-lean/README.md) uses Lean's core library to justify ordered composition for any finite list of additive actions.
+
 The [typed checker manifest](../verification/formal/registry.json) gives the qualified predicate and theorem names for the general proofs. The hosted Lean archive contains `generic-refinement-receipt.json`, the generated fixture bindings and kernel logs. Match the archive's commit and workflow attempt to the candidate before reusing those results. For the native signed Gram decision, use the separate `native-gram/receipt.json` in the same archive.
 
 ## Pull request coverage

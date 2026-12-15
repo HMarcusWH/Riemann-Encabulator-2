@@ -18,7 +18,7 @@ For each sign the objective is the sum of positive parts of the signed matrix pr
 
 For a lower witness, supply one sparse box per allowed sign. Indices must increase strictly from zero-based row IDs. Omitted weights are zero and explicit weights belong to (0, 1]. Each signed weighted column sum determines a Toeplitz moment. The checker subtracts the proposed cost from the diagonal and computes exact Schur complements, including singular zero rows. The Fejér–Riesz factorization theorem links feasible polynomials to trace-one Gram matrices. This gives a lower bound for each sign. The optimum requires equality with the feasible cost and coverage of all allowed signs.
 
-The direct route tries the constant filter and each signed coordinate adjustment. Structured search adds exact active-row intersections in the absolute-sum ball and rational recovery of fractional box entries on vanishing rows. The two combination loops each inspect at most 4,096 bases per invocation and the work meter can stop earlier. Automatic mode tries the direct dictionary first. Search is incomplete. A failed search leaves the problem open.
+The direct route tries the constant filter and each signed coordinate adjustment. Structured search adds exact active-row intersections in the absolute-sum ball and rational recovery of fractional box entries on vanishing rows. Each combination loop inspects at most 4,096 bases per invocation. When tied rows require several nonzero dual weights, one free coordinate uses a capacity scan in row order. Several coordinates use an exact phase-I simplex with up to 23 moment equations and 4,096 iterations. A zero residual provides a candidate. Every candidate goes through the independent checker. The work or bit meter can stop any stage earlier. Automatic mode tries the direct dictionary first. Search is incomplete. A failed search leaves the problem open.
 
 The matrix problem for a standalone witness omits the redundant strategy `dimension` field. The independent Python APIs are available from `companions/discovery/analysis`.
 
@@ -31,7 +31,14 @@ print(pr.bounds(problem, witness))
 print(pr.verify(problem, witness))
 ~~~
 
-The analysis CLI uses the wrapper `{"kind":"positive-real-filter","problem":...}`. Its built-in endpoint proposer handles one or two columns. For larger inputs supply a witness for replay or use strategy discovery. The local bounds API accepts incomplete lower coverage and reports the trivial lower bound zero for a missing sign. The optimum API rejects incomplete coverage. The portable problem digest hashes sorted two-space JSON with a final LF. Strategy and analytical envelopes use compact JSON and their own identities.
+The analysis CLI uses the wrapper `{"kind":"positive-real-filter","problem":...}`. Its built-in endpoint proposer handles one or two columns. For larger inputs, use strategy discovery, supply evidence, or opt into the [two-sign LP search](../../../docs/RESEARCH_METHODS.md#try-both-signs). For a single two-sign analysis request, use the following commands. Only the first command needs NumPy and SciPy.
+
+~~~sh
+python3 -B companions/discovery/analysis/analysis_cli.py prove --filter-lp request.json answer.json
+python3 -B -S companions/discovery/analysis/analysis_cli.py verify request.json answer.json --export-filter proof.json
+~~~
+
+Read the reported attempts in the first output. Failed discovery supplies no evidence. Keep your expected goal independently of the portable proof. The 1 MiB packet limit still applies. The local bounds API accepts incomplete lower coverage and reports the trivial lower bound zero for a missing sign. The optimum API rejects incomplete coverage. The portable problem digest hashes sorted two-space JSON with a final LF. Strategy and analytical envelopes use compact JSON and their own identities.
 
 ## Weighted ordered words
 
@@ -47,9 +54,15 @@ A column vector is multiplied from the left by the selected operators in slot or
 }
 ~~~
 
-The result is `["34992","6561"]`. Up to eight square rational operators and eight nonempty slot masks are supported. Each mask contains strictly increasing letter indices, and at most 65,536 ordered words may be selected. An optional `weights` array supplies one rational string per word in lexicographic slot order. Default weights are one.
+The result is `["34992","6561"]`. Ordered enumeration and count grouping allow up to eight square rational operators and eight nonempty slot masks. Each mask contains strictly increasing letter indices, and at most 65,536 ordered words may be selected. An optional `weights` array supplies one rational string per word in lexicographic slot order. Default weights are one.
 
-Direct evaluation visits every word. Grouping by multiplicities requires identical slot masks, pairwise commuting active letters and equal weights for all words of each multiplicity. The example uses nine classes instead of evaluating 256 words separately. The independent checker uses a prefix recurrence to count classes. Use `--mode structured` to require grouping, `--mode direct` to require the ordered calculation, or the default `--mode auto` to retain the ordered fallback. Different boundary or slot constraints require direct evaluation or a separately justified grouping rule.
+Direct evaluation visits every word. Grouping by multiplicities requires identical slot masks, pairwise commuting active letters and equal weights for all words of each multiplicity. The example uses nine classes instead of evaluating 256 words separately. The independent checker uses a prefix recurrence to count classes. Use `--mode structured` to require grouping, `--mode direct` to require the ordered calculation, or the default `--mode auto` to retain the ordered fallback. For these existing inputs, automatic mode keeps the original routing.
+
+### Separable weights and ordered composition
+
+For unit weights, select `--mode compose` to use `slot_sum_words` explicitly. Automatic mode selects it for larger separable inputs and for `slotWeights`. This route accepts up to ten masks, eight operators, dimension 24 and 1,048,576 combinations. Each row of `slotWeights` supplies one canonical rational string per entry of the corresponding mask. A word's weight is the product of those entries. Omit both weight fields for unit weights. A flat `weights` array cannot be mixed with `slotWeights` or used as a separability certificate. Its existing bounds and routes remain in effect.
+
+Given the previous sum $x$, a slot with mask $M$ updates it to $\sum_{i\in M} w_i A_i x$. This uses distributivity and preserves the slot order even for noncommuting matrices. The checker recomputes every prefix from the original input. A wrong intermediate vector fails even when a later zero operator would hide it. For the [million-word case](../../../qa/integration/strategies/million.json) the aggregate cost is 1,075 work units. One unit less leaves the result open. See the [replay commands](../../../docs/RESEARCH_METHODS.md#replay-a-million-ordered-words) and [general identity](slot-sum-lean/README.md).
 
 ## Budgets, reuse and comparison
 

@@ -4,6 +4,8 @@ The Encabulator turns research mathematics into exact operations, constructive w
 
 All twelve Cargo packages are published at [2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3). In the **2.0.0-alpha.4 candidate**, the [research methods guide](docs/RESEARCH_METHODS.md) identifies source interfaces and their verification boundaries. Use the [checkout verifier](companions/proof-verifier/README.md#install-the-verifier) for candidate proof rules. [Package identities](docs/API.md#rust-packages-and-entry-points) · [Release status](docs/RELEASE_STATUS.md)
 
+The candidate can [recover tied weights and retry both signs](docs/RESEARCH_METHODS.md#try-both-signs) in filter optimization and [check ordered sums](docs/RESEARCH_METHODS.md#replay-a-million-ordered-words) with one proof for up to 1,048,576 separable words. The [Lean results](docs/RESEARCH_METHODS.md#what-lean-establishes) specify when each mathematical argument applies.
+
 ## Exact libraries and portable proofs
 
 | Surface and domain | Input | Output | What checks the claim | Availability and entry point |
