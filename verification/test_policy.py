@@ -13,7 +13,7 @@ class SourceInventory(unittest.TestCase):
     def test_tracked_manifests_and_release_inventory(self):
         files = policy.inventory()
         self.check(files)
-        release = policy.ROOT / "verification/release-packages-alpha3.json"
+        release = policy.ROOT / "verification/release-packages-alpha4.json"
         packages = json.loads(release.read_bytes())["packages"]
         self.assertEqual(len(packages), 12)
         self.assertFalse(any(row["manifest"].startswith("research/") for row in packages))

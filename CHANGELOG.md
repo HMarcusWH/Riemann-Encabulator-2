@@ -2,11 +2,17 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.3 - Proof verifier dependency update (candidate)
+## 2.0.0-alpha.4 - Research methods and independent replay (source candidate)
+
+- Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
+- Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA4_RELEASE_CHECKLIST.md).
+- Keep registry installation instructions at alpha.3 pending qualification, independent evidence review and the owner's decision.
+
+## 2.0.0-alpha.3 - Proof verifier dependency update
 
 - Update the verifier's exact `serde_json` pin from `1.0.145` to `1.0.157`; the lockfile replaces `ryu` with `zmij` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The change addresses the three reported RustSec advisories in the previous verifier lockfile.
 - Synchronize all twelve Rust packages at `2.0.0-alpha.3`, retaining package names and public imports. Rebuild consumers that pin `verifierSourceSha256`; the dependency and source-identity digest changes. No mathematical claim is widened.
-- Publication remains pending until the exact protected main commit, archive staging, independent production qualification and owner authorization are recorded.
+- [Published all twelve crates](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49441175481) from [the alpha.3 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3).
 
 ## 2.0.0-alpha.2 - Analytical checks and reusable recurrence laws
 

@@ -6,13 +6,13 @@ linear algebra over those scalars. It depends only on the local finite core's
 The companion is `no_std` and uses no heap, floating-point arithmetic, or
 external dependencies.
 
-For the published `2.0.0-alpha.2`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_exact_complex`.
+For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_exact_complex`.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.2"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.3"
 ```
 
-The integrated `main` checkout contains the `2.0.0-alpha.3` candidate. The source-test commands below exercise the revision you have checked out.
+The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
 
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
 

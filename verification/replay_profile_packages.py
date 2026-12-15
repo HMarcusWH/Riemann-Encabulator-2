@@ -28,7 +28,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
-RELEASE = ROOT / "verification/release-packages-alpha3.json"
+RELEASE = ROOT / "verification/release-packages-alpha4.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -203,6 +203,21 @@ def offline_source(work, manifest):
                     "CARGO_NET_OFFLINE": "true"}
 
 
+def check_consumer_pins(version, root=ROOT):
+    """Keep local consumers on the staged API while preserving their own package versions."""
+    for path, names in [
+        ("companions/discovery/native/Cargo.lock", [FAMILY]),
+        ("verification/native_analytic_reference/Cargo.lock", [FAMILY, FAMILY + "-validated-real"]),
+    ]:
+        rows = toml(root / path)["package"]
+        pins = sorted((item["name"], item["version"]) for item in rows
+                      if item["name"] in names and "source" not in item)
+        require(pins == [(name, version) for name in names], f"stale consumer release pin in {path}")
+    for path in ["verification/epochs/production-selection.json", "verification/release_scope.json"]:
+        require(json.loads((root / path).read_bytes())["candidate_version"] == version,
+                f"stale production candidate in {path}")
+
+
 def release_members():
     release = json.loads(RELEASE.read_bytes())
     version = toml(ROOT / "Cargo.toml")["package"]["version"]
@@ -210,6 +225,7 @@ def release_members():
             ("encabulator-release-packages-v1", version), "wrong candidate release manifest")
     require(f"version: {version}" in (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines(),
             "citation version differs from candidate")
+    check_consumer_pins(version)
     rows = release["packages"]
     paths = {ROOT / "Cargo.toml", VERIFIER, ANALYTIC, *COMPANIONS} | {
         ROOT / "profiles" / profile / "Cargo.toml" for profile in PROFILES

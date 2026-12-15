@@ -4,7 +4,7 @@ Suppose you know that one component of a signal doubles at each step. Can you us
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
 
-Three independent libraries in `2.0.0-alpha.3` share the calculation.
+Three independent libraries in `2.0.0-alpha.4` share the calculation.
 
 | Library | Input | Result |
 | --- | --- | --- |
@@ -37,9 +37,9 @@ Replace the empty `[dependencies]` section of `Cargo.toml` with the block below.
 
 ```toml
 [dependencies]
-riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.3" }
-riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.3" }
-riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.3" }
+riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.4" }
 ```
 
 Save this program as `src/main.rs`. The application chooses the file and performs all writes. The library stores a source identifier and a vector of integer coefficients.

@@ -1,13 +1,17 @@
 # Riemann Encabulator 2.0 release status
 
-**All twelve crates are on crates.io at `2.0.0-alpha.2`. For the updated proof verifier, [build from source](../companions/proof-verifier/README.md#install-the-verifier) until `2.0.0-alpha.3` ships.** The [published alpha.2 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) identifies all twelve packages, their reviewed checksums and the exact source revision. The [alpha.3 manifest](../verification/release-packages-alpha3.json) retains all twelve and updates the proof verifier's exact `serde_json` dependency to `1.0.157` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The verifier source digest changes; consumers that pin it must refresh the pin. The [alpha.3 checklist](ALPHA3_RELEASE_CHECKLIST.md) identifies the new evidence and decision required for publication.
+**[2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) is the published twelve-crate release.** The [publication workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49441175481) used revision [c30854a](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053) and the [alpha.3 manifest](../verification/release-packages-alpha3.json).
+
+The [2.0.0-alpha.4 source candidate](../verification/release-packages-alpha4.json) adds [research methods](RESEARCH_METHODS.md) and an opt-in verifier extension. Check the registry and verifier source digests again before updating any caller-owned pins. For the new release, the [alpha.4 checklist](ALPHA4_RELEASE_CHECKLIST.md) requires fresh staging, production qualification and a full integration replay on the selected archives, followed by independent review and the owner's decision.
+
+Pair the candidate verifier with the [Python SDK wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the hashes of the delivered files. The Node version alone cannot identify the checkout. For positive-real filter certificates, retain the original goal independently and select the filter policy explicitly. The default policy continues to reject these rules.
 
 | Question | Evidence to inspect |
 | --- | --- |
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#twelve-package-candidate) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.3 crates. A merge leaves publication pending. |
+| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.4 crates. A merge leaves publication pending. |
 
 ## What has been tested
 
@@ -36,7 +40,7 @@ The [performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs
 
 ### Release decision
 
-Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
+Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 
 ## Moving from alpha.1 to alpha.2
 
@@ -44,11 +48,11 @@ Before any upload, review the [twelve-package publisher](../verification/publish
 2. **Try alpha.2 in a separate application.** Use the [published core](GETTING_STARTED.md#install-from-cratesio) and any [published profiles](OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) at the same version. The eight existing Rust imports are unchanged. Internally the profiles pin exact versions. Generating a lockfile from mixed sources can give you two different core types. Check with `cargo +1.85.1 tree --locked -d`.
 3. **Choose the right executable.** Keep `encabulator-proof-verifier` for portable proofs. Use [`analytic-core`](../companions/analytic-core/README.md) for the four supported scalar operations. For matrix sources, analytical graphs or explicit assumptions, use the [Python analysis companion](../companions/discovery/analysis/README.md). Check the same independently supplied input when comparing releases.
 4. **Add recurrence capabilities as needed.** The three [mathematical companions](MATHEMATICAL_COMPANIONS.md) are standalone Rust libraries. Use `discovery` for one output across all initial states, `theorems` to fit or check a law for a particular orbit, and `accumulation` to retain and reuse laws. Keep each original model so you can check saved coefficients again on load.
-5. **Recheck your integration.** If you use the Python SDK, rebuild the native verifier and Python wheel together and keep their checksums. The [walkthrough](END_TO_END.md#2-construct-and-independently-replay-a-proof) checks a true goal and rejects an altered value. Select the wheel named by the delivery report. The [Python SDK](../companions/python-sdk/pyproject.toml) (`2.0.0a1`) and [private Node runtime](../companions/proof-runtime/package.json) (`0.1.0`) have independent versions.
+5. **Recheck your integration.** If you use the Python SDK, rebuild the native verifier and Python wheel together and keep their checksums. The [walkthrough](END_TO_END.md#2-construct-and-independently-replay-a-proof) checks a true goal and rejects an altered value. Select the wheel named by the delivery report. The [Python SDK](../companions/python-sdk/pyproject.toml) and [private Node runtime](../companions/proof-runtime/package.json) have independent versions. The Rust publisher does not publish to PyPI or npm.
 
 ## Rust packages
 
-All twelve packages are published at `2.0.0-alpha.2`. The alpha.3 candidate uses `2.0.0-alpha.3` for the same twelve packages. The historical alpha.1 release contained eight.
+All twelve packages are published at `2.0.0-alpha.3`. The alpha.4 candidate uses `2.0.0-alpha.4` for the same twelve packages. The historical alpha.1 release contained eight.
 
 | Cargo package | Purpose | Rust library |
 | --- | --- | --- |

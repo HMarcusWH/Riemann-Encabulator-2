@@ -4,15 +4,15 @@ version = 4
 
 [[package]]
 name = "riemann-encabulator-2"
-version = "2.0.0-alpha.3"
+version = "2.0.0-alpha.4"
 
 [[package]]
 name = "riemann-encabulator-2-integer-lattice"
-version = "2.0.0-alpha.3"
+version = "2.0.0-alpha.4"
 
 [[package]]
 name = "riemann-encabulator-2-multivariate"
-version = "2.0.0-alpha.3"
+version = "2.0.0-alpha.4"
 dependencies = [
  "riemann-encabulator-2",
  "riemann-encabulator-2-integer-lattice",

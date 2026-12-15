@@ -19,15 +19,15 @@ For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), 
 
 ## Install one profile from crates.io
 
-To use the published alpha.2, choose the package for the mathematical operation you need. For example, run `cargo add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.2"` in your application's directory. The profile's library import is `riemann_encabulator_finite_combinatorics`. The release package table lists the registry names and candidate status. [Rust packages](RELEASE_STATUS.md#rust-packages)
+To use the published alpha.3, choose the package for the mathematical operation you need. For example, run `cargo add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.3"` in your application's directory. The profile's library import is `riemann_encabulator_finite_combinatorics`. The release package table lists the registry names and candidate status. [Rust packages](RELEASE_STATUS.md#rust-packages)
 
 ## Use one profile from a checkout
 
-For the `2.0.0-alpha.3` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
+For the `2.0.0-alpha.4` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml
 [dependencies]
-riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.3" }
+riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.4" }
 ```
 
 With the Rust 1.85.1 toolchain installed, put this in the application's `src/main.rs`. From the application directory, run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. The finite example needs no external crates. The first call uses a strictly interlacing pair. The second puts an endpoint on the excluded boundary.
@@ -65,7 +65,7 @@ The runner installs the proof verifier from its archive using a separate Cargo d
 
 The external application declares exact versions of the six profiles, the analytical library and the three mathematical companions. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
 
-Each host archives the twelve original `.crate` files listed in the [alpha.3 release manifest](../verification/release-packages-alpha3.json), `consumer.Cargo.lock`,
+Each host archives the twelve original `.crate` files listed in the [alpha.4 release manifest](../verification/release-packages-alpha4.json), `consumer.Cargo.lock`,
 `footprint.json` and `replay.json`. The replay report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. The `syntheticIntegers` field includes
@@ -81,8 +81,8 @@ archive members, byte sizes and isolated consumer wall times by host. These are 
 receipts for the tested commit. The published alpha.1 release has its own eight-package record. Independent production admission follows the
 [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
 
-## Rehearse the alpha.3 package order
+## Rehearse the alpha.4 package order
 
-After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha3-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
+After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha4-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
 
 The rehearsal compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It runs offline without registry credentials. The [manual publisher](../.github/workflows/publish-crates.yml) requires independent [release review and authorization](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions).

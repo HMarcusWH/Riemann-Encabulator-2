@@ -8,10 +8,28 @@ import unittest
 from unittest.mock import patch
 
 from rehearse_alpha2 import REGISTRY, VERSION, audit_local, check_blob, check_lock, rehearse
-from replay_profile_packages import release_members, toml
+from replay_profile_packages import ROOT, check_consumer_pins, release_members, toml
 
 
 class ReleaseDryRun(unittest.TestCase):
+    def test_candidate_consumers_and_production_records_use_release_version(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            copies = []
+            for name in ("companions/discovery/native/Cargo.lock", "verification/native_analytic_reference/Cargo.lock",
+                         "verification/epochs/production-selection.json", "verification/release_scope.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+                copies.append(target)
+            check_consumer_pins(VERSION, root)
+            for target in copies:
+                original = target.read_bytes()
+                target.write_bytes(original.replace(VERSION.encode(), b"2.0.0-alpha.0"))
+                with self.subTest(path=target.name), self.assertRaisesRegex(ValueError, "stale"):
+                    check_consumer_pins(VERSION, root)
+                target.write_bytes(original)
+
     def setUp(self):
         self.prior = {"core": "a" * 64}
         self.source = {"version": 4, "package": [
@@ -32,7 +50,7 @@ class ReleaseDryRun(unittest.TestCase):
             with patch("rehearse_alpha2.check_host", return_value=({}, {})) as checker, \
                     patch("rehearse_alpha2.inspect_archives", return_value={"publicationAuthorized": False}):
                 report = audit_local(folder, "a" * 40)
-                self.assertEqual(report["format"], "encabulator-alpha3-local-audit-v1")
+                self.assertEqual(report["format"], "encabulator-alpha4-local-audit-v1")
                 self.assertNotIn("run", report)
                 self.assertFalse(report["publicationAuthorized"])
                 self.assertEqual(checker.call_args.args[1], "ubuntu-latest")

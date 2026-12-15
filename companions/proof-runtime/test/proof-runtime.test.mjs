@@ -181,7 +181,8 @@ test('CLI replays a portable proof in a process with no planner files', t => {
   const dir = mkdtempSync(join(tmpdir(), 'encabulator-verifier-'));
   const runtime = [
     'exact.mjs', 'verify.mjs', 'cli.mjs', 'spectral-core.mjs', 'ldl-verifier.mjs', 'linear-program-rules.mjs',
-    'finite-certificate-rules.mjs', 'stopping-tree-rules.mjs', 'domains/algebra.mjs', 'domains/certificates.mjs',
+    'finite-certificate-rules.mjs', 'stopping-tree-rules.mjs', 'positive-real-rules.mjs',
+    'domains/positive-real.mjs', 'domains/algebra.mjs', 'domains/certificates.mjs',
   ];
   mkdirSync(join(dir, 'domains'));
   t.after(() => {

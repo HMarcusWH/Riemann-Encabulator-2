@@ -1,5 +1,11 @@
 # Conditional spectral proofs
 
+Positive-real filter certificates are standalone closed proofs. The conditional
+language excludes their two rules from its nested policy and refuses filter
+optima as hypotheses or consequents. Its receipt uses a distinct registry digest
+that includes the closed rule table even when rules are disabled by policy.
+
+
 `verify-conditional` checks a sequent whose hypotheses and required conclusion the caller supplies separately from the proof. Each hypothesis is a complete, typed proof-v1 goal atom. The policy author explicitly authorizes each one. The verifier derives the conclusion and reports every hypothesis its derivation used. A `conditional` receipt establishes the implication from those hypotheses. The hypotheses themselves can be false.
 
 The shipped example adds the hypotheses `[4] ≥ 2I` and `[-1] ≥ -I` to obtain `[3] ≥ I` and concludes that `[3]` is positive definite. Run the following Bash commands from the repository root with the pinned Rust toolchain and Python 3. Use `python` wherever your Python 3 interpreter has that name. The commands write both policy files and the native receipt into a fresh temporary directory.

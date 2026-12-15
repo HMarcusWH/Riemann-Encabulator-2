@@ -10,7 +10,7 @@ from replay_documentation_examples import CORE_ARCHIVE_INPUTS, GUIDE, ROOT
 
 
 def filters(workflow, event):
-    # These two workflows deliberately use only a list of literals and directory/**.
+    # These workflows deliberately use only a list of literals and directory/**.
     # Fail on a syntax change rather than guessing how GitHub interprets a new glob.
     source = (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
     block = source.split(f"\n  {event}:\n", 1)[1].split("\n    paths:\n", 1)[1]
@@ -61,7 +61,12 @@ class WorkflowCoverage(unittest.TestCase):
         self.assert_filters("profile-packages.yml", {
             "verification/publish_crates.py", "verification/test_publish_crates.py",
             ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
-            "verification/rehearse_alpha2.py", "verification/release-packages-alpha3.json",
+            "verification/rehearse_alpha2.py", "verification/release-packages-alpha4.json",
+            "verification/review_bundle.py", "verification/qualification_support.py",
+            "verification/native_analytic_reference/Cargo.lock", "companions/discovery/native/Cargo.lock",
+            "verification/release_scope.json", "verification/epochs/production-selection.json",
+            "verification/replay_integration.py", "verification/test_integration.py",
+            "verification/research/**", "qa/integration/**", ".github/workflows/research-integration.yml",
         }, "companions/discovery/README.md")
 
     def test_guide_inputs(self):
@@ -70,16 +75,21 @@ class WorkflowCoverage(unittest.TestCase):
             GUIDE.relative_to(ROOT).as_posix(), "companions/proof-runtime/**",
             "companions/proof-verifier/**", "verification/replay_documentation_examples.py",
             "verification/replay_rust_proof_verifier.py", "verification/check_proof_v1.py",
+            "verification/check_proof_v1_batch.py", "verification/check_rust_proof_verifier.mjs",
+            "verification/check_conditional_proof.py", "verification/test_check_conditional_proof.py",
+            "verification/test_check_proof_v1.py",
             "verification/test_workflow_paths.py", "rust-toolchain.toml",
         }
         self.assert_filters("proof-wasi.yml", shared | {
             "verification/replay_zeta23.py", "verification/check_zeta23_wasi.mjs",
-            "docs/ZETA23_CASE_STUDY.md",
+            "docs/ZETA23_CASE_STUDY.md", "verification/check_conditional_wasi.mjs",
         }, "companions/python-sdk/README.md")
         inputs = {path + "/**" if (ROOT / path).is_dir() else path for path in CORE_ARCHIVE_INPUTS}
         inputs.update(shared)
         inputs.update({"companions/python-sdk/**", "verification/test_documentation_examples.py",
-                       "companions/discovery/analysis/analysis_cli.py", "companions/discovery/analysis/comb.py"})
+                       "companions/discovery/analysis/analysis_cli.py", "companions/discovery/analysis/comb.py",
+                       "verification/replay_python_wheel.py", "verification/check_python_proof_sdk.py",
+                       "verification/compare_proof_construction.mjs", "verification/preview_preflight.py"})
         self.assertIn("examples/rational_arithmetic.rs", inputs)
         self.assert_filters("proof-verifier.yml", inputs, "examples/math_benchmark.rs")
 

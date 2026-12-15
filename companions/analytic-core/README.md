@@ -4,7 +4,7 @@ The dependency-free `riemann-encabulator-2-analytic-core` crate provides two fin
 
 ## Run
 
-The analytical core was published at `2.0.0-alpha.2`. The `2.0.0-alpha.3` candidate retains the same library and command. Start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-a-local-checkout). From this crate's directory (`companions/analytic-core` in the repository), run the tests and compare two neighboring gaps. These commands use the locked local source and Rust 1.85.1.
+The analytical core was published at `2.0.0-alpha.3`. The `2.0.0-alpha.4` candidate retains the same library and command. Start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-a-local-checkout). From this crate's directory (`companions/analytic-core` in the repository), run the tests and compare two neighboring gaps. These commands use the locked local source and Rust 1.85.1.
 
 ~~~sh
 cargo +1.85.1 test --locked --offline

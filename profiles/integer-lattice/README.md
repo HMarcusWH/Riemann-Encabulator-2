@@ -2,13 +2,13 @@
 
 This bounded S11 companion constructs and checks Smith and row Hermite normal forms over the integers. It uses checked signed 128-bit arithmetic and caller-owned storage.
 
-For the published `2.0.0-alpha.2`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_integer_lattice`.
+For the published `2.0.0-alpha.3`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_integer_lattice`.
 
 ```toml
-riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.2"
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.3"
 ```
 
-The integrated `main` checkout contains the `2.0.0-alpha.3` candidate. The source-test commands below exercise the revision you have checked out.
+The source candidate uses `2.0.0-alpha.4`. The source-test commands below exercise the revision you have checked out.
 
 | Operation | Exact result |
 |---|---|

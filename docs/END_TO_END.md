@@ -1,6 +1,6 @@
 # Build the core and replay an exact proof
 
-Choose the version before you build. The **twelve-package alpha.3 candidate** retains the alpha.2 package family and updates the proof verifier dependency ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). For the full walkthrough, [validate the selected revision](#select-the-twelve-package-revision) in step 1. Keep the same shell open for steps 2 and 3.
+Choose the version before you build. The **twelve-package alpha.4 candidate** adds [research methods](RESEARCH_METHODS.md) to the published alpha.3 package family. For the full walkthrough, [validate the selected revision](#select-the-twelve-package-revision) in step 1. Keep the same shell open for steps 2 and 3.
 
 For the recurrence example alone, [start with the three companion libraries](MATHEMATICAL_COMPANIONS.md#run-the-example). You can skip the Node and Python SDK setup.
 
@@ -13,7 +13,7 @@ For the recurrence example alone, [start with the three companion libraries](MAT
 | [Apply the method to research](#check-a-research-calculation) | Zeta-23 uses separately supplied goals to check 88 exact linear programs. |
 | [4. Review the release evidence](#4-determine-what-qualifies-for-release) | The reviewer can identify the exact source, scope and archives covered by a run. |
 
-For the published **alpha.2** core, use the [crates.io quick start](../README.md#quick-start). The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
+For the published **alpha.3** core, use the [crates.io quick start](../README.md#quick-start). The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
 
 ## 1. Check out the candidate and build the core
 
@@ -46,14 +46,14 @@ python3 -B verification/replay_profile_packages.py --check-manifest
 cargo +1.85.1 run --offline --locked --example rational_arithmetic
 ```
 
-Expect `Validated 12 release manifests and locks at 2.0.0-alpha.3`. Save both hashes with the report. Use the same checkout for the remaining steps.
+Expect `Validated 12 release manifests and locks at 2.0.0-alpha.4`. Save both hashes with the report. Use the same checkout for the remaining steps.
 
 ### Current source checkout
 
 For a separate Rust application in a sibling directory, add this line to its existing `[dependencies]` table. The Rust import is `riemann_encabulator`. [Build the application and generate its lockfile](GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.3" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.4" }
 ```
 
 ## 2. Construct and independently replay a proof
@@ -285,7 +285,7 @@ These checks cover finite arithmetic used in the filter argument. The paper draw
 
 ## 4. Determine what qualifies for release
 
-The `2.0.0-alpha.3` bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
+The `2.0.0-alpha.4` bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
 
 For a reviewer working in a separate repository or clean checkout, assemble the following packet.
 
@@ -295,7 +295,7 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.3 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit and the production qualification run covering that candidate. Merging a PR leaves publication pending.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.4 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA4_RELEASE_CHECKLIST.md) for the same staging attempt. Merging a PR leaves publication pending.
 
 ## Appendix. Reproduce the December 3 rehearsal
 
