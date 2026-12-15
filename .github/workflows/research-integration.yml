@@ -101,12 +101,12 @@ jobs:
           HOST: ${{ matrix.host }}
         run: |
           set -euo pipefail
-          opts=()
+          args=(--shard "$SHARD" --host "$HOST" --out lane.json --samples samples.json)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$SHARD" == delivery ]]; then
-            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]]
-            opts+=(--staging staging)
+            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]] || exit 1
+            args+=(--staging staging)
           fi
-          python -B verification/replay_integration.py --shard "$SHARD" --host "$HOST" --out lane.json --samples samples.json "${opts[@]}"
+          python -B verification/replay_integration.py "${args[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: research-lane-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}-${{ matrix.host }}
@@ -147,12 +147,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          opts=()
+          args=(--reconcile lanes --out integration.json)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]]
-            opts+=(--staging staging)
+            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]] || exit 1
+            args+=(--staging staging)
           fi
-          python3 -B verification/replay_integration.py --reconcile lanes --out integration.json "${opts[@]}"
+          python3 -B verification/replay_integration.py "${args[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: research-integration-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
