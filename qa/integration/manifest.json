@@ -66,7 +66,7 @@
     },
     {
       "adverse": "Test a zero pivot with a nonzero cross term and an invalid boundary.",
-      "check": "Exact objective 1 on the two-row tie and 3, 4 on the respective asymmetric examples.",
+      "check": "Exact objective 1 on the two-row tie and 3, 4 on the respective asymmetric examples. Check strict and equal interval endpoints.",
       "id": "ORACLE",
       "papers": [],
       "scope": "required",
@@ -75,7 +75,7 @@
     },
     {
       "adverse": "Timeout, missing sign, cost gap or stale cached answer must leave the optimum unverified.",
-      "check": "Recover both winning signs, including full and fractional weights on tied rows. Require independently replayed status.",
+      "check": "Recover both winning signs, including full and fractional weights on tied rows. Check nonflat contacts and Bernstein covers against an independent replay.",
       "id": "SEARCH",
       "papers": [
         "O028"
@@ -106,7 +106,7 @@
     },
     {
       "adverse": "Require denial by default, wrong source pin, conditional assumption, conditional replay and work minus one.",
-      "check": "Use a closed registry of 31 rules with 28 defaults. Run both signs, singular tie and 4096-row case in Rust and WASI.",
+      "check": "Use a closed registry of 32 rules with 28 defaults. Run both signs, singular tie, interval controls and 4096-row case in Rust and WASI.",
       "id": "CLOSED",
       "papers": [],
       "scope": "required",
@@ -115,7 +115,7 @@
     },
     {
       "adverse": "Supply an unrelated binary, wrong registry or missing packed module. Detect a checkout fallback.",
-      "check": "Use installed CLI, isolated npm tarball, WASI and wheel with pinned native verifier. Verify closed and conditional registry identities separately.",
+      "check": "Use installed CLI, isolated npm tarball, WASI and wheel with pinned native verifier. Verify separate registry identities, opt-in policies and fresh arithmetic panels in hosted delivery.",
       "id": "DELIVERY",
       "papers": [],
       "scope": "required",
@@ -241,7 +241,7 @@
     },
     {
       "adverse": "Change a prefix while preserving the final value. Reject flat weights on the slot route and invalid grouping.",
-      "check": "Match direct and grouped sums on 256 words. Compare a single 1,048,576-word certificate across the Python and installed Node checks.",
+      "check": "Match direct and grouped sums on 256 words. Check 1,048,576 ordered products under slot, state and streamed weights in Python and installed Node.",
       "id": "WORDS",
       "papers": [
         "O027"

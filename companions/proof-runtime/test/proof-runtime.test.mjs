@@ -182,7 +182,7 @@ test('CLI replays a portable proof in a process with no planner files', t => {
   const runtime = [
     'exact.mjs', 'verify.mjs', 'cli.mjs', 'spectral-core.mjs', 'ldl-verifier.mjs', 'linear-program-rules.mjs',
     'finite-certificate-rules.mjs', 'stopping-tree-rules.mjs', 'positive-real-rules.mjs',
-    'domains/positive-real.mjs', 'domains/algebra.mjs', 'domains/certificates.mjs',
+    'domains/positive-real.mjs', 'domains/filter-bernstein.mjs', 'domains/algebra.mjs', 'domains/certificates.mjs',
   ];
   mkdirSync(join(dir, 'domains'));
   t.after(() => {

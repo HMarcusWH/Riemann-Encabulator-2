@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "verification"))
 import replay_profile_packages as packages
 import replay_python_wheel as wheel
 from check_python_proof_sdk import CLOSED_REGISTRY, verifier_source_digest
+from research import panel_replay
 
 RULES = ["positiveRealFilterOptimum", "positiveRealFilterProblem"]
 WASI_TARGET = "wasm32-wasip1"
@@ -117,6 +118,7 @@ check(sys.prefix != sys.base_prefix and sys.flags.isolated and Path(sdk.__file__
 client = sdk.ProofVerifier(sys.argv[1], expected_verifier_source_sha256=sys.argv[2],
                            expected_registry_sha256=sys.argv[3])
 check(client.filter_policy() == Path("policy.json").read_bytes(), "wheel policy mismatch")
+check(client.bounds_policy() == Path("bounds-policy.json").read_bytes(), "wheel interval policy mismatch")
 items = json.loads(Path("requests.json").read_bytes())
 for proof, goal, policy, wanted, receipt in items:
     result = client.verify(Path(proof).read_bytes(), goal=Path(goal).read_bytes(), policy=Path(policy).read_bytes())
@@ -171,7 +173,7 @@ def discovered(work, compare, policy, default):
     return appendix
 
 
-def run(cases, staging, work, consumer):
+def run(cases, staging, work, consumer, panels=None):
     source, archive_hash = source_tree(staging, work)
     expected = json.loads(EXPECTED.read_bytes())
     require(set(expected) == {str(n) for n in range(4, 13)}, "frozen case inventory mismatch")
@@ -190,11 +192,15 @@ def run(cases, staging, work, consumer):
     defaults = [subprocess.check_output([*cmd, "policy"], cwd=work) for cmd in commands]
     require(defaults[0] == defaults[1], "native and WASI default policies differ")
     base = json.loads(defaults[0])
-    require(len(base["allowedRules"]) == 28 and set(RULES).isdisjoint(base["allowedRules"])
+    require(len(base["allowedRules"]) == 28 and (set(RULES) | {panel_replay.BOUNDS}).isdisjoint(base["allowedRules"])
             and base["allowedAssumptions"] == [], "changed default admission policy")
     default = store(work / "default.json", defaults[0])
     selected = {**base, "allowedRules": RULES}
     policy = store(work / "policy.json", wire(selected))
+    bounds = store(work / "bounds-policy.json", wire({**base, "allowedRules": [panel_replay.BOUNDS, RULES[1]]}))
+    for cmd in commands:
+        require(subprocess.check_output([*cmd, "bounds-policy"], cwd=work) == bounds.read_bytes(),
+                "unexpected interval policy")
     requests, records = [], []
 
     def compare(proof, goal, settings, wanted):
@@ -223,7 +229,9 @@ def run(cases, staging, work, consumer):
 
     fresh = discovered(work, compare, policy, default)
     from replay_integration import install, last
-    npm = last("node", consumer or install(work), "discovered", work)
+    consumer = consumer or install(work)
+    npm = last("node", consumer, "discovered", work)
+    controls, panel_records, extra = panel_replay.exercise(work, consumer, compare, policy, bounds, default, panels)
     require(npm == dict(count=len(fresh), filters=fresh), "installed Node discovery replay disagrees")
     for n in range(4, 13):
         h = 1 << n
@@ -251,16 +259,25 @@ def run(cases, staging, work, consumer):
     store(work / "requests.json", wire(requests))
     count = subprocess.check_output([python, "-I", "-B", "-c", SDK_REPLAY, native, source_pin, CLOSED_REGISTRY],
                                     cwd=work, text=True)
-    require(int(count) == len(requests) == 7 * len(WORK) + 3 * len(fresh), "wheel replay missed a request")
+    require(int(count) == len(requests) == 7 * len(WORK) + 3 * len(fresh) + extra, "wheel replay missed a request")
     require(all(artifacts[k] == packages.digest(p) for k, p in
                 (("native", native), ("wasi", wasm), ("launcher", launcher))), "artifacts changed during replay")
+    if panels:
+        # Write only after all consumers agree. Replays can reuse an identical report.
+        report = panels / "filter-consumers.json"
+        try:
+            with report.open("xb") as output:
+                output.write(wire(panel_records))
+        except FileExistsError:
+            require(report.read_bytes() == wire(panel_records), "previous consumer report differs")
     total = 3 * len(records)
     return dict(format="encabulator-filter-delivery-v1", cases=len(records), backends=["native", "wasi", "wheel"],
                 established=total, corruptionsRejected=2 * total, defaultRefusals=total, changedGoalsRejected=total,
                 workLimitsChecked=total, policySha256=packages.digest(policy), registrySha256=CLOSED_REGISTRY,
                 verifierSourceSha256=source_pin, nativeSha256=artifacts["native"], wasiSha256=artifacts["wasi"],
                 launcherSha256=artifacts["launcher"], wheelSha256=wheel_hash, archiveSha256=archive_hash,
-                receiptSha256=sha(wire(records)), records=records, discovered=fresh)
+                receiptSha256=sha(wire(records)), records=records, discovered=fresh, intervalControls=controls,
+                boundsPolicySha256=packages.digest(bounds))
 
 
 if __name__ == "__main__":
@@ -268,8 +285,9 @@ if __name__ == "__main__":
     args.add_argument("--cases", required=True, type=Path)
     args.add_argument("--staging", type=Path)
     args.add_argument("--consumer", type=Path, help="already installed consumer.mjs for the integration driver")
+    args.add_argument("--panels", type=Path, help="directory generated by filter_panels.py --out-dir")
     options = args.parse_args()
     with tempfile.TemporaryDirectory(prefix="encabulator-delivery-") as directory:
         report = run(options.cases.resolve(), options.staging and options.staging.resolve(), Path(directory),
-                     options.consumer and options.consumer.resolve())
+                     options.consumer and options.consumer.resolve(), options.panels and options.panels.resolve())
     print(json.dumps(report, sort_keys=True, separators=(",", ":")))

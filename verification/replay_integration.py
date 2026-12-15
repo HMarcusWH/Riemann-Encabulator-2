@@ -150,11 +150,29 @@ def replay_words(work, consumer):
     found = last(*PY, D / 'strategy_cli.py', goal, '--policy', 'research', '--write-evidence', proof)
     require(found['status'] == 'verified' and found['result']['value'] ==
             ['1698126615439951/24690355200', '7824451723416283/74071065600'], 'ordered sum drift')
+    require(found['metrics']['aggregate_work'] == 1075, 'slot sum work drift')
     expected = read(proof)['proof']
     require(expected['rule'] == 'slot_sum_words', 'missing composite proof')
     require(last('node', consumer, 'words', work) == expected['certificate'], 'installed prefix mismatch')
     checked = last(*PY, D / 'strategy_check.py', goal, proof)
     require(checked['status'] == 'accepted' and checked['result'] == found['result'], 'ordered replay')
+
+
+def replay_weighted_words(work, consumer):
+    """Use the installed runtime to reconstruct and verify each million-word sum."""
+    directory = work / 'weighted'
+    execute(*PY, D / 'strategy/examples/weighted_words.py', directory)
+    for name, result in [('train', ['1080874', '731879']), ('stream', ['117973', '33861'])]:
+        target, packet = directory / (name + '.json'), directory / (name + '.proof')
+        opts = ['--max-work', '10000000']
+        if name == 'stream':
+            opts.extend(['--weights-file', directory / 'weights.txt'])
+        run = last(*PY, D / 'strategy_cli.py', target, '--policy', 'research', '--write-evidence', packet, *opts)
+        require(run['status'] == 'verified' and run['result']['value'] == result, 'weighted result drift')
+        checked = last(*PY, D / 'strategy_check.py', target, packet, *opts)
+        require(checked['status'] == 'accepted' and checked['result'] == run['result'], 'weighted replay')
+        require(last('node', consumer, name, directory) == read(packet)['proof']['certificate'],
+                'installed weighted consumer disagreed')
 
 
 def delivery(work, staging):
@@ -167,6 +185,7 @@ def delivery(work, staging):
     execute(*PY, QA / 'filter/regenerate.py', '--host', host, '--out', cases)
     consumer = install(work)
     replay_words(work, consumer)
+    replay_weighted_words(work, consumer)
     node = last('node', consumer, 'filters', cases)
     ref = read(QA / 'filter/receipts.json')
     expected = [{k: v for k, v in r.items() if k != 'receiptSha256'} for r in ref['records']]
@@ -182,8 +201,9 @@ def delivery(work, staging):
             altered = work / 'altered.json'
             altered.write_bytes(wire(bad))
             require(not execute(*oracle, altered, g, code=1), 'invalid certificate produced output')
+    panels = os.getenv('ENCABULATOR_FILTER_PANELS')
     return last(*PY, V / 'research/delivery.py', '--cases', cases, '--consumer', consumer,
-                *(['--staging', staging] if staging else []))
+                *(['--staging', staging] if staging else []), *(['--panels', panels] if panels else []))
 
 
 def paired(work, samples):
@@ -224,14 +244,15 @@ def run_shard(shard, work, staging=None, samples=None):
         smoke(work)
         passed('REPLAY')
         execute(*PY, '-m', 'unittest', 'strategy.test_research_routes', 'strategy.test_research_budget',
-                'strategy.test_positive_real_search', 'strategy.test_commuting_words', cwd=D)
+                'strategy.test_positive_real_search', 'strategy.test_commuting_words', 'strategy.test_weighted_words', cwd=D)
         execute(*PY, '-m', 'unittest', 'test_positive_real', cwd=D / 'analysis')
-        execute('node', '--test', 'domains/signed-prefix.test.mjs', 'domains/positive-real.test.mjs',
+        execute('node', '--test', 'domains/signed-prefix.test.mjs', 'domains/positive-real.test.mjs', 'domains/filter-bernstein.test.mjs',
                 cwd=ROOT / 'companions/proof-runtime')
         passed('RULES METER RETAIN PREFIX ORACLE SEARCH')
         obstructions()
         passed('OBSTRUCTIONS')
         execute(*PY, V / 'test_integration.py')
+        execute(*PY, V / 'formal/test_filters.py')
         passed('SHARDS')
         for script in ('test_publish_crates', 'test_rehearse_alpha2'):
             execute(*PY, V / (script + '.py'))

@@ -70,7 +70,7 @@ jobs:
       - if: matrix.shard == 'finite'
         run: rustup toolchain install 1.85.1 --profile minimal
       - name: Exercise numerical proposals with independent exact admission
-        if: matrix.shard == 'finite'
+        if: matrix.shard == 'delivery'
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
@@ -78,13 +78,8 @@ jobs:
           python -m venv "$RUNNER_TEMP/filter-lp"
           "$RUNNER_TEMP/filter-lp/bin/python" -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0
           "$RUNNER_TEMP/filter-lp/bin/python" -B qa/integration/filter/test_discover.py
-          "$RUNNER_TEMP/filter-lp/bin/python" -B verification/research/filter_panels.py > "$RUNNER_TEMP/filter-panels.json"
-      - if: matrix.shard == 'finite'
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: filter-panels-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/filter-panels.json
-          if-no-files-found: error
+          "$RUNNER_TEMP/filter-lp/bin/python" -B verification/research/filter_panels.py --out-dir "$RUNNER_TEMP/panels" > "$RUNNER_TEMP/filter-panels.json"
+          echo "ENCABULATOR_FILTER_PANELS=$RUNNER_TEMP/panels" >> "$GITHUB_ENV"
       - if: matrix.shard == 'delivery'
         run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
       - if: github.event_name == 'workflow_dispatch' && matrix.shard == 'delivery'
@@ -107,10 +102,22 @@ jobs:
             args+=(--staging staging)
           fi
           python -B verification/replay_integration.py "${args[@]}"
+          if [[ "$SHARD" == delivery ]]; then
+            test -s "$RUNNER_TEMP/filter-panels.json"
+            test -s "$ENCABULATOR_FILTER_PANELS/filter-consumers.json"
+          fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: research-lane-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}-${{ matrix.host }}
           path: lane.json
+          if-no-files-found: error
+      - if: matrix.shard == 'delivery'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: filter-panels-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/filter-panels.json
+            ${{ runner.temp }}/panels/filter-consumers.json
           if-no-files-found: error
       - if: matrix.shard == 'finite'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

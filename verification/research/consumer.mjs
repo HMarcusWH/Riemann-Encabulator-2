@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { encodeProof } from '@riemann-encabulator/proof-runtime';
 import { planProof } from '@riemann-encabulator/proof-runtime/planner';
-import { admitProof, admitPositiveRealOptimum, positiveRealPolicy } from '@riemann-encabulator/proof-runtime/admission';
+import { admitProof, admitPositiveRealOptimum, positiveRealPolicy, admitPositiveRealBounds, positiveRealBoundsPolicy } from '@riemann-encabulator/proof-runtime/admission';
 import { signedPrefixProblem } from '@riemann-encabulator/proof-runtime/domains/signed-prefix';
 import { evaluateWordSum, verifyWordSum } from '@riemann-encabulator/proof-runtime/domains/word-compression';
 const [mode, dir] = process.argv.slice(2);
@@ -50,6 +50,36 @@ if (mode === 'filters') {
   supplied.prefixes[0][0] = '0';
   assert.equal(verifyWordSum(goal, supplied), false);
   console.log(JSON.stringify({ prefixes, value }));
+} else if (mode === 'stream' || mode === 'train') {
+  const goal = JSON.parse(read(mode + '.json'));
+  const opts = { work: mode === 'stream' ? 10_000_000 : 1_000_000 };
+  if (mode === 'stream') opts.weightsFile = join(dir, 'weights.txt');
+  const proof = JSON.parse(read(mode + '.proof')).proof;
+  assert.equal(verifyWordSum(goal, proof.certificate, opts), true);
+  const { route, statePrefixes, value, split, words } = evaluateWordSum(goal, opts);
+  assert.equal(route, mode === 'train' ? 'state_sum_words' : 'stream_sum_words');
+  assert.equal(route, proof.rule);
+  assert.equal(words, 2 ** 20);
+  console.log(JSON.stringify({ statePrefixes, split, value }));
+} else if (mode === 'panel') {
+  for (const id of JSON.parse(read('panel-index.json'))) {
+    const target = read(id + '.goal'), packet = read(id + '.packet');
+    const goal = JSON.parse(target);
+    const interval = goal.type === 'positiveRealFilterBoundsV1';
+    const admit = interval ? admitPositiveRealBounds : admitPositiveRealOptimum;
+    const policy = interval ? positiveRealBoundsPolicy() : positiveRealPolicy();
+    const result = admit(target, packet, policy);
+    assert.equal(result.status, 'established', id + ' ' + JSON.stringify(result));
+    assert.deepEqual(result.statement, goal);
+    assert.notEqual(admitProof(packet, target).status, 'established');
+    const select = interval ? positiveRealBoundsPolicy : positiveRealPolicy;
+    assert.equal(admit(target, packet, select({ maxWork: result.work })).status, 'established');
+    assert.equal(admit(target, packet, select({ maxWork: result.work - 1 })).status, 'resource_limit');
+    const bad = JSON.parse(packet);
+    bad.steps[1].witness.lower.pop();
+    assert.equal(admit(target, wire(bad), policy).status, 'rejected');
+    rows.push({ id, work: result.work, proofSha256: digest(packet), goalSha256: digest(target) });
+  }
 } else if (mode === 'discovered') {
   for (const id of ['23', '37', '29', 'multitie']) {
     const prefix = 'fresh-' + id;
@@ -85,7 +115,7 @@ if (mode === 'filters') {
 } else {
   throw Error('unknown replay mode');
 }
-if (mode !== 'words') {
+if (!['words', 'stream', 'train'].includes(mode)) {
   assert.ok(rows.length);
   console.log(JSON.stringify({ count: rows.length, filters: mode === 'lp' ? [] : rows }));
 }
