@@ -6,7 +6,8 @@ import sys
 from time import perf_counter_ns
 
 from strategy.check import admit
-from strategy.common import Budget, BudgetStop, EVIDENCE_BYTES, MAX_BITS, MAX_WORK, read
+from strategy.common import BudgetStop, EVIDENCE_BYTES, MAX_BITS, MAX_WORK, read
+from strategy.research_budget import budget, is_stream
 
 
 def export_filter(path, problem, evidence, result):
@@ -31,12 +32,15 @@ def main():
     parser.add_argument("--max-bits", type=int, default=MAX_BITS)
     parser.add_argument("--export-filter", type=Path, metavar="NEW_FILE",
                         help="encode the independently checked optimum as a portable proof-v1")
+    parser.add_argument("--weights-file", type=Path,
+                        help="read a dense word-weight stream bound by the caller's weightStream descriptor")
     args = parser.parse_args()
     before = perf_counter_ns()
     try:
         problem = read(args.problem)
         evidence = read(args.evidence, EVIDENCE_BYTES)
-        result = admit(problem, evidence, Budget(args.max_work, args.max_bits))
+        meter = budget(args.max_work, args.max_bits, None, stream=is_stream(problem))
+        result = admit(problem, evidence, meter, weights_file=args.weights_file)
         if args.export_filter:
             export_filter(args.export_filter, problem, evidence, result)
     except BudgetStop as error:

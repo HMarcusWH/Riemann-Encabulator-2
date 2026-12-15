@@ -26,6 +26,8 @@ def main():
                         help="retain the independently checked original and proof for explicit reuse")
     parser.add_argument("--measure-memory", action="store_true",
                         help="report Python allocations with tracing overhead")
+    parser.add_argument("--weights-file", type=Path,
+                        help="read a dense word-weight stream bound by the caller's weightStream descriptor")
     args = parser.parse_args()
     if not 1 <= args.max_attempts <= 256:
         parser.error("max-attempts must be between 1 and 256")
@@ -35,7 +37,8 @@ def main():
         problem = read(args.problem)
         known = read(args.knowledge, EVIDENCE_BYTES) if args.knowledge else None
         report = solve(problem, args.mode, args.max_work, args.max_bits, known,
-                       args.max_attempts, args.policy, max_total_work=args.max_total_work)
+                       args.max_attempts, args.policy, max_total_work=args.max_total_work,
+                       weights_file=args.weights_file)
         if args.write_evidence and report["status"] == "verified":
             with args.write_evidence.open("x", encoding="utf-8", newline="\n") as stream:
                 json.dump(report["evidence"], stream, sort_keys=True, separators=(",", ":"))

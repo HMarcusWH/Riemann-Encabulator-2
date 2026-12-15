@@ -10,11 +10,17 @@ CONVENTIONS = {
 }
 
 
+class StreamBudget(Budget):
+    # Only the caller-supplied dense file interface can request this additional work.
+    work_limit = 100_000_000
+
+
 class Total:
     """Search + auxiliary + logical admission. Fresh verification rolls into admission."""
 
-    def __init__(self, maximum):
-        require(type(maximum) is int and 0 <= maximum <= 3*MAX_WORK, "aggregate work cap")
+    def __init__(self, maximum, *, stream=False):
+        ceiling = StreamBudget.work_limit if stream else MAX_WORK
+        require(type(maximum) is int and 0 <= maximum <= 3*ceiling, "aggregate work cap")
         self.remaining = maximum
 
 
@@ -30,8 +36,18 @@ class SharedBudget(Budget):
         self.total.remaining -= units
 
 
-def budget(work, bits, total):
+class SharedStreamBudget(SharedBudget):
+    work_limit = StreamBudget.work_limit
+
+
+def budget(work, bits, total, *, stream=False):
+    if stream:
+        return StreamBudget(work, bits) if total is None else SharedStreamBudget(work, bits, total)
     return Budget(work, bits) if total is None else SharedBudget(work, bits, total)
+
+
+def is_stream(problem):
+    return type(problem) is dict and problem.get("kind") == "orderedWordSumV1" and "weightStream" in problem
 
 
 def remaining(meter):
@@ -41,6 +57,10 @@ def remaining(meter):
 
 def knowledge(problem, evidence, policy):
     convention, checker = CONVENTIONS[problem["kind"]]
+    if is_stream(problem):
+        checker = "streamed-word-sum/1"
+    elif problem["kind"] == "orderedWordSumV1" and "weightTrain" in problem:
+        checker = "state-word-sum/1"
     return {"schema": SCHEMA, "source": digest(problem), "problem": problem,
             "method": evidence["proof"]["rule"], "policy": policy, "assumptions": [],
             "convention": convention, "checker": checker, "evidence": evidence,

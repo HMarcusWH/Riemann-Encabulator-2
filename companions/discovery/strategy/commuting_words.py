@@ -63,6 +63,8 @@ def propose(problem, work, grouped):
 def propose_slots(problem, work):
     """Multiply sums of operators in slot order. No word expansion or permutation."""
     require("weights" not in problem, "flat word weights do not certify separability")
+    require(not {"weightTrain", "weightStream"}.intersection(problem),
+            "slot sums require unit or separable weights")
     n = problem["dimension"]
     ops = [matrix(a, n, n, work) for a in problem["operators"]]
     v = vector(problem["initial"], n, work)

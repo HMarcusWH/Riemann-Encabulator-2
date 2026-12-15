@@ -1,4 +1,8 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { evaluateWordSum, verifyWordSum } from './word-compression.mjs';
 
@@ -170,4 +174,104 @@ test('WORDS compare each weighted prefix with direct expansion on varied small m
       assert.deepEqual(report.prefixes[t] ?? report.value,direct.value);
     }
   }
+});
+
+test('WORDS state history agrees with signed path expansion, preserving masked intermediate values', () => {
+  const base = {...noncommuting,masks:[[0,1],[0,1]]};
+  const weightTrain = [
+    [[['1/2','1']], [['-1','2']]],
+    [[['-2'],['3']], [['0'],['-1']]],
+  ];
+  const goal = {...base,weightTrain};
+  const {route,value,statePrefixes,work} = evaluateWordSum(goal);
+  assert.equal(route,'state_sum_words');
+  assert.deepEqual(value,evaluateWordSum({...base,weights:['2','-1','8','-2']}).value);
+  assert(verifyWordSum(goal,{value,statePrefixes}));
+  assert.throws(()=>evaluateWordSum(goal,{work:work-1}),{code:'RESOURCE_LIMIT'});
+  const erased = structuredClone(goal);
+  erased.weightTrain[1] = [[['0'],['0']], [['0'],['0']]];
+  const e = evaluateWordSum(erased);
+  assert.deepEqual(e.value,['0','0']);
+  assert(verifyWordSum(erased,{value:e.value,statePrefixes}));
+  statePrefixes[0][1][0] = '8';
+  assert(!verifyWordSum(erased,{value:e.value,statePrefixes}));
+  for (const route of ['ordered_words','grouped_words','slot_sum_words','stream_sum_words']) {
+    assert.throws(()=>evaluateWordSum(goal,{route}));
+  }
+  for (const bad of [[],[weightTrain[0]],[weightTrain[0],weightTrain[0]],
+    [weightTrain[0],[[['1','1'],['1','1']],[['1','1'],['1','1']]]],
+    [[[Array(9).fill('1')],[Array(9).fill('1')]],weightTrain[1]]]) {
+    assert.throws(()=>evaluateWordSum({...base,weightTrain:bad}));
+  }
+  assert.throws(()=>verifyWordSum(goal,{value}));
+  assert.throws(()=>evaluateWordSum({...goal,weights:[]}));
+});
+
+test('WORDS million histories without consecutive repeats', () => {
+  const masks = Array.from({length:10},()=>[0,1,2,3]);
+  const goal = {...noncommuting,masks,
+    operators:[...noncommuting.operators,[['1','0'],['0','1']],[['2','0'],['0','1']]],
+    weightTrain:masks.map((mask,t)=>mask.map(i=>
+      (t ? mask : [-1]).map(a=>(t===9 ? [-1] : mask).map(b=>a!==i && (b===i || b===-1) ? '1' : '0'))))};
+  const {statePrefixes,value,words} = evaluateWordSum(goal);
+  assert.equal(words,1_048_576);
+  assert.deepEqual(value,['1080874','731879']);
+  assert(verifyWordSum(goal,{statePrefixes,value}));
+});
+
+function streamFixture(t) {
+  const dir = mkdtempSync(join(tmpdir(),'enc-weights-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const weightsFile = join(dir,'weights.txt');
+  function bind(base,data) {
+    const bytes = Buffer.from(data);
+    writeFileSync(weightsFile,bytes);
+    return {...base,weightStream:{encoding:'rational-lines-v1',order:'lexicographic',
+      count:base.masks.reduce((n,m)=>n*m.length,1),bytes:bytes.length,
+      sha256:createHash('sha256').update(bytes).digest('hex')}};
+  }
+  return {weightsFile,bind};
+}
+
+test('WORDS streamed weights agree with flat enumeration and bind every exact input byte', t => {
+  const {weightsFile,bind} = streamFixture(t);
+  const opts = {weightsFile};
+  const weights = ['1/2','-3','0','7/8'];
+  const data = weights.join('\n')+'\n';
+  const goal = bind(noncommuting,data);
+  const {route,value,split,work} = evaluateWordSum(goal,opts);
+  assert.equal(route,'stream_sum_words');
+  assert.deepEqual(value,evaluateWordSum({...noncommuting,weights}).value);
+  assert(verifyWordSum(goal,{value,split},opts));
+  assert(!verifyWordSum(goal,{value:['0','0'],split},opts));
+  assert.throws(()=>evaluateWordSum(goal,{...opts,work:work-1}),{code:'RESOURCE_LIMIT'});
+  assert.throws(()=>verifyWordSum(goal,{value,split},{...opts,work:0}),{code:'RESOURCE_LIMIT'});
+  assert.throws(()=>verifyWordSum(goal,{value,split:0},opts));
+  assert.throws(()=>verifyWordSum(goal,{value,split}));
+  assert.throws(()=>evaluateWordSum(noncommuting,opts));
+  assert.throws(()=>evaluateWordSum({...goal,weightTrain:[]},opts));
+  assert.throws(()=>evaluateWordSum(goal,{...opts,route:'ordered_words'}));
+  for (const change of [{order:'reverse'},{encoding:'other'},{sha256:'0'.repeat(64)},{count:5},
+    {bytes:data.length+1},{path:weightsFile}]) {
+    const altered = {...goal,weightStream:{...goal.weightStream,...change}};
+    assert.throws(()=>verifyWordSum(altered,{split,value},opts));
+  }
+  for (const text of [data.replace('-3','-2'),data+'0\n',data.slice(1)]) {
+    writeFileSync(weightsFile,text);
+    assert.throws(()=>verifyWordSum(goal,{split,value},opts));
+  }
+  for (const tail of ['1','2/4\n','5\r\n','1\n0\n','0/2\n','1'.repeat(257)+'\n']) {
+    const altered = bind(noncommuting,'0\n0\n0\n'+tail);
+    assert.throws(()=>evaluateWordSum(altered,opts));
+  }
+});
+
+test('WORDS streamed weights reassemble records split across file read boundaries', t => {
+  const {weightsFile,bind} = streamFixture(t);
+  const base = {kind:'orderedWordSumV1',dimension:1,initial:['1'],operators:Array(4).fill([['1']]),
+    masks:Array.from({length:8},()=>[0,1,2,3])};
+  const goal = bind(base,'0\n'.repeat(32767)+'1/2\n'+'0\n'.repeat(32768));
+  const {value,split} = evaluateWordSum(goal,{weightsFile});
+  assert.deepEqual(value,['1/2']);
+  assert(verifyWordSum(goal,{value,split},{weightsFile}));
 });

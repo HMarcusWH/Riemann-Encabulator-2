@@ -8066,6 +8066,38 @@
       "output": "exact weighted word sum",
       "preserves": "all slot masks, selected operators, order and prefix vectors",
       "relation": "distribute each slot action over the previous sum"
+    },
+    "state_sum_words": {
+      "admission": "state_sum_words",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "finite weighted automaton",
+        "distributivity of linear maps"
+      ],
+      "failure": "inconsistent dimensions or any unmatched state invalidate the proof",
+      "hypotheses": "rational transitions with matching adjacent widths and unit end widths",
+      "input_goal_types": [
+        "orderedWordSumV1"
+      ],
+      "output": "exact weighted word sum",
+      "preserves": "all slot masks, ordered letters, transitions and intermediate states",
+      "relation": "propagate a vector per hidden state"
+    },
+    "stream_sum_words": {
+      "admission": "stream_sum_words",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "finite sum interchange",
+        "linearity of the suffix action"
+      ],
+      "failure": "a missing or altered weight invalidates the proof, exhausted budgets leave the goal open",
+      "hypotheses": "complete canonical lexicographic stream with matching length, count and digest",
+      "input_goal_types": [
+        "orderedWordSumV1"
+      ],
+      "output": "exact weighted word sum",
+      "preserves": "every ordered word and its exact original weight",
+      "relation": "combine prefix vectors by suffix, then apply suffix actions"
     }
   },
   "upstream_commit": "488b503371d1d573824d6c4b9493afd468dec7fa",

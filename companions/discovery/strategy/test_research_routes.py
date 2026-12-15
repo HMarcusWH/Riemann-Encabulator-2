@@ -32,11 +32,16 @@ def audit(rules, registry):
             raise ValueError("unvalidated goal")
         probe = {"kind":kind, "dimension":3, "rows":4, "operators":[1],
                  "word":[0], "points":[1], "masks":[[0,1],[0,1]]}
-        for mode in engine.MODES:
-            for choice in engine.routes(probe, mode, reusable=True):
-                if type(choice.estimate) is not int or choice.estimate < 0 or not choice.obligations:
-                    raise ValueError("route lacks cost or obligation")
-                offered.setdefault(choice.name, set()).add(kind)
+        probes = [probe]
+        if kind == "orderedWordSumV1":
+            probes.extend((dict(probe, weightTrain=[[[["1"]], [["1"]]]]*2),
+                           dict(probe, weightStream={"count":4})))
+        for goal in probes:
+            for mode in engine.MODES:
+                for choice in engine.routes(goal, mode, reusable=True):
+                    if type(choice.estimate) is not int or choice.estimate < 0 or not choice.obligations:
+                        raise ValueError("route lacks cost or obligation")
+                    offered.setdefault(choice.name, set()).add(kind)
     if offered.keys() != rules.keys():
         raise ValueError("unreachable strategy")
     for name, contract in rules.items():

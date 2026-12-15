@@ -23,7 +23,7 @@ assert(!verifyWordSum({...goal, initial:['1','0']}, {value:report.value}));
 console.log(report.value.join(','));
 ```
 
-The optional `weights` array uses lexicographic slot order. Process slots from first to last, applying each selected letter on the left. Supply `{route:'grouped_words'}` to require grouping or `{route:'ordered_words'}` for direct evaluation. For inputs up to eight slots and 65,536 words without `slotWeights`, automatic routing falls back to ordered replay on a failed symmetry test. One unit represents a matrix scalar product term, final scalar contribution or explicitly checked slot in a class weight. All routes admit 1–8 letters, dimension 1–24 and at most one million work units.
+The optional `weights` array uses lexicographic slot order. Process slots from first to last, applying each selected letter on the left. Supply `{route:'grouped_words'}` to require grouping or `{route:'ordered_words'}` for direct evaluation. For unit or flat weights up to eight slots and 65,536 words, automatic routing falls back to ordered replay on a failed symmetry test. One unit represents a matrix scalar product term, final scalar contribution or explicitly checked slot in a class weight. The direct and grouped routes admit 1–8 letters, dimension 1–24 and at most one million work units.
 
 ## Sum noncommuting choices in slot order
 
@@ -57,11 +57,64 @@ assert.deepEqual(report.value,['13919895','8798714']);
 assert(verifyWordSum(large,{prefixes:report.prefixes,value:report.value}));
 ```
 
-For unit weights, request `{route:'slot_sum_words'}` explicitly or let automatic routing select it when the input exceeds eight masks or 65,536 words. Providing `slotWeights` also selects this route. The limit is ten masks and 1,048,576 words. Flat `weights` require the original smaller profile and cannot be combined with `slotWeights`. Only independent per-slot choices are supported. A constraint linking choices across slots requires a different calculation.
+For unit weights, request `{route:'slot_sum_words'}` explicitly or let automatic routing select it when the input exceeds eight masks or 65,536 words. Providing `slotWeights` also selects this route. The limit is ten masks and 1,048,576 words. Flat `weights` require the original smaller profile and cannot be combined with `slotWeights`. Use a state transition or a streamed weight for dependencies across slots.
 
 Construction forms each weighted sum of matrices and applies it to the previous vector. Independent replay applies each letter to the previous sum and combines the images. It checks every nonfinal vector in `prefixes`, then the final `value`. These computed vectors allow up to 12,288 bits per reduced numerator or denominator. Input scalars retain the 256-digit limit. Node checks intermediate arithmetic against its 16,384-bit limit.
 
 For slot sums, `terms` counts the total number of allowed letter occurrences across all masks. A slot of width $m$ in dimension $n$ costs $(m+1)n^2$ units to construct and $m(n^2+n)$ to replay. Pass `{work:limit}` separately to each call. Exceeding the limit raises `RESOURCE_LIMIT`.
+
+## Remember a letter or read a full weight table
+
+For `weightTrain` the scalar weight of a word is the sole entry of the product of its transition matrices in slot order. Use indices for slot, mask position, incoming state and outgoing state. The first and last state spaces have width one. Adjacent widths must match and hidden widths may reach eight. The checker recomputes all intermediate state vectors before accepting the total. The following transitions give zero weight to repeated letters.
+
+```js
+import assert from 'node:assert/strict';
+import { evaluateWordSum, verifyWordSum } from '@riemann-encabulator/proof-runtime/domains/word-compression';
+const base = {
+  kind:'orderedWordSumV1',dimension:2,initial:['0','1'],masks:[[0,1],[0,1]],
+  operators:[[['1','1'],['0','1']],[['1','0'],['1','1']]]
+};
+const goal = {...base,weightTrain:[
+  [[['1','0']], [['0','1']]],
+  [[['0'],['1']], [['1'],['0']]]
+]};
+const {route,value,statePrefixes} = evaluateWordSum(goal);
+assert.equal(route,'state_sum_words');
+assert.deepEqual(value,evaluateWordSum({...base,weights:['0','1','1','0']}).value);
+assert(verifyWordSum(goal,{value,statePrefixes}));
+```
+
+For arbitrary weights supply an independently bound `weightStream` descriptor and an explicit `weightsFile` path to both calls. The stream contains one canonical reduced rational per ASCII line including a final LF, with the last slot varying fastest. Only one weight representation is allowed. Checks cover every weight, byte, count and the file digest. With either new representation the limits are ten slots, eight operators, dimension 24 and 1,048,576 words. Node defaults to one million work units per call. Only streamed requests permit an explicit increase up to 100 million. Streams have a 64 MiB limit and the suffix table holds at most 32,768 rational coordinates.
+
+```js
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { evaluateWordSum, verifyWordSum } from '@riemann-encabulator/proof-runtime/domains/word-compression';
+const dir = mkdtempSync(join(tmpdir(),'enc-words-'));
+try {
+  const weightsFile = join(dir,'weights.txt');
+  const bytes = Buffer.from('1\n-1/2\n2\n0\n');
+  writeFileSync(weightsFile,bytes);
+  const goal = {
+    kind:'orderedWordSumV1',dimension:1,initial:['1'],masks:[[0,1],[0,1]],
+    operators:[[['2']],[['3']]],
+    weightStream:{encoding:'rational-lines-v1',order:'lexicographic',count:4,
+      bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}
+  };
+  const {split,value} = evaluateWordSum(goal,{weightsFile});
+  assert.deepEqual(value,['13']);
+  assert(verifyWordSum(goal,{split,value},{weightsFile}));
+  writeFileSync(weightsFile,Buffer.from('1\n-1/2\n0\n2\n'));
+  assert.throws(()=>verifyWordSum(goal,{split,value},{weightsFile}),/digest/);
+} finally {
+  rmSync(dir,{recursive:true,force:true});
+}
+```
+
+Construction accumulates one input vector per suffix and evaluates each suffix in order. Verification independently enumerates prefixes and collapses the suffix table by common tails. Both methods preserve the supplied input order and use exact arithmetic.
 
 ## Distinguish shared axes from independent axes
 

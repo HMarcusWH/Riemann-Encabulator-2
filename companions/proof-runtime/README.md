@@ -40,7 +40,10 @@ domain operations and their exact scope. For a finite filter optimum, use
 the [standalone example](domains/positive-real.md) with
 `planPositiveRealOptimum`, a separately retained `positiveRealGoal` and
 `admitPositiveRealOptimum` under an explicit `positiveRealPolicy()`.
-These two closed filter rules are available through this opt-in API.
+For a rational interval use `admitPositiveRealBounds` and
+`positiveRealBoundsPolicy()` from the same admission module. Each policy
+permits the common problem rule and one conclusion. See also the
+[ordered-word checker](domains/ordered-transform.md) for finite-state and streamed weights.
 The existing Node CLI, `verifyProof`, and `admitProof` keep their previous
 admission rules. The native verifier requires explicit policy selection too.
 

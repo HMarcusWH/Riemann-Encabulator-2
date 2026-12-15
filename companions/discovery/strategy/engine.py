@@ -52,6 +52,16 @@ def routes(problem, mode, reusable=False, policy="qualified"):
                 return [active]
             return [*prior, direct, active]
         masks = problem["masks"]
+        if "weightTrain" in problem:
+            if mode in ("direct", "classical", "fixed"):
+                return []
+            cost = sum(len(layer)*len(layer[0])*n*(n+len(layer[0][0])) for layer in problem["weightTrain"])
+            return [*prior, option("state_sum_words", cost, "transition dimensions", "every prefix state")]
+        if "weightStream" in problem:
+            if mode in ("direct", "classical", "fixed"):
+                return []
+            cost = prod(map(len, masks)) * (2*n+1)
+            return [*prior, option("stream_sum_words", cost, "stream identity", "ordered split")]
         # A separable word has an exact linear recurrence over slots. Keep flat
         # weights on the existing routes, even if they happen to factor.
         if not legacy_word_shape(problem) or (mode == "compose" and "weights" not in problem):
@@ -194,8 +204,10 @@ def order_tight_linear_routes(problem, choices, work):
 
 
 class Search:
-    def __init__(self, meter, mode="auto", knowledge=None, max_attempts=120, policy="qualified", total=None):
+    def __init__(self, meter, mode="auto", knowledge=None, max_attempts=120, policy="qualified", total=None,
+                 *, weights_file=None):
         self.meter = meter
+        self.weights_file = weights_file
         self.mode = mode
         self.knowledge = knowledge
         self.max_attempts = max_attempts
@@ -218,7 +230,8 @@ class Search:
         self.execution_work = 0
         self.verify_work = 0
         self.verify_peak_bits = 0
-        self.admission_meter = research_budget.budget(MAX_WORK, meter.max_bits, total)
+        self.admission_meter = research_budget.budget(
+            max(MAX_WORK, meter.max_work), meter.max_bits, total, stream=weights_file is not None)
         self.replay_cache = check.ReplayCache(self.admission_meter)
         self.fresh_replay_saved_work = 0
         self.fresh_replay_hits = 0
@@ -301,11 +314,12 @@ class Search:
             # A public, fresh admission rechecks shape and all descendants.
             # The historical aggregate already allocates shape to search.
             # Charge only the remaining proof work there, including failures.
-            ceiling = min(MAX_WORK, research_budget.remaining(meter) + self.shape_work)
-            fresh = self.fresh_meter = Budget(ceiling, meter.max_bits)
+            ceiling = min(meter.max_work, research_budget.remaining(meter) + self.shape_work)
+            fresh = self.fresh_meter = research_budget.budget(
+                ceiling, meter.max_bits, None, stream=self.weights_file is not None)
             try:
                 with measured(self.stages, "check_primary", fresh, meter="fresh"):
-                    receipt = check.admit(problem, evidence, fresh)
+                    receipt = check.admit(problem, evidence, fresh, weights_file=self.weights_file)
                     self.fresh_replay_saved_work += fresh.work - receipt["metrics"]["physical_work"]
                     self.fresh_replay_hits += receipt["metrics"]["cache_hits"]
                     return receipt["result"]
@@ -327,7 +341,7 @@ class Search:
         self.discovery_ns += perf_counter_ns() - before
         if key in self.visiting:
             raise ValueError("cyclic route")
-        if key in self.verified:
+        if key in self.verified and not research_budget.is_stream(problem):
             self.trace.append({"route": "memoized", "phase": "discovery", "status": "verified",
                                "subject": key[0], "work": 0, "wall_ns": 0})
             return self.verified[key]
@@ -471,6 +485,12 @@ class Search:
             from . import positive_real_search
             return wrap("filter_optimum", rank_stage(lambda: positive_real_search.propose(
                 problem, work, active=r == "filter_active")))
+        if r == "state_sum_words":
+            from . import weighted_words
+            return wrap(r, stage("execution", lambda: weighted_words.train(problem, work)))
+        if r == "stream_sum_words":
+            from . import weighted_words
+            return wrap(r, stage("execution", lambda: weighted_words.stream(problem, self.weights_file, work)))
         if r == "slot_sum_words":
             from . import commuting_words
             return wrap(r, stage("execution", lambda: commuting_words.propose_slots(problem, work)))
@@ -571,10 +591,13 @@ class Search:
         raise ValueError("unsupported route")
 
 
-def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, policy="qualified", *, max_total_work=None):
+def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, policy="qualified", *,
+          max_total_work=None, weights_file=None):
     require(policy in ALL_POLICIES, "unsupported scheduling policy")
-    total = research_budget.Total(max_total_work) if max_total_work is not None else None
-    engine = Search(research_budget.budget(max_work, max_bits, total), mode, knowledge, max_attempts, policy, total)
+    stream = research_budget.is_stream(problem)
+    total = research_budget.Total(max_total_work, stream=stream) if max_total_work is not None else None
+    engine = Search(research_budget.budget(max_work, max_bits, total, stream=stream),
+                    mode, knowledge, max_attempts, policy, total, weights_file=weights_file)
 
     def report(status, **fields):
         return {"status": status, **fields, "trace": engine.trace,
@@ -583,6 +606,7 @@ def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, p
     try:
         with measured(engine.stages, "shape", engine.meter):
             shape(problem, engine.meter)
+            require(stream == (weights_file is not None), "provide --weights-file exactly for weightStream")
             require(policy != "research" or problem["kind"] in research_budget.KINDS,
                     "research policy requires a research goal")
             require(policy not in PRODUCT_POLICIES or problem["kind"] == "polynomial_blocks",

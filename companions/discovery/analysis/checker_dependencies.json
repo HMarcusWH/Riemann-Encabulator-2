@@ -1,10 +1,11 @@
 {
   "audited_boundaries": {
-    "analysis/analysis_cli.py": "bbbb967a939ea9c482d5c39f333ab846f8fe67149c392e7eec8a894f7c598324",
+    "analysis/analysis_cli.py": "e32932d937ab030885c841bd862926e34432314d2db3970c4289070ae73fe879",
     "analysis/proof_graph.py": "cf9480240688f6c08de01afe03c7843839647b5298c646689d99914e577f4a5b",
     "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
     "discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
-    "strategy/common.py": "135e4252637b39df5afc1210a67c3d672f685f87fae8df5d0b1fa0dd66148916",
+    "strategy/common.py": "13dc868346d8e3b5cd9d28725218ba83f6b3612556cc6d7e6f09f5781be0923f",
+    "strategy/word_stream.py": "356259c34823ee3d3b5e77e7ba0ae034cfa8dc4c96717ddc5324018c2cfc21db",
     "verify.py": "bb6b89b96df24b1ee022c48ee5f8480b40cb3464704359f838e3ca521232aba4"
   },
   "environment": {
@@ -55,6 +56,7 @@
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
       "analysis/positive_real.py",
+      "analysis/positive_real_bernstein.py",
       "analysis/proof_graph.py",
       "analysis/routing.py",
       "analysis/sectors.py",
@@ -80,7 +82,9 @@
       "strategy/product_verify.py",
       "strategy/research_budget.py",
       "strategy/tangent.py",
+      "strategy/weighted_words.py",
       "strategy/word_check.py",
+      "strategy/word_stream.py",
       "verify.py"
     ],
     "edge:join-literal-energy": [
@@ -178,6 +182,7 @@
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
       "analysis/positive_real.py",
+      "analysis/positive_real_bernstein.py",
       "analysis/proof_graph.py",
       "analysis/weil_source.py"
     ],
@@ -210,6 +215,7 @@
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
       "analysis/positive_real.py",
+      "analysis/positive_real_bernstein.py",
       "analysis/proof_graph.py",
       "analysis/routing.py",
       "analysis/sectors.py",
@@ -235,7 +241,9 @@
       "strategy/product_verify.py",
       "strategy/research_budget.py",
       "strategy/tangent.py",
+      "strategy/weighted_words.py",
       "strategy/word_check.py",
+      "strategy/word_stream.py",
       "verify.py"
     ],
     "leaf:spectral-complement": [
@@ -267,6 +275,7 @@
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
       "analysis/positive_real.py",
+      "analysis/positive_real_bernstein.py",
       "analysis/proof_graph.py",
       "analysis/sectors.py",
       "analysis/spectral.py",
@@ -291,7 +300,9 @@
       "strategy/product_verify.py",
       "strategy/research_budget.py",
       "strategy/tangent.py",
+      "strategy/weighted_words.py",
       "strategy/word_check.py",
+      "strategy/word_stream.py",
       "verify.py"
     ],
     "leaf:trace-rank": [

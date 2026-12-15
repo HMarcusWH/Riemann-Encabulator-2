@@ -25,6 +25,7 @@ BOUNDARIES = DISPATCH | {
     "discover.py",         # Native subprocess and file input belong to its CLI.
     "verify.py",           # Command-line file input, separate from checked replay.
     "strategy/common.py",  # Bounded file input, separate from exact arithmetic.
+    "strategy/word_stream.py",  # Caller-supplied stream with checked count, size and digest.
 }
 EDGE_ROOTS = {
     "canonical-weil-direction": (),
@@ -188,13 +189,14 @@ def import_names(node, source):
     if not isinstance(node, ast.ImportFrom):
         return ()
     if node.level:
-        if node.level != 1 or not source.startswith("strategy/"):
+        base = source.rpartition("/")[0]
+        if node.level != 1 or base not in {"strategy", "analysis"}:
             raise UnaccountedSource(f"unresolved relative import in {source}")
-        package = "strategy" + ("." + node.module if node.module else "")
+        package = base + ("." + node.module if node.module else "")
     else:
         package = node.module
-    if package == "strategy":
-        return [package, *(f"strategy.{alias.name}" for alias in node.names)]
+    if package in {"strategy", "analysis"}:
+        return [package, *(f"{package}.{alias.name}" for alias in node.names)]
     return [package]
 
 

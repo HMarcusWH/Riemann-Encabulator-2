@@ -115,15 +115,17 @@ def filter_shape(problem, n, budget):
 def legacy_word_shape(problem):
     """Only call after validating masks. Keep enumeration within the original limits."""
     masks = problem["masks"]
-    return "slotWeights" not in problem and len(masks) <= 8 and prod(map(len, masks)) <= 65536
+    return (not {"slotWeights", "weightTrain", "weightStream"}.intersection(problem)
+            and len(masks) <= 8 and prod(map(len, masks)) <= 65536)
 
 
 def word_shape(problem, n, budget):
-    fields(problem, ("kind", "dimension", "operators", "initial", "masks"), ("weights", "slotWeights"))
+    forms = ("weights", "slotWeights", "weightTrain", "weightStream")
+    fields(problem, ("kind", "dimension", "operators", "initial", "masks"), forms)
     ops, masks = problem["operators"], problem["masks"]
     require(type(ops) is list and 1 <= len(ops) <= 8, "operator alphabet size")
     require(type(masks) is list and 1 <= len(masks) <= 10, "word length")
-    require("weights" not in problem or "slotWeights" not in problem, "conflicting word weights")
+    require(sum(k in problem for k in forms) <= 1, "conflicting word weights")
     budget.tick(n+n*n*len(ops))
     vector(problem["initial"], n, budget)
     for op in ops:
@@ -145,6 +147,24 @@ def word_shape(problem, n, budget):
         for mask, row in zip(masks, rows, strict=True):
             budget.tick(len(mask))
             vector(row, len(mask), budget)
+    if "weightTrain" in problem:
+        train = problem["weightTrain"]
+        require(type(train) is list and len(train) == len(masks), "train slot count")
+        width = 1
+        for mask, layer in zip(masks, train, strict=True):
+            require(type(layer) is list and len(layer) == len(mask), "train mask size")
+            first = layer[0]
+            require(type(first) is list and len(first) == width and type(first[0]) is list,
+                    "train source width")
+            next_width = bounded_int(len(first[0]), 1, 8, "train destination width")
+            budget.tick(len(mask)*width*next_width)
+            for block in layer:
+                matrix(block, width, next_width, budget)
+            width = next_width
+        require(width == 1, "train must finish at width one")
+    if "weightStream" in problem:
+        from .word_stream import validate
+        validate(problem["weightStream"], count)
 
 
 def shape(problem, budget):
