@@ -23,3 +23,7 @@ qa/analysis/** text eol=lf
 # Logs retain the complete captured output, including any terminal blank line.
 companions/discovery/strategy/rust-evidence/logs/** whitespace=-blank-at-eof
 qa/base/*.txt whitespace=-blank-at-eof
+
+# Replay packages and evidence are byte-bound on every host.
+*.mjs text eol=lf
+qa/integration/** text eol=lf
