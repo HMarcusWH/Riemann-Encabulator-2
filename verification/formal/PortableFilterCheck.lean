@@ -70,7 +70,7 @@ def realCost (A : Rows m n) (s : ℚ) (b : Fin (n+1) → ℝ) : ℝ :=
 def circle (a : Vec (n+1)) (θ : ℝ) : ℝ :=
   ∑ j, (a j : ℝ) * Real.cos (j.val * θ)
 
-private theorem pair_cos (x : ℚ) (θ : ℝ) (hx : Real.cos θ = (x : ℝ)) (j : ℕ) :
+theorem pair_cos (x : ℚ) (θ : ℝ) (hx : Real.cos θ = (x : ℝ)) (j : ℕ) :
     ((pair x j).1 : ℝ) = Real.cos (j * θ) ∧
       ((pair x j).2 : ℝ) = Real.cos (((j : ℝ) + 1) * θ) := by
   induction j with
@@ -170,7 +170,7 @@ theorem boundary_sound (a : Vec (n+1)) (mode : Option ℕ)
     simp only [h0, Rat.cast_one, Fin.val_zero, Nat.cast_zero, zero_mul, Real.cos_zero, one_mul]
     linarith [(abs_le.mp tail).1]
 
-private theorem hinge (w x : ℝ) (hw : 0 ≤ w) (hw' : w ≤ 1) : w * x ≤ max 0 x := by
+theorem hinge (w x : ℝ) (hw : 0 ≤ w) (hw' : w ≤ 1) : w * x ≤ max 0 x := by
   rcases le_total x 0 with hx | hx
   · exact (mul_nonpos_of_nonneg_of_nonpos hw hx).trans (le_max_left _ _)
   · exact (mul_le_of_le_one_left hx hw').trans (le_max_right _ _)

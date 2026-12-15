@@ -29,6 +29,15 @@
     "PortableFilterCheck": [
       ["positiveRealFilterOptimum/flat", "Encabulator.PortableFilter.check", "Encabulator.PortableFilter.check_sound"]
     ],
+    "PortableContactCheck": [
+      ["positiveRealFilterOptimum/contacts", "Encabulator.PortableFilter.checkContacts", "Encabulator.PortableFilter.checkContacts_sound"]
+    ],
+    "PortableBernsteinCheck": [
+      ["positiveRealFilterBoundsV1", "Encabulator.PortableFilter.checkBounds", "Encabulator.PortableFilter.checkBounds_sound"]
+    ],
+    "PortableToeplitzCheck": [
+      ["positiveRealFilterOptimum/toeplitz", "Encabulator.PortableFilter.checkToeplitz", "Encabulator.PortableFilter.checkToeplitz_sound"]
+    ],
     "PortableSOSCheck": [
       ["sumOfSquares", "Encabulator.PortableSOS.check", "Encabulator.PortableSOS.check_sound"]
     ]
@@ -42,6 +51,19 @@
     "Encabulator.PortableControls.sosControls"
   ],
     "PortableFilterControls": ["Encabulator.PortableFilterControls.controls"],
+    "PortableFilterChunks": [
+      "Encabulator.PortableFilter.block_sound",
+      "Encabulator.PortableFilter.joinBlocks_sound",
+      "Encabulator.PortableFilter.closeContacts_sound"
+    ],
+    "PortableBoundaryControls": [
+      "Encabulator.PortableBoundaryControls.contactControls",
+      "Encabulator.PortableBoundaryControls.boundControls"
+    ],
+    "PortableToeplitzControls": [
+      "Encabulator.PortableToeplitzControls.controls",
+      "Encabulator.PortableToeplitzControls.singular_lower_bound"
+    ],
     "PortableAffineControls": ["Encabulator.PortableAffineControls.controls"],
     "PortableSpectralControls": ["Encabulator.PortableSpectralControls.controls"]
   }
