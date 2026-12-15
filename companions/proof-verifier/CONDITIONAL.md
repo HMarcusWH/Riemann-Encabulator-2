@@ -1,8 +1,8 @@
 # Conditional spectral proofs
 
 Positive-real filter certificates are standalone closed proofs. The conditional
-language excludes their two rules from its nested policy and refuses filter
-optima as hypotheses or consequents. Its receipt uses a distinct registry digest
+language excludes all three filter rules from its nested policy and refuses
+filter optima and bounds as hypotheses or consequents. Its receipt uses a distinct registry digest
 that includes the closed rule table even when rules are disabled by policy.
 
 

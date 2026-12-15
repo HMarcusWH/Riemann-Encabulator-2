@@ -187,6 +187,16 @@ class ProofVerifier:
         settings["allowedRules"] = ["positiveRealFilterOptimum", "positiveRealFilterProblem"]
         return canonical_bytes(settings)
 
+    def bounds_policy(self) -> bytes:
+        """Retrieve the minimal policy for positive-real interval certificates."""
+        data = self._policy("bounds-policy", _POLICY_FORMAT)
+        settings = decode_canonical_object(data)
+        if (settings.get("allowedAssumptions") != []
+                or settings.get("allowedRules") != ["positiveRealFilterBoundsV1", "positiveRealFilterProblem"]
+                or type(settings.get("limits")) is not dict):
+            raise VerifierProtocolError("unexpected bounds policy")
+        return data
+
     def conditional_policy(self) -> bytes:
         """Retrieve the native sequent policy, which initially authorizes no assumptions."""
         return self._policy("conditional-policy", _CONDITIONAL_POLICY)

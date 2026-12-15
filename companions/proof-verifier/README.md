@@ -88,13 +88,22 @@ proof, exact goal, policy, rule table and verifier sources with their lockfile.
 
 Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
 
-The two [positive-real filter rules](RULES.md#positive-real-filter-optimum) require explicit
+The [positive-real optimum](RULES.md#positive-real-filter-optimum) requires explicit
 authorization. Starting from the default policy, set `allowedRules` to
 `["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
 problem bytes before search and independently form the goal from their SHA-256
 and the value to check. Use the existing `verify` command with this policy,
 a closed proof and that separate goal. The default 28-rule policy is unchanged.
-Conditional replay does not admit these rules.
+
+For a [certified interval](RULES.md#positive-real-filter-bounds), run
+`encabulator-proof-verifier bounds-policy` and save its output as the policy
+file. This command works in the native and WASI interfaces. The Rust library
+exposes `bounds_policy()`. Supply both endpoints and the original problem hash
+in a separate goal, and pass all three files to `verify`. Equal endpoints
+establish the exact minimum. Unequal endpoints establish only the stated
+interval. The two policy choices share the problem rule. Neither permits the
+other's conclusion rule. All three filter rules are excluded from conditional
+replay.
 
 The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof or `1` for a conditional proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
 

@@ -12,7 +12,7 @@ from ._client import (
     VerifierProtocolError,
     VerifierTimeout,
 )
-from ._wire import canonical_bytes, filter_goal, rational
+from ._wire import canonical_bytes, filter_bounds_goal, filter_goal, rational
 from .source_interval import (
     SourceIntegralLimits,
     SourceIntegralResult,
@@ -35,6 +35,7 @@ __all__ = [
     "VerifierProtocolError",
     "VerifierTimeout",
     "canonical_bytes",
+    "filter_bounds_goal",
     "filter_goal",
     "rational",
     "verify_polynomial_source_integral",

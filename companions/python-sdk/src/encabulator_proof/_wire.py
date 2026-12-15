@@ -92,6 +92,27 @@ def filter_goal(problem: bytes, *, value: int | Fraction) -> bytes:
     Retain the problem before search. This constructor only checks framing.
     The verifier checks the actual entries, bounds, and witness.
     """
+    return canonical_bytes({
+        "type": "positiveRealFilterOptimum",
+        "problemSha256": _filter_digest(problem),
+        "value": rational(value),
+    })
+
+
+def filter_bounds_goal(problem: bytes, *, lower: int | Fraction, upper: int | Fraction) -> bytes:
+    """Bind the caller's problem and both rational endpoints, including equality."""
+    lo, hi = rational(lower), rational(upper)
+    if not 0 <= lower <= upper:
+        raise ValueError("expected nonnegative ordered bounds")
+    return canonical_bytes({
+        "type": "positiveRealFilterBoundsV1",
+        "problemSha256": _filter_digest(problem),
+        "lower": lo,
+        "upper": hi,
+    })
+
+
+def _filter_digest(problem: bytes) -> str:
     if type(problem) is not bytes:
         raise TypeError("expected canonical filter problem bytes")
     data = decode_canonical_object(problem)
@@ -104,8 +125,4 @@ def filter_goal(problem: bytes, *, value: int | Fraction) -> bytes:
             or len(data["rowMajor"]) != data["rows"] * data["columns"]
             or any(type(entry) is not str for entry in data["rowMajor"])):
         raise ValueError("invalid positive-real filter problem")
-    return canonical_bytes({
-        "type": "positiveRealFilterOptimum",
-        "problemSha256": hashlib.sha256(problem).hexdigest(),
-        "value": rational(value),
-    })
+    return hashlib.sha256(problem).hexdigest()

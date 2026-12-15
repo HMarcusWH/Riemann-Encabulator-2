@@ -57,9 +57,12 @@ fn known(name: &str) -> Result<()> {
 
 fn check_atom(atom: &Value, work: &mut Arithmetic) -> Result<()> {
     require(
-        atom["type"].as_str() != Some(filter::OPTIMUM),
+        !matches!(
+            atom["type"].as_str(),
+            Some(filter::OPTIMUM | filter::BOUNDS)
+        ),
         Status::Unsupported,
-        "filter optima are not conditional atoms",
+        "filter goals are not conditional atoms",
     )?;
     rules::check_goal(atom, work)
 }

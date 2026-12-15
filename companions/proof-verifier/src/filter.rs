@@ -10,22 +10,37 @@ use serde_json::{json, Value};
 
 pub(crate) const PROBLEM: &str = "positiveRealFilterProblem";
 pub(crate) const OPTIMUM: &str = "positiveRealFilterOptimum";
+pub(crate) const BOUNDS: &str = "positiveRealFilterBoundsV1";
 const MAX_ROWS: usize = 4096;
 const MAX_DEPTH: usize = 18;
 
 pub(crate) fn is_rule(name: &str) -> bool {
-    matches!(name, PROBLEM | OPTIMUM)
+    matches!(name, PROBLEM | OPTIMUM | BOUNDS)
 }
 
 pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
-    let [_, hash, q] = fields(value, ["type", "problemSha256", "value"])?;
+    let (hash, q, upper) = if value["type"] == BOUNDS {
+        let [_, hash, q, upper] = fields(value, ["type", "problemSha256", "lower", "upper"])?;
+        (hash, q, Some(upper))
+    } else {
+        let [_, hash, q] = fields(value, ["type", "problemSha256", "value"])?;
+        (hash, q, None)
+    };
     let hash = string(hash)?;
     require(
         hash.len() == 64 && hash.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')),
         Status::InvalidInput,
         "expected lowercase SHA-256 digest",
     )?;
-    a.parse_scalar(q)?;
+    let q = a.parse_scalar(q)?;
+    if let Some(upper) = upper {
+        let upper = a.parse_scalar(upper)?;
+        require(
+            !q.is_negative() && q <= upper,
+            Status::Rejected,
+            "invalid target interval",
+        )?;
+    }
     Ok(())
 }
 
@@ -137,27 +152,7 @@ impl<'a> Problem<'a> {
             duals.push(Dual::parse(expected, array(weights)?, self, a)?);
         }
 
-        // All rows pass through the same arithmetic meter and the same polynomial.
-        // Streaming a single row keeps the working vector dimension bounded.
-        let mut cost = Scalar::zero();
-        for (i, row) in self.entries.chunks_exact(self.columns).enumerate() {
-            a.tick()?;
-            let row = row
-                .iter()
-                .map(|x| a.parse_scalar(x))
-                .collect::<Result<Vector>>()?;
-            let result = sign.apply(a.dot(&row, &coeffs)?);
-            cost = a.add(&cost, &result.max(Scalar::zero()))?;
-            for dual in &mut duals {
-                if let Some(weight) = &dual.weights[i] {
-                    for (moment, entry) in dual.moments.iter_mut().zip(&row) {
-                        let term = a.mul(weight, entry)?;
-                        *moment = a.add(moment, &term)?;
-                    }
-                }
-            }
-        }
-        require(cost == q, Status::Rejected, "incorrect hinge objective")?;
+        self.hinge(sign, &coeffs, &q, &mut duals, a)?;
         for dual in duals {
             dual.check(&q, a)?;
         }
@@ -167,6 +162,157 @@ impl<'a> Problem<'a> {
             "value": value,
         }))
     }
+
+    pub(crate) fn verify_bounds(&self, witness: &Value, a: &mut Arithmetic) -> Result<Value> {
+        let [sign, coeffs, boundary, value, upper, lower] = fields(
+            witness,
+            ["sign", "a", "boundary", "value", "upper", "lower"],
+        )?;
+        let sign = Sign::parse(sign)?;
+        require(
+            self.signs.contains(&sign),
+            Status::Rejected,
+            "infeasible global sign",
+        )?;
+        let q = a.parse_scalar(value)?;
+        let cost = a.parse_scalar(upper)?;
+        require(
+            !q.is_negative() && q <= cost,
+            Status::Rejected,
+            "invalid claimed interval",
+        )?;
+        let coeffs = a.vector(coeffs, self.columns)?;
+        crate::bernstein::check(&coeffs, boundary, a)?;
+
+        let lower = array(lower)?;
+        require(
+            lower.len() == self.signs.len(),
+            Status::Rejected,
+            "one dual per allowed sign required",
+        )?;
+        let mut duals = Vec::with_capacity(lower.len());
+        let mut moments = Vec::with_capacity(lower.len());
+        let mut attained = false;
+        for (box_data, &expected) in lower.iter().zip(&self.signs) {
+            let [s, weights, bound, contacts] =
+                fields(box_data, ["sign", "box", "value", "contacts"])?;
+            require(
+                Sign::parse(s)? == expected,
+                Status::Rejected,
+                "dual signs differ from the ordered problem signs",
+            )?;
+            duals.push(Dual::parse(expected, array(weights)?, self, a)?);
+            let bound = a.parse_scalar(bound)?;
+            require(
+                bound >= q,
+                Status::Rejected,
+                "sign bound below claimed minimum",
+            )?;
+            attained |= bound == q;
+            moments.push(contact_moments(bound, array(contacts)?, self.columns, a)?);
+        }
+        require(
+            attained,
+            Status::Rejected,
+            "lower endpoint differs from minimum sign bound",
+        )?;
+        self.hinge(sign, &coeffs, &cost, &mut duals, a)?;
+        for (expected, dual) in moments.iter().zip(duals) {
+            require(
+                dual.moments == *expected,
+                Status::Rejected,
+                "contact moments do not match signed box",
+            )?;
+        }
+        Ok(json!({
+            "type": BOUNDS,
+            "problemSha256": digest(&canonical_bytes(self.original)?),
+            "lower": value,
+            "upper": upper,
+        }))
+    }
+
+    fn hinge(
+        &self,
+        sign: Sign,
+        coeffs: &[Scalar],
+        target: &Scalar,
+        duals: &mut [Dual],
+        a: &mut Arithmetic,
+    ) -> Result<()> {
+        // All rows pass through the same arithmetic meter and the same polynomial.
+        // Streaming a single row keeps the working vector dimension bounded.
+        let mut cost = Scalar::zero();
+        for (i, row) in self.entries.chunks_exact(self.columns).enumerate() {
+            a.tick()?;
+            let row = row
+                .iter()
+                .map(|x| a.parse_scalar(x))
+                .collect::<Result<Vector>>()?;
+            let result = sign.apply(a.dot(&row, coeffs)?);
+            cost = a.add(&cost, &result.max(Scalar::zero()))?;
+            for dual in duals.iter_mut() {
+                if let Some(weight) = &dual.weights[i] {
+                    for (moment, entry) in dual.moments.iter_mut().zip(&row) {
+                        let term = a.mul(weight, entry)?;
+                        *moment = a.add(moment, &term)?;
+                    }
+                }
+            }
+        }
+        require(
+            cost == *target,
+            Status::Rejected,
+            "incorrect hinge objective",
+        )?;
+        Ok(())
+    }
+}
+
+// For any feasible b, the hinge dominates the signed box pairing.
+// If the moments equal q e_0 + sum t_k (T_j(x_k))_j, this pairing is
+// q + sum t_k P_b(x_k) >= q because b_0 = 1 and P_b is nonnegative.
+fn contact_moments(
+    bound: Scalar,
+    contacts: &[Value],
+    columns: usize,
+    a: &mut Arithmetic,
+) -> Result<Vector> {
+    require(
+        contacts.len() <= columns,
+        Status::InvalidInput,
+        "too many contacts",
+    )?;
+    let mut expected = vec![Scalar::zero(); columns];
+    expected[0] = bound;
+    let mut last = None;
+    for pair in contacts {
+        let [x, mass] = array(pair)? else {
+            return Err(VerificationError::new(
+                Status::InvalidInput,
+                "expected a contact point and mass",
+            ));
+        };
+        let x = a.parse_scalar(x)?;
+        let mass = a.parse_scalar(mass)?;
+        require(
+            mass.is_positive() && x.abs() <= Scalar::one() && last.as_ref().is_none_or(|t| t < &x),
+            Status::Rejected,
+            "contacts need increasing points in [-1,1] and positive masses",
+        )?;
+        let (mut prev, mut cur) = (Scalar::one(), x.clone());
+        for (j, moment) in expected.iter_mut().enumerate() {
+            if j >= 2 {
+                let twice = a.mul(&integer(2), &x)?;
+                let term = a.mul(&twice, &cur)?;
+                (prev, cur) = (cur, a.sub(&term, &prev)?);
+            }
+            let term = a.mul(&mass, if j == 0 { &prev } else { &cur })?;
+            *moment = a.add(moment, &term)?;
+        }
+        last = Some(x);
+    }
+    Ok(expected)
 }
 
 struct Dual {

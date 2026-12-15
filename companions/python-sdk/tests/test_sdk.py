@@ -14,6 +14,7 @@ from encabulator_proof import (
     VerifierProtocolError,
     VerifierTimeout,
     canonical_bytes,
+    filter_bounds_goal,
     filter_goal,
     rational,
 )
@@ -49,6 +50,37 @@ class WireTests(unittest.TestCase):
             self.assertEqual(v.filter_policy(), canonical_bytes({
                 **original, "allowedRules": ["positiveRealFilterOptimum", "positiveRealFilterProblem"]}))
             self.assertEqual(v.policy(), canonical_bytes(original))
+
+    def test_filter_interval_targets_and_policy(self):
+        raw = canonical_bytes({"kind": "positiveRealHingeV1", "rows": 1, "columns": 1,
+                               "rowMajor": ["1"], "signs": ["1"]})
+        for lo in (Fraction(2, 4), 1):
+            goal = filter_bounds_goal(raw, lower=lo, upper=1)
+            self.assertEqual(goal, canonical_bytes({
+                "type": "positiveRealFilterBoundsV1", "lower": rational(lo),
+                "upper": "1", "problemSha256": digest(raw),
+            }))
+            self.assertNotEqual(goal, filter_goal(raw, value=1))
+        for lo, hi in [(-1, 0), (1, 0)]:
+            with self.assertRaises(ValueError):
+                filter_bounds_goal(raw, lower=lo, upper=hi)
+        with self.assertRaises(ValueError):
+            filter_bounds_goal(raw[:-1], lower=0, upper=1)
+        for invalid in [True, 1.0, "1"]:
+            with self.assertRaises(TypeError):
+                filter_bounds_goal(raw, lower=0, upper=invalid)
+
+        client = ProofVerifier("unused")
+        settings = {"format": "riemann-encabulator/rust-proof-policy-v1", "allowedAssumptions": [],
+                    "allowedRules": ["positiveRealFilterBoundsV1", "positiveRealFilterProblem"],
+                    "limits": {"maxDimension": 2}}
+        policy = canonical_bytes(settings)
+        with patch.object(client, "_policy", return_value=policy) as emit:
+            self.assertEqual(client.bounds_policy(), policy)
+            emit.assert_called_once_with("bounds-policy", settings["format"])
+        wider = canonical_bytes({**settings, "allowedRules": settings["allowedRules"] + ["rationalScalar"]})
+        with patch.object(client, "_policy", return_value=wider), self.assertRaises(VerifierProtocolError):
+            client.bounds_policy()
 
     def test_exact_canonical_encoding(self):
         value = {"z": [Fraction(-4, 6), Fraction(2), None], "a": {"code": 2, "text": "é"}}

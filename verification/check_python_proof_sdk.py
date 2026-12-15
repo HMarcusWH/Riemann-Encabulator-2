@@ -26,8 +26,8 @@ from encabulator_proof import (
 
 # Independent hashes of the frozen rule tables. Conditional identity includes
 # the closed registry even though conditional admission excludes the new rules.
-CLOSED_REGISTRY = "e0f241e93319cd485a628d1780b74c73405eaa54db9f6868419639567b9450ef"
-CONDITIONAL_REGISTRY = "76fba8e13145701c801115b0c48867af6ac203b6f8fde80c35811cbd6f141a3d"
+CLOSED_REGISTRY = "306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08"
+CONDITIONAL_REGISTRY = "42f0c55c1e9b52041c16eb5f8563ae287e35e9065e49959388773c2bd87936af"
 ALPHA3_REGISTRY = "f245be618078d8551d98988005e0e6f0766d822b7c985bdd2f0de13d116ffcac"
 ALPHA3_SOURCE = "a1c52791c71e129d6adf63b98ce85678ff0d2c6118598289f5e11dd04e0a18f4"
 
@@ -66,7 +66,7 @@ def exact_json(data):
 def verifier_source_digest(source, *, change_filter=False):
     digest = hashlib.sha256(b"encabulator-proof-verifier/source-v1\0")
     for relative in (
-        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/conditional.rs", "src/extensions.rs",
+        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/bernstein.rs", "src/conditional.rs", "src/extensions.rs",
         "src/filter.rs", "src/gram_energy.rs",
         "src/rules.rs", "src/wire.rs",
     ):

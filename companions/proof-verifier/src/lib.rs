@@ -3,6 +3,7 @@
 mod arithmetic;
 #[cfg(test)]
 mod arithmetic_tests;
+mod bernstein;
 mod conditional;
 #[cfg(test)]
 mod conditional_tests;
@@ -110,6 +111,7 @@ fn hash_verifier_sources() -> String {
         ("Cargo.lock", include_bytes!("../Cargo.lock")),
         ("src/lib.rs", include_bytes!("lib.rs")),
         ("src/arithmetic.rs", include_bytes!("arithmetic.rs")),
+        ("src/bernstein.rs", include_bytes!("bernstein.rs")),
         ("src/conditional.rs", include_bytes!("conditional.rs")),
         ("src/extensions.rs", include_bytes!("extensions.rs")),
         ("src/filter.rs", include_bytes!("filter.rs")),
@@ -131,6 +133,13 @@ fn hash_verifier_sources() -> String {
 /// Obtain a canonical policy to save and pass explicitly to `verify`.
 pub fn default_policy() -> Value {
     wire::default_policy()
+}
+
+/// Opt into only the problem and the exact rational bounds rule.
+pub fn bounds_policy() -> Value {
+    let mut policy = default_policy();
+    policy["allowedRules"] = json!([filter::BOUNDS, filter::PROBLEM]);
+    policy
 }
 
 /// Inspect a canonical proof's dependency graph and declared target under a caller policy.

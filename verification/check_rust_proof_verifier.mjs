@@ -325,7 +325,7 @@ try {
   const tieSource = encodeProof(tie.proposed), tieGoal = encodeProof(tie.expected);
   assert.equal(tie.expected.problemSha256, '47cd74f5023c28b8b23cc49a2b638c63d58c5cf6ba00239d5e3b49a5e3d76143');
   const filterReceipt = established(tie.proposed, tie.expected, filterPolicy);
-  assert.equal(filterReceipt.registrySha256, 'e0f241e93319cd485a628d1780b74c73405eaa54db9f6868419639567b9450ef');
+  assert.equal(filterReceipt.registrySha256, '306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08');
   assert.equal(filterReceipt.work, 47);
   assert.equal(inspect(tieSource, filterPolicy).value.status, 'inspected');
   reject(tieSource, tieGoal, fullPolicy, 'rejected', false);

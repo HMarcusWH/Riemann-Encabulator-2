@@ -31,6 +31,7 @@ const TREE: &str = "stoppingTreeProblem";
 pub(crate) const RULES: &[(&str, &[&str])] = &[
     (filter::PROBLEM, &[]),
     (filter::OPTIMUM, &[filter::PROBLEM]),
+    (filter::BOUNDS, &[filter::PROBLEM]),
     (QUADRATIC, &[]),
     (VECTOR, &[]),
     (SCALAR, &[]),
@@ -204,7 +205,7 @@ fn invalid_fact() -> VerificationError {
 pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
     let kind = string(&value["type"])?;
     match kind {
-        filter::OPTIMUM => filter::check_goal(value, a)?,
+        filter::OPTIMUM | filter::BOUNDS => filter::check_goal(value, a)?,
         "notPositiveSemidefinite" => {
             let [_, matrix, witness, energy] =
                 fields(value, ["type", "matrix", "witness", "quadraticValue"])?;
@@ -406,6 +407,7 @@ fn evaluate<'a>(
     let output = match (name, inputs.as_slice()) {
         (filter::PROBLEM, []) => Fact::Filter(filter::Problem::parse(w, a)?),
         (filter::OPTIMUM, [Fact::Filter(problem)]) => Fact::Statement(problem.verify(w, a)?),
+        (filter::BOUNDS, [Fact::Filter(problem)]) => Fact::Statement(problem.verify_bounds(w, a)?),
         (SYSTEM, []) => Fact::System(System::parse(w, a)?),
         (POLYNOMIAL, []) => Fact::Polynomial(polynomial(w, a)?),
         ("linearInconsistency", [Fact::System(system)]) => {

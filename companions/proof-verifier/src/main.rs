@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use encabulator_proof_verifier::{
-    canonical_bytes, default_conditional_policy, default_policy, inspect, verify,
+    bounds_policy, canonical_bytes, default_conditional_policy, default_policy, inspect, verify,
     verify_conditional, Status, VerificationError, MAX_WIRE_BYTES,
 };
 use serde_json::{json, Value};
@@ -108,6 +108,10 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             emit(&default_policy())?;
             Ok(ExitCode::SUCCESS)
         }
+        [command] if command == "bounds-policy" => {
+            emit(&bounds_policy())?;
+            Ok(ExitCode::SUCCESS)
+        }
         [command] if command == "conditional-policy" => {
             emit(&default_conditional_policy())?;
             Ok(ExitCode::SUCCESS)
@@ -133,7 +137,7 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             Ok(ExitCode::SUCCESS)
         }
         _ => {
-            eprintln!("Usage: encabulator-proof-verifier policy | conditional-policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>\n       encabulator-proof-verifier verify-conditional <proof.json> <sequent.json> <policy.json>");
+            eprintln!("Usage: encabulator-proof-verifier policy | bounds-policy | conditional-policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>\n       encabulator-proof-verifier verify-conditional <proof.json> <sequent.json> <policy.json>");
             Ok(ExitCode::from(2))
         }
     }

@@ -41,7 +41,7 @@ fn bind(p: &mut Value, g: &mut Value) {
 fn positive_real_policy_and_budget() {
     let (mut p, g, mut settings) = packet();
     let default = default_policy();
-    assert_eq!(rules::RULES.len(), 31);
+    assert_eq!(rules::RULES.len(), 32);
     assert_eq!(default["allowedRules"].as_array().unwrap().len(), 28);
     assert_eq!(run(&p, &g, &default).unwrap_err().status, Status::Rejected);
     for rule in [filter::PROBLEM, filter::OPTIMUM] {
@@ -54,7 +54,7 @@ fn positive_real_policy_and_budget() {
     assert_eq!(receipt["work"], 47);
     assert_eq!(
         receipt["registrySha256"],
-        "e0f241e93319cd485a628d1780b74c73405eaa54db9f6868419639567b9450ef"
+        "306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08"
     );
     settings["limits"]["maxWork"] = json!(47);
     run(&p, &g, &settings).unwrap();
@@ -191,4 +191,210 @@ fn closed_filter_does_not_extend_conditional_language() {
     assert_eq!(denied.status, Status::Unsupported);
     conditional["closedPolicy"] = filter_policy;
     assert_eq!(run_wrapped(&conditional).phase, "policy");
+}
+
+fn bounds_packet() -> (Value, Value, Value) {
+    // At a1=-1 the optimum is 1. Both signs have a single endpoint contact.
+    let (mut p, g, _) = packet();
+    let goal = json!({"type":filter::BOUNDS, "problemSha256":g["problemSha256"],
+                       "lower":"1", "upper":"1"});
+    p["statement"] = goal.clone();
+    p["steps"][1]["rule"] = json!(filter::BOUNDS);
+    p["steps"][1]["witness"] = json!({
+        "sign":"1","value":"1","upper":"1","a":["1","-1"],
+        "boundary":{"kind":"bernsteinV1","left":0,"right":1,"square":["1"],"residual":["1"],"tree":"0"},
+        "lower":[
+            {"sign":"-1","box":[[1,"1"]],"value":"1","contacts":[["-1","1"]]},
+            {"sign":"1","box":[[0,"1"]],"value":"1","contacts":[["1","1"]]}]
+    });
+    (p, goal, bounds_policy())
+}
+
+#[test]
+fn interval_is_explicit_and_never_promoted_to_an_optimum() {
+    let (p, g, policy) = bounds_packet();
+    let (old_p, old_g, old_policy) = packet();
+    let receipt = run(&p, &g, &policy).unwrap();
+    assert_eq!(receipt["statement"], g);
+    for denied in [default_policy(), old_policy] {
+        assert_eq!(run(&p, &g, &denied).unwrap_err().status, Status::Rejected);
+    }
+    assert_eq!(
+        run(&old_p, &old_g, &policy).unwrap_err().status,
+        Status::Rejected
+    );
+    assert_eq!(
+        run(&p, &old_g, &policy).unwrap_err().status,
+        Status::Rejected
+    );
+    let work = receipt["work"].as_u64().unwrap();
+    let mut limited = policy.clone();
+    limited["limits"]["maxWork"] = json!(work);
+    run(&p, &g, &limited).unwrap();
+    limited["limits"]["maxWork"] = json!(work - 1);
+    assert_eq!(
+        run(&p, &g, &limited).unwrap_err().status,
+        Status::ResourceLimit
+    );
+    let mut changed = g.clone();
+    changed["lower"] = json!("0");
+    assert_eq!(
+        run(&p, &changed, &policy).unwrap_err().status,
+        Status::Rejected
+    );
+    let mut changed = g.clone();
+    changed["upper"] = json!("2");
+    assert_eq!(
+        run(&p, &changed, &policy).unwrap_err().status,
+        Status::Rejected
+    );
+
+    let sequent = json!({"format":"riemann-encabulator/conditional-goal-v1",
+                         "antecedents":[],"consequent":g});
+    let mut conditional = default_conditional_policy();
+    let denied = |settings: &Value| {
+        verify_conditional(&bytes(&p), &bytes(&sequent), &bytes(settings)).unwrap_err()
+    };
+    assert_eq!(denied(&conditional).phase, "goal");
+    conditional["closedPolicy"] = policy;
+    assert_eq!(denied(&conditional).phase, "policy");
+}
+
+#[test]
+fn different_sign_values_use_the_smaller_lower_endpoint() {
+    let (mut p, mut g, policy) = bounds_packet();
+    // A strict interval [1/2, 2]. The first box moments are [2, -1].
+    let w = &mut p["steps"][1]["witness"];
+    w["a"] = json!(["1", "0"]);
+    w["boundary"]["right"] = json!(0);
+    w["boundary"]["residual"] = json!(["1", "0"]);
+    w["value"] = json!("1/2");
+    w["upper"] = json!("2");
+    w["lower"][0]["value"] = json!("1/2");
+    w["lower"][0]["contacts"] = json!([["-1", "5/4"], ["1", "1/4"]]);
+    g["lower"] = json!("1/2");
+    g["upper"] = json!("2");
+    bind(&mut p, &mut g);
+    let receipt = run(&p, &g, &policy).unwrap();
+    assert_eq!(receipt["statement"], g);
+    for invalid in ["0", "1", "-1", "3"] {
+        p["steps"][1]["witness"]["value"] = json!(invalid);
+        g["lower"] = json!(invalid);
+        bind(&mut p, &mut g);
+        assert_eq!(run(&p, &g, &policy).unwrap_err().status, Status::Rejected);
+    }
+}
+
+#[test]
+fn malformed_contact_and_subdivision_controls() {
+    let (packet, g, policy) = bounds_packet();
+    for (path, bad, expected) in [
+        ("/sign", json!("-1"), Status::Rejected),
+        ("/lower/0/sign", json!("1"), Status::Rejected),
+        ("/lower", json!([]), Status::Rejected),
+        ("/lower/1/box/0/1", json!("1/2"), Status::Rejected),
+        ("/lower/0/contacts", json!([]), Status::Rejected),
+        (
+            "/lower/0/contacts",
+            json!([["-1", "1/2"], ["-1", "1/2"]]),
+            Status::Rejected,
+        ),
+        (
+            "/lower/0/contacts",
+            json!([["-1", "1", "1"]]),
+            Status::InvalidInput,
+        ),
+        (
+            "/lower/0/contacts",
+            json!([["-1", "1"], ["0", "1"], ["1", "1"]]),
+            Status::InvalidInput,
+        ),
+        ("/lower/0/contacts/0/0", json!("-2"), Status::Rejected),
+        ("/lower/0/contacts/0/1", json!("0"), Status::Rejected),
+        ("/lower/0/contacts/0/1", json!("-1"), Status::Rejected),
+        ("/lower/0/contacts/0/1", json!("1/1"), Status::InvalidInput),
+        ("/a/0", json!("0"), Status::Rejected),
+        ("/boundary/left", json!(1), Status::InvalidInput),
+        (
+            "/boundary/right",
+            json!(1_000_000_000),
+            Status::InvalidInput,
+        ),
+        ("/boundary/square", json!([]), Status::InvalidInput),
+        ("/boundary/square", json!(["0"]), Status::InvalidInput),
+        ("/boundary/residual", json!(["-1"]), Status::Rejected),
+        (
+            "/boundary/residual",
+            json!(["1", "0"]),
+            Status::InvalidInput,
+        ),
+        ("/boundary/tree", json!("10"), Status::InvalidInput),
+        ("/boundary/tree", json!("00"), Status::InvalidInput),
+        ("/boundary/tree", json!("12"), Status::InvalidInput),
+        ("/boundary/tree", json!(""), Status::InvalidInput),
+        (
+            "/boundary/tree",
+            json!("0".repeat(4096)),
+            Status::ResourceLimit,
+        ),
+        (
+            "/boundary/tree",
+            json!("1".repeat(31) + &"0".repeat(32)),
+            Status::ResourceLimit,
+        ),
+    ] {
+        let mut p = packet.clone();
+        *p["steps"][1]["witness"].pointer_mut(path).unwrap() = bad;
+        assert_eq!(run(&p, &g, &policy).unwrap_err().status, expected, "{path}");
+    }
+}
+
+#[test]
+fn middle_zero_by_square_or_subdivision() {
+    let (mut p, mut g, policy) = bounds_packet();
+    p["steps"][0]["witness"] = json!({"kind":"positiveRealHingeV1", "rows":1,"columns":3,
+        "rowMajor":["1","0","-1"],"signs":["1"]});
+    // 1+T2(x)=2x^2. The signed box is exactly T_j(0) for j=0,1,2.
+    p["steps"][1]["witness"] = json!({
+        "sign":"1","value":"0","upper":"0","a":["1","0","1"],
+        "boundary":{"kind":"bernsteinV1","left":0,"right":0,"square":["0","1"],"residual":["2"],"tree":"0"},
+        "lower":[{"sign":"1","box":[[0,"1"]],"value":"0","contacts":[["0","1"]]}]
+    });
+    g["upper"] = json!("0");
+    g["lower"] = json!("0");
+    bind(&mut p, &mut g);
+    run(&p, &g, &policy).unwrap();
+    let boundary = &mut p["steps"][1]["witness"]["boundary"];
+    boundary["square"] = json!(["1"]);
+    boundary["residual"] = json!(["0", "0", "2"]);
+    assert_eq!(run(&p, &g, &policy).unwrap_err().status, Status::Rejected);
+    p["steps"][1]["witness"]["boundary"]["tree"] = json!("100");
+    run(&p, &g, &policy).unwrap();
+    // The factorization still matches but 1+2T2(x) is negative at 0.
+    p["steps"][1]["witness"]["a"][2] = json!("2");
+    p["steps"][1]["witness"]["boundary"]["residual"] = json!(["-1", "0", "4"]);
+    assert_eq!(run(&p, &g, &policy).unwrap_err().status, Status::Rejected);
+}
+
+#[test]
+fn bernstein_coefficients_obey_component_caps_even_on_identity_products() {
+    let (mut p, mut g, mut policy) = bounds_packet();
+    p["steps"][0]["witness"] = json!({"kind":"positiveRealHingeV1", "rows":1,"columns":2,
+        "rowMajor":["0","0"],"signs":["1"]});
+    p["steps"][1]["witness"] = json!({
+        "sign":"1","value":"0","upper":"0","a":["1","1"],
+        "boundary":{"kind":"bernsteinV1","left":0,"right":0,"square":["1"],"residual":["1","1"],"tree":"0"},
+        "lower":[{"sign":"1","box":[],"value":"0","contacts":[]}]
+    });
+    g["upper"] = json!("0");
+    g["lower"] = json!("0");
+    bind(&mut p, &mut g);
+    // Input components fit one bit, but 1+x becomes 2t on [0,1].
+    policy["limits"]["maxComponentBits"] = json!(1);
+    assert_eq!(
+        run(&p, &g, &policy).unwrap_err().status,
+        Status::ResourceLimit
+    );
+    policy["limits"]["maxComponentBits"] = json!(2);
+    assert_eq!(run(&p, &g, &policy).unwrap()["work"], 50);
 }

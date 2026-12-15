@@ -24,6 +24,7 @@ closed result and derive a new conclusion under explicit caller-authorized hypot
 | `singularSchurWitness` | Strict negativity of the full one-shell form. Check the original predecessor's positive-semidefinite congruence, `Az = 0`, coupling `bᵀz ≠ 0`, and the energy at `(scale·z, 1)`. |
 | `stoppingCover`, `strictHighPath` | A stopping cover selects one eligible node on every root-to-leaf path with cost at most the limit. A strict high path follows actual edges to a leaf and exceeds the limit at every eligible node. Fork eligibility starts at the declared delay. |
 | `positiveRealFilterProblem`, `positiveRealFilterOptimum` | Explicitly enabled closed filter certificates. Check one normalized polynomial and one global sign against a box lower bound for each allowed sign. |
+| `positiveRealFilterBoundsV1` | Derive a rational interval from the same problem rule, with an exact factorization, a Bernstein cover and a contact decomposition for each sign. Requires separate opt-in. |
 
 The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) records pinned source
 declarations, audited bridge evidence, and exact trust-zero instance replays.
@@ -50,7 +51,7 @@ the caller's policy and work meter and emits an admission receipt.
 
 ## Positive-real filter optimum
 
-Choose the standalone closed policy with exactly the two filter rules enabled.
+Enable `positiveRealFilterProblem` and `positiveRealFilterOptimum` for this proof.
 The first step has no premises. Its witness is the problem object. Use
 `kind = positiveRealHingeV1`, integer `rows` in 1 through 4096, integer
 `columns` in 1 through the permitted dimension, a flat `rowMajor` array of
@@ -85,8 +86,8 @@ the real part gives a real symmetric Gram with $a_j=2\sum_i X_{i,i+j}$ for
 $j>0$. The box pairing $b^Ta=\operatorname{tr}(TX)$ is at least $q$ and
 at most the hinge cost. Equality with the feasible witness establishes the
 optimum over the permitted signs. This finite argument depends on the
-factorization theorem. No kernel-checked theorem or source construction is
-claimed for the filter.
+factorization theorem. A Rust receipt covers the supplied finite matrix. Source
+construction and kernel replay require their own evidence.
 
 The caller supplies `{type: "positiveRealFilterOptimum", problemSha256, value}`
 separately. Hash the canonical problem bytes, including their final LF.
@@ -94,3 +95,52 @@ The rational value is an input subject to the digit limit. The problem
 occurs once in the proof. Only this compact statement is copied into the
 receipt. Run `python verification/check_proof_v1.py --allow-filter proof.json goal.json`
 to check the same certificate with the independent oracle.
+
+## Positive-real filter bounds
+
+The `bounds-policy` command enables exactly `positiveRealFilterProblem` and
+`positiveRealFilterBoundsV1`. The caller's goal contains `type` set to
+`positiveRealFilterBoundsV1`, `problemSha256`, `lower` and `upper`. Use canonical
+rational strings for $0\le L\le U$. The same closed proof format, matrix,
+ordered signs, exact arithmetic meter and wire ceilings apply. A lower endpoint
+equal to the upper endpoint proves the exact optimum while retaining this
+interval statement type.
+
+The second step consumes the original problem. Its witness has six fields.
+`value` is $L$, `upper` is $U$, and `lower` contains one item per sign. The
+chosen `sign` and the normalized Chebyshev coefficients `a` must attain hinge
+cost $U$ on the supplied matrix. The `boundary` object certifies nonnegativity
+on $[-1,1]$ as follows.
+
+| Field | Required content |
+|---|---|
+| `kind` | `bernsteinV1` |
+| `left` and `right` | Nonnegative integer powers $p$ and $q$ of $1+x$ and $1-x$ |
+| `square` | Nonempty array for $S(x)$ in ascending powers with nonzero leading coefficient. Use `["1"]` for no square factor. |
+| `residual` | Array for $R(x)$ in ascending powers padded to exactly $d-p-q-2\deg S$ coefficients where $d$ is the column count |
+| `tree` | Left-first preorder string of at most 4,095 binary digits. `1` bisects, `0` verifies a leaf. Maximum depth is 30. |
+
+Replay checks the entire coefficient identity
+$\sum_j a_j T_j(x)=(1+x)^p(1-x)^q S(x)^2 R(x)$. It converts $R(2t-1)$
+to the Bernstein basis on $[0,1]$ and applies exact de Casteljau subdivision
+at each split. Every leaf must have nonnegative Bernstein coefficients.
+A negative coefficient on a proposed leaf defeats this certificate even when a
+finer subdivision might succeed. The verifier rejects missing or trailing nodes.
+
+Each lower item contains `sign`, `box`, `value` and `contacts`. The box uses the
+same sparse format as the optimum rule. The sign-specific value $q_s$ is
+a rational string. An empty contact list is permitted. Otherwise supply up to
+$d$ pairs `[x, mass]` of rational strings, strictly increasing in $x$ on
+$[-1,1]$, with positive masses. The checker recomputes every signed box moment
+and checks
+
+$$
+s\sum_i u_i B_{ij}=q_s\,\mathbf{1}_{j=0}+\sum_k t_k T_j(x_k).
+$$
+
+For any feasible normalized competitor $b$, its hinge sum dominates the box
+pairing. The right side paired with $b$ equals
+$q_s+\sum_k t_k P_b(x_k)\ge q_s$. The checker requires $L=\min_s q_s$.
+This argument uses the entire feasible polynomial class even though the
+certificate names only finitely many contact points. The bounds apply to the
+given finite problem.

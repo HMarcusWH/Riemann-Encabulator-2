@@ -176,7 +176,7 @@ ceilings. Input and enclosure endpoints accept only `int` or `Fraction`.
 
 Keep the problem before calling search. Here both signs have optimum one.
 Each shifted dual is singular, so this also exercises zero-pivot handling.
-The policy selects only the two standalone filter rules. Use the verifier
+This policy selects the filter problem and optimum rules. Use the verifier
 from the first example.
 
 ```python
@@ -205,6 +205,48 @@ if verifier.verify(packet, goal=expected_filter, policy=verifier.policy()).recei
 The digest binds the finite input. Establish its relationship to an external
 source separately. To pin both languages, create two clients with their
 respective closed and conditional registry identities.
+
+## Verify an interval with a separate policy
+
+Use `filter_bounds_goal` with the original canonical problem and independently
+selected endpoints. Integers and `Fraction` values are accepted. Here the
+constant polynomial gives an upper bound of 2. Two endpoint contacts for the
+negative sign prove a lower bound of 1/2, and one contact for the positive sign
+proves 1. The weaker of the two lower bounds covers both choices of sign.
+
+```python
+from encabulator_proof import filter_bounds_goal
+
+interval = filter_bounds_goal(canonical_bytes(problem), lower=Fraction(1, 2), upper=2)
+certificate = {
+    "sign": "1", "a": ["1", "0"], "value": "1/2", "upper": "2",
+    "boundary": {"kind": "bernsteinV1", "left": 0, "right": 0,
+                 "square": ["1"], "residual": ["1", "0"], "tree": "0"},
+    "lower": [
+        {"sign": "-1", "box": [[1, "1"]], "value": "1/2",
+         "contacts": [["-1", "5/4"], ["1", "1/4"]]},
+        {"sign": "1", "box": [[0, "1"]], "value": "1", "contacts": [["1", "1"]]},
+    ],
+}
+bounds_packet = canonical_bytes({
+    "format": "riemann-encabulator/proof-v1", "conclusion": "Q",
+    "statement": json.loads(interval),
+    "steps": [
+        {"id": "P", "rule": "positiveRealFilterProblem", "premises": [], "witness": problem},
+        {"id": "Q", "rule": "positiveRealFilterBoundsV1", "premises": ["P"],
+         "witness": certificate},
+    ],
+})
+bounds = verifier.verify(bounds_packet, goal=interval, policy=verifier.bounds_policy())
+if bounds.status is not VerificationStatus.ESTABLISHED:
+    raise RuntimeError(bounds.status.value, bounds.message)
+if verifier.verify(bounds_packet, goal=interval, policy=verifier.filter_policy()).receipt is not None:
+    raise RuntimeError("interval accepted under the optimum policy")
+```
+
+An established receipt certifies the interval. Only equal rational endpoints
+establish the exact minimum. The default and conditional policies exclude
+both filter conclusions.
 
 ## Checks
 
