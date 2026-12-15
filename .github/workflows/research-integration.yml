@@ -1,0 +1,142 @@
+name: Research integration
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main, 'integration/**']
+  schedule:
+    - cron: '21 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Immutable main commit to qualify
+        required: true
+        type: string
+      staging_run:
+        description: Successful optional profile staging run
+        required: true
+        type: string
+      staging_attempt:
+        description: Staging attempt number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: research-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PR_HEAD: ${{ github.event.pull_request.head.sha }}
+  CANDIDATE: ${{ inputs.candidate }}
+  STAGING_RUN: ${{ inputs.staging_run }}
+  STAGING_ATTEMPT: ${{ inputs.staging_attempt }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  replay:
+    name: Research / ${{ matrix.shard }} / ${{ matrix.host }}
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {shard: quick, host: ubuntu-latest}
+          - {shard: quick, host: windows-latest}
+          - {shard: quick, host: macos-15-intel}
+          - {shard: finite, host: ubuntu-latest}
+          - {shard: delivery, host: ubuntu-latest}
+          - {shard: spectral, host: ubuntu-latest}
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - if: matrix.shard == 'delivery'
+        run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
+      - if: github.event_name == 'workflow_dispatch' && matrix.shard == 'delivery'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: optional-profile-summary-${{ github.sha }}-${{ inputs.staging_run }}-${{ inputs.staging_attempt }}
+          run-id: ${{ inputs.staging_run }}
+          github-token: ${{ github.token }}
+          path: staging
+      - name: Replay and require all assigned cases
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          HOST: ${{ matrix.host }}
+        run: |
+          set -euo pipefail
+          opts=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$SHARD" == delivery ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]]
+            opts+=(--staging staging)
+          fi
+          python -B verification/replay_integration.py --shard "$SHARD" --host "$HOST" --out lane.json --samples samples.json "${opts[@]}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: research-lane-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}-${{ matrix.host }}
+          path: lane.json
+          if-no-files-found: error
+      - if: matrix.shard == 'finite'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: paired-samples-${{ github.run_id }}-${{ github.run_attempt }}
+          path: samples.json
+          if-no-files-found: error
+
+  summary:
+    name: Verify staged research candidate
+    if: always()
+    needs: replay
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject incomplete dependencies
+        env:
+          RESULT: ${{ needs.replay.result }}
+        run: test "$RESULT" = success
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: research-lane-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: lanes
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: optional-profile-summary-${{ github.sha }}-${{ inputs.staging_run }}-${{ inputs.staging_attempt }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.staging_run }}
+          path: staging
+      - name: Reconcile cases, policy, source, run and candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          opts=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]]
+            opts+=(--staging staging)
+          fi
+          python3 -B verification/replay_integration.py --reconcile lanes --out integration.json "${opts[@]}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: research-integration-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: integration.json
+          if-no-files-found: error
