@@ -66,6 +66,17 @@ class SearchTests(unittest.TestCase):
                     "--write-evidence", e, "--write-knowledge", k)
             self.assertEqual(a["status"], "verified")
             self.assertEqual(run("strategy_check.py", p, e)["status"], "accepted")
+            packet = Path(td)/"out.json"
+            rejected = run("strategy_check.py", FIXTURES/"negative.json", e, "--export-filter", packet, expect=2)
+            self.assertEqual(rejected["status"], "rejected")
+            self.assertFalse(packet.exists())
+            exported = run("strategy_check.py", p, e, "--export-filter", packet)
+            self.assertEqual(exported["status"], "accepted")
+            original = packet.read_bytes()
+            self.assertEqual(json.loads(original)["statement"], a["result"])
+            self.assertEqual(run("strategy_check.py", p, e, "--export-filter", packet, expect=2)["status"],
+                             "rejected")
+            self.assertEqual(packet.read_bytes(), original)
             b = run("strategy_cli.py", p, "--knowledge", k)
             self.assertEqual(b["trace"][-1]["route"], "research_replay")
             self.assertEqual(a["result"], b["result"])

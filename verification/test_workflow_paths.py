@@ -43,6 +43,11 @@ class WorkflowCoverage(unittest.TestCase):
                     self.assertTrue(matches(pattern.replace("**", "new/nested-file"), paths), pattern)
                 self.assertFalse(matches(unrelated, paths))
 
+    def test_integration_replay_inputs(self):
+        self.assert_filters("analytical-integration.yml", {
+            "qa/integration/**", "verification/compare_research_routes.py", "check_build.py",
+        }, "profiles/finite-combinatorics/README.md")
+
     def test_root_package_includes(self):
         manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
         inputs = {path.removeprefix("/") for path in manifest["package"]["include"]}

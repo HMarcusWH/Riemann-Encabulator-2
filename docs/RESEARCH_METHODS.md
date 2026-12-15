@@ -8,13 +8,13 @@ From the repository root with Python 3.12, choose a fresh output filename.
 
 ```sh
 python -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
-python -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
+python -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json --export-filter tie.portable.json
 python -B verification/replay_integration.py --obstructions --method filter
 ```
 
 Look for `verified` in the first output and `accepted` in the second, both with value 1. The independent checker reads the original from a separate file. Replacing the first argument of the second command with `qa/integration/filter/positive.json` must produce `rejected` and exit 2. A search that exhausts a limit reports `open`. This is an unresolved request.
 
-The first two commands use strategy evidence. For an interoperable proof packet use the [Node filter guide](../companions/proof-runtime/domains/positive-real.md) or the [SDK examples](../companions/python-sdk/README.md). A strategy envelope cannot be substituted for a portable proof.
+The second command also converts the accepted strategy evidence to a portable proof in `tie.portable.json`. Export never replaces an existing file. Pass that packet to a verifier with your independently retained goal. The [SDK example](../companions/python-sdk/README.md) builds the same tie target from the original matrix and value 1. Substitute the exported bytes for the example's hand-built packet. For the wire contract see the [Node filter guide](../companions/proof-runtime/domains/positive-real.md) or the [SDK examples](../companions/python-sdk/README.md). A strategy envelope cannot be substituted for a portable proof.
 
 ## Choose a method
 
@@ -31,7 +31,7 @@ The first two commands use strategy evidence. For an interoperable proof packet 
 
 The core arithmetic library keeps its existing API, dependency boundaries and embedded profile. The optional native host calls its Möbius sieve. The research policy proposes bounded candidates. Python rechecks the original independently. The runtime can construct canonical proof-v1 bytes and an independently supplied goal binds the rows, their order, rational values and allowed signs. A consumer must obtain its expected goal from a trusted source separate from the proposer.
 
-The two new [closed rules](../companions/proof-verifier/RULES.md) require opt-in. The normal policy retains 28 rules. Conditional admission excludes the filter rules. Neither the strategy cache, numerical search nor a generic domain check grants an additional theorem. The nine public fixtures can be regenerated without a Drive account, Zeta checkout or optional numerical solver.
+The two new [closed rules](../companions/proof-verifier/RULES.md) require opt-in. The normal policy retains 28 rules. Conditional admission excludes the filter rules. Neither the strategy cache, numerical search nor a generic domain check grants an additional theorem. The three fresh discovery inputs exercise both winning signs and a tie through the installed consumers. The nine public arithmetic fixtures can be regenerated without a Drive account, Zeta checkout or optional numerical solver.
 
 ### Recreate an optimum
 
@@ -48,7 +48,7 @@ To search again from scratch, install NumPy and SciPy in an isolated environment
 
 ## Run the build
 
-Use Python 3.12, Node 22 or later with npm, Rust 1.85.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Run from a Git checkout. Use new output paths for evidence files.
+Use Python 3.12, Node 22 or later with npm, Rust 1.85.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Use a Git checkout containing the v2.0.0-alpha.3 tag and its history. Commit local changes before comparing versions. Choose new output paths for evidence files.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
@@ -57,7 +57,7 @@ python -B verification/replay_integration.py --quick
 python -B verification/replay_integration.py --full --out local-results.json --samples paired-samples.json
 ```
 
-The [case inventory](../qa/integration/README.md) explains the four shards. The six paired benchmarks alternate direct and selected order after warm-up over sixteen pairs. Read their raw samples together with the existing core benchmarks. No timing result silently changes a default policy.
+The [case inventory](../qa/integration/README.md) explains the four shards. The six paired benchmarks alternate direct and selected order after warm-up over sixteen pairs. The same host runs 19 paired core workloads from clean checkouts of alpha.3 and the current commit. The sample file keeps both panels and raw order. Compare only matching outcomes, including the native width refusal. No timing result silently changes a default policy.
 
 For the original 88 LPs, the canonical goal and proof digests remain fixed. The expanded run counts those once, plus 342 and 683 additional compact programs. Ten more LPs cover 240 raw windows. A separate width test still records 164 passes and 76 strict failures. An alternative statistic cannot reverse those failures.
 

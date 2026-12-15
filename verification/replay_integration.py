@@ -150,7 +150,8 @@ def delivery(work, staging):
     host = target / 'release' / ('encabulator-discovery-native' + ('.exe' if os.name == 'nt' else ''))
     cases = work / 'cases'
     execute(*PY, QA / 'filter/regenerate.py', '--host', host, '--out', cases)
-    node = last('node', install(work), 'filters', cases)
+    consumer = install(work)
+    node = last('node', consumer, 'filters', cases)
     ref = read(QA / 'filter/receipts.json')
     expected = [{k: v for k, v in r.items() if k != 'receiptSha256'} for r in ref['records']]
     require(node == dict(count=9, filters=expected), 'npm work or evidence disagreement')
@@ -165,8 +166,28 @@ def delivery(work, staging):
             altered = work / 'altered.json'
             altered.write_bytes(wire(bad))
             require(not execute(*oracle, altered, g, code=1), 'invalid certificate produced output')
-    return last(*PY, V / 'research/delivery.py', '--cases', cases,
+    return last(*PY, V / 'research/delivery.py', '--cases', cases, '--consumer', consumer,
                 *(['--staging', staging] if staging else []))
+
+
+def paired(work, samples):
+    """Use clean commits for the fixed core workloads, then compare research routes on this host."""
+    base, head = work / 'base', work / 'candidate'
+    current = git('HEAD')
+    for folder, revision in ((base, BASE), (head, current)):
+        execute('git', 'clone', '--quiet', '--shared', '--no-checkout', ROOT, folder)
+        execute('git', 'checkout', '--quiet', '--detach', revision, cwd=folder)
+    execute(*PY, V / 'compare_core.py', base, head, '--pairs', '16', '--out', work / 'core.json')
+    core = read(work / 'core.json')
+    require(core['commits'] == dict(base=BASE, candidate=current) and len(core['summary']) == 19
+            and len(core['rounds_ns']) == 16 and core['first_in_pair'] == ['base', 'candidate']*8,
+            'core comparison identity or round count')
+    execute(*PY, V / 'compare_research_routes.py', '--output', work / 'routes.json')
+    routes = read(work / 'routes.json')
+    require(len(routes['observations']) == 6 and all(len(r['pairs']) == 16 for r in routes['observations'])
+            and routes['promotion'] == 'none', 'route comparison coverage')
+    if samples:
+        write(samples, dict(core=core, research=routes))
 
 
 def run_shard(shard, work, staging=None, samples=None):
@@ -220,7 +241,7 @@ def run_shard(shard, work, staging=None, samples=None):
             passed(ids)
         execute(*PY, QA / 'comparisons/reference.py', '--runtime')
         passed('COMPARE-GRAPH COMPARE-CYCLE COMPARE-FOURIER COMPARE-MATMUL COMPARE-LP')
-        execute(*PY, V / 'compare_research_routes.py', '--output', samples or work / 'samples.json')
+        paired(work, samples)
         passed('PROTECTED')
         execute(*PY, V / 'replay_documentation_examples.py', '--runtime')
         passed('LP FLOWER WORDS')

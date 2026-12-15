@@ -67,6 +67,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22'
+      - if: matrix.shard == 'finite'
+        run: rustup toolchain install 1.85.1 --profile minimal
       - if: matrix.shard == 'delivery'
         run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
       - if: github.event_name == 'workflow_dispatch' && matrix.shard == 'delivery'

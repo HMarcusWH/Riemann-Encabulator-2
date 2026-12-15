@@ -129,7 +129,41 @@ print(len(items))
 """
 
 
-def run(cases, staging, work):
+def discovered(work, compare, policy, default):
+    """Freeze three new targets before searching. Costs follow directly from |a1| <= 1."""
+    discovery = ROOT / "companions/discovery"
+    appendix = []
+    for r, s, t in ((23, 31, 5), (37, 17, 7), (29, 29, 11)):
+        name = f"fresh-{r}"
+        p = dict(kind="positiveRealHingeV1", rows=2, columns=2, signs=["-1", "1"],
+                 rowMajor=list(map(str, (r, t, -s, t))))
+        target = dict(type="positiveRealFilterOptimum", problemSha256=sha(wire(p)), value=str(min(r, s)-t))
+        goal = store(work / (name + ".goal"), wire(target))
+        source = store(work / (name + ".input"), wire(dict(p, dimension=2)))
+        evidence = work / (name + ".strategy")
+        proof = work / (name + ".packet")
+        def invoke(script, *args):
+            raw = subprocess.check_output([sys.executable, "-B", discovery / script, *args], cwd=work)
+            return json.loads(raw)
+        found = invoke("strategy_cli.py", source, "--policy", "research", "--write-evidence", evidence)
+        require(found["status"] == "verified" and found["result"] == target, "fresh proposal")
+        checked = invoke("strategy_check.py", source, evidence, "--export-filter", proof)
+        require(checked["status"] == "accepted" and checked["result"] == target, "fresh replay")
+        result = compare(proof, goal, policy, "established")
+        compare(proof, goal, default, "rejected")
+        changed = store(work / (name + ".wrong"), wire({**target, "value": "0"}))
+        compare(proof, changed, policy, "rejected")
+        oracle = ROOT / "verification/check_proof_v1.py"
+        for flags in ([], ["-O"]):
+            result_bytes = subprocess.check_output([sys.executable, "-B", *flags, oracle,
+                                                    "--allow-filter", proof, goal], cwd=work)
+            require(result_bytes == goal.read_bytes(), "fresh Python replay")
+        appendix.append(dict(goalSha256=result["goalSha256"], proofSha256=result["proofSha256"],
+                             value=target["value"], work=result["work"]))
+    return appendix
+
+
+def run(cases, staging, work, consumer):
     source, archive_hash = source_tree(staging, work)
     expected = json.loads(EXPECTED.read_bytes())
     require(set(expected) == {str(n) for n in range(4, 13)}, "frozen case inventory mismatch")
@@ -179,6 +213,10 @@ def run(cases, staging, work):
         requests.append([proof.name, goal.name, settings.name, wanted, receipt])
         return result
 
+    fresh = discovered(work, compare, policy, default)
+    from replay_integration import install, last
+    npm = last("node", consumer or install(work), "discovered", work)
+    require(npm == dict(count=3, filters=fresh), "installed Node discovery replay disagrees")
     for n in range(4, 13):
         h = 1 << n
         proof = store(work / f"{h}.proof.json", (cases / f"{h}.proof.json").read_bytes())
@@ -205,7 +243,7 @@ def run(cases, staging, work):
     store(work / "requests.json", wire(requests))
     count = subprocess.check_output([python, "-I", "-B", "-c", SDK_REPLAY, native, source_pin, CLOSED_REGISTRY],
                                     cwd=work, text=True)
-    require(int(count) == len(requests) == 7 * len(WORK), "wheel replay missed a request")
+    require(int(count) == len(requests) == 7 * len(WORK) + 3 * len(fresh), "wheel replay missed a request")
     require(all(artifacts[k] == packages.digest(p) for k, p in
                 (("native", native), ("wasi", wasm), ("launcher", launcher))), "artifacts changed during replay")
     total = 3 * len(records)
@@ -214,14 +252,16 @@ def run(cases, staging, work):
                 workLimitsChecked=total, policySha256=packages.digest(policy), registrySha256=CLOSED_REGISTRY,
                 verifierSourceSha256=source_pin, nativeSha256=artifacts["native"], wasiSha256=artifacts["wasi"],
                 launcherSha256=artifacts["launcher"], wheelSha256=wheel_hash, archiveSha256=archive_hash,
-                receiptSha256=sha(wire(records)), records=records)
+                receiptSha256=sha(wire(records)), records=records, discovered=fresh)
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--cases", required=True, type=Path)
     args.add_argument("--staging", type=Path)
+    args.add_argument("--consumer", type=Path, help="already installed consumer.mjs for the integration driver")
     options = args.parse_args()
     with tempfile.TemporaryDirectory(prefix="encabulator-delivery-") as directory:
-        report = run(options.cases.resolve(), options.staging and options.staging.resolve(), Path(directory))
+        report = run(options.cases.resolve(), options.staging and options.staging.resolve(), Path(directory),
+                     options.consumer and options.consumer.resolve())
     print(json.dumps(report, sort_keys=True, separators=(",", ":")))

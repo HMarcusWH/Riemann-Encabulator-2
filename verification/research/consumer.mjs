@@ -37,6 +37,22 @@ if (mode === 'filters') {
     }
     rows.push({ rows: h, goalSha256: digest(target), proofSha256: digest(packet), work: result.work });
   }
+} else if (mode === 'discovered') {
+  for (const id of ['23', '37', '29']) {
+    const prefix = 'fresh-' + id;
+    const goal = read(prefix + '.goal');
+    const proof = read(prefix + '.packet');
+    const { dimension, ...problem } = JSON.parse(read(prefix + '.input'));
+    assert.equal(dimension, problem.columns);
+    assert.deepEqual(JSON.parse(proof).steps[0].witness, problem);
+    const policy = positiveRealPolicy();
+    const accepted = admitPositiveRealOptimum(goal, proof, policy);
+    assert.equal(accepted.status, 'established');
+    assert.equal(admitPositiveRealOptimum(read(prefix + '.wrong'), proof, policy).status, 'rejected');
+    assert.notEqual(admitProof(proof, goal).status, 'established');
+    rows.push({ goalSha256: digest(goal), proofSha256: digest(proof),
+      value: accepted.statement.value, work: accepted.work });
+  }
 } else if (mode === 'lp') {
   for (const goal of JSON.parse(read('goals.json'))) {
     const target = wire(goal);
@@ -57,4 +73,4 @@ if (mode === 'filters') {
   throw Error('unknown replay mode');
 }
 assert.ok(rows.length);
-console.log(JSON.stringify({ count: rows.length, filters: mode === 'filters' ? rows : [] }));
+console.log(JSON.stringify({ count: rows.length, filters: mode === 'lp' ? [] : rows }));

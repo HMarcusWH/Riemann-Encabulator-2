@@ -8,6 +8,26 @@
   "changedGoalsRejected": 27,
   "corruptionsRejected": 54,
   "defaultRefusals": 27,
+  "discovered": [
+    {
+      "goalSha256": "548f63126e6d57168269be47972249449ad2bc343e88b5ef248a79a80d7ac833",
+      "proofSha256": "d266cd5344e62254a27f8f2e054af72c49f1d14e3b28183b29834d2bfd8d62ef",
+      "value": "18",
+      "work": 47
+    },
+    {
+      "goalSha256": "0344278c2985b8667ea69ead678c33c4a3b23a97fc98e902ba9cd6876e132851",
+      "proofSha256": "134d5c6e4695e538677375ecba2d0ab5bed43087e94195445402aac149abdc75",
+      "value": "10",
+      "work": 47
+    },
+    {
+      "goalSha256": "3b9109d58c01833387fea831aab6f7d40210f3907787d170a2eb4ab857daace2",
+      "proofSha256": "9d2ce46a655901d6e8d973ea9d9d69391b38438a5964b613a671dc317aac1189",
+      "value": "18",
+      "work": 47
+    }
+  ],
   "established": 27,
   "format": "encabulator-filter-delivery-v1",
   "launcherSha256": "7433c64b9bd5ea665c9e3f118eb321c7b49ca7f01e0a3524bb2f709356c47b73",
