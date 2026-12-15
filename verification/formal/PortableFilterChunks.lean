@@ -12,7 +12,8 @@ variable {m n : ℕ}
 Compose independently reduced groups of original rows. A block records only the
 attained cost and one vector of signed moments for each sign. Addition preserves
 both facts, so no kernel reduction has to walk all the rows in a large packet.
-At the root, signed contact masses and a Bernstein cover prove global optimality.
+Signed contact masses and either an absolute-sum bound or a Bernstein cover
+prove global optimality at the root.
 -/
 
 abbrev Objective (n : ℕ) := ℚ → (Fin (n+1) → ℝ) → ℝ
@@ -60,15 +61,20 @@ theorem joinBlocks_sound {f g : Objective n} {signs : List ℚ} {s : ℚ} {a : V
     simp only [← hm, Rat.cast_add, add_mul, Finset.sum_add_distrib]
     exact add_le_add (hf.2 t ht b) (hg.2 t ht b)
 
+/-- Use the absolute-sum certificate directly when no Bernstein cover is supplied. -/
+def chunkBoundary (a : Vec (n+1)) : Option Bernstein.Certificate → Bool
+  | none => boundaryCheck a none
+  | some c => Bernstein.check a c
+
 def closeContactsOk (signs : List ℚ) (s : ℚ) (a : Vec (n+1)) (v : ℚ) (ms : ℚ → Vec (n+1))
-    (price : ℚ → ℚ) (atoms : ℚ → Atoms) (boundary : Bernstein.Certificate) : Bool :=
-  decide (s ∈ signs ∧ a 0 = 1) && Bernstein.check a boundary &&
+    (price : ℚ → ℚ) (atoms : ℚ → Atoms) (boundary : Option Bernstein.Certificate) : Bool :=
+  decide (s ∈ signs ∧ a 0 = 1) && chunkBoundary a boundary &&
     signs.all (fun t => validAtoms (atoms t) && decide ((t = -1 ∨ t = 1) ∧ v ≤ price t ∧
       ∀ j, ms t j = (if j = 0 then price t else 0) + charge j.val (atoms t)))
 
 theorem closeContacts_sound {f : Objective n} {signs : List ℚ} {s : ℚ} {a : Vec (n+1)}
     {v : ℚ} {ms : ℚ → Vec (n+1)} (hf : BlockFacts f signs s a v ms)
-    (price : ℚ → ℚ) (atoms : ℚ → Atoms) (boundary : Bernstein.Certificate)
+    (price : ℚ → ℚ) (atoms : ℚ → Atoms) (boundary : Option Bernstein.Certificate)
     (h : closeContactsOk signs s a v ms price atoms boundary = true) :
     s ∈ signs ∧ feasible (fun j => (a j : ℝ)) ∧
     f s (fun j => (a j : ℝ)) = (v : ℝ) ∧
@@ -76,7 +82,11 @@ theorem closeContacts_sound {f : Objective n} {signs : List ℚ} {s : ℚ} {a : 
       ∀ b : Fin (n+1) → ℝ, feasible b → (v : ℝ) ≤ f t b := by
   rw [closeContactsOk, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨hs,h0⟩,pos⟩,duals⟩ := h
-  refine ⟨hs, ⟨by simp [h0], Bernstein.check_sound a boundary pos⟩, hf.1, ?_⟩
+  have positive : ∀ θ : ℝ, 0 ≤ circle a θ := by
+    cases boundary with
+    | none => exact boundary_sound a none h0 pos
+    | some c => exact Bernstein.check_sound a c pos
+  refine ⟨hs, ⟨by simp [h0], positive⟩, hf.1, ?_⟩
   intro t ht
   obtain ⟨ha,hdata⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp duals t ht)
   obtain ⟨admissible,hle,mom⟩ := of_decide_eq_true hdata

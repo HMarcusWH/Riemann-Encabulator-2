@@ -94,7 +94,8 @@ class ReleaseGate(unittest.TestCase):
         rows = publisher.archives(self.args.evidence)
         detail = integration.read(integration.QA / "filter/receipts.json")
         detail.update(archiveSha256=rows[integration.VERIFIER]["sha256"], nativeSha256="1" * 64,
-                      wasiSha256="2" * 64, wheelSha256="3" * 64)
+                      wasiSha256="2" * 64, wheelSha256="3" * 64,
+                      panelReplay=dict(count=63, generatorSha256="4"*64, consumersSha256="5"*64))
         details = {"spectral": integration.SPECTRAL, "delivery": detail}
         lanes = [integration.lane(shard, host, details.get(shard, {}), self.commit, self.tree, "678", "4", self.commit)
                  for shard, host in integration.LANES]
@@ -103,7 +104,7 @@ class ReleaseGate(unittest.TestCase):
         path.write_bytes(integration.wire(receipt))
         publisher.verify_integration(self.args, self.tree, rows)
         detail = next(row["detail"] for row in receipt["lanes"] if row["shard"] == "delivery")
-        for field, altered in (("archiveSha256", "0" * 64), ("defaultRefusals", 0)):
+        for field, altered in (("archiveSha256", "0" * 64), ("defaultRefusals", 0), ("panelReplay", None)):
             with self.subTest(field=field), patch.dict(detail, {field: altered}), self.assertRaises(ValueError):
                 path.write_bytes(integration.wire(receipt))
                 publisher.verify_integration(self.args, self.tree, rows)

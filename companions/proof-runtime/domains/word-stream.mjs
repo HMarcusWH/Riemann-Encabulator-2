@@ -6,6 +6,7 @@ import { readRational, record, requireThat } from '../exact.mjs';
 const MAX_LINE = 515;
 const MAX_SIZE = 64 * 1024 * 1024;
 const MAX_CELLS = 32768;
+const MAX_CACHED_WEIGHTS = 256;
 
 export function streamLayout(spec,count,slots,n) {
   const {encoding,order,bytes,sha256} =
@@ -37,6 +38,10 @@ export function readStream(spec,path,charge,consume) {
     requireThat(info.isFile() && info.size === spec.bytes,'weight file size mismatch');
     const buf = Buffer.alloc(65536);
     const digest = createHash('sha256');
+    // Reuse only exact, previously validated spellings within this one pass.
+    // Every record is still read, hashed and charged, including cache hits.
+    const weights = new Map();
+    let chunk;
     let pos = 0, end = 0, size = 0, seen = 0;
     function next() {
       charge(1);
@@ -47,11 +52,12 @@ export function readStream(spec,path,charge,consume) {
           pos = 0;
           end = readSync(fd,buf,0,Math.min(buf.length,spec.bytes-size),null);
           requireThat(end > 0,'missing weight record or final LF');
-          digest.update(buf.subarray(0,end));
+          chunk = buf.subarray(0,end);
+          digest.update(chunk);
           size += end;
         }
         // Search only the initialized segment, with no copy of prior records.
-        const lf = buf.subarray(0,end).indexOf(10,pos);
+        const lf = chunk.indexOf(10,pos);
         const stop = lf < 0 ? end : lf;
         requireThat(line.length+stop-pos < MAX_LINE,'weight record too long');
         line += buf.toString('latin1',pos,stop);
@@ -59,7 +65,11 @@ export function readStream(spec,path,charge,consume) {
         if (lf >= 0) {
           pos++;
           charge(Math.floor((line.length+1)/64));
-          return readRational(line,'stream weight');
+          const cached = weights.get(line);
+          if (cached !== undefined) return cached;
+          const weight = readRational(line,'stream weight');
+          if (weights.size < MAX_CACHED_WEIGHTS) weights.set(line,Object.freeze(weight));
+          return weight;
         }
       }
     }

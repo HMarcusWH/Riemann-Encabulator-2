@@ -124,6 +124,8 @@ def _hidden_goal(goal, cert):
 
 
 def construct(goal, *, route_attempts=None, filter_lp=False, allow_bounds=False):
+    if type(filter_lp) is not bool or type(allow_bounds) is not bool:
+        raise ValueError("expected boolean filter opt-ins")
     target, items = _prepare_request(goal)
     if allow_bounds and not filter_lp:
         raise ValueError("--filter-bounds requires --filter-lp for discovery")

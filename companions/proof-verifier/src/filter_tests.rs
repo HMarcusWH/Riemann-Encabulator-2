@@ -398,3 +398,36 @@ fn bernstein_coefficients_obey_component_caps_even_on_identity_products() {
     policy["limits"]["maxComponentBits"] = json!(2);
     assert_eq!(run(&p, &g, &policy).unwrap()["work"], 50);
 }
+
+#[test]
+fn wire_indices_have_the_same_range_on_native_and_wasi() {
+    let overflow = json!(u64::from(u32::MAX) + 1);
+    let (packet, goal, mut policy) = bounds_packet();
+    for field in ["rows", "columns"] {
+        let (mut p, mut g) = (packet.clone(), goal.clone());
+        p["steps"][0]["witness"][field] = json!(u32::MAX);
+        bind(&mut p, &mut g);
+        assert_eq!(
+            run(&p, &g, &policy).unwrap_err().status,
+            Status::ResourceLimit
+        );
+        p["steps"][0]["witness"][field] = overflow.clone();
+        bind(&mut p, &mut g);
+        assert_eq!(
+            run(&p, &g, &policy).unwrap_err().status,
+            Status::InvalidInput
+        );
+    }
+    for path in ["/boundary/left", "/lower/0/box/0/0"] {
+        let mut p = packet.clone();
+        *p["steps"][1]["witness"].pointer_mut(path).unwrap() = overflow.clone();
+        let err = run(&p, &goal, &policy).unwrap_err();
+        assert_eq!(err.status, Status::InvalidInput);
+        assert_eq!(err.message, "index exceeds 32 bits");
+    }
+    policy["limits"]["maxWork"] = overflow;
+    let err = run(&packet, &goal, &policy).unwrap_err();
+    assert_eq!(err.status, Status::InvalidInput);
+    assert_eq!(err.phase, "policy");
+    assert_eq!(err.message, "index exceeds 32 bits");
+}

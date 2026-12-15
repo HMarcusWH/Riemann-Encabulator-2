@@ -9,6 +9,10 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 - Support finite-state weights and streamed dense tables in the Python and Node ordered-word checks. Replay three different million-word examples, including arbitrary signed weights with a caller-supplied file.
 - Prove the slot, state and dense identities in Lean. Cover flat cancellation, rational contacts, singular Toeplitz lower bounds and interval certificates for finite filters.
 - Replay the numerical panel against installed consumers in CI and handle the system Bash on macOS.
+- Retry extreme numerical scales with a common power of two and replay against the original matrix. Reuse parsed rationals and speed up exact integer streams without changing work charges.
+- Share one signed Möbius sieve across ratios and keep prefix sums only at cell endpoints. Reuse validated coefficients during independent filter replay and repeated signed weights during Node stream replay.
+- Align oversized native and WASI indices. Allow wide computed word coordinates and check large grouped unit totals by slot summation. Preserve the L1 proof when exporting large contact certificates.
+- Bind the generation and consumer reports for all 63 arithmetic matrices to staged release evidence. Reuse the SDK batch worker during replay.
 - Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
 - Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA4_RELEASE_CHECKLIST.md).
 - Keep registry installation instructions at alpha.3 pending qualification, independent evidence review and the owner's decision.

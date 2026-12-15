@@ -134,5 +134,7 @@ if __name__ == "__main__":
         target.mkdir(parents=True)
     seeded = small()
     records = scales(target)
-    print(json.dumps(dict(small=seeded, scales=records, lpReference=compare_packets(records)),
-                     indent=2, sort_keys=True))
+    report = dict(small=seeded, scales=records, lpReference=compare_packets(records))
+    if target is not None:
+        (target / "filter-panels.json").write_bytes(regenerate.wire(report))
+    print(json.dumps(report, indent=2, sort_keys=True))

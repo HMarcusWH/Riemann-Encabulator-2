@@ -80,8 +80,10 @@ function factor(p, { box, sign }, value, m) {
 
 // Expand p(l+(r-l)t) in powers of t. Absorb C(n,i)/(r-l)^n into
 // each Bernstein coefficient to use the kernel basis (x-l)^i (r-x)^(n-i).
-function bernstein({ left, right, square, residual, tree }) {
-  const n = residual.length - 1;
+// Only wire coefficients pass through readRational. The monomial expansion
+// of valid inputs can exceed the input digit cap within the arithmetic budget.
+function bernstein({ left, right, square, tree }, b) {
+  const n = b.length - 1;
   const choose = [[ONE]];
   for (let i = 1; i <= n; i++) {
     const prev = choose[i-1];
@@ -92,7 +94,6 @@ function bernstein({ left, right, square, residual, tree }) {
     for (let j = 1; j <= n; j++) p.push(multiply(x, p[j-1]));
     return p;
   };
-  const b = residual.map(x => readRational(x));
   let index = 0, bytes = 0, nodes = 0;
   function branch(l, r, depth = 0) {
     requireThat(++nodes <= 4095 && depth <= 30, 'Bernstein expansion exceeds tree budget');
@@ -118,7 +119,7 @@ function bernstein({ left, right, square, residual, tree }) {
     requireThat(bytes <= MAX_WIRE_BYTES, 'Bernstein expansion exceeds Lean export budget');
     return text;
   }
-  return '⟨' + [left, right, list(square), list(residual), branch(negate(ONE), ONE)].join(', ') + '⟩';
+  return '⟨' + [left, right, list(square), list(b.map(writeRational)), branch(negate(ONE), ONE)].join(', ') + '⟩';
 }
 
 // Legacy optima have a different boundary witness. For a chunked replay
@@ -133,7 +134,7 @@ export function contactBoundary(a) {
     prev.forEach((v, j) => { next[j] -= v; });
     [prev, row] = [row, next];
   }
-  return bernstein({ left: 0, right: 0, square: ['1'], residual: b.map(writeRational) });
+  return bernstein({ left: 0, right: 0, square: ['1'] }, b);
 }
 
 export function filterTerms(mode, path, p, w, name, source, digest, standalone) {
@@ -166,7 +167,9 @@ export function filterTerms(mode, path, p, w, name, source, digest, standalone) 
     terms.push(bySign(duals, item => q(item.value), '0'),
       bySign(duals, item => '[' + item.contacts.map(([x,t]) => '(' + q(x) + ', ' + q(t) + ')').join(', ') + ']', '[]'));
   }
-  terms.push(mode === 'bounds' ? bernstein(w.boundary) : w.boundary === 'l1' ? 'none' : '(some 18)');
+  terms.push(mode === 'bounds'
+    ? bernstein(w.boundary, w.boundary.residual.map(x => readRational(x, 'residual')))
+    : w.boundary === 'l1' ? 'none' : '(some 18)');
   const call = 'PortableFilter.check' + mode[0].toUpperCase() + mode.slice(1) + ' ' + terms.join(' ');
   return { call, theoremArguments: terms.join(' '), extra };
 }

@@ -106,11 +106,12 @@ requireThat(writeRational(value) === JSON.parse(goal).value, 'chunk sum differs 
 const prices = bySign(items.map(item => q(item.value)));
 const atoms = bySign(items.map(item => '[' +
   item.contacts.map(([x, t]) => '(' + q(x) + ', ' + q(t) + ')').join(', ') + ']'));
+const boundary = w.boundary === 'l1' ? 'none' : '(some ' + contactBoundary(a) + ')';
 const application = `closeContacts_sound ok${i} _ _ _ done`;
 source.push(
   'def prices : ℚ → ℚ := ' + prices,
   'def atoms : ℚ → Atoms := ' + atoms,
-  `theorem done : closeContactsOk ${signs} ${rat(s)} a v${i} ms${i} prices atoms ${contactBoundary(a)} = true := by decide +kernel`,
+  `theorem done : closeContactsOk ${signs} ${rat(s)} a v${i} ms${i} prices atoms ${boundary} = true := by decide +kernel`,
   `theorem conclusion : conclusionOf (${application}) := ${application}`,
   '#print axioms conclusion', `#print axioms ok${i}`, 'end ' + namespace);
 const generated = source.join('\n') + '\n';

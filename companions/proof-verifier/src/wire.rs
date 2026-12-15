@@ -390,8 +390,12 @@ pub(crate) fn string(value: &Value) -> Result<&str> {
 }
 
 pub(crate) fn index(value: &Value) -> Result<usize> {
-    value
-        .as_u64()
-        .and_then(|index| usize::try_from(index).ok())
-        .ok_or_else(|| VerificationError::new(Status::InvalidInput, "expected a nonnegative index"))
+    // Bound the wire index before converting to the host pointer width. Otherwise
+    // an oversized dimension reaches the resource checks only on 64-bit hosts.
+    let index = value.as_u64().ok_or_else(|| {
+        VerificationError::new(Status::InvalidInput, "expected a nonnegative index")
+    })?;
+    u32::try_from(index)
+        .map(|n| n as usize)
+        .map_err(|_| VerificationError::new(Status::InvalidInput, "index exceeds 32 bits"))
 }

@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from stat import S_ISREG
 
-from .common import bounded_int, fields, number, require
+from .common import RAT, bounded_int, fields, number, require
 
 MAX_BYTES = 64 * 1024 * 1024
 MAX_LINE = 515  # sign, 256 digits, slash, 256 digits, mandatory LF
@@ -58,7 +58,12 @@ def weights(spec, path, meter):
 
         @lru_cache(maxsize=256)
         def parse(line):
-            return integral(number(line[:-1].decode("ascii")))
+            text = line[:-1].decode("ascii")
+            # Canonical integers need no Fraction allocation or reduction.
+            # Leave fractions and all malformed records to the usual parser.
+            if "/" not in text and len(text.lstrip("-")) <= 256 and RAT.fullmatch(text):
+                return int(text)
+            return integral(number(text))
 
         def read():
             nonlocal seen, size
@@ -66,7 +71,8 @@ def weights(spec, path, meter):
             line = stream.readline(MAX_LINE + 1)
             require(seen < spec["count"] and len(line) <= MAX_LINE and line.endswith(b"\n"),
                     "missing or overlong canonical weight record")
-            meter.tick(len(line) // 64)
+            if len(line) >= 64:
+                meter.tick(len(line) // 64)
             size += len(line)
             require(size <= spec["bytes"], "unexpected weight bytes")
             seen += 1

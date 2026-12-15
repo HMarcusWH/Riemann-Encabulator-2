@@ -26,6 +26,31 @@ class FilterOracleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli.replay(g, e)
 
+    def test_discovery_flags_require_explicit_booleans(self):
+        for bad in ("false", "true", 1, None):
+            for options in (dict(filter_lp=bad), dict(filter_lp=True, allow_bounds=bad)):
+                with self.subTest(options=options), self.assertRaisesRegex(ValueError, "boolean"):
+                    cli.construct(pr.samples()[0], **options)
+
+    def test_repeated_rationals_and_signed_moments_keep_exact_cost(self):
+        matrix = [[Q(3), Q(1, 2)], [Q(-1, 2), Q(1)], [Q(-2), Q(-1)]]
+        for sign in ("-1", "1"):
+            box = dict(sign=sign, box=[[0, "1"], [1, "1"], [2, "1/4"]])
+            # Three parses (one repeated), six products and six additions.
+            meter = pr.Meter(15, 3)
+            result = pr._moments(matrix, box, sign, meter)
+            self.assertEqual(result, [int(sign)*x for x in (Q(2), Q(5, 4))])
+            self.assertEqual((meter.work, meter.peak), (15, 3))
+            with self.assertRaises(pr.Capacity):
+                meter.parse("1")
+            with self.assertRaises(pr.Capacity):
+                pr._moments(matrix, box, sign, pr.Meter(14, 3))
+        meter = pr.Meter(10, 4)
+        meter.parse("1")
+        for bad in ("1/1", "01", True, ["1"]):
+            with self.assertRaises(ValueError):
+                meter.parse(bad)
+
     def test_tied_and_asymmetric_targets(self):
         for r, s, t, sign, q in [(2, 2, 1, "1", "1"), (5, 9, 2, "1", "3"),
                                   (11, 6, 2, "-1", "4")]:

@@ -2,11 +2,13 @@ import { isDeepStrictEqual as same } from 'node:util';
 import { readStream, streamLayout } from './word-stream.mjs';
 import {
   ONE, ZERO, add, array, equal, matrixVector, multiply, readMatrix, readRational,
-  readVector, record, requireThat, sameMatrix, writeRational, writeWireRational,
+  readVector, record, requireThat, sameMatrix, writeRational,
 } from '../exact.mjs';
 
 const bounded = (x, max) => Number.isSafeInteger(x) && x >= 1 && x <= max;
 const factorial = n => n ? BigInt(n) * factorial(n - 1) : 1n;
+const MAX_WORD_WORK = 1_000_000;
+const termCost = ({n,slots}) => n*n*slots.length+n;
 
 function parse(input, route) {
   const fields = ['kind','dimension','operators','initial','masks'];
@@ -76,7 +78,7 @@ function* classes(mask, remaining, prefix = [], start = 0) {
 }
 
 function meter(work,stream=false) {
-  requireThat(Number.isSafeInteger(work) && work >= 0 && work <= (stream ? 100_000_000 : 1_000_000), 'invalid work allowance');
+  requireThat(Number.isSafeInteger(work) && work >= 0 && work <= (stream ? 100_000_000 : MAX_WORD_WORK), 'invalid work allowance');
   let cost = 0;
   return (delta = 0) => {
     cost += delta;
@@ -86,7 +88,7 @@ function meter(work,stream=false) {
 }
 
 // Keep computed coordinates distinct from the 256-digit input literals. The
-// discovery checker allows 12,288 bits for each reduced prefix component.
+// discovery checker allows 12,288 bits per reduced prefix or result component.
 function prefixVector(v) {
   return v.map(q => {
     requireThat(q.every(k => ((k < 0n ? -k : k) >> 12_288n) === 0n),
@@ -120,8 +122,12 @@ function composeSlots({letters,slots,factors,count,x,n}, charge) {
 // recomputed previous sum. The witness never supplies the next input vector.
 function verifySlots(goal, witness, charge) {
   const {prefixes,value} = record(witness,['prefixes','value'],'slot witness');
-  const {letters,slots,factors,x,n} = parse(goal,'slot_sum_words');
-  array(prefixes,slots.length-1,'prefixes');
+  const parsed = parse(goal,'slot_sum_words');
+  array(prefixes,parsed.slots.length-1,'prefixes');
+  return replaySlots(parsed,charge,(t,sum) => same(sum,t === prefixes.length ? value : prefixes[t]));
+}
+
+function replaySlots({letters,slots,factors,x,n}, charge, check) {
   let previous = x;
   for (const [t,mask] of slots.entries()) {
     charge(mask.length*(n*n+n));
@@ -131,14 +137,13 @@ function verifySlots(goal, witness, charge) {
       const weight = factors ? factors[t][k] : ONE;
       for (let j=0;j<n;j++) sum[j] = add(sum[j],multiply(weight,image[j]));
     }
-    const claim = t === prefixes.length ? value : prefixes[t];
-    if (!same(prefixVector(sum),claim)) return false;
+    if (!check(t,prefixVector(sum))) return false;
     previous = sum;
   }
   return true;
 }
 
-export function evaluateWordSum(input, { route = 'auto', work = 1_000_000, weightsFile } = {}) {
+export function evaluateWordSum(input, { route = 'auto', work = MAX_WORD_WORK, weightsFile } = {}) {
   requireThat(['auto','ordered_words','grouped_words','slot_sum_words','state_sum_words','stream_sum_words']
     .includes(route), 'unknown word route');
   const parsed = parse(input,route);
@@ -147,7 +152,12 @@ export function evaluateWordSum(input, { route = 'auto', work = 1_000_000, weigh
   if (parsed.train) return composeStates(parsed,charge);
   if (parsed.stream) return composeStream(parsed,weightsFile,charge);
   if (parsed.compose) return composeSlots(parsed,charge);
+  return enumerate(parsed,route,charge);
+}
+
+function enumerate(parsed,route,charge) {
   const {letters,slots,scalars,count,x,n} = parsed;
+  const cost = termCost(parsed);
   const key = seq => {
     const counts = Array(letters.length).fill(0);
     for (const letter of seq) counts[letter]++;
@@ -179,7 +189,7 @@ export function evaluateWordSum(input, { route = 'auto', work = 1_000_000, weigh
   const total = Array(n).fill(ZERO);
   let terms = 0, covered = 0;
   for (const seq of grouped ? classes(slots[0],slots.length) : words(slots)) {
-    charge(n*n*slots.length+n);
+    charge(cost);
     const image = seq.reduce((v,id) => matrixVector(letters[id],v), x);
     let scalar;
     if (grouped) {
@@ -195,12 +205,12 @@ export function evaluateWordSum(input, { route = 'auto', work = 1_000_000, weigh
     terms++;
   }
   requireThat(covered === count, 'word coverage gap');
-  return {route:grouped ? 'grouped_words' : 'ordered_words', value:total.map(x => writeWireRational(x)),
+  return {route:grouped ? 'grouped_words' : 'ordered_words', value:prefixVector(total),
     words:count, terms, work:charge()};
 }
 
 /** Replay only the rule appropriate to the original weight representation. */
-export function verifyWordSum(goal, witness, {work = 1_000_000, weightsFile} = {}) {
+export function verifyWordSum(goal, witness, {work = MAX_WORD_WORK, weightsFile} = {}) {
   if (goal && Object.hasOwn(goal,'weightStream')) {
     return verifyStream(parse(goal,'stream_sum_words'),witness,weightsFile,meter(work,true));
   }
@@ -210,7 +220,14 @@ export function verifyWordSum(goal, witness, {work = 1_000_000, weightsFile} = {
   }
   if (witness && Object.hasOwn(witness,'prefixes')) return verifySlots(goal,witness,meter(work));
   const {value} = record(witness,['value'],'word witness');
-  return same(evaluateWordSum(goal,{route:'ordered_words',work}).value,value);
+  const parsed = parse(goal,'ordered_words');
+  const charge = meter(work);
+  // A grouped result can fit even when enumeration exceeds the hard ceiling.
+  // For unit weights, linearity checks the total without trusting any grouping.
+  if (!parsed.scalars && parsed.count*termCost(parsed) > MAX_WORD_WORK) {
+    return replaySlots(parsed,charge,(t,sum) => t < parsed.slots.length-1 || same(sum,value));
+  }
+  return same(enumerate(parsed,'ordered_words',charge).value,value);
 }
 
 const zeros = (width,n) => Array.from({length:width},()=>Array(n).fill(ZERO));

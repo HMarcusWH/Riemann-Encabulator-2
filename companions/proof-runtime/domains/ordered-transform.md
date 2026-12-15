@@ -25,6 +25,10 @@ console.log(report.value.join(','));
 
 The optional `weights` array uses lexicographic slot order. Process slots from first to last, applying each selected letter on the left. Supply `{route:'grouped_words'}` to require grouping or `{route:'ordered_words'}` for direct evaluation. For unit or flat weights up to eight slots and 65,536 words, automatic routing falls back to ordered replay on a failed symmetry test. One unit represents a matrix scalar product term, final scalar contribution or explicitly checked slot in a class weight. The direct and grouped routes admit 1–8 letters, dimension 1–24 and at most one million work units.
 
+All word routes accept up to 256 decimal digits per input numerator or denominator and 12,288 bits per reduced result component. Node checks intermediate arithmetic against its 16,384-bit limit.
+
+For a `{value}` witness within the eight-slot, 65,536-word profile, replay normally evaluates each ordered word. When that expansion exceeds the one-million-unit ceiling and the goal uses implicit unit weights, replay sums the individual operator images at each slot. This costs $m(n^2+n)$ units for a slot of width $m$ in dimension $n$. A smaller caller budget still applies to the selected method. Flat weights always require ordered replay. If you provide a `prefixes` witness, every prefix is checked.
+
 ## Sum noncommuting choices in slot order
 
 When the weight of a word is the product of independent slot factors, linearity permits a sum at each step. Each `slotWeights` row lists rational strings in the same order as that slot's mask. The example uses masks of different lengths and noncommuting operators. The four words have weights 1, 3/2, −2 and −3.
@@ -59,7 +63,7 @@ assert(verifyWordSum(large,{prefixes:report.prefixes,value:report.value}));
 
 For unit weights, request `{route:'slot_sum_words'}` explicitly or let automatic routing select it when the input exceeds eight masks or 65,536 words. Providing `slotWeights` also selects this route. The limit is ten masks and 1,048,576 words. Flat `weights` require the original smaller profile and cannot be combined with `slotWeights`. Use a state transition or a streamed weight for dependencies across slots.
 
-Construction forms each weighted sum of matrices and applies it to the previous vector. Independent replay applies each letter to the previous sum and combines the images. It checks every nonfinal vector in `prefixes`, then the final `value`. These computed vectors allow up to 12,288 bits per reduced numerator or denominator. Input scalars retain the 256-digit limit. Node checks intermediate arithmetic against its 16,384-bit limit.
+Construction forms each weighted sum of matrices and applies it to the previous vector. Independent replay applies each letter to the previous sum and combines the images. It checks every nonfinal vector in `prefixes`, then the final `value`. The 12,288-bit result limit applies to every prefix component.
 
 For slot sums, `terms` counts the total number of allowed letter occurrences across all masks. A slot of width $m$ in dimension $n$ costs $(m+1)n^2$ units to construct and $m(n^2+n)$ to replay. Pass `{work:limit}` separately to each call. Exceeding the limit raises `RESOURCE_LIMIT`.
 
@@ -84,7 +88,7 @@ assert.deepEqual(value,evaluateWordSum({...base,weights:['0','1','1','0']}).valu
 assert(verifyWordSum(goal,{value,statePrefixes}));
 ```
 
-For arbitrary weights supply an independently bound `weightStream` descriptor and an explicit `weightsFile` path to both calls. The stream contains one canonical reduced rational per ASCII line including a final LF, with the last slot varying fastest. Only one weight representation is allowed. Checks cover every weight, byte, count and the file digest. With either new representation the limits are ten slots, eight operators, dimension 24 and 1,048,576 words. Node defaults to one million work units per call. Only streamed requests permit an explicit increase up to 100 million. Streams have a 64 MiB limit and the suffix table holds at most 32,768 rational coordinates.
+For arbitrary weights supply an independently bound `weightStream` descriptor and an explicit `weightsFile` path to both calls. The stream contains one canonical reduced rational per ASCII line including a final LF, with the last slot varying fastest. Only one weight representation is allowed. Checks cover every weight, byte, count and the file digest. With either new representation the limits are ten slots, eight operators, dimension 24 and 1,048,576 words. Node defaults to one million work units per call. Only streamed requests permit an explicit increase up to 100 million. Streams have a 64 MiB limit and the suffix table holds at most 32,768 rational coordinates. The parser can reuse up to 256 validated scalar spellings in one pass. Each pass still reads, hashes and charges the complete input.
 
 ```js
 import assert from 'node:assert/strict';

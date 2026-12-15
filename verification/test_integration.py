@@ -47,6 +47,33 @@ class Integration(unittest.TestCase):
         with patch.dict(item, discovered=item['discovered'][:-1]), self.assertRaises(ValueError):
             r.check_delivery(item)
 
+    def test_panel_report_binds_each_fresh_proof(self):
+        from research import panel_replay
+        import tempfile
+        item = next(row["detail"] for row in self.rows if row["shard"] == "delivery")
+        item["archiveSha256"] = "0"*64
+        with self.assertRaises(ValueError):
+            r.check_delivery(item, item["archiveSha256"])
+        with tempfile.TemporaryDirectory() as work:
+            folder = r.Path(work)
+            cases, records = [], []
+            for h in range(63):
+                goal = dict(type="positiveRealFilterOptimum", value="1", problemSha256="c"*64)
+                case = dict(height=h, ratio="9/8", exact=True, proofSha256="a"*64,
+                            problemSha256=goal["problemSha256"], value="1")
+                path = folder / f"9-8-{h}" / "goal.json"
+                r.write(path, goal)
+                cases.append(case)
+                records.append(dict(id=f"panel-9-8-{h}", goalSha256=r.digest(path), proofSha256="a"*64))
+            r.write(folder / "filter-panels.json", dict(scales=cases))
+            item["panelReplay"] = panel_replay.bind_report(folder, records)
+            r.check_delivery(item, item["archiveSha256"])
+            with patch.dict(item["panelReplay"], count=62), self.assertRaises(ValueError):
+                r.check_delivery(item, item["archiveSha256"])
+            for edit in (dict(id=records[0]["id"]), dict(proofSha256="b"*64), dict(goalSha256="b"*64)):
+                with patch.dict(records[1], edit), self.assertRaises(ValueError):
+                    panel_replay.bind_report(folder, records)
+
     def test_flat_theorem_follows_exact_replay(self):
         exporter = r.V / 'formal/fixture_controls.mjs'
         fixture = r.QA / 'filter/multitie'

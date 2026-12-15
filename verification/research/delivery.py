@@ -120,13 +120,16 @@ client = sdk.ProofVerifier(sys.argv[1], expected_verifier_source_sha256=sys.argv
 check(client.filter_policy() == Path("policy.json").read_bytes(), "wheel policy mismatch")
 check(client.bounds_policy() == Path("bounds-policy.json").read_bytes(), "wheel interval policy mismatch")
 items = json.loads(Path("requests.json").read_bytes())
-for proof, goal, policy, wanted, receipt in items:
-    result = client.verify(Path(proof).read_bytes(), goal=Path(goal).read_bytes(), policy=Path(policy).read_bytes())
-    check(result.status.value == wanted, f"SDK failed {proof} / {goal} / {policy}")
-    if receipt is None:
-        check(result.receipt is None, "failed SDK request issued a receipt")
-    else:
-        check(result.receipt.canonical_bytes == Path(receipt).read_bytes(), "wheel receipt mismatch")
+# Retain a one-shot check and reuse a worker for the panel replays.
+with client.batch() as worker:
+    for index, (proof, goal, policy, wanted, receipt) in enumerate(items):
+        verifier = client if index == 0 else worker
+        result = verifier.verify(Path(proof).read_bytes(), goal=Path(goal).read_bytes(), policy=Path(policy).read_bytes())
+        check(result.status.value == wanted, f"SDK failed {proof} / {goal} / {policy}")
+        if receipt is None:
+            check(result.receipt is None, "failed SDK request issued a receipt")
+        else:
+            check(result.receipt.canonical_bytes == Path(receipt).read_bytes(), "wheel receipt mismatch")
 print(len(items))
 """
 
@@ -262,7 +265,9 @@ def run(cases, staging, work, consumer, panels=None):
     require(int(count) == len(requests) == 7 * len(WORK) + 3 * len(fresh) + extra, "wheel replay missed a request")
     require(all(artifacts[k] == packages.digest(p) for k, p in
                 (("native", native), ("wasi", wasm), ("launcher", launcher))), "artifacts changed during replay")
+    panel = {}
     if panels:
+        panel["panelReplay"] = panel_replay.bind_report(panels, panel_records)
         # Write only after all consumers agree. Replays can reuse an identical report.
         report = panels / "filter-consumers.json"
         try:
@@ -277,7 +282,7 @@ def run(cases, staging, work, consumer, panels=None):
                 verifierSourceSha256=source_pin, nativeSha256=artifacts["native"], wasiSha256=artifacts["wasi"],
                 launcherSha256=artifacts["launcher"], wheelSha256=wheel_hash, archiveSha256=archive_hash,
                 receiptSha256=sha(wire(records)), records=records, discovered=fresh, intervalControls=controls,
-                boundsPolicySha256=packages.digest(bounds))
+                boundsPolicySha256=packages.digest(bounds), **panel)
 
 
 if __name__ == "__main__":

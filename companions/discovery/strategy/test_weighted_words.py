@@ -17,6 +17,7 @@ from .check import admit, envelope
 from .common import Budget, BudgetStop
 from .examples.weighted_words import cases
 from .test_commuting_words import million_words
+from .word_stream import weights
 
 
 def base():
@@ -115,9 +116,54 @@ class WeightTests(unittest.TestCase):
         self.assertEqual(solve(dict(g, weightStream=goals["stream"]["weightStream"]))["status"],
                          "unsupported")
 
+    def test_stream_integer_meter(self):
+        for shared in (False, True):
+            total = research_budget.Total(100, stream=True) if shared else None
+            stream = research_budget.budget(100, 8, total, stream=True)
+            reference = Budget(100, 8)
+            for x in (0, -1, 2, Q(-3, 151), 255, 0, 256, Q(1, 257)):
+                for meter in (reference, stream):
+                    if x in (256, Q(1, 257)):
+                        with self.assertRaisesRegex(BudgetStop, "exact rational width cap reached"):
+                            meter.mul(x, 1)
+                    else:
+                        self.assertEqual(meter.mul(x, 1), x)
+                self.assertEqual(stream.metrics(), reference.metrics())
+                self.assertEqual(stream.peak_numerator_bits, reference.peak_numerator_bits)
+                self.assertEqual(stream.peak_denominator_bits, reference.peak_denominator_bits)
+                if shared:
+                    self.assertEqual(total.remaining, 100 - reference.work)
+
+    def test_integer_record_boundaries(self):
+        # Include LF in the 64-byte metering threshold. Exercise cache eviction
+        # and both signed endpoints of the input digit cap.
+        records = [str(x) for x in range(-130, 131)]
+        records += ["0", "1"*62, "1"*63, "1"*256, "-"+"1"*256, "-3/5"]
+        data = "".join(x+"\n" for x in records).encode()
+        self.path.write_bytes(data)
+        meter = research_budget.StreamBudget()
+        with weights(spec(data, len(records)), self.path, meter) as read:
+            for x in records:
+                self.assertEqual(read(), Q(x))
+        self.assertEqual(meter.work, sum(1 + (len(x)+1)//64 for x in records))
+        self.assertEqual(meter.peak_numerator_bits, int("1"*256).bit_length())
+        self.assertEqual(meter.peak_denominator_bits, 3)
+        for text in ("+1", "-0", "01", " 1", "1_2", "-"+"1"*257):
+            data = (text+"\n").encode()
+            self.path.write_bytes(data)
+            with self.assertRaises(ValueError):
+                with weights(spec(data, 1), self.path, meter) as read:
+                    read()
+
     def test_stream_binding_and_refusals(self):
         g = cases(3, self.directory)["stream"]
         self.assertEqual(solve(g)["status"], "unsupported")
+        # A missing file must reach shape validation even above the ordinary work cap.
+        for total in (None, 50_000_000):
+            refusal = engine.solve(g, "auto", 10_000_001, 12_288, policy="research",
+                                   max_total_work=total)
+            self.assertEqual(refusal["status"], "unsupported")
+            self.assertIn("--weights-file", refusal["reason"])
         self.assertEqual(solve(base(), weights_file=self.path)["status"], "unsupported")
         known = solve(g, weights_file=self.path)["evidence"]
         changed = deepcopy(known)

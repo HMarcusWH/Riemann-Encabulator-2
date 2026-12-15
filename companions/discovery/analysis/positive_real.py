@@ -14,6 +14,7 @@ import re
 
 MAX_BITS = 12288
 MAX_WORK = 1_000_000
+MAX_CACHED_RATIONALS = 16_384
 MAX_DEPTH = 18
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]{0,255})(?:/[1-9][0-9]{0,255})?\Z")
 
@@ -36,6 +37,7 @@ class Meter:
         need(type(work) is int and 0 <= work <= MAX_WORK, "invalid filter work cap")
         need(type(bits) is int and 1 <= bits <= MAX_BITS, "invalid filter width cap")
         self.work = self.peak = 0
+        self._parsed = {}
         self.limit, self.bits = work, bits
         if track is not None:
             track(lambda: (self.work, self.peak))
@@ -50,9 +52,16 @@ class Meter:
         return x
 
     def parse(self, s):
-        need(type(s) is str and RATIONAL.fullmatch(s), "invalid rational input")
-        x = Q(s)
-        need(str(x) == s, "unreduced rational input")
+        # Repeated coefficients and unit weights are common. Cache only canonical
+        # inputs for this verification, charging every occurrence as before.
+        need(type(s) is str, "invalid rational input")
+        x = self._parsed.get(s)
+        if x is None:
+            need(RATIONAL.fullmatch(s), "invalid rational input")
+            x = Q(s)
+            need(str(x) == s, "unreduced rational input")
+            if len(self._parsed) < MAX_CACHED_RATIONALS:
+                self._parsed[s] = x
         return self.observe(x)
 
 
@@ -146,6 +155,7 @@ def _moments(matrix, item, sign, meter):
     need(type(pairs) is list and len(pairs) <= len(matrix), "sparse box size")
     moments = [Q(0)]*len(matrix[0])
     last = -1
+    orientation = int(sign)
     for pair in pairs:
         need(type(pair) is list and len(pair) == 2, "box entry")
         i, raw = pair
@@ -153,8 +163,12 @@ def _moments(matrix, item, sign, meter):
         last = i
         u = meter.parse(raw)
         need(0 < u <= 1, "box weight")
+        # Saturated coordinates contribute the original row up to sign.
+        # Still meter both the product and sum for every entry.
+        weight = orientation if u == 1 else orientation*u
         for j, b in enumerate(matrix[i]):
-            moments[j] = meter.observe(moments[j] + meter.observe(int(sign)*u*b))
+            term = b if weight == 1 else -b if weight == -1 else weight*b
+            moments[j] = meter.observe(moments[j] + meter.observe(term))
     return moments
 
 

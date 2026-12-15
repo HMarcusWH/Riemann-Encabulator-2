@@ -33,6 +33,29 @@ def check_matrix_inventory(directory):
     return sources
 
 
+def bind_report(directory, records):
+    """Connect generated inputs and proofs to the actual installed replay."""
+    path = directory / "filter-panels.json"
+    data = read_wire(path)
+    cases = data["scales"]
+    require(len(cases) == len(records) == 63, "incomplete arithmetic panel")
+    seen = set()
+    for case, record in zip(cases, records, strict=True):
+        key = case["ratio"].replace("/", "-") + "-" + str(case["height"])
+        # Derive paths from the independently enumerated consumer inventory.
+        require(record["id"] == "panel-" + key and key not in seen, "wrong or repeated case")
+        seen.add(key)
+        goal = read_wire(directory / key / "goal.json")
+        exact = goal["type"] != BOUNDS or goal["lower"] == goal["upper"]
+        fields = ("lower", "upper") if goal["type"] == BOUNDS else ("value",)
+        require(case["proofSha256"] == record["proofSha256"] and
+                record["goalSha256"] == sha256(canonical(goal)).hexdigest() and
+                goal["problemSha256"] == case["problemSha256"] and case["exact"] is exact and
+                all(case[k] == goal[k] for k in fields), "proposal and consumer reports disagree")
+    return dict(count=len(records), generatorSha256=sha256(canonical(data)).hexdigest(),
+                consumersSha256=sha256(canonical(records)).hexdigest())
+
+
 def exercise(work, consumer, compare, policy, bounds, default, directory=None):
     """Two permanent controls also run when the optional LP environment is absent."""
     cases = {"strict": ROOT / "verification/formal/filters/bounds",

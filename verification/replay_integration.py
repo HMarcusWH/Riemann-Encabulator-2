@@ -303,7 +303,13 @@ def check_delivery(d, archive=None):
     require(d['archiveSha256'] == archive, 'staged source drift')
     extra = {'nativeSha256', 'wasiSha256', 'wheelSha256'}
     require(all(re.fullmatch('[a-f0-9]{64}', d[k]) for k in extra), 'missing installed artifact')
-    require(wire({k: v for k, v in d.items() if k not in extra | {'archiveSha256'}}) == wire(pins),
+    if archive is not None or 'panelReplay' in d:
+        panel = d.get('panelReplay')
+        require(type(panel) is dict and panel.keys() == {'count', 'generatorSha256', 'consumersSha256'}
+                and type(panel['count']) is int and panel['count'] == 63
+                and all(isinstance(panel[k], str) and re.fullmatch('[a-f0-9]{64}', panel[k])
+                        for k in ('generatorSha256', 'consumersSha256')), 'missing arithmetic replay')
+    require(wire({k: v for k, v in d.items() if k not in extra | {'archiveSha256', 'panelReplay'}}) == wire(pins),
             'delivery policy, source, work or acceptance drift')
 
 

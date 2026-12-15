@@ -48,7 +48,7 @@ To search again from scratch, install NumPy and SciPy in an isolated environment
 
 ### Try both signs
 
-The optional [LP proposer](../companions/discovery/analysis/positive_real_lp.py) tries both orientations. A feasible vector for one sign gives an upper bound. A lower bound must cover every allowed sign on the original matrix. Nonnegative masses at rational points can represent the residual cosine moments of a signed box. This lets discovery prove lower bounds even when higher moments remain. The exact verifier uses no numerical libraries.
+The optional [LP proposer](../companions/discovery/analysis/positive_real_lp.py) tries both orientations. A feasible vector for one sign gives an upper bound. A lower bound must cover every allowed sign on the original matrix. Nonnegative masses at rational points can represent the residual cosine moments of a signed box. This lets discovery prove lower bounds even when higher moments remain. If an initial search fails at an extreme scale, the proposer retries with one common power of two. Exact verification always uses the original coefficients and requires no numerical libraries.
 
 In a Python 3.12 virtual environment, run the following from the repository root. The first example solves an arithmetic problem with the right endpoint ratio 17/16. The second runs the deterministic regression panels.
 
@@ -70,13 +70,15 @@ The [panels](../verification/research/filter_panels.py) compare 1,000 seeded two
 | 1 | Equal rational endpoints at `6/5` and height 128 establish the exact value `1505746/12959`. The packet retains its interval type. |
 | 23 | Strict intervals with positive lower bound and relative gap `(upper - lower) / lower < 1e-7`. The exact minima remain open. |
 
+For the seven ratios, the generator builds a single Möbius table. Each open interval uses the difference of two prefix sums. The generator stores those sums only at distinct endpoints. Empty intervals contribute zero. The independent Python checker retains at most 4,096 parsed rational literals within one proof. A cache hit still incurs the full input charge.
+
 ### Replay intervals independently
 
 Use `--filter-lp --filter-bounds` on [analysis discovery](../companions/discovery/strategy/RESEARCH-METHODS.md) and `--filter-bounds` on verification when accepting interval evidence. The checker verifies a normalized upper witness by multiplying out its endpoint factors, square and residual polynomial. Every leaf of the binary subdivision must have nonnegative Bernstein coefficients. For the lower endpoint it checks all signed boxes and rational contact moments. A narrow interval alone never establishes equality.
 
 Keep a separate expected goal. Use `positiveRealBoundsPolicy()` in [Node](../companions/proof-runtime/domains/positive-real.md), `bounds-policy` in the [native or WASI verifier](../companions/proof-verifier/README.md), or `bounds_policy()` in the [Python SDK](../companions/python-sdk/README.md). Rebuild the verifier and refresh the expected source and registry digests when migrating. The default 28 rules are unchanged.
 
-To exercise the freshly generated packets in the installed consumers, set `ENCABULATOR_FILTER_PANELS` to the absolute path of the new `panels` directory before running `--full` below. The delivery job checks them against the independent oracle, packaged Node runtime, native executable, WASI and isolated SDK. Compare `panels/filter-consumers.json` with the generator report. Without that variable the delivery job still checks the strict interval and equal-endpoint fixtures.
+To exercise the freshly generated packets in the installed consumers, set `ENCABULATOR_FILTER_PANELS` to the absolute path of the new `panels` directory before running `--full` below. The delivery job checks them against the independent oracle, packaged Node runtime, native executable, WASI and isolated SDK. Delivery matches `panels/filter-consumers.json` to `panels/filter-panels.json` case by case. A staged integration receipt requires both report digests and complete coverage of the 63 matrices. Regenerate older panel directories before using this check. Without that variable the delivery job still checks the strict interval and equal-endpoint fixtures.
 
 ### Replay a million ordered words
 

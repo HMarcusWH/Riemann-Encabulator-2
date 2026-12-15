@@ -81,7 +81,7 @@ Run `python3 -B verification/formal/test_filters.py` to check the bindings and r
 
 ## Large contact replays
 
-The optional [chunked exporter](contact_chunks.mjs) admits the original optimum packet and checks that every auxiliary contact refines the same box. It partitions the original rows in order into blocks of at most 16. The [Lean composition theorems](PortableFilterChunks.lean) check each block's attained cost and signed moments, add the results by a binary tree, then close the global lower bound with the contacts. The upper witness receives a freshly derived Bernstein cover. The kernel checks that cover against the same coefficients used in every block.
+The optional [chunked exporter](contact_chunks.mjs) admits the original optimum packet and checks that every auxiliary contact refines the same box. It partitions the original rows in order into blocks of at most 16. The [Lean composition theorems](PortableFilterChunks.lean) check each block's attained cost and signed moments, add the results by a binary tree, then close the global lower bound with the contacts. The kernel reuses the absolute-sum proof for `l1` witnesses. For `chebyshev` it checks a freshly derived Bernstein cover. Both paths use the same coefficients as every block.
 
 Run from the repository root in Bash with pinned Lean and absolute Mathlib search paths. Use fresh output directories. Omit the first command if the panel already exists.
 

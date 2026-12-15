@@ -320,6 +320,32 @@ def recover(matrix, *, allow_bounds=False):
             b = np.asarray(exact, dtype=float)
             if not np.isfinite(b).all():
                 return dict(report, reason="nonfinite floating input")
+    except (ValueError, ArithmeticError) as error:
+        return dict(report, reason=f"floating input: {error}")
+    result = _search(original, exact, b, report, allow_bounds, np, linprog, oracle)
+    if result["status"] != "open":
+        return result
+
+    # Uniformly tiny coefficients can disappear within absolute LP tolerances,
+    # and large ones can exceed the solver's matrix limits. Only retry outside
+    # the usual range, using a single power of two to preserve relative weights.
+    # All exact equations, hinge sums and certificate checks use the original.
+    scale = np.max(np.abs(b))
+    if 0 < scale < 1e-5 or scale > 1e12:
+        with np.errstate(under="ignore"):
+            normalized = np.ldexp(b, -np.frexp(scale)[1])
+        retry = _search(original, exact, normalized, dict(report, attempts=[]),
+                        allow_bounds, np, linprog, oracle)
+        if retry["status"] != "open":
+            return retry
+    return result
+
+
+def _search(original, exact, b, report, allow_bounds, np, linprog, oracle):
+    attempts = report["attempts"]
+    identity = report["problemSha256"]
+    try:
+        with np.errstate(over="raise", invalid="raise"):
             # Share the two lower witnesses between the primal attempts.
             duals = {s: _dual(exact, b, s, np, linprog) for s in (-1, 1)}
     except (ValueError, ArithmeticError) as error:

@@ -165,6 +165,32 @@ class ProofV1OracleTests(unittest.TestCase):
         with self.assertRaisesRegex(ReplayError, "zero pivot"):
             replay(doc, target, allow_filter=True)
 
+    def test_filter_cache_preserves_charges_and_width_checks(self):
+        from check_proof_v1 import FilterBudget
+        meter = FilterBudget()
+        start = meter.left
+        for raw in ("0", "1", "-7", "2/3"):
+            value = meter.scalar(raw)
+            self.assertEqual(value, Fraction(raw))
+            self.assertEqual(meter.scalar(raw), value)
+            self.assertEqual(meter.div(value, 3), Fraction(raw) / 3)
+        self.assertEqual(start - meter.left, 12)
+        for raw in ([], 1, True, "-0", "2/2", "0/1", "1"*257):
+            with self.assertRaises(ReplayError):
+                meter.scalar(raw)
+        self.assertEqual(len(meter.parsed), 4)
+        self.assertFalse(FilterBudget().parsed)
+        # Exact cancellation does not waive the unreduced component bound.
+        x = Fraction(2**8192, 2**8192+1)
+        with self.assertRaisesRegex(ReplayError, "component bit limit"):
+            meter.mul(x, 1/x)
+        with self.assertRaisesRegex(ReplayError, "component bit limit"):
+            meter.mul(2**8192, 2**8192)
+        meter.left = 1
+        self.assertEqual(meter.scalar("0"), 0)
+        with self.assertRaisesRegex(ReplayError, "work limit"):
+            meter.scalar("0")
+
     def test_filter_intervals_require_independent_authorization(self):
         from check_proof_v1 import canonical
         root = Path(__file__).resolve().parent

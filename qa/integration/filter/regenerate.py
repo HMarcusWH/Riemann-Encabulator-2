@@ -1,5 +1,4 @@
 """Reconstruct the original arithmetic rows independently of the optimizer."""
-from array import array
 from fractions import Fraction
 from hashlib import sha256
 from itertools import accumulate
@@ -39,38 +38,59 @@ def cells(height, numerator=9, denominator=8):
     return cell_tables(height, [key])[key]
 
 
-def cell_tables(height, ratios):
-    """Reuse the integer Möbius sieve for every requested ratio at this height."""
-    requests = {(u, v): interval_ratio(height, u, v) for u, v in ratios}
-    if not requests:
-        raise ValueError("at least one ratio required")
-    largest = max(requests.values())
-    end = (largest.numerator*(height-1)**2-1)//largest.denominator
+def _mobius(end):
+    """Return signed Möbius values for every integer from 0 through end."""
     prime = bytearray(b'\1')*(end+1)
     for p in range(2, isqrt(end)+1):
         if prime[p]:
             prime[p*p::p] = bytes((end-p*p)//p+1)
-    mu = array('b', [1])*(end+1)
+    # Each prime negates its multiples. Apply that sign flip to a byte slice
+    # at once, leaving zeros from earlier square factors unchanged.
+    mu = bytearray(b'\x01')*(end+1)
+    negate = bytes.maketrans(b'\x01\xff', b'\xff\x01')
     for p, flag in enumerate(prime):
         if p >= 2 and flag:
-            for i in range(p, end+1, p):
-                mu[i] *= -1
+            mu[p::p] = mu[p::p].translate(negate)
             if p*p <= end:
-                mu[p*p::p*p] = array('b', [0])*(end//(p*p))
+                mu[p*p::p*p] = bytes(end//(p*p))
     del prime
     mu[0] = 0
-    prefix = array('i', accumulate(mu))
+    return memoryview(mu).cast('b')  # 0xff represents -1
+
+
+def cell_tables(height, ratios):
+    """Reuse one Möbius sieve and retain prefix sums only at cell endpoints."""
+    requests = {(u, v): interval_ratio(height, u, v) for u, v in ratios}
+    if not requests:
+        raise ValueError("at least one ratio required")
+    squares = [k*k for k in range(1, height)]
+    cuts = set(squares)
     tables = {}
     for key, ratio in requests.items():
         numerator, denominator = ratio.numerator, ratio.denominator
         table = [0]
-        for k in range(1, height):
-            right = (numerator*k*k-1)//denominator
-            check(denominator*right < numerator*k*k <= denominator*(right+1), 'strict upper endpoint')
-            table.append(prefix[right]-prefix[k*k])
-            if k < 128 or k == height-1:
-                check(table[k] == sum(mu[k*k+1:right+1]), 'open endpoints')
+        for square in squares:
+            right = (numerator*square-1)//denominator
+            check(denominator*right < numerator*square <= denominator*(right+1), 'strict upper endpoint')
+            cuts.add(right)
+            table.append(right)
         tables[key] = table
+
+    # Disjoint signed slices visit each Möbius value once. A repeated cut
+    # (including an empty cell) needs only one exact inclusive prefix sum.
+    mu = _mobius(max(cuts))
+    prefix = {}
+    first = total = 0
+    for last in sorted(cuts):
+        total += sum(mu[first:last+1])
+        prefix[last] = total
+        first = last+1
+    for table in tables.values():
+        for k, square in enumerate(squares, 1):
+            right = table[k]
+            table[k] = prefix[right]-prefix[square]
+            if k < 128 or k == height-1:
+                check(table[k] == sum(mu[square+1:right+1]), 'open endpoints')
     return tables
 
 

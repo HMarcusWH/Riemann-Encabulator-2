@@ -136,6 +136,43 @@ test('WORDS ten slots with four noncommuting choices cover 2^20 ordered words', 
   assert.equal(evaluateWordSum({...goal,masks:singletons}).route,'slot_sum_words');
 });
 
+test('WORDS unit totals replay by linearity when direct expansion exceeds the hard limit', () => {
+  const n = 6;
+  const identity = Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j ? '1' : '0'));
+  const goal = {kind:'orderedWordSumV1',dimension:n,operators:Array(4).fill(identity),
+    initial:Array(n).fill('1'),masks:Array.from({length:7},()=>[0,1,2,3])};
+  const {route,words,value} = evaluateWordSum(goal);
+  assert.equal(route,'grouped_words');
+  assert.deepEqual(value,Array(n).fill('16384'));
+  const work = 7*4*(n*n+n);
+  assert(verifyWordSum(goal,{value},{work}));
+  assert(!verifyWordSum(goal,{value:goal.initial}));
+  assert.throws(()=>verifyWordSum(goal,{value},{work:work-1}),{code:'RESOURCE_LIMIT'});
+  const flat = {...goal,weights:Array(words).fill('1')};
+  assert.throws(()=>verifyWordSum(flat,{value},{work}),{code:'RESOURCE_LIMIT'});
+  assert.throws(()=>verifyWordSum(goal,{value,prefixes:[]}),/prefixes/);
+  const large = {...goal,masks:[...goal.masks,[0],[0]]};
+  assert.throws(()=>verifyWordSum(large,{value}),{code:'RESOURCE_LIMIT'});
+});
+
+test('WORDS ordered and grouped results use the same wide coordinates as slot sums', () => {
+  const big = '9'.repeat(256);
+  const twice = String(2n*BigInt(big));
+  const base = {kind:'orderedWordSumV1',dimension:2,operators:[[['2','0'],['0','1/2']]],
+    initial:[big,'1/'+big],masks:[[0]]};
+  const expected = [twice,'1/'+twice];
+  assert.deepEqual(evaluateWordSum(base,compose).value,expected);
+  for (const goal of [base,{...base,weights:['1']}]) {
+    for (const route of ['ordered_words','grouped_words']) {
+      const {value} = evaluateWordSum(goal,{route});
+      assert.deepEqual(value,expected);
+      assert(verifyWordSum(goal,{value}));
+      assert(!verifyWordSum(goal,{value:[big,value[1]]}));
+      assert.throws(()=>evaluateWordSum({...goal,initial:value},{route}),{code:'RESOURCE_LIMIT'});
+    }
+  }
+});
+
 test('WORDS prefix coordinates may be wider than input literals within the output budget', () => {
   const huge = '1' + '0'.repeat(250);
   const goal = {kind:'orderedWordSumV1',dimension:1,operators:[[[huge]]],initial:[huge],masks:[[0],[0]]};
@@ -264,6 +301,23 @@ test('WORDS streamed weights agree with flat enumeration and bind every exact in
     const altered = bind(noncommuting,'0\n0\n0\n'+tail);
     assert.throws(()=>evaluateWordSum(altered,opts));
   }
+});
+
+test('WORDS repeated stream weights preserve per-record charges and exact spellings', t => {
+  const {weightsFile,bind} = streamFixture(t);
+  const base = {kind:'orderedWordSumV1',dimension:1,initial:['1'],operators:[[['1']],[['1']]],
+    masks:[[0,1],[0,1]]};
+  const weight = '1'+'0'.repeat(128);
+  const goal = bind(base,(weight+'\n').repeat(4));
+  // Four records cost one read, two length units and two arithmetic units each.
+  const {split,value,work} = evaluateWordSum(goal,{weightsFile});
+  assert.equal(work,28);
+  assert.deepEqual(value,[String(4n*BigInt(weight))]);
+  assert.throws(()=>evaluateWordSum(goal,{weightsFile,work:27}),{code:'RESOURCE_LIMIT'});
+  assert(verifyWordSum(goal,{split,value},{weightsFile,work:29}));
+  assert.throws(()=>verifyWordSum(goal,{split,value},{weightsFile,work:28}),{code:'RESOURCE_LIMIT'});
+  const bad = bind(base,'1/2\n1/2\n1/2\n2/4\n');
+  assert.throws(()=>verifyWordSum(bad,{split,value:['2']},{weightsFile}),/not reduced/);
 });
 
 test('WORDS streamed weights reassemble records split across file read boundaries', t => {

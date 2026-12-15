@@ -1,4 +1,5 @@
 """Bind each formal filter theorem to an admitted packet and reject changed evidence."""
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -114,6 +115,46 @@ class FormalFilters(unittest.TestCase):
             bad.mkdir()
             self.assertNotEqual(subprocess.run(cmd[:-1] + [bad], capture_output=True).returncode, 0)
             self.assertFalse(any(bad.iterdir()))
+
+    def export_constant_cost(self, boundary, coefficients, *, accepted=True):
+        # The single row reads only a₀. A unit weight proves the optimum
+        # without requiring any additional contact atoms.
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            out = root / 'out'
+            out.mkdir()
+            packet = load(FILTERS / 'contacts' / 'proof.json')
+            matrix, optimum = (step['witness'] for step in packet['steps'])
+            matrix.update(rows=1, columns=len(coefficients), signs=['1'],
+                          rowMajor=['1'] + ['0'] * (len(coefficients) - 1))
+            dual = {'sign': '1', 'box': [[0, '1']]}
+            optimum.update(boundary=boundary, a=coefficients, lower=[dual])
+            write(root / 'problem.json', matrix)
+            packet['statement']['problemSha256'] = digest(root / 'problem.json')
+            write(root / 'goal.json', packet['statement'])
+            write(root / 'proof.json', packet)
+            write(root / 'contacts.json', [dict(dual, value='1', contacts=[])])
+            result = subprocess.run(['node', HERE / 'contact_chunks.mjs', root, out],
+                                    capture_output=True, text=True)
+            if accepted:
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return (out / 'ContactChunks.lean').read_text(encoding='utf8')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('exceeds the rational input budget', result.stderr)
+            self.assertFalse(any(out.iterdir()))
+
+    def test_chunked_derived_coefficients_have_arithmetic_budget(self):
+        # T₃ = 4x³ - 3x. The linear coefficient has 321 denominator digits,
+        # although each of the two inputs has only 161.
+        a, b = (Fraction(1, 10**160 + k) for k in (7, 9))
+        code = self.export_constant_cost('chebyshev', ['1', str(a), '0', str(b)])
+        self.assertIn(f'({a - 3*b} : ℚ)', code)
+        self.export_constant_cost('chebyshev', ['1', str(a - 3*b)], accepted=False)
+
+    def test_chunked_l1_preserves_interior_zeros(self):
+        # 1 + T₄(x) = 2(2x²-1)² has zeros outside every dyadic split grid.
+        code = self.export_constant_cost('l1', ['1', '0', '0', '0', '1'])
+        self.assertIn('prices atoms none = true', code)
 
     def test_bernstein_identity_and_coverage(self):
         with TemporaryDirectory() as work:

@@ -231,7 +231,8 @@ class Search:
         self.verify_work = 0
         self.verify_peak_bits = 0
         self.admission_meter = research_budget.budget(
-            max(MAX_WORK, meter.max_work), meter.max_bits, total, stream=weights_file is not None)
+            max(MAX_WORK, meter.max_work), meter.max_bits, total,
+            stream=isinstance(meter, research_budget.StreamBudget))
         self.replay_cache = check.ReplayCache(self.admission_meter)
         self.fresh_replay_saved_work = 0
         self.fresh_replay_hits = 0
@@ -316,7 +317,7 @@ class Search:
             # Charge only the remaining proof work there, including failures.
             ceiling = min(meter.max_work, research_budget.remaining(meter) + self.shape_work)
             fresh = self.fresh_meter = research_budget.budget(
-                ceiling, meter.max_bits, None, stream=self.weights_file is not None)
+                ceiling, meter.max_bits, None, stream=isinstance(meter, research_budget.StreamBudget))
             try:
                 with measured(self.stages, "check_primary", fresh, meter="fresh"):
                     receipt = check.admit(problem, evidence, fresh, weights_file=self.weights_file)

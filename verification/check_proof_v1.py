@@ -583,6 +583,7 @@ class FilterBudget:
     def __init__(self):
         # Two graph steps and one separately parsed goal value.
         self.left = 1_000_000 - 3
+        self.parsed = {}
 
     def charge(self, n=1):
         self.left -= n
@@ -590,12 +591,24 @@ class FilterBudget:
 
     def scalar(self, raw):
         self.charge()
-        return rational(raw)
+        # Cache only successful canonical parses within this proof. A repeated
+        # coefficient still consumes one unit, including after the cache fills.
+        if type(raw) is not str:
+            return rational(raw)
+        value = self.parsed.get(raw)
+        if value is None:
+            value = rational(raw)
+            if value.denominator == 1:
+                value = value.numerator
+            if len(self.parsed) < 4096:
+                self.parsed[raw] = value
+        return value
 
     def arithmetic(self, n, d):
         self.charge()
         require(max(n.bit_length(), d.bit_length()) <= 16_384, "filter component bit limit")
-        return Fraction(n, d)
+        # Integers are exact rationals. Preserve the unreduced width check above.
+        return n if d == 1 else Fraction(n, d)
 
     def add(self, x, y):
         return self.arithmetic(x.numerator*y.denominator + y.numerator*x.denominator, x.denominator*y.denominator)
@@ -634,7 +647,7 @@ def check_filter_boundary(a, method, meter):
 
 
 def sum_metered(values, meter):
-    total = Fraction(0)
+    total = 0
     for x in values:
         total = meter.add(total, x)
     return total

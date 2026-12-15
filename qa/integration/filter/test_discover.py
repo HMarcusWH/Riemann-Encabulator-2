@@ -62,6 +62,20 @@ if r['status'] != 'open' or 'witness' in r or 'goal' in r:
 """
         subprocess.run([sys.executable, "-B", "-S", "-c", script], cwd=analysis, check=True)
 
+    def test_signed_sieve_and_shared_cell_endpoints(self):
+        mu = regenerate._mobius(8192)
+        self.assertEqual(list(mu), [0] + [mobius(i) for i in range(1, 8193)])
+        # Equivalent ratios repeat every cut. A ratio very close to one
+        # makes every open cell empty, including the final square.
+        ratios = [(10, 8), (5, 4), (10**9, 10**9-1)]
+        tables = regenerate.cell_tables(64, iter(ratios))
+        self.assertEqual(list(tables), ratios)
+        self.assertEqual(tables[10, 8], tables[5, 4])
+        self.assertEqual(tables[10**9, 10**9-1], [0]*64)
+        self.assertEqual(tables[5, 4], [0]+[
+            sum(mobius(x) for x in range(i*i+1, 2*i*i+1) if 4*x < 5*i*i)
+            for i in range(1, 64)])
+
     def test_strict_cells(self):
         for height, u, v in ((4, 33, 32), (16, 5, 4), (32, 10, 9), (32, 9, 8), (32, 17, 16)):
             self.assertEqual(discover.interval_matrix(height, u, v), direct(height, u, v))
@@ -103,6 +117,19 @@ if r['status'] != 'open' or 'witness' in r or 'goal' in r:
         self.check_recovery([[2, 0], [-4, 0], [0, 1], [0, -1]], "1", "2")
         self.check_recovery([[-2, 0], [4, 0], [0, -1], [0, 1]], "-1", "2")
         self.check_recovery([["2/7", "0"], ["-4/7", "0"]], "1", "2/7")
+
+    def test_extreme_lp_scales_keep_original_units_and_digest(self):
+        oracle = regenerate.positive_real
+        for scale in (10**18, Q(1, 10**8), Q(1, 10**10)):
+            with self.subTest(scale=scale):
+                matrix = [[2*scale, scale], [-2*scale, scale]]
+                result = self.check_recovery(matrix, "-1", str(scale))
+                for face in result["contacts"]:
+                    verified = oracle.check_contacts(matrix, face, face["sign"],
+                                                     oracle.Meter(oracle.MAX_WORK, oracle.MAX_BITS))
+                    self.assertEqual(verified, scale)
+                with self.assertRaises(ValueError):
+                    oracle.verify(regenerate.problem([[2, 1], [-2, 1]]), result["witness"])
 
     def test_arithmetic_switch_and_historical_compatibility(self):
         matrix = discover.interval_matrix(64, 7, 6)

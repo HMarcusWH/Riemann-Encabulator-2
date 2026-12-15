@@ -14,6 +14,24 @@ class StreamBudget(Budget):
     # Only the caller-supplied dense file interface can request this additional work.
     work_limit = 100_000_000
 
+    def observe(self, value):
+        # Dense streams keep integral entries as ints. Their denominator is
+        # always 1, even when the numerator has zero bits.
+        if type(value) is not int:
+            return super().observe(value)
+        width = value.bit_length()
+        if width > self.peak_numerator_bits:
+            self.peak_numerator_bits = width
+        if not self.peak_denominator_bits:
+            self.peak_denominator_bits = 1
+        if width > self.peak_bits:
+            self.peak_bits = width
+        elif not self.peak_bits:
+            self.peak_bits = 1
+        if width > self.max_bits:
+            raise BudgetStop("exact rational width cap reached")
+        return value
+
 
 class Total:
     """Search + auxiliary + logical admission. Fresh verification rolls into admission."""
@@ -36,8 +54,8 @@ class SharedBudget(Budget):
         self.total.remaining -= units
 
 
-class SharedStreamBudget(SharedBudget):
-    work_limit = StreamBudget.work_limit
+class SharedStreamBudget(SharedBudget, StreamBudget):
+    """Use shared work accounting and the same exact stream width checks."""
 
 
 def budget(work, bits, total, *, stream=False):

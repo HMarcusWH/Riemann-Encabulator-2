@@ -44,7 +44,12 @@ For a nonflat candidate, the optional search also tries rational contacts. To al
 
 ## Weighted ordered words
 
-A column vector is multiplied from the left by the selected operators in slot order. Use this goal as a JSON file in place of the filter goal in the commands above.
+A column vector is multiplied from the left by the selected operators in slot order. Save the goal below as `words.json`. From the repository root, run the strategy programs with a fresh evidence path.
+
+~~~sh
+python -B companions/discovery/strategy_cli.py words.json --policy research --write-evidence words.proof.json
+python -B companions/discovery/strategy_check.py words.json words.proof.json
+~~~
 
 ~~~json
 {
