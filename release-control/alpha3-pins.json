@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "REVIEW_INPUT_PENDING_APPROVAL",
+  "candidate_commit": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+  "candidate_tree": "b944e3e9215308fbb8b763179218689cb375c06d",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "proposed_trusted_commit": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+  "proposal_sha256": "6b354f2d5dbbea8624bde3533a27733c2d8633c30f0c38a5a844fd0cb0ca556b",
+  "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
+  "version": "2.0.0-alpha.3",
+  "zeta_commits": [
+    "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "d649f57310bb05a306d3d488ba019e4ab45b0b20"
+  ],
+  "source_counts": {
+    "CANDIDATE_SOURCE_BLOB_MATCH": 86,
+    "PINNED_GIT_SOURCE_BLOB_MATCH": 146
+  },
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "review_file_sha256": {
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/production_qualification.py": "0f9f2455c09ec9c43ba55d3ff509b1955e9396584b072c821b8044b175dbbfd8",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    ".github/workflows/production-qualification.yml": "c942aff0d04e1bf2d69496fdc7c85126d6dbe8608e7e9a8a1159581fcaf84c27",
+    ".github/workflows/publish-crates.yml": "07ca2af723fcf01be16d478462aa34dbcd7777d099be312f482c10a5882f9746",
+    "verification/publish_crates.py": "9a48b1dbfe81b80fde965e9580241fd5130fe0d92e89d8111ceb0d930bc7454a",
+    "verification/rehearse_alpha2.py": "d56ebcba83b4158bb63c6aeaba3017e6adadf2d26275f9305b997f8aa1a087f9",
+    "verification/release-packages-alpha3.json": "3e891cdbc939e16a084bf01855dd2af63d42384d44773cea502ba0bba10bccaf",
+    "verification/theorem_map.json": "15d3d99fa8d2b71c1f53d8593bed046253c40c7d9434c4e82d573f144e08156f"
+  },
+  "qualification_run": null,
+  "independent_e6": "PENDING",
+  "publication_authorized": false
+}
