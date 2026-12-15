@@ -18,6 +18,7 @@ GROUPS = (
     ("source-transfer", "analysis/composition-lean/source-transfer/replay.py", True),
     ("strategy", "strategy/formal/replay.py", True),
     ("coefficients", "strategy/formal/coefficient_replay.py", True),
+    ("slot-sum", "strategy/slot-sum-lean/replay.py", False),
 )
 IMPORT = re.compile(r"^[ \t]*(?:(?:public|private|meta)\s+)*import\s+([^\n]+)", re.MULTILINE)
 MODULE = re.compile(r"Mathlib(?:\.[A-Za-z][A-Za-z0-9_]*)+\Z")

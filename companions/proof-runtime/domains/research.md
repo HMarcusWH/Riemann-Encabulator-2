@@ -12,7 +12,7 @@ Use the module names below under `@riemann-encabulator/proof-runtime/domains/`. 
 | `joint-rounding` | `verifyCommonLaw`, `planJointRounding`, `verifyJointRounding` | One common assignment across tests, with independent and conditional cases. Check the returned `accepted` flag. |
 | `ordered-transform` | `placedCost`, `verifyOrderedTransform` | [Order, support, labels and costs](ordered-transform.md) for the stated tensor operations. |
 | `displacement` | `splitSignal`, `factorDisplacement`, `verifyRefinement`, `verifyBitCorrection` | Integer splits with carries, signed displacement windows and ordered corrections for idempotent operators. |
-| `word-compression` | `evaluateWordSum`, `verifyWordSum` | Group repeated operators when the commutation and weight conditions hold. Check the original ordered sum. |
+| `word-compression` | `evaluateWordSum`, `verifyWordSum` | Group commuting words or [sum independent slot choices](ordered-transform.md#sum-noncommuting-choices-in-slot-order) with noncommuting operators. Replay the original words or every prefix sum. |
 | `shared-labels` | `projectSharedLabel`, `swapInvariant`, `verifyActiveSlots` | Synchronized projection, swap identities and slot matchings on finite tensors. |
 | `restricted-pairs` | `restrictedAction`, `pairedGains` | Test the second action on a complete first kernel. Paired bounds keep their arithmetic assumptions. |
 | `inequality-lift` | `planInequalityLift`, `verifyInequalityLift` | Return a candidate for an inequality LP and replay in the original coordinates. |

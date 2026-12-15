@@ -1,0 +1,76 @@
+namespace EncabulatorSlotSum
+
+variable {V : Type u} [Zero V] [Add V] {A : Type v} {B : Type w}
+
+-- The list constructor equation holds by reduction, without propositional extensionality.
+private theorem flatMapCons (f : A → List B) (a : A) (xs : List A) :
+    (a :: xs).flatMap f = f a ++ xs.flatMap f := rfl
+
+private theorem totalAppend (laws : SumLaws V) (f : A → V) (xs ys : List A) :
+    total f (xs ++ ys) = total f xs + total f ys := by
+  induction xs with
+  | nil => exact (laws.zeroAdd _).symm
+  | cons a xs ih =>
+    change f a + total f (xs ++ ys) = (f a + total f xs) + total f ys
+    rw [ih, laws.assoc]
+
+private theorem totalMap (f : B → V) (g : A → B) (xs : List A) :
+    total f (xs.map g) = total (fun x => f (g x)) xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih =>
+    exact congrArg (fun y => f (g a) + y) ih
+
+private theorem slotZero (laws : SumLaws V) (slot : List (Action V)) :
+    total (fun a => a.apply 0) slot = 0 := by
+  induction slot with
+  | nil => rfl
+  | cons a slot ih =>
+    change a.apply 0 + total (fun b => b.apply 0) slot = 0
+    rw [a.mapZero, laws.zeroAdd, ih]
+
+private theorem slotAdd (laws : SumLaws V) (slot : List (Action V)) (x y : V) :
+    total (fun a => a.apply (x + y)) slot =
+      total (fun a => a.apply x) slot + total (fun a => a.apply y) slot := by
+  induction slot with
+  | nil => exact (laws.zeroAdd 0).symm
+  | cons a slot ih =>
+    change a.apply (x + y) + total (fun b => b.apply (x + y)) slot =
+      (a.apply x + total (fun b => b.apply x) slot) +
+      (a.apply y + total (fun b => b.apply y) slot)
+    rw [a.mapAdd, ih, laws.assoc, ← laws.assoc (a.apply y),
+        laws.comm (a.apply y) (total (fun b => b.apply x) slot), laws.assoc (a.apply x),
+        laws.assoc]
+
+private theorem runZero (laws : SumLaws V) (slots : List (List (Action V))) :
+    runSlots slots 0 = 0 := by
+  induction slots with
+  | nil => rfl
+  | cons slot slots ih =>
+    rw [runSlots, slotZero laws, ih]
+
+private theorem runAdd (laws : SumLaws V) (slots : List (List (Action V))) (x y : V) :
+    runSlots slots (x + y) = runSlots slots x + runSlots slots y := by
+  induction slots generalizing x y with
+  | nil => rfl
+  | cons slot slots ih =>
+    rw [runSlots, slotAdd laws, ih]
+    rfl
+
+/-- Slot composition is the sum over the ordered Cartesian product of the masks. -/
+theorem slotSumSound (laws : SumLaws V) : SlotSumIdentity V := by
+  intro slots x
+  induction slots generalizing x with
+  | nil => exact (laws.addZero x).symm
+  | cons slot slots ih =>
+    rw [runSlots, words]
+    induction slot with
+    | nil => exact runZero laws slots
+    | cons a slot rest =>
+      rw [total, runAdd laws, ih (a.apply x), rest, flatMapCons, totalAppend laws,
+          totalMap]
+      rfl
+
+#print axioms slotSumSound
+
+end EncabulatorSlotSum

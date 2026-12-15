@@ -1,9 +1,11 @@
-"""Independent replay of ordered or count-grouped words on the original vector."""
+"""Independent replay of ordered, grouped or slot-separable sums on the original vector."""
 from itertools import combinations, product
 from .common import ONE, ZERO, dot, fields, matrix, require, transpose, vector
+from .problems import legacy_word_shape
 
 
 def verify(goal, cert, grouped, meter):
+    require(legacy_word_shape(goal), "outside ordered enumeration profile")
     fields(cert, ("value",))
     n, masks = goal["dimension"], goal["masks"]
     v = vector(goal["initial"], n, meter)
@@ -71,3 +73,30 @@ def verify(goal, cert, grouped, meter):
 
     require(vector(cert["value"], n, meter, 4096) == total, "wrong ordered sum")
     return {"kind": "orderedWordSumV1", "value": list(map(str, total))}
+
+
+def verify_slots(goal, cert, meter):
+    """Recompute every prefix by linearity, applying individual letters to the previous sum."""
+    fields(cert, ("prefixes", "value"))
+    require("weights" not in goal, "flat word weights do not certify separability")
+    masks, n = goal["masks"], goal["dimension"]
+    prefixes = cert["prefixes"]
+    require(type(prefixes) is list and len(prefixes) == len(masks)-1,
+            "expected one vector for each nonfinal prefix")
+    ops = [matrix(a, n, n, meter) for a in goal["operators"]]
+    previous = vector(goal["initial"], n, meter)
+    for t, (mask, claim) in enumerate(zip(masks, [*prefixes, cert["value"]], strict=True)):
+        coeffs = (vector(goal["slotWeights"][t], len(mask), meter)
+                  if "slotWeights" in goal else [ONE] * len(mask))
+        # Every word of length t+1 extends exactly one earlier word by exactly one letter.
+        # Linear action therefore partitions the complete sum, even for noncommuting letters.
+        subtotal = [ZERO] * n
+        for letter, scalar in zip(mask, coeffs, strict=True):
+            meter.tick(1 + n*n)
+            for j, row in enumerate(ops[letter]):
+                action = dot(row, previous, meter)
+                subtotal[j] = meter.add(subtotal[j], meter.mul(scalar, action))
+        meter.tick(n)
+        require(vector(claim, n, meter, 4096) == subtotal, "wrong ordered prefix sum")
+        previous = subtotal
+    return {"kind": "orderedWordSumV1", "value": list(map(str, previous))}

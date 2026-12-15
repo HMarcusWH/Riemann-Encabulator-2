@@ -1,4 +1,6 @@
 """Problem shape checks and deterministic subproblem projections."""
+from math import prod
+
 from .common import bounded_int, fields, identity, matrix, plain, require, vector
 
 LIMIT_TERMS = 3072
@@ -110,11 +112,18 @@ def filter_shape(problem, n, budget):
     vector(problem["rowMajor"], n*h, budget)
 
 
+def legacy_word_shape(problem):
+    """Only call after validating masks. Keep enumeration within the original limits."""
+    masks = problem["masks"]
+    return "slotWeights" not in problem and len(masks) <= 8 and prod(map(len, masks)) <= 65536
+
+
 def word_shape(problem, n, budget):
-    fields(problem, ("kind", "dimension", "operators", "initial", "masks"), ("weights",))
+    fields(problem, ("kind", "dimension", "operators", "initial", "masks"), ("weights", "slotWeights"))
     ops, masks = problem["operators"], problem["masks"]
     require(type(ops) is list and 1 <= len(ops) <= 8, "operator alphabet size")
-    require(type(masks) is list and 1 <= len(masks) <= 8, "word length")
+    require(type(masks) is list and 1 <= len(masks) <= 10, "word length")
+    require("weights" not in problem or "slotWeights" not in problem, "conflicting word weights")
     budget.tick(n+n*n*len(ops))
     vector(problem["initial"], n, budget)
     for op in ops:
@@ -125,10 +134,17 @@ def word_shape(problem, n, budget):
                 all(type(i) is int and 0 <= i < len(ops) for i in m) and
                 sorted(set(m)) == m, "slot mask")
         count *= len(m)
-        require(count <= 65536, "ordered word count")
+        require(count <= 1 << 20, "ordered word count")
     if "weights" in problem:
+        require(legacy_word_shape(problem), "flat weight limits")
         budget.tick(count)
         vector(problem["weights"], count, budget)
+    if "slotWeights" in problem:
+        rows = problem["slotWeights"]
+        require(type(rows) is list and len(rows) == len(masks), "slot weight count")
+        for mask, row in zip(masks, rows, strict=True):
+            budget.tick(len(mask))
+            vector(row, len(mask), budget)
 
 
 def shape(problem, budget):

@@ -118,6 +118,12 @@ for name, requirement in (("ordered_words", "bounded ordered Cartesian product")
                            "all slot masks, multiplicities and original weights", requirement,
                            "failed grouping leaves the ordered route available", name,
                            ["multinomial expansion"])
+RULES["slot_sum_words"] = contract(
+    (WORDS,), "exact weighted word sum", "distribute each slot action over the previous sum",
+    "all slot masks, selected operators, order and prefix vectors",
+    "unit weights or one rational factor per slot choice",
+    "flat word weights require a separate ordered or grouped proof",
+    "slot_sum_words", ["distributivity of linear maps over finite sums"])
 RULES["research_replay"] = contract((FILTER, WORDS), "freshly admitted result", "same typed subject",
     "original problem, checker version, conventions and policy", "exact retained record",
     "stale evidence declines this route", "original_leaf", ["independent leaf replay"])

@@ -23,7 +23,45 @@ assert(!verifyWordSum({...goal, initial:['1','0']}, {value:report.value}));
 console.log(report.value.join(','));
 ```
 
-The optional `weights` array uses lexicographic slot order. Process slots from first to last, applying each selected letter on the left. Supply `{route:'grouped_words'}` to require grouping or `{route:'ordered_words'}` for direct evaluation. Automatic routing falls back to ordered replay on a failed symmetry test. A work limit stops either route. One unit represents a matrix scalar product term, final scalar contribution or explicitly checked slot in a class weight. The profile admits 1–8 letters and 1–8 masks, at most 65,536 words, dimension up to 24 and at most one million work units. It does not merge states across boundaries of different windows.
+The optional `weights` array uses lexicographic slot order. Process slots from first to last, applying each selected letter on the left. Supply `{route:'grouped_words'}` to require grouping or `{route:'ordered_words'}` for direct evaluation. For inputs up to eight slots and 65,536 words without `slotWeights`, automatic routing falls back to ordered replay on a failed symmetry test. One unit represents a matrix scalar product term, final scalar contribution or explicitly checked slot in a class weight. All routes admit 1–8 letters, dimension 1–24 and at most one million work units.
+
+## Sum noncommuting choices in slot order
+
+When the weight of a word is the product of independent slot factors, linearity permits a sum at each step. Each `slotWeights` row lists rational strings in the same order as that slot's mask. The example uses masks of different lengths and noncommuting operators. The four words have weights 1, 3/2, −2 and −3.
+
+```js
+import assert from 'node:assert/strict';
+import { evaluateWordSum, verifyWordSum } from '@riemann-encabulator/proof-runtime/domains/word-compression';
+
+const base = {
+  kind:'orderedWordSumV1', dimension:2, initial:['0','1'],
+  operators:[[['1','1'],['0','1']], [['1','0'],['1','1']]],
+  masks:[[0,1],[1],[0,1]]
+};
+const goal = {...base,slotWeights:[['1/2','-1'],['2'],['1','3/2']]};
+const {route,prefixes,value} = evaluateWordSum(goal);
+assert.equal(route,'slot_sum_words');
+assert.deepEqual(prefixes,[['1/2','-1/2'],['1','0']]);
+assert.deepEqual(value,['5/2','3/2']);
+assert(verifyWordSum(goal,{prefixes,value}));
+assert.deepEqual(value,evaluateWordSum({...base,weights:['1','3/2','-2','-3']}).value);
+assert(!verifyWordSum(goal,{prefixes:[['0','0'],prefixes[1]],value}));
+
+const large = {...base,
+  operators:[...base.operators,[['1','0'],['0','1']],[['2','0'],['0','1']]],
+  masks:Array.from({length:10},()=>[0,1,2,3])
+};
+const report = evaluateWordSum(large);
+assert.deepEqual([report.words,report.terms],[1_048_576,40]);
+assert.deepEqual(report.value,['13919895','8798714']);
+assert(verifyWordSum(large,{prefixes:report.prefixes,value:report.value}));
+```
+
+For unit weights, request `{route:'slot_sum_words'}` explicitly or let automatic routing select it when the input exceeds eight masks or 65,536 words. Providing `slotWeights` also selects this route. The limit is ten masks and 1,048,576 words. Flat `weights` require the original smaller profile and cannot be combined with `slotWeights`. Only independent per-slot choices are supported. A constraint linking choices across slots requires a different calculation.
+
+Construction forms each weighted sum of matrices and applies it to the previous vector. Independent replay applies each letter to the previous sum and combines the images. It checks every nonfinal vector in `prefixes`, then the final `value`. These computed vectors allow up to 12,288 bits per reduced numerator or denominator. Input scalars retain the 256-digit limit. Node checks intermediate arithmetic against its 16,384-bit limit.
+
+For slot sums, `terms` counts the total number of allowed letter occurrences across all masks. A slot of width $m$ in dimension $n$ costs $(m+1)n^2$ units to construct and $m(n^2+n)$ to replay. Pass `{work:limit}` separately to each call. Exceeding the limit raises `RESOURCE_LIMIT`.
 
 ## Distinguish shared axes from independent axes
 

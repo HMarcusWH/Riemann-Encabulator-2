@@ -8051,6 +8051,21 @@
       "output": "unique solution",
       "preserves": "same full matrix and right-hand side",
       "relation": "invertible coordinate representation"
+    },
+    "slot_sum_words": {
+      "admission": "slot_sum_words",
+      "arithmetic": "exact rational with explicit work and width caps",
+      "authorities": [
+        "distributivity of linear maps over finite sums"
+      ],
+      "failure": "flat word weights require a separate ordered or grouped proof",
+      "hypotheses": "unit weights or one rational factor per slot choice",
+      "input_goal_types": [
+        "orderedWordSumV1"
+      ],
+      "output": "exact weighted word sum",
+      "preserves": "all slot masks, selected operators, order and prefix vectors",
+      "relation": "distribute each slot action over the previous sum"
     }
   },
   "upstream_commit": "488b503371d1d573824d6c4b9493afd468dec7fa",

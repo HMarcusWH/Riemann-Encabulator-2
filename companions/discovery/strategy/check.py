@@ -199,6 +199,9 @@ def check_proof(problem, proof, meter, depth, cache=None):
         return replay_external(
             positive_real.verify, filter_problem(problem), cert, meter, positive_real.Capacity,
             max_work=min(positive_real.MAX_WORK, remaining(meter)), max_bits=meter.max_bits)
+    if tag == "orderedWordSumV1" and rule == "slot_sum_words":
+        from . import word_check
+        return word_check.verify_slots(problem, cert, meter)
     if tag == "orderedWordSumV1" and rule in ("ordered_words", "grouped_words"):
         from . import word_check
         return word_check.verify(problem, cert, rule == "grouped_words", meter)

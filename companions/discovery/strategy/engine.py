@@ -10,7 +10,7 @@ from . import check, observables, research_budget
 from .catalog import RULES
 from .common import Budget, BudgetStop, MAX_WORK, digest, dot, require
 from .exact import coordinate_blocks, dense
-from .problems import block_goal, dimension, linear_leaf, polynomial_goal, shape
+from .problems import block_goal, dimension, legacy_word_shape, linear_leaf, polynomial_goal, shape
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,14 @@ def routes(problem, mode, reusable=False, policy="qualified"):
                 return [active]
             return [*prior, direct, active]
         masks = problem["masks"]
+        # A separable word has an exact linear recurrence over slots. Keep flat
+        # weights on the existing routes, even if they happen to factor.
+        if not legacy_word_shape(problem) or (mode == "compose" and "weights" not in problem):
+            if mode in ("direct", "classical", "fixed"):
+                return []
+            cost = sum(map(len, masks)) * (1+n*n*(1+int("slotWeights" in problem)))
+            cost += len(masks) * (3*n*n+n)
+            return [*prior, option("slot_sum_words", cost, "separable weights", "ordered prefix recurrence")]
         count = prod(map(len, masks))
         # Reserve a conservative complete ordered construction if possible.
         cost = count*(1 + len(masks)*(n+2*n*n) + 2*n)
@@ -363,7 +371,7 @@ class Search:
         # screening. If even that estimate does not fit, keep room for an
         # original-coordinate structured attempt as well.
         reserve = 0
-        if mode == "auto" and problem["kind"] == "orderedWordSumV1":
+        if mode == "auto" and any(c.name == "ordered_words" for c in choices):
             direct = next(c for c in choices if c.name == "ordered_words")
             reserve = direct.estimate+1 if direct.estimate+1 <= available else available//4
         elif tight_linear and (confirmed_shift is not None or available < bareiss_estimate(n)):
@@ -463,6 +471,9 @@ class Search:
             from . import positive_real_search
             return wrap("filter_optimum", rank_stage(lambda: positive_real_search.propose(
                 problem, work, active=r == "filter_active")))
+        if r == "slot_sum_words":
+            from . import commuting_words
+            return wrap(r, stage("execution", lambda: commuting_words.propose_slots(problem, work)))
         if r in ("ordered_words", "grouped_words"):
             from . import commuting_words
             return wrap(r, stage("execution", lambda: commuting_words.propose(

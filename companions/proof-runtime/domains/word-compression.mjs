@@ -1,19 +1,23 @@
 import { isDeepStrictEqual as same } from 'node:util';
 import {
   ONE, ZERO, add, array, equal, matrixVector, multiply, readMatrix, readRational,
-  readVector, record, requireThat, sameMatrix, writeWireRational,
+  readVector, record, requireThat, sameMatrix, writeRational, writeWireRational,
 } from '../exact.mjs';
 
 const bounded = (x, max) => Number.isSafeInteger(x) && x >= 1 && x <= max;
 const factorial = n => n ? BigInt(n) * factorial(n - 1) : 1n;
 
-function parse(input) {
+function parse(input, route) {
   const fields = ['kind','dimension','operators','initial','masks'];
-  if (input && Object.hasOwn(input, 'weights')) fields.push('weights');
-  const {kind, dimension: n, operators, initial, masks, weights} = record(input, fields, 'word problem');
+  const flat = input && Object.hasOwn(input, 'weights');
+  const weightedSlots = input && Object.hasOwn(input, 'slotWeights');
+  requireThat(!(flat && weightedSlots), 'choose either weights or slotWeights');
+  if (flat) fields.push('weights');
+  if (weightedSlots) fields.push('slotWeights');
+  const {kind, dimension: n, operators, initial, masks, weights, slotWeights} = record(input, fields, 'word problem');
   requireThat(kind === 'orderedWordSumV1' && bounded(n,24), 'invalid word dimension or kind');
-  for (const list of [operators, masks]) {
-    requireThat(Array.isArray(list) && bounded(list.length,8), 'invalid letters or slots');
+  for (const [list, limit] of [[operators,8],[masks,10]]) {
+    requireThat(Array.isArray(list) && bounded(list.length,limit), 'invalid letters or slots');
     array(list,list.length,'letters or slots');
   }
   const letters = operators.map(m => readMatrix(m,n,n,'letter'));
@@ -25,9 +29,17 @@ function parse(input) {
     return mask.slice();
   });
   const count = slots.reduce((n,slot) => n*slot.length,1);
-  requireThat(count <= 65536, 'too many words','RESOURCE_LIMIT');
-  const scalars = fields.length === 6 ? array(weights,count,'word weights').map(w => readRational(w,'weight')) : null;
-  return {letters,slots,scalars,count,x:readVector(initial,n,'initial'),n};
+  requireThat(count <= 1_048_576, 'too many words','RESOURCE_LIMIT');
+  const large = slots.length > 8 || count > 65_536;
+  requireThat(!flat || !large, 'outside flat weight limits','RESOURCE_LIMIT');
+  const compose = route === 'slot_sum_words' || (route === 'auto' && (large || weightedSlots));
+  requireThat(!flat || !compose, 'flat weights cannot use slot sums');
+  requireThat(compose || !large, 'outside ordered enumeration profile','RESOURCE_LIMIT');
+  requireThat(compose || !weightedSlots, 'slotWeights require slot sums');
+  const scalars = flat ? array(weights,count,'word weights').map(w => readRational(w,'weight')) : null;
+  const factors = weightedSlots ? array(slotWeights,slots.length,'slotWeights')
+    .map((row,t) => readVector(row,slots[t].length,'slotWeights row')) : null;
+  return {letters,slots,scalars,factors,compose,count,x:readVector(initial,n,'initial'),n};
 }
 
 function* words(slots, prefix = []) {
@@ -42,15 +54,75 @@ function* classes(mask, remaining, prefix = [], start = 0) {
   else for (let i=start; i<mask.length; i++) yield* classes(mask,remaining-1,[...prefix,mask[i]],i);
 }
 
-export function evaluateWordSum(input, { route = 'auto', work = 1_000_000 } = {}) {
-  requireThat(['auto','ordered_words','grouped_words'].includes(route), 'unknown word route');
+function meter(work) {
   requireThat(Number.isSafeInteger(work) && work >= 0 && work <= 1_000_000, 'invalid work allowance');
-  const {letters,slots,scalars,count,x,n} = parse(input);
   let cost = 0;
-  function charge(delta) {
+  return (delta = 0) => {
     cost += delta;
     requireThat(cost <= work, 'word work exhausted','RESOURCE_LIMIT');
+    return cost;
+  };
+}
+
+// Keep computed coordinates distinct from the 256-digit input literals. The
+// discovery checker allows 12,288 bits for each reduced prefix component.
+function prefixVector(v) {
+  return v.map(q => {
+    requireThat(q.every(k => ((k < 0n ? -k : k) >> 12_288n) === 0n),
+      'prefix coordinate exceeds the output budget','RESOURCE_LIMIT');
+    return writeRational(q);
+  });
+}
+
+// Construct a single operator for each mask, in the supplied chronological order.
+function composeSlots({letters,slots,factors,count,x,n}, charge) {
+  const prefixes = [];
+  let terms = 0;
+  for (const [t,mask] of slots.entries()) {
+    charge((mask.length + 1)*n*n);
+    const combined = Array.from({length:n}, () => Array(n).fill(ZERO));
+    for (const [k,id] of mask.entries()) {
+      terms++;
+      for (let i=0;i<n;i++) for (let j=0;j<n;j++) {
+        const entry = letters[id][i][j];
+        combined[i][j] = add(combined[i][j], factors ? multiply(factors[t][k],entry) : entry);
+      }
+    }
+    x = matrixVector(combined,x);
+    prefixes.push(prefixVector(x));
   }
+  const value = prefixes.pop();
+  return {route:'slot_sum_words',value,prefixes,words:count,terms,work:charge()};
+}
+
+// Check each prefix independently by applying the individual operators to the
+// recomputed previous sum. The witness never supplies the next input vector.
+function verifySlots(goal, witness, charge) {
+  const {prefixes,value} = record(witness,['prefixes','value'],'slot witness');
+  const {letters,slots,factors,x,n} = parse(goal,'slot_sum_words');
+  array(prefixes,slots.length-1,'prefixes');
+  let previous = x;
+  for (const [t,mask] of slots.entries()) {
+    charge(mask.length*(n*n+n));
+    const sum = Array(n).fill(ZERO);
+    for (const [k,id] of mask.entries()) {
+      const image = matrixVector(letters[id],previous);
+      const weight = factors ? factors[t][k] : ONE;
+      for (let j=0;j<n;j++) sum[j] = add(sum[j],multiply(weight,image[j]));
+    }
+    const claim = t === prefixes.length ? value : prefixes[t];
+    if (!same(prefixVector(sum),claim)) return false;
+    previous = sum;
+  }
+  return true;
+}
+
+export function evaluateWordSum(input, { route = 'auto', work = 1_000_000 } = {}) {
+  requireThat(['auto','ordered_words','grouped_words','slot_sum_words'].includes(route), 'unknown word route');
+  const charge = meter(work);
+  const parsed = parse(input,route);
+  if (parsed.compose) return composeSlots(parsed,charge);
+  const {letters,slots,scalars,count,x,n} = parsed;
   const key = seq => {
     const counts = Array(letters.length).fill(0);
     for (const letter of seq) counts[letter]++;
@@ -99,11 +171,12 @@ export function evaluateWordSum(input, { route = 'auto', work = 1_000_000 } = {}
   }
   requireThat(covered === count, 'word coverage gap');
   return {route:grouped ? 'grouped_words' : 'ordered_words', value:total.map(x => writeWireRational(x)),
-    words:count, terms, work:cost};
+    words:count, terms, work:charge()};
 }
 
-/** Always replay the original words, even for a grouped proposal. */
-export function verifyWordSum(goal, witness, {work} = {}) {
+/** Replay every original word for legacy witnesses, or every prefix for slot sums. */
+export function verifyWordSum(goal, witness, {work = 1_000_000} = {}) {
+  if (witness && Object.hasOwn(witness,'prefixes')) return verifySlots(goal,witness,meter(work));
   const {value} = record(witness,['value'],'word witness');
   return same(evaluateWordSum(goal,{route:'ordered_words',work}).value,value);
 }
