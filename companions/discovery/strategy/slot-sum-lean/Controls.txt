@@ -1,0 +1,94 @@
+namespace EncabulatorSlotSum.Trials
+
+/- Two integer shear matrices do not commute. Excluding identical neighbors
+leaves two words. One contributes (1,2), the other (1,1). -/
+
+structure Vec where
+  x : Nat
+  y : Nat
+
+instance : Zero Vec where
+  zero := ⟨0,0⟩
+instance : Add Vec where
+  add a b := ⟨a.x+b.x,a.y+b.y⟩
+
+private theorem pairEq {a b c d : Nat} (h : a = c) (k : b = d) : Vec.mk a b = Vec.mk c d := by
+  rw [h,k]
+
+private theorem distribute (a b c : Nat) : (a+b)*c = a*c+b*c := by
+  rw [Nat.mul_comm, Nat.mul_add, Nat.mul_comm c a, Nat.mul_comm c b]
+
+private theorem composeWeights (r t x : Nat) : r*t*x = t*(r*x) := by
+  induction x with
+  | zero => rfl
+  | succ x h =>
+    rw [Nat.mul_succ, Nat.mul_succ r x, Nat.mul_add, h, Nat.mul_comm r t]
+
+def scale : Scalars Nat Vec where
+  act r := {
+    apply x := ⟨r*x.x,r*x.y⟩
+    mapZero := pairEq (Nat.mul_zero _) (Nat.mul_zero _)
+    mapAdd _ _ := pairEq (Nat.mul_add _ _ _) (Nat.mul_add _ _ _)
+  }
+  zero _ := pairEq (Nat.zero_mul _) (Nat.zero_mul _)
+  one _ := pairEq (Nat.one_mul _) (Nat.one_mul _)
+  add _ _ _ := pairEq (distribute _ _ _) (distribute _ _ _)
+  mul r t x := pairEq (composeWeights r t x.x) (composeWeights r t x.y)
+
+private theorem pairAdd (a b c d : Nat) : (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [Nat.add_assoc, Nat.add_left_comm b, Nat.add_assoc]
+
+def left : LinearLetter scale where
+  op := {
+    apply v := ⟨v.x+v.y,v.y⟩
+    mapZero := rfl
+    mapAdd x y := pairEq (pairAdd x.x y.x x.y y.y) rfl
+  }
+  linear r x := pairEq (Nat.mul_add r x.x x.y).symm rfl
+
+def right : LinearLetter scale where
+  op := {
+    apply v := ⟨v.x,v.y+v.x⟩
+    mapZero := rfl
+    mapAdd x y := pairEq rfl (pairAdd x.y y.y x.x y.x)
+  }
+  linear r x := pairEq rfl (Nat.mul_add r x.y x.x).symm
+
+def start : Vec := ⟨0,1⟩
+def slots (w : Nat → Nat → Nat) : List (List (Transfer scale)) := [
+  [⟨1, left, fun _ j => if j = 0 then 1 else 0⟩, ⟨1, right, fun _ j => if j = 1 then 1 else 0⟩],
+  [⟨2, left, fun i _ => w i 0⟩, ⟨2, right, fun i _ => w i 1⟩]]
+def distinct (i j : Nat) : Nat := if i = j then 0 else 1
+def asymmetric (i j : Nat) : Nat := if i = j then 0 else i + 1
+def letters (i : Nat) := if i = 0 then left else right
+
+def stateAgreement (w : Nat → Nat → Nat) (v : Vec) : Prop :=
+  (slots w).foldl advance (initial start) 0 = v ∧
+  (slots w).foldl mixFirst (initial start) 0 = v ∧
+  total (weightedWord start 0) (enumerate (slots w)) = v
+
+def denseAgreement (w : Nat → Nat → Nat) (v : Vec) : Prop :=
+  total (fun q => runWord [(letters q).op]
+    (total (fun p => (scale.act (w p q)).apply (runWord [(letters p).op] start)) [0,1]))
+    [0,1] = v ∧
+  total (fun p => total (fun q => (scale.act (w p q)).apply
+    (runWord [(letters p).op,(letters q).op] start)) [0,1]) [0,1] = v
+
+-- Doubling only the right-then-left word detects transposed weights or swapped order.
+theorem stateTrial : stateAgreement distinct ⟨2,3⟩ ∧ stateAgreement asymmetric ⟨3,4⟩ :=
+  ⟨⟨rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩⟩
+
+theorem denseTrial : denseAgreement distinct ⟨2,3⟩ ∧ denseAgreement asymmetric ⟨3,4⟩ :=
+  ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+
+theorem noncommutation :
+    left.op.apply (right.op.apply start) ≠ right.op.apply (left.op.apply start) := by
+  intro h
+  have hy : (1 : Nat) = 2 := congrArg (fun x => x.y) h
+  exact Nat.noConfusion (Nat.succ.inj hy)
+
+#print axioms stateTrial
+#print axioms denseTrial
+#print axioms noncommutation
+
+end EncabulatorSlotSum.Trials

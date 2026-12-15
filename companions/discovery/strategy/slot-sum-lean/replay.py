@@ -1,4 +1,4 @@
-"""Audit the recorded slot theorem or replay it from source with the pinned kernel."""
+"""Audit the recorded composition theorems or replay them from source with the pinned kernel."""
 
 from argparse import ArgumentParser
 from datetime import datetime, timezone
@@ -13,11 +13,16 @@ from time import perf_counter_ns
 
 ROOT = Path(__file__).resolve().parent
 REVISION = "d8b18978322de05a8f3dba51ef03cf5461676c17"
-TARGETS = "1a9d56ecf0a17cd608d7275b8ab2b0048d263ccc05b2707f141a25fadc297c03"
+TARGETS = "b75002ff8a8de8abb31a81d819c4b3df0db07e0de18a6a1483c5666c8169e711"
+THEOREMS = (
+    "slotSumSound", "mixFirstSound", "stateSumSound", "stateCheckSound",
+    "denseSplitSound", "splitEnumerationSound",
+)
+CONTROLS = ("Trials.stateTrial", "Trials.denseTrial", "Trials.noncommutation")
 PHASES = (
     ("targets", ["-j1", "--trust=0", "-DwarningAsError=true", "Targets.lean"], []),
     ("compile", ["-j1", "--trust=0", "-DwarningAsError=true", "-o", "Proof.olean", "Proof.lean"],
-     ["'EncabulatorSlotSum.slotSumSound' does not depend on any axioms"]),
+     [f"'EncabulatorSlotSum.{name}' does not depend on any axioms" for name in THEOREMS + CONTROLS]),
     ("recheck", ["--verbose", "Proof"], ["replaying Proof"]),
 )
 
@@ -38,12 +43,14 @@ def sources():
     lock = (ROOT / "dependencies.json").read_bytes()
     require(json.loads(lock) == {"lean": REVISION, "imports": ["Init"], "packages": []},
             "Unexpected Lean dependency")
-    proof = targets.rstrip() + b"\n\n" + (ROOT / "Proofs.txt").read_bytes()
+    controls = (ROOT / "Controls.txt").read_bytes()
+    proof = b"\n\n".join((targets.rstrip(), (ROOT / "Proofs.txt").read_bytes().rstrip(), controls))
     require(re.findall(rb"\bimport\s+([^\n]+)", proof) == [b"Init"], "Expected only Init")
     require(not re.search(rb"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b", proof),
             "Unchecked proof construct")
     hashes = dict(targets_sha256=TARGETS, proof_sha256=digest(proof),
-                  dependencies_sha256=digest(lock), replay_sha256=digest(Path(__file__).read_bytes()))
+                  controls_sha256=digest(controls), dependencies_sha256=digest(lock),
+                  replay_sha256=digest(Path(__file__).read_bytes()))
     return targets, proof, hashes
 
 
@@ -58,7 +65,7 @@ def audit(receipts):
         require(entry["exit"] == 0 and entry["wall_ns"] > 0, f"Failed {name} phase")
         require(entry["sha256"] == digest(data) and data.decode().splitlines() == expected,
                 f"Invalid {name} log")
-    print("Audited the axiom-free ordered slot sum theorem.")
+    print(f"Audited {len(THEOREMS)} axiom-free ordered composition theorems and {len(CONTROLS)} controls.")
 
 
 def execute(lean, receipts):
