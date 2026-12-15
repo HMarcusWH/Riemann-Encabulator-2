@@ -14,6 +14,7 @@ from encabulator_proof import (
     VerifierProtocolError,
     VerifierTimeout,
     canonical_bytes,
+    filter_goal,
     rational,
 )
 
@@ -23,6 +24,32 @@ def digest(value):
 
 
 class WireTests(unittest.TestCase):
+    def test_caller_supplied_filter_goal(self):
+        problem = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+                   "rowMajor": ["2", "1", "-2", "1"], "signs": ["-1", "1"]}
+        raw = canonical_bytes(problem)
+        goal = filter_goal(raw, value=Fraction(2, 2))
+        self.assertEqual(goal, canonical_bytes({
+            "type": "positiveRealFilterOptimum", "value": "1",
+            "problemSha256": "47cd74f5023c28b8b23cc49a2b638c63d58c5cf6ba00239d5e3b49a5e3d76143",
+        }))
+        for data in (raw[:-1], canonical_bytes({**problem, "signs": [-1, 1]}),
+                     canonical_bytes({**problem, "columns": 1}),
+                     canonical_bytes({**problem, "rows": 4097})):
+            with self.assertRaises(ValueError):
+                filter_goal(data, value=1)
+        with self.assertRaises(TypeError):
+            filter_goal(raw, value=1.0)
+
+    def test_filter_policy_is_an_explicit_minimal_policy(self):
+        v = ProofVerifier("unused")
+        original = {"format": "riemann-encabulator/rust-proof-policy-v1", "allowedAssumptions": [],
+                    "allowedRules": ["rationalScalar"], "limits": {"maxDimension": 2}}
+        with patch.object(v, "policy", return_value=canonical_bytes(original)):
+            self.assertEqual(v.filter_policy(), canonical_bytes({
+                **original, "allowedRules": ["positiveRealFilterOptimum", "positiveRealFilterProblem"]}))
+            self.assertEqual(v.policy(), canonical_bytes(original))
+
     def test_exact_canonical_encoding(self):
         value = {"z": [Fraction(-4, 6), Fraction(2), None], "a": {"code": 2, "text": "é"}}
         expected = (

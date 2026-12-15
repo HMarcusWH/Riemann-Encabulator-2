@@ -7,6 +7,9 @@ mod conditional;
 #[cfg(test)]
 mod conditional_tests;
 mod extensions;
+mod filter;
+#[cfg(test)]
+mod filter_tests;
 mod gram_energy;
 #[cfg(test)]
 mod gram_energy_tests;
@@ -109,6 +112,7 @@ fn hash_verifier_sources() -> String {
         ("src/arithmetic.rs", include_bytes!("arithmetic.rs")),
         ("src/conditional.rs", include_bytes!("conditional.rs")),
         ("src/extensions.rs", include_bytes!("extensions.rs")),
+        ("src/filter.rs", include_bytes!("filter.rs")),
         ("src/gram_energy.rs", include_bytes!("gram_energy.rs")),
         ("src/rules.rs", include_bytes!("rules.rs")),
         ("src/wire.rs", include_bytes!("wire.rs")),

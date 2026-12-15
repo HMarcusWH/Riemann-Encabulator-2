@@ -179,6 +179,14 @@ class ProofVerifier:
         """Retrieve canonical default policy bytes for explicit caller use."""
         return self._policy("policy", _POLICY_FORMAT)
 
+    def filter_policy(self) -> bytes:
+        """Opt into only the two standalone positive-real filter rules."""
+        settings = decode_canonical_object(self.policy())
+        if settings.get("allowedAssumptions") != [] or type(settings.get("limits")) is not dict:
+            raise VerifierProtocolError("unexpected base policy for filter replay")
+        settings["allowedRules"] = ["positiveRealFilterOptimum", "positiveRealFilterProblem"]
+        return canonical_bytes(settings)
+
     def conditional_policy(self) -> bytes:
         """Retrieve the native sequent policy, which initially authorizes no assumptions."""
         return self._policy("conditional-policy", _CONDITIONAL_POLICY)

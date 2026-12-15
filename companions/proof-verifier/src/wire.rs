@@ -1,4 +1,4 @@
-use crate::{require, rules, Result, Status, VerificationError};
+use crate::{filter, require, rules, Result, Status, VerificationError};
 use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde::ser::{Serialize, SerializeMap, SerializeSeq, Serializer};
 use serde_json::{json, Value};
@@ -50,7 +50,7 @@ pub(crate) fn default_policy() -> Value {
     let mut names: Vec<_> = rules::RULES
         .iter()
         .map(|(name, _)| *name)
-        .filter(|name| *name != rules::COMPLEMENT_BUDGET)
+        .filter(|name| *name != rules::COMPLEMENT_BUDGET && !filter::is_rule(name))
         .collect();
     names.sort_unstable();
     json!({

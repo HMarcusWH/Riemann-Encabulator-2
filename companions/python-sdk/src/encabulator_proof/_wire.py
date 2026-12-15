@@ -1,5 +1,6 @@
 """Canonical UTF-8 bytes for the standalone verifier's exact JSON wire."""
 
+import hashlib
 import json
 from fractions import Fraction
 
@@ -83,3 +84,28 @@ def decode_canonical_object(data: bytes) -> dict:
     if type(parsed) is not dict or canonical_bytes(parsed) != data:
         raise ValueError("expected a canonical JSON object")
     return parsed
+
+
+def filter_goal(problem: bytes, *, value: int | Fraction) -> bytes:
+    """Bind the caller's canonical matrix problem and requested minimum.
+
+    Retain the problem before search. This constructor only checks framing.
+    The verifier checks the actual entries, bounds, and witness.
+    """
+    if type(problem) is not bytes:
+        raise TypeError("expected canonical filter problem bytes")
+    data = decode_canonical_object(problem)
+    if (data.keys() != {"kind", "columns", "rows", "rowMajor", "signs"}
+            or data["kind"] != "positiveRealHingeV1"
+            or data["signs"] not in (["-1"], ["1"], ["-1", "1"])
+            or type(data["rows"]) is not int or not 1 <= data["rows"] <= 4096
+            or type(data["columns"]) is not int or not 1 <= data["columns"] <= 24
+            or type(data["rowMajor"]) is not list
+            or len(data["rowMajor"]) != data["rows"] * data["columns"]
+            or any(type(entry) is not str for entry in data["rowMajor"])):
+        raise ValueError("invalid positive-real filter problem")
+    return canonical_bytes({
+        "type": "positiveRealFilterOptimum",
+        "problemSha256": hashlib.sha256(problem).hexdigest(),
+        "value": rational(value),
+    })

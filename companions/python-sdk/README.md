@@ -172,6 +172,40 @@ intermediate bits, and work. Work charges parsed values, visited cells, and
 exact arithmetic. The canonical wire format has its own hard byte and shape
 ceilings. Input and enclosure endpoints accept only `int` or `Fraction`.
 
+## Replay a positive-real filter certificate
+
+Keep the problem before calling search. Here both signs have optimum one.
+Each shifted dual is singular, so this also exercises zero-pivot handling.
+The policy selects only the two standalone filter rules. Use the verifier
+from the first example.
+
+```python
+from encabulator_proof import filter_goal
+
+problem = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+           "rowMajor": ["2", "1", "-2", "1"], "signs": ["-1", "1"]}
+expected_filter = filter_goal(canonical_bytes(problem), value=1)
+witness = {"a": ["1", "-1"], "sign": "1", "value": "1", "boundary": "l1",
+           "lower": [{"sign": "-1", "box": [[1, "1"]]}, {"sign": "1", "box": [[0, "1"]]}]}
+packet = canonical_bytes({
+    "format": "riemann-encabulator/proof-v1", "conclusion": "Q",
+    "statement": json.loads(expected_filter),
+    "steps": [
+        {"id": "P", "rule": "positiveRealFilterProblem", "premises": [], "witness": problem},
+        {"id": "Q", "rule": "positiveRealFilterOptimum", "premises": ["P"], "witness": witness},
+    ],
+})
+checked = verifier.verify(packet, goal=expected_filter, policy=verifier.filter_policy())
+if checked.status is not VerificationStatus.ESTABLISHED:
+    raise RuntimeError(checked.status.value, checked.message)
+if verifier.verify(packet, goal=expected_filter, policy=verifier.policy()).receipt is not None:
+    raise RuntimeError("unexpected default filter acceptance")
+```
+
+The digest binds the finite input. Establish its relationship to an external
+source separately. To pin both languages, create two clients with their
+respective closed and conditional registry identities.
+
 ## Checks
 
 Use the same Bash session as the checkout setup. The first command runs unit tests and the second exercises the local verifier.
@@ -196,11 +230,11 @@ built from the extracted Rust package. The conditional checks cover a spectral
 derivation with two used assumptions, a closed proof with zero dependencies,
 an unauthorized premise and a changed consequent.
 
-The SDK has its own version, `2.0.0a1`, including in the alpha.2 Rust checkout.
+The SDK has its own version, `2.0.0a2`, for the alpha.4 Rust verifier.
 The workflow artifact's `python-sdk/` directory contains the wheel, source
 distribution and `replay.json`. The report identifies the tested interpreter
 versions, archive and native executable hashes, and the package modules and
 notices checked against the repository. Both distributions contain the repository
 `LICENSE` and `NOTICE`. Use the reports from the trusted run for your host and commit to check the wheel and executable. In a fresh virtual environment, install from the extracted artifact root with
-`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a1-py3-none-any.whl`.
+`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a2-py3-none-any.whl`.
 Pass the matching `staged/` executable to `ProofVerifier`.
