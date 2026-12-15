@@ -1,0 +1,105 @@
+# Replay ordered transformations and finite restrictions
+
+These domain calls run on bounded rational inputs. They return local calculations and direct checks. They carry no Lean or portable proof claim. The examples below run with Node 22 or later from the proof-runtime directory or a consumer of its npm tarball.
+
+## Compare two evaluation orders
+
+The matrices below commute. Every eight-slot word with the same letter counts therefore acts identically on the initial column. Count classes have binomial multiplicity. A second evaluator can replay all 256 words. Changing a single mask, breaking commutation or using unequal weights within a class disables grouping.
+
+```js
+import assert from 'node:assert/strict';
+import { evaluateWordSum, verifyWordSum } from '@riemann-encabulator/proof-runtime/domains/word-compression';
+
+const goal = {
+  kind: 'orderedWordSumV1', dimension: 2,
+  operators: [[['1','1'],['0','1']], [['2','1'],['0','2']]],
+  initial: ['0','1'], masks: Array.from({length: 8}, () => [0,1])
+};
+const report = evaluateWordSum(goal);
+assert.deepEqual([report.words, report.terms], [256, 9]);
+assert.deepEqual(report.value, ['34992', '6561']);
+assert(verifyWordSum(goal, {value: report.value}));
+assert(!verifyWordSum({...goal, initial:['1','0']}, {value:report.value}));
+console.log(report.value.join(','));
+```
+
+The optional `weights` array uses lexicographic slot order. Process slots from first to last, applying each selected letter on the left. Supply `{route:'grouped_words'}` to require grouping or `{route:'ordered_words'}` for direct evaluation. Automatic routing falls back to ordered replay on a failed symmetry test. A work limit stops either route. One unit represents a matrix scalar product term, final scalar contribution or explicitly checked slot in a class weight. The profile admits 1–8 letters and 1–8 masks, at most 65,536 words, dimension up to 24 and at most one million work units. It does not merge states across boundaries of different windows.
+
+## Distinguish shared axes from independent axes
+
+```js
+import assert from 'node:assert/strict';
+import { planOrderedTransform, verifyOrderedTransform } from '@riemann-encabulator/proof-runtime/domains/ordered-transform';
+import { projectSharedLabel, swapInvariant } from '@riemann-encabulator/proof-runtime/domains/shared-labels';
+
+const identity = {shape:[2,2], entries:['1','0','0','1']};
+const goal = {
+  id:'same-index', sector:0, places:['infinity'],
+  legs:[{id:'x', label:'i', point:['0','0']}, {id:'y', label:'i', point:['3','0']}],
+  source:identity, catalyst:identity,
+  steps:[{kind:'permute', register:'source', order:[1,0], account:'routing', cost:'1'}],
+  target:{legs:['y','x'], tensor:identity}
+};
+const w = planOrderedTransform(goal);
+assert.deepEqual(w.placement, [{label:'i', lower:'3', upper:'3'}]);
+assert(verifyOrderedTransform(goal,w));
+assert(!verifyOrderedTransform({...goal, sector:1},w));
+assert.deepEqual(projectSharedLabel(identity), identity);
+assert(!swapInvariant(identity));
+```
+
+Each leg has a distinct ID. A repeated label requires identical coordinates on the nonzero support of the input. The placement cost is the half-perimeter of the convex hull of that label's positions times the binary logarithm of its alphabet size. Two endpoints contribute two directed edges. The profile requires power-of-two alphabets. Irrational distances use outward dyadic bounds with 64 fractional bits. Compression, routing and restoration charges come from the caller's frozen schedule. The replay verifies their arithmetic and the returned catalyst. Use `verifyCostBracket(goal, lower, upper)` with endpoints of the form `{value, witness}` to check outward bounds on the sum of all charges and placements. Both endpoints must use the same verified trace. The model uses separate source and catalyst registers and does not infer optimal routing costs or verify joint entangling operations.
+
+Mode steps take `axis` and an output-by-input `matrix` in the same row-major tensor format. Permutation steps take `order`. The two registers accept at most 24 steps in total with the existing [tensor limits](tensors.md). For an equality label of width up to six, [the synchronized projection](shared-labels.mjs) averages one shared signed cyclic permutation across both legs and cross-checks the trace formula. The two-copy swap checks exact rank at most one, including zero, for rational matrices up to 8 by 8. The active-slot check requires both a valid maximal-cardinality matching certificate and coverage of all active inputs.
+
+## Preserve signs and operator order
+
+```js
+import assert from 'node:assert/strict';
+import { splitSignal, verifySplitSignal, factorDisplacement, verifyDisplacement, bitPolynomial } from '@riemann-encabulator/proof-runtime/domains/displacement';
+const goal = {signal:['-6','6'], modulus:'5', bound:'6'};
+const lifts = splitSignal(goal,['4','4']);
+assert(verifySplitSignal(goal,lifts));
+lifts[1].second = '7'; // same residue as 2, different lift
+assert(!verifySplitSignal(goal,lifts));
+const A = {rows:2, columns:2, entries:[{row:0, column:1, coefficient:'1'}]};
+const series = {times:['2','0'], cuts:['0','2'], letters:[A,A]};
+const factors = factorDisplacement(series);
+assert.deepEqual(factors.factors[2][1],A);
+assert(verifyDisplacement(series,factors));
+assert.deepEqual(bitPolynomial(2),['0','0','3','-2']);
+```
+
+Each occurrence in `letters` gets its own square-zero variable. The input product places the first listed factor on the left. For an arbitrary series, supply `coefficients` instead, indexed by subset bitmask beginning with identity. A product coefficient partitions its mask between the factors. Assign a block in positive degree to the interval containing (row time − column time) / degree. The ascending cuts define left-closed, right-open intervals. Multiply the factors from highest to lowest interval. `verifyRefinement` checks that collapsing consecutive fine intervals recovers every coarser factor. `canCancelSlot` checks commutation, the chosen side and the full-mask inverse coefficient on a product of letters. The limits are five slots, four cuts and dimension six.
+
+For a positive cutoff and an idempotent operator, `bitCorrection({operator,times,cut,order})` uses the equal-letter binomial recurrence up to degree twice the order minus one. Orders 1–12 are accepted within the existing rational limits. `verifyBitCorrection` checks the resulting coefficients and ordered inverse and slow terms. The correction multiplies on the right of each inverse coefficient. Reversing this order changes the two-dimensional regression by −6 in the upper-right entry.
+
+## Restrict a second reading and check a family of sets
+
+```js
+import assert from 'node:assert/strict';
+import { restrictedAction, pairedGains } from '@riemann-encabulator/proof-runtime/domains/restricted-pairs';
+import { findSunflowers, verifySunflower } from '@riemann-encabulator/proof-runtime/domains/sunflower';
+const map = (rows, columns, entries) => ({labels:['a','b'], operator:{rows, columns, entries}});
+const e = (row,column,coefficient) => ({row,column,coefficient});
+const first = map(1,2,[e(0,0,'1'),e(0,1,'1')]);
+const second = map(1,2,[e(0,0,'1'),e(0,1,'-1')]);
+const basis = map(2,1,[e(0,0,'1'),e(1,0,'-1')]);
+assert.equal(restrictedAction({first,second},basis).image.entries[0].coefficient,'2');
+const gain = pairedGains({prime:2,c:'0',d:'-1/2',w:'0',pairs:[{u:'1',exponent:1,upperOrder:2}]});
+assert.equal(gain.status,'conditional');
+assert.equal(gain.bounds[0].paired,'0');
+const family = {source:'pairs',family:[[0,1],[0,2],[0,3],[1,2]],petals:3,uniform:true};
+const hits = findSunflowers(family);
+assert.equal(hits.length,1);
+assert(verifySunflower(family,hits[0]));
+assert(!verifySunflower(family,{...hits[0],source:'different'}));
+```
+
+The [restriction check](restricted-pairs.mjs) requires matching labels, a complete rational kernel basis and agreement with the rank increment of the stacked maps. The paired-pivot formula is separate. Its local contact and derivative assumptions are supplied. It checks prime, range, ordering and non-overlap and applies the upper weight reciprocal to the prime power. The returned conditional calculation by itself proves no arithmetic supplier. `threeFullShift` checks the prime exponents of two consecutive positive integers below the configured bound.
+
+The [sunflower checker](sunflower.mjs) accepts up to sixteen distinct sorted sets of up to 64 natural numbers each. Witnesses select increasing source indices, have the requested petal count, and require nonempty, disjoint residuals outside the exact common intersection. Set `uniform` to require equal cardinalities. This is a finite search and checker.
+
+## Mathematical sources and scope
+
+The [OpenAI preprint collection](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints) motivates these finite checks. The relevant results are Sections 15 and 19 of *The extended Riemann hypothesis for Dedekind zeta functions*, Sections 2, 8 and 10 of *Arithmetic tensor geometry*, Lemma D.1 of *Adelic comparison for tensors and Hodge filtrations* and Lemma 4.2 of *Beal’s conjecture and primes of order three*. The finite algorithms check specified hypotheses and instances. Asymptotic, transport and number-field statements require separate mathematics.

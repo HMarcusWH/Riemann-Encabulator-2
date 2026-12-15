@@ -33,6 +33,17 @@ The `examples/` directory includes input files and independently written expecte
 
 LP search first [groups positive multiples of nonzero columns](domains/linear-program.md) and keeps the lowest unit cost in each group. Every returned proof still includes the full input. Use `planLinearProgramProof(input, { systems: 256, reduceColumns: false })` for the original search order. Supplying a particular optimal point via `certifyLinearProgram` remains useful when there are ties.
 
+## Research methods and optional filter replay
+
+The [finite research method index](domains/research.md) lists the available
+domain operations and their exact scope. For a finite filter optimum, use
+the [standalone example](domains/positive-real.md) with
+`planPositiveRealOptimum`, a separately retained `positiveRealGoal` and
+`admitPositiveRealOptimum` under an explicit `positiveRealPolicy()`.
+These two closed filter rules are available through this opt-in API.
+The existing Node CLI, `verifyProof`, and `admitProof` keep their previous
+admission rules. The native verifier requires explicit policy selection too.
+
 ## What replay checks
 
 When the witness is omitted, the linear constructor searches an exact basis of the left kernel for a vector whose dot product with the right-hand side is nonzero. The Schur constructor factors the PSD predecessor, finds the first kernel basis vector with nonzero coupling, and scales it to give full-matrix energy `-1`. Its target includes the exact resulting direction. To prove a different prescribed direction, provide the corresponding witness. Both searches use bounded rational elimination. The tree constructor visits nodes left first, stopping each branch at the first eligible cost at or below the limit. An uncovered leaf supplies the strict high path. It visits each node at most once and uses linear storage. All four constructors pass the result through proof replay. Supplying a witness requests replay of that exact witness.
