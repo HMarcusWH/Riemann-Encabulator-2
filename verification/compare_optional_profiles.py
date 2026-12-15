@@ -36,13 +36,13 @@ ALTERNATIVES = {
 EXTRA = {name: COMMON[control] for name, control in ALTERNATIVES.items()}
 
 
-def prepare(src, work, label):
+def prepare(src, work, label, include_extra):
     target = work / (label + "-target")
     release = target / "release"
     exe = work / (label + (".exe" if os.name == "nt" else ""))
     args = ["rustc", VERSION, "--edition=2021", "-Dwarnings", "-O",
             "-L", f"dependency={release / 'deps'}"]
-    if label == "candidate":
+    if include_extra:
         args.extend(["--cfg", "candidate"])
     for profile in PROFILES:
         manifest = src / "profiles" / profile / "Cargo.toml"
@@ -56,8 +56,7 @@ def prepare(src, work, label):
     return exe
 
 
-def sample(exe, label):
-    expected = {**COMMON, **EXTRA} if label == "candidate" else COMMON
+def sample(exe, expected):
     data = {}
     for row in subprocess.check_output([exe], text=True).splitlines():
         name, count, elapsed = row.split("\t")
@@ -69,19 +68,23 @@ def sample(exe, label):
     return data
 
 
-def compare(roots, directory, pairs):
+def compare(roots, directory, pairs, common_only=False):
     commits = {label: identity(src) for label, src in roots.items()}
-    exes = {label: prepare(src, directory, label) for label, src in roots.items()}
+    extra = {} if common_only else EXTRA
+    alternatives = {} if common_only else ALTERNATIVES
+    counts = {"base": COMMON, "candidate": {**COMMON, **extra}}
+    exes = {label: prepare(src, directory, label, label == "candidate" and not common_only)
+            for label, src in roots.items()}
     for label, exe in exes.items():
-        sample(exe, label)
+        sample(exe, counts[label])
     rounds = []
     for i in range(pairs):
         order = ["base", "candidate"] if i % 2 == 0 else ["candidate", "base"]
-        rounds.append({k: sample(exes[k], k) for k in order})
+        rounds.append({k: sample(exes[k], counts[k]) for k in order})
     if commits != {label: identity(src) for label, src in roots.items()}:
         raise ValueError("checkout changed during measurement")
     within_candidate = [
-        {"base": {alt: r["candidate"][control] for alt, control in ALTERNATIVES.items()},
+        {"base": {alt: r["candidate"][control] for alt, control in alternatives.items()},
          "candidate": r["candidate"]} for r in rounds
     ]
     return {
@@ -92,10 +95,10 @@ def compare(roots, directory, pairs):
                          for p in ("compare_optional_profiles.rs",
                                    "compare_optional_profiles.py", "compare_core.py")},
         "first_in_pair": [next(iter(r)) for r in rounds],
-        "calls_per_sample": {**COMMON, **EXTRA},
+        "calls_per_sample": counts["candidate"],
         "summary": summarize(rounds, COMMON),
-        "candidate_only_controls": ALTERNATIVES,
-        "candidate_only_summary": summarize(within_candidate, EXTRA),
+        "candidate_only_controls": alternatives,
+        "candidate_only_summary": summarize(within_candidate, extra),
         "rounds_ns": rounds,
     }
 
@@ -106,6 +109,8 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--out", type=Path, required=True, help="new file outside the two checkouts")
     parser.add_argument("--pairs", type=int, default=16)
+    parser.add_argument("--common-only", action="store_true",
+                        help="use identical probe flags and omit the five layout controls on both sides")
     args = parser.parse_args()
     if args.pairs < 2 or args.pairs % 2:
         parser.error("use an even number of pairs for balanced ordering")
@@ -115,7 +120,7 @@ if __name__ == "__main__":
         parser.error("store the report outside the source checkouts")
     with tempfile.TemporaryDirectory() as work:
         result = compare({"base": args.base.resolve(), "candidate": args.candidate.resolve()},
-                         Path(work), args.pairs)
+                         Path(work), args.pairs, args.common_only)
     with args.out.open("x", encoding="utf-8") as f:
         json.dump(result, f, separators=(",", ":"), sort_keys=True)
         f.write("\n")

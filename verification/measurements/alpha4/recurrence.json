@@ -1,0 +1,188 @@
+{
+  "altered_determinants_rejected": 50,
+  "batches": 10,
+  "cargo_lock_sha256": "b968bfc9be34919a2ea84e295f83e0de20383727550214175413d5a0d2e6245b",
+  "commit": "f1463d7705ccd203c37406f1ebaa0f3daf965646",
+  "comparison": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+  "compiler": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "design": "Regenerated the public bank from the disclosed seed. Retrained all ten generations, then ran retrospective predictions and independent verification. This repeats the original inputs and does not provide a new blind sample. Research extension only. The vendored arithmetic source is identical to the candidate profile.",
+  "development_cases": 80,
+  "excluding_late_feedback": 45,
+  "fresh_output_file_sha256": {
+    "01.frozen.json.gz": "267e2e3088025edca8ef647f63833e5f33def9ac8cf103b79b31f48640df343f",
+    "02.frozen.json.gz": "6ef73e00b5c63e47ccffed1bf00a061668723bcc6a4af82a3a99384796f671e1",
+    "03.frozen.json.gz": "6ea839ed138bd52590a6d6b30048e1f95b251e2783815a889fb3b02a49c3f94f",
+    "04.frozen.json.gz": "2e734a743f508c5ce51d2c0f62f2cfe6c3c8a1fde3278df60c83241842134ebe",
+    "05.frozen.json.gz": "6e66299e624279aa2e0ad9144020136220bad77e7028972c37970149842b9549",
+    "06.frozen.json.gz": "0e85ce946a718755c5bfb15e85993eb11d27f101264e4a4c60460c383df9af86",
+    "07.frozen.json.gz": "7e9fdb99755e7256887e6d37169df7ef4b5e876693cc7e783276f2adb98be623",
+    "08.frozen.json.gz": "df07304b6bad827a56f6d489e1556f7e269026f0b219aabb8920e84d326642dc",
+    "09.frozen.json.gz": "2f844c73763398f4ddfcff824506d85f5f97b196acbf9e118e0618c4c138aaf3",
+    "10.frozen.json.gz": "971c712aa37cd631802655716a33d8c55de7d8756b6522468b1f1d7c8ea6d9b2",
+    "G00.json": "267292a5263015e00379df446a8a648c73b4bb8fbcb48a360847cf578ff7e226",
+    "G01.json": "e5b06390c0be96e09335d73be36cdb934835bbd886f7f0c7db4e80bd62e8ade3",
+    "G02.json": "df5becfd204ef804024dcc07d39f1a1edf61ff3b371c0e0a07d84bf9981008ae",
+    "G03.json": "9e426e8cfaa14aa1bbebb483723d1046b630ac280d25d1ad4253e4733dd7a652",
+    "G04.json": "60ab5c97e432acc6bc1df4b111fe37236a466a40780e3eaa6bdf6f2b65b4964d",
+    "G05.json": "d27960d5250aa8796d45712151e46a675723c042ddfcb27c14ff8ff1adbcfc50",
+    "G06.json": "d04e3249885f5d47bc63626887baa22f6b7373b224c54a6af10c14c4eb3bfcd2",
+    "G07.json": "b9f6197a636387a90f310fbc39d314400a46582a773da1469e372a816903c1c2",
+    "G08.json": "733372b67fa18a46bab517c758c8f14755d7c7fcbc55e9f7d662f947b1c47306",
+    "G09.json": "3dfd658daacea31de9a4158a6208a915ab7abb4dc473a26ac34516e0e17f490e",
+    "G10.json": "2abfa8624259505344a462048e2db59d400e9666f588521bc6d130db387d6fc0",
+    "certificates.json.gz": "de50475f3af72de593ae1447b2cb46d649c063135be37931567e2e556e190bd5",
+    "final.frozen.json.gz": "9858242c96c4998a075d0ba4c9d29ecc883a6af89d64234dbfe2f89f7c6d1099",
+    "integrations.json.gz": "bc013f82dfceda18c519a8e9f2448b64739eed6e485e258d761c13a45b5c76f9",
+    "scores.json": "9687b3e650b2c76b9f43ea09c88e536098e0bb77e2a73733b4ddff0889ef4e1e",
+    "timeline.json": "bfbd9b74e9ee16df928e26a37b8269b201ebeca7c6daa4685b71a778af16c3f4"
+  },
+  "generation_10": {
+    "BM": {
+      "elapsed_ns": {
+        "proposals": 76202836,
+        "scoring": 189015483
+      },
+      "excluding_late_feedback": 45,
+      "gains_vs_static": 21,
+      "losses_vs_static": 0,
+      "method": "Berlekamp\u2013Massey",
+      "total_ns": 265218319,
+      "verified": 50
+    },
+    "f10-A": {
+      "elapsed_ns": {
+        "proposals": 163060415,
+        "scoring": 46902577
+      },
+      "excluding_late_feedback": 29,
+      "gains_vs_static": 0,
+      "losses_vs_static": 0,
+      "method": "static",
+      "total_ns": 209962992,
+      "verified": 29
+    },
+    "f10-B": {
+      "elapsed_ns": {
+        "proposals": 160032519,
+        "scoring": 60392039
+      },
+      "excluding_late_feedback": 27,
+      "gains_vs_static": 0,
+      "losses_vs_static": 2,
+      "method": "facts",
+      "total_ns": 220424558,
+      "verified": 27
+    },
+    "f10-C": {
+      "elapsed_ns": {
+        "proposals": 148469668,
+        "scoring": 80006965
+      },
+      "excluding_late_feedback": 29,
+      "gains_vs_static": 8,
+      "losses_vs_static": 3,
+      "method": "methods",
+      "total_ns": 228476633,
+      "verified": 34
+    },
+    "f10-D": {
+      "elapsed_ns": {
+        "proposals": 82757342,
+        "scoring": 150483861
+      },
+      "excluding_late_feedback": 42,
+      "gains_vs_static": 21,
+      "losses_vs_static": 3,
+      "method": "conventional reuse",
+      "total_ns": 233241203,
+      "verified": 47
+    },
+    "mirror": {
+      "elapsed_ns": {
+        "proposals": 93671126,
+        "scoring": 96535279
+      },
+      "excluding_late_feedback": 29,
+      "gains_vs_static": 8,
+      "losses_vs_static": 3,
+      "method": "symbolic mirror",
+      "total_ns": 190206405,
+      "verified": 34
+    },
+    "wide": {
+      "elapsed_ns": {
+        "proposals": 71650803,
+        "scoring": 201418674
+      },
+      "excluding_late_feedback": 45,
+      "gains_vs_static": 21,
+      "losses_vs_static": 0,
+      "method": "Hankel",
+      "total_ns": 273069477,
+      "verified": 50
+    }
+  },
+  "held_out_cases": 50,
+  "independently_rechecked_certificates": 50,
+  "matched_deterministic_outputs": 26,
+  "prior_research_tree": "e200620e716cd0b3db1dcf7a8b33c1597fd4e288",
+  "python": "3.12.16",
+  "research_tree": "e200620e716cd0b3db1dcf7a8b33c1597fd4e288",
+  "seed_sha256": "2aea1b2225435e8571b0071ab7c9c269de2a6f9b1dbaf9d4a37b9d9560b01f09",
+  "sympy": "1.14.0",
+  "timing": "One fresh observation per method on the 50-system final bank. Includes proposal and scoring, excludes training and build. Shared host. No cross-version timing inference.",
+  "verified_by_generation": {
+    "A": [
+      29,
+      29,
+      29,
+      29,
+      29,
+      29,
+      29,
+      29,
+      29,
+      29,
+      29
+    ],
+    "B": [
+      29,
+      29,
+      29,
+      29,
+      29,
+      29,
+      28,
+      27,
+      27,
+      27,
+      27
+    ],
+    "C": [
+      29,
+      35,
+      35,
+      35,
+      35,
+      35,
+      34,
+      34,
+      35,
+      34,
+      34
+    ],
+    "D": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      49,
+      48,
+      48,
+      47,
+      47
+    ]
+  }
+}

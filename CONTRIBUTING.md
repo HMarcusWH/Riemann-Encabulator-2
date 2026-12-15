@@ -32,7 +32,7 @@ python3 -B verification/test_markdown_links.py
 python3 -B verification/test_docs.py
 ```
 
-For performance claims, run `python3 -B verification/test_alpha2_measurements.py` to check the recorded samples and the README example. When collecting new timings, keep the input, checkout IDs, host, toolchain and paired samples with the [comparison](docs/PERFORMANCE.md#reproduce-the-paired-rust-measurements).
+For performance claims, run `python3 -B verification/test_alpha2_measurements.py` for the historical samples and README example, then `python3 -B verification/test_integration.py` for the alpha.4 records. Keep inputs, checkout IDs, host, toolchain and paired samples with the [comparison](docs/PERFORMANCE.md#repeat-the-measurements). Use the same probe flags on both sides and separate timing from changes in what the solver can prove.
 
 For proof runtime guides, use Python 3.12, Bash and Node.js 22 with npm. From the repository root, run these checks before compiling Rust. They pack the local runtime offline, replay each JavaScript domain example from the checkout and an isolated consumer, and check that broken imports and incorrect results fail.
 

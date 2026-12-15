@@ -67,8 +67,22 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22'
-      - if: matrix.shard == 'finite'
-        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Install an isolated Rust toolchain for research replay
+        if: matrix.shard == 'finite' || matrix.shard == 'delivery'
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          # A partial toolchain on the runner can conflict with newly installed components.
+          RUSTUP_HOME=$(mktemp -d "$RUNNER_TEMP/research-rustup.XXXXXXXX")
+          export RUSTUP_HOME RUSTUP_TOOLCHAIN=1.85.1
+          args=(--profile minimal --no-self-update)
+          if [[ "$SHARD" == delivery ]]; then
+            args+=(--target wasm32-wasip1)
+          fi
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" "${args[@]}"
+          printf 'RUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\n' "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"
       - name: Exercise numerical proposals with independent exact admission
         if: matrix.shard == 'delivery'
         env:
@@ -80,8 +94,6 @@ jobs:
           "$RUNNER_TEMP/filter-lp/bin/python" -B qa/integration/filter/test_discover.py
           "$RUNNER_TEMP/filter-lp/bin/python" -B verification/research/filter_panels.py --out-dir "$RUNNER_TEMP/panels" > "$RUNNER_TEMP/filter-panels.json"
           echo "ENCABULATOR_FILTER_PANELS=$RUNNER_TEMP/panels" >> "$GITHUB_ENV"
-      - if: matrix.shard == 'delivery'
-        run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
       - if: github.event_name == 'workflow_dispatch' && matrix.shard == 'delivery'
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:

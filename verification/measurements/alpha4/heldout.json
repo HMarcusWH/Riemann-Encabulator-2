@@ -1,0 +1,53 @@
+{
+  "commits": {
+    "base": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+    "candidate": "f1463d7705ccd203c37406f1ebaa0f3daf965646"
+  },
+  "policies": {
+    "auto": "quotient-auto",
+    "base": "qualified"
+  },
+  "reports": {
+    "alpha3": {
+      "gains": 321,
+      "goals": "da2720419f88f4e4bc8b849f77ed04b99e4a1443facf323e21913d064ef252fa",
+      "limit": 600,
+      "losses": 0,
+      "results": {
+        "auto": {
+          "attempts": 3456,
+          "proofs_and_stops": "f7bead0a051b5c02c36599985e73ed1505ccc3ada628691dd18241857ac6b63d",
+          "verified": 1554,
+          "work": 1748715
+        },
+        "base": {
+          "attempts": 3456,
+          "proofs_and_stops": "48314304049da686b95ee9ccf148effeeb08ab10e29e4866b316ecc8918265fa",
+          "verified": 1233,
+          "work": 1793985
+        }
+      }
+    },
+    "alpha4": {
+      "gains": 321,
+      "goals": "da2720419f88f4e4bc8b849f77ed04b99e4a1443facf323e21913d064ef252fa",
+      "limit": 600,
+      "losses": 0,
+      "results": {
+        "auto": {
+          "attempts": 3456,
+          "proofs_and_stops": "f7bead0a051b5c02c36599985e73ed1505ccc3ada628691dd18241857ac6b63d",
+          "verified": 1554,
+          "work": 1748715
+        },
+        "base": {
+          "attempts": 3456,
+          "proofs_and_stops": "48314304049da686b95ee9ccf148effeeb08ab10e29e4866b316ecc8918265fa",
+          "verified": 1233,
+          "work": 1793985
+        }
+      }
+    }
+  },
+  "scope": "The same 3,456 public ordered goals at 600 units per strategy. Compare solution, stop, proof and work digests. No timing comparison."
+}

@@ -1,0 +1,145 @@
+{
+  "automatic": {
+    "hybrid": {
+      "answers_matching_native": 70,
+      "cases": 71,
+      "ode": {
+        "proved": 19,
+        "unresolved": 6
+      },
+      "sequence": {
+        "falsified": 6,
+        "proved": 32,
+        "supported": 1,
+        "unresolved": 7
+      },
+      "totals": {
+        "falsified": 6,
+        "proved": 51,
+        "supported": 1,
+        "unresolved": 13
+      }
+    },
+    "native": {
+      "answers_matching_native": 71,
+      "cases": 71,
+      "ode": {
+        "proved": 19,
+        "unresolved": 6
+      },
+      "sequence": {
+        "falsified": 6,
+        "proved": 31,
+        "supported": 1,
+        "unresolved": 8
+      },
+      "totals": {
+        "falsified": 6,
+        "proved": 50,
+        "supported": 1,
+        "unresolved": 14
+      }
+    },
+    "plain": {
+      "answers_matching_native": 71,
+      "cases": 71,
+      "ode": {
+        "proved": 19,
+        "unresolved": 6
+      },
+      "sequence": {
+        "falsified": 6,
+        "proved": 31,
+        "supported": 1,
+        "unresolved": 8
+      },
+      "totals": {
+        "falsified": 6,
+        "proved": 50,
+        "supported": 1,
+        "unresolved": 14
+      }
+    },
+    "single": {
+      "answers_matching_native": 68,
+      "cases": 71,
+      "ode": {
+        "proved": 19,
+        "unresolved": 6
+      },
+      "sequence": {
+        "falsified": 6,
+        "proved": 32,
+        "supported": 2,
+        "unresolved": 6
+      },
+      "totals": {
+        "falsified": 6,
+        "proved": 51,
+        "supported": 2,
+        "unresolved": 12
+      }
+    },
+    "sympy": {
+      "answers_matching_native": 71,
+      "cases": 71,
+      "ode": {
+        "proved": 19,
+        "unresolved": 6
+      },
+      "sequence": {
+        "falsified": 6,
+        "proved": 31,
+        "supported": 1,
+        "unresolved": 8
+      },
+      "totals": {
+        "falsified": 6,
+        "proved": 50,
+        "supported": 1,
+        "unresolved": 14
+      }
+    }
+  },
+  "automatic_search_trials": 1065,
+  "commit": "f1463d7705ccd203c37406f1ebaa0f3daf965646",
+  "full_registry": 384,
+  "locked_cargo_sha256": "f3a27f00d9875bfca251b64db8a9bc97fc3fdc2bcce6dac73d3171d6709a660b",
+  "matched_archive_sha256": {
+    "bm.json": "56475154fbbab1c9fe0e464585dc17608e5bfac85ffaf43654b22333643da0c8",
+    "counterexamples.json": "3a1ac483af83d9dc3f5cc10b180e183c46d5eb9487ebd5d74c13c126c96dc0c3",
+    "dependencies.json": "4d2209aeda3d0cd23896b68dcc143a2b3726c5d15a040e43da460a5a3025b746",
+    "hints.json": "942d92d8b48b2286c0d47a88122382a4e601922071cd4c9e8b036955d7028a3d",
+    "mutations.json": "c062e5f96bbe65851fe77e70125d30fb36e23e1971300fb4a315fcf1f121809c",
+    "predictions.json": "98e16c7a958acdab0d315a24964a7b805a88373f747c487e0060563a5d2922f2",
+    "private.json": "3f68ecda40e88b96dcebb133c367e12ce6e0defbd58d51d58e0084dce5ee837c",
+    "public.json": "6b576f0b2666cc4694787f34e1363843f1a3e4f22e94396c77bbc97b900423d0",
+    "registry.json": "9b3bc57498f280ccaa5f581c5e81fae10abaa79b567cd756819829dd7c31778e",
+    "subset.json": "3ea84d6def6ae0deec21ce557a5bc56e9dcc8830248b0c06dfa4d37e32364a0a"
+  },
+  "mutation_controls_rejected_including_cycle": 811,
+  "pinned_arithmetic_rs_matches_current": true,
+  "python": "3.12.16",
+  "rational_Berlekamp_Massey": {
+    "falsified": 19,
+    "proved": 25,
+    "supported": 2
+  },
+  "recorded_AI_rescored": {
+    "assisted": {
+      "falsified": 1,
+      "proved": 6,
+      "unresolved": 1
+    },
+    "cold": {
+      "falsified": 1,
+      "proved": 6,
+      "unresolved": 1
+    }
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "scope": "Fresh public-seed draw, five automated searches repeated three times, separate proof checking and Berlekamp-Massey on sequences. AI submissions are archived and only rescored. No PR 31 methods injected into this frozen benchmark.",
+  "study_tree": "3c3e02ed4253f5b62e906dd3175ee64897ba3e38",
+  "study_unchanged_since_alpha3": true,
+  "sympy": "1.14.0"
+}

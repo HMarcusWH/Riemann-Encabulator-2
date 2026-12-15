@@ -1,0 +1,271 @@
+{
+  "commits": {
+    "base": "187d2065baf07a6898fdcc1854bb1a07a7386473",
+    "candidate": "f1463d7705ccd203c37406f1ebaa0f3daf965646"
+  },
+  "cpu": "AMD EPYC 9V74, shared Linux x86-64, CPython 3.12.16",
+  "protocol": "Three alternating pairs in fresh processes. Median CPU seconds per version and peak process RSS in KiB after table generation. The 63 charges in sorted path order are hashed as a compact JSON array.",
+  "replay": {
+    "medians": {
+      "cellSeconds": {
+        "base": 7.063727681,
+        "head": 1.700630312,
+        "percentLess": 75.92446384117622
+      },
+      "peakKiB": {
+        "base": 145644,
+        "head": 79308,
+        "percentLess": 45.54667545521958
+      },
+      "proofSeconds": {
+        "base": 3.780793003,
+        "head": 2.906616872,
+        "percentLess": 23.121502031620224
+      }
+    },
+    "runs": [
+      {
+        "base": {
+          "cellSeconds": 7.063727681,
+          "cells": 28672,
+          "cellsSha256": "2340c9289781d181ecafd73e96cddbe97a68ab7c9b5effc31e4df2237b9212fb",
+          "peakKiB": 145648,
+          "proofSeconds": 3.62543896,
+          "workSha256": "75a1ef77aec72607b6f40f04704d9a5b55b9879c9273b186f94682289639373a"
+        },
+        "head": {
+          "cellSeconds": 1.700630312,
+          "cells": 28672,
+          "cellsSha256": "2340c9289781d181ecafd73e96cddbe97a68ab7c9b5effc31e4df2237b9212fb",
+          "peakKiB": 79304,
+          "proofSeconds": 3.308466714,
+          "workSha256": "75a1ef77aec72607b6f40f04704d9a5b55b9879c9273b186f94682289639373a"
+        }
+      },
+      {
+        "base": {
+          "cellSeconds": 7.473318937,
+          "cells": 28672,
+          "cellsSha256": "2340c9289781d181ecafd73e96cddbe97a68ab7c9b5effc31e4df2237b9212fb",
+          "peakKiB": 145644,
+          "proofSeconds": 3.912394577,
+          "workSha256": "75a1ef77aec72607b6f40f04704d9a5b55b9879c9273b186f94682289639373a"
+        },
+        "head": {
+          "cellSeconds": 1.996945039,
+          "cells": 28672,
+          "cellsSha256": "2340c9289781d181ecafd73e96cddbe97a68ab7c9b5effc31e4df2237b9212fb",
+          "peakKiB": 79308,
+          "proofSeconds": 2.859576469,
+          "workSha256": "75a1ef77aec72607b6f40f04704d9a5b55b9879c9273b186f94682289639373a"
+        }
+      },
+      {
+        "base": {
+          "cellSeconds": 6.631020541,
+          "cells": 28672,
+          "cellsSha256": "2340c9289781d181ecafd73e96cddbe97a68ab7c9b5effc31e4df2237b9212fb",
+          "peakKiB": 145644,
+          "proofSeconds": 3.780793003,
+          "workSha256": "75a1ef77aec72607b6f40f04704d9a5b55b9879c9273b186f94682289639373a"
+        },
+        "head": {
+          "cellSeconds": 1.536627726,
+          "cells": 28672,
+          "cellsSha256": "2340c9289781d181ecafd73e96cddbe97a68ab7c9b5effc31e4df2237b9212fb",
+          "peakKiB": 79308,
+          "proofSeconds": 2.906616872,
+          "workSha256": "75a1ef77aec72607b6f40f04704d9a5b55b9879c9273b186f94682289639373a"
+        }
+      }
+    ]
+  },
+  "search_and_composition": {
+    "medianCpuSeconds": {
+      "33-32-4096": {
+        "baseline": 2.669296339,
+        "candidate": 2.187549407,
+        "percentLess": 18.047712611050038
+      },
+      "7-6-4096": {
+        "baseline": 2.887225775,
+        "candidate": 2.550031779,
+        "percentLess": 11.678823281494143
+      },
+      "9-8-4096": {
+        "baseline": 0.578640471,
+        "candidate": 0.426904369,
+        "percentLess": 26.222863695961575
+      },
+      "dense": {
+        "baseline": 14.703501908,
+        "candidate": 9.321363777,
+        "percentLess": 36.60446446483366
+      }
+    },
+    "runs": [
+      {
+        "baseline": {
+          "pairIndex": 0,
+          "scaledProbes": {
+            "1/100000000": "open",
+            "1/10000000000": "open",
+            "1000000000000000000": "open"
+          },
+          "tasks": {
+            "33-32-4096": {
+              "answerDigest": "59e2b9f30ad2fc8d2fcaaf3ae75d1ac9cabb7e2df5b7110026e1021cce496dc3",
+              "cpuSeconds": 2.897379433
+            },
+            "7-6-4096": {
+              "answerDigest": "0e492f1a5cf66c9c8ee175cc58e4b585a383b1bafc0361d8cec68174900dc583",
+              "cpuSeconds": 2.996365664
+            },
+            "9-8-4096": {
+              "answerDigest": "689b6d4b674ba7a7099784662569476f96be5ddef05e796ef00a71e0f4cf810c",
+              "cpuSeconds": 0.516349068
+            },
+            "dense": {
+              "answerDigest": "be119d756a2e6ba9cb27c73cbea61977cf85987f60cfdba32b970d4fbe66c6f7",
+              "cpuSeconds": 15.203272765
+            }
+          }
+        },
+        "candidate": {
+          "pairIndex": 0,
+          "scaledProbes": {
+            "1/100000000": "verified",
+            "1/10000000000": "verified",
+            "1000000000000000000": "verified"
+          },
+          "tasks": {
+            "33-32-4096": {
+              "answerDigest": "59e2b9f30ad2fc8d2fcaaf3ae75d1ac9cabb7e2df5b7110026e1021cce496dc3",
+              "cpuSeconds": 2.187549407
+            },
+            "7-6-4096": {
+              "answerDigest": "0e492f1a5cf66c9c8ee175cc58e4b585a383b1bafc0361d8cec68174900dc583",
+              "cpuSeconds": 2.4857287
+            },
+            "9-8-4096": {
+              "answerDigest": "689b6d4b674ba7a7099784662569476f96be5ddef05e796ef00a71e0f4cf810c",
+              "cpuSeconds": 0.490785367
+            },
+            "dense": {
+              "answerDigest": "be119d756a2e6ba9cb27c73cbea61977cf85987f60cfdba32b970d4fbe66c6f7",
+              "cpuSeconds": 9.321363777
+            }
+          }
+        }
+      },
+      {
+        "baseline": {
+          "pairIndex": 1,
+          "scaledProbes": {
+            "1/100000000": "open",
+            "1/10000000000": "open",
+            "1000000000000000000": "open"
+          },
+          "tasks": {
+            "33-32-4096": {
+              "answerDigest": "59e2b9f30ad2fc8d2fcaaf3ae75d1ac9cabb7e2df5b7110026e1021cce496dc3",
+              "cpuSeconds": 2.669296339
+            },
+            "7-6-4096": {
+              "answerDigest": "0e492f1a5cf66c9c8ee175cc58e4b585a383b1bafc0361d8cec68174900dc583",
+              "cpuSeconds": 2.827295859
+            },
+            "9-8-4096": {
+              "answerDigest": "689b6d4b674ba7a7099784662569476f96be5ddef05e796ef00a71e0f4cf810c",
+              "cpuSeconds": 0.773462946
+            },
+            "dense": {
+              "answerDigest": "be119d756a2e6ba9cb27c73cbea61977cf85987f60cfdba32b970d4fbe66c6f7",
+              "cpuSeconds": 11.162282368
+            }
+          }
+        },
+        "candidate": {
+          "pairIndex": 1,
+          "scaledProbes": {
+            "1/100000000": "verified",
+            "1/10000000000": "verified",
+            "1000000000000000000": "verified"
+          },
+          "tasks": {
+            "33-32-4096": {
+              "answerDigest": "59e2b9f30ad2fc8d2fcaaf3ae75d1ac9cabb7e2df5b7110026e1021cce496dc3",
+              "cpuSeconds": 2.087896899
+            },
+            "7-6-4096": {
+              "answerDigest": "0e492f1a5cf66c9c8ee175cc58e4b585a383b1bafc0361d8cec68174900dc583",
+              "cpuSeconds": 2.550031779
+            },
+            "9-8-4096": {
+              "answerDigest": "689b6d4b674ba7a7099784662569476f96be5ddef05e796ef00a71e0f4cf810c",
+              "cpuSeconds": 0.391937687
+            },
+            "dense": {
+              "answerDigest": "be119d756a2e6ba9cb27c73cbea61977cf85987f60cfdba32b970d4fbe66c6f7",
+              "cpuSeconds": 8.900814288
+            }
+          }
+        }
+      },
+      {
+        "baseline": {
+          "pairIndex": 2,
+          "scaledProbes": {
+            "1/100000000": "open",
+            "1/10000000000": "open",
+            "1000000000000000000": "open"
+          },
+          "tasks": {
+            "33-32-4096": {
+              "answerDigest": "59e2b9f30ad2fc8d2fcaaf3ae75d1ac9cabb7e2df5b7110026e1021cce496dc3",
+              "cpuSeconds": 2.66883086
+            },
+            "7-6-4096": {
+              "answerDigest": "0e492f1a5cf66c9c8ee175cc58e4b585a383b1bafc0361d8cec68174900dc583",
+              "cpuSeconds": 2.887225775
+            },
+            "9-8-4096": {
+              "answerDigest": "689b6d4b674ba7a7099784662569476f96be5ddef05e796ef00a71e0f4cf810c",
+              "cpuSeconds": 0.578640471
+            },
+            "dense": {
+              "answerDigest": "be119d756a2e6ba9cb27c73cbea61977cf85987f60cfdba32b970d4fbe66c6f7",
+              "cpuSeconds": 14.703501908
+            }
+          }
+        },
+        "candidate": {
+          "pairIndex": 2,
+          "scaledProbes": {
+            "1/100000000": "verified",
+            "1/10000000000": "verified",
+            "1000000000000000000": "verified"
+          },
+          "tasks": {
+            "33-32-4096": {
+              "answerDigest": "59e2b9f30ad2fc8d2fcaaf3ae75d1ac9cabb7e2df5b7110026e1021cce496dc3",
+              "cpuSeconds": 2.507680601
+            },
+            "7-6-4096": {
+              "answerDigest": "0e492f1a5cf66c9c8ee175cc58e4b585a383b1bafc0361d8cec68174900dc583",
+              "cpuSeconds": 2.678165324
+            },
+            "9-8-4096": {
+              "answerDigest": "689b6d4b674ba7a7099784662569476f96be5ddef05e796ef00a71e0f4cf810c",
+              "cpuSeconds": 0.426904369
+            },
+            "dense": {
+              "answerDigest": "be119d756a2e6ba9cb27c73cbea61977cf85987f60cfdba32b970d4fbe66c6f7",
+              "cpuSeconds": 9.341578599
+            }
+          }
+        }
+      }
+    ]
+  }
+}

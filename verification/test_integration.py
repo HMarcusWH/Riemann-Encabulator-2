@@ -125,6 +125,48 @@ class Integration(unittest.TestCase):
         self.assertIn('Verify staged research candidate', workflow)
         self.assertIn('github.event.pull_request.head.sha', workflow)
 
+    def test_research_toolchain_isolation(self):
+        workflow = (r.ROOT / '.github/workflows/research-integration.yml').read_text(encoding='utf8')
+        # Both Linux Rust jobs must use one job-local toolchain through the replay step.
+        install = workflow.index('rustup toolchain install')
+        self.assertEqual(workflow.count('rustup toolchain install'), 1)
+        self.assertIn("matrix.shard == 'finite' || matrix.shard == 'delivery'", workflow[:install])
+        self.assertIn('RUSTUP_HOME=$(mktemp -d "$RUNNER_TEMP/', workflow[:install])
+        self.assertIn('export RUSTUP_HOME RUSTUP_TOOLCHAIN=1.85.1', workflow[:install])
+        self.assertIn('--target wasm32-wasip1', workflow[:install])
+        handoff = workflow[install:workflow.index('python -B verification/replay_integration.py')]
+        self.assertIn('"$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"', handoff)
+
+    def test_paired_measurements(self):
+        from statistics import median
+        from compare_core import summarize
+        from compare_optional_profiles import COMMON
+
+        data = r.V / 'measurements/alpha4'
+        core, profiles, node, heldout = (r.read(data / f'{name}.json')
+                                         for name in ('core', 'profiles', 'node', 'heldout'))
+        for report in (core, profiles, node, heldout):
+            self.assertEqual(report['commits'], dict(base=r.BASE,
+                             candidate='f1463d7705ccd203c37406f1ebaa0f3daf965646'))
+        self.assertEqual(heldout['reports']['alpha3'], heldout['reports']['alpha4'])
+        self.assertEqual(profiles['calls_per_sample'], COMMON)
+        self.assertEqual(len(core['summary']), 19)
+        for report in (core, profiles):
+            counts = report['calls_per_sample']
+            self.assertEqual(report['first_in_pair'], ['base', 'candidate'] * 8)
+            self.assertEqual(len(report['rounds_ns']), 16)
+            for pair in report['rounds_ns']:
+                for rows in pair.values():
+                    self.assertEqual(rows.keys(), counts.keys())
+                    self.assertTrue(all(t > 0 for times in rows.values() for t in times))
+            self.assertEqual(summarize(report['rounds_ns'], counts), report['summary'])
+        self.assertEqual(len({(v['fixture'], v['stage']) for v in node['results']}), 12)
+        for row in node['results']:
+            for side in ('baseline', 'current'):
+                times = row['samplesMs'][side]
+                self.assertEqual(len(times), 9)
+                self.assertEqual(median(times), row['medianMs'][side])
+
 
 if __name__ == '__main__':
     unittest.main()

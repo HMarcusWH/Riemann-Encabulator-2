@@ -1,6 +1,63 @@
 # Mathematical evaluation and performance
 
-## Compare the alpha.4 source candidate
+## Alpha.3 and the alpha.4 source candidate
+
+The 15 December 2026 rerun found **no clear speed change in the existing Rust arithmetic**. The material gains were in generating and checking new research problems. Those operations first appeared in the alpha.4 source branch, so they have a separate baseline.
+
+### Workloads available in both versions
+
+The comparison used [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/c30854aaafbf9f6f29304fc752734cf9ab77c053) and [the measured alpha.4 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/f1463d7705ccd203c37406f1ebaa0f3daf965646) on one logical CPU of a shared Linux x86-64 AMD EPYC 9V74 host. Rust 1.85.1 used release mode. Node used 24.24.0. Negative changes mean less wall time.
+
+| Suite | Matched workloads | Alternating pairs per workload | Median paired change across workloads |
+|---|---:|---:|---:|
+| Rust core, including one expected capacity refusal | 19 | 16 | −0.08% |
+| Six optional Rust profiles | 29 | 16 | +0.13% |
+| Node proof planning and checking | 6 goals × 2 stages | 9 | −2.34% |
+
+Each workload gets equal weight. We took the median candidate-to-baseline ratio within each workload, then the median across workloads. Both builds returned the same expected results and the Node proofs had identical bytes. The arithmetic implementations in the core and six profiles were unchanged. Small shifts on this shared host varied between runs. For example, an apparent 19.8% gain on the sparsest lattice case disappeared when both probes used identical compilation flags and omitted the extra layout trials.
+
+The two strategy policies reproduced the same proof, work and stop records on both builds. At 600 construction units, `qualified` verified 1,233 of 3,456 held-out ordered goals and `quotient-auto` verified 1,554. The 321 extra completions come from choosing the policy and were already available in alpha.3.
+
+### Research workloads before and after the optimization pass
+
+These are median process CPU seconds from three alternating pairs between [the earlier alpha.4 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/187d2065baf07a6898fdcc1854bb1a07a7386473) and `f1463d7` on the same host. Each pair used fresh Python 3.12.16 processes. Reductions compare the two medians. The three filters use height 4,096.
+
+| Workload | Before (s) | After (s) | CPU time saved |
+|---|---:|---:|---:|
+| Generate 28,672 Möbius cells across seven ratios | 7.064 | 1.701 | 75.9% |
+| Replay 63 arithmetic packets independently | 3.781 | 2.907 | 23.1% |
+| Search for a filter at 7/6 | 2.887 | 2.550 | 11.7% |
+| Search for a filter at 33/32 | 2.669 | 2.188 | 18.0% |
+| Search for a filter at 9/8 | 0.579 | 0.427 | 26.2% |
+| Sum 1,048,576 ordered products with dense signed weights | 14.704 | 9.321 | 36.6% |
+
+Median peak resident memory through cell generation fell from 145,644 to 79,308 KiB (45.5%). Cell hashes, proof conclusions, replay charges, filter witnesses and the dense result agreed. Three separate scaled ties that previously stayed open now verified exactly. They are excluded from the timing comparisons because their outcomes changed.
+
+### Repeat the measurements
+
+The source checkout includes the reports in `verification/measurements/alpha4/`. Run the following in Bash with Python 3.12, Rust 1.85.1 and Node 22 or later. Use a clean checkout with both measured revisions in its Git history. The probes build in separate temporary directories.
+
+```sh
+(
+set -eu
+out=$(mktemp -d)
+echo "Comparison files in $out"
+git worktree add --detach "$out/base" c30854aaafbf9f6f29304fc752734cf9ab77c053
+git worktree add --detach "$out/candidate" f1463d7705ccd203c37406f1ebaa0f3daf965646
+for tree in "$out/base" "$out/candidate"; do
+  cargo +1.85.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
+done
+python3 -B verification/compare_core.py "$out/base" "$out/candidate" --out "$out/core.json"
+python3 -B verification/compare_optional_profiles.py "$out/base" "$out/candidate" --common-only --out "$out/profiles.json"
+cp verification/compare_node_proofs.mjs "$out/candidate/verification/"
+node "$out/candidate/verification/compare_node_proofs.mjs" "$out/base" --include-complement > "$out/node.json"
+git -C "$out/candidate" restore verification/compare_node_proofs.mjs
+git worktree remove "$out/base"
+git worktree remove "$out/candidate"
+)
+```
+
+Use `--common-only` for like-for-like profiles. The default retains the historical five extra candidate layout trials. Use `--include-complement` when both Node versions can check the spectral complement. The original alpha.1 runner measured that goal on the candidate alone.
 
 Run `python -B verification/replay_integration.py --shard finite --samples paired.json` from a checkout with the alpha.3 history. The [research guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) lists the dependencies. The output contains two panels.
 
