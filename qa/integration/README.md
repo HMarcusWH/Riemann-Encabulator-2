@@ -1,0 +1,16 @@
+# Replaying the research inventory
+
+The [manifest](manifest.json) maps 41 acceptance groups to 26 implementation units. Paper identifiers are provenance labels for reusable finite tests. Every group names a positive check and adverse control. The [driver](../../verification/replay_integration.py) assigns groups after the corresponding suite succeeds. The Node package, Python modules and Rust binaries have different supported interfaces.
+
+| Shard | Required evidence |
+|---|---|
+| `quick` | Historical tag and candidate inventory, fresh system and filter replay, routing, meter and retention regressions, obstruction index, CI and release controls on Linux, Windows and macOS |
+| `finite` | Linux domain suites, Python references, paired route samples, protected case identities, five comparison families and installed npm examples |
+| `spectral` | Linux npm planning and admission of 1,123 finite LPs, independent Python replay, target and primal mutations and both width outcomes |
+| `delivery` | Linux source reconstruction and installed npm, Python and optimized Python, installed native verifier, WASI and isolated SDK wheel with nine sets of pinned packet identities and costs |
+
+Run `python -B verification/replay_integration.py --list` from the root to inspect all groups. Use `--shard spectral` to run a single suite. The [guide](../../docs/RESEARCH_METHODS.md) includes setup, full replay and individual examples. The [filter pins](filter/receipts.json) identify independently regenerated public witnesses. Release evidence additionally binds the actual installed artifact hashes to a successful workflow attempt. Re-run the complete workflow after a change to an input, checker or policy.
+
+Use `--obstructions` to list failed implications and conditions for reopening them. A `review` record describes a missing argument or a counterexample awaiting executable formalization. It does not award a successful computation. The compact trace, Gram, normalization and exponent checks isolate only the indicated inference. Other IDs point to the named finite replay.
+
+All public fixtures are generated or authored for this repository under its [license](../../LICENSE). No external research drive or private archive is needed.

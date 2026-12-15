@@ -1,0 +1,74 @@
+"""Exercise incomplete jobs, wrong proof policy, altered inputs and mixed candidate receipts."""
+from copy import deepcopy
+import unittest
+from unittest.mock import patch
+
+import replay_integration as r
+
+
+class Integration(unittest.TestCase):
+    def setUp(self):
+        self.identity = ('a' * 40, 'b' * 40, '123', '1', 'c' * 40)
+        installed = r.read(r.QA / 'filter/receipts.json')
+        installed.update(nativeSha256='1'*64, wasiSha256='2'*64, wheelSha256='3'*64, archiveSha256=None)
+        detail = {'delivery': installed, 'spectral': r.SPECTRAL}
+        self.rows = [r.lane(s, h, deepcopy(detail.get(s, {})), *self.identity) for s, h in r.LANES]
+
+    def test_inventory(self):
+        self.assertEqual(len(r.registry()), 41)
+        self.assertEqual(len(r.obstructions()), 22)
+        self.assertEqual(sorted(r.registry()), sorted(i for s in r.SHARDS for i in r.required(s)))
+        r.check_lanes(self.rows, *self.identity)
+
+    def test_host_or_required_row_absent(self):
+        for rows in (self.rows[:-1], self.rows + self.rows[:1], self.rows[:-1] + self.rows[:1]):
+            with self.assertRaises(ValueError):
+                r.check_lanes(rows, *self.identity)
+        for row in self.rows:
+            for field in ('shard', 'tree', 'candidate', 'manifest', 'head', 'host', 'run', 'attempt', 'status'):
+                with patch.dict(row, {field: 'skipped'}), self.assertRaises(ValueError):
+                    r.check_lanes(self.rows, *self.identity)
+            cases = row['cases']
+            for change in (cases[:-1], cases+cases, cases + [dict(id='GHOST', status='passed')]):
+                with patch.dict(row, cases=change), self.assertRaises(ValueError):
+                    r.check_lanes(self.rows, *self.identity)
+            with patch.dict(cases[0], status='open'), self.assertRaises(ValueError):
+                r.check_lanes(self.rows, *self.identity)
+
+    def test_changed_evidence(self):
+        item = next(row['detail'] for row in self.rows if row['shard'] == 'delivery')
+        for field in ('registrySha256', 'policySha256', 'verifierSourceSha256', 'receiptSha256',
+                      'defaultRefusals', 'corruptionsRejected', 'workLimitsChecked', 'wheelSha256'):
+            with patch.dict(item, {field: 'wrong'}), self.assertRaises(ValueError):
+                r.check_delivery(item)
+        for field in ('goalSha256', 'proofSha256', 'rows', 'work'):
+            with patch.dict(item['records'][0], {field: 'wrong'}), self.assertRaises(ValueError):
+                r.check_delivery(item)
+
+    def test_preview_cannot_release(self):
+        c, t, run, attempt, h = self.identity
+        preview = r.reconcile(self.rows, c, t, None, run, attempt, h)
+        self.assertEqual(preview['status'], 'preview')
+        with self.assertRaises(ValueError):
+            r.validate_candidate(preview, c, t, None, run, attempt)
+
+    def test_unknown_or_open_cannot_pass(self):
+        with self.assertRaises(ValueError):
+            r.unique([('status', 'open'), ('status', 'verified')])
+        with r.tempfile.TemporaryDirectory() as work:
+            with patch.object(r, 'last', return_value={'status': 'open'}), self.assertRaises(ValueError):
+                r.smoke(r.Path(work))
+
+    def test_required_jobs(self):
+        workflow = (r.ROOT / '.github/workflows/research-integration.yml').read_text(encoding='utf8')
+        for s, h in r.LANES:
+            self.assertEqual(workflow.count(f'{{shard: {s}, host: {h}}}'), 1)
+        self.assertNotIn('paths:', workflow)
+        self.assertIn('if: always()', workflow)
+        self.assertIn('needs.replay.result', workflow)
+        self.assertIn('Verify staged research candidate', workflow)
+        self.assertIn('github.event.pull_request.head.sha', workflow)
+
+
+if __name__ == '__main__':
+    unittest.main()
