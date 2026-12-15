@@ -109,6 +109,149 @@ class ProofV1OracleTests(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ReplayError, reason):
                 replay(proof(altered, goal), goal)
 
+    def test_closed_filter_exact_lower_bounds_and_independent_target(self):
+        from hashlib import sha256
+        from check_proof_v1 import canonical
+        for r, s, t, sign, q in ((2, 2, 1, "1", "1"), (5, 9, 2, "1", "3"), (11, 6, 2, "-1", "4")):
+            problem = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+                       "rowMajor": list(map(str, (r, t, -s, t))), "signs": ["-1", "1"]}
+            target = {"type": "positiveRealFilterOptimum", "value": q,
+                      "problemSha256": sha256(canonical(problem)).hexdigest()}
+            witness = {"sign": sign, "value": q, "a": ["1", str(-int(sign))], "boundary": "l1",
+                       "lower": [{"sign": "-1", "box": [[1, "1"]]}, {"sign": "1", "box": [[0, "1"]]}]}
+            doc = certificate("positiveRealFilterProblem", problem, target["type"], witness, target)
+            with self.assertRaisesRegex(ReplayError, "opt-in"):
+                replay(doc, target)
+            self.assertEqual(replay(doc, target, allow_filter=True), target)
+            for wrong in ({"problemSha256": "0"*64}, {"value": "0"}):
+                with self.assertRaisesRegex(ReplayError, "independently supplied"):
+                    replay(doc, {**target, **wrong}, allow_filter=True)
+            for changes in ({"sign": 1}, {"lower": witness["lower"][:1]}, {"lower": witness["lower"][::-1]},
+                            {"a": ["1", "-2"]}, {"boundary": "samples"}, {"value": "0"}, {"extra": "0"}):
+                bad = certificate("positiveRealFilterProblem", problem, target["type"], {**witness, **changes}, target)
+                with self.assertRaises(ReplayError):
+                    replay(bad, target, allow_filter=True)
+            for index in range(2):
+                for box in ([], [[index, "1"], [index, "1"]], [[True, "1"]], [[1, "0"]], [[0, "2"]]):
+                    bad = copy.deepcopy(doc)
+                    bad["steps"][1]["witness"]["lower"][index]["box"] = box
+                    with self.assertRaises(ReplayError):
+                        replay(bad, target, allow_filter=True)
+            for changes in ({"signs": [-1, 1]}, {"rows": 4097}, {"columns": True}, {"rowMajor": ["0"]}):
+                bad = certificate("positiveRealFilterProblem", {**problem, **changes}, target["type"], witness, target)
+                with self.assertRaises(ReplayError):
+                    replay(bad, target, allow_filter=True)
+            bad = copy.deepcopy(doc)
+            bad["steps"].insert(0, step("unused", "rationalScalar", "0"))
+            with self.assertRaisesRegex(ReplayError, "unreachable"):
+                replay(bad, target, allow_filter=True)
+
+    def test_filter_boundary_and_zero_pivot(self):
+        from hashlib import sha256
+        from check_proof_v1 import canonical
+        p = {"kind": "positiveRealHingeV1", "rows": 1, "columns": 3,
+             "rowMajor": ["0"]*3, "signs": ["1"]}
+        target = {"type": "positiveRealFilterOptimum", "value": "0", "problemSha256": sha256(canonical(p)).hexdigest()}
+        w = {"sign": "1", "value": "0", "a": ["1", "1", "1/2"], "boundary": "chebyshev",
+             "lower": [{"sign": "1", "box": []}]}
+        doc = certificate("positiveRealFilterProblem", p, target["type"], w, target)
+        self.assertEqual(replay(doc, target, allow_filter=True), target)
+        for coeff, reason in ((["1", "0", "2"], "negative real"), (["1", "0", "1"], "depth limit")):
+            w["a"] = coeff
+            with self.assertRaisesRegex(ReplayError, reason):
+                replay(doc, target, allow_filter=True)
+        p["rowMajor"] = ["0", "1", "0"]
+        w.update(a=["1", "0", "0"], boundary="l1", lower=[{"sign": "1", "box": [[0, "1"]]}])
+        with self.assertRaisesRegex(ReplayError, "zero pivot"):
+            replay(doc, target, allow_filter=True)
+
+    def test_filter_cache_preserves_charges_and_width_checks(self):
+        from check_proof_v1 import FilterBudget
+        meter = FilterBudget()
+        start = meter.left
+        for raw in ("0", "1", "-7", "2/3"):
+            value = meter.scalar(raw)
+            self.assertEqual(value, Fraction(raw))
+            self.assertEqual(meter.scalar(raw), value)
+            self.assertEqual(meter.div(value, 3), Fraction(raw) / 3)
+        self.assertEqual(start - meter.left, 12)
+        for raw in ([], 1, True, "-0", "2/2", "0/1", "1"*257):
+            with self.assertRaises(ReplayError):
+                meter.scalar(raw)
+        self.assertEqual(len(meter.parsed), 4)
+        self.assertFalse(FilterBudget().parsed)
+        # Exact cancellation does not waive the unreduced component bound.
+        x = Fraction(2**8192, 2**8192+1)
+        with self.assertRaisesRegex(ReplayError, "component bit limit"):
+            meter.mul(x, 1/x)
+        with self.assertRaisesRegex(ReplayError, "component bit limit"):
+            meter.mul(2**8192, 2**8192)
+        meter.left = 1
+        self.assertEqual(meter.scalar("0"), 0)
+        with self.assertRaisesRegex(ReplayError, "work limit"):
+            meter.scalar("0")
+
+    def test_filter_intervals_require_independent_authorization(self):
+        from check_proof_v1 import canonical
+        root = Path(__file__).resolve().parent
+        for directory in (root / "formal/filters/bounds", root.parent / "qa/integration/filter/endpoint"):
+            proof_path, goal_path = directory / "proof.json", directory / "goal.json"
+            doc, goal = read_wire(proof_path), read_wire(goal_path)
+            self.assertIsNone(check_pair(proof_path, goal_path))
+            self.assertIsNone(check_pair(proof_path, goal_path, allow_filter=True))
+            self.assertEqual(check_pair(proof_path, goal_path, allow_bounds=True).encode(), canonical(goal))
+            self.assertEqual(replay(doc, goal, allow_bounds=True), goal)
+            for args, code in (([], 1), (["--allow-filter"], 1), (["--allow-bounds"], 0)):
+                result = subprocess.run([sys.executable, "-B", str(root / "check_proof_v1.py"),
+                                         str(proof_path), str(goal_path), *args], capture_output=True)
+                self.assertEqual(result.returncode, code, result.stderr)
+
+    def test_filter_interval_tampering(self):
+        directory = Path(__file__).resolve().parent / "formal/filters/bounds"
+        doc = read_wire(directory / "proof.json")
+        goal = read_wire(directory / "goal.json")
+        for mutation in (
+                lambda w: w["lower"].pop(),
+                lambda w: w["lower"][0].update(contacts=[]),
+                lambda w: w["lower"][0].update(contacts=[["-1", "-1"]]),
+                lambda w: w["lower"][0].update(contacts=[["0", "1"]]),
+                lambda w: w["lower"][0].update(value="3/2"),
+                lambda w: w["boundary"].update(square=["2"]),
+                lambda w: w["boundary"].update(left=True),
+                lambda w: w["boundary"].update(tree="10"),
+                lambda w: w["boundary"].update(tree="1000"),
+                lambda w: w["boundary"].update(tree="1"*31+"0"*32),
+                lambda w: w["boundary"].update(residual=["1"+"0"*5000, "0"]),
+                lambda w: w.update(a=["1", "-1"])):
+            copy_doc = copy.deepcopy(doc)
+            mutation(copy_doc["steps"][-1]["witness"])
+            with self.assertRaises(ReplayError):
+                replay(copy_doc, goal, allow_bounds=True)
+        for key in ("lower", "upper"):
+            forged = dict(goal, **{key: "3/2"})
+            with self.assertRaises(ReplayError):
+                replay(dict(doc, statement=forged), forged, allow_bounds=True)
+
+    def test_filter_batch_and_numeric_sign_control(self):
+        from check_proof_v1 import canonical
+        p = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+             "rowMajor": ["2", "1", "-2", "1"], "signs": ["-1", "1"]}
+        target = {"type": "positiveRealFilterOptimum", "value": "1",
+                  "problemSha256": "47cd74f5023c28b8b23cc49a2b638c63d58c5cf6ba00239d5e3b49a5e3d76143"}
+        w = {"sign": "1", "value": "1", "a": ["1", "-1"], "boundary": "l1",
+             "lower": [{"sign": "-1", "box": [[1, "1"]]}, {"sign": "1", "box": [[0, "1"]]}]}
+        doc = certificate("positiveRealFilterProblem", p, target["type"], w, target)
+        with tempfile.TemporaryDirectory() as work:
+            proof_path, goal_path = Path(work)/"0.proof", Path(work)/"0.goal"
+            proof_path.write_bytes(canonical(doc))
+            goal_path.write_bytes(canonical(target))
+            self.assertIsNone(check_pair(proof_path, goal_path))
+            self.assertEqual(check_pair(proof_path, goal_path, allow_filter=True).encode(), goal_path.read_bytes())
+            p["signs"] = [-1, 1]
+            proof_path.write_bytes(canonical(doc))
+            self.assertIsNone(check_pair(proof_path, goal_path, allow_filter=True))
+
+
     def test_batch_distinguishes_invalid_evidence_from_harness_failures(self):
         case = self.fixtures / "signed-gram"
         source, target = case / "proof.json", case / "goal.json"

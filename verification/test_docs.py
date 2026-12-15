@@ -298,7 +298,8 @@ class DocsControls(unittest.TestCase):
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
-    published = "2.0.0-alpha.2"
+    published = "2.0.0-alpha.3"
+    measured_commit = "dc1c65393cf2e6f25d27aaace2162cd1d4782001"
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
     getting = d.ROOT / "docs/GETTING_STARTED.md"
@@ -317,7 +318,7 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.published, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha2.json"))
+        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha3.json"))
         self.assertEqual(released["version"], self.published)
         names = [d.code(row["name"]) for row in released["packages"]]
         self.assertEqual(len(names), 12)
@@ -333,10 +334,11 @@ class SuccessorDocs(unittest.TestCase):
 
     def test_companion_registry_examples(self):
         for manifest, name, _ in self.members:
-            if manifest.parent.parent == d.ROOT / "profiles":
-                with self.subTest(profile=name):
+            if manifest.parent != d.ROOT and manifest.parent.name != "proof-verifier":
+                with self.subTest(package=name):
                     readme = manifest.with_name("README.md")
                     self.assertEqual(tomllib.loads(blocks(readme, "toml")), {name: "=" + self.published})
+                    self.assertIn("fn main()", blocks(readme, "rust"))
 
     def test_verifier_installation(self):
         verifier = d.ROOT / "companions/proof-verifier/README.md"
@@ -352,14 +354,21 @@ class SuccessorDocs(unittest.TestCase):
         name = self.core["name"]
         published = "=" + self.published
         self.assertEqual(tomllib.loads(blocks(self.readme, "toml", "## Quick start")), {name: published})
-        aliases = tomllib.loads(blocks(self.getting, "toml", "## Install from crates.io"))["dependencies"]
+        registry = tomllib.loads(blocks(self.getting, "toml", "## Install from crates.io"))
+        self.assertEqual(registry, {name: published})
+        earlier = "## Working with earlier releases"
+        aliases = tomllib.loads(blocks(self.getting, "toml", earlier))["dependencies"]
+        self.assertEqual(aliases["encabulator_v1"], {"package": "riemann-encabulator", "version": "=1.0.0-rc.1"})
+        history = self.getting.read_text(encoding="utf-8").split(earlier, 1)[1]
+        self.assertIn(f'rev = "{self.historical_commit}"', history)
+        self.assertIn(f'version = "={self.historical}"', history)
         self.assertEqual(aliases["encabulator_v2"], {"package": name, "version": published})
         self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.local)), {
             name: {"path": "../Riemann-Encabulator-2", "version": "=" + self.version},
         })
         self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.pinned)), {
-            name: {"git": self.core["repository"] + ".git", "rev": self.historical_commit,
-                   "version": "=" + self.historical},
+            name: {"git": self.core["repository"] + ".git", "rev": self.measured_commit,
+                   "version": "=" + self.version},
         })
 
     def test_acquisition_before_offline_runs(self):
@@ -371,6 +380,8 @@ class SuccessorDocs(unittest.TestCase):
         for path, heading, steps in (
             (self.readme, None, [install, lock, fetch, run]),
             (self.getting, self.local, [install, "git clone --branch main " + self.core["repository"] + ".git",
+                                       "git -C Riemann-Encabulator-2 fetch origin " + self.measured_commit,
+                                       "git -C Riemann-Encabulator-2 checkout --detach " + self.measured_commit,
                                        "git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'",
                                        lock + " --offline", run]),
             (self.getting, self.pinned, [lock, fetch, run]),

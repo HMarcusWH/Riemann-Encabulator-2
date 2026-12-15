@@ -1,16 +1,159 @@
 # Mathematical evaluation and performance
 
-Evaluate the Encabulator as both research-derived mathematical machinery and executable software. First identify what information a problem supplies, what conclusion is required and what proof obligations remain. Then compare methods that answer the same question from the same information. The [contribution catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) concerns mathematical and architectural contributions; this page separates those claims from measurements of search coverage, capacity and runtime.
+[Choose a recurrence solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RECURRENCE_SOLVERS.md) · [Compare recurrence methods](#recurrence-solvers-on-matched-inputs) · [Compare versions](#alpha3-and-the-alpha4-source-candidate) · [Run the core examples](#reproduce) · [Check capacity](#p24-capacity-checks)
+
+## Recurrence solvers on matched inputs
+
+**Start with the question the solver must answer.** Direct Hankel was quickest on the clean 200-case batch. Ratio interpolation won when we knew the sequence family. For a law that must hold across every starting state, direct row elimination beat generating a revealing trace and running scalar Hankel. The Encabulator includes its own Hankel solvers.
+
+These are local results from [the measured alpha.4 source revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Each timed driver ran on one logical CPU of a shared Linux AMD EPYC 9V74 host with Python 3.12.16 and Rust 1.85.1 in release mode. Compare rows within a table. Inputs, verification work and timing units differ between experiments.
+
+The [source reproduction guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/README.md) lists inputs, drivers, results, replay commands and dependencies. These research experiments require a checkout. For a benchmark that runs directly from the unpacked core crate, use [the Rust example](#run-from-the-unpacked-core-crate-or-a-checkout).
+
+### Clean constant-coefficient laws
+
+Each solver received 32 exact terms from each of 120 dense laws and 80 binomials of degrees 9–16. The same independent judge verified the proposed law and its minimum degree against the model.
+
+| Method | Verified | Search, batch ms | With proof, batch ms |
+|---|---:|---:|---:|
+| Direct native Hankel | 200/200 | 48.62 | 583.61 |
+| Rational Berlekamp–Massey (BM) | 200/200 | 93.89 | 618.82 |
+| Bounded search with trained methods | 140/200 | 738.49 | 1,007.40 |
+| Same search with full Hankel fallback | 200/200 | 767.65 | 1,303.79 |
+
+These are medians of eight batch totals with balanced solver order. The clock includes any Python-to-Rust round trip. A miss incurs no certificate cost. Direct native Hankel ran in Rust and BM in Python. On the 120 dense inputs alone, checked batch times were 438.92 ms for direct Hankel, 453.83 ms for BM and 946.06 ms with screening and fallback. The [dense-law audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/dense/README.md) traces all 60 misses to the order limit and incompatible learned patterns.
+
+### Index-dependent coefficients
+
+The fitters saw the first 32 exact terms and predicted the next 48 without feedback. The 100 cases are 25 shifts each of rising factorials, central binomial coefficients, squared Catalan numbers and cubed central binomial coefficients. Shifts within a family overlap.
+
+| Method | Fits all 32 | Predicts all 48 | Median fit per case |
+|---|---:|---:|---:|
+| Full scalar Hankel | 100/100 | 0/100 | 2.411 ms |
+| Rational BM | 100/100 | 0/100 | 2.274 ms |
+| Encabulator sequence search | 100/100 | 100/100 | 2.127 ms |
+| Direct rational interpolation | 100/100 | 100/100 | 0.634 ms |
+
+The two fixed-coefficient methods missed the first unseen term on every case. The same split held on seven archived cases, excluded from these timings. Both ratio methods also passed the [independent polynomial identity check](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/poly/README.md) against supplied generating rules on all 107 cases. All 214 altered certificates were rejected.
+
+Times are medians across per-case medians of four rotated fits. They exclude forecasting and verification. The Rust fits include communication with a warm worker. Python ran in process. Direct interpolation starts with the ratio family already selected. Sequence search first tries eight fixed orders.
+
+### A minimum law for every starting state
+
+For each of [100 system pairs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/universal/README.md), a supplied starting state gives identical observations forever. Scalar Hankel found the correct minimum law for all 200 individual traces. Only 100 of these laws extended to every starting state. For the stronger requirement below, both Rust methods received the same matrix and output row. Both had to pass the same replay.
+
+| Route | Verified | First run | Repeat |
+|---|---:|---:|---:|
+| Direct row dependence and replay | 200/200 | 11.07 ms | 10.86 ms |
+| Generate a revealing trace, fit with Hankel and replay | 200/200 | 24.43 ms | 23.93 ms |
+
+Each total sums 200 per-system medians from 12 rotated warm trials. The ratios of totals were **2.21×** and **2.20×**. The first run’s median paired ratio was 1.91×. These structured signed permutations have dimensions 8–32. A single revealing probe exists by construction in this family.
+
+### Short prefixes with additional structure
+
+Each of the 250 compatible [graph prefixes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/short/README.md) admits two distinct continuations. Transferring the nonzero positions from a related model reduces the fit to three unknowns. Each proposed law goes through the same minimum-degree check against its target model.
+
+| Method and inputs | Outcome | Median per case |
+|---|---:|---:|
+| Unrestricted Hankel, short prefix only | 250 declined | 1.41 µs |
+| Encabulator refit with learned positions | 250/250 verified | 55.66 µs |
+| Conventional solve with identical positions | 250/250 verified | 55.43 µs |
+| Generate twice the known degree in terms, then fit with Hankel | 250/250 verified | 75.20 µs |
+
+Timings use 16 rotating trials per case. A refusal requires no model check. On the full 500-case set, transferred positions solved 250. Generating observations from the model on a miss raised coverage to 500/500 in 61.58 ms plus 2.68 ms of learning. Generating twice the state dimension in terms for every case and then using Hankel took 73.39 ms. Given those terms up front, Hankel took 46.65 ms. These totals sum per-case medians.
+
+### Reusing verified laws
+
+In an earlier [1,400-case experiment](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/learning/results/summary.json), the primary set had 20 batches of 50 cases. The researchers froze each batch’s predictions before judging them. Only primary batches updated the trained state. Two further sets of 200 each used the final state. These matched regression inputs were already known before the change.
+
+| Search | Primary 1,000 | All 1,400 | Primary wall time |
+|---|---:|---:|---:|
+| Original learned methods | 613 | 855 | 5.17 s |
+| Screened with original history, before fallback | 812 | 1,152 | 4.97 s |
+| Screened with retrained history, before fallback | 909 | 1,286 | 4.89 s |
+| Retrained search including native fallback | 1,000 | 1,400 | 6.06 s |
+| Direct native Hankel | 1,000 | 1,400 | 4.25 s |
+| Rational BM | 1,000 | 1,400 | 3.95 s |
+
+Primary times sum one measured search, proof and replay per attempt where applicable, plus each method’s own state updates. The two screening diagnostics reuse saved states. Retraining reduced the number of cases needing the extra native pass from 248 to 114. The full search spends more work to recover those remaining cases. The 20-batch history is experimental. The source CLI loads generation 10 of the [original study](#discovery-versus-replay) by default.
+
+## Alpha.3 and the alpha.4 source candidate
+
+The 15 December 2026 rerun found **no clear speed change in the existing Rust arithmetic**. The material gains were in generating and checking new research problems. Those operations first appeared in the alpha.4 source branch, so they have a separate baseline.
+
+### Workloads available in both versions
+
+The comparison used [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/c30854aaafbf9f6f29304fc752734cf9ab77c053) and [the measured alpha.4 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/f1463d7705ccd203c37406f1ebaa0f3daf965646) on one logical CPU of a shared Linux x86-64 AMD EPYC 9V74 host. Rust 1.85.1 used release mode. Node used 24.24.0. Negative changes mean less wall time.
+
+| Suite | Matched workloads | Alternating pairs per workload | Median paired change across workloads |
+|---|---:|---:|---:|
+| Rust core, including one expected capacity refusal | 19 | 16 | −0.08% |
+| Six optional Rust profiles | 29 | 16 | +0.13% |
+| Node proof planning and checking | 6 goals × 2 stages | 9 | −2.34% |
+
+Each workload gets equal weight. We took the median candidate-to-baseline ratio within each workload, then the median across workloads. Both builds returned the same expected results and the Node proofs had identical bytes. The arithmetic implementations in the core and six profiles were unchanged. Small shifts on this shared host varied between runs. For example, an apparent 19.8% gain on the sparsest lattice case disappeared when both probes used identical compilation flags and omitted the extra layout trials.
+
+The two strategy policies reproduced the same proof, work and stop records on both builds. At 600 construction units, `qualified` verified 1,233 of 3,456 held-out ordered goals and `quotient-auto` verified 1,554. The 321 extra completions come from choosing the policy and were already available in alpha.3.
+
+### Research workloads before and after the optimization pass
+
+These are median process CPU seconds from three alternating pairs between [the earlier alpha.4 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/187d2065baf07a6898fdcc1854bb1a07a7386473) and `f1463d7` on the same host. Each pair used fresh Python 3.12.16 processes. Reductions compare the two medians. The three filters use height 4,096.
+
+| Workload | Before (s) | After (s) | CPU time saved |
+|---|---:|---:|---:|
+| Generate 28,672 Möbius cells across seven ratios | 7.064 | 1.701 | 75.9% |
+| Replay 63 arithmetic packets independently | 3.781 | 2.907 | 23.1% |
+| Search for a filter at 7/6 | 2.887 | 2.550 | 11.7% |
+| Search for a filter at 33/32 | 2.669 | 2.188 | 18.0% |
+| Search for a filter at 9/8 | 0.579 | 0.427 | 26.2% |
+| Sum 1,048,576 ordered products with dense signed weights | 14.704 | 9.321 | 36.6% |
+
+Median peak resident memory through cell generation fell from 145,644 to 79,308 KiB (45.5%). Cell hashes, proof conclusions, replay charges, filter witnesses and the dense result agreed. Three separate scaled ties that previously stayed open now verified exactly. They are excluded from the timing comparisons because their outcomes changed.
+
+### Repeat the measurements
+
+The source checkout includes the reports in `verification/measurements/alpha4/`. Run the following in Bash with Python 3.12, Rust 1.85.1 and Node 22 or later. Use a clean checkout with both measured revisions in its Git history. The probes build in separate temporary directories.
+
+```sh
+(
+set -eu
+out=$(mktemp -d)
+echo "Comparison files in $out"
+git worktree add --detach "$out/base" c30854aaafbf9f6f29304fc752734cf9ab77c053
+git worktree add --detach "$out/candidate" f1463d7705ccd203c37406f1ebaa0f3daf965646
+for tree in "$out/base" "$out/candidate"; do
+  cargo +1.85.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
+done
+python3 -B verification/compare_core.py "$out/base" "$out/candidate" --out "$out/core.json"
+python3 -B verification/compare_optional_profiles.py "$out/base" "$out/candidate" --common-only --out "$out/profiles.json"
+cp verification/compare_node_proofs.mjs "$out/candidate/verification/"
+node "$out/candidate/verification/compare_node_proofs.mjs" "$out/base" --include-complement > "$out/node.json"
+git -C "$out/candidate" restore verification/compare_node_proofs.mjs
+git worktree remove "$out/base"
+git worktree remove "$out/candidate"
+)
+```
+
+Use `--common-only` for like-for-like profiles. The default retains the historical five extra candidate layout trials. Use `--include-complement` when both Node versions can check the spectral complement. The original alpha.1 runner measured that goal on the candidate alone.
+
+Run `python -B verification/replay_integration.py --shard finite --samples paired.json` from a checkout with the alpha.3 history. The [research guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md) lists the dependencies. The output contains two panels.
+
+- `core` compares the pinned alpha.3 commit with the current commit over 19 workloads on the same host. Both copies use the same fixtures, 16 alternating pairs and independent build directories.
+- `research` compares direct and automatic routing under equal limits, with fresh worker processes for warm-ups and 16 alternating pairs on each of six inputs. It records work, elapsed time, memory and answer status. A refusal and a solution cannot be compared as equivalent results.
+
+The 24 protected inputs retain their expected answers. Use `python -B verification/compare_research_routes.py --protected` for that check alone. Timing never changes solver policy. The historical measurements below retain their original release identities.
+
+Evaluate the Encabulator as both research-derived mathematical machinery and executable software. First identify what information a problem supplies, what conclusion is required and what proof obligations remain. Then compare methods that answer the same question from the same information. The [contribution catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/NOVELTY.md) concerns mathematical and architectural contributions; this page separates those claims from measurements of search coverage, capacity and runtime.
 
 ## Questions the evidence can answer
 
 | Research question | Relevant evidence | Appropriate comparison |
 | --- | --- | --- |
-| Can mathematical structure remove the need to materialize an object? | [Hidden-rank derivation and certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SPECTRAL_LINEAGE_CASE_STUDY.md); an attaining construction and exclusion of every smaller rank | Other exact methods using the same trace, norm and positive-index constraints, including optimized spectral bounds |
-| Can a smaller representation preserve a requested output? | [Observable-reduction study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md); invariance, dimension and adversarial controls | Structure-aware observable or reachable-space reductions; include the cost of obtaining a representation |
-| Does a search policy finish more proofs under a fixed allowance? | [Observable campaign and ablation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md); completions, charged work, wall time and verifier cost | Policies in the same engine with the same problems, ordering, arithmetic limits and budget |
+| Can mathematical structure remove the need to materialize an object? | [Hidden-rank derivation and certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/SPECTRAL_LINEAGE_CASE_STUDY.md); an attaining construction and exclusion of every smaller rank | Other exact methods using the same trace, norm and positive-index constraints, including optimized spectral bounds |
+| Can a smaller representation preserve a requested output? | [Observable-reduction study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/autonomous/README.md); invariance, dimension and adversarial controls | Structure-aware observable or reachable-space reductions; include the cost of obtaining a representation |
+| Does a search policy finish more proofs under a fixed allowance? | [Observable campaign and ablation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/EXACT_UPGRADES.md); completions, charged work, wall time and verifier cost | Policies in the same engine with the same problems, ordering, arithmetic limits and budget |
 | Does accumulated knowledge help discover new laws? | [Ten-generation recurrence study](#discovery-versus-replay); held-out results, conventional baselines and transfer interventions | Fresh search on the same models; supplied-answer replay is a separate task |
-| Is a mathematical conclusion established at the claimed scope? | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md); written arguments, kernel checks, finite certificates and explicit assumptions | Compare the statements proved, including domains and conditional premises, before comparing counts |
+| Is a mathematical conclusion established at the claimed scope? | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/THEOREMS.md); written arguments, kernel checks, finite certificates and explicit assumptions | Compare the statements proved, including domains and conditional premises, before comparing counts |
 | Is an implementation faster or able to represent a larger exact result? | [Paired version measurements](#alpha1-and-alpha2-on-the-same-inputs) and [capacity checks](#p24-capacity-checks) | Identical inputs, outcomes, representations, hardware and timing boundaries |
 
 ## Structural reduction and avoided computation
@@ -19,21 +162,21 @@ The hidden-rank example starts with aggregate constraints on unknown Hermitian m
 
 The hypothetical dense representation would have $10^{18}$ entries, but no such matrix is supplied or reconstructed. Dividing that entry count by certificate bytes measures neither data compression nor a speedup. Computing the rank of a supplied dense matrix is a different input problem. A useful baseline receives the same scalar summaries and may use the same known rank–trace inequalities. Report separately the dimension, scalar bit lengths, rank-search probes, construction time, checker time and proof bytes.
 
-The [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) similarly reports a rank-four representation for a synthetic signed-cycle family of dimension 268,435,456. Changing one sign can require full dimension. The dimension ratio describes a family-specific invariant structure, not a measured runtime ratio. Factorized-input experiments also begin with supplied factors. Tests of discovering structure must charge any search or preprocessing needed to obtain those factors.
+The [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/autonomous/README.md) similarly reports a rank-four representation for a synthetic signed-cycle family of dimension 268,435,456. Changing one sign can require full dimension. The dimension ratio describes a family-specific invariant structure, not a measured runtime ratio. Factorized-input experiments also begin with supplied factors. Tests of discovering structure must charge any search or preprocessing needed to obtain those factors.
 
 ## Search coverage and computational cost
 
-In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.
+In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.
 
 That improvement consumed more CPU time across all attempts: verified goals per CPU hour fell from **265,125 to 236,821**, and p95 wall time rose from **18.31 to 24.51 ms**. At a construction budget of 100,000, every policy completed every case. The default remains `qualified`. These outcomes motivate a choice between coverage under the engine's work accounting and throughput on those synthetic families; they do not establish a general speed advantage.
 
-The [forced-value example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs) answers **5,952** despite incomplete input information. It uses 274 construction work units, 240 separately accounted auxiliary units and 438 units for independent replay. Preserve those boundaries when reporting the 300-unit construction limit. A failed search leaves the question open; it does not establish mathematical infeasibility.
+The [forced-value example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs) answers **5,952** despite incomplete input information. It uses 274 construction work units, 240 separately accounted auxiliary units and 438 units for independent replay. Preserve those boundaries when reporting the 300-unit construction limit. A failed search leaves the question open; it does not establish mathematical infeasibility.
 
 For fixed execution workloads, the [Rust example](../examples/math_benchmark.rs) times ten mathematical operations. The optional P24 probe tests larger exact-capacity boundaries. The protocols below preserve the existing measurements and their source revisions.
 
 ## Discovery versus replay
 
-The [ten-generation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md) asked how often different search strategies **found** a law on the same 50 unseen systems. The [Rust replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#replay-the-research-result) asks whether **supplied** laws hold and have minimum degree.
+The [ten-generation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md) asked how often different search strategies **found** a law on the same 50 unseen systems. The [Rust replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/MATHEMATICAL_COMPANIONS.md#replay-the-research-result) asks whether **supplied** laws hold and have minimum degree.
 
 | Experiment | Result on the 50 systems |
 | --- | --- |
@@ -91,7 +234,7 @@ Five additional comparisons used only alpha.2, with the original implementation 
 
 For a 24-dimensional positivity problem, replay with a supplied shifted factor took **27.20 ms on alpha.1 and 10.01 ms on alpha.2**. All nine pairs favored alpha.2. Both versions accepted the same 29,629-byte proof. LDL planning favored alpha.2 in only four pairs. See [all six Node examples and samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/verification/PROOF_CONSTRUCTION_COMPARISON.md#node-proof-runtime).
 
-Search quality has another dimension. For an [observable with missing information](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), an alternative search policy can finish within a work limit even when it takes more CPU time. The [campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision) compares policies within alpha.2. The [analytical examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#what-the-measurements-show) cover rank bounds and proof graphs with no alpha.1 counterpart.
+Search quality has another dimension. For an [observable with missing information](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs), an alternative search policy can finish within a work limit even when it takes more CPU time. The [campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/EXACT_UPGRADES.md#decision) compares policies within alpha.2. The [analytical examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/INTEGRATED-BUILD.md#what-the-measurements-show) cover rank bounds and proof graphs with no alpha.1 counterpart.
 
 ### Reproduce the paired Rust measurements
 
@@ -116,7 +259,7 @@ git worktree remove "$out/candidate"
 
 On Linux the recorded runs used `taskset -c 1` for the core and `taskset -c 3` for the optional profiles. Use a CPU available to your process. The JSON reports record both Git revisions, source trees, compiler, probe hashes, call counts, execution order and timing samples. Check those identities before comparing runs.
 
-Run `python3 -B verification/test_alpha2_measurements.py` from the checkout containing these reports to recompute the Rust and Node summaries and verify the [forced-value example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs). The tests check the recorded samples without imposing speed thresholds on your machine.
+Run `python3 -B verification/test_alpha2_measurements.py` from the checkout containing these reports to recompute the Rust and Node summaries and verify the [forced-value example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/EXACT_UPGRADES.md#one-answer-from-many-possible-inputs). The tests check the recorded samples without imposing speed thresholds on your machine.
 
 ## Reproduce
 
@@ -154,7 +297,7 @@ The Python runner always builds in release mode. Omit `--p24-trials 5` for the t
 
 ## Correctness and measurement scope
 
-The [independent Fraction calculation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/benchmark_reference.py) checks the [fixture table](../tests/fixtures/benchmark.tsv). The ten cases supplement the 279 inherited operation-level references. They cover rational addition and refusal, matrix products and a quadratic form, polynomial evaluation and interpolation, a positivity certificate, block assembly and extraction, and a static tree value. The Rust example matches the complete result to the fixture before timing and compares every timed result to that first result.
+The [independent Fraction calculation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/verification/benchmark_reference.py) checks the [fixture table](../tests/fixtures/benchmark.tsv). The ten cases supplement the 279 inherited operation-level references. They cover rational addition and refusal, matrix products and a quadratic form, polynomial evaluation and interpolation, a positivity certificate, block assembly and extraction, and a static tree value. The Rust example matches the complete result to the fixture before timing and compares every timed result to that first result.
 
 | Report field | How to read it |
 | --- | --- |
@@ -167,7 +310,7 @@ The [independent Fraction calculation](https://github.com/HMarcusWH/Riemann-Enca
 
 ## P24 capacity checks
 
-The [capacity probe](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/adr/p24-production-capacity.md) reuses preallocated buffers and times five operations individually. Read `p24.exact` before `p24.operations`. Each `samples_ns` array keeps execution order. The minimum, middle (median) and maximum come from sorting those samples.
+The [capacity probe](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/adr/p24-production-capacity.md) reuses preallocated buffers and times five operations individually. Read `p24.exact` before `p24.operations`. Each `samples_ns` array keeps execution order. The minimum, middle (median) and maximum come from sorting those samples.
 
 | Operation | Expected result |
 | --- | --- |
@@ -177,6 +320,6 @@ The [capacity probe](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/mai
 
 ## Evidence and limits
 
-The manual Linux [Measured mathematical benchmarks workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/measured-benchmarks.yml) uses five P24 trials. Download `math-benchmark-<run>-<attempt>` and match `run_id`, `run_attempt`, commit and tree in `math.json` to the chosen run. The separate production preview runs one P24 trial as a smoke check.
+The manual Linux [Measured mathematical benchmarks workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/.github/workflows/measured-benchmarks.yml) uses five P24 trials. Download `math-benchmark-<run>-<attempt>` and match `run_id`, `run_attempt`, commit and tree in `math.json` to the chosen run. The separate production preview runs one P24 trial as a smoke check.
 
 Compare equivalent inputs, outcomes, profiles and timing boundaries on the same host. Retain the raw samples. Shared runners, scheduling and clock resolution affect the results. A zero tick can reflect clock granularity. These timings establish no general speed ranking, scaling law or hardware guarantee. No timing threshold determines qualification or publication.

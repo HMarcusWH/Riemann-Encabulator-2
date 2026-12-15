@@ -172,7 +172,9 @@ def replay(wheelhouse, binary, verifier_source, output, minimum_python=None):
         "checks": ["installed-site-packages", "unit-suite", "native-established", "native-rejected",
                    "native-invalid-input", "native-resource-limit", "native-unsupported",
                    "spectral-conditional", "closed-sequent-established", "unauthorized-antecedent-rejected",
-                   "wrong-consequent-rejected"],
+                   "wrong-consequent-rejected", "filter-standalone-opt-in", "filter-default-denied",
+                   "filter-wrong-goal-rejected", "old-source-rejected", "old-registry-rejected",
+                   "separate-closed-and-conditional-pins"],
     }
     (output / "replay.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 

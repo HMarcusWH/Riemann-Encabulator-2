@@ -15,8 +15,12 @@ Both systems have \(f=(x_1^2,x_1,x_2^2)\) with zero-based coordinate indices. Th
 
 ## Other goal types
 
+See [Research methods](RESEARCH-METHODS.md) for verified filter and ordered word examples, retained evidence, aggregate budgeting and paired comparisons.
+
 | kind | Required data in addition to dimension | Claim |
 |---|---|---|
+| positiveRealHingeV1 | rows, columns, rowMajor, signs | Verified optimum of the finite positive-real hinge problem. |
+| orderedWordSumV1 | operators, initial, masks and optional weights | Exact weighted sum under the original slot order. |
 | polynomial | vector_field, outputs | Minimum linear output-preserving polynomial quotient. |
 | polynomial_blocks | vector_field, metric | Rational metric-orthogonal product sectors or a verified obstruction. |
 | block_decomposition | operators, metric | Reducing sectors for all supplied operators, or a scoped rational no-split proof. |

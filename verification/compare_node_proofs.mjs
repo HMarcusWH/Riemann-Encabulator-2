@@ -3,8 +3,9 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 
-if (process.argv.length !== 3) {
-  throw new Error('Usage: node verification/compare_node_proofs.mjs ALPHA_1_SOURCE_ROOT');
+const includeComplement = process.argv[3] === '--include-complement';
+if (process.argv.length !== (includeComplement ? 4 : 3)) {
+  throw new Error('Usage: node verification/compare_node_proofs.mjs BASELINE_ROOT [--include-complement]');
 }
 
 async function runtime(name, base) {
@@ -37,7 +38,8 @@ const fixtures = [
 
 const results = [];
 for (const [kind, input, count] of fixtures) {
-  const versions = kind === 'spectral-complement-budget' ? [current] : [previous, current];
+  // The original alpha.1 baseline lacks the complement rule.
+  const versions = kind === 'spectral-complement-budget' && !includeComplement ? [current] : [previous, current];
   const proof = versions[0].planProof(kind, input);
   const wire = versions[0].encodeProof(proof);
   for (const r of versions) {

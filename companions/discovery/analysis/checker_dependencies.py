@@ -25,6 +25,7 @@ BOUNDARIES = DISPATCH | {
     "discover.py",         # Native subprocess and file input belong to its CLI.
     "verify.py",           # Command-line file input, separate from checked replay.
     "strategy/common.py",  # Bounded file input, separate from exact arithmetic.
+    "strategy/word_stream.py",  # Caller-supplied stream with checked count, size and digest.
 }
 EDGE_ROOTS = {
     "canonical-weil-direction": (),
@@ -99,10 +100,10 @@ class Sources:
 
     def resolve(self, module):
         base = module.split(".", 1)[0]
-        if base == "strategy":
+        if base in {"strategy", "analysis"}:
             # An initializer or a foreign namespace component could run before a deferred import.
             loaded = sys.modules.get(base)
-            expected = self.root / "strategy"
+            expected = self.root / base
             if loaded is None:
                 # The reviewed sectors loader prepends this discovery directory.
                 spec = PathFinder.find_spec(base, [str(self.root), *sys.path])
@@ -111,7 +112,7 @@ class Sources:
                 search = getattr(loaded, "__path__", ())
             origins = {Path(p).resolve() for p in search}
             if (expected / "__init__.py").exists() or origins != {expected}:
-                raise UnaccountedSource("unexpected strategy package origin")
+                raise UnaccountedSource(f"unexpected {base} package origin")
             if module == base:
                 return None
         path = module.replace(".", "/")
@@ -123,8 +124,8 @@ class Sources:
             source, = candidates
             expected = self.root / source
             loaded = sys.modules.get(module)
-            if loaded is None and base == "strategy":
-                spec = PathFinder.find_spec(module, [str(self.root / "strategy")])
+            if loaded is None and base in {"strategy", "analysis"}:
+                spec = PathFinder.find_spec(module, [str(self.root / base)])
             elif loaded is None and source in {"discover.py", "verify.py"}:
                 spec = PathFinder.find_spec(module, [str(self.root), *sys.path])
             else:
@@ -188,13 +189,14 @@ def import_names(node, source):
     if not isinstance(node, ast.ImportFrom):
         return ()
     if node.level:
-        if node.level != 1 or not source.startswith("strategy/"):
+        base = source.rpartition("/")[0]
+        if node.level != 1 or base not in {"strategy", "analysis"}:
             raise UnaccountedSource(f"unresolved relative import in {source}")
-        package = "strategy" + ("." + node.module if node.module else "")
+        package = base + ("." + node.module if node.module else "")
     else:
         package = node.module
-    if package == "strategy":
-        return [package, *(f"strategy.{alias.name}" for alias in node.names)]
+    if package in {"strategy", "analysis"}:
+        return [package, *(f"{package}.{alias.name}" for alias in node.names)]
     return [package]
 
 

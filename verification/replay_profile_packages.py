@@ -28,7 +28,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
-RELEASE = ROOT / "verification/release-packages-alpha3.json"
+RELEASE = ROOT / "verification/release-packages-alpha4.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -162,6 +162,23 @@ def stage(archive, vendor, identity, commit):
     return crate
 
 
+def replay_packaged_examples(consumer, vendor, version, members, env):
+    """Run each profile and mathematical library README against the unpacked candidate."""
+    examples = consumer / "examples"
+    examples.mkdir()
+    for manifest, name, _ in members:
+        # The core recipes and standalone verifier have dedicated consumer replays.
+        if manifest.parent == ROOT or manifest == VERIFIER:
+            continue
+        readme = vendor / f"{name}-{version}" / "README.md"
+        programs = re.findall(r"^`{3}rust\n(.*?)^`{3}$", readme.read_text(encoding="utf-8"), re.S | re.M)
+        require(len(programs) == 1, f"expected one runnable Rust example in {name}")
+        example = name.removeprefix(FAMILY + "-").replace("-", "_")
+        (examples / (example + ".rs")).write_text(programs[0], encoding="utf-8")
+        run(["cargo", "+" + MSRV, "run", "--offline", "--locked", "--example", example], consumer, env)
+        print(f"Packaged README passed for {name}", flush=True)
+
+
 def replay_checkout_guide(work, env):
     guide = (ROOT / "docs/OPTIONAL_PROFILE_PACKAGES.md").read_text(encoding="utf-8")
     blocks = {}
@@ -203,6 +220,21 @@ def offline_source(work, manifest):
                     "CARGO_NET_OFFLINE": "true"}
 
 
+def check_consumer_pins(version, root=ROOT):
+    """Keep local consumers on the staged API while preserving their own package versions."""
+    for path, names in [
+        ("companions/discovery/native/Cargo.lock", [FAMILY]),
+        ("verification/native_analytic_reference/Cargo.lock", [FAMILY, FAMILY + "-validated-real"]),
+    ]:
+        rows = toml(root / path)["package"]
+        pins = sorted((item["name"], item["version"]) for item in rows
+                      if item["name"] in names and "source" not in item)
+        require(pins == [(name, version) for name in names], f"stale consumer release pin in {path}")
+    for path in ["verification/epochs/production-selection.json", "verification/release_scope.json"]:
+        require(json.loads((root / path).read_bytes())["candidate_version"] == version,
+                f"stale production candidate in {path}")
+
+
 def release_members():
     release = json.loads(RELEASE.read_bytes())
     version = toml(ROOT / "Cargo.toml")["package"]["version"]
@@ -210,6 +242,7 @@ def release_members():
             ("encabulator-release-packages-v1", version), "wrong candidate release manifest")
     require(f"version: {version}" in (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines(),
             "citation version differs from candidate")
+    check_consumer_pins(version)
     rows = release["packages"]
     paths = {ROOT / "Cargo.toml", VERIFIER, ANALYTIC, *COMPANIONS} | {
         ROOT / "profiles" / profile / "Cargo.toml" for profile in PROFILES
@@ -338,6 +371,7 @@ def replay(work, evidence):
         synthetic[mode], consumer_wall_ns[mode] = run_consumer(consumer, env, toolchain, flags)
     check_synthetic_builds(synthetic)
 
+    replay_packaged_examples(consumer, vendor, version, members, env)
     replay_checkout_guide(work, env)
     shutil.copyfile(consumer / "Cargo.lock", evidence / "consumer.Cargo.lock")
     report = {

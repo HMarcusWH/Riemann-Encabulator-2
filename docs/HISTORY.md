@@ -1,6 +1,16 @@
 # Development and research archive
 
-Historical records are preserved separately from the consumer documentation. They describe their own source revisions and qualification status, not the current release.
+For current installation instructions see [Getting started](GETTING_STARTED.md). For the next candidate see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
+
+## Published 2.0 prereleases
+
+| Release | Rust packages | What changed | Reproduce |
+| --- | ---: | --- | --- |
+| [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) | 12 | Refreshed the proof verifier dependency and source identity. | [Archive checks](ALPHA3_RELEASE_CHECKLIST.md) |
+| [alpha.2](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) | 12 | Added the analytical checker and three recurrence libraries. | [Archive checks](ALPHA2_RELEASE_CHECKLIST.md) |
+| [alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) | 8 | Published the successor core, six profiles and proof verifier. | [Source at 488b503](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa) |
+
+## Original project and source records
 
 | Record | Preserved source |
 | --- | --- |

@@ -1,0 +1,191 @@
+name: Research integration
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main, 'integration/**']
+  schedule:
+    - cron: '21 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Immutable main commit to qualify
+        required: true
+        type: string
+      staging_run:
+        description: Successful optional profile staging run
+        required: true
+        type: string
+      staging_attempt:
+        description: Staging attempt number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: research-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PR_HEAD: ${{ github.event.pull_request.head.sha }}
+  CANDIDATE: ${{ inputs.candidate }}
+  STAGING_RUN: ${{ inputs.staging_run }}
+  STAGING_ATTEMPT: ${{ inputs.staging_attempt }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  replay:
+    name: Research / ${{ matrix.shard }} / ${{ matrix.host }}
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {shard: quick, host: ubuntu-latest}
+          - {shard: quick, host: windows-latest}
+          - {shard: quick, host: macos-15-intel}
+          - {shard: finite, host: ubuntu-latest}
+          - {shard: delivery, host: ubuntu-latest}
+          - {shard: spectral, host: ubuntu-latest}
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Install an isolated Rust toolchain for research replay
+        if: matrix.shard == 'finite' || matrix.shard == 'delivery'
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          # A partial toolchain on the runner can conflict with newly installed components.
+          RUSTUP_HOME=$(mktemp -d "$RUNNER_TEMP/research-rustup.XXXXXXXX")
+          export RUSTUP_HOME RUSTUP_TOOLCHAIN=1.85.1
+          args=(--profile minimal --no-self-update)
+          if [[ "$SHARD" == delivery ]]; then
+            args+=(--target wasm32-wasip1)
+          fi
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" "${args[@]}"
+          printf 'RUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\n' "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"
+      - name: Verify screened recurrence search and full Hankel fallback
+        if: matrix.shard == 'finite'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/accumulation-target"
+          export ACC_BIN="$CARGO_TARGET_DIR/release/accumulate"
+          cargo build --locked --release --jobs 1 --manifest-path research/accumulation/engine/Cargo.toml
+          python -m venv "$RUNNER_TEMP/recurrence"
+          "$RUNNER_TEMP/recurrence/bin/python" -m pip install --only-binary=:all: sympy==1.14.0 mpmath==1.3.0
+          "$RUNNER_TEMP/recurrence/bin/python" -IB qa/integration/test_screened.py -v
+          "$RUNNER_TEMP/recurrence/bin/python" -IB research/recurrence-benchmarks/audit.py
+      - name: Exercise numerical proposals with independent exact admission
+        if: matrix.shard == 'delivery'
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python -m venv "$RUNNER_TEMP/filter-lp"
+          "$RUNNER_TEMP/filter-lp/bin/python" -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0
+          "$RUNNER_TEMP/filter-lp/bin/python" -B qa/integration/filter/test_discover.py
+          "$RUNNER_TEMP/filter-lp/bin/python" -B verification/research/filter_panels.py --out-dir "$RUNNER_TEMP/panels" > "$RUNNER_TEMP/filter-panels.json"
+          echo "ENCABULATOR_FILTER_PANELS=$RUNNER_TEMP/panels" >> "$GITHUB_ENV"
+      - if: github.event_name == 'workflow_dispatch' && matrix.shard == 'delivery'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: optional-profile-summary-${{ github.sha }}-${{ inputs.staging_run }}-${{ inputs.staging_attempt }}
+          run-id: ${{ inputs.staging_run }}
+          github-token: ${{ github.token }}
+          path: staging
+      - name: Replay and require all assigned cases
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          HOST: ${{ matrix.host }}
+        run: |
+          set -euo pipefail
+          args=(--shard "$SHARD" --host "$HOST" --out lane.json --samples samples.json)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$SHARD" == delivery ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]] || exit 1
+            args+=(--staging staging)
+          fi
+          python -B verification/replay_integration.py "${args[@]}"
+          if [[ "$SHARD" == delivery ]]; then
+            test -s "$RUNNER_TEMP/filter-panels.json"
+            test -s "$ENCABULATOR_FILTER_PANELS/filter-consumers.json"
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: research-lane-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}-${{ matrix.host }}
+          path: lane.json
+          if-no-files-found: error
+      - if: matrix.shard == 'delivery'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: filter-panels-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/filter-panels.json
+            ${{ runner.temp }}/panels/filter-consumers.json
+          if-no-files-found: error
+      - if: matrix.shard == 'finite'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: paired-samples-${{ github.run_id }}-${{ github.run_attempt }}
+          path: samples.json
+          if-no-files-found: error
+
+  summary:
+    name: Verify staged research candidate
+    if: always()
+    needs: replay
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject incomplete dependencies
+        env:
+          RESULT: ${{ needs.replay.result }}
+        run: test "$RESULT" = success
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: research-lane-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: lanes
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: optional-profile-summary-${{ github.sha }}-${{ inputs.staging_run }}-${{ inputs.staging_attempt }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.staging_run }}
+          path: staging
+      - name: Reconcile cases, policy, source, run and candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--reconcile lanes --out integration.json)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$CANDIDATE" ]] || exit 1
+            args+=(--staging staging)
+          fi
+          python3 -B verification/replay_integration.py "${args[@]}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: research-integration-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: integration.json
+          if-no-files-found: error

@@ -4,7 +4,7 @@ Suppose you know that one component of a signal doubles at each step. Can you us
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
 
-Three independent libraries in `2.0.0-alpha.3` share the calculation.
+The three libraries are [published at alpha.3](RELEASE_STATUS.md). This walkthrough builds their **alpha.4 source versions** together from one checkout. [Run the example](#run-the-example) or [build your own application](#build-your-own-rust-application).
 
 | Library | Input | Result |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Three independent libraries in `2.0.0-alpha.3` share the calculation.
 | [Theorems](../companions/theorems/README.md) | Samples or a supplied linear model | A conjecture from a prefix, or an exact check of a law on one orbit |
 | [Accumulation](../companions/accumulation/README.md) | A source identifier, monic coefficients and a caller-supplied verifier | A reusable law, a filter, a set of powers or a versioned snapshot |
 
-All three use the Rust standard library, checked `i128` arithmetic and no third-party dependencies. The finite core remains independently installable. The candidate includes bounded versions of the methods from [observable discovery](../research/autonomous/README.md), [conjecture generation](../research/theorems/README.md) and [mathematical reuse](../research/accumulation/README.md). The broader research programs, Python orchestration, Lean developments and data stay in the repository.
+All three use the Rust standard library, checked `i128` arithmetic and no third-party dependencies. The finite core remains independently installable. The libraries implement bounded versions of the methods from [observable discovery](../research/autonomous/README.md), [conjecture generation](../research/theorems/README.md) and [mathematical reuse](../research/accumulation/README.md). The broader research programs, Python orchestration, Lean developments and data stay in the repository.
 
 ## Run the example
 
@@ -22,7 +22,7 @@ Use a [twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout
 python3 -B verification/replay_mathematical_companions.py
 ```
 
-The last line reports the transfer, 50 minimal laws, 50 rejected alterations and the snapshot checks. If the script is missing, check the selected Git revision. The original nine-package alpha.2 checkout predates these libraries.
+The last line reports the transfer, 50 minimal laws, 50 rejected alterations and the snapshot checks. If the script is missing, check the selected Git revision. The harness lives in the repository and requires all three companion directories.
 
 ## Build your own Rust application
 
@@ -37,17 +37,17 @@ Replace the empty `[dependencies]` section of `Cargo.toml` with the block below.
 
 ```toml
 [dependencies]
-riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.3" }
-riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.3" }
-riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.3" }
+riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.4" }
 ```
 
 Save this program as `src/main.rs`. The application chooses the file and performs all writes. The library stores a source identifier and a vector of integer coefficients.
 
 ```rust
 use riemann_encabulator_accumulation::{convolve, filter, Memory, MAX_SNAPSHOT_BYTES};
-use riemann_encabulator_discovery::{discover, samples};
-use riemann_encabulator_theorems::{conjecture, verify_minimal};
+use riemann_encabulator_discovery::{discover, replay, samples, Error as DiscoveryError};
+use riemann_encabulator_theorems::{conjecture, verify, verify_minimal};
 use std::fs::File;
 use std::io::{ErrorKind, Read, Write};
 
@@ -83,6 +83,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let combined = convolve(known, &other)?;
     assert_eq!(combined, [6, -5, 1]);
     assert!(verify_minimal(&second, &[1, 1], &[1, 1], &combined)?);
+    replay(&second, &[1, 1], &combined)?;
+
+    // With only the doubling component active, the same law is valid but longer than needed.
+    let one_active = [1, 0];
+    assert!(verify(&second, &[1, 1], &one_active, &combined)?);
+    assert!(!verify_minimal(&second, &[1, 1], &one_active, &combined)?);
+    assert!(verify_minimal(&second, &[1, 1], &one_active, known)?);
+    assert!(matches!(
+        replay(&second, &[1, 1], known),
+        Err(DiscoveryError::InvalidCertificate)
+    ));
     println!("Verified {combined:?}");
     Ok(())
 }
@@ -120,6 +131,12 @@ For the model $y_k=cA^kx$, a finite prefix is enough to **propose** a law. The m
 | `discover` followed by `Reduction::verify` | The reduction preserves the chosen output for every initial state. Its order can exceed the order for just one state. |
 
 For a polynomial $p$ and a matrix of dimension $n$, the checker evaluates $v=p(A)x$ and checks $cA^kv=0$ at the first $n$ shifts. Cayley–Hamilton extends those zeros to every later shift. Minimality additionally requires full rank of a Hankel matrix of observations. See the [numerical contract](NUMERICS.md#integer-recurrences) for the modular rank check.
+
+### Choosing the right check
+
+In the example above, both coordinates start at one. Keep the matrix and output row, but change the initial vector to `[1, 0]`. The orbit becomes `1, 2, 4, 8, …`. The two-component law `[6, -5, 1]` still works. Its minimality check now fails because `[-2, 1]` suffices. Passing that shorter law to `riemann_encabulator_discovery::replay` fails too, since another starting state can still expose the component that triples.
+
+The [solver guide](RECURRENCE_SOLVERS.md) compares these two questions with fitting a short prefix and finding an index-dependent ratio. For a model with 32 training observations, you can separately try the [screened worker](RESEARCH_METHODS.md#screened-recurrence-search). Its Python driver and native executable require the source checkout. The Rust memory library leaves the search policy to your application.
 
 ### Reuse and recovery
 

@@ -1,0 +1,95 @@
+{
+  "conclusion": "Q",
+  "format": "riemann-encabulator/proof-v1",
+  "statement": {
+    "lower": "1",
+    "problemSha256": "47cd74f5023c28b8b23cc49a2b638c63d58c5cf6ba00239d5e3b49a5e3d76143",
+    "type": "positiveRealFilterBoundsV1",
+    "upper": "2"
+  },
+  "steps": [
+    {
+      "id": "P",
+      "premises": [],
+      "rule": "positiveRealFilterProblem",
+      "witness": {
+        "columns": 2,
+        "kind": "positiveRealHingeV1",
+        "rowMajor": [
+          "2",
+          "1",
+          "-2",
+          "1"
+        ],
+        "rows": 2,
+        "signs": [
+          "-1",
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "Q",
+      "premises": [
+        "P"
+      ],
+      "rule": "positiveRealFilterBoundsV1",
+      "witness": {
+        "a": [
+          "1",
+          "0"
+        ],
+        "boundary": {
+          "kind": "bernsteinV1",
+          "left": 0,
+          "residual": [
+            "1",
+            "0"
+          ],
+          "right": 0,
+          "square": [
+            "1"
+          ],
+          "tree": "100"
+        },
+        "lower": [
+          {
+            "box": [
+              [
+                1,
+                "1"
+              ]
+            ],
+            "contacts": [
+              [
+                "-1",
+                "1"
+              ]
+            ],
+            "sign": "-1",
+            "value": "1"
+          },
+          {
+            "box": [
+              [
+                0,
+                "1"
+              ]
+            ],
+            "contacts": [
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "sign": "1",
+            "value": "1"
+          }
+        ],
+        "sign": "1",
+        "upper": "2",
+        "value": "1"
+      }
+    }
+  ]
+}

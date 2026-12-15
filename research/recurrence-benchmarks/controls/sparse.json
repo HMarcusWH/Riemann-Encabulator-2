@@ -1,0 +1,4 @@
+{
+  "minimum_degree": {"taps": [1, 1, 1], "terms": 3, "verified": true, "minimum_degree": true},
+  "supplied_powers_0_3": {"taps": [-1, 0, 0, 1], "terms": 2, "verified": true, "minimum_degree": false}
+}

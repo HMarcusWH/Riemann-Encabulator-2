@@ -1,8 +1,20 @@
 # Research extraction map
 
-Use this map to trace a mathematical claim in `2.0.0-alpha.2` back to its source and forward to an executable operation and replay. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
+Use this map to follow a mathematical claim from its source to an executable operation and replay. The original catalogue covers the alpha.2 extraction. Alpha.3 and the alpha.4 checkout retain the same 202 core contract bindings. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
 
 Start with the [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) for a complete source-to-certificate example. [Research contributions and novelty](../NOVELTY.md) explains what is inherited and what is added. [Capabilities](../CAPABILITIES.md) identifies current executable coverage, [Architecture](ARCHITECTURE.md) connects the research and reuse cycles, and [Theorems](../THEOREMS.md) records statements and proof status. The [worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) explain further operations. The [historical archive](#dated-manuscript-archive) preserves the initial P16a.1 inventory.
+
+## Research methods in alpha.4
+
+The following methods run alongside the core. The source experiments, portable rules and mathematical theorems each have their own scope.
+
+| Mathematical idea | Where to try it | What to verify |
+|---|---|---|
+| Signed Möbius sums and positive-real filters | [Filter construction](RESEARCH_METHODS.md#first-result-in-three-commands) | Check the problem, both orientations and the dual witness. Distinguish an exact optimum from a strict interval. |
+| Arithmetic correlations, rounding and covariance | [Finite arithmetic](RESEARCH_ARITHMETIC.md) | Check the signed sum, the supplied family and the finite error bounds. Account for external tail assumptions. |
+| Ordered operator products | [Million-word replay](RESEARCH_METHODS.md#replay-a-million-ordered-words) | Preserve the order, labels and weight model. Supply the original table for dense replay. |
+| Scalar recurrence, rational ratio or observable law | [Solver guide](RECURRENCE_SOLVERS.md) | State the data available to the solver and whether the conclusion covers one orbit or every starting state. |
+| Failed constructions | [Research inventory](../qa/integration/README.md) | Reproduce an adverse case before generalizing the proposed method. |
 
 ## From source to replay
 

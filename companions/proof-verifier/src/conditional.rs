@@ -3,7 +3,8 @@
 use crate::arithmetic::{write_matrix, Arithmetic, Scalar};
 use crate::wire::{self, array, fields, index, string, Limits, Policy};
 use crate::{
-    canonical_bytes, digest, require, rules, verifier_digest, Result, Status, VerificationError,
+    canonical_bytes, digest, filter, require, rules, verifier_digest, Result, Status,
+    VerificationError,
 };
 use num_traits::Signed;
 use serde_json::{json, Value};
@@ -54,6 +55,18 @@ fn known(name: &str) -> Result<()> {
     )
 }
 
+fn check_atom(atom: &Value, work: &mut Arithmetic) -> Result<()> {
+    require(
+        !matches!(
+            atom["type"].as_str(),
+            Some(filter::OPTIMUM | filter::BOUNDS)
+        ),
+        Status::Unsupported,
+        "filter goals are not conditional atoms",
+    )?;
+    rules::check_goal(atom, work)
+}
+
 fn atom_set(values: &[Value], work: &mut Arithmetic) -> Result<BTreeSet<Vec<u8>>> {
     require(
         values.len() <= MAX_HYPOTHESES,
@@ -62,7 +75,7 @@ fn atom_set(values: &[Value], work: &mut Arithmetic) -> Result<BTreeSet<Vec<u8>>
     )?;
     let mut identities = BTreeSet::new();
     for atom in values {
-        rules::check_goal(atom, work)?;
+        check_atom(atom, work)?;
         require(
             identities.insert(canonical_bytes(atom)?),
             Status::InvalidInput,
@@ -91,6 +104,11 @@ impl<'a> Settings<'a> {
         )?;
         format(tag, POLICY)?;
         let closed = Policy::parse(&canonical_bytes(base)?)?;
+        require(
+            !closed.rules.iter().any(|name| filter::is_rule(name)),
+            Status::Unsupported,
+            "filter rules require standalone closed replay",
+        )?;
         let mut allowed = BTreeSet::new();
         for value in array(names)? {
             let name = string(value)?;
@@ -245,7 +263,7 @@ fn replay(
             }
             _ => unreachable!("checked against the conditional registry"),
         };
-        rules::check_goal(&atom, work)?;
+        check_atom(&atom, work)?;
         retained_bytes += canonical_bytes(&atom)?.len();
         require(
             retained_bytes <= limits.bytes,
@@ -283,7 +301,7 @@ pub fn verify_conditional(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Va
             Status::Rejected,
             "sequent contains unauthorized hypotheses",
         )?;
-        rules::check_goal(consequent, work)?;
+        check_atom(consequent, work)?;
         Ok((antecedents, consequent))
     };
     let (antecedents, consequent) = parse_sequent(&mut work).map_err(|e| e.in_phase("goal"))?;

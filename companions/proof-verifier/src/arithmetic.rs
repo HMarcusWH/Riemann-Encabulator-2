@@ -46,14 +46,25 @@ impl Arithmetic {
         Ok(())
     }
 
-    fn normalize(&self, numerator: BigInt, denominator: BigInt) -> Result<Scalar> {
-        require(!denominator.is_zero(), Status::Rejected, "division by zero")?;
+    fn check_width(&self, numerator: &BigInt, denominator: &BigInt) -> Result<()> {
         let bits = self.limits.bits as u64;
         require(
             numerator.bits() <= bits && denominator.bits() <= bits,
             Status::ResourceLimit,
             "exact component bit budget exceeded",
-        )?;
+        )
+    }
+
+    // Unlike parsed rationals, synthesized coefficients (e.g. binomials) may
+    // exceed a caller's bit cap even when an arithmetic identity applies.
+    fn identity(&self, value: &Scalar) -> Result<Scalar> {
+        self.check_width(value.numer(), value.denom())?;
+        Ok(value.clone())
+    }
+
+    fn normalize(&self, numerator: BigInt, denominator: BigInt) -> Result<Scalar> {
+        require(!denominator.is_zero(), Status::Rejected, "division by zero")?;
+        self.check_width(&numerator, &denominator)?;
         // A denominator of +1 is already positive and coprime to every numerator.
         if denominator.is_one() {
             Ok(Scalar::new_raw(numerator, denominator))
@@ -183,10 +194,10 @@ impl Arithmetic {
     pub fn add(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
         if a.is_zero() {
-            return Ok(b.clone());
+            return self.identity(b);
         }
         if b.is_zero() {
-            return Ok(a.clone());
+            return self.identity(a);
         }
         self.normalize(
             a.numer() * b.denom() + b.numer() * a.denom(),
@@ -197,10 +208,10 @@ impl Arithmetic {
     pub fn sub(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
         if a.is_zero() {
-            return Ok(-b);
+            return Ok(-self.identity(b)?);
         }
         if b.is_zero() {
-            return Ok(a.clone());
+            return self.identity(a);
         }
         self.normalize(
             a.numer() * b.denom() - b.numer() * a.denom(),
@@ -214,10 +225,10 @@ impl Arithmetic {
             return Ok(Scalar::zero());
         }
         if a.is_one() {
-            return Ok(b.clone());
+            return self.identity(b);
         }
         if b.is_one() {
-            return Ok(a.clone());
+            return self.identity(a);
         }
         self.normalize(a.numer() * b.numer(), a.denom() * b.denom())
     }
@@ -225,7 +236,7 @@ impl Arithmetic {
     pub fn div(&mut self, a: &Scalar, b: &Scalar) -> Result<Scalar> {
         self.tick()?;
         if b.is_one() {
-            return Ok(a.clone());
+            return self.identity(a);
         }
         self.normalize(a.numer() * b.denom(), a.denom() * b.numer())
     }

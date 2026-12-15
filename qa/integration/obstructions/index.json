@@ -1,0 +1,222 @@
+[
+  {
+    "category": "gap",
+    "claim": "Rate plus completed-field decay",
+    "id": "F01",
+    "method": "decay",
+    "obstruction": "The correction kept the original rate. There was no opposing upper.",
+    "reopen": "A strict signed saving survives the correction and all residues.",
+    "replay": "review",
+    "test": "Vary completed-field decay without changing the forcing rate. Flag the missing strict saving."
+  },
+  {
+    "category": "gap",
+    "claim": "Iterate the external strip",
+    "id": "F02",
+    "method": "contraction",
+    "obstruction": "The existing estimate reached Θ ≤ 3/8. No improvement step was established.",
+    "reopen": "Prove a new contraction with explicit uniform constants.",
+    "replay": "review",
+    "test": "Reapply the strip transformation at its fixed point and check for a strictly smaller bound."
+  },
+  {
+    "category": "bound",
+    "claim": "Sum three axes",
+    "id": "F03",
+    "method": "trace",
+    "obstruction": "The 57/25 bound covers a subtrace. The aggregate cost 25/8 exceeds 5/2.",
+    "reopen": "Bound the complement and mixed terms at the required scale.",
+    "replay": "trace",
+    "test": "Restore the omitted sectors. Verify that 25/8 exceeds 5/2 even if the quoted subtrace passes."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Positive spectral forms",
+    "id": "F04",
+    "method": "gram",
+    "obstruction": "The sampled equation has a forcing term. Nonreal positive-Gram examples survive.",
+    "reopen": "Eliminate or control the actual forcing in a proof of reality.",
+    "replay": "gram",
+    "test": "Generate a nonreal signal with a positive Gram and a nonzero forcing term."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Positive contraction",
+    "id": "F05",
+    "method": "causal",
+    "obstruction": "Equal-power twin kernels refute the generic inference to causal density.",
+    "reopen": "Add arithmetic data that distinguish the targets.",
+    "replay": "review",
+    "test": "Supply twins with equal powers and incompatible causal answers."
+  },
+  {
+    "category": "bound",
+    "claim": "First dictionary columns",
+    "id": "F06",
+    "method": "dictionary",
+    "obstruction": "A rigorous finite lower bound exceeded the proposed certificate threshold.",
+    "reopen": "Enlarge the dictionary and prove the error for that new size.",
+    "replay": "review",
+    "test": "Replay the old lower obstruction before enlarging the column dictionary."
+  },
+  {
+    "category": "gap",
+    "claim": "Fixed filter",
+    "id": "F07",
+    "method": "filter",
+    "obstruction": "A low-height certificate succeeded. The global limit is missing.",
+    "reopen": "Supply the uniform tail estimate or control optimized coefficients.",
+    "replay": "review",
+    "test": "Reject promotion of a low-height success without a bound beyond the cutoff."
+  },
+  {
+    "category": "bound",
+    "claim": "Bounded-input limit",
+    "id": "F08",
+    "method": "range",
+    "obstruction": "The undamped target lies outside the exact range of the proposed bounded construction.",
+    "reopen": "Allow growing norms and prove the error still vanishes.",
+    "replay": "review",
+    "test": "Force growth of the allowed norm and report the resulting error instead of reusing the bounded-input assumption."
+  },
+  {
+    "category": "bound",
+    "claim": "Finite quadratic profiles",
+    "id": "F09",
+    "method": "profiles",
+    "obstruction": "In the stated distinct-profile class, Fourier self-duality forces the coefficient matrix to vanish.",
+    "reopen": "Test jets, infinite families or genuinely different repairs with new estimates.",
+    "replay": "review",
+    "test": "Check coefficient vanishing within the exact distinct-profile class. Keep jets and infinite families separate."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Positive metric transport",
+    "id": "F10",
+    "method": "transport",
+    "obstruction": "The proposed transport failed on the actual native source.",
+    "reopen": "Establish a different source identity before reusing positivity.",
+    "replay": "review",
+    "test": "Apply the proposed metric transport to the actual source and compare both sides."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Sturm behaviour from jumps",
+    "id": "F11",
+    "method": "jumps",
+    "obstruction": "A negative ordered minor survives smoothing. Direct total positivity of order two fails.",
+    "reopen": "Prove a separate resolvent or semigroup property.",
+    "replay": "review",
+    "test": "Retain the negative ordered minor before and after smoothing."
+  },
+  {
+    "category": "gap",
+    "claim": "Fixed derivative sign",
+    "id": "F12",
+    "method": "seams",
+    "obstruction": "Higher-order exits, flat contacts and seams survive a finite-order test.",
+    "reopen": "Control the full Schur germ, including tied kernels and seams.",
+    "replay": "review",
+    "test": "Exercise higher order exits, flat contacts and seams. Require explicit tie handling."
+  },
+  {
+    "category": "correction",
+    "claim": "R002 · P5",
+    "id": "F13",
+    "method": "normalization",
+    "obstruction": "Retire the uncorrected identity. On the matching centered truncated characters, raw equals twice canonical, hence twice the printed finite matrix plus 4c(L)I. P3 and P4 still need the same vector and admissible window.",
+    "reopen": "Match normalizations and check the same vector and window.",
+    "replay": "normalization",
+    "test": "Compare raw, canonical and printed normalizations including the additive diagonal."
+  },
+  {
+    "category": "counterexample",
+    "claim": "R003 · pair tests",
+    "id": "F14",
+    "method": "propagation",
+    "obstruction": "A generic Pair D model sends positive predecessor values 70 and 10 to −130 and −410. It defeats generic propagation. A proof using the canonical arithmetic may survive. Pair A refits need their own control.",
+    "reopen": "Restrict to a justified arithmetic subclass and bound every refit.",
+    "replay": "review",
+    "test": "Replay both negative successor values. Forbid a generic monotone propagation rule."
+  },
+  {
+    "category": "bound",
+    "claim": "S5 · §7",
+    "id": "F15",
+    "method": "exponent",
+    "obstruction": "At fixed order j the proposed quadratic contraction has exponent 1/(8j) even at zero displacement. The paper obstruction rules out that formulation. Keep signed and maximum targets with their exact quantifiers.",
+    "reopen": "Change the exponent or target, then rederive the contraction.",
+    "replay": "exponent",
+    "test": "Evaluate the proposed exponent at zero displacement. It must remain positive at finite order."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Scalar mesh",
+    "id": "F16",
+    "method": "mesh",
+    "obstruction": "At L = 49/4 and j = 0 the uncorrected five-cell continuous upper fails. A 48-cell test also fails. Pay the projection error explicitly.",
+    "reopen": "Bound the missing projection remainder before passing to the continuum.",
+    "replay": "review",
+    "test": "Replay the five-cell and 48-cell failures. Require projection error before continuous promotion."
+  },
+  {
+    "category": "bound",
+    "claim": "Regular divisor covers",
+    "id": "F17",
+    "method": "covers",
+    "obstruction": "Low-variation nonnegative covers cannot achieve the stated sublinear excess on prime powers. Rougher covers need separate variation and cost bounds.",
+    "reopen": "Supply cover and variation costs for a different family.",
+    "replay": "review",
+    "test": "Check a prime-power sequence while measuring variation and total cover cost."
+  },
+  {
+    "category": "counterexample",
+    "claim": "S34+ · §6",
+    "id": "F18",
+    "method": "denominators",
+    "obstruction": "Uniform diagonal residual pricing fails even at zero rank loss. A non-diagonal estimate or actual least denominators remain distinct proposals.",
+    "reopen": "Use actual denominators or prove a non-diagonal estimate.",
+    "replay": "review",
+    "test": "Use zero rank loss while retaining full denominator cost."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Weighted Gram §5",
+    "id": "F19",
+    "method": "spectral",
+    "obstruction": "The old square-root width test had 164 passes and 76 strict failures. Keep all failures. The 240 raw checks use a different statistic. Neither decides the cofinal claim.",
+    "reopen": "State a new statistic and separately prove its relation to the limit.",
+    "replay": "SPECTRAL",
+    "test": "Keep the two statistics separate. Preserve 164 passes and all 76 failures under the old test."
+  },
+  {
+    "category": "gap",
+    "claim": "High LCM and refinement",
+    "id": "F20",
+    "method": "signed-correlation",
+    "obstruction": "Positive and negative masses for the growing vector both have order J²(log J)² in the paper argument. Splitting into absolute sectors loses essential cancellation. The signed saving only covers residual factors J^η < s ≤ J^θ for fixed 0 < η < θ < 1/2.",
+    "reopen": "Retain signs or prove a uniform estimate outside the restricted range.",
+    "replay": "BINS",
+    "test": "Compare the signed result with both absolute sectors and retain the restricted range."
+  },
+  {
+    "category": "bound",
+    "claim": "Beal substitution",
+    "id": "F21",
+    "method": "radical",
+    "obstruction": "The shifted coprime squarefree pair forces a private prime at exponent one. The smoothed variant still fails 3-fullness. Retain the joint-accounting idea. The theorem does not apply directly.",
+    "reopen": "Verify every local valuation for the proposed substitution.",
+    "replay": "RADICAL",
+    "test": "Find a private prime with valuation one. Require every valuation hypothesis before transferring the theorem."
+  },
+  {
+    "category": "counterexample",
+    "claim": "Distant-prime determinant",
+    "id": "F22",
+    "method": "determinant",
+    "obstruction": "Enclosures at n = 1 and 2 give roughly −1.746 and −19.436. Retire D ≥ −1 for every n. Keep the eventual-subsequence question open.",
+    "reopen": "Give an explicit eventual subsequence with a separately verified lower bound.",
+    "replay": "SUMS",
+    "test": "Enclose the n=1 and n=2 results strictly below −1 and leave cofinal behavior open."
+  }
+]

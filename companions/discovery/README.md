@@ -6,10 +6,13 @@ Choose the tool by the mathematical object you have and the result you need.
 | --- | --- | --- |
 | One integer matrix and one output row | [Rust discovery library](rust/README.md) | The smallest linear summary for that output across all initial states |
 | Samples and a specified linear model | [Recurrence proof and memory guide](../../docs/MATHEMATICAL_COMPANIONS.md) | A law checked for one trajectory, with an example of saving and reusing it |
+| A sequence whose next term depends on the index | [Factorial example](../../docs/RESEARCH_METHODS.md#try-a-factorial-prefix) | A first-order polynomial ratio from the separate research worker, checked against a supplied law |
 | Several rational operators, a word or incomplete observations | [Python commands below](#run-a-raw-problem) | A proposed quotient or a specific answer with evidence for a separate checker |
 | Interval matrices, partial rank information or a finite spectral problem | [Analytical companion](analysis/README.md) | Certificates for the supported analytical operations |
 
-The Python and Node commands use their standard libraries and the bundled source. The optional helper in `native/` builds with Rust 1.85.1. The separate Rust library in `rust/` has no external dependencies. To try it from this directory, run `cargo +1.85.1 test --manifest-path rust/Cargo.toml --locked --offline`.
+The [recurrence solver guide](../../docs/RECURRENCE_SOLVERS.md) compares ordinary scalar Hankel search, discovery across all starting states and fitting on known coefficient positions. It includes cases where a short prefix admits two different next values.
+
+The Python and Node commands below use their standard libraries and the bundled source. The optional helper in `native/` builds with Rust 1.85.1. The separate Rust library in `rust/` has no external dependencies. To try it from this directory, run `cargo +1.85.1 test --manifest-path rust/Cargo.toml --locked --offline`.
 
 ## Run a raw problem
 

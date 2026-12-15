@@ -34,6 +34,7 @@
     "MACHINE.md",
     "machine.mjs",
     "planner.mjs",
+    "positive-real-rules.mjs",
     "PROVIDERS.md",
     "providers.mjs",
     "spectral-core.mjs",

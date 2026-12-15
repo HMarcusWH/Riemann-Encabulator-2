@@ -1,0 +1,79 @@
+{
+  "bundle_sha256": "01eff58d4192eebf259419657aa592f0571f48dde3f0a810178161b4c1e413cb",
+  "sources": {
+    "companions/discovery/discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
+    "companions/discovery/verify.py": "bb6b89b96df24b1ee022c48ee5f8480b40cb3464704359f838e3ca521232aba4"
+  },
+  "deterministic_sha256": "525f56ee82dafe85b5dcebf161926cbf4efbd7434303bacbea76424b477fd51a",
+  "cases": 736,
+  "method_results": 4832,
+  "certificates": 1472,
+  "altered_rejected": 1472,
+  "comparison": "Five timing batches per method on disclosed inputs. Geometric mean of ratios a/b over identical cases. The original bundle is separate from the repository.",
+  "pairs": [
+    {
+      "family": "polynomial",
+      "cases": 72,
+      "a": "auto_wall_ns",
+      "b": "ref_wall_ns",
+      "wins": 0,
+      "geometric_mean": 164.5804257482052
+    },
+    {
+      "family": "wide",
+      "cases": 32,
+      "a": "auto_wall_ns",
+      "b": "ref_wall_ns",
+      "wins": 0,
+      "geometric_mean": 65.50455499164755
+    },
+    {
+      "family": "polybit",
+      "cases": 120,
+      "a": "auto_wall_ns",
+      "b": "ref_wall_ns",
+      "wins": 0,
+      "geometric_mean": 116.948849369167
+    },
+    {
+      "family": "shabit",
+      "cases": 80,
+      "a": "auto_wall_ns",
+      "b": "ref_wall_ns",
+      "wins": 0,
+      "geometric_mean": 112.45933308232402
+    },
+    {
+      "family": "planted",
+      "cases": 216,
+      "a": "quotient_ops",
+      "b": "direct_ops",
+      "wins": 183,
+      "geometric_mean": 0.32511581586027666
+    },
+    {
+      "family": "planted",
+      "cases": 216,
+      "a": "quotient_wall_ns",
+      "b": "direct_wall_ns",
+      "wins": 177,
+      "geometric_mean": 0.463188738422552
+    },
+    {
+      "family": "planted",
+      "cases": 216,
+      "a": "auto_wall_ns",
+      "b": "ref_wall_ns",
+      "wins": 0,
+      "geometric_mean": 22.715753719138675
+    },
+    {
+      "family": "generic",
+      "cases": 216,
+      "a": "auto_wall_ns",
+      "b": "ref_wall_ns",
+      "wins": 0,
+      "geometric_mean": 82.10464759216421
+    }
+  ]
+}

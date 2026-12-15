@@ -1,6 +1,6 @@
 # Rust crate preparation
 
-The `2.0.0-alpha.3` candidate updates the proof verifier's JSON dependency and stages the same twelve Rust packages published at alpha.2. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
+The `2.0.0-alpha.4` candidate stages the same twelve Rust packages as alpha.3 and adds an [integration check](ALPHA4_RELEASE_CHECKLIST.md) for the staged artifacts. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
 
 | What you want to test | Procedure | Evidence |
 | --- | --- | --- |
@@ -10,9 +10,22 @@ The `2.0.0-alpha.3` candidate updates the proof verifier's JSON dependency and s
 
 These checks require no registry credentials. The [release status](RELEASE_STATUS.md#what-has-been-tested) identifies the tested source and the limits of each result.
 
+## Check what readers receive
+
+Run these checks at the repository root before staging release archives. Add new guides to the Git index first so the link checker sees them.
+
+~~~sh
+python3 -B verification/check_markdown_links.py
+python3 -B verification/test_markdown_links.py
+python3 -B verification/test_docs.py
+python3 -B verification/replay_profile_packages.py --check-manifest
+~~~
+
+A repository link can work on GitHub and break in a downloaded crate. The [core manifest](../Cargo.toml) ships selected guides alongside the README and changelog. Keep local links within the same package and check their heading anchors. For a checkout-only page such as the [research guide](RESEARCH_METHODS.md), use a full repository URL from packaged pages. Pin a commit when citing a measured result. The [finite-core preview](../.github/workflows/production-preview.yml) and [P24 rehearsal](../.github/workflows/production-rehearsal.yml) also inspect the extracted documentation.
+
 ## Package order and dependencies
 
-The [alpha.3 release manifest](../verification/release-packages-alpha3.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
+The [alpha.4 release manifest](../verification/release-packages-alpha4.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
 
 | Package | Direct dependencies within this release |
 | --- | --- |
@@ -29,7 +42,7 @@ The [alpha.3 release manifest](../verification/release-packages-alpha3.json) sta
 | [theorems](../companions/theorems/Cargo.toml) | None |
 | [accumulation](../companions/accumulation/Cargo.toml) | None |
 
-Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.3`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
+Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.4`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
 
 ## Prepare and verify
 
@@ -66,9 +79,9 @@ python3 -B verification/rehearse_alpha2.py --local --artifacts "$work/archives" 
 printf 'Archive audit for %s saved in %s/audit.json\n' "$commit" "$work"
 ~~~
 
-The existing `rehearse_alpha2.py` entry point retains its historical filename; this checkout targets alpha.3 and emits alpha.3-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.85.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
+The `rehearse_alpha2.py` entry point retains its historical filename. This checkout targets alpha.4 and emits alpha.4-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.85.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
 
-The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha3-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
+The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha4-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
 
 ## Review a hosted candidate
 
@@ -83,15 +96,13 @@ review=$(mktemp -d)
 python3 -B verification/rehearse_alpha2.py \
   --artifacts "$summary" --commit "$commit" --run "$run" --attempt "$attempt" \
   > "$review/replay.json"
-cmp "$summary/alpha3-dry-run.json" "$review/replay.json"
+cmp "$summary/alpha4-dry-run.json" "$review/replay.json"
 ~~~
 
 The comparison should succeed silently. The replay reads `profile-package-summary.json`, checks each archive against the checkout and lists all twelve packages in dependency order. A successful dry run reports `"publicationAuthorized": false`. It establishes agreement with the supplied summary. The reviewer must independently authenticate the run and its artifacts.
 
 ## Before changing the registry instructions
 
-1. **Freeze the reviewed files.** The [core manifest](../Cargo.toml) ships the README, changelog and selected guides. Changing a guide can change the package bytes. Even when the tree stays identical, Cargo embeds the new commit in every archive. Stage the final commit again after a merge.
-2. **Qualify that revision.** Follow the [production procedure](../verification/epochs/README.md#hosted-production-qualification-v1) with a protected verifier and independently authenticated scope approval. Keep the resulting bounded-core evidence separate from the twelve-package comparison.
-3. **Review the publisher.** Check the [manual workflow](../.github/workflows/publish-crates.yml) and [publisher](../verification/publish_crates.py) against the twelve-package manifest and the hosted rehearsal. Both staging and qualification runs must originate on `main`. Staging runs at the candidate commit. Qualification can run at a different approved verifier commit on protected `main`. Its final report must identify the candidate commit and tree, the reviewed run attempt and the exact staged core archive.
-4. **Obtain a release decision.** Record the [independent review findings](END_TO_END.md#4-determine-what-qualifies-for-release) for the proposed tree (E6). The owner must authorize publication separately for the exact `candidate`, `staging_run`, `staging_attempt`, `qualification_run` and `qualification_attempt`. If either workflow is rerun, review the new attempt. The manual workflow can upload crates. Its `release_approved` input defaults to false and records the operator's confirmation of that decision.
-5. **Verify the registry.** After an authorized upload and indexing, compare all twelve downloaded SHA-256 values with the approved archives. Test a new consumer using only registry dependencies, exercise both installed commands and inspect hosted Rustdoc. Record the immutable commit, run attempts, checksums and consumer results in the release record before switching the quick start.
+Take the reconciled archive identities and the staging run ID and attempt into the [alpha.4 checklist](ALPHA4_RELEASE_CHECKLIST.md). It covers protected production qualification, the full research integration replay against that staging attempt, independent review, the owner's decision and checks after upload.
+
+A new commit changes the archive identity even if its Git tree is unchanged. Restage and requalify after a merge. If only the staging attempt changes, repeat the manual research integration against the new attempt.

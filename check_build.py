@@ -125,6 +125,8 @@ def main():
             "test_synthetic_fixtures", "test_synthetic_width_benchmark", "test_replay_synthetic_study",
             "test_campaign", "test_campaign_challenges", "test_study_report", "test_strategy_study",
             "test_study_products", "test_study_ablation",
+            "strategy.test_research_routes", "strategy.test_research_budget",
+            "strategy.test_positive_real_search", "strategy.test_commuting_words",
             "strategy.test_poly",
             "strategy.test_product", "strategy.test_displacement", "strategy.test_blocks",
             "strategy.test_strategy", "strategy.test_refinement", "strategy.test_scored_refinement")

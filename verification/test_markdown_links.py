@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_markdown_links import check
+from check_markdown_links import check, check_core_links
 
 
 class Navigation(unittest.TestCase):
@@ -71,6 +71,35 @@ $$
         self.assertTrue(self.audit("[bad][undefined]")[1])
         self.assertTrue(self.audit("[use][id]\n\n[id]: missing")[1])
         self.assertTrue(self.audit("~~~\n[hidden](a)")[1])
+
+    def test_core_preflight_rejects_checkout_only_guide(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "Cargo.toml").write_text("""[package]
+name = "riemann-encabulator-2"
+publish = ["crates-io"]
+include = ["/README.md", "/CHANGELOG.md", "/docs/API.md"]
+[lib]
+name = "riemann_encabulator"
+""", encoding="utf-8")
+            (root / "docs/API.md").write_text("# API\n", encoding="utf-8")
+            (root / "docs/RESEARCH_METHODS.md").write_text(
+                "# Screened recurrence search\n", encoding="utf-8")
+            target = "docs/RESEARCH_METHODS.md#screened-recurrence-search"
+            remote = "https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/"
+            valid = f"[API](docs/API.md#api) [research]({remote}{target})\n"
+            pages = ("README.md", "CHANGELOG.md")
+            for name in pages:
+                (root / name).write_text(valid, encoding="utf-8")
+            tracked = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+            self.assertEqual(check_core_links(root, tracked), 2)
+            for name in pages:
+                with self.subTest(page=name):
+                    (root / name).write_text(f"[research]({target})\n", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "missing packaged documentation link: " + name):
+                        check_core_links(root, tracked)
+                    (root / name).write_text(valid, encoding="utf-8")
 
     def test_archive_boundary_and_repo_links(self):
         base = "https://github.com/HMarcusWH/Riemann-Encabulator-2"

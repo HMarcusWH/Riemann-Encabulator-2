@@ -1,0 +1,143 @@
+{
+  "clean": {
+    "hankel": {
+      "taps": [
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": true
+    },
+    "bm": {
+      "taps": [
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": true
+    },
+    "screened": {
+      "taps": [
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": true,
+      "reason": null
+    }
+  },
+  "first_changed": {
+    "hankel": {
+      "taps": [
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": false
+    },
+    "bm": {
+      "taps": [
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": false
+    },
+    "screened": {
+      "taps": [
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": false,
+      "reason": "certificate"
+    }
+  },
+  "last_changed": {
+    "hankel": {
+      "taps": [
+        -1,
+        1
+      ],
+      "fits_all_windows": false,
+      "verified": false
+    },
+    "bm": {
+      "taps": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": false
+    },
+    "screened": {
+      "taps": [],
+      "fits_all_windows": null,
+      "verified": false,
+      "reason": "invalid-recurrence"
+    }
+  },
+  "first_changed_alternate_source": {
+    "hankel": {
+      "taps": [
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": true
+    },
+    "bm": {
+      "taps": [
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": true
+    },
+    "screened": {
+      "taps": [
+        0,
+        -1,
+        1
+      ],
+      "fits_all_windows": true,
+      "verified": true,
+      "reason": null
+    }
+  }
+}

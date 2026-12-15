@@ -2,6 +2,16 @@
 
 The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
 
+Use the SDK and verifier from the same checkout for the alpha.4 filter examples. The Python package has its own version (`2.0.0a2`). The published alpha.3 Rust verifier predates these filter rules.
+
+| Task | SDK entry point |
+| --- | --- |
+| Check a closed proof against a separate goal | [`verify` and `policy`](#check-a-closed-proof-and-reject-a-changed-goal) |
+| Inspect the assumptions a spectral proof used | [`verify_conditional` and `conditional_policy`](#conditional-spectral-proofs) |
+| Check an integral against pinned polynomial data | [`verify_polynomial_source_integral`](#pinned-finite-polynomial-sources) |
+| Establish a finite filter optimum | [`filter_goal` and `filter_policy`](#replay-a-positive-real-filter-certificate) |
+| Establish a lower and upper bound | [`filter_bounds_goal` and `bounds_policy`](#verify-an-interval-with-a-separate-policy) |
+
 ## Run from the checkout
 
 Use Bash at the repository root with a Python virtual environment activated, rustup, a host linker and Node.js 22. Node constructs the sample proof. An application replaying an existing proof only needs Python, the SDK and the verifier. The initial installation and dependency fetch require network access.
@@ -172,6 +182,82 @@ intermediate bits, and work. Work charges parsed values, visited cells, and
 exact arithmetic. The canonical wire format has its own hard byte and shape
 ceilings. Input and enclosure endpoints accept only `int` or `Fraction`.
 
+## Replay a positive-real filter certificate
+
+Keep the problem before calling search. Here both signs have optimum one.
+Each shifted dual is singular, so this also exercises zero-pivot handling.
+This policy selects the filter problem and optimum rules. Use the verifier
+from the first example.
+
+```python
+from encabulator_proof import filter_goal
+
+problem = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+           "rowMajor": ["2", "1", "-2", "1"], "signs": ["-1", "1"]}
+expected_filter = filter_goal(canonical_bytes(problem), value=1)
+witness = {"a": ["1", "-1"], "sign": "1", "value": "1", "boundary": "l1",
+           "lower": [{"sign": "-1", "box": [[1, "1"]]}, {"sign": "1", "box": [[0, "1"]]}]}
+packet = canonical_bytes({
+    "format": "riemann-encabulator/proof-v1", "conclusion": "Q",
+    "statement": json.loads(expected_filter),
+    "steps": [
+        {"id": "P", "rule": "positiveRealFilterProblem", "premises": [], "witness": problem},
+        {"id": "Q", "rule": "positiveRealFilterOptimum", "premises": ["P"], "witness": witness},
+    ],
+})
+checked = verifier.verify(packet, goal=expected_filter, policy=verifier.filter_policy())
+if checked.status is not VerificationStatus.ESTABLISHED:
+    raise RuntimeError(checked.status.value, checked.message)
+if verifier.verify(packet, goal=expected_filter, policy=verifier.policy()).receipt is not None:
+    raise RuntimeError("unexpected default filter acceptance")
+```
+
+The digest binds the finite input. Establish its relationship to an external
+source separately. To pin both languages, create two clients with their
+respective closed and conditional registry identities.
+
+## Verify an interval with a separate policy
+
+Use `filter_bounds_goal` with the original canonical problem and independently
+selected endpoints. Integers and `Fraction` values are accepted. Here the
+constant polynomial gives an upper bound of 2. Two endpoint contacts for the
+negative sign prove a lower bound of 1/2, and one contact for the positive sign
+proves 1. The weaker of the two lower bounds covers both choices of sign.
+
+```python
+from encabulator_proof import filter_bounds_goal
+
+interval = filter_bounds_goal(canonical_bytes(problem), lower=Fraction(1, 2), upper=2)
+certificate = {
+    "sign": "1", "a": ["1", "0"], "value": "1/2", "upper": "2",
+    "boundary": {"kind": "bernsteinV1", "left": 0, "right": 0,
+                 "square": ["1"], "residual": ["1", "0"], "tree": "0"},
+    "lower": [
+        {"sign": "-1", "box": [[1, "1"]], "value": "1/2",
+         "contacts": [["-1", "5/4"], ["1", "1/4"]]},
+        {"sign": "1", "box": [[0, "1"]], "value": "1", "contacts": [["1", "1"]]},
+    ],
+}
+bounds_packet = canonical_bytes({
+    "format": "riemann-encabulator/proof-v1", "conclusion": "Q",
+    "statement": json.loads(interval),
+    "steps": [
+        {"id": "P", "rule": "positiveRealFilterProblem", "premises": [], "witness": problem},
+        {"id": "Q", "rule": "positiveRealFilterBoundsV1", "premises": ["P"],
+         "witness": certificate},
+    ],
+})
+bounds = verifier.verify(bounds_packet, goal=interval, policy=verifier.bounds_policy())
+if bounds.status is not VerificationStatus.ESTABLISHED:
+    raise RuntimeError(bounds.status.value, bounds.message)
+if verifier.verify(bounds_packet, goal=interval, policy=verifier.filter_policy()).receipt is not None:
+    raise RuntimeError("interval accepted under the optimum policy")
+```
+
+An established receipt certifies the interval. Only equal rational endpoints
+establish the exact minimum. The default and conditional policies exclude
+both filter conclusions.
+
 ## Checks
 
 Use the same Bash session as the checkout setup. The first command runs unit tests and the second exercises the local verifier.
@@ -196,11 +282,11 @@ built from the extracted Rust package. The conditional checks cover a spectral
 derivation with two used assumptions, a closed proof with zero dependencies,
 an unauthorized premise and a changed consequent.
 
-The SDK has its own version, `2.0.0a1`, including in the alpha.2 Rust checkout.
+The SDK has its own version, `2.0.0a2`, for the alpha.4 Rust verifier.
 The workflow artifact's `python-sdk/` directory contains the wheel, source
 distribution and `replay.json`. The report identifies the tested interpreter
 versions, archive and native executable hashes, and the package modules and
 notices checked against the repository. Both distributions contain the repository
 `LICENSE` and `NOTICE`. Use the reports from the trusted run for your host and commit to check the wheel and executable. In a fresh virtual environment, install from the extracted artifact root with
-`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a1-py3-none-any.whl`.
+`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a2-py3-none-any.whl`.
 Pass the matching `staged/` executable to `ProofVerifier`.

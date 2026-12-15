@@ -1,9 +1,11 @@
-# Riemann Encabulator 2 · Build and test the alpha.3 candidate
+# Riemann Encabulator 2 · Build and test the alpha.4 candidate
 
-Choose a check for the part of the integrated `2.0.0-alpha.3` source candidate you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone. Start from `main` and record the selected commit; the historical result tables below retain the revisions that produced them.
+Choose a check for the part of the integrated `2.0.0-alpha.4` source candidate you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone. Record the chosen commit and tree before testing. The historical tables retain the revisions that produced them. For the twelve published alpha.3 crates, start with the [registry instructions](docs/GETTING_STARTED.md#install-from-cratesio).
 
 | Goal | Start here |
 | --- | --- |
+| Choose between direct Hankel, a polynomial ratio and a law for every starting state | [Choose a solver](docs/RECURRENCE_SOLVERS.md) · [Check the measurements](research/recurrence-benchmarks/README.md) |
+| Replay the research examples and their negative controls | [Research methods](docs/RESEARCH_METHODS.md) |
 | Discover a recurrence, save it and use it in another calculation | [Run the mathematical companions](#run-the-mathematical-companions) |
 | Test every Rust library and its examples | [Test all twelve Rust packages](#test-all-twelve-rust-packages) |
 | Verify the packaged libraries and both installed commands | [Reproduce the local archive audit](docs/RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) |
@@ -11,6 +13,16 @@ Choose a check for the part of the integrated `2.0.0-alpha.3` source candidate y
 | Reproduce an application to the Zeta-23 spectral study | [Replay the finite calculations](#reproduce-a-research-calculation) |
 
 Start from the [candidate checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed.
+
+## Reproduce the solver comparison
+
+Use the [benchmark instructions](research/recurrence-benchmarks/README.md#check-the-records-locally) to build the locked worker and install the two Python dependencies. With that environment still active, the audit command is
+
+```bash
+"$work/venv/bin/python" -IB research/recurrence-benchmarks/audit.py
+```
+
+This checks the recorded comparisons and reruns the sparse and corrupted-input controls. The finite CI job runs the same command after the 50-case screening regression. The [timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give search and verification costs separately where available. Fresh measurements use the original engine revision and a disposable copy of each driver.
 
 ## Run the mathematical companions
 
@@ -24,7 +36,7 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha3.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha4.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
@@ -37,7 +49,7 @@ import json
 from pathlib import Path
 import subprocess
 
-packages = json.loads(Path("verification/release-packages-alpha3.json").read_bytes())["packages"]
+packages = json.loads(Path("verification/release-packages-alpha4.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
         subprocess.run(["cargo", "+1.85.1", "test", "--offline", "--locked",
@@ -81,7 +93,7 @@ To repeat the analytical tests with optimization, use `(cd companions/discovery/
 
 ### What passed in the full rerun
 
-These historical results cover the 12 December revision, before the addition of the three mathematical companions. The [practical examples](README.md#here-is-what-you-can-do-with-it) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
+These historical results cover the 12 December revision, before the addition of the three mathematical companions. The [practical examples](README.md#explore-the-engine) show how to use the results. The [performance comparison](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) includes elapsed times, exceptions and raw samples.
 
 | Component | Result on Linux x86-64 |
 | --- | --- |
@@ -143,7 +155,7 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 ## What is new in this candidate
 
-The checkout stages **twelve Rust packages at 2.0.0-alpha.3**. In addition to the eight packages released at alpha.1, the candidate includes [analytic-core](companions/analytic-core/README.md) and [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). The [recurrence replay](#run-the-mathematical-companions) shows how the three libraries work together.
+The checkout stages **twelve Rust packages at 2.0.0-alpha.4**. The same twelve package names were published at alpha.3, including [analytic-core](companions/analytic-core/README.md) and the [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). The new [research methods](docs/RESEARCH_METHODS.md) include rational filter bounds, ordered product checks and a screened recurrence worker. The worker runs from the checkout. The [recurrence replay](#run-the-mathematical-companions) shows how the three libraries work together.
 
 The Python analysis and discovery tools and the Node proof planner remain available in the checkout. The `analytic-core` command handles finite decisions and scalar checks. See [crate preparation](docs/RUST_CRATE_PREPARATION.md) for the offline consumer, archive checks and publication boundary.
 
@@ -201,7 +213,7 @@ The identifiers follow the December mathematical study. Each link gives the inpu
 
 The composition extension adds caller-owned analytical graphs, same-target spectral fallback, robust Laplace search and a source-to-spectrum check for the complete nine-dimensional canonical Weil matrix at aperture $49/4$. The check regenerates 18,855 prime-power events, builds 19 channel enclosures, includes the full pole, and proves $2.77429\times10^{-27}<\lambda_{\min}<2.77430\times10^{-27}$ in centered Euclidean coordinates. The rational positive-definiteness child replays under the standard Python and Node checkers. This is a finite computational result. Lean verifies the composition principle and algebraic transport given authenticated entry enclosures. Formal refinement of the source evaluator and the cofinal RH implication remain open. [Proof graph](companions/discovery/analysis/GRAPH.md) · [Source derivations](companions/discovery/analysis/WEIL-SOURCE.md)
 
-The build exposes the analytical leaf requests listed in the coverage manifest, 8 typed graph rules, optional discovery policies and four checked-arithmetic Rust functions. The analytics companion sits beside the earlier exact strategy system. It takes independent requests and proof files, checks source identity, groups shared proofs, and exposes the remaining assumptions in the result. Existing proof-v1 callers keep their original languages. The source package continues the earlier local alpha.2 strategy candidate on the published alpha.1 base.
+The build exposes the analytical leaf requests listed in the coverage manifest, 8 typed graph rules, optional discovery policies and four checked-arithmetic Rust functions. The analytics companion sits beside the earlier exact strategy system. It takes independent requests and proof files, checks source identity, groups shared proofs, and exposes the remaining assumptions in the result. Existing proof-v1 callers keep their original languages. The alpha.4 checkout retains the strategy experiments from alpha.2. The [research inventory](qa/integration/README.md) identifies current checks and their controls.
 
 The most useful new result concerns **what can be known about the rank of a hidden positive matrix when only aggregate information is available**. With dimension $n$, a cap $p$ on the number of positive eigenvalues of $B$, and the three measurements
 
@@ -332,4 +344,4 @@ The original test-discovery invocation for the Python strategy suite lost packag
 
 The build also uses the preceding local Strategy source archive with SHA-256 4908f6ea01784c6ae17971deaf8c7cfa150a12f0a84a9ec27fec78bd3d5474b9. The 202 upstream contract rows and package versions describe the original alpha.1 release. Analytical rules have their own explicit dispatch and documentation. The original proof runtime and verifier retain their registered theorem inventory. Existing earlier studies and dormant research branches provide context only.
 
-The alpha.3 candidate retains the Serde 1.0.230 family and updates the proof verifier's exact `serde_json` pin to `1.0.157`. The analytical integration workflow runs on Windows, Linux and macOS. Publication requires a separate release decision and current release evidence. [Rust crate preparation](docs/RUST_CRATE_PREPARATION.md)
+The alpha.4 candidate keeps the verifier’s `serde_json` pin at `1.0.157`. The [release checklist](docs/ALPHA4_RELEASE_CHECKLIST.md) requires the full research replay against the selected staging attempt. The analytical integration workflow runs on Windows, Linux and macOS. Publication requires a separate release decision and current release evidence. [Rust crate preparation](docs/RUST_CRATE_PREPARATION.md)

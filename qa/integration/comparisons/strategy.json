@@ -1,0 +1,364 @@
+{
+  "format": "encabulator/paired-research/1",
+  "pairs": 16,
+  "cases": [
+    {
+      "id": "commuting-cold",
+      "goal": {
+        "kind": "orderedWordSumV1",
+        "dimension": 2,
+        "operators": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ]
+        ],
+        "initial": [
+          "0",
+          "1"
+        ],
+        "masks": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "policy": "research",
+      "max_work": 100000,
+      "max_bits": 4096,
+      "max_attempts": 4,
+      "retained": false,
+      "answer": [
+        "34992",
+        "6561"
+      ],
+      "status": {
+        "auto": "verified",
+        "direct": "verified"
+      }
+    },
+    {
+      "id": "commuting-warm",
+      "goal": {
+        "kind": "orderedWordSumV1",
+        "dimension": 2,
+        "operators": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ]
+        ],
+        "initial": [
+          "1",
+          "1"
+        ],
+        "masks": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "policy": "research",
+      "max_work": 100000,
+      "max_bits": 4096,
+      "max_attempts": 4,
+      "retained": true,
+      "answer": [
+        "41553",
+        "6561"
+      ],
+      "status": {
+        "auto": "verified",
+        "direct": "verified"
+      }
+    },
+    {
+      "id": "ordered-fallback",
+      "goal": {
+        "kind": "orderedWordSumV1",
+        "dimension": 2,
+        "operators": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ]
+        ],
+        "initial": [
+          "0",
+          "1"
+        ],
+        "masks": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "policy": "research",
+      "max_work": 100000,
+      "max_bits": 4096,
+      "max_attempts": 4,
+      "retained": false,
+      "answer": [
+        "40",
+        "41"
+      ],
+      "status": {
+        "auto": "verified",
+        "direct": "verified"
+      }
+    },
+    {
+      "id": "asymmetric-filter",
+      "goal": {
+        "kind": "positiveRealHingeV1",
+        "dimension": 2,
+        "columns": 2,
+        "rows": 2,
+        "signs": [
+          "-1",
+          "1"
+        ],
+        "rowMajor": [
+          "17",
+          "3",
+          "-13",
+          "3"
+        ]
+      },
+      "policy": "research",
+      "max_work": 100000,
+      "max_bits": 4096,
+      "max_attempts": 4,
+      "retained": false,
+      "answer": "10",
+      "status": {
+        "auto": "verified",
+        "direct": "verified"
+      }
+    },
+    {
+      "id": "interior-filter",
+      "goal": {
+        "kind": "positiveRealHingeV1",
+        "dimension": 2,
+        "columns": 2,
+        "rows": 2,
+        "signs": [
+          "1"
+        ],
+        "rowMajor": [
+          "1",
+          "2",
+          "2",
+          "-1"
+        ]
+      },
+      "policy": "research",
+      "max_work": 100000,
+      "max_bits": 4096,
+      "max_attempts": 4,
+      "retained": false,
+      "answer": "5/2",
+      "status": {
+        "auto": "verified",
+        "direct": "open"
+      }
+    },
+    {
+      "id": "work-limit",
+      "goal": {
+        "kind": "orderedWordSumV1",
+        "dimension": 2,
+        "operators": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ]
+        ],
+        "initial": [
+          "0",
+          "1"
+        ],
+        "masks": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "policy": "research",
+      "max_work": 1,
+      "max_bits": 4096,
+      "max_attempts": 4,
+      "retained": false,
+      "answer": null,
+      "status": {
+        "auto": "open",
+        "direct": "open"
+      }
+    }
+  ]
+}

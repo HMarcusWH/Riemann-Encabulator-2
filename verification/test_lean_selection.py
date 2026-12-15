@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from replay_discovery_lean import GROUPS, impact, plan, selection
+from replay_discovery_lean import GROUPS, impact, mathlib_imports, plan, selection
 
 
 class LeanSelection(unittest.TestCase):
@@ -29,6 +29,16 @@ class LeanSelection(unittest.TestCase):
         with patch("subprocess.check_output", return_value=diff) as git:
             self.assertEqual(plan(base), (False, selection("formal,strategy,coefficients")))
             self.assertEqual(git.call_args.args[0], ["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD"])
+
+    def test_slot_sum_is_an_independent_init_group(self):
+        root = Path("companions/discovery/strategy/slot-sum-lean")
+        group = selection("slot-sum")
+        self.assertEqual(group, (("slot-sum", "strategy/slot-sum-lean/replay.py", False),))
+        self.assertEqual(list(mathlib_imports(group)), [])
+        for name in ("Targets.lean", "Proofs.txt", "replay.py", "dependencies.json", "verified/runs.json"):
+            self.assertEqual(impact({root / name}), (False, group))
+        self.assertEqual(impact({root / "Proofs.txt", root.parent / "formal/Proofs.txt"}),
+                         (False, selection("strategy,coefficients,slot-sum")))
 
     def test_main_portable_inputs_and_uncertainty_are_full(self):
         for name in ("verification/check_lean_rust_gram.py", "companions/proof-runtime/lean-adapter.mjs",

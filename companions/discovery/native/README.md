@@ -34,3 +34,19 @@ Replies use reduced fractions with explicit denominators, including for integers
 ```
 
 The first request returns `consistent 1/2 -2/3`. The second returns `inconsistent -1/1 1/1`, using the difference between two copies of the same left-hand side.
+
+## Finite signed prefixes
+
+Run `cargo run --locked --release -- --signed-prefix-v1 4096 1200000000 20000000`
+from this directory. The arguments are a power of two from 4 through 4096,
+a logical work ceiling and a payload byte ceiling. The adapter rejects
+oversized requests before allocating the sieve. The default solve protocol
+is unchanged.
+
+The JSON output holds a zero sentinel followed by sums of μ over the strict
+intervals k² < n < 9k²/8 for 1 ≤ k < H. The integer upper index is
+floor((9k² − 1)/8). The byte estimate includes the i8 sieve and i64 output
+vector. It excludes process overhead and serialized JSON. Work is a conservative
+sieve and sweep bound. Neither measure is a timing or RSS measurement. Use
+`qa/integration/filter/regenerate.py --host PATH --out NEW_DIRECTORY`
+from the repository root for the independent endpoint and budget checks.

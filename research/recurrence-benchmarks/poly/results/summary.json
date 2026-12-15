@@ -1,0 +1,249 @@
+{
+  "seed": 941214,
+  "trials": 4,
+  "commit": "dc1c65393cf2e6f25d27aaace2162cd1d4782001",
+  "bank_sha256": "a1f73d7aa026651b1a8850e3777891c131a0a5b68b0e4bc1b79333b1257de4a8",
+  "fit_sha256": "624701fd30742268a32b61e24c993c8f13ff99b12c94e3cd02517ccc788d53e2",
+  "version": "3.12.16",
+  "sympy": "1.14.0",
+  "groups": {
+    "archive": {
+      "native_ratio": {
+        "count": 7,
+        "forecast_ok": 7,
+        "model_proved": 7,
+        "fit_ms": 1.3850625,
+        "decide_ms": 0.135685,
+        "combined_ms": 1.554042
+      },
+      "full_Hankel": {
+        "count": 7,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 0.9346035,
+        "decide_ms": 0.057805,
+        "combined_ms": 0.9870055
+      },
+      "rational_BM": {
+        "count": 7,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 1.291134,
+        "decide_ms": 0.0532885,
+        "combined_ms": 1.3404115
+      },
+      "direct_ratio": {
+        "count": 7,
+        "forecast_ok": 7,
+        "model_proved": 7,
+        "fit_ms": 0.5446885,
+        "decide_ms": 0.1449435,
+        "combined_ms": 0.7094215
+      }
+    },
+    "new": {
+      "native_ratio": {
+        "count": 100,
+        "forecast_ok": 100,
+        "model_proved": 100,
+        "fit_ms": 2.12727725,
+        "decide_ms": 0.145707,
+        "combined_ms": 2.31582025
+      },
+      "full_Hankel": {
+        "count": 100,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 2.410635,
+        "decide_ms": 0.06604725,
+        "combined_ms": 2.477293
+      },
+      "rational_BM": {
+        "count": 100,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 2.2743015,
+        "decide_ms": 0.068824,
+        "combined_ms": 2.340031
+      },
+      "direct_ratio": {
+        "count": 100,
+        "forecast_ok": 100,
+        "model_proved": 100,
+        "fit_ms": 0.6344405,
+        "decide_ms": 0.14791575,
+        "combined_ms": 0.8051925
+      }
+    },
+    "Permutations": {
+      "native_ratio": {
+        "count": 1,
+        "forecast_ok": 1,
+        "model_proved": 1,
+        "fit_ms": 1.3850625,
+        "decide_ms": 0.1539925,
+        "combined_ms": 1.554042
+      },
+      "full_Hankel": {
+        "count": 1,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 0.9346035,
+        "decide_ms": 0.057805,
+        "combined_ms": 0.9870055
+      },
+      "rational_BM": {
+        "count": 1,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 1.291134,
+        "decide_ms": 0.0532885,
+        "combined_ms": 1.3404115
+      },
+      "direct_ratio": {
+        "count": 1,
+        "forecast_ok": 1,
+        "model_proved": 1,
+        "fit_ms": 0.5446885,
+        "decide_ms": 0.162705,
+        "combined_ms": 0.7094215
+      }
+    },
+    "rising_factorial": {
+      "native_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 1.161508,
+        "decide_ms": 0.1190455,
+        "combined_ms": 1.2936075
+      },
+      "full_Hankel": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 0.7672115,
+        "decide_ms": 0.041326,
+        "combined_ms": 0.807776
+      },
+      "rational_BM": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 0.9185345,
+        "decide_ms": 0.040479,
+        "combined_ms": 0.965499
+      },
+      "direct_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 0.3543425,
+        "decide_ms": 0.119531,
+        "combined_ms": 0.4829175
+      }
+    },
+    "central_binomial": {
+      "native_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 1.4573445,
+        "decide_ms": 0.116772,
+        "combined_ms": 1.573881
+      },
+      "full_Hankel": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 1.274519,
+        "decide_ms": 0.04048,
+        "combined_ms": 1.321369
+      },
+      "rational_BM": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 1.0592525,
+        "decide_ms": 0.038607,
+        "combined_ms": 1.0987955
+      },
+      "direct_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 0.3942765,
+        "decide_ms": 0.1209585,
+        "combined_ms": 0.5204425
+      }
+    },
+    "catalan_squared": {
+      "native_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 3.30933,
+        "decide_ms": 0.150877,
+        "combined_ms": 3.5237215
+      },
+      "full_Hankel": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 6.451729,
+        "decide_ms": 0.106823,
+        "combined_ms": 6.561491
+      },
+      "rational_BM": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 5.6291965,
+        "decide_ms": 0.100393,
+        "combined_ms": 5.752073
+      },
+      "direct_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 0.8245005,
+        "decide_ms": 0.1521745,
+        "combined_ms": 1.00327
+      }
+    },
+    "central_binomial_cubed": {
+      "native_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 5.7445565,
+        "decide_ms": 0.1807315,
+        "combined_ms": 5.9703395
+      },
+      "full_Hankel": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 12.8374255,
+        "decide_ms": 0.227175,
+        "combined_ms": 13.0659275
+      },
+      "rational_BM": {
+        "count": 25,
+        "forecast_ok": 0,
+        "model_proved": 0,
+        "fit_ms": 12.721565,
+        "decide_ms": 0.228642,
+        "combined_ms": 12.9961945
+      },
+      "direct_ratio": {
+        "count": 25,
+        "forecast_ok": 25,
+        "model_proved": 25,
+        "fit_ms": 1.4181865,
+        "decide_ms": 0.1862245,
+        "combined_ms": 1.601556
+      }
+    }
+  }
+}

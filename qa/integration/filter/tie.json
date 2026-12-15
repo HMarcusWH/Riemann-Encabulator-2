@@ -1,0 +1,16 @@
+{
+  "columns": 2,
+  "dimension": 2,
+  "kind": "positiveRealHingeV1",
+  "rowMajor": [
+    "2",
+    "1",
+    "-2",
+    "1"
+  ],
+  "rows": 2,
+  "signs": [
+    "-1",
+    "1"
+  ]
+}

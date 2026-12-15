@@ -120,6 +120,19 @@ These counts concern ordered goals on the documented synthetic bank, not 3,456 i
 
 A source-history edge explains why a method was tried. It need not be a premise in the proof of the resulting theorem. The [architecture](docs/ARCHITECTURE.md) distinguishes this implemented inner cycle from the broader, human/AI-assisted cycle that develops new mathematical machinery. Sustained autonomous expansion of that machinery remains unestablished.
 
+### What the new recurrence tests establish
+
+The [solver comparisons](docs/RECURRENCE_SOLVERS.md) distinguish the mathematical method from the software that selects and checks it. Hankel equations, Berlekamp–Massey, interpolation and row-space reduction are established techniques. The engineering contribution is making their different proof obligations explicit and reusing a checked result where the next model permits it.
+
+| Observation | Control that explains it |
+| --- | --- |
+| Both ratio methods predicted all 48 hidden terms on each of 100 shifted examples. Both fixed-coefficient methods missed the first hidden term every time. | The [ratio study](research/recurrence-benchmarks/poly/README.md) includes direct rational interpolation, which was faster than the research worker. The four families were chosen for their first-order ratios. |
+| A learned pattern resolved 250 ambiguous short prefixes with the supplied models. | A [conventional solve](research/recurrence-benchmarks/short/README.md) given the same positions and models also resolved all 250. A second valid continuation demonstrates why the observations alone left the choice open. |
+| Direct reduction took less time than a scalar probe followed by Hankel fitting and replay. | Both routes received the same matrix and output row. Both passed all 200 [structured cases](research/recurrence-benchmarks/universal/README.md). Their timings apply to those implementations and inputs. |
+| Direct Hankel was faster on the clean constant-coefficient task. | On the [200-case panel](research/recurrence-benchmarks/dense/README.md), the screened worker needed its own full Hankel fallback for 60 dense laws. None matched its stored filters or coefficient patterns. |
+
+These comparisons test the choice of model, the use of extra information and the cost of checking an answer. Historical priority for an algorithm requires separate evidence.
+
 ## 7. Quantitative stability and finite sampling
 
 **Types: candidate mathematical addition, experimental.**

@@ -235,7 +235,13 @@ fn serve(mut input: impl BufRead, mut output: impl Write) -> io::Result<()> {
     }
 }
 
+mod signed_prefix;
+
 fn main() -> io::Result<()> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|s| s == "--signed-prefix-v1") {
+        return signed_prefix::run(&args[1..], io::stdout().lock());
+    }
     serve(io::stdin().lock(), io::stdout().lock())
 }
 

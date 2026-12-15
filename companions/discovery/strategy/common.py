@@ -23,6 +23,7 @@ class BudgetStop(ArithmeticError):
 
 @dataclass
 class Budget:
+    work_limit = MAX_WORK
     max_work: int = 2_000_000
     max_bits: int = MAX_BITS
     work: int = 0
@@ -32,7 +33,7 @@ class Budget:
     peak_denominator_bits: int = 0
 
     def __post_init__(self):
-        if not (type(self.max_work) is int and 0 <= self.max_work <= MAX_WORK
+        if not (type(self.max_work) is int and 0 <= self.max_work <= self.work_limit
                 and type(self.max_bits) is int and 1 <= self.max_bits <= MAX_BITS):
             raise ValueError("arithmetic budgets outside supported bounds")
 

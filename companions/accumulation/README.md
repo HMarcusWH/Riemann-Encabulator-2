@@ -2,15 +2,17 @@
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-## Reproduce the alpha.2 integration commit
+**What is stored?** A record contains an identifier and the coefficients of a monic integer law. The [screened search worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) is a separate checkout tool that selects candidate methods and can fall back to a full Hankel solve. The Rust library leaves search and model verification to your application.
 
-This package is published at `2.0.0-alpha.2`. The pinned Git dependency below reproduces the earlier integration commit at the same package version. For the `2.0.0-alpha.3` source candidate, use the [local checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application). Add the entry under `[dependencies]` in your application's `Cargo.toml`.
+## Add the library
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
-riemann-encabulator-2-accumulation = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }
+riemann-encabulator-2-accumulation = "=2.0.0-alpha.3"
 ```
 
-For a checkout of the current `main`, use the path dependencies in the [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/accumulation` in your checkout instead. The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Reuse a law on a second problem
 
@@ -63,3 +65,9 @@ Version 1 starts with ASCII `REAM`, one version byte `0x01` and a little-endian 
 ## Replay the regression
 
 Run `cargo +1.85.1 test --locked --offline` in this directory. The tests apply the generation-seven filter to the generation-eight samples from the [accumulation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md). This checks the recorded finite transform and resulting degree-14 support.
+
+## Reproduce the alpha.2 integration commit
+
+For historical comparisons, replace the registry line with this Git dependency. It selects the [integration commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694), which already contained this library under the older version number.
+
+`riemann-encabulator-2-accumulation = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }`

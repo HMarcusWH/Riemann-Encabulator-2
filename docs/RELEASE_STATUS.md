@@ -1,19 +1,60 @@
 # Riemann Encabulator 2.0 release status
 
-**All twelve crates are on crates.io at `2.0.0-alpha.2`. For the updated proof verifier, [build from source](../companions/proof-verifier/README.md#install-the-verifier) until `2.0.0-alpha.3` ships.** The [published alpha.2 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) identifies all twelve packages, their reviewed checksums and the exact source revision. The [alpha.3 manifest](../verification/release-packages-alpha3.json) retains all twelve and updates the proof verifier's exact `serde_json` dependency to `1.0.157` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The verifier source digest changes; consumers that pin it must refresh the pin. The [alpha.3 checklist](ALPHA3_RELEASE_CHECKLIST.md) identifies the new evidence and decision required for publication.
+**Install [2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) from crates.io.** The [publication workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49441175481) published all twelve crates from [c30854a](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053). The release page lists each package's SHA-256.
+
+**Use a checkout for `2.0.0-alpha.4`.** The candidate adds [finite research methods](RESEARCH_METHODS.md) and opt-in filter verification. Publication awaits the [alpha.4 release checks and owner decision](ALPHA4_RELEASE_CHECKLIST.md).
+
+[Registry quick start](GETTING_STARTED.md#install-from-cratesio) · [Local checkout](GETTING_STARTED.md#install-from-a-local-checkout) · [Package names](#rust-packages) · [Release history](HISTORY.md)
+
+## Trying alpha.4 alongside alpha.3
+
+| Your application uses | What to keep or change |
+| --- | --- |
+| Rust libraries | Keep the published application's lockfile. Try the candidate in a separate application with all paths pointing into one checkout. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
+| Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
+| Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
+| Python or Node | Pair the candidate verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+
+## Rust packages
+
+The [alpha.3 manifest](../verification/release-packages-alpha3.json) and [alpha.4 manifest](../verification/release-packages-alpha4.json) use the same Cargo names, imports and dependency order. A package version selects the implementation.
+
+| Cargo package | Purpose | Rust library |
+| --- | --- | --- |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` |
+
+The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
+
+## How to verify a release
 
 | Question | Evidence to inspect |
 | --- | --- |
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#twelve-package-candidate) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.3 crates. A merge leaves publication pending. |
+| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.4 crates. A merge leaves publication pending. |
 
 ## What has been tested
 
+### Alpha.4 research measurements
+
+The [recurrence comparison](RECURRENCE_SOLVERS.md) covers [dc1c653](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/dc1c65393cf2e6f25d27aaace2162cd1d4782001). It separates recovering a scalar law, forecasting hidden terms and verifying a law across initial states. [Performance records](PERFORMANCE.md) identify their own inputs, revisions and timing methods. These measurements describe the source under test. Release review uses the exact staged archives.
+
 ### Twelve-package candidate
 
-The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence.
+**Historical checkpoint before alpha.2.** The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence.
 
 | Check | Result | Reproduce |
 | --- | --- | --- |
@@ -32,40 +73,20 @@ The 50 supplied laws test verification. The [research study](../research/accumul
 
 The [PR #20 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ee1450ea037b81877cc7270d4801ae649e3966fa) covered nine Cargo archives at tree `e6f940d6fcc29b93eaa1dc05d18d71d5308c89a9`. It predates the discovery, theorems and accumulation crates.
 
-The [performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) identifies the revisions timed on identical inputs. In the [Zeta-23 case study](ZETA23_CASE_STUDY.md), Node and two Python modes replayed certificates for 88 rational linear programs. All 264 comparisons with the intended goals passed and all 264 altered goals were rejected. The additional native Rust run accepted all 88 certificates and rejected all 88 changed goals. The spectral estimates depend on separate mathematical arguments.
+The [historical performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) identifies the revisions timed on identical inputs. In the [Zeta-23 case study](ZETA23_CASE_STUDY.md), Node and two Python modes replayed certificates for 88 rational linear programs. All 264 comparisons with the intended goals passed and all 264 altered goals were rejected. The additional native Rust run accepted all 88 certificates and rejected all 88 changed goals. The spectral estimates depend on separate mathematical arguments.
 
 ### Release decision
 
-Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
+Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 
 ## Moving from alpha.1 to alpha.2
 
-1. **Keep the old result reproducible.** Save the application's `Cargo.lock`, pinned manifest and any proof inputs. The [alpha.1 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/488b503371d1d573824d6c4b9493afd468dec7fa) identifies the published source.
-2. **Try alpha.2 in a separate application.** Use the [published core](GETTING_STARTED.md#install-from-cratesio) and any [published profiles](OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) at the same version. The eight existing Rust imports are unchanged. Internally the profiles pin exact versions. Generating a lockfile from mixed sources can give you two different core types. Check with `cargo +1.85.1 tree --locked -d`.
-3. **Choose the right executable.** Keep `encabulator-proof-verifier` for portable proofs. Use [`analytic-core`](../companions/analytic-core/README.md) for the four supported scalar operations. For matrix sources, analytical graphs or explicit assumptions, use the [Python analysis companion](../companions/discovery/analysis/README.md). Check the same independently supplied input when comparing releases.
-4. **Add recurrence capabilities as needed.** The three [mathematical companions](MATHEMATICAL_COMPANIONS.md) are standalone Rust libraries. Use `discovery` for one output across all initial states, `theorems` to fit or check a law for a particular orbit, and `accumulation` to retain and reuse laws. Keep each original model so you can check saved coefficients again on load.
-5. **Recheck your integration.** If you use the Python SDK, rebuild the native verifier and Python wheel together and keep their checksums. The [walkthrough](END_TO_END.md#2-construct-and-independently-replay-a-proof) checks a true goal and rejects an altered value. Select the wheel named by the delivery report. The [Python SDK](../companions/python-sdk/pyproject.toml) (`2.0.0a1`) and [private Node runtime](../companions/proof-runtime/package.json) (`0.1.0`) have independent versions.
+This historical migration introduced four additional crates. Keep the 1.x predecessor and the two 2.0 prereleases distinct.
 
-## Rust packages
-
-All twelve packages are published at `2.0.0-alpha.2`. The alpha.3 candidate uses `2.0.0-alpha.3` for the same twelve packages. The historical alpha.1 release contained eight.
-
-| Cargo package | Purpose | Rust library |
-| --- | --- | --- |
-| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` |
-| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` |
-| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` |
-| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` |
-| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` |
-| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` |
-| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` |
-| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` |
-
-The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
+1. Preserve the application's lockfile and proof inputs. The [alpha.1 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) identifies the original eight packages.
+2. In a separate application, pin the packages you use to `=2.0.0-alpha.2` from the [published set](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2). The eight original imports are unchanged. Check for duplicate dependencies with `cargo +1.85.1 tree --locked -d`.
+3. Keep `encabulator-proof-verifier` for portable proofs. Add `analytic-core` for finite Fourier, rank and scalar checks. For recurrences, use `discovery` across initial states, `theorems` to fit or check one orbit and `accumulation` to retain laws for reuse. Keep the original model for replay.
+4. Use the [alpha.2 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/f8169b150b069919f16097961994059162c61d1e) for the corresponding Python SDK, Node runtime and proof examples. The [historical checklist](ALPHA2_RELEASE_CHECKLIST.md) points to the original archive procedure.
 
 ## Analytical integration checkpoint
 
@@ -171,14 +192,16 @@ cannot deliver the same operation.
 The optional [Node proof runtime](../companions/proof-runtime/README.md) requires
 Node.js 22 or later. Its deterministic planner constructs witnesses. The native
 Rust verifier and WASI module check proof bytes against a separately supplied
-goal and policy. The 11 closed conclusion rules have 13 terminal cases, including
+goal and policy. The original 11 closed conclusion rules have 13 terminal cases, including
 the three linear-programming outcomes. The independent Python `Fraction` checker
 replays all 13 reference instances. The conditional spectral verifier additionally
 records which caller-authorized hypotheses a conclusion uses.
 [Closed rules](../companions/proof-verifier/RULES.md) ·
 [Conditional rules](../companions/proof-verifier/CONDITIONAL.md)
 
-Lean checks all 13 closed reference instances, the general typed checker
+In the alpha.4 source, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
+
+Lean checks all 13 original closed reference instances, the general typed checker
 theorems, the conditional calculus, and the normalized signed-Gram terminal
 comparison in the shipped Rust verifier. The full wire parser and Rust verifier
 still have open implementation-refinement obligations. [Lean evidence registry](LEAN_CHECKS.md)
@@ -187,8 +210,7 @@ The [finite domain modules](../companions/proof-runtime/domains/README.md)
 supply exact algebraic roots, bounded polynomial factorization, triangular
 rational systems, rational LP and polynomial bound witnesses, and finite
 geometry, topology, probability, graph, tensor and dynamics operations.
-These packages have separate hosted preview jobs. They are outside the default
-Cargo archive and require their own admission if included in a release.
+These modules run from the private Node runtime and have their own hosted checks. The core Cargo archive excludes them.
 
 ## Historical finite-core checkpoints
 

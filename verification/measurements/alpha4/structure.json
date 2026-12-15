@@ -1,0 +1,217 @@
+{
+  "banks": {
+    "confirm-control": {
+      "both_orders_ok": 56,
+      "cases": 56,
+      "certificates_sha256": "6b24748d2391673eaf1e581e3c8f63573819bf0f7476492ab45aa87d170d1549",
+      "compressed": 46,
+      "input_sha256": "17f5d1c3d0852cd767ca8befd148f0fc51834e3505fcf6cb8c58c70a60610bcb",
+      "proofs": 314,
+      "rank_ok": 56,
+      "raw_answers_ok": 56,
+      "strict_success": 46
+    },
+    "confirm-science": {
+      "both_orders_ok": 16,
+      "cases": 16,
+      "certificates_sha256": "cf76a75e058903c6929b6c8f8c63aed100391ff9a30835231255799c113dfca4",
+      "compressed": 15,
+      "input_sha256": "84f7542b7cff359a18824bd380d991df900ba7e5142863efabde082b29c79971",
+      "proofs": 82,
+      "rank_ok": 16,
+      "raw_answers_ok": 16,
+      "strict_success": 15
+    },
+    "control": {
+      "both_orders_ok": 56,
+      "cases": 56,
+      "certificates_sha256": "ee3cf0a6c65d2873e1c0fe36013758c04490677d6f793cea3a04b93675878031",
+      "compressed": 46,
+      "input_sha256": "5f07dc6baf28c72c6b4fb09f3906f5227e4ae5923dc5072768c9bbaf7eba9c1b",
+      "proofs": 314,
+      "rank_ok": 56,
+      "raw_answers_ok": 39,
+      "strict_success": 31
+    },
+    "science": {
+      "both_orders_ok": 16,
+      "cases": 16,
+      "certificates_sha256": "089a52f797f50c696efb9e763d23b93ae4bdd507faf02095cb340beb62f906c1",
+      "compressed": 15,
+      "input_sha256": "b9a829aa54d384f3d7f9de2efe9b721fef784a808054c236d814172fa5df041c",
+      "proofs": 82,
+      "rank_ok": 16,
+      "raw_answers_ok": 16,
+      "strict_success": 15
+    }
+  },
+  "cases": 144,
+  "cases_sha256": "f80a37391dd3073c8c8cc5c9f4966efd352f7458fd3da71883bf193c9fd0bb9f",
+  "comparisons": {
+    "combined": {
+      "best": {
+        "median_portfolio_over_alternative": [
+          1.102,
+          1.1205
+        ],
+        "n": 127,
+        "wins_both": 0
+      },
+      "direct": {
+        "median_portfolio_over_alternative": [
+          4.5258,
+          4.4182
+        ],
+        "n": 127,
+        "wins_both": 2
+      },
+      "krylov": {
+        "median_portfolio_over_alternative": [
+          1.0384,
+          1.0397
+        ],
+        "n": 127,
+        "wins_both": 23
+      },
+      "partition": {
+        "median_portfolio_over_alternative": [
+          1.1068,
+          1.1255
+        ],
+        "n": 72,
+        "wins_both": 0
+      },
+      "plain": {
+        "median_portfolio_over_alternative": [
+          1.0437,
+          1.0559
+        ],
+        "n": 127,
+        "wins_both": 16
+      },
+      "stock": {
+        "median_portfolio_over_alternative": [
+          0.1722,
+          0.1706
+        ],
+        "n": 89,
+        "wins_both": 89
+      }
+    },
+    "confirmation": {
+      "best": {
+        "median_portfolio_over_alternative": [
+          1.093,
+          1.1188
+        ],
+        "n": 72,
+        "wins_both": 0
+      },
+      "direct": {
+        "median_portfolio_over_alternative": [
+          4.5404,
+          4.2133
+        ],
+        "n": 72,
+        "wins_both": 1
+      },
+      "krylov": {
+        "median_portfolio_over_alternative": [
+          1.0389,
+          1.044
+        ],
+        "n": 72,
+        "wins_both": 14
+      },
+      "partition": {
+        "median_portfolio_over_alternative": [
+          1.0983,
+          1.1272
+        ],
+        "n": 40,
+        "wins_both": 0
+      },
+      "plain": {
+        "median_portfolio_over_alternative": [
+          1.0388,
+          1.0473
+        ],
+        "n": 72,
+        "wins_both": 8
+      },
+      "stock": {
+        "median_portfolio_over_alternative": [
+          0.1759,
+          0.1693
+        ],
+        "n": 52,
+        "wins_both": 52
+      }
+    },
+    "primary": {
+      "best": {
+        "median_portfolio_over_alternative": [
+          1.1104,
+          1.1231
+        ],
+        "n": 55,
+        "wins_both": 0
+      },
+      "direct": {
+        "median_portfolio_over_alternative": [
+          4.4211,
+          4.7338
+        ],
+        "n": 55,
+        "wins_both": 1
+      },
+      "krylov": {
+        "median_portfolio_over_alternative": [
+          1.0384,
+          1.0073
+        ],
+        "n": 55,
+        "wins_both": 9
+      },
+      "partition": {
+        "median_portfolio_over_alternative": [
+          1.1113,
+          1.1212
+        ],
+        "n": 32,
+        "wins_both": 0
+      },
+      "plain": {
+        "median_portfolio_over_alternative": [
+          1.048,
+          1.0773
+        ],
+        "n": 55,
+        "wins_both": 8
+      },
+      "stock": {
+        "median_portfolio_over_alternative": [
+          0.1712,
+          0.1724
+        ],
+        "n": 37,
+        "wins_both": 37
+      }
+    }
+  },
+  "deterministic_fields_equal_to_archive": true,
+  "methods": [
+    "cap64",
+    "direct",
+    "krylov",
+    "partition",
+    "plain",
+    "portfolio",
+    "stock"
+  ],
+  "orders_sha256": "5748c1ef447ed529bdea871a4cb8d02956bb148d3e3ba3999bd4fd8b1b9fe16e",
+  "revision": "f1463d7705ccd203c37406f1ebaa0f3daf965646",
+  "run": "Full four-bank matrix evaluation on disclosed inputs",
+  "scope": "Study sources and published primary and confirmation data from research/autonomous. Staged the checkout native discovery helper, arbitrary-precision profile and Python discovery module. The only lockfile edit in the study was the staged local profile version. External crate versions preserved. Solver and verifier keep the original primary word order and the documented correction on confirmation.",
+  "timing": "Each pass has one warmup, then three timed trials per case and method. Compare ratios of median whole times on identical cases with correct portfolio answers and successful challengers. Includes independent proof checking for certified methods. Direct propagation produces no proof. The best comparator takes the faster of plain or minimal partition on each pass. Shared machine."
+}

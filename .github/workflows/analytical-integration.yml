@@ -12,6 +12,8 @@ on:
       - 'companions/proof-runtime/**'
       - 'companions/proof-verifier/**'
       - 'qa/analysis/**'
+      - 'qa/integration/**'
+      - 'verification/compare_research_routes.py'
       - 'verification/check_proof_v1.py'
       - 'verification/check_proof_v1_batch.py'
       - 'verification/check_analysis_graph.py'
@@ -22,7 +24,8 @@ on:
       - 'verification/preview_preflight.py'
       - 'verification/replay_discovery_lean.py'
       - 'rust-toolchain.toml'
-      - 'Cargo.*'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'src/**'
   push:
     branches: [main]
@@ -35,6 +38,8 @@ on:
       - 'companions/proof-runtime/**'
       - 'companions/proof-verifier/**'
       - 'qa/analysis/**'
+      - 'qa/integration/**'
+      - 'verification/compare_research_routes.py'
       - 'verification/check_proof_v1.py'
       - 'verification/check_proof_v1_batch.py'
       - 'verification/check_analysis_graph.py'
@@ -45,7 +50,8 @@ on:
       - 'verification/preview_preflight.py'
       - 'verification/replay_discovery_lean.py'
       - 'rust-toolchain.toml'
-      - 'Cargo.*'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'src/**'
   workflow_dispatch:
 

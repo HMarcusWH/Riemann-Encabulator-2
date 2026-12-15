@@ -31,6 +31,7 @@ PROFILE_MODULES = {
     "canonical-weil-source": "weil_source",
     "trace-rank": "rankbound",
     "hidden-rank": "minrank",
+    "positive-real-filter": "positive_real",
 }
 
 
@@ -122,14 +123,35 @@ def _hidden_goal(goal, cert):
             "a": cert["trace_signal"], "F": cert["frobenius_squared"]}
 
 
-def construct(goal, *, route_attempts=None):
+def construct(goal, *, route_attempts=None, filter_lp=False, allow_bounds=False):
+    if type(filter_lp) is not bool or type(allow_bounds) is not bool:
+        raise ValueError("expected boolean filter opt-ins")
     target, items = _prepare_request(goal)
+    if allow_bounds and not filter_lp:
+        raise ValueError("--filter-bounds requires --filter-lp for discovery")
+    if filter_lp and goal["kind"] != "positive-real-filter":
+        raise ValueError("--filter-lp requires a single positive-real-filter goal")
     proofs = {}
     for key, item in items:
         if key in proofs:
             continue
         profile = PROFILES[item["kind"]]
-        if route_attempts is not None and item["kind"] == "spectral-auto":
+        if filter_lp:
+            # Keep numerical search outside the checker and all normal routes.
+            from positive_real_lp import recover
+            problem = profile.unwrap(item)
+            matrix = profile.validate(problem, profile.Meter(profile.MAX_WORK, profile.MAX_BITS))
+            if problem["signs"] != ["-1", "1"]:
+                raise ValueError("--filter-lp requires both signs")
+            proposal = recover(matrix, allow_bounds=allow_bounds)
+            if proposal["problemSha256"] != profile.problem_sha256(problem):
+                raise ValueError("LP proposal for a different matrix")
+            if proposal["status"] != "verified" and not (allow_bounds and proposal["status"] == "bounded"):
+                raise profile.Capacity(proposal.get("reason", "neither sign yielded a certificate"))
+            if route_attempts is not None:
+                route_attempts[key] = proposal["attempts"]
+            cert = proposal["witness"]
+        elif route_attempts is not None and item["kind"] == "spectral-auto":
             route_attempts[key] = []
             cert = profile.propose(item, attempts=route_attempts[key])
         else:
@@ -143,9 +165,11 @@ def construct(goal, *, route_attempts=None):
     return evidence
 
 
-def _replay(goal, cert):
+def _replay(goal, cert, *, allow_bounds):
     tag = goal["kind"]
-    if tag == "trace-rank":
+    if tag == "positive-real-filter" and allow_bounds and isinstance(cert, dict) and "upper" in cert:
+        result = PROFILES[tag].verify_bounds(goal, cert)
+    elif tag == "trace-rank":
         if type(cert) is not dict or set(cert) != {"moments", "optimality"}:
             raise ValueError("missing trace or optimality proof")
         result = PROFILES[tag].verify(goal, cert["moments"])
@@ -161,8 +185,12 @@ def _replay(goal, cert):
     return {"kind": tag, "status": "established", **result}
 
 
-def replay(goal, evidence):
+def replay(goal, evidence, *, allow_bounds=False):
+    if type(allow_bounds) is not bool:
+        raise ValueError("expected boolean bounds opt-in")
     target, keyed = _prepare_request(goal)
+    if allow_bounds and goal["kind"] != "positive-real-filter":
+        raise ValueError("--filter-bounds requires a single positive-real-filter goal")
     if (type(evidence) is not dict or set(evidence) != {"format", "target", "proofs"}
             or evidence["format"] != FORMAT or evidence["target"] != target
             or type(evidence["proofs"]) is not dict):
@@ -172,7 +200,7 @@ def replay(goal, evidence):
     unique = dict(keyed)
     if set(unique) != set(evidence["proofs"]):
         raise ValueError("missing or unreferenced proof")
-    reviewed = {k: _replay(item, evidence["proofs"][k]) for k, item in unique.items()}
+    reviewed = {k: _replay(item, evidence["proofs"][k], allow_bounds=allow_bounds) for k, item in unique.items()}
     status = "conditional" if any(v["status"] == "conditional" for v in reviewed.values()) else "established"
     return {"status": status, "target": target, "unique_goals": len(unique),
             "requested_goals": len(keyed), "results": [reviewed[key] for key, _ in keyed]}
@@ -198,7 +226,19 @@ def main():
     parser.add_argument("action", choices=("prove", "verify", "samples"))
     parser.add_argument("goal", type=Path, nargs="?")
     parser.add_argument("evidence", type=Path, nargs="?")
+    parser.add_argument("--filter-lp", action="store_true",
+                        help="try both signs for a two-sign filter with the optional SciPy proposer")
+    parser.add_argument("--filter-bounds", action="store_true",
+                        help="also allow positiveRealFilterBoundsV1 on prove --filter-lp and verify")
+    parser.add_argument("--export-filter", type=Path, metavar="NEW_FILE",
+                        help="on verify, encode the replayed filter claim as portable proof-v1")
     args = parser.parse_args()
+    if args.export_filter and args.action != "verify":
+        parser.error("--export-filter requires verify")
+    if args.filter_lp and args.action != "prove":
+        parser.error("--filter-lp is only available for prove")
+    if args.filter_bounds and args.action == "samples":
+        parser.error("--filter-bounds requires prove --filter-lp or verify")
     if args.action == "samples":
         print(json.dumps(samples(), indent=2))
         return 0
@@ -208,10 +248,20 @@ def main():
         goal = read(args.goal, GOAL_BYTES)
         if args.action == "prove":
             route_attempts = {}
-            evidence = construct(goal, route_attempts=route_attempts)
+            evidence = construct(goal, route_attempts=route_attempts, filter_lp=args.filter_lp,
+                                 allow_bounds=args.filter_bounds)
         else:
             evidence = read(args.evidence, EVIDENCE_BYTES)
-        report = replay(goal, evidence)
+        report = replay(goal, evidence, allow_bounds=args.filter_bounds)
+        if args.export_filter:
+            if goal["kind"] != "positive-real-filter":
+                raise ValueError("--export-filter requires a single positive-real-filter goal")
+            result = report["results"][0]
+            statement = {k: v for k, v in result.items() if k not in ("kind", "status")}
+            encoded = PROFILES[goal["kind"]].encode_filter(
+                goal["problem"], evidence["proofs"][report["target"]], statement)
+            with args.export_filter.open("xb") as out:
+                out.write(encoded)
         if args.action == "prove":
             if route_attempts:
                 report["route_attempts"] = route_attempts

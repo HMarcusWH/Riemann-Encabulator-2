@@ -1,21 +1,30 @@
-# Finite combinatorics companion
+# Finite determinants and sphere counts
 
-This S13 preview implements the sorted threshold determinant and bounded exact sphere counts and enumeration. It uses no heap, floating-point arithmetic, or external dependencies. The threshold determinant reuses the local finite core's rational ordering. The sphere count table and enumeration buffer belong to the caller.
+Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. Both operations avoid heap allocation and floating-point arithmetic.
 
-For the published `2.0.0-alpha.2`, add this crates.io dependency to your application's `[dependencies]` table. The Rust library name is `riemann_encabulator_finite_combinatorics`.
+## Test an interlacing boundary
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.2"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.3"
 ```
 
-The integrated `main` checkout contains the `2.0.0-alpha.3` candidate. The source-test commands below exercise the revision you have checked out.
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/finite-combinatorics` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+```rust
+use riemann_encabulator_finite_combinatorics::{threshold_determinant, Rational128 as Q};
 
-```bash
-cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --release
+fn main() {
+    let x = [Q::from_i128(3), Q::ONE];
+    assert_eq!(threshold_determinant(&x, &[Q::ONE, Q::ZERO]), Ok(1));
+    assert_eq!(threshold_determinant(&x, &x), Ok(0));
+}
 ```
+
+The first pair gives the upper triangular matrix `[[1, 1], [0, 1]]`. In the second pair the diagonal entries vanish because the threshold uses a strict inequality.
+
+## Determinants and enumeration
 
 `threshold_determinant` returns the determinant of `[1_(y_j < x_i)]` for equal-length, nonincreasing lists by checking the strict/weak interlacing inequalities. It uses a linear number of comparisons and returns one for empty lists. Independent tests compare it with explicit determinants, including equal coordinates.
 
@@ -23,7 +32,7 @@ cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --of
 
 Each rank in the selected bucket can be enumerated independently in at most `n M` transition checks. For each prefix, the exact suffix counts partition all remaining ranks by the next digit. The returned digits have the selected squared norm and produce a distinct base-`LM` encoding below `D`. For `0 < i < j <= L`, a relation `j(v-u) = i(w-u)` among the encodings modulo `D` implies the corresponding relation digit by digit. Both nonnegative sides of the rearranged relation lie below `(LM)^n` and no digit carries. The three vectors lie on the same sphere, so strict convexity then forces equality. The number of ranks can be exponential, with caller control over how many to enumerate.
 
-This package covers the finite S13 threshold and sphere foundations in build specification v1.8 §13.6. Source admission and qualified profile release remain open. The continuous cyclic-volume and finite-group positive-type results remain deferred under that scope.
+This package covers the finite S13 threshold and sphere foundations in build specification v1.8 §13.6. Publication on crates.io is separate from the source admission and production qualification required by that specification. The continuous cyclic-volume and finite-group positive-type results remain deferred under that scope.
 
 ## Independent S13 replay
 
@@ -48,3 +57,12 @@ mutation-free short scratch, exact budget limits, rejected forged table
 cells, and rejected out-of-range ranks. The fixture corpus supplies
 finite technical replay for the bounded companion. Profile selection and
 independent qualification are recorded separately.
+
+## Verify from a checkout
+
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+
+```bash
+cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked
+cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --release
+```

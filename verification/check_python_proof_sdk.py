@@ -19,7 +19,17 @@ if not INSTALLED:
     sys.path.insert(0, str(PACKAGE / "src"))
 
 import encabulator_proof
-from encabulator_proof import ProofVerifier, VerificationStatus, VerifierTimeout, canonical_bytes
+from encabulator_proof import (
+    ProofVerifier, VerificationStatus, VerifierProtocolError, VerifierTimeout, canonical_bytes, filter_goal,
+)
+
+
+# Independent hashes of the frozen rule tables. Conditional identity includes
+# the closed registry even though conditional admission excludes the new rules.
+CLOSED_REGISTRY = "306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08"
+CONDITIONAL_REGISTRY = "42f0c55c1e9b52041c16eb5f8563ae287e35e9065e49959388773c2bd87936af"
+ALPHA3_REGISTRY = "f245be618078d8551d98988005e0e6f0766d822b7c985bdd2f0de13d116ffcac"
+ALPHA3_SOURCE = "a1c52791c71e129d6adf63b98ce85678ff0d2c6118598289f5e11dd04e0a18f4"
 
 
 FIXTURE_PLAN = """
@@ -53,13 +63,16 @@ def exact_json(data):
     return json.loads(data, parse_float=refuse_number, parse_constant=refuse_number)
 
 
-def verifier_source_digest(source):
+def verifier_source_digest(source, *, change_filter=False):
     digest = hashlib.sha256(b"encabulator-proof-verifier/source-v1\0")
     for relative in (
-        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/conditional.rs", "src/extensions.rs", "src/gram_energy.rs",
+        "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/bernstein.rs", "src/conditional.rs", "src/extensions.rs",
+        "src/filter.rs", "src/gram_energy.rs",
         "src/rules.rs", "src/wire.rs",
     ):
         contents = (source / relative).read_bytes()
+        if change_filter and relative == "src/filter.rs":
+            contents += b" "
         digest.update(relative.encode())
         digest.update(b"\0")
         digest.update(len(contents).to_bytes(8, "big"))
@@ -78,7 +91,9 @@ def check_native(binary, source):
     require(canonical_bytes(goal_value) == goal, "Node and Python goal bytes differ")
     require(canonical_bytes(exact_json(proof)) == proof, "Node and Python proof bytes differ")
     expected = verifier_source_digest(source)
+    require(verifier_source_digest(source, change_filter=True) != expected, "filter source missing from identity")
     verifier = ProofVerifier(binary, expected_verifier_source_sha256=expected)
+    check_filter(binary, expected)
     policy = verifier.policy()
     require(canonical_bytes(exact_json(policy)) == policy, "invalid default native policy")
     valid = verifier.verify(proof, goal=goal, policy=policy)
@@ -109,8 +124,50 @@ def check_native(binary, source):
             f"native rejection did not match {wanted.value}: {result}",
         )
     print("Python SDK replayed one native proof and four structured negative controls.")
-    conditional = check_conditional(verifier, source, proof, goal_value)
+    sequents = ProofVerifier(binary, expected_verifier_source_sha256=expected,
+                             expected_registry_sha256=CONDITIONAL_REGISTRY)
+    conditional = check_conditional(sequents, source, proof, goal_value)
     check_batch(verifier, (proof, goal, policy, canonical_bytes(bad_policy)), conditional)
+
+
+def check_filter(binary, source_sha):
+    client = ProofVerifier(binary, expected_registry_sha256=CLOSED_REGISTRY,
+                           expected_verifier_source_sha256=source_sha)
+    problem = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+               "rowMajor": ["2", "1", "-2", "1"], "signs": ["-1", "1"]}
+    goal = filter_goal(canonical_bytes(problem), value=1)
+    witness = {"a": ["1", "-1"], "sign": "1", "value": "1", "boundary": "l1",
+               "lower": [{"sign": "-1", "box": [[1, "1"]]}, {"sign": "1", "box": [[0, "1"]]}]}
+    packet = canonical_bytes({
+        "format": "riemann-encabulator/proof-v1", "conclusion": "Q", "statement": exact_json(goal),
+        "steps": [
+            {"id": "P", "rule": "positiveRealFilterProblem", "premises": [], "witness": problem},
+            {"id": "Q", "rule": "positiveRealFilterOptimum", "premises": ["P"], "witness": witness},
+        ],
+    })
+    policy = client.filter_policy()
+    result = client.verify(packet, goal=goal, policy=policy)
+    require(result.status is VerificationStatus.ESTABLISHED and result.receipt.work == 47,
+            "filter replay failed")
+    default = client.policy()
+    require(client.verify(packet, goal=goal, policy=default).status is VerificationStatus.REJECTED,
+            "filter leaked into default policy")
+    wrong = filter_goal(canonical_bytes(problem), value=2)
+    require(client.verify(packet, goal=wrong, policy=policy).status is VerificationStatus.REJECTED,
+            "changed optimum accepted")
+    with client.batch() as worker:
+        require(worker.verify(packet, goal=goal, policy=policy) == result, "batch filter result drift")
+        require(worker.verify(packet, goal=goal, policy=default).status is VerificationStatus.REJECTED,
+                "changed filter policy ignored in batch")
+    for pin, registry in ((ALPHA3_SOURCE, CLOSED_REGISTRY), (source_sha, ALPHA3_REGISTRY),
+                          (source_sha, CONDITIONAL_REGISTRY)):
+        stale = ProofVerifier(binary, expected_registry_sha256=registry, expected_verifier_source_sha256=pin)
+        try:
+            stale.verify(packet, goal=goal, policy=policy)
+        except VerifierProtocolError:
+            continue
+        raise ValueError("accepted stale or wrong-language verifier identities")
+    print("Python SDK verified the standalone filter and rejected stale pins, a changed goal and default policy.")
 
 
 def check_conditional(verifier, source, closed_proof, closed_statement):

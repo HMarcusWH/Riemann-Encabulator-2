@@ -1,0 +1,197 @@
+# Research methods in the alpha.4 candidate
+
+Use this source build to try a finite construction, check its answer against the original problem and keep evidence of failures. The twelve published alpha.3 crates remain available. The new methods live in the source checkout until a release is qualified.
+
+[Filter example](#first-result-in-three-commands) · [Choose a method](#choose-a-method) · [Ordered products](#replay-a-million-ordered-words) · [Recurrence search](#screened-recurrence-search) · [Factorial example](#try-a-factorial-prefix) · [Build and test](#run-the-build)
+
+## First result in three commands
+
+From the repository root with Python 3.12, choose a fresh output filename.
+
+```sh
+python -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
+python -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json --export-filter tie.portable.json
+python -B verification/replay_integration.py --obstructions --method filter
+```
+
+Look for `verified` in the first output and `accepted` in the second, both with value 1. The independent checker reads the original from a separate file. Replacing the first argument of the second command with `qa/integration/filter/positive.json` must produce `rejected` and exit 2. A search that exhausts a limit reports `open`. This is an unresolved request.
+
+The second command also converts the accepted strategy evidence to a portable proof in `tie.portable.json`. Export never replaces an existing file. Pass that packet to a verifier with your independently retained goal. The [SDK example](../companions/python-sdk/README.md) builds the same tie target from the original matrix and value 1. Substitute the exported bytes for the example's hand-built packet. For the wire contract see the [Node filter guide](../companions/proof-runtime/domains/positive-real.md) or the [SDK examples](../companions/python-sdk/README.md). A strategy envelope cannot be substituted for a portable proof.
+
+## Choose a method
+
+| Question | Entry point | What the answer covers |
+|---|---|---|
+| Which recurrence can the observations support? | [Choose a recurrence solver](RECURRENCE_SOLVERS.md) and [compare the measured costs](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) | A fit from terms, a checked law for one starting state, or a minimum law across all starting states. Each requires different evidence. |
+| Can an exact solver find a shorter route or reuse evidence? | [Research policy and budgets](../companions/discovery/strategy/RESEARCH-METHODS.md) | Explicit research routing, warm replay against the original and a reserved fallback. Existing defaults stay in place. |
+| Can a signed arithmetic family be filtered? | [Native source](../companions/discovery/native/README.md), [prefix transform and filter](../companions/proof-runtime/domains/positive-real.md) | Signed Möbius cells, dyadic aggregation and a finite positive-real hinge optimum with a dual for every allowed sign. |
+| Can a proposed bound survive signed regrouping, rounding and local checks? | [Arithmetic examples](RESEARCH_ARITHMETIC.md) | High-LCM totals, covariance schedules, common laws, coupled rounding, height and radical ledgers, Gaussian sums and separated pairs. External tail assumptions remain explicit. |
+| Are the order, labels and coefficients correct? | [Ordered transformations](../companions/proof-runtime/domains/ordered-transform.md) and [minor errors](../qa/integration/minors/README.md) | Placement, catalysts, carries, bit substitutions, ordered words, swaps, shared labels, restrictions and denominator accounting on supported finite inputs. |
+| Can a tiny construction be compared independently? | [Domain exports](../companions/proof-runtime/domains/research.md) and [comparisons](../qa/integration/comparisons/reference.py) | Inequality lifts, sunflower triples, graph contractions, cycles, finite Fourier circuits, matrix multiplication tensors and polytope distances. Comparison fixtures carry no new proof authority. |
+| What failed, and what would reopen it? | [Obstruction index](../qa/integration/obstructions/index.json) and [spectral runs](../qa/integration/spectral/reference.py) | Twenty-two scoped records, including review-only gaps. A counterexample rejects the specific implication under test. |
+
+## How the parts fit
+
+The core arithmetic library keeps its existing API, dependency boundaries and embedded profile. The optional native host calls its Möbius sieve. The research policy proposes bounded candidates. Python rechecks the original independently. The runtime can construct canonical proof-v1 bytes and an independently supplied goal binds the rows, their order, rational values and allowed signs. A consumer must obtain its expected goal from a trusted source separate from the proposer.
+
+The [closed filter rules](../companions/proof-verifier/RULES.md) use two explicit policies. Each allows the problem rule and one conclusion, either an optimum or a rational interval. The normal policy retains 28 rules. Conditional admission excludes the filter rules. Neither the strategy cache, numerical search nor a generic domain check grants an additional theorem. Four fresh inputs exercise both winning signs, a tied objective and simultaneous active constraints through the installed consumers. For the last case, the exported proof bytes must also match the input to the Lean checker. The nine public arithmetic fixtures can be regenerated without a Drive account, Zeta checkout or optional numerical solver.
+
+### Recreate an optimum
+
+Generate the packets in an empty directory, then run the independent exact oracle.
+
+```sh
+python -B qa/integration/filter/regenerate.py --out packets
+python -B verification/check_proof_v1.py --allow-filter packets/4096.proof.json packets/4096.goal.json
+```
+
+For 4,096 rows the finite optimum is 2935248219581625221/14725086468807, approximately 199336.57. The regenerated packet has 901,269 bytes and charges 193,818 verifier work units. Other optimal witnesses can have different encodings and costs. Source generation has its own payload and work limits. A finite improvement leaves the unbounded tail question open.
+
+To search again from scratch, install NumPy and SciPy in an isolated environment and use `python -B qa/integration/filter/discover.py proposals.json`. This optional LP proposer first tries scalar Toeplitz moments and can recover nonconstant moments at rational contacts. The exact checker determines whether each recovered rational certificate works. A general optimizer need not find a scalar dual. Different solver versions can select different optima or fail recovery.
+
+### Try both signs
+
+The optional [LP proposer](../companions/discovery/analysis/positive_real_lp.py) tries both orientations. A feasible vector for one sign gives an upper bound. A lower bound must cover every allowed sign on the original matrix. Nonnegative masses at rational points can represent the residual cosine moments of a signed box. This lets discovery prove lower bounds even when higher moments remain. If an initial search fails at an extreme scale, the proposer retries with one common power of two. Exact verification always uses the original coefficients and requires no numerical libraries.
+
+In a Python 3.12 virtual environment, run the following from the repository root. The first example solves an arithmetic problem with the right endpoint ratio 17/16. The second runs the deterministic regression panels.
+
+~~~sh
+python -m pip install numpy==2.3.5 scipy==1.17.0
+python -B qa/integration/filter/discover.py one-run.json --height 4096 --ratio 17/16
+python -B qa/integration/filter/discover.py endpoint.json --height 128 --ratio 6/5 --bounds
+python -B verification/research/filter_panels.py --out-dir panels > panels.json
+python -B verification/check_proof_v1.py panels/6-5-128/proof.json panels/6-5-128/goal.json --allow-bounds
+~~~
+
+Heights are powers of two from 4 to 4,096. A ratio $p/q$ selects strict cells $k^2 < n < (p/q)k^2$ with $1 < p/q \le 5/4$. The 17/16 example gives $2798522/6367$. It changes the matrix relative to the 9/8 example above. Compare each result with its own baseline.
+
+The [panels](../verification/research/filter_panels.py) compare 1,000 seeded two-column problems with exact enumeration and check 63 arithmetic matrices across seven ratios and nine heights. Matrix digests are independent of which solution the proposer finds. The pinned run gave the following results.
+
+| Cases | What replay established |
+|---|---|
+| 39 | Exact optimum in the original format. Nonflat recovery added `33/32` at height 1,024 with value 24 and `6/5` at height 512 with value `16985119367/1233414` to the previous 37. |
+| 1 | Equal rational endpoints at `6/5` and height 128 establish the exact value `1505746/12959`. The packet retains its interval type. |
+| 23 | Strict intervals with positive lower bound and relative gap `(upper - lower) / lower < 1e-7`. The exact minima remain open. |
+
+For the seven ratios, the generator builds a single Möbius table. Each open interval uses the difference of two prefix sums. The generator stores those sums only at distinct endpoints. Empty intervals contribute zero. The independent Python checker retains at most 4,096 parsed rational literals within one proof. A cache hit still incurs the full input charge.
+
+### Replay intervals independently
+
+Use `--filter-lp --filter-bounds` on [analysis discovery](../companions/discovery/strategy/RESEARCH-METHODS.md) and `--filter-bounds` on verification when accepting interval evidence. The checker verifies a normalized upper witness by multiplying out its endpoint factors, square and residual polynomial. Every leaf of the binary subdivision must have nonnegative Bernstein coefficients. For the lower endpoint it checks all signed boxes and rational contact moments. A narrow interval alone never establishes equality.
+
+Keep a separate expected goal. Use `positiveRealBoundsPolicy()` in [Node](../companions/proof-runtime/domains/positive-real.md), `bounds-policy` in the [native or WASI verifier](../companions/proof-verifier/README.md), or `bounds_policy()` in the [Python SDK](../companions/python-sdk/README.md). Rebuild the verifier and refresh the expected source and registry digests when migrating. The default 28 rules are unchanged.
+
+To exercise the freshly generated packets in the installed consumers, set `ENCABULATOR_FILTER_PANELS` to the absolute path of the new `panels` directory before running `--full` below. The delivery job checks them against the independent oracle, packaged Node runtime, native executable, WASI and isolated SDK. Delivery matches `panels/filter-consumers.json` to `panels/filter-panels.json` case by case. A staged integration receipt requires both report digests and complete coverage of the 63 matrices. Regenerate older panel directories before using this check. Without that variable the delivery job still checks the strict interval and equal-endpoint fixtures.
+
+### Replay a million ordered words
+
+~~~sh
+python -B companions/discovery/strategy_cli.py qa/integration/strategies/million.json --policy research --write-evidence million.proof.json
+python -B companions/discovery/strategy_check.py qa/integration/strategies/million.json million.proof.json
+~~~
+
+The supplied input has four choices in each of ten slots. One strategy proof contains nine intermediate vectors and a final sum. Discovery applies a weighted sum of operators at each slot. Admission independently applies each allowed operator and adds its contributions. Both paths preserve the order of the slots. The [Node runtime](../companions/proof-runtime/domains/ordered-transform.md) checks the same prefix vectors. This certificate belongs to the research strategy format.
+
+### Use correlated or dense weights
+
+Choose a single representation. Use `weightTrain` for finite memory, such as a restriction on consecutive letters. Each transition depends on its slot and position in the mask. Initial and terminal widths are one and internal widths are at most eight. Replay checks every state after each slot. For an arbitrary signed table, use `weightStream` and supply a local file on both calls. The goal binds encoding, lexicographic order, count, byte length and SHA-256. Every canonical rational line is read, including zero weights. See the [weight formats and limits](../companions/proof-runtime/domains/ordered-transform.md).
+
+~~~sh
+python -B companions/discovery/strategy/examples/weighted_words.py weighted
+python -B companions/discovery/strategy_cli.py weighted/train.json --policy research --write-evidence train.proof.json
+python -B companions/discovery/strategy_check.py weighted/train.json train.proof.json
+python -B companions/discovery/strategy_cli.py weighted/stream.json --policy research --max-work 10000000 --weights-file weighted/weights.txt --write-evidence dense.proof.json
+python -B companions/discovery/strategy_check.py weighted/stream.json dense.proof.json --max-work 10000000 --weights-file weighted/weights.txt
+~~~
+
+Both examples use 1,048,576 ordered products of noncommuting operators. The four-state filter excludes consecutive repeats, retaining 78,732 words and returning `[1080874, 731879]`. The signed stream gives `[117973, 33861]`. Its 270-byte certificate requires the original weight file. Python charges separate construction and replay budgets. Node can reach its limit on an unreduced intermediate even when Python accepts the reduced value. A resource refusal leaves the claim undecided.
+
+### What Lean establishes
+
+The [word theorems](../companions/discovery/strategy/slot-sum-lean/README.md) relate slot recurrence, weighted state propagation and dense prefix/suffix splitting to the ordered sum. The [filter theorems](../verification/formal/README.md#contact-toeplitz-and-interval-filter-certificates) separate flat cancellation, rational contacts, semidefinite Toeplitz factors and Bernstein positivity. Flat cancellation covers every normalized competitor. The nonflat lower bounds require the competing polynomial to be nonnegative on the entire circle. These theorems concern mathematical inputs. Wire decoding, program equivalence and estimates uniform in the arithmetic height remain separate obligations.
+
+## Run the build
+
+Use Python 3.12, Node 22 or later with npm, Rust 1.85.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Use a Git checkout containing the v2.0.0-alpha.3 tag and its history. Commit local changes before comparing versions. Choose new output paths for evidence files.
+
+```sh
+rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
+python -B check_build.py --tests
+python -B verification/replay_integration.py --quick
+python -B verification/replay_integration.py --full --out local-results.json --samples paired-samples.json
+```
+
+The [case inventory](../qa/integration/README.md) explains the four shards. The six paired benchmarks alternate direct and selected order after warm-up over sixteen pairs. The same host runs 19 paired core workloads from clean checkouts of alpha.3 and the current commit. The sample file keeps both panels and raw order. Compare only matching outcomes, including the native width refusal. No timing result silently changes a default policy.
+
+The [performance guide](PERFORMANCE.md) separates comparisons against alpha.3 from improvements within alpha.4. The [December rerun](../verification/measurements/alpha4/README.md) includes raw paired measurements, the held-out policy comparison and fresh runs of the structure, theorem and recurrence studies.
+
+For the original 88 LPs, the canonical goal and proof digests remain fixed. The expanded run counts those once, plus 342 and 683 additional compact programs. Ten more LPs cover 240 raw windows. A separate width test still records 164 passes and 76 strict failures. An alternative statistic cannot reverse those failures.
+
+## Release boundary
+
+The finite and delivery jobs each install Rust 1.85.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
+
+The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA4_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
+
+## Screened recurrence search
+
+For a new observable integer orbit, run the source checkout's [screened worker](../research/accumulation/screened.py). It asks for the least positive degree of a monic integer recurrence. It supports 32 observations of one scalar output from a model of dimension 1 through 16. The published Rust memory API still accepts laws according to its caller's verifier. The original accumulation study and its snapshots remain frozen.
+
+For a clean sequence with enough terms, [direct Hankel](RECURRENCE_SOLVERS.md#clean-sequences) is a good starting point. Use the screened worker to test reuse of stored laws and coefficient patterns. For an output that must obey one law across **every** starting state, use [direct discovery and replay](RECURRENCE_SOLVERS.md#every-starting-state) on the matrix and output row. That stronger claim cannot in general be settled from a single trace.
+
+### Run a checked model
+
+Use Python 3.12 with SymPy 1.14.0 and Rust 1.85.1. From the repository root, build the locked worker and use a temporary file for the example.
+
+~~~sh
+python -m pip install sympy==1.14.0
+cargo +1.85.1 build --release --locked --manifest-path research/accumulation/engine/Cargo.toml
+python -IB qa/integration/test_screened.py -v
+example=$(mktemp)
+python -c 'import json; print(json.dumps(dict(id="powers", A=[[2]], x=[1], c=[1], train=[2**i for i in range(32)])))' > "$example"
+python -IB research/accumulation/screened.py --model "$example"
+~~~
+
+The example sets `verified` to true and returns the law `[-2, 1]`. Its coefficients are in ascending order, so the next observation is twice the current one. The independent verifier reconstructs the observations from the matrix and checks the law, its residuals and its minimality witness. An unverified model returns exit code 2 with no certificate. For a proposal from samples alone, supply `--samples` and a JSON array of 32 integers. Such a result always has `verified` set to false.
+
+By default the worker loads generation 10 of the original methods history. Use `--generation 0` to start empty or select any generation through 10. Set `ACC_BIN` to the absolute path of a separately built worker if needed. The CLI reads its snapshot without changing it. The original `capability.py` CLI continues to reproduce the recorded study decisions.
+
+### How the search works
+
+1. A stored law must match every available window. For degree r the worker checks the exact determinant of the leading r by r Hankel block. A shorter recurrence would make this matrix singular. The worker skips singular matches and continues through the remaining laws. Each degree needs at most one determinant per input.
+2. If no law qualifies, bounded search runs with the existing program priorities and no whole-law lookup. Direct search covers degrees through 12. Learned programs can reach higher degrees.
+3. On a miss, an unrelated ratio result or an inadmissible recurrence, one native 16 by 17 Hankel pass runs without memory. Use `--bounded-only` to disable this step. Both paths check proposals against the samples. A zero sequence has no supported positive-degree minimum.
+4. Only a source model can earn a certificate. An inconsistent model fails independently of any fit to the supplied prefix. The search never receives the reference answer.
+
+The two native calls have separate limits of 16 kernel attempts, 75 million tracked operations and 16,384-bit arithmetic. A native resource error ends the search. Python's decimal conversion limit also applies. The report sums native work across calls, records peak bit width and distinguishes the fallback. Host-side determinant counts are separate.
+
+For an in-process experiment, put the study directory first on the import path of a dedicated interpreter and import `screened` there, as in the [regression test](../qa/integration/test_screened.py). Pass the admitted state to `screened.predict(samples, state, worker)` or `screened.solve(model, state, worker)`. For a learning experiment, freeze every prediction in the batch, judge against the models, then use the existing `learn.evolve` with arm C. Keep only verified laws. The archived training paths remain available for comparisons.
+
+### Coverage on the archived models
+
+The finite research job reconstructs all 50 final models from generation 10's recorded methods state. The original method found 34. Screening and bounded search find 37, and full Hankel fallback recovers the remaining 13. The full native solver alone also solves all 50. This is a reproducibility check on published examples. It does not show that the extra search stages improve speed.
+
+The [larger comparison](PERFORMANCE.md#reusing-verified-laws) also used a separately trained history of 20 batches. That experimental history is distinct from the ten generations available through the CLI.
+
+## Try a factorial prefix
+
+The screened worker targets fixed coefficients. To try coefficients that depend on the index, call the [research worker](../research/accumulation/engine/src/main.rs) directly. Run this from the repository root in Bash with Python 3.12 and Rust 1.85.1. The input uses decimal strings so even $31!$ reaches the worker exactly.
+
+~~~sh
+python -B - <<'PY' | cargo +1.85.1 run --quiet --locked --release --manifest-path research/accumulation/engine/Cargo.toml
+import json
+from math import factorial
+
+terms = [str(factorial(k)) for k in range(32)]
+for task in ({"kind": "seq"}, {"kind": "machine", "wide": True}):
+    task["train"] = terms
+    print(json.dumps({"arm": "single", "input": task}))
+PY
+~~~
+
+Both replies should have `error` set to `null`. Read `answer.form` and `answer.v` in order.
+
+1. The `seq` search returns `ratio` with `["-1", "-1", "1", "0"]`. The two halves give the ascending coefficients of $P(n)=-1-n$ and $Q(n)=1$. Thus $P(n)a_n+Q(n)a_{n+1}=0$ predicts $a_{32}=32!$.
+2. The `wide` search returns `rec` with 17 coefficients. This order-16 law also fits all 32 terms. Its prediction for the next term is too small by $(16!)^2$.
+
+The first request tries fixed orders 1 through 8 and then ratios of polynomials through degree three. Its denominator must have positive constant term and nonnegative coefficients. Both replies are proposals. The [factorial comparison](../research/recurrence-benchmarks/poly/README.md) shows how to forecast without feedback and replay the successful identities against independently supplied rules. See [why no fixed order suffices](RECURRENCE_SOLVERS.md#when-the-ratio-changes) for the mathematical argument.

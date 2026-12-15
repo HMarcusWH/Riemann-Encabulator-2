@@ -1,6 +1,8 @@
 # Architecture
 
-The Encabulator connects mathematical research to executable reasoning through two cycles. The outer cycle extracts and generalizes mathematics into new operations and proof methods. The inner cycle uses the implemented machinery to discover structure, check a consequence and retain something useful for the next problem. The [capability catalogue](../CAPABILITIES.md) identifies today's executable surfaces; [NOVELTY](../NOVELTY.md) separates their mathematical and architectural contributions.
+A solver proposes an answer. The caller keeps the original question and the applicable rules so a checker can assess that proposal independently. When a result is reused, the next problem gets its own check.
+
+[Choose an execution path](#choose-an-execution-path) · [Recurrence search](#source-checkout-recurrence-search) · [Portable replay](#portable-proof-replay) · [Distribution](#distribution-boundary) · [Capabilities](../CAPABILITIES.md)
 
 ## Two research cycles
 
@@ -21,13 +23,13 @@ flowchart TB
     V --> R
 ```
 
-**The outer cycle expands the available mathematics.** The Zeta23 / RHRC programme supplied spectral, algebraic and analytical constructions. A finite extraction identifies the domain, assumptions and useful consequence; implementation adds a bounded algorithm and, where supported, a constructive witness and checker. The [research extraction map](RESEARCH_EXTRACTION_MAP.md) records those source-to-contract correspondences. The [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) follows one path from a rank inequality to aggregate optimization, a native decision and a separately replayed certificate.
+**The outer cycle expands the available mathematics.** The Zeta23 / RHRC programme supplied spectral, algebraic and analytical constructions. A finite extraction identifies the domain, assumptions and useful consequence. Implementation adds a bounded algorithm and, where supported, a constructive witness and checker. The [research extraction map](RESEARCH_EXTRACTION_MAP.md) records those source-to-contract correspondences. The [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) follows one path from a rank inequality to aggregate optimization, a native decision and a separately replayed certificate.
 
 This cycle currently involves mathematical research and human/AI-assisted engineering. Research-specific theorems and scripts are not automatically new public operators. The experiments do not establish sustained autonomous expansion of the engine's mathematical language, proof rules or implementation architecture.
 
-**The inner cycle reuses what has already been implemented.** A supported input enters a bounded search. A proposed quotient, law or witness must pass its corresponding checker against the original problem. Accepted knowledge can then guide another search: a recurrence becomes a filter, a learned support supplies candidate powers, or an analytical claim becomes a premise of a checked graph. The next target needs a new check. The [recurrence application](MATHEMATICAL_COMPANIONS.md) makes that admission, persistence, reload and transfer sequence executable.
+**The inner cycle reuses what has already been implemented.** A supported input enters a bounded search. A proposed quotient, law or witness must pass its corresponding checker against the original problem. A checked recurrence can then become a filter, a learned support can suggest candidate powers and an analytical claim can supply a premise of a checked graph. The next target needs a new check. The [recurrence application](MATHEMATICAL_COMPANIONS.md) makes that admission, persistence, reload and transfer sequence executable.
 
-The current search spaces and proof rules remain explicit. A retained discovery method changes which supported calculation is tried; it does not acquire authority to accept its own unchecked conclusion. Reuse histories explain how a candidate was found, while the new model and witness justify its mathematics. The [accumulation study](../research/accumulation/README.md) reports both a successful transfer chain and the conventional baselines that solved more of its final bank.
+The current search spaces and proof rules remain explicit. A retained discovery method changes which supported calculation is tried. The checker still decides whether the result holds. Reuse histories explain how a candidate was found, while the new model and witness justify its mathematics. The [accumulation study](../research/accumulation/README.md) reports both a successful transfer chain and the conventional baselines that solved more of its final bank.
 
 ## Choose an execution path
 
@@ -41,7 +43,7 @@ For a calculation in a Rust application, start with the [core or a profile](API.
 | Analytical consequence | Goal → analytical evidence → leaf replay → graph composition with unresolved premises retained |
 | Additional mathematical capability | Research argument → explicit extraction contract → implementation and validation → supported operation |
 
-These paths share mathematical ideas without sharing every wire format. The native analytical CLI returns scalar decisions; Python analytical evidence and portable proof-v1 documents have their own checkers.
+These paths share mathematical ideas without sharing every wire format. The native analytical CLI returns scalar decisions. Python analytical evidence and portable proof-v1 documents have their own checkers.
 
 ## Runtime library
 
@@ -65,12 +67,30 @@ The application owns the source models and chooses where to persist a snapshot. 
 
 A filter can help a search on a second problem. Its original proof still applies only to the first model. Validate the new result against the second model before recording it. [Numerical bounds](NUMERICS.md#integer-recurrences) · [Verification scope](LIMITATIONS.md#recurrence-proofs-and-memory)
 
+### Source checkout recurrence search
+
+The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) uses a separate research implementation. Python reads a frozen snapshot and sends candidate searches to a Rust process. The Rust `accumulation` crate above exposes storage and transfer operations. Installing it alone supplies neither the worker nor the snapshot.
+
+| Stage | What happens when the check fails |
+| --- | --- |
+| [Screen stored whole laws](../research/accumulation/screened.py) against all 32 terms and test the leading Hankel determinant | Skip incompatible or nonminimal matches. If none qualify, try bounded native search with the learned programs. |
+| [Try ordinary shifts and transferred patterns](../research/accumulation/engine/src/main.rs) | On an eligible miss, try a full Hankel solve without memory. A resource error stops the search. |
+| [Check the result against the model](../research/accumulation/verify.py) | A failed check yields no certificate. A sample-only request always returns an unverified proposal. |
+
+The [sequence experiment](../research/recurrence-benchmarks/poly/README.md) asks a different question. It explicitly requests the worker’s `seq` mode and checks polynomial ratios against a supplied generating rule. A ratio answer falls outside the screened worker’s fixed-coefficient objective. Consult the [solver guide](RECURRENCE_SOLVERS.md) before choosing a route.
+
 ## Portable proof replay
 
 1. **Choose the target.** Keep the expected statement separate from the proposed proof. For Rust replay, select the policy's allowed rules and resource limits independently as well.
 2. **Construct a candidate.** The [Node.js 22+ planner](../companions/proof-runtime/README.md) can build a `riemann-encabulator/proof-v1` document from an exact problem. A bounded search can end without a certificate. A supplied proof can go directly to replay.
 3. **Check the goal.** Use [Node admission](../companions/proof-runtime/ADMISSION.md) with the canonical proof and goal, or pass those bytes and a policy to Rust `verify` natively or through WASI. Rust `inspect` checks the structure and declared target while leaving witnesses unevaluated. Only replay checks their mathematics.
 4. **Read the receipt.** Closed replay returns `established` on an exact match. For [conditional spectral replay](../companions/proof-verifier/CONDITIONAL.md), supply the sequent and authorize the hypotheses explicitly. The receipt lists the hypotheses used. Its status is `conditional` when that list is nonempty and `established` when it is empty.
+
+### Research proof formats
+
+[Filter search](RESEARCH_METHODS.md#how-the-parts-fit) first produces strategy evidence. The checker can export the accepted claim as proof-v1 bytes. Choose the **optimum** or **bounds** policy explicitly and retain the independent goal, including the permitted signs and original matrix. The default 28-rule policy is unchanged. For bounds, unequal endpoints delimit an interval. Equal endpoints establish the exact value.
+
+[Ordered operator sums](RESEARCH_METHODS.md#use-correlated-or-dense-weights) use strategy evidence. Independent slot weights, finite-state transitions and a dense stream have different replay requirements. For the stream, retain the original weight file alongside the goal and proof. Its digest binds the contents, and replay reads every entry.
 
 ### Which checks are independent?
 
@@ -125,4 +145,4 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, Python discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
 
-The [alpha.3 candidate manifest](../verification/release-packages-alpha3.json) stages the twelve Cargo packages published at alpha.2, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml) and [production qualification](../.github/workflows/production-qualification.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
+The [alpha.4 candidate manifest](../verification/release-packages-alpha4.json) stages the twelve Cargo packages published at alpha.3, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)

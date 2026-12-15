@@ -217,6 +217,28 @@
       },
       "goalSha256": "f884aaa4dfb5d1e0739cdb232243611c83d2f0526be2b0c2a3db3ef1a6688208",
       "resultSha256": "477dc0aaba3870d1b836eed7ba333915f10f578793ce3c08912b3a339e3b214d"
+    },
+    "positive-real-filter": {
+      "goal": {
+        "kind": "positive-real-filter",
+        "problem": {
+          "kind": "positiveRealHingeV1",
+          "signs": [
+            "-1",
+            "1"
+          ],
+          "rows": 2,
+          "columns": 2,
+          "rowMajor": [
+            "2",
+            "1",
+            "-2",
+            "1"
+          ]
+        }
+      },
+      "goalSha256": "e0046c8a5aae606c4e92e1cc44c5f5525fd03b89ccc35602d2264600727e6262",
+      "resultSha256": "0dd5246fc4659f22550f2c47523d2c6f220a0998a381743ad19d100de9c0da88"
     }
   }
 }

@@ -10,7 +10,7 @@ from .common import (
     matrix, plain, require, rows_times, subject, vector, wire,
 )
 from .problems import (
-    block_goal, dimension, linear_leaf, shape, system, tangent, vector_field,
+    block_goal, dimension, filter_problem, linear_leaf, shape, system, tangent, vector_field,
 )
 
 FORMAT = "encabulator/discovery-strategy/1"
@@ -135,11 +135,14 @@ def block_children(problem, block_cert, meter):
     return cases, basis
 
 
-def admit(problem, evidence, budget=None):
+def admit(problem, evidence, budget=None, *, weights_file=None):
     meter = budget if budget is not None else Budget(MAX_WORK)
     require(len(wire(evidence)) <= EVIDENCE_BYTES, "evidence wire limit")
     shape(problem, meter)
-    replay = ReplayCache(meter)
+    from .research_budget import is_stream
+    require(is_stream(problem) == (weights_file is not None), "provide --weights-file exactly for weightStream")
+    require(is_stream(problem) or meter.max_work <= MAX_WORK, "extended work requires a stream")
+    replay = ReplayCache(meter, weights_file=weights_file)
     original = subject(problem)
     result = validate_bound_envelope(problem, evidence, meter, 0, original, replay)
     return {"status": "accepted", "subject": original, "result": result,
@@ -150,8 +153,9 @@ def admit(problem, evidence, budget=None):
 class ReplayCache:
     """Verified immutable subtrees during candidate search, local to one meter."""
 
-    def __init__(self, meter):
+    def __init__(self, meter, *, weights_file=None):
         self.meter = meter
+        self.weights_file = weights_file
         self.entries = {}
         self.saved_work = 0
         self.hits = 0
@@ -161,7 +165,7 @@ class ReplayCache:
         original = subject(problem)
         key = (FORMAT, original["original_sha256"], digest(evidence), depth,
                meter.max_work, meter.max_bits)
-        if key in self.entries:
+        if self.weights_file is None and key in self.entries:
             result, charged = self.entries[key]
             if charged <= meter.max_work - meter.work:
                 meter.tick(charged)
@@ -193,6 +197,25 @@ def check_proof(problem, proof, meter, depth, cache=None):
     require(depth <= 4, "proof depth exceeds supported bound")
     fields(proof, ("rule", "certificate"))
     tag, rule, cert = problem["kind"], proof["rule"], proof["certificate"]
+    if tag == "positiveRealHingeV1" and rule == "filter_optimum":
+        import analysis.positive_real as positive_real
+        from .research_budget import remaining
+        return replay_external(
+            positive_real.verify, filter_problem(problem), cert, meter, positive_real.Capacity,
+            max_work=min(positive_real.MAX_WORK, remaining(meter)), max_bits=meter.max_bits)
+    if tag == "orderedWordSumV1" and rule == "state_sum_words":
+        from . import word_check
+        return word_check.verify_states(problem, cert, meter)
+    if tag == "orderedWordSumV1" and rule == "stream_sum_words":
+        from . import word_check
+        require(cache is not None and depth == 0, "stream requires independent root replay")
+        return word_check.verify_stream(problem, cert, cache.weights_file, meter)
+    if tag == "orderedWordSumV1" and rule == "slot_sum_words":
+        from . import word_check
+        return word_check.verify_slots(problem, cert, meter)
+    if tag == "orderedWordSumV1" and rule in ("ordered_words", "grouped_words"):
+        from . import word_check
+        return word_check.verify(problem, cert, rule == "grouped_words", meter)
     if tag in ("quotient", "observable") and rule == "inherited_exact":
         from verify import parse_problem, verify_observable, verify_quotient
         require(type(cert) is dict, "malformed inherited certificate")

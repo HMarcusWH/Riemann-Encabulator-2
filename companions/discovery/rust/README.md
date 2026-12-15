@@ -2,15 +2,17 @@
 
 Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-## Reproduce the alpha.2 integration commit
+**Which starting states matter?** For a single starting state, [verify the observed trajectory](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md). For all possible starts, keep the matrix and output row. One trajectory can hide an entire part of the state space.
 
-This package is published at `2.0.0-alpha.2`. The pinned Git dependency below reproduces the earlier integration commit at the same package version. For the `2.0.0-alpha.3` source candidate, use the [local checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application). Add the entry under `[dependencies]` in your application's `Cargo.toml`.
+## Add the library
+
+For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
-riemann-encabulator-2-discovery = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }
+riemann-encabulator-2-discovery = "=2.0.0-alpha.3"
 ```
 
-For a checkout of the current `main`, use the path dependencies in the [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
+For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/discovery/rust` in your checkout instead. The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Recover the Fibonacci recurrence
 
@@ -41,6 +43,10 @@ fn main() -> Result<(), Error> {
 
 The program prints `[0, 1, 1, 2, 3, 5, 8]`. The coefficients `[-1, -1, 1]` express the law `y[k+2] = y[k+1] + y[k]`. Changing only the invisible coordinate from 7 to 99 preserves every observation. Changing a coefficient breaks the law and replay rejects it.
 
+## Why one trace can hide a longer law
+
+Consider a cyclic shift on eight coordinates with the first coordinate as output. If the initial vector alternates ones and zeros, its output repeats every two steps. Starting with a single one in the first position instead gives one pulse every eight steps. The first eight output rows are distinct coordinate vectors, so the minimum law valid for every start has degree eight. A solver fed only the alternating trace correctly finds a degree-two law for that particular trace.
+
 ## What the reduction proves
 
 Use a row-major matrix `A`, an output row `c` and an initial column `x`. The output at time `k` is `c A^k x`. Discovery builds the history rows `c, c A, ..., c A^(r-1)` until the next row is dependent over the rationals. The number of independent rows gives the smallest possible dimension for a linear summary. `Reduction::basis()` returns those rows.
@@ -56,3 +62,9 @@ To check taps from another process, call `replay` with the original matrix and o
 - A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
 
 From this package directory, run `cargo +1.85.1 test --locked --offline` to check the example and the regression suite. The [research implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) also explores multiple operators and arbitrary precision.
+
+## Reproduce the alpha.2 integration commit
+
+For historical comparisons, replace the registry line with this Git dependency. It selects the [integration commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694), which already contained this library under the older version number.
+
+`riemann-encabulator-2-discovery = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }`

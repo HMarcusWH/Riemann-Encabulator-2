@@ -1,8 +1,9 @@
-"""Publish the twelve reconciled alpha.3 archives from a protected, qualified main revision."""
+"""Publish the twelve reconciled alpha.4 archives from a protected, qualified main revision."""
 
 import argparse
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+import io
 import json
 import os
 from pathlib import Path
@@ -13,8 +14,12 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import zipfile
 
-from reconcile_profile_packages import unique_fields
+import production_hosted
+import qualification_support as actions
+import review_bundle
+from reconcile_profile_packages import HOSTS, unique_fields
 from rehearse_alpha2 import REGISTRY, VERSION, rehearse
 from replay_mathematical_companions import consumer_source
 from replay_profile_packages import FAMILY as CORE, PINNED, ROOT, digest as sha256, release_members, require, toml
@@ -23,7 +28,7 @@ from replay_profile_packages import FAMILY as CORE, PINNED, ROOT, digest as sha2
 TOOLCHAIN = "+" + PINNED
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
 version, members = release_members()
-require(version == VERSION and len(members) == 12, "expected the twelve alpha.3 packages")
+require(version == VERSION and len(members) == 12, "expected the twelve alpha.4 packages")
 PACKAGES = {name: manifest.parent for manifest, name, _ in members}
 USER_AGENT = f"Encabulator-release (https://github.com/{REPOSITORY})"
 
@@ -33,9 +38,12 @@ def capture(*args, cwd=ROOT, env=None):
 
 
 def provider_run(run_id, attempt, filename):
-    require(run_id.isdigit() and int(run_id) > 0, "invalid workflow run ID")
-    response = json.loads(capture("gh", "api", f"repos/{REPOSITORY}/actions/runs/{run_id}"))
-    require(str(response["id"]) == run_id and response["repository"]["full_name"] == REPOSITORY
+    require(re.fullmatch("[1-9][0-9]*", run_id) and re.fullmatch("[1-9][0-9]*", attempt),
+            "invalid workflow run ID or attempt")
+    response = review_bundle.parse(capture("gh", "api", f"repos/{REPOSITORY}/actions/runs/{run_id}"))
+    require(type(response["id"]) is int and str(response["id"]) == run_id
+            and response["repository"]["full_name"] == REPOSITORY
+            and str(response["repository"]["id"]) == os.environ.get("GITHUB_REPOSITORY_ID")
             and response["head_repository"]["full_name"] == REPOSITORY and response["head_branch"] == "main"
             and response["repository"]["id"] == response["head_repository"]["id"]
             and type(response["run_attempt"]) is int and response["run_attempt"] > 0
@@ -46,9 +54,63 @@ def provider_run(run_id, attempt, filename):
     return response
 
 
-def gate(args):
-    from production_hosted import run_context
+def download_evidence(run, name, directory, members, required_jobs):
+    """Fetch the selected attempt's named ZIP, verify its digest, then unpack only declared files."""
+    run_id, attempt = run["id"], run["run_attempt"]
+    repo_id = run["repository"]["id"]
+    context = {"run_id": run_id, "run_attempt": attempt, "head_sha": run["head_sha"],
+               "source": {"repo": REPOSITORY, "checked_commit": run["head_sha"]},
+               "workflow": {"repository_id": repo_id, "head_repository_id": repo_id}}
+    prefix = f"/actions/runs/{run_id}"
+    inventory = review_bundle.parse(actions.api_request(f"{prefix}/attempts/{attempt}/jobs?per_page=100"))
+    jobs = inventory["jobs"]
+    names = {job["name"] for job in jobs}
+    require(len(jobs) == inventory["total_count"] == len({job["id"] for job in jobs})
+            and len(jobs) == len(names) and required_jobs <= names, "missing or duplicate release jobs")
+    for job in jobs:
+        actions.verify_job_identity(context, job)
+        require(job["status"] == "completed" and job["conclusion"] == "success",
+                "release job did not succeed: " + job["name"])
+    # GitHub lists all host outputs and sometimes older attempts for the same run.
+    # Select only the requested attempt's unique, fully qualified artifact name.
+    listing = review_bundle.parse(actions.api_request(f"{prefix}/artifacts?per_page=100"))
+    require(len(listing["artifacts"]) == listing["total_count"], "incomplete release artifact inventory")
+    selected = [item for item in listing["artifacts"] if item["name"] == name]
+    artifact, = actions.validate_metadata(context, {name}, {"artifacts": selected,
+                                                          "total_count": len(selected)})["artifacts"]
+    raw = actions.download(artifact)
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        entries = archive.infolist()
+        require(len(entries) == len(members) and set(archive.namelist()) == members
+                and all(review_bundle.safe_zip_member(entry, actions.LIMIT) for entry in entries),
+                "unexpected release artifact members")
+        directory.mkdir(parents=True, exist_ok=False)
+        for entry in entries:
+            (directory / entry.filename).write_bytes(archive.read(entry))
 
+
+def verify_integration(args, tree, rows):
+    receipt = review_bundle.parse((args.evidence / "integration/integration.json").read_bytes())
+    expected = {"format": "encabulator-research-integration-v1", "status": "success",
+                "candidate": args.candidate, "tree": tree, "run": args.integration,
+                "attempt": args.integration_attempt, "staging_run": args.staging,
+                "staging_attempt": args.staging_attempt}
+    require(isinstance(receipt, dict) and all(receipt.get(key) == value for key, value in expected.items()),
+            "integration receipt differs from the selected candidate, staging or attempt")
+    packages = receipt.get("archives")
+    require(isinstance(packages, list) and len(packages) == len(rows)
+            and all(isinstance(row, dict) and isinstance(row.get("name"), str)
+                    and type(row.get("bytes")) is int for row in packages)
+            and {row["name"]: row for row in packages} == {
+                name: {"name": name, "bytes": row["bytes"], "sha256": row["sha256"]}
+                for name, row in rows.items()}, "integration archives differ from reviewed staging")
+    # Keep case semantics in the same checker as the independently replayable candidate command.
+    from replay_integration import validate_candidate
+    validate_candidate(receipt, args.candidate, tree, args.evidence / "packages",
+                       args.integration, args.integration_attempt)
+
+
+def gate(args):
     commit = args.candidate
     require(re.fullmatch("[0-9a-f]{40}", commit) and capture("git", "rev-parse", "HEAD") == commit
             and os.environ.get("GITHUB_SHA") == commit and os.environ.get("GITHUB_REF") == "refs/heads/main"
@@ -56,33 +118,41 @@ def gate(args):
     verify_tag(commit)
     staging = provider_run(args.staging, args.staging_attempt, "profile-packages.yml")
     qualification = provider_run(args.qualification, args.qualification_attempt, "production-qualification.yml")
+    integration = provider_run(args.integration, args.integration_attempt, "research-integration.yml")
     require(staging["head_sha"] == commit and staging["event"] in {"push", "workflow_dispatch"}
-            and qualification["event"] == "workflow_dispatch", "untrusted rehearsal/qualification trigger")
-    destinations = (
-        (staging, f"optional-profile-summary-{commit}-{args.staging}-{staging['run_attempt']}", "packages"),
-        (qualification, f"production-v1-final-{args.qualification}-{qualification['run_attempt']}", "qualification"),
-    )
-    for row, name, subdir in destinations:
-        subprocess.run(["gh", "run", "download", str(row["id"]), "--repo", REPOSITORY,
-                        "--name", name, "--dir", str(args.evidence / subdir)], check=True)
+            and qualification["event"] == "workflow_dispatch"
+            and integration["event"] == "workflow_dispatch" and integration["head_sha"] == commit,
+            "untrusted release evidence trigger")
     bundle = args.evidence / "packages"
+    download_evidence(staging, f"optional-profile-summary-{commit}-{args.staging}-{args.staging_attempt}",
+                      bundle, {"alpha4-dry-run.json", "profile-package-summary.json",
+                               "profile-package-footprints.json", *(f"{name}-{VERSION}.crate" for name in PACKAGES)},
+                      {"Validate candidate release manifest", "Compare staged archives across hosts",
+                       *(f"Staged profiles ({host})" for host in HOSTS)})
+    download_evidence(qualification, f"production-v1-final-{args.qualification}-{args.qualification_attempt}",
+                      args.evidence / "qualification", {"production-final.json"},
+                      {*production_hosted.HOST_JOBS, production_hosted.FINAL_JOB})
+    download_evidence(integration, f"research-integration-{commit}-{args.integration}-{args.integration_attempt}",
+                      args.evidence / "integration", {"integration.json"}, {"Verify staged research candidate"})
     report = rehearse(bundle, commit, args.staging, str(staging["run_attempt"]))
-    require((bundle / "alpha3-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
-            "hosted alpha.3 dry run differs from this checkout and staging attempt")
+    require((bundle / "alpha4-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
+            "hosted alpha.4 dry run differs from this checkout and staging attempt")
     review = json.loads((args.evidence / "qualification/production-final.json").read_bytes(),
                         object_pairs_hook=unique_fields)
-    expected = run_context(qualification["id"], qualification["run_attempt"],
-                           qualification["repository"]["id"], qualification["head_sha"])
+    expected = production_hosted.run_context(qualification["id"], qualification["run_attempt"],
+                                             qualification["repository"]["id"], qualification["head_sha"])
     require(review["kind"] == "production-hosted-technical-reconciliation"
             and review["provider_run"] == expected and review["trusted_verifier"]["commit"] == qualification["head_sha"]
             and review["candidate_commit"] == commit and review["candidate_tree"] == report["tree"]
             and review["provider_integrity"] == "HOST_ARTIFACT_DIGESTS_VERIFIED",
             "technical qualification did not cover this exact candidate tree and workflow attempt")
-    core = archives(args.evidence)[CORE]
+    rows = archives(args.evidence)
+    core = rows[CORE]
     require(review["raw_compiler_rechecked"] is True
             and review["package_sha256"] == core["sha256"]
             and review["package_size_bytes"] == core["bytes"],
             "release archive differs from the independently qualified finite core")
+    verify_integration(args, report["tree"], rows)
 
 
 def archives(evidence):
@@ -287,6 +357,8 @@ def verify_tag(commit):
 
 
 def release(args):
+    # The release job uses a fresh runner. Reauthenticate every receipt before any tag mutation.
+    gate(args)
     rows = archives(args.evidence)
     commit = capture("git", "rev-parse", "HEAD")
     require(commit == args.candidate == os.environ.get("GITHUB_SHA"), "wrong release commit")
@@ -299,7 +371,8 @@ def release(args):
              "The twelve Rust packages below passed registry consumer and documentation checks.",
              "", f"Source commit: `{commit}`.", "",
              f"[Archive rehearsal](https://github.com/{REPOSITORY}/actions/runs/{args.staging}/attempts/{args.staging_attempt}) · "
-             f"[Production qualification](https://github.com/{REPOSITORY}/actions/runs/{args.qualification}/attempts/{args.qualification_attempt})",
+             f"[Production qualification](https://github.com/{REPOSITORY}/actions/runs/{args.qualification}/attempts/{args.qualification_attempt}) · "
+             f"[Research integration](https://github.com/{REPOSITORY}/actions/runs/{args.integration}/attempts/{args.integration_attempt})",
              "", "| Crate | Reviewed and published SHA-256 |", "| --- | --- |"]
     for name in PACKAGES:
         lines.append(f"| [{name}](https://crates.io/crates/{name}/{VERSION}) | `{rows[name]['sha256']}` |")
@@ -329,10 +402,13 @@ def main():
     parser.add_argument("--staging-attempt")
     parser.add_argument("--qualification")
     parser.add_argument("--qualification-attempt")
+    parser.add_argument("--integration")
+    parser.add_argument("--integration-attempt")
     args = parser.parse_args()
     if args.command in {"gate", "release"} and not all((args.candidate, args.staging, args.staging_attempt,
-                                                       args.qualification, args.qualification_attempt)):
-        parser.error("gate and release require the candidate and both reviewed run IDs and attempts")
+                                                       args.qualification, args.qualification_attempt,
+                                                       args.integration, args.integration_attempt)):
+        parser.error("gate and release require the candidate and all three reviewed run IDs and attempts")
     if args.command == "gate":
         gate(args)
     elif args.command == "publish":

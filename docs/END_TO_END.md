@@ -1,8 +1,8 @@
 # Build the core and replay an exact proof
 
-Choose the version before you build. The **twelve-package alpha.3 candidate** retains the alpha.2 package family and updates the proof verifier dependency ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). For the full walkthrough, [validate the selected revision](#select-the-twelve-package-revision) in step 1. Keep the same shell open for steps 2 and 3.
+Start from an empty directory for the walkthrough. The first example checks a fraction. The next one changes the goal under an otherwise identical proof so you can see exactly what the verifier accepts. Keep the same shell open for steps 2 and 3.
 
-For the recurrence example alone, [start with the three companion libraries](MATHEMATICAL_COMPANIONS.md#run-the-example). You can skip the Node and Python SDK setup.
+**Choose your path.** For the published alpha.3 core, use the [crates.io quick start](../README.md#quick-start). For the twelve-package alpha.4 source candidate, [select the revision in step 1](#select-the-twelve-package-revision). To study a recurrence, you can skip the Node and Python SDK setup and go straight to the [Rust example](#reuse-a-recurrence-in-another-problem).
 
 | What you want to check | Expected result |
 | --- | --- |
@@ -10,10 +10,11 @@ For the recurrence example alone, [start with the three companion libraries](MAT
 | [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |
 | [3. Test the delivered packages](#3-test-the-checkout-and-extracted-packages) | The installed Python SDK invokes the verifier built from the Cargo archive and reproduces both decisions. |
 | [Reuse a recurrence in another problem](#reuse-a-recurrence-in-another-problem) | The application checks each proposed recurrence against its own linear model. |
+| [Compare recurrence solvers](#compare-recurrence-solvers) | Test the next unseen term and see how a change of initial state can reveal a hidden mode. |
 | [Apply the method to research](#check-a-research-calculation) | Zeta-23 uses separately supplied goals to check 88 exact linear programs. |
 | [4. Review the release evidence](#4-determine-what-qualifies-for-release) | The reviewer can identify the exact source, scope and archives covered by a run. |
 
-For the published **alpha.2** core, use the [crates.io quick start](../README.md#quick-start). The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
+The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
 
 ## 1. Check out the candidate and build the core
 
@@ -38,7 +39,14 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-Keep the merged `main` checkout from above, or the exact candidate you are reviewing. Run these commands to record its identity, validate the twelve-package inventory and repeat the core check at that revision. To reproduce the earlier [measured source](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992) instead, first run `git checkout --detach 78742b2311392f5046ca0cc94400d14b13d30992`. Its recorded results apply to that commit, not automatically to later checkouts.
+For release checks, use the exact candidate commit in both commands below. To reproduce the [measured alpha.4 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001), select the following revision in the fresh clone. If you already have the exact alpha.4 checkout you want to test, skip this first block.
+
+```sh
+git fetch origin dc1c65393cf2e6f25d27aaace2162cd1d4782001
+git checkout --detach dc1c65393cf2e6f25d27aaace2162cd1d4782001
+```
+
+Record the selected commit and tree, validate all twelve manifests and repeat the example at that revision.
 
 ```sh
 git rev-parse HEAD 'HEAD^{tree}'
@@ -46,14 +54,14 @@ python3 -B verification/replay_profile_packages.py --check-manifest
 cargo +1.85.1 run --offline --locked --example rational_arithmetic
 ```
 
-Expect `Validated 12 release manifests and locks at 2.0.0-alpha.3`. Save both hashes with the report. Use the same checkout for the remaining steps.
+Expect `Validated 12 release manifests and locks at 2.0.0-alpha.4` followed by the same fraction. Keep this checkout for the remaining steps. For a historical replay, use the report's full commit hash in both Git commands. Earlier results, including the [measured build at 78742b2](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), apply to their own revisions.
 
 ### Current source checkout
 
 For a separate Rust application in a sibling directory, add this line to its existing `[dependencies]` table. The Rust import is `riemann_encabulator`. [Build the application and generate its lockfile](GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.3" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.4" }
 ```
 
 ## 2. Construct and independently replay a proof
@@ -268,6 +276,16 @@ The historical replay uses three systems.
 
 The script also verifies the 50 supplied reference laws and rejects 50 altered versions. [The companion guide](MATHEMATICAL_COMPANIONS.md#replay-the-research-result) explains which results came from search and which came from checking a supplied answer.
 
+### Compare recurrence solvers
+
+The [solver guide](RECURRENCE_SOLVERS.md) separates three questions. Can the proposed rule reproduce the observed terms? Can it predict the next term? Does the model imply it for every starting state?
+
+1. [Run the screened search](RESEARCH_METHODS.md#run-a-checked-model) with an integer model for the powers of two. Expect `[-2, 1]` and a successful model check.
+2. [Try a factorial prefix](RESEARCH_METHODS.md#try-a-factorial-prefix). A fixed-coefficient fit can match every observed term and miss the next. The ratio law explains the varying multiplier.
+3. [Compare two systems](RECURRENCE_SOLVERS.md#every-starting-state) that produce the same trace from one start. With the full model, both direct discovery and a suitably chosen Hankel probe can recover the minimum law for every start.
+
+The [reproduction drivers](../research/recurrence-benchmarks/README.md) live in a newer revision than the measured checkout. Keep those drivers in a separate directory and point them at the measured checkout. Use [matched timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) to choose between methods that establish the same claim. Record whether the caller supplied the model, observations or coefficient positions.
+
 ### Check a research calculation
 
 The [Zeta-23 case study](ZETA23_CASE_STUDY.md) applies the changed-goal test from step 2 to two rational budget problems and 86 blocks of a Schur bound. The research scripts send each problem to the Node planner and construct its expected goal separately. They test each of the 88 certificates in three configurations — Node, Python and Python with `-O`. Each configuration accepted the original goal and rejected the altered goal, yielding **264 successful replays and 264 expected rejections**.
@@ -285,7 +303,7 @@ These checks cover finite arithmetic used in the filter argument. The paper draw
 
 ## 4. Determine what qualifies for release
 
-The `2.0.0-alpha.3` bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
+The `2.0.0-alpha.4` bounded-core proposal names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
 
 For a reviewer working in a separate repository or clean checkout, assemble the following packet.
 
@@ -295,7 +313,7 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.3 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit and the production qualification run covering that candidate. Merging a PR leaves publication pending.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.4 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA4_RELEASE_CHECKLIST.md) for the same staging attempt. Merging a PR leaves publication pending.
 
 ## Appendix. Reproduce the December 3 rehearsal
 

@@ -1,0 +1,79 @@
+{
+  "conclusion": "Q",
+  "format": "riemann-encabulator/proof-v1",
+  "statement": {
+    "problemSha256": "1b10964cff7fd10ee23760da6862d9c4d59899b3ffc7fe3ea5eec339db4e82e9",
+    "type": "positiveRealFilterOptimum",
+    "value": "17/2"
+  },
+  "steps": [
+    {
+      "id": "P",
+      "premises": [],
+      "rule": "positiveRealFilterProblem",
+      "witness": {
+        "columns": 2,
+        "kind": "positiveRealHingeV1",
+        "rowMajor": [
+          "10",
+          "-3",
+          "-1",
+          "2",
+          "-1",
+          "2",
+          "-9",
+          "0"
+        ],
+        "rows": 4,
+        "signs": [
+          "-1",
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "Q",
+      "premises": [
+        "P"
+      ],
+      "rule": "positiveRealFilterOptimum",
+      "witness": {
+        "a": [
+          "1",
+          "1/2"
+        ],
+        "boundary": "l1",
+        "lower": [
+          {
+            "box": [
+              [
+                3,
+                "1"
+              ]
+            ],
+            "sign": "-1"
+          },
+          {
+            "box": [
+              [
+                0,
+                "1"
+              ],
+              [
+                1,
+                "1"
+              ],
+              [
+                2,
+                "1/2"
+              ]
+            ],
+            "sign": "1"
+          }
+        ],
+        "sign": "1",
+        "value": "17/2"
+      }
+    }
+  ]
+}

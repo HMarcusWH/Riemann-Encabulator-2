@@ -1,0 +1,48 @@
+{
+  "sha": "dc1c65393cf2e6f25d27aaace2162cd1d4782001",
+  "python": "3.12.16",
+  "sympy": "1.14.0",
+  "platform": "Linux",
+  "cpu_affinity": [
+    2
+  ],
+  "worker_sha256": "a332b203952d9fd7d578a2cae1377e8b1a8c501be5794d46ba7c6d15740b12fc",
+  "trials": 8,
+  "orders": [
+    [
+      0,
+      1,
+      3,
+      2
+    ],
+    [
+      1,
+      2,
+      0,
+      3
+    ],
+    [
+      2,
+      3,
+      1,
+      0
+    ],
+    [
+      3,
+      0,
+      2,
+      1
+    ]
+  ],
+  "methods": [
+    "hankel",
+    "bm",
+    "bounded",
+    "upgraded"
+  ],
+  "warmup_cases": 16,
+  "n": 200,
+  "recorded_attempts": 6400,
+  "bank": "72232ab95aab35b602fd4e5f15c615b5372b67d08eacccc3dbdc4144a7d3a22a",
+  "state": "bee055e9b0035f37bddc729595caeabc18c546960ba5e41b4cc258dd7b42d957"
+}

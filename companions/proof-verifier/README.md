@@ -1,31 +1,38 @@
 # Encabulator Rust proof verifier
 
-The opt-in Rust library and offline command verify `riemann-encabulator/proof-v1`
-certificates against a separately supplied canonical goal and closed policy. The
-verifier replays the finite dependency DAG using checked exact rationals. The
-default Encabulator Rust core retains its allocation-free dependency profile.
+Check a portable proof against a goal you kept independently. The Rust library and offline command replay each step of the `riemann-encabulator/proof-v1` certificate with exact rational arithmetic. The caller chooses which rules and resource limits to accept.
+
+| What you need | Start here |
+| --- | --- |
+| A closed proof against an exact goal | [Construct and replay the example](#build-from-source-and-replay-the-example) |
+| A result that depends on stated assumptions | [Supply a sequent and check the assumptions used](CONDITIONAL.md) |
+| A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) in the alpha.4 checkout |
+| Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) in the alpha.4 checkout |
+| The same proof in a WASI runtime | [Replay through WebAssembly](#replay-through-webassembly) |
+
+The two filter conclusions require explicit policies. Keep the original problem and form the expected goal before reading the proof. A successful inspection alone does not establish that the proof matches that goal.
 
 ## Install the verifier
 
-For the updated verifier, use a checkout containing [PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29). The `2.0.0-alpha.3` candidate pins `serde_json` to `1.0.157`. From the repository root with Rust 1.85.1 installed, run the following in Bash.
+For the `2.0.0-alpha.4` candidate, run these Bash commands from the matching repository checkout with Rust 1.85.1.
 
 ```sh
 cargo +1.85.1 install --locked --path companions/proof-verifier --root ./target/verifier
 ./target/verifier/bin/encabulator-proof-verifier policy
 ```
 
-For library use, point your path dependency at `companions/proof-verifier` in the same checkout. The Rust import is `encabulator_proof_verifier`. If you pin `verifierSourceSha256`, verify the new value against the [chosen build](#identify-the-executable-used-for-replay). The version change in `Cargo.lock` changes the digest even between the PR #29 merge and the alpha.3 candidate.
+For library use, point your path dependency at `companions/proof-verifier` in the same checkout. The Rust import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
 ### Reproduce the published verifier
 
-Both `2.0.0-alpha.1` and `2.0.0-alpha.2` pin the older `serde_json` version `1.0.145`. Use the following isolated install only to reproduce an alpha.2 result.
+The published `2.0.0-alpha.3` uses `serde_json` version `1.0.157`. Reproduce that release with a separate installation.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.2" riemann-encabulator-2-proof-verifier --root ./target/alpha2
-./target/alpha2/bin/encabulator-proof-verifier policy
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.3" riemann-encabulator-2-proof-verifier --root ./target/alpha3
+./target/alpha3/bin/encabulator-proof-verifier policy
 ```
 
-The corresponding historical library dependency is `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.2"`. For the updated dependency, use the source instructions above until alpha.3 ships.
+The corresponding published library dependency is `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.3"`. Use the source checkout for the alpha.4 extensions.
 
 ## Build from source and replay the example
 
@@ -88,6 +95,23 @@ proof, exact goal, policy, rule table and verifier sources with their lockfile.
 
 Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
 
+The [positive-real optimum](RULES.md#positive-real-filter-optimum) requires explicit
+authorization. Starting from the default policy, set `allowedRules` to
+`["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
+problem bytes before search and independently form the goal from their SHA-256
+and the value to check. Use the existing `verify` command with this policy,
+a closed proof and that separate goal. The default 28-rule policy is unchanged.
+
+For a [certified interval](RULES.md#positive-real-filter-bounds), run
+`encabulator-proof-verifier bounds-policy` and save its output as the policy
+file. This command works in the native and WASI interfaces. The Rust library
+exposes `bounds_policy()`. Supply both endpoints and the original problem hash
+in a separate goal, and pass all three files to `verify`. Equal endpoints
+establish the exact minimum. Unequal endpoints establish only the stated
+interval. The two policy choices share the problem rule. Neither permits the
+other's conclusion rule. All three filter rules are excluded from conditional
+replay.
+
 The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof or `1` for a conditional proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
 
 The decoder charges each JSON value before storing it. The root has depth zero,
@@ -124,7 +148,7 @@ node companions/proof-verifier/artifact.mjs artifact.json ./encabulator-proof-ve
 ```
 
 The proof receipt's `verifierSourceSha256` is the existing framed digest of
-`Cargo.lock` and the Rust library, arithmetic, conditional replay, extension, signed Gram decision, rule and wire sources. The executable digest additionally identifies the compiled CLI or
+`Cargo.lock` and the Rust library, arithmetic, conditional replay, extension, positive-real filter, signed Gram decision, rule and wire sources. The executable digest additionally identifies the compiled CLI or
 module bytes. The workflow at the chosen commit records the Rust toolchain,
 target selection and build commands. A digest check relies on the provenance
 of the supplied report.

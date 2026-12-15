@@ -2,6 +2,7 @@ use crate::arithmetic::{
     indices, integer, write_matrix, write_vector, Arithmetic, Matrix, Scalar, Vector,
 };
 use crate::extensions::{polynomial, singular_schur, sum_of_squares, System, Tree};
+use crate::filter;
 use crate::wire::{array, fields, string, Policy};
 use crate::{require, Result, Status, VerificationError, PROOF_FORMAT};
 use num_traits::{Signed, Zero};
@@ -28,6 +29,9 @@ const POLYNOMIAL: &str = "rationalPolynomial";
 const TREE: &str = "stoppingTreeProblem";
 
 pub(crate) const RULES: &[(&str, &[&str])] = &[
+    (filter::PROBLEM, &[]),
+    (filter::OPTIMUM, &[filter::PROBLEM]),
+    (filter::BOUNDS, &[filter::PROBLEM]),
     (QUADRATIC, &[]),
     (VECTOR, &[]),
     (SCALAR, &[]),
@@ -112,6 +116,7 @@ impl Linear {
 }
 
 enum Fact<'a> {
+    Filter(filter::Problem<'a>),
     System(System<'a>),
     Polynomial(Vector),
     Tree(Tree<'a>),
@@ -200,6 +205,7 @@ fn invalid_fact() -> VerificationError {
 pub(crate) fn check_goal(value: &Value, a: &mut Arithmetic) -> Result<()> {
     let kind = string(&value["type"])?;
     match kind {
+        filter::OPTIMUM | filter::BOUNDS => filter::check_goal(value, a)?,
         "notPositiveSemidefinite" => {
             let [_, matrix, witness, energy] =
                 fields(value, ["type", "matrix", "witness", "quadraticValue"])?;
@@ -399,6 +405,9 @@ fn evaluate<'a>(
 ) -> Result<Fact<'a>> {
     let inputs: Vec<_> = p.iter().map(|&index| fact(nodes, index)).collect();
     let output = match (name, inputs.as_slice()) {
+        (filter::PROBLEM, []) => Fact::Filter(filter::Problem::parse(w, a)?),
+        (filter::OPTIMUM, [Fact::Filter(problem)]) => Fact::Statement(problem.verify(w, a)?),
+        (filter::BOUNDS, [Fact::Filter(problem)]) => Fact::Statement(problem.verify_bounds(w, a)?),
         (SYSTEM, []) => Fact::System(System::parse(w, a)?),
         (POLYNOMIAL, []) => Fact::Polynomial(polynomial(w, a)?),
         ("linearInconsistency", [Fact::System(system)]) => {

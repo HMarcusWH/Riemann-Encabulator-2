@@ -100,6 +100,47 @@ RULES["commutant_sector_solves"] = {
     "guards": "cheap-first automatic mode attempts this after displacement when auxiliary maps are present"}
 
 
+FILTER = "positiveRealHingeV1"
+WORDS = "orderedWordSumV1"
+
+for name, requirement in (
+        ("filter_dictionary", "a normalized filter from the coordinate dictionary"),
+        ("filter_active", "rational intersections of active hinge rows in the l1 ball")):
+    RULES[name] = contract((FILTER,), "exact global positive-real hinge optimum",
+                           "upper cost equals the common Toeplitz lower bound",
+                           "one polynomial, one permitted sign, original row order",
+                           requirement, "incomplete sign coverage or a gap leaves the optimum open",
+                           "filter_optimum", ["Fejér–Riesz factorization", "positive-part box duality"])
+
+for name, requirement in (("ordered_words", "bounded ordered Cartesian product"),
+                          ("grouped_words", "commuting letters, identical masks and class-symmetric weights")):
+    RULES[name] = contract((WORDS,), "exact weighted word sum", "linear action on a column vector",
+                           "all slot masks, multiplicities and original weights", requirement,
+                           "failed grouping leaves the ordered route available", name,
+                           ["multinomial expansion"])
+RULES["slot_sum_words"] = contract(
+    (WORDS,), "exact weighted word sum", "distribute each slot action over the previous sum",
+    "all slot masks, selected operators, order and prefix vectors",
+    "unit weights or one rational factor per slot choice",
+    "flat word weights require a separate ordered or grouped proof",
+    "slot_sum_words", ["distributivity of linear maps over finite sums"])
+RULES["state_sum_words"] = contract(
+    (WORDS,), "exact weighted word sum", "propagate a vector per hidden state",
+    "all slot masks, ordered letters, transitions and intermediate states",
+    "rational transitions with matching adjacent widths and unit end widths",
+    "inconsistent dimensions or any unmatched state invalidate the proof",
+    "state_sum_words", ["finite weighted automaton", "distributivity of linear maps"])
+RULES["stream_sum_words"] = contract(
+    (WORDS,), "exact weighted word sum", "combine prefix vectors by suffix, then apply suffix actions",
+    "every ordered word and its exact original weight",
+    "complete canonical lexicographic stream with matching length, count and digest",
+    "a missing or altered weight invalidates the proof, exhausted budgets leave the goal open",
+    "stream_sum_words", ["finite sum interchange", "linearity of the suffix action"])
+RULES["research_replay"] = contract((FILTER, WORDS), "freshly admitted result", "same typed subject",
+    "original problem, checker version, conventions and policy", "exact retained record",
+    "stale evidence declines this route", "original_leaf", ["independent leaf replay"])
+
+
 if __name__ == "__main__":
     print(json.dumps({"format": "encabulator/strategy-contracts/1", "rules": RULES},
                      indent=2, sort_keys=True))

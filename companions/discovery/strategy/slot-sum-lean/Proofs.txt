@@ -1,0 +1,341 @@
+namespace EncabulatorSlotSum
+
+variable {V : Type u} [Zero V] [Add V] {A : Type v} {B : Type w}
+
+-- The list constructor equation holds by reduction, without propositional extensionality.
+private theorem flatMapCons (f : A → List B) (a : A) (xs : List A) :
+    (a :: xs).flatMap f = f a ++ xs.flatMap f := rfl
+
+private theorem totalAppend (laws : SumLaws V) (f : A → V) (xs ys : List A) :
+    total f (xs ++ ys) = total f xs + total f ys := by
+  induction xs with
+  | nil => exact (laws.zeroAdd _).symm
+  | cons a xs ih =>
+    change f a + total f (xs ++ ys) = (f a + total f xs) + total f ys
+    rw [ih, laws.assoc]
+
+private theorem totalMap (f : B → V) (g : A → B) (xs : List A) :
+    total f (xs.map g) = total (fun x => f (g x)) xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih =>
+    exact congrArg (fun y => f (g a) + y) ih
+
+private theorem slotZero (laws : SumLaws V) (slot : List (Action V)) :
+    total (fun a => a.apply 0) slot = 0 := by
+  induction slot with
+  | nil => rfl
+  | cons a slot ih =>
+    change a.apply 0 + total (fun b => b.apply 0) slot = 0
+    rw [a.mapZero, laws.zeroAdd, ih]
+
+private theorem slotAdd (laws : SumLaws V) (slot : List (Action V)) (x y : V) :
+    total (fun a => a.apply (x + y)) slot =
+      total (fun a => a.apply x) slot + total (fun a => a.apply y) slot := by
+  induction slot with
+  | nil => exact (laws.zeroAdd 0).symm
+  | cons a slot ih =>
+    change a.apply (x + y) + total (fun b => b.apply (x + y)) slot =
+      (a.apply x + total (fun b => b.apply x) slot) +
+      (a.apply y + total (fun b => b.apply y) slot)
+    rw [a.mapAdd, ih, laws.assoc, ← laws.assoc (a.apply y),
+        laws.comm (a.apply y) (total (fun b => b.apply x) slot), laws.assoc (a.apply x),
+        laws.assoc]
+
+private theorem runZero (laws : SumLaws V) (slots : List (List (Action V))) :
+    runSlots slots 0 = 0 := by
+  induction slots with
+  | nil => rfl
+  | cons slot slots ih =>
+    rw [runSlots, slotZero laws, ih]
+
+private theorem runAdd (laws : SumLaws V) (slots : List (List (Action V))) (x y : V) :
+    runSlots slots (x + y) = runSlots slots x + runSlots slots y := by
+  induction slots generalizing x y with
+  | nil => rfl
+  | cons slot slots ih =>
+    rw [runSlots, slotAdd laws, ih]
+    rfl
+
+/-- Slot composition is the sum over the ordered Cartesian product of the masks. -/
+theorem slotSumSound (laws : SumLaws V) : SlotSumIdentity V := by
+  intro slots x
+  induction slots generalizing x with
+  | nil => exact (laws.addZero x).symm
+  | cons slot slots ih =>
+    rw [runSlots, words]
+    induction slot with
+    | nil => exact runZero laws slots
+    | cons a slot rest =>
+      rw [total, runAdd laws, ih (a.apply x), rest, flatMapCons, totalAppend laws,
+          totalMap]
+      rfl
+
+#print axioms slotSumSound
+
+private theorem totalCongr (xs : List A) {f g : A → V} (h : ∀ a, f a = g a) :
+    total f xs = total g xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => rw [total, total, h a, ih]
+
+private theorem totalFlat (laws : SumLaws V) (f : B → V) (g : A → List B) (xs : List A) :
+    total f (xs.flatMap g) = total (fun a => total f (g a)) xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => rw [flatMapCons, totalAppend laws, ih]; rfl
+
+private theorem totalZero (laws : SumLaws V) (xs : List A) :
+    total (fun _ => (0 : V)) xs = 0 := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => rw [total, ih, laws.addZero]
+
+private theorem totalPair (laws : SumLaws V) (xs : List A) (f g : A → V) :
+    total (fun a => f a + g a) xs = total f xs + total g xs := by
+  induction xs with
+  | nil => exact (laws.addZero 0).symm
+  | cons a xs ih =>
+    change f a + g a + total _ xs = f a + total f xs + (g a + total g xs)
+    rw [ih, laws.assoc, ← laws.assoc (g a), laws.comm (g a) (total f xs),
+        laws.assoc (f a), laws.assoc]
+
+private theorem totalSwap (laws : SumLaws V) (xs : List A) (ys : List B) (f : A → B → V) :
+    total (fun a => total (f a) ys) xs = total (fun b => total (fun a => f a b) xs) ys := by
+  induction xs with
+  | nil => exact (totalZero laws ys).symm
+  | cons a xs ih =>
+    rw [total, ih]
+    exact (totalPair laws ys (f a) (fun b => total (fun c => f c b) xs)).symm
+
+private theorem applyTotal (op : Action V) (xs : List A) (f : A → V) :
+    op.apply (total f xs) = total (fun a => op.apply (f a)) xs := by
+  induction xs with
+  | nil => exact op.mapZero
+  | cons a xs ih => rw [total, op.mapAdd, ih]; rfl
+
+-- Use reduction on lists to avoid any dependency on extensionality principles.
+private theorem appendTogether (xs ys zs : List A) :
+    xs ++ (ys ++ zs) = (xs ++ ys) ++ zs := by
+  induction xs with
+  | nil => rfl
+  | cons b xs ih => exact congrArg (List.cons b) ih
+
+private theorem appendNothing (ys : List A) : ys ++ [] = ys := by
+  induction ys with
+  | nil => rfl
+  | cons a t ih => exact congrArg (List.cons a) ih
+
+private theorem endInduction {P : List A → Prop} (base : P [])
+    (step : ∀ xs a, P xs → P (xs ++ [a])) (xs : List A) : P xs := by
+  have aux : ∀ ys, P ys → P (ys ++ xs) := by
+    induction xs with
+    | nil =>
+      intro ys
+      rw [appendNothing]
+      exact fun hy => hy
+    | cons a xs ih =>
+      intro ys hy
+      change P (ys ++ ([a] ++ xs))
+      rw [appendTogether]
+      exact ih (ys ++ [a]) (step ys a hy)
+  exact aux [] base
+
+private theorem foldLast (f : B → A → B) (b : B) (xs : List A) (a : A) :
+    (xs ++ [a]).foldl f b = f (xs.foldl f b) a := by
+  induction xs generalizing b with
+  | nil => rfl
+  | cons k xs ih => exact ih (f b k)
+
+private theorem mapLast (f : A → B) (xs : List A) (a : A) :
+    (xs ++ [a]).map f = xs.map f ++ [f a] := by
+  induction xs with
+  | nil => rfl
+  | cons b xs ih => exact congrArg (List.cons (f b)) ih
+
+private theorem wordAppend (front back : List (Action V)) (x : V) :
+    runWord (front ++ back) x = runWord back (runWord front x) := by
+  induction front generalizing x with
+  | nil => rfl
+  | cons a front ih => exact ih (a.apply x)
+
+variable {R : Type v} [Zero R] [Add R] [Mul R] [OfNat R 1] {S : Scalars R V}
+
+private theorem actTotal {X : Type w} (S : Scalars R V) (xs : List X) (f : X → R) (x : V) :
+    (S.act (total f xs)).apply x = total (fun a => (S.act (f a)).apply x) xs := by
+  induction xs with
+  | nil => exact S.zero x
+  | cons a xs ih => rw [total, S.add, ih]; rfl
+
+/-- Mixing by transition coefficients before applying each letter gives the same step. -/
+theorem mixFirstSound (v : Nat → V) (slot : List (Transfer S)) (j : Nat) :
+    mixFirst v slot j = advance v slot j := by
+  apply totalCongr
+  intro e
+  rw [applyTotal]
+  apply totalCongr
+  intro i
+  exact e.letter.linear _ _
+
+#print axioms mixFirstSound
+
+private theorem weightedLast (x : V) (j : Nat) (word : List (Transfer S)) (e : Transfer S) :
+    weightedWord x j (word ++ [e]) =
+    total (fun i => (S.act (e.weight i j)).apply
+      (e.letter.op.apply (weightedWord x i word))) (List.range e.incoming) := by
+  unfold weightedWord rowProduct
+  rw [foldLast, mapLast, wordAppend, actTotal]
+  apply totalCongr
+  intro i
+  rw [S.mul, e.letter.linear]
+  rfl
+
+private theorem extend (laws : SumLaws V) (x : V) (j : Nat) (slot : List (Transfer S))
+    (v : Nat → V) (ws : List (List (Transfer S)))
+    (ih : ∀ i, v i = total (weightedWord x i) ws) :
+    advance v slot j =
+      total (weightedWord x j) (ws.flatMap (fun w => slot.map (fun e => w ++ [e]))) := by
+  rw [totalFlat laws]
+  refine Eq.trans ?_ ((totalSwap laws ws slot
+    (fun w e => weightedWord x j (w ++ [e]))).symm.trans ?_)
+  · apply totalCongr
+    intro e
+    let f := fun (i : Nat) (w : List (Transfer S)) =>
+      (S.act (e.weight i j)).apply (e.letter.op.apply (weightedWord x i w))
+    refine Eq.trans ?_ ((totalSwap laws (List.range e.incoming) ws f).trans ?_)
+    · apply totalCongr
+      intro i
+      rw [ih, applyTotal, applyTotal]
+    · apply totalCongr
+      intro w
+      exact (weightedLast x j w e).symm
+  · apply totalCongr
+    intro w
+    exact (totalMap _ _ _).symm
+
+/-- The state recurrence equals the ordered sum with each word weighted by the
+corresponding product of transition matrices, at every destination. -/
+private theorem stateInduction (S : Scalars R V) (laws : SumLaws V)
+    (step : (Nat → V) → List (Transfer S) → Nat → V)
+    (same : ∀ v slot j, step v slot j = advance v slot j) : StateSumIdentity S step := by
+  intro slots x
+  induction slots using endInduction with
+  | base =>
+    intro j
+    change initial x j = (S.act (initial 1 j)).apply x + 0
+    rw [laws.addZero]
+    cases j with
+    | zero => exact (S.one x).symm
+    | succ k => exact (S.zero x).symm
+  | step slots slot ih =>
+    intro j
+    unfold enumerate
+    rw [foldLast, foldLast, same]
+    exact extend laws x j slot _ _ ih
+
+theorem stateSumSound (S : Scalars R V) (laws : SumLaws V) : StateSumIdentity S advance :=
+  stateInduction S laws advance (fun _ _ _ => rfl)
+
+theorem stateCheckSound (S : Scalars R V) (laws : SumLaws V) : StateSumIdentity S mixFirst :=
+  stateInduction S laws mixFirst mixFirstSound
+
+#print axioms stateSumSound
+#print axioms stateCheckSound
+
+private theorem runTotal (word : List (Action V)) (xs : List A) (f : A → V) :
+    runWord word (total f xs) = total (fun a => runWord word (f a)) xs := by
+  induction word generalizing f with
+  | nil => rfl
+  | cons a word ih => rw [runWord, applyTotal, ih]; rfl
+
+private theorem runScale (word : List (LinearLetter S)) (r : R) (x : V) :
+    runWord (word.map LinearLetter.op) ((S.act r).apply x) =
+    (S.act r).apply (runWord (word.map LinearLetter.op) x) := by
+  induction word generalizing x with
+  | nil => rfl
+  | cons a word ih =>
+    change runWord (word.map LinearLetter.op) (a.op.apply ((S.act r).apply x)) = _
+    rw [a.linear]
+    exact ih _
+
+/-- The prefix-major table is arbitrary. No factorization or exchange of operators
+is required to accumulate weighted prefix vectors before each suffix. -/
+theorem denseSplitSound (S : Scalars R V) (laws : SumLaws V) (P Q : Type w) :
+    DenseSplitIdentity S P Q := by
+  intro ps qs front back weight x
+  let f := fun (q : Q) (p : P) =>
+    (S.act (weight p q)).apply (runWord (front p ++ (back q).map LinearLetter.op) x)
+  refine Eq.trans ?_ (totalSwap laws qs ps f)
+  apply totalCongr
+  intro q
+  rw [runTotal]
+  apply totalCongr
+  intro p
+  unfold f
+  rw [runScale, wordAppend]
+
+#print axioms denseSplitSound
+
+private theorem flatAppend (f : A → List B) (xs ys : List A) :
+    (xs ++ ys).flatMap f = xs.flatMap f ++ ys.flatMap f := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih =>
+    rw [List.cons_append, flatMapCons, flatMapCons f a xs, ih, appendTogether]
+
+private theorem mapAppendWords (f : A → B) (xs ys : List A) :
+    (xs ++ ys).map f = xs.map f ++ ys.map f := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => exact congrArg (List.cons (f a)) ih
+
+private theorem appendChoice (p q slot : List A) :
+    slot.map (fun e => (p ++ q) ++ [e]) =
+      (slot.map (fun e => q ++ [e])).map (fun r => p ++ r) := by
+  induction slot with
+  | nil => rfl
+  | cons a slot ih =>
+    rw [List.map_cons, List.map_cons, List.map_cons, appendTogether, ih]
+
+private theorem extendRow (p : List A) (qs : List (List A)) (slot : List A) :
+    extendWords (qs.map (fun q => p ++ q)) slot =
+      (extendWords qs slot).map (fun q => p ++ q) := by
+  induction qs with
+  | nil => rfl
+  | cons q qs ih =>
+    unfold extendWords at *
+    rw [List.map_cons, flatMapCons, flatMapCons, mapAppendWords, appendChoice, ih]
+
+private theorem extendAppend (xs ys : List (List A)) (slot : List A) :
+    extendWords (xs ++ ys) slot = extendWords xs slot ++ extendWords ys slot :=
+  flatAppend _ xs ys
+
+private theorem extendTable (ps qs : List (List A)) (slot : List A) :
+    extendWords (joinWords ps qs) slot = joinWords ps (extendWords qs slot) := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    unfold joinWords at *
+    rw [flatMapCons, flatMapCons _ p ps, extendAppend, extendRow, ih]
+
+private theorem joinEmpty (ps : List (List A)) : joinWords ps [[]] = ps := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    change (p ++ []) :: joinWords ps [[]] = p :: ps
+    rw [appendNothing, ih]
+
+/-- Every cut enumerates the original words in exactly the original order. -/
+theorem splitEnumerationSound (X : Type w) : SplitEnumerationIdentity X := by
+  intro left right
+  induction right using endInduction with
+  | base =>
+    rw [appendNothing]
+    exact (joinEmpty _).symm
+  | step right slot ih =>
+    unfold enumerate at *
+    rw [appendTogether, foldLast, ih, extendTable, foldLast]
+
+#print axioms splitEnumerationSound
+
+end EncabulatorSlotSum

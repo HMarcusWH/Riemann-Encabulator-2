@@ -1,0 +1,422 @@
+{
+  "baseline": "c30854aaafbf9f6f29304fc752734cf9ab77c053",
+  "cases": [
+    {
+      "adverse": "Reject stale tag or a historical receipt modified by a docs change.",
+      "check": "Match released SHA, archived manifests, 12 published identities, guides and examples.",
+      "id": "BASE",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C01"
+    },
+    {
+      "adverse": "Change right side. Remove one required result or replace accepted status with open and exit zero.",
+      "check": "Solve one known system then replay it through a fresh process. Enumerate required IDs by backend.",
+      "id": "REPLAY",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C02"
+    },
+    {
+      "adverse": "Leave a row orphaned or misstate the valid input kind.",
+      "check": "Match every executable action to its shape, constructor and independent checker. Preserve 202 inherited records.",
+      "id": "RULES",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C03"
+    },
+    {
+      "adverse": "Force a failed early strategy to consume the direct solver reservation.",
+      "check": "Check cost, one below cost, attempts reserved, legacy knowledge, memo hits and failure charging.",
+      "id": "METER",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C04"
+    },
+    {
+      "adverse": "Change original subject, checker, assumptions or policy without changing coefficient bytes.",
+      "check": "Read legacy quotient snapshots and recheck a verified warm entry on its own input.",
+      "id": "RETAIN",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C04"
+    },
+    {
+      "adverse": "Shift an open endpoint or keep top-level cutoff at all levels.",
+      "check": "Compare naive cells, prefix differences and sparse evaluation on tiny, empty and full scales.",
+      "id": "PREFIX",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C05"
+    },
+    {
+      "adverse": "Discard the last 16 rows, index μ at n or exceed source budget.",
+      "check": "Reproduce all nine problem SHA values with source work and memory reported separately.",
+      "id": "HOST",
+      "papers": [],
+      "scope": "required",
+      "shard": "delivery",
+      "unit": "C05"
+    },
+    {
+      "adverse": "Test a zero pivot with a nonzero cross term and an invalid boundary.",
+      "check": "Exact objective 1 on the two-row tie and 3, 4 on the respective asymmetric examples. Check strict and equal interval endpoints.",
+      "id": "ORACLE",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C06"
+    },
+    {
+      "adverse": "Timeout, missing sign, cost gap or stale cached answer must leave the optimum unverified.",
+      "check": "Recover both winning signs, including full and fractional weights on tied rows. Check nonflat contacts and Bernstein covers against an independent replay.",
+      "id": "SEARCH",
+      "papers": [
+        "O028"
+      ],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C07"
+    },
+    {
+      "adverse": "Reject all 18 empty-dual controls and an altered cell.",
+      "check": "Replay 9 archived rational optima plus the two-row family. Preserve 31 archived and 4 dynamic analysis goals at this point.",
+      "id": "HISTORY",
+      "papers": [
+        "O028"
+      ],
+      "scope": "required",
+      "shard": "delivery",
+      "unit": "C07"
+    },
+    {
+      "adverse": "Reject numeric signs, duplicate sparse index, unknown keys, unrelated proof steps, wrong target and missing sign.",
+      "check": "Obtain parity on sorted keys, exact rational strings and external goal binding from installed Node and Python in normal and optimized modes.",
+      "id": "WIRE",
+      "papers": [],
+      "scope": "required",
+      "shard": "delivery",
+      "unit": "C08"
+    },
+    {
+      "adverse": "Require denial by default, wrong source pin, conditional assumption, conditional replay and work minus one.",
+      "check": "Use a closed registry of 32 rules with 28 defaults. Run both signs, singular tie, interval controls and 4096-row case in Rust and WASI.",
+      "id": "CLOSED",
+      "papers": [],
+      "scope": "required",
+      "shard": "delivery",
+      "unit": "C09"
+    },
+    {
+      "adverse": "Supply an unrelated binary, wrong registry or missing packed module. Detect a checkout fallback.",
+      "check": "Use installed CLI, isolated npm tarball, WASI and wheel with pinned native verifier. Verify separate registry identities, opt-in policies and fresh arithmetic panels in hosted delivery.",
+      "id": "DELIVERY",
+      "papers": [],
+      "scope": "required",
+      "shard": "delivery",
+      "unit": "C10"
+    },
+    {
+      "adverse": "Reject 478 tile mutations, missing divisor correction and invalid all-private-powers shortcut.",
+      "check": "Check 139042 grouped totals, zero bins and signed reassembly. In 8, 9, 10 distinguish shared 2 from private first-power 5.",
+      "id": "BINS",
+      "papers": [
+        "O029"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C11"
+    },
+    {
+      "adverse": "Alter each goal, remove a mixed term or pass a scalar tail as a covariance tail.",
+      "check": "Rebuild all 6 scalar and 6 covariance schedules. Compare exact enclosures including J=256.",
+      "id": "ENERGY",
+      "papers": [],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C12"
+    },
+    {
+      "adverse": "Swap local laws, allow an unrelated pair per test or report deterministic success from a mixture.",
+      "check": "Check common distribution and shared pair separately. Verify finite meet −1/3, join 4/3 and squared distance 3.",
+      "id": "LAW",
+      "papers": [
+        "O017"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C13"
+    },
+    {
+      "adverse": "Reproduce 32 single-test violations. Reject altered pricing, branch deletion or different assignments per dilation.",
+      "check": "Exercise 4096 by 64 and 512 by 23 fixed choices and the conditional 15-branch, seven-test case.",
+      "id": "ROUND",
+      "papers": [
+        "O027"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C13"
+    },
+    {
+      "adverse": "Reject 2+16=18 as primitive, wrong prime labels or ignored repeated factors.",
+      "check": "Check prime exponents and radical 6 for 1+8=9.",
+      "id": "RADICAL",
+      "papers": [
+        "O024"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C14"
+    },
+    {
+      "adverse": "Allow residuals of opposite sign to cancel globally or move a target without changing provenance.",
+      "check": "Bind each layer, place, scale and target and verify its own balance evidence.",
+      "id": "BALANCE",
+      "papers": [
+        "O031"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C14"
+    },
+    {
+      "adverse": "Perturb strict separation, remove a tail or pass an unenclosed estimate.",
+      "check": "Enclose four k=16 observations, brute-force small pair sums and negative determinant cases at n=1,2.",
+      "id": "SUMS",
+      "papers": [],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C15"
+    },
+    {
+      "adverse": "Count segment perimeter once or suppress a compression cost.",
+      "check": "Costs 6 and 12 on segment and triangle at alphabet size 4, then six-point geometry.",
+      "id": "PLACE",
+      "papers": [
+        "O001"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C16"
+    },
+    {
+      "adverse": "Switch witness ID, leave a catalyst altered, change the output leg or sector.",
+      "check": "Bind all measured legs, sectors, places and catalysts to one witness and check final support.",
+      "id": "SECTOR",
+      "papers": [
+        "O030"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C16"
+    },
+    {
+      "adverse": "Add a full modulus to one term or cancel with noncommuting letters.",
+      "check": "Require exact integer sums, in-range carries, degree recurrences, ordered recomposition and inverse refinement.",
+      "id": "SPLIT",
+      "papers": [
+        "O027"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C17"
+    },
+    {
+      "adverse": "Reverse T33 to reproduce −6 E12 or change a high-order coefficient.",
+      "check": "Verify idempotence, binomial polynomials at orders 1 to 5 and T33 in correct order.",
+      "id": "BIT",
+      "papers": [
+        "O027"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C17"
+    },
+    {
+      "adverse": "Change a prefix while preserving the final value. Reject flat weights on the slot route and invalid grouping.",
+      "check": "Match direct and grouped sums on 256 words. Check 1,048,576 ordered products under slot, state and streamed weights in Python and installed Node.",
+      "id": "WORDS",
+      "papers": [
+        "O027"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C18"
+    },
+    {
+      "adverse": "Broken sign gives 5 times identity. A duplicated assignment and an undersized matching fail.",
+      "check": "Reproduce 15/2 times identity and all 22 slot assignments.",
+      "id": "SHARED",
+      "papers": [
+        "O016"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C19"
+    },
+    {
+      "adverse": "Interchange the wrong axes and require disagreement with at least one determinant control.",
+      "check": "Compare all 81 swap results against exact minors, with 33 passing including zero.",
+      "id": "SWAP",
+      "papers": [
+        "O017"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C19"
+    },
+    {
+      "adverse": "Change cut, cofactor, field or substitution endpoint. Drop mixed or upper-cutoff terms.",
+      "check": "Check same minor, two error types and denominator products 32 versus 64. Reproduce 360 chains and the local obstruction.",
+      "id": "MINOR",
+      "papers": [
+        "O016"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C20"
+    },
+    {
+      "adverse": "Reject an incomplete basis, relabeled constraint, overlapping pivots and direct 3-full substitution.",
+      "check": "Check complete kernel and restricted action values 0 and 2, paired gains zero at p=2.",
+      "id": "KERNEL",
+      "papers": [
+        "O028"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C21"
+    },
+    {
+      "adverse": "Reject lost signs, altered bounds, unlifted slack entries, missing feasibility or wrong scale.",
+      "check": "Check original max 5, sparse Farkas weights (1,1) and unit-gain ray 1/2 with feasible anchor.",
+      "id": "LP",
+      "papers": [
+        "O008"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C22"
+    },
+    {
+      "adverse": "Reject duplicated set, unequal pairwise intersections or wrong source ID.",
+      "check": "Find the sole valid triple of the four-set family and match exhaustive search.",
+      "id": "FLOWER",
+      "papers": [
+        "O007"
+      ],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C22"
+    },
+    {
+      "adverse": "Allow another passing statistic to silently erase an adverse result.",
+      "check": "Index all 22 obstruction and correction records with a testable predicate or an explicit missing premise.",
+      "id": "OBSTRUCTIONS",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C23"
+    },
+    {
+      "adverse": "Count the existing 88 twice, change kernel or mesh, omit a complement term.",
+      "check": "Preserve 164 width passes and 76 failures, 1113 compact LPs and ten raw programs over 240 windows.",
+      "id": "SPECTRAL",
+      "papers": [],
+      "scope": "required",
+      "shard": "spectral",
+      "unit": "C23"
+    },
+    {
+      "adverse": "Displace an old success with a new one while total count stays equal.",
+      "check": "Retain exact IDs for 12 current qualified completions and all 18 protected quotient completions. Match original answers and refusal classes.",
+      "id": "PROTECTED",
+      "papers": [],
+      "scope": "required",
+      "shard": "finite",
+      "unit": "C24"
+    },
+    {
+      "adverse": "Alter a cut label.",
+      "check": "Enumerate tiny path, tree and grid contractions and match output labels under reordered evaluation.",
+      "id": "COMPARE-GRAPH",
+      "papers": [
+        "O002"
+      ],
+      "scope": "benchmark only",
+      "shard": "finite",
+      "unit": "C24"
+    },
+    {
+      "adverse": "Use characteristic two results under a different coefficient field.",
+      "check": "Expand cycle and permanent tensors directly with explicit field and signs.",
+      "id": "COMPARE-CYCLE",
+      "papers": [
+        "O003"
+      ],
+      "scope": "benchmark only",
+      "shard": "finite",
+      "unit": "C24"
+    },
+    {
+      "adverse": "Suppress a permutation or a feedback cost.",
+      "check": "Compare a finite circuit to its exact small transform with normalization and permutation fixed.",
+      "id": "COMPARE-FOURIER",
+      "papers": [
+        "O004"
+      ],
+      "scope": "benchmark only",
+      "shard": "finite",
+      "unit": "C24"
+    },
+    {
+      "adverse": "Change a tensor coefficient. Do not equate operation count and asymptotic exponent.",
+      "check": "Check a small supplied tensor identity entrywise against direct matrix multiplication.",
+      "id": "COMPARE-MATMUL",
+      "papers": [
+        "O006"
+      ],
+      "scope": "benchmark only",
+      "shard": "finite",
+      "unit": "C24"
+    },
+    {
+      "adverse": "Replace graph distance with a pivot or arithmetic count.",
+      "check": "Enumerate tiny polytope adjacency independently and compare distances.",
+      "id": "COMPARE-LP",
+      "papers": [
+        "O009"
+      ],
+      "scope": "benchmark only",
+      "shard": "finite",
+      "unit": "C24"
+    },
+    {
+      "adverse": "Skip a required shard or job, include a duplicate ID or substitute an unverified source.",
+      "check": "Exercise real PR manifest and clean installed replays in all promised lanes. Require procedure and case IDs to match.",
+      "id": "SHARDS",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C25"
+    },
+    {
+      "adverse": "Test stale, skipped, wrong repo, wrong attempt, missing ID, changed core hash, changed tree, changed release tag and partial upload conflict.",
+      "check": "Dry-run both publisher gates with synthetic trusted metadata, identical stage hashes and matching attempts. Verify all 12 manifests and 14 locks.",
+      "id": "PUBLISH",
+      "papers": [],
+      "scope": "required",
+      "shard": "quick",
+      "unit": "C26"
+    }
+  ],
+  "format": "research-replay-v1",
+  "license": "Apache-2.0"
+}
