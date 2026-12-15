@@ -23,7 +23,7 @@ For a complete example, read the [spectral lineage case study](https://github.co
 
 ## Install or explore
 
-Use the published **2.0.0-alpha.1** for registry installation. For the **2.0.0-alpha.2 candidate**, [select the twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout) before running the examples. The earlier nine-package revision carries the same version. The [package and API guide](API.md) maps Cargo names to Rust imports. Record the checkout commit with `git rev-parse HEAD` when you share a result.
+The registry release is **2.0.0-alpha.2**. For the updated proof verifier, [build from source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/README.md#install-the-verifier). For the **2.0.0-alpha.3 candidate**, [select the twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout) before running the examples. Earlier alpha.2 research checkpoints may have fewer packages. The [package and API guide](API.md) maps Cargo names to Rust imports. Record the checkout commit with `git rev-parse HEAD` when you share a result.
 
 | What do you want to do? | Start here |
 | --- | --- |

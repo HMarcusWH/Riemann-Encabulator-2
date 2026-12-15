@@ -1,6 +1,6 @@
 # Getting started
 
-The **published alpha.1 release** provides eight crates on crates.io. The **alpha.2 source candidate on `main`** adds the analytical checker and three mathematical libraries, for twelve packages in total. Earlier builds with the same alpha.2 version number have only nine packages. Record the checkout commit and validate its inventory before building.
+The **published alpha.2 release** provides twelve crates on crates.io. The **alpha.3 source candidate** updates the proof verifier's JSON dependency and keeps the twelve-package inventory. Record the checkout commit and validate its inventory before building.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ The **published alpha.1 release** provides eight crates on crates.io. The **alph
 
 ## Install from a local checkout
 
-Start in an empty parent directory. Clone the merged `main` branch and record the exact revision before building. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. The commands below assume alpha.3 has merged into `main`. To review [PR #30](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/30) before merge, replace `--branch main` with `--branch release/crates-2-alpha-3` in the clone command. Record the exact revision before building. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
@@ -26,7 +26,7 @@ git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-The inventory check should print `Validated 12 release manifests and locks at 2.0.0-alpha.2`. It checks package identity and order. To reproduce the earlier measured build instead, select commit `78742b2311392f5046ca0cc94400d14b13d30992` before running the check; its results remain recorded in the [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The repository has separate Cargo manifests, so a build at the root builds the finite core only.
+The inventory check should print `Validated 12 release manifests and locks at 2.0.0-alpha.3`. It checks package identity and order. To reproduce the earlier measured build instead, select commit `78742b2311392f5046ca0cc94400d14b13d30992` before running the check; its results remain recorded in the [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The repository has separate Cargo manifests, so a build at the root builds the finite core only.
 
 **For recurrence reuse**, continue directly to the [demonstration](#run-the-recurrence-demonstration). **For the core**, stay in the parent directory and create a sibling application.
 
@@ -38,7 +38,7 @@ cd encabulator-path-demo
 Keep the commit and tree printed by Git with your application's lockfile. Cargo reads a path dependency directly from disk, including uncommitted changes. To reproduce a result, use a clean checkout at the recorded commit. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.2" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.3" }
 ```
 
 Replace `src/main.rs` with the [first-calculation example](../README.md#your-first-exact-calculation). Run these commands from the application directory.
@@ -63,14 +63,14 @@ Look for `Debug and release passed` on the final line. To build the [standalone 
 
 ## Install from crates.io
 
-The [quick start](../README.md#quick-start) creates a new application, adds `riemann-encabulator-2 = "=2.0.0-alpha.1"` to its existing `[dependencies]` table and runs the same calculation. Generate the lockfile and fetch once online before running offline.
+The [quick start](../README.md#quick-start) creates a new application, adds `riemann-encabulator-2 = "=2.0.0-alpha.2"` to its existing `[dependencies]` table and runs the same calculation. Generate the lockfile and fetch once online before running offline.
 
 To import the predecessor and the successor together, assign each package its own dependency key. Cargo exposes those keys as Rust crate names.
 
 ```toml
 [dependencies]
 encabulator_v1 = { package = "riemann-encabulator", version = "=1.0.0-rc.1" }
-encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.1" }
+encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.2" }
 ```
 
 For example, use `encabulator_v1::rational::Rational` and `encabulator_v2::rational::Rational` to distinguish the two types in the same source file.

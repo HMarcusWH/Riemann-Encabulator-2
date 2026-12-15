@@ -2,7 +2,7 @@
 
 ## Rust packages and entry points
 
-Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.2 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha2.json) has twelve packages. The published `2.0.0-alpha.1` has the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
+Use the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use` statements. The [alpha.3 candidate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha3.json) has twelve packages. The published `2.0.0-alpha.2` has all twelve; alpha.1 had the first eight. Use a matching checkout for the candidate APIs. [Installation](GETTING_STARTED.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
 
 | Cargo package | Rust library | Where to start |
 | --- | --- | --- |

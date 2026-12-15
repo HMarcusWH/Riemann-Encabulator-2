@@ -2,9 +2,15 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.2 - Analytical checks and reusable recurrence laws (candidate)
+## 2.0.0-alpha.3 - Proof verifier dependency update (candidate)
 
-Build all twelve Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) of the integrated `main`. The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK. Registry publication of alpha.2 remains pending.
+- Update the verifier's exact `serde_json` pin from `1.0.145` to `1.0.157`; the lockfile replaces `ryu` with `zmij` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The change addresses the three reported RustSec advisories in the previous verifier lockfile.
+- Synchronize all twelve Rust packages at `2.0.0-alpha.3`, retaining package names and public imports. Rebuild consumers that pin `verifierSourceSha256`; the dependency and source-identity digest changes. No mathematical claim is widened.
+- Publication remains pending until the exact protected main commit, archive staging, independent production qualification and owner authorization are recorded.
+
+## 2.0.0-alpha.2 - Analytical checks and reusable recurrence laws
+
+To reproduce the twelve Rust packages at `2.0.0-alpha.2`, use the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK. [Alpha.2 was published on December 13, 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2), with twelve reviewed package checksums.
 
 ### Rust libraries and commands
 

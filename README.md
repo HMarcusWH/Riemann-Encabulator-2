@@ -93,7 +93,7 @@ Try [a forced answer of 5,952 from incomplete inputs](https://github.com/HMarcus
 
 <a id="try-the-twelve-crate-candidate"></a>
 
-The **2.0.0-alpha.2 source candidate** contains twelve Rust packages. From the checkout above, with Python 3.12, validate the package inventory and replay recurrence discovery, checking, storage and reuse:
+The **2.0.0-alpha.3 source candidate** contains twelve Rust packages. From the checkout above, with Python 3.12, validate the package inventory and replay recurrence discovery, checking, storage and reuse:
 
 ```sh
 python3 -B verification/replay_profile_packages.py --check-manifest
@@ -108,7 +108,7 @@ The bounded core has no dependencies, supports `no_std`, forbids unsafe Rust and
 
 ## Quick start
 
-This example uses the **published alpha.1 core**. Start in an empty directory with rustup and a host linker. To use alpha.2, follow the [local checkout instructions](docs/GETTING_STARTED.md#install-from-a-local-checkout).
+This example uses the **published alpha.2 core**. Start in an empty directory with rustup and a host linker. To use alpha.3, follow the [local checkout instructions](docs/GETTING_STARTED.md#install-from-a-local-checkout).
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
@@ -119,7 +119,7 @@ cd encabulator-demo
 Add the following entry to the existing `[dependencies]` table of the application's `Cargo.toml`, then save the example below as `src/main.rs`. The package exports the Rust library `riemann_encabulator`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.1"
+riemann-encabulator-2 = "=2.0.0-alpha.2"
 ```
 
 ### Your first exact calculation
@@ -158,7 +158,7 @@ The initial registry lookup, fetch and toolchain installation require network ac
 
 ## Release status and evidence
 
-[**2.0.0-alpha.1**](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) is the published eight-crate release. **2.0.0-alpha.2** is the twelve-crate source candidate on `main`. Research records are available in the repository; the published Cargo packages have their own bounded contents. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) records tested revisions and historical evidence. The [alpha.2 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA2_RELEASE_CHECKLIST.md) covers final-commit staging, independent review, protected qualification and publication.
+[**2.0.0-alpha.2**](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) is the published twelve-crate release. **2.0.0-alpha.3** is the next twelve-crate source candidate, updating the proof verifier's exact JSON dependency. Alpha.3 is not yet published. Research records are available in the repository; the published Cargo packages have their own bounded contents. [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) records tested revisions and historical evidence. The [alpha.3 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA3_RELEASE_CHECKLIST.md) covers final-commit staging, independent review, protected qualification and publication.
 
 <a id="development-and-research"></a>
 

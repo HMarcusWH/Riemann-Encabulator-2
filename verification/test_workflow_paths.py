@@ -61,7 +61,7 @@ class WorkflowCoverage(unittest.TestCase):
         self.assert_filters("profile-packages.yml", {
             "verification/publish_crates.py", "verification/test_publish_crates.py",
             ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
-            "verification/rehearse_alpha2.py", "verification/release-packages-alpha2.json",
+            "verification/rehearse_alpha2.py", "verification/release-packages-alpha3.json",
         }, "companions/discovery/README.md")
 
     def test_guide_inputs(self):

@@ -2,9 +2,9 @@
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
-## Use the alpha.2 candidate
+## Reproduce the alpha.2 integration commit
 
-The `2.0.0-alpha.2` candidate is integrated into `main`; this package is not yet published on crates.io. Add this entry under `[dependencies]` in your application's `Cargo.toml`. Cargo fetches the source pinned to the integration commit on the first build.
+This package is published at `2.0.0-alpha.2`. The pinned Git dependency below reproduces the earlier integration commit at the same package version. For the `2.0.0-alpha.3` source candidate, use the [local checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application). Add the entry under `[dependencies]` in your application's `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2-theorems = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "179cf0019691cd28bd111de88c24a6ceb5d64694", version = "=2.0.0-alpha.2" }

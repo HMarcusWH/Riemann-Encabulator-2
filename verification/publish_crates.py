@@ -1,4 +1,4 @@
-"""Publish the twelve reconciled alpha.2 archives from a protected, qualified main revision."""
+"""Publish the twelve reconciled alpha.3 archives from a protected, qualified main revision."""
 
 import argparse
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ from replay_profile_packages import FAMILY as CORE, PINNED, ROOT, digest as sha2
 TOOLCHAIN = "+" + PINNED
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
 version, members = release_members()
-require(version == VERSION and len(members) == 12, "expected the twelve alpha.2 packages")
+require(version == VERSION and len(members) == 12, "expected the twelve alpha.3 packages")
 PACKAGES = {name: manifest.parent for manifest, name, _ in members}
 USER_AGENT = f"Encabulator-release (https://github.com/{REPOSITORY})"
 
@@ -67,8 +67,8 @@ def gate(args):
                         "--name", name, "--dir", str(args.evidence / subdir)], check=True)
     bundle = args.evidence / "packages"
     report = rehearse(bundle, commit, args.staging, str(staging["run_attempt"]))
-    require((bundle / "alpha2-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
-            "hosted alpha.2 dry run differs from this checkout and staging attempt")
+    require((bundle / "alpha3-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
+            "hosted alpha.3 dry run differs from this checkout and staging attempt")
     review = json.loads((args.evidence / "qualification/production-final.json").read_bytes(),
                         object_pairs_hook=unique_fields)
     expected = run_context(qualification["id"], qualification["run_attempt"],
