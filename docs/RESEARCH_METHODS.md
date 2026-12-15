@@ -129,3 +129,39 @@ For the original 88 LPs, the canonical goal and proof digests remain fixed. The 
 The finite and delivery jobs each install Rust 1.85.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
 
 The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA4_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
+
+## Screened recurrence search
+
+For a new observable integer orbit, run the source checkout's [screened worker](../research/accumulation/screened.py). It asks for the least positive degree of a monic integer recurrence. It supports 32 observations of one scalar output from a model of dimension 1 through 16. The published Rust memory API still accepts laws according to its caller's verifier. The original accumulation study and its snapshots remain frozen.
+
+### Run a checked model
+
+Use Python 3.12 with SymPy 1.14.0 and Rust 1.85.1. From the repository root, build the locked worker and use a temporary file for the example.
+
+~~~sh
+python -m pip install sympy==1.14.0
+cargo +1.85.1 build --release --locked --manifest-path research/accumulation/engine/Cargo.toml
+python -IB qa/integration/test_screened.py -v
+example=$(mktemp)
+python -c 'import json; print(json.dumps(dict(id="powers", A=[[2]], x=[1], c=[1], train=[2**i for i in range(32)])))' > "$example"
+python -IB research/accumulation/screened.py --model "$example"
+~~~
+
+The example sets `verified` to true and returns the law `[-2, 1]`. Its coefficients are in ascending order, so the next observation is twice the current one. The independent verifier reconstructs the observations from the matrix and checks the law, its residuals and its minimality witness. An unverified model returns exit code 2 with no certificate. For a proposal from samples alone, supply `--samples` and a JSON array of 32 integers. Such a result always has `verified` set to false.
+
+By default the worker loads generation 10 of the original methods history. Use `--generation 0` to start empty or select any generation through 10. Set `ACC_BIN` to the absolute path of a separately built worker if needed. The CLI reads its snapshot without changing it. The original `capability.py` CLI continues to reproduce the recorded study decisions.
+
+### How the search works
+
+1. A stored law must match every available window. For degree r the worker checks the exact determinant of the leading r by r Hankel block. A shorter recurrence would make this matrix singular. The worker skips singular matches and continues through the remaining laws. Each degree needs at most one determinant per input.
+2. If no law qualifies, bounded search runs with the existing program priorities and no whole-law lookup. Direct search covers degrees through 12. Learned programs can reach higher degrees.
+3. On a miss, an unrelated ratio result or an inadmissible recurrence, one native 16 by 17 Hankel pass runs without memory. Use `--bounded-only` to disable this step. Both paths check proposals against the samples. A zero sequence has no supported positive-degree minimum.
+4. Only a source model can earn a certificate. An inconsistent model fails independently of any fit to the supplied prefix. The search never receives the reference answer.
+
+The two native calls have separate limits of 16 kernel attempts, 75 million tracked operations and 16,384-bit arithmetic. A native resource error ends the search. Python's decimal conversion limit also applies. The report sums native work across calls, records peak bit width and distinguishes the fallback. Host-side determinant counts are separate.
+
+For an in-process experiment, put the study directory first on the import path of a dedicated interpreter and import `screened` there, as in the [regression test](../qa/integration/test_screened.py). Pass the admitted state to `screened.predict(samples, state, worker)` or `screened.solve(model, state, worker)`. For a learning experiment, freeze every prediction in the batch, judge against the models, then use the existing `learn.evolve` with arm C. Keep only verified laws. The archived training paths remain available for comparisons.
+
+### Coverage on the archived models
+
+The finite research job reconstructs all 50 final models from generation 10's recorded methods state. The original method found 34. Screening and bounded search find 37, and full Hankel fallback recovers the remaining 13. The full native solver alone also solves all 50. This is a reproducibility check on published examples. It does not show that the extra search stages improve speed.

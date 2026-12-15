@@ -71,6 +71,8 @@ The observable-search campaign illustrates the tradeoff. At 600 construction wor
 
 The accumulation study demonstrated a [specific transfer chain](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#replay-the-research-result): a degree-12 filter helps construct a degree-14 law, whose pattern of powers then helps solve an unseen system. At generation ten, method reuse found **34/50** laws, conventional reuse **47/50**, and full Hankel and rational Berlekamp–Massey each **50/50**. The study does not demonstrate sustained improvement. Replaying all 50 archived laws in Rust checks supplied answers and their minimality; it is a separate result from discovering them. [Complete comparison](docs/PERFORMANCE.md#discovery-versus-replay).
 
+For new integer-orbit problems, use [screened recurrence search](docs/RESEARCH_METHODS.md#screened-recurrence-search). It skips matching laws of excessive degree and can retry a miss with the full native Hankel solver. This source-only worker verifies a fresh certificate against each supplied model. The recorded experiments above retain their original search policies.
+
 <a id="try-the-engine"></a>
 <a id="choose-a-task"></a>
 <a id="documentation"></a>

@@ -83,6 +83,17 @@ jobs:
           fi
           rustup toolchain install "$RUSTUP_TOOLCHAIN" "${args[@]}"
           printf 'RUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\n' "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"
+      - name: Verify screened recurrence search and full Hankel fallback
+        if: matrix.shard == 'finite'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/accumulation-target"
+          export ACC_BIN="$CARGO_TARGET_DIR/release/accumulate"
+          cargo build --locked --release --jobs 1 --manifest-path research/accumulation/engine/Cargo.toml
+          python -m venv "$RUNNER_TEMP/recurrence"
+          "$RUNNER_TEMP/recurrence/bin/python" -m pip install --only-binary=:all: sympy==1.14.0 mpmath==1.3.0
+          "$RUNNER_TEMP/recurrence/bin/python" -IB qa/integration/test_screened.py -v
       - name: Exercise numerical proposals with independent exact admission
         if: matrix.shard == 'delivery'
         env:

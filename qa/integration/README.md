@@ -5,7 +5,7 @@ The [manifest](manifest.json) maps 41 acceptance groups to 26 implementation uni
 | Shard | Required evidence |
 |---|---|
 | `quick` | Historical tag and candidate inventory, fresh system and filter replay, routing, meter and retention regressions, obstruction index, CI and release controls on Linux, Windows and macOS |
-| `finite` | Linux domain suites, Python references, paired route samples, protected case identities, five comparison families and installed npm examples |
+| `finite` | [Screened recurrence search](../../docs/RESEARCH_METHODS.md#screened-recurrence-search) on 50 archived models, Linux domain suites, Python references, paired route samples, protected case identities, five comparison families and installed npm examples |
 | `spectral` | Linux npm planning and admission of 1,123 finite LPs, independent Python replay, target and primal mutations and both width outcomes |
 | `delivery` | Linux source reconstruction and installed npm, Python and optimized Python, installed native verifier, WASI and isolated SDK wheel with nine pinned arithmetic packets, four fresh filters, two interval controls and three million-word replays. Hosted delivery also checks 1,000 exact breakpoint comparisons and 63 generated arithmetic packets using an isolated solver environment |
 
