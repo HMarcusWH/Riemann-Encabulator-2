@@ -160,7 +160,7 @@ def check_atom(atom, bits):
         raise ReplayError("unknown goal proposition")
 
 
-FILTER_RULES = {"positiveRealFilterProblem", "positiveRealFilterOptimum"}
+FILTER_RULES = {"positiveRealFilterProblem", "positiveRealFilterOptimum", "positiveRealFilterBoundsV1"}
 
 
 def check_policy(policy):

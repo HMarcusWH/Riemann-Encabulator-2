@@ -35,12 +35,17 @@ def interval_ratio(height, numerator, denominator):
 
 def cells(height, numerator=9, denominator=8):
     """Build strict square-cell sums using direct prime marking and prefix differences."""
-    ratio = interval_ratio(height, numerator, denominator)
+    key = (numerator, denominator)
+    return cell_tables(height, [key])[key]
 
-    def right(k):
-        return (ratio.numerator*k*k-1)//ratio.denominator
 
-    end = right(height-1)
+def cell_tables(height, ratios):
+    """Reuse the integer Möbius sieve for every requested ratio at this height."""
+    requests = {(u, v): interval_ratio(height, u, v) for u, v in ratios}
+    if not requests:
+        raise ValueError("at least one ratio required")
+    largest = max(requests.values())
+    end = (largest.numerator*(height-1)**2-1)//largest.denominator
     prime = bytearray(b'\1')*(end+1)
     for p in range(2, isqrt(end)+1):
         if prime[p]:
@@ -55,12 +60,18 @@ def cells(height, numerator=9, denominator=8):
     del prime
     mu[0] = 0
     prefix = array('i', accumulate(mu))
-    result = [0]+[prefix[right(k)]-prefix[k*k] for k in range(1, height)]
-    for k in range(1, height):
-        check(denominator*right(k) < numerator*k*k <= denominator*(right(k)+1), 'strict upper endpoint')
-        if k < 128 or k == height-1:
-            check(result[k] == sum(mu[k*k+1:right(k)+1]), 'open endpoints')
-    return result
+    tables = {}
+    for key, ratio in requests.items():
+        numerator, denominator = ratio.numerator, ratio.denominator
+        table = [0]
+        for k in range(1, height):
+            right = (numerator*k*k-1)//denominator
+            check(denominator*right < numerator*k*k <= denominator*(right+1), 'strict upper endpoint')
+            table.append(prefix[right]-prefix[k*k])
+            if k < 128 or k == height-1:
+                check(table[k] == sum(mu[k*k+1:right+1]), 'open endpoints')
+        tables[key] = table
+    return tables
 
 
 def coefficients(table, n):

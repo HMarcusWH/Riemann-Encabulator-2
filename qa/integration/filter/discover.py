@@ -1,7 +1,7 @@
 """Optional two-orientation candidate recovery for finite positive-real filters.
 
-Call recover(matrix) to obtain verified evidence or an open report. The matrix
-is independent of the numerical optimizer. For a strict square-cell problem use
+Use recover(matrix, allow_bounds=True) to include versioned interval certificates.
+The input matrix is independent of the numerical optimizer. For a strict square-cell problem use
 interval_matrix(height, numerator, denominator). Only discovery loads SciPy.
 """
 
@@ -32,9 +32,9 @@ def _solver():
     return positive_real_lp
 
 
-def recover(matrix):
-    """Report a verified two-orientation candidate or an open result."""
-    return _solver().recover(matrix)
+def recover(matrix, *, allow_bounds=False):
+    """Report a verified optimum, an opt-in interval, or an open result."""
+    return _solver().recover(matrix, allow_bounds=allow_bounds)
 
 
 def propose(matrix):
@@ -50,11 +50,14 @@ def main():
     parser.add_argument("output", type=Path, help="new file, never overwritten")
     parser.add_argument("--height", type=int, help="one power of two, 4 through 4096")
     parser.add_argument("--ratio", help="open right endpoint p/q, 1 < p/q <= 5/4 (default 9/8)")
+    parser.add_argument("--bounds", action="store_true", help="allow a checked interval for a single height")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output already exists")
     ref = _reference()
     if args.height is None:
+        if args.bounds:
+            parser.error("--bounds requires --height")
         if args.ratio is not None:
             parser.error("--ratio requires --height")
         # Keep the original nine-record file format and canonical bytes.
@@ -74,7 +77,7 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         matrix = interval_matrix(args.height, ratio.numerator, ratio.denominator)
-        payload = dict(recover(matrix), height=args.height, ratio=str(ratio))
+        payload = dict(recover(matrix, allow_bounds=args.bounds), height=args.height, ratio=str(ratio))
         print(args.height, ratio, payload["status"], flush=True)
     with args.output.open("xb") as f:
         f.write(ref.wire(payload))

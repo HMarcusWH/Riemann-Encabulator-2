@@ -8,6 +8,7 @@ import sys
 from dataclasses import dataclass
 from hashlib import sha256
 from fractions import Fraction
+from math import comb
 from pathlib import Path
 
 FORMAT = "riemann-encabulator/proof-v1"
@@ -19,6 +20,7 @@ RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]{0,255})(?:/[1-9][0-9]{0,255})?")
 PREMISES = {
     "positiveRealFilterProblem": (),
     "positiveRealFilterOptimum": ("positiveRealFilterProblem",),
+    "positiveRealFilterBoundsV1": ("positiveRealFilterProblem",),
     "rationalVector": (),
     "rationalScalar": (),
     "rationalSymmetricMatrix": (),
@@ -657,6 +659,90 @@ def check_filter_psd(moments, q, meter):
                 form[i][j] = form[j][i] = meter.add(form[i][j], -meter.mul(ratio, tail[j]))
 
 
+def check_bernstein(a, raw, meter):
+    """Expand the asserted factorization. A leaf must cover its entire dyadic cell."""
+    b = fields(raw, "Bernstein", "kind", "left", "right", "square", "residual", "tree")
+    require(b["kind"] == "bernsteinV1" and a[0] == 1, "invalid boundary method or normalization")
+    left, right = b["left"], b["right"]
+    require(all(type(k) is int and 0 <= k < len(a) for k in (left, right)), "invalid endpoint exponent")
+    n = len(a) - left - right - 2 * (length(b["square"], 1) - 1) - 1
+    require(n >= 0 and length(b["residual"], 1) == n + 1, "factor degree mismatch")
+    square = list(map(meter.scalar, b["square"]))
+    residual = list(map(meter.scalar, b["residual"]))
+    require(square[-1] != 0, "zero leading coefficient")
+
+    def multiply(p, q):
+        result = [0] * (len(p) + len(q) - 1)
+        for i, x in enumerate(p):
+            for j, y in enumerate(q):
+                result[i+j] = meter.add(result[i+j], meter.mul(x, y))
+        return result
+
+    # Use the closed coefficient formula for T_j, independently of the proposer.
+    coeffs = [0] * len(a)
+    for j, x in enumerate(a):
+        for i in range(j+1):
+            k = (j-i) // 2
+            c = 1 if j == 0 else 0
+            if j and (j-i) % 2 == 0:
+                c = (-1)**k * j * comb(j-k, k) * 2**i // (2*(j-k))
+            coeffs[i] = meter.add(coeffs[i], meter.mul(c, x))
+    product = multiply(multiply(square, square), residual)
+    for i in range(left + right):
+        product = multiply(product, [1, 1 if i < left else -1])
+    require(product == coeffs, "incorrect polynomial factorization")
+
+    # Substitute x=2t-1, convert monomials to Bernstein coefficients, then
+    # split at 1/2. Every marker consumes one pending cell in preorder.
+    powers = [meter.mul(2**k, sum_metered(
+        (meter.mul(residual[j], (-1)**(j-k) * comb(j, k)) for j in range(k, n+1)), meter))
+        for k in range(n+1)]
+    controls = [sum_metered((meter.div(meter.mul(powers[k], comb(i, k)), comb(n, k))
+                             for k in range(i+1)), meter) for i in range(n+1)]
+    tree = b["tree"]
+    require(isinstance(tree, str) and 1 <= len(tree) <= 4095 and set(tree) <= set("01"), "invalid tree")
+    markers = iter(tree)
+
+    def visit(row, depth):
+        meter.charge()
+        mark = next(markers, None)
+        require(mark is not None, "incomplete boundary subdivision")
+        if mark == "0":
+            require(min(row) >= 0, "negative Bernstein control")
+            return
+        require(depth < 30, "subdivision limit")
+        lhs, rhs = [row[0]], [row[-1]]
+        while len(row) > 1:
+            row = [meter.div(meter.add(x, y), 2) for x, y in zip(row, row[1:])]
+            lhs.append(row[0])
+            rhs.append(row[-1])
+        visit(lhs, depth+1)
+        visit(rhs[::-1], depth+1)
+
+    visit(controls, 0)
+    require(next(markers, None) is None, "trailing subdivision data")
+
+
+def check_contacts(moments, evidence, meter):
+    value = meter.scalar(evidence["value"])
+    contacts = evidence["contacts"]
+    require(length(contacts) <= len(moments), "contact count exceeds dimension")
+    expected = [value] + [0] * (len(moments)-1)
+    previous = -2
+    for pair in contacts:
+        require(length(pair) == 2, "invalid contact pair")
+        x, t = map(meter.scalar, pair)
+        require(previous < x <= 1 and x >= -1 and t > 0, "invalid contact support")
+        previous = x
+        terms = [1, x]
+        while len(terms) < len(moments):
+            terms.append(meter.add(meter.mul(meter.mul(2, x), terms[-1]), -terms[-2]))
+        for j in range(len(moments)):
+            expected[j] = meter.add(expected[j], meter.mul(t, terms[j]))
+    require(expected == moments, "contact moments disagree")
+    return value
+
+
 def replay_positive_real(nodes, root):
     meter = FilterBudget()
     p = fields(nodes[root.premises[0]].witness, "filter problem", "kind", "rows", "columns", "signs", "rowMajor")
@@ -667,16 +753,25 @@ def replay_positive_real(nodes, root):
     require(signs in (["-1"], ["1"], ["-1", "1"]), "expected sorted string signs")
     raw = p["rowMajor"]
     require(isinstance(raw, list) and len(raw) == h*d, "invalid row-major matrix size")
-    w = fields(root.witness, "filter witness", "a", "sign", "lower", "value", "boundary")
+    interval = root.rule == "positiveRealFilterBoundsV1"
+    w = fields(root.witness, "filter witness", "a", "sign", "lower", "value", "boundary",
+               *(("upper",) if interval else ()))
     require(w["sign"] in signs, "invalid filter sign")
     require(isinstance(w["a"], list) and len(w["a"]) == d, "invalid filter length")
     q = meter.scalar(w["value"])
     a = list(map(meter.scalar, w["a"]))
-    check_filter_boundary(a, w["boundary"], meter)
+    upper = q
+    if interval:
+        meter.charge()  # second goal endpoint
+        upper = meter.scalar(w["upper"])
+        require(0 <= q <= upper, "invalid interval")
+        check_bernstein(a, w["boundary"], meter)
+    else:
+        check_filter_boundary(a, w["boundary"], meter)
     require(isinstance(w["lower"], list) and len(w["lower"]) == len(signs), "missing sign-specific certificate")
     duals = []
     for sign, lower in zip(signs, w["lower"], strict=True):
-        fields(lower, "filter dual", "sign", "box")
+        fields(lower, "filter dual", "sign", "box", *(("value", "contacts") if interval else ()))
         pairs = lower["box"]
         require(lower["sign"] == sign and isinstance(pairs, list) and len(pairs) <= h, "invalid dual sign or size")
         prev = -1
@@ -696,16 +791,25 @@ def replay_positive_real(nodes, root):
     products = (sum_metered((meter.mul(x, y) for x, y in zip(row, a, strict=True)), meter)
                 for row in matrix_rows)
     cost = sum_metered((max(0, int(w["sign"])*z) for z in products), meter)
-    require(cost == q, "incorrect feasible value")
-    for weights in duals:
+    require(cost == upper, "incorrect feasible value")
+    sign_values = []
+    for weights, evidence in zip(duals, w["lower"], strict=True):
         moments = [sum_metered((meter.mul(u, matrix_rows[i][j]) for i, u in weights.items()), meter)
                    for j in range(d)]
-        check_filter_psd(moments, q, meter)
+        if interval:
+            sign_values.append(check_contacts(moments, evidence, meter))
+        else:
+            check_filter_psd(moments, q, meter)
+    if interval:
+        require(min(sign_values) == q, "incorrect common bound")
+        return {"type": root.rule, "problemSha256": sha256(canonical(p)).hexdigest(),
+                "lower": str(q), "upper": str(upper)}
     return {"type": "positiveRealFilterOptimum", "problemSha256": sha256(canonical(p)).hexdigest(), "value": str(q)}
 
 
 CONCLUSIONS = {
     "positiveRealFilterOptimum": replay_positive_real,
+    "positiveRealFilterBoundsV1": replay_positive_real,
     "uniqueGlobalMinimum": replay_affine_minimum,
     "negativeQuadraticForm": replay_signed_gram,
     "positiveByShiftedFactor": replay_shifted_factor,
@@ -721,11 +825,12 @@ CONCLUSIONS = {
 }
 
 
-def replay(proof, goal, *, allow_filter=False):
+def replay(proof, goal, *, allow_filter=False, allow_bounds=False):
     nodes, root = proof_graph(proof)
     require(root.rule in CONCLUSIONS, "unsupported conclusion rule")
-    if root.rule == "positiveRealFilterOptimum":
-        require(allow_filter is True, "positive-real proof rules require explicit opt-in")
+    if root.rule in ("positiveRealFilterOptimum", "positiveRealFilterBoundsV1"):
+        enabled = allow_bounds if root.rule == "positiveRealFilterBoundsV1" else allow_filter
+        require(enabled is True, "positive-real proof rules require explicit opt-in")
         require(len(canonical(proof)) <= MAX_BYTES and len(canonical(goal)) <= MAX_BYTES, "filter wire too large")
     computed = CONCLUSIONS[root.rule](nodes, root)
     # Python equates True with 1; the portable wire format distinguishes them.
@@ -740,9 +845,11 @@ def main():
     parser.add_argument("proof", type=Path)
     parser.add_argument("goal", type=Path)
     parser.add_argument("--allow-filter", action="store_true", help="permit standalone positive-real filter proofs")
+    parser.add_argument("--allow-bounds", action="store_true", help="permit positive-real interval proofs")
     args = parser.parse_args()
     try:
-        result = replay(read_wire(args.proof), read_wire(args.goal), allow_filter=args.allow_filter)
+        result = replay(read_wire(args.proof), read_wire(args.goal), allow_filter=args.allow_filter,
+                        allow_bounds=args.allow_bounds)
     except (OSError, ReplayError) as error:
         parser.exit(1, f"proof-v1 replay failed: {error}\n")
     sys.stdout.buffer.write(canonical(result))

@@ -165,6 +165,47 @@ class ProofV1OracleTests(unittest.TestCase):
         with self.assertRaisesRegex(ReplayError, "zero pivot"):
             replay(doc, target, allow_filter=True)
 
+    def test_filter_intervals_require_independent_authorization(self):
+        from check_proof_v1 import canonical
+        root = Path(__file__).resolve().parent
+        for directory in (root / "formal/filters/bounds", root.parent / "qa/integration/filter/endpoint"):
+            proof_path, goal_path = directory / "proof.json", directory / "goal.json"
+            doc, goal = read_wire(proof_path), read_wire(goal_path)
+            self.assertIsNone(check_pair(proof_path, goal_path))
+            self.assertIsNone(check_pair(proof_path, goal_path, allow_filter=True))
+            self.assertEqual(check_pair(proof_path, goal_path, allow_bounds=True).encode(), canonical(goal))
+            self.assertEqual(replay(doc, goal, allow_bounds=True), goal)
+            for args, code in (([], 1), (["--allow-filter"], 1), (["--allow-bounds"], 0)):
+                result = subprocess.run([sys.executable, "-B", str(root / "check_proof_v1.py"),
+                                         str(proof_path), str(goal_path), *args], capture_output=True)
+                self.assertEqual(result.returncode, code, result.stderr)
+
+    def test_filter_interval_tampering(self):
+        directory = Path(__file__).resolve().parent / "formal/filters/bounds"
+        doc = read_wire(directory / "proof.json")
+        goal = read_wire(directory / "goal.json")
+        for mutation in (
+                lambda w: w["lower"].pop(),
+                lambda w: w["lower"][0].update(contacts=[]),
+                lambda w: w["lower"][0].update(contacts=[["-1", "-1"]]),
+                lambda w: w["lower"][0].update(contacts=[["0", "1"]]),
+                lambda w: w["lower"][0].update(value="3/2"),
+                lambda w: w["boundary"].update(square=["2"]),
+                lambda w: w["boundary"].update(left=True),
+                lambda w: w["boundary"].update(tree="10"),
+                lambda w: w["boundary"].update(tree="1000"),
+                lambda w: w["boundary"].update(tree="1"*31+"0"*32),
+                lambda w: w["boundary"].update(residual=["1"+"0"*5000, "0"]),
+                lambda w: w.update(a=["1", "-1"])):
+            copy_doc = copy.deepcopy(doc)
+            mutation(copy_doc["steps"][-1]["witness"])
+            with self.assertRaises(ReplayError):
+                replay(copy_doc, goal, allow_bounds=True)
+        for key in ("lower", "upper"):
+            forged = dict(goal, **{key: "3/2"})
+            with self.assertRaises(ReplayError):
+                replay(dict(doc, statement=forged), forged, allow_bounds=True)
+
     def test_filter_batch_and_numeric_sign_control(self):
         from check_proof_v1 import canonical
         p = {"kind": "positiveRealHingeV1", "rows": 2, "columns": 2,

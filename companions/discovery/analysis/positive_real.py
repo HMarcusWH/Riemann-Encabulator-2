@@ -125,6 +125,10 @@ def upper(matrix, signs, sign, coeff, mode, meter):
     need(type(coeff) is list and len(coeff) == len(matrix[0]), "filter coefficients")
     a = [meter.parse(x) for x in coeff]
     boundary(a, mode, meter)
+    return hinge(matrix, sign, a, meter)
+
+
+def hinge(matrix, sign, a, meter):
     total = Q(0)
     op = meter.observe
     for row in matrix:
@@ -136,8 +140,7 @@ def upper(matrix, signs, sign, coeff, mode, meter):
     return total
 
 
-def check_box(matrix, item, sign, value, meter):
-    fields(item, "sign", "box")
+def _moments(matrix, item, sign, meter):
     pairs = item["box"]
     need(item["sign"] == sign, "wrong lower sign")
     need(type(pairs) is list and len(pairs) <= len(matrix), "sparse box size")
@@ -152,7 +155,41 @@ def check_box(matrix, item, sign, value, meter):
         need(0 < u <= 1, "box weight")
         for j, b in enumerate(matrix[i]):
             moments[j] = meter.observe(moments[j] + meter.observe(int(sign)*u*b))
-    check_psd(moments, value, meter)
+    return moments
+
+
+def check_box(matrix, item, sign, value, meter):
+    fields(item, "sign", "box")
+    check_psd(_moments(matrix, item, sign, meter), value, meter)
+
+
+def check_contacts(matrix, item, sign, meter):
+    """Check m_j = q delta_{j,0} + sum t_k T_j(x_k).
+
+    Pairing with any normalized feasible coefficients gives q + sum t_k P(x_k) >= q.
+    As each row's multiplier is in [0,1], the hinge objective dominates that pairing.
+    """
+    fields(item, "sign", "box", "contacts", "value")
+    d = len(matrix[0])
+    contacts = item["contacts"]
+    need(type(contacts) is list and len(contacts) <= d, "contact count")
+    q = meter.parse(item["value"])
+    predicted = [q] + [Q(0)]*(d-1)
+    op = meter.observe
+    last = -2
+    for pair in contacts:
+        need(type(pair) is list and len(pair) == 2, "contact pair")
+        x, t = map(meter.parse, pair)
+        need(-1 <= x <= 1 and x > last and t > 0, "contact order, domain or mass")
+        last = x
+        predicted[0] = op(predicted[0] + t)
+        prev, cur = Q(1), x
+        for j in range(1, d):
+            predicted[j] = op(predicted[j] + op(t*cur))
+            if j+1 < d:
+                prev, cur = cur, op(op(op(2*x)*cur)-prev)
+    need(_moments(matrix, item, sign, meter) == predicted, "wrong contact moments")
+    return q
 
 
 def unwrap(goal):
@@ -192,13 +229,52 @@ def verify(goal, witness, **limits):
             "value": info["upper"]}
 
 
+BOUNDS = "positiveRealFilterBoundsV1"
+
+
+def verify_bounds(goal, witness, *, track=None, max_work=MAX_WORK, max_bits=MAX_BITS):
+    """Opt-in bounds, with both endpoints bound to the original row order and sign set."""
+    if __package__:
+        from . import positive_real_bernstein as bernstein
+    else:
+        import positive_real_bernstein as bernstein
+    meter = Meter(max_work, max_bits, track)
+    problem = unwrap(goal)
+    matrix = validate(problem, meter)
+    fields(witness, "sign", "a", "boundary", "value", "upper", "lower")
+    signs, sign, lower, coeff = problem["signs"], witness["sign"], witness["lower"], witness["a"]
+    need(sign in signs, "disallowed winning sign")
+    need(type(lower) is list and len(lower) == len(signs), "missing sign")
+    need(type(coeff) is list and len(coeff) == problem["columns"], "filter coefficients")
+    a = [meter.parse(x) for x in coeff]
+    bernstein.verify(a, witness["boundary"], meter)
+    q, cost = meter.parse(witness["value"]), meter.parse(witness["upper"])
+    need(0 <= q <= cost and hinge(matrix, sign, a, meter) == cost, "incorrect hinge interval")
+    values = [check_contacts(matrix, box, s, meter) for box, s in zip(lower, signs, strict=True)]
+    need(min(values) == q, "incorrect joint lower bound")
+    return dict(type=BOUNDS, problemSha256=problem_sha256(problem), lower=str(q), upper=str(cost))
+
+
 def encode_optimum(problem, witness, statement):
     """Serialize a previously admitted optimum. Consumers still supply their own goal."""
     need(statement == dict(type="positiveRealFilterOptimum", problemSha256=problem_sha256(problem),
                            value=witness["value"]), "filter export statement mismatch")
+    return _encode(problem, witness, statement)
+
+
+def encode_filter(problem, witness, statement):
+    """Serialize a previously admitted exact optimum or a versioned bounds claim."""
+    if statement.get("type") != BOUNDS:
+        return encode_optimum(problem, witness, statement)
+    need(statement == dict(type=BOUNDS, problemSha256=problem_sha256(problem),
+                           lower=witness["value"], upper=witness["upper"]), "bounds export mismatch")
+    return _encode(problem, witness, statement)
+
+
+def _encode(problem, witness, statement):
     packet = dict(format="riemann-encabulator/proof-v1", conclusion="Q", statement=statement,
                   steps=[dict(id="P", rule="positiveRealFilterProblem", premises=[], witness=problem),
-                         dict(id="Q", rule="positiveRealFilterOptimum", premises=["P"], witness=witness)])
+                         dict(id="Q", rule=statement["type"], premises=["P"], witness=witness)])
     encoded = (json.dumps(packet, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("ascii")
     if len(encoded) > 1_048_576:
         raise Capacity("portable proof exceeds wire limit")

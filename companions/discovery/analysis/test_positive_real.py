@@ -5,6 +5,7 @@ import unittest
 
 import analysis_cli as cli
 import positive_real as pr
+import positive_real_bernstein as bernstein
 
 
 class FilterOracleTests(unittest.TestCase):
@@ -90,6 +91,98 @@ class FilterOracleTests(unittest.TestCase):
         for limits in [dict(max_work=cost-1), dict(max_bits=peak-1)]:
             with self.assertRaises(pr.Capacity):
                 pr.verify(self.p, self.w, **limits)
+
+
+class FilterBoundTests(unittest.TestCase):
+    def setUp(self):
+        # P(x) = 2 x^2. The two lower certificates use disjoint contacts.
+        self.problem = dict(pr.samples()[0]["problem"], columns=3,
+                            rowMajor=["2", "0", "1", "-2", "0", "1"])
+        self.proof = dict(a=["1", "0", "1"], sign="-1", value="1", upper="1",
+                          boundary=dict(kind="bernsteinV1", left=0, right=0, square=["0", "1"],
+                                        residual=["2"], tree="0"),
+                          lower=[dict(sign="-1", value="1", box=[[1, "1"]], contacts=[["0", "1"]]),
+                                 dict(sign="1", value="1", box=[[0, "1"]],
+                                      contacts=[["-1", "1/2"], ["1", "1/2"]])])
+
+    def test_strict_separation_of_claims_and_metering(self):
+        snapshots = []
+        claim = pr.verify_bounds(self.problem, self.proof, track=snapshots.append)
+        self.assertEqual(claim, dict(type=pr.BOUNDS, lower="1", upper="1",
+                                     problemSha256=pr.problem_sha256(self.problem)))
+        with self.assertRaises(ValueError):
+            pr.verify(self.problem, self.proof)
+        with self.assertRaises(ValueError):
+            pr.encode_optimum(self.problem, self.proof, claim)
+        with self.assertRaises(ValueError):
+            pr.encode_filter(self.problem, self.proof, dict(claim, upper="2"))
+        cost, peak = snapshots[0]()
+        self.assertEqual(pr.verify_bounds(self.problem, self.proof, max_work=cost, max_bits=peak), claim)
+        for limits in [dict(max_work=cost-1), dict(max_bits=peak-1)]:
+            with self.assertRaises(pr.Capacity):
+                pr.verify_bounds(self.problem, self.proof, **limits)
+
+    def test_altered_bounds_and_contacts(self):
+        lower = self.proof["lower"]
+        for invalid in [dict(value="0"), dict(value="2"), dict(upper="3/2"),
+                        dict(sign="0"), dict(a=["1", "1", "0"]),
+                        dict(lower=lower[:1]), dict(lower=lower[::-1]), dict(extra=0)]:
+            with self.assertRaises(ValueError):
+                pr.verify_bounds(self.problem, dict(self.proof, **invalid))
+        for bad in [dict(value="0"), dict(box=[[0, "1"]]), dict(contacts=[]),
+                    dict(contacts=[["0", "-1"]]), dict(contacts=[["0", "2"]]),
+                    dict(contacts=[["3", "1"]]), dict(contacts=[["0", "1/2"]]*2),
+                    dict(contacts=[["1", "1/2"], ["-1", "1/2"]]),
+                    dict(contacts=[["-1", "1"]]*4), dict(contacts=[[True, "1"]])]:
+            with self.assertRaises(ValueError):
+                pr.verify_bounds(self.problem, dict(self.proof, lower=[dict(lower[0], **bad), lower[1]]))
+
+    def test_bernstein_factors_and_tree(self):
+        def meter():
+            return pr.Meter(pr.MAX_WORK, pr.MAX_BITS)
+
+        for a, l, r in [([1, 1], 1, 0), ([1, -1], 0, 1), ([1, 0, -1], 1, 1),
+                        ([1, 0, 1], 0, 0), ([1], 0, 0)]:
+            coeff = list(map(Q, a))
+            cert = bernstein.propose(coeff, [Q(0)], meter())
+            self.assertEqual((cert["left"], cert["right"]), (l, r))
+            bernstein.verify(coeff, cert, meter())
+        # Without the square factor, the global Bernstein vector has a negative
+        # component, but subdividing at zero certifies both complete subintervals.
+        tree = dict(self.proof["boundary"], square=["1"], residual=["0", "0", "2"], tree="100")
+        pr.verify_bounds(self.problem, dict(self.proof, boundary=tree))
+        for bad in [dict(residual=["0", "0", "3"]), dict(square=["-1", "0"]), dict(square=[]),
+                    dict(kind="bernstein"), dict(left=True), dict(right=-1), dict(left=1),
+                    dict(tree="0"), dict(tree="10"), dict(tree="1000"), dict(tree="1x0"),
+                    dict(tree="1"*31+"0"*32), dict(tree="0"*4096), dict(tree=[])]:
+            with self.assertRaises(ValueError):
+                pr.verify_bounds(self.problem, dict(self.proof, boundary=dict(tree, **bad)))
+
+    def test_full_degree_bernstein_expansion(self):
+        # The two degree-23 polynomials agree at 24 distinct points. This test uses
+        # exact evaluation of T_j at scalar arguments rather than power expansion.
+        a = [Q(1)] + [Q((-1)**j*j, 300) for j in range(1, 24)]
+        b = bernstein.propose(a, [], pr.Meter(pr.MAX_WORK, pr.MAX_BITS))
+        bernstein.verify(a, b, pr.Meter(pr.MAX_WORK, pr.MAX_BITS))
+        residual = list(map(Q, b["residual"]))
+        for i in range(24):
+            x = Q(2*i-23, 23)
+            t = [Q(1), x]
+            while len(t) < len(a):
+                t.append(2*x*t[-1]-t[-2])
+            self.assertEqual(sum(v*x**k for k, v in enumerate(residual)),
+                             sum(c*v for c, v in zip(a, t, strict=True)))
+
+    def test_bounds_require_an_explicit_policy_even_for_a_point(self):
+        goal = dict(kind="positive-real-filter", problem=self.problem)
+        key = cli.digest(goal)
+        envelope = dict(format=cli.FORMAT, target=key, proofs={key: self.proof})
+        with self.assertRaises(ValueError):
+            cli.replay(goal, envelope)
+        result = cli.replay(goal, envelope, allow_bounds=True)
+        self.assertEqual(result["results"][0]["type"], pr.BOUNDS)
+        with self.assertRaises(ValueError):
+            cli.construct(goal, allow_bounds=True)
 
 
 if __name__ == "__main__":

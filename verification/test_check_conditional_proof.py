@@ -102,6 +102,10 @@ class ConditionalTests(unittest.TestCase):
         self.evaluate(documents([assume(0)], [atom], atom))
         self.evaluate(documents([assume(0)], [value], atom))
 
+        interval = {"type": "positiveRealFilterBoundsV1", "problemSha256": "a" * 64, "lower": "1", "upper": "2"}
+        self.evaluate(documents([assume(0)], [interval], interval))
+        self.evaluate(documents([assume(0)], [value], interval))
+
     def test_exact_fractions_indices_union_and_weakening(self):
         a = bound([["1/2", "-2"], ["-2", "7"]], "1/2")
         b = bound([["1/3", "2"], ["2", "2"]], "1/3")

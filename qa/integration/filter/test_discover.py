@@ -65,6 +65,11 @@ if r['status'] != 'open' or 'witness' in r or 'goal' in r:
     def test_strict_cells(self):
         for height, u, v in ((4, 33, 32), (16, 5, 4), (32, 10, 9), (32, 9, 8), (32, 17, 16)):
             self.assertEqual(discover.interval_matrix(height, u, v), direct(height, u, v))
+        tables = regenerate.cell_tables(32, [(9, 8), (14, 12), (5, 4), (33, 32)])
+        for (u, v), table in tables.items():
+            self.assertEqual(regenerate.coefficients(table, 5), direct(32, u, v))
+        with self.assertRaises(ValueError):
+            regenerate.cell_tables(32, [])
         for args in ((True,), (2,), (31,), (8192,), (4, 1, 1), (16, 1, 0),
                      (16, 3, 2), (64, 10**9+1, 10**9), (16, 9.0, 8)):
             with self.assertRaises(ValueError):
@@ -114,16 +119,75 @@ if r['status'] != 'open' or 'witness' in r or 'goal' in r:
             b = discover.interval_matrix(1 << n)
             self.assertEqual(discover.recover(b)["goal"], expected[str(n)]["goal"])
 
-    def test_no_evidence_when_both_orientations_fail(self):
-        # Both slopes need a non-scalar dual at the endpoint in this tie.
+    def test_tied_endpoints_use_contacts_and_fail_closed_when_exhausted(self):
         matrix = [[2, 1], [-2, 1]]
-        report = positive_real_lp.recover(matrix)
-        self.assertEqual([t["sign"] for t in report["attempts"]], ["-1", "1"])
-        self.assertEqual(report["status"], "open")
-        self.assertNotIn("witness", report)
-        self.assertNotIn("goal", report)
-        with self.assertRaisesRegex(ValueError, "recovery open"):
-            positive_real_lp.propose(matrix)
+        report = self.check_recovery(matrix, "-1", "1")
+        self.assertEqual([t["status"] for t in report["attempts"]], ["open", "open", "verified"])
+        self.assertEqual([t["contacts"] for t in report["contacts"]], [[["-1", "1"]], [["1", "1"]]])
+        with patch.object(positive_real_lp, "_contacts", side_effect=ArithmeticError("no basis")):
+            report = positive_real_lp.recover(matrix)
+            self.assertEqual([t["sign"] for t in report["attempts"]], ["-1", "1"])
+            self.assertEqual(report["status"], "open")
+            self.assertNotIn("witness", report)
+            self.assertNotIn("goal", report)
+            with self.assertRaisesRegex(ValueError, "recovery open"):
+                positive_real_lp.propose(matrix)
+
+    def test_opposite_sign_contacts_leave_original_optimum_rule_enabled(self):
+        for u, v, h, sign, q in [(33, 32, 1024, "-1", "24"), (6, 5, 512, "1", "16985119367/1233414")]:
+            matrix = discover.interval_matrix(h, u, v)
+            result = self.check_recovery(matrix, sign, q)
+            self.assertEqual(result["goal"]["type"], "positiveRealFilterOptimum")
+            oracle = regenerate.positive_real
+            bounds = [oracle.check_contacts(matrix, row, s, oracle.Meter(oracle.MAX_WORK, oracle.MAX_BITS))
+                      for row, s in zip(result["contacts"], ("-1", "1"), strict=True)]
+            self.assertEqual(min(bounds), Q(q))
+            self.assertGreater(max(bounds), Q(q))
+            self.assertIn("negative shifted pivot", [a.get("reason") for a in result["attempts"]])
+
+    def test_endpoint_and_interval_cli(self):
+        cli = HERE.parents[2] / "companions/discovery/analysis/analysis_cli.py"
+
+        def run(*args, expected=0):
+            proc = subprocess.run([sys.executable, "-B", *args], capture_output=True)
+            self.assertEqual(proc.returncode, expected, (proc.stdout, proc.stderr))
+            return json.loads(proc.stdout)
+
+        for u, v, h in ((6, 5, 128), (33, 32, 64)):
+            with self.subTest(ratio=(u, v)), tempfile.TemporaryDirectory() as output:
+                root = Path(output)
+                goal, evidence, proof = root / "request.json", root / "evidence.json", root / "proof.json"
+                matrix = discover.interval_matrix(h, u, v)
+                problem = regenerate.problem(matrix)
+                goal.write_bytes(regenerate.wire(dict(kind="positive-real-filter", problem=problem)))
+                self.assertEqual(discover.recover(matrix)["status"], "open")
+                report = run(cli, "prove", "--filter-lp", "--filter-bounds", goal, evidence)
+                self.assertEqual(report["status"], "established")
+                refused = run("-S", cli, "verify", goal, evidence, "--export-filter", proof, expected=2)
+                self.assertEqual(refused["status"], "rejected")
+                self.assertFalse(proof.exists())
+                replay = run("-S", cli, "verify", "--filter-bounds", goal, evidence, "--export-filter", proof)
+                self.assertEqual(replay["results"], report["results"])
+                packet = json.loads(proof.read_bytes())
+                claim = packet["statement"]
+                self.assertEqual(claim["type"], "positiveRealFilterBoundsV1")
+                witness = packet["steps"][1]["witness"]
+                self.assertEqual(regenerate.positive_real.verify_bounds(problem, witness), claim)
+                lo, hi = Q(claim["lower"]), Q(claim["upper"])
+                if h == 128:
+                    self.assertEqual((lo, hi), (Q(1505746, 12959),)*2)
+                    self.assertEqual(witness["boundary"]["left"], 1)
+                else:
+                    self.assertLess(lo, hi)
+                    self.assertLess((hi-lo)/lo, Q(1, 10**7))
+                proof.unlink()
+                bad = json.loads(evidence.read_bytes())
+                bad["proofs"][report["target"]]["boundary"]["tree"] = "1"
+                evidence.write_bytes(regenerate.wire(bad))
+                denied = run("-S", cli, "verify", "--filter-bounds", goal, evidence,
+                             "--export-filter", proof, expected=2)
+                self.assertEqual(denied["status"], "rejected")
+                self.assertFalse(proof.exists())
 
     def test_failed_or_corrupted_candidates_stay_open(self):
         original = positive_real_lp._candidate
