@@ -44,6 +44,101 @@ class SearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             admit(p, bad)
 
+    @staticmethod
+    def problem(rows, signs=("1",)):
+        d = len(rows[0])
+        return dict(kind="positiveRealHingeV1", columns=d, dimension=d, rows=len(rows),
+                    signs=list(signs), rowMajor=[str(x) for row in rows for x in row])
+
+    def test_multitie_breakpoints_both_signs(self):
+        # Held-out panel 20261215. Case 299 needs the extra row on the
+        # losing sign, and 566 needs separate weights on duplicate rows.
+        cases = [
+            (204, [(24,-4), (-9,-22), (7,-21), (-7,18), (8,-24), (12,-6), (21,11),
+                   (-10,16), (-13,15), (-22,12), (18,0), (23,-6), (-22,-2), (-4,19)],
+             "1/3", "212/3", 0, {2: "1", 4: "2/3"}),
+            (299, [(25,16), (-13,-20), (-3,-12), (-5,7), (-2,-8), (-4,-2)],
+             "-13/20", "49/4", 1, {2: "1", 4: "1/2"}),
+            (566, [(17,-12), (13,-18), (-17,-5), (-12,-21), (13,17), (-13,22), (12,24),
+                   (25,13), (12,-6), (-6,3), (12,-3), (21,15), (-14,21), (-14,21), (-7,15)],
+             "2/3", "151/3", 0, {12: "1", 13: "2/21"}),
+        ]
+        for index, rows, x, q, sign, weights in cases:
+            with self.subTest(case=index):
+                p = self.problem(rows, ("-1", "1"))
+                self.assertEqual(engine.solve(p, "direct", 10000, 60)["status"], "open")
+                answer = engine.solve(p, "auto", 10000, 60, policy="research")
+                self.assertEqual(answer["status"], "verified")
+                self.assertEqual(answer["trace"][-1]["route"], "filter_active")
+                self.assertEqual(answer["result"]["value"], q)
+                proof = answer["evidence"]
+                self.assertEqual(admit(p, proof)["result"], answer["result"])
+                cert = proof["proof"]["certificate"]
+                self.assertEqual(cert["a"], ["1", x])
+                self.assertEqual(cert["sign"], "-1")
+                box = cert["lower"][sign]["box"]
+                self.assertEqual({i: dict(box)[i] for i in weights}, weights)
+                box.remove([min(weights), "1"])
+                with self.assertRaises(ValueError):
+                    admit(p, proof)
+
+    def test_scalar_capacity_and_old_slack_witness(self):
+        # An opposite slope must not consume any capacity. Both tied rows
+        # of the needed sign are required to reach the exact endpoint.
+        p = self.problem([(10, 7), (0, 3), (0, -4), (0, -3), (0, 0)])
+        answer = engine.solve(p, "auto", 10000, 60)
+        box = answer["evidence"]["proof"]["certificate"]["lower"][0]["box"]
+        self.assertEqual(box, [[0, "1"], [2, "1"], [3, "1"]])
+        # Preserve a previously sufficient box for the nonwinning sign.
+        p = self.problem([(10, -3), (0, 2), (0, 2), (-1, 0)], ("-1", "1"))
+        answer = engine.solve(p, "structured", 10000, 60)
+        self.assertEqual(answer["result"]["value"], "1")
+        self.assertEqual(answer["evidence"]["proof"]["certificate"]["lower"][1]["box"],
+                         [[0, "1"]])
+
+    def test_shared_breakpoint_at_the_row_limit(self):
+        # Without scoring a common breakpoint once, 4,095 identical
+        # active rows exhaust the work allowance before recovery starts.
+        p = self.problem([(5000, -4095)] + [(-1, 2)]*4095)
+        a = engine.solve(p, "auto", 250000, 60, policy="research")
+        self.assertEqual(a["result"]["value"], "5905/2")
+        cert = a["evidence"]["proof"]["certificate"]
+        self.assertEqual(cert["a"], ["1", "1/2"])
+        self.assertEqual(cert["lower"][0]["box"][-2:], [[2047, "1"], [2048, "1/2"]])
+        self.assertEqual(admit(p, a["evidence"])["result"], a["result"])
+
+    def test_multiple_moments_and_resource_caps(self):
+        p = self.problem([(10, -3, 5), (0, 2, 0), (0, 2, 0), (0, 0, -3), (0, 0, -3)])
+        answer = engine.solve(p, "auto", 10000, 60)
+        self.assertEqual(answer["result"]["value"], "10")
+        self.assertEqual(admit(p, answer["evidence"])["result"], answer["result"])
+        self.assertEqual(answer["evidence"]["proof"]["certificate"]["lower"][0]["box"],
+                         [[0, "1"], [1, "1"], [2, "1/2"], [3, "1"], [4, "2/3"]])
+        metrics = answer["metrics"]
+        search, total = metrics["search_work"], metrics["aggregate_work"]
+        exact = engine.solve(p, "auto", search, 60, max_total_work=total)
+        self.assertEqual(exact["evidence"], answer["evidence"])
+        for limit, aggregate, bits in [(search-1, total, 60), (search, total-1, 60),
+                                       (search, total, metrics["peak_bits"]-1)]:
+            limited = engine.solve(p, "auto", limit, bits, max_total_work=aggregate)
+            self.assertEqual(limited["status"], "open")
+            self.assertNotIn("evidence", limited)
+            self.assertLessEqual(limited["metrics"]["search_work"], limit)
+            self.assertLessEqual(limited["metrics"]["aggregate_work"], aggregate)
+
+    def test_dependent_ties_and_insufficient_capacity(self):
+        p = self.problem([[5] + [-1]*23, [0] + [2]*23])
+        a = engine.solve(p, "auto", 10000, 60)
+        self.assertEqual(a["result"]["value"], "5")
+        self.assertEqual(a["evidence"]["proof"]["certificate"]["lower"][0]["box"],
+                         [[0, "1"], [1, "1/2"]])
+        # No admissible cancellation, and the proposed endpoint does
+        # not provide a valid Toeplitz lower bound.
+        p = self.problem([(10, -3, -5), (0, 1, 0), (0, 0, 1)])
+        a = engine.solve(p, "auto", 10000, 60)
+        self.assertEqual(a["status"], "open")
+        self.assertNotIn("evidence", a)
+
     def test_one_sign_zero_and_unknown(self):
         p = dict(read(FIXTURES/"tie.json"), rowMajor=["-1","0","-2","0"], signs=["1"])
         a = engine.solve(p, "auto", 500, 60)

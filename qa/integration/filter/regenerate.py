@@ -24,9 +24,23 @@ def check(ok, detail):
         raise ValueError(detail)
 
 
-def cells(height):
+def interval_ratio(height, numerator, denominator):
+    if (type(height) is not int or not 4 <= height <= 4096 or height & (height - 1)):
+        raise ValueError("height must be a power of two from 4 to 4096")
+    if (type(numerator) is not int or type(denominator) is not int
+            or not 1 <= denominator < numerator <= 10**9 or 4*numerator > 5*denominator):
+        raise ValueError("need 1 < numerator/denominator <= 5/4 with integer terms <= 10^9")
+    return Fraction(numerator, denominator)
+
+
+def cells(height, numerator=9, denominator=8):
     """Build strict square-cell sums using direct prime marking and prefix differences."""
-    end = (9*(height-1)**2-1)//8
+    ratio = interval_ratio(height, numerator, denominator)
+
+    def right(k):
+        return (ratio.numerator*k*k-1)//ratio.denominator
+
+    end = right(height-1)
     prime = bytearray(b'\1')*(end+1)
     for p in range(2, isqrt(end)+1):
         if prime[p]:
@@ -38,11 +52,14 @@ def cells(height):
                 mu[i] *= -1
             if p*p <= end:
                 mu[p*p::p*p] = array('b', [0])*(end//(p*p))
+    del prime
     mu[0] = 0
     prefix = array('i', accumulate(mu))
-    result = [0]+[prefix[(9*k*k-1)//8]-prefix[k*k] for k in range(1, height)]
-    for k in range(1, min(height, 128)):
-        check(result[k] == sum(mu[k*k+1:(9*k*k-1)//8+1]), 'open endpoints')
+    result = [0]+[prefix[right(k)]-prefix[k*k] for k in range(1, height)]
+    for k in range(1, height):
+        check(denominator*right(k) < numerator*k*k <= denominator*(right(k)+1), 'strict upper endpoint')
+        if k < 128 or k == height-1:
+            check(result[k] == sum(mu[k*k+1:right(k)+1]), 'open endpoints')
     return result
 
 

@@ -1,83 +1,84 @@
-"""Optional independent LP proposer for finite regression examples.
+"""Optional two-orientation candidate recovery for finite positive-real filters.
 
-NumPy/SciPy are needed only to rediscover candidates. No numerical output is
-trusted. Regeneration and the exact checks work offline using Python alone.
+Call recover(matrix) to obtain verified evidence or an open report. The matrix
+is independent of the numerical optimizer. For a strict square-cell problem use
+interval_matrix(height, numerator, denominator). Only discovery loads SciPy.
 """
-from fractions import Fraction as Q
-import json
-from pathlib import Path
-import sys
-
-import numpy as np
-from scipy.optimize import linprog
-
-from regenerate import coefficients, cells, wire, checked
 
 
-def solve(rows, width, estimate):
-    """Select exact pivots. Keep rational approximations only in free columns."""
-    reduced = []
-    for row in rows:
-        a = list(map(Q, row))
-        for pivot, basis in reduced:
-            if a[pivot]:
-                a = [x - y*a[pivot] for x, y in zip(a, basis)]
-        pivot = next((i for i in range(width) if a[i]), None)
-        if pivot is None:
-            if a[-1]:
-                raise ValueError("inconsistent active set")
-            continue
-        reduced.append((pivot, [x/a[pivot] for x in a]))
-    x = [Q(float(v)).limit_denominator(10**6) for v in estimate]
-    for i, row in reversed(reduced):
-        x[i] = row[-1] - sum(row[j]*x[j] for j in range(width) if j != i)
-    return x
+def _reference():
+    if __package__:
+        from . import regenerate
+    else:
+        import regenerate
+    return regenerate
+
+
+def interval_matrix(height, numerator=9, denominator=8):
+    """Use open cells k² < v < (numerator/denominator) k².
+
+    Heights 4, 8, ..., 4096 and 1 < ratio <= 5/4 require fewer than
+    21 million sieve entries, even at the largest allowed endpoint.
+    """
+    ref = _reference()
+    source = ref.cells(height, numerator, denominator)
+    return ref.coefficients(source, height.bit_length() - 1)
+
+
+def _solver():
+    # The fixture module resolves the analytical checkout on explicit use.
+    _reference()
+    import positive_real_lp
+    return positive_real_lp
+
+
+def recover(matrix):
+    """Report a verified two-orientation candidate or an open result."""
+    return _solver().recover(matrix)
 
 
 def propose(matrix):
-    # A scalar Toeplitz dual b=(q,0,...,0) suffices for these cases.
-    B = np.asarray(matrix, dtype=float)
-    h, d = B.shape
-    lower = []
-    for sign in (-1, 1):
-        dual = linprog(-sign*B[:, 0], A_eq=B[:, 1:].T, b_eq=np.zeros(d-1), bounds=(0, 1))
-        if not dual.success:
-            raise ValueError(dual.message)
-        full = [i for i, x in enumerate(dual.x) if x >= 1-1e-8]
-        partial = [i for i, x in enumerate(dual.x) if 1e-8 < x < 1-1e-8]
-        weights = solve(([matrix[i][j] for i in partial]+[-sum(matrix[i][j] for i in full)]
-                         for j in range(1, d)), len(partial), dual.x[partial])
-        u = dict.fromkeys(full, Q(1))
-        u.update(zip(partial, weights))
-        lower.append(dict(sign=str(sign), box=[[i, str(v)] for i, v in sorted(u.items()) if v]))
-        if sign < 0:
-            value = -sum(v*matrix[i][0] for i, v in u.items())
-            # Seek an interior point of the boundary cone on the optimal face.
-            # Sampled constraints generate a proposal only. The interval oracle
-            # then certifies the whole circle, including between sampled angles.
-            direction = np.where(dual.x > .5, 1, -1)[:, None]
-            circle = np.cos(np.linspace(0, np.pi, 513)[:, None]*np.arange(1, d))
-            a_ub = np.vstack([np.column_stack([direction*B[:, 1:], np.zeros(h)]),
-                              np.column_stack([-circle, np.ones(len(circle))])])
-            b_ub = np.r_[(-direction[:, 0]*B[:, 0]), np.ones(len(circle))]
-            eq = np.column_stack([B[partial, 1:], np.zeros(len(partial))])
-            fit = linprog(np.r_[np.zeros(d-1), -1], A_ub=a_ub, b_ub=b_ub,
-                          A_eq=eq, b_eq=-B[partial, 0], bounds=(None, None))
-            if not fit.success:
-                raise ValueError(fit.message)
-            active = np.where(abs(B[:, 0]+B[:, 1:]@fit.x[:-1]) < 1e-6)[0]
-            a = [Q(1)]+solve((matrix[i][1:]+[-matrix[i][0]] for i in active), d-1, fit.x[:-1])
-    return dict(a=list(map(str, a)), value=str(value), sign="-1", lower=lower,
-                boundary="l1" if sum(map(abs, a[1:])) <= 1 else "chebyshev")
+    """Compatibility API. Returns only an exactly verified witness."""
+    return _solver().propose(matrix)
+
+
+def main():
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new file, never overwritten")
+    parser.add_argument("--height", type=int, help="one power of two, 4 through 4096")
+    parser.add_argument("--ratio", help="open right endpoint p/q, 1 < p/q <= 5/4 (default 9/8)")
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("output already exists")
+    ref = _reference()
+    if args.height is None:
+        if args.ratio is not None:
+            parser.error("--ratio requires --height")
+        # Keep the original nine-record file format and canonical bytes.
+        table = ref.cells(4096)
+        payload = {}
+        for exponent in range(4, 13):
+            matrix = ref.coefficients(table, exponent)
+            proposal = propose(matrix)
+            print(exponent, proposal["value"], proposal["boundary"], flush=True)
+            payload[str(exponent)] = ref.checked(matrix, proposal)
+    else:
+        parts = ("9/8" if args.ratio is None else args.ratio).split("/")
+        if len(parts) != 2 or any(not (p.isascii() and p.isdecimal() and len(p) <= 10) for p in parts):
+            parser.error("expected a ratio p/q of positive integers")
+        try:
+            ratio = ref.interval_ratio(args.height, *map(int, parts))
+        except ValueError as exc:
+            parser.error(str(exc))
+        matrix = interval_matrix(args.height, ratio.numerator, ratio.denominator)
+        payload = dict(recover(matrix), height=args.height, ratio=str(ratio))
+        print(args.height, ratio, payload["status"], flush=True)
+    with args.output.open("xb") as f:
+        f.write(ref.wire(payload))
 
 
 if __name__ == "__main__":
-    table = cells(4096)
-    cases = {}
-    for exponent in range(4, 13):
-        b = coefficients(table, exponent)
-        proposal = propose(b)
-        print(exponent, proposal["value"], proposal["boundary"], flush=True)
-        cases[str(exponent)] = checked(b, proposal)
-    with Path(sys.argv[1]).open('xb') as f:
-        f.write(wire(cases))
+    main()

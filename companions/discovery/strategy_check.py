@@ -11,17 +11,14 @@ from strategy.common import Budget, BudgetStop, EVIDENCE_BYTES, MAX_BITS, MAX_WO
 
 def export_filter(path, problem, evidence, result):
     """Package only an accepted optimum. The receiver separately retains its expected goal."""
+    from analysis.positive_real import Capacity, encode_optimum
     from strategy.problems import filter_problem
     if problem["kind"] != "positiveRealHingeV1" or evidence["proof"]["rule"] != "filter_optimum":
         raise ValueError("portable filter export requires a filter optimum")
-    packet = dict(format="riemann-encabulator/proof-v1", conclusion="Q", statement=result["result"],
-                  steps=[dict(id="P", rule="positiveRealFilterProblem", premises=[],
-                              witness=filter_problem(problem)),
-                         dict(id="Q", rule="positiveRealFilterOptimum", premises=["P"],
-                              witness=evidence["proof"]["certificate"])])
-    encoded = (json.dumps(packet, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
-    if len(encoded) > 1_048_576:
-        raise BudgetStop("portable proof exceeds wire limit")
+    try:
+        encoded = encode_optimum(filter_problem(problem), evidence["proof"]["certificate"], result["result"])
+    except Capacity as error:
+        raise BudgetStop(str(error)) from error
     with path.open("xb") as out:
         out.write(encoded)
 

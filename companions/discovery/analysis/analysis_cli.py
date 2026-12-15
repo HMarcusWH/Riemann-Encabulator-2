@@ -123,14 +123,31 @@ def _hidden_goal(goal, cert):
             "a": cert["trace_signal"], "F": cert["frobenius_squared"]}
 
 
-def construct(goal, *, route_attempts=None):
+def construct(goal, *, route_attempts=None, filter_lp=False):
     target, items = _prepare_request(goal)
+    if filter_lp and goal["kind"] != "positive-real-filter":
+        raise ValueError("--filter-lp requires a single positive-real-filter goal")
     proofs = {}
     for key, item in items:
         if key in proofs:
             continue
         profile = PROFILES[item["kind"]]
-        if route_attempts is not None and item["kind"] == "spectral-auto":
+        if filter_lp:
+            # Keep numerical search outside the checker and all normal routes.
+            from positive_real_lp import recover
+            problem = profile.unwrap(item)
+            matrix = profile.validate(problem, profile.Meter(profile.MAX_WORK, profile.MAX_BITS))
+            if problem["signs"] != ["-1", "1"]:
+                raise ValueError("--filter-lp requires both signs")
+            proposal = recover(matrix)
+            if proposal["problemSha256"] != profile.problem_sha256(problem):
+                raise ValueError("LP proposal for a different matrix")
+            if proposal["status"] != "verified":
+                raise profile.Capacity(proposal.get("reason", "neither sign yielded a certificate"))
+            if route_attempts is not None:
+                route_attempts[key] = proposal["attempts"]
+            cert = proposal["witness"]
+        elif route_attempts is not None and item["kind"] == "spectral-auto":
             route_attempts[key] = []
             cert = profile.propose(item, attempts=route_attempts[key])
         else:
@@ -199,7 +216,15 @@ def main():
     parser.add_argument("action", choices=("prove", "verify", "samples"))
     parser.add_argument("goal", type=Path, nargs="?")
     parser.add_argument("evidence", type=Path, nargs="?")
+    parser.add_argument("--filter-lp", action="store_true",
+                        help="try both signs for a two-sign filter with the optional SciPy proposer")
+    parser.add_argument("--export-filter", type=Path, metavar="NEW_FILE",
+                        help="on verify, encode a replayed filter optimum as portable proof-v1")
     args = parser.parse_args()
+    if args.export_filter and args.action != "verify":
+        parser.error("--export-filter requires verify")
+    if args.filter_lp and args.action != "prove":
+        parser.error("--filter-lp is only available for prove")
     if args.action == "samples":
         print(json.dumps(samples(), indent=2))
         return 0
@@ -209,10 +234,19 @@ def main():
         goal = read(args.goal, GOAL_BYTES)
         if args.action == "prove":
             route_attempts = {}
-            evidence = construct(goal, route_attempts=route_attempts)
+            evidence = construct(goal, route_attempts=route_attempts, filter_lp=args.filter_lp)
         else:
             evidence = read(args.evidence, EVIDENCE_BYTES)
         report = replay(goal, evidence)
+        if args.export_filter:
+            if goal["kind"] != "positive-real-filter":
+                raise ValueError("--export-filter requires a single positive-real-filter goal")
+            result = report["results"][0]
+            statement = {k: result[k] for k in ("type", "problemSha256", "value")}
+            encoded = PROFILES[goal["kind"]].encode_optimum(
+                goal["problem"], evidence["proofs"][report["target"]], statement)
+            with args.export_filter.open("xb") as out:
+                out.write(encoded)
         if args.action == "prove":
             if route_attempts:
                 report["route_attempts"] = route_attempts

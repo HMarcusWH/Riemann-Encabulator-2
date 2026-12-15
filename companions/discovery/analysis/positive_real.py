@@ -192,6 +192,19 @@ def verify(goal, witness, **limits):
             "value": info["upper"]}
 
 
+def encode_optimum(problem, witness, statement):
+    """Serialize a previously admitted optimum. Consumers still supply their own goal."""
+    need(statement == dict(type="positiveRealFilterOptimum", problemSha256=problem_sha256(problem),
+                           value=witness["value"]), "filter export statement mismatch")
+    packet = dict(format="riemann-encabulator/proof-v1", conclusion="Q", statement=statement,
+                  steps=[dict(id="P", rule="positiveRealFilterProblem", premises=[], witness=problem),
+                         dict(id="Q", rule="positiveRealFilterOptimum", premises=["P"], witness=witness)])
+    encoded = (json.dumps(packet, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("ascii")
+    if len(encoded) > 1_048_576:
+        raise Capacity("portable proof exceeds wire limit")
+    return encoded
+
+
 def samples():
     return [{"kind": "positive-real-filter",
              "problem": {"kind": "positiveRealHingeV1", "signs": ["-1", "1"],
