@@ -1,6 +1,6 @@
 # Alpha.3 scope review
 
-This branch holds review inputs for the twelve `2.0.0-alpha.3` crates. Keep it separate from `main`. It grants no scope approval, independent E6 disposition or publication authority.
+This branch holds review inputs for the twelve `2.0.0-alpha.3` crates. Keep it separate from `main`. The owner [approved the technical scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/2ac2dfaa6e6f5bdc4038f019eeab0fb762743717/release-control/SCOPE_AUTHORIZATION.md) for the selected candidate and verifier. See the [approval file](approval.json) and [digest record](release-control/scope-authorization.json). Independent source review, E6 and publication authorization remain pending.
 
 | Item | Selected identity |
 | --- | --- |
@@ -29,7 +29,7 @@ The output contains `review-input.json` and `expected.json`. These files are pro
 
 ## Evidence from protected main
 
-All [ten main workflows](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053) passed on attempt 1, covering 36 jobs. The [evidence record](release-control/alpha3-evidence.json) includes the twelve package sizes and checksums, workflow attempts and archive digests. The control branch remains separate from the candidate.
+All [ten main workflows](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053) passed on attempt 1, covering 36 jobs. The [pre-approval evidence record](release-control/alpha3-evidence.json) preserves the status at preparation time and includes the twelve package sizes and checksums, workflow attempts and archive digests. The control branch remains separate from the candidate.
 
 | Evidence | What was verified |
 | --- | --- |
@@ -39,8 +39,16 @@ All [ten main workflows](https://github.com/HMarcusWH/Riemann-Encabulator-2/comm
 | [Scope reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49435639833/attempts/1) · [review inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49435639833/artifacts/16830672320) | The [preparation commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cbc859dd430b1a9dba77b68cca94d110c9933aad) reconstructed the same 4,946,113 bytes of expected scope. The inspector matched 86 local source records and 146 at the two research commits. The workflow recorded independent review as pending. |
 | [Rust](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434894016/attempts/1) and [WebAssembly](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49434894155/attempts/1) | All three native hosts and the Wasm module matched the packaged verifier source SHA-256 `a1c52791c71e129d6adf63b98ce85678ff0d2c6118598289f5e11dd04e0a18f4`. The WASI run matched 88 native Zeta receipts and rejected 88 altered goals. |
 
-The expected scope file SHA-256 above is the digest to compare before authorizing technical qualification. The review ZIP SHA-256 is `30e0c026f279f566ba5278fe638a19b92bb51a3f75bac492d1fe3990f7694e81`. Neither is an approval file digest.
+## Technical scope decision
+
+The owner authorized recording the exact scope for production qualification on 15 December 2026. The read-only [approval check](.github/workflows/check-alpha3-approval.yml) replays the candidate validator against the committed file. The approval digest must also be authenticated through the owner-controlled review channel before dispatch.
+
+| Root approval file | Value |
+| --- | --- |
+| SHA-256 | `01a4c3d80097a300f1de27ef2af997e245d857519f3fe8ee5744c53312210b26` |
+| Git blob | `00a6be05519eed2fd5ce5546213a3aea69f62729` |
+| Length | 4,946,526 bytes |
 
 ## Remaining decisions
 
-Follow the [alpha.3 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c30854aaafbf9f6f29304fc752734cf9ab77c053/docs/ALPHA3_RELEASE_CHECKLIST.md). Reconcile all twelve staged archives and retain the exact attempt. After scope approval, run production qualification, independently replay its three hosts and final report, and match the core bytes to staging. Record independent E6 findings and the owner's decision on the exact staging and qualification attempts before any publication. This workflow has read-only repository access and cannot publish.
+Use [Production qualification v1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/production-qualification.yml) on protected main with the reviewed revision for both candidate and verifier, the pinned predecessor, and the approval commit from this branch. Follow the [alpha.3 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c30854aaafbf9f6f29304fc752734cf9ab77c053/docs/ALPHA3_RELEASE_CHECKLIST.md). Replay all four qualification archives and match the core bytes to staging. Record independent E6 findings and the owner's decision on the exact staging and qualification attempts before publication.
