@@ -1,6 +1,6 @@
 # Alpha.3 release checklist
 
-This checklist applies to the twelve `2.0.0-alpha.3` packages in the [release manifest](../verification/release-packages-alpha3.json). Their source is integrated on `main`; alpha.2 remains the [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2). Use the [release status](RELEASE_STATUS.md) for recorded results and the [crate preparation guide](RUST_CRATE_PREPARATION.md) for the commands behind each check.
+This checklist applies to the twelve `2.0.0-alpha.3` packages in the [release manifest](../verification/release-packages-alpha3.json). Use the final merged `main` commit for release evidence. Alpha.2 remains the [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2). Use the [release status](RELEASE_STATUS.md) for recorded results and the [crate preparation guide](RUST_CRATE_PREPARATION.md) for the commands behind each check.
 
 ## Identify the candidate and evidence
 

@@ -10,7 +10,7 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.2 - Analytical checks and reusable recurrence laws
 
-Build all twelve Rust packages at `2.0.0-alpha.2` from [one checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) of the integrated `main`. The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK. [Alpha.2 was published on December 13, 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2), with twelve reviewed package checksums.
+To reproduce the twelve Rust packages at `2.0.0-alpha.2`, use the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK. [Alpha.2 was published on December 13, 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2), with twelve reviewed package checksums.
 
 ### Rust libraries and commands
 

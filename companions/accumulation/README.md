@@ -2,7 +2,7 @@
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-## Use the alpha.2 candidate
+## Reproduce the alpha.2 integration commit
 
 This package is published at `2.0.0-alpha.2`. The pinned Git dependency below reproduces the earlier integration commit at the same package version. For the `2.0.0-alpha.3` source candidate, use the [local checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application). Add the entry under `[dependencies]` in your application's `Cargo.toml`.
 

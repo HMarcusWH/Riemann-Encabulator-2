@@ -7,14 +7,25 @@ default Encabulator Rust core retains its allocation-free dependency profile.
 
 ## Install the verifier
 
-For the published `2.0.0-alpha.1`, install the locked package from crates.io and print its default verification policy.
+For the updated verifier, use a checkout containing [PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29). The `2.0.0-alpha.3` candidate pins `serde_json` to `1.0.157`. From the repository root with Rust 1.85.1 installed, run the following in Bash.
 
 ```sh
-cargo install --locked --version "=2.0.0-alpha.1" riemann-encabulator-2-proof-verifier
-encabulator-proof-verifier policy
+cargo +1.85.1 install --locked --path companions/proof-verifier --root ./target/verifier
+./target/verifier/bin/encabulator-proof-verifier policy
 ```
 
-For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.1"` to the application's `[dependencies]` table. The library import is `encabulator_proof_verifier`. Alpha.2 is also published, but its verifier dependency has the three reported advisories addressed by the alpha.3 candidate. For the updated dependency, use a checkout containing PR #29 until alpha.3 is published. For the `2.0.0-alpha.3` security-update candidate (with `serde_json = 1.0.157`), build from the same checkout as the planner. The example below runs the freshly built executable by path so an earlier installation on your search path cannot change the result.
+For library use, point your path dependency at `companions/proof-verifier` in the same checkout. The Rust import is `encabulator_proof_verifier`. If you pin `verifierSourceSha256`, verify the new value against the [chosen build](#identify-the-executable-used-for-replay). The version change in `Cargo.lock` changes the digest even between the PR #29 merge and the alpha.3 candidate.
+
+### Reproduce the published verifier
+
+Both `2.0.0-alpha.1` and `2.0.0-alpha.2` pin the older `serde_json` version `1.0.145`. Use the following isolated install only to reproduce an alpha.2 result.
+
+```sh
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.2" riemann-encabulator-2-proof-verifier --root ./target/alpha2
+./target/alpha2/bin/encabulator-proof-verifier policy
+```
+
+The corresponding historical library dependency is `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.2"`. For the updated dependency, use the source instructions above until alpha.3 ships.
 
 ## Build from source and replay the example
 

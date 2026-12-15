@@ -2,7 +2,7 @@
 
 The Encabulator turns research mathematics into exact operations, constructive witnesses, analytical decisions and reusable discovery methods. This catalogue identifies **what you can run, what its output establishes, and which implementation checks it**. For the mathematical contribution and prior art, use [NOVELTY](NOVELTY.md); for source declarations and finite adaptations, use the [research extraction map](docs/RESEARCH_EXTRACTION_MAP.md).
 
-The current source is the **2.0.0-alpha.2 candidate** with twelve Cargo packages. The published **2.0.0-alpha.1** contains the core, six profiles and proof verifier. Use a matching [source checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) for the analytical core and three recurrence libraries. A research result may have a written proof or a Lean development without being exposed as a Rust operation. [Package identities](docs/API.md#rust-packages-and-entry-points) · [Release status](docs/RELEASE_STATUS.md)
+All twelve Cargo packages are published at **2.0.0-alpha.2**, including the analytical core and three recurrence libraries. The **2.0.0-alpha.3 candidate** updates the proof verifier's JSON dependency. [Build the updated verifier from source](companions/proof-verifier/README.md#install-the-verifier). A research result may have a written proof or a Lean development without being exposed as a Rust operation. [Package identities](docs/API.md#rust-packages-and-entry-points) · [Release status](docs/RELEASE_STATUS.md)
 
 ## Exact libraries and portable proofs
 

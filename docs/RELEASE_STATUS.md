@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 release status
 
-**Install `2.0.0-alpha.2` from crates.io. Build `2.0.0-alpha.3` from the release candidate checkout.** The [published alpha.2 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) identifies all twelve packages, their reviewed checksums and the exact source revision. The [alpha.3 manifest](../verification/release-packages-alpha3.json) retains all twelve and updates the proof verifier's exact `serde_json` dependency to `1.0.157` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The verifier source digest changes; consumers that pin it must refresh the pin. The [alpha.3 checklist](ALPHA3_RELEASE_CHECKLIST.md) identifies the new evidence and decision required for publication.
+**All twelve crates are on crates.io at `2.0.0-alpha.2`. For the updated proof verifier, [build from source](../companions/proof-verifier/README.md#install-the-verifier) until `2.0.0-alpha.3` ships.** The [published alpha.2 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) identifies all twelve packages, their reviewed checksums and the exact source revision. The [alpha.3 manifest](../verification/release-packages-alpha3.json) retains all twelve and updates the proof verifier's exact `serde_json` dependency to `1.0.157` ([PR #29](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/29)). The verifier source digest changes; consumers that pin it must refresh the pin. The [alpha.3 checklist](ALPHA3_RELEASE_CHECKLIST.md) identifies the new evidence and decision required for publication.
 
 | Question | Evidence to inspect |
 | --- | --- |
@@ -41,7 +41,7 @@ Before any upload, review the [twelve-package publisher](../verification/publish
 ## Moving from alpha.1 to alpha.2
 
 1. **Keep the old result reproducible.** Save the application's `Cargo.lock`, pinned manifest and any proof inputs. The [alpha.1 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/488b503371d1d573824d6c4b9493afd468dec7fa) identifies the published source.
-2. **Try the candidate in a separate application.** Use the [local core dependency](GETTING_STARTED.md#install-from-a-local-checkout) and any [profile dependencies](OPTIONAL_PROFILE_PACKAGES.md#use-one-profile-from-a-checkout) from the same checkout. The eight existing Rust imports are unchanged. Internally the profiles pin exact versions. Generating a lockfile from mixed sources can give you two different core types. Check with `cargo +1.85.1 tree --locked -d`.
+2. **Try alpha.2 in a separate application.** Use the [published core](GETTING_STARTED.md#install-from-cratesio) and any [published profiles](OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) at the same version. The eight existing Rust imports are unchanged. Internally the profiles pin exact versions. Generating a lockfile from mixed sources can give you two different core types. Check with `cargo +1.85.1 tree --locked -d`.
 3. **Choose the right executable.** Keep `encabulator-proof-verifier` for portable proofs. Use [`analytic-core`](../companions/analytic-core/README.md) for the four supported scalar operations. For matrix sources, analytical graphs or explicit assumptions, use the [Python analysis companion](../companions/discovery/analysis/README.md). Check the same independently supplied input when comparing releases.
 4. **Add recurrence capabilities as needed.** The three [mathematical companions](MATHEMATICAL_COMPANIONS.md) are standalone Rust libraries. Use `discovery` for one output across all initial states, `theorems` to fit or check a law for a particular orbit, and `accumulation` to retain and reuse laws. Keep each original model so you can check saved coefficients again on load.
 5. **Recheck your integration.** If you use the Python SDK, rebuild the native verifier and Python wheel together and keep their checksums. The [walkthrough](END_TO_END.md#2-construct-and-independently-replay-a-proof) checks a true goal and rejects an altered value. Select the wheel named by the delivery report. The [Python SDK](../companions/python-sdk/pyproject.toml) (`2.0.0a1`) and [private Node runtime](../companions/proof-runtime/package.json) (`0.1.0`) have independent versions.
@@ -60,10 +60,10 @@ All twelve packages are published at `2.0.0-alpha.2`. The alpha.3 candidate uses
 | `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` |
 | `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` |
 | `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks · candidate only | `analytic_core` |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples · candidate only | `riemann_encabulator_discovery` |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification · candidate only | `riemann_encabulator_theorems` |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws · candidate only | `riemann_encabulator_accumulation` |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` |
 
 The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 

@@ -17,7 +17,7 @@ The **published alpha.2 release** provides twelve crates on crates.io. The **alp
 
 ## Install from a local checkout
 
-Start in an empty parent directory. Clone the merged `main` branch and record the exact revision before building. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. The commands below assume alpha.3 has merged into `main`. To review [PR #30](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/30) before merge, replace `--branch main` with `--branch release/crates-2-alpha-3` in the clone command. Record the exact revision before building. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal

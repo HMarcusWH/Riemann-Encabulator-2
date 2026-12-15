@@ -297,9 +297,10 @@ class DocsControls(unittest.TestCase):
 
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
-    # Keep the published release independent of both the checkout and publisher upgrades.
-    published = "2.0.0-alpha.1"
-    published_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
+    # Registry instructions, historical Git examples and checkout builds have separate pins.
+    published = "2.0.0-alpha.2"
+    historical = "2.0.0-alpha.1"
+    historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
     getting = d.ROOT / "docs/GETTING_STARTED.md"
     readme = d.ROOT / "README.md"
     local = "## Install from a local checkout"
@@ -316,18 +317,19 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.published, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        candidates = [d.code("riemann-encabulator-2-" + suffix)
-                      for suffix in ("analytic-core", "discovery", "theorems", "accumulation")]
+        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha2.json"))
+        self.assertEqual(released["version"], self.published)
+        names = [d.code(row["name"]) for row in released["packages"]]
+        self.assertEqual(len(names), 12)
         for doc, column in (("docs/RELEASE_STATUS.md", 2), ("docs/API.md", 1)):
             with self.subTest(doc=doc):
                 rows = [line.strip("| ").split(" | ") for line in d.read(d.ROOT, doc).splitlines()
                         if line.startswith("| `riemann-encabulator")]
                 self.assertCountEqual([(row[0], row[column]) for row in rows], expected)
-                if doc == "docs/API.md":
-                    # The API guide identifies the first eight entries as published.
-                    self.assertEqual([row[0] for row in rows[8:]], candidates)
-                else:
-                    self.assertEqual([row[0] for row in rows if "candidate only" in row[1]], candidates)
+                # Both guides use release order, including all four additions since alpha.1.
+                self.assertEqual([row[0] for row in rows], names)
+                for row in rows:
+                    self.assertNotIn("candidate only", " ".join(row).lower())
 
     def test_companion_registry_examples(self):
         for manifest, name, _ in self.members:
@@ -335,9 +337,16 @@ class SuccessorDocs(unittest.TestCase):
                 with self.subTest(profile=name):
                     readme = manifest.with_name("README.md")
                     self.assertEqual(tomllib.loads(blocks(readme, "toml")), {name: "=" + self.published})
+
+    def test_verifier_installation(self):
         verifier = d.ROOT / "companions/proof-verifier/README.md"
-        self.assertIn(f'--version "={self.published}" riemann-encabulator-2-proof-verifier',
-                      blocks(verifier, "sh", "## Install the verifier"))
+        current = blocks(verifier, "sh", "## Install the verifier")
+        self.assertIn("cargo +1.85.1 install --locked --path companions/proof-verifier", current)
+        self.assertNotIn("--version", current)
+        replay = blocks(verifier, "sh", "### Reproduce the published verifier")
+        self.assertIn(f'--locked --version "={self.published}" riemann-encabulator-2-proof-verifier', replay)
+        self.assertIn(f'riemann-encabulator-2-proof-verifier = "={self.published}"',
+                      verifier.read_text(encoding="utf-8"))
 
     def test_registry_and_source_dependencies(self):
         name = self.core["name"]
@@ -349,7 +358,8 @@ class SuccessorDocs(unittest.TestCase):
             name: {"path": "../Riemann-Encabulator-2", "version": "=" + self.version},
         })
         self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.pinned)), {
-            name: {"git": self.core["repository"] + ".git", "rev": self.published_commit, "version": published},
+            name: {"git": self.core["repository"] + ".git", "rev": self.historical_commit,
+                   "version": "=" + self.historical},
         })
 
     def test_acquisition_before_offline_runs(self):
