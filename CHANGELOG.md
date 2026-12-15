@@ -5,7 +5,10 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 ## 2.0.0-alpha.4 - Research methods and independent replay (source candidate)
 
 - Recover rational weights across tied filter constraints, try both orientations with optional LP discovery, and export accepted analysis results to portable proof-v1.
-- Check ordered sums of up to 1,048,576 words in a single strategy proof. Add Lean proofs of the slot identity and the flat-dual filter criterion.
+- Recover nonflat dual witnesses. Add an opt-in interval rule with rational contact lower bounds and Bernstein positivity. The 63 arithmetic cases yielded 40 exact values and 23 strict intervals. The default policy remains at 28 rules. Refresh source and registry pins for the new verifier.
+- Support finite-state weights and streamed dense tables in the Python and Node ordered-word checks. Replay three different million-word examples, including arbitrary signed weights with a caller-supplied file.
+- Prove the slot, state and dense identities in Lean. Cover flat cancellation, rational contacts, singular Toeplitz lower bounds and interval certificates for finite filters.
+- Replay the numerical panel against installed consumers in CI and handle the system Bash on macOS.
 - Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
 - Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA4_RELEASE_CHECKLIST.md).
 - Keep registry installation instructions at alpha.3 pending qualification, independent evidence review and the owner's decision.

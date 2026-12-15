@@ -31,7 +31,7 @@ The second command also converts the accepted strategy evidence to a portable pr
 
 The core arithmetic library keeps its existing API, dependency boundaries and embedded profile. The optional native host calls its Möbius sieve. The research policy proposes bounded candidates. Python rechecks the original independently. The runtime can construct canonical proof-v1 bytes and an independently supplied goal binds the rows, their order, rational values and allowed signs. A consumer must obtain its expected goal from a trusted source separate from the proposer.
 
-The two new [closed rules](../companions/proof-verifier/RULES.md) require opt-in. The normal policy retains 28 rules. Conditional admission excludes the filter rules. Neither the strategy cache, numerical search nor a generic domain check grants an additional theorem. Four fresh inputs exercise both winning signs, a tied objective and simultaneous active constraints through the installed consumers. For the last case, the exported proof bytes must also match the input to the Lean checker. The nine public arithmetic fixtures can be regenerated without a Drive account, Zeta checkout or optional numerical solver.
+The [closed filter rules](../companions/proof-verifier/RULES.md) use two explicit policies. Each allows the problem rule and one conclusion, either an optimum or a rational interval. The normal policy retains 28 rules. Conditional admission excludes the filter rules. Neither the strategy cache, numerical search nor a generic domain check grants an additional theorem. Four fresh inputs exercise both winning signs, a tied objective and simultaneous active constraints through the installed consumers. For the last case, the exported proof bytes must also match the input to the Lean checker. The nine public arithmetic fixtures can be regenerated without a Drive account, Zeta checkout or optional numerical solver.
 
 ### Recreate an optimum
 
@@ -44,23 +44,39 @@ python -B verification/check_proof_v1.py --allow-filter packets/4096.proof.json 
 
 For 4,096 rows the finite optimum is 2935248219581625221/14725086468807, approximately 199336.57. The regenerated packet has 901,269 bytes and charges 193,818 verifier work units. Other optimal witnesses can have different encodings and costs. Source generation has its own payload and work limits. A finite improvement leaves the unbounded tail question open.
 
-To search again from scratch, install NumPy and SciPy in an isolated environment and use `python -B qa/integration/filter/discover.py proposals.json`. This optional LP proposer exploits scalar Toeplitz moments on these examples. The exact checker determines whether each recovered rational certificate works. A general optimizer need not find a scalar dual. Different solver versions can select different optima or fail recovery.
+To search again from scratch, install NumPy and SciPy in an isolated environment and use `python -B qa/integration/filter/discover.py proposals.json`. This optional LP proposer first tries scalar Toeplitz moments and can recover nonconstant moments at rational contacts. The exact checker determines whether each recovered rational certificate works. A general optimizer need not find a scalar dual. Different solver versions can select different optima or fail recovery.
 
 ### Try both signs
 
-The optional [LP proposer](../companions/discovery/analysis/positive_real_lp.py) constructs both dual bounds once. It first attempts a feasible filter for the negative sign. If exact replay fails, it tries the positive sign on the original input. The winner must match the target digest and its cost must have a certified lower bound for **each** allowed sign. The normal verifier uses no numerical libraries.
+The optional [LP proposer](../companions/discovery/analysis/positive_real_lp.py) tries both orientations. A feasible vector for one sign gives an upper bound. A lower bound must cover every allowed sign on the original matrix. Nonnegative masses at rational points can represent the residual cosine moments of a signed box. This lets discovery prove lower bounds even when higher moments remain. The exact verifier uses no numerical libraries.
 
 In a Python 3.12 virtual environment, run the following from the repository root. The first example solves an arithmetic problem with the right endpoint ratio 17/16. The second runs the deterministic regression panels.
 
 ~~~sh
 python -m pip install numpy==2.3.5 scipy==1.17.0
 python -B qa/integration/filter/discover.py one-run.json --height 4096 --ratio 17/16
-python -B verification/research/filter_panels.py > panels.json
+python -B qa/integration/filter/discover.py endpoint.json --height 128 --ratio 6/5 --bounds
+python -B verification/research/filter_panels.py --out-dir panels > panels.json
+python -B verification/check_proof_v1.py panels/6-5-128/proof.json panels/6-5-128/goal.json --allow-bounds
 ~~~
 
 Heights are powers of two from 4 to 4,096. A ratio $p/q$ selects strict cells $k^2 < n < (p/q)k^2$ with $1 < p/q \le 5/4$. The 17/16 example gives $2798522/6367$. It changes the matrix relative to the 9/8 example above. Compare each result with its own baseline.
 
-The [panels](../verification/research/filter_panels.py) check 1,000 seeded two-column problems against exact minima over endpoints and breakpoints. They also run seven ratios at nine heights. At the pinned solver versions, 23 cases succeeded on the first orientation and 14 on the second. The other 26 stayed open. CI requires every known optimum and independently verifies any additional successes. The size of an arithmetic search space is separate from the cost of checking a candidate.
+The [panels](../verification/research/filter_panels.py) compare 1,000 seeded two-column problems with exact enumeration and check 63 arithmetic matrices across seven ratios and nine heights. Matrix digests are independent of which solution the proposer finds. The pinned run gave the following results.
+
+| Cases | What replay established |
+|---|---|
+| 39 | Exact optimum in the original format. Nonflat recovery added `33/32` at height 1,024 with value 24 and `6/5` at height 512 with value `16985119367/1233414` to the previous 37. |
+| 1 | Equal rational endpoints at `6/5` and height 128 establish the exact value `1505746/12959`. The packet retains its interval type. |
+| 23 | Strict intervals with positive lower bound and relative gap `(upper - lower) / lower < 1e-7`. The exact minima remain open. |
+
+### Replay intervals independently
+
+Use `--filter-lp --filter-bounds` on [analysis discovery](../companions/discovery/strategy/RESEARCH-METHODS.md) and `--filter-bounds` on verification when accepting interval evidence. The checker verifies a normalized upper witness by multiplying out its endpoint factors, square and residual polynomial. Every leaf of the binary subdivision must have nonnegative Bernstein coefficients. For the lower endpoint it checks all signed boxes and rational contact moments. A narrow interval alone never establishes equality.
+
+Keep a separate expected goal. Use `positiveRealBoundsPolicy()` in [Node](../companions/proof-runtime/domains/positive-real.md), `bounds-policy` in the [native or WASI verifier](../companions/proof-verifier/README.md), or `bounds_policy()` in the [Python SDK](../companions/python-sdk/README.md). Rebuild the verifier and refresh the expected source and registry digests when migrating. The default 28 rules are unchanged.
+
+To exercise the freshly generated packets in the installed consumers, set `ENCABULATOR_FILTER_PANELS` to the absolute path of the new `panels` directory before running `--full` below. The delivery job checks them against the independent oracle, packaged Node runtime, native executable, WASI and isolated SDK. Compare `panels/filter-consumers.json` with the generator report. Without that variable the delivery job still checks the strict interval and equal-endpoint fixtures.
 
 ### Replay a million ordered words
 
@@ -71,9 +87,23 @@ python -B companions/discovery/strategy_check.py qa/integration/strategies/milli
 
 The supplied input has four choices in each of ten slots. One strategy proof contains nine intermediate vectors and a final sum. Discovery applies a weighted sum of operators at each slot. Admission independently applies each allowed operator and adds its contributions. Both paths preserve the order of the slots. The [Node runtime](../companions/proof-runtime/domains/ordered-transform.md) checks the same prefix vectors. This certificate belongs to the research strategy format.
 
+### Use correlated or dense weights
+
+Choose a single representation. Use `weightTrain` for finite memory, such as a restriction on consecutive letters. Each transition depends on its slot and position in the mask. Initial and terminal widths are one and internal widths are at most eight. Replay checks every state after each slot. For an arbitrary signed table, use `weightStream` and supply a local file on both calls. The goal binds encoding, lexicographic order, count, byte length and SHA-256. Every canonical rational line is read, including zero weights. See the [weight formats and limits](../companions/proof-runtime/domains/ordered-transform.md).
+
+~~~sh
+python -B companions/discovery/strategy/examples/weighted_words.py weighted
+python -B companions/discovery/strategy_cli.py weighted/train.json --policy research --write-evidence train.proof.json
+python -B companions/discovery/strategy_check.py weighted/train.json train.proof.json
+python -B companions/discovery/strategy_cli.py weighted/stream.json --policy research --max-work 10000000 --weights-file weighted/weights.txt --write-evidence dense.proof.json
+python -B companions/discovery/strategy_check.py weighted/stream.json dense.proof.json --max-work 10000000 --weights-file weighted/weights.txt
+~~~
+
+Both examples use 1,048,576 ordered products of noncommuting operators. The four-state filter excludes consecutive repeats, retaining 78,732 words and returning `[1080874, 731879]`. The signed stream gives `[117973, 33861]`. Its 270-byte certificate requires the original weight file. Python charges separate construction and replay budgets. Node can reach its limit on an unreduced intermediate even when Python accepts the reduced value. A resource refusal leaves the claim undecided.
+
 ### What Lean establishes
 
-The [slot theorem](../companions/discovery/strategy/slot-sum-lean/README.md) equates that recurrence with explicit enumeration for arbitrarily many finite slots of additive actions. The [filter theorem](../verification/formal/README.md#flat-filter-certificates) proves an optimum for every accepted matrix whose dual weights cancel all nonconstant moments. It covers both the absolute-sum and Chebyshev boundary checks. A general Toeplitz certificate can be valid while lying outside this theorem. The Lean results concern mathematical inputs. Wire decoding, program equivalence and estimates uniform in the arithmetic height remain separate obligations.
+The [word theorems](../companions/discovery/strategy/slot-sum-lean/README.md) relate slot recurrence, weighted state propagation and dense prefix/suffix splitting to the ordered sum. The [filter theorems](../verification/formal/README.md#contact-toeplitz-and-interval-filter-certificates) separate flat cancellation, rational contacts, semidefinite Toeplitz factors and Bernstein positivity. Flat cancellation covers every normalized competitor. The nonflat lower bounds require the competing polynomial to be nonnegative on the entire circle. These theorems concern mathematical inputs. Wire decoding, program equivalence and estimates uniform in the arithmetic height remain separate obligations.
 
 ## Run the build
 

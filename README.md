@@ -160,6 +160,8 @@ The initial registry lookup, fetch and toolchain installation require network ac
 
 [**2.0.0-alpha.3**](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) is the published twelve-crate release. The **2.0.0-alpha.4** source candidate adds [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) and requires a complete replay against staged packages. The [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA4_RELEASE_CHECKLIST.md) covers staging, independent qualification, integration, review and publication. See [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) for the revisions behind earlier results.
 
+The candidate checks finite filter optima and rational intervals under separate opt-in policies. Its [worked examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#replay-a-million-ordered-words) also cover a million ordered operator products with independent weights, finite memory or an external signed weight table. The default verifier keeps its 28 rules.
+
 <a id="development-and-research"></a>
 
 ### Five earlier proof compositions in Zeta-23

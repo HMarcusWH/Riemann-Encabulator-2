@@ -5,14 +5,14 @@ The [manifest](manifest.json) maps 41 acceptance groups to 26 implementation uni
 | Shard | Required evidence |
 |---|---|
 | `quick` | Historical tag and candidate inventory, fresh system and filter replay, routing, meter and retention regressions, obstruction index, CI and release controls on Linux, Windows and macOS |
-| `finite` | Linux domain suites, optional solver in an isolated CI environment, 1,000 exact breakpoint comparisons and 63 interval searches, Python references, paired route samples, protected case identities, five comparison families and installed npm examples |
+| `finite` | Linux domain suites, Python references, paired route samples, protected case identities, five comparison families and installed npm examples |
 | `spectral` | Linux npm planning and admission of 1,123 finite LPs, independent Python replay, target and primal mutations and both width outcomes |
-| `delivery` | Linux source reconstruction and installed npm, Python and optimized Python, installed native verifier, WASI and isolated SDK wheel with nine pinned arithmetic packets, four fresh filters and independent Node replay of a million-word Python proof |
+| `delivery` | Linux source reconstruction and installed npm, Python and optimized Python, installed native verifier, WASI and isolated SDK wheel with nine pinned arithmetic packets, four fresh filters, two interval controls and three million-word replays. Hosted delivery also checks 1,000 exact breakpoint comparisons and 63 generated arithmetic packets using an isolated solver environment |
 
 Run `python -B verification/replay_integration.py --list` from the root to inspect all groups. Use `--shard spectral` to run a single suite. The [guide](../../docs/RESEARCH_METHODS.md) includes setup, full replay and individual examples. The [filter pins](filter/receipts.json) identify independently regenerated public witnesses. Release evidence additionally binds the actual installed artifact hashes to a successful workflow attempt. Re-run the complete workflow after a change to an input, checker or policy.
 
 Use `--obstructions` to list failed implications and conditions for reopening them. A `review` record describes a missing argument or a counterexample awaiting executable formalization. It does not award a successful computation. The compact trace, Gram, normalization and exponent checks isolate only the indicated inference. Other IDs point to the named finite replay.
 
-The numerical field tests run as separate steps of the finite CI job. For local reproduction in a virtual environment follow [Try both signs](../../docs/RESEARCH_METHODS.md#try-both-signs) and run `python -B qa/integration/filter/test_discover.py`. The remaining suites can run without NumPy or SciPy.
+The numerical field tests run in the delivery job, which can pass all fresh packets directly to installed consumers. For local reproduction in a virtual environment follow [Try both signs](../../docs/RESEARCH_METHODS.md#try-both-signs) and run `python -B qa/integration/filter/test_discover.py`. The remaining suites can run without NumPy or SciPy.
 
 All public fixtures are generated or authored for this repository under its [license](../../LICENSE). No external research drive or private archive is needed.
