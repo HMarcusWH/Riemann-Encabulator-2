@@ -227,7 +227,15 @@ export function verifyProof(proof, expectedStatement) {
 
 /** Replay only a closed filter optimum against a separate target and explicit policy. */
 export function verifyPositiveRealOptimum(proof, expectedStatement, policy) {
-  const filter = filterRules(proof, expectedStatement, policy, encodeProof, name => rules.has(name));
+  return verifyFilter(proof, expectedStatement, policy, false);
+}
+
+export function verifyPositiveRealBounds(proof, expectedStatement, policy) {
+  return verifyFilter(proof, expectedStatement, policy, true);
+}
+
+function verifyFilter(proof, expectedStatement, policy, bounds) {
+  const filter = filterRules(proof, expectedStatement, policy, encodeProof, name => rules.has(name), bounds);
   const statement = replay(proof, expectedStatement, filter.rules);
   return { statement, work: filter.meter.work };
 }

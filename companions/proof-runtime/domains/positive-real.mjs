@@ -1,5 +1,6 @@
 // Finite real-part-positive polynomial filters. Witnesses supply box vectors,
 // never unchecked moments, shifted matrices, or elimination factors.
+import { checkBernstein, checkContactBounds } from './filter-bernstein.mjs';
 import {
   ONE, ZERO, MAX_DIMENSION, MAX_RATIONAL_DIGITS, add, array, divide, equal, multiply, negate,
   positive, readRational, record, requireThat, subtract, writeRational, zero,
@@ -48,9 +49,9 @@ export function filterArithmetic(overrides = {}) {
   function product(x, y) {
     tick();
     if (zero(x) || zero(y)) return ZERO;
+    if (strict) width(x[0] * y[0], x[1] * y[1]);
     if (equal(x, ONE)) return y;
     if (equal(y, ONE)) return x;
-    if (strict) width(x[0] * y[0], x[1] * y[1]);
     return multiply(x, y);
   }
   function quotient(x, y) {
@@ -111,13 +112,13 @@ function checkBoundary(a, boundary, m) {
   }
 }
 
-function dualBoxes(lower, { rows, columns, signs }, m) {
+function dualBoxes(lower, { rows, columns, signs }, m, bounds) {
   requireThat(Array.isArray(lower), 'invalid dual array');
   reject(lower.length <= signs.length, 'invalid dual count');
   const duals = [];
   let previous = -1;
   for (const item of lower) {
-    const { sign, box } = record(item, ['sign', 'box'], 'dual');
+    const { sign, box } = record(item, bounds ? ['sign', 'box', 'value', 'contacts'] : ['sign', 'box'], 'dual');
     const pos = signs.indexOf(sign);
     requireThat(sign === '-1' || sign === '1', 'invalid dual sign');
     reject(pos > previous, 'unexpected or out-of-order dual sign');
@@ -134,7 +135,7 @@ function dualBoxes(lower, { rows, columns, signs }, m) {
       reject(positive(weight) && weight[0] <= weight[1], 'dual weight must be in (0,1]');
       entries.set(index, weight);
     }
-    duals.push({ sign, entries, moments: Array(columns).fill(ZERO) });
+    duals.push({ sign, entries, evidence: item, moments: Array(columns).fill(ZERO) });
   }
   return duals;
 }
@@ -161,16 +162,28 @@ function checkShiftedMoments({ moments, sign }, q, m) {
 }
 
 export function evaluatePositiveReal(problem, witness, m, requireOptimum) {
+  return evaluate(problem, witness, m, requireOptimum, false);
+}
+
+export function evaluateBounds(problem, witness, m) {
+  return evaluate(problem, witness, m, false, true);
+}
+
+function evaluate(problem, witness, m, requireOptimum, bounds) {
   const { rows, columns, signs, entries } = problem;
   const { sign, a: raw, boundary, value, lower } = record(witness,
-    ['sign', 'a', 'boundary', 'value', 'lower'], 'filter witness');
+    ['sign', 'a', 'boundary', 'value', 'lower', ...(bounds ? ['upper'] : [])], 'filter witness');
   requireThat(sign === '-1' || sign === '1', 'invalid winner sign');
   reject(signs.includes(sign), 'winner must use an allowed string sign');
   const q = m.scalar(value);
+  const upper = bounds ? m.scalar(witness.upper) : null;
   const a = array(raw, columns, 'filter coefficients').map(m.scalar);
-  checkBoundary(a, boundary, m);
-  const duals = dualBoxes(lower, problem, m);
-  if (requireOptimum) reject(duals.length === signs.length, 'missing a sign-specific dual');
+  if (bounds) {
+    reject(q[0] >= 0n && q[0] * upper[1] <= upper[0] * q[1], 'invalid interval');
+    checkBernstein(a, boundary, m);
+  } else checkBoundary(a, boundary, m);
+  const duals = dualBoxes(lower, problem, m, bounds);
+  if (requireOptimum || bounds) reject(duals.length === signs.length, 'missing a sign-specific dual');
   let cost = ZERO;
   // Stream columns of each row once. The same coefficients and sign apply at
   // every row, and no operator call may reset the cost or rational-width cap.
@@ -186,6 +199,11 @@ export function evaluatePositiveReal(problem, witness, m, requireOptimum) {
       if (w === undefined) continue;
       for (let j = 0; j < columns; j++) dual.moments[j] = m.add(dual.moments[j], m.mul(w, entries[offset + j]));
     }
+  }
+  if (bounds) {
+    reject(equal(cost, upper), 'incorrect feasible upper bound');
+    checkContactBounds(duals, q, m);
+    return { lower: value, upper: witness.upper };
   }
   for (const dual of duals) checkShiftedMoments(dual, q, m);
   const complete = duals.length === signs.length;

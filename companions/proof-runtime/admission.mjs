@@ -5,8 +5,8 @@ import {
   readVector, record, requireThat, writeRational,
 } from './exact.mjs';
 import { readProofLinearSystem, readProofPolynomial } from './finite-certificate-rules.mjs';
-import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof, verifyPositiveRealOptimum } from './verify.mjs';
-export { positiveRealPolicy } from './positive-real-rules.mjs';
+import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof, verifyPositiveRealBounds, verifyPositiveRealOptimum } from './verify.mjs';
+export { positiveRealBoundsPolicy, positiveRealPolicy } from './positive-real-rules.mjs';
 import { readProofLinearProgram } from './linear-program-rules.mjs';
 import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
 
@@ -233,6 +233,15 @@ export function checkScalarImport(value) {
 
 /** Independently pinned goal bytes come first. The ordinary admission route remains closed. */
 export function admitPositiveRealOptimum(goalBytes, proofBytes, policy) {
+  return admitFilter(goalBytes, proofBytes, policy, verifyPositiveRealOptimum);
+}
+
+/** Establish the supplied interval only. Equal endpoints certify an exact value. */
+export function admitPositiveRealBounds(goalBytes, proofBytes, policy) {
+  return admitFilter(goalBytes, proofBytes, policy, verifyPositiveRealBounds);
+}
+
+function admitFilter(goalBytes, proofBytes, policy, verify) {
   let phase = 'goal';
   try {
     const target = captureProofWire(goalBytes, 'filter goal');
@@ -242,7 +251,7 @@ export function admitPositiveRealOptimum(goalBytes, proofBytes, policy) {
     const proof = parseWire(packet, 'filter proof').value;
     if (proof?.format !== FORMAT) throw new ProofError('UNSUPPORTED_PROOF_FORMAT', 'expected a closed proof-v1');
     phase = 'replay';
-    const { statement, work } = verifyPositiveRealOptimum(proof, goal, policy);
+    const { statement, work } = verify(proof, goal, policy);
     return Object.freeze({ status: 'established', format: FORMAT, statement: freezeData(statement),
       proofSha256: packet.sha256, goalSha256: target.sha256, work });
   } catch (error) {

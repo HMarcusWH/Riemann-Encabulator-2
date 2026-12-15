@@ -50,6 +50,12 @@ For each sign the checker forms \(b_j=s\sum_i u_i B_{ij}\) from its box \(u\). I
 
 At most 4,096 rows and 24 columns are supported, subject to wire size and policy. One meter spans the proof. A unit is charged per graph step, scalar parse, box index, row, boundary cell, pivot and exact addition, subtraction, multiplication or division. The default maxima are 1,000,000 work units, 256 decimal digits per input component, 16,384 intermediate bits before reduction and 1,048,576 bytes per wire document.
 
+## Check a portable interval
+
+For an independently specified `positiveRealFilterBoundsV1` goal, call `admitPositiveRealBounds(goalBytes, proofBytes, positiveRealBoundsPolicy())`. Both functions come from `@riemann-encabulator/proof-runtime/admission`. Bind the problem digest and both rational endpoints in the expected goal. The checker verifies all signed lower bounds using exact cosine moments of positive rational masses. It checks the feasible upper cost and proves the real part is nonnegative by a polynomial identity and a complete Bernstein subdivision.
+
+A packet with equal endpoints establishes an exact value while retaining the interval rule. The optimum-only policy refuses it. Strict intervals prove only inclusion. The local `boundPositiveRealFilter` operation permits partial lower information, so use the portable admission function when full sign coverage is required. See the [packet contracts](../../proof-verifier/RULES.md) and [arithmetic reproduction](../../../docs/RESEARCH_METHODS.md#try-both-signs).
+
 ## Generate signed-prefix inputs
 
 Use `signedPrefixTransform(source, levels, limits?)` on signed integer cells. For each column with `{first, stride, scale}`, row \(h\) is `scale` times the sum over inclusive indices from `first` to \(\lfloor h/\mathrm{stride}\rfloor\). Empty sums vanish. Cells and scales accept safe JSON integers or canonical integer strings. The function emits contiguous row-major tiles with offset, shape and a digest over each unhashed tile. It charges one unit per source and level, then two per output coordinate. Optional `maxDimension` and `maxWork` cap both tile dimensions and aggregate work.
