@@ -1,5 +1,82 @@
 # Mathematical evaluation and performance
 
+[Choose a recurrence solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RECURRENCE_SOLVERS.md) · [Compare recurrence methods](#recurrence-solvers-on-matched-inputs) · [Compare versions](#alpha3-and-the-alpha4-source-candidate) · [Run the core examples](#reproduce) · [Check capacity](#p24-capacity-checks)
+
+## Recurrence solvers on matched inputs
+
+**Start with the question the solver must answer.** Direct Hankel was quickest on the clean 200-case batch. Ratio interpolation won when we knew the sequence family. For a law that must hold across every starting state, direct row elimination beat generating a revealing trace and running scalar Hankel. The Encabulator includes its own Hankel solvers.
+
+These are local results from [the measured alpha.4 source revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Each timed driver ran on one logical CPU of a shared Linux AMD EPYC 9V74 host with Python 3.12.16 and Rust 1.85.1 in release mode. Compare rows within a table. Inputs, verification work and timing units differ between experiments.
+
+The [source reproduction guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/README.md) lists inputs, drivers, results, replay commands and dependencies. These research experiments require a checkout. For a benchmark that runs directly from the unpacked core crate, use [the Rust example](#run-from-the-unpacked-core-crate-or-a-checkout).
+
+### Clean constant-coefficient laws
+
+Each solver received 32 exact terms from each of 120 dense laws and 80 binomials of degrees 9–16. The same independent judge verified the proposed law and its minimum degree against the model.
+
+| Method | Verified | Search, batch ms | With proof, batch ms |
+|---|---:|---:|---:|
+| Direct native Hankel | 200/200 | 48.62 | 583.61 |
+| Rational Berlekamp–Massey (BM) | 200/200 | 93.89 | 618.82 |
+| Bounded search with trained methods | 140/200 | 738.49 | 1,007.40 |
+| Same search with full Hankel fallback | 200/200 | 767.65 | 1,303.79 |
+
+These are medians of eight batch totals with balanced solver order. The clock includes any Python-to-Rust round trip. A miss incurs no certificate cost. Direct native Hankel ran in Rust and BM in Python. On the 120 dense inputs alone, checked batch times were 438.92 ms for direct Hankel, 453.83 ms for BM and 946.06 ms with screening and fallback. The [dense-law audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/dense/README.md) traces all 60 misses to the order limit and incompatible learned patterns.
+
+### Index-dependent coefficients
+
+The fitters saw the first 32 exact terms and predicted the next 48 without feedback. The 100 cases are 25 shifts each of rising factorials, central binomial coefficients, squared Catalan numbers and cubed central binomial coefficients. Shifts within a family overlap.
+
+| Method | Fits all 32 | Predicts all 48 | Median fit per case |
+|---|---:|---:|---:|
+| Full scalar Hankel | 100/100 | 0/100 | 2.411 ms |
+| Rational BM | 100/100 | 0/100 | 2.274 ms |
+| Encabulator sequence search | 100/100 | 100/100 | 2.127 ms |
+| Direct rational interpolation | 100/100 | 100/100 | 0.634 ms |
+
+The two fixed-coefficient methods missed the first unseen term on every case. The same split held on seven archived cases, excluded from these timings. Both ratio methods also passed the [independent polynomial identity check](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/poly/README.md) against supplied generating rules on all 107 cases. All 214 altered certificates were rejected.
+
+Times are medians across per-case medians of four rotated fits. They exclude forecasting and verification. The Rust fits include communication with a warm worker. Python ran in process. Direct interpolation starts with the ratio family already selected. Sequence search first tries eight fixed orders.
+
+### A minimum law for every starting state
+
+For each of [100 system pairs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/universal/README.md), a supplied starting state gives identical observations forever. Scalar Hankel found the correct minimum law for all 200 individual traces. Only 100 of these laws extended to every starting state. For the stronger requirement below, both Rust methods received the same matrix and output row. Both had to pass the same replay.
+
+| Route | Verified | First run | Repeat |
+|---|---:|---:|---:|
+| Direct row dependence and replay | 200/200 | 11.07 ms | 10.86 ms |
+| Generate a revealing trace, fit with Hankel and replay | 200/200 | 24.43 ms | 23.93 ms |
+
+Each total sums 200 per-system medians from 12 rotated warm trials. The ratios of totals were **2.21×** and **2.20×**. The first run’s median paired ratio was 1.91×. These structured signed permutations have dimensions 8–32. A single revealing probe exists by construction in this family.
+
+### Short prefixes with additional structure
+
+Each of the 250 compatible [graph prefixes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/short/README.md) admits two distinct continuations. Transferring the nonzero positions from a related model reduces the fit to three unknowns. Each proposed law goes through the same minimum-degree check against its target model.
+
+| Method and inputs | Outcome | Median per case |
+|---|---:|---:|
+| Unrestricted Hankel, short prefix only | 250 declined | 1.41 µs |
+| Encabulator refit with learned positions | 250/250 verified | 55.66 µs |
+| Conventional solve with identical positions | 250/250 verified | 55.43 µs |
+| Generate twice the known degree in terms, then fit with Hankel | 250/250 verified | 75.20 µs |
+
+Timings use 16 rotating trials per case. A refusal requires no model check. On the full 500-case set, transferred positions solved 250. Generating observations from the model on a miss raised coverage to 500/500 in 61.58 ms plus 2.68 ms of learning. Generating twice the state dimension in terms for every case and then using Hankel took 73.39 ms. Given those terms up front, Hankel took 46.65 ms. These totals sum per-case medians.
+
+### Reusing verified laws
+
+In an earlier [1,400-case experiment](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/learning/results/summary.json), the primary set had 20 batches of 50 cases. The researchers froze each batch’s predictions before judging them. Only primary batches updated the trained state. Two further sets of 200 each used the final state. These matched regression inputs were already known before the change.
+
+| Search | Primary 1,000 | All 1,400 | Primary wall time |
+|---|---:|---:|---:|
+| Original learned methods | 613 | 855 | 5.17 s |
+| Screened with original history, before fallback | 812 | 1,152 | 4.97 s |
+| Screened with retrained history, before fallback | 909 | 1,286 | 4.89 s |
+| Retrained search including native fallback | 1,000 | 1,400 | 6.06 s |
+| Direct native Hankel | 1,000 | 1,400 | 4.25 s |
+| Rational BM | 1,000 | 1,400 | 3.95 s |
+
+Primary times sum one measured search, proof and replay per attempt where applicable, plus each method’s own state updates. The two screening diagnostics reuse saved states. Retraining reduced the number of cases needing the extra native pass from 248 to 114. The full search spends more work to recover those remaining cases. The 20-batch history is experimental. The source CLI loads generation 10 of the [original study](#discovery-versus-replay) by default.
+
 ## Alpha.3 and the alpha.4 source candidate
 
 The 15 December 2026 rerun found **no clear speed change in the existing Rust arithmetic**. The material gains were in generating and checking new research problems. Those operations first appeared in the alpha.4 source branch, so they have a separate baseline.

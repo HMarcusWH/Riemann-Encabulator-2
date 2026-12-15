@@ -94,6 +94,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/recurrence"
           "$RUNNER_TEMP/recurrence/bin/python" -m pip install --only-binary=:all: sympy==1.14.0 mpmath==1.3.0
           "$RUNNER_TEMP/recurrence/bin/python" -IB qa/integration/test_screened.py -v
+          "$RUNNER_TEMP/recurrence/bin/python" -IB research/recurrence-benchmarks/audit.py
       - name: Exercise numerical proposals with independent exact admission
         if: matrix.shard == 'delivery'
         env:

@@ -1,0 +1,29 @@
+{
+  "primary": {
+    "n": 1000,
+    "new_state_known_law": 581,
+    "old_state_known_law": 417,
+    "unseen_law": 419,
+    "unseen_solved_before_fallback": 328,
+    "stopped_needing_fallback": 98,
+    "started_needing_fallback": 1
+  },
+  "holdout": {
+    "n": 200,
+    "new_state_known_law": 149,
+    "old_state_known_law": 112,
+    "unseen_law": 51,
+    "unseen_solved_before_fallback": 40,
+    "stopped_needing_fallback": 21,
+    "started_needing_fallback": 1
+  },
+  "confirmation": {
+    "n": 200,
+    "new_state_known_law": 137,
+    "old_state_known_law": 104,
+    "unseen_law": 63,
+    "unseen_solved_before_fallback": 51,
+    "stopped_needing_fallback": 17,
+    "started_needing_fallback": 0
+  }
+}

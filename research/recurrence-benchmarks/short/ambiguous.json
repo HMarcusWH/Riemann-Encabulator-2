@@ -1,0 +1,9340 @@
+[
+  {
+    "group": 0,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      8,
+      22,
+      66,
+      184,
+      512,
+      1403,
+      3835,
+      10492,
+      28698,
+      78512
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 214788,
+    "alternative": [
+      72724,
+      0,
+      -38533,
+      0,
+      0,
+      -36462,
+      13848,
+      1
+    ],
+    "alternative_next": -167117
+  },
+  {
+    "group": 0,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      8,
+      22,
+      66,
+      184,
+      512,
+      1403,
+      3835,
+      10500,
+      28736,
+      78670
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 215364,
+    "alternative": [
+      43645,
+      0,
+      -23709,
+      0,
+      0,
+      -11682,
+      4588,
+      1
+    ],
+    "alternative_next": -10961
+  },
+  {
+    "group": 1,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      2,
+      6,
+      19,
+      45,
+      108,
+      272,
+      691
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 1733,
+    "alternative": [
+      -1184,
+      181,
+      -959,
+      431,
+      1
+    ],
+    "alternative_next": -3241
+  },
+  {
+    "group": 1,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      2,
+      6,
+      19,
+      45,
+      110,
+      282,
+      730
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 1860,
+    "alternative": [
+      35,
+      -3,
+      27,
+      -15,
+      1
+    ],
+    "alternative_next": 2091
+  },
+  {
+    "group": 2,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      1,
+      14,
+      33,
+      76,
+      156,
+      320,
+      643,
+      1316,
+      2726,
+      5670
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11804,
+    "alternative": [
+      11014,
+      -25326,
+      0,
+      -47563,
+      0,
+      0,
+      6154,
+      1
+    ],
+    "alternative_next": -1196379
+  },
+  {
+    "group": 2,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      1,
+      14,
+      33,
+      76,
+      156,
+      320,
+      643,
+      1317,
+      2742,
+      5735
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12010,
+    "alternative": [
+      14901,
+      -37666,
+      0,
+      -45341,
+      0,
+      0,
+      6154,
+      1
+    ],
+    "alternative_next": -1395507
+  },
+  {
+    "group": 3,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      11,
+      12,
+      20,
+      24,
+      29,
+      60,
+      89,
+      151,
+      223,
+      321
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 489,
+    "alternative": [
+      1947,
+      0,
+      805,
+      0,
+      1945,
+      0,
+      -1057,
+      1
+    ],
+    "alternative_next": -49426
+  },
+  {
+    "group": 3,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      11,
+      12,
+      20,
+      24,
+      29,
+      60,
+      89,
+      162,
+      246,
+      364
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 556,
+    "alternative": [
+      -1188,
+      0,
+      59,
+      0,
+      -1213,
+      0,
+      527,
+      1
+    ],
+    "alternative_next": 29650
+  },
+  {
+    "group": 4,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      12,
+      21,
+      27,
+      61,
+      115,
+      181,
+      308,
+      574,
+      999,
+      1696
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 3027,
+    "alternative": [
+      22523,
+      0,
+      31681,
+      0,
+      9233,
+      0,
+      -7104,
+      1
+    ],
+    "alternative_next": -359522
+  },
+  {
+    "group": 4,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      12,
+      21,
+      27,
+      61,
+      115,
+      181,
+      308,
+      586,
+      1032,
+      1756
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 3172,
+    "alternative": [
+      18750,
+      0,
+      36718,
+      0,
+      8444,
+      0,
+      -7104,
+      1
+    ],
+    "alternative_next": -263268
+  },
+  {
+    "group": 5,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      11,
+      23,
+      28,
+      38,
+      74,
+      144,
+      261,
+      444,
+      750
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1296,
+    "alternative": [
+      3285,
+      0,
+      1758,
+      0,
+      1254,
+      -1239,
+      1
+    ],
+    "alternative_next": -5508
+  },
+  {
+    "group": 5,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      11,
+      23,
+      28,
+      38,
+      74,
+      144,
+      272,
+      478,
+      812
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1396,
+    "alternative": [
+      8054,
+      0,
+      2107,
+      6079,
+      0,
+      -2631,
+      1
+    ],
+    "alternative_next": -126576
+  },
+  {
+    "group": 6,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      7,
+      11,
+      20,
+      48,
+      95,
+      177,
+      361
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 742,
+    "alternative": [
+      -4813,
+      560,
+      -1513,
+      1202,
+      1
+    ],
+    "alternative_next": 11703
+  },
+  {
+    "group": 6,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      7,
+      11,
+      20,
+      48,
+      102,
+      195,
+      399
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 849,
+    "alternative": [
+      -4239,
+      1629,
+      -1983,
+      1069,
+      1
+    ],
+    "alternative_next": -2532
+  },
+  {
+    "group": 7,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      2,
+      12,
+      20,
+      25,
+      50,
+      92,
+      154,
+      274
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 483,
+    "alternative": [
+      3264,
+      0,
+      1734,
+      -1670,
+      9,
+      1
+    ],
+    "alternative_next": 13586
+  },
+  {
+    "group": 7,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      2,
+      12,
+      20,
+      25,
+      50,
+      94,
+      168,
+      308
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 546,
+    "alternative": [
+      463,
+      0,
+      264,
+      -160,
+      -46,
+      1
+    ],
+    "alternative_next": 4657
+  },
+  {
+    "group": 8,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      9,
+      20,
+      54,
+      125,
+      295,
+      688,
+      1613,
+      3785
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 8874,
+    "alternative": [
+      -988,
+      0,
+      6231,
+      1400,
+      -1706,
+      1
+    ],
+    "alternative_next": 35582
+  },
+  {
+    "group": 8,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      9,
+      20,
+      54,
+      125,
+      295,
+      697,
+      1642,
+      3895
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 9196,
+    "alternative": [
+      1498,
+      0,
+      -71,
+      -5060,
+      2109,
+      1
+    ],
+    "alternative_next": -43798
+  },
+  {
+    "group": 9,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      12,
+      15,
+      22,
+      57,
+      97,
+      177,
+      336,
+      596
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1121,
+    "alternative": [
+      2752,
+      0,
+      51,
+      -2583,
+      1164,
+      1
+    ],
+    "alternative_next": 8253
+  },
+  {
+    "group": 9,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      12,
+      15,
+      22,
+      57,
+      97,
+      189,
+      363,
+      645
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1251,
+    "alternative": [
+      11467,
+      19479,
+      16760,
+      0,
+      -8234,
+      1
+    ],
+    "alternative_next": -399792
+  },
+  {
+    "group": 10,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      4,
+      12,
+      40,
+      114,
+      310,
+      857,
+      2340,
+      6398,
+      17488,
+      47812
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 130714,
+    "alternative": [
+      210,
+      0,
+      0,
+      -192,
+      0,
+      170,
+      -56,
+      1
+    ],
+    "alternative_next": 129852
+  },
+  {
+    "group": 10,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      4,
+      12,
+      40,
+      114,
+      310,
+      857,
+      2340,
+      6402,
+      17508,
+      47900
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 131044,
+    "alternative": [
+      741,
+      0,
+      -7076,
+      0,
+      0,
+      -6758,
+      2592,
+      1
+    ],
+    "alternative_next": 141922
+  },
+  {
+    "group": 11,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      11,
+      23,
+      51,
+      113,
+      250,
+      555,
+      1223,
+      2694,
+      5934,
+      13080
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 28832,
+    "alternative": [
+      -751,
+      0,
+      0,
+      127,
+      0,
+      -2323,
+      1047,
+      1
+    ],
+    "alternative_next": 19464
+  },
+  {
+    "group": 11,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      11,
+      23,
+      51,
+      113,
+      250,
+      555,
+      1223,
+      2705,
+      5979,
+      13221
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 29227,
+    "alternative": [
+      -182,
+      -1968,
+      0,
+      232,
+      0,
+      0,
+      15,
+      1
+    ],
+    "alternative_next": 30515
+  },
+  {
+    "group": 12,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      10,
+      22,
+      28,
+      54,
+      99,
+      156,
+      284,
+      526,
+      894
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1570,
+    "alternative": [
+      10393,
+      0,
+      0,
+      -5112,
+      1482,
+      161,
+      1
+    ],
+    "alternative_next": -32880
+  },
+  {
+    "group": 12,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      10,
+      22,
+      28,
+      54,
+      99,
+      156,
+      294,
+      558,
+      954
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1704,
+    "alternative": [
+      1269,
+      0,
+      -3606,
+      -156,
+      0,
+      618,
+      1
+    ],
+    "alternative_next": -49698
+  },
+  {
+    "group": 13,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      12,
+      36,
+      85,
+      207,
+      502,
+      1223,
+      2984,
+      7276
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 17743,
+    "alternative": [
+      -496,
+      0,
+      1357,
+      -1502,
+      399,
+      1
+    ],
+    "alternative_next": 21905
+  },
+  {
+    "group": 13,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      12,
+      36,
+      85,
+      207,
+      502,
+      1235,
+      3044,
+      7493
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 18444,
+    "alternative": [
+      4973,
+      -21127,
+      0,
+      14829,
+      -4721,
+      1
+    ],
+    "alternative_next": -188680
+  },
+  {
+    "group": 14,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      12,
+      22,
+      40,
+      69,
+      120,
+      193,
+      316,
+      521,
+      859,
+      1420
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 2348,
+    "alternative": [
+      4340,
+      0,
+      -2594,
+      0,
+      0,
+      771,
+      -309,
+      1
+    ],
+    "alternative_next": -22327
+  },
+  {
+    "group": 14,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      12,
+      22,
+      40,
+      69,
+      120,
+      193,
+      316,
+      533,
+      893,
+      1506
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 2537,
+    "alternative": [
+      10088,
+      0,
+      0,
+      5723,
+      0,
+      4032,
+      -4097,
+      1
+    ],
+    "alternative_next": 64966
+  },
+  {
+    "group": 15,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      6,
+      14,
+      37,
+      100,
+      238,
+      583,
+      1416,
+      3443,
+      8376
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 20395,
+    "alternative": [
+      7949,
+      0,
+      0,
+      -8003,
+      -6985,
+      4140,
+      1
+    ],
+    "alternative_next": -89937
+  },
+  {
+    "group": 15,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      6,
+      14,
+      37,
+      100,
+      238,
+      583,
+      1422,
+      3469,
+      8471
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 20711,
+    "alternative": [
+      380,
+      0,
+      213,
+      0,
+      -737,
+      281,
+      1
+    ],
+    "alternative_next": 14123
+  },
+  {
+    "group": 16,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      6,
+      23,
+      66,
+      213,
+      642,
+      1992,
+      6108
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 18831,
+    "alternative": [
+      3744,
+      -1236,
+      -1604,
+      522,
+      1
+    ],
+    "alternative_next": 2832
+  },
+  {
+    "group": 16,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      6,
+      23,
+      66,
+      213,
+      648,
+      2027,
+      6262
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 19457,
+    "alternative": [
+      776,
+      -1509,
+      -797,
+      385,
+      1
+    ],
+    "alternative_next": 17193
+  },
+  {
+    "group": 17,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      9,
+      21,
+      29,
+      30,
+      53,
+      98,
+      157,
+      235,
+      383,
+      637
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1011,
+    "alternative": [
+      759,
+      -886,
+      0,
+      -976,
+      0,
+      0,
+      260,
+      1
+    ],
+    "alternative_next": 11800
+  },
+  {
+    "group": 17,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      9,
+      21,
+      29,
+      30,
+      53,
+      98,
+      157,
+      244,
+      413,
+      696
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1100,
+    "alternative": [
+      270,
+      0,
+      196,
+      161,
+      0,
+      0,
+      -84,
+      1
+    ],
+    "alternative_next": 5879
+  },
+  {
+    "group": 18,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      1,
+      9,
+      26,
+      82,
+      218,
+      618,
+      1724
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 4848,
+    "alternative": [
+      5606,
+      -4016,
+      -2117,
+      1041,
+      1
+    ],
+    "alternative_next": -70582
+  },
+  {
+    "group": 18,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      1,
+      9,
+      26,
+      82,
+      219,
+      629,
+      1774
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 5052,
+    "alternative": [
+      3398,
+      -2909,
+      -1261,
+      675,
+      1
+    ],
+    "alternative_next": -45846
+  },
+  {
+    "group": 19,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      2,
+      14,
+      39,
+      102,
+      252,
+      615,
+      1488,
+      3633,
+      8871
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 21681,
+    "alternative": [
+      4722,
+      0,
+      0,
+      -10217,
+      1881,
+      906,
+      1
+    ],
+    "alternative_next": -149547
+  },
+  {
+    "group": 19,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      2,
+      14,
+      39,
+      102,
+      252,
+      615,
+      1490,
+      3651,
+      8948
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 21955,
+    "alternative": [
+      10090,
+      -15479,
+      0,
+      0,
+      -3082,
+      1580,
+      1
+    ],
+    "alternative_next": -13930
+  },
+  {
+    "group": 20,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      2,
+      13,
+      14,
+      22,
+      27,
+      32,
+      60,
+      101,
+      159
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 235,
+    "alternative": [
+      -991,
+      959,
+      0,
+      0,
+      -1027,
+      537,
+      1
+    ],
+    "alternative_next": 14253
+  },
+  {
+    "group": 20,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      2,
+      13,
+      14,
+      22,
+      27,
+      32,
+      62,
+      116,
+      188
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 286,
+    "alternative": [
+      -438,
+      759,
+      0,
+      0,
+      -615,
+      236,
+      1
+    ],
+    "alternative_next": 16115
+  },
+  {
+    "group": 21,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      11,
+      16,
+      24,
+      36,
+      39,
+      73,
+      154,
+      274,
+      454
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 679,
+    "alternative": [
+      5158,
+      -3490,
+      0,
+      -86,
+      0,
+      28,
+      1
+    ],
+    "alternative_next": -49046
+  },
+  {
+    "group": 21,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      11,
+      16,
+      24,
+      36,
+      39,
+      73,
+      165,
+      301,
+      505
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 766,
+    "alternative": [
+      9214,
+      -6586,
+      0,
+      0,
+      -107,
+      110,
+      1
+    ],
+    "alternative_next": -98193
+  },
+  {
+    "group": 22,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      5,
+      17,
+      29,
+      50,
+      106,
+      204,
+      364,
+      716,
+      1386
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 2578,
+    "alternative": [
+      -178,
+      54,
+      0,
+      86,
+      0,
+      -23,
+      1
+    ],
+    "alternative_next": 3750
+  },
+  {
+    "group": 22,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      5,
+      17,
+      29,
+      50,
+      106,
+      204,
+      369,
+      738,
+      1437
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 2694,
+    "alternative": [
+      9413,
+      -962,
+      0,
+      -4926,
+      0,
+      1055,
+      1
+    ],
+    "alternative_next": -67019
+  },
+  {
+    "group": 23,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      1,
+      12,
+      13,
+      19,
+      25,
+      62,
+      113,
+      183
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 277,
+    "alternative": [
+      -4742,
+      494,
+      0,
+      -2417,
+      1787,
+      1
+    ],
+    "alternative_next": 23848
+  },
+  {
+    "group": 23,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      1,
+      12,
+      13,
+      19,
+      25,
+      63,
+      126,
+      209
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 322,
+    "alternative": [
+      637,
+      1370,
+      -1280,
+      0,
+      -20,
+      1
+    ],
+    "alternative_next": 38467
+  },
+  {
+    "group": 24,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      8,
+      23,
+      57,
+      116,
+      235,
+      506,
+      1084,
+      2363,
+      5143,
+      11162
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 24190,
+    "alternative": [
+      57882,
+      0,
+      20289,
+      8642,
+      0,
+      0,
+      -2421,
+      1
+    ],
+    "alternative_next": 674728
+  },
+  {
+    "group": 24,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      8,
+      23,
+      57,
+      116,
+      235,
+      506,
+      1084,
+      2371,
+      5182,
+      11297
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 24576,
+    "alternative": [
+      60888,
+      0,
+      18245,
+      9439,
+      0,
+      0,
+      -2421,
+      1
+    ],
+    "alternative_next": 823183
+  },
+  {
+    "group": 25,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      3,
+      8,
+      28,
+      67,
+      148,
+      340,
+      803
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 1888,
+    "alternative": [
+      -719,
+      551,
+      -916,
+      347,
+      1
+    ],
+    "alternative_next": -576
+  },
+  {
+    "group": 25,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      3,
+      8,
+      28,
+      67,
+      151,
+      354,
+      859
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 2070,
+    "alternative": [
+      -4414,
+      2916,
+      -6063,
+      2381,
+      1
+    ],
+    "alternative_next": -43555
+  },
+  {
+    "group": 26,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      2,
+      12,
+      35,
+      96,
+      272,
+      742,
+      2064,
+      5717
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 15850,
+    "alternative": [
+      1313,
+      -7618,
+      0,
+      852,
+      23,
+      1
+    ],
+    "alternative_next": 56029
+  },
+  {
+    "group": 26,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      2,
+      12,
+      35,
+      96,
+      272,
+      744,
+      2080,
+      5788
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 16120,
+    "alternative": [
+      308,
+      -2056,
+      0,
+      257,
+      -5,
+      1
+    ],
+    "alternative_next": 24044
+  },
+  {
+    "group": 27,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      2,
+      14,
+      36,
+      79,
+      195,
+      464,
+      1100,
+      2626
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6259,
+    "alternative": [
+      12790,
+      0,
+      -758,
+      -17554,
+      7118,
+      1
+    ],
+    "alternative_next": -41166
+  },
+  {
+    "group": 27,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      2,
+      14,
+      36,
+      79,
+      195,
+      466,
+      1118,
+      2698
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6486,
+    "alternative": [
+      4107,
+      0,
+      -6218,
+      -13138,
+      6426,
+      1
+    ],
+    "alternative_next": -75929
+  },
+  {
+    "group": 28,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      6,
+      11,
+      18,
+      37,
+      64,
+      119,
+      216,
+      389
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 716,
+    "alternative": [
+      218,
+      158,
+      0,
+      -89,
+      2,
+      1
+    ],
+    "alternative_next": 268
+  },
+  {
+    "group": 28,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      6,
+      11,
+      18,
+      37,
+      64,
+      125,
+      233,
+      430
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      0,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 811,
+    "alternative": [
+      180,
+      529,
+      0,
+      -240,
+      29,
+      1
+    ],
+    "alternative_next": 2934
+  },
+  {
+    "group": 29,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      6,
+      14,
+      38,
+      80,
+      164,
+      334,
+      679,
+      1390,
+      2860,
+      5914
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12232,
+    "alternative": [
+      -549,
+      1207,
+      -4683,
+      0,
+      0,
+      0,
+      240,
+      1
+    ],
+    "alternative_next": -9266
+  },
+  {
+    "group": 29,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      6,
+      14,
+      38,
+      80,
+      164,
+      334,
+      679,
+      1396,
+      2886,
+      6004
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12492,
+    "alternative": [
+      2624,
+      -3273,
+      13763,
+      0,
+      0,
+      0,
+      -728,
+      1
+    ],
+    "alternative_next": 100922
+  },
+  {
+    "group": 30,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      5,
+      13,
+      15,
+      30,
+      66,
+      103,
+      164,
+      301,
+      520,
+      863
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1495,
+    "alternative": [
+      -32409,
+      -30922,
+      0,
+      0,
+      8273,
+      0,
+      108,
+      1
+    ],
+    "alternative_next": 429745
+  },
+  {
+    "group": 30,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      5,
+      13,
+      15,
+      30,
+      66,
+      103,
+      164,
+      306,
+      538,
+      896
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1568,
+    "alternative": [
+      12716,
+      0,
+      12082,
+      0,
+      3522,
+      0,
+      -2912,
+      1
+    ],
+    "alternative_next": -94506
+  },
+  {
+    "group": 31,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      9,
+      23,
+      50,
+      121,
+      268,
+      613,
+      1416,
+      3250
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 7476,
+    "alternative": [
+      1739,
+      -1880,
+      -1374,
+      0,
+      357,
+      1
+    ],
+    "alternative_next": -24567
+  },
+  {
+    "group": 31,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      9,
+      23,
+      50,
+      121,
+      268,
+      622,
+      1457,
+      3382
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 7870,
+    "alternative": [
+      8831,
+      3589,
+      -1318,
+      0,
+      -361,
+      1
+    ],
+    "alternative_next": 10295
+  },
+  {
+    "group": 32,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      6,
+      17,
+      29,
+      47,
+      76,
+      116,
+      181,
+      308,
+      511
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 833,
+    "alternative": [
+      3018,
+      0,
+      0,
+      -4835,
+      3943,
+      -782,
+      1
+    ],
+    "alternative_next": -81553
+  },
+  {
+    "group": 32,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      6,
+      17,
+      29,
+      47,
+      76,
+      116,
+      187,
+      331,
+      563
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 938,
+    "alternative": [
+      1651,
+      -7858,
+      0,
+      1739,
+      0,
+      360,
+      1
+    ],
+    "alternative_next": -8262
+  },
+  {
+    "group": 33,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      10,
+      15,
+      44,
+      77,
+      170,
+      344,
+      714,
+      1490
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      -1,
+      1
+    ],
+    "actual_next": 3072,
+    "alternative": [
+      3223,
+      0,
+      -11579,
+      -8634,
+      6716,
+      1
+    ],
+    "alternative_next": -107159
+  },
+  {
+    "group": 33,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      10,
+      15,
+      44,
+      77,
+      170,
+      354,
+      739,
+      1579
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      -1,
+      1
+    ],
+    "actual_next": 3288,
+    "alternative": [
+      829,
+      739,
+      0,
+      -477,
+      100,
+      1
+    ],
+    "alternative_next": 5140
+  },
+  {
+    "group": 34,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      7,
+      12,
+      24,
+      35,
+      53,
+      86,
+      130,
+      204,
+      326,
+      528
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 837,
+    "alternative": [
+      -2,
+      0,
+      0,
+      2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "alternative_next": 866
+  },
+  {
+    "group": 34,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      7,
+      12,
+      24,
+      35,
+      53,
+      86,
+      130,
+      211,
+      345,
+      571
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 922,
+    "alternative": [
+      1357,
+      0,
+      217,
+      0,
+      474,
+      0,
+      -308,
+      1
+    ],
+    "alternative_next": 9697
+  },
+  {
+    "group": 35,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      4,
+      6,
+      10,
+      17,
+      18,
+      38,
+      62,
+      100,
+      164
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 251,
+    "alternative": [
+      -17,
+      4,
+      0,
+      0,
+      -1,
+      0,
+      1
+    ],
+    "alternative_next": 317
+  },
+  {
+    "group": 35,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      4,
+      6,
+      10,
+      17,
+      18,
+      38,
+      66,
+      110,
+      184
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 288,
+    "alternative": [
+      -1,
+      46,
+      0,
+      -2,
+      0,
+      -8,
+      1
+    ],
+    "alternative_next": 793
+  },
+  {
+    "group": 36,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      7,
+      19,
+      41,
+      97,
+      222,
+      499,
+      1133,
+      2570
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 5833,
+    "alternative": [
+      -4869,
+      -3575,
+      2021,
+      0,
+      84,
+      1
+    ],
+    "alternative_next": 41584
+  },
+  {
+    "group": 36,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      7,
+      19,
+      41,
+      97,
+      222,
+      506,
+      1166,
+      2677
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6151,
+    "alternative": [
+      -607,
+      -582,
+      139,
+      0,
+      41,
+      1
+    ],
+    "alternative_next": 7992
+  },
+  {
+    "group": 37,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      2,
+      9,
+      25,
+      54,
+      118,
+      251,
+      541,
+      1159,
+      2489,
+      5357
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11521,
+    "alternative": [
+      -1244,
+      766,
+      3348,
+      0,
+      0,
+      0,
+      -165,
+      1
+    ],
+    "alternative_next": 20345
+  },
+  {
+    "group": 37,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      2,
+      9,
+      25,
+      54,
+      118,
+      251,
+      541,
+      1161,
+      2502,
+      5408
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11677,
+    "alternative": [
+      425,
+      0,
+      -2794,
+      0,
+      0,
+      -441,
+      330,
+      1
+    ],
+    "alternative_next": -2914
+  },
+  {
+    "group": 38,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      2,
+      15,
+      35,
+      77,
+      201,
+      522,
+      1310
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -1,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3300,
+    "alternative": [
+      -15699,
+      3596,
+      -11729,
+      5036,
+      1
+    ],
+    "alternative_next": 11405
+  },
+  {
+    "group": 38,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      2,
+      15,
+      35,
+      77,
+      203,
+      541,
+      1383
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3529,
+    "alternative": [
+      -4594,
+      1873,
+      -3483,
+      1335,
+      1
+    ],
+    "alternative_next": 11517
+  },
+  {
+    "group": 39,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      2,
+      13,
+      27,
+      68,
+      187,
+      457,
+      1131,
+      2850
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 7139,
+    "alternative": [
+      3426,
+      6067,
+      562,
+      0,
+      -542,
+      1
+    ],
+    "alternative_next": -79631
+  },
+  {
+    "group": 39,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      2,
+      13,
+      27,
+      68,
+      187,
+      459,
+      1148,
+      2911
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 7335,
+    "alternative": [
+      521,
+      913,
+      142,
+      0,
+      -92,
+      1
+    ],
+    "alternative_next": -3525
+  },
+  {
+    "group": 40,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      8,
+      9,
+      15,
+      20,
+      27,
+      38,
+      67,
+      102,
+      156,
+      231
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 332,
+    "alternative": [
+      321,
+      326,
+      0,
+      -173,
+      0,
+      0,
+      -32,
+      1
+    ],
+    "alternative_next": 3761
+  },
+  {
+    "group": 40,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      8,
+      9,
+      15,
+      20,
+      27,
+      38,
+      67,
+      110,
+      173,
+      263
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 384,
+    "alternative": [
+      588,
+      745,
+      -491,
+      0,
+      0,
+      0,
+      -62,
+      1
+    ],
+    "alternative_next": 3089
+  },
+  {
+    "group": 41,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      6,
+      15,
+      34,
+      86,
+      197,
+      466,
+      1064,
+      2480,
+      5717,
+      13259
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 30668,
+    "alternative": [
+      43817,
+      0,
+      0,
+      0,
+      15754,
+      6856,
+      -6169,
+      1
+    ],
+    "alternative_next": -239163
+  },
+  {
+    "group": 41,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      6,
+      15,
+      34,
+      86,
+      197,
+      466,
+      1064,
+      2486,
+      5738,
+      13332
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 30890,
+    "alternative": [
+      42943,
+      0,
+      0,
+      -3769,
+      0,
+      2295,
+      -945,
+      1
+    ],
+    "alternative_next": -252852
+  },
+  {
+    "group": 42,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      6,
+      14,
+      36,
+      81,
+      172,
+      348,
+      712,
+      1450,
+      2964,
+      6081
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12496,
+    "alternative": [
+      3860,
+      -3201,
+      0,
+      0,
+      -7491,
+      0,
+      1838,
+      1
+    ],
+    "alternative_next": -77016
+  },
+  {
+    "group": 42,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      6,
+      14,
+      36,
+      81,
+      172,
+      348,
+      712,
+      1456,
+      2990,
+      6169
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12753,
+    "alternative": [
+      -227,
+      61,
+      0,
+      0,
+      0,
+      -193,
+      93,
+      1
+    ],
+    "alternative_next": 11248
+  },
+  {
+    "group": 43,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      12,
+      15,
+      21,
+      57,
+      99,
+      143,
+      269,
+      482,
+      789
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1384,
+    "alternative": [
+      -19425,
+      10111,
+      0,
+      9013,
+      0,
+      -3025,
+      1
+    ],
+    "alternative_next": 68464
+  },
+  {
+    "group": 43,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      12,
+      15,
+      21,
+      57,
+      99,
+      143,
+      281,
+      509,
+      837
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1513,
+    "alternative": [
+      470,
+      -197,
+      0,
+      -185,
+      0,
+      53,
+      1
+    ],
+    "alternative_next": 337
+  },
+  {
+    "group": 44,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      3,
+      12,
+      33,
+      72,
+      157,
+      350,
+      784,
+      1758
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3938,
+    "alternative": [
+      -1558,
+      688,
+      -2536,
+      0,
+      508,
+      1
+    ],
+    "alternative_next": -1304
+  },
+  {
+    "group": 44,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      3,
+      12,
+      33,
+      72,
+      157,
+      353,
+      802,
+      1827
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 4151,
+    "alternative": [
+      481,
+      -230,
+      524,
+      0,
+      -104,
+      1
+    ],
+    "alternative_next": 6514
+  },
+  {
+    "group": 45,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      5,
+      14,
+      38,
+      93,
+      202,
+      449,
+      1001,
+      2232,
+      4989
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11165,
+    "alternative": [
+      448,
+      0,
+      0,
+      3862,
+      -14435,
+      5687,
+      1
+    ],
+    "alternative_next": -61049
+  },
+  {
+    "group": 45,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      5,
+      14,
+      38,
+      93,
+      202,
+      449,
+      1006,
+      2256,
+      5075
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11435,
+    "alternative": [
+      5180,
+      -6936,
+      0,
+      -4947,
+      0,
+      1181,
+      1
+    ],
+    "alternative_next": -97561
+  },
+  {
+    "group": 46,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      2,
+      10,
+      37,
+      111,
+      337,
+      1027,
+      3139
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 9581,
+    "alternative": [
+      1194,
+      412,
+      5572,
+      -1919,
+      1
+    ],
+    "alternative_next": 29919
+  },
+  {
+    "group": 46,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      2,
+      10,
+      37,
+      111,
+      339,
+      1041,
+      3210
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 9876,
+    "alternative": [
+      171,
+      54,
+      510,
+      -181,
+      1
+    ],
+    "alternative_next": 12813
+  },
+  {
+    "group": 47,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      6,
+      19,
+      59,
+      167,
+      459,
+      1260,
+      3444,
+      9427,
+      25801
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 70623,
+    "alternative": [
+      40238,
+      0,
+      0,
+      -63639,
+      10479,
+      4423,
+      1
+    ],
+    "alternative_next": -450386
+  },
+  {
+    "group": 47,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      6,
+      19,
+      59,
+      167,
+      459,
+      1260,
+      3450,
+      9458,
+      25934
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 71118,
+    "alternative": [
+      16900,
+      0,
+      -20844,
+      0,
+      21834,
+      -7061,
+      1
+    ],
+    "alternative_next": 55142
+  },
+  {
+    "group": 48,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      3,
+      14,
+      36,
+      75,
+      153,
+      321,
+      663,
+      1365,
+      2819,
+      5827
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12050,
+    "alternative": [
+      419,
+      0,
+      1545,
+      0,
+      -775,
+      0,
+      91,
+      1
+    ],
+    "alternative_next": 248
+  },
+  {
+    "group": 48,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      3,
+      14,
+      36,
+      75,
+      153,
+      321,
+      663,
+      1368,
+      2839,
+      5903
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12277,
+    "alternative": [
+      865,
+      0,
+      4538,
+      0,
+      -1891,
+      0,
+      184,
+      1
+    ],
+    "alternative_next": -20837
+  },
+  {
+    "group": 49,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      9,
+      30,
+      66,
+      142,
+      294,
+      596,
+      1213,
+      2465,
+      5026,
+      10260
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 20956,
+    "alternative": [
+      21847,
+      8660,
+      -38013,
+      0,
+      0,
+      0,
+      1690,
+      1
+    ],
+    "alternative_next": -331966
+  },
+  {
+    "group": 49,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      9,
+      30,
+      66,
+      142,
+      294,
+      596,
+      1213,
+      2474,
+      5074,
+      10422
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 21422,
+    "alternative": [
+      5415,
+      -124,
+      -8457,
+      0,
+      0,
+      0,
+      421,
+      1
+    ],
+    "alternative_next": -79764
+  },
+  {
+    "group": 50,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      8,
+      25,
+      58,
+      123,
+      276,
+      629,
+      1440,
+      3274,
+      7434
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 16878,
+    "alternative": [
+      4394,
+      0,
+      2060,
+      1646,
+      0,
+      -570,
+      1
+    ],
+    "alternative_next": 30938
+  },
+  {
+    "group": 50,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      8,
+      25,
+      58,
+      123,
+      276,
+      629,
+      1448,
+      3315,
+      7574
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 17281,
+    "alternative": [
+      -778,
+      0,
+      1049,
+      -2261,
+      0,
+      353,
+      1
+    ],
+    "alternative_next": 36179
+  },
+  {
+    "group": 51,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      9,
+      20,
+      44,
+      91,
+      201,
+      445,
+      985,
+      2161,
+      4744,
+      10422
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 22905,
+    "alternative": [
+      1581,
+      -163,
+      0,
+      -285,
+      0,
+      0,
+      13,
+      1
+    ],
+    "alternative_next": 34131
+  },
+  {
+    "group": 51,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      9,
+      20,
+      44,
+      91,
+      201,
+      445,
+      985,
+      2170,
+      4782,
+      10542
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 23236,
+    "alternative": [
+      546,
+      0,
+      0,
+      223,
+      -97,
+      0,
+      -8,
+      1
+    ],
+    "alternative_next": 25485
+  },
+  {
+    "group": 52,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      2,
+      6,
+      15,
+      22,
+      25,
+      42,
+      65,
+      116,
+      200,
+      320
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 512,
+    "alternative": [
+      2,
+      0,
+      16,
+      0,
+      -30,
+      0,
+      6,
+      1
+    ],
+    "alternative_next": 844
+  },
+  {
+    "group": 52,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      2,
+      6,
+      15,
+      22,
+      25,
+      42,
+      65,
+      118,
+      208,
+      343
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 557,
+    "alternative": [
+      16,
+      0,
+      206,
+      0,
+      -309,
+      0,
+      69,
+      1
+    ],
+    "alternative_next": 3791
+  },
+  {
+    "group": 53,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      11,
+      31,
+      73,
+      156,
+      316,
+      674,
+      1474,
+      3260,
+      7207
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 15830,
+    "alternative": [
+      -44945,
+      10297,
+      0,
+      -10271,
+      0,
+      2635,
+      1
+    ],
+    "alternative_next": -93423
+  },
+  {
+    "group": 53,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      11,
+      31,
+      73,
+      156,
+      316,
+      674,
+      1485,
+      3313,
+      7386
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 16344,
+    "alternative": [
+      -161967,
+      27616,
+      0,
+      0,
+      -43441,
+      21738,
+      1
+    ],
+    "alternative_next": -96639
+  },
+  {
+    "group": 54,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      8,
+      24,
+      60,
+      150,
+      396,
+      1044,
+      2718
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 7074,
+    "alternative": [
+      -150,
+      51,
+      -72,
+      26,
+      1
+    ],
+    "alternative_next": 6804
+  },
+  {
+    "group": 54,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      8,
+      24,
+      60,
+      150,
+      404,
+      1084,
+      2858
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 7528,
+    "alternative": [
+      -2527,
+      883,
+      -888,
+      346,
+      1
+    ],
+    "alternative_next": -3958
+  },
+  {
+    "group": 55,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      2,
+      12,
+      40,
+      117,
+      361,
+      1074,
+      3243,
+      9714,
+      29193,
+      87648
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 263226,
+    "alternative": [
+      88713,
+      0,
+      0,
+      0,
+      -159279,
+      -65495,
+      39363,
+      1
+    ],
+    "alternative_next": -1235904
+  },
+  {
+    "group": 55,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      2,
+      12,
+      40,
+      117,
+      361,
+      1074,
+      3243,
+      9716,
+      29209,
+      87726
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 263547,
+    "alternative": [
+      176434,
+      0,
+      0,
+      0,
+      -486037,
+      -186961,
+      115909,
+      1
+    ],
+    "alternative_next": -5596371
+  },
+  {
+    "group": 56,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      12,
+      35,
+      71,
+      151,
+      309,
+      648,
+      1390,
+      2992,
+      6428
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 13776,
+    "alternative": [
+      6800,
+      16637,
+      -3739,
+      0,
+      0,
+      -617,
+      1
+    ],
+    "alternative_next": 221315
+  },
+  {
+    "group": 56,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      12,
+      35,
+      71,
+      151,
+      309,
+      648,
+      1402,
+      3051,
+      6617
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 14305,
+    "alternative": [
+      10813,
+      24707,
+      -7273,
+      0,
+      0,
+      -740,
+      1
+    ],
+    "alternative_next": 342258
+  },
+  {
+    "group": 57,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      3,
+      9,
+      29,
+      69,
+      173,
+      434,
+      1081,
+      2699,
+      6758
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 16897,
+    "alternative": [
+      236,
+      0,
+      0,
+      -620,
+      109,
+      51,
+      1
+    ],
+    "alternative_next": 15087
+  },
+  {
+    "group": 57,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      3,
+      9,
+      29,
+      69,
+      173,
+      434,
+      1084,
+      2714,
+      6817
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 17093,
+    "alternative": [
+      674,
+      0,
+      -643,
+      -4901,
+      0,
+      815,
+      1
+    ],
+    "alternative_next": -10615
+  },
+  {
+    "group": 58,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      4,
+      7,
+      11,
+      20,
+      43,
+      72,
+      119,
+      201
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 370,
+    "alternative": [
+      70,
+      25,
+      -1,
+      0,
+      -12,
+      1
+    ],
+    "alternative_next": 9
+  },
+  {
+    "group": 58,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      4,
+      7,
+      11,
+      20,
+      43,
+      76,
+      130,
+      223
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 412,
+    "alternative": [
+      -550,
+      0,
+      -61,
+      0,
+      65,
+      1
+    ],
+    "alternative_next": 1141
+  },
+  {
+    "group": 59,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      1,
+      5,
+      17,
+      25,
+      43,
+      73,
+      133
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -1,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 231,
+    "alternative": [
+      72,
+      237,
+      525,
+      -409,
+      1
+    ],
+    "alternative_next": 4081
+  },
+  {
+    "group": 59,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      1,
+      5,
+      17,
+      25,
+      44,
+      79,
+      157
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 286,
+    "alternative": [
+      859,
+      915,
+      2091,
+      -1641,
+      1
+    ],
+    "alternative_next": 30713
+  },
+  {
+    "group": 60,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      10,
+      19,
+      51,
+      97,
+      200,
+      404,
+      823,
+      1682
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      0,
+      0,
+      -2,
+      -1,
+      1
+    ],
+    "actual_next": 3425,
+    "alternative": [
+      2176,
+      0,
+      9161,
+      14225,
+      -9346,
+      1
+    ],
+    "alternative_next": 100681
+  },
+  {
+    "group": 60,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      10,
+      19,
+      51,
+      97,
+      200,
+      414,
+      852,
+      1782
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      -1,
+      1
+    ],
+    "actual_next": 3680,
+    "alternative": [
+      2177,
+      -531,
+      0,
+      -12535,
+      6019,
+      1
+    ],
+    "alternative_next": -151007
+  },
+  {
+    "group": 61,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      8,
+      22,
+      53,
+      107,
+      226,
+      455,
+      938,
+      1944,
+      4060,
+      8493
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 17759,
+    "alternative": [
+      -20677,
+      22894,
+      0,
+      -13550,
+      0,
+      0,
+      1183,
+      1
+    ],
+    "alternative_next": -298924
+  },
+  {
+    "group": 61,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      8,
+      22,
+      53,
+      107,
+      226,
+      455,
+      938,
+      1952,
+      4098,
+      8622
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 18124,
+    "alternative": [
+      2537,
+      161,
+      0,
+      0,
+      965,
+      0,
+      -260,
+      1
+    ],
+    "alternative_next": 50195
+  },
+  {
+    "group": 62,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      10,
+      21,
+      47,
+      100,
+      216,
+      465,
+      980,
+      2090,
+      4459,
+      9524
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 20328,
+    "alternative": [
+      8059,
+      0,
+      -7220,
+      342,
+      0,
+      0,
+      227,
+      1
+    ],
+    "alternative_next": 54292
+  },
+  {
+    "group": 62,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      10,
+      21,
+      47,
+      100,
+      216,
+      465,
+      980,
+      2100,
+      4500,
+      9653
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 20686,
+    "alternative": [
+      5346,
+      0,
+      0,
+      449,
+      710,
+      0,
+      -259,
+      1
+    ],
+    "alternative_next": 34507
+  },
+  {
+    "group": 63,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      9,
+      19,
+      31,
+      43,
+      47,
+      61,
+      107,
+      195,
+      331
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 507,
+    "alternative": [
+      850,
+      -279,
+      0,
+      0,
+      158,
+      -162,
+      1
+    ],
+    "alternative_next": -625
+  },
+  {
+    "group": 63,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      9,
+      19,
+      31,
+      43,
+      47,
+      61,
+      116,
+      223,
+      390
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 609,
+    "alternative": [
+      761,
+      -445,
+      0,
+      107,
+      0,
+      -51,
+      1
+    ],
+    "alternative_next": -4330
+  },
+  {
+    "group": 64,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      5,
+      19,
+      48,
+      100,
+      223,
+      513,
+      1208,
+      2812
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6493,
+    "alternative": [
+      -32065,
+      15133,
+      0,
+      -24904,
+      10595,
+      1
+    ],
+    "alternative_next": 122733
+  },
+  {
+    "group": 64,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      5,
+      19,
+      48,
+      100,
+      223,
+      518,
+      1237,
+      2918
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6805,
+    "alternative": [
+      -42818,
+      18488,
+      0,
+      -26353,
+      11200,
+      1
+    ],
+    "alternative_next": 76037
+  },
+  {
+    "group": 65,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      10,
+      30,
+      64,
+      166,
+      423,
+      1058,
+      2674,
+      6745
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 16996,
+    "alternative": [
+      13370,
+      18453,
+      23111,
+      0,
+      -5124,
+      1
+    ],
+    "alternative_next": 84903
+  },
+  {
+    "group": 65,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      10,
+      30,
+      64,
+      166,
+      423,
+      1068,
+      2724,
+      6909
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 17520,
+    "alternative": [
+      1599,
+      11283,
+      28311,
+      0,
+      -5124,
+      1
+    ],
+    "alternative_next": 127425
+  },
+  {
+    "group": 66,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      1,
+      8,
+      19,
+      27,
+      35,
+      41,
+      75,
+      134,
+      231,
+      374
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 551,
+    "alternative": [
+      -697,
+      0,
+      1916,
+      -1333,
+      0,
+      0,
+      2,
+      1
+    ],
+    "alternative_next": 39490
+  },
+  {
+    "group": 66,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      1,
+      8,
+      19,
+      27,
+      35,
+      41,
+      75,
+      135,
+      240,
+      402
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 606,
+    "alternative": [
+      -603,
+      0,
+      1662,
+      -1155,
+      0,
+      0,
+      1,
+      1
+    ],
+    "alternative_next": 34362
+  },
+  {
+    "group": 67,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      4,
+      14,
+      38,
+      77,
+      165,
+      370,
+      858,
+      1984
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 4529,
+    "alternative": [
+      -29846,
+      3750,
+      -15262,
+      0,
+      3918,
+      1
+    ],
+    "alternative_next": -446980
+  },
+  {
+    "group": 67,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      4,
+      14,
+      38,
+      77,
+      165,
+      374,
+      880,
+      2066
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 4770,
+    "alternative": [
+      -3117,
+      328,
+      0,
+      -1394,
+      696,
+      1
+    ],
+    "alternative_next": -25327
+  },
+  {
+    "group": 68,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      1,
+      5,
+      16,
+      17,
+      28,
+      39,
+      46,
+      72,
+      121
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 183,
+    "alternative": [
+      11,
+      267,
+      1473,
+      0,
+      0,
+      -640,
+      1
+    ],
+    "alternative_next": 12330
+  },
+  {
+    "group": 68,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      1,
+      5,
+      16,
+      17,
+      28,
+      39,
+      47,
+      78,
+      143
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 222,
+    "alternative": [
+      308,
+      217,
+      1470,
+      0,
+      0,
+      -640,
+      1
+    ],
+    "alternative_next": 22878
+  },
+  {
+    "group": 69,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      11,
+      18,
+      29,
+      71,
+      130,
+      239,
+      488,
+      936
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1795,
+    "alternative": [
+      19131,
+      22151,
+      7528,
+      0,
+      -6367,
+      1
+    ],
+    "alternative_next": -77611
+  },
+  {
+    "group": 69,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      11,
+      18,
+      29,
+      71,
+      130,
+      250,
+      517,
+      994
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1957,
+    "alternative": [
+      9548,
+      23183,
+      10522,
+      0,
+      -6367,
+      1
+    ],
+    "alternative_next": 6600
+  },
+  {
+    "group": 70,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      11,
+      20,
+      24,
+      35,
+      72,
+      139,
+      223,
+      361,
+      637,
+      1126
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1900,
+    "alternative": [
+      2810,
+      -44471,
+      0,
+      -24688,
+      0,
+      0,
+      7723,
+      1
+    ],
+    "alternative_next": -87112
+  },
+  {
+    "group": 70,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      11,
+      20,
+      24,
+      35,
+      72,
+      139,
+      223,
+      372,
+      668,
+      1181
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1990,
+    "alternative": [
+      1073,
+      -9936,
+      0,
+      -6967,
+      0,
+      0,
+      1930,
+      1
+    ],
+    "alternative_next": -47852
+  },
+  {
+    "group": 71,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      12,
+      36,
+      76,
+      182,
+      448,
+      1056,
+      2512,
+      6028,
+      14396
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 34362,
+    "alternative": [
+      2540,
+      0,
+      190,
+      -1276,
+      0,
+      175,
+      1
+    ],
+    "alternative_next": 23092
+  },
+  {
+    "group": 71,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      12,
+      36,
+      76,
+      182,
+      448,
+      1056,
+      2524,
+      6088,
+      14592
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 34960,
+    "alternative": [
+      1654,
+      0,
+      -518,
+      -922,
+      0,
+      175,
+      1
+    ],
+    "alternative_next": 19508
+  },
+  {
+    "group": 72,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      5,
+      13,
+      28,
+      67,
+      155,
+      346,
+      774,
+      1738
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3920,
+    "alternative": [
+      3561,
+      700,
+      0,
+      -1073,
+      288,
+      1
+    ],
+    "alternative_next": -17129
+  },
+  {
+    "group": 72,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      5,
+      13,
+      28,
+      67,
+      155,
+      351,
+      797,
+      1812
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 4135,
+    "alternative": [
+      1523,
+      522,
+      0,
+      -551,
+      143,
+      1
+    ],
+    "alternative_next": -2920
+  },
+  {
+    "group": 73,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      1,
+      5,
+      13,
+      40,
+      85,
+      208,
+      466,
+      1105,
+      2542
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 5977,
+    "alternative": [
+      18,
+      0,
+      0,
+      161,
+      36,
+      -48,
+      1
+    ],
+    "alternative_next": 6490
+  },
+  {
+    "group": 73,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      1,
+      5,
+      13,
+      40,
+      85,
+      208,
+      467,
+      1111,
+      2564
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 6057,
+    "alternative": [
+      7189,
+      0,
+      0,
+      19893,
+      4416,
+      -5667,
+      1
+    ],
+    "alternative_next": 46421
+  },
+  {
+    "group": 74,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      10,
+      21,
+      43,
+      93,
+      186,
+      374,
+      748,
+      1516,
+      3054,
+      6172
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -1,
+      1
+    ],
+    "actual_next": 12466,
+    "alternative": [
+      1100,
+      -222,
+      0,
+      0,
+      0,
+      69,
+      -45,
+      1
+    ],
+    "alternative_next": 6006
+  },
+  {
+    "group": 74,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      10,
+      21,
+      43,
+      93,
+      186,
+      374,
+      748,
+      1526,
+      3085,
+      6266
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -1,
+      1
+    ],
+    "actual_next": 12715,
+    "alternative": [
+      23243,
+      -4106,
+      0,
+      0,
+      0,
+      883,
+      -639,
+      1
+    ],
+    "alternative_next": -117964
+  },
+  {
+    "group": 75,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      4,
+      11,
+      17,
+      31,
+      73,
+      129,
+      234,
+      486,
+      924
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1719,
+    "alternative": [
+      452,
+      0,
+      41,
+      -105,
+      0,
+      4,
+      1
+    ],
+    "alternative_next": 1573
+  },
+  {
+    "group": 75,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      4,
+      11,
+      17,
+      31,
+      73,
+      129,
+      238,
+      501,
+      956
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1794,
+    "alternative": [
+      14626,
+      0,
+      1031,
+      -3330,
+      0,
+      209,
+      1
+    ],
+    "alternative_next": 6331
+  },
+  {
+    "group": 76,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      6,
+      16,
+      27,
+      31,
+      32,
+      48,
+      92,
+      178,
+      294
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 420,
+    "alternative": [
+      -3362,
+      678,
+      0,
+      0,
+      -1321,
+      1073,
+      1
+    ],
+    "alternative_next": 2202
+  },
+  {
+    "group": 76,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      6,
+      16,
+      27,
+      31,
+      32,
+      48,
+      98,
+      200,
+      343
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 500,
+    "alternative": [
+      -5019,
+      1172,
+      0,
+      0,
+      -1469,
+      1214,
+      1
+    ],
+    "alternative_next": -4517
+  },
+  {
+    "group": 77,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      8,
+      14,
+      25,
+      50,
+      86,
+      150,
+      275
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -1,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 497,
+    "alternative": [
+      -2295,
+      216,
+      50,
+      280,
+      1
+    ],
+    "alternative_next": 11674
+  },
+  {
+    "group": 77,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      8,
+      14,
+      25,
+      50,
+      94,
+      172,
+      322
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 610,
+    "alternative": [
+      -806,
+      36,
+      -262,
+      248,
+      1
+    ],
+    "alternative_next": 2124
+  },
+  {
+    "group": 78,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      5,
+      16,
+      41,
+      98,
+      233,
+      564,
+      1365
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -1,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3294,
+    "alternative": [
+      -146,
+      225,
+      -145,
+      29,
+      1
+    ],
+    "alternative_next": 4078
+  },
+  {
+    "group": 78,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      5,
+      16,
+      41,
+      98,
+      238,
+      590,
+      1458
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3588,
+    "alternative": [
+      -1600,
+      1660,
+      -1656,
+      501,
+      1
+    ],
+    "alternative_next": 8302
+  },
+  {
+    "group": 79,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      3,
+      8,
+      20,
+      24,
+      31,
+      37,
+      48,
+      74,
+      114,
+      185
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 270,
+    "alternative": [
+      259,
+      0,
+      333,
+      0,
+      0,
+      -155,
+      -37,
+      1
+    ],
+    "alternative_next": 5978
+  },
+  {
+    "group": 79,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      3,
+      8,
+      20,
+      24,
+      31,
+      37,
+      48,
+      77,
+      125,
+      216
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 325,
+    "alternative": [
+      253,
+      0,
+      -55,
+      167,
+      0,
+      0,
+      -78,
+      1
+    ],
+    "alternative_next": 4795
+  },
+  {
+    "group": 80,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      6,
+      16,
+      49,
+      136,
+      376,
+      1036,
+      2856,
+      7882
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 21748,
+    "alternative": [
+      178,
+      0,
+      -560,
+      507,
+      -116,
+      1
+    ],
+    "alternative_next": 22272
+  },
+  {
+    "group": 80,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      6,
+      16,
+      49,
+      136,
+      376,
+      1042,
+      2884,
+      7999
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 22174,
+    "alternative": [
+      3,
+      0,
+      212,
+      43,
+      -46,
+      1
+    ],
+    "alternative_next": 22630
+  },
+  {
+    "group": 81,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      3,
+      17,
+      47,
+      121,
+      290,
+      705,
+      1702,
+      4118,
+      9989,
+      24237
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 58826,
+    "alternative": [
+      59351,
+      0,
+      0,
+      137749,
+      0,
+      52762,
+      -31755,
+      1
+    ],
+    "alternative_next": 976048
+  },
+  {
+    "group": 81,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      3,
+      17,
+      47,
+      121,
+      290,
+      705,
+      1702,
+      4121,
+      10012,
+      24333
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "actual_next": 59162,
+    "alternative": [
+      3875,
+      0,
+      -3470,
+      0,
+      0,
+      2558,
+      -973,
+      1
+    ],
+    "alternative_next": 42788
+  },
+  {
+    "group": 82,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      10,
+      22,
+      54,
+      137,
+      322,
+      782,
+      1904,
+      4614
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11203,
+    "alternative": [
+      6268,
+      3846,
+      2070,
+      0,
+      -807,
+      1
+    ],
+    "alternative_next": 7630
+  },
+  {
+    "group": 82,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      10,
+      22,
+      54,
+      137,
+      322,
+      792,
+      1946,
+      4752
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11636,
+    "alternative": [
+      2639,
+      6148,
+      1804,
+      0,
+      -807,
+      1
+    ],
+    "alternative_next": 64897
+  },
+  {
+    "group": 83,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      11,
+      19,
+      22,
+      47,
+      118,
+      219,
+      379
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 756,
+    "alternative": [
+      -34787,
+      17593,
+      -18520,
+      9696,
+      1
+    ],
+    "alternative_next": -59889
+  },
+  {
+    "group": 83,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      11,
+      19,
+      22,
+      47,
+      129,
+      249,
+      431
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 877,
+    "alternative": [
+      51385,
+      -29367,
+      23179,
+      -11007,
+      1
+    ],
+    "alternative_next": 345694
+  },
+  {
+    "group": 84,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      2,
+      13,
+      18,
+      28,
+      75,
+      131,
+      217,
+      455,
+      866
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1545,
+    "alternative": [
+      -752,
+      0,
+      -19,
+      250,
+      0,
+      -41,
+      1
+    ],
+    "alternative_next": 4801
+  },
+  {
+    "group": 84,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      2,
+      13,
+      18,
+      28,
+      75,
+      131,
+      219,
+      470,
+      899
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1612,
+    "alternative": [
+      -46851,
+      0,
+      1339,
+      16144,
+      0,
+      -2921,
+      1
+    ],
+    "alternative_next": 226862
+  },
+  {
+    "group": 85,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      9,
+      24,
+      51,
+      113,
+      256,
+      572,
+      1266,
+      2812,
+      6247
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 13873,
+    "alternative": [
+      -3155,
+      -15678,
+      0,
+      -3451,
+      0,
+      1387,
+      1
+    ],
+    "alternative_next": 74460
+  },
+  {
+    "group": 85,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      9,
+      24,
+      51,
+      113,
+      256,
+      572,
+      1275,
+      2854,
+      6382
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 14265,
+    "alternative": [
+      4215,
+      -4077,
+      0,
+      -6502,
+      0,
+      1387,
+      1
+    ],
+    "alternative_next": 5633
+  },
+  {
+    "group": 86,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      4,
+      13,
+      19,
+      29,
+      43,
+      77,
+      141,
+      237
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 381,
+    "alternative": [
+      -138,
+      161,
+      0,
+      -167,
+      75,
+      1
+    ],
+    "alternative_next": 2851
+  },
+  {
+    "group": 86,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      4,
+      13,
+      19,
+      29,
+      43,
+      81,
+      158,
+      273
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 446,
+    "alternative": [
+      845,
+      5043,
+      -3395,
+      0,
+      -105,
+      1
+    ],
+    "alternative_next": 62306
+  },
+  {
+    "group": 87,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      4,
+      14,
+      39,
+      111,
+      312,
+      888,
+      2517
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 7143,
+    "alternative": [
+      -54,
+      -357,
+      9,
+      41,
+      1
+    ],
+    "alternative_next": 6189
+  },
+  {
+    "group": 87,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      4,
+      14,
+      39,
+      111,
+      316,
+      910,
+      2608
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 7480,
+    "alternative": [
+      339,
+      1063,
+      -507,
+      29,
+      1
+    ],
+    "alternative_next": 12201
+  },
+  {
+    "group": 88,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      9,
+      18,
+      30,
+      41,
+      68,
+      111,
+      182,
+      273,
+      427,
+      679
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1084,
+    "alternative": [
+      -380,
+      0,
+      -77,
+      213,
+      0,
+      0,
+      -18,
+      1
+    ],
+    "alternative_next": -2417
+  },
+  {
+    "group": 88,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      9,
+      18,
+      30,
+      41,
+      68,
+      111,
+      182,
+      282,
+      454,
+      736
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1182,
+    "alternative": [
+      158,
+      0,
+      0,
+      -200,
+      42,
+      0,
+      20,
+      1
+    ],
+    "alternative_next": 3358
+  },
+  {
+    "group": 89,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      11,
+      14,
+      54,
+      106,
+      290,
+      636,
+      1614
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 3734,
+    "alternative": [
+      -10190,
+      1229,
+      4388,
+      -1343,
+      1
+    ],
+    "alternative_next": 100564
+  },
+  {
+    "group": 89,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      11,
+      14,
+      54,
+      106,
+      301,
+      661,
+      1726
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 4027,
+    "alternative": [
+      39863,
+      7945,
+      -12127,
+      989,
+      1
+    ],
+    "alternative_next": -307990
+  },
+  {
+    "group": 90,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      7,
+      22,
+      46,
+      96,
+      217,
+      480,
+      1059,
+      2332,
+      5144
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11344,
+    "alternative": [
+      8618,
+      0,
+      7761,
+      0,
+      -11183,
+      4184,
+      1
+    ],
+    "alternative_next": 3652
+  },
+  {
+    "group": 90,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      7,
+      22,
+      46,
+      96,
+      217,
+      480,
+      1066,
+      2368,
+      5262
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11676,
+    "alternative": [
+      301,
+      0,
+      246,
+      0,
+      223,
+      -131,
+      1
+    ],
+    "alternative_next": 14282
+  },
+  {
+    "group": 91,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      12,
+      16,
+      21,
+      26,
+      41,
+      66,
+      88,
+      126,
+      183,
+      270
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 384,
+    "alternative": [
+      204,
+      -36,
+      0,
+      45,
+      0,
+      0,
+      -36,
+      1
+    ],
+    "alternative_next": 1932
+  },
+  {
+    "group": 91,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      12,
+      16,
+      21,
+      26,
+      41,
+      66,
+      88,
+      138,
+      211,
+      319
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 459,
+    "alternative": [
+      533,
+      -376,
+      0,
+      -135,
+      0,
+      0,
+      34,
+      1
+    ],
+    "alternative_next": 2592
+  },
+  {
+    "group": 92,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      11,
+      20,
+      26,
+      56,
+      118,
+      210,
+      374
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 722,
+    "alternative": [
+      -4312,
+      651,
+      -2601,
+      1820,
+      1
+    ],
+    "alternative_next": 30184
+  },
+  {
+    "group": 92,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      11,
+      20,
+      26,
+      56,
+      129,
+      241,
+      431
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 857,
+    "alternative": [
+      -25787,
+      9765,
+      -14994,
+      8537,
+      1
+    ],
+    "alternative_next": 118494
+  },
+  {
+    "group": 93,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      10,
+      19,
+      31,
+      38,
+      63,
+      103,
+      185,
+      299,
+      487
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 769,
+    "alternative": [
+      1287,
+      0,
+      282,
+      -701,
+      0,
+      47,
+      1
+    ],
+    "alternative_next": 28844
+  },
+  {
+    "group": 93,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      10,
+      19,
+      31,
+      38,
+      63,
+      103,
+      195,
+      328,
+      547
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 867,
+    "alternative": [
+      2964,
+      -205,
+      57,
+      0,
+      0,
+      -269,
+      1
+    ],
+    "alternative_next": 41555
+  },
+  {
+    "group": 94,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      4,
+      11,
+      37,
+      117,
+      350,
+      1063,
+      3209,
+      9718
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 29414,
+    "alternative": [
+      2195,
+      0,
+      -2259,
+      -2430,
+      1023,
+      1
+    ],
+    "alternative_next": 858
+  },
+  {
+    "group": 94,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      4,
+      11,
+      37,
+      117,
+      350,
+      1067,
+      3228,
+      9805
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      0,
+      0,
+      -3,
+      -2,
+      1
+    ],
+    "actual_next": 29762,
+    "alternative": [
+      901,
+      0,
+      -1767,
+      -1276,
+      600,
+      1
+    ],
+    "alternative_next": 15900
+  },
+  {
+    "group": 95,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      5,
+      14,
+      19,
+      35,
+      54,
+      87,
+      141
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -1,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 230,
+    "alternative": [
+      327,
+      90,
+      -321,
+      90,
+      1
+    ],
+    "alternative_next": -1068
+  },
+  {
+    "group": 95,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      5,
+      14,
+      19,
+      35,
+      59,
+      106,
+      179
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 308,
+    "alternative": [
+      533,
+      116,
+      -822,
+      322,
+      1
+    ],
+    "alternative_next": 3995
+  },
+  {
+    "group": 96,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      2,
+      14,
+      19,
+      34,
+      77,
+      137,
+      243,
+      480,
+      933,
+      1719
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 3261,
+    "alternative": [
+      20005,
+      0,
+      29005,
+      0,
+      6531,
+      0,
+      -4504,
+      1
+    ],
+    "alternative_next": -46359
+  },
+  {
+    "group": 96,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      2,
+      14,
+      19,
+      34,
+      77,
+      137,
+      243,
+      482,
+      949,
+      1754
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      -3,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 3336,
+    "alternative": [
+      43940,
+      97925,
+      0,
+      0,
+      -26564,
+      0,
+      2412,
+      1
+    ],
+    "alternative_next": -460985
+  },
+  {
+    "group": 97,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      3,
+      16,
+      40,
+      115,
+      311,
+      864,
+      2359,
+      6494,
+      17826
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 48985,
+    "alternative": [
+      762,
+      -79403,
+      0,
+      0,
+      -20083,
+      8694,
+      1
+    ],
+    "alternative_next": 46461
+  },
+  {
+    "group": 97,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      3,
+      16,
+      40,
+      115,
+      311,
+      864,
+      2362,
+      6516,
+      17916
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 49324,
+    "alternative": [
+      7021,
+      47774,
+      0,
+      0,
+      8985,
+      -4146,
+      1
+    ],
+    "alternative_next": 68347
+  },
+  {
+    "group": 98,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      8,
+      26,
+      64,
+      145,
+      352,
+      835,
+      1971,
+      4654,
+      11004,
+      26014
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 61481,
+    "alternative": [
+      83008,
+      0,
+      0,
+      -65222,
+      9692,
+      0,
+      2728,
+      1
+    ],
+    "alternative_next": 443642
+  },
+  {
+    "group": 98,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      8,
+      26,
+      64,
+      145,
+      352,
+      835,
+      1971,
+      4662,
+      11046,
+      26162
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 61938,
+    "alternative": [
+      45607,
+      0,
+      0,
+      -38322,
+      9652,
+      0,
+      908,
+      1
+    ],
+    "alternative_next": 166927
+  },
+  {
+    "group": 99,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      11,
+      26,
+      55,
+      115,
+      256,
+      573,
+      1278,
+      2838,
+      6298
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 13972,
+    "alternative": [
+      6549,
+      0,
+      1004,
+      3835,
+      0,
+      -994,
+      1
+    ],
+    "alternative_next": 30655
+  },
+  {
+    "group": 99,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      11,
+      26,
+      55,
+      115,
+      256,
+      573,
+      1289,
+      2886,
+      6449
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 14389,
+    "alternative": [
+      -722,
+      0,
+      2544,
+      -8563,
+      0,
+      1486,
+      1
+    ],
+    "alternative_next": 79811
+  },
+  {
+    "group": 100,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      7,
+      16,
+      44,
+      112,
+      260,
+      622,
+      1500,
+      3608
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 8684,
+    "alternative": [
+      3166,
+      -941,
+      1148,
+      0,
+      -224,
+      1
+    ],
+    "alternative_next": -15796
+  },
+  {
+    "group": 100,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      7,
+      16,
+      44,
+      112,
+      260,
+      629,
+      1530,
+      3712
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 9018,
+    "alternative": [
+      6069,
+      -1079,
+      2048,
+      0,
+      -446,
+      1
+    ],
+    "alternative_next": -31828
+  },
+  {
+    "group": 101,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      11,
+      23,
+      51,
+      118,
+      263,
+      584,
+      1319,
+      2970,
+      6677
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 15027,
+    "alternative": [
+      -3171,
+      0,
+      -1202,
+      700,
+      0,
+      21,
+      1
+    ],
+    "alternative_next": 12629
+  },
+  {
+    "group": 101,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      11,
+      23,
+      51,
+      118,
+      263,
+      584,
+      1330,
+      3015,
+      6818
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      0,
+      0,
+      -1,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 15438,
+    "alternative": [
+      17821,
+      -10801,
+      0,
+      -3779,
+      0,
+      851,
+      1
+    ],
+    "alternative_next": -38263
+  },
+  {
+    "group": 102,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      3,
+      11,
+      28,
+      66,
+      142,
+      299,
+      637,
+      1380,
+      3014
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6586,
+    "alternative": [
+      4665,
+      -4545,
+      0,
+      -556,
+      0,
+      241,
+      1
+    ],
+    "alternative_next": -34702
+  },
+  {
+    "group": 102,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      3,
+      11,
+      28,
+      66,
+      142,
+      299,
+      640,
+      1397,
+      3076
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6776,
+    "alternative": [
+      9642,
+      -11436,
+      0,
+      0,
+      -1369,
+      972,
+      1
+    ],
+    "alternative_next": -89839
+  },
+  {
+    "group": 103,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      6,
+      16,
+      28,
+      54,
+      84,
+      147,
+      237,
+      400,
+      665
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 1119,
+    "alternative": [
+      1298,
+      0,
+      0,
+      -4006,
+      -1771,
+      2429,
+      1
+    ],
+    "alternative_next": -27555
+  },
+  {
+    "group": 103,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      6,
+      16,
+      28,
+      54,
+      84,
+      147,
+      243,
+      422,
+      721
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "actual_next": 1251,
+    "alternative": [
+      2719,
+      0,
+      0,
+      3746,
+      389,
+      -1711,
+      1
+    ],
+    "alternative_next": 12369
+  },
+  {
+    "group": 104,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      1,
+      14,
+      37,
+      86,
+      186,
+      417,
+      947,
+      2180,
+      4992
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      0,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11407,
+    "alternative": [
+      26670,
+      -62485,
+      6318,
+      0,
+      0,
+      1471,
+      1
+    ],
+    "alternative_next": -649248
+  },
+  {
+    "group": 104,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      1,
+      14,
+      37,
+      86,
+      186,
+      417,
+      948,
+      2196,
+      5061
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      0,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11631,
+    "alternative": [
+      9575,
+      -22738,
+      2808,
+      0,
+      0,
+      489,
+      1
+    ],
+    "alternative_next": -239947
+  },
+  {
+    "group": 105,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      1,
+      9,
+      25,
+      59,
+      147,
+      375,
+      939,
+      2320,
+      5774,
+      14390
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 35799,
+    "alternative": [
+      -4153,
+      0,
+      -1533,
+      0,
+      1934,
+      0,
+      -260,
+      1
+    ],
+    "alternative_next": 74422
+  },
+  {
+    "group": 105,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      1,
+      9,
+      25,
+      59,
+      147,
+      375,
+      939,
+      2321,
+      5785,
+      14437
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 35955,
+    "alternative": [
+      1342,
+      0,
+      -195,
+      0,
+      -803,
+      0,
+      127,
+      1
+    ],
+    "alternative_next": 24211
+  },
+  {
+    "group": 106,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      9,
+      21,
+      33,
+      34,
+      35,
+      46,
+      85,
+      166,
+      307,
+      475
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 648,
+    "alternative": [
+      5699,
+      51,
+      0,
+      0,
+      0,
+      3947,
+      -2754,
+      1
+    ],
+    "alternative_next": -99130
+  },
+  {
+    "group": 106,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      9,
+      21,
+      33,
+      34,
+      35,
+      46,
+      85,
+      175,
+      337,
+      538
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 745,
+    "alternative": [
+      -11410,
+      1251,
+      0,
+      0,
+      0,
+      -4226,
+      3184,
+      1
+    ],
+    "alternative_next": 55325
+  },
+  {
+    "group": 107,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      4,
+      9,
+      28,
+      63,
+      159,
+      375,
+      936
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 2250,
+    "alternative": [
+      1998,
+      -2553,
+      -2049,
+      1146,
+      1
+    ],
+    "alternative_next": -24228
+  },
+  {
+    "group": 107,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      4,
+      9,
+      28,
+      63,
+      163,
+      388,
+      989
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 2405,
+    "alternative": [
+      1696,
+      -2805,
+      -1646,
+      1022,
+      1
+    ],
+    "alternative_next": -21743
+  },
+  {
+    "group": 108,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      6,
+      14,
+      25,
+      34,
+      66,
+      133,
+      242
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -3,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 410,
+    "alternative": [
+      2632,
+      -597,
+      516,
+      -600,
+      1
+    ],
+    "alternative_next": 26486
+  },
+  {
+    "group": 108,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      6,
+      14,
+      25,
+      34,
+      72,
+      153,
+      287
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -4,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 495,
+    "alternative": [
+      12273,
+      -3071,
+      1592,
+      -2074,
+      1
+    ],
+    "alternative_next": 155492
+  },
+  {
+    "group": 109,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      2,
+      12,
+      19,
+      26,
+      39,
+      84,
+      153,
+      233,
+      362,
+      633
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1118,
+    "alternative": [
+      -2279,
+      32101,
+      0,
+      4858,
+      0,
+      0,
+      -3315,
+      1
+    ],
+    "alternative_next": 162436
+  },
+  {
+    "group": 109,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      2,
+      12,
+      19,
+      26,
+      39,
+      84,
+      153,
+      235,
+      376,
+      666
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      -3,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 1177,
+    "alternative": [
+      11755,
+      0,
+      0,
+      3732,
+      -4211,
+      0,
+      284,
+      1
+    ],
+    "alternative_next": -76185
+  },
+  {
+    "group": 110,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      5,
+      14,
+      15,
+      22,
+      24,
+      48,
+      95,
+      154,
+      235
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 329,
+    "alternative": [
+      -3861,
+      2710,
+      0,
+      -2575,
+      0,
+      790,
+      1
+    ],
+    "alternative_next": 78877
+  },
+  {
+    "group": 110,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      5,
+      14,
+      15,
+      22,
+      24,
+      48,
+      100,
+      173,
+      269
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 385,
+    "alternative": [
+      7805,
+      6509,
+      -6949,
+      0,
+      0,
+      -542,
+      1
+    ],
+    "alternative_next": 151424
+  },
+  {
+    "group": 111,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      4,
+      10,
+      32,
+      68,
+      138,
+      295,
+      614,
+      1302,
+      2772
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -1,
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 5888,
+    "alternative": [
+      -5127,
+      1875,
+      -8888,
+      0,
+      0,
+      968,
+      1
+    ],
+    "alternative_next": 28550
+  },
+  {
+    "group": 111,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      4,
+      10,
+      32,
+      68,
+      138,
+      295,
+      618,
+      1320,
+      2840
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 6092,
+    "alternative": [
+      -5880,
+      1619,
+      -8714,
+      0,
+      0,
+      968,
+      1
+    ],
+    "alternative_next": -2072
+  },
+  {
+    "group": 112,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      8,
+      20,
+      21,
+      38,
+      61,
+      98,
+      176,
+      279
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 453,
+    "alternative": [
+      321,
+      -48,
+      -668,
+      0,
+      202,
+      1
+    ],
+    "alternative_next": -164
+  },
+  {
+    "group": 112,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      8,
+      20,
+      21,
+      38,
+      61,
+      106,
+      204,
+      328
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 548,
+    "alternative": [
+      1588,
+      0,
+      -3204,
+      968,
+      290,
+      1
+    ],
+    "alternative_next": -13312
+  },
+  {
+    "group": 113,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      2,
+      14,
+      17,
+      27,
+      47,
+      67,
+      103,
+      152,
+      233,
+      353
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 532,
+    "alternative": [
+      116,
+      747,
+      0,
+      0,
+      -612,
+      0,
+      174,
+      1
+    ],
+    "alternative_next": -6639
+  },
+  {
+    "group": 113,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      2,
+      14,
+      17,
+      27,
+      47,
+      67,
+      103,
+      154,
+      249,
+      386
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 594,
+    "alternative": [
+      55,
+      227,
+      0,
+      0,
+      -82,
+      0,
+      4,
+      1
+    ],
+    "alternative_next": -1070
+  },
+  {
+    "group": 114,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      3,
+      9,
+      20,
+      50,
+      119,
+      268,
+      605,
+      1380
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3167,
+    "alternative": [
+      3670,
+      68,
+      0,
+      -1285,
+      440,
+      1
+    ],
+    "alternative_next": -21367
+  },
+  {
+    "group": 114,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      3,
+      9,
+      20,
+      50,
+      119,
+      271,
+      620,
+      1430
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 3317,
+    "alternative": [
+      2517,
+      35,
+      0,
+      -1060,
+      377,
+      1
+    ],
+    "alternative_next": -11925
+  },
+  {
+    "group": 115,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      9,
+      10,
+      22,
+      25,
+      36,
+      73,
+      125,
+      216
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      -1,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 327,
+    "alternative": [
+      5996,
+      -794,
+      0,
+      -3461,
+      1123,
+      1
+    ],
+    "alternative_next": 68741
+  },
+  {
+    "group": 115,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      9,
+      10,
+      22,
+      25,
+      36,
+      82,
+      144,
+      257
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -4,
+      -1,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 393,
+    "alternative": [
+      5399,
+      -1877,
+      0,
+      -2639,
+      1002,
+      1
+    ],
+    "alternative_next": 55099
+  },
+  {
+    "group": 116,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      1,
+      9,
+      26,
+      53,
+      111,
+      230,
+      467,
+      962,
+      2011,
+      4207
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -1,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 8800,
+    "alternative": [
+      -5905,
+      6152,
+      0,
+      0,
+      -3677,
+      0,
+      766,
+      1
+    ],
+    "alternative_next": -55195
+  },
+  {
+    "group": 116,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      1,
+      9,
+      26,
+      53,
+      111,
+      230,
+      467,
+      963,
+      2022,
+      4255
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 8949,
+    "alternative": [
+      -4153,
+      2042,
+      0,
+      0,
+      0,
+      -1865,
+      886,
+      1
+    ],
+    "alternative_next": -5453
+  },
+  {
+    "group": 117,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      3,
+      5,
+      17,
+      26,
+      27,
+      31,
+      49,
+      65,
+      109,
+      195
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 301,
+    "alternative": [
+      1052,
+      940,
+      0,
+      0,
+      2251,
+      0,
+      -1402,
+      1
+    ],
+    "alternative_next": 74343
+  },
+  {
+    "group": 117,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      3,
+      5,
+      17,
+      26,
+      27,
+      31,
+      49,
+      68,
+      117,
+      220
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -2,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 352,
+    "alternative": [
+      3166,
+      2482,
+      0,
+      0,
+      4273,
+      0,
+      -2803,
+      1
+    ],
+    "alternative_next": 176766
+  },
+  {
+    "group": 118,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      5,
+      15,
+      46,
+      134,
+      368,
+      1013,
+      2768,
+      7577,
+      20735,
+      56762
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 155396,
+    "alternative": [
+      29478,
+      0,
+      0,
+      -25204,
+      0,
+      1741,
+      527,
+      1
+    ],
+    "alternative_next": -198589
+  },
+  {
+    "group": 118,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      5,
+      15,
+      46,
+      134,
+      368,
+      1013,
+      2768,
+      7582,
+      20760,
+      56868
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      -2,
+      1
+    ],
+    "actual_next": 155792,
+    "alternative": [
+      8007,
+      0,
+      0,
+      0,
+      12919,
+      11059,
+      -5782,
+      1
+    ],
+    "alternative_next": 201140
+  },
+  {
+    "group": 119,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      3,
+      7,
+      16,
+      41,
+      95,
+      200,
+      423,
+      903
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -1,
+      -1,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 1942,
+    "alternative": [
+      -1992,
+      145,
+      161,
+      0,
+      23,
+      1
+    ],
+    "alternative_next": 14928
+  },
+  {
+    "group": 119,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      3,
+      7,
+      16,
+      41,
+      95,
+      203,
+      436,
+      945
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      -1,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 2067,
+    "alternative": [
+      205,
+      -33,
+      0,
+      -12,
+      -1,
+      1
+    ],
+    "alternative_next": 907
+  },
+  {
+    "group": 120,
+    "case": "same_law",
+    "degree": 5,
+    "prefix": [
+      7,
+      19,
+      24,
+      40,
+      81,
+      143,
+      261,
+      471
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -2,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 837,
+    "alternative": [
+      5791,
+      0,
+      6375,
+      -2250,
+      -1280,
+      1
+    ],
+    "alternative_next": 46865
+  },
+  {
+    "group": 120,
+    "case": "changed_weight",
+    "degree": 5,
+    "prefix": [
+      7,
+      19,
+      24,
+      40,
+      81,
+      150,
+      287,
+      521
+    ],
+    "full_rank": 3,
+    "free_coefficients": 2,
+    "actual": [
+      -3,
+      0,
+      -2,
+      0,
+      -1,
+      1
+    ],
+    "actual_next": 941,
+    "alternative": [
+      20,
+      0,
+      143,
+      73,
+      -82,
+      1
+    ],
+    "alternative_next": -479
+  },
+  {
+    "group": 121,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      9,
+      30,
+      70,
+      143,
+      293,
+      588,
+      1211,
+      2539,
+      5378,
+      11395
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 24098,
+    "alternative": [
+      -109132,
+      103974,
+      -126563,
+      0,
+      0,
+      0,
+      5549,
+      1
+    ],
+    "alternative_next": -3670317
+  },
+  {
+    "group": 121,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      9,
+      30,
+      70,
+      143,
+      293,
+      588,
+      1211,
+      2548,
+      5426,
+      11561
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -4,
+      -3,
+      0,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 24573,
+    "alternative": [
+      -127433,
+      122631,
+      -132206,
+      0,
+      0,
+      0,
+      5549,
+      1
+    ],
+    "alternative_next": -4122825
+  },
+  {
+    "group": 122,
+    "case": "same_law",
+    "degree": 6,
+    "prefix": [
+      9,
+      30,
+      66,
+      138,
+      278,
+      570,
+      1197,
+      2550,
+      5436
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -3,
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 11564,
+    "alternative": [
+      221,
+      -798,
+      159,
+      0,
+      0,
+      18,
+      1
+    ],
+    "alternative_next": 2868
+  },
+  {
+    "group": 122,
+    "case": "changed_weight",
+    "degree": 6,
+    "prefix": [
+      9,
+      30,
+      66,
+      138,
+      278,
+      570,
+      1206,
+      2598,
+      5598
+    ],
+    "full_rank": 3,
+    "free_coefficients": 3,
+    "actual": [
+      -4,
+      -1,
+      0,
+      0,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 12026,
+    "alternative": [
+      76,
+      -132,
+      0,
+      0,
+      30,
+      -11,
+      1
+    ],
+    "alternative_next": 9846
+  },
+  {
+    "group": 123,
+    "case": "same_law",
+    "degree": 7,
+    "prefix": [
+      10,
+      31,
+      69,
+      172,
+      441,
+      1095,
+      2709,
+      6761,
+      16869,
+      42003
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -2,
+      0,
+      0,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 104633,
+    "alternative": [
+      135709,
+      0,
+      0,
+      -84159,
+      -29707,
+      0,
+      9676,
+      1
+    ],
+    "alternative_next": -927218
+  },
+  {
+    "group": 123,
+    "case": "changed_weight",
+    "degree": 7,
+    "prefix": [
+      10,
+      31,
+      69,
+      172,
+      441,
+      1095,
+      2709,
+      6771,
+      16920,
+      42174
+    ],
+    "full_rank": 3,
+    "free_coefficients": 4,
+    "actual": [
+      -3,
+      0,
+      0,
+      0,
+      -3,
+      0,
+      -2,
+      1
+    ],
+    "actual_next": 105177,
+    "alternative": [
+      -46479,
+      0,
+      0,
+      0,
+      13670,
+      -13563,
+      3426,
+      1
+    ],
+    "alternative_next": 432654
+  },
+  {
+    "group": 124,
+    "case": "same_law",
+    "degree": 4,
+    "prefix": [
+      5,
+      12,
+      35,
+      74,
+      184,
+      418,
+      1005
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -1,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 2333,
+    "alternative": [
+      -759,
+      6952,
+      2777,
+      -2392,
+      1
+    ],
+    "alternative_next": 20172
+  },
+  {
+    "group": 124,
+    "case": "changed_weight",
+    "degree": 4,
+    "prefix": [
+      5,
+      12,
+      35,
+      74,
+      189,
+      435,
+      1072
+    ],
+    "full_rank": 3,
+    "free_coefficients": 1,
+    "actual": [
+      -2,
+      0,
+      -3,
+      -1,
+      1
+    ],
+    "actual_next": 2525,
+    "alternative": [
+      1449,
+      7342,
+      2000,
+      -2237,
+      1
+    ],
+    "alternative_next": 33200
+  }
+]

@@ -27,3 +27,11 @@ qa/base/*.txt whitespace=-blank-at-eof
 # Replay packages and evidence are byte-bound on every host.
 *.mjs text eol=lf
 qa/integration/** text eol=lf
+
+# Keep measured tables reproducible across hosts and collapse generated rows in reviews.
+research/recurrence-benchmarks/**/*.csv text eol=lf linguist-generated=true
+research/recurrence-benchmarks/**/*.jsonl text eol=lf linguist-generated=true
+research/recurrence-benchmarks/**/*.json linguist-generated=true
+research/recurrence-benchmarks/**/*.sha256 text eol=lf
+research/recurrence-benchmarks/**/*.sh text eol=lf
+research/recurrence-benchmarks/**/*.gz binary

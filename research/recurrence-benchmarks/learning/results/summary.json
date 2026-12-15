@@ -1,0 +1,717 @@
+{
+  "arms": {
+    "confirmation": {
+      "A": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 51,
+        "n": 200,
+        "proof_s": 0.239870449,
+        "rejected": 0,
+        "routes": {
+          "direct": 149
+        },
+        "search_s": 0.710505954,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 149,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 49,
+        "vs_C_losses": 20
+      },
+      "BM": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.551002654,
+        "rejected": 0,
+        "routes": {
+          "BM": 200
+        },
+        "search_s": 0.200836801,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 80,
+        "vs_C_losses": 0
+      },
+      "C": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 80,
+        "n": 200,
+        "proof_s": 0.386530362,
+        "rejected": 52,
+        "routes": {
+          "direct": 35,
+          "lookup": 83,
+          "support": 2
+        },
+        "search_s": 0.595538767,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 120,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 0,
+        "vs_C_losses": 0
+      },
+      "history_default": {
+        "determinants": 315,
+        "fallbacks": 29,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.555950091,
+        "rejected": 0,
+        "routes": {
+          "direct": 63,
+          "lookup": 104,
+          "support": 4,
+          "wide": 29
+        },
+        "search_s": 0.76035031,
+        "skipped_any": 52,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 29,
+        "vs_C_gains": 80,
+        "vs_C_losses": 0
+      },
+      "history_screened": {
+        "determinants": 286,
+        "fallbacks": 0,
+        "missed": 29,
+        "n": 200,
+        "proof_s": 0.476810733,
+        "rejected": 0,
+        "routes": {
+          "direct": 63,
+          "lookup": 104,
+          "support": 4
+        },
+        "search_s": 0.756027974,
+        "skipped_any": 52,
+        "update_s": 0,
+        "verified": 171,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 51,
+        "vs_C_losses": 0
+      },
+      "no_lookup": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 34,
+        "n": 200,
+        "proof_s": 0.362929663,
+        "rejected": 0,
+        "routes": {
+          "direct": 131,
+          "support": 35
+        },
+        "search_s": 0.970079356,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 166,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 50,
+        "vs_C_losses": 4
+      },
+      "retrained_default": {
+        "determinants": 395,
+        "fallbacks": 12,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.524346306,
+        "rejected": 0,
+        "routes": {
+          "direct": 50,
+          "lookup": 137,
+          "support": 1,
+          "wide": 12
+        },
+        "search_s": 0.641839739,
+        "skipped_any": 66,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 12,
+        "vs_C_gains": 80,
+        "vs_C_losses": 0
+      },
+      "retrained_screened": {
+        "determinants": 383,
+        "fallbacks": 0,
+        "missed": 12,
+        "n": 200,
+        "proof_s": 0.556117037,
+        "rejected": 0,
+        "routes": {
+          "direct": 50,
+          "lookup": 137,
+          "support": 1
+        },
+        "search_s": 0.510061033,
+        "skipped_any": 66,
+        "update_s": 0,
+        "verified": 188,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 68,
+        "vs_C_losses": 0
+      },
+      "wide": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.546085578,
+        "rejected": 0,
+        "routes": {
+          "wide": 200
+        },
+        "search_s": 0.23248813,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 80,
+        "vs_C_losses": 0
+      }
+    },
+    "holdout": {
+      "A": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 52,
+        "n": 200,
+        "proof_s": 0.298362036,
+        "rejected": 0,
+        "routes": {
+          "direct": 148
+        },
+        "search_s": 1.048072439,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 148,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 45,
+        "vs_C_losses": 19
+      },
+      "BM": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.863045413,
+        "rejected": 0,
+        "routes": {
+          "BM": 200
+        },
+        "search_s": 0.259691221,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 78,
+        "vs_C_losses": 0
+      },
+      "C": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 78,
+        "n": 200,
+        "proof_s": 0.426770523,
+        "rejected": 49,
+        "routes": {
+          "direct": 28,
+          "filter": 1,
+          "lookup": 91,
+          "support": 2
+        },
+        "search_s": 0.804072173,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 122,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 0,
+        "vs_C_losses": 0
+      },
+      "history_default": {
+        "determinants": 307,
+        "fallbacks": 31,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.664051259,
+        "rejected": 0,
+        "routes": {
+          "direct": 52,
+          "filter": 1,
+          "lookup": 112,
+          "support": 4,
+          "wide": 31
+        },
+        "search_s": 1.008090824,
+        "skipped_any": 49,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 31,
+        "vs_C_gains": 78,
+        "vs_C_losses": 0
+      },
+      "history_screened": {
+        "determinants": 276,
+        "fallbacks": 0,
+        "missed": 31,
+        "n": 200,
+        "proof_s": 0.403718319,
+        "rejected": 0,
+        "routes": {
+          "direct": 52,
+          "filter": 1,
+          "lookup": 112,
+          "support": 4
+        },
+        "search_s": 0.853537898,
+        "skipped_any": 49,
+        "update_s": 0,
+        "verified": 169,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 47,
+        "vs_C_losses": 0
+      },
+      "no_lookup": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 35,
+        "n": 200,
+        "proof_s": 0.370550506,
+        "rejected": 0,
+        "routes": {
+          "direct": 131,
+          "filter": 1,
+          "support": 33
+        },
+        "search_s": 1.021376476,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 165,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 46,
+        "vs_C_losses": 3
+      },
+      "retrained_default": {
+        "determinants": 389,
+        "fallbacks": 11,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.625743363,
+        "rejected": 0,
+        "routes": {
+          "direct": 38,
+          "lookup": 149,
+          "support": 2,
+          "wide": 11
+        },
+        "search_s": 0.616204925,
+        "skipped_any": 64,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 11,
+        "vs_C_gains": 78,
+        "vs_C_losses": 0
+      },
+      "retrained_screened": {
+        "determinants": 378,
+        "fallbacks": 0,
+        "missed": 11,
+        "n": 200,
+        "proof_s": 0.561091076,
+        "rejected": 0,
+        "routes": {
+          "direct": 38,
+          "lookup": 149,
+          "support": 2
+        },
+        "search_s": 0.573583647,
+        "skipped_any": 64,
+        "update_s": 0,
+        "verified": 189,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 68,
+        "vs_C_losses": 1
+      },
+      "wide": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 0,
+        "n": 200,
+        "proof_s": 0.660268655,
+        "rejected": 0,
+        "routes": {
+          "wide": 200
+        },
+        "search_s": 0.31254397,
+        "skipped_any": 0,
+        "update_s": 0,
+        "verified": 200,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 78,
+        "vs_C_losses": 0
+      }
+    },
+    "primary": {
+      "A": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 267,
+        "n": 1000,
+        "proof_s": 1.226062294,
+        "rejected": 0,
+        "routes": {
+          "direct": 733
+        },
+        "search_s": 3.792812918,
+        "skipped_any": 0,
+        "update_s": 0.00047498,
+        "verified": 733,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 192,
+        "vs_C_losses": 72
+      },
+      "B": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 453,
+        "n": 1000,
+        "proof_s": 1.179899626,
+        "rejected": 186,
+        "routes": {
+          "direct": 254,
+          "lookup": 293
+        },
+        "search_s": 3.186649921,
+        "skipped_any": 0,
+        "update_s": 0.031877239,
+        "verified": 547,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 6,
+        "vs_C_losses": 72
+      },
+      "BM": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 0,
+        "n": 1000,
+        "proof_s": 2.846785832,
+        "rejected": 0,
+        "routes": {
+          "BM": 1000
+        },
+        "search_s": 1.098944172,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 1000,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 387,
+        "vs_C_losses": 0
+      },
+      "C": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 387,
+        "n": 1000,
+        "proof_s": 1.872387155,
+        "rejected": 203,
+        "routes": {
+          "direct": 244,
+          "filter": 6,
+          "lookup": 339,
+          "support": 24
+        },
+        "search_s": 3.142415173,
+        "skipped_any": 0,
+        "update_s": 0.153225724,
+        "verified": 613,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 0,
+        "vs_C_losses": 0
+      },
+      "C0": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 11,
+        "n": 50,
+        "proof_s": 0.07271696,
+        "rejected": 0,
+        "routes": {
+          "direct": 39
+        },
+        "search_s": 0.227903744,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 39,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 10,
+        "vs_C_losses": 584
+      },
+      "C1": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 15,
+        "n": 50,
+        "proof_s": 0.083490226,
+        "rejected": 5,
+        "routes": {
+          "direct": 22,
+          "filter": 1,
+          "lookup": 10,
+          "support": 2
+        },
+        "search_s": 0.195820374,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 35,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 5,
+        "vs_C_losses": 583
+      },
+      "C10": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 20,
+        "n": 50,
+        "proof_s": 0.095948271,
+        "rejected": 10,
+        "routes": {
+          "direct": 8,
+          "lookup": 22
+        },
+        "search_s": 0.186157603,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 30,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 0,
+        "vs_C_losses": 583
+      },
+      "C15": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 19,
+        "n": 50,
+        "proof_s": 0.099009429,
+        "rejected": 10,
+        "routes": {
+          "direct": 8,
+          "lookup": 22,
+          "support": 1
+        },
+        "search_s": 0.255738648,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 31,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 1,
+        "vs_C_losses": 583
+      },
+      "C5": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 20,
+        "n": 50,
+        "proof_s": 0.089804411,
+        "rejected": 10,
+        "routes": {
+          "direct": 9,
+          "lookup": 21
+        },
+        "search_s": 0.16994112,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 30,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 0,
+        "vs_C_losses": 583
+      },
+      "D": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 292,
+        "n": 1000,
+        "proof_s": 3.227443372,
+        "rejected": 292,
+        "routes": {
+          "BM": 306,
+          "filter": 2,
+          "lookup": 381,
+          "support": 19
+        },
+        "search_s": 0.997441289,
+        "skipped_any": 0,
+        "update_s": 0.235864612,
+        "verified": 708,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 162,
+        "vs_C_losses": 67
+      },
+      "ablated": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 407,
+        "n": 1000,
+        "proof_s": 1.64235181,
+        "rejected": 203,
+        "routes": {
+          "direct": 254,
+          "lookup": 339
+        },
+        "search_s": 2.873919717,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 593,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 0,
+        "vs_C_losses": 20
+      },
+      "history_default": {
+        "determinants": 1460,
+        "fallbacks": 188,
+        "missed": 0,
+        "n": 1000,
+        "proof_s": 2.87333991,
+        "rejected": 0,
+        "routes": {
+          "direct": 361,
+          "filter": 6,
+          "lookup": 417,
+          "support": 28,
+          "wide": 188
+        },
+        "search_s": 4.134156969,
+        "skipped_any": 203,
+        "update_s": 0.0,
+        "verified": 1000,
+        "verified_after_fallback": 188,
+        "vs_C_gains": 387,
+        "vs_C_losses": 0
+      },
+      "history_screened": {
+        "determinants": 1272,
+        "fallbacks": 0,
+        "missed": 188,
+        "n": 1000,
+        "proof_s": 1.583914802,
+        "rejected": 0,
+        "routes": {
+          "direct": 361,
+          "filter": 6,
+          "lookup": 417,
+          "support": 28
+        },
+        "search_s": 3.386331314,
+        "skipped_any": 203,
+        "update_s": 0.0,
+        "verified": 812,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 199,
+        "vs_C_losses": 0
+      },
+      "no_lookup": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 195,
+        "n": 1000,
+        "proof_s": 1.581646119,
+        "rejected": 0,
+        "routes": {
+          "direct": 666,
+          "filter": 7,
+          "support": 132
+        },
+        "search_s": 3.881137776,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 805,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 196,
+        "vs_C_losses": 4
+      },
+      "retrained_default": {
+        "determinants": 1812,
+        "fallbacks": 91,
+        "missed": 0,
+        "n": 1000,
+        "proof_s": 2.944916141,
+        "rejected": 0,
+        "routes": {
+          "direct": 308,
+          "filter": 2,
+          "lookup": 581,
+          "support": 18,
+          "wide": 91
+        },
+        "search_s": 2.803283294,
+        "skipped_any": 292,
+        "update_s": 0.31061714,
+        "verified": 1000,
+        "verified_after_fallback": 91,
+        "vs_C_gains": 387,
+        "vs_C_losses": 0
+      },
+      "retrained_screened": {
+        "determinants": 1721,
+        "fallbacks": 0,
+        "missed": 91,
+        "n": 1000,
+        "proof_s": 2.30717257,
+        "rejected": 0,
+        "routes": {
+          "direct": 308,
+          "filter": 2,
+          "lookup": 581,
+          "support": 18
+        },
+        "search_s": 2.578851675,
+        "skipped_any": 292,
+        "update_s": 0.0,
+        "verified": 909,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 297,
+        "vs_C_losses": 1
+      },
+      "wide": {
+        "determinants": 0,
+        "fallbacks": 0,
+        "missed": 0,
+        "n": 1000,
+        "proof_s": 2.938047747,
+        "rejected": 0,
+        "routes": {
+          "wide": 1000
+        },
+        "search_s": 1.311465903,
+        "skipped_any": 0,
+        "update_s": 0.0,
+        "verified": 1000,
+        "verified_after_fallback": 0,
+        "vs_C_gains": 387,
+        "vs_C_losses": 0
+      }
+    }
+  },
+  "attempts": 15850,
+  "audit": {
+    "control_matches": 11650,
+    "negative_controls": {
+      "altered_determinant": 1400,
+      "changed_problem_id": 1400,
+      "valid_nonminimal_annihilator": 351
+    },
+    "proofs": 1400
+  },
+  "certificate_digest": "7eff8c17c668764945712d39f351eb77fc952dcf491934fd7d80a5850f0fd405",
+  "python": "3.12.16",
+  "retrained_facts": 417,
+  "retrained_programs": 241,
+  "revision": "dc1c65393cf2e6f25d27aaace2162cd1d4782001",
+  "screened_sha256": "a281b000fd18377faee361fa5a9c4faa4a6a74889297e03dd0d563dd7bd4316e"
+}

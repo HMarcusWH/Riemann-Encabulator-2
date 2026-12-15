@@ -2,6 +2,8 @@
 
 Use this source build to try a finite construction, check its answer against the original problem and keep evidence of failures. The twelve published alpha.3 crates remain available. The new methods live in the source checkout until a release is qualified.
 
+[Filter example](#first-result-in-three-commands) · [Choose a method](#choose-a-method) · [Ordered products](#replay-a-million-ordered-words) · [Recurrence search](#screened-recurrence-search) · [Factorial example](#try-a-factorial-prefix) · [Build and test](#run-the-build)
+
 ## First result in three commands
 
 From the repository root with Python 3.12, choose a fresh output filename.
@@ -20,6 +22,7 @@ The second command also converts the accepted strategy evidence to a portable pr
 
 | Question | Entry point | What the answer covers |
 |---|---|---|
+| Which recurrence can the observations support? | [Choose a recurrence solver](RECURRENCE_SOLVERS.md) and [compare the measured costs](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) | A fit from terms, a checked law for one starting state, or a minimum law across all starting states. Each requires different evidence. |
 | Can an exact solver find a shorter route or reuse evidence? | [Research policy and budgets](../companions/discovery/strategy/RESEARCH-METHODS.md) | Explicit research routing, warm replay against the original and a reserved fallback. Existing defaults stay in place. |
 | Can a signed arithmetic family be filtered? | [Native source](../companions/discovery/native/README.md), [prefix transform and filter](../companions/proof-runtime/domains/positive-real.md) | Signed Möbius cells, dyadic aggregation and a finite positive-real hinge optimum with a dual for every allowed sign. |
 | Can a proposed bound survive signed regrouping, rounding and local checks? | [Arithmetic examples](RESEARCH_ARITHMETIC.md) | High-LCM totals, covariance schedules, common laws, coupled rounding, height and radical ledgers, Gaussian sums and separated pairs. External tail assumptions remain explicit. |
@@ -134,6 +137,8 @@ The [integration workflow](../.github/workflows/research-integration.yml) exerci
 
 For a new observable integer orbit, run the source checkout's [screened worker](../research/accumulation/screened.py). It asks for the least positive degree of a monic integer recurrence. It supports 32 observations of one scalar output from a model of dimension 1 through 16. The published Rust memory API still accepts laws according to its caller's verifier. The original accumulation study and its snapshots remain frozen.
 
+For a clean sequence with enough terms, [direct Hankel](RECURRENCE_SOLVERS.md#clean-sequences) is a good starting point. Use the screened worker to test reuse of stored laws and coefficient patterns. For an output that must obey one law across **every** starting state, use [direct discovery and replay](RECURRENCE_SOLVERS.md#every-starting-state) on the matrix and output row. That stronger claim cannot in general be settled from a single trace.
+
 ### Run a checked model
 
 Use Python 3.12 with SymPy 1.14.0 and Rust 1.85.1. From the repository root, build the locked worker and use a temporary file for the example.
@@ -165,3 +170,28 @@ For an in-process experiment, put the study directory first on the import path o
 ### Coverage on the archived models
 
 The finite research job reconstructs all 50 final models from generation 10's recorded methods state. The original method found 34. Screening and bounded search find 37, and full Hankel fallback recovers the remaining 13. The full native solver alone also solves all 50. This is a reproducibility check on published examples. It does not show that the extra search stages improve speed.
+
+The [larger comparison](PERFORMANCE.md#reusing-verified-laws) also used a separately trained history of 20 batches. That experimental history is distinct from the ten generations available through the CLI.
+
+## Try a factorial prefix
+
+The screened worker targets fixed coefficients. To try coefficients that depend on the index, call the [research worker](../research/accumulation/engine/src/main.rs) directly. Run this from the repository root in Bash with Python 3.12 and Rust 1.85.1. The input uses decimal strings so even $31!$ reaches the worker exactly.
+
+~~~sh
+python -B - <<'PY' | cargo +1.85.1 run --quiet --locked --release --manifest-path research/accumulation/engine/Cargo.toml
+import json
+from math import factorial
+
+terms = [str(factorial(k)) for k in range(32)]
+for task in ({"kind": "seq"}, {"kind": "machine", "wide": True}):
+    task["train"] = terms
+    print(json.dumps({"arm": "single", "input": task}))
+PY
+~~~
+
+Both replies should have `error` set to `null`. Read `answer.form` and `answer.v` in order.
+
+1. The `seq` search returns `ratio` with `["-1", "-1", "1", "0"]`. The two halves give the ascending coefficients of $P(n)=-1-n$ and $Q(n)=1$. Thus $P(n)a_n+Q(n)a_{n+1}=0$ predicts $a_{32}=32!$.
+2. The `wide` search returns `rec` with 17 coefficients. This order-16 law also fits all 32 terms. Its prediction for the next term is too small by $(16!)^2$.
+
+The first request tries fixed orders 1 through 8 and then ratios of polynomials through degree three. Its denominator must have positive constant term and nonnegative coefficients. Both replies are proposals. The [factorial comparison](../research/recurrence-benchmarks/poly/README.md) shows how to forecast without feedback and replay the successful identities against independently supplied rules. See [why no fixed order suffices](RECURRENCE_SOLVERS.md#when-the-ratio-changes) for the mathematical argument.

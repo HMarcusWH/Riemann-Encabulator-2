@@ -1,0 +1,368 @@
+{
+  "revision": "dc1c65393cf2e6f25d27aaace2162cd1d4782001",
+  "seed": 240215726,
+  "inputs_sha256": "53c50f258f801e206f62b26ca2c7bb40f0c61d8157d29c7d005e6d3124d51115",
+  "trials": 16,
+  "flint": "0.9.0",
+  "source_ns": 2682446,
+  "groups": 125,
+  "n": 500,
+  "ambiguous_prefixes": 250,
+  "matching": {
+    "plain_short": {
+      "statuses": {
+        "no_fit": 250
+      },
+      "median_us": 1.412,
+      "total_ms": 0.414802
+    },
+    "enc_support": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 55.65975,
+      "total_ms": 13.6673155
+    },
+    "cramer": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 55.42925,
+      "total_ms": 13.6331745
+    },
+    "scan_degree": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 66.135,
+      "total_ms": 16.8197755
+    },
+    "full_given": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 60.484,
+      "total_ms": 14.8793195
+    },
+    "full_extend": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 113.7305,
+      "total_ms": 28.2799775
+    },
+    "degree_extend": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 75.196,
+      "total_ms": 18.639462
+    },
+    "support_extend": {
+      "statuses": {
+        "proved": 250
+      },
+      "median_us": 55.7645,
+      "total_ms": 13.6778595
+    }
+  },
+  "all": {
+    "plain_short": {
+      "statuses": {
+        "no_fit": 500
+      },
+      "median_us": 1.417,
+      "total_ms": 0.83739
+    },
+    "enc_support": {
+      "statuses": {
+        "proved": 250,
+        "no_fit": 123,
+        "false": 127
+      },
+      "median_us": 33.174,
+      "total_ms": 18.825012
+    },
+    "cramer": {
+      "statuses": {
+        "proved": 250,
+        "no_fit": 123,
+        "false": 127
+      },
+      "median_us": 33.0015,
+      "total_ms": 18.7099925
+    },
+    "scan_degree": {
+      "statuses": {
+        "proved": 250,
+        "unresolved": 250
+      },
+      "median_us": 38.48175,
+      "total_ms": 23.438076
+    },
+    "full_given": {
+      "statuses": {
+        "proved": 500
+      },
+      "median_us": 60.935,
+      "total_ms": 46.645873
+    },
+    "full_extend": {
+      "statuses": {
+        "proved": 500
+      },
+      "median_us": 114.2385,
+      "total_ms": 73.39018
+    },
+    "degree_extend": {
+      "statuses": {
+        "proved": 500
+      },
+      "median_us": 76.59025,
+      "total_ms": 64.581267
+    },
+    "support_extend": {
+      "statuses": {
+        "proved": 500
+      },
+      "median_us": 85.301,
+      "total_ms": 61.5805555
+    }
+  },
+  "by_type": {
+    "same_law": {
+      "plain_short": {
+        "statuses": {
+          "no_fit": 125
+        },
+        "median_us": 1.412,
+        "total_ms": 0.2074735
+      },
+      "enc_support": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 55.622,
+        "total_ms": 6.8098435
+      },
+      "cramer": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 55.397,
+        "total_ms": 6.816411
+      },
+      "scan_degree": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 66.1725,
+        "total_ms": 8.4208185
+      },
+      "full_given": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 60.4695,
+        "total_ms": 7.4261195
+      },
+      "full_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 113.783,
+        "total_ms": 14.059159
+      },
+      "degree_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 75.156,
+        "total_ms": 9.2740255
+      },
+      "support_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 55.742,
+        "total_ms": 6.817102
+      }
+    },
+    "changed_weight": {
+      "plain_short": {
+        "statuses": {
+          "no_fit": 125
+        },
+        "median_us": 1.412,
+        "total_ms": 0.2073285
+      },
+      "enc_support": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 55.702,
+        "total_ms": 6.857472
+      },
+      "cramer": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 55.4665,
+        "total_ms": 6.8167635
+      },
+      "scan_degree": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 65.972,
+        "total_ms": 8.398957
+      },
+      "full_given": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 60.5195,
+        "total_ms": 7.4532
+      },
+      "full_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 113.682,
+        "total_ms": 14.2208185
+      },
+      "degree_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 75.231,
+        "total_ms": 9.3654365
+      },
+      "support_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 55.7925,
+        "total_ms": 6.8607575
+      }
+    },
+    "added_edge": {
+      "plain_short": {
+        "statuses": {
+          "no_fit": 125
+        },
+        "median_us": 1.382,
+        "total_ms": 0.2058
+      },
+      "enc_support": {
+        "statuses": {
+          "no_fit": 123,
+          "false": 2
+        },
+        "median_us": 0.435,
+        "total_ms": 0.0925085
+      },
+      "cramer": {
+        "statuses": {
+          "no_fit": 123,
+          "false": 2
+        },
+        "median_us": 0.185,
+        "total_ms": 0.0624665
+      },
+      "scan_degree": {
+        "statuses": {
+          "unresolved": 125
+        },
+        "median_us": 14.221,
+        "total_ms": 1.872745
+      },
+      "full_given": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 60.469,
+        "total_ms": 7.462084
+      },
+      "full_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 113.432,
+        "total_ms": 13.9971635
+      },
+      "degree_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 75.091,
+        "total_ms": 9.276377
+      },
+      "support_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 113.8275,
+        "total_ms": 14.081222
+      }
+    },
+    "delayed_edge": {
+      "plain_short": {
+        "statuses": {
+          "no_fit": 125
+        },
+        "median_us": 1.4475,
+        "total_ms": 0.216788
+      },
+      "enc_support": {
+        "statuses": {
+          "false": 125
+        },
+        "median_us": 41.5365,
+        "total_ms": 5.065188
+      },
+      "cramer": {
+        "statuses": {
+          "false": 125
+        },
+        "median_us": 41.1805,
+        "total_ms": 5.0143515
+      },
+      "scan_degree": {
+        "statuses": {
+          "unresolved": 125
+        },
+        "median_us": 36.4685,
+        "total_ms": 4.7455555
+      },
+      "full_given": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 188.808,
+        "total_ms": 24.3044695
+      },
+      "full_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 245.803,
+        "total_ms": 31.113039
+      },
+      "degree_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 290.263,
+        "total_ms": 36.665428
+      },
+      "support_extend": {
+        "statuses": {
+          "proved": 125
+        },
+        "median_us": 265.201,
+        "total_ms": 33.821474
+      }
+    }
+  }
+}

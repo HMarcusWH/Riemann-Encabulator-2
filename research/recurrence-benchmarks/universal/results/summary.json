@@ -1,0 +1,55 @@
+{
+  "seed": 40348976104,
+  "revision": "dc1c65393cf2e6f25d27aaace2162cd1d4782001",
+  "input_sha256": "9120146866060246a83b3841b268a9634a14b396f74e34c367fea56b3a4c93de",
+  "pairs_same_signal_different_universal": 100,
+  "scalar_verified_on_one_orbit": 200,
+  "scalar_replay_accepted_for_all_states": 100,
+  "universal_verified_each_full_input_method": 200,
+  "rounds": 12,
+  "all": {
+    "n": 200,
+    "median_us": {
+      "discovery_and_replay": 17.33825,
+      "probe_hankel_and_replay": 57.0115,
+      "scalar_fit_only": 1.029
+    },
+    "total_ms": {
+      "discovery_and_replay": 11.0668805,
+      "probe_hankel_and_replay": 24.425726,
+      "scalar_fit_only": 0.3479725
+    },
+    "median_paired_probe_over_direct": 1.9108347810712698,
+    "direct_faster": 200
+  },
+  "full": {
+    "n": 100,
+    "median_us": {
+      "discovery_and_replay": 36.301,
+      "probe_hankel_and_replay": 57.25225,
+      "scalar_fit_only": 1.0715
+    },
+    "total_ms": {
+      "discovery_and_replay": 8.8359365,
+      "probe_hankel_and_replay": 14.4697475,
+      "scalar_fit_only": 0.1785445
+    },
+    "median_paired_probe_over_direct": 1.5748440245316984,
+    "direct_faster": 100
+  },
+  "reduced": {
+    "n": 100,
+    "median_us": {
+      "discovery_and_replay": 9.216,
+      "probe_hankel_and_replay": 38.65725,
+      "scalar_fit_only": 0.9765
+    },
+    "total_ms": {
+      "discovery_and_replay": 2.230944,
+      "probe_hankel_and_replay": 9.9559785,
+      "scalar_fit_only": 0.169428
+    },
+    "median_paired_probe_over_direct": 3.94025653044758,
+    "direct_faster": 100
+  }
+}
