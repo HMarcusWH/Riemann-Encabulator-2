@@ -299,6 +299,131 @@ changed, which staled B01's `code_snapshot` — the pin that
 `check_profile_snapshot` cannot detect, as phase 1 recorded. Both records were
 repinned in the same commit that carries the change.
 
+## Phase 3 outcome
+
+`B03-RANK-ONE-PINNING` is implemented in
+`profiles/integer-lattice/src/rank_one.rs`, replayed by
+`profiles/integer-lattice/tests/b03_reference.rs` against
+`verification/b03_reference.py`, and recorded in
+`verification/profile_evidence/b03-integer-lattice.json`.
+
+### The port target is `Gram.compare`, not `Gram.controls`
+
+The plan named `Gram.controls`. Reading the anchor showed that `controls` is
+not the statement to port:
+
+```
+theorem controls (hL : 1 < remaining n q) (j : Bool) (g : ℕ) (hg : 0 < g)
+    (hb : g ≤ 2*q) (hn : ∀ i, index (-i) = -index i) (w H : Y → Z) …
+    (norm : ((q:Z)+1) * weighted w H H =
+      2 * (g:Z) * ((q:Z)-P.lift.u.val^2) * ((q:Z)-(P.lift.u⁻¹).val^2)) …
+  exact compare hL (exact_norm P hg hb norm) orthogonal swap …
+```
+
+Its body is one `exact` applying `compare`. What `controls` adds is
+`exact_norm`, which *derives* the scaled norm from the quadric geometry and so
+needs `P : Square n a q d`, `P.lift.u` and the genus `g`, plus the
+`Data.Solves`/`index` plumbing. None of that is data a checker can be handed.
+
+`compare` is the statement whose every hypothesis is data:
+
+```
+theorem compare [NeZero L] [Neg I] {w H : Y → O} {M : I → Matrix Y X O}
+    (hL : 1 < L) (hn : ∃ v : O, IsUnit v ∧ weighted w H H = (L:O)*v)
+    (hk : ∀ i x, against w (M i) H x = 0)
+    (he : ∀ i j, i ≠ j → i ≠ -j → ∀ x y, entry w (M i) (M j) x y = entry w (M j) (M i) x y)
+    (ha : ∀ i, a (-i) = a i) (hb : ∀ i, b (-i) = b i)
+    (hp : ∀ i, (M i).map (reduce L) *ᵥ p = a i • (reduce L ∘ H))
+    (hr : ∀ i, (M i).map (reduce L) *ᵥ r = b i • (reduce L ∘ H)) :
+    OddPairing.Cross a b
+```
+
+So the five conditions map one-to-one onto `hn`, `hk`, `he`, `ha`/`hb` and
+`hp`/`hr`, with `hL` enforced by the constructor. `src:BDLOG-GRAM-COMPARE` is
+registered for it; `Gram.controls` stays an anchor as the geometric wrapper,
+which is what the bridge obligation is about.
+
+**A labelling trap worth recording.** `hn` is the scaled-norm existential in
+`compare` and in `minor`, but in `controls` `hn` is
+`∀ i, index (-i) = -index i` — the index-negation compatibility — and the norm
+arrives as `norm`. The tier-2 section below used the `controls` names while
+describing `compare`'s premises; it is corrected there.
+
+### What the module does and does not establish
+
+The five conditions are checked, never derived. Whether the arrays are really
+the incidence data of a circle system is the caller's premise, exactly as for
+`check_inherited_first_jet`. The implication from conditions to conclusion is
+carried by `Gram.compare` and is not proved in Rust; the module verifies the
+conclusion independently afterwards and reports `Inconsistent` on
+disagreement.
+
+That branch deserves a note, because it is the one place where the usual
+discipline does not reach. `Inconsistent` is unreachable if both the theorem
+and this transcription are right, so no fixture can exercise it and mutation
+testing cannot cover it — a mutation that stops reporting it survives every
+test, correctly. What covers it is the reference's exhaustive sweep of the
+whole $L = 2$ configuration space: 131072 array and negation pairs, of which
+416 satisfy the array conditions, giving 4352 full configurations meeting every
+condition, and the minors vanish in all of them. The replay asserts only that
+the branch is never taken. The division of labour is worth stating plainly:
+**the replay tests that two implementations agree about which conditions hold;
+the sweep tests that the conditions suffice.**
+
+### The negated-pair exemption was load-bearing and untested
+
+The swap condition is quantified over distinct, *nonopposite* positions —
+`i ≠ j → i ≠ -j` in the Lean statement. Mutation testing caught that dropping
+the `i ≠ -j` exemption changed no test result: every fixture carried the
+identity negation, under which the exemption is vacuous. Three cases did carry
+a genuine involution, but in none of them did the swap condition actually fail,
+so the exemption still did no work.
+
+`ACCEPT-NEGATED` now covers it, and is a minimal pair with `REJECT-SWAP`: the
+same arrays, for which the mixed products are *not* symmetric, with only the
+negation changed. Under the involution the two indices fall in one orbit,
+evenness forces both scalar assignments constant across the pair, and the
+minors vanish regardless — so the criterion accepts, and dropping the exemption
+would reject a configuration it accepts. The exemption is therefore not a
+convenience; removing it makes the checker incomplete.
+
+### Mutation results
+
+Nine mutations, eight caught:
+
+| Mutation | Outcome |
+| --- | --- |
+| Drop the swap condition | caught |
+| Drop the evenness condition | caught |
+| Drop the row-action condition | caught |
+| Drop the orthogonality condition | caught |
+| Drop the negated-pair exemption | caught, **only after `ACCEPT-NEGATED` was added** |
+| Weaken the scaled norm to mere divisibility | caught |
+| Evaluate orthogonality modulo $L$, not $L^2$ | caught |
+| Evaluate the swap products modulo $L$, not $L^2$ | caught |
+| Stop reporting `Inconsistent` | survives, by construction — see above |
+
+### Representation limit
+
+The conditions live modulo $L^2$, so the constructor requires
+`modulus.checked_mul(modulus)` and the path stops below $2^{64}$. This is a
+limit of the `u128` representation, not of the criterion, which Lean states
+over an arbitrary commutative ring. B01 and B02 remain full-width.
+
+Checking modulo $L^2$ rather than over $\mathbb{Z}$ is deliberately the weaker
+requirement: the theorem holds over any commutative ring, $\mathbb{Z}/L^2\mathbb{Z}$
+included, so a configuration satisfying the conditions only after reduction is
+still pinned, and callers whose arrays live over $\mathbb{Z}$ lose nothing by
+reducing first.
+
+### Still not claimed
+
+`Data.Solves.equivalence` needs *both* this criterion and B02's primitivity to
+produce the rank-one module isomorphism. Neither contract delivers it alone,
+and the evidence record does not claim it. The `Surjective index` side
+condition of `Controls.full` is likewise still undischarged: this module
+checks `compare`, which does not mention it.
+
 ## Phase 0 audit results
 
 Two audits were required before implementation. Both changed the plan.
@@ -735,14 +860,17 @@ The soundness witness for B01/B02. Depends on both.
 | | |
 | --- | --- |
 | Paper | §5.1, §5.6, §5.7, §5.8 |
-| Lean anchors | `BinaryCircle.Gram.controls` (blob `5478aeed…`), `Controls.full`, `BinaryCircle.Data.Solves.equivalence` (blob `a137b7d2…`), `Data.Crosses` (blob `1c341f52…`) |
+| Lean anchors | `BinaryCircle.Gram.compare` (blob `5478aeed…`) — the port target; `Gram.controls` (same blob) as the geometric wrapper; `Controls.full`, `BinaryCircle.Data.Solves.equivalence` (blob `a137b7d2…`), `Data.Crosses` (blob `1c341f52…`) |
 | Target | `profiles/integer-lattice/src/` |
-| Relation | `ADAPTED` — bridge obligation required |
+| Relation | `DIRECT` on the criterion — bridge obligations required |
 
-**Scope revised by the phase 0 audit.** The checker verifies the five premises
-of `Gram.controls` listed above, not two. Each is a finite array identity over
-$\mathbb{Z}/L^2\mathbb{Z}$, so all five are checkable; `swap` and `hn` are
-hypotheses the caller must supply data for, not consequences.
+**Scope revised by the phase 0 audit, then again in phase 3.** The checker
+verifies the five premises of `Gram.compare`, not two, and not those of
+`Gram.controls`. Each is a finite array identity over
+$\mathbb{Z}/L^2\mathbb{Z}$, so all five are checkable; `swap` and the
+scaled norm are hypotheses the caller must supply data for, not consequences.
+(Phase 3: `hn` names the norm in `compare` but the index-negation in
+`controls`; the premise meant here is `compare`'s `hn`.)
 
 In the paper's numbering the three pairing identities are **(5.8)**
 ($M_r^{\mathsf T} W \Psi = 0$, which kills the mixed terms), **(5.9)** (the
