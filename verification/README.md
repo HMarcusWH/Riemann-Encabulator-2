@@ -1,5 +1,7 @@
 # Verification and evidence
 
+[Alpha.5 technical review and protected-main handoff](../RELEASE_CONTROL.md)
+
 [Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha5-release-checks) · [Contract index](../docs/adr/README.md)
 
 ## Choose a check

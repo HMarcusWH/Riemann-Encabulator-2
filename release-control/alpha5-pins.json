@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "status": "PR_PREVIEW_PENDING_PROTECTED_MAIN",
+  "candidate_commit": "dd5f46cb5aed741cb480dffbf97ba30ee77ad256",
+  "candidate_tree": "62bae25a9d6246f8889f48cf6cb7398db542746a",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "proposed_trusted_commit": "dd5f46cb5aed741cb480dffbf97ba30ee77ad256",
+  "proposal_sha256": "e43543cb4258e25ae897ab1be307e258b7b340decbaa707a8caa86e8931b2276",
+  "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
+  "version": "2.0.0-alpha.5",
+  "zeta_commits": [
+    "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "d649f57310bb05a306d3d488ba019e4ab45b0b20"
+  ],
+  "source_counts": {
+    "CANDIDATE_SOURCE_BLOB_MATCH": 86,
+    "PINNED_GIT_SOURCE_BLOB_MATCH": 146
+  },
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "review_file_sha256": {
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/production_qualification.py": "0f9f2455c09ec9c43ba55d3ff509b1955e9396584b072c821b8044b175dbbfd8",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    ".github/workflows/production-qualification.yml": "c942aff0d04e1bf2d69496fdc7c85126d6dbe8608e7e9a8a1159581fcaf84c27",
+    ".github/workflows/publish-crates.yml": "fe57d2dc9a55771babaf0d8da3c5c7428f140ce974ba382b807419312bcc633d",
+    "verification/publish_crates.py": "a3138de3231a26d5e489108bfbad619871b72c4d56856f118ad4f99d6874db56",
+    "verification/rehearse_alpha2.py": "1f1a6c269a5af522e14903ac0b4b6a60fa96b2dea699f26eabe9e86242f2fe6a",
+    "verification/release-packages-alpha5.json": "e94bf87cd435f21f01898314d45d86e3e1e53d973509eb0f3a665c27e3f9bb4c",
+    "verification/theorem_map.json": "15d3d99fa8d2b71c1f53d8593bed046253c40c7d9434c4e82d573f144e08156f",
+    ".github/workflows/research-integration.yml": "54b4934a07796caeb7f3b00e3e19419514e064f6e379f4d19c1086b94137a045",
+    "verification/replay_integration.py": "83c9670df094c464f196f91fb6f4f6e5446b4a6fd4137bd9eb639568775d67eb",
+    ".github/workflows/profile-packages.yml": "fee1df84dd564efb3e5eb556cff1b727ae09b8dda1a129e3119feec612c5d20f",
+    "verification/replay_profile_packages.py": "1a1fb7e69e8bb3888ec21c998a18e63080d04281073489a0311eecff08c11996",
+    "verification/epochs/production-selection.json": "a23625c7ed31f7e63eaa7ab459cbaf2f2db37989aef30ffba75e050ed9b470f3",
+    "verification/scope_fragments/registry-readme.json": "a6f8d2c317ef3838887c19ca55051d09ac0e2f4df54d62b865df8af545f1a4c4",
+    "verification/check_policy.py": "00d6438def4cd20ab734c507b869cff14c4e9fdda8bbf1d14fce3f2dd16477d6",
+    "verification/run_production_preview.py": "64c8774f54dede171006ecdc837267a9902ebd0aaac346c0fe05aa8e9afbeecf",
+    "verification/test_docs.py": "e9feecce4e1d0f43d06eac96d07ff45c4810f2fb2df87e7b89237d37296b4e7d"
+  },
+  "qualification_run": null,
+  "independent_e6": "PENDING",
+  "publication_authorized": false
+}
