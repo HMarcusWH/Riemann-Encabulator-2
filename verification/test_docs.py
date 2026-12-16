@@ -357,9 +357,22 @@ class SuccessorDocs(unittest.TestCase):
 
     def test_guide_routes_and_benchmark_links(self):
         index = d.read(d.ROOT, "docs/README.md")
+        # P24 checks the exact bytes of local mathematical sources, including
+        # two cookbook guides. Give them incoming links without editing the source.
+        from production_scope import REPOSITORY, git_blob
+
+        sources = json.loads(d.read(d.ROOT, "verification/theorem_map.json"))["sources"]
+        pinned = set()
+        for source in sources:
+            name = source["path"]
+            if source["repo"] == REPOSITORY and name.endswith(".md"):
+                with self.subTest(source=source["id"], path=name):
+                    self.assertEqual(git_blob((d.ROOT / name).read_bytes()), source["blob_sha1"])
+                pinned.add(name)
         for path in (d.ROOT / "docs/guide").glob("*.md"):
             self.assertIn(f"](guide/{path.name})", index)
-            self.assertIn("](../README.md#learn-by-task)", path.read_text(encoding="utf-8"))
+            if path.relative_to(d.ROOT).as_posix() not in pinned:
+                self.assertIn("](../README.md#learn-by-task)", path.read_text(encoding="utf-8"))
         for section in ("rust-benchmarks", "research-benchmarks"):
             target = f"PERFORMANCE.md#{section}"
             self.assertIn(target, index)
