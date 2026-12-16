@@ -19,9 +19,7 @@ fn packet() -> (Value, Value, Value) {
                 "lower":[{"sign":"-1","box":[[1,"1"]]},{"sign":"1","box":[[0,"1"]]}]}}
         ]
     });
-    let mut policy = default_policy();
-    policy["allowedRules"] = json!([filter::OPTIMUM, filter::PROBLEM]);
-    (packet, goal, policy)
+    (packet, goal, optimum_policy())
 }
 
 fn bytes(v: &Value) -> Vec<u8> {

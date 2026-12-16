@@ -31,6 +31,8 @@ The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [
 
 ## Use one profile from a checkout
 
+The [alpha.4 native additions](API.md#native-additions-in-alpha4) extend two profiles. Finite combinatorics gains allocation-free signed Möbius cells. Arbitrary precision gains exact, metered polynomial-ratio fits. The [staged consumer](../verification/profile_package_consumer.rs) exercises both and forecasts [107 archived sequences](PERFORMANCE.md#native-ratio-replay).
+
 For the `2.0.0-alpha.4` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml

@@ -14,7 +14,7 @@ MANIFESTS = {
     "core": (CORE,),
     "proof-verifier": (CORE, VERIFIER),
     "analytical": (CORE, VERIFIER, "companions/analytic-core/Cargo.toml",
-                   "companions/discovery/native/Cargo.toml"),
+                   "profiles/finite-combinatorics/Cargo.toml", "companions/discovery/native/Cargo.toml"),
 }
 
 

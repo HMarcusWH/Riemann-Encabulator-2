@@ -14,6 +14,9 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+mod screen;
+pub use screen::{screened_conjecture, Route, ScreenedLaw, MAX_SAVED_LAWS};
+
 /// Maximum number of observations for a conjecture.
 pub const MAX_SAMPLES: usize = 4096;
 /// Maximum polynomial degree (one less than the number of taps).
@@ -151,12 +154,16 @@ fn fit(samples: &[i128], powers: &[usize], row_count: usize) -> Result<Option<Ve
             (tail / pivot).checked_neg().ok_or(Error::Overflow)?
         };
     }
+    Ok(matches_law(samples, &taps)?.then_some(taps))
+}
+
+fn matches_law(samples: &[i128], taps: &[i128]) -> Result<bool, Error> {
     for window in samples.windows(taps.len()) {
-        if dot(window, &taps)? != 0 {
-            return Ok(None);
+        if dot(window, taps)? != 0 {
+            return Ok(false);
         }
     }
-    Ok(Some(taps))
+    Ok(true)
 }
 
 /// Find the lowest-order monic integer recurrence supported by the prefix.
@@ -169,11 +176,24 @@ fn fit(samples: &[i128], powers: &[usize], row_count: usize) -> Result<Option<Ve
 /// Requires 1 through [`MAX_SAMPLES`] terms and `max_order <= MAX_ORDER`.
 pub fn conjecture(samples: &[i128], max_order: usize) -> Result<Option<Vec<i128>>, Error> {
     validate_samples(samples, max_order)?;
-    let mut powers = Vec::new();
-    for degree in 0..=max_order.min(samples.len() / 2) {
+    search(samples, max_order, &[false; MAX_ORDER + 1])
+}
+
+// A single traversal lets the screened path extend its bound without
+// retrying earlier degrees or blocks already known to be singular.
+fn search(
+    samples: &[i128],
+    max_order: usize,
+    singular: &[bool; MAX_ORDER + 1],
+) -> Result<Option<Vec<i128>>, Error> {
+    let limit = max_order.min(samples.len() / 2);
+    let mut powers = Vec::with_capacity(limit + 1);
+    for (degree, &skip) in singular.iter().enumerate().take(limit + 1) {
         powers.push(degree);
-        if let Some(taps) = fit(samples, &powers, degree)? {
-            return Ok(Some(taps));
+        if !skip {
+            if let Some(taps) = fit(samples, &powers, degree)? {
+                return Ok(Some(taps));
+            }
         }
     }
     Ok(None)

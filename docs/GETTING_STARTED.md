@@ -8,7 +8,7 @@ The shortest path is a Rust program that prints `5/6`. Use the published core fo
 | Build the alpha.4 candidate | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
 | Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |
 | Try a new sequence with a supplied model | [Run the screened worker](#try-a-new-model) | `verified` is true for the doubling law |
-| Pin a Rust application to the measured source | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
+| Pin a Rust application to the native API revision | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
 
 ## Prerequisites
 
@@ -32,20 +32,29 @@ The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)
 
 ## Install from a local checkout
 
-Start in an empty parent directory. These commands select the [measured alpha.4 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. These commands select the [alpha.4 native API revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/4188915f65c5d3ee5d467788b38c58b3c935bca4) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
-git -C Riemann-Encabulator-2 fetch origin dc1c65393cf2e6f25d27aaace2162cd1d4782001
-git -C Riemann-Encabulator-2 checkout --detach dc1c65393cf2e6f25d27aaace2162cd1d4782001
+git -C Riemann-Encabulator-2 fetch origin 4188915f65c5d3ee5d467788b38c58b3c935bca4
+git -C Riemann-Encabulator-2 checkout --detach 4188915f65c5d3ee5d467788b38c58b3c935bca4
 git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
 Expect `Validated 12 release manifests and locks at 2.0.0-alpha.4`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
-For a release review, use the candidate's full commit hash in both Git commands in place of the measured revision. The [comparison drivers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/README.md) were added after this measurement. Run them from a separate copy of the newer repository with the measured checkout as their target.
+For a release review, substitute the full commit under review in both Git commands. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-additions-in-alpha4), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml
+cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/arbitrary-precision/Cargo.toml
+cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/companions/theorems/Cargo.toml
+cargo +1.85.1 run --locked --quiet --manifest-path Riemann-Encabulator-2/companions/proof-verifier/Cargo.toml -- optimum-policy
+```
+
+The final command prints a policy with exactly the problem and optimum rules. Save it separately from the proof. [How to replay a filter certificate](API.md#checking-a-portable-proof-in-rust)
 
 **For recurrence reuse**, continue directly to the [demonstration](#run-the-recurrence-demonstration). **For the core**, stay in the parent directory and create a sibling application.
 
@@ -112,10 +121,10 @@ Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The
 
 ## Install from a pinned Git dependency
 
-To use the core at the [measured recurrence revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
+To use the core at the [native API revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/4188915f65c5d3ee5d467788b38c58b3c935bca4), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
 
 ```toml
-riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "dc1c65393cf2e6f25d27aaace2162cd1d4782001", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", rev = "4188915f65c5d3ee5d467788b38c58b3c935bca4", version = "=2.0.0-alpha.4" }
 ```
 
 ```sh

@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 //! Owned integer and rational operations with an explicit magnitude budget.
+//! Use [`ratio`] for metered first-order polynomial-ratio fits and exact forecasts.
 
 use core::cmp::Ordering;
 use num_bigint::BigInt;
@@ -9,6 +10,7 @@ use num_rational::BigRational;
 use num_traits::Zero;
 
 mod metered;
+pub mod ratio;
 
 pub use metered::{MeteredArithmetic, MeteredArithmeticError};
 

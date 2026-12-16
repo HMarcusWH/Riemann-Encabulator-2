@@ -1,8 +1,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-//! Checked finite interlacing determinants and bounded sphere enumeration.
+//! Checked interlacing determinants, bounded sphere enumeration and signed Möbius cells.
 
+pub mod mobius;
 pub mod sphere;
 
 pub use riemann_encabulator::wide::{Rational128, WideError};

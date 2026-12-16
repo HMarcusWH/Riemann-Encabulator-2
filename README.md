@@ -7,7 +7,7 @@
 | Start here | What you get |
 |---|---|
 | **[Install 2.0.0-alpha.3](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.3)** | Twelve published Rust crates. The dependency-free `no_std` core uses caller-owned buffers and forbids unsafe Rust. Six arithmetic profiles and five companions have separate manifests. |
-| **[Try 2.0.0-alpha.4 from source](docs/GETTING_STARTED.md#install-from-a-local-checkout)** | Screen stored recurrences, check finite filter optima and bounds, and replay ordered products. The research worker and its Python checks require a checkout. |
+| **[Try 2.0.0-alpha.4 from source](docs/GETTING_STARTED.md#install-from-a-local-checkout)** | [Four new Rust APIs](docs/API.md#native-additions-in-alpha4) generate signed Möbius sums, fit exact polynomial ratios, screen stored recurrences and select a filter verification policy. The research worker and Python checks still run separately. |
 
 The engine separates finding an answer from checking it. Each checker has a specific claim, input domain and resource limit. A search can fail to find an answer even when one exists. [How to interpret results](docs/LIMITATIONS.md) · [Arithmetic limits](docs/NUMERICS.md)
 
@@ -101,6 +101,8 @@ On the 100 shifted examples, median fit times were **0.634 ms** for direct ratio
 [Solver guide and counterexamples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RECURRENCE_SOLVERS.md) · [Full timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the six comparisons](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/README.md)
 
 <a id="try-the-engine"></a>
+**Using the alpha.4 Rust libraries?** Try `screened_conjecture` when you have stored laws. For a changing ratio, `ratio::discover_ratio` predicted every held-out term on [107 archived inputs](docs/PERFORMANCE.md#native-ratio-replay). The timings above describe the original comparison drivers. A finite fit needs independent evidence before you use it as a theorem.
+
 <a id="choose-a-task"></a>
 <a id="documentation"></a>
 

@@ -96,7 +96,8 @@ proof, exact goal, policy, rule table and verifier sources with their lockfile.
 Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
 
 The [positive-real optimum](RULES.md#positive-real-filter-optimum) requires explicit
-authorization. Starting from the default policy, set `allowedRules` to
+authorization. In the alpha.4 checkout use `optimum_policy()` in Rust or save the output of
+`encabulator-proof-verifier optimum-policy` with the native or WASI CLI. This sets `allowedRules` to
 `["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
 problem bytes before search and independently form the goal from their SHA-256
 and the value to check. Use the existing `verify` command with this policy,

@@ -62,9 +62,19 @@ pub fn replay() {
     drop(memory);
     assert!(Memory::from_bytes(&bytes, |_, _| false).is_err());
     let mut memory = Memory::from_bytes(&bytes, check).unwrap();
+    use riemann_encabulator_theorems::{screened_conjecture, Route};
+    let saved = memory.iter().map(|(_, taps)| taps);
+    let screened = screened_conjecture(&g7.train, saved, 2, 16)
+        .unwrap()
+        .unwrap();
+    assert_eq!(screened.route, Route::Stored(0));
+    assert!(g7.accepts(&screened.taps));
     let first = memory.get(g7.id).unwrap();
     let residual = filter(&g8.train, first).unwrap();
     let factor = conjecture(&residual, 2).unwrap().unwrap();
+    let extended = screened_conjecture(&residual, [], 1, 2).unwrap().unwrap();
+    assert_eq!(extended.route, Route::Fallback);
+    assert_eq!(extended.taps, factor);
     assert_eq!(factor, [-1, 0, 1]);
     let second = convolve(first, &factor).unwrap();
     assert_eq!(second, g8.reference);

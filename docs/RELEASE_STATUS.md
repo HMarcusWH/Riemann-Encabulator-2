@@ -16,6 +16,12 @@
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
 | Python or Node | Pair the candidate verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
+### Upgrading a Rust application
+
+The [four additions](API.md#native-additions-in-alpha4) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+
+The verifier and WASI launcher have new source identities. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The default policy retains its 28 rules. The two filter policies are separate opt-ins.
+
 ## Rust packages
 
 The [alpha.3 manifest](../verification/release-packages-alpha3.json) and [alpha.4 manifest](../verification/release-packages-alpha4.json) use the same Cargo names, imports and dependency order. A package version selects the implementation.

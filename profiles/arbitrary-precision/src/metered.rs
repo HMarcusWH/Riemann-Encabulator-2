@@ -71,6 +71,14 @@ impl MeteredArithmetic {
         self.run(1, |arithmetic| arithmetic.gcd(left, right))
     }
 
+    // Check borrowed inputs before cloning potentially large user values.
+    pub(crate) fn fraction(&mut self, n: &BigInt, d: &BigInt) -> MeteredResult<BigRational> {
+        self.run(1, |a| {
+            a.check_pair(n, d)?;
+            a.rational(n.clone(), d.clone())
+        })
+    }
+
     pub fn rational(
         &mut self,
         numerator: BigInt,

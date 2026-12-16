@@ -7,6 +7,7 @@ publish = false
 
 [dependencies]
 encabulator = { package = "riemann-encabulator-2", path = "../../.." }
+combinatorics = { package = "riemann-encabulator-2-finite-combinatorics", path = "../../../profiles/finite-combinatorics" }
 
 [profile.release]
 overflow-checks = true

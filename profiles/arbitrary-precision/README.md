@@ -37,6 +37,14 @@ Multiplication cancels common factors before forming rational products, and addi
 
 Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. The meter counts mathematical work. A separate timeout can bound elapsed time.
 
+## Find a changing ratio in alpha.4
+
+In the source candidate, pass a slice of `BigInt` observations and a mutable work meter to `ratio::discover_ratio`. For `[1, 1, 2, 6, 24, 120]` the fit gives `P(n) = n + 1` and `Q(n) = 1`. Use `law.next(5, &terms[5], &mut meter)` to obtain 720. The module’s Rustdoc example runs with `cargo test --doc`.
+
+The search tries degrees 0 through 3 in order. Degree `d` needs at least `2d + 2` observations. A unique normalized solution must fit every transition and have nonnegative denominator coefficients with `Q(0) = 1`. Access the ascending coefficients through `numerator()` and `denominator()`. A fit applies to the supplied data. Check any claim about unseen indices separately.
+
+`Ok(None)` covers insufficient, ambiguous or incompatible input. Work exhaustion and capacity errors propagate. The meter charges for conversions and arithmetic operations. Heap use also depends on integer size. Forecasts are exact rationals, so check integrality before conversion.
+
 ## Verify from a checkout
 
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).

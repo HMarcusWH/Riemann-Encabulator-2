@@ -223,7 +223,7 @@ def offline_source(work, manifest):
 def check_consumer_pins(version, root=ROOT):
     """Keep local consumers on the staged API while preserving their own package versions."""
     for path, names in [
-        ("companions/discovery/native/Cargo.lock", [FAMILY]),
+        ("companions/discovery/native/Cargo.lock", [FAMILY, FAMILY + "-finite-combinatorics"]),
         ("verification/native_analytic_reference/Cargo.lock", [FAMILY, FAMILY + "-validated-real"]),
     ]:
         rows = toml(root / path)["package"]
@@ -329,6 +329,9 @@ def replay(work, evidence):
             binary = install / "bin" / ("encabulator-proof-verifier" + (".exe" if os.name == "nt" else ""))
             policy = json.loads(run([binary, "policy"], verifier_work, capture=True))
             require(policy["format"] == "riemann-encabulator/rust-proof-policy-v1", "installed CLI policy mismatch")
+            optimum = json.loads(run([binary, "optimum-policy"], verifier_work, capture=True))
+            require(optimum == {**policy, "allowedRules": ["positiveRealFilterOptimum", "positiveRealFilterProblem"]},
+                    "installed optimum policy mismatch")
             continue
         record = package_release(manifest, name, version, embedded, package_names, commit, evidence, work, vendor, env)
         expected[(name, version)] = record["sha256"]

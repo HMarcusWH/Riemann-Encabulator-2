@@ -299,7 +299,7 @@ class DocsControls(unittest.TestCase):
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
     published = "2.0.0-alpha.3"
-    measured_commit = "dc1c65393cf2e6f25d27aaace2162cd1d4782001"
+    native_commit = "4188915f65c5d3ee5d467788b38c58b3c935bca4"
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
     getting = d.ROOT / "docs/GETTING_STARTED.md"
@@ -367,7 +367,7 @@ class SuccessorDocs(unittest.TestCase):
             name: {"path": "../Riemann-Encabulator-2", "version": "=" + self.version},
         })
         self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.pinned)), {
-            name: {"git": self.core["repository"] + ".git", "rev": self.measured_commit,
+            name: {"git": self.core["repository"] + ".git", "rev": self.native_commit,
                    "version": "=" + self.version},
         })
 
@@ -380,8 +380,8 @@ class SuccessorDocs(unittest.TestCase):
         for path, heading, steps in (
             (self.readme, None, [install, lock, fetch, run]),
             (self.getting, self.local, [install, "git clone --branch main " + self.core["repository"] + ".git",
-                                       "git -C Riemann-Encabulator-2 fetch origin " + self.measured_commit,
-                                       "git -C Riemann-Encabulator-2 checkout --detach " + self.measured_commit,
+                                       "git -C Riemann-Encabulator-2 fetch origin " + self.native_commit,
+                                       "git -C Riemann-Encabulator-2 checkout --detach " + self.native_commit,
                                        "git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'",
                                        lock + " --offline", run]),
             (self.getting, self.pinned, [lock, fetch, run]),

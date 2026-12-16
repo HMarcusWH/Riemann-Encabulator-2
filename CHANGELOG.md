@@ -4,6 +4,10 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.4 - Research methods and independent replay (source candidate)
 
+- Add [four Rust entry points](docs/API.md#native-additions-in-alpha4) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.
+- Add `optimum_policy()` and `optimum-policy` in the native and WASI verifier interfaces. Refresh the verifier and launcher identities while retaining all nine prior goals, proofs and work counts. The default policy still excludes the filter rules.
+- Run the 107-case ratio bank against isolated Cargo consumers in debug and release. Predict 48 terms per case from a 32-term prefix and reject any mismatch.
+
 - Add a [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RECURRENCE_SOLVERS.md) with [matched timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs), inputs, audit scripts and counterexamples. The research job rechecks the records without a speed threshold.
 - Refresh the twelve Rust entry points and add executable examples to the ten profile and mathematical library guides. Run them against the staged crates. Check packaged links before host builds.
 - Add [screened recurrence search](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) for the accumulation research worker. Skip nonminimal saved laws, retry mathematical misses with full native Hankel search, and replay all 50 archived models in the finite research job.

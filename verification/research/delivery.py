@@ -202,6 +202,8 @@ def run(cases, staging, work, consumer, panels=None):
     policy = store(work / "policy.json", wire(selected))
     bounds = store(work / "bounds-policy.json", wire({**base, "allowedRules": [panel_replay.BOUNDS, RULES[1]]}))
     for cmd in commands:
+        require(subprocess.check_output([*cmd, "optimum-policy"], cwd=work) == policy.read_bytes(),
+                "unexpected optimum policy")
         require(subprocess.check_output([*cmd, "bounds-policy"], cwd=work) == bounds.read_bytes(),
                 "unexpected interval policy")
     requests, records = [], []

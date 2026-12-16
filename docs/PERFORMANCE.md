@@ -38,6 +38,12 @@ The two fixed-coefficient methods missed the first unseen term on every case. Th
 
 Times are medians across per-case medians of four rotated fits. They exclude forecasting and verification. The Rust fits include communication with a warm worker. Python ran in process. Direct interpolation starts with the ratio family already selected. Sequence search first tries eight fixed orders.
 
+### Native ratio replay
+
+The alpha.4 Rust profile recovered **107/107** sequences from the [frozen inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/4188915f65c5d3ee5d467788b38c58b3c935bca4/research/recurrence-benchmarks/poly). These comprise the 100 shifted examples above and seven earlier cases. Each fit used the first 32 observations. Starting with observation 32, the consumer fed each exact prediction into the next step. It matched **5,136/5,136** withheld integers. No labels or expected coefficients enter the fit.
+
+The [staging runner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4188915f65c5d3ee5d467788b38c58b3c935bca4/verification/replay_profile_packages.py) checks the fixture digest, then runs the [Rust consumer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4188915f65c5d3ee5d467788b38c58b3c935bca4/verification/profile_package_consumer.rs) against unpacked Cargo packages in debug and release. It allows 16,384 bits and 1,000,000 work units per sequence. This is a finite correctness check. The worker timings above describe a different execution path. No timing threshold or asymptotic conclusion follows from this replay.
+
 ### A minimum law for every starting state
 
 For each of [100 system pairs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/research/recurrence-benchmarks/universal/README.md), a supplied starting state gives identical observations forever. Scalar Hankel found the correct minimum law for all 200 individual traces. Only 100 of these laws extended to every starting state. For the stronger requirement below, both Rust methods received the same matrix and output row. Both had to pass the same replay.

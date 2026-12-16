@@ -39,6 +39,15 @@ class MathematicalCompanions(unittest.TestCase):
         for suffix in math.COMPANIONS.values():
             self.assertIn(b"riemann_encabulator_" + suffix.encode(), source)
 
+    def test_ratio_bank_is_bound_to_the_packaged_probe(self):
+        self.assertIn(b"const RATIO_INPUTS:", math.consumer_source())
+        self.assertNotIn(b"const RATIO_INPUTS:", math.consumer_source(standalone=True))
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "changed.gz"
+            path.write_bytes(math.RATIO_BANK.read_bytes()[:-1])
+            with self.assertRaisesRegex(ValueError, "ratio benchmark drift"):
+                math.ratio_source(path)
+
     def test_bank_identity(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
