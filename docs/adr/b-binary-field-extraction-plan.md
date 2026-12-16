@@ -214,8 +214,50 @@ $(3, 2)$ is in the module and has $\gcd(6, 3, 2) = 1$. Single-coordinate
 projections of the same system are both non-primitive, and those cases are in
 the fixture too.
 
+### Self-review findings, before the plan moved on
+
+Two gaps, both found by asking the question phase 1 taught: *which mutation
+would these tests fail to catch?*
+
+**`obstruction_divisor` had no coverage at all for the thing it exists to do.**
+Mutating it to `Ok(Some(modulus))` unconditionally — discarding the split
+entirely — passed all six tests. Every assertion in the wiring test was about
+properties the modulus itself satisfies: it divides itself, it is at least two,
+and the pairing is nonzero modulo it. Nothing asked for a *proper* divisor, so
+the sharpening that is the function's whole justification was untested.
+
+Closed with `obstruction_divisor.tsv`: twenty-three cases whose expected
+divisor is read off a declared prime factorization, twelve of them proper
+divisors of the modulus. The replay pins the returned value and asserts at
+least ten proper ones, and the wiring test now requires at least one
+obstruction localised below its modulus end to end. The mutation now fails
+both.
+
+**The extraction never ran above modulus 12.** Exactly the phase 1 gap,
+repeated: `unitary_split.tsv` reached $2^{127}$, but every
+`primitive_extraction.tsv` case used a modulus in $\{4,6,7,8,9,10,12\}$, so the
+CRT accumulation, `crt_idempotent` and the wide multiply fallback were never
+exercised inside the extraction. Confirmed by mutation: breaking only the
+double-and-add fallback failed the split cases and left
+`shared_b02_primitive_extraction_cases` green.
+
+Closed with `wide_primitive.tsv`: thirteen cases from $2^{62}$ to $2^{127}$,
+including two-step CRT recombination across $(2^{61}-1)(2^{31}-1)$ and a
+prime-power case $(2^{89}-1)\cdot 3^2$ that distinguishes a *full* prime power
+being covered from a partial one. Enumeration is impossible there, so expected
+answers come from a closed form for single-support systems — coordinate $i$
+constrained by entry $a$ ranges over multiples of $L/\gcd(a,L)$, an
+unconstrained coordinate contributes $1$, and the least gcd any member attains
+on a projection is the gcd of those values with $L$ — validated against the
+enumerator on fourteen small projections before use. As in phase 1 the wide
+cases check less than the small ones: certificate and row soundness, not span
+membership, which needs the enumeration.
+
+Both mutations now fail, and the second fails in
+`shared_b02_wide_primitive_cases`, the test that previously missed it.
+
 **Sources and gates.** `theorem_map.json` 242 → 243 sources; profile suite 32 →
-38 tests; core suite unchanged at 377. `residue_arithmetic.rs` and `lib.rs`
+40 tests; core suite unchanged at 377. `residue_arithmetic.rs` and `lib.rs`
 changed, which staled B01's `code_snapshot` — the pin that
 `check_profile_snapshot` cannot detect, as phase 1 recorded. Both records were
 repinned in the same commit that carries the change.

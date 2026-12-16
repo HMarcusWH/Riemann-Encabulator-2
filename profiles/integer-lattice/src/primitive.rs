@@ -125,12 +125,12 @@ impl SolutionModule<'_> {
         let mut remaining = order;
         for &coordinate in projection {
             for column in 0..self.cols() {
+                let entry = self.entry(coordinate, column);
                 // A zero entry would split off nothing: gcd(m, 0) is m.
-                if self.entry(coordinate, column) == 0 {
+                if entry == 0 {
                     continue;
                 }
-                let (retained, split) =
-                    unitary_split(remaining, self.entry(coordinate, column), order)?;
+                let (retained, split) = unitary_split(remaining, entry, order)?;
                 if split == 1 {
                     continue;
                 }

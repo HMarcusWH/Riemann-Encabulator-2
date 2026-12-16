@@ -127,9 +127,15 @@ fn shared_b02_unitary_split_cases() {
     assert_eq!(replayed, 50, "every published split case is replayed");
 }
 
-#[test]
-fn shared_b02_primitive_extraction_cases() {
-    let text = fixture("primitive_extraction.tsv");
+/// Replay one primitive-extraction fixture; returns the number of cases.
+///
+/// `enumerate_span` says whether the residue space is small enough to confirm
+/// that the generator is a combination of the stored columns. At moduli beyond
+/// enumeration that check is replaced by row soundness, which is necessary for
+/// membership of the solution module but does not by itself place the vector
+/// in the span.
+fn replay_primitive(name: &str, enumerate_span: bool) -> usize {
+    let text = fixture(name);
     let mut lines = text.lines();
     assert_eq!(
         lines.next().expect("header"),
@@ -177,11 +183,13 @@ fn shared_b02_primitive_extraction_cases() {
                     "{case}: generator is not a solution"
                 );
             }
-            // And it really is a combination of the stored columns.
-            assert!(
-                in_span(&module, &generator),
-                "{case}: generator is outside the span of the basis"
-            );
+            if enumerate_span {
+                // And it really is a combination of the stored columns.
+                assert!(
+                    in_span(&module, &generator),
+                    "{case}: generator is outside the span of the basis"
+                );
+            }
         } else {
             // A rejected projection leaves the output zeroed.
             assert!(
@@ -197,7 +205,74 @@ fn shared_b02_primitive_extraction_cases() {
         }
         replayed += 1;
     }
-    assert_eq!(replayed, 24, "every published primitive case is replayed");
+    replayed
+}
+
+#[test]
+fn shared_b02_primitive_extraction_cases() {
+    assert_eq!(
+        replay_primitive("primitive_extraction.tsv", true),
+        24,
+        "every published primitive case is replayed"
+    );
+}
+
+#[test]
+fn shared_b02_wide_primitive_cases() {
+    // Moduli from 2^62 to 2^127, where the residue space cannot be enumerated.
+    // The expected answers come from a closed form over single-support systems
+    // that the reference validates against the enumerator at small moduli.
+    assert_eq!(
+        replay_primitive("wide_primitive.tsv", false),
+        13,
+        "every published wide primitive case is replayed"
+    );
+}
+
+#[test]
+fn shared_b02_obstruction_divisor_cases() {
+    let text = fixture("obstruction_divisor.tsv");
+    let mut lines = text.lines();
+    assert_eq!(
+        lines.next().expect("header"),
+        "case\tmodulus\tpairing\tdivisor"
+    );
+    let mut replayed = 0;
+    let mut proper = 0;
+    for line in lines {
+        let fields: Vec<&str> = line.split('\t').collect();
+        assert_eq!(fields.len(), 4, "{line}");
+        let case = fields[0];
+        let modulus: u128 = fields[1].parse().expect("modulus");
+        let paired: u128 = fields[2].parse().expect("pairing");
+        // `-` marks a pairing that vanishes, which is no obstruction.
+        let expected: Option<u128> = match fields[3] {
+            "-" => None,
+            value => Some(value.parse().expect("divisor")),
+        };
+
+        let produced = obstruction_divisor(paired, modulus).expect("divisor");
+        assert_eq!(produced, expected, "{case}: sharpened divisor");
+
+        if let Some(divisor) = produced {
+            assert!(divisor >= 2, "{case}: divisor below two");
+            assert_eq!(modulus % divisor, 0, "{case}: divisor does not divide");
+            assert_ne!(
+                paired % divisor,
+                0,
+                "{case}: pairing vanishes on its own divisor"
+            );
+            if divisor < modulus {
+                proper += 1;
+            }
+        }
+        replayed += 1;
+    }
+    assert_eq!(replayed, 23, "every published divisor case is replayed");
+    // The whole point of this function is to localise an obstruction below the
+    // modulus. Returning the modulus every time would satisfy every assertion
+    // above, so the fixture must and does exercise proper divisors.
+    assert!(proper >= 10, "only {proper} proper divisors exercised");
 }
 
 #[test]
@@ -210,6 +285,7 @@ fn shared_b02_obstruction_cases() {
     );
     let mut replayed = 0;
     let mut obstructed = 0;
+    let mut localised = 0;
     for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
         assert_eq!(fields.len(), 7, "{line}");
@@ -275,6 +351,9 @@ fn shared_b02_obstruction_cases() {
             assert_eq!(modulus % sharpened, 0, "{case}: divisor does not divide");
             assert!(sharpened >= 2, "{case}: divisor below two");
             assert_ne!(paired % sharpened, 0, "{case}: pairing vanishes on divisor");
+            if sharpened < modulus {
+                localised += 1;
+            }
 
             for divisor in [modulus, sharpened] {
                 assert!(
@@ -296,6 +375,9 @@ fn shared_b02_obstruction_cases() {
     }
     assert_eq!(replayed, 20, "every published obstruction case is replayed");
     assert!(obstructed >= 10, "the fixture must cover unsolvable systems");
+    // Some witness, somewhere in the fixture, must localise its obstruction to
+    // a proper divisor; otherwise the sharpening is never exercised end to end.
+    assert!(localised >= 1, "no obstruction was localised below its modulus");
 }
 
 #[test]

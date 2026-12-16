@@ -280,6 +280,167 @@ def obstruction_rows():
         )
 
 
+def single_support(rows, cols):
+    """Each row constrains exactly one coordinate, and no two share it."""
+    seen = {}
+    for equation in rows:
+        support = [i for i, value in enumerate(equation) if value]
+        if len(support) != 1 or support[0] in seen:
+            return None
+        seen[support[0]] = equation[support[0]]
+    return seen if len(seen) <= cols else None
+
+
+def closed_form_primitive(rows, cols, modulus, projection):
+    """Whether a projection is primitive, for single-support systems.
+
+    Such a system constrains each named coordinate independently: coordinate
+    ``i`` with entry ``a`` ranges over the multiples of ``c_i = L / gcd(a, L)``,
+    and an unconstrained coordinate ranges over everything, so ``c_i = 1``. The
+    smallest gcd any member can reach on a projection is therefore
+    ``gcd(L, c_i for i in projection)`` — every choice of multipliers gives a
+    multiple of it, and taking each multiplier to be one attains it. The
+    projection is primitive exactly when that gcd is one.
+    """
+    constrained = single_support(rows, cols)
+    if constrained is None:
+        raise ValueError("closed form covers single-support systems only")
+    divisor = modulus
+    for index in projection:
+        entry = constrained.get(index)
+        reach = 1 if entry is None else modulus // gcd(entry, modulus)
+        divisor = gcd(divisor, reach)
+    return divisor == 1
+
+
+def self_check_primitive_closed_form():
+    """Validate the closed form against enumeration at small moduli."""
+    cases = [
+        (6, 3, [[2, 0, 0], [0, 3, 0]], [0, 1]),
+        (6, 3, [[2, 0, 0], [0, 3, 0]], [0]),
+        (6, 3, [[2, 0, 0], [0, 3, 0]], [1]),
+        (6, 3, [[2, 0, 0], [0, 3, 0]], [0, 2]),
+        (6, 3, [[2, 0, 0], [0, 3, 0]], []),
+        (4, 2, [[2, 0]], [0]),
+        (4, 2, [[2, 0]], [0, 1]),
+        (12, 3, [[4, 0, 0], [0, 6, 0]], [0, 1]),
+        (12, 3, [[6, 0, 0], [0, 4, 0]], [0, 1]),
+        (12, 2, [[3, 0]], [0]),
+        (9, 2, [[3, 0]], [0]),
+        (8, 3, [[4, 0, 0], [0, 2, 0]], [0, 1]),
+        (10, 3, [[5, 0, 0], [0, 2, 0]], [0, 1]),
+        (12, 2, [], [0]),
+    ]
+    for modulus, cols, rows, projection in cases:
+        enumerated = admits_primitive(rows, cols, modulus, projection)
+        derived = closed_form_primitive(rows, cols, modulus, projection)
+        if enumerated != derived:
+            raise ValueError(
+                f"closed form disagrees with enumeration at m={modulus}, "
+                f"rows={rows}, projection={projection}: {derived} vs {enumerated}"
+            )
+    return len(cases)
+
+
+def divisor_expectation(factors, pairing):
+    """The sharpened obstruction divisor, read off the factorization.
+
+    The primes of ``L`` at which the pairing is a unit, each to its full
+    exponent. When that product is trivial the modulus itself still serves,
+    since the pairing is nonzero; a pairing congruent to zero is no
+    obstruction at all.
+    """
+    modulus = expand(factors)
+    if pairing % modulus == 0:
+        return None
+    sharpened = 1
+    for prime, exponent in factors:
+        if pairing % prime != 0:
+            sharpened *= prime**exponent
+    return sharpened if sharpened > 1 else modulus
+
+
+P31 = (1 << 31) - 1
+P61 = (1 << 61) - 1
+P89 = (1 << 89) - 1
+
+WIDE_PRIMITIVE_CASES = [
+    # (factorization, cols, rows, projection) — single-support systems, whose
+    # answers come from closed_form_primitive rather than from enumeration.
+    ([(P61, 1), (P31, 1)], 3, [[P61, 0, 0], [0, P31, 0]], [0, 1]),
+    ([(P61, 1), (P31, 1)], 3, [[P61, 0, 0], [0, P31, 0]], [0]),
+    ([(P61, 1), (P31, 1)], 3, [[P61, 0, 0], [0, P31, 0]], [1]),
+    ([(P61, 1), (P31, 1)], 3, [[P61, 0, 0], [0, P31, 0]], [0, 2]),
+    ([(P61, 1), (P31, 1)], 3, [[P61, 0, 0], [0, P31, 0]], []),
+    ([(P61, 1), (P31, 1)], 2, [], [0]),
+    ([(P61, 2)], 2, [[P61, 0]], [0]),
+    ([(P61, 2)], 2, [[P61, 0]], [0, 1]),
+    ([(2, 127)], 2, [[1 << 100, 0]], [0]),
+    ([(2, 127)], 2, [], [0]),
+    # A full prime power is covered, so the parts recombine.
+    ([(P89, 1), (3, 2)], 3, [[P89, 0, 0], [0, 9, 0]], [0, 1]),
+    # Only part of the prime power is covered, so they do not.
+    ([(P89, 1), (3, 2)], 3, [[P89, 0, 0], [0, 3, 0]], [0, 1]),
+    ([(P89, 1), (3, 2)], 3, [[P89, 0, 0], [0, 3, 0]], [0, 2]),
+]
+
+
+def wide_primitive_rows():
+    yield row("case", "modulus", "cols", "row_count", "entries", "projection", "primitive")
+    for index, (factors, cols, rows, projection) in enumerate(WIDE_PRIMITIVE_CASES, start=1):
+        modulus = expand(factors)
+        entries = [value for equation in rows for value in equation]
+        yield row(
+            f"REF-B02-WPRIM-{index:02d}",
+            modulus,
+            cols,
+            len(rows),
+            serialize(entries),
+            serialize(projection),
+            int(closed_form_primitive(rows, cols, modulus, projection)),
+        )
+
+
+DIVISOR_CASES = [
+    # (factorization, pairing)
+    ([(2, 2)], 1),
+    ([(2, 2)], 2),
+    ([(2, 2)], 0),
+    ([(2, 1), (3, 1)], 2),
+    ([(2, 1), (3, 1)], 3),
+    ([(2, 1), (3, 1)], 1),
+    ([(2, 2), (3, 1)], 6),
+    ([(2, 2), (3, 1)], 4),
+    ([(2, 2), (3, 1)], 2),
+    ([(2, 2), (3, 1)], 3),
+    ([(3, 2)], 3),
+    ([(2, 3), (5, 1)], 10),
+    ([(2, 3), (5, 1)], 4),
+    ([(2, 3), (5, 1)], 5),
+    ([(2, 2), (3, 1), (5, 1)], 30),
+    ([(2, 2), (3, 1), (5, 1)], 15),
+    ([(2, 2), (3, 1), (5, 1)], 10),
+    ([(P61, 1), (P31, 1)], P61),
+    ([(P61, 1), (P31, 1)], P31),
+    ([(P61, 1), (P31, 1)], 2),
+    ([(2, 127)], 1 << 100),
+    ([(P89, 1), (3, 2)], 3),
+    ([(P89, 1), (3, 2)], 9),
+]
+
+
+def divisor_rows():
+    yield row("case", "modulus", "pairing", "divisor")
+    for index, (factors, pairing) in enumerate(DIVISOR_CASES, start=1):
+        divisor = divisor_expectation(factors, pairing)
+        yield row(
+            f"REF-B02-DIV-{index:02d}",
+            expand(factors),
+            pairing,
+            "-" if divisor is None else divisor,
+        )
+
+
 def check_scope_record(fixtures):
     record = json.loads(SCOPE_RECORD.read_bytes())
     if record.get("fixtures") != fixtures:
@@ -299,14 +460,21 @@ def main():
     action.add_argument("--write", action="store_true", help="replace generated fixtures")
     choice = parser.parse_args()
     try:
-        confirmed = self_check_factorizations(SPLIT_CASES)
+        confirmed = self_check_factorizations(SPLIT_CASES + DIVISOR_CASES)
     except ValueError as error:
         parser.exit(1, f"{error}\n")
     print(f"trial division confirms {confirmed} declared factorizations")
+    try:
+        validated = self_check_primitive_closed_form()
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
+    print(f"closed form agrees with enumeration on {validated} small projections")
     sources = {
         "unitary_split.tsv": split_rows,
         "primitive_extraction.tsv": primitive_rows,
+        "wide_primitive.tsv": wide_primitive_rows,
         "obstruction.tsv": obstruction_rows,
+        "obstruction_divisor.tsv": divisor_rows,
     }
     fixtures = []
     for name, build in sources.items():
