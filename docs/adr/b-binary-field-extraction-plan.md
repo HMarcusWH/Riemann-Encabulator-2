@@ -256,6 +256,43 @@ membership, which needs the enumeration.
 Both mutations now fail, and the second fails in
 `shared_b02_wide_primitive_cases`, the test that previously missed it.
 
+### Review findings, phase 2
+
+Two edge cases raised in review. The first was already covered by fixture rows
+and is now pinned explicitly; the second found a wrong claim in a doc comment.
+
+**Empty projections.** `extract_primitive_into` starts the chain at the modulus
+and runs the scan zero times, so it cannot reach one, and
+`check_primitive_certificate` fails an empty projection because every scalar
+annihilates it. Both answers were already exercised by `REF-B02-PRIM-24` and
+`REF-B02-WPRIM-05`, but the *agreement* between them — the extraction and its
+own certificate must not disagree about the degenerate case — deserved a named
+test. `empty_projection_is_never_primitive` now checks it across seven moduli,
+on the identity basis where a non-empty projection succeeds and after a row has
+reduced the module.
+
+**`obstruction_divisor` is not the minimal divisor, and the doc comment said it
+was.** The original read:
+
+> ~~The sharpest divisor of `modulus` on which a pairing is already nonzero.~~
+
+With $L = p^3$ and a pairing of $p$, every prime of $L$ divides the pairing, so
+the unitary part is trivial and $L$ itself comes back — although $p^2$ would
+serve. The returned value is valid, since the pairing is nonzero modulo it, but
+"sharpest" was false.
+
+The claim is corrected rather than the algorithm, for two reasons that are now
+in the doc comment and in a bridge obligation. A minimal divisor is always a
+prime power $p^{v+1}$, where $v$ is the exponent of $p$ in the pairing, so
+naming one means naming a prime of the modulus — exactly what this module
+refuses to do. And the obvious gcd substitute is unsound:
+$L/\gcd(L, \text{pairing})$ *divides* the pairing for $L = 12$ with pairing
+$6$, and where it is valid it need not be minimal, giving $8$ for $L = 16$ with
+pairing $2$ where $4$ serves. Substituting it fails the divisor fixture, the
+end-to-end wiring test and `the_sharpened_divisor_is_not_the_minimal_one`,
+which makes the limit executable instead of merely documented. Seven repeated
+prime-power cases were added to the fixture to pin the fallback.
+
 **Sources and gates.** `theorem_map.json` 242 → 243 sources; profile suite 32 →
 40 tests; core suite unchanged at 377. `residue_arithmetic.rs` and `lib.rs`
 changed, which staled B01's `code_snapshot` — the pin that

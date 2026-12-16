@@ -183,7 +183,7 @@ pub fn check_primitive_certificate(
     Ok(divisor == 1)
 }
 
-/// The sharpest divisor of `modulus` on which a pairing is already nonzero.
+/// A divisor of `modulus` on which a pairing is already nonzero.
 ///
 /// Given `pairing = y . b` for a witness `y` of the left kernel of a system
 /// modulo `modulus`, this returns a divisor `d >= 2` of `modulus` with
@@ -195,6 +195,24 @@ pub fn check_primitive_certificate(
 /// non-trivial, since an obstruction localised to a proper divisor is a
 /// stronger statement. Otherwise the modulus itself is returned, which is
 /// always valid once the pairing is nonzero.
+///
+/// # This is not the minimal such divisor
+///
+/// When every prime of the modulus divides the pairing the unitary part is
+/// trivial and the modulus is returned, even though a proper divisor may
+/// serve. With `modulus = p^3` and `pairing = p` the split is `(p^3, 1)`, so
+/// `p^3` comes back although `p^2` would do.
+///
+/// That is a deliberate limit rather than an oversight. A minimal divisor is
+/// always a prime power `p^(v + 1)`, where `v` is the exponent of `p` in the
+/// pairing, so naming one means naming a prime of the modulus — precisely what
+/// this module refuses to do. Nor is there a cheap gcd substitute:
+/// `modulus / gcd(modulus, pairing)` is a valid divisor in some cases and not
+/// in others — it fails for `modulus = 12, pairing = 6` — and even where it is
+/// valid it need not be minimal, returning `8` for `modulus = 16, pairing = 2`
+/// where `4` would serve. Taking it as an extra candidate would buy an
+/// inconsistent sharpening at the cost of a contract no longer stated in one
+/// sentence.
 pub fn obstruction_divisor(pairing: u128, modulus: u128) -> Result<Option<u128>, LatticeError> {
     require_modulus(modulus)?;
     let reduced = canonical(pairing, modulus);

@@ -426,6 +426,16 @@ DIVISOR_CASES = [
     ([(2, 127)], 1 << 100),
     ([(P89, 1), (3, 2)], 3),
     ([(P89, 1), (3, 2)], 9),
+    # Repeated prime powers, where every prime of the modulus divides the
+    # pairing. The unitary part is trivial and the modulus comes back, which is
+    # valid but not minimal; see the note on obstruction_divisor.
+    ([(2, 3)], 2),
+    ([(2, 3)], 4),
+    ([(3, 3)], 3),
+    ([(3, 3)], 9),
+    ([(2, 4)], 2),
+    ([(P31, 3)], P31),
+    ([(P31, 3)], P31**2),
 ]
 
 
