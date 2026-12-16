@@ -1,6 +1,6 @@
 # Integer lattices and linear systems
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/integer-lattice/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
 Solve integer or modular systems, compute kernel bases and compare row lattices. The library constructs and checks Smith and Hermite certificates using signed 128-bit arithmetic and caller-owned storage.
 
@@ -40,4 +40,4 @@ The same matrix admits an integer solution for a right-hand side of 18 and rules
 
 Keep the original matrix with the certificate. Verification checks the transformations against that input.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points)

@@ -1,6 +1,6 @@
 # Arbitrary-precision integers and rationals
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit.
 
@@ -51,7 +51,7 @@ The search tries degrees 0 through 3 in order. Degree `d` needs at least `2d + 2
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
 cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked

@@ -1,6 +1,6 @@
 # Arbitrary-precision rational arithmetic
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
 Choose a bit budget for heap-backed integers and reduced rationals. Use polynomial ratios to forecast sequences whose successive terms depend on the index.
 
@@ -35,4 +35,4 @@ The first budget rejects 2¹²⁸. A wider budget admits the number and checks i
 
 Budget for intermediate results as well as the final value. A capacity error leaves the calculation unresolved.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points)

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_markdown_links import check, check_core_links
+from check_markdown_links import GUIDE_REVISION, check, check_core_links
 
 
 class Navigation(unittest.TestCase):
@@ -120,6 +120,13 @@ name = "riemann_encabulator"
                     with self.assertRaisesRegex(ValueError, "missing packaged documentation link: " + name):
                         check_core_links(root, tracked)
                     (root / name).write_text(valid, encoding="utf-8")
+
+    def test_release_links_check_real_headings(self):
+        url = f"https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/{GUIDE_REVISION}/dir/README.md"
+        counts, errors = self.audit(f"[ok]({url}#directory)", True)
+        self.assertEqual(errors, [])
+        self.assertEqual(counts["release-guide"], 1)
+        self.assertTrue(self.audit(f"[bad]({url}#missing)", True)[1])
 
     def test_archive_boundary_and_repo_links(self):
         base = "https://github.com/HMarcusWH/Riemann-Encabulator-2"

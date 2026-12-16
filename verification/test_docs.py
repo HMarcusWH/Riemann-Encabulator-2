@@ -367,6 +367,16 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertIn(f"https://docs.rs/{name}/{self.target}/{library}/", row[-1])
                 self.assertIn("README.md", row[-1])
 
+    def test_profile_navigation_uses_release_snapshot(self):
+        from check_markdown_links import GUIDE_REVISION
+
+        path = "docs/OPTIONAL_PROFILE_PACKAGES.md"
+        for page in [self.readme, d.ROOT / "docs/README.md", *d.ROOT.glob("profiles/*/README.md")]:
+            with self.subTest(page=page):
+                body = page.read_text(encoding="utf-8")
+                self.assertIn(f"/blob/{GUIDE_REVISION}/{path}", body)
+                self.assertNotIn(f"/blob/main/{path}", body)
+
     def test_current_installation_guides(self):
         import re
 
