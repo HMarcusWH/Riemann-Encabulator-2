@@ -1,6 +1,6 @@
 # Technical review for the twelve alpha.4 crates
 
-[PR #32](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/32) merged into protected main. This separate branch holds the inputs for owner or independent review of the proposed bounded-core scope. Keep it separate from main. The scope has no publication authority.
+[PR #32](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/32) merged into protected main. The owner [approved the technical scope and verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6b5ea986c3f969607cbbb32c3cb7c7565ee86cb9/release-control/SCOPE_AUTHORIZATION.md) for production qualification. Keep this branch separate from main. Publication requires a separate decision.
 
 | Item | Proposed identity |
 | --- | --- |
@@ -25,6 +25,10 @@ python3 -B -I control/release-control/prepare_alpha4.py --repo candidate \
 ~~~
 
 The new directory contains `review-input.json` and `expected.json`. The [external review procedure](verification/epochs/README.md#hosted-production-qualification-v1) needs a separate review record and an authenticated digest of the actual approval file. The proposed scope digest above identifies only `expected.json`.
+
+## Technical authorization
+
+The [approval file](approval.json) binds the reviewed scope to the [owner record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6b5ea986c3f969607cbbb32c3cb7c7565ee86cb9/release-control/SCOPE_AUTHORIZATION.md). Its SHA-256 is `dd1123c2522f30db0f8ae46df399d9206755ef8e082128defd69c160042c1e80`. The [identity record](release-control/scope-authorization.json) includes the expected scope digest and Git blob ID. The [check](.github/workflows/check-alpha4-approval.yml) reconstructs the scope from the candidate and checks the authorization.
 
 ## Release evidence
 

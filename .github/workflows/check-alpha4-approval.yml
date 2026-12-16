@@ -1,0 +1,56 @@
+name: Check alpha.4 technical scope approval
+on:
+  push:
+    branches: ['release-control/alpha4-qualify-b2b979a2']
+    paths:
+      - 'approval.json'
+      - 'release-control/scope-authorization.json'
+      - '.github/workflows/check-alpha4-approval.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the recorded approval
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - name: Check out the reviewed candidate with its full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: candidate
+          ref: 'b2b979a2404fc66a3c281906887bddf491bec16a'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recompute the candidate scope with the pinned validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C control rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C candidate rev-parse HEAD)" = 'b2b979a2404fc66a3c281906887bddf491bec16a'
+          test "$(git -C candidate rev-parse 'HEAD^{tree}')" = 'c9592a5ec516a79991d614bf16a98f5b45e3f6f8'
+          test "$(git -C control rev-parse HEAD:approval.json)" = '12175ccc90d4708c7e588c623e9ae609f830640f'
+          sha256sum control/approval.json
+          python3 -B -I candidate/verification/production_scope.py check \
+            --repo candidate --candidate-tree 'c9592a5ec516a79991d614bf16a98f5b45e3f6f8' \
+            --base-commit 'f9c3d7afac9c94215509c7768f016b300a28c037' \
+            --approval control/approval.json --approval-sha256 'dd1123c2522f30db0f8ae46df399d9206755ef8e082128defd69c160042c1e80' \
+            > "$RUNNER_TEMP/checked-scope.json"
+          python3 -B -I - "$RUNNER_TEMP/checked-scope.json" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          checked = json.loads(Path(sys.argv[1]).read_bytes())
+          record = json.loads(Path("control/release-control/scope-authorization.json").read_bytes())
+          if checked.pop("release_authorized") is not False or record["publication_authorized"] is not False:
+              raise SystemExit("Unexpected publication authority")
+          for field in ("review_ref", "approval_sha256"):
+              if checked.pop(field) != record[field]:
+                  raise SystemExit("Wrong " + field)
+          raw = (json.dumps(checked, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n").encode()
+          if hashlib.sha256(raw).hexdigest() != record["expected_sha256"] or record["expected_sha256"] != "609eaf9330664252570dbb2ddf8763beb6491c7a075a99d23aacc9f6d41fe76d":
+              raise SystemExit("Reconstructed scope differs from the reviewed proposal")
+          print("Scope and approval match. Production qualification and release decisions remain separate.")
+          PY
