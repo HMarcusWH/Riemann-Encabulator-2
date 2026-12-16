@@ -69,13 +69,13 @@ class ReleaseGate(unittest.TestCase):
                         "archives": [{k: row[k] for k in ("name", "bytes", "sha256")} for row in rows]}
         self.validate_candidate = Mock()
 
-    def gate(self, command=publisher.gate):
+    def gate(self, command=publisher.gate, tip=None):
         (self.bundle / "alpha5-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         (self.args.evidence / "integration/integration.json").write_text(json.dumps(self.receipt))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY,
                "GITHUB_REPOSITORY_ID": "789"}
-        responses = [self.commit, json.dumps(self.stage), json.dumps(self.qualification), json.dumps(self.integration)]
+        responses = [self.commit, json.dumps(self.stage), json.dumps(self.qualification), json.dumps(self.integration), tip if tip is not None else self.commit]
         with patch.object(publisher, "os", SimpleNamespace(environ=env)), \
                 patch.object(publisher, "verify_tag"), patch.object(publisher, "capture", side_effect=responses), \
                 patch.object(publisher, "download_evidence") as download, \
@@ -83,6 +83,29 @@ class ReleaseGate(unittest.TestCase):
                 patch.dict(sys.modules, {"replay_integration": SimpleNamespace(validate_candidate=self.validate_candidate)}):
             command(self.args)
         return [call.args[1] for call in download.call_args_list]
+
+    def test_new_publication_requires_current_main_and_retry_requires_exact_core(self):
+        with patch.object(publisher, "indexed", return_value=False) as indexed:
+            with self.assertRaisesRegex(ValueError, "main advanced"):
+                self.gate(tip=self.tree)
+            indexed.assert_called_once_with(publisher.CORE, self.review["package_sha256"])
+            indexed.return_value = True
+            self.gate(tip=self.tree)
+            with self.assertRaisesRegex(ValueError, "cannot determine"):
+                self.gate(tip="")
+
+    def test_summary_lists_every_versioned_registry_page_and_digest(self):
+        path = self.args.evidence / "summary.md"
+        rows = [dict(row, registryReadmeSha256=digest(publisher.PACKAGES[row["name"]] / "CRATE.md"))
+                for row in self.inspection["order"]]
+        with patch.dict(publisher.os.environ, GITHUB_STEP_SUMMARY=str(path)):
+            publisher.record_pages(dict(self.inspection, order=rows))
+        summary = path.read_text()
+        self.assertIn(self.commit, summary)
+        self.assertEqual(summary.count("https://crates.io/crates/"), 12)
+        for row in rows:
+            self.assertIn(f"https://crates.io/crates/{row['name']}/{publisher.VERSION})", summary)
+            self.assertIn(row["registryReadmeSha256"], summary)
 
     def test_artifacts_for_separately_pinned_verifier(self):
         self.assertEqual(self.gate(), [f"optional-profile-summary-{self.commit}-123-2", "production-v1-final-456-3",

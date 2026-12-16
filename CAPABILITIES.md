@@ -52,10 +52,10 @@ For formulas, error codes, batch limits and the Rust/Python comparison harness, 
 
 | Surface | Input | Output and scope | Check or replay | Availability |
 | --- | --- | --- | --- | --- |
-| Observable reduction | Integer transition matrix and output row | Minimal linear representation of that output for every starting state | `discover`, `replay` and `Reduction::verify` check the reduction against the original model | Alpha.4 Rust [discovery](companions/discovery/rust/README.md); dimensions through 128 |
-| Recurrence fitting | Finite integer observations, optionally selected powers | Proposed monic integer recurrence fitting those windows | A successful fit remains a conjecture about later observations | Alpha.4 Rust [theorems](companions/theorems/README.md); up to 4,096 observations and degree 64 |
+| Observable reduction | Integer transition matrix and output row | Minimal linear representation of that output for every starting state | `discover`, `replay` and `Reduction::verify` check the reduction against the original model | Alpha.5 Rust [discovery](companions/discovery/rust/README.md); dimensions through 128 |
+| Recurrence fitting | Finite integer observations, optionally selected powers | Proposed monic integer recurrence fitting those windows | A successful fit remains a conjecture about later observations | Alpha.5 Rust [theorems](companions/theorems/README.md); up to 4,096 observations and degree 64 |
 | Model-based recurrence proof | Integer matrix, output row, starting state and proposed coefficients | Law valid at every nonnegative time on that orbit; optional minimality over the rationals | `verify` checks the law; `verify_minimal` also excludes shorter laws. The supplied model is a premise. | Same theorem library; model dimension through 64 |
-| Knowledge and method reuse | Source identifiers, accepted coefficients and a caller-supplied verifier | Stored laws, filters, nonzero-power supports and versioned snapshots | Admission and reload invoke the caller's verifier. A filter or support proposes a new law requiring a fresh check on the new model. | Alpha.4 Rust [accumulation](companions/accumulation/README.md); the application owns models, persistence and recovery |
+| Knowledge and method reuse | Source identifiers, accepted coefficients and a caller-supplied verifier | Stored laws, filters, nonzero-power supports and versioned snapshots | Admission and reload invoke the caller's verifier. A filter or support proposes a new law requiring a fresh check on the new model. | Alpha.5 Rust [accumulation](companions/accumulation/README.md); the application owns models, persistence and recovery |
 | Rational discovery | Observations, rational operators and operator words | Common quotient, forced value or obstruction | `verify.py` checks evidence against the original problem; `replay.py` checks a report | Checkout [Python discovery](companions/discovery/README.md), Python 3.11+ |
 | Structured search | Polynomial maps, metrics, observations and a bounded search policy | Candidate decomposition, invariant structure or exact consequence | `strategy_check.py` checks accepted evidence, including the original equations and full-field cross terms where required | Checkout [strategy engine](companions/discovery/strategy/GUIDE.md), Python 3.11+ |
 
@@ -78,9 +78,11 @@ A particular analytical claim can have a proof-v1 adapter. Exporting a shifted f
 
 <a id="four-native-additions-in-the-alpha4-source"></a>
 
-## Four native additions in alpha.4
+<a id="four-native-additions-in-alpha4"></a>
 
-The [Rust API guide](docs/API.md#native-additions-in-alpha4) gives the input limits. Each addition runs independently of the Python and JavaScript research drivers.
+## Native research APIs in alpha.5
+
+The [Rust API guide](docs/API.md#native-research-apis-in-alpha5) gives the input limits. Each addition runs independently of the Python and JavaScript research drivers.
 
 | Operation | Existing crate | What the caller gets |
 | --- | --- | --- |

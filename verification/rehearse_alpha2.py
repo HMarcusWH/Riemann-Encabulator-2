@@ -10,7 +10,7 @@ import tomllib
 
 from reconcile_profile_packages import HOSTS, check_host, unique_fields
 from replay_mathematical_companions import consumer_source
-from replay_profile_packages import RELEASE, ROOT, digest, release_members, require, toml
+from replay_profile_packages import RELEASE, ROOT, check_registry_page, digest, release_members, require, toml
 
 
 VERSION = "2.0.0-alpha.5"
@@ -41,6 +41,16 @@ def check_blob(blobs, path, data):
     require(blobs.get(path.as_posix()) == oid, f"content differs from candidate: {path}")
 
 
+def registry_page_digest(normalized, pages):
+    """Check Cargo's selection and the actual page after matching both files to Git."""
+    package = normalized["package"]
+    require({"README.md", "CRATE.md"} <= pages.keys(),
+            f"{package['name']} must package both README.md and CRATE.md")
+    page = pages["CRATE.md"]
+    check_registry_page(package, normalized["lib"]["name"], page.decode("utf-8"))
+    return hashlib.sha256(page).hexdigest()
+
+
 def inspect_crate(archive, manifest, row, commit, blobs, prior):
     name = row["name"]
     base = manifest.relative_to(ROOT).parent
@@ -49,6 +59,7 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
             and digest(lock_path) == row["sourceLockSha256"], f"archive or source lock drift for {name}")
     check_blob(blobs, base / "Cargo.lock", lock_path.read_bytes())
     metadata = {}
+    pages = {}
     seen = set()
     with tarfile.open(archive, "r:gz") as packed:
         for member in packed:
@@ -62,6 +73,8 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
                 metadata[filename] = data
             else:
                 check_blob(blobs, base / ("Cargo.toml" if filename == "Cargo.toml.orig" else filename), data)
+                if filename in {"CRATE.md", "README.md"}:
+                    pages[filename] = data
     require({"Cargo.toml.orig", "src/lib.rs"} <= seen, "missing original manifest or library")
     vcs = json.loads(metadata[".cargo_vcs_info.json"], object_pairs_hook=unique_fields)
     require(vcs == {"git": {"sha1": commit}, "path_in_vcs": "/".join(base.parts)}, "wrong package VCS origin")
@@ -80,7 +93,7 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
                     f"wrong internal dependency {alias}")
         expected[alias] = spec
     require(normalized.get("dependencies", {}) == expected, "normalized package dependencies changed")
-    return dependencies
+    return dependencies, registry_page_digest(normalized, pages)
 
 
 def inspect_archives(directory, commit, receipt, summary):
@@ -108,10 +121,10 @@ def inspect_archives(directory, commit, receipt, summary):
         filename = f"{name}-{VERSION}.crate"
         require((row["version"], row["file"]) == (VERSION, filename) and row["embeddedChecked"] is embedded,
                 "unexpected package record")
-        dependencies = inspect_crate(directory / filename, manifest, row, commit, blobs, prior)
+        dependencies, page_digest = inspect_crate(directory / filename, manifest, row, commit, blobs, prior)
         prior[name] = row["sha256"]
         order.append({"name": name, "sha256": row["sha256"], "requires": dependencies,
-                      "packagedLockSha256": row["packagedLockSha256"]})
+                      "packagedLockSha256": row["packagedLockSha256"], "registryReadmeSha256": page_digest})
     return {"publicationAuthorized": False, "version": VERSION, "commit": commit, "tree": tree,
             "releaseManifestSha256": digest(RELEASE), "summarySha256": digest(summary), "order": order}
 

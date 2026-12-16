@@ -2,12 +2,13 @@
 
 from copy import deepcopy
 from pathlib import Path
+import hashlib
 import json
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from rehearse_alpha2 import REGISTRY, VERSION, audit_local, check_blob, check_lock, rehearse
+from rehearse_alpha2 import REGISTRY, VERSION, audit_local, check_blob, check_lock, registry_page_digest, rehearse
 from replay_profile_packages import ROOT, check_consumer_pins, release_members, toml
 
 
@@ -76,6 +77,19 @@ class ReleaseDryRun(unittest.TestCase):
             altered["package"][index][key] = "changed"
             with self.assertRaisesRegex(ValueError, "normalized Cargo.lock"):
                 check_lock(altered, deepcopy(self.source), "profile", self.prior)
+
+    def test_packaged_readme_selection_and_content(self):
+        manifest = toml(ROOT / "Cargo.toml")
+        pages = {name: (ROOT / name).read_bytes() for name in ("CRATE.md", "README.md")}
+        self.assertEqual(registry_page_digest(manifest, pages), hashlib.sha256(pages["CRATE.md"]).hexdigest())
+        for name in pages:
+            with self.subTest(missing=name), self.assertRaisesRegex(ValueError, "must package both"):
+                registry_page_digest(manifest, {name: pages[name]})
+        with patch.dict(manifest["package"], readme="README.md"), self.assertRaisesRegex(ValueError, "must use"):
+            registry_page_digest(manifest, pages)
+        with self.assertRaisesRegex(ValueError, "registry README"):
+            registry_page_digest(manifest, {**pages, "CRATE.md": pages["CRATE.md"].replace(
+                VERSION.encode(), b"2.0.0-alpha.4")})
 
     def test_archive_content_must_match_git(self):
         blobs = {"src/lib.rs": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"}

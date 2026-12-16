@@ -1,12 +1,14 @@
 # Riemann Encabulator 2.0 · Recurrence conjectures and proofs
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.5/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md)
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.5/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md)
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
-**Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md). This crate fits constant coefficients. For an index-dependent ratio, see the [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/profiles/arbitrary-precision).
+**Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/companions/discovery/rust/README.md). This crate fits constant coefficients. For an index-dependent ratio, see the [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/arbitrary-precision).
 
-## Screen stored laws in alpha.4
+<a id="screen-stored-laws-in-alpha4"></a>
+
+## Screen stored laws in alpha.5
 
 Call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
 
@@ -52,7 +54,7 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 | `verify` | The law holds at every shift for the specified transition, output and initial state. Multiples of the shortest law also qualify. |
 | `verify_minimal` | The law holds and no nonzero lower-degree polynomial over the rationals gives a law for this orbit. |
 
-For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
+For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 
 ## Degree and sparsity answer different questions
 

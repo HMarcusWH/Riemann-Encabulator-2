@@ -21,23 +21,25 @@ Use the [alpha.5 checklist](ALPHA5_RELEASE_CHECKLIST.md) and [release manifest](
 
 To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a) and its [release checklist](ALPHA4_RELEASE_CHECKLIST.md). The README in the original core archive still shows the earlier alpha.3 dependency. Use `=2.0.0-alpha.4` to reproduce that Rust release.
 
-## Trying alpha.4 alongside alpha.3
+<a id="trying-alpha4-alongside-alpha3"></a>
+
+## Moving to alpha.5
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.4` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.5` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
-| Python or Node | Pair the alpha.4 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Python or Node | Pair the alpha.5 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
 For alpha.5, set every direct Encabulator requirement to `=2.0.0-alpha.5` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
-The [four alpha.4 additions](API.md#native-additions-in-alpha4) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+The [four native research APIs in alpha.5](API.md#native-research-apis-in-alpha5) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
 
-The alpha.4 verifier and WASI launcher introduced new source identities. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The default policy retains its 28 rules. The two filter policies are separate opt-ins.
+When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The default policy retains its 28 rules. The two filter policies are separate opt-ins.
 
 ## Rust packages
 
@@ -226,7 +228,7 @@ records which caller-authorized hypotheses a conclusion uses.
 [Closed rules](../companions/proof-verifier/RULES.md) ·
 [Conditional rules](../companions/proof-verifier/CONDITIONAL.md)
 
-In alpha.4, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
+In alpha.5, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
 
 Lean checks all 13 original closed reference instances, the general typed checker
 theorems, the conditional calculus, and the normalized signed-Gram terminal

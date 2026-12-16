@@ -8,7 +8,7 @@ The bounded core has 202 selected contracts. The six optional Rust profiles, two
 
 ## Questions raised by the recurrence benchmarks
 
-The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open after alpha.4.
+The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.5.
 
 | Question | Evidence a future change should provide |
 | --- | --- |

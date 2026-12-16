@@ -22,6 +22,8 @@ A pull request, push or scheduled research run produces a preview. The release w
 
 Collect [independent review findings](END_TO_END.md#4-determine-what-qualifies-for-release) for the candidate and evidence (E6). Record the owner's explicit decision on the twelve packages and three attempts. A successful technical run grants no publication authority.
 
+Finish the documentation before staging. Update each package’s `CRATE.md` for crates.io and `README.md` for GitHub. After merging, use the protected `main` commit for staging, technical review and research integration. A change to either file creates a new candidate and requires fresh evidence.
+
 The [publisher workflow](../.github/workflows/publish-crates.yml) accepts the following inputs. Run it only on the approved protected `main` revision.
 
 | Inputs | Review |
@@ -32,7 +34,9 @@ The [publisher workflow](../.github/workflows/publish-crates.yml) accepts the fo
 | `integration_run`, `integration_attempt` | Full manual replay on this candidate and exact staging attempt |
 | `release_approved` | Owner confirmation after independent review, default false |
 
-The [publisher](../verification/publish_crates.py) checks run, job and artifact identities, verifies downloaded ZIP digests, replays the release manifest and checks the integration report. It compares each Cargo dry run to the reviewed bytes before upload in dependency order. The tag job repeats the evidence checks on its own runner.
+The [publisher](../verification/publish_crates.py) checks run, job and artifact identities, verifies downloaded ZIP digests, replays the release manifest and checks the integration report. It opens all twelve archives before the first upload, checks both README files against Git and verifies that Cargo selects `CRATE.md`. The Actions summary lists each versioned registry link and the SHA-256 of the packaged page. The publisher checks the current `main` revision and compares each Cargo dry run with the reviewed bytes before upload in dependency order. The tag job repeats the evidence checks on its own runner.
+
+If `main` advances before the first upload, stage and qualify the new revision. Never copy newer docs into a reviewed archive. After the core has been published, a retry of the original run can finish that exact release even if `main` has advanced.
 
 If publication stops midway, compare each uploaded version with the reviewed checksum before retrying. The publisher accepts an existing version only when its checksum matches and it has not been yanked. A conflicting package version requires a new release.
 

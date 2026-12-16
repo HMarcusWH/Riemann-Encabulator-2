@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "status": "PR_PREVIEW_PENDING_PROTECTED_MAIN",
-  "candidate_commit": "dd5f46cb5aed741cb480dffbf97ba30ee77ad256",
-  "candidate_tree": "62bae25a9d6246f8889f48cf6cb7398db542746a",
+  "candidate_commit": "58829e7121aaf0d3dfff11fc9119d7f84d072fe1",
+  "candidate_tree": "2cc86edf78941c09763ea48be394bd6457dc53dc",
   "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
-  "proposed_trusted_commit": "dd5f46cb5aed741cb480dffbf97ba30ee77ad256",
-  "proposal_sha256": "e43543cb4258e25ae897ab1be307e258b7b340decbaa707a8caa86e8931b2276",
+  "proposed_trusted_commit": "58829e7121aaf0d3dfff11fc9119d7f84d072fe1",
+  "proposal_sha256": "787b40cb3f2fc996c7353a5082dbaf244851fe73a4d2f04df6b3e1a3c52f0596",
   "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
   "version": "2.0.0-alpha.5",
   "zeta_commits": [
@@ -25,9 +25,9 @@
     "verification/production_qualification.py": "0f9f2455c09ec9c43ba55d3ff509b1955e9396584b072c821b8044b175dbbfd8",
     "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
     ".github/workflows/production-qualification.yml": "c942aff0d04e1bf2d69496fdc7c85126d6dbe8608e7e9a8a1159581fcaf84c27",
-    ".github/workflows/publish-crates.yml": "fe57d2dc9a55771babaf0d8da3c5c7428f140ce974ba382b807419312bcc633d",
-    "verification/publish_crates.py": "a3138de3231a26d5e489108bfbad619871b72c4d56856f118ad4f99d6874db56",
-    "verification/rehearse_alpha2.py": "1f1a6c269a5af522e14903ac0b4b6a60fa96b2dea699f26eabe9e86242f2fe6a",
+    ".github/workflows/publish-crates.yml": "1c385998b01171f78081c5070ab48903ba0b2c2289619bd2364813b977402b15",
+    "verification/publish_crates.py": "b7daec2d06bfc345dbc8f8d3fbdea599f7e97338661970e6d920ce85d3da422a",
+    "verification/rehearse_alpha2.py": "885832d78f29d9e2bc6479057615f869a624b32815e691e9e2bfd63c4cca09bd",
     "verification/release-packages-alpha5.json": "e94bf87cd435f21f01898314d45d86e3e1e53d973509eb0f3a665c27e3f9bb4c",
     "verification/theorem_map.json": "15d3d99fa8d2b71c1f53d8593bed046253c40c7d9434c4e82d573f144e08156f",
     ".github/workflows/research-integration.yml": "54b4934a07796caeb7f3b00e3e19419514e064f6e379f4d19c1086b94137a045",
@@ -38,7 +38,7 @@
     "verification/scope_fragments/registry-readme.json": "a6f8d2c317ef3838887c19ca55051d09ac0e2f4df54d62b865df8af545f1a4c4",
     "verification/check_policy.py": "00d6438def4cd20ab734c507b869cff14c4e9fdda8bbf1d14fce3f2dd16477d6",
     "verification/run_production_preview.py": "64c8774f54dede171006ecdc837267a9902ebd0aaac346c0fe05aa8e9afbeecf",
-    "verification/test_docs.py": "e9feecce4e1d0f43d06eac96d07ff45c4810f2fb2df87e7b89237d37296b4e7d"
+    "verification/test_docs.py": "a0edd1ba9a8bf4c48fcb7fe49e53fe9486d5dc372313d51bb8f3c8ec2902dd61"
   },
   "qualification_run": null,
   "independent_e6": "PENDING",

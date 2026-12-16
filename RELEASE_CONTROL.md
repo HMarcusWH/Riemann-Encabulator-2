@@ -4,15 +4,15 @@
 
 | Review input | Identity |
 | --- | --- |
-| PR revision and proposed verifier | [`dd5f46cb5aed741cb480dffbf97ba30ee77ad256`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/dd5f46cb5aed741cb480dffbf97ba30ee77ad256) |
-| Git tree | `62bae25a9d6246f8889f48cf6cb7398db542746a` |
+| PR revision and proposed verifier | [`58829e7121aaf0d3dfff11fc9119d7f84d072fe1`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/58829e7121aaf0d3dfff11fc9119d7f84d072fe1) |
+| Git tree | `2cc86edf78941c09763ea48be394bd6457dc53dc` |
 | Bounded-core predecessor | `f9c3d7afac9c94215509c7768f016b300a28c037` |
-| Proposed scope SHA-256 | `e43543cb4258e25ae897ab1be307e258b7b340decbaa707a8caa86e8931b2276` |
+| Proposed scope SHA-256 | `787b40cb3f2fc996c7353a5082dbaf244851fe73a4d2f04df6b3e1a3c52f0596` |
 | Mathematical graph SHA-256 | `29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4` |
 
 ## What changed
 
-The [package manifest](verification/release-packages-alpha5.json) retains all twelve package names. Each manifest selects a dedicated `CRATE.md` for crates.io. The [core page](CRATE.md) is a new [package input](verification/scope_fragments/registry-readme.json). The [package replay](verification/replay_profile_packages.py) checks every page against the extracted bytes and runs its example with one direct dependency. The [Linux archive audit](release-control/local-linux-audit.json) records the PR checksums. Cargo records the commit inside each archive, so a merge requires new archives.
+The [package manifest](verification/release-packages-alpha5.json) retains all twelve package names. Each manifest selects a dedicated `CRATE.md` for crates.io. The [core page](CRATE.md) is a new [package input](verification/scope_fragments/registry-readme.json). The [package replay](verification/replay_profile_packages.py) checks every page against the extracted bytes and runs its example with one direct dependency. The [Linux archive audit](release-control/local-linux-audit.json) records each PR archive checksum and the SHA-256 of its registry page. The [publisher](verification/publish_crates.py) verifies both README files and Cargo’s page selection for every crate before upload. A new publication must match the current protected `main` tip. Cargo records the commit inside each archive, so a merge requires new archives.
 
 The selected mathematical graph is unchanged from alpha.4. The proposal covers 202 core contracts, 5,271 reference cases, 264 controls and 65 cookbook programs. The [review pins](release-control/alpha5-pins.json) identify the source revisions and workflow files. The [read-only workflow](.github/workflows/prepare-alpha5-review.yml) checks 86 local and 146 external source records. These checks establish file identity. Review the mathematical claims, scope and licensing independently.
 
@@ -21,7 +21,7 @@ The selected mathematical graph is unchanged from alpha.4. The proposal covers 2
 Use clean full checkouts named `candidate` and `control` and a Zeta-23 source checkout named `zeta` containing the two pinned commits and all referenced blobs. From their parent directory run the following in Bash with Python 3.12.
 
 ~~~sh
-git -C candidate checkout --detach dd5f46cb5aed741cb480dffbf97ba30ee77ad256
+git -C candidate checkout --detach 58829e7121aaf0d3dfff11fc9119d7f84d072fe1
 python3 -B -I control/release-control/prepare_alpha5.py --repo candidate \
   --source-repo "HMarcusWH/zeta-23-lean=$PWD/zeta" \
   --output "$PWD/alpha5-pr-review"

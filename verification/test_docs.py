@@ -367,6 +367,40 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertIn(f"https://docs.rs/{name}/{self.target}/{library}/", row[-1])
                 self.assertIn("README.md", row[-1])
 
+    def test_profile_navigation_uses_release_snapshot(self):
+        from check_markdown_links import GUIDE_REVISION
+
+        path = "docs/OPTIONAL_PROFILE_PACKAGES.md"
+        for page in [self.readme, d.ROOT / "docs/README.md", *d.ROOT.glob("profiles/*/README.md")]:
+            with self.subTest(page=page):
+                body = page.read_text(encoding="utf-8")
+                self.assertIn(f"/blob/{GUIDE_REVISION}/{path}", body)
+                self.assertNotIn(f"/blob/main/{path}", body)
+
+    def test_current_installation_guides(self):
+        import re
+
+        names = {name for _, name, _ in self.members}
+        family = self.core["name"]
+        label = self.version.split("-", 1)[1]
+        for guide, required in (
+            ("OPTIONAL_PROFILE_PACKAGES", names - {family + "-" + slug for slug in
+                                                   ("discovery", "theorems", "accumulation")}),
+            ("MATHEMATICAL_COMPANIONS", {family + "-" + slug for slug in
+                                         ("discovery", "theorems", "accumulation")}),
+            ("GETTING_STARTED", {family, family + "-analytic-core", family + "-proof-verifier"}),
+            ("API", names), ("RELEASE_STATUS", names),
+        ):
+            with self.subTest(guide=guide):
+                text = d.read(d.ROOT, f"docs/{guide}.md")
+                links = re.findall(r"https://crates\.io/crates/(riemann-encabulator-2[\w-]*)([^)\s]*)", text)
+                self.assertEqual(set(links), {(name, "/" + self.version) for name in required})
+                for action in re.findall(r"\[((?:Install|Try|Use) [^\]]+)\]", text):
+                    for version in re.findall(r"alpha\.\d+", action):
+                        self.assertEqual(version, label)
+                if guide in {"OPTIONAL_PROFILE_PACKAGES", "MATHEMATICAL_COMPANIONS"}:
+                    self.assertEqual(set(re.findall(r"alpha\.\d+", text)), {label})
+
     def test_release_source_and_commands(self):
         integration = d.read(d.ROOT, "docs/END_TO_END.md")
         self.assertIn(f"git fetch origin tag {self.release_tag}\ngit checkout --detach {self.release_tag}", integration)
