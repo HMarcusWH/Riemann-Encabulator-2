@@ -2,10 +2,86 @@
 
 [Design decisions](README.md) · [Extraction map](../RESEARCH_EXTRACTION_MAP.md) · [Architecture](../ARCHITECTURE.md) · [Theorems](../../THEOREMS.md)
 
-Status: **proposal**. No contract is implemented. This record states what to
-extract from the binary-field discrete-logarithm preprint, where each piece
-binds in the bounded core, and which machinery entries each one requires.
-The identifier series `B01`–`B04` is proposed, not assigned.
+Status: **accepted, phase 1 in progress**. Revised 16 December 2026 after an
+independent review of the first draft; corrections are marked inline as block
+quotes so the original error stays visible alongside the fix. This record
+states what to extract
+from the binary-field discrete-logarithm preprint, where each piece binds in
+the bounded core, and which machinery entries each one requires.
+
+## Accepted decisions
+
+| Decision | Resolution |
+| --- | --- |
+| `SOURCE_PIN` | Leave [`check_graph.py`](../../verification/check_graph.py) as legacy-replay only. Do not touch qualification infrastructure. Register `math-kzoacn` directly in [`theorem_map.json`](../../verification/theorem_map.json). |
+| Modulus width | `u128` for B01 and B02, with wide intermediate multiplication so a modulus above $2^{64}$ — up to $2^{128}-1$ — never overflows. |
+| Identifier series | `B01`–`B04`, assigned. |
+| Red gates | Marked legacy. See [Do not gate on the legacy-replay tooling](#do-not-gate-on-the-legacy-replay-tooling). |
+
+## Phase 0 audit results
+
+Two audits were required before implementation. Both changed the plan.
+
+### B03: the two-identity reduction was wrong
+
+**Finding: the two identities do not suffice. Five premises are load-bearing.**
+
+The machine-checked sufficient criterion is `BinaryCircle.Gram.controls`
+(`formal/BinaryCircle/Gram.lean`, blob `5478aeed…`), described in-source as
+"a sufficient criterion expressed entirely in terms of finite incidence arrays,
+column products and the scaled norm" — which is exactly the shape a Rust
+checker wants. But it requires all of:
+
+| Premise | Content | My earlier claim |
+| --- | --- | --- |
+| `norm` | $(q+1)\cdot\langle H,H\rangle_w = 2g(q-u^2)(q-u^{-2})$ over $\mathbb{Z}/L^2\mathbb{Z}$ | covered — but the right-hand side is *explicit*, not merely "$L$ times a unit" |
+| `orthogonal` | $\forall i,x$, `against w (M i) H x = 0` | covered |
+| **`swap`** | $\forall i \ne k,\ i \ne -k$: `entry w (M i) (M k) x y = entry w (M k) (M i) x y` | **missed — this is the §5.6 symmetry, and it is an explicit hypothesis** |
+| **`hn`** | $\forall i$, `index (-i) = -index i` | **missed — the negation-compatible indexing, i.e. the $a=2r$ / $d_{-a}=d_a$ structure** |
+| `row` | $\forall v,p$ solving: `(M i).map reduce *ᵥ p j = v (index i) • (reduce ∘ H)` | missed |
+
+The `swap` exclusions `i ≠ k` and `i ≠ -k` are precisely §5.7's carve-out
+("For $r'=\pm r$ the conclusion holds by symmetry"). So a B03 contract must
+verify **five** conditions, not two. That roughly triples its surface but makes
+it *better specified*, since every premise is a finite array identity.
+
+The conclusion chain to bind against:
+
+```
+Gram.controls → Controls.full (needs Surjective index) → Data.Crosses
+  → Solves.equivalence : ZMod L ≃ₗ[ZMod L] B.projected   (freeness)
+  → Solves.projected_card : Nat.card B.projected = L
+```
+
+Useful by-product: `Primitive` is defined (`BinaryKummer/Presentation.lean:67`,
+blob `55f5b38e…`) as `∀ r : ℕ, (∀ i, p i * r = 0) → L ∣ r` — "no annihilator
+except zero" — with `primitive_iff_surjective` giving the equivalent surjective
+form. That is directly checkable and is a cleaner contract predicate than
+"entries generate the unit ideal". **Use it in B02.**
+
+### B04.2: the dependency footprint is much lighter than assumed
+
+**Finding: my §17–19 coupling inference was wrong.**
+
+Lemma 20.2 cites "the multiplicity bound of Section 18.4". Reading §18.4
+directly, that bound is its self-contained *first paragraph*: an excess corank
+of $e$ at a point makes any nonzero maximal generic minor vanish to order at
+least $e$, so among $J$ distinct points the smallest excess corank is at most
+$Nd'/J$. The paper states the arbitrary-field proof is in `extra/RankLoss.lean`.
+
+Confirmed: `extra/RankLoss.lean` (blob `481d074d…`, namespace
+`Adaptive.RankLoss`) imports **only Mathlib** and proves `multiplicity`,
+`degree`, `sum_roots`, `loss_sum` and `best_point`. `extra/Condenser.lean`
+(blob `952155f5…`) imports **only** `RankLoss` plus two Mathlib files.
+
+The rest of §18.4 — the balanced binary tree, right Krylov corank, bound
+(18.4), polynomial matrix doubling — is the *adaptive cost schedule*, which
+Lemma 20.2's correctness does not use.
+
+So the rank-floor **certificate** is self-contained and light. What stays heavy
+is the full adaptive *algorithm* that consumes it. Extract the certificate, not
+the schedule. B04.2 is therefore a viable contract and no longer needs to be
+last on dependency grounds, though it stays last on priority grounds.
 
 ## Source
 
@@ -116,8 +192,17 @@ Also, `src/hankel.rs` is not an approximant-basis module. It is
 `check_hankel_decomposition` with `ProductCutoffs`, `ProductKernelLedger` and
 `CompensatedPolynomialEnergy` — product kernels and polynomial alias energy.
 "Block Hankel approximant bases" would be substantially new code, not an
-extension of it. The honest reuse is `structured_minors::diagonal_cauchy_binet`
-for the minor expansion.
+extension of it.
+
+**Crate boundary — reopened.** An earlier revision targeted
+`finite-combinatorics` and named `structured_minors::diagonal_cauchy_binet` as
+the honest reuse. Neither survives inspection.
+`profiles/finite-combinatorics/Cargo.toml` depends on the core crate alone, and
+both it and `diagonal_cauchy_binet` work over `Rational128` — characteristic
+zero rationals, not $\mathbb{Z}/D\mathbb{Z}$ convolution. A structured modular
+condenser has no home there. The realistic options are a new module in
+`integer-lattice` beside B01/B02, where the `u128` modular arithmetic already
+lives, or a profile of its own. **Decide at phase 4, not now.**
 
 ### 4. Valuation interpolation ports only as a skeleton
 
@@ -142,11 +227,20 @@ What does port is the integer and valuation skeleton, which is field-agnostic:
   all-samples verification that makes the result a certificate.
 
 Note also that `profiles/multivariate/src/residue.rs` already has
-`verify_root_multiplicities` and `MultiplicityBound` — but keyed to
-`PrimePower`. That is the *same factor-knowledge assumption* primitive 1
-removes from `integer-lattice`. The two halves of this extraction tell one
-story: **the core currently assumes the modulus is factored, in both the
-lattice and the multivariate profile, and this source removes that assumption.**
+`verify_root_multiplicities` and `MultiplicityBound`, which a valuation
+skeleton would build on.
+
+> **Correction, review of 16 December 2026.** An earlier revision of this
+> record claimed `verify_root_multiplicities` is keyed to `PrimePower`, and
+> drew a unifying story in which the core assumes a factored modulus in both
+> the lattice and the multivariate profile. That was **wrong**.
+> `verify_root_multiplicities` and `verify_root_quotient` take `modulus: u64`
+> directly, call `require_modulus`, and check pairwise unit differences with
+> `is_residue_unit`; they already work over an arbitrary composite `u64`
+> modulus. `PrimePower` is confined to `factorial_unit`, `FactorialUnits` and
+> `normalized_monomial_weight`. The factor-knowledge assumption this extraction
+> removes is therefore **specific to `integer-lattice`'s Smith prerequisite**,
+> and claims no multivariate counterpart.
 
 ### Out of scope in the proposal's claims
 
@@ -191,15 +285,99 @@ Proposed API, in the established idiom:
 ```rust
 pub fn module_elimination_workspace_size(cols: usize) -> Result<usize, LatticeError>;
 pub struct SolutionModule<'a> { /* borrows caller scratch */ }
-pub fn push_row(&mut self, row: &[i128]) -> Result<u128, LatticeError>;   // returns the drop index
-pub fn check_row(&self, row: &[i128]) -> Result<bool, LatticeError>;      // independent verification
+pub fn push_row(&mut self, row: &[u128]) -> Result<u128, LatticeError>;   // returns the drop index
+pub fn check_row_soundness(&self, row: &[u128]) -> Result<bool, LatticeError>;
 ```
+
+#### `check_row` is soundness-only — name it that way
+
+A plain `check_row` that tests `row · B ≡ 0 (mod m)` is **not** a certificate
+check. `kernel.py`'s `Kernel.check` tests exactly that, and **the zero matrix
+`B = 0` passes it for every row.** It establishes that the stored columns lie
+in the row kernel (soundness) and says nothing about them spanning it
+(completeness). Since `integer-lattice`'s existing idiom is construct-and-check
+(`construct_smith` / `verify_smith` / `verify_smith_log`), shipping a bare
+`check_row` would break the convention the crate advertises.
+
+Two acceptable resolutions, and the contract must pick one explicitly:
+
+* **Scope it.** Name the method `check_row_soundness`, and state in `claim`
+  that it witnesses containment only. Completeness then rests on the
+  construction, not on an independent check. Cheapest, and honest.
+* **Log it.** Record a replayable transform log — the per-row unimodular
+  column operations and the final `L/gcd(r, L)` scaling — mirroring
+  `verify_smith_log` / `ElementaryTransform` / `TransformStep` in
+  `transform_log.rs`. An independent checker replays the log from the identity
+  and confirms both containment and that the span was never over-reduced.
+  More work, but it is the crate's own established answer to exactly this
+  problem.
+
+**Recommendation: ship `check_row_soundness` in phase 1 and the log in phase 2**,
+since B02's generator extraction needs the same replay data anyway.
+
+#### Workspace is $c^2 + O(c)$, not $c^2$
+
+`module_elimination_workspace_size(cols)` must budget $c^2$ residues for $B$
+**plus** at least $c$ for the transformed row $w = \text{row}\cdot B$, and
+whatever the column-update step needs to avoid aliasing. Return
+`Err(LatticeError::Capacity)` when $c^2 + O(c)$, or its byte size, exceeds the
+profile ceiling.
+
+#### Row input width
+
+`push_row` takes `&[u128]` canonical residues, not `&[i128]`. `IntegerMatrix`
+in this crate is `&[i128]`, so B01 deliberately does not reuse it: with moduli
+up to $2^{128}-1$ a pre-reduced residue $\ge 2^{127}$ is unrepresentable as
+`i128`. If a caller wants to feed a signed integer matrix, it reduces first.
+State this divergence from `IntegerMatrix` in `representation`; it is the one
+place B01 breaks the crate's prevailing convention, and it is deliberate.
+
+#### Bridge obligation: the Lean object is not this algorithm
+
+`kernel_iff` is a `DIRECT` anchor for the **specification**, not for the
+implementation. `BinaryLog.Linear.kernel` is defined by recursion over the row
+list, and `kernel_length` proves the stored column list grows by exactly one
+per row: `(kernel R cols rows).length = cols.length + rows.length`. It never
+drops a column. `kernel.py`, by contrast, keeps $c$ columns in place and has a
+unit-pivot fast path that *deletes* the pivot column, since its new parameter
+is constrained to zero.
+
+Both compute the same submodule — that is what `kernel_iff` characterises — but
+they are different algorithms. The binding must therefore record a bridge
+obligation: *the in-place representation with unit-pivot dropping realises the
+same span as the append-only Lean construction.* Without that sentence the
+`DIRECT` relation overstates what is proved. This is the single most likely
+place for a reviewer to object, and the unit-pivot path is where a bug would
+hide, so it needs dedicated fixtures.
 
 Representation note: `kernel.py` is sparse (dicts). A `no_std`, no-alloc port
 must be dense over caller scratch of $c^2$ residues, or take a caller-provided
 sparse arena. Dense is the right first cut — it matches `IntegerMatrix` and
 keeps the workspace preflight honest. State the $O(c^2)$ storage and the
 per-row $O(c^2)$ residue operations in `resources`.
+
+#### Overflow and workspace guardrails
+
+The accepted modulus width is `u128`, so the contract admits any
+$2 \le m \le 2^{128}-1$. Two guardrails are mandatory.
+
+* **Wide modular arithmetic.** A product of two residues below $2^{128}$ does
+  not fit `u128`. Every multiply, and the modular inverse, must go through a
+  256-bit intermediate built from `u128` halves — no `as` narrowing anywhere on
+  a product path. `forbid(unsafe_code)` and `no_std` rule out intrinsics, so
+  this is schoolbook 64-bit-limb multiply plus shift-subtract reduction. Entry
+  and exit values stay canonical in $[0, m)$. The extended Euclidean step runs
+  on unsigned residues with explicit sign tracking, because signed `i128`
+  cannot hold the Bézout cofactors for a modulus of this width.
+* **Explicit ceiling.** `module_elimination_workspace_size(cols)` returns
+  `Err(LatticeError::Capacity)` rather than wrapping when `cols * cols`, or the
+  byte size of that allocation, exceeds the profile ceiling. Shape and capacity
+  preflight precede every write, per the existing `IntegerMatrix` contract.
+
+State in `representation` that the entries are canonical `u128` residues with
+checked 256-bit intermediates, and in `errors` that `Capacity` is returned for
+a shape whose square exceeds the ceiling — distinct from a mathematical
+rejection.
 
 ### Tier 1 — B02: unit-ideal generator extraction and CRT recombination
 
@@ -221,6 +399,25 @@ with $m = m'$, recombine by CRT on the coprime moduli. Terminates because no
 prime of $L$ divides every entry of every projected column. **No primality test
 and no factorization.**
 
+#### Driving `verify_modular_obstruction` — the required transpose
+
+B01 must be run on the **transpose**. `verify_modular_obstruction(matrix, rhs,
+modulus, witness, divisor)` requires `witness.len() == matrix.rows` and checks
+`witness · column ≡ 0 (mod divisor)` for every column together with
+`witness · rhs ≢ 0`. That is a **left**-kernel row witness $y$ for an
+inhomogeneous system $Ax \equiv b \pmod L$. B01 produces a **right**-kernel
+column basis $B$ with $AB \equiv 0 \pmod L$. The two are not interchangeable.
+
+So the phase 2 reduction is: run B01 on $A^{\mathsf T}$ to obtain left-kernel
+generators, then apply B02's splitting to the coordinate paired with $b$ to
+produce $(y, d)$ with $d \mid L$ nonunit. Specify and test this reduction
+before writing B02; it is the only part of the wiring that is not mechanical.
+
+One edge case to carry over: `kernel.py` uses `L.bit_length()` for the
+exponent in `gcd(m, b**L.bit_length() % m)`. In Rust that is
+`u128::BITS - L.leading_zeros()`, and the `L = 1` and `L = 0` cases must be
+excluded by the modulus precondition rather than reached.
+
 This is the piece that makes `verify_modular_obstruction` self-sufficient: it
 manufactures the `divisor` that function currently requires as input. Wire it
 so the obstruction path can be driven end to end from an unfactored modulus.
@@ -231,30 +428,50 @@ The soundness witness for B01/B02. Depends on both.
 
 | | |
 | --- | --- |
-| Paper | §5.1, §5.7, §5.8 |
-| Lean anchor | `formal/BinaryCircle/Projected.lean`, `PlaneUnits.lean` (resolve exact declaration during implementation) |
+| Paper | §5.1, §5.6, §5.7, §5.8 |
+| Lean anchors | `BinaryCircle.Gram.controls` (blob `5478aeed…`), `Controls.full`, `BinaryCircle.Data.Solves.equivalence` (blob `a137b7d2…`), `Data.Crosses` (blob `1c341f52…`) |
 | Target | `profiles/integer-lattice/src/` |
 | Relation | `ADAPTED` — bridge obligation required |
 
-The checkable content, stripped of the curve: given a pairing $W$, a vector
-$\Psi$ and rows $M_r$ over $\mathbb{Z}/L^2\mathbb{Z}$ with
+**Scope revised by the phase 0 audit.** The checker verifies the five premises
+of `Gram.controls` listed above, not two. Each is a finite array identity over
+$\mathbb{Z}/L^2\mathbb{Z}$, so all five are checkable; `swap` and `hn` are
+hypotheses the caller must supply data for, not consequences.
 
-$$\Psi^{\mathsf T} W \Psi = L\cdot u \quad (u \text{ a unit}), \qquad M_r^{\mathsf T} W \Psi = 0,$$
+In the paper's numbering the three pairing identities are **(5.8)**
+($M_r^{\mathsf T} W \Psi = 0$, which kills the mixed terms), **(5.9)** (the
+scaled norm, giving "$L$ times a unit"), and **(5.10)**
+$$M_r^{\mathsf T} W M_{r'} = M_{r'}^{\mathsf T} W M_r \pmod {L^2}, \qquad r' \ne \pm r,$$
+which is what makes $\langle M_r p_b, M_{r'} p'_b\rangle_W$ cancel when $r$ and
+$r'$ are interchanged and subtracted. §5.7 uses all three. (5.10) is the
+`swap` premise above; §5.6 is its *proof*, not its statement — an earlier
+revision of this record called it "the §5.6 symmetry", which obscured that it
+is a numbered hypothesis the checker must verify.
 
-every solution's projection is a unit multiple of one generator. The verifier
-checks the two identities and the unit condition on $u$; the conclusion is that
-the projected module is free cyclic of rank one.
+**Not an anchor:** `formal/BinaryCircle/PlaneUnits.lean` is local projective
+coordinates over `PowerSeries` for a field (`Mathlib.RingTheory.PowerSeries.Inverse`,
+namespace `BinaryCircle.PlaneSection`). It is not the $\mathbb{Z}/L^2\mathbb{Z}$
+annihilator argument and must not be cited for B03.
 
-Bridge obligation to state explicitly: the paper derives the hypotheses from
-tangent planes on a quadric and the incidence identity of §5.2–5.6. A caller
-supplying $W$, $\Psi$, $M_r$ directly is asserting those hypotheses, not
-proving them. The contract must say the checker verifies the *identities*, and
-that their geometric provenance is the caller's premise — exactly the pattern
-already used for `check_inherited_first_jet`.
+Bridge obligation to state explicitly: the paper derives these premises from
+tangent planes on a quadric and the incidence identities of §5.2–5.6. A caller
+supplying $W$, $H$, $M_i$ and `index` directly is asserting them, not proving
+them. The contract must say the checker verifies the *identities*, and that
+their geometric provenance is the caller's premise — the pattern already used
+for `check_inherited_first_jet`. The `Surjective index` side condition of
+`Controls.full` must be either checked or declared.
 
 This is what tightens obstruction certificates: pinning at $L^2$ stops a valid
-obstruction from leaking into a spurious nullspace, so the resulting
-hidden-rank evidence is smaller and sharper.
+obstruction from leaking into a spurious nullspace, so a generator extracted by
+B02 is unique up to a unit rather than one of many candidates.
+
+> **Correction, review of 16 December 2026.** An earlier revision added that
+> this makes "hidden-rank evidence smaller and sharper". That conflated two
+> unrelated subsystems. The hidden-rank certificates
+> (`qa/analysis/samples/29-hidden-rank.*`, replayed through `analytic-core`)
+> are positive-semidefinite eigenvalue, trace and Frobenius-norm arguments over
+> rationals. They have no connection to $\mathbb{Z}/L^2\mathbb{Z}$ annihilator
+> pinning, and B03 makes no claim about them.
 
 ### Tier 3 — B04: folded-Wronskian two-sided condenser
 
@@ -264,7 +481,7 @@ Largest and most speculative. Independent of B01–B03; schedule last.
 | --- | --- |
 | Paper | §20.1 (Lemma 20.2), §20.3 (the binomial lift) |
 | Lean anchor | `Adaptive.Condenser.folded_det` in `lean/binary-dlog/extra/Condenser.lean` (blob `952155f5…`) |
-| Target | `finite-combinatorics`, with `structured_minors` for the minor expansion |
+| Target | **Undecided — not `finite-combinatorics`.** See the crate-boundary note below. |
 | Relation | `ADAPTED` |
 
 `folded_det` is machine-checked:
@@ -279,11 +496,24 @@ theorem folded_det (θ : F) (f : Fin r → F[X]) (d : Fin r → ℕ) (g : Fin r 
 Two separable deliverables, and they should be separate contracts:
 
 1. **The structured lift** (§20.3). Pure algebraic identity: $V$ as
-   diagonal · Hankel · diagonal via $\binom{i+j}{2}-\binom{i}{2}-\binom{j}{2}$,
-   valid over any residue ring, no order condition, no invertibility. Small,
-   exactly checkable, and useful on its own. **Do this one first and alone.**
-2. **The rank floor** (§20.1). The $r/2$ two-sided guarantee. Needs the
-   multiplicity bound of §18.4, which pulls in the §17–19 adaptive machinery.
+   diagonal · Hankel · diagonal via $\binom{i+j}{2}-\binom{i}{2}-\binom{j}{2}$.
+   Small, exactly checkable, useful on its own. **Do this one first and alone.**
+
+   *Precondition, stated precisely.* An earlier revision of this record said
+   "valid over any residue ring, no order condition, no invertibility". That
+   conflated two different moduli. §20.3 forms the three powers of $\theta$
+   separately, "using its inverse for the two minus signs", so **$\theta$ must
+   be a unit in the working ring $\mathbb{Z}/D\mathbb{Z}$** for
+   $\theta^{-\binom{i}{2}}$ and $\theta^{-\binom{j}{2}}$ to exist. What the
+   paper then says needs neither the order condition nor invertibility is the
+   *lifted integer coefficients*, once reduced into the **auxiliary**
+   convolution moduli. The contract must require $\theta \in (\mathbb{Z}/D)^\times$
+   and say that the auxiliary moduli are unconstrained.
+2. **The rank floor** (§20.1). The $r/2$ two-sided guarantee. Its dependency is
+   `Adaptive.RankLoss.best_point` and friends (blob `481d074d…`), which the
+   phase 0 audit confirmed is self-contained over an arbitrary field. It does
+   **not** pull in the §17–19 adaptive machinery — only the cost schedule does,
+   and that is not being extracted.
 
 A third fragment is worth noting even though it is not a condenser: §20.1's
 deterministic $\theta$ search maintains an element of known order in every
@@ -310,64 +540,87 @@ Revisit after B02 lands.
 
 ## How each contract integrates into the machinery
 
-Dropping a `.rs` file in `src/` is not integration. Each contract above needs
-all of the following, derived from
-[`module_contracts.json`](../../verification/module_contracts.json),
-[`api_inventory.json`](../../verification/api_inventory.json) and
-[CONTRIBUTING](../../CONTRIBUTING.md#change-a-mathematical-contract).
+Dropping a `.rs` file somewhere is not integration. **But which checklist
+applies depends on which crate the contract lands in, and B01–B03 land in a
+profile, not the core.**
 
-1. **Spec fragment.** Statement, input domain, arithmetic and storage limits,
-   error behaviour, in `verification/soundness/`, addressed by a
-   `spec_locator` of the form `module / CONTRACT-ID`.
-2. **Contract entry** in `module_contracts.json`: `id`, `module_id`, `claim`,
-   `domain`, `errors`, `representation`, `resources`, `mutation`,
-   `required_gates`, `rust_symbol`, `spec_path`, `release_scope`, `state`.
-   New `module_id`s join the current 77.
-3. **Python reference** at `verification/<name>_reference.py`. Non-negotiable:
-   every contract in this repository is cross-checked against an independent
-   Python implementation. `kernel.py` is *not* that reference — it is the
-   upstream source. The reference must be written against the spec, or the
-   cross-check is circular.
-4. **Fixtures** in `tests/fixtures/` or `tests/data/`, with each
-   `reference_case` listing `id`, `expected`, `fixture_paths`,
-   `reference_path`, `rust_test_name`, `rust_test_path`.
-5. **Rust tests** at the declared `rust_test_path`, named as declared.
-6. **Negative controls** in `verification/counterexamples.json` — gate
-   `RUST-NEGATIVE-CONTROLS` requires rejection cases, and for B01/B02 that
-   means composite moduli where a naive unit-pivot shortcut is wrong.
-7. **API inventory** ([`api_inventory.json`](../../verification/api_inventory.json)):
-   file entry with `blob_sha1` + `module_id`, and one `items` entry per public
-   symbol with `contract_id`, `kind`, `path`, `symbol`. See the note on
-   `check_api.py` below — the inventory entry is still required, but the bare
-   script is not the gate that checks it on this tree.
-8. **Theorem map**: a `bindings` entry with `relation`
-   (`DIRECT`/`ADAPTED`/`SUPPORT`), `anchors`, `bridge_obligations` and
-   `rationale`; plus a `sources` entry carrying `repo`, `commit`, `path`,
-   `blob_sha1`, `declaration`, `locator`, `kind`. The SHAs above are ready to
-   paste. `kind` must be one of `lean_declaration`, `paper` or
-   `research_record`; for the latter two, `declaration` must be `null`. So the
-   preprint itself registers as `kind: paper` and each Lean anchor as
-   `kind: lean_declaration`.
+> **Correction, review of 16 December 2026.** An earlier revision of this
+> record applied the core crate's registration machinery —
+> `module_contracts.json`, `api_inventory.json`, `verification/scope_fragments/`,
+> root `tests/*.rs` — to contracts targeted at `profiles/integer-lattice`.
+> That was wrong. Verified on this checkout: every `rust_symbol` in
+> `module_contracts.json` has root `riemann_encabulator`; `api_inventory.json`
+> has **zero** files and **zero** items outside `src/`; no scope fragment
+> mentions `profiles/`; and `reconcile_evidence.py` constrains targets with
+> `target_pattern = r"tests/[a-z_]+\.rs"`. The core registries track the
+> bounded core crate only.
 
-   The data model already accommodates a second upstream: the live file holds
-   232 sources across **two** repositories (`zeta-23-lean` and
-   `Riemann-Encabulator-2`) and **fourteen** distinct commits. Adding
-   `math-kzoacn` is therefore a data addition, not a schema change. But see the
-   `SOURCE_PIN` decision below.
-9. **Scope fragment** in `verification/scope_fragments/`, following
-   `s01-metric-residual-iteration.json`: `package_id`, `algorithm_ids`,
-   `prerequisites`, `package_additions`, `protected_paths` with
-   `old_blob`/`new_blob` and a per-path `rationale`. B01 is a prerequisite of
-   B02 and B03; declare that here.
-10. **Documentation and reachability.** `docs/API.md`, `docs/SPEC.md`,
-    `CAPABILITIES.md`, `THEOREMS.md`, this ADR, and a row in
-    `RESEARCH_EXTRACTION_MAP.md`. Every page must be reachable from the README
-    — `check_markdown_links.py` enforces it. **This file must be linked from
-    [`docs/adr/README.md`](README.md) or the link check fails.**
+### Profile path — applies to B01, B02, B03
 
-Profile crates add: `CRATE.md` install pin and example, the external profile
-consumer (`docs/OPTIONAL_PROFILE_PACKAGES.md`), and
-`release-packages-alpha5.json` if it ships.
+Modelled on `S12` (multivariate) and `S13` (finite-combinatorics), the only two
+profiles with evidence files today.
+
+1. **Spec statement** of proposition, domain, arithmetic and storage limits and
+   error behaviour. Profiles carry this in the module's own rustdoc plus this
+   ADR, not in `verification/soundness/`.
+2. **Independent Python reference** at `verification/b01_reference.py`,
+   following `verification/s13_reference.py`. Non-negotiable and the single
+   easiest thing to get wrong: `kernel.py` is the *upstream source*, not the
+   reference. Transliterating it into both Rust and Python would make the
+   cross-check circular and worthless. Write the reference from the spec.
+3. **Fixtures** at `profiles/integer-lattice/tests/fixtures/*.tsv`, each
+   recorded in the evidence file with `path`, `case_count` and `sha256`.
+4. **Fixture replay test** at
+   `profiles/integer-lattice/tests/b01_reference.rs`, named in the evidence
+   file's `fixture_replay_test`.
+5. **Profile evidence** at `verification/profile_evidence/b01-integer-lattice.json`
+   with `schema_version`, `status`, `package`, `profile`, `code_snapshot`
+   (`commit` plus per-source `path`/`sha256`/`blob_sha1`), `reference`,
+   `fixture_replay_test`, `fixtures` and `contracts`.
+6. **Negative controls** as rejection cases inside the fixtures and reference,
+   not in the core's `counterexamples.json`. For B01 that means composite
+   moduli where a naive unit-pivot shortcut is wrong, plus the `u128`
+   boundary cases for the wide arithmetic.
+7. **Packaging.** `profiles/integer-lattice/CRATE.md` install pin and example,
+   the external consumer in `docs/OPTIONAL_PROFILE_PACKAGES.md`, and
+   `verification/profile_package_consumer.rs`. The package itself is already
+   listed in `release-packages-alpha5.json` as `packages[1]`
+   (`riemann-encabulator-2-integer-lattice`, `embedded: true`), so shipping
+   needs no new package entry.
+
+Do **not** add B01–B03 to `module_contracts.json`, `api_inventory.json` or
+`verification/scope_fragments/` unless the owner decides to move the
+implementation into `src/` — which would be a different, larger decision.
+
+### Shared provenance — applies to every B-series contract
+
+8. **Theorem map** ([`theorem_map.json`](../../verification/theorem_map.json)):
+   a `bindings` entry with `relation` (`DIRECT`/`ADAPTED`/`SUPPORT`),
+   `anchors`, `bridge_obligations` and `rationale`; plus a `sources` entry
+   carrying `repo`, `commit`, `path`, `blob_sha1`, `declaration`, `locator`,
+   `kind`. `kind` must be `lean_declaration`, `paper` or `research_record`;
+   for the latter two, `declaration` must be `null`.
+
+   The data model already accommodates a second upstream: before phase 0 the
+   file held 232 sources across two repositories and fourteen distinct commits.
+   Adding `math-kzoacn` is a data addition, not a schema change.
+
+   > **Trap, found while doing it.** `verification/test_docs.py` replays the
+   > inherited 1.x catalogue by truncating to the **first 31 sources and first
+   > 63 bindings in list order** (`registry[key][:n]`) and comparing against
+   > `LEAN_LINES` and `docs/MATHEMATICAL_FOUNDATIONS.md`. The live list is
+   > **not** sorted by `id`. Appending is safe; **re-sorting the list is not**
+   > — it pulls new entries into the replay window and fails
+   > `verify_indexes` with "Lean location inventory mismatch". Append only, and
+   > never normalise the order. Write the file with
+   > `json.dumps(..., sort_keys=True, ensure_ascii=False, separators=(",", ":"))`
+   > plus a trailing newline, matching `check_graph.canonical`.
+
+9. **Documentation and reachability.** This ADR, a row in
+   `RESEARCH_EXTRACTION_MAP.md`, and the relevant profile guide. Every page
+   must be reachable from the README — `check_markdown_links.py` enforces it.
+   **This file must be linked from [`docs/adr/README.md`](README.md) or the
+   link check fails.**
 
 ### Gate commands
 
@@ -453,12 +706,12 @@ decision before phase 0, not during phase 1.**
 
 | Phase | Contents | Gate |
 | --- | --- | --- |
-| 0 | `NOTICE` attribution; the `SOURCE_PIN` decision; `theorem_map.json` `sources` entries for the four blobs; this ADR linked from the ADR index | Link and docs checks (done for this ADR) |
-| 1 | **B01** elimination, dense over caller scratch, with `check_row` | Full core gates + profile consumer |
-| 2 | **B02** generator extraction and CRT; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
-| 3 | **B03** rank-one pinning mod $L^2$, with its bridge obligation written before the code | As phase 2 |
+| 0 | **Done.** `NOTICE` attribution; `SOURCE_PIN` decided; `theorem_map.json` `sources` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
+| 1 | **B01** elimination, dense over caller scratch, `u128` moduli with 256-bit intermediates, `check_row`, independent Python reference | Full core gates + profile consumer |
+| 2 | **B02** generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
+| 3 | **B03** rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
 | 4 | **B04.1** the §20.3 structured lift alone | As phase 1 |
-| 5 | **B04.2** rank floor, and the §2 valuation skeleton — only if phases 1–4 pay off | Re-scope first |
+| 5 | **B04.2** rank floor against `RankLoss`, and the §2 valuation skeleton — only if phases 1–4 pay off | Re-scope first |
 
 Phases 1 and 2 are the whole value proposition and are independently
 shippable. Nothing after phase 3 should start before they are qualified.
@@ -472,23 +725,30 @@ shippable. Nothing after phase 3 should start before they are qualified.
   storage this is fine — $c$ is the caller's bound — but the contract must say
   so plainly and must not imply the paper's asymptotics are reachable here.
   The paper itself disclaims practical efficiency at large sizes.
-* **Modulus width.** `L` up to $2^n-1$ exceeds `u128` for the paper's $n$.
-  Decide early whether B01/B02 target `u128` moduli (simple, immediately
-  useful, and enough for every existing profile consumer) or `Integer2048`
-  (faithful, much more work). **Recommendation: `u128` first.** The Lean
-  anchor is `ZMod m` for arbitrary `m` and does not force the choice.
-* **Reference independence.** See machinery item 3. The strongest temptation
+* **Modulus width — decided.** `u128`, up to $2^{128}-1$, with 256-bit
+  intermediates. This is enough for every existing profile consumer and the
+  Lean anchor is `ZMod m` for arbitrary `m`, so nothing in the mathematics
+  forces `Integer2048`. The paper's own `L` up to $2^n-1$ exceeds this; the
+  contract must say plainly that it does not cover the paper's parameters.
+* **Reference independence.** See the profile path, item 2. The strongest temptation
   here is to transliterate `kernel.py` into both Rust and the Python reference.
   That would defeat the cross-check and should be called out in review.
 * **Unreviewed source.** The paper awaits peer review and is self-described as
   primarily AI-generated. The Lean anchors are the mitigation and are why
-  B01/B02 rank first: `kernel_iff` is a complete machine-checked statement,
-  whereas B04's rank floor leans on prose in §18.4.
+  B01/B02 rank first: `kernel_iff` is a complete machine-checked statement. The
+  phase 0 audit found Lean cover for B03 (`Gram.controls`) and B04.2
+  (`RankLoss`) as well, so no B-series contract now rests on paper prose alone.
 * **Pre-existing red gates.** Five verification scripts already fail on a clean
   tree (table above). None is caused by this proposal and none should block it,
   but anyone reviewing a B-series change will run into them and may mistake
   them for regressions. Worth fixing or explicitly marking legacy, independently
   of this work.
-* **Naming.** The `B` prefix and `B01`–`B04` numbering are a proposal. Existing
-  series are `P`, `S`, `X`, `D`, `R`, all from the Zeta-23/RHRC programme; this
-  is a distinct source and arguably warrants its own letter. Owner's call.
+* **Naming — decided.** `B01`–`B04` assigned. Existing series `P`, `S`, `X`,
+  `D`, `R` all belong to the Zeta-23/RHRC programme; this is a distinct source
+  and takes its own letter.
+* **Wide-arithmetic correctness.** The 256-bit multiply and reduce written for
+  B01 is new primitive arithmetic under `forbid(unsafe_code)`, and a silent
+  narrowing there would corrupt every result downstream while still passing a
+  shape check. It needs its own negative controls at the `u128` boundary —
+  moduli just below $2^{128}$, products that straddle the limb split, and
+  Bézout cofactors at full width — independently of the elimination tests.
