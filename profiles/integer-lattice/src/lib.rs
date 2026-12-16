@@ -6,6 +6,8 @@
 mod construct;
 mod homology;
 mod modular;
+mod module_elimination;
+mod residue_arithmetic;
 mod transform_log;
 
 pub use construct::{
@@ -17,6 +19,9 @@ pub use homology::{
     HomologyCertificate, HomologyConstructionError, HomologyOutput, VerifiedHomology,
 };
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
+pub use module_elimination::{
+    module_elimination_workspace_size, SolutionModule, MAX_ELIMINATION_COLUMNS,
+};
 pub use transform_log::{
     verify_hermite_log, verify_smith_log, ElementaryTransform, TransformAxis, TransformLogSummary,
     TransformStep,
@@ -257,6 +262,21 @@ fn require_modulus(modulus: u128) -> Result<(), LatticeError> {
 pub fn is_residue_unit(value: i128, modulus: u128) -> Result<bool, LatticeError> {
     require_modulus(modulus)?;
     Ok(gcd(value.unsigned_abs(), modulus) == 1)
+}
+
+/// Product of two values in `Z/modulus`, each reduced on entry.
+///
+/// Correct at every modulus width up to `u128::MAX`. When the direct `u128`
+/// product would overflow, the reduction falls back to double-and-add over
+/// an overflow-free modular addition, so no narrowing, wrapping or saturation
+/// occurs. That fallback costs `O(log modulus)` additions.
+pub fn multiply_residues(left: u128, right: u128, modulus: u128) -> Result<u128, LatticeError> {
+    require_modulus(modulus)?;
+    Ok(residue_arithmetic::multiply_mod(
+        residue_arithmetic::canonical(left, modulus),
+        residue_arithmetic::canonical(right, modulus),
+        modulus,
+    ))
 }
 
 /// Outcome of an integral solve over a verified Smith form.
