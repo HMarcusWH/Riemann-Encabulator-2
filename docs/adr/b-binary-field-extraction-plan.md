@@ -134,12 +134,91 @@ One further nit, not worth a change on its own: in `extended_cofactors`,
 every call site, since $\text{quotient} \le r_0 \le \text{left} < m$ always
 and $m \ge 2$. Harmless defensive work.
 
+> **Corrected in phase 2.** That nit was wrong to generalise from B01's call
+> sites. The bound $\text{quotient} < m$ needs `left` *and* `right` below the
+> modulus, and B02's `crt_idempotent` calls `extended_cofactors(cofactor,
+> split, order)` where `split` may equal `order`. The quotient then reaches
+> `order` and its reduction is load-bearing. The call was right to be there.
+
+
+
 **What the snapshot pin does and does not catch.** `check_profile_snapshot`
 reads the pinned blobs with `git cat-file` at the recorded commit, explicitly
 "independently of the worktree". It therefore verifies that the record's hashes
 describe that commit — but it cannot notice that the worktree has moved past
 it. Keeping `code_snapshot` current after each commit is a discipline, not an
 enforced gate; the same is true of `s12` and `s13`.
+
+## Phase 2 outcome
+
+Shipped in `profiles/integer-lattice`: `primitive.rs` (`unitary_split`,
+`check_primitive_certificate`, `obstruction_divisor`, and
+`SolutionModule::extract_primitive_into`), `power_mod` in
+`residue_arithmetic.rs`, `verification/b02_reference.py`, three fixtures, the
+replay test `profiles/integer-lattice/tests/b02_reference.rs`, and
+`verification/profile_evidence/b02-integer-lattice.json`.
+
+**A better anchor than the one planned.** The plan named
+`BinaryKummer.Presentation.Primitive` as the contract predicate, which is the
+quantified definition — *every scalar annihilating the projection is a multiple
+of $L$*. The same file also proves
+
+```lean
+theorem primitive_iff_local (p : I → ZMod L) :
+    Primitive p ↔ ∀ ℓ : ℕ, ℓ.Prime → ∀ h : ℓ ∣ L,
+      ∃ i, ZMod.castHom h (ZMod ℓ) (p i) ≠ 0
+```
+
+and that prime-wise form is *literally* the criterion
+`check_primitive_certificate` decides: $\gcd(L, p_i) = 1$ holds exactly when no
+prime of $L$ divides every projected entry. So the certificate is a `DIRECT`
+port of `primitive_iff_local`, not of `Primitive`, and the binding says so.
+Registered as `src:BDLOG-PRIMITIVE-LOCAL` (same blob as the predicate source,
+different declaration), appended — never sorted — per the phase 0 trap.
+
+**The success condition is exact, and that is what makes the greedy scan
+sound.** A prime $p$ survives in the chain only while every entry scanned so far
+is divisible by $p$, so after the whole projection is scanned, $m = 1$ iff for
+every prime $p \mid L$ some projected entry is a unit mod $p$. Independently,
+every module element is a combination of the stored columns, so if every
+projected entry vanishes mod $p$ then so does every element's projection.
+The two conditions coincide: **extraction succeeds precisely when a primitive
+projection exists**, and visiting order cannot cost anything. This is why the
+reference is allowed to answer a different question — it enumerates the whole
+module and asks whether *any* member is primitive — and still be an oracle for
+the implementation's return value.
+
+**What the moduli invariant is for.** The CRT idempotent for a saved modulus
+$d$ needs $\gcd(d, L/d) = 1$, which holds only when $d$ is a *unitary* divisor
+of $L$, a product of full prime powers. That is an invariant of the chain:
+$m = L$ is unitary, and both parts of a split keep the whole exponent of every
+prime they retain. Rather than assume it, `crt_idempotent` computes the
+idempotent from a Bézout identity and returns `None` when the gcd is not one,
+and the replay asserts coprimality of the two parts on all fifty published
+split cases. This is the same discipline the phase 1 review asked for after the
+`debug_assert!` finding: the invariant is checked where it is used, not trusted.
+
+**Mutation-tested rather than assumed green.** All six B02 tests passed on the
+first run, which is not evidence. Three mutations confirm the fixtures have
+teeth: a truncated exponent (`1` in place of the bit length) fails the split
+and obstruction cases; the coefficient one in place of the CRT idempotent fails
+the primitive cases, so the recombination is genuinely load-bearing in the
+fixture set; and seeding the certificate's gcd with zero fails the empty-
+projection case.
+
+The paper's own hard case is covered explicitly: modulus 6 with the row
+$(2, 3)$, where neither coordinate is a unit on every component — 3 is a unit
+mod 2, 2 is a unit mod 3 — yet the projection onto both coordinates is
+primitive once the components are recombined. The reference confirms
+$(3, 2)$ is in the module and has $\gcd(6, 3, 2) = 1$. Single-coordinate
+projections of the same system are both non-primitive, and those cases are in
+the fixture too.
+
+**Sources and gates.** `theorem_map.json` 242 → 243 sources; profile suite 32 →
+38 tests; core suite unchanged at 377. `residue_arithmetic.rs` and `lib.rs`
+changed, which staled B01's `code_snapshot` — the pin that
+`check_profile_snapshot` cannot detect, as phase 1 recorded. Both records were
+repinned in the same commit that carries the change.
 
 ## Phase 0 audit results
 
@@ -545,9 +624,30 @@ exponent in `gcd(m, b**L.bit_length() % m)`. In Rust that is
 `u128::BITS - L.leading_zeros()`, and the `L = 1` and `L = 0` cases must be
 excluded by the modulus precondition rather than reached.
 
-This is the piece that makes `verify_modular_obstruction` self-sufficient: it
-manufactures the `divisor` that function currently requires as input. Wire it
-so the obstruction path can be driven end to end from an unfactored modulus.
+> ~~This is the piece that makes `verify_modular_obstruction` self-sufficient:
+> it manufactures the `divisor` that function currently requires as input.~~
+
+**Withdrawn in phase 2; the claim was overstated.** `divisor = modulus` is
+always legal — `verify_modular_obstruction` only requires `divisor >= 2`,
+`modulus % divisor == 0` and a nonvanishing pairing — and a left-kernel witness
+produced by B01 satisfies `y A = 0` modulo $L$, hence modulo any divisor of
+$L$. So B01 plus a scan of its stored columns already drives the obstruction
+path end to end from an unfactored modulus; no splitting is needed to
+manufacture anything.
+
+The mathematics behind "a witness always exists when the system is unsolvable"
+is that $\mathbb{Z}/L\mathbb{Z}$ is self-injective, so a submodule not
+containing $b$ admits a functional killing the submodule but not $b$; and
+because the pairing is linear, if any element of the span has nonzero pairing
+then some stored column does. Checked over 4000 random small systems before
+anything was written: 2483 unsolvable, none requiring a proper divisor, and no
+solvable system admitting an obstruction.
+
+What the splitting does buy is a **sharper** certificate: a proper unitary
+divisor $d \mid L$ localises the obstruction to specific primes, and admits
+witnesses that are only left-kernel vectors modulo $d$ rather than modulo $L$.
+That is worth shipping — as `obstruction_divisor` — but it is an improvement to
+an already-working path, not the thing that makes it work.
 
 ### Tier 2 — B03: rank-one pinning certificate modulo $L^2$
 

@@ -127,6 +127,11 @@ impl<'a> SolutionModule<'a> {
         }
     }
 
+    /// One entry of the stored basis, by coordinate and column.
+    pub(crate) fn entry(&self, coordinate: usize, column: usize) -> u128 {
+        self.basis[column * self.cols + coordinate]
+    }
+
     /// Pair a row with one stored column.
     fn pair(&self, row: &[u128], column: usize) -> u128 {
         let entries = &self.basis[column * self.cols..(column + 1) * self.cols];

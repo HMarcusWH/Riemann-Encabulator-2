@@ -48,6 +48,28 @@ pub(crate) fn multiply_mod(mut a: u128, mut b: u128, modulus: u128) -> u128 {
 }
 
 
+/// A canonical residue raised to a bounded exponent.
+///
+/// Square-and-multiply over [`multiply_mod`], so the intermediate products are
+/// overflow-free at every modulus width. The exponent is a `u32` because the
+/// only caller needs the bit length of a `u128`.
+pub(crate) fn power_mod(base: u128, exponent: u32, modulus: u128) -> u128 {
+    debug_assert!(base < modulus);
+    let mut result = canonical(1, modulus);
+    let mut factor = base;
+    let mut remaining = exponent;
+    while remaining != 0 {
+        if remaining & 1 != 0 {
+            result = multiply_mod(result, factor, modulus);
+        }
+        remaining >>= 1;
+        if remaining != 0 {
+            factor = multiply_mod(factor, factor, modulus);
+        }
+    }
+    result
+}
+
 /// Bezout data for two exact magnitudes, with cofactors reduced.
 ///
 /// Returns `(divisor, left_cofactor, right_cofactor)` where `divisor` is the
@@ -55,6 +77,10 @@ pub(crate) fn multiply_mod(mut a: u128, mut b: u128, modulus: u128) -> u128 {
 /// `left_cofactor * left + right_cofactor * right` is congruent to `divisor`
 /// modulo `modulus`. The magnitudes stay exact; only the cofactors are
 /// reduced, which is sufficient because every use of them is modular.
+///
+/// `left` and `right` are exact magnitudes, not canonical residues: `right`
+/// may equal or exceed `modulus`, in which case an intermediate quotient does
+/// too and its reduction below is load-bearing.
 pub(crate) fn extended_cofactors(left: u128, right: u128, modulus: u128) -> (u128, u128, u128) {
     let (mut r0, mut r1) = (left, right);
     let (mut x0, mut x1) = (canonical(1, modulus), 0u128);
