@@ -363,9 +363,10 @@ discipline does not reach. `Inconsistent` is unreachable if both the theorem
 and this transcription are right, so no fixture can exercise it and mutation
 testing cannot cover it — a mutation that stops reporting it survives every
 test, correctly. What covers it is the reference's exhaustive sweep of the
-whole $L = 2$ configuration space: 131072 array and negation pairs, of which
-416 satisfy the array conditions, giving 4352 full configurations meeting every
-condition, and the minors vanish in all of them. The replay asserts only that
+whole $L = 2$ configuration space: 262144 array and negation pairs — every
+self-map of the index set, not only the involutions — of which 736 satisfy the
+array conditions, giving 7168 full configurations meeting every condition, and
+the minors vanish in all of them. The replay asserts only that
 the branch is never taken. The division of labour is worth stating plainly:
 **the replay tests that two implementations agree about which conditions hold;
 the sweep tests that the conditions suffice.**

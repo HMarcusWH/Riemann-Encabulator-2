@@ -161,6 +161,13 @@ def self_check_criterion():
     every incidence array, negation map, vector pair and scalar assignment
     pair in that shape.
 
+    Every self-map of the index set is swept, not only the involutions. The
+    criterion requires no involutivity - the Lean statement carries a bare Neg
+    instance - and the two constant maps are the cases that show why: each
+    forces both scalar assignments constant through the evenness condition,
+    which is quantified over every index, so the conclusion holds there for a
+    different reason than under a genuine involution.
+
     Orthogonality and the swap depend only on the arrays and the negation, so
     they are evaluated once per array and the scalar data is enumerated only
     for arrays that pass. Arrays failing either condition cannot satisfy all
@@ -177,7 +184,8 @@ def self_check_criterion():
     met = 0
     examined = 0
     for incidence in product(range(square), repeat=indices * rows * cols):
-        for negate in ([0, 1], [1, 0]):
+        for negate in product(range(indices), repeat=indices):
+            negate = list(negate)
             probe = Configuration(
                 modulus, rows, cols, indices, weight, distinguished, incidence,
                 negate, vector_space[0], vector_space[0], scalar_space[0],
