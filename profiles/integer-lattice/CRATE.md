@@ -1,0 +1,43 @@
+# Integer lattices and linear systems
+
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+
+Solve integer or modular systems, compute kernel bases and compare row lattices. The library constructs and checks Smith and Hermite certificates using signed 128-bit arithmetic and caller-owned storage.
+
+## Install
+
+Add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
+
+```toml
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.5"
+```
+
+## Test divisibility with a Smith certificate
+
+Save this as `src/main.rs` in a Rust application and run `cargo run`.
+
+```rust
+use riemann_encabulator_integer_lattice::{verify_smith, IntegerMatrix, SmithCertificate};
+
+fn main() {
+    let a = IntegerMatrix::new(1, 1, &[-6]).unwrap();
+    let minus = IntegerMatrix::new(1, 1, &[-1]).unwrap();
+    let plus = IntegerMatrix::new(1, 1, &[1]).unwrap();
+    let certificate = SmithCertificate {
+        left: minus,
+        left_inverse: minus,
+        right: plus,
+        right_inverse: plus,
+        diagonal: &[6],
+    };
+    let smith = verify_smith(a, certificate, &mut [0]).unwrap().unwrap();
+    assert_eq!(smith.integral_rhs_compatible(&[18]), Ok(true));
+    assert_eq!(smith.integral_rhs_compatible(&[2]), Ok(false));
+}
+```
+
+The same matrix admits an integer solution for a right-hand side of 18 and rules one out for 2.
+
+Keep the original matrix with the certificate. Verification checks the transformations against that input.
+
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points)

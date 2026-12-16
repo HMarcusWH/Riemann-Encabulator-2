@@ -6,6 +6,8 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Rust benchmarks
 
+Alpha.5 updates package documentation and retains the alpha.4 Rust implementations. The measurements below keep their original revisions. [Install the alpha.5 crates](GETTING_STARTED.md#install-from-cratesio)
+
 ### Published source versus alpha.3
 
 The last paired run used [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/c30854aaafbf9f6f29304fc752734cf9ab77c053) and [PR #32 at `ee5697a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/ee5697a31f7c092d1f74b5f285c9b5ca94e1f4b2). The latter has the same Git tree as the [published alpha.4 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). These are local Linux x86-64 source builds using Rust 1.85.1. Timings cover existing workloads shared by both versions.

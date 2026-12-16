@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 · Recurrence conjectures and proofs
 
-[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.4/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md)
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.5/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md)
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
@@ -17,7 +17,7 @@ The first qualified match returns `Route::Stored(i)` with the zero-based iterato
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_theorems`.
 
 ```toml
-riemann-encabulator-2-theorems = "=2.0.0-alpha.4"
+riemann-encabulator-2-theorems = "=2.0.0-alpha.5"
 ```
 
 The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.

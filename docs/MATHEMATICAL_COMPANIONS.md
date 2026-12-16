@@ -4,7 +4,7 @@ Suppose you know that one component of a signal doubles at each step. Can you us
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
 
-All three libraries are [published at alpha.4](RELEASE_STATUS.md#rust-packages). [Build the application from crates.io](#build-your-own-rust-application) with Rust alone or [run the checkout replay](#run-the-example) with Python.
+The example uses [all three libraries at alpha.5](RELEASE_STATUS.md#rust-packages). [Build the application from crates.io](#build-your-own-rust-application) with Rust alone or [run the checkout replay](#run-the-example) with Python.
 
 | Library | Input | Result |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ cd law-demo
 **From crates.io**, add the three packages at the same version and fetch them once. Continue with the [Rust program](#run-the-rust-program).
 
 ```sh
-cargo +1.85.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.4" "riemann-encabulator-2-theorems@=2.0.0-alpha.4" "riemann-encabulator-2-accumulation@=2.0.0-alpha.4"
+cargo +1.85.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.5" "riemann-encabulator-2-theorems@=2.0.0-alpha.5" "riemann-encabulator-2-accumulation@=2.0.0-alpha.5"
 cargo +1.85.1 fetch --locked
 ```
 
@@ -44,9 +44,9 @@ cargo +1.85.1 fetch --locked
 
 ```toml
 [dependencies]
-riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.4" }
-riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.4" }
-riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.5" }
+riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.5" }
+riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.5" }
 ```
 
 Generate the lockfile with `cargo +1.85.1 generate-lockfile --offline` for this local path setup.

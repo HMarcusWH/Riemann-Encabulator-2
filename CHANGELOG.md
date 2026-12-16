@@ -2,6 +2,13 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## 2.0.0-alpha.5 · Crate documentation
+
+- Give each of the twelve packages a versioned registry page with an exact dependency, a tested Rust example and direct API links. See the [core page](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) and [package table](docs/API.md#rust-packages-and-entry-points).
+- Check the README selected by each Cargo manifest against the packaged bytes. Run its program as a separate consumer before publication.
+- Separate library benchmarks from repository experiments and preserve the original source revisions for earlier measurements.
+- Keep the alpha.4 mathematical implementations, Rust signatures and minimum Rust version.
+
 ## 2.0.0-alpha.4 - Research methods and independent replay (2026-12-16)
 
 - Add [four Rust entry points](docs/API.md#native-additions-in-alpha4) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.

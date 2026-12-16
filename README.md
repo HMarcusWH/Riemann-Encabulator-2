@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0
 
-Compute exact results, discover recurrence laws and check mathematical certificates. [**2.0.0-alpha.4**](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) is available on crates.io.
+Compute exact results, discover recurrence laws and check mathematical certificates. [**2.0.0-alpha.5 on crates.io**](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [Core crate README](CRATE.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
 
 | Start here | What you can do | Measurements |
 | --- | --- | --- |
@@ -15,10 +15,10 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 
 A positive semidefinite signal matrix has trace at most 100. A Hermitian disturbance has at most 100 positive eigenvalues. Their sum has trace at least 100 and squared Frobenius norm at most `1/100`. How small can the signal's rank be?
 
-With [Rust 1.85.1 installed](docs/GETTING_STARTED.md#prerequisites), run the published command.
+With [Rust 1.85.1 installed](docs/GETTING_STARTED.md#prerequisites), install and run the command.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.4" riemann-encabulator-2-analytic-core
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -28,7 +28,7 @@ The command prints `999900`. The minimum rank is **999,900**. The command takes 
 
 | Install | Use it for |
 | --- | --- |
-| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.4) | Exact fractions, matrices, polynomials, finite trees and certificates. The `no_std` core uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
+| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) | Exact fractions, matrices, polynomials, finite trees and certificates. The `no_std` core uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
 | [Six arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md) | Integer lattices, Gaussian rationals, combinatorics, multivariate polynomials and validated real intervals support `no_std`. Arbitrary precision uses heap storage and explicit budgets. |
 | [Two libraries with commands](docs/GETTING_STARTED.md#install-a-command) | `analytic-core` checks Fourier and rank constraints. `encabulator-proof-verifier` checks a supplied proof against your goal and policy. |
 | [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) | Discover a law from a model, verify minimality, save it and check it again on a different model. |
@@ -37,7 +37,7 @@ The command prints `999900`. The minimum rank is **999,900**. The command takes 
 
 ## Quick start
 
-The published core works without external Rust dependencies. With rustup and a host linker installed, create a small application.
+The core has no external Rust dependencies. With rustup and a host linker installed, create a small application.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
@@ -48,7 +48,7 @@ cd encabulator-demo
 Add this line to the existing `[dependencies]` table in `Cargo.toml`. In Rust, import the library as `riemann_encabulator`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.4"
+riemann-encabulator-2 = "=2.0.0-alpha.5"
 ```
 
 ### Your first exact calculation
@@ -89,7 +89,7 @@ Initial setup requires network access. Next, try a [matrix certificate](docs/COO
 
 On 200 structured systems, both Rust methods verified a minimum law valid for **every starting state**. Direct elimination took **11.07 ms** and generating an informative trace followed by Hankel took **24.43 ms**. These totals sum per-system medians, including replay. Python prepared the matrices.
 
-The [release comparison](docs/PERFORMANCE.md#published-source-versus-alpha3) found little change versus alpha.3 across 19 existing core workloads (+0.12% time) and 29 profile workloads (−0.04%). A separate [correctness replay](docs/PERFORMANCE.md#native-ratio-replay) matched **5,136/5,136** withheld terms on 107 sequences.
+The [alpha.4 release comparison](docs/PERFORMANCE.md#published-source-versus-alpha3) found little change versus alpha.3 across 19 existing core workloads (+0.12% time) and 29 profile workloads (−0.04%). A separate [correctness replay](docs/PERFORMANCE.md#native-ratio-replay) matched **5,136/5,136** withheld terms on 107 sequences.
 
 <a id="try-the-engine"></a>
 
@@ -100,7 +100,7 @@ A checkout supplies Python searches, Rust workers, a Node proof planner, WASI re
 Try a **filter optimum** with Git and Python 3.12 in a fresh directory.
 
 ```sh
-git clone --branch v2.0.0-alpha.4 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git clone --branch v2.0.0-alpha.5 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
 python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
@@ -149,6 +149,6 @@ A finite certificate covers its stated inputs and assumptions. A failed search l
 
 ## Release status and evidence
 
-[Published checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Cite the [exact revision and result](CITATION.cff). [Provenance](docs/PROVENANCE.md#five-earlier-proof-compositions-in-zeta-23) · [Apache-2.0](LICENSE) · [Notice](NOTICE)

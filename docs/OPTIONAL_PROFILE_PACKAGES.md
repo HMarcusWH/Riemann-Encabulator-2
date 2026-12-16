@@ -2,7 +2,7 @@
 
 Choose one of six Rust crates for your problem. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 
-[Install alpha.4 from crates.io](#install-one-profile-from-cratesio) · [Develop from a checkout](#use-one-profile-from-a-checkout) · [Check the staged packages](#reproduce-the-package-check)
+[Install alpha.5 from crates.io](#install-one-profile-from-cratesio) · [Develop from a checkout](#use-one-profile-from-a-checkout) · [Check the staged packages](#reproduce-the-package-check)
 
 | Profile guide | Use it for | Example checked by the packaged consumer |
 | --- | --- | --- |
@@ -21,10 +21,10 @@ For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), 
 
 ## Install one profile from crates.io
 
-For example, to check a threshold determinant, add the [published finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.4) from your application's directory.
+For example, to check a threshold determinant, add the [published finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) from your application's directory.
 
 ```sh
-cargo +1.85.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.4"
+cargo +1.85.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.5"
 ```
 
 The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [example](#run-the-example) without adding a path dependency. The first registry build may need network access. For other domains, use the [package and import table](RELEASE_STATUS.md#rust-packages).
@@ -37,7 +37,7 @@ For local changes, use a [matching checkout](GETTING_STARTED.md#install-from-a-l
 
 ```toml
 [dependencies]
-riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.5" }
 ```
 
 ## Run the example
@@ -55,8 +55,8 @@ fn main() {
 
 Run the application from its directory. Both assertions pass silently.
 
-- **Published alpha.4** — run `cargo +1.85.1 run --locked` after adding the registry dependency.
-- **Checkout alpha.4** — run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. This example needs no external crates.
+- **Registry alpha.5** — run `cargo +1.85.1 run --locked` after adding the registry dependency.
+- **Checkout alpha.5** — run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. This example needs no external crates.
 
 To run the profile's own tests from the checkout root, use `cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked`. For another profile, substitute its manifest path. [Generate Rustdoc](API.md#generate-rustdoc)
 
@@ -76,13 +76,13 @@ cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locke
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
-The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the selected commit. The registry command resolves the published alpha.4 archive.
+The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the selected commit. The registry command resolves the alpha.5 archive.
 
 The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
 
 The external application declares exact versions of the six profiles, the analytical library and the three mathematical companions. Cargo resolves these packages, the core and the locked third-party crates from the profile directory source. The generated lockfile must match the expected versions and checksums before either build runs.
 
-Each host archives the twelve original `.crate` files listed in the [alpha.4 release manifest](../verification/release-packages-alpha4.json), `consumer.Cargo.lock`,
+Each host archives the twelve original `.crate` files listed in the [alpha.5 release manifest](../verification/release-packages-alpha5.json), `consumer.Cargo.lock`,
 `footprint.json` and `replay.json`. The replay report records the checkout commit, archive SHA-256
 and byte size, original and normalized lockfile digests, consumer source and
 lockfile digests, and compiler identities. The `syntheticIntegers` field includes
@@ -98,8 +98,8 @@ archive members, byte sizes and isolated consumer wall times by host. These are 
 receipts for the tested commit. The [release history](HISTORY.md) identifies the earlier package sets. Independent production admission follows the
 [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
 
-## Rehearse the alpha.4 package order
+## Rehearse the alpha.5 package order
 
-After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha4-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
+After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha5-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
 
 The rehearsal compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It runs offline without registry credentials. The [manual publisher](../.github/workflows/publish-crates.yml) requires independent [release review and authorization](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions).

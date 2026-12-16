@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Exact protected main SHA to publish as 2.0.0-alpha.4
+        description: Exact protected main SHA to publish as 2.0.0-alpha.5
         required: true
         type: string
       staging_run:

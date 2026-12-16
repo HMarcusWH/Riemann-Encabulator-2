@@ -2,7 +2,7 @@
 
 **Published on 16 December 2026.** The [release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) lists the twelve package checksums and commit [`b2b979a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). The [publication run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) verified the registry install, both commands and hosted Rust documentation.
 
-[Install alpha.4](GETTING_STARTED.md#install-from-cratesio) · [Review the three attempts](RELEASE_STATUS.md#alpha4-release-evidence) · [Compare with alpha.3](RELEASE_STATUS.md#trying-alpha4-alongside-alpha3)
+[Alpha.4 source instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b2b979a2404fc66a3c281906887bddf491bec16a/docs/GETTING_STARTED.md#install-from-cratesio) · [Review the three attempts](RELEASE_STATUS.md#alpha4-release-evidence) · [Compare with alpha.3](RELEASE_STATUS.md#trying-alpha4-alongside-alpha3)
 
 The steps below document the release procedure. To reproduce this release, use its tag. For a future release, collect new evidence for the proposed version and tree.
 

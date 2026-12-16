@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "riemann-encabulator-2-proof-verifier"
-version = "2.0.0-alpha.4"
+version = "2.0.0-alpha.5"
 dependencies = [
  "num-bigint",
  "num-rational",

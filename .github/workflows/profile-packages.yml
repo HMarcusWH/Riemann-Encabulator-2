@@ -24,6 +24,7 @@ on:
       - 'LICENSE'
       - 'NOTICE'
       - 'README.md'
+      - 'CRATE.md'
       - 'src/**'
       - 'CITATION.cff'
       - 'CHANGELOG.md'
@@ -61,7 +62,7 @@ on:
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
-      - 'verification/release-packages-alpha4.json'
+      - 'verification/release-packages-alpha5.json'
       - 'verification/native_analytic_reference/Cargo.lock'
       - 'companions/discovery/native/Cargo.lock'
       - 'verification/epochs/production-selection.json'
@@ -92,6 +93,7 @@ on:
       - 'LICENSE'
       - 'NOTICE'
       - 'README.md'
+      - 'CRATE.md'
       - 'src/**'
       - 'CITATION.cff'
       - 'CHANGELOG.md'
@@ -129,7 +131,7 @@ on:
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
-      - 'verification/release-packages-alpha4.json'
+      - 'verification/release-packages-alpha5.json'
       - 'verification/native_analytic_reference/Cargo.lock'
       - 'companions/discovery/native/Cargo.lock'
       - 'verification/epochs/production-selection.json'
@@ -214,12 +216,12 @@ jobs:
             --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --out "$RUNNER_TEMP/reconciled-release"
-      - name: Rehearse the twelve-package alpha.4 release offline
+      - name: Rehearse the twelve-package alpha.5 release offline
         run: |
           python3 -B verification/rehearse_alpha2.py \
             --artifacts "$RUNNER_TEMP/reconciled-release" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            > "$RUNNER_TEMP/reconciled-release/alpha4-dry-run.json"
+            > "$RUNNER_TEMP/reconciled-release/alpha5-dry-run.json"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

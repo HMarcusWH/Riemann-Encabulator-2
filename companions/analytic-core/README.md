@@ -1,6 +1,6 @@
 # Analytic core
 
-[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.4/analytic_core/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.5/analytic_core/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
 
 The dependency-free `riemann-encabulator-2-analytic-core` crate provides two finite decisions and two conditional inequality checks. Import the library as `analytic_core` or run the `analytic-core` executable. The calculations use checked signed 128-bit rational arithmetic. The analytical Python companion separately checks source data and witnesses.
 
@@ -9,7 +9,7 @@ The dependency-free `riemann-encabulator-2-analytic-core` crate provides two fin
 From a shell with Rust 1.85.1 installed, run the published executable on five aggregate constraints.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.4" riemann-encabulator-2-analytic-core
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -20,7 +20,7 @@ Expect `999900`. The [worked rank example](https://github.com/HMarcusWH/Riemann-
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `analytic_core`.
 
 ```toml
-riemann-encabulator-2-analytic-core = "=2.0.0-alpha.4"
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.5"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

@@ -1,0 +1,38 @@
+# Conjecture and verify recurrence laws
+
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.5/riemann_encabulator_theorems/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+
+Fit an integer recurrence to samples and check whether it holds for every future step of a supplied linear model. Screen stored laws before falling back to direct search.
+
+## Install
+
+Add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
+
+```toml
+riemann-encabulator-2-theorems = "=2.0.0-alpha.5"
+```
+
+## Check a recurrence and its minimum order
+
+Save this as `src/main.rs` in a Rust application and run `cargo run`.
+
+```rust
+use riemann_encabulator_theorems::{conjecture, verify, verify_minimal};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let taps = conjecture(&[0, 1, 1, 2, 3, 5], 3)?.ok_or("no integer fit")?;
+    let transition = [vec![0, 1], vec![1, 1]];
+    let output = [1, 0];
+    let initial = [0, 1];
+    assert!(verify_minimal(&transition, &output, &initial, &taps)?);
+    assert!(!verify(&transition, &output, &initial, &[-1, 1, 1])?);
+    println!("{taps:?}");
+    Ok(())
+}
+```
+
+The example checks the fitted law and its minimality against the supplied model.
+
+A prefix fit is a candidate. Retain the transition, initial state and output used to verify it.
+
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points)

@@ -33,6 +33,8 @@ python3 -B verification/test_markdown_links.py
 python3 -B verification/test_docs.py
 ```
 
+Before changing a guide, check the [theorem map](verification/theorem_map.json). Link to pinned mathematical sources from the index and keep their bytes intact. Each Rust package uses `CRATE.md` for crates.io. Update the install pin, package link, API link and example before staging a new version. [Check the packaged pages](docs/RUST_CRATE_PREPARATION.md#check-what-readers-receive).
+
 Every Markdown page should be reachable from the [README](README.md). Link new guides from their subject index, such as [design decisions](docs/adr/README.md), [study protocols](research/PROTOCOLS.md) or [verification](verification/README.md). The navigation check follows relative links and GitHub links to `main`. Keep evidence for a specific historical run pinned to its original revision.
 
 The core preview and P24 rehearsal check links against the proposed core package before running host jobs. Use relative links within the archive. For a checkout-only page, link to the public GitHub source and verify the target at the selected revision. Keep the published dependency and the source example separate. The package replay runs the ten standalone Rust examples from the unpacked profile and mathematical companion READMEs.

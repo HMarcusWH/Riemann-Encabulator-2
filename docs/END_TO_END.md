@@ -2,7 +2,7 @@
 
 Start from an empty directory for the walkthrough. The first example checks a fraction. The next one changes the goal under an otherwise identical proof so you can see exactly what the verifier accepts. Keep the same shell open for steps 2 and 3.
 
-For a Rust application, start with the [alpha.4 registry examples](GETTING_STARTED.md#install-from-cratesio). The walkthrough below builds the [matching release source](#select-the-twelve-package-revision) so you can also run the planner, verifier and SDK. The [recurrence example](#reuse-a-recurrence-in-another-problem) needs neither Node nor the Python SDK.
+For a Rust application, start with the [alpha.5 registry examples](GETTING_STARTED.md#install-from-cratesio). The walkthrough below builds the [matching release source](#select-the-twelve-package-revision) so you can also run the planner, verifier and SDK. The [recurrence example](#reuse-a-recurrence-in-another-problem) needs neither Node nor the Python SDK.
 
 | What you want to check | Expected result |
 | --- | --- |
@@ -41,11 +41,11 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-Select the [published alpha.4 revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) before continuing. This is the source for all twelve crates. Skip this block if `git rev-parse HEAD` already prints `b2b979a2404fc66a3c281906887bddf491bec16a`.
+Use the [alpha.5 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) for the published sources. To rehearse a checkout before tagging, stay on the exact candidate commit and skip the next two commands.
 
 ```sh
-git fetch origin b2b979a2404fc66a3c281906887bddf491bec16a
-git checkout --detach b2b979a2404fc66a3c281906887bddf491bec16a
+git fetch origin tag v2.0.0-alpha.5
+git checkout --detach v2.0.0-alpha.5
 ```
 
 Record the selected commit and tree, validate all twelve manifests and repeat the example at that revision.
@@ -56,7 +56,7 @@ python3 -B verification/replay_profile_packages.py --check-manifest
 cargo +1.85.1 run --offline --locked --example rational_arithmetic
 ```
 
-Expect tree `c9592a5ec516a79991d614bf16a98f5b45e3f6f8`, `Validated 12 release manifests and locks at 2.0.0-alpha.4` and the same fraction. Keep this checkout for the remaining steps.
+Expect `Validated 12 release manifests and locks at 2.0.0-alpha.5` and the same fraction. Keep this checkout for the remaining steps.
 
 **Historical measurements.** The [recurrence comparisons](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001) used `dc1c653`. The [earlier package measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992) used `78742b2`. Use each report's full commit in a separate checkout for reproduction.
 
@@ -65,7 +65,7 @@ Expect tree `c9592a5ec516a79991d614bf16a98f5b45e3f6f8`, `Validated 12 release ma
 For a separate Rust application in a sibling directory, add this line to its existing `[dependencies]` table. The Rust import is `riemann_encabulator`. [Build the application and generate its lockfile](GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.4" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.5" }
 ```
 
 ## 2. Construct and independently replay a proof
@@ -317,7 +317,7 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.4 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA4_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.4 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) recorded these checks.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.5 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA5_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.4 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) recorded these checks.
 
 ## Appendix. Reproduce the December 3 rehearsal
 

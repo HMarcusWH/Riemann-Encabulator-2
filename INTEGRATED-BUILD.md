@@ -1,8 +1,8 @@
-# Riemann Encabulator 2 · Build and test alpha.4
+# Riemann Encabulator 2 · Build and test alpha.5
 
-Start with the [published packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. For a build from source, follow the [release checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+Start with the [alpha.5 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. For a build from source, follow the [release checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
 
-[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release evidence](docs/RELEASE_STATUS.md#alpha4-release-evidence)
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha5-release-checks)
 
 | Goal | Start here |
 | --- | --- |
@@ -38,7 +38,7 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha4.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha5.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
@@ -51,7 +51,7 @@ import json
 from pathlib import Path
 import subprocess
 
-packages = json.loads(Path("verification/release-packages-alpha4.json").read_bytes())["packages"]
+packages = json.loads(Path("verification/release-packages-alpha5.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
         subprocess.run(["cargo", "+1.85.1", "test", "--offline", "--locked",
@@ -156,6 +156,10 @@ python3 -B "$analysis/qualify.py" "$run_dir/new-run"
 Match samples by `input_sha256` in `samples.csv` because numbering changes. The hidden-rank examples are 29–31 in the archive and 32–34 in a fresh run. The old receipts remain valid. Fresh proofs can differ, as they did for the two signed combs, the additional Volterra bound and the upper bound for uncertain jets. See the [analytical guide](companions/discovery/analysis/README.md) for limits and [the Rust checker](companions/analytic-core/README.md) for the subset that checks scalar inequalities using caller-supplied premises.
 
 <a id="what-is-new-in-this-candidate"></a>
+
+## What changes in alpha.5
+
+The [twelve-package manifest](verification/release-packages-alpha5.json) keeps the Rust implementations from alpha.4. Cargo selects each package’s `CRATE.md` at upload. The [staging workflow](.github/workflows/profile-packages.yml) compares its contents with the extracted archive and executes the documented program. See [the checklist](docs/ALPHA5_RELEASE_CHECKLIST.md).
 
 ## What shipped in alpha.4
 
@@ -348,4 +352,4 @@ The original test-discovery invocation for the Python strategy suite lost packag
 
 The build also uses the preceding local Strategy source archive with SHA-256 4908f6ea01784c6ae17971deaf8c7cfa150a12f0a84a9ec27fec78bd3d5474b9. The 202 upstream contract rows and package versions describe the original alpha.1 release. Analytical rules have their own explicit dispatch and documentation. The original proof runtime and verifier retain their registered theorem inventory. Existing earlier studies and dormant research branches provide context only.
 
-The alpha.4 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha4-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA4_RELEASE_CHECKLIST.md).
+The alpha.4 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha4-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA5_RELEASE_CHECKLIST.md).

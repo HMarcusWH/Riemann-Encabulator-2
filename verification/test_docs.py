@@ -129,7 +129,7 @@ class DocsControls(unittest.TestCase):
             from production_scope import package_policy
             tree = SimpleNamespace(files=tracked, read=lambda name: d.regular(d.ROOT, name).read_bytes())
             package, expected = package_policy(tree)
-            self.assertCountEqual(package["include"], d.INCLUDE)
+            self.assertCountEqual(package["include"], d.INCLUDE | {"/CRATE.md"})
             self.assertTrue(d.ROOT_FILES | d.CONSUMER_DOCS <= expected)
         else:
             expected = d.package_paths(d.ROOT, tracked)
@@ -298,8 +298,8 @@ class DocsControls(unittest.TestCase):
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
-    published = "2.0.0-alpha.4"
-    native_commit = "b2b979a2404fc66a3c281906887bddf491bec16a"
+    target = "2.0.0-alpha.5"
+    release_tag = "v" + target
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
     getting = d.ROOT / "docs/GETTING_STARTED.md"
@@ -315,11 +315,11 @@ class SuccessorDocs(unittest.TestCase):
     def test_release_packages(self):
         status = d.read(d.ROOT, "docs/RELEASE_STATUS.md")
         for doc in (status, d.read(d.ROOT, "README.md")):
-            self.assertIn(self.core["repository"] + "/releases/tag/v" + self.published, doc)
+            self.assertIn(self.core["repository"] + "/releases/tag/v" + self.target, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha4.json"))
-        self.assertEqual(released["version"], self.published)
+        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha5.json"))
+        self.assertEqual(released["version"], self.target)
         names = [d.code(row["name"]) for row in released["packages"]]
         self.assertEqual(len(names), 12)
         for doc, column in (("docs/RELEASE_STATUS.md", 2), ("docs/API.md", 1)):
@@ -332,6 +332,29 @@ class SuccessorDocs(unittest.TestCase):
                 for row in rows:
                     self.assertNotIn("candidate only", " ".join(row).lower())
 
+    def test_registry_readme_rejects_stale_instructions(self):
+        from replay_profile_packages import check_registry_page
+        status = d.read(d.ROOT, "docs/RELEASE_STATUS.md")
+        api = d.read(d.ROOT, "docs/API.md")
+        for manifest, name, _ in self.members:
+            data = toml(manifest)
+            page = manifest.with_name("CRATE.md").read_text(encoding="utf-8")
+            url = f"https://crates.io/crates/{name}/{self.target}"
+            with self.subTest(package=name):
+                self.assertIn(f"]({url})", api)
+                self.assertIn(f"]({url})", status)
+                self.assertIn(f"]({url})", manifest.with_name("README.md").read_text(encoding="utf-8"))
+                def check(body):
+                    return check_registry_page(data["package"], data["lib"]["name"], body)
+
+                check(page)
+                for marker in ("=" + self.target, url, "https://docs.rs/"):
+                    self.assertIn(marker, page)
+                    with self.assertRaises(ValueError):
+                        check(page.replace(marker, marker + "-wrong", 1))
+                with self.assertRaises(ValueError):
+                    check_registry_page(dict(data["package"], readme="README.md"), data["lib"]["name"], page)
+
     def test_package_runtimes_and_hosted_documentation(self):
         api = d.read(d.ROOT, "docs/API.md")
         rows = [line.strip("| ").split(" | ") for line in api.splitlines()
@@ -341,18 +364,18 @@ class SuccessorDocs(unittest.TestCase):
             with self.subTest(package=name):
                 library = toml(path)["lib"]["name"]
                 self.assertEqual(row[2], "`no_std`" if embedded else "Host")
-                self.assertIn(f"https://docs.rs/{name}/{self.published}/{library}/", row[-1])
+                self.assertIn(f"https://docs.rs/{name}/{self.target}/{library}/", row[-1])
                 self.assertIn("README.md", row[-1])
 
-    def test_published_source_and_commands(self):
+    def test_release_source_and_commands(self):
         integration = d.read(d.ROOT, "docs/END_TO_END.md")
-        self.assertIn(f"git fetch origin {self.native_commit}\ngit checkout --detach {self.native_commit}", integration)
-        self.assertIn(f"git clone --branch v{self.published} {self.core['repository']}.git",
+        self.assertIn(f"git fetch origin tag {self.release_tag}\ngit checkout --detach {self.release_tag}", integration)
+        self.assertIn(f"git clone --branch v{self.target} {self.core['repository']}.git",
                       blocks(self.readme, "sh", "## What the repository adds"))
         commands = blocks(self.getting, "sh", "## Install a command")
         for manifest, name, _ in self.members:
             for binary in toml(manifest).get("bin", []):
-                self.assertIn(f'install --locked --version "={self.published}" {name}', commands)
+                self.assertIn(f'install --locked --version "={self.target}" {name}', commands)
                 self.assertIn("\n" + binary["name"] + " ", commands)
 
     def test_guide_routes_and_benchmark_links(self):
@@ -383,7 +406,7 @@ class SuccessorDocs(unittest.TestCase):
             if manifest.parent != d.ROOT and manifest.parent.name != "proof-verifier":
                 with self.subTest(package=name):
                     readme = manifest.with_name("README.md")
-                    self.assertEqual(tomllib.loads(blocks(readme, "toml")), {name: "=" + self.published})
+                    self.assertEqual(tomllib.loads(blocks(readme, "toml")), {name: "=" + self.target})
                     self.assertIn("fn main()", blocks(readme, "rust"))
 
     def test_verifier_installation(self):
@@ -392,13 +415,13 @@ class SuccessorDocs(unittest.TestCase):
         self.assertIn("cargo +1.85.1 install --locked --path companions/proof-verifier", current)
         self.assertNotIn("--version", current)
         replay = blocks(verifier, "sh", "### Reproduce the published verifier")
-        self.assertIn(f'--locked --version "={self.published}" riemann-encabulator-2-proof-verifier', replay)
-        self.assertIn(f'riemann-encabulator-2-proof-verifier = "={self.published}"',
+        self.assertIn(f'--locked --version "={self.target}" riemann-encabulator-2-proof-verifier', replay)
+        self.assertIn(f'riemann-encabulator-2-proof-verifier = "={self.target}"',
                       verifier.read_text(encoding="utf-8"))
 
     def test_registry_and_source_dependencies(self):
         name = self.core["name"]
-        published = "=" + self.published
+        published = "=" + self.target
         self.assertEqual(tomllib.loads(blocks(self.readme, "toml", "## Quick start")), {name: published})
         registry = tomllib.loads(blocks(self.getting, "toml", "## Install from crates.io"))
         self.assertEqual(registry, {name: published})
@@ -413,7 +436,7 @@ class SuccessorDocs(unittest.TestCase):
             name: {"path": "../Riemann-Encabulator-2", "version": "=" + self.version},
         })
         self.assertEqual(tomllib.loads(blocks(self.getting, "toml", self.pinned)), {
-            name: {"git": self.core["repository"] + ".git", "rev": self.native_commit,
+            name: {"git": self.core["repository"] + ".git", "tag": self.release_tag,
                    "version": "=" + self.version},
         })
 
@@ -426,8 +449,8 @@ class SuccessorDocs(unittest.TestCase):
         for path, heading, steps in (
             (self.readme, None, [install, lock, fetch, run]),
             (self.getting, self.local, [install, "git clone --branch main " + self.core["repository"] + ".git",
-                                       "git -C Riemann-Encabulator-2 fetch origin " + self.native_commit,
-                                       "git -C Riemann-Encabulator-2 checkout --detach " + self.native_commit,
+                                       "git -C Riemann-Encabulator-2 fetch origin tag " + self.release_tag,
+                                       "git -C Riemann-Encabulator-2 checkout --detach " + self.release_tag,
                                        "git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'",
                                        lock + " --offline", run]),
             (self.getting, self.pinned, [lock, fetch, run]),
