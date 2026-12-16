@@ -307,7 +307,7 @@ These checks cover finite arithmetic used in the filter argument. The paper draw
 
 ## 4. Determine what qualifies for release
 
-The [alpha.4 release](RELEASE_STATUS.md#alpha4-release-evidence) covers a bounded-core selection that names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
+The [alpha.5 release checklist](ALPHA5_RELEASE_CHECKLIST.md) covers a bounded-core selection that names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
 
 For a reviewer working in a separate repository or clean checkout, assemble the following packet.
 

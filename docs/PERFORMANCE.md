@@ -33,7 +33,7 @@ The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Enca
 
 These are correctness results. Dedicated timings for the four additions remain open.
 
-| [API](API.md#native-additions-in-alpha4) | Replayed evidence | Limit |
+| [API](API.md#native-research-apis-in-alpha5) | Replayed evidence | Limit |
 | --- | --- | --- |
 | Signed Möbius sums | [Signed cells and source reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#generate-and-check-a-filter-in-rust) supply nine archived filter cases. | The sums are inputs to optimization. |
 | Polynomial ratios | [107 fits and 5,136 correct predictions](#native-ratio-replay) | Finite forecasts on frozen data. |

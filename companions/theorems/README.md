@@ -6,7 +6,9 @@ Fit an integer recurrence to a finite sequence, then check whether the law holds
 
 **Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md). This crate fits constant coefficients. For an index-dependent ratio, see the [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/profiles/arbitrary-precision).
 
-## Screen stored laws in alpha.4
+<a id="screen-stored-laws-in-alpha4"></a>
+
+## Screen stored laws in alpha.5
 
 Call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
 

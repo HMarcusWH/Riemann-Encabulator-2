@@ -1,6 +1,6 @@
 # Research methods in alpha.5
 
-Use the [Rust packages](API.md#native-additions-in-alpha4) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
+Use the [Rust packages](API.md#native-research-apis-in-alpha5) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
 
 | Task | Required setup | Expected evidence |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ The [closed filter rules](../companions/proof-verifier/RULES.md) use two explici
 
 ## Generate and check a filter in Rust
 
-The discovery helper uses the public [signed Möbius plan](../profiles/finite-combinatorics/README.md#generate-signed-cells-in-alpha4) for its `9/8` source. A plan builds the signed cells. Filter selection and witness recovery still require a separate solver. Preserve the matrix and goal independently of that solver.
+The discovery helper uses the public [signed Möbius plan](../profiles/finite-combinatorics/README.md#generate-signed-cells-in-alpha5) for its `9/8` source. A plan builds the signed cells. Filter selection and witness recovery still require a separate solver. Preserve the matrix and goal independently of that solver.
 
 For a proposed optimum, save the output of `encabulator-proof-verifier optimum-policy` or use `optimum_policy()` in Rust. For an enclosure use `bounds-policy` or `bounds_policy()`. Both commands also work through WASI. The default policy continues to reject either kind of filter conclusion. [Verification procedure](../companions/proof-verifier/README.md)
 
@@ -168,7 +168,7 @@ Both examples use 1,048,576 ordered products of noncommuting operators. The four
 
 ## Screened recurrence search
 
-For a **Rust application**, use [`screened_conjecture`](../companions/theorems/README.md#screen-stored-laws-in-alpha4) with stored integer laws and two order limits. This API rechecks the supplied taps and extends an ordinary Hankel search on a miss. It uses checked `i128` and accepts up to 4,096 samples. Pass the candidate to `verify_minimal` on your model. The [three-crate example](MATHEMATICAL_COMPANIONS.md) compares fallback with an independently reconstructed law.
+For a **Rust application**, use [`screened_conjecture`](../companions/theorems/README.md#screen-stored-laws-in-alpha5) with stored integer laws and two order limits. This API rechecks the supplied taps and extends an ordinary Hankel search on a miss. It uses checked `i128` and accepts up to 4,096 samples. Pass the candidate to `verify_minimal` on your model. The [three-crate example](MATHEMATICAL_COMPANIONS.md) compares fallback with an independently reconstructed law.
 
 For a new observable integer orbit, run the source checkout's [screened worker](../research/accumulation/screened.py). It asks for the least positive degree of a monic integer recurrence. It supports 32 observations of one scalar output from a model of dimension 1 through 16. The published Rust memory API still accepts laws according to its caller's verifier. The original accumulation study and its snapshots remain frozen.
 
@@ -210,7 +210,7 @@ The [larger comparison](PERFORMANCE.md#reusing-verified-laws) also used a separa
 
 ## Try a factorial prefix
 
-To fit just the ratio in Rust, the [alpha.5 precision profile](../profiles/arbitrary-precision/README.md#find-a-changing-ratio-in-alpha4) uses `Q(n) a[n+1] = P(n) a[n]`. The zero-sum worker below represents those coefficients as `[-P, Q]`. Only the worker experiment checks against a separate generating rule. [Native forecast results](PERFORMANCE.md#native-ratio-replay)
+To fit just the ratio in Rust, the [alpha.5 precision profile](../profiles/arbitrary-precision/README.md#find-a-changing-ratio-in-alpha5) uses `Q(n) a[n+1] = P(n) a[n]`. The zero-sum worker below represents those coefficients as `[-P, Q]`. Only the worker experiment checks against a separate generating rule. [Native forecast results](PERFORMANCE.md#native-ratio-replay)
 
 The screened worker targets fixed coefficients. To try coefficients that depend on the index, call the [research worker](../research/accumulation/engine/src/main.rs) directly. Run this from the repository root in Bash with Python 3.12 and Rust 1.85.1. The input uses decimal strings so even $31!$ reaches the worker exactly.
 

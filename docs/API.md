@@ -8,7 +8,7 @@ Use the [alpha.5 installation guide](GETTING_STARTED.md#install-from-cratesio) f
 
 The core and five profiles support `no_std`. Arbitrary precision and all five companions use the host standard library. The links open the versioned API on docs.rs and the corresponding example in this repository.
 
-[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha5.json) · [Four additions](#native-additions-in-alpha4) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha5.json) · [Native research APIs](#native-research-apis-in-alpha5) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 | Cargo package | Rust library | Runtime | Where to start | Reference |
 | --- | --- | --- | --- | --- |
@@ -29,7 +29,9 @@ The [three mathematical companions](https://github.com/HMarcusWH/Riemann-Encabul
 
 The proof verifier and analytical checker provide the [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/proof-verifier) and [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/analytic-core) executables. The [architecture guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) explains which checker accepts each kind of evidence.
 
-## Native additions in alpha.4
+<a id="native-additions-in-alpha4"></a>
+
+## Native research APIs in alpha.5
 
 Install the relevant package at `=2.0.0-alpha.5`. Each operation runs directly in Rust without Python or Node. The core stays allocation-free and dependency-free.
 
@@ -64,7 +66,7 @@ Discovery accepts dimensions 1–128. Model verification accepts dimensions 1–
 
 ### Source-only recurrence experiments
 
-The [screened worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#screened-recurrence-search) tries a bounded search with learned methods and can fall back to a full scalar Hankel solve. The [factorial example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#try-a-factorial-prefix) uses a separate search for first-order ratios that depend on the index. Those worker examples use the checkout. For native applications, the [alpha.4 APIs](#native-additions-in-alpha4) expose direct screening and ratio fitting. Adding the Rust accumulation crate to an application gives it storage, filters and coefficient positions. The application supplies the verifier and decides when to search.
+The [screened worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#screened-recurrence-search) tries a bounded search with learned methods and can fall back to a full scalar Hankel solve. The [factorial example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#try-a-factorial-prefix) uses a separate search for first-order ratios that depend on the index. Those worker examples use the checkout. For native applications, the [alpha.5 APIs](#native-research-apis-in-alpha5) expose direct screening and ratio fitting. Adding the Rust accumulation crate to an application gives it storage, filters and coefficient positions. The application supplies the verifier and decides when to search.
 
 ## Checking a portable proof in Rust
 
@@ -80,7 +82,9 @@ On failure, read `VerificationError.status`, `phase` and `message`. The [worked 
 
 <a id="positive-real-filters-in-the-alpha4-checkout"></a>
 
-### Positive-real filters in alpha.4
+<a id="positive-real-filters-in-alpha4"></a>
+
+### Positive-real filters in alpha.5
 
 For a closed finite filter problem, choose the policy that authorizes the target. The default policy excludes these rules.
 
@@ -131,7 +135,7 @@ The unused output stays untouched on success. Discard both outputs after a late 
 
 ## Current Gram evaluation
 
-In alpha.2, [`gram::weighted_gram` and `gram::rational_weighted_gram`](../src/gram.rs) compute the three sums in one traversal. Each product of two `i64` inputs fits in signed 128-bit storage. For nonzero integer weights, computing $w a$ once and using it for both $w a^2$ and $w a b$ takes five multiplications per row across all three entries. A zero integer weight contributes zero. The order of partial sums within each entry stays fixed, including overflow before cancellation. For a malformed integer input the first self-sum retains precedence over a length error in the second vector.
+In alpha.5, [`gram::weighted_gram` and `gram::rational_weighted_gram`](../src/gram.rs) compute the three sums in one traversal. Each product of two `i64` inputs fits in signed 128-bit storage. For nonzero integer weights, computing $w a$ once and using it for both $w a^2$ and $w a b$ takes five multiplications per row across all three entries. A zero integer weight contributes zero. The order of partial sums within each entry stays fixed, including overflow before cancellation. For a malformed integer input the first self-sum retains precedence over a length error in the second vector.
 
 The rational path still multiplies the coordinates before weighting, including when the weight is zero. It reuses the same product for all entries when the two coordinates coincide. The inherited three-pass description below records the earlier schedule. Both implementations require constant auxiliary storage.
 

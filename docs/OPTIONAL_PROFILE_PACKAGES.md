@@ -1,27 +1,27 @@
 # Use the optional Rust profiles
 
-Choose one of six Rust crates for your problem. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
+Choose one of six Rust profiles for [Riemann Encabulator 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5). Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 
-[Install alpha.5 from crates.io](#install-one-profile-from-cratesio) · [Develop from a checkout](#use-one-profile-from-a-checkout) · [Check the staged packages](#reproduce-the-package-check)
+[Install alpha.5 from crates.io](#install-one-profile-from-cratesio) · [Use the alpha.5 checkout](#use-one-profile-from-a-checkout) · [Check the staged packages](#reproduce-the-package-check)
 
-| Profile guide | Use it for | Example checked by the packaged consumer |
-| --- | --- | --- |
-| [Exact complex](../profiles/exact-complex/README.md) | Gaussian rationals and Hermitian forms | Multiply the imaginary unit by itself. |
-| [Finite combinatorics](../profiles/finite-combinatorics/README.md) | Threshold determinants and bounded sphere enumeration | Distinguish strict interlacing from an equal endpoint. |
-| [Integer lattice](../profiles/integer-lattice/README.md) | Smith and Hermite forms, integer systems and homology | Replay a compact Smith log and check compatible and incompatible right-hand sides. |
-| [Multivariate](../profiles/multivariate/README.md) | Sparse rational polynomials and residue rings | Evaluate a two-variable monomial at signed integer coordinates. |
-| [Validated real](../profiles/validated-real/README.md) | Rational enclosures, interval systems and source evidence | Check interval products and reciprocals, then replay literal-ramp and Euler–Maclaurin evidence. |
-| [Arbitrary precision](../profiles/arbitrary-precision/README.md) | Owned integers and rationals with bit and work budgets | Add one to a 129-bit integer with a caller-selected bit limit. |
+| Profile guide | Use it for | Example checked by the packaged consumer | Install |
+| --- | --- | --- | --- |
+| [Exact complex](../profiles/exact-complex/README.md) | Gaussian rationals and Hermitian forms | Multiply the imaginary unit by itself. | [alpha.5](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.5) |
+| [Finite combinatorics](../profiles/finite-combinatorics/README.md) | Threshold determinants and bounded sphere enumeration | Distinguish strict interlacing from an equal endpoint. | [alpha.5](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) |
+| [Integer lattice](../profiles/integer-lattice/README.md) | Smith and Hermite forms, integer systems and homology | Replay a compact Smith log and check compatible and incompatible right-hand sides. | [alpha.5](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) |
+| [Multivariate](../profiles/multivariate/README.md) | Sparse rational polynomials and residue rings | Evaluate a two-variable monomial at signed integer coordinates. | [alpha.5](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.5) |
+| [Validated real](../profiles/validated-real/README.md) | Rational enclosures, interval systems and source evidence | Check interval products and reciprocals, then replay literal-ramp and Euler–Maclaurin evidence. | [alpha.5](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.5) |
+| [Arbitrary precision](../profiles/arbitrary-precision/README.md) | Owned integers and rationals with bit and work budgets | Add one to a 129-bit integer with a caller-selected bit limit. | [alpha.5](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) |
 
 ## Choose a companion alongside a profile
 
-The other five optional crates run on the host. The [proof verifier](../companions/proof-verifier/README.md) checks portable proofs. [Analytic core](../companions/analytic-core/README.md) handles finite Fourier decisions, minimum rank and conditional scalar bounds. Both provide a library and a CLI.
+The other five optional crates run on the host. The [proof verifier](../companions/proof-verifier/README.md) checks portable proofs. [Analytic core](../companions/analytic-core/README.md) handles finite Fourier decisions, minimum rank and conditional scalar bounds. Both provide a library and a CLI. Install the [alpha.5 verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.5) or [alpha.5 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.5).
 
 For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), [choose a solver](RECURRENCE_SOLVERS.md) based on the data you have and the statement you want to check. All three recurrence libraries exchange integer coefficients in ascending powers of the shift. They retain checked `i128` arithmetic even when your application also uses arbitrary precision. The multivariate profile operates on finite polynomials and residue rings. General discovery of recurrences indexed by several variables remains open here.
 
 ## Install one profile from crates.io
 
-For example, to check a threshold determinant, add the [published finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) from your application's directory.
+For example, to check a threshold determinant, add the [alpha.5 finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) from your application's directory.
 
 ```sh
 cargo +1.85.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.5"
@@ -31,7 +31,7 @@ The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [
 
 ## Use one profile from a checkout
 
-The [alpha.4 native additions](API.md#native-additions-in-alpha4) extend two profiles. Finite combinatorics gains allocation-free signed Möbius cells. Arbitrary precision gains exact, metered polynomial-ratio fits. The [staged consumer](../verification/profile_package_consumer.rs) exercises both and forecasts [107 archived sequences](PERFORMANCE.md#native-ratio-replay).
+Two profiles expose [native research APIs in alpha.5](API.md#native-research-apis-in-alpha5). Finite combinatorics generates signed Möbius cells without allocation. Arbitrary precision fits polynomial ratios under a work budget. The [staged consumer](../verification/profile_package_consumer.rs) exercises both and forecasts [107 archived sequences](PERFORMANCE.md#native-ratio-replay).
 
 For local changes, use a [matching checkout](GETTING_STARTED.md#install-from-a-local-checkout) containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 

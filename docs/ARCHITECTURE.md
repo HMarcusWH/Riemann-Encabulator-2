@@ -78,7 +78,9 @@ The application owns the source models and chooses where to persist a snapshot. 
 
 A filter can help a search on a second problem. Its original proof still applies only to the first model. Validate the new result against the second model before recording it. [Numerical bounds](NUMERICS.md#integer-recurrences) · [Verification scope](LIMITATIONS.md#recurrence-proofs-and-memory)
 
-### Native recurrence search in alpha.4
+<a id="native-recurrence-search-in-alpha4"></a>
+
+### Native recurrence search in alpha.5
 
 The [theorem library](../companions/theorems/README.md) consumes borrowed coefficient slices, including those from `Memory::iter`. It checks every window and the leading block rank, then continues with the existing Hankel solver on a miss. The recurrence libraries keep their existing dependency boundaries. The application still owns model verification and admission. The [arbitrary-precision profile](../profiles/arbitrary-precision/README.md) handles changing ratios separately, charging the supplied arithmetic meter.
 

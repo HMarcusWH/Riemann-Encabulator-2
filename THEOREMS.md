@@ -4,7 +4,7 @@ This registry covers mathematics extracted from the research programme and resul
 
 | Research question | Records |
 | --- | --- |
-| Which alpha.4 claims have a formal proof, and which are experimental? | [Filters, ordered sums and recurrence search](#filters-ordered-sums-and-recurrence-search) |
+| Which alpha.5 claims have a formal proof, and which are experimental? | [Filters, ordered sums and recurrence search](#filters-ordered-sums-and-recurrence-search) |
 | What does the spectral research establish? | [Countable-divisor estimates and finite checks](#spectral-research) · [Research contributions](NOVELTY.md) |
 | What did the rule search find? | [Cellular dynamics](#cellular-dynamics) · [Exact constants and cutoffs](#exact-constants-and-cutoffs) |
 | What did the engine prove from supplied models? | [71 blinded problems](#generated-laws-and-model-proofs) · [24 generated Lean proofs](#integer-trajectories) |
@@ -12,7 +12,7 @@ This registry covers mathematics extracted from the research programme and resul
 | Can a proof help solve the next problem? | [Transfer and its limits](#reusing-a-learned-method) · [Rust replay](#replay-in-rust) |
 | Which extracted operations can I check? | [Source-to-operation map](docs/RESEARCH_EXTRACTION_MAP.md) · [Earlier proof registries](#earlier-proof-registries) · [Current capabilities](CAPABILITIES.md) |
 
-The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). The [alpha.4 release](docs/RELEASE_STATUS.md) extends four Rust libraries. The experiments and formal proofs remain in the checkout. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
+The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). The [alpha.5 API reference](docs/API.md#native-research-apis-in-alpha5) covers the four Rust libraries used for these methods. The experiments and formal proofs remain in the checkout. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
 
 **Evidence levels.** A Lean check covers the named declaration under its explicit hypotheses. A written proof presents the argument for mathematical review. An exact computation checks its specified inputs or certificate. Experiments measure a method on a particular set of tasks. Passing any of these checks leaves historical priority and external peer review separate questions.
 
@@ -143,7 +143,7 @@ For each of 24 specified integer systems $x(t+1)=Ax(t)$, the generated proof est
 | Sharp truncation error | The normalized chain of $L$ four-cycles with common link weight $\delta\ne0$ has rank $\min(H+1,4L)$ through horizon $H$. Keeping $K$ blocks gives a sharp worst-case error equal to the omitted absolute binomial tail for inputs in $[-1,1]^{4L}$. | [Derivation and 616 checks](research/autonomous/boundary/README.md) |
 | Zeta-23 coefficient recurrence | A separate symbolic search recovered a classical two-lag identity for powers of the supplied quadratic. It reproduced 14 successive comparisons from the supplied intervals. | [Differentiation proof and finite replay](research/autonomous/spectral/README.md). The unbounded descent remains open. |
 
-**Replay.** Use the [original structure study replay](research/README.md#replay-the-original-structure-study) to extract the matching alpha.2 dependencies. The quick check skips the large signed cycles and native rebuild. Running the historical launcher directly against the changed alpha.4 dependencies fails the pinned hash check.
+**Replay.** Use the [original structure study replay](research/README.md#replay-the-original-structure-study) to extract the matching alpha.2 dependencies. The quick check skips the large signed cycles and native rebuild. Running the historical launcher directly against the changed alpha.5 dependencies fails the pinned hash check.
 
 ## Reusing a learned method
 

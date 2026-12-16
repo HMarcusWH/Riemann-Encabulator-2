@@ -60,7 +60,9 @@ cells, and rejected out-of-range ranks. The fixture corpus supplies
 finite technical replay for the bounded companion. Profile selection and
 independent qualification are recorded separately.
 
-## Generate signed cells in alpha.4
+<a id="generate-signed-cells-in-alpha4"></a>
+
+## Generate signed cells in alpha.5
 
 Create `mobius::SignedPrefixPlan::new(height, p, q)`. For each `k` from zero through `height - 1`, `fill` sums μ over the strict interval `k² < n < p·k²/q`. At `k = 3` and `p/q = 9/8` the only term is μ(10), so the answer is 1. Cell zero is empty.
 

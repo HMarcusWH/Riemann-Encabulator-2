@@ -6,11 +6,11 @@ The program saves the doubling law from one model, reloads it and applies it to 
 
 The example uses [all three libraries at alpha.5](RELEASE_STATUS.md#rust-packages). [Build the application from crates.io](#build-your-own-rust-application) with Rust alone or [run the checkout replay](#run-the-example) with Python.
 
-| Library | Input | Result |
-| --- | --- | --- |
-| [Discovery](../companions/discovery/rust/README.md) | One integer matrix and one output row | A minimal linear representation of that output for every initial state |
-| [Theorems](../companions/theorems/README.md) | Samples or a supplied linear model | A conjecture from a prefix, or an exact check of a law on one orbit |
-| [Accumulation](../companions/accumulation/README.md) | A source identifier, monic coefficients and a caller-supplied verifier | A reusable law, a filter, a set of powers or a versioned snapshot |
+| Library | Input | Result | Install |
+| --- | --- | --- | --- |
+| [Discovery](../companions/discovery/rust/README.md) | One integer matrix and one output row | A minimal linear representation of that output for every initial state | [alpha.5](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.5) |
+| [Theorems](../companions/theorems/README.md) | Samples or a supplied linear model | A conjecture from a prefix, or an exact check of a law on one orbit | [alpha.5](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) |
+| [Accumulation](../companions/accumulation/README.md) | A source identifier, monic coefficients and a caller-supplied verifier | A reusable law, a filter, a set of powers or a versioned snapshot | [alpha.5](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.5) |
 
 All three use the Rust standard library, checked `i128` arithmetic and no third-party dependencies. The finite core remains independently installable. The libraries implement bounded versions of the methods from [observable discovery](../research/autonomous/README.md), [conjecture generation](../research/theorems/README.md) and [mathematical reuse](../research/accumulation/README.md). The broader research programs, Python orchestration, Lean developments and data stay in the repository.
 
@@ -158,7 +158,7 @@ The [solver guide](RECURRENCE_SOLVERS.md) compares these two questions with fitt
 
 ### Reuse and recovery
 
-The alpha.4 theorem crate can screen `Memory` directly. A verified fit to the original doubling model fails on the sum `2ᵏ + 3ᵏ`. Here the degree-one search also misses. Extending to degree two and independently removing the known factor both yield `[6, -5, 1]`. Use `Route::Stored(i)` to locate a hit in the submitted iterator. With equal bounds the search stops after the bounded pass.
+The alpha.5 theorem crate can screen `Memory` directly. A verified fit to the original doubling model fails on the sum `2ᵏ + 3ᵏ`. Here the degree-one search also misses. Extending to degree two and independently removing the known factor both yield `[6, -5, 1]`. Use `Route::Stored(i)` to locate a hit in the submitted iterator. With equal bounds the search stops after the bounded pass.
 
 - Keep the original models independently. Bind each source identifier to one model version and reject unknown identifiers. The example uses `verify_minimal` on admission and reload. Your callback determines which claims may enter memory.
 - Keep a previous snapshot if you need recovery. A load fails as a whole if an entry fails validation. Snapshots contain no executable code, and checking the laws cannot detect missing records or a rollback to an older valid file. Applications coordinate concurrent writers.

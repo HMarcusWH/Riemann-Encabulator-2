@@ -1,5 +1,7 @@
 # Riemann Encabulator documentation
 
+[2.0.0-alpha.5 on crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [Install a profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) · [Install a command](GETTING_STARTED.md#install-a-command)
+
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
 ## Choose a reader path

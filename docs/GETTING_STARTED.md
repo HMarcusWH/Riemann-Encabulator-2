@@ -1,6 +1,6 @@
 # Getting started
 
-The shortest path is a Rust program that prints `5/6`. Use the published core for that calculation. The research examples below start from a separate checkout.
+The shortest path is a Rust program that prints `5/6`. Use the [alpha.5 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) for that calculation. The research examples below start from a separate checkout.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ For an existing alpha.3 or alpha.4 application, keep a copy of the old lockfile.
 
 ## Install a command
 
-The two host tools install separately. With Rust 1.85.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
+The [alpha.5 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.5) and [alpha.5 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.5) install separately. With Rust 1.85.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
 
 ```sh
 cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-analytic-core
@@ -66,7 +66,7 @@ python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check
 
 Compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.5`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
-Before the tag exists, fetch the candidate commit by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.5` in the fetch command and `v2.0.0-alpha.5` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-additions-in-alpha4), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
+Before the tag exists, fetch the candidate commit by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.5` in the fetch command and `v2.0.0-alpha.5` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha5), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml

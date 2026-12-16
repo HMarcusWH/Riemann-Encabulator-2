@@ -33,7 +33,7 @@ The command prints `999900`. The minimum rank is **999,900**. The command takes 
 | [Two libraries with commands](docs/GETTING_STARTED.md#install-a-command) | `analytic-core` checks Fourier and rank constraints. `encabulator-proof-verifier` checks a supplied proof against your goal and policy. |
 | [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) | Discover a law from a model, verify minimality, save it and check it again on a different model. |
 
-[Four additions in alpha.4](docs/API.md#native-additions-in-alpha4) bring signed Möbius sums, polynomial-ratio forecasts, stored-law screening and an opt-in filter policy to existing crates. All four run directly in Rust.
+[Four native APIs in alpha.5](docs/API.md#native-research-apis-in-alpha5) bring signed Möbius sums, polynomial-ratio forecasts, stored-law screening and an opt-in filter policy to existing crates. All four run directly in Rust.
 
 ## Quick start
 

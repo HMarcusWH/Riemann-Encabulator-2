@@ -39,7 +39,9 @@ Multiplication cancels common factors before forming rational products, and addi
 
 Use `Arithmetic::with_work_limit` for a session that also meters operations. Every arithmetic call costs one unit and integer parsing costs the number of input bytes, with a minimum of one. A call with insufficient units returns `MeteredArithmeticError::WorkLimitExceeded` and preserves the remaining budget. A call that reaches the arithmetic consumes its charge even on arithmetic failure, which the wrapper returns as `MeteredArithmeticError::Arithmetic`. The bit budget still covers operands and required intermediates. The meter counts mathematical work. A separate timeout can bound elapsed time.
 
-## Find a changing ratio in alpha.4
+<a id="find-a-changing-ratio-in-alpha4"></a>
+
+## Find a changing ratio in alpha.5
 
 Pass a slice of `BigInt` observations and a mutable work meter to `ratio::discover_ratio`. For `[1, 1, 2, 6, 24, 120]` the fit gives `P(n) = n + 1` and `Q(n) = 1`. Use `law.next(5, &terms[5], &mut meter)` to obtain 720. The module’s Rustdoc example runs with `cargo test --doc`.
 
