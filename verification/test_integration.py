@@ -20,6 +20,15 @@ class Integration(unittest.TestCase):
         self.assertEqual(sorted(r.registry()), sorted(i for s in r.SHARDS for i in r.required(s)))
         r.check_lanes(self.rows, *self.identity)
 
+    def test_delivery_receipts_match_verifier_checkout(self):
+        from check_python_proof_sdk import verifier_source_digest
+
+        # Cargo.lock is part of the verifier identity, even for a version-only change.
+        pins = r.read(r.QA / 'filter/receipts.json')
+        self.assertEqual(pins['verifierSourceSha256'],
+                         verifier_source_digest(r.ROOT / 'companions/proof-verifier'),
+                         'Rebuild and review the filter receipts with the delivery replay')
+
     def test_host_or_required_row_absent(self):
         for rows in (self.rows[:-1], self.rows + self.rows[:1], self.rows[:-1] + self.rows[:1]):
             with self.assertRaises(ValueError):

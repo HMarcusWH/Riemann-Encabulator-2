@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "status": "PR_PREVIEW_PENDING_PROTECTED_MAIN",
-  "candidate_commit": "58829e7121aaf0d3dfff11fc9119d7f84d072fe1",
-  "candidate_tree": "2cc86edf78941c09763ea48be394bd6457dc53dc",
+  "candidate_commit": "14e15e56b05b143dcc6ec417a43d47ead4a96d8d",
+  "candidate_tree": "023d969738b3e8ab5fdb8b76dfee6bfdd5a56b8f",
   "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
-  "proposed_trusted_commit": "58829e7121aaf0d3dfff11fc9119d7f84d072fe1",
-  "proposal_sha256": "787b40cb3f2fc996c7353a5082dbaf244851fe73a4d2f04df6b3e1a3c52f0596",
+  "proposed_trusted_commit": "14e15e56b05b143dcc6ec417a43d47ead4a96d8d",
+  "proposal_sha256": "301ee4677ae4e23c6b4086425b0f26ed4d7fb54fa72448f4f77300b6f5b3ba6f",
   "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
   "version": "2.0.0-alpha.5",
   "zeta_commits": [

@@ -21,7 +21,7 @@ jobs:
       - name: Check out the exact candidate and its history
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: '58829e7121aaf0d3dfff11fc9119d7f84d072fe1'
+          ref: '14e15e56b05b143dcc6ec417a43d47ead4a96d8d'
           fetch-depth: 0
           path: candidate
           persist-credentials: false
@@ -65,7 +65,7 @@ jobs:
       - name: Upload unauthenticated review input
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: alpha5-scope-review-input-58829e7121aaf0d3dfff11fc9119d7f84d072fe1
+          name: alpha5-scope-review-input-14e15e56b05b143dcc6ec417a43d47ead4a96d8d
           path: ${{ runner.temp }}/alpha5-review-inputs/
           if-no-files-found: error
           retention-days: 14
