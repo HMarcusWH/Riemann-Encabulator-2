@@ -110,7 +110,30 @@ def verify_integration(args, tree, rows):
                        args.integration, args.integration_attempt)
 
 
-def gate(args):
+def check_publication_tip(commit, core_sha256):
+    tip = capture("gh", "api", f"repos/{REPOSITORY}/git/ref/heads/main", "--jq", ".object.sha")
+    require(re.fullmatch("[0-9a-f]{40}", tip), "cannot determine the protected main tip")
+    if tip != commit:
+        # Cargo cannot replace an uploaded version. Resume only the identical release.
+        require(indexed(CORE, core_sha256),
+                "main advanced before publication. Restage and qualify its latest documentation")
+        print("Resuming the previously uploaded core and its exact reviewed release", flush=True)
+
+
+def record_pages(report):
+    target = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not target:
+        return
+    with Path(target).open("a", encoding="utf-8") as out:
+        print(f"## Registry documentation for `{report['commit']}`\n", file=out)
+        print("| Package | CRATE.md SHA-256 |\n| --- | --- |", file=out)
+        for row in report["order"]:
+            name = row["name"]
+            print(f"| [{name} {VERSION}](https://crates.io/crates/{name}/{VERSION}) "
+                  f"| `{row['registryReadmeSha256']}` |", file=out)
+
+
+def gate(args, *, tagging=False):
     commit = args.candidate
     require(re.fullmatch("[0-9a-f]{40}", commit) and capture("git", "rev-parse", "HEAD") == commit
             and os.environ.get("GITHUB_SHA") == commit and os.environ.get("GITHUB_REF") == "refs/heads/main"
@@ -153,6 +176,9 @@ def gate(args):
             and review["package_size_bytes"] == core["bytes"],
             "release archive differs from the independently qualified finite core")
     verify_integration(args, report["tree"], rows)
+    if not tagging:
+        check_publication_tip(commit, core["sha256"])
+    record_pages(report)
 
 
 def archives(evidence):
@@ -358,7 +384,7 @@ def verify_tag(commit):
 
 def release(args):
     # The release job uses a fresh runner. Reauthenticate every receipt before any tag mutation.
-    gate(args)
+    gate(args, tagging=True)
     rows = archives(args.evidence)
     commit = capture("git", "rev-parse", "HEAD")
     require(commit == args.candidate == os.environ.get("GITHUB_SHA"), "wrong release commit")
