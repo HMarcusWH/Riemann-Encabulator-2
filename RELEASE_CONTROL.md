@@ -1,6 +1,6 @@
 # Alpha.5 technical review
 
-[PR #33](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/33) merged after all 43 checks passed. The protected main commit has the same tree as the tested PR. The owner or an independent reviewer must approve the scope and verifier for this commit. Publication requires a separate decision.
+[PR #33](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/33) merged after all 43 checks passed. The protected main commit has the same tree as the tested PR. The owner [approved technical qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dbc33d02d452567b8474b4f2c942bf8b098beb4b/release-control/SCOPE_AUTHORIZATION.md) for this scope and verifier. Publication requires a separate decision.
 
 | Review input | Identity |
 | --- | --- |
@@ -11,6 +11,17 @@
 | Mathematical graph SHA-256 | `29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4` |
 
 The verifier uses [production_scope.py](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/0887421903128b3a03965522a1a6e8b303800f9d/verification/production_scope.py) and [generate_scope.py](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/0887421903128b3a03965522a1a6e8b303800f9d/verification/generate_scope.py). Their SHA-256 digests appear in the [review pins](release-control/alpha5-pins.json).
+
+## Approved qualification inputs
+
+The [approval file](approval.json) passed the external scope check against the protected commit. Supply the immutable commit containing this file and the independently verified SHA-256 below to the production workflow. The [authorization record](release-control/scope-authorization.json) binds the decision to the candidate, verifier and predecessor. The original [review pins](release-control/alpha5-pins.json) describe the proposal before approval.
+
+| Input | Value |
+| --- | --- |
+| Approval repository | §HMarcusWH/Riemann-Encabulator-2§ |
+| Approval file SHA-256 | §0a688adcd8bc30ba47ba76f2f63b52cf0e0f70ee61501fb2cf78c41fbf9b499d§ |
+| File size in bytes | 5029452 |
+| Git blob | §ca82cf7a9ca31dec64f2e40793fb761068446a4a§ |
 
 ## What changed
 
@@ -37,5 +48,5 @@ The helper writes `review-input.json` and `expected.json` into a fresh directory
 
 1. Compare the generated scope with the proposal digest above and confirm the verifier digests. All 232 source records matched their pinned Git objects in the local review.
 2. Check [three-host staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49705685893) for the protected commit. Use the successful staging attempt for the manual [research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/research-integration.yml).
-3. Obtain a fresh owner or independent reviewer decision for the exact technical scope and verifier. Record it on this separate branch and authenticate the resulting approval digest as described in the [qualification procedure](verification/epochs/README.md#hosted-production-qualification-v1).
+3. Confirm the [owner decision](release-control/SCOPE_AUTHORIZATION.md) and authenticate the approval digest as described in the [qualification procedure](verification/epochs/README.md#hosted-production-qualification-v1).
 4. Invoke [production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/production-qualification.yml) on the protected revision with the reviewed inputs. Follow the [alpha.5 checklist](docs/ALPHA5_RELEASE_CHECKLIST.md) for the final evidence review and separate publication decision.
