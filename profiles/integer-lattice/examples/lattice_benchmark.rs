@@ -1,0 +1,285 @@
+//! Fixed factor-free modular examples, with correctness-checked host timings.
+//!
+//! This mirrors the core crate's `math_benchmark` example for the B-series
+//! additions: composite-modulus elimination, unit-ideal extraction and
+//! rank-one pinning. Each case checks an independently specified answer before
+//! any timing is accepted, and the expected answers come from the
+//! reference-generated fixtures beside the replay tests rather than from this
+//! implementation.
+//!
+//! Two cases deliberately sit above the 64-bit boundary, where the residue
+//! multiplication takes its overflow-free double-and-add path instead of the
+//! checked-multiply fast path. Comparing them with their narrow counterparts
+//! is the point: it shows what the wide path costs.
+//!
+//! The timed region includes building the solution module, because a caller
+//! cannot reuse one across independent systems. Setup that a caller really can
+//! hoist is reported separately in the `setup_ns` column.
+#![forbid(unsafe_code)]
+
+use riemann_encabulator_integer_lattice::{
+    module_elimination_workspace_size, obstruction_divisor, unitary_split, PinningShape,
+    RankOnePinning, RankOneVerdict, SolutionModule,
+};
+use std::{hint::black_box, time::Instant};
+
+/// A 92-bit modulus with two coprime factors, both Mersenne primes.
+/// Neither the split nor the extraction factors it; the value is only chosen
+/// so the expected answer can be stated independently.
+const WIDE: u128 = 4_951_760_154_835_678_088_235_319_297;
+const WIDE_LEFT: u128 = 2_305_843_009_213_693_951;
+const WIDE_RIGHT: u128 = 2_147_483_647;
+/// The smallest prime above 2^64, so the fallback multiply is exercised.
+const ABOVE_64: u128 = 18_446_744_073_709_551_629;
+
+struct Workload<'a> {
+    case: &'a str,
+    dimensions: &'a str,
+    setup_ns: u128,
+    caller_bytes: usize,
+}
+
+struct Mode {
+    batches: usize,
+    iterations: usize,
+}
+
+fn check_and_measure(mode: &Mode, workload: Workload<'_>, mut operation: impl FnMut() -> String) {
+    let mut matched = include_str!("../tests/fixtures/lattice_benchmark.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .filter_map(|line| line.split_once('\t'))
+        .filter(|(id, _)| *id == workload.case);
+    let (_, rest) = matched.next().expect("missing benchmark reference");
+    assert!(matched.next().is_none(), "duplicate benchmark reference");
+    let (dims, expected) = rest.split_once('\t').expect("reference fields");
+    assert_eq!(dims, workload.dimensions);
+    // Check the exact independently specified answer before accepting any timing.
+    let preflight = operation();
+    assert_eq!(
+        preflight, expected,
+        "{} disagrees with its reference answer",
+        workload.case
+    );
+    for batch in 0..mode.batches {
+        let start = Instant::now();
+        let mut accepted = 0usize;
+        let mut rejected = 0usize;
+        for _ in 0..mode.iterations {
+            let result = black_box(operation());
+            assert_eq!(result, preflight);
+            // A premise that is not met is a mathematical refusal, not an
+            // error: it is counted as rejected so the row totals say how many
+            // calls returned a decision of each kind.
+            if result.starts_with("PremiseUnmet") {
+                rejected += 1;
+            } else {
+                accepted += 1;
+            }
+        }
+        let elapsed_ns = start.elapsed().as_nanos();
+        println!(
+            "BENCHMARK\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            workload.case,
+            workload.dimensions,
+            batch,
+            mode.iterations,
+            accepted,
+            rejected,
+            workload.setup_ns,
+            elapsed_ns,
+            workload.caller_bytes,
+            expected
+        );
+    }
+}
+
+/// Build a module over `modulus` with `cols` columns and push every row,
+/// returning the order the last row divided the index by.
+fn eliminate(scratch: &mut [u128], cols: usize, modulus: u128, rows: &[&[u128]]) -> String {
+    let mut module = SolutionModule::new(scratch, cols, modulus).expect("module");
+    let mut last = 0;
+    for row in rows {
+        last = module.push_row(row).expect("row");
+    }
+    last.to_string()
+}
+
+fn main() {
+    let mode = match std::env::args().nth(1).as_deref() {
+        None | Some("--smoke") => Mode {
+            batches: 1,
+            iterations: 1,
+        },
+        Some("--measure") => Mode {
+            batches: 3,
+            iterations: 1_000,
+        },
+        Some(other) => {
+            eprintln!("unknown mode: {other}");
+            std::process::exit(2);
+        }
+    };
+
+    let span = module_elimination_workspace_size(2).expect("workspace");
+    let wide_span = module_elimination_workspace_size(3).expect("workspace");
+
+    // --- B01: composite-modulus elimination, narrow and wide ---
+    let started = Instant::now();
+    let mut scratch = vec![0u128; span];
+    let setup_ns = started.elapsed().as_nanos();
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "elimination_narrow",
+            dimensions: "2 columns mod 6",
+            setup_ns,
+            caller_bytes: span * core::mem::size_of::<u128>(),
+        },
+        || eliminate(&mut scratch, 2, 6, &[&[2, 0]]),
+    );
+
+    let started = Instant::now();
+    let mut scratch = vec![0u128; span];
+    let setup_ns = started.elapsed().as_nanos();
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "elimination_wide",
+            dimensions: "2 columns mod 2^64+13",
+            setup_ns,
+            caller_bytes: span * core::mem::size_of::<u128>(),
+        },
+        || eliminate(&mut scratch, 2, ABOVE_64, &[&[1, 0]]),
+    );
+
+    // --- B02: unit-ideal splitting, narrow and wide ---
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "unitary_split_narrow",
+            dimensions: "modulus 6",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let (retained, split) = unitary_split(6, 2, 6).expect("split");
+            format!("{retained},{split}")
+        },
+    );
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "unitary_split_wide",
+            dimensions: "92-bit modulus",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let (retained, split) = unitary_split(WIDE, WIDE_LEFT, WIDE).expect("split");
+            format!("{retained},{split}")
+        },
+    );
+
+    // --- B02: unit-ideal generator extraction at full width ---
+    let started = Instant::now();
+    let mut wide_scratch = vec![0u128; wide_span];
+    let mut generator = vec![0u128; 3];
+    let setup_ns = started.elapsed().as_nanos();
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "primitive_extract_wide",
+            dimensions: "3 columns, 92-bit modulus",
+            setup_ns,
+            caller_bytes: (wide_span + 3) * core::mem::size_of::<u128>(),
+        },
+        || {
+            let mut module = SolutionModule::new(&mut wide_scratch, 3, WIDE).expect("module");
+            module.push_row(&[WIDE_LEFT, 0, 0]).expect("row");
+            module.push_row(&[0, WIDE_RIGHT, 0]).expect("row");
+            module
+                .extract_primitive_into(&[0, 1], &mut generator)
+                .expect("extract")
+                .to_string()
+        },
+    );
+
+    // --- B02: obstruction divisor ---
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "obstruction_divisor",
+            dimensions: "modulus 6",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            obstruction_divisor(2, 6)
+                .expect("divisor")
+                .expect("nonvanishing")
+                .to_string()
+        },
+    );
+
+    // --- B03: rank-one pinning, accepted and refused ---
+    let accept_shape = PinningShape {
+        rows: 2,
+        cols: 1,
+        indices: 2,
+    };
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "pinning_accept",
+            dimensions: "2x1x2 mod 2",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let pinning =
+                RankOnePinning::new(2, accept_shape, &[1, 1], &[1, 1], &[1, 3, 1, 3], &[0, 1])
+                    .expect("pinning");
+            match pinning.check(&[1, 1], &[1, 1], &[1], &[1]).expect("check") {
+                RankOneVerdict::Pinned => "Pinned".to_string(),
+                RankOneVerdict::PremiseUnmet(p) => format!("PremiseUnmet({p:?})"),
+                RankOneVerdict::Inconsistent => "Inconsistent".to_string(),
+            }
+        },
+    );
+
+    let refuse_shape = PinningShape {
+        rows: 2,
+        cols: 2,
+        indices: 2,
+    };
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "pinning_refuse",
+            dimensions: "2x2x2 mod 2",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let pinning = RankOnePinning::new(
+                2,
+                refuse_shape,
+                &[1, 1],
+                &[1, 1],
+                &[1, 0, 3, 0, 0, 1, 0, 3],
+                &[0, 1],
+            )
+            .expect("pinning");
+            match pinning
+                .check(&[1, 0], &[0, 1], &[1, 0], &[0, 1])
+                .expect("check")
+            {
+                RankOneVerdict::Pinned => "Pinned".to_string(),
+                RankOneVerdict::PremiseUnmet(p) => format!("PremiseUnmet({p:?})"),
+                RankOneVerdict::Inconsistent => "Inconsistent".to_string(),
+            }
+        },
+    );
+}

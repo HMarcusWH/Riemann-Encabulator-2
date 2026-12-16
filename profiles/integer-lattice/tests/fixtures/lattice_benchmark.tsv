@@ -1,0 +1,17 @@
+# Supplementary fixed factor-free modular benchmark examples; not new registry cases.
+# Every expected value is taken from the reference-generated fixtures in this
+# directory, not from the implementation under measurement:
+#   elimination_*       module_elimination.tsv, wide_elimination.tsv
+#   unitary_split_*     unitary_split.tsv
+#   primitive_extract   wide_primitive.tsv
+#   obstruction_divisor obstruction_divisor.tsv
+#   pinning_*           rank_one_pinning.tsv
+# case\tdimensions\texpected
+elimination_narrow	2 columns mod 6	3
+elimination_wide	2 columns mod 2^64+13	18446744073709551629
+unitary_split_narrow	modulus 6	2,3
+unitary_split_wide	92-bit modulus	2305843009213693951,2147483647
+primitive_extract_wide	3 columns, 92-bit modulus	true
+obstruction_divisor	modulus 6	3
+pinning_accept	2x1x2 mod 2	Pinned
+pinning_refuse	2x2x2 mod 2	PremiseUnmet(Swap)
