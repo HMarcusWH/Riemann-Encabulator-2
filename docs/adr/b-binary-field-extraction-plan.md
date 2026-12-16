@@ -18,6 +18,52 @@ the bounded core, and which machinery entries each one requires.
 | Identifier series | `B01`–`B04`, assigned. |
 | Red gates | Marked legacy. See [Do not gate on the legacy-replay tooling](#do-not-gate-on-the-legacy-replay-tooling). |
 
+## Phase 1 outcome
+
+Shipped in `profiles/integer-lattice`: `module_elimination.rs`
+(`SolutionModule`, `module_elimination_workspace_size`,
+`MAX_ELIMINATION_COLUMNS`), the shared `residue_arithmetic.rs`, the public
+`multiply_residues`, `verification/b01_reference.py`, two fixtures, the replay
+test `profiles/integer-lattice/tests/b01_reference.rs`, and
+`verification/profile_evidence/b01-integer-lattice.json`.
+
+Three implementation decisions worth recording, all of which *reduced* scope:
+
+1. **No unit-pivot fast path.** `kernel.py` special-cases a unit entry, clearing
+   the other columns through its inverse and deleting the pivot column. That
+   branch is unnecessary: scaling the pivot column by
+   $\operatorname{modulus}/\gcd(r,\operatorname{modulus})$ already yields the
+   zero column exactly when $r$ is a unit. One code path instead of two, and
+   — more importantly — it **shortens the bridge obligation**, since the
+   divergence from the Lean construction reduces to "a column scaled to zero is
+   retained rather than removed from the list".
+2. **`check_row_soundness` needs no workspace.** Pairing a row with one column
+   at a time avoids materialising $w = \text{row}\cdot B$, so the check is
+   `&self` and allocation-free. Workspace stays $c^2 + c$, the $c$ being for
+   `push_row` alone.
+3. **No `theorem_map.json` binding.** `bindings` are kept one-to-one with core
+   `module_contracts.json` entries; `verify_indexes` compares the two lengths.
+   B01's `relation`, `anchors` and `bridge_obligations` therefore live in the
+   profile evidence record's `contracts[]`, referencing the phase 0 source IDs.
+   Adding a binding without a matching core contract would introduce a new
+   inconsistency for no benefit.
+
+**How completeness is actually established.** The reference counts solutions by
+exhaustive enumeration of $(\mathbb{Z}/m\mathbb{Z})^c$ and publishes both the
+module order and the per-row drop indices. It shares no step with the
+production method — no basis, no column operation, no Euclidean algorithm, no
+normal form. The replay then enumerates the span of the stored basis and checks
+three things: the drops match, the span order matches, and
+$m^c = \left(\prod \text{drops}\right)\cdot\text{order}$. That last identity is
+the useful one, because it ties the returned drop sequence to the subgroup
+filtration independently. All twenty systems agree, across composite,
+prime-power and prime moduli, in debug and release.
+
+This is what closes the `check_row_soundness` gap in practice: the API witness
+is soundness-only by design, and completeness is carried by the replay rather
+than claimed by the checker. `soundness_witness_does_not_establish_completeness`
+pins that limitation as an executable test.
+
 ## Phase 0 audit results
 
 Two audits were required before implementation. Both changed the plan.
@@ -362,22 +408,26 @@ The accepted modulus width is `u128`, so the contract admits any
 $2 \le m \le 2^{128}-1$. Two guardrails are mandatory.
 
 * **Wide modular arithmetic.** A product of two residues below $2^{128}$ does
-  not fit `u128`. Every multiply, and the modular inverse, must go through a
-  256-bit intermediate built from `u128` halves — no `as` narrowing anywhere on
-  a product path. `forbid(unsafe_code)` and `no_std` rule out intrinsics, so
-  this is schoolbook 64-bit-limb multiply plus shift-subtract reduction. Entry
-  and exit values stay canonical in $[0, m)$. The extended Euclidean step runs
-  on unsigned residues with explicit sign tracking, because signed `i128`
-  cannot hold the Bézout cofactors for a modulus of this width.
+  not fit `u128`, so no `as` narrowing may appear on a product path, and entry
+  and exit values stay canonical in $[0, m)$. The Bézout cofactors cannot be
+  carried in signed `i128` at this width.
 * **Explicit ceiling.** `module_elimination_workspace_size(cols)` returns
-  `Err(LatticeError::Capacity)` rather than wrapping when `cols * cols`, or the
-  byte size of that allocation, exceeds the profile ceiling. Shape and capacity
-  preflight precede every write, per the existing `IntegerMatrix` contract.
+  `Err(LatticeError::Capacity)` rather than wrapping when the column square, or
+  the byte size of that storage, exceeds the profile ceiling. Shape and
+  capacity preflight precede every write, per the existing `IntegerMatrix`
+  contract.
 
-State in `representation` that the entries are canonical `u128` residues with
-checked 256-bit intermediates, and in `errors` that `Capacity` is returned for
-a shape whose square exceeds the ceiling — distinct from a mathematical
-rejection.
+> **Resolved in phase 1, more cheaply than planned.** This record originally
+> specified a new schoolbook 64-bit-limb multiply with shift-subtract
+> reduction. None was needed: `profiles/integer-lattice/src/modular.rs` already
+> carried an overflow-safe `multiply_mod` — a `checked_mul` fast path falling
+> back to double-and-add over an overflow-free `add_mod` — correct at every
+> modulus width up to `u128::MAX`. Phase 1 promoted it to a shared
+> `residue_arithmetic` module, deleted the duplicate, and added `sub_mod` and
+> `extended_cofactors`, which carry the Bézout cofactors **reduced modulo m**
+> rather than signed. That is sound because every use of a cofactor is modular,
+> while the magnitudes driving the Euclidean steps stay exact. Writing new
+> limb arithmetic would have added risk for no gain.
 
 ### Tier 1 — B02: unit-ideal generator extraction and CRT recombination
 
@@ -707,7 +757,7 @@ decision before phase 0, not during phase 1.**
 | Phase | Contents | Gate |
 | --- | --- | --- |
 | 0 | **Done.** `NOTICE` attribution; `SOURCE_PIN` decided; `theorem_map.json` `sources` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
-| 1 | **B01** elimination, dense over caller scratch, `u128` moduli with 256-bit intermediates, `check_row`, independent Python reference | Full core gates + profile consumer |
+| 1 | **Done.** B01 elimination over caller scratch, `u128` moduli, `check_row_soundness`, independent Python reference, fixtures and profile evidence | 30/30 profile tests debug and release; core unchanged at 377 |
 | 2 | **B02** generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
 | 3 | **B03** rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
 | 4 | **B04.1** the §20.3 structured lift alone | As phase 1 |
