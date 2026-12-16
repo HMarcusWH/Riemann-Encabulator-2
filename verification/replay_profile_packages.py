@@ -28,7 +28,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
-RELEASE = ROOT / "verification/release-packages-alpha4.json"
+RELEASE = ROOT / "verification/release-packages-alpha5.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -190,7 +190,7 @@ def replay_checkout_guide(work, env):
     # Reproduce the documented sibling layout even when the real checkout has another name.
     snapshot = work / "guide-source.tar"
     run(["git", "archive", "--format=tar", "--output", snapshot, "HEAD", "--",
-         "Cargo.toml", "Cargo.lock", "README.md", "src", "profiles/finite-combinatorics"], ROOT)
+         "Cargo.toml", "Cargo.lock", "README.md", "CRATE.md", "src", "profiles/finite-combinatorics"], ROOT)
     with tarfile.open(snapshot, "r:") as source:
         source.extractall(work / "Riemann-Encabulator-2", filter="data")
 
@@ -235,6 +235,46 @@ def check_consumer_pins(version, root=ROOT):
                 f"stale production candidate in {path}")
 
 
+def check_registry_page(package, library, text):
+    """Check the actual page Cargo sends to crates.io, including its registry links."""
+    name, version = package["name"], package["version"]
+    label = f"{name} registry README"
+    require(package.get("readme") == "CRATE.md", f"{label} must use CRATE.md")
+    blocks = re.findall(r"^`{3}toml\n(.*?)^`{3}$", text, re.S | re.M)
+    require(len(blocks) == 1 and tomllib.loads(blocks[0]) == {name: "=" + version},
+            f"{label} must pin its own package and version")
+    require(set(re.findall(r"\b\d+\.\d+\.\d+-alpha\.\d+\b", text)) == {version},
+            f"{label} contains a stale version")
+    links = set(re.findall(r"\]\(([^)]+)\)", text))
+    registry = {f"https://crates.io/crates/{crate}/{version}" for crate in (name, FAMILY)}
+    require({url for url in links if url.startswith("https://crates.io/")} == registry,
+            f"{label} has missing or unversioned crates.io links")
+    require(f"https://docs.rs/{name}/{version}/{library}/" in links and
+            all(url.startswith("https://") for url in links), f"{label} requires versioned API and absolute links")
+    programs = re.findall(r"^`{3}rust\n(.*?)^`{3}$", text, re.S | re.M)
+    require(len(programs) == 1 and "fn main()" in programs[0], f"{label} must have one Rust program")
+    if name in {FAMILY + "-proof-verifier", FAMILY + "-analytic-core"}:
+        require(f'cargo install --locked --version "={version}" {name}' in text.splitlines(),
+                f"{label} has a stale install command")
+    return programs[0]
+
+
+def replay_registry_example(crate, work, env):
+    manifest = toml(crate / "Cargo.toml")
+    package = manifest["package"]
+    name, version = package["name"], package["version"]
+    code = check_registry_page(package, manifest["lib"]["name"], (crate / "CRATE.md").read_text(encoding="utf-8"))
+    consumer = work / ("readme-" + name)
+    (consumer / "src").mkdir(parents=True)
+    (consumer / "Cargo.toml").write_text(
+        f'[package]\nname = "readme-{name}"\nversion = "0.0.0"\nedition = "2021"\n'
+        f'[dependencies]\n{name} = "={version}"\n', encoding="utf-8")
+    (consumer / "src/main.rs").write_text(code, encoding="utf-8")
+    run(["cargo", "+" + MSRV, "generate-lockfile", "--offline"], consumer, env)
+    run(["cargo", "+" + MSRV, "run", "--offline", "--locked"], consumer, env)
+    print(f"Registry README passed for {name}", flush=True)
+
+
 def release_members():
     release = json.loads(RELEASE.read_bytes())
     version = toml(ROOT / "Cargo.toml")["package"]["version"]
@@ -257,6 +297,8 @@ def release_members():
         package = toml(manifest)["package"]
         require((package["name"], package["version"], package["publish"]) ==
                 (row["name"], version, ["crates-io"]), f"incorrect candidate package identity {manifest}")
+        check_registry_page(package, toml(manifest)["lib"]["name"],
+                            manifest.with_name("CRATE.md").read_text(encoding="utf-8"))
         if manifest in COMPANIONS:
             require(package["name"] == FAMILY + "-" + COMPANIONS[manifest],
                     f"wrong mathematical companion for {manifest}")
@@ -287,6 +329,9 @@ def package_release(manifest, name, version, embedded, package_names, commit, ev
     package = normalized["package"]
     require((package["name"], package["version"], package["repository"], package["license"]) ==
             (name, version, REPOSITORY, "Apache-2.0"), "normalized release package identity changed")
+    require((crate / "CRATE.md").read_bytes() == manifest.with_name("CRATE.md").read_bytes(),
+            f"packaged registry README differs from checkout for {name}")
+    replay_registry_example(crate, work, env)
     for alias, dependency in normalized.get("dependencies", {}).items():
         require(not {"git", "path", "registry", "registry-index"} & dependency.keys(),
                 f"dependency {alias} must resolve through crates.io")

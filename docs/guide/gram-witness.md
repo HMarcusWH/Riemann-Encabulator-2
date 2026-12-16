@@ -1,5 +1,7 @@
 # Exact signed Gram witnesses
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 11](11-canonical-schur.md)
+
 ### Construct and check the transverse Gram direction
 
 For a signed block $c(xx^T-yy^T)$, compute the canonical transverse

@@ -1,4 +1,4 @@
-"""Publish the twelve reconciled alpha.4 archives from a protected, qualified main revision."""
+"""Publish the twelve reconciled alpha.5 archives from a protected, qualified main revision."""
 
 import argparse
 from datetime import datetime, timezone
@@ -28,7 +28,7 @@ from replay_profile_packages import FAMILY as CORE, PINNED, ROOT, digest as sha2
 TOOLCHAIN = "+" + PINNED
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
 version, members = release_members()
-require(version == VERSION and len(members) == 12, "expected the twelve alpha.4 packages")
+require(version == VERSION and len(members) == 12, "expected the twelve alpha.5 packages")
 PACKAGES = {name: manifest.parent for manifest, name, _ in members}
 USER_AGENT = f"Encabulator-release (https://github.com/{REPOSITORY})"
 
@@ -110,7 +110,30 @@ def verify_integration(args, tree, rows):
                        args.integration, args.integration_attempt)
 
 
-def gate(args):
+def check_publication_tip(commit, core_sha256):
+    tip = capture("gh", "api", f"repos/{REPOSITORY}/git/ref/heads/main", "--jq", ".object.sha")
+    require(re.fullmatch("[0-9a-f]{40}", tip), "cannot determine the protected main tip")
+    if tip != commit:
+        # Cargo cannot replace an uploaded version. Resume only the identical release.
+        require(indexed(CORE, core_sha256),
+                "main advanced before publication. Restage and qualify its latest documentation")
+        print("Resuming the previously uploaded core and its exact reviewed release", flush=True)
+
+
+def record_pages(report):
+    target = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not target:
+        return
+    with Path(target).open("a", encoding="utf-8") as out:
+        print(f"## Registry documentation for `{report['commit']}`\n", file=out)
+        print("| Package | CRATE.md SHA-256 |\n| --- | --- |", file=out)
+        for row in report["order"]:
+            name = row["name"]
+            print(f"| [{name} {VERSION}](https://crates.io/crates/{name}/{VERSION}) "
+                  f"| `{row['registryReadmeSha256']}` |", file=out)
+
+
+def gate(args, *, tagging=False):
     commit = args.candidate
     require(re.fullmatch("[0-9a-f]{40}", commit) and capture("git", "rev-parse", "HEAD") == commit
             and os.environ.get("GITHUB_SHA") == commit and os.environ.get("GITHUB_REF") == "refs/heads/main"
@@ -125,7 +148,7 @@ def gate(args):
             "untrusted release evidence trigger")
     bundle = args.evidence / "packages"
     download_evidence(staging, f"optional-profile-summary-{commit}-{args.staging}-{args.staging_attempt}",
-                      bundle, {"alpha4-dry-run.json", "profile-package-summary.json",
+                      bundle, {"alpha5-dry-run.json", "profile-package-summary.json",
                                "profile-package-footprints.json", *(f"{name}-{VERSION}.crate" for name in PACKAGES)},
                       {"Validate candidate release manifest", "Compare staged archives across hosts",
                        *(f"Staged profiles ({host})" for host in HOSTS)})
@@ -135,8 +158,8 @@ def gate(args):
     download_evidence(integration, f"research-integration-{commit}-{args.integration}-{args.integration_attempt}",
                       args.evidence / "integration", {"integration.json"}, {"Verify staged research candidate"})
     report = rehearse(bundle, commit, args.staging, str(staging["run_attempt"]))
-    require((bundle / "alpha4-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
-            "hosted alpha.4 dry run differs from this checkout and staging attempt")
+    require((bundle / "alpha5-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
+            "hosted alpha.5 dry run differs from this checkout and staging attempt")
     review = json.loads((args.evidence / "qualification/production-final.json").read_bytes(),
                         object_pairs_hook=unique_fields)
     expected = production_hosted.run_context(qualification["id"], qualification["run_attempt"],
@@ -153,6 +176,9 @@ def gate(args):
             and review["package_size_bytes"] == core["bytes"],
             "release archive differs from the independently qualified finite core")
     verify_integration(args, report["tree"], rows)
+    if not tagging:
+        check_publication_tip(commit, core["sha256"])
+    record_pages(report)
 
 
 def archives(evidence):
@@ -358,7 +384,7 @@ def verify_tag(commit):
 
 def release(args):
     # The release job uses a fresh runner. Reauthenticate every receipt before any tag mutation.
-    gate(args)
+    gate(args, tagging=True)
     rows = archives(args.evidence)
     commit = capture("git", "rev-parse", "HEAD")
     require(commit == args.candidate == os.environ.get("GITHUB_SHA"), "wrong release commit")

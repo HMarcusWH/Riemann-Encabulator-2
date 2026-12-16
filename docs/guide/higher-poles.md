@@ -1,5 +1,7 @@
 # Higher-order pole coefficients and isolation
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 14](14-piecewise-energy-and-laplace.md)
+
 Store real pole terms with a positive order and signed coefficient. To
 isolate a point from a supplied coordinate list, provide a vertical
 center line, an open interval and an optional positive radius cap.

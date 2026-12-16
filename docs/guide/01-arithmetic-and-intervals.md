@@ -1,6 +1,6 @@
 # 1. Arithmetic and intervals
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 Use `numeric` for checked i128 arithmetic and finite dot products over i64 inputs. Use `rational::Rational` when the data are exact fractions. Use `interval::Interval` when the input is a closed range with exact rational endpoints.
 
@@ -131,3 +131,5 @@ A fraction's stored numerator is in the signed i64 range and its positive denomi
 Scalar checked integer work is fixed-width. Rational normalization uses Euclidean steps depending on the component magnitudes. Dot products are linear in length and use constant auxiliary storage. An interval uses a fixed number of checked rational operations; it can reject an unrepresentable endpoint rather than round outward.
 
 See [numerical contracts](../NUMERICS.md) and [errors and resources](08-errors-and-resources.md).
+
+Chapter 1 of 16 · [Next · Matrices](02-matrices.md)

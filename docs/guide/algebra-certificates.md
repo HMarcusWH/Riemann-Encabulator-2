@@ -1,5 +1,7 @@
 # Verify exact selector and matrix certificates
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 15](15-residual-iteration.md)
+
 These standalone examples use the checked wide rational profile. They
 cover a signed selector, exact inertia of a supplied form, and a physical
 metric computed from a centered seed basis.

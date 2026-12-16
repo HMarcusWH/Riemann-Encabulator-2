@@ -1,14 +1,19 @@
 # Development and research archive
 
-For current installation instructions see [Getting started](GETTING_STARTED.md). For the next candidate see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
+For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
 ## Published 2.0 prereleases
 
 | Release | Rust packages | What changed | Reproduce |
 | --- | ---: | --- | --- |
+| [alpha.4](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) | 12 | Added signed Möbius sums, polynomial ratios, stored-law screening and an opt-in optimum policy. | [Archive checks](ALPHA4_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) |
 | [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) | 12 | Refreshed the proof verifier dependency and source identity. | [Archive checks](ALPHA3_RELEASE_CHECKLIST.md) |
 | [alpha.2](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) | 12 | Added the analytical checker and three recurrence libraries. | [Archive checks](ALPHA2_RELEASE_CHECKLIST.md) |
 | [alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) | 8 | Published the successor core, six profiles and proof verifier. | [Source at 488b503](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa) |
+
+## Design and planning archive
+
+For current work, use the [roadmap](ROADMAP.md) and [design records](adr/README.md). The [extraction plan](NEXT_EXTRACTION_PLAN.md) and [optimization audit](OPTIMIZATION_AUDIT_FOLLOW_UP.md) explain earlier engineering choices. The [foundational qualification procedure](FOUNDATION_QUALIFICATION.md) and [documentation plan](RELEASE_DOCUMENTATION_PLAN.md) preserve earlier review criteria.
 
 ## Original project and source records
 

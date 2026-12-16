@@ -1,5 +1,7 @@
 # Check a sharp shifted Gram radius
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 Supply a positive metric, a predecessor form, the exact response to a
 negative shift, and the full Gram including the shell and its coupling.
 The verifier checks the shifted equation and the full Gram before returning

@@ -1,5 +1,7 @@
 # Exact cells, Laplace jets and weighted energy
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 ### Integrate two polynomials on rational cells
 
 Coefficients are ascending powers of the cell's local coordinate. The
@@ -99,3 +101,5 @@ Expected output:
 ```text
 Jensen: 16 <= 20
 ```
+
+[Previous · Weighted finite forms and signed masses](13-weighted-finite-forms.md) · Chapter 14 of 16 · [Next · Verify a metric residual step](15-residual-iteration.md)

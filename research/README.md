@@ -1,5 +1,7 @@
 # Research experiments and replay
 
+[Documentation](../docs/README.md) · [Study protocols](PROTOCOLS.md) · [Cellular automata](PROTOCOLS.md#learning-and-reuse) · [Repository benchmarks](../docs/PERFORMANCE.md#research-benchmarks) · [Integration checks](../qa/integration/README.md)
+
 Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence method, or [run a checked filter](../docs/RESEARCH_METHODS.md#first-result-in-three-commands) to see a proof constructed and checked. These experiments run from a source checkout. The [crate catalogue](../docs/API.md#rust-packages-and-entry-points) lists the separate Rust libraries.
 
 ## Run a current method
@@ -34,7 +36,7 @@ OPENBLAS_NUM_THREADS=1 python3 -IB research/accumulation/reproduce.py --quick
 
 ### Replay the original structure study
 
-The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. The alpha.4 checkout has changed several of these files. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
+The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. The alpha.5 checkout has changed several of these files. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
 
 ```sh
 archived=$(mktemp -d)

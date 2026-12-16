@@ -1,5 +1,7 @@
 # Solve one exact system
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 Compute a verified rank certificate once. A prepared factor borrows the
 matrix and the certificate and can be used with any number of right-hand
 sides of that matrix. A consistent response sets the free coordinates to
@@ -53,3 +55,5 @@ Use `rank_workspace_size` to size the initial buffers for larger matrices.
 With rank `r`, the reusable factor needs `r*r` rational entries and `r`
 indices, and each right-hand side takes `r` scratch entries. Kernel basis
 construction needs a separate row-major `n*(n-r)` output.
+
+[Previous · Centered moments and repeated-node interpolation](09-moments-and-jets.md) · Chapter 10 of 16 · [Next · Verify a canonical response and Schur witness](11-canonical-schur.md)

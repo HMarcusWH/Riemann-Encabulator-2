@@ -153,7 +153,7 @@ def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_
         recipe_loader = documentation.recipes
     else:
         expected = set(expected_paths)
-        docs = {p for p in expected if p in {"README.md", "CHANGELOG.md"}
+        docs = {p for p in expected if p in {"README.md", "CRATE.md", "CHANGELOG.md"}
                 or p.startswith("docs/") and p.endswith(".md")}
         require(recipe_loader is not None, "reviewed recipes required for package verification")
     build_env = dict(os.environ if env is None else env)

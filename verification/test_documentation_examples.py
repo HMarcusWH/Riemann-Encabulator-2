@@ -1,5 +1,9 @@
 """Regression controls for runnable Markdown and the package's public exports."""
+import json
 from pathlib import Path
+import shlex
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -23,6 +27,39 @@ class DocumentationExamples(unittest.TestCase):
                     guide.write_text(source.replace(old, new, 1), encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, diagnostic):
                         docs.core_build(guide)
+
+    def test_filter_walkthrough_and_changed_problem(self):
+        front = docs.blocks(docs.ROOT / "README.md", "sh", "## What the repository adds")
+        guide = docs.ROOT / "docs/RESEARCH_METHODS.md"
+        example = docs.blocks(guide, "sh", "## First result in three commands")
+        rejection = docs.blocks(guide, "sh", "### Check the wrong problem")
+        _, _, propose, verify = front.strip().splitlines()
+        generate, export, obstructions = example.strip().splitlines()
+        self.assertEqual(propose, generate)
+        self.assertEqual(export, verify + " --export-filter tie.portable.json")
+
+        with tempfile.TemporaryDirectory() as temp:
+            def replay(line, expected=0):
+                python, flag, script, *args = shlex.split(line)
+                self.assertEqual((python, flag), ("python3", "-B"))
+                self.assertIn(script, ("companions/discovery/strategy_cli.py",
+                                       "companions/discovery/strategy_check.py",
+                                       "verification/replay_integration.py"))
+                args = [docs.ROOT / a if a.startswith("qa/") else a for a in args]
+                proc = subprocess.run([sys.executable, flag, docs.ROOT / script, *args], cwd=temp,
+                                      capture_output=True, text=True)
+                self.assertEqual(proc.returncode, expected, proc.stderr)
+                return json.loads(proc.stdout)
+
+            result = replay(propose)
+            self.assertEqual((result["status"], result["result"]["value"]), ("verified", "1"))
+            for line in (verify, export):
+                checked = replay(line)
+                self.assertEqual(checked["status"], "accepted")
+                self.assertEqual(checked["result"], result["result"])
+            self.assertTrue((Path(temp) / "tie.portable.json").is_file())
+            self.assertIn("F07", {item["id"] for item in replay(obstructions)})
+            self.assertEqual(replay(rejection, 2)["status"], "rejected")
 
     def test_delivery_prerequisites(self):
         # CI supplies cached dependencies and a staged wheel. Readers must obtain both first.

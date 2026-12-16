@@ -1,6 +1,10 @@
 # Alpha.4 release checklist
 
-**Source candidate · 12 Rust packages · publication pending.** Keep installation examples on [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) while preparing the [alpha.4 package set](../verification/release-packages-alpha4.json). Readers trying the new methods can follow the [checkout guide](RELEASE_STATUS.md#trying-alpha4-alongside-alpha3).
+**Published on 16 December 2026.** The [release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) lists the twelve package checksums and commit [`b2b979a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). The [publication run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) verified the registry install, both commands and hosted Rust documentation.
+
+[Alpha.4 source instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b2b979a2404fc66a3c281906887bddf491bec16a/docs/GETTING_STARTED.md#install-from-cratesio) · [Review the three attempts](RELEASE_STATUS.md#alpha4-release-evidence) · [Upgrade to alpha.5](RELEASE_STATUS.md#moving-to-alpha5)
+
+The steps below document the release procedure. To reproduce this release, use its tag. For a future release, collect new evidence for the proposed version and tree.
 
 ## Prepare one candidate
 
@@ -38,4 +42,4 @@ If publication stops midway, compare each uploaded version with the reviewed che
 
 - Confirm that the registry-only consumer resolves the twelve approved checksums and runs both core generations alongside the verifier. Inspect the results for `encabulator-proof-verifier`, `analytic-core` and the twelve versioned docs.rs pages.
 - Check that `v2.0.0-alpha.4` points to the candidate and that the GitHub prerelease lists all twelve SHA-256 values and the three reviewed attempts.
-- After those checks pass, update the README, quick start, profile and companion installation guides, changelog, [release status](RELEASE_STATUS.md) and [registry example tests](../verification/test_docs.py) together. Preserve instructions for reproducing prior releases. The Rust publisher leaves npm and PyPI untouched.
+- Keep installation instructions, profile and companion guides, changelog, [release status](RELEASE_STATUS.md) and [documentation tests](../verification/test_docs.py) aligned with the verified release. Retain the historical reproduction paths. The Rust publisher leaves npm and PyPI untouched.

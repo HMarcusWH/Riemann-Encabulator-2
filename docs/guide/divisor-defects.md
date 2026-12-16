@@ -1,5 +1,7 @@
 # Finite divisor defects and omissions
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 12](12-finite-arithmetic.md)
+
 ### Compute the defect energy of an explicitly padded coefficient family
 
 Set the horizon with the array length and store a positive index `k` in

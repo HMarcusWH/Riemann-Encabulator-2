@@ -1,6 +1,6 @@
 # 2. Matrices
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 A matrix view borrows a flat row-major slice. A 2-by-3 matrix stores its first row, then its second row:
 
@@ -111,3 +111,5 @@ The same recipe now demonstrates a hosted adapter using the validated views' run
 Views and logical transpose need constant auxiliary storage. Matrix products perform O(m*n*(k+1)) checked operations plus caller output; quadratic forms take quadratic work for square matrices. The ordinary integer Matrix type does not expose a matrix-multiplication method. No automatic factorization, inverse, dense owning matrix, arbitrary precision or general solver is supplied.
 
 See [block and Schur operations](06-blocks-and-schur.md) and [workspace rules](08-errors-and-resources.md).
+
+[Previous · Arithmetic and intervals](01-arithmetic-and-intervals.md) · Chapter 2 of 16 · [Next · Gram algebra and finite energies](03-gram-and-energy.md)

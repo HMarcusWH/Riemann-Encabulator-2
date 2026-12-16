@@ -1,4 +1,4 @@
-"""Audit the local alpha.4 archives or rehearse the reconciled three-host release offline."""
+"""Audit the local alpha.5 archives or rehearse the reconciled three-host release offline."""
 
 import argparse
 import hashlib
@@ -10,10 +10,10 @@ import tomllib
 
 from reconcile_profile_packages import HOSTS, check_host, unique_fields
 from replay_mathematical_companions import consumer_source
-from replay_profile_packages import RELEASE, ROOT, digest, release_members, require, toml
+from replay_profile_packages import RELEASE, ROOT, check_registry_page, digest, release_members, require, toml
 
 
-VERSION = "2.0.0-alpha.4"
+VERSION = "2.0.0-alpha.5"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -41,6 +41,16 @@ def check_blob(blobs, path, data):
     require(blobs.get(path.as_posix()) == oid, f"content differs from candidate: {path}")
 
 
+def registry_page_digest(normalized, pages):
+    """Check Cargo's selection and the actual page after matching both files to Git."""
+    package = normalized["package"]
+    require({"README.md", "CRATE.md"} <= pages.keys(),
+            f"{package['name']} must package both README.md and CRATE.md")
+    page = pages["CRATE.md"]
+    check_registry_page(package, normalized["lib"]["name"], page.decode("utf-8"))
+    return hashlib.sha256(page).hexdigest()
+
+
 def inspect_crate(archive, manifest, row, commit, blobs, prior):
     name = row["name"]
     base = manifest.relative_to(ROOT).parent
@@ -49,6 +59,7 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
             and digest(lock_path) == row["sourceLockSha256"], f"archive or source lock drift for {name}")
     check_blob(blobs, base / "Cargo.lock", lock_path.read_bytes())
     metadata = {}
+    pages = {}
     seen = set()
     with tarfile.open(archive, "r:gz") as packed:
         for member in packed:
@@ -62,6 +73,8 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
                 metadata[filename] = data
             else:
                 check_blob(blobs, base / ("Cargo.toml" if filename == "Cargo.toml.orig" else filename), data)
+                if filename in {"CRATE.md", "README.md"}:
+                    pages[filename] = data
     require({"Cargo.toml.orig", "src/lib.rs"} <= seen, "missing original manifest or library")
     vcs = json.loads(metadata[".cargo_vcs_info.json"], object_pairs_hook=unique_fields)
     require(vcs == {"git": {"sha1": commit}, "path_in_vcs": "/".join(base.parts)}, "wrong package VCS origin")
@@ -80,7 +93,7 @@ def inspect_crate(archive, manifest, row, commit, blobs, prior):
                     f"wrong internal dependency {alias}")
         expected[alias] = spec
     require(normalized.get("dependencies", {}) == expected, "normalized package dependencies changed")
-    return dependencies
+    return dependencies, registry_page_digest(normalized, pages)
 
 
 def inspect_archives(directory, commit, receipt, summary):
@@ -95,7 +108,7 @@ def inspect_archives(directory, commit, receipt, summary):
             blobs[path] = info.split()[2]
     check_blob(blobs, RELEASE.relative_to(ROOT), RELEASE.read_bytes())
     version, members = release_members()
-    require(version == VERSION and len(members) == 12, "expected the twelve alpha.4 packages")
+    require(version == VERSION and len(members) == 12, "expected the twelve alpha.5 packages")
     rows = {row["name"]: row for row in receipt["archives"]}
     require(len(receipt["archives"]) == len(members) and set(rows) == {name for _, name, _ in members},
             "archive set differs from release manifest")
@@ -108,10 +121,10 @@ def inspect_archives(directory, commit, receipt, summary):
         filename = f"{name}-{VERSION}.crate"
         require((row["version"], row["file"]) == (VERSION, filename) and row["embeddedChecked"] is embedded,
                 "unexpected package record")
-        dependencies = inspect_crate(directory / filename, manifest, row, commit, blobs, prior)
+        dependencies, page_digest = inspect_crate(directory / filename, manifest, row, commit, blobs, prior)
         prior[name] = row["sha256"]
         order.append({"name": name, "sha256": row["sha256"], "requires": dependencies,
-                      "packagedLockSha256": row["packagedLockSha256"]})
+                      "packagedLockSha256": row["packagedLockSha256"], "registryReadmeSha256": page_digest})
     return {"publicationAuthorized": False, "version": VERSION, "commit": commit, "tree": tree,
             "releaseManifestSha256": digest(RELEASE), "summarySha256": digest(summary), "order": order}
 
@@ -122,7 +135,7 @@ def rehearse(directory, commit, run, attempt):
     require((receipt["format"], receipt["status"], receipt["hosts"], receipt["commit"],
              receipt["run"], receipt["attempt"]) == ("encabulator-profile-package-reconciliation-v1",
              "technical-preview", sorted(HOSTS), commit, run, attempt), "reconciliation identity differs")
-    return {"format": "encabulator-alpha4-dry-run-v1", "run": run, "attempt": attempt,
+    return {"format": "encabulator-alpha5-dry-run-v1", "run": run, "attempt": attempt,
             **inspect_archives(directory, commit, receipt, summary)}
 
 
@@ -138,7 +151,7 @@ def audit_local(directory, commit):
                 for path, name, embedded in members}
     probe = hashlib.sha256(consumer_source()).hexdigest()
     receipt, _ = check_host(directory, hosts[0], commit, probe, expected)
-    return {"format": "encabulator-alpha4-local-audit-v1", "host": triple,
+    return {"format": "encabulator-alpha5-local-audit-v1", "host": triple,
             **inspect_archives(directory, commit, receipt, summary)}
 
 

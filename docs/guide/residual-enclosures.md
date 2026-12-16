@@ -1,5 +1,7 @@
 # Candidate energy under perturbation
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 15](15-residual-iteration.md)
+
 ### Check an exact candidate energy interval
 
 Compare nominal and actual finite rational data against supplied allowances.

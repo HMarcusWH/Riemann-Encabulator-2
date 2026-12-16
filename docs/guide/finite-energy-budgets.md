@@ -1,5 +1,7 @@
 # Check a finite residual budget
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 14](14-piecewise-energy-and-laplace.md)
+
 ### Verify a fractional balance at one exact point
 
 The constructor needs the actual additive premise. Here `h = 1/4` and

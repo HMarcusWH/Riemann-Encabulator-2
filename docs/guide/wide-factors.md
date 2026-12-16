@@ -1,5 +1,7 @@
 # Checked wide fractions and scaled factor certificates
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 16](16-construct-and-check.md)
+
 ### Accumulate fractions and verify a denominator-cleared factor
 
 Use the checked wide rational profile when the signed numerator or

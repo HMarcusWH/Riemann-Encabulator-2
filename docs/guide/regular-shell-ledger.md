@@ -1,5 +1,7 @@
 # Check the determinant and inertia of regular prefixes
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 10](10-linear-systems.md)
+
 When each leading principal prefix is invertible, the fixed coordinate
 order gives a nonzero Schur pivot at every step. The ledger records the
 signed pivots, cumulative determinants and inertia. A singular prefix

@@ -1,5 +1,7 @@
 # Real two-translate blocks
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 11](11-canonical-schur.md)
+
 ### Check a real equal-diagonal negative direction
 
 Check the full two-by-two matrix for equal diagonal and matching

@@ -1,5 +1,7 @@
 # Verify a metric residual step
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 The residual map borrows an actual matrix and two verified positive
 metrics. Each step computes the adjoint action using the domain metric.
 Adaptive descent uses the exact direction-specific minimizer. An accepted
@@ -49,3 +51,5 @@ At a stationary residual the adjoint residual is zero. This condition
 can hold with nonzero residual. For an iterate and a right-hand side,
 verify the original equation and the iterate update separately. Use the
 linear-system or least-squares modules for a direct exact solution.
+
+[Previous · Exact cells, Laplace jets and weighted energy](14-piecewise-energy-and-laplace.md) · Chapter 15 of 16 · [Next · Construct and verify exact witnesses](16-construct-and-check.md)

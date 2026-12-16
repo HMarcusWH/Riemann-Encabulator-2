@@ -2,13 +2,20 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.4 - Research methods and independent replay (source candidate)
+## 2.0.0-alpha.5 · Crate documentation
 
-- Add [four Rust entry points](docs/API.md#native-additions-in-alpha4) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.
+- Give each of the twelve packages a versioned registry page with an exact dependency, a tested Rust example and direct API links. See the [core page](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) and [package table](docs/API.md#rust-packages-and-entry-points).
+- Check the README selected by each Cargo manifest against the packaged bytes. Run its program as a separate consumer before publication.
+- Separate library benchmarks from repository experiments and preserve the original source revisions for earlier measurements.
+- Keep the alpha.4 mathematical implementations, Rust signatures and minimum Rust version.
+
+## 2.0.0-alpha.4 - Research methods and independent replay (2026-12-16)
+
+- Add [four Rust entry points](docs/API.md#native-research-apis-in-alpha5) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.
 - Add `optimum_policy()` and `optimum-policy` in the native and WASI verifier interfaces. Refresh the verifier and launcher identities while retaining all nine prior goals, proofs and work counts. The default policy still excludes the filter rules.
 - Run the 107-case ratio bank against isolated Cargo consumers in debug and release. Predict 48 terms per case from a 32-term prefix and reject any mismatch.
 
-- Add a [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RECURRENCE_SOLVERS.md) with [matched timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs), inputs, audit scripts and counterexamples. The research job rechecks the records without a speed threshold.
+- Add a [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RECURRENCE_SOLVERS.md) with [matched timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs), inputs, audit scripts and counterexamples. The research job rechecks the records without a speed threshold.
 - Refresh the twelve Rust entry points and add executable examples to the ten profile and mathematical library guides. Run them against the staged crates. Check packaged links before host builds.
 - Add [screened recurrence search](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) for the accumulation research worker. Skip nonminimal saved laws, retry mathematical misses with full native Hankel search, and replay all 50 archived models in the finite research job.
 - Recover rational weights across tied filter constraints, try both orientations with optional LP discovery, and export accepted analysis results to portable proof-v1.
@@ -20,9 +27,9 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 - Share one signed Möbius sieve across ratios and keep prefix sums only at cell endpoints. Reuse validated coefficients during independent filter replay and repeated signed weights during Node stream replay.
 - Align oversized native and WASI indices. Allow wide computed word coordinates and check large grouped unit totals by slot summation. Preserve the L1 proof when exporting large contact certificates.
 - Bind the generation and consumer reports for all 63 arithmetic matrices to staged release evidence. Reuse the SDK batch worker during replay.
-- Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
-- Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/ALPHA4_RELEASE_CHECKLIST.md).
-- Keep registry installation instructions at alpha.3 pending qualification, independent evidence review and the owner's decision.
+- Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
+- Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA4_RELEASE_CHECKLIST.md).
+- [Published all twelve crates](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) from [`b2b979a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). See the [tag and package checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) and [upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#upgrading-a-rust-application).
 
 ## 2.0.0-alpha.3 - Proof verifier dependency update
 
@@ -32,12 +39,12 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.2 - Analytical checks and reusable recurrence laws
 
-To reproduce the twelve Rust packages at `2.0.0-alpha.2`, use the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK. [Alpha.2 was published on December 13, 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2), with twelve reviewed package checksums.
+To reproduce the twelve Rust packages at `2.0.0-alpha.2`, use the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2). The eight existing imports stay the same. The [migration guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#moving-from-alpha1-to-alpha2) covers the two commands and the separately versioned SDK. [Alpha.2 was published on December 13, 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2), with twelve reviewed package checksums.
 
 ### Rust libraries and commands
 
 - Add the dependency-free `riemann-encabulator-2-analytic-core` crate. Its `analytic_core` library and `analytic-core` command decide finite signed-comb feasibility, compute the minimum rank compatible with aggregate data and check two scalar inequalities.
-- Add three [mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md). `riemann-encabulator-2-discovery` reduces linear models to their observable coordinates. `riemann-encabulator-2-theorems` proposes integer recurrences and verifies them against a supplied model. `riemann-encabulator-2-accumulation` lets an application save, recheck and reuse those laws. Each library uses checked `i128` arithmetic and has no external dependencies.
+- Add three [mathematical companions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md). `riemann-encabulator-2-discovery` reduces linear models to their observable coordinates. `riemann-encabulator-2-theorems` proposes integer recurrences and verifies them against a supplied model. `riemann-encabulator-2-accumulation` lets an application save, recheck and reuse those laws. Each library uses checked `i128` arithmetic and has no external dependencies.
 - Fuse bounded Gram accumulations while preserving checked intermediates, shape errors and elimination order. Compare [alpha.1 and alpha.2 on the same inputs](docs/PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs).
 - Move the proof verifier to the Serde 1.0.230 family. The installed command remains `encabulator-proof-verifier`.
 
@@ -54,24 +61,24 @@ To reproduce the twelve Rust packages at `2.0.0-alpha.2`, use the [tagged source
 ### Examples and release checks
 
 - Update current documentation links and source-installation commands to the integrated `main`, retaining pinned research and release evidence. Add an alpha.2 checklist alongside the historical 1.x record. Keep legacy verification tests on their exact inherited scope and provide temporary proof fixtures for ordinary test discovery; add both paths to CI without changing the validators or publication gates.
-- Add a [two-run Rust example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) that saves a doubling rule to disk, reloads it and proves a recurrence for the sum of two exponential sequences. The replay rejects a truncated snapshot.
+- Add a [two-run Rust example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) that saves a doubling rule to disk, reloads it and proves a recurrence for the sum of two exponential sequences. The replay rejects a truncated snapshot.
 - Reproduce the generation-seven to generation-eight transfer and refit the resulting pattern on a held-out problem. Separately, verify all 50 supplied reference laws and reject 50 changed laws. [Discovery versus replay](docs/PERFORMANCE.md#discovery-versus-replay)
 
 - Show how [Zeta-23](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) used the Node planner and independent goals to test 88 exact rational linear programs. The new offline regression compares the research goals and proof bytes and adds native Rust replay of the finite certificates. The spectral arguments remain separate paper proofs.
-- Record 11 checked general Lean statements for the analytical and optimization work in the [integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md).
-- Exercise both installed commands and an external Rust consumer. Add a [local archive audit and three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RUST_CRATE_PREPARATION.md) for all twelve crates and update the manual publisher to check the hosted rehearsal.
+- Record 11 checked general Lean statements for the analytical and optimization work in the [integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/INTEGRATED-BUILD.md).
+- Exercise both installed commands and an external Rust consumer. Add a [local archive audit and three-host rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RUST_CRATE_PREPARATION.md) for all twelve crates and update the manual publisher to check the hosted rehearsal.
 
 ## 2.0.0-alpha.1 - Finite core preview
 
-- Give the successor its own crates.io package names under `riemann-encabulator-2`. Keep the Rust library imports, `encabulator-proof-verifier` executable and proof formats compatible. [Package names and imports](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#rust-packages)
+- Give the successor its own crates.io package names under `riemann-encabulator-2`. Keep the Rust library imports, `encabulator-proof-verifier` executable and proof formats compatible. [Package names and imports](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#rust-packages)
 - Add checked i128 rational arithmetic, an explicit fixed-capacity 2,048-bit determinant,
   and caller-owned workspaces.
 - Construct and check Gram witnesses, completions, finite transfer budgets, centered
   projections, and normalized repeated-node interpolation.
 - Construct and verify exact rank certificates, complete nullspaces, left-kernel obstructions,
   canonical symmetric responses, and Schur witnesses.
-- Add six optional Rust profiles, including compact integer-lattice transformation logs and source-specific validated-real adapters. [Profile guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md)
-- Add portable proof construction, independently supplied goals, offline Rust and WebAssembly verification, and an installable Python SDK. Conditional spectral receipts identify the assumptions used by the conclusion. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md)
+- Add six optional Rust profiles, including compact integer-lattice transformation logs and source-specific validated-real adapters. [Profile guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/OPTIONAL_PROFILE_PACKAGES.md)
+- Add portable proof construction, independently supplied goals, offline Rust and WebAssembly verification, and an installable Python SDK. Conditional spectral receipts identify the assumptions used by the conclusion. [End-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/END_TO_END.md)
 - Record source audits from `zeta-23-lean`, kernel-replayed proof instances and soundness theorems for all 13 closed terminal cases. The registry identifies the scope of each result. [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md)
 
 ## 1.0.0-rc.1 — Release candidate preparation

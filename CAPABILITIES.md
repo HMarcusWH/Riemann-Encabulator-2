@@ -11,9 +11,9 @@ Choose the result you need first. The tables below describe the inputs, the impl
 | Optimize a filter, replay a weighted sum or investigate a failed construction | [Research methods in this checkout](#research-methods-in-this-checkout) |
 | Trace a result to its assumptions or prior art | [Research results](#research-results-and-their-implementation-status) · [Theorem registry](THEOREMS.md) · [Novelty](NOVELTY.md) |
 
-**Published.** All twelve Cargo packages are available at [2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3). The [API reference](docs/API.md#rust-packages-and-entry-points) lists the package and import names.
+**Rust crates.** Install [2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) and choose the [smallest set of packages](docs/API.md#rust-packages-and-entry-points) your application needs. [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) separate direct library calls from mixed workloads.
 
-**Source candidate.** Use the [2.0.0-alpha.4 checkout](docs/RELEASE_STATUS.md) and its [matching verifier](companions/proof-verifier/README.md#install-the-verifier) for the new proof rules. Research scripts, datasets and orchestration require the source tree.
+**Repository.** The [checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) adds search policies, independent oracles, [research benchmarks](docs/PERFORMANCE.md#research-benchmarks), data and Lean proofs. Follow a [worked filter problem](docs/RESEARCH_METHODS.md#first-result-in-three-commands) from search to rejection of a changed goal.
 
 ## Exact libraries and portable proofs
 
@@ -52,10 +52,10 @@ For formulas, error codes, batch limits and the Rust/Python comparison harness, 
 
 | Surface | Input | Output and scope | Check or replay | Availability |
 | --- | --- | --- | --- | --- |
-| Observable reduction | Integer transition matrix and output row | Minimal linear representation of that output for every starting state | `discover`, `replay` and `Reduction::verify` check the reduction against the original model | Alpha.3 Rust [discovery](companions/discovery/rust/README.md); dimensions through 128 |
-| Recurrence fitting | Finite integer observations, optionally selected powers | Proposed monic integer recurrence fitting those windows | A successful fit remains a conjecture about later observations | Alpha.3 Rust [theorems](companions/theorems/README.md); up to 4,096 observations and degree 64 |
+| Observable reduction | Integer transition matrix and output row | Minimal linear representation of that output for every starting state | `discover`, `replay` and `Reduction::verify` check the reduction against the original model | Alpha.5 Rust [discovery](companions/discovery/rust/README.md); dimensions through 128 |
+| Recurrence fitting | Finite integer observations, optionally selected powers | Proposed monic integer recurrence fitting those windows | A successful fit remains a conjecture about later observations | Alpha.5 Rust [theorems](companions/theorems/README.md); up to 4,096 observations and degree 64 |
 | Model-based recurrence proof | Integer matrix, output row, starting state and proposed coefficients | Law valid at every nonnegative time on that orbit; optional minimality over the rationals | `verify` checks the law; `verify_minimal` also excludes shorter laws. The supplied model is a premise. | Same theorem library; model dimension through 64 |
-| Knowledge and method reuse | Source identifiers, accepted coefficients and a caller-supplied verifier | Stored laws, filters, nonzero-power supports and versioned snapshots | Admission and reload invoke the caller's verifier. A filter or support proposes a new law requiring a fresh check on the new model. | Alpha.3 Rust [accumulation](companions/accumulation/README.md); the application owns models, persistence and recovery |
+| Knowledge and method reuse | Source identifiers, accepted coefficients and a caller-supplied verifier | Stored laws, filters, nonzero-power supports and versioned snapshots | Admission and reload invoke the caller's verifier. A filter or support proposes a new law requiring a fresh check on the new model. | Alpha.5 Rust [accumulation](companions/accumulation/README.md); the application owns models, persistence and recovery |
 | Rational discovery | Observations, rational operators and operator words | Common quotient, forced value or obstruction | `verify.py` checks evidence against the original problem; `replay.py` checks a report | Checkout [Python discovery](companions/discovery/README.md), Python 3.11+ |
 | Structured search | Polynomial maps, metrics, observations and a bounded search policy | Candidate decomposition, invariant structure or exact consequence | `strategy_check.py` checks accepted evidence, including the original equations and full-field cross terms where required | Checkout [strategy engine](companions/discovery/strategy/GUIDE.md), Python 3.11+ |
 
@@ -76,9 +76,13 @@ These tools use the separate `encabulator/analysis/1` format in a full checkout 
 
 A particular analytical claim can have a proof-v1 adapter. Exporting a shifted finite matrix's positive definiteness does not export every source enclosure or upper-bound witness used to derive its bracket. Choose the checker for the saved artifact. [Evidence paths](docs/ARCHITECTURE.md#discovery-and-analytical-evidence)
 
-## Four native additions in the alpha.4 source
+<a id="four-native-additions-in-the-alpha4-source"></a>
 
-The [Rust API guide](docs/API.md#native-additions-in-alpha4) gives the input limits. Each addition runs independently of the Python and JavaScript research drivers.
+<a id="four-native-additions-in-alpha4"></a>
+
+## Native research APIs in alpha.5
+
+The [Rust API guide](docs/API.md#native-research-apis-in-alpha5) gives the input limits. Each addition runs independently of the Python and JavaScript research drivers.
 
 | Operation | Existing crate | What the caller gets |
 | --- | --- | --- |

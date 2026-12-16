@@ -2,7 +2,7 @@
 
 Construct and replay finite proofs over exact rational inputs. Run this private package from a checkout or install a locally packed copy. It uses Node.js 22 or later, built-in `BigInt` arithmetic and no package dependencies.
 
-[First proof](#run-a-proof) · [Check a separate goal](ADMISSION.md) · [Finite calculations](domains/README.md) · [Research methods](domains/research.md) · [Streaming requests](MACHINE.md)
+[First proof](#run-a-proof) · [Check a separate goal](ADMISSION.md) · [Finite calculations](domains/README.md) · [Research methods](domains/research.md) · [Streaming requests](MACHINE.md) · [Pinned providers](PROVIDERS.md)
 
 ## Run a proof
 

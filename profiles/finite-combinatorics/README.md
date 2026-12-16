@@ -1,16 +1,18 @@
 # Finite determinants, sphere counts and signed Möbius sums
 
-Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The alpha.4 source also computes signed Möbius sums.
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5/riemann_encabulator_finite_combinatorics/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+
+Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The library also computes signed Möbius sums.
 
 ## Test an interlacing boundary
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_finite_combinatorics`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.3"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.5"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/finite-combinatorics` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+Save this example in `src/main.rs` and run `cargo run`.
 
 ```rust
 use riemann_encabulator_finite_combinatorics::{threshold_determinant, Rational128 as Q};
@@ -58,15 +60,17 @@ cells, and rejected out-of-range ranks. The fixture corpus supplies
 finite technical replay for the bounded companion. Profile selection and
 independent qualification are recorded separately.
 
-## Generate signed cells in alpha.4
+<a id="generate-signed-cells-in-alpha4"></a>
 
-From the source candidate, create `mobius::SignedPrefixPlan::new(height, p, q)`. For each `k` from zero through `height - 1`, `fill` sums μ over the strict interval `k² < n < p·k²/q`. At `k = 3` and `p/q = 9/8` the only term is μ(10), so the answer is 1. Cell zero is empty.
+## Generate signed cells in alpha.5
+
+Create `mobius::SignedPrefixPlan::new(height, p, q)`. For each `k` from zero through `height - 1`, `fill` sums μ over the strict interval `k² < n < p·k²/q`. At `k = 3` and `p/q = 9/8` the only term is μ(10), so the answer is 1. Cell zero is empty.
 
 Choose a power of two from 4 through 4,096 and `1 < p/q ≤ 5/4`. Inspect `work_bound()` and `payload_bytes()` before reserving storage. Pass `fill` an `i8` slice of length `sieve_len()` and an `i64` slice of length `height`. A dimension error leaves both unchanged. The `no_std` implementation uses one sieve and a running sum for both endpoints. The discovery command uses this same plan at `9/8`.
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked

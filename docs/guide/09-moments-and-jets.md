@@ -1,5 +1,7 @@
 # Centered moments and repeated-node interpolation
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 These exercises use the bounded exact `Rational128` type. Finite coefficient
 vectors use ascending powers and projections use ascending centered indices.
 The functions borrow the caller's storage and report a checked arithmetic
@@ -79,3 +81,5 @@ Use a single group per distinct node, with positive multiplicity and values
 in ascending jet order within each group. The checker verifies the degree
 bound and all supplied jets. If interpolation reports a late arithmetic
 failure, discard the output buffer.
+
+[Previous · Errors, resources and integration](08-errors-and-resources.md) · Chapter 9 of 16 · [Next · Solve one exact system](10-linear-systems.md)

@@ -1,12 +1,12 @@
 [package]
 name = "riemann-encabulator-2-analytic-core"
-version = "2.0.0-alpha.4"
+version = "2.0.0-alpha.5"
 edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
 description = "Exact finite Fourier-gap and hidden-rank decisions with checked analytical inequalities"
 repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
-readme = "README.md"
+readme = "CRATE.md"
 publish = ["crates-io"]
 
 [lib]

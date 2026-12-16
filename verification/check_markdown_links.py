@@ -1,7 +1,7 @@
 """Check authored Markdown navigation offline from the repository root.
 
-Checks repository paths, current-main GitHub links, fragments and relative
-package links. Immutable upstream citations and other remote URLs remain
+Checks reachability from the README, repository paths, GitHub main and release
+guide links, fragments and relative package links. Immutable upstream citations and other remote URLs remain
 external. Fenced examples, display math, inline code and comments are excluded.
 """
 import html
@@ -16,6 +16,10 @@ from urllib.parse import unquote, urlsplit
 from check_docs import ROOT, check_links, inventory
 from production_scope import REPOSITORY, package_policy
 
+
+# Cross-package links use the reviewed documentation snapshot while main still
+# serves the previous release. Treat only this revision as current navigation.
+GUIDE_REVISION = "f6e04aaf2274a5f5327752594462f57672f61c5b"
 
 LABEL = r"\[(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*\]"
 # Bare destinations may contain escaped punctuation and balanced parentheses.
@@ -176,7 +180,8 @@ def check(root, tracked, packages):
     documents = sorted(p for p in tracked if p.lower().endswith((".md", ".markdown")))
     headings = {}
     links = {}
-    counts = {"documents": len(documents), "local": 0, "current-main": 0, "external": 0}
+    navigation = {name: set() for name in documents}
+    counts = {"documents": len(documents), "local": 0, "current-main": 0, "release-guide": 0, "external": 0}
     for name in documents:
         issues = []
         body = prose((root / name).read_text(encoding="utf-8"), issues)
@@ -197,12 +202,12 @@ def check(root, tracked, packages):
                 else:
                     target = posixpath.normpath(posixpath.join(posixpath.dirname(name), path)) if path else name
             else:
-                live = re.fullmatch(rf"/{re.escape(REPOSITORY)}/(?:blob|tree)/main(?:/(.*))?", path)
+                live = re.fullmatch(rf"/{re.escape(REPOSITORY)}/(?:blob|tree)/(main|{GUIDE_REVISION})(?:/(.*))?", path)
                 if parts.hostname != "github.com" or not live:
                     counts["external"] += 1
                     continue
-                counts["current-main"] += 1
-                target = posixpath.normpath(live[1] or ".")
+                counts["current-main" if live[1] == "main" else "release-guide"] += 1
+                target = posixpath.normpath(live[2] or ".")
             package_root, available = packages.get(name, ("", tracked)) if local else ("", tracked)
             directory = target == "." or any(p.startswith(target + "/") for p in available)
             reason = None
@@ -229,6 +234,22 @@ def check(root, tracked, packages):
                             reason = "source line outside file"
             if reason:
                 errors.append(f"{name}:{line}: {reason}: {url}")
+            else:
+                page = posixpath.join(target, "README.md") if directory and not fragment else target
+                page = posixpath.normpath(page)
+                if page in navigation:
+                    navigation[name].add(page)
+
+    # A cycle of valid links can still be invisible to a reader starting at the root.
+    if "README.md" in navigation:
+        seen = set()
+        pending = ["README.md"]
+        while pending:
+            page = pending.pop()
+            if page not in seen:
+                seen.add(page)
+                pending.extend(navigation[page] - seen)
+        errors.extend(f"{page}: no navigation path from README.md" for page in sorted(navigation.keys() - seen))
     return counts, errors
 
 
@@ -236,7 +257,8 @@ if __name__ == "__main__":
     files = inventory(ROOT)
     counts, errors = check(ROOT, files, package_memberships(ROOT, files))
     print(f"Markdown navigation: {counts['documents']} documents, {counts['local']} local targets, "
-          f"{counts['current-main']} current-main targets, {counts['external']} external targets.")
+          f"{counts['current-main']} current-main targets, {counts['release-guide']} release guide targets, "
+          f"{counts['external']} external targets.")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         raise SystemExit(1)

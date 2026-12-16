@@ -1,16 +1,16 @@
 [package]
 name = "riemann-encabulator-2-finite-combinatorics"
-version = "2.0.0-alpha.4"
+version = "2.0.0-alpha.5"
 edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
 description = "Checked threshold determinants, sphere counts and signed Möbius sums"
 repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
-readme = "README.md"
+readme = "CRATE.md"
 publish = ["crates-io"]
 
 [lib]
 name = "riemann_encabulator_finite_combinatorics"
 
 [dependencies]
-riemann-encabulator = { package = "riemann-encabulator-2", path = "../..", version = "=2.0.0-alpha.4", default-features = false }
+riemann-encabulator = { package = "riemann-encabulator-2", path = "../..", version = "=2.0.0-alpha.5", default-features = false }

@@ -1,5 +1,7 @@
 # Finite populations, fingerprints, and survivors
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 16](16-construct-and-check.md)
+
 ### Verify a removal pair and preserve the missing fingerprint bins
 
 Declare the covered region and its ordered half-open cells. Supply the

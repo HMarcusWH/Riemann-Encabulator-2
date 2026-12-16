@@ -1,5 +1,7 @@
 # Verified Gram least squares
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 10](10-linear-systems.md)
+
 ### Check a bordered target Gram
 
 Use the prepared positive-definite Gram of the old columns and the

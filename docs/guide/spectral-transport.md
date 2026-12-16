@@ -1,5 +1,7 @@
 # Finite rank-one transport
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 ### Check a bordered determinant at a spectral tie
 
 A verified scalar transport sends the identity operator to twice the

@@ -2,7 +2,7 @@
 
 **Published.** The [alpha.3 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) lists the twelve crate checksums from [`c30854a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053). The [alpha.3 publication run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49441175481) followed the proof verifier dependency update.
 
-For a new release, follow the [alpha.4 checklist](ALPHA4_RELEASE_CHECKLIST.md). It adds a manual research integration run tied to the exact staging attempt. The two-run procedure below belongs to alpha.3.
+For a new release, follow the [alpha.5 checklist](ALPHA5_RELEASE_CHECKLIST.md). It adds a manual research integration run tied to the exact staging attempt. The two-run procedure below belongs to alpha.3.
 
 ## Identify the candidate and evidence
 

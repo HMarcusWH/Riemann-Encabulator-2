@@ -160,7 +160,7 @@ def main(timing_dir=None):
     env = qualification.local_env()
     version = tomllib.loads(docs.read(ROOT, "Cargo.toml"))["package"]["version"]
     paths = policy.inventory(ROOT)
-    package_paths = docs.ROOT_FILES | docs.CONSUMER_DOCS | {
+    package_paths = docs.ROOT_FILES | docs.CONSUMER_DOCS | {"CRATE.md"} | {
         p for p in paths if p.startswith(("src/", "tests/", "examples/", "docs/guide/"))
     }
     policy.source_policy(ROOT, version, expected_paths=package_paths, env=env)

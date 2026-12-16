@@ -1,16 +1,29 @@
 # Analytic core
 
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.5/analytic_core/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+
 The dependency-free `riemann-encabulator-2-analytic-core` crate provides two finite decisions and two conditional inequality checks. Import the library as `analytic_core` or run the `analytic-core` executable. The calculations use checked signed 128-bit rational arithmetic. The analytical Python companion separately checks source data and witnesses.
+
+## Install the command
+
+From a shell with Rust 1.85.1 installed, run the published executable on five aggregate constraints.
+
+```sh
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-analytic-core
+analytic-core hidden-rank 1000000000 100 100 100 1/100
+```
+
+Expect `999900`. The [worked rank example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SPECTRAL_LINEAGE_CASE_STUDY.md) gives the input assumptions and replays the separate proof.
 
 ## Check neighboring gaps in Rust
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `analytic_core`.
 
 ```toml
-riemann-encabulator-2-analytic-core = "=2.0.0-alpha.3"
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.5"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/analytic-core` in your checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+Save this example in `src/main.rs` and run `cargo run`.
 
 ```rust
 use analytic_core::signed_comb_feasible;
@@ -26,7 +39,7 @@ The first two calls decide feasibility within the finite signed-comb problem. Th
 
 ## Run
 
-To use the command line, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.85.1.
+To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.85.1.
 
 ~~~sh
 cargo +1.85.1 test --locked --offline
@@ -34,7 +47,7 @@ cargo +1.85.1 run --quiet --release --locked --offline -- signed-comb 8 16
 cargo +1.85.1 run --quiet --release --locked --offline -- signed-comb 8 17
 ~~~
 
-The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
+The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
 
 The examples below use the executable directly. With default Cargo settings, replace `analytic-core` by `./target/release/analytic-core` on Unix or `.\target\release\analytic-core.exe` on Windows.
 

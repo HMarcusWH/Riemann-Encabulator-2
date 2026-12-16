@@ -1,5 +1,7 @@
 # Compute exact energy in two window channels
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 The two supplied window maps use one checked positive-definite codomain
 metric. The sum and difference channels contribute their squared
 metric energies divided by two. Their sum is the combined

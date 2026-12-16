@@ -1,5 +1,7 @@
 # Encabulator 2.0 discovery companion
 
+[Documentation](../../docs/README.md) · [Rust library](rust/README.md) · [Strategy guide](strategy/GUIDE.md) · [Research protocols](../../research/PROTOCOLS.md) · [Historical alpha.2 notes](RELEASE-CANDIDATE.md)
+
 Choose the tool by the mathematical object you have and the result you need.
 
 | Starting point | Tool | Result |

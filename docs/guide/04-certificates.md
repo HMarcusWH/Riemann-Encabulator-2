@@ -1,6 +1,6 @@
 # 4. Mathematical certificates
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 The certificate API verifies supplied exact data, not a factorization algorithm. The proposition is **strict positive definiteness** of a nonempty square, exactly symmetric matrix A. Integer checkers take Matrix views, rational checkers take RationalMatrix views.
 
@@ -150,3 +150,5 @@ An external solver, mathematical construction or independent program may propose
 | Err | Invalid shape/domain or a nonrepresentable intermediate; no verdict |
 
 The factor check takes O(n²*(m+1)) arithmetic for an n-by-m factor; witness checks take O(n²). No additional matrix allocation, search, tolerance, solver or measurement certificate is supplied. See [numerical contracts](../NUMERICS.md) and [limitations](../LIMITATIONS.md).
+
+[Previous · Gram algebra and finite energies](03-gram-and-energy.md) · Chapter 4 of 16 · [Next · Polynomials and coordinates](05-polynomials-and-basis.md)

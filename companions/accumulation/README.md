@@ -1,18 +1,20 @@
 # Riemann Encabulator 2.0 · Recurrence memory
 
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.5/riemann_encabulator_accumulation/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md)
+
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
 **What is stored?** A record contains an identifier and the coefficients of a monic integer law. The [screened search worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) is a separate checkout tool that selects candidate methods and can fall back to a full Hankel solve. The Rust library leaves search and model verification to your application.
 
 ## Add the library
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_accumulation`.
 
 ```toml
-riemann-encabulator-2-accumulation = "=2.0.0-alpha.3"
+riemann-encabulator-2-accumulation = "=2.0.0-alpha.5"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/accumulation` in your checkout instead. The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Reuse a law on a second problem
 
@@ -45,7 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The program prints `[2, -3, 1]`. Multiplying the two filter polynomials gives `2x[k] - 3x[k+1] + x[k+2] = 0`. The last assertion checks the three available windows. Check the law against the complete target model before admitting it as a new record.
 
-To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
+To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
 
 ## Persistence and bounds
 

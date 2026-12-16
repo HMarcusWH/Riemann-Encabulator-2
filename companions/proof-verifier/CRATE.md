@@ -1,0 +1,44 @@
+# Portable proof verifier
+
+[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.5/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+
+Replay a portable mathematical certificate in Rust. Supply a goal and rule policy independently of the proof. The verifier checks each step with exact arithmetic.
+
+## Install
+
+Add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
+
+```toml
+riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.5"
+```
+
+## Select the exact filter policy
+
+Save this as `src/main.rs` in a Rust application and run `cargo run`.
+
+```rust
+use encabulator_proof_verifier::optimum_policy;
+
+fn main() {
+    let policy = optimum_policy();
+    let rules = policy["allowedRules"].as_array().unwrap();
+    assert_eq!(rules.len(), 2);
+    assert_eq!(rules[0], "positiveRealFilterOptimum");
+    assert_eq!(rules[1], "positiveRealFilterProblem");
+}
+```
+
+The policy permits just the problem and optimum rules. Select `bounds_policy()` for an interval instead.
+
+Selecting a policy alone establishes no result. Call `verify` with the proof, expected goal and policy. Keep a separate copy of the input and check the returned receipt.
+
+## Install the command
+
+```sh
+cargo install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-proof-verifier
+encabulator-proof-verifier optimum-policy
+```
+
+The command prints the two allowed rules and the resource limits as JSON.
+
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points)

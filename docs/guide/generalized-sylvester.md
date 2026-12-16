@@ -1,5 +1,7 @@
 # Generalized Sylvester certificates
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 ### Check a physical spectral collision
 
 The one-dimensional pencils have forms two and four and metrics one and two.
