@@ -8,6 +8,7 @@ mod homology;
 mod modular;
 mod module_elimination;
 mod primitive;
+mod rank_one;
 mod residue_arithmetic;
 mod transform_log;
 
@@ -23,8 +24,10 @@ pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
 pub use module_elimination::{
     module_elimination_workspace_size, SolutionModule, MAX_ELIMINATION_COLUMNS,
 };
-pub use primitive::{
-    check_primitive_certificate, obstruction_divisor, unitary_split,
+pub use primitive::{check_primitive_certificate, obstruction_divisor, unitary_split};
+pub use rank_one::{
+    rank_one_pinning_cost, PinningShape, RankOnePinning, RankOnePremise, RankOneVerdict,
+    MAX_PINNING_DIMENSION, MAX_PINNING_WORK,
 };
 pub use transform_log::{
     verify_hermite_log, verify_smith_log, ElementaryTransform, TransformAxis, TransformLogSummary,
