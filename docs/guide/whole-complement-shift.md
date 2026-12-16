@@ -1,5 +1,7 @@
 # Physical core and complement bounds
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 ### Verify a whole-complement shift
 
 The first coordinate is the core. The diagonal entry in the discarded

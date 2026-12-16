@@ -1,22 +1,76 @@
-# Research methods in the alpha.4 candidate
+# Research methods in alpha.4
 
-Use this source build to try a finite construction, check its answer against the original problem and keep evidence of failures. The twelve published alpha.3 crates remain available. The new methods live in the source checkout until a release is qualified.
+Use the [Rust packages](API.md#native-additions-in-alpha4) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
 
-[Filter example](#first-result-in-three-commands) · [Choose a method](#choose-a-method) · [Ordered products](#replay-a-million-ordered-words) · [Recurrence search](#screened-recurrence-search) · [Factorial example](#try-a-factorial-prefix) · [Build and test](#run-the-build)
+| Task | Required setup | Expected evidence |
+| --- | --- | --- |
+| [Solve a filter problem](#first-result-in-three-commands) | Python 3.12 | An optimum of 1, an independent acceptance and a rejected change |
+| [Check the portable proof](#use-the-published-verifier) | Python 3.12 and the installed alpha.4 verifier | The proof establishes 1 and fails for a target of 2 |
+| [Use the Rust API](#generate-and-check-a-filter-in-rust) | Rust 1.85.1, the goal and a rule policy | An exact value or a separately certified interval |
+| [Run a model through search](#run-a-checked-model) | Python 3.12, SymPy and Rust | A proposed law and a check against the supplied model |
+| [Replay an ordered product](#replay-a-million-ordered-words) | Python and the specified weight representation | An exact vector, work counts and a digest |
+| [Review an experiment](PERFORMANCE.md#research-benchmarks) | Saved results or the linked reproduction environment | Inputs, controls, resource limits and a result with its scope |
+
+[Choose a method](#choose-a-method) · [Filter source](#recreate-an-optimum) · [Factorial example](#try-a-factorial-prefix) · [Lean theorems](#what-lean-establishes) · [Build and test](#run-the-build)
 
 ## First result in three commands
 
-From the repository root with Python 3.12, choose a fresh output filename.
+From the repository root with Python 3.12, start with unused filenames. If you already ran the front-page example, reuse its `tie.proof.json` and start at the second command.
 
 ```sh
-python -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
-python -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json --export-filter tie.portable.json
-python -B verification/replay_integration.py --obstructions --method filter
+python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
+python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json --export-filter tie.portable.json
+python3 -B verification/replay_integration.py --obstructions --method filter
 ```
 
-Look for `verified` in the first output and `accepted` in the second, both with value 1. The independent checker reads the original from a separate file. Replacing the first argument of the second command with `qa/integration/filter/positive.json` must produce `rejected` and exit 2. A search that exhausts a limit reports `open`. This is an unresolved request.
+Look for `verified` in the first output and `accepted` in the second, both with value 1. The third command lists known gaps. In `F07`, a low-height certificate leaves the uniform tail estimate open. A search that exhausts a limit reports `open`.
 
-The second command also converts the accepted strategy evidence to a portable proof in `tie.portable.json`. Export never replaces an existing file. Pass that packet to a verifier with your independently retained goal. The [SDK example](../companions/python-sdk/README.md) builds the same tie target from the original matrix and value 1. Substitute the exported bytes for the example's hand-built packet. For the wire contract see the [Node filter guide](../companions/proof-runtime/domains/positive-real.md) or the [SDK examples](../companions/python-sdk/README.md). A strategy envelope cannot be substituted for a portable proof.
+### Check the wrong problem
+
+Keep the same proof and deliberately supply a different original problem. Run this control separately because it exits with status 2.
+
+```sh
+python3 -B companions/discovery/strategy_check.py qa/integration/filter/positive.json tie.proof.json
+```
+
+Expect `rejected`. The checker reads the original problem independently of the proof. A successful replay for the first matrix gives no guarantee for the second.
+
+### Use the published verifier
+
+The [export command](#first-result-in-three-commands) saves the portable proof in `tie.portable.json`. The Rust verifier reads this packet. Keep `tie.proof.json` for the Python strategy checker. The exporter refuses to overwrite an existing file.
+
+[Install the alpha.4 verifier](GETTING_STARTED.md#install-a-command) and put Cargo's binary directory on your path. Save the following as `check_tie.py` in the repository root and run `python3 -IB check_tie.py`. It uses the SDK from this checkout. The matrix and allowed signs come from the [original problem](../qa/integration/filter/tie.json). Only the claimed optimum changes between checks.
+
+```python
+from pathlib import Path
+import shutil
+import sys
+
+sys.path.insert(0, str(Path("companions/python-sdk/src").resolve()))
+from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes, filter_goal
+
+binary = shutil.which("encabulator-proof-verifier")
+if binary is None:
+    raise SystemExit("Install the alpha.4 verifier and add it to PATH")
+verifier = ProofVerifier(Path(binary).resolve(), timeout_seconds=30)
+policy = verifier.filter_policy()
+problem = canonical_bytes({
+    "kind": "positiveRealHingeV1", "rows": 2, "columns": 2,
+    "rowMajor": ["2", "1", "-2", "1"], "signs": ["-1", "1"],
+})
+goals = [
+    (filter_goal(problem, value=1), VerificationStatus.ESTABLISHED),
+    (filter_goal(problem, value=2), VerificationStatus.REJECTED),
+]
+proof = Path("tie.portable.json").read_bytes()
+for goal, expected in goals:
+    result = verifier.verify(proof, goal=goal, policy=policy)
+    print(result.status.value)
+    if result.status is not expected:
+        raise RuntimeError(result.message)
+```
+
+Expect `established` followed by `rejected`. The first check establishes the exact optimum of 1 for this matrix. The second shows that the same proof cannot certify a target of 2. See the [SDK examples](../companions/python-sdk/README.md#replay-a-positive-real-filter-certificate) to build the packet by hand or the [filter format](../companions/proof-runtime/domains/positive-real.md) to implement another producer.
 
 ## Choose a method
 
@@ -36,9 +90,15 @@ The core arithmetic library keeps its existing API, dependency boundaries and em
 
 The [closed filter rules](../companions/proof-verifier/RULES.md) use two explicit policies. Each allows the problem rule and one conclusion, either an optimum or a rational interval. The normal policy retains 28 rules. Conditional admission excludes the filter rules. Neither the strategy cache, numerical search nor a generic domain check grants an additional theorem. Four fresh inputs exercise both winning signs, a tied objective and simultaneous active constraints through the installed consumers. For the last case, the exported proof bytes must also match the input to the Lean checker. The nine public arithmetic fixtures can be regenerated without a Drive account, Zeta checkout or optional numerical solver.
 
+## Generate and check a filter in Rust
+
+The discovery helper uses the public [signed Möbius plan](../profiles/finite-combinatorics/README.md#generate-signed-cells-in-alpha4) for its `9/8` source. A plan builds the signed cells. Filter selection and witness recovery still require a separate solver. Preserve the matrix and goal independently of that solver.
+
+For a proposed optimum, save the output of `encabulator-proof-verifier optimum-policy` or use `optimum_policy()` in Rust. For an enclosure use `bounds-policy` or `bounds_policy()`. Both commands also work through WASI. The default policy continues to reject either kind of filter conclusion. [Verification procedure](../companions/proof-verifier/README.md)
+
 ### Recreate an optimum
 
-Generate the packets in an empty directory, then run the independent exact oracle.
+From the repository root, choose an unused output directory such as `packets`. Generate the packets and run the independent exact checker.
 
 ```sh
 python -B qa/integration/filter/regenerate.py --out packets
@@ -83,7 +143,7 @@ Keep a separate expected goal. Use `positiveRealBoundsPolicy()` in [Node](../com
 
 To exercise the freshly generated packets in the installed consumers, set `ENCABULATOR_FILTER_PANELS` to the absolute path of the new `panels` directory before running `--full` below. The delivery job checks them against the independent oracle, packaged Node runtime, native executable, WASI and isolated SDK. Delivery matches `panels/filter-consumers.json` to `panels/filter-panels.json` case by case. A staged integration receipt requires both report digests and complete coverage of the 63 matrices. Regenerate older panel directories before using this check. Without that variable the delivery job still checks the strict interval and equal-endpoint fixtures.
 
-### Replay a million ordered words
+## Replay a million ordered words
 
 ~~~sh
 python -B companions/discovery/strategy_cli.py qa/integration/strategies/million.json --policy research --write-evidence million.proof.json
@@ -105,39 +165,6 @@ python -B companions/discovery/strategy_check.py weighted/stream.json dense.proo
 ~~~
 
 Both examples use 1,048,576 ordered products of noncommuting operators. The four-state filter excludes consecutive repeats, retaining 78,732 words and returning `[1080874, 731879]`. The signed stream gives `[117973, 33861]`. Its 270-byte certificate requires the original weight file. Python charges separate construction and replay budgets. Node can reach its limit on an unreduced intermediate even when Python accepts the reduced value. A resource refusal leaves the claim undecided.
-
-### What Lean establishes
-
-The [word theorems](../companions/discovery/strategy/slot-sum-lean/README.md) relate slot recurrence, weighted state propagation and dense prefix/suffix splitting to the ordered sum. The [filter theorems](../verification/formal/README.md#contact-toeplitz-and-interval-filter-certificates) separate flat cancellation, rational contacts, semidefinite Toeplitz factors and Bernstein positivity. Flat cancellation covers every normalized competitor. The nonflat lower bounds require the competing polynomial to be nonnegative on the entire circle. These theorems concern mathematical inputs. Wire decoding, program equivalence and estimates uniform in the arithmetic height remain separate obligations.
-
-## Run the build
-
-Use Python 3.12, Node 22 or later with npm, Rust 1.85.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Use a Git checkout containing the v2.0.0-alpha.3 tag and its history. Commit local changes before comparing versions. Choose new output paths for evidence files.
-
-```sh
-rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
-python -B check_build.py --tests
-python -B verification/replay_integration.py --quick
-python -B verification/replay_integration.py --full --out local-results.json --samples paired-samples.json
-```
-
-The [case inventory](../qa/integration/README.md) explains the four shards. The six paired benchmarks alternate direct and selected order after warm-up over sixteen pairs. The same host runs 19 paired core workloads from clean checkouts of alpha.3 and the current commit. The sample file keeps both panels and raw order. Compare only matching outcomes, including the native width refusal. No timing result silently changes a default policy.
-
-The [performance guide](PERFORMANCE.md) separates comparisons against alpha.3 from improvements within alpha.4. The [December rerun](../verification/measurements/alpha4/README.md) includes raw paired measurements, the held-out policy comparison and fresh runs of the structure, theorem and recurrence studies.
-
-For the original 88 LPs, the canonical goal and proof digests remain fixed. The expanded run counts those once, plus 342 and 683 additional compact programs. Ten more LPs cover 240 raw windows. A separate width test still records 164 passes and 76 strict failures. An alternative statistic cannot reverse those failures.
-
-## Generate and check a filter in Rust
-
-The discovery helper uses the public [signed Möbius plan](../profiles/finite-combinatorics/README.md#generate-signed-cells-in-alpha4) for its `9/8` source. A plan builds the signed cells. Filter selection and witness recovery still require a separate solver. Preserve the matrix and goal independently of that solver.
-
-For a proposed optimum, save the output of `encabulator-proof-verifier optimum-policy` or use `optimum_policy()` in Rust. For an enclosure use `bounds-policy` or `bounds_policy()`. Both commands also work through WASI. The default policy continues to reject either kind of filter conclusion. [Verification procedure](../companions/proof-verifier/README.md)
-
-## Release boundary
-
-The finite and delivery jobs each install Rust 1.85.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
-
-The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA4_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
 
 ## Screened recurrence search
 
@@ -205,3 +232,32 @@ Both replies should have `error` set to `null`. Read `answer.form` and `answer.v
 2. The `wide` search returns `rec` with 17 coefficients. This order-16 law also fits all 32 terms. Its prediction for the next term is too small by $(16!)^2$.
 
 The first request tries fixed orders 1 through 8 and then ratios of polynomials through degree three. Its denominator must have positive constant term and nonnegative coefficients. Both replies are proposals. The [factorial comparison](../research/recurrence-benchmarks/poly/README.md) shows how to forecast without feedback and replay the successful identities against independently supplied rules. See [why no fixed order suffices](RECURRENCE_SOLVERS.md#when-the-ratio-changes) for the mathematical argument.
+
+## What Lean establishes
+
+The [word theorems](../companions/discovery/strategy/slot-sum-lean/README.md) relate slot recurrence, weighted state propagation and dense prefix/suffix splitting to the ordered sum. The [filter theorems](../verification/formal/README.md#contact-toeplitz-and-interval-filter-certificates) separate flat cancellation, rational contacts, semidefinite Toeplitz factors and Bernstein positivity. Flat cancellation covers every normalized competitor. The nonflat lower bounds require the competing polynomial to be nonnegative on the entire circle. These theorems concern mathematical inputs. Wire decoding, program equivalence and estimates uniform in the arithmetic height remain separate obligations.
+
+## Run the build
+
+Use Python 3.12, Node 22 or later with npm, Rust 1.85.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Use a Git checkout containing the v2.0.0-alpha.3 tag and its history. Commit local changes before comparing versions. Choose new output paths for evidence files.
+
+```sh
+rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
+python -B check_build.py --tests
+python -B verification/replay_integration.py --quick
+python -B verification/replay_integration.py --full --out local-results.json --samples paired-samples.json
+```
+
+The [case inventory](../qa/integration/README.md) explains the four shards. The six paired benchmarks alternate direct and selected order after warm-up over sixteen pairs. The same host runs 19 paired core workloads from clean checkouts of alpha.3 and the current commit. The sample file keeps both panels and raw order. Compare only matching outcomes, including the native width refusal. No timing result silently changes a default policy.
+
+The [performance guide](PERFORMANCE.md) separates comparisons against alpha.3 from improvements within alpha.4. The [December rerun](../verification/measurements/alpha4/README.md) includes raw paired measurements, the held-out policy comparison and fresh runs of the structure, theorem and recurrence studies.
+
+For the original 88 LPs, the canonical goal and proof digests remain fixed. The expanded run counts those once, plus 342 and 683 additional compact programs. Ten more LPs cover 240 raw windows. A separate width test still records 164 passes and 76 strict failures. An alternative statistic cannot reverse those failures.
+
+## Release boundary
+
+The finite and delivery jobs each install Rust 1.85.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
+
+The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA4_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
+
+[Documentation](README.md) · [Study protocols](../research/PROTOCOLS.md) · [Benchmark results](PERFORMANCE.md#research-benchmarks) · [Verification guide](../verification/README.md)

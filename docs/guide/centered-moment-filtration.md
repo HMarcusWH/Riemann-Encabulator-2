@@ -1,5 +1,7 @@
 # Centered moment filtration and cubic shells
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 9](09-moments-and-jets.md)
+
 ### Construct a centered moment kernel
 
 Use the workspace extent to construct all kernel columns in centered order.

@@ -1,16 +1,18 @@
 # Integer lattices and exact linear systems
 
+[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.4/riemann_encabulator_integer_lattice/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+
 Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
 ## Check whether an integer solution exists
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_integer_lattice`.
 
 ```toml
-riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.3"
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.4"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/integer-lattice` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+Save this example in `src/main.rs` and run `cargo run`.
 
 ```rust
 use riemann_encabulator_integer_lattice::{verify_smith, IntegerMatrix, SmithCertificate};

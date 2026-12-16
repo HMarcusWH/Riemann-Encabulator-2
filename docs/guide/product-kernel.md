@@ -1,5 +1,7 @@
 # Finite product kernels and corner compensation
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 12](12-finite-arithmetic.md)
+
 ### Verify the signed alias and preserve the corner compensation
 
 Supply a complete grid `K`, signed weights `v`, a rank-one vector `u`

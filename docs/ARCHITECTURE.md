@@ -4,6 +4,17 @@ A solver proposes an answer. The caller keeps the original question and the appl
 
 [Choose an execution path](#choose-an-execution-path) · [Recurrence search](#source-checkout-recurrence-search) · [Portable replay](#portable-proof-replay) · [Distribution](#distribution-boundary) · [Capabilities](../CAPABILITIES.md)
 
+## Rust applications and research workflows
+
+| Starting point | What runs | Where the result is checked |
+| --- | --- | --- |
+| [Rust application](API.md#rust-packages-and-entry-points) | A linked core, profile or companion crate. The two commands also run directly. | The caller checks the returned value or passes a witness to the appropriate checker. |
+| [Recurrence experiment](RESEARCH_METHODS.md#screened-recurrence-search) | Python selects methods for a separate Rust worker. Native applications can call `screened_conjecture` themselves. | A fit covers the observed windows. The supplied model supports a separate minimality check. |
+| [Filter experiment](RESEARCH_METHODS.md#first-result-in-three-commands) | The discovery helper shares the finite-combinatorics Möbius code. Python proposes and checks a witness. | The Rust library, CLI and WASI module replay the portable proof against an independent goal. The SDK calls the native verifier. |
+| [Formal argument](LEAN_CHECKS.md) | Lean checks the named declarations, inputs and hypotheses. | Inspect the theorem statement to determine what generalizes beyond a finite example. |
+
+[Build the components](../INTEGRATED-BUILD.md) · [Read the design records](adr/README.md) · [See the measured costs](PERFORMANCE.md)
+
 ## Two research cycles
 
 ```mermaid
@@ -149,4 +160,4 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, Python discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
 
-The [alpha.4 candidate manifest](../verification/release-packages-alpha4.json) stages the twelve Cargo packages published at alpha.3, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
+The [alpha.4 manifest](../verification/release-packages-alpha4.json) lists the twelve published Rust packages, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)

@@ -137,6 +137,37 @@ class Integration(unittest.TestCase):
         handoff = workflow[install:workflow.index('python -B verification/replay_integration.py')]
         self.assertIn('"$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"', handoff)
 
+    def test_release_source_measurements(self):
+        from statistics import median
+        from compare_core import summarize
+        from compare_optional_profiles import COMMON
+
+        data = r.V / 'measurements/alpha4'
+        guide = (r.ROOT / 'docs/PERFORMANCE.md').read_text(encoding='utf-8')
+        for suite, size in (('core', 19), ('profiles', 29)):
+            with self.subTest(suite=suite):
+                filename = f'release-{suite}.json'
+                report = r.read(data / filename)
+                self.assertEqual(report['commits'], dict(base=r.BASE,
+                                 candidate='ee5697a31f7c092d1f74b5f285c9b5ca94e1f4b2'))
+                self.assertEqual(report['trees']['candidate'], 'c9592a5ec516a79991d614bf16a98f5b45e3f6f8')
+                self.assertEqual(report['first_in_pair'], ['base', 'candidate'] * 8)
+                pairs, counts = report['rounds_ns'], report['calls_per_sample']
+                self.assertEqual((len(pairs), len(counts)), (16, size))
+                if suite == 'profiles':
+                    self.assertEqual(counts, COMMON)
+                for pair in pairs:
+                    self.assertEqual(set(pair), {'base', 'candidate'})
+                    for sample in pair.values():
+                        self.assertEqual(sample.keys(), counts.keys())
+                        self.assertTrue(all(times and min(times) > 0 for times in sample.values()))
+                rows = summarize(pairs, counts)
+                self.assertEqual(rows, report['summary'])
+                change = median(row['paired_change_pct'] for row in rows.values())
+                percent = f'{change:+.2f}%'.replace('-', '−')
+                line, = (line for line in guide.splitlines() if filename in line)
+                self.assertIn(f'| {size} | 16 | {percent} |', line)
+
     def test_paired_measurements(self):
         from statistics import median
         from compare_core import summarize

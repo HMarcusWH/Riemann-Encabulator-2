@@ -1,5 +1,7 @@
 # Weighted finite forms and signed masses
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 The examples use the checked rational profile. Every result applies to the
 supplied finite data and the stated weight or sampling convention.
 
@@ -114,3 +116,5 @@ Expected output:
 ```text
 cross entry = 4/3
 ```
+
+[Previous · Finite arithmetic and polynomial kernels](12-finite-arithmetic.md) · Chapter 13 of 16 · [Next · Exact cells, Laplace jets and weighted energy](14-piecewise-energy-and-laplace.md)

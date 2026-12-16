@@ -1,5 +1,7 @@
 # Verify a canonical response and Schur witness
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 For symmetric A, a canonical response solves the actual equations and
 is orthogonal to the kernel. A prepared linear system describes the
 row space in verified original coordinates. The canonical response
@@ -51,3 +53,5 @@ x = (2, 0), witness energy = -8
 For incompatible coupling, use the checked obstruction with
 `resonant_witness_into`. Both witness builders require the actual
 full block so they can check its quadratic energy in the original coordinates.
+
+[Previous · Solve one exact system](10-linear-systems.md) · Chapter 11 of 16 · [Next · Finite arithmetic and polynomial kernels](12-finite-arithmetic.md)

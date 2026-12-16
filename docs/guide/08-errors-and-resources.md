@@ -1,6 +1,6 @@
 # 8. Errors, resources and integration
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 ## Read the result before using the value
 
@@ -113,3 +113,5 @@ O(1) auxiliary storage does not mean O(1) total storage; caller inputs and outpu
 ## Security and application resource limits
 
 The library does not promise constant-time operations, secret-key handling, or cryptographic protocol safety. Its exact results do not by themselves establish correctness or security of a real-world model. Bound untrusted workloads and memory before calling it, and treat failure as specified. See [limitations](../LIMITATIONS.md) and [numerical execution boundary](../NUMERICS.md#execution-and-secret-data-boundary).
+
+[Previous · Finite trees](07-finite-trees.md) · Chapter 8 of 16 · [Next · Centered moments and repeated-node interpolation](09-moments-and-jets.md)

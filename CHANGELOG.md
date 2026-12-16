@@ -2,13 +2,13 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.4 - Research methods and independent replay (source candidate)
+## 2.0.0-alpha.4 - Research methods and independent replay (2026-12-16)
 
 - Add [four Rust entry points](docs/API.md#native-additions-in-alpha4) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.
 - Add `optimum_policy()` and `optimum-policy` in the native and WASI verifier interfaces. Refresh the verifier and launcher identities while retaining all nine prior goals, proofs and work counts. The default policy still excludes the filter rules.
 - Run the 107-case ratio bank against isolated Cargo consumers in debug and release. Predict 48 terms per case from a 32-term prefix and reject any mismatch.
 
-- Add a [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RECURRENCE_SOLVERS.md) with [matched timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs), inputs, audit scripts and counterexamples. The research job rechecks the records without a speed threshold.
+- Add a [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RECURRENCE_SOLVERS.md) with [matched timing tables](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs), inputs, audit scripts and counterexamples. The research job rechecks the records without a speed threshold.
 - Refresh the twelve Rust entry points and add executable examples to the ten profile and mathematical library guides. Run them against the staged crates. Check packaged links before host builds.
 - Add [screened recurrence search](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) for the accumulation research worker. Skip nonminimal saved laws, retry mathematical misses with full native Hankel search, and replay all 50 archived models in the finite research job.
 - Recover rational weights across tied filter constraints, try both orientations with optional LP discovery, and export accepted analysis results to portable proof-v1.
@@ -20,9 +20,9 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 - Share one signed Möbius sieve across ratios and keep prefix sums only at cell endpoints. Reuse validated coefficients during independent filter replay and repeated signed weights during Node stream replay.
 - Align oversized native and WASI indices. Allow wide computed word coordinates and check large grouped unit totals by slot summation. Preserve the L1 proof when exporting large contact certificates.
 - Bind the generation and consumer reports for all 63 arithmetic matrices to staged release evidence. Reuse the SDK batch worker during replay.
-- Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
-- Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/8ea586ba5918ff47fc48a3158bf0f0e2e5ba98f8/docs/ALPHA4_RELEASE_CHECKLIST.md).
-- Keep registry installation instructions at alpha.3 pending qualification, independent evidence review and the owner's decision.
+- Retain all twelve Rust packages and the existing core contract set. See [research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) for the new host interfaces, their finite scope and the opt-in proof extension.
+- Require the manual integration receipt for the exact staged packages before registry upload and before tagging. Reconcile workflow attempts, artifact digests, case coverage and candidate identities with the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA4_RELEASE_CHECKLIST.md).
+- [Published all twelve crates](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) from [`b2b979a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). See the [tag and package checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) and [upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application).
 
 ## 2.0.0-alpha.3 - Proof verifier dependency update
 

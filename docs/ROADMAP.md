@@ -1,16 +1,14 @@
 # Roadmap
 
-The [published alpha.3 release](RELEASE_STATUS.md#rust-packages) contains twelve Rust crates. The alpha.4 source candidate adds [finite research methods](RESEARCH_METHODS.md) and opt-in verification of positive-real filter optima and bounds. See the [integrated build](../INTEGRATED-BUILD.md) for what runs in a checkout.
+The [alpha.4 release](RELEASE_STATUS.md#alpha4-release-evidence) ships twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
-Follow the [alpha.4 checklist](ALPHA4_RELEASE_CHECKLIST.md) for the final protected `main` commit. [Stage all twelve packages](RUST_CRATE_PREPARATION.md) on three hosts, qualify the bounded core independently and replay the research tests against the exact staging attempt. Review all three reports before the owner decides whether to publish.
-
-The bounded-core proposal selects 202 contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A stable release also requires independent evidence review (E6) and a recorded decision from the owner. [Current release status](RELEASE_STATUS.md) · [Production epoch procedure](../verification/epochs/README.md) · [Expansion status](EXPANSION_BUILD_STATUS.md)
+The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.4 procedure](ALPHA4_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Questions raised by the recurrence benchmarks
 
-The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. They remain open and do not gate alpha.4.
+The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open after alpha.4.
 
 | Question | Evidence a future change should provide |
 | --- | --- |

@@ -1,5 +1,7 @@
 # Check the centered-index norm bound
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 Supply a nonempty odd-length vector whose coefficients sum to zero.
 The bound uses the squared norm after multiplying each coefficient
 by its centered index. It is strict when the supplied vector is nonzero.

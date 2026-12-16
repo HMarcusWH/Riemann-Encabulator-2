@@ -1,6 +1,6 @@
 # Independent release-candidate review
 
-This is the historical 1.x review template. To reproduce and review the current 2.0 candidate, use the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
+This is the historical 1.x review template. For the [published alpha.4 evidence](RELEASE_STATUS.md#alpha4-release-evidence) and future 2.0 reviews, use the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
 
 **Status: independent review pending.** This is a procedure and record template, not a completed review or an attestation by the implementation author. Review the exact checked commit, not a moving branch or a historical green run.
 
@@ -58,4 +58,3 @@ Ask a reader unfamiliar with the research and internal qualification workflow to
 | Usability disposition and attributable review reference | Pending |
 
 Automated compilation of the canonical snippets is not a substitute for this human navigation test, and this test is not a substitute for E0–E6 mathematical and implementation review. The existing consumer CI stages an actual Cargo package and tests a separate path-dependent consumer; it does not by itself replay the complete documented clone or network Git-dependency acquisition journey. The offline documentation checker validates command/pin consistency, not live link availability or the provenance of the remote objects. Record direct external verification and both cold-start journeys rather than upgrading an automated pass into a human receipt.
-

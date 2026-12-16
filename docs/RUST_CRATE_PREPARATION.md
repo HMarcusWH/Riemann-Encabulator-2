@@ -1,6 +1,6 @@
 # Rust crate preparation
 
-The `2.0.0-alpha.4` candidate stages the same twelve Rust packages as alpha.3 and adds an [integration check](ALPHA4_RELEASE_CHECKLIST.md) for the staged artifacts. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
+The [`2.0.0-alpha.4` release](RELEASE_STATUS.md#alpha4-release-evidence) kept all twelve Cargo package names and added an [integration check](ALPHA4_RELEASE_CHECKLIST.md) for the staged artifacts. [Analytic core](../companions/analytic-core/README.md) also installs the `analytic-core` CLI for finite Fourier, rank and scalar checks. [Discovery, theorems and accumulation](MATHEMATICAL_COMPANIONS.md) let applications derive, verify and reuse recurrences.
 
 | What you want to test | Procedure | Evidence |
 | --- | --- | --- |

@@ -1,5 +1,7 @@
 # Check a finite stopping cover and a signed charge branch
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 16](16-construct-and-check.md)
+
 A complete cover selects one eligible node on each root-to-leaf path.
 Delay counts edges from the root. Leaf observations are always eligible.
 A charge branch uses checked signed subtree totals and a root scaling

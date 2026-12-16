@@ -1,6 +1,8 @@
 # Run the strategy companion
 
-From companions/discovery use Python 3.11 or later. The new proposal and admission paths use the Python standard library. The old Rust core, JavaScript proof runtime and standalone Rust verifier remain available in their existing locations. No network is needed for the strategy examples.
+[Discovery](../README.md) · [Common blocks](BLOCKS.md) · [Polynomial systems](POLY.md) · [Qualification](QUALIFICATION.md) · [Historical notes](RELEASE-NOTES.md)
+
+From companions/discovery use Python 3.11 or later. The new proposal and admission paths use the Python standard library. The [architecture guide](../../../docs/ARCHITECTURE.md) shows where the Rust core, Node planner and verifier fit. No network is needed for the strategy examples.
 
 ## Show one verified composition
 

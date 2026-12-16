@@ -12,7 +12,7 @@ This registry covers mathematics extracted from the research programme and resul
 | Can a proof help solve the next problem? | [Transfer and its limits](#reusing-a-learned-method) · [Rust replay](#replay-in-rust) |
 | Which extracted operations can I check? | [Source-to-operation map](docs/RESEARCH_EXTRACTION_MAP.md) · [Earlier proof registries](#earlier-proof-registries) · [Current capabilities](CAPABILITIES.md) |
 
-The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). This checkout also includes the alpha.4 candidate. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
+The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). The [alpha.4 release](docs/RELEASE_STATUS.md) extends four Rust libraries. The experiments and formal proofs remain in the checkout. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
 
 **Evidence levels.** A Lean check covers the named declaration under its explicit hypotheses. A written proof presents the argument for mathematical review. An exact computation checks its specified inputs or certificate. Experiments measure a method on a particular set of tasks. Passing any of these checks leaves historical priority and external peer review separate questions.
 

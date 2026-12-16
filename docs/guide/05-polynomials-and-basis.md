@@ -1,6 +1,6 @@
 # 5. Polynomials and coordinates
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 ## Coefficient representation
 
@@ -156,3 +156,5 @@ Rank-deficient B is permitted. The induced form may be a seminorm. The routine n
 ## Cost and scope
 
 Horner evaluation is linear in effective length after the coefficient scan. Convolution multiplication is quadratic for similarly sized polynomials; interpolation uses O(n²) checked operations and explicit n+n caller slots. Constraint checking evaluates every supplied constraint even after a false one. These are exact finite polynomial operations, not a general fit, analytic approximation theorem, or constraint optimizer.
+
+[Previous · Mathematical certificates](04-certificates.md) · Chapter 5 of 16 · [Next · Blocks and Schur complements](06-blocks-and-schur.md)

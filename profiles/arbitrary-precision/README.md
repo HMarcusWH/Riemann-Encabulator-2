@@ -1,16 +1,18 @@
 # Arbitrary-precision integers and rationals
 
+[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.4/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit.
 
 ## Try a 129-bit integer
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.3"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.4"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/arbitrary-precision` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+Save this example in `src/main.rs` and run `cargo run`.
 
 ```rust
 use riemann_encabulator_arbitrary_precision::{Arithmetic, ArithmeticError};
@@ -39,7 +41,7 @@ Use `Arithmetic::with_work_limit` for a session that also meters operations. Eve
 
 ## Find a changing ratio in alpha.4
 
-In the source candidate, pass a slice of `BigInt` observations and a mutable work meter to `ratio::discover_ratio`. For `[1, 1, 2, 6, 24, 120]` the fit gives `P(n) = n + 1` and `Q(n) = 1`. Use `law.next(5, &terms[5], &mut meter)` to obtain 720. The module’s Rustdoc example runs with `cargo test --doc`.
+Pass a slice of `BigInt` observations and a mutable work meter to `ratio::discover_ratio`. For `[1, 1, 2, 6, 24, 120]` the fit gives `P(n) = n + 1` and `Q(n) = 1`. Use `law.next(5, &terms[5], &mut meter)` to obtain 720. The module’s Rustdoc example runs with `cargo test --doc`.
 
 The search tries degrees 0 through 3 in order. Degree `d` needs at least `2d + 2` observations. A unique normalized solution must fit every transition and have nonnegative denominator coefficients with `Q(0) = 1`. Access the ascending coefficients through `numerator()` and `denominator()`. A fit applies to the supplied data. Check any claim about unseen indices separately.
 

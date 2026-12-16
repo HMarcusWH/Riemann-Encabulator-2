@@ -1,5 +1,7 @@
 # Finite Dirichlet inversion and symbolic prime weights
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 12](12-finite-arithmetic.md)
+
 ### Compute the finite inverse and materialize an exact prime-log form
 
 Supply one exact rational coefficient per positive index. The all-ones

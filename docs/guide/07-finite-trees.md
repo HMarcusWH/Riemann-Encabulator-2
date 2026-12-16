@@ -1,6 +1,6 @@
 # 7. Finite trees
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 ## Flat tree representation
 
@@ -80,3 +80,5 @@ For a root of cost 5 with two leaves of cost 4, limit 4 selects both leaves. The
 The `charges` module takes signed integer charges on the leaves of a `ChargeNode` tree. It computes the total of every subtree with checked integer addition. For a threshold `b`, initial exponent `k` and depth `d`, `charge_branch_into` constructs a root-to-leaf path whose subtree totals satisfy `b <= 2^(k + d) * total`. Use `check_charge_branch` to verify every edge and inequality in the output prefix. Large exponents use exact bounded comparisons without creating powers of two.
 
 A root with leaf charges −5 and −1 has total −6. With threshold −6 and initial exponent zero, the branch to the right leaf satisfies both comparisons. A subtree total outside the signed 128-bit range returns `ChargeError::TotalOverflow`. A failed constructor premise returns `ChargeError::InitialPremise`.
+
+[Previous · Blocks and Schur complements](06-blocks-and-schur.md) · Chapter 7 of 16 · [Next · Errors, resources and integration](08-errors-and-resources.md)

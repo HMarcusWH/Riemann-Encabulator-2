@@ -10,6 +10,8 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 | Few terms, plausible nonzero coefficient positions and a model | [Refit those positions](#seven-numbers-two-next-values), then check the candidate | Minimum law for the supplied starting state |
 | A proposed sparse law or possible data error | [Structural checks](#other-objectives-and-limits) | Whether a specific claim holds for the supplied model |
 
+**Which benchmark applies?** The [Rust measurements](PERFORMANCE.md#rust-benchmarks) time the native routes. The [research comparisons](PERFORMANCE.md#research-benchmarks) include other implementations and, in some cases, communication with a worker. For a complete application, [save and recheck a law](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
+
 **Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.4 [native APIs](API.md#native-additions-in-alpha4) add `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The comparisons use explicit benchmark drivers. Choosing a method here is a decision for the caller.
 
 [Measured results and timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the experiments](../research/recurrence-benchmarks/README.md)

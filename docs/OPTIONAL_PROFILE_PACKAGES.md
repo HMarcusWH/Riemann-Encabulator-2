@@ -2,7 +2,7 @@
 
 Choose one of six Rust crates for your problem. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 
-[Install alpha.3 from crates.io](#install-one-profile-from-cratesio) · [Try alpha.4 from a checkout](#use-one-profile-from-a-checkout) · [Check the staged packages](#reproduce-the-package-check)
+[Install alpha.4 from crates.io](#install-one-profile-from-cratesio) · [Develop from a checkout](#use-one-profile-from-a-checkout) · [Check the staged packages](#reproduce-the-package-check)
 
 | Profile guide | Use it for | Example checked by the packaged consumer |
 | --- | --- | --- |
@@ -21,10 +21,10 @@ For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), 
 
 ## Install one profile from crates.io
 
-For example, to check a threshold determinant, add the [published finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.3) from your application's directory.
+For example, to check a threshold determinant, add the [published finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.4) from your application's directory.
 
 ```sh
-cargo +1.85.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.3"
+cargo +1.85.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.4"
 ```
 
 The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [example](#run-the-example) without adding a path dependency. The first registry build may need network access. For other domains, use the [package and import table](RELEASE_STATUS.md#rust-packages).
@@ -33,7 +33,7 @@ The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [
 
 The [alpha.4 native additions](API.md#native-additions-in-alpha4) extend two profiles. Finite combinatorics gains allocation-free signed Möbius cells. Arbitrary precision gains exact, metered polynomial-ratio fits. The [staged consumer](../verification/profile_package_consumer.rs) exercises both and forecasts [107 archived sequences](PERFORMANCE.md#native-ratio-replay).
 
-For the `2.0.0-alpha.4` candidate, use a checkout containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
+For local changes, use a [matching checkout](GETTING_STARTED.md#install-from-a-local-checkout) containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml
 [dependencies]
@@ -55,7 +55,7 @@ fn main() {
 
 Run the application from its directory. Both assertions pass silently.
 
-- **Published alpha.3** — run `cargo +1.85.1 run --locked` after adding the registry dependency.
+- **Published alpha.4** — run `cargo +1.85.1 run --locked` after adding the registry dependency.
 - **Checkout alpha.4** — run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. This example needs no external crates.
 
 To run the profile's own tests from the checkout root, use `cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked`. For another profile, substitute its manifest path. [Generate Rustdoc](API.md#generate-rustdoc)
@@ -76,7 +76,7 @@ cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locke
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
-The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the candidate commit. The registry command uses alpha.3 separately.
+The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the selected commit. The registry command resolves the published alpha.4 archive.
 
 The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
 

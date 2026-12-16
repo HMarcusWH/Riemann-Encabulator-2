@@ -2,7 +2,7 @@
 
 The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
 
-Use the SDK and verifier from the same checkout for the alpha.4 filter examples. The Python package has its own version (`2.0.0a2`). The published alpha.3 Rust verifier predates these filter rules.
+Use the [alpha.4 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/README.md#reproduce-the-published-verifier) with the matching checkout for the filter examples. The SDK has its own version (`2.0.0a2`) and delegates proof verification to that executable. The Rust publication did not publish a Python distribution.
 
 | Task | SDK entry point |
 | --- | --- |

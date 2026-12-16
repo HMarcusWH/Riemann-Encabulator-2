@@ -1,6 +1,6 @@
 # 6. Blocks and Schur complements
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 ## Assemble and extract
 
@@ -115,3 +115,5 @@ An external solver or mathematical construction can provide a candidate X and S.
 ## Cost and scope
 
 Block copying is linear in the output length. Equality checks evaluate every entry using bounded rational arithmetic, even after finding a mismatch; a later overflow is an error, not false. No inverse or materialized intermediate matrix is needed. Empty compatible shapes are supported. These APIs verify supplied finite matrix identities; they do not solve systems or implement the full source-specific Schur construction.
+
+[Previous · Polynomials and coordinates](05-polynomials-and-basis.md) · Chapter 6 of 16 · [Next · Finite trees](07-finite-trees.md)

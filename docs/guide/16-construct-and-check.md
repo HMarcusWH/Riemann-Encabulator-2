@@ -1,5 +1,7 @@
 # Construct and verify exact witnesses
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 ### Construct a signed Gram witness
 
 The supplied vectors define the signed block with coefficient one.
@@ -98,3 +100,5 @@ Expected output:
 ```text
 ordinary third derivative = 3/2
 ```
+
+[Previous · Verify a metric residual step](15-residual-iteration.md) · Chapter 16 of 16 · [Continue to the cookbook](../COOKBOOK.md)

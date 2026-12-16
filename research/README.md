@@ -1,5 +1,7 @@
 # Research experiments and replay
 
+[Documentation](../docs/README.md) · [Study protocols](PROTOCOLS.md) · [Cellular automata](PROTOCOLS.md#learning-and-reuse) · [Repository benchmarks](../docs/PERFORMANCE.md#research-benchmarks) · [Integration checks](../qa/integration/README.md)
+
 Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence method, or [run a checked filter](../docs/RESEARCH_METHODS.md#first-result-in-three-commands) to see a proof constructed and checked. These experiments run from a source checkout. The [crate catalogue](../docs/API.md#rust-packages-and-entry-points) lists the separate Rust libraries.
 
 ## Run a current method

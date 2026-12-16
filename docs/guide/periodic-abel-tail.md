@@ -1,5 +1,7 @@
 # Periodic floor cells and an Abel-tail upper bound
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 13](13-weighted-finite-forms.md)
+
 ### Compute the rational four-column upper bound
 
 Supply a positive integer modulus and a signed exact coefficient for

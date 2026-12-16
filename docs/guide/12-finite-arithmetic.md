@@ -1,5 +1,7 @@
 # Finite arithmetic and polynomial kernels
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md)
+
 ### Convolve finite divisor weights and split a Möbius sum
 
 Store the coefficient at positive integer `n` in slot `n - 1`. Here the
@@ -138,3 +140,5 @@ python3 -B verification/p23c_reference.py
 python3 -B -O verification/p23c_reference.py
 cargo +1.85.1 test --offline --locked --test p23c_arithmetic
 ```
+
+[Previous · Verify a canonical response and Schur witness](11-canonical-schur.md) · Chapter 12 of 16 · [Next · Weighted finite forms and signed masses](13-weighted-finite-forms.md)

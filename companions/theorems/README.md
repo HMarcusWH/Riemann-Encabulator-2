@@ -1,24 +1,26 @@
 # Riemann Encabulator 2.0 · Recurrence conjectures and proofs
 
+[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.4/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md)
+
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
 **Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md). This crate fits constant coefficients. For an index-dependent ratio, see the [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/profiles/arbitrary-precision).
 
 ## Screen stored laws in alpha.4
 
-In the source candidate, call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
+Call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
 
 The first qualified match returns `Route::Stored(i)` with the zero-based iterator position. A miss starts a Hankel search through `bounded_order`, then extends it through `max_order` without restarting. The result records `Route::Bounded` or `Route::Fallback`. Equal bounds stop at the first limit. Search accepts up to 4,096 observations, order 64 and 1,024 saved entries. Errors, including overflow, stop the search. Check `law.taps` with `verify_minimal` on the target model before saving a result.
 
 ## Add the library
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_theorems`.
 
 ```toml
-riemann-encabulator-2-theorems = "=2.0.0-alpha.3"
+riemann-encabulator-2-theorems = "=2.0.0-alpha.4"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/theorems` in your checkout instead. The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Prove the shortest law for a given orbit
 

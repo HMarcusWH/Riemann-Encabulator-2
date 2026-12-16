@@ -4,7 +4,7 @@ Suppose you know that one component of a signal doubles at each step. Can you us
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
 
-The three libraries are [published at alpha.3](RELEASE_STATUS.md). This walkthrough builds their **alpha.4 source versions** together from one checkout. [Run the example](#run-the-example) or [build your own application](#build-your-own-rust-application).
+All three libraries are [published at alpha.4](RELEASE_STATUS.md#rust-packages). [Build the application from crates.io](#build-your-own-rust-application) with Rust alone or [run the checkout replay](#run-the-example) with Python.
 
 | Library | Input | Result |
 | --- | --- | --- |
@@ -26,14 +26,21 @@ The last line reports the transfer, 50 minimal laws, 50 rejected alterations and
 
 ## Build your own Rust application
 
-Python is only needed for the replay harness. To run the calculation directly in Rust, start **one directory above** the `Riemann-Encabulator-2` checkout. Create a sibling application.
+With Rust 1.85.1 and a host linker, create an application. For the optional checkout path, run `cargo new` from the parent directory of `Riemann-Encabulator-2` so the two projects sit side by side.
 
 ```sh
 cargo +1.85.1 new law-demo --edition 2021 --bin
 cd law-demo
 ```
 
-Replace the empty `[dependencies]` section of `Cargo.toml` with the block below. The package names include `-2-`. The Rust imports use the library names listed in the [API reference](API.md#rust-packages-and-entry-points).
+**From crates.io**, add the three packages at the same version and fetch them once. Continue with the [Rust program](#run-the-rust-program).
+
+```sh
+cargo +1.85.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.4" "riemann-encabulator-2-theorems@=2.0.0-alpha.4" "riemann-encabulator-2-accumulation@=2.0.0-alpha.4"
+cargo +1.85.1 fetch --locked
+```
+
+**From source**, skip the registry commands and replace the empty `[dependencies]` section of `Cargo.toml` with this table. It uses sibling paths for all three packages. In both cases the Rust imports come from the [API reference](API.md#rust-packages-and-entry-points).
 
 ```toml
 [dependencies]
@@ -41,6 +48,10 @@ riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/
 riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.4" }
 riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.4" }
 ```
+
+Generate the lockfile with `cargo +1.85.1 generate-lockfile --offline` for this local path setup.
+
+### Run the Rust program
 
 Save this program as `src/main.rs`. The application chooses the file and performs all writes. The library stores a source identifier and a vector of integer coefficients.
 
@@ -110,7 +121,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 From `law-demo`, run the program twice with the same file name.
 
 ```sh
-cargo +1.85.1 generate-lockfile --offline
 cargo +1.85.1 run --offline --locked -- laws.bin
 cargo +1.85.1 run --offline --locked -- laws.bin
 ```

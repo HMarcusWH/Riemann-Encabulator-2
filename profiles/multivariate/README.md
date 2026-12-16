@@ -1,16 +1,18 @@
 # Sparse rational and residue-ring polynomials
 
+[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.4/riemann_encabulator_multivariate/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+
 Use `sparse` for exact polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer. This `no_std` profile uses the core's `Rational128` and the integer-lattice unit test. The operations check finite polynomial identities. General discovery of recurrences indexed by several variables is outside this profile.
 
 ## Multiply modulo eight
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_multivariate`.
 
 ```toml
-riemann-encabulator-2-multivariate = "=2.0.0-alpha.3"
+riemann-encabulator-2-multivariate = "=2.0.0-alpha.4"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `profiles/multivariate` in the same checkout instead. Save this example in `src/main.rs` and run `cargo run`.
+Save this example in `src/main.rs` and run `cargo run`.
 
 ```rust
 use riemann_encabulator_multivariate::residue::multiply_into;

@@ -1,5 +1,7 @@
 # Check the complete Krylov span
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 Choose the first power explicitly. A singular operator can give a
 full span from the initial vector and a smaller span from its image.
 The certificate carries the actual basis, exact Gram and closing relation.

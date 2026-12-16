@@ -1,5 +1,7 @@
 # Truncated Laurent coefficients
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 13](13-weighted-finite-forms.md)
+
 Use signed exponents when multiplying or inverting a prefix. A truncated
 series records the first exponent at which its coefficients are unknown.
 Shifting by a negative power can move that cutoff to zero or below.

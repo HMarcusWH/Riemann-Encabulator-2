@@ -1,18 +1,20 @@
 # Riemann Encabulator 2.0 · Observable discovery
 
+[Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.4](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.4/riemann_encabulator_discovery/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md)
+
 Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
 **Which starting states matter?** For a single starting state, [verify the observed trajectory](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md). For all possible starts, keep the matrix and output row. One trajectory can hide an entire part of the state space.
 
 ## Add the library
 
-For the published `2.0.0-alpha.3`, add this line under `[dependencies]` in your application's `Cargo.toml`.
+Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_discovery`.
 
 ```toml
-riemann-encabulator-2-discovery = "=2.0.0-alpha.3"
+riemann-encabulator-2-discovery = "=2.0.0-alpha.4"
 ```
 
-For the `2.0.0-alpha.4` source candidate, use a path dependency on `companions/discovery/rust` in your checkout instead. The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Recover the Fibonacci recurrence
 

@@ -1,5 +1,7 @@
 # Exact ground level brackets
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 ### Bracket a generalized ground level
 
 The scalar form is −6 in a coordinate with squared physical norm 2.

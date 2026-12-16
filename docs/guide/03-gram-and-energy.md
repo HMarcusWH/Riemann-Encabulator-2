@@ -1,6 +1,6 @@
 # 3. Gram algebra and finite energies
 
-[Documentation home](../README.md) · [API](../API.md) · [Mathematical foundations](../MATHEMATICAL_FOUNDATIONS.md)
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Foundations](../MATHEMATICAL_FOUNDATIONS.md)
 
 ## Weighted Gram forms
 
@@ -108,3 +108,5 @@ Signed weights can yield negative square and positive-part sums. Nonnegative inp
 ## Cost and scope
 
 Weighted inner products and energy sums take linear work and constant auxiliary storage. Ordered minors take quadratic work. All require matching slices; empty sums are zero. No continuous-integral estimate, implicit positivity, application-specific operator or automatic certification is implied.
+
+[Previous · Matrices](02-matrices.md) · Chapter 3 of 16 · [Next · Mathematical certificates](04-certificates.md)

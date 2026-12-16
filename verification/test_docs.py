@@ -298,8 +298,8 @@ class DocsControls(unittest.TestCase):
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
-    published = "2.0.0-alpha.3"
-    native_commit = "4188915f65c5d3ee5d467788b38c58b3c935bca4"
+    published = "2.0.0-alpha.4"
+    native_commit = "b2b979a2404fc66a3c281906887bddf491bec16a"
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
     getting = d.ROOT / "docs/GETTING_STARTED.md"
@@ -318,7 +318,7 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.published, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha3.json"))
+        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha4.json"))
         self.assertEqual(released["version"], self.published)
         names = [d.code(row["name"]) for row in released["packages"]]
         self.assertEqual(len(names), 12)
@@ -331,6 +331,39 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertEqual([row[0] for row in rows], names)
                 for row in rows:
                     self.assertNotIn("candidate only", " ".join(row).lower())
+
+    def test_package_runtimes_and_hosted_documentation(self):
+        api = d.read(d.ROOT, "docs/API.md")
+        rows = [line.strip("| ").split(" | ") for line in api.splitlines()
+                if line.startswith("| `riemann-encabulator")]
+        self.assertEqual(sum(embedded for _, _, embedded in self.members), 6)
+        for (path, name, embedded), row in zip(self.members, rows, strict=True):
+            with self.subTest(package=name):
+                library = toml(path)["lib"]["name"]
+                self.assertEqual(row[2], "`no_std`" if embedded else "Host")
+                self.assertIn(f"https://docs.rs/{name}/{self.published}/{library}/", row[-1])
+                self.assertIn("README.md", row[-1])
+
+    def test_published_source_and_commands(self):
+        integration = d.read(d.ROOT, "docs/END_TO_END.md")
+        self.assertIn(f"git fetch origin {self.native_commit}\ngit checkout --detach {self.native_commit}", integration)
+        self.assertIn(f"git clone --branch v{self.published} {self.core['repository']}.git",
+                      blocks(self.readme, "sh", "## What the repository adds"))
+        commands = blocks(self.getting, "sh", "## Install a command")
+        for manifest, name, _ in self.members:
+            for binary in toml(manifest).get("bin", []):
+                self.assertIn(f'install --locked --version "={self.published}" {name}', commands)
+                self.assertIn("\n" + binary["name"] + " ", commands)
+
+    def test_guide_routes_and_benchmark_links(self):
+        index = d.read(d.ROOT, "docs/README.md")
+        for path in (d.ROOT / "docs/guide").glob("*.md"):
+            self.assertIn(f"](guide/{path.name})", index)
+            self.assertIn("](../README.md#learn-by-task)", path.read_text(encoding="utf-8"))
+        for section in ("rust-benchmarks", "research-benchmarks"):
+            target = f"PERFORMANCE.md#{section}"
+            self.assertIn(target, index)
+            self.assertIn("docs/" + target, d.read(d.ROOT, "README.md"))
 
     def test_companion_registry_examples(self):
         for manifest, name, _ in self.members:

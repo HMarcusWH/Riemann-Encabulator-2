@@ -1,6 +1,8 @@
-# Riemann Encabulator 2 · Build and test the alpha.4 candidate
+# Riemann Encabulator 2 · Build and test alpha.4
 
-Choose a check for the part of the integrated `2.0.0-alpha.4` source candidate you want to use. The core, the six profiles and the five companions have separate Cargo manifests. A root-level `cargo test` exercises the core alone. Record the chosen commit and tree before testing. The historical tables retain the revisions that produced them. For the twelve published alpha.3 crates, start with the [registry instructions](docs/GETTING_STARTED.md#install-from-cratesio).
+Start with the [published packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. For a build from source, follow the [release checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release evidence](docs/RELEASE_STATUS.md#alpha4-release-evidence)
 
 | Goal | Start here |
 | --- | --- |
@@ -12,7 +14,7 @@ Choose a check for the part of the integrated `2.0.0-alpha.4` source candidate y
 | Check the Python analytical engine and existing discovery tools | [Run the build](#run-the-build) |
 | Reproduce an application to the Zeta-23 spectral study | [Replay the finite calculations](#reproduce-a-research-calculation) |
 
-Start from the [candidate checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed.
+Start from the [release checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed.
 
 ## Reproduce the solver comparison
 
@@ -153,9 +155,11 @@ python3 -B "$analysis/qualify.py" "$run_dir/new-run"
 
 Match samples by `input_sha256` in `samples.csv` because numbering changes. The hidden-rank examples are 29–31 in the archive and 32–34 in a fresh run. The old receipts remain valid. Fresh proofs can differ, as they did for the two signed combs, the additional Volterra bound and the upper bound for uncertain jets. See the [analytical guide](companions/discovery/analysis/README.md) for limits and [the Rust checker](companions/analytic-core/README.md) for the subset that checks scalar inequalities using caller-supplied premises.
 
-## What is new in this candidate
+<a id="what-is-new-in-this-candidate"></a>
 
-The checkout stages **twelve Rust packages at 2.0.0-alpha.4**. The same twelve package names were published at alpha.3, including [analytic-core](companions/analytic-core/README.md) and the [three mathematical libraries](docs/MATHEMATICAL_COMPANIONS.md). The new [research methods](docs/RESEARCH_METHODS.md) include rational filter bounds, ordered product checks and a screened recurrence worker. The worker runs from the checkout. The [recurrence replay](#run-the-mathematical-companions) shows how the three libraries work together.
+## What shipped in alpha.4
+
+All [twelve Rust packages](docs/API.md#rust-packages-and-entry-points) shipped at `2.0.0-alpha.4`. Four existing crates gained [native APIs](docs/API.md#native-additions-in-alpha4). The [recurrence replay](#run-the-mathematical-companions) exercises three of the libraries together. The [research checkout](docs/RESEARCH_METHODS.md) adds the screened worker, filter construction, ordered product checks and fixtures.
 
 The Python analysis and discovery tools and the Node proof planner remain available in the checkout. The `analytic-core` command handles finite decisions and scalar checks. See [crate preparation](docs/RUST_CRATE_PREPARATION.md) for the offline consumer, archive checks and publication boundary.
 
@@ -344,4 +348,4 @@ The original test-discovery invocation for the Python strategy suite lost packag
 
 The build also uses the preceding local Strategy source archive with SHA-256 4908f6ea01784c6ae17971deaf8c7cfa150a12f0a84a9ec27fec78bd3d5474b9. The 202 upstream contract rows and package versions describe the original alpha.1 release. Analytical rules have their own explicit dispatch and documentation. The original proof runtime and verifier retain their registered theorem inventory. Existing earlier studies and dormant research branches provide context only.
 
-The alpha.4 candidate keeps the verifier’s `serde_json` pin at `1.0.157`. The [release checklist](docs/ALPHA4_RELEASE_CHECKLIST.md) requires the full research replay against the selected staging attempt. The analytical integration workflow runs on Windows, Linux and macOS. Publication requires a separate release decision and current release evidence. [Rust crate preparation](docs/RUST_CRATE_PREPARATION.md)
+The alpha.4 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha4-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA4_RELEASE_CHECKLIST.md).

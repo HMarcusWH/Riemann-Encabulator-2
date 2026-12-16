@@ -1,7 +1,7 @@
 """Check authored Markdown navigation offline from the repository root.
 
-Checks repository paths, current-main GitHub links, fragments and relative
-package links. Immutable upstream citations and other remote URLs remain
+Checks reachability from the README, repository paths, current-main GitHub
+links, fragments and relative package links. Immutable upstream citations and other remote URLs remain
 external. Fenced examples, display math, inline code and comments are excluded.
 """
 import html
@@ -176,6 +176,7 @@ def check(root, tracked, packages):
     documents = sorted(p for p in tracked if p.lower().endswith((".md", ".markdown")))
     headings = {}
     links = {}
+    navigation = {name: set() for name in documents}
     counts = {"documents": len(documents), "local": 0, "current-main": 0, "external": 0}
     for name in documents:
         issues = []
@@ -229,6 +230,22 @@ def check(root, tracked, packages):
                             reason = "source line outside file"
             if reason:
                 errors.append(f"{name}:{line}: {reason}: {url}")
+            else:
+                page = posixpath.join(target, "README.md") if directory and not fragment else target
+                page = posixpath.normpath(page)
+                if page in navigation:
+                    navigation[name].add(page)
+
+    # A cycle of valid links can still be invisible to a reader starting at the root.
+    if "README.md" in navigation:
+        seen = set()
+        pending = ["README.md"]
+        while pending:
+            page = pending.pop()
+            if page not in seen:
+                seen.add(page)
+                pending.extend(navigation[page] - seen)
+        errors.extend(f"{page}: no navigation path from README.md" for page in sorted(navigation.keys() - seen))
     return counts, errors
 
 

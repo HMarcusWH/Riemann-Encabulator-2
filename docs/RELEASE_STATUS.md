@@ -1,20 +1,29 @@
 # Riemann Encabulator 2.0 release status
 
-**Install [2.0.0-alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) from crates.io.** The [publication workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49441175481) published all twelve crates from [c30854a](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c30854aaafbf9f6f29304fc752734cf9ab77c053). The release page lists each package's SHA-256.
+**[2.0.0-alpha.4](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) shipped on 16 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) uploaded all twelve Rust packages from [`b2b979a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). This is a prerelease. The Python SDK, Node runtime, research workers and Lean projects have separate build instructions.
 
-**Use a checkout for `2.0.0-alpha.4`.** The candidate adds [finite research methods](RESEARCH_METHODS.md) and opt-in filter verification. Publication awaits the [alpha.4 release checks and owner decision](ALPHA4_RELEASE_CHECKLIST.md).
+[Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
 
-[Registry quick start](GETTING_STARTED.md#install-from-cratesio) · [Local checkout](GETTING_STARTED.md#install-from-a-local-checkout) · [Package names](#rust-packages) · [Release history](HISTORY.md)
+## Alpha.4 release evidence
+
+| Check | What the run established |
+| --- | --- |
+| [Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49686030901/attempts/1) | Linux, Windows and Intel macOS agreed on the twelve package archives. |
+| [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49688084225/attempts/1) | The bounded core passed 5,271 reference cases, 264 negative controls and 65 recipes. The report covers the selected core contracts. |
+| [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49688090013/attempts/1) | Six runs covered [41 groups](../qa/integration/README.md). The final report matched the selected staging attempt and all twelve package hashes. |
+| [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) | A registry consumer checked the packages. Both installed commands and the twelve versioned docs.rs pages passed. The [tag and release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) identify the source and all twelve SHA-256 values. |
+
+To reproduce the published bytes, use the [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) and the [archive procedure](RUST_CRATE_PREPARATION.md). Later changes to guides on `main` do not update a published archive. Its bundled README may describe the release as pending. The [release checklist](ALPHA4_RELEASE_CHECKLIST.md) records the procedure used for this version.
 
 ## Trying alpha.4 alongside alpha.3
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Keep the published application's lockfile. Try the candidate in a separate application with all paths pointing into one checkout. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.4` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
-| Python or Node | Pair the candidate verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Python or Node | Pair the alpha.4 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
@@ -47,10 +56,10 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 
 | Question | Evidence to inspect |
 | --- | --- |
-| Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#twelve-package-candidate) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
+| Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) and compare the registry downloads with the staged checksums. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.4 crates. A merge leaves publication pending. |
+| Is the release on crates.io? | Compare downloads with the [published checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) and the [registry verification job](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/job/153064222694). |
 
 ## What has been tested
 
@@ -58,7 +67,9 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 
 The [recurrence comparison](RECURRENCE_SOLVERS.md) covers [dc1c653](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/dc1c65393cf2e6f25d27aaace2162cd1d4782001). It separates recovering a scalar law, forecasting hidden terms and verifying a law across initial states. [Performance records](PERFORMANCE.md) identify their own inputs, revisions and timing methods. These measurements describe the source under test. Release review uses the exact staged archives.
 
-### Twelve-package candidate
+<a id="twelve-package-candidate"></a>
+
+### Before alpha.2
 
 **Historical checkpoint before alpha.2.** The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence.
 
@@ -82,6 +93,8 @@ The [PR #20 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ee
 The [historical performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs) identifies the revisions timed on identical inputs. In the [Zeta-23 case study](ZETA23_CASE_STUDY.md), Node and two Python modes replayed certificates for 88 rational linear programs. All 264 comparisons with the intended goals passed and all 264 altered goals were rejected. The additional native Rust run accepted all 88 certificates and rejected all 88 changed goals. The spectral estimates depend on separate mathematical arguments.
 
 ### Release decision
+
+The [alpha.4 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) completed these checks. Use the following procedure for any subsequent release.
 
 Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 
@@ -205,7 +218,7 @@ records which caller-authorized hypotheses a conclusion uses.
 [Closed rules](../companions/proof-verifier/RULES.md) ·
 [Conditional rules](../companions/proof-verifier/CONDITIONAL.md)
 
-In the alpha.4 source, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
+In alpha.4, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
 
 Lean checks all 13 original closed reference instances, the general typed checker
 theorems, the conditional calculus, and the normalized signed-Gram terminal

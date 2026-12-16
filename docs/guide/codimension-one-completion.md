@@ -1,5 +1,7 @@
 # Exact codimension-one completion
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 11](11-canonical-schur.md)
+
 ### Verify the sum-zero restriction and recover the completion vector
 
 Supply a nonempty symmetric matrix and a valid pivot. The constructor

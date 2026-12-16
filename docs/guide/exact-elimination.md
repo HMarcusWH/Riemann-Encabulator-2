@@ -1,5 +1,7 @@
 # Exact elimination
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Chapter 10](10-linear-systems.md)
+
 ## Choosing workspace
 
 Native `i128` is the ordinary determinant path. `determinant_workspace_size`

@@ -2,7 +2,7 @@
 
 Each of these 65 recipes is a complete Rust program for the finite core. For recurrence discovery or proof replay, use the [companion APIs](API.md#working-with-recurrences).
 
-1. [Create a consumer application](GETTING_STARTED.md) using the published alpha.3 core or the alpha.4 checkout.
+1. [Create a consumer application](GETTING_STARTED.md) using the published alpha.4 core or the matching source checkout.
 2. Follow a task link. Copy its Rust block into the application's `src/main.rs`.
 3. Run `cargo +1.85.1 run --offline --locked` in the application directory. Compare stdout with the text below the program.
 

@@ -33,11 +33,13 @@ python3 -B verification/test_markdown_links.py
 python3 -B verification/test_docs.py
 ```
 
+Every Markdown page should be reachable from the [README](README.md). Link new guides from their subject index, such as [design decisions](docs/adr/README.md), [study protocols](research/PROTOCOLS.md) or [verification](verification/README.md). The navigation check follows relative links and GitHub links to `main`. Keep evidence for a specific historical run pinned to its original revision.
+
 The core preview and P24 rehearsal check links against the proposed core package before running host jobs. Use relative links within the archive. For a checkout-only page, link to the public GitHub source and verify the target at the selected revision. Keep the published dependency and the source example separate. The package replay runs the ten standalone Rust examples from the unpacked profile and mathematical companion READMEs.
 
 When changing a recurrence solver, keep the same input information and success criterion on both sides of each [comparison](docs/RECURRENCE_SOLVERS.md). Run the [record audit](research/recurrence-benchmarks/README.md#check-the-records-locally) before updating any numbers. Record fresh timings separately from historical inputs and explain every change to a mathematical outcome.
 
-For performance claims, run `python3 -B verification/test_alpha2_measurements.py` for the historical samples and README example, then `python3 -B verification/test_integration.py` for the alpha.4 records. Keep inputs, checkout IDs, host, toolchain and paired samples with the [comparison](docs/PERFORMANCE.md#repeat-the-measurements). Use the same probe flags on both sides and separate timing from changes in what the solver can prove.
+For the [benchmarks](docs/PERFORMANCE.md), run `python3 -B verification/test_alpha2_measurements.py` for the historical samples and README example, then `python3 -B verification/test_integration.py` to recalculate the paired summaries, including the [alpha.4 release comparison](verification/measurements/alpha4/README.md#rust-release-comparison). Keep inputs, checkout IDs, host, toolchain and paired samples with the [comparison](docs/PERFORMANCE.md#repeat-the-measurements). Use the same probe flags on both sides and separate timing from changes in what the solver can prove.
 
 For proof runtime guides, use Python 3.12, Bash and Node.js 22 with npm. From the repository root, run these checks before compiling Rust. They pack the local runtime offline, replay each JavaScript domain example from the checkout and an isolated consumer, and check that broken imports and incorrect results fail.
 

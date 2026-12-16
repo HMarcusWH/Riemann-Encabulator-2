@@ -1,5 +1,7 @@
 # Evaluate a signed resolvent and an Abel sum
 
+[All guides](../README.md#learn-by-task) · [Cookbook](../COOKBOOK.md) · [API](../API.md) · [Spectral questions](../README.md#spectral-questions)
+
 Pass the supplied rational poles and signed residues directly. A regular
 shift differs from every supplied pole. For an Abel sum, supply one more
 kernel sample than residue so the terminal contribution is included.

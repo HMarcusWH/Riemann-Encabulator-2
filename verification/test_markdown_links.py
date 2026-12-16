@@ -72,6 +72,26 @@ $$
         self.assertTrue(self.audit("[use][id]\n\n[id]: missing")[1])
         self.assertTrue(self.audit("~~~\n[hidden](a)")[1])
 
+    def test_reader_can_reach_subtrees_but_not_disconnected_cycles(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "guide").mkdir()
+            files = {
+                "README.md": "[guide](guide/)\n",
+                "guide/README.md": "[A](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/a.md#test)\n",
+                "a.md": "# Test\n\n[B](b.md)\n",
+                "b.md": "[A](a.md)\n",
+            }
+            for path, body in files.items():
+                (root / path).write_text(body, encoding="utf-8")
+            self.assertEqual(check(root, set(files), {})[1], [])
+            # A link into an older release cannot provide a path to the live guide.
+            (root / "guide/README.md").write_text(files["guide/README.md"].replace("/main/", "/abc/"),
+                                                  encoding="utf-8")
+            self.assertEqual(check(root, set(files), {})[1], [
+                "a.md: no navigation path from README.md", "b.md: no navigation path from README.md",
+            ])
+
     def test_core_preflight_rejects_checkout_only_guide(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
