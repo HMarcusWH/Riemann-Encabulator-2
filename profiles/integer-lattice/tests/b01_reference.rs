@@ -1,12 +1,22 @@
 //! Replay the independent B01 fixtures against the production implementation.
 //!
 //! The fixtures publish the order of each solution module and the per-row drop
-//! indices, both obtained in `verification/b01_reference.py` by exhaustive
-//! enumeration of the residue space. This test reproduces them from the stored
-//! basis, which checks completeness as well as soundness: the API's own
-//! `check_row_soundness` cannot distinguish a correct basis from the zero
-//! matrix, so the span is enumerated here and compared with the published
-//! order.
+//! indices, obtained in `verification/b01_reference.py` without performing the
+//! production computation.
+//!
+//! What each fixture establishes differs, and the difference is deliberate:
+//!
+//! * `module_elimination.tsv` holds systems small enough for the span of the
+//!   stored basis to be enumerated here. That is a completeness check — the
+//!   API's own `check_row_soundness` cannot distinguish a correct basis from
+//!   the zero matrix, so the order is compared against the independently
+//!   counted one.
+//! * `wide_elimination.tsv` holds systems at moduli beyond 64 bits, where the
+//!   span cannot be enumerated at any cost. These check the drop indices, row
+//!   soundness and non-degeneracy only. Completeness at those widths is *not*
+//!   checked here; the division of labour is that structure is verified at
+//!   small moduli and the wide arithmetic is verified at large ones.
+//! * `wide_residue.tsv` checks the wide multiplication path on its own.
 
 use std::collections::BTreeSet;
 
@@ -14,6 +24,9 @@ use riemann_encabulator_integer_lattice::{
     module_elimination_workspace_size, multiply_residues, LatticeError, SolutionModule,
     MAX_ELIMINATION_COLUMNS,
 };
+
+/// Largest residue space this test will enumerate.
+const ENUMERATION_CEILING: u128 = 1 << 16;
 
 fn fixture(name: &str) -> String {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/");
@@ -61,9 +74,9 @@ fn span(module: &SolutionModule<'_>) -> BTreeSet<Vec<u128>> {
     }
 }
 
-#[test]
-fn shared_b01_module_elimination_cases() {
-    let text = fixture("module_elimination.tsv");
+/// Replay one elimination fixture; returns the number of cases seen.
+fn replay_elimination(name: &str) -> usize {
+    let text = fixture(name);
     let mut lines = text.lines();
     assert_eq!(
         lines.next().expect("header"),
@@ -79,7 +92,11 @@ fn shared_b01_module_elimination_cases() {
         let row_count: usize = fields[3].parse().expect("row count");
         let entries = parse_list(fields[4]);
         let expected_drops = parse_list(fields[5]);
-        let cardinality: u128 = fields[6].parse().expect("cardinality");
+        // `-` marks an order above 128 bits, which no residue can name.
+        let cardinality: Option<u128> = match fields[6] {
+            "-" => None,
+            value => Some(value.parse().expect("cardinality")),
+        };
         assert_eq!(entries.len(), row_count * cols, "{case}");
         assert_eq!(expected_drops.len(), row_count, "{case}");
 
@@ -88,11 +105,11 @@ fn shared_b01_module_elimination_cases() {
         let mut module = SolutionModule::new(&mut scratch, cols, modulus).expect("module");
 
         let rows: Vec<&[u128]> = entries.chunks(cols.max(1)).take(row_count).collect();
-        let mut product = 1u128;
+        let mut product: Option<u128> = Some(1);
         for (equation, &expected) in rows.iter().zip(&expected_drops) {
             let drop = module.push_row(equation).expect("push");
             assert_eq!(drop, expected, "{case}: drop index");
-            product *= drop;
+            product = product.and_then(|total| total.checked_mul(drop));
         }
 
         // Soundness: every stored column satisfies every supplied row.
@@ -103,30 +120,72 @@ fn shared_b01_module_elimination_cases() {
             );
         }
 
-        // Completeness: the span has exactly the independently counted order.
-        let reached = span(&module);
-        assert_eq!(reached.len() as u128, cardinality, "{case}: module order");
+        // The residue space, when it can be named at all.
+        let space = modulus.checked_pow(u32::try_from(cols).expect("column count fits u32"));
 
-        // The published drops and order describe the same filtration.
-        assert_eq!(
-            modulus.pow(cols as u32),
-            product * cardinality,
-            "{case}: drop product disagrees with the module order"
-        );
+        match space.filter(|&size| size <= ENUMERATION_CEILING) {
+            Some(_) => {
+                let order = cardinality.expect("small cases publish an exact order");
 
-        // Every enumerated element really is a solution of the whole system.
-        for vector in &reached {
-            for equation in &rows {
-                let mut total = 0u128;
-                for (&a, &x) in equation.iter().zip(vector) {
-                    total = (total + multiply_residues(a, x, modulus).expect("valid")) % modulus;
+                // Completeness: the span has exactly the independently counted order.
+                let reached = span(&module);
+                assert_eq!(reached.len() as u128, order, "{case}: module order");
+
+                // The published drops and order describe the same filtration.
+                // Both sides are representable at this size.
+                assert_eq!(
+                    space.expect("checked above"),
+                    product.expect("drop product fits a named space") * order,
+                    "{case}: drop product disagrees with the module order"
+                );
+
+                // Every enumerated element really is a solution of the system.
+                for vector in &reached {
+                    for equation in &rows {
+                        let mut total = 0u128;
+                        for (&a, &x) in equation.iter().zip(vector) {
+                            total =
+                                (total + multiply_residues(a, x, modulus).expect("valid")) % modulus;
+                        }
+                        assert_eq!(total, 0, "{case}: enumerated element fails a row");
+                    }
                 }
-                assert_eq!(total, 0, "{case}: enumerated element fails a row");
+            }
+            None => {
+                // Beyond enumeration. The published order is at least two in
+                // every wide case, so a basis collapsed to the zero submodule
+                // — which would still pass `check_row_soundness` — is caught.
+                assert!(
+                    cardinality.is_none_or(|order| order > 1),
+                    "{case}: a wide case must have a non-trivial solution module"
+                );
+                assert!(
+                    module.columns().iter().any(|&entry| entry != 0),
+                    "{case}: basis collapsed to the zero submodule"
+                );
             }
         }
         replayed += 1;
     }
-    assert_eq!(replayed, 20, "every published elimination case is replayed");
+    replayed
+}
+
+#[test]
+fn shared_b01_module_elimination_cases() {
+    assert_eq!(
+        replay_elimination("module_elimination.tsv"),
+        20,
+        "every published elimination case is replayed"
+    );
+}
+
+#[test]
+fn shared_b01_wide_elimination_cases() {
+    assert_eq!(
+        replay_elimination("wide_elimination.tsv"),
+        11,
+        "every published wide elimination case is replayed"
+    );
 }
 
 #[test]
@@ -200,6 +259,46 @@ fn rejects_invalid_shapes_moduli_and_capacity() {
         LatticeError::DimensionMismatch
     );
     assert_eq!(multiply_residues(1, 1, 0).unwrap_err(), LatticeError::InvalidModulus);
+}
+
+#[test]
+fn zero_shapes_exact_limits_and_shape_preflight() {
+    // A system with no unknowns needs no workspace and accepts the empty row.
+    assert_eq!(module_elimination_workspace_size(0).unwrap(), 0);
+    let mut empty: [u128; 0] = [];
+    let mut module = SolutionModule::new(&mut empty, 0, 7).unwrap();
+    assert_eq!(module.cols(), 0);
+    assert_eq!(module.modulus(), 7);
+    assert!(module.columns().is_empty());
+    assert_eq!(module.column(0), None);
+    // The zero module is the whole space here, so no row can shrink it.
+    assert_eq!(module.push_row(&[]).unwrap(), 1);
+    assert!(module.check_row_soundness(&[]).unwrap());
+    // A non-empty row still mismatches the declared shape.
+    assert_eq!(
+        module.push_row(&[1]).unwrap_err(),
+        LatticeError::DimensionMismatch
+    );
+
+    // The preflight figure is exact: one residue short is a shape error.
+    let exact = module_elimination_workspace_size(3).unwrap();
+    assert_eq!(exact, 3 * 3 + 3);
+    let mut sized = vec![0u128; exact];
+    assert!(SolutionModule::new(&mut sized, 3, 7).is_ok());
+    assert_eq!(
+        SolutionModule::new(&mut sized[..exact - 1], 3, 7).unwrap_err(),
+        LatticeError::DimensionMismatch
+    );
+
+    // A workspace larger than the preflight figure is accepted.
+    let mut generous = vec![0u128; exact + 9];
+    assert!(SolutionModule::new(&mut generous, 3, 7).is_ok());
+
+    // The ceiling itself is reportable without being allocatable.
+    assert_eq!(
+        module_elimination_workspace_size(MAX_ELIMINATION_COLUMNS).unwrap(),
+        MAX_ELIMINATION_COLUMNS * MAX_ELIMINATION_COLUMNS + MAX_ELIMINATION_COLUMNS
+    );
 }
 
 #[test]

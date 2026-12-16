@@ -36,8 +36,12 @@ use crate::{
 
 /// Largest column count accepted by [`module_elimination_workspace_size`].
 ///
-/// The square basis at this bound occupies 256 MiB of residues, which is the
-/// documented ceiling of the bounded profile.
+/// This is a bound chosen for this operation, not an inherited profile policy:
+/// the repository documents no general capacity ceiling. At this value the
+/// square basis needs `4096 * 4096` residues of sixteen bytes, so a caller
+/// must supply 256 MiB before the workspace preflight succeeds. The intent is
+/// that `module_elimination_workspace_size` refuse an implausible request
+/// rather than return a figure no caller can satisfy.
 pub const MAX_ELIMINATION_COLUMNS: usize = 4096;
 
 /// Residue entries required for a `cols`-column solution module.
