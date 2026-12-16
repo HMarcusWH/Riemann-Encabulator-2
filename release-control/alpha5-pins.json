@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "status": "PR_PREVIEW_PENDING_PROTECTED_MAIN",
-  "candidate_commit": "14e15e56b05b143dcc6ec417a43d47ead4a96d8d",
+  "status": "REVIEW_INPUT_PENDING_APPROVAL",
+  "candidate_commit": "0887421903128b3a03965522a1a6e8b303800f9d",
   "candidate_tree": "023d969738b3e8ab5fdb8b76dfee6bfdd5a56b8f",
   "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
-  "proposed_trusted_commit": "14e15e56b05b143dcc6ec417a43d47ead4a96d8d",
+  "proposed_trusted_commit": "0887421903128b3a03965522a1a6e8b303800f9d",
   "proposal_sha256": "301ee4677ae4e23c6b4086425b0f26ed4d7fb54fa72448f4f77300b6f5b3ba6f",
   "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
   "version": "2.0.0-alpha.5",
