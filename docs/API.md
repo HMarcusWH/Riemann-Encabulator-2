@@ -67,6 +67,10 @@ every buffer.
 | A shape | `folded_lift_cost(rows, cols)` | The exact multiplication count `check_folded_lift` will perform, before any work is done: `3·rows·cols + 32·rows`, refused above `MAX_LIFT_WORK`. Construction is charged separately and costs one modular exponentiation per stored residue, so a lift can be built and read back at shapes whose full verification is refused. |
 | A lift and a position | `folded_lift_entry(D, row_scale, col_scale, band, row, column)` | That entry of the folded matrix, from two multiplications, without consulting the matrix it reproduces. |
 | A supplied lift | `check_folded_lift(rows, cols, D, θ, row_scale, col_scale, band)` | Whether every entry agrees with `θ^(i·j)` reached by repeated multiplication rather than through the identity, so the check does not assume what it tests. `Ok(false)` on any disagreement. |
+| `rank(T)` and the two one-sided ranks `rank(V T)`, `rank(V Tᵀ)` | `frobenius_floor(rank, left, right)` | `Ok(Some(max(0, left + right − rank)))`, the lower bound on `rank(V T Vᵀ)` that Frobenius' inequality gives over any field. `Ok(None)` when a one-sided rank exceeds `rank(T)`, which no genuine measurement can do. |
+| Those three and a claimed `rank(V T Vᵀ)` | `check_two_sided(rank, left, right, two_sided)` | Whether the four are consistent. A `false` **refutes** the supplied numbers — no matrices over a field have those ranks — and does not confirm that any do. |
+| `rank(T)`, its order `c`, a window `k`, and one one-sided rank per measurement on each side | `check_rank_floor(rank, shape, left, right)` | `Guaranteed { measurement, floor }` when five conditions hold and that measurement's Frobenius floor reaches at least half of `rank(T)`; `PremiseUnmet(p)` naming the condition that failed; `Inconsistent` when the conditions held and no measurement reached the floor. Takes **integers, never matrices**, so it cannot confirm that they are the ranks they claim to be. At most `MAX_MEASUREMENTS` (4,096) measurements with every value at most `MAX_FLOOR_RANK` (2³²). |
+| A measurement count | `rank_floor_cost(measurements)` | The exact integer-operation count before any work is done: `5` per measurement plus `4`, refused above `MAX_MEASUREMENTS`. |
 
 The incidence array is dense and row-major within each index: the entry for
 index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`.
@@ -78,6 +82,15 @@ a circle system is the caller's premise, the same pattern as
 vanishing minors is a theorem about the conditions, not something this library
 proves; it verifies the conclusion independently after the conditions pass and
 reports `Inconsistent` rather than hiding a disagreement.
+
+Two conditions of the rank floor are **not** part of the criterion it ports,
+and are enforced here because bare integers arrive where matrices used to: a
+one-sided rank cannot exceed `rank(T)`, and `rank(T)` cannot exceed the order.
+Without the first a caller could pass one-sided ranks above `rank(T)`, reaching
+the floor trivially while the loss bounds still pass on truncated subtraction.
+The conclusion verified is the Frobenius floor rather than the true two-sided
+rank, which the supplied data does not determine; since the floor never exceeds
+the true rank, establishing it establishes the criterion's conclusion too.
 
 The structured lift delivers the factorization and the exact recovery of any
 entry. It does **not** deliver the quasi-linear multiplication that is the

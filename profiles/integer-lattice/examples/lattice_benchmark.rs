@@ -2,7 +2,7 @@
 //!
 //! This mirrors the core crate's `math_benchmark` example for the B-series
 //! additions: composite-modulus elimination, unit-ideal extraction, rank-one
-//! pinning and the structured lift. Each case checks an independently specified answer before
+//! pinning, the structured lift and the rank floor. Each case checks an independently specified answer before
 //! any timing is accepted, and the expected answers come from the
 //! reference-generated fixtures beside the replay tests rather than from this
 //! implementation.
@@ -18,9 +18,10 @@
 #![forbid(unsafe_code)]
 
 use riemann_encabulator_integer_lattice::{
-    check_folded_lift, construct_folded_lift, folded_lift_entry, folded_lift_workspace_size,
-    module_elimination_workspace_size, obstruction_divisor, unitary_split, PinningShape,
-    RankOnePinning, RankOneVerdict, SolutionModule,
+    check_folded_lift, check_rank_floor, construct_folded_lift, folded_lift_entry,
+    folded_lift_workspace_size, module_elimination_workspace_size, obstruction_divisor,
+    unitary_split, FloorShape, PinningShape, RankFloorVerdict, RankOnePinning, RankOneVerdict,
+    SolutionModule,
 };
 use std::{hint::black_box, time::Instant};
 
@@ -381,6 +382,78 @@ fn main() {
             )
             .expect("entry")
             .to_string()
+        },
+    );
+
+    // --- B04: the two-sided rank floor ---
+    // Pure integer arithmetic over a measurement list, so these rows exist to
+    // show the contrast with the lift above rather than to find a hot spot.
+    let floor_verdict = |verdict| match verdict {
+        RankFloorVerdict::Guaranteed { measurement, floor } => {
+            format!("Guaranteed({measurement},{floor})")
+        }
+        RankFloorVerdict::PremiseUnmet(premise) => format!("PremiseUnmet({premise:?})"),
+        RankFloorVerdict::Inconsistent => "Inconsistent".to_string(),
+    };
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "rank_floor_accept",
+            dimensions: "rank 8, 4 measurements",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let shape = FloorShape {
+                measurements: 4,
+                order: 8,
+                window: 8,
+            };
+            floor_verdict(
+                check_rank_floor(8, shape, &[8, 6, 6, 5], &[7, 6, 6, 6]).expect("floor"),
+            )
+        },
+    );
+
+    // The floor is reached only at the last measurement, so this row times a
+    // full scan rather than an immediate hit.
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "rank_floor_scan",
+            dimensions: "rank 12, 5 measurements",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let shape = FloorShape {
+                measurements: 5,
+                order: 51,
+                window: 41,
+            };
+            floor_verdict(
+                check_rank_floor(12, shape, &[5, 5, 12, 12, 12], &[12, 12, 5, 5, 12])
+                    .expect("floor"),
+            )
+        },
+    );
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "rank_floor_refuse",
+            dimensions: "rank 2, 2 measurements",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let shape = FloorShape {
+                measurements: 2,
+                order: 3,
+                window: 4,
+            };
+            floor_verdict(check_rank_floor(2, shape, &[2, 2], &[2, 2]).expect("floor"))
         },
     );
 }

@@ -115,6 +115,10 @@ be out of reach even though these questions are not.
 | `construct_folded_lift` | Factors the geometric evaluation matrix into two scalings and a Hankel band, reporting `Ok(false)` when `θ` is not a unit |
 | `folded_lift_entry` | Recovers any entry of the folded matrix with two multiplications |
 | `check_folded_lift` | Whether a supplied factorization reproduces every entry of `θ^(i·j)`, checked against direct exponentiation |
+| `frobenius_floor` | The certified lower bound on `rank(V T Vᵀ)` from the three other ranks |
+| `check_two_sided` | Whether a claimed two-sided rank is consistent with that bound; a refusal refutes the data |
+| `rank_floor_cost` | The exact integer-operation count of a floor check, before any work is done |
+| `check_rank_floor` | Which measurement is guaranteed to reach half the rank, or which condition failed |
 
 ### Eliminate over a composite modulus
 
@@ -269,6 +273,61 @@ its entries read back when verifying the whole of it would be refused.
 
 Either dimension may be zero, in which case the lift is empty and all three
 arrays have length zero.
+
+### Bound a two-sided rank from one-sided measurements
+
+Measuring a residual `T` with a block `V` and keeping `V T Vᵀ` lets one block
+see the row and column spaces at once. Frobenius' inequality in that shape is
+unconditional over a field:
+
+```
+rank(V T) + rank(V Tᵀ) ≤ rank(T) + rank(V T Vᵀ)
+```
+
+so the two-sided rank has a floor, which is what `frobenius_floor` reports:
+
+```
+rank(V T Vᵀ) ≥ max(0, rank(V T) + rank(V Tᵀ) − rank(T))
+```
+
+`check_two_sided` compares a claimed two-sided rank against that floor. A
+`false` **refutes** the four numbers — no matrices over a field have those
+ranks. It does not confirm that any do.
+
+`check_rank_floor` is the averaging step over a list of measurements. Given the
+rank of `T`, its order `c`, a window `k` and the two one-sided ranks per
+measurement, it decides five conditions and, when they all hold, names a
+measurement whose floor reaches at least half the rank of `T`. Refusal names
+the condition that failed; `Inconsistent` means the conditions held and no
+measurement reached the floor, which cannot happen unless the criterion or its
+transcription is wrong.
+
+Four things are worth stating plainly.
+
+- **This module never sees a matrix.** Both statements reach their matrices
+  only through ranks, so it takes the ranks. It therefore cannot confirm that
+  the numbers are the ranks they claim to be: that is the caller's premise, the
+  same as the incidence arrays above. Ranks carrying their own certificates come
+  from the core crate's `rank_with_certificate` and `check_rank_certificate`
+  over `Rational128Matrix`; pairing the two is yours to do.
+- **Two conditions are not in the criterion.** A one-sided rank cannot exceed
+  `rank(T)`, and `rank(T)` cannot exceed the order — both hold by construction
+  where the criterion is stated, and must be enforced where bare integers
+  arrive. Without the first, one-sided ranks above `rank(T)` reach the floor
+  trivially while the loss bounds still pass on truncated subtraction.
+- **The conclusion checked is the floor, not the true rank.** The criterion
+  concludes about the true two-sided ranks, which the supplied data does not
+  determine. Its argument uses only Frobenius, so the same conclusion holds for
+  the floor, and because the floor never exceeds the true rank, establishing it
+  establishes the criterion's conclusion too.
+- **Where the loss bounds come from is not checked.** In the source they come
+  from a folded Wronskian with a `θ` of multiplicative order at least `12c`.
+  None of that is required or represented here.
+
+`rank_floor_cost` charges `5` operations per measurement plus `4`. Both
+ceilings are generous enough that a checked product of two in-range values can
+still overflow a `u64`; such a configuration is refused as a capacity failure,
+which carries no verdict.
 
 ## Resources
 

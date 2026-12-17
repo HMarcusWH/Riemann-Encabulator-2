@@ -8,6 +8,7 @@
 #   pinning_*           rank_one_pinning.tsv
 #   lift_construct      folded_lift.tsv
 #   lift_verify         folded_lift.tsv
+#   rank_floor_*        rank_floor.tsv
 # The lift_entry residue is not in a fixture: it is theta^(i*j) mod m at
 # i = j = 63, computed by direct modular exponentiation, which is the same
 # independent route verification/b04_reference.py uses and is not the
@@ -24,3 +25,6 @@ pinning_refuse	2x2x2 mod 2	PremiseUnmet(Swap)
 lift_construct	64x64 mod 2^64+13	true
 lift_verify	64x64 mod 2^64+13	true
 lift_entry	entry 63,63 mod 2^64+13	8879921038454242805
+rank_floor_accept	rank 8, 4 measurements	Guaranteed(0,7)
+rank_floor_scan	rank 12, 5 measurements	Guaranteed(4,12)
+rank_floor_refuse	rank 2, 2 measurements	PremiseUnmet(Window)

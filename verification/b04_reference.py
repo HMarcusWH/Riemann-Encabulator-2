@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate or compare the independent B04.1 structured-lift fixtures.
+"""Regenerate or compare the independent B04 fixtures: the structured lift and the rank floor.
 
 The implementation factors the geometric evaluation matrix `V[i][j] = θ^(i·j)`
 over a working modulus into a diagonal, a Hankel matrix and a second diagonal,
@@ -28,6 +28,25 @@ an answer about the input rather than as a failure.
 
 Negative controls perturb one published entry and require rejection, which is
 what distinguishes a checker from a constructor that always agrees with itself.
+
+B04.2, the rank floor of Lemma 20.2, is checked here too and is a different
+kind of object. Its two anchors, ``Adaptive.Condenser.two_sided`` and
+``Adaptive.Condenser.half``, reach the matrices only through their ranks, so
+the data is integers and this reference works in integers.
+
+**Does the premise set force the checkable conclusion?**
+    ``self_check_floor`` sweeps every small configuration. ``half`` concludes
+    about the true two-sided ranks, which the premise data does not determine,
+    but its proof uses only ``two_sided``, so the Frobenius floor
+    ``max(0, a + b - t)`` should already reach half the rank somewhere. The
+    sweep confirms that and counts, for each condition, how many configurations
+    miss the floor while violating only that one — which is what says whether a
+    condition is load-bearing or decorative.
+
+**Do the two implementations agree on which conditions hold?**
+    ``floor_rows`` publishes, per configuration, the sorted set of violated
+    conditions rather than one verdict, so the fixture does not depend on the
+    order either implementation checks in.
 """
 
 import argparse
@@ -235,12 +254,240 @@ def control_rows():
         )
 
 
+
+# --- B04.2: the two-sided rank floor of Lemma 20.2 -------------------------
+
+
+def frobenius_floor(rank, left, right):
+    """The lower bound on rank(V T Vt) given by Adaptive.Condenser.two_sided.
+
+    Rearranging rank(VT) + rank(VTt) <= rank(T) + rank(VTVt) gives this. It is
+    never negative, matching the natural subtraction the statement is in.
+    """
+    return max(0, left + right - rank)
+
+
+def floor_violations(rank, order, window, left, right):
+    """Which conditions of `half` a configuration fails, as a sorted list.
+
+    Written from the Lean statement, not from the implementation. `realizable`
+    is the one condition with no counterpart there: for genuine ranks it holds
+    by construction, so `half` never states it, but a checker handed bare
+    integers must enforce it or the certificate can be fabricated.
+    """
+    failed = []
+    if rank <= 0:
+        failed.append("positive")
+    if rank > order or any(v > rank for v in left) or any(v > rank for v in right):
+        failed.append("realizable")
+    if not 4 * max(0, order - 1) < len(left) * window:
+        failed.append("window")
+    allowance = rank * max(0, order - 1)
+    if sum(max(0, rank - v) for v in left) * window > allowance:
+        failed.append("leftloss")
+    if sum(max(0, rank - v) for v in right) * window > allowance:
+        failed.append("rightloss")
+    return sorted(failed)
+
+
+def reaching_measurement(rank, left, right):
+    """The first measurement whose Frobenius floor reaches half the rank."""
+    for index, (a, b) in enumerate(zip(left, right)):
+        if rank <= 2 * frobenius_floor(rank, a, b):
+            return index, frobenius_floor(rank, a, b)
+    return None, None
+
+
+def self_check_floor(implication=8, isolation=6):
+    """Sweep small configurations. Two separate questions, two passes.
+
+    The first pass asks whether a premise-satisfying configuration always has a
+    measurement whose Frobenius floor reaches half the rank. It enumerates
+    realizable values only, because an unrealizable tuple is refused at once
+    and tells that question nothing.
+
+    The second asks which conditions are load-bearing, by counting
+    configurations that miss the floor while violating exactly one. For that it
+    must reach above the rank, so that ``realizable`` can be the one violated.
+    """
+    from itertools import product
+
+    satisfying = 0
+    for count in (1, 2, 3):
+        for order in range(implication):
+            for window in range(1, implication):
+                allowance = max(0, order - 1)
+                for rank in range(order + 1):
+                    for left in product(range(rank + 1), repeat=count):
+                        if sum(rank - v for v in left) * window > rank * allowance:
+                            continue
+                        for right in product(range(rank + 1), repeat=count):
+                            if floor_violations(rank, order, window, left, right):
+                                continue
+                            satisfying += 1
+                            if reaching_measurement(rank, left, right)[0] is None:
+                                raise ValueError(
+                                    f"premises hold at rank {rank}, order {order}, "
+                                    f"window {window}, {left}, {right} yet no "
+                                    f"measurement reaches the floor"
+                                )
+
+    conditions = ("positive", "realizable", "window", "leftloss", "rightloss")
+    isolated = dict.fromkeys(conditions, 0)
+    for order in range(isolation):
+        for window in range(1, isolation):
+            for count in range(1, 4):
+                for rank in range(isolation):
+                    span = rank + 3  # above the rank, so `realizable` can fail alone
+                    for left in product(range(span), repeat=count):
+                        for right in product(range(span), repeat=count):
+                            failed = floor_violations(rank, order, window, left, right)
+                            if len(failed) == 1 and reaching_measurement(rank, left, right)[0] is None:
+                                isolated[failed[0]] += 1
+    return satisfying, isolated
+
+
+def floor_cases():
+    """Configurations with the conditions each is meant to violate.
+
+    The expected set is declared, not observed: ``floor_rows`` compares it
+    against what ``floor_violations`` derives and fails on disagreement, and
+    where ``reach`` is given it also checks which measurement reaches the
+    floor. A first draft of this list had five "accepted" cases that silently
+    violated realizability by putting the rank above the order, and one case
+    that claimed the last measurement reached when the second did. Declaring
+    the answer is what caught both.
+    """
+    built = []
+
+    def add(name, rank, order, window, left, right, expect=(), reach=None):
+        built.append((name, rank, order, window, left, right, sorted(expect), reach))
+
+    # Accepted, with no loss at all.
+    add("FLOOR-01", 1, 1, 1, (1,), (1,))
+    add("FLOOR-02", 2, 3, 9, (2, 2), (2, 2))
+    # Accepted with genuine loss on both sides. The total loss each side can
+    # carry is bounded by rank*(order-1)/window, and the window condition
+    # forces that below rank*measurements/4.
+    add("FLOOR-03", 8, 8, 8, (8, 6, 6, 5), (7, 6, 6, 6))
+    # The first measurement misses the floor and a later one reaches it, so a
+    # checker that only looked at the first would refuse this.
+    add("FLOOR-04", 8, 8, 8, (5, 8, 6, 6), (6, 7, 6, 6), reach=1)
+    # Only the *last* measurement reaches. This is tight and the parameters are
+    # not free: with J-1 measurements missing, the summed loss must exceed
+    # (J-1)(rank/2 + 1) while the two bounds hold it below rank*(order-1)/window
+    # on each side, and the window condition holds the window above
+    # 4(order-1)/J. A first attempt at rank 8 over four measurements was
+    # infeasible for that reason and reached at measurement 1 instead.
+    add("FLOOR-05", 12, 51, 41, (5, 5, 12, 12, 12), (12, 12, 5, 5, 12), reach=4)
+    # Wide values, to exercise the checked products rather than the ceilings.
+    add("FLOOR-WIDE-01", 65_536, 65_537, 300_000, (65_536, 65_530), (65_536, 65_536))
+    add("FLOOR-WIDE-02", 1_000, 1_000, 4_000, (1_000, 800), (1_000, 900))
+
+    # Rank zero. The conclusion is vacuous there, so no configuration can miss
+    # the floor by violating positivity alone; the anchor demands it anyway.
+    add("REFUSE-POSITIVE-01", 0, 3, 9, (0, 0), (0, 0), ("positive",))
+    add("REFUSE-POSITIVE-02", 0, 0, 1, (0,), (0,), ("positive",))
+    # Not the ranks of any matrices: a one-sided rank above rank(T), on either
+    # side, and rank(T) above the order.
+    add("REFUSE-REALIZABLE-01", 2, 3, 9, (7, 7), (7, 7), ("realizable",))
+    add("REFUSE-REALIZABLE-02", 2, 3, 9, (2, 2), (5, 2), ("realizable",))
+    add("REFUSE-REALIZABLE-03", 5, 2, 9, (5, 5), (5, 5), ("realizable",))
+    # Too few measurements, or too narrow a window, for the averaging to bite.
+    add("REFUSE-WINDOW-01", 2, 3, 4, (2, 2), (2, 2), ("window",))
+    add("REFUSE-WINDOW-02", 1, 2, 1, (0,), (0,), ("window",))
+    # The summed loss exceeds the allowance on exactly one side.
+    add("REFUSE-LEFT-01", 1, 1, 1, (0,), (1,), ("leftloss",))
+    add("REFUSE-RIGHT-01", 1, 1, 1, (1,), (0,), ("rightloss",))
+    add("REFUSE-LEFT-02", 4, 4, 7, (4, 2), (4, 4), ("leftloss",))
+    add("REFUSE-RIGHT-02", 4, 4, 7, (4, 4), (4, 2), ("rightloss",))
+    # Both sides at once, so the fixture does not depend on which is read first.
+    add("REFUSE-BOTH-01", 4, 4, 7, (4, 2), (4, 2), ("leftloss", "rightloss"))
+    return built
+
+
+def floor_rows():
+    """One row per configuration, publishing the violated conditions.
+
+    The violated set is published rather than a single verdict, so the fixture
+    does not depend on the order either implementation checks in.
+    """
+    yield row("case", "rank", "order", "window", "measurements", "left", "right",
+              "violations", "measurement", "floor")
+    for name, rank, order, window, left, right, expect, reach in floor_cases():
+        failed = floor_violations(rank, order, window, left, right)
+        if failed != expect:
+            raise ValueError(
+                f"{name}: declared violations {expect} but derived {failed}"
+            )
+        if failed:
+            index, floor = None, None
+        else:
+            index, floor = reaching_measurement(rank, left, right)
+            if index is None:
+                raise ValueError(f"{name}: premises hold yet no measurement reaches the floor")
+            if reach is not None and index != reach:
+                raise ValueError(
+                    f"{name}: declared the floor reached at measurement {reach}, derived {index}"
+                )
+        yield row(
+            f"REF-B04-{name}",
+            rank,
+            order,
+            window,
+            len(left),
+            serialize(left),
+            serialize(right),
+            ",".join(failed) if failed else "-",
+            "-" if index is None else index,
+            "-" if floor is None else floor,
+        )
+
+
+def two_sided_rows():
+    """Claimed four-rank tuples, and whether Frobenius admits them.
+
+    A refusal here refutes the data: no matrices over a field have those four
+    ranks. An acceptance does not assert that any do.
+    """
+    yield row("case", "rank", "left", "right", "two_sided", "admissible", "floor")
+    claims = [
+        ("TWO-01", 4, 4, 4, 4, True),
+        ("TWO-02", 4, 4, 4, 3, False),
+        ("TWO-03", 4, 3, 3, 2, True),
+        ("TWO-04", 4, 3, 3, 1, False),
+        ("TWO-05", 5, 5, 5, 5, True),
+        ("TWO-06", 5, 5, 5, 4, False),
+        ("TWO-07", 3, 0, 0, 0, True),
+        ("TWO-08", 3, 2, 1, 0, True),
+        ("TWO-09", 6, 6, 5, 4, False),
+        ("TWO-10", 6, 6, 5, 5, True),
+        # Unrealizable one-sided ranks: no answer about admissibility.
+        ("TWO-UNREAL-01", 3, 4, 3, 4, None),
+        ("TWO-UNREAL-02", 3, 3, 9, 9, None),
+    ]
+    for name, rank, left, right, two_sided, admissible in claims:
+        floor = frobenius_floor(rank, left, right)
+        if left > rank or right > rank:
+            if admissible is not None:
+                raise ValueError(f"{name}: unrealizable claim must publish no verdict")
+            published, floor_field = "-", "-"
+        else:
+            if admissible != (two_sided >= floor):
+                raise ValueError(f"{name}: published admissibility disagrees with Frobenius")
+            published, floor_field = int(admissible), floor
+        yield row(f"REF-B04-{name}", rank, left, right, two_sided, published, floor_field)
+
+
 def check_scope_record(fixtures):
     record = json.loads(SCOPE_RECORD.read_bytes())
     if record.get("fixtures") != fixtures:
         raise ValueError("B04 fixture identities differ from the proposed scope record")
     profile = PROFILE.relative_to(ROOT).as_posix()
-    paths = [f"{profile}/src/{name}.rs" for name in ("lib", "folded_lift", "residue_arithmetic")]
+    paths = [
+        f"{profile}/src/{name}.rs"
+        for name in ("lib", "folded_lift", "rank_floor", "residue_arithmetic")
+    ]
     check_profile_snapshot(ROOT, record["code_snapshot"], paths)
 
 
@@ -275,10 +522,33 @@ def main():
         if verified != "0":
             parser.exit(1, f"{name} was meant to be refused but verifies\n")
 
+    # B04.2: the sweep is the only thing that tests the implication; the
+    # fixture below tests only that two implementations agree on the premises.
+    try:
+        satisfying, isolated = self_check_floor()
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
+    print(
+        f"{satisfying} premise-satisfying rank-floor configurations all reach the floor"
+    )
+    decorative = [name for name, count in isolated.items() if count == 0]
+    if sorted(decorative) != ["positive", "realizable"]:
+        parser.exit(1, f"unexpected set of conditions with no isolating control: {decorative}\n")
+    print(
+        "  isolating configurations per condition: "
+        + ", ".join(f"{name} {count}" for name, count in isolated.items())
+    )
+    print(
+        "  positive and realizable have none by construction: at rank zero the"
+        " conclusion is vacuous, and unrealizable data only makes the floor easier"
+    )
+
     fixtures = []
     for name, build in {
         "folded_lift.tsv": case_rows,
         "folded_lift_controls.tsv": control_rows,
+        "rank_floor.tsv": floor_rows,
+        "two_sided_ranks.tsv": two_sided_rows,
     }.items():
         path = FIXTURES / name
         rows = list(build())

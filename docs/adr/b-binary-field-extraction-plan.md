@@ -550,6 +550,92 @@ All eleven mutations were caught, including the four that matter most: storing
 instead of the sum, scaling by `θ` instead of `θ⁻¹`, and the recomputation
 above.
 
+## Phase 5 outcome
+
+`B04-RANK-FLOOR` is implemented in
+`profiles/integer-lattice/src/rank_floor.rs`, replayed by
+`profiles/integer-lattice/tests/b04_reference.rs` against
+`verification/b04_reference.py`, and recorded as the second contract of
+`verification/profile_evidence/b04-integer-lattice.json`.
+
+This is B04.2. The audit that preceded it is under *Phase 0 audit results*;
+what follows is what the implementation settled.
+
+### The contract is about integers, and that is the whole point
+
+Both anchors reach their matrices only through ranks, so the module takes the
+ranks and never sees a matrix. `check_rank_floor` is handed the rank of `T`,
+its order, the window, and one one-sided rank per measurement on each side;
+`frobenius_floor` and `check_two_sided` work on four numbers. Nothing here
+constructs a matrix, computes a rank, or needs a field, a modulus or a
+workspace.
+
+That is also the boundary. **It cannot confirm that the numbers are the ranks
+they claim to be** — the caller's premise, exactly as the incidence arrays are
+in B03. Ranks that carry their own certificates come from the core's
+`rank_with_certificate` and `check_rank_certificate` over `Rational128Matrix`;
+this contract describes that composition and does not perform it.
+
+### Realizability is checked here and is not in the anchor
+
+Two conditions hold by construction in Lean and must be enforced here:
+a one-sided rank cannot exceed `rank(T)`, and `rank(T)` cannot exceed the
+order `c`. Without the first the certificate is fabricable — set both one-sided
+ranks to `t + 5` and the floor is reached trivially while both loss bounds pass
+on truncated subtraction. It is a soundness guard, not part of the floor
+argument, which is why no configuration can miss the floor by violating it
+alone.
+
+### Which conditions carry weight
+
+The sweep counts configurations that miss the floor while violating exactly one
+condition:
+
+| Condition | Isolating configurations | Reading |
+| --- | ---: | --- |
+| `window` — `4(c-1) < J·k` | 72,035 | The condition that does the work |
+| `leftloss` | 505 | Isolable, so the fixture controls it |
+| `rightloss` | 505 | Isolable, so the fixture controls it |
+| `positive` — `0 < rank(T)` | 0 | Vacuous at rank zero; kept to mirror the anchor |
+| `realizable` | 0 | A soundness guard; violating it only *helps* the floor |
+
+All 3,290 premise-satisfying configurations reach the floor. That sweep, not
+the replay, is what tests the implication; the replay establishes only that the
+two implementations agree about which conditions hold.
+
+### Declaring the answer caught two wrong fixtures
+
+`floor_cases` declares the violation set it expects and, for accepted cases,
+which measurement reaches the floor; `floor_rows` fails on disagreement. The
+first draft had **five "accepted" cases that silently violated realizability**
+by putting the rank above the order, and one that claimed the last measurement
+reached when the second did. Both would have produced a fixture that passed
+against a correct implementation while testing almost nothing.
+
+The case where only the *last* measurement reaches is tight and its parameters
+are not free. With `J-1` measurements missing, the summed loss must exceed
+`(J-1)(t/2 + 1)` while each side's bound holds it under `t(c-1)/k` and the
+counting condition holds `k` above `4(c-1)/J`. At rank 8 over four
+measurements that is infeasible, which is why the case runs at rank 12 over
+five measurements with order 51 and window 41.
+
+### Mutation testing
+
+Seventeen mutations, sixteen caught. The survivor stops reporting
+`Inconsistent`, which is correct: that branch is unreachable unless the theorem
+or this transcription is wrong, so no fixture can exercise it and the sweep is
+what covers it. The same division of labour as B03.
+
+### Still not claimed
+
+Section 20.2's use of the lemma — that a positive update removes at least half
+the current rank, so only `O(log 2c)` of them occur on a continuing path — is
+not claimed. That needs the residual identity `TZ = 0` and the splitting
+machinery, and the stopping test it justifies reasons modulo prime powers
+through `Condenser.primary_zero`. None of that is extracted. Neither is
+`window_loss`, nor the deterministic search for a `θ` of order at least `12c`,
+which remains the third §20 fragment.
+
 ## Phase 0 audit results
 
 Two audits were required before implementation. Both changed the plan.
@@ -614,6 +700,89 @@ So the rank-floor **certificate** is self-contained and light. What stays heavy
 is the full adaptive *algorithm* that consumes it. Extract the certificate, not
 the schedule. B04.2 is therefore a viable contract and no longer needs to be
 last on dependency grounds, though it stays last on priority grounds.
+
+#### Second audit, before phase 5: `best_point` is the dependency, not the statement
+
+The finding above is right about the footprint and wrong about the target, in
+the same way the B04.1 entry was. `RankLoss.best_point` is the §18.4
+multiplicity bound:
+
+```lean
+theorem best_point (A : Matrix ι ι F[X]) (d : ℕ) (h : ∀ i j, (A i j).natDegree ≤ d)
+    (S : Finset F) (pos : S.Nonempty) {r : ℕ} (rows cols : Fin r → ι)
+    (minor : (A.submatrix rows cols).det ≠ 0) :
+    ∃ a ∈ S, r - (specialize A a).rank ≤ r*d/S.card
+```
+
+It mentions no `θ`, no two-sided product and no `r/2`. Lemma 20.2's conclusion
+— "some $V_l T V_l^T$ has rank at least $r/2$" — is
+**`Adaptive.Condenser.half`**, which this plan never named:
+
+```lean
+theorem half (T : Matrix (Fin c) (Fin c) F) (V : Fin J → Matrix (Fin w) (Fin c) F)
+    (pos : 0 < T.rank) (many : 4*(c-1) < J*k)
+    (left : (∑ i, (T.rank - (V i*T).rank))*k ≤ T.rank*(c-1))
+    (right : (∑ i, (T.rank - (V i*Tᵀ).rank))*k ≤ T.rank*(c-1)) :
+    ∃ i, T.rank ≤ 2*(V i*T*(V i)ᵀ).rank
+```
+
+The chain is four links and only the last is portable:
+
+| Link | Declaration | Why it does not port |
+| --- | --- | --- |
+| multiplicity bound | `RankLoss.loss_sum`, `best_point` | Polynomial matrices over a field; needs rank normal form and root counting |
+| folded nonvanishing | `Condenser.folded_det` | Needs distinct $\theta^{d_j}$, so the order condition |
+| one-sided loss | `Condenser.window_loss` | Combines the two above; still polynomial |
+| **rank arithmetic** | **`Condenser.two_sided`, `Condenser.half`** | **Ports: the matrices enter only through their ranks** |
+
+`two_sided` is **unconditional** — no hypotheses at all:
+
+```lean
+theorem two_sided (T : Matrix (Fin c) (Fin c) F) (V : Matrix (Fin w) (Fin c) F) :
+    (V*T).rank + (V*Tᵀ).rank ≤ T.rank + (V*T*Vᵀ).rank
+```
+
+Rearranged it is a *lower bound*: $\operatorname{rank}(VTV^T) \ge
+\operatorname{rank}(VT) + \operatorname{rank}(VT^T) - \operatorname{rank}(T)$.
+
+**The conclusion is checkable in a strictly stronger form.** `half` concludes
+about the true two-sided ranks, which the premise data does not determine. But
+its proof uses only `two_sided`, so the same contradiction already yields
+$\exists i,\ t \le 2f_i$ for the *Frobenius floor*
+$f_i = \max(0, a_i + b_i - t)$, which **is** a function of the premise data.
+Assuming $2f_i < t$ for every $i$ gives $(t-a_i)+(t-b_i) > t/2$ for every $i$,
+hence $tJk \le 4t(c-1)$, contradicting `many` while $t > 0$. Searching all
+small parameters found 71,258 premise-satisfying configurations and **no**
+counterexample. Since $f_i \le s_i$, verifying the floor version implies the
+Lean conclusion.
+
+**Which premises carry weight.** Counting configurations that miss the floor
+while violating exactly one premise: `many` 121,861, `left` 5,814, `right`
+5,814 — each isolable, so each gets a control. `pos` and realizability are
+**0**, for opposite reasons. At $t = 0$ the conclusion is vacuous, so `pos`
+cannot be isolated by a floor-missing control; it is kept anyway, to mirror the
+anchor, and refusing it loses nothing. Realizability — $a_i \le t$ and
+$b_i \le t$ — is not in the Lean statement, because for genuine ranks it holds
+automatically. A checker handed bare integers **must** enforce it: with
+$a_i = b_i = t+5$ the floor is reached trivially while `left` and `right` pass
+on truncated subtraction, so without that guard the certificate is fabricable.
+It is a soundness guard, not a floor condition, and the record says so.
+
+**$\mathbb{Q}$ cannot instantiate the paper's route.** In $\mathbb{Q}^\times$
+the only finite orders are 1 and 2, so "multiplicative order of $\theta$ at
+least $12c$" is unsatisfiable over $\mathbb{Q}$ for $c \ge 1$. `half` never
+mentions $\theta$, so it holds over any field; but a caller over
+$\mathbb{Q}$ must obtain the loss bounds elsewhere. The paper's $F$ is a
+residue field of $\mathbb{Z}/D$.
+
+**Target: `integer-lattice`, with no new dependency.** Since the matrices enter
+only through their ranks, the contract's data is non-negative integers. It
+needs neither `Rational128` nor the core's rank machinery, and
+`integer-lattice` has an empty `[dependencies]` table, which B01–B04.1 rely on.
+Hosting it there keeps both §20 fragments together. Verified ranks to feed it
+would come from the core's `rank_with_certificate` and `check_rank_certificate`
+over `Rational128Matrix`; that composition is described by the contract and
+**not performed** by it.
 
 ## Source
 
@@ -1072,11 +1241,14 @@ Two separable deliverables, and they should be separate contracts:
    *lifted integer coefficients*, once reduced into the **auxiliary**
    convolution moduli. The contract must require $\theta \in (\mathbb{Z}/D)^\times$
    and say that the auxiliary moduli are unconstrained.
-2. **The rank floor** (§20.1). The $r/2$ two-sided guarantee. Its dependency is
-   `Adaptive.RankLoss.best_point` and friends (blob `481d074d…`), which the
-   phase 0 audit confirmed is self-contained over an arbitrary field. It does
-   **not** pull in the §17–19 adaptive machinery — only the cost schedule does,
-   and that is not being extracted.
+2. **The rank floor** (§20.1). The $r/2$ two-sided guarantee. The port target
+   is `Adaptive.Condenser.half`, with `Adaptive.Condenser.two_sided` as its
+   engine, **not** `Adaptive.RankLoss.best_point` as an earlier revision of this
+   record said: `best_point` is the §18.4 multiplicity bound that
+   `Condenser.window_loss` uses to supply `half`'s hypotheses, and it states
+   nothing about a two-sided product or about $r/2$. See the second audit above.
+   Neither declaration pulls in the §17–19 adaptive machinery — only the cost
+   schedule does, and that is not being extracted.
 
 A third fragment is worth noting even though it is not a condenser: §20.1's
 deterministic $\theta$ search maintains an element of known order in every
@@ -1274,7 +1446,7 @@ decision before phase 0, not during phase 1.**
 | 2 | **Done.** B02 generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
 | 3 | **Done.** B03 rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
 | 4 | **Done.** B04.1 the §20.3 structured lift alone, in `folded_lift.rs`; target decided as `integer-lattice`; no Lean anchor, the identity checked over the integers instead | As phase 1 |
-| 5 | **B04.2** rank floor against `RankLoss`, and the §2 valuation skeleton — only if phases 1–4 pay off | Re-scope first |
+| 5 | **B04.2 done.** Rank floor against `Condenser.half`, not `RankLoss` — see the second audit. The §2 valuation skeleton and the §20.1 $\theta$ search remain | As phase 1 |
 
 Phases 1 and 2 are the whole value proposition and are independently
 shippable. Nothing after phase 3 should start before they are qualified.

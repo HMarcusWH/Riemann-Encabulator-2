@@ -8,6 +8,7 @@ mod folded_lift;
 mod homology;
 mod modular;
 mod module_elimination;
+mod rank_floor;
 mod primitive;
 mod rank_one;
 mod residue_arithmetic;
@@ -28,6 +29,10 @@ pub use homology::{
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
 pub use module_elimination::{
     module_elimination_workspace_size, SolutionModule, MAX_ELIMINATION_COLUMNS,
+};
+pub use rank_floor::{
+    check_rank_floor, check_two_sided, frobenius_floor, rank_floor_cost, FloorShape,
+    RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK, MAX_MEASUREMENTS,
 };
 pub use primitive::{check_primitive_certificate, obstruction_divisor, unitary_split};
 pub use rank_one::{

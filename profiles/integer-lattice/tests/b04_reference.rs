@@ -8,8 +8,10 @@
 //! band entry shifted.
 
 use riemann_encabulator_integer_lattice::{
-    check_folded_lift, construct_folded_lift, folded_lift_cost, folded_lift_entry,
-    folded_lift_workspace_size, LatticeError, MAX_LIFT_DIMENSION,
+    check_folded_lift, check_rank_floor, check_two_sided, construct_folded_lift, folded_lift_cost,
+    folded_lift_entry, folded_lift_workspace_size, frobenius_floor, rank_floor_cost, FloorShape,
+    LatticeError, RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK, MAX_LIFT_DIMENSION,
+    MAX_MEASUREMENTS,
 };
 
 fn fixture(name: &str) -> String {
@@ -452,4 +454,217 @@ fn degenerate_shapes_and_entry_reduction_are_explicit() {
     assert!(row_scale.iter().all(|&v| v == 1));
     assert!(band.iter().all(|&v| v == 1));
     assert!(check_folded_lift(rows, cols, modulus, 1, &row_scale, &col_scale, &band).unwrap());
+}
+
+// --- B04.2: the two-sided rank floor --------------------------------------
+//
+// The reference publishes, per configuration, the *set* of conditions that
+// fail, while the implementation names one. The replay therefore checks that
+// the named condition is in the set rather than equal to it, so neither side
+// is pinned to the other's checking order. Two cases fail on both sides at
+// once and exist to make that difference bite.
+
+fn parse_ranks(field: &str) -> Vec<u64> {
+    field
+        .split(',')
+        .map(|value| value.parse().expect("fixture holds decimal ranks"))
+        .collect()
+}
+
+fn premise_name(premise: RankFloorPremise) -> &'static str {
+    match premise {
+        RankFloorPremise::Positive => "positive",
+        RankFloorPremise::Window => "window",
+        RankFloorPremise::LeftLoss => "leftloss",
+        RankFloorPremise::RightLoss => "rightloss",
+        RankFloorPremise::Realizable => "realizable",
+    }
+}
+
+#[test]
+fn shared_b04_rank_floor_cases() {
+    let text = fixture("rank_floor.tsv");
+    let mut lines = text.lines();
+    assert_eq!(
+        lines.next().expect("header"),
+        "case\trank\torder\twindow\tmeasurements\tleft\tright\tviolations\tmeasurement\tfloor"
+    );
+    let (mut accepted, mut refused) = (0, 0);
+    for line in lines {
+        let fields: Vec<&str> = line.split('\t').collect();
+        assert_eq!(fields.len(), 10, "{line}");
+        let case = fields[0];
+        let rank: u64 = fields[1].parse().expect("rank");
+        let shape = FloorShape {
+            order: fields[2].parse().expect("order"),
+            window: fields[3].parse().expect("window"),
+            measurements: fields[4].parse().expect("measurements"),
+        };
+        let left = parse_ranks(fields[5]);
+        let right = parse_ranks(fields[6]);
+        assert_eq!(left.len(), shape.measurements, "{case}: left length");
+        assert_eq!(right.len(), shape.measurements, "{case}: right length");
+
+        let verdict = check_rank_floor(rank, shape, &left, &right).expect("check");
+        if fields[7] == "-" {
+            let measurement: usize = fields[8].parse().expect("measurement");
+            let floor: u64 = fields[9].parse().expect("floor");
+            assert_eq!(
+                verdict,
+                RankFloorVerdict::Guaranteed { measurement, floor },
+                "{case}: the premises hold, so the floor must be reached where the \
+                 reference reaches it"
+            );
+            accepted += 1;
+        } else {
+            let published: Vec<&str> = fields[7].split(',').collect();
+            match verdict {
+                RankFloorVerdict::PremiseUnmet(premise) => assert!(
+                    published.contains(&premise_name(premise)),
+                    "{case}: refused for {premise:?}, which the reference does not list \
+                     among {published:?}"
+                ),
+                other => panic!("{case}: expected a refusal among {published:?}, got {other:?}"),
+            }
+            refused += 1;
+        }
+    }
+    assert_eq!(accepted, 7, "accepted configurations replayed");
+    assert_eq!(refused, 12, "refused configurations replayed");
+}
+
+#[test]
+fn shared_b04_two_sided_claims() {
+    let text = fixture("two_sided_ranks.tsv");
+    let mut lines = text.lines();
+    assert_eq!(
+        lines.next().expect("header"),
+        "case\trank\tleft\tright\ttwo_sided\tadmissible\tfloor"
+    );
+    let (mut admitted, mut refuted, mut unrealizable) = (0, 0, 0);
+    for line in lines {
+        let fields: Vec<&str> = line.split('\t').collect();
+        assert_eq!(fields.len(), 7, "{line}");
+        let case = fields[0];
+        let rank: u64 = fields[1].parse().expect("rank");
+        let left: u64 = fields[2].parse().expect("left");
+        let right: u64 = fields[3].parse().expect("right");
+        let two_sided: u64 = fields[4].parse().expect("two_sided");
+
+        let floor = frobenius_floor(rank, left, right).expect("floor");
+        let admissible = check_two_sided(rank, left, right, two_sided).expect("consistency");
+        if fields[5] == "-" {
+            assert_eq!(floor, None, "{case}: unrealizable ranks publish no floor");
+            assert_eq!(admissible, None, "{case}: unrealizable ranks publish no verdict");
+            unrealizable += 1;
+            continue;
+        }
+        let expected_floor: u64 = fields[6].parse().expect("floor");
+        assert_eq!(floor, Some(expected_floor), "{case}: Frobenius floor");
+        let expected = fields[5] == "1";
+        assert_eq!(admissible, Some(expected), "{case}: admissibility");
+        if expected {
+            admitted += 1;
+        } else {
+            refuted += 1;
+        }
+    }
+    assert_eq!(admitted, 6, "admissible claims replayed");
+    assert_eq!(refuted, 4, "refuted claims replayed");
+    assert_eq!(unrealizable, 2, "unrealizable claims replayed");
+}
+
+#[test]
+fn the_floor_never_exceeds_a_consistent_two_sided_rank() {
+    // The checkable conclusion is about the Frobenius floor, and it implies
+    // the Lean conclusion only because the floor never exceeds the true rank.
+    // That is what `check_two_sided` encodes, so the two must agree: a claimed
+    // two-sided rank is admissible exactly when it is at least the floor.
+    for rank in 0..12u64 {
+        for left in 0..=rank {
+            for right in 0..=rank {
+                let floor = frobenius_floor(rank, left, right).expect("floor").expect("realizable");
+                assert!(floor <= rank, "the floor cannot exceed the rank it bounds");
+                for claimed in 0..=rank {
+                    assert_eq!(
+                        check_two_sided(rank, left, right, claimed).expect("claim"),
+                        Some(claimed >= floor),
+                        "rank {rank}, left {left}, right {right}, claimed {claimed}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn rank_floor_rejects_mismatched_shapes_and_oversized_values() {
+    let shape = FloorShape {
+        measurements: 2,
+        order: 4,
+        window: 7,
+    };
+    assert_eq!(
+        check_rank_floor(4, shape, &[4], &[4, 4]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        check_rank_floor(4, shape, &[4, 4], &[4]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        check_rank_floor(MAX_FLOOR_RANK + 1, shape, &[4, 4], &[4, 4]),
+        Err(LatticeError::Capacity)
+    );
+    let wide = FloorShape {
+        measurements: MAX_MEASUREMENTS + 1,
+        order: 4,
+        window: 7,
+    };
+    assert_eq!(
+        check_rank_floor(4, wide, &[], &[]),
+        Err(LatticeError::Capacity)
+    );
+    assert_eq!(
+        frobenius_floor(MAX_FLOOR_RANK + 1, 0, 0),
+        Err(LatticeError::Capacity)
+    );
+    assert_eq!(
+        check_two_sided(4, 4, 4, MAX_FLOOR_RANK + 1),
+        Err(LatticeError::Capacity)
+    );
+    // The preflight is charged before any condition is read.
+    assert_eq!(rank_floor_cost(0), Ok(4));
+    assert_eq!(rank_floor_cost(3), Ok(19));
+    assert_eq!(rank_floor_cost(MAX_MEASUREMENTS), Ok(20484));
+    assert_eq!(
+        rank_floor_cost(MAX_MEASUREMENTS + 1),
+        Err(LatticeError::Capacity)
+    );
+}
+
+#[test]
+fn an_empty_measurement_list_cannot_reach_the_floor() {
+    // With no measurements `J*k` is zero while `4(c-1)` is not negative, so
+    // the window condition fails whatever the order and window are. Without
+    // that the empty scan would fall through to the branch reserved for a
+    // wrong transcription, so this is what keeps that branch unreachable at
+    // the degenerate shape.
+    for (order, window) in [(1u64, 5u64), (1, 0), (9, 100), (0, 1)] {
+        let shape = FloorShape {
+            measurements: 0,
+            order,
+            window,
+        };
+        assert_eq!(
+            check_rank_floor(1, shape, &[], &[]),
+            Ok(RankFloorVerdict::PremiseUnmet(if order == 0 {
+                // rank(T) cannot exceed the order, and here it does.
+                RankFloorPremise::Realizable
+            } else {
+                RankFloorPremise::Window
+            })),
+            "empty list at order {order}, window {window}"
+        );
+    }
 }

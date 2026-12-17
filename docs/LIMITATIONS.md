@@ -123,6 +123,19 @@ the modulus, that path requires a modulus below 2⁶⁴, which is a limit of the
 `u128` representation and not of the criterion. Elimination, extraction and the
 structured lift run at the full `u128` range.
 
+The two-sided rank floor takes **integers, never matrices**. Both statements it
+ports reach their matrices only through ranks, so it takes the ranks, and it
+cannot confirm that the numbers supplied are the ranks they claim to be. That is
+the caller's premise. Two conditions it enforces are absent from the criterion
+because matrices supply them there — a one-sided rank cannot exceed `rank(T)`,
+and `rank(T)` cannot exceed the order — and without the first the certificate
+could be fabricated. What it verifies is the Frobenius floor rather than the
+true two-sided rank, which the supplied data does not determine; the floor never
+exceeds the true rank, so establishing it establishes the criterion's conclusion
+as well. Where the one-sided loss bounds come from is not checked: in the source
+they come from a folded Wronskian needing a `θ` of multiplicative order at least
+`12c`, and none of that is required or represented here.
+
 The structured lift gives the factorization of `θ^(i·j)` and the exact recovery
 of any entry. It does **not** give the quasi-linear multiplication that is the
 reason to want a Hankel middle factor, and no claim is made about the cost of
