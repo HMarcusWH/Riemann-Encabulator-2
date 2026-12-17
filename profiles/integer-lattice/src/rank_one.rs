@@ -28,7 +28,7 @@
 //! entry(i, j, x, y) = sum over t of  w t * M i t x * M j t y
 //! ```
 //!
-//! Six conditions are checked, in increasing cost:
+//! Five conditions are checked, in increasing cost:
 //!
 //! 1. **Even scalars.** `a` and `b` are unchanged by the index negation.
 //! 2. **Scaled norm.** `sum over t of w t * H t * H t` is `L` times a unit of
@@ -71,8 +71,9 @@ pub const MAX_PINNING_DIMENSION: usize = 128;
 /// Largest bounded residue multiplication count accepted by the pinning
 /// checker.
 ///
-/// The swap condition dominates at `indices^2 * cols^2 * rows` products, which
-/// grows fast enough that an unbounded request is never meaningful. A caller
+/// The swap condition dominates at `rows * indices * (indices - 1) * cols *
+/// (cols - 1)` products, which grows fast enough that an unbounded request is
+/// never meaningful. A caller
 /// wanting a larger certificate must split it. Compared against the bound of
 /// [`rank_one_pinning_cost`], so an accepted shape cannot perform more
 /// multiplications than this.
@@ -125,7 +126,7 @@ pub enum RankOneVerdict {
 ///
 /// Four of the five terms are exact. Only the swap is loose: it skips the pairs
 /// whose two indices are equal or negated, which the negation map decides and
-/// the shape does not carry, so every ordered pair is charged.
+/// the shape does not carry, so every unordered pair is charged.
 ///
 /// Returns [`LatticeError::Capacity`] when any dimension exceeds
 /// [`MAX_PINNING_DIMENSION`], when the count overflows, or when it exceeds
@@ -162,12 +163,18 @@ pub fn rank_one_pinning_cost(shape: PinningShape) -> Result<u64, LatticeError> {
         .and_then(|value| value.checked_mul(rows))
         .and_then(|value| value.checked_mul(2))
         .ok_or(LatticeError::Capacity)?;
+    // The swap visits unordered index pairs and unordered column pairs, so
+    // `indices * (indices - 1) / 2` pairs each cost `cols * (cols - 1) / 2`
+    // comparisons of two sums of `rows` terms at two multiplications each. The
+    // halves cancel against the four. Charging every ordered tuple instead
+    // overstated it by `4 * cols / (cols - 1)`, which refused shapes whose work
+    // fits: at `(17, 4, 124)` the ordered sweep was charged 16,797,818 against
+    // the 3,180,138 the unordered one performs.
     let swap = indices
-        .checked_mul(indices)
+        .checked_mul(indices.saturating_sub(1))
         .and_then(|value| value.checked_mul(cols))
-        .and_then(|value| value.checked_mul(cols))
+        .and_then(|value| value.checked_mul(cols.saturating_sub(1)))
         .and_then(|value| value.checked_mul(rows))
-        .and_then(|value| value.checked_mul(4))
         .ok_or(LatticeError::Capacity)?;
     // The conclusion runs after every premise holds, so a complete check always
     // reaches it. Leaving it out let a shape pass the ceiling and then exceed
@@ -416,15 +423,31 @@ impl<'a> RankOnePinning<'a> {
         // 5. Mixed products are symmetric on distinct, nonnegated pairs. Equal
         //    and negated pairs are exempt: the criterion does not ask for them
         //    and the conclusion there comes from the evenness above.
+        //
+        //    Only unordered pairs are visited, on the indices and on the
+        //    columns alike. `entry(i, j, x, y)` and `entry(j, i, y, x)` are the
+        //    same sum with the two factors of each term written the other way
+        //    round, so they are equal for every input. The criterion's
+        //    equality at `(i, j, x, y)` is therefore the same equality as at
+        //    `(j, i, x, y)` and as at `(i, j, y, x)`, and at `x == y` it is
+        //    trivially true. Visiting every ordered tuple checked each real
+        //    equality `4 * cols / (cols - 1)` times over.
+        //
+        //    An index pair is exempt only when *both* orientations are. No law
+        //    is imposed on `negate`, so it need not be an involution, and under
+        //    a map that is not one `(i, j)` can be exempt while `(j, i)` is
+        //    not. The equality is still asked for then, because the ordered
+        //    sweep asked for it through the orientation that is not exempt.
         for left_index in 0..self.shape.indices {
-            for right_index in 0..self.shape.indices {
-                if left_index == right_index || left_index == self.negate[right_index] {
+            for right_index in (left_index + 1)..self.shape.indices {
+                if left_index == self.negate[right_index] && right_index == self.negate[left_index]
+                {
                     continue;
                 }
                 for column in 0..self.shape.cols {
-                    for other in 0..self.shape.cols {
+                    for other in (column + 1)..self.shape.cols {
                         if self.entry(left_index, right_index, column, other)
-                            != self.entry(right_index, left_index, column, other)
+                            != self.entry(left_index, right_index, other, column)
                         {
                             return Ok(RankOneVerdict::PremiseUnmet(RankOnePremise::Swap));
                         }

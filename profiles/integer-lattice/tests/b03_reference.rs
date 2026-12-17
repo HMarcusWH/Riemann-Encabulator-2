@@ -153,8 +153,10 @@ fn the_cost_preflight_bounds_every_dimension() {
         cols: 2,
         indices: 2,
     };
-    // Norm 4, action 24, orthogonality 16, swap 128, minors 8.
-    assert_eq!(rank_one_pinning_cost(small).unwrap(), 4 + 24 + 16 + 128 + 8);
+    // Norm 4, action 24, orthogonality 16, swap 8, minors 8. The swap charges
+    // the one unordered index pair for the one unordered column pair, at two
+    // sums of two terms and two multiplications a term.
+    assert_eq!(rank_one_pinning_cost(small).unwrap(), 4 + 24 + 16 + 8 + 8);
 
     // Each dimension is bounded on its own.
     for shape in [
@@ -193,23 +195,23 @@ fn the_cost_preflight_bounds_every_dimension() {
     );
 
     // The conclusion's minors count too, and here they alone decide. The other
-    // four terms sum to 16,767,066, which clears the ceiling; the minors take
-    // the total to 16,797,818, which does not.
+    // four terms sum to 16,770,772, which clears the ceiling; the minors take
+    // the total to 16,796,764, which does not.
     let boundary = PinningShape {
-        rows: 17,
-        cols: 4,
-        indices: 124,
+        rows: 2,
+        cols: 26,
+        indices: 114,
     };
     assert_eq!(
         rank_one_pinning_cost(boundary).unwrap_err(),
         LatticeError::Capacity
     );
     let under = PinningShape {
-        rows: 17,
-        cols: 4,
-        indices: 123,
+        rows: 2,
+        cols: 26,
+        indices: 113,
     };
-    assert_eq!(rank_one_pinning_cost(under).unwrap(), 16_528_282);
+    assert_eq!(rank_one_pinning_cost(under).unwrap(), 16_502_298);
     assert!(rank_one_pinning_cost(under).unwrap() <= MAX_PINNING_WORK);
 }
 
@@ -217,9 +219,10 @@ fn the_cost_preflight_bounds_every_dimension() {
 ///
 /// The actual count is computable once the negation map is known: `2 * rows`
 /// for the norm; `2 * indices * rows * (cols + 1)` for the two row actions;
-/// `2 * indices * cols * rows` for the orthogonality; `4 * rows * cols^2` for
-/// each ordered index pair the swap does not skip; and `2 * indices^2` for the
-/// minors. Only the swap term differs from the published figure.
+/// `2 * indices * cols * rows` for the orthogonality; `2 * rows * cols *
+/// (cols - 1)` for each *unordered* index pair the swap does not skip; and
+/// `2 * indices^2` for the minors. Only the swap term differs from the
+/// published figure, which charges every unordered pair.
 ///
 /// The `cols == 0` shapes are the ones that matter here. The row action still
 /// computes an expected value per index and row with no columns to sum, so a
@@ -229,13 +232,13 @@ fn the_cost_preflight_never_undercounts_a_complete_check() {
     fn performed(shape: PinningShape, negate: &[usize]) -> u64 {
         let (rows, cols, indices) = (shape.rows as u64, shape.cols as u64, shape.indices as u64);
         let pairs = (0..shape.indices)
-            .flat_map(|left| (0..shape.indices).map(move |right| (left, right)))
-            .filter(|&(left, right)| left != right && left != negate[right])
+            .flat_map(|left| ((left + 1)..shape.indices).map(move |right| (left, right)))
+            .filter(|&(left, right)| !(left == negate[right] && right == negate[left]))
             .count() as u64;
         2 * rows
             + 2 * indices * rows * (cols + 1)
             + 2 * indices * cols * rows
-            + 4 * rows * cols * cols * pairs
+            + 2 * rows * cols * cols.saturating_sub(1) * pairs
             + 2 * indices * indices
     }
 
@@ -249,7 +252,11 @@ fn the_cost_preflight_never_undercounts_a_complete_check() {
         (1, 0, 1),
         (15, 0, 44),
         (128, 0, 128),
-        (17, 4, 123),
+        (2, 26, 113),
+        // A negation map that is not an involution exempts an ordered pair
+        // without exempting its reverse, so the unordered count must not drop
+        // a pair the ordered sweep asked for.
+        (3, 3, 5),
     ] {
         let shape = PinningShape {
             rows,
@@ -258,8 +265,11 @@ fn the_cost_preflight_never_undercounts_a_complete_check() {
         };
         let identity: Vec<usize> = (0..indices).collect();
         let paired: Vec<usize> = (0..indices).map(|index| index ^ 1).collect();
+        // Not an involution: the successor map exempts `(i, i + 1)` without
+        // exempting `(i + 1, i)`, so the unordered sweep still owes that pair.
+        let successor: Vec<usize> = (0..indices).map(|index| (index + 1) % indices).collect();
         let bound = rank_one_pinning_cost(shape).unwrap();
-        for negate in [identity, paired] {
+        for negate in [identity, paired, successor] {
             assert!(
                 performed(shape, &negate) <= bound,
                 "shape {shape:?} performs more than the published bound {bound}"
@@ -393,4 +403,149 @@ fn zero_shapes_and_entry_reduction_are_explicit() {
         raised.check(&[3, 5], &[7, 9], &[3], &[5]).unwrap(),
         RankOneVerdict::Pinned
     );
+}
+
+/// The unordered sweep must decide the swap exactly as the ordered one did.
+///
+/// `entry(i, j, x, y)` and `entry(j, i, y, x)` are the same sum written the
+/// other way round, so the criterion's equality at `(i, j, x, y)` is the same
+/// equality as at `(j, i, x, y)` and as at `(i, j, y, x)`. Visiting unordered
+/// pairs only is therefore the same predicate, and this states that rather than
+/// sampling it. The ordered sweep below is transcribed from the criterion's own
+/// words, not from the implementation.
+///
+/// The instances are built so that conditions 1 to 4 hold for *every* choice of
+/// the free data, which leaves the swap as the only condition that can fail:
+/// two rows, weights `[L, 1]`, distinguished `[1, 0]`, and the first row of
+/// every incidence array a multiple of `L`. The norm is then `L` times the
+/// unit, each product against the distinguished vector is `L` times a multiple
+/// of `L`, the row action holds with zero scalars and zero vectors, and the
+/// minors of the zero pair vanish — so the verdict is `Pinned` exactly when the
+/// swap holds.
+///
+/// The negation map is swept over an involution, the identity and a successor
+/// map that is *not* an involution. That last one is the case a naive
+/// deduplication gets wrong: it exempts `(i, i + 1)` while leaving `(i + 1, i)`
+/// owed, and the ordered sweep asked for that equality through the orientation
+/// that is not exempt.
+#[test]
+fn the_unordered_swap_sweep_decides_exactly_what_the_ordered_one_did() {
+    fn ordered_swap_holds(
+        shape: PinningShape,
+        square: u128,
+        weight: &[u128],
+        incidence: &[u128],
+        negate: &[usize],
+    ) -> bool {
+        let at = |index: usize, row: usize, column: usize| -> u128 {
+            incidence[(index * shape.rows + row) * shape.cols + column] % square
+        };
+        let entry = |left: usize, right: usize, column: usize, other: usize| -> u128 {
+            let mut total = 0u128;
+            for (row, &scale) in weight.iter().enumerate().take(shape.rows) {
+                // Every factor is below `square`, which is at most 49 here, so
+                // each product is exact in a `u128` with no reduction needed
+                // between the two multiplications.
+                let term = (scale % square) * at(left, row, column) % square;
+                total = (total + term * at(right, row, other)) % square;
+            }
+            total
+        };
+        for left in 0..shape.indices {
+            for (right, &negated) in negate.iter().enumerate().take(shape.indices) {
+                if left == right || left == negated {
+                    continue;
+                }
+                for column in 0..shape.cols {
+                    for other in 0..shape.cols {
+                        if entry(left, right, column, other) != entry(right, left, column, other) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        true
+    }
+
+    let mut state = 0x2545_F491_4F6C_DD1Du64;
+    let mut next = move || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state
+    };
+    let mut agreed = 0usize;
+    let mut pinned = 0usize;
+    let mut refused = 0usize;
+    for modulus in [2u128, 3, 5, 7] {
+        let square = modulus * modulus;
+        for indices in 1..=5usize {
+            for cols in 0..=3usize {
+                let shape = PinningShape {
+                    rows: 2,
+                    cols,
+                    indices,
+                };
+                let weight = [modulus, 1u128];
+                let distinguished = [1u128, 0];
+                for trial in 0..24 {
+                    let mut incidence = vec![0u128; indices * 2 * cols];
+                    for index in 0..indices {
+                        for column in 0..cols {
+                            // Row 0 a multiple of L keeps the orthogonality; row
+                            // 1 is free and is what the swap sees.
+                            incidence[(index * 2) * cols + column] =
+                                modulus * (u128::from(next()) % square);
+                            incidence[(index * 2 + 1) * cols + column] =
+                                u128::from(next()) % square;
+                        }
+                    }
+                    let maps: [Vec<usize>; 3] = [
+                        (0..indices).map(|i| i ^ 1).map(|i| i % indices).collect(),
+                        (0..indices).collect(),
+                        (0..indices).map(|i| (i + 1) % indices).collect(),
+                    ];
+                    for negate in maps {
+                        let pinning = RankOnePinning::new(
+                            modulus,
+                            shape,
+                            &weight,
+                            &distinguished,
+                            &incidence,
+                            &negate,
+                        )
+                        .expect("shape and modulus are admissible");
+                        let first = vec![0u128; indices];
+                        let second = vec![0u128; indices];
+                        let vector = vec![0u128; cols];
+                        let verdict = pinning
+                            .check(&first, &second, &vector, &vector)
+                            .expect("lengths match the shape");
+                        let expected =
+                            if ordered_swap_holds(shape, square, &weight, &incidence, &negate) {
+                                pinned += 1;
+                                RankOneVerdict::Pinned
+                            } else {
+                                refused += 1;
+                                RankOneVerdict::PremiseUnmet(RankOnePremise::Swap)
+                            };
+                        assert_eq!(
+                            verdict, expected,
+                            "modulus {modulus}, {indices} indices, {cols} cols, trial {trial}, \
+                             negate {negate:?}"
+                        );
+                        agreed += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(
+        agreed,
+        4 * 5 * 4 * 24 * 3,
+        "every configuration is compared"
+    );
+    assert!(pinned > 0, "the sweep must cover acceptance");
+    assert!(refused > 0, "the sweep must cover refusal");
 }

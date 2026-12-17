@@ -235,14 +235,31 @@ across a negated pair, so the minors there vanish whether or not the mixed
 products are symmetric. Dropping the exemption would refuse configurations the
 criterion accepts.
 
+The swap is decided over **unordered** pairs, on the indices and on the columns
+alike. The mixed product at `(i, j, x, y)` and the one at `(j, i, y, x)` are the
+same sum with the two factors of each term written the other way round, so they
+agree for every input, and the equality the criterion asks for at `(i, j, x, y)`
+is the equality it asks for at `(j, i, x, y)` and at `(i, j, y, x)`. At `x = y`
+it is trivially true. Visiting every ordered tuple therefore checked each real
+equality `4·cols/(cols−1)` times over, and the condition is the dominant cost of
+the whole check.
+
+The exemption is what makes that deduplication delicate. An index pair is
+skipped only when **both** orientations are exempt. No law is imposed on the
+negation map, so it need not be an involution, and under a map that is not one
+`(i, j)` can be exempt while `(j, i)` is not; the ordered sweep asked for that
+equality through the orientation that is not exempt, so the unordered sweep
+still owes it. A deduplication that skips the pair as soon as one orientation
+is exempt, or as soon as either is, drops equalities the criterion asks for.
+
 Call `rank_one_pinning_cost` first. It charges `2·rows` for the norm,
 `2·indices·rows·(cols+1)` for the two row actions, `2·indices·cols·rows` for the
-orthogonality, `4·indices²·cols²·rows` for the swap and `2·indices²` for the
-two-by-two minors of the conclusion. The swap term dominates, so
+orthogonality, `rows·indices·(indices−1)·cols·(cols−1)` for the swap and
+`2·indices²` for the two-by-two minors of the conclusion. The swap term dominates, so
 `MAX_PINNING_WORK` binds well before `MAX_PINNING_DIMENSION`.
 
 The figure is an **upper bound**, not an exact count. Four terms are exact; the
-swap charges every ordered index pair although the check skips the pairs whose
+swap charges every unordered index pair although the check skips the pairs whose
 indices are equal or negated, and which those are depends on the negation map
 rather than on the shape. An accepted shape therefore cannot perform more
 multiplications than the figure reports, which is the property the ceiling
