@@ -295,6 +295,67 @@ fn main() {
         },
     );
 
+    // A shape where the swap condition is the work. The two above are too
+    // small to reach it: the swap charges
+    // `rows * indices * (indices - 1) * cols * (cols - 1)` multiplications, so
+    // at 2x1x2 it charges none at all and at 2x2x2 it charges eight. Here it
+    // charges 26,880 of the 28,484 the whole check performs, which is the
+    // proportion a caller meets at any useful size.
+    //
+    // Every premise holds by construction, so the sweep runs to completion
+    // rather than stopping at the first disagreement, and the answer is
+    // derivable without running anything. The weights are `[L, 1]` and the
+    // distinguished vector `[1, 0]`, so the scaled norm is `L * 1 * 1` and its
+    // quotient by `L` is the unit. The first row of every incidence array is
+    // `L`, so each product against the distinguished vector is `L * L = 0`
+    // modulo `L^2`. The scalars and both vectors are zero, so the row action
+    // is `0 = 0` and the minors vanish. The second incidence row is all ones,
+    // which makes every mixed product `L * L * L + 1 * 1 * 1 = 1` modulo
+    // `L^2`, the same value at every index and column pair, so the swap holds.
+    let swap_shape = PinningShape {
+        rows: 2,
+        cols: 8,
+        indices: 16,
+    };
+    let started = Instant::now();
+    let mut swap_incidence = vec![0u128; 16 * 2 * 8];
+    for index in 0..16 {
+        for column in 0..8 {
+            swap_incidence[(index * 2) * 8 + column] = 2;
+            swap_incidence[(index * 2 + 1) * 8 + column] = 1;
+        }
+    }
+    let swap_negate: Vec<usize> = (0..16).map(|index| index ^ 1).collect();
+    let swap_setup_ns = started.elapsed().as_nanos();
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "pinning_swap_sweep",
+            dimensions: "2x8x16 mod 2",
+            setup_ns: swap_setup_ns,
+            caller_bytes: 0,
+        },
+        || {
+            let pinning = RankOnePinning::new(
+                2,
+                swap_shape,
+                &[2, 1],
+                &[1, 0],
+                &swap_incidence,
+                &swap_negate,
+            )
+            .expect("pinning");
+            match pinning
+                .check(&[0; 16], &[0; 16], &[0; 8], &[0; 8])
+                .expect("check")
+            {
+                RankOneVerdict::Pinned => "Pinned".to_string(),
+                RankOneVerdict::PremiseUnmet(p) => format!("PremiseUnmet({p:?})"),
+                RankOneVerdict::Inconsistent => "Inconsistent".to_string(),
+            }
+        },
+    );
+
     // --- B04: the structured lift of the geometric evaluation matrix ---
     // A 64-by-64 shape above the 64-bit boundary. The lift stores 255
     // residues where the matrix itself would need 4096, and the entry case
