@@ -6,6 +6,7 @@
 mod construct;
 mod homology;
 mod modular;
+mod folded_lift;
 mod module_elimination;
 mod primitive;
 mod rank_one;
@@ -21,6 +22,10 @@ pub use homology::{
     HomologyCertificate, HomologyConstructionError, HomologyOutput, VerifiedHomology,
 };
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
+pub use folded_lift::{
+    check_folded_lift, construct_folded_lift, folded_lift_cost, folded_lift_entry,
+    folded_lift_workspace_size, MAX_LIFT_DIMENSION, MAX_LIFT_WORK,
+};
 pub use module_elimination::{
     module_elimination_workspace_size, SolutionModule, MAX_ELIMINATION_COLUMNS,
 };
