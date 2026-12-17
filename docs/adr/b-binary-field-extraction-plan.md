@@ -877,7 +877,90 @@ A passing suite is not evidence; neither is an audit that chose its own scope.
 Nothing in phase 8 touches the mathematics. The nine contracts, their
 verdicts, their fixtures and their bridge obligations are unchanged; so are
 `profiles/integer-lattice/src/*.rs` and every fixture byte. What changed is
-where three records live and which gate reads them.
+where three records live and which gate reads them. Phase 9 below does change
+three of those modules, and one fixture gains a row.
+
+## Phase 9 outcome — four findings from review
+
+Phase 8 closed with the statement above that `profiles/integer-lattice/src/*.rs`
+was untouched. That held for phase 8 and stopped holding immediately
+afterwards: an automated reviewer reading the open pull request raised four
+findings against the new modules, all four were checked against the code before
+anything was changed, and all four were real. Two of them are the first defects
+in this branch that the dual-implementation cross-check could not have caught,
+for two different reasons.
+
+### Two cost preflights that were not bounds
+
+`rank_one_pinning_cost` omitted the `2·indices²` multiplications of the
+conclusion's minors, so a shape could clear `MAX_PINNING_WORK` and then exceed
+it. Checking that finding turned up a second one the report did not name: the
+row-action term was proportional to `cols`, and each of the two row actions
+performs `cols + 1` multiplications per index and per row, so a `cols = 0`
+certificate was charged 256 multiplications for work that reaches 65,792. The
+action term is now the exact `2·indices·rows·(cols + 1)`; only the swap term
+is still loose, because the pairs it skips depend on the negation map rather
+than on the shape, and the function is documented as an upper bound.
+
+`folded_lift_cost` charged a flat 32 multiplications per row for the stride
+exponentiation. The stride of row `r` is `θ^r`, and `power_mod` performs
+exactly `r.count_ones() + r.ilog2()` multiplications, so the true figure summed
+to the dimension ceiling is 65,538 rather than 131,072. That overcharge only
+ever refused work that fits, so the correction widens what is accepted and
+narrows nothing.
+
+Neither defect was reachable through the cross-check. The Python references do
+not model the cost preflights at all — they state the mathematics, and a budget
+is not mathematics — so no fixture could disagree. The missing test was a
+preflight-versus-performance test, and both functions now have one: a mirror of
+the actual loop, counted.
+
+### A contract the module stated and did not keep
+
+`add_end_around` normalized the all-maximal digit vector to zero only when the
+top carry was zero. The end-around ripple reaches it too, at the single sum
+where both operands are the modulus — `box + box − (box + 1) + 1 = box` — and
+`subtract_end_around` reaches it when it takes zero from the modulus. Both
+returned the non-canonical zero that the module's own doc comment says they
+normalize.
+
+This one is the interesting failure. `verification/b05_reference.py` had the
+defect in the same place, so the reference agreed with the Rust and the
+cross-check passed. Two implementations written from one specification do not
+catch a misreading of that specification; they catch transcription slips. What
+should have caught it was the exhaustive sweep, and the sweep excluded exactly
+the pair that fails: it ran `for left in range(modulus)`, which stops one short
+of the all-maximal vector, against a right operand that did include it. 65,280
+pairs, one hole. The sweep now runs `range(modulus + 1)` — 65,536 pairs — and
+`REF-B05-CARRY-DOUBLE` pins the case in the fixture.
+
+The lesson is narrower than "write more tests". An exhaustive check whose
+bounds are written by hand is exhaustive over the range its author chose, and
+the off-by-one that excludes the degenerate representative is the one most
+likely to matter, because the degenerate representative is where the two
+representations of zero diverge.
+
+### A refusal that had already written
+
+`subtract_end_around` validated each position inside the loop that rewrote it,
+so a late out-of-range digit returned `DimensionMismatch` with earlier digits
+already rippled. The addition had always validated in a separate pass. The
+crate's standing convention is that an error means nothing was written and the
+caller can retry; the subtraction broke it, in the one place where the two
+operations were written independently rather than one delegating to the other.
+Both now share `digits_in_range`, and a test asserts the operands are
+byte-identical after each refusal — for the accumulator and for the subtrahend,
+at the last position in each.
+
+### What the four have in common
+
+None of them is a mathematical error, and none changes a verdict, a fixture
+value or a bridge obligation. Three of the four are contract errors: a bound
+that does not bound, a normalization that does not normalize on every path, a
+refusal that is not atomic. The dual implementation checks the mathematics and
+checked it correctly throughout. What it does not check is the surrounding
+contract the API documents, and that is where every defect on this branch after
+phase 0 has been.
 
 ## Phase 0 audit results
 

@@ -274,6 +274,42 @@ pub fn check_central(
     Ok(None)
 }
 
+/// Every digit of both halves must lie below the split.
+///
+/// Checked before any half is written, so a refused call leaves the caller's
+/// vectors exactly as they were and can be retried with corrected input.
+fn digits_in_range(shape: DigitShape, halves: &[&[u64]]) -> Result<(), LatticeError> {
+    for half in halves {
+        for index in 0..shape.positions {
+            if half[index] >= shape.split {
+                return Err(LatticeError::DimensionMismatch);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Replace the all-maximal vector by zero, reporting whether it did.
+///
+/// `q^positions - 1` has two representations in this digit system: all zeros
+/// and all `split - 1`. The ripple can land on either, and both paths of both
+/// operations normalize through here, so a result is never the non-canonical
+/// one. Without it `check_central` reports a centred value as outside the
+/// window, because every digit sits at the top of its range rather than in the
+/// middle.
+fn normalize_non_canonical_zero(shape: DigitShape, high: &mut [u64], low: &mut [u64]) -> bool {
+    let split = shape.split;
+    let maximal =
+        (0..shape.positions).all(|index| high[index] == split - 1 && low[index] == split - 1);
+    if maximal {
+        for index in 0..shape.positions {
+            high[index] = 0;
+            low[index] = 0;
+        }
+    }
+    maximal
+}
+
 /// Add a digit vector modulo `q^positions - 1`, in place.
 ///
 /// A radix-`split` ripple over the `2 * positions` half-digits, interleaved
@@ -281,8 +317,12 @@ pub fn check_central(
 /// Returns whether that cyclic carry fired.
 ///
 /// An all-maximal vector is the non-canonical representative of zero and is
-/// normalized to zero, which is what makes the reduction exact rather than
-/// off by one at the single point where the sum lands on the modulus.
+/// normalized to zero on both branches, which is what makes the reduction exact
+/// rather than off by one at the two points where a sum lands on the modulus.
+///
+/// Every position of both operands is checked before any digit is written, so
+/// a refusal leaves the caller's vectors as they were and the call can be
+/// retried.
 pub fn add_end_around(
     shape: DigitShape,
     high: &mut [u64],
@@ -295,16 +335,8 @@ pub fn add_end_around(
         shape.positions,
         &[high.len(), low.len(), addend_high.len(), addend_low.len()],
     )?;
+    digits_in_range(shape, &[high, low, addend_high, addend_low])?;
     let split = shape.split;
-    for index in 0..shape.positions {
-        if high[index] >= split
-            || low[index] >= split
-            || addend_high[index] >= split
-            || addend_low[index] >= split
-        {
-            return Err(LatticeError::DimensionMismatch);
-        }
-    }
     let mut carry = 0u64;
     for index in 0..shape.positions {
         let total = low[index] + addend_low[index] + carry;
@@ -315,17 +347,9 @@ pub fn add_end_around(
         carry = total / split;
     }
     if carry == 0 {
-        // The sum landed exactly on the modulus, which is zero.
-        let maximal =
-            (0..shape.positions).all(|index| high[index] == split - 1 && low[index] == split - 1);
-        if maximal {
-            for index in 0..shape.positions {
-                high[index] = 0;
-                low[index] = 0;
-            }
-            return Ok(true);
-        }
-        return Ok(false);
+        // No wrap, but the sum can still have landed exactly on the modulus,
+        // which is zero.
+        return Ok(normalize_non_canonical_zero(shape, high, low));
     }
     // One end-around bit, which cannot carry out a second time.
     let mut pending = 1u64;
@@ -343,6 +367,10 @@ pub fn add_end_around(
         high[index] = total % split;
         pending = total / split;
     }
+    // This path lands on the modulus too, at the single point where both
+    // operands are it: `box + box - (box + 1) + 1 = box`. Normalizing only the
+    // other branch left that one sum reporting the non-canonical zero.
+    normalize_non_canonical_zero(shape, high, low);
     Ok(true)
 }
 
@@ -350,7 +378,12 @@ pub fn add_end_around(
 ///
 /// The complement of a digit vector is its difference from the modulus, digit
 /// by digit, so subtraction is the same ripple applied to the complemented
-/// subtrahend. Returns whether the cyclic carry fired.
+/// subtrahend. Returns whether the cyclic carry fired, and normalizes the
+/// all-maximal result to zero on both branches, as the addition does.
+///
+/// Every position of both operands is checked before any digit is written, so
+/// a refusal leaves the caller's vectors as they were and the call can be
+/// retried.
 pub fn subtract_end_around(
     shape: DigitShape,
     high: &mut [u64],
@@ -368,15 +401,14 @@ pub fn subtract_end_around(
             subtrahend_low.len(),
         ],
     )?;
+    // Checked up front, not inside the loop below: validating a position in the
+    // same pass that rewrites it left the caller's vectors half-updated when a
+    // later digit was out of range, with nothing to retry from. The addition
+    // has always checked first; this is the same contract.
+    digits_in_range(shape, &[high, low, subtrahend_high, subtrahend_low])?;
     let split = shape.split;
     let mut carry = 0u64;
     for index in 0..shape.positions {
-        if subtrahend_high[index] >= split || subtrahend_low[index] >= split {
-            return Err(LatticeError::DimensionMismatch);
-        }
-        if high[index] >= split || low[index] >= split {
-            return Err(LatticeError::DimensionMismatch);
-        }
         let total = low[index] + (split - 1 - subtrahend_low[index]) + carry;
         low[index] = total % split;
         carry = total / split;
@@ -385,16 +417,7 @@ pub fn subtract_end_around(
         carry = total / split;
     }
     if carry == 0 {
-        let maximal =
-            (0..shape.positions).all(|index| high[index] == split - 1 && low[index] == split - 1);
-        if maximal {
-            for index in 0..shape.positions {
-                high[index] = 0;
-                low[index] = 0;
-            }
-            return Ok(true);
-        }
-        return Ok(false);
+        return Ok(normalize_non_canonical_zero(shape, high, low));
     }
     let mut pending = 1u64;
     for index in 0..shape.positions {
@@ -411,6 +434,9 @@ pub fn subtract_end_around(
         high[index] = total % split;
         pending = total / split;
     }
+    // Subtracting zero from the modulus reaches this branch and lands back on
+    // the all-maximal vector, so it normalizes here as well.
+    normalize_non_canonical_zero(shape, high, low);
     Ok(true)
 }
 

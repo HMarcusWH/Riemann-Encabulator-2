@@ -262,7 +262,7 @@ fn shared_b05_end_around_cases() {
             "{name}: subtraction does not invert"
         );
     }
-    assert_eq!((wrapped, quiet), (6, 2), "wrapping and quiet additions");
+    assert_eq!((wrapped, quiet), (7, 2), "wrapping and quiet additions");
 }
 
 #[test]
@@ -459,6 +459,110 @@ fn the_skeleton_refuses_degenerate_input() {
     );
     assert_eq!(digit_shift_cost(2), Ok(40));
     assert_eq!(multiplicity_margin(2), Ok(12));
+}
+
+#[test]
+fn every_route_through_the_ripple_normalizes_the_non_canonical_zero() {
+    let shape = DigitShape {
+        positions: 2,
+        split: 64,
+    };
+    let top = shape.split - 1;
+    let maximal = vec![top; shape.positions];
+    let zero = vec![0u64; shape.positions];
+    // Both operands are the modulus: the sum reduces to zero, and the carry
+    // out of the top pushes the end-around ripple back onto the all-maximal
+    // vector. This is the one addition that reaches the second branch there.
+    let mut high = maximal.clone();
+    let mut low = maximal.clone();
+    assert_eq!(
+        add_end_around(shape, &mut high, &mut low, &maximal, &maximal),
+        Ok(true)
+    );
+    assert_eq!((high.as_slice(), low.as_slice()), (&zero[..], &zero[..]));
+    // One operand is the modulus: the ripple stops short of a carry and the
+    // first branch normalizes.
+    let mut high = maximal.clone();
+    let mut low = maximal.clone();
+    assert_eq!(
+        add_end_around(shape, &mut high, &mut low, &zero, &zero),
+        Ok(true)
+    );
+    assert_eq!((high.as_slice(), low.as_slice()), (&zero[..], &zero[..]));
+    // Subtracting zero from the modulus is the mirror: the complement of zero
+    // is the modulus, so the ripple carries and lands back on all-maximal.
+    let mut high = maximal.clone();
+    let mut low = maximal.clone();
+    assert_eq!(
+        subtract_end_around(shape, &mut high, &mut low, &zero, &zero),
+        Ok(true)
+    );
+    assert_eq!((high.as_slice(), low.as_slice()), (&zero[..], &zero[..]));
+    // And a value less itself reaches the same answer by the first branch.
+    let mut high = vec![7, 41];
+    let mut low = vec![13, 2];
+    assert_eq!(
+        subtract_end_around(shape, &mut high, &mut low, &[7, 41], &[13, 2]),
+        Ok(true)
+    );
+    assert_eq!((high.as_slice(), low.as_slice()), (&zero[..], &zero[..]));
+    // Normalization is confined to that vector: a value one below it stands.
+    let mut high = maximal.clone();
+    let mut low = vec![top, top - 1];
+    assert_eq!(
+        add_end_around(shape, &mut high, &mut low, &zero, &zero),
+        Ok(false)
+    );
+    assert_eq!(
+        (high.as_slice(), low.as_slice()),
+        (&maximal[..], &[top, top - 1][..])
+    );
+}
+
+#[test]
+fn a_digit_outside_the_split_leaves_the_operands_as_they_were() {
+    let shape = DigitShape {
+        positions: 2,
+        split: 64,
+    };
+    // The offending digit sits at the last position, so a check folded into
+    // the ripple would only reach it after the first position was rewritten.
+    for (high_seed, low_seed) in [
+        (vec![1u64, shape.split], vec![2u64, 3]),
+        (vec![1u64, 2], vec![3u64, shape.split]),
+    ] {
+        let mut high = high_seed.clone();
+        let mut low = low_seed.clone();
+        assert_eq!(
+            add_end_around(shape, &mut high, &mut low, &[1, 1], &[1, 1]),
+            Err(LatticeError::DimensionMismatch)
+        );
+        assert_eq!((&high, &low), (&high_seed, &low_seed));
+        assert_eq!(
+            subtract_end_around(shape, &mut high, &mut low, &[1, 1], &[1, 1]),
+            Err(LatticeError::DimensionMismatch)
+        );
+        assert_eq!((&high, &low), (&high_seed, &low_seed));
+    }
+    // The same holds when it is the subtrahend that is out of range.
+    let mut high = vec![5u64, 6];
+    let mut low = vec![7u64, 8];
+    assert_eq!(
+        subtract_end_around(shape, &mut high, &mut low, &[1, shape.split], &[1, 1]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        (high.as_slice(), low.as_slice()),
+        (&[5, 6][..], &[7, 8][..])
+    );
+    assert_eq!(
+        subtract_end_around(shape, &mut high, &mut low, &[1, 1], &[1, shape.split]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        (high.as_slice(), low.as_slice()),
+        (&[5, 6][..], &[7, 8][..])
+    );
 }
 
 #[test]

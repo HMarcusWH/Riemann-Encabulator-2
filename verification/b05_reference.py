@@ -144,8 +144,6 @@ def add_end_around(split, positions, high, low, addend_high, addend_low):
         out.append(total % split)
         carry = total // split
     if carry == 0:
-        if all(digit == split - 1 for digit in out):
-            return [0] * positions, [0] * positions, True
         fired = False
     else:
         fired = True
@@ -158,6 +156,12 @@ def add_end_around(split, positions, high, low, addend_high, addend_low):
             pending = total // split
         if pending != 0:
             raise ValueError("a second carry escaped the end-around ripple")
+    # Normalization belongs after both paths. The end-around ripple can itself
+    # land on the all-maximal vector -- `box + box` for the two operands that
+    # are each the modulus -- and leaving that unnormalized contradicts the
+    # documented representative of zero.
+    if all(digit == split - 1 for digit in out):
+        return [0] * positions, [0] * positions, True
     return ([out[2 * index + 1] for index in range(positions)],
             [out[2 * index] for index in range(positions)], fired)
 
@@ -222,7 +226,9 @@ def self_check_carry(split=4, positions=2):
     modulus = radix**positions - 1
     seen = 0
     wraps = 0
-    for left in range(modulus):
+    # `modulus` itself is included: it is the all-maximal vector, the second
+    # representative of zero, and the one pairing the sweep used to miss.
+    for left in range(modulus + 1):
         left_high, left_low = unpack(split, positions, left)
         for right in range(radix**positions):
             right_high, right_low = unpack(split, positions, right)
@@ -404,6 +410,9 @@ def carry_cases():
         ("CARRY-ZERO", 2, 64, 0, 0),
         # Adding the modulus itself: the non-canonical zero.
         ("CARRY-MODULUS", 2, 64, 1234, 16777215),
+        # Both operands are the modulus. The end-around ripple lands back on
+        # the all-maximal vector, the only sum that does, and must normalize.
+        ("CARRY-DOUBLE", 2, 64, 16777215, 16777215),
         ("CARRY-WIDE", 4, 128, 72057594037927935, 1),
         ("CARRY-HALF", 3, 128, 2199023255551, 2199023255552),
     ]

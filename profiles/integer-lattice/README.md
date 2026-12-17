@@ -466,9 +466,15 @@ predicates on their own.
 
 The addition is modulo `q^d − 1`, not `q^d`, so the carry out of the top
 position comes back into the units digit. `add_end_around` does that, and it
-handles the case a plausible implementation gets wrong: the carry out can be
-zero while every digit already sits at its maximum, which is the same residue as
-zero. `subtract_end_around` inverts it by adding the digit-wise complement.
+handles the case a plausible implementation gets wrong: a result can have every
+digit at its maximum, which is the same residue as zero, and is normalized to
+zero. That happens on both branches — the carry out can be zero, and the
+end-around ripple itself lands there when both operands are the modulus — so
+both normalize. `subtract_end_around` inverts the addition by adding the
+digit-wise complement, reaching the all-maximal result when it subtracts zero
+from the modulus, and normalizing it the same way. Both check every position of
+both operands before writing any digit, so a refused call leaves the caller's
+vectors untouched and can be retried.
 
 Four things are worth stating plainly.
 
