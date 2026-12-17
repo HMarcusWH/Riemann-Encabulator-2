@@ -2,8 +2,8 @@
   "candidate": "61e94ffd0626c1974032a2c32d9204a851f1d602",
   "staging_run": "50126361465",
   "staging_attempt": "1",
-  "qualification_run": null,
-  "qualification_attempt": null,
+  "qualification_run": "50135121216",
+  "qualification_attempt": "1",
   "integration_run": "50132892315",
   "integration_attempt": "1",
   "release_approved": false
