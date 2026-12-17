@@ -1033,6 +1033,150 @@ both because it is absent from the anchor — faithful transcription reproduced 
 contract weaker than the one the function advertises. Only the first of those
 three is fixed by writing more tests.
 
+## Phase 10 outcome — an optimization audit
+
+A second reviewer read the branch at `29c94c2` and proposed nine optimizations
+in three tiers, with a recommended implementation order. Every claim was checked
+against the source and, where it concerned cost, measured before anything was
+changed. Four were correct and are implemented; one was correct and is **not**
+worth taking; two add API surface for problems that are already documented or
+already absent; and the three architectural proposals expand the mathematical
+claims of a deliberately bounded profile, which the reviewer themself advised
+against for this release.
+
+The audit also found two things the report did not name, and they matter more
+than anything in it.
+
+### The report's largest claim understated the saving by four times
+
+The report asked for the weighted incidence products of the rank-one pinning
+check to be cached, `W[i][t][x] = w_t · M[i][t][x]`, so that the swap condition
+costs one multiplication a term rather than two. That is arithmetically right
+and worth about 2×.
+
+Underneath it sat a larger and cheaper saving. `entry(i, j, x, y)` and
+`entry(j, i, y, x)` are the same sum with the two factors of each term written
+the other way round, so they are equal for every input; the equality the
+criterion asks for at `(i, j, x, y)` is therefore the equality it asks for at
+`(j, i, x, y)` and at `(i, j, y, x)`, and at `x = y` it is trivially true. The
+ordered sweep checked each real equality `4·cols/(cols−1)` times over — about
+4.5 times at a useful width — on the condition that dominates the whole check.
+Deduplicating it needs no workspace and no new entry point.
+
+Measured separately, back to back on one host: **deduplication 4.0× to 5.2×**
+over five shapes and three moduli, **caching a further 2×** on top, for 6.7× to
+9.4× together. The deduplication is in this release. The caching is deferred,
+and the reason is worth stating: it needs a `check_with_workspace` entry point
+beside the allocation-free `check`, which is purely *additive*. Adding it in a
+later release breaks nothing. The deduplication changes `rank_one_pinning_cost`,
+which is a published contract figure, and a contract figure is exactly what
+should not move after users have adopted an alpha. Where a change has to land is
+decided by what it entrenches, not by how large it is.
+
+The exemption is what makes the deduplication delicate, and it is the one place
+a careless version goes wrong. An index pair is skipped only when **both**
+orientations are exempt, because no law is imposed on the negation map: under a
+map that is not an involution `(i, j)` can be exempt while `(j, i)` is not, and
+the ordered sweep asked for that equality through the orientation that is not
+exempt. Skipping as soon as this orientation is exempt, and skipping as soon as
+either is, both look right and both drop equalities the criterion asks for. Both
+fail the new sweep, which compares against an ordered sweep transcribed from the
+criterion's own words over 5,760 configurations including a successor map that
+is not an involution.
+
+### Three evidence records described code that had already been corrected
+
+This is the finding that should worry a reader most, and no reviewer raised it.
+
+The `resources` field of `b03-integer-lattice.json` stated the pinning cost as
+an exact count, with the row-action term `4·indices·rows·cols` and no term at
+all for the minors of the conclusion. The `resources` field of
+`b04-integer-lattice.json` stated the folded lift as `3·rows·cols + 32·rows`.
+Both describe the code as it was **before** the two corrections that landed
+earlier in this same release — the corrections whose own CHANGELOG entries sit a
+few lines above. The same file called the rank-floor and ratio-search figures
+exact when both are upper bounds.
+
+The replay could not see any of it. An evidence record pins source **blobs** at a
+commit; `--check` reads the pinned blob at the pinned commit and compares its
+digest. Nothing in the harness compares the record's prose against the code it
+describes, so a narrative can go stale under a passing gate indefinitely. The
+same shape of hole was found in phase 8 from the other direction, where a pin
+that had not been refreshed kept passing because the old blob still matched at
+the old commit. The lesson is the same one twice: **what a gate pins is not what
+a reader relies on.** Repinning is already discipline rather than an enforced
+step; re-reading the prose beside it now has to be as well.
+
+### What was rejected, with the numbers
+
+**Caching the normalized row in the solution-module elimination.** The claim is
+correct as stated: `SolutionModule::pair` canonicalizes every coefficient of the
+incoming row once per basis column, so one row insertion performs about `c²`
+reductions where `c` would do. It is not worth taking.
+
+* Measured on `push_row`: **1.02× to 1.17×**, run-to-run noise of the same
+  order. `combine` performs `4·c²` modular multiplications against `pair`'s
+  `c²`, so the reductions removed are a sixth of the work at best.
+* It would **pessimize** `check_row_soundness`, which short-circuits at the
+  first non-zero pairing. Normalizing all `c` coordinates up front is wasted
+  whenever the answer is `false`, and measured 0.86× to 0.88× on an
+  identity-basis row where the scan stops at the first column.
+* It costs a change to `module_elimination_workspace_size`, from `c² + c` to
+  `c² + 2c`. That is a published preflight: a caller who sized exactly to it
+  starts getting `DimensionMismatch`.
+
+A few per cent, a regression on an early-exit path, and a breaking change to a
+sizing contract is the wrong trade. The transposed loop that would avoid the
+extra workspace is worse still — the basis is column-major, so accumulating
+across columns for a fixed coordinate strides by `c` through up to 256 MiB.
+
+**A deduplicated projection path.** `extract_primitive_into` already documents
+that repeats in the projection are "permitted and merely repeat work", and
+`check_primitive_certificate` short-circuits as soon as the running gcd reaches
+one. Deduplicating needs allocation, a caller-supplied scratch, or an `O(k²)`
+scan, and buys nothing a caller cannot have by not repeating a coordinate. The
+honest documentation is the fix.
+
+**An outcome enum for the end-around carry.** The report is right that the
+return value is wrong as documented — see below — but an enum is the wrong
+remedy. The two paths it would distinguish differ only in whether the result is
+the modulus or above it, which a caller can see in the result, and the predicate
+the shift needs is whether a reduction happened. Correcting the sentence is the
+whole fix, and it is now pinned by a test rather than described.
+
+**The three architectural proposals** — composing primitive extraction with
+rank-one pinning, completing the B04.3 search and split tree, and feeding
+verified rank certificates into the floor — are all sound as future work and all
+out of scope here. Each would widen what the profile claims mathematically,
+which is the one thing this extraction has refused to do at every phase.
+
+### The four that were right
+
+| Claim | Verified as | Landed |
+| --- | --- | --- |
+| Pinning: cache the weighted incidence | Correct, and 4.5× more was available underneath | Deduplication now; caching deferred as additive |
+| Folded lift: no work on an empty matrix | Correct — 65,538 charged multiplications and 370,889 ns at `(4096, 0)` | Early return, and the charge is now zero |
+| Ratio search: drop the final multiplication | Correct, and worth one multiplication in a million | Guard after the equality test; cost now `limit − 1` |
+| `rank_floor_cost` and `ratio_search_cost` are not exact | Correct in the code, `docs/API.md` and the README | Both now documented as upper bounds |
+
+And two smaller ones the report listed and was right about: the module header
+said six conditions and listed five, and `add_end_around` returned `true` on a
+path where no cyclic carry fired. What the end-around operations return is
+whether the ripple *reduced* — true exactly when the exact integer result
+reaches or exceeds the modulus, which covers the cyclic carry and the sum that
+lands on the all-maximal vector alike.
+
+### What the audit says about the review process
+
+Phase 9 found that every defect after phase 0 was a contract error rather than a
+mathematical one. Phase 10 does not contradict that and sharpens it. Of the four
+real items here, three are about a published figure disagreeing with the work
+performed, and the two findings no reviewer raised are both about prose
+disagreeing with code under a gate that was never looking. The mathematics has
+been checked twice over by two implementations from the start. **What nothing
+checks is the sentence next to it**, and that is now where every defect on this
+branch has been found.
+
 ## Phase 0 audit results
 
 Two audits were required before implementation. Both changed the plan.

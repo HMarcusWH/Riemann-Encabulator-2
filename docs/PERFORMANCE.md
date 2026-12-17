@@ -26,7 +26,7 @@ Both changes are close to zero. The order alternated within each workload. The m
 | [200 matrices and output rows](#a-minimum-law-for-every-starting-state) | Rust timed finding and replaying a law valid for **every** start. Direct elimination took 11.07 ms in total and the revealing-trace Hankel route took 24.43 ms. Both verified 200/200. |
 | [250 compatible short prefixes](#short-prefixes-with-additional-structure) | With the same coefficient positions given to both methods, the Rust refit and ordinary solve took 55.66 and 55.43 µs per target. Each verified 250/250. |
 | [Core benchmark in a Cargo archive](#run-from-the-unpacked-core-crate-or-a-checkout) | Run ten fixed cases, including a deliberate refusal. This small harness is separate from the 19-workload version comparison. |
-| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Twenty-three fixed cases over the factor-free operations, nine of them above the 64-bit boundary and four at digit widths no machine integer reaches. Elimination, extraction, the structured lift and the order certificate run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
+| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Twenty-four fixed cases over the factor-free operations, nine of them above the 64-bit boundary and four at digit widths no machine integer reaches. Elimination, extraction, the structured lift and the order certificate run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
 
 The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Python supplied inputs to the Rust timers. These measurements predate the four new APIs.
 
@@ -57,15 +57,15 @@ cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `--smoke` | 1 | 1 | 23 | 21 | 2 |
-| `--measure` | 3 | 1,000 | 69 | 63,000 | 6,000 |
+| `--smoke` | 1 | 1 | 24 | 22 | 2 |
+| `--measure` | 3 | 1,000 | 72 | 66,000 | 6,000 |
 
 `pinning_refuse` and `rank_floor_refuse` are refused. A premise that is not met
 is a mathematical refusal rather than an error, so it is counted in the
 rejection column; the row totals therefore say how many calls returned a
 decision of each kind.
 
-Measured on 17 December 2026 at [`583ed80`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/583ed8099a36c531159c6d95877436470f8b654b),
+Measured on 17 December 2026 at [`aa2dc38`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/aa2dc382c1dd248fa577b2134446b82db2249f01),
 release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Each case
 reports the median of five independent `--measure` runs of three batches of
 1,000 calls, with the ratio of the largest to the smallest of those five
@@ -73,29 +73,30 @@ per-run medians beside it. These are local observations on a shared host.
 
 | Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
 | --- | --- | ---: | ---: | ---: |
-| `elimination_narrow` | 2 columns mod 6 | 90.1 | 1.18× | 96 |
-| `elimination_wide` | 2 columns mod 2^64+13 | 174.5 | 1.11× | 96 |
-| `unitary_split_narrow` | modulus 6 | 58.0 | 1.49× | 0 |
-| `unitary_split_wide` | 92-bit modulus | 1,790.1 | 1.08× | 0 |
-| `primitive_extract_wide` | 3 columns, 92-bit modulus | 2,696.6 | 1.17× | 240 |
-| `obstruction_divisor` | modulus 6 | 42.4 | 1.51× | 0 |
-| `pinning_accept` | 2x1x2 mod 2 | 471.4 | 1.06× | 0 |
-| `pinning_refuse` | 2x2x2 mod 2 | 555.0 | 1.06× | 0 |
-| `lift_construct` | 64x64 mod 2^64+13 | 36,483.2 | 1.03× | 4080 |
-| `lift_verify` | 64x64 mod 2^64+13 | 198,246.9 | 1.17× | 4080 |
-| `lift_entry` | entry 63,63 mod 2^64+13 | 75.3 | 1.49× | 4080 |
-| `rank_floor_accept` | rank 8, 4 measurements | 52.7 | 1.34× | 0 |
-| `rank_floor_scan` | rank 12, 5 measurements | 53.6 | 1.27× | 0 |
-| `rank_floor_refuse` | rank 2, 2 measurements | 29.1 | 1.40× | 0 |
-| `uniform_order_wide` | order 6, 92-bit modulus | 1,647.5 | 1.49× | 0 |
-| `uniform_order_split` | order 2, 92-bit modulus | 352.1 | 1.40× | 0 |
-| `least_exponent_scan` | limit 2730, 12-bit modulus | 18,056.9 | 1.04× | 0 |
-| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 323.9 | 1.25× | 0 |
-| `modulus_split_wide` | 92-bit modulus | 1,674.2 | 1.13× | 0 |
-| `digit_shift_16` | 16 positions, split 512 | 506.0 | 2.78× | 512 |
-| `digit_shift_64` | 64 positions, split 2048 | 2,045.4 | 1.05× | 2048 |
-| `digit_shift_256` | 256 positions, split 8192 | 7,927.0 | 1.05× | 8192 |
-| `digit_shift_refuse` | 64 positions, split 2048 | 248.7 | 1.22× | 0 |
+| `elimination_narrow` | 2 columns mod 6 | 115.8 | 1.03× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 219.3 | 1.20× | 96 |
+| `unitary_split_narrow` | modulus 6 | 73.4 | 1.57× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 2,153.5 | 1.13× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,344.9 | 1.04× | 240 |
+| `obstruction_divisor` | modulus 6 | 50.9 | 1.59× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 454.1 | 1.53× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 618.6 | 1.37× | 0 |
+| `pinning_swap_sweep` | 2x8x16 mod 2 | 233,152.0 | 1.10× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 42,675.3 | 1.06× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 233,220.9 | 1.06× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 95.3 | 1.16× | 4080 |
+| `rank_floor_accept` | rank 8, 4 measurements | 62.8 | 1.25× | 0 |
+| `rank_floor_scan` | rank 12, 5 measurements | 68.7 | 1.16× | 0 |
+| `rank_floor_refuse` | rank 2, 2 measurements | 37.7 | 1.17× | 0 |
+| `uniform_order_wide` | order 6, 92-bit modulus | 2,060.2 | 1.11× | 0 |
+| `uniform_order_split` | order 2, 92-bit modulus | 408.6 | 1.05× | 0 |
+| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,327.2 | 1.12× | 0 |
+| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 381.6 | 1.51× | 0 |
+| `modulus_split_wide` | 92-bit modulus | 2,012.0 | 1.27× | 0 |
+| `digit_shift_16` | 16 positions, split 512 | 598.2 | 1.11× | 512 |
+| `digit_shift_64` | 64 positions, split 2048 | 2,473.2 | 1.12× | 2048 |
+| `digit_shift_256` | 256 positions, split 8192 | 9,658.9 | 1.17× | 8192 |
+| `digit_shift_refuse` | 64 positions, split 2048 | 298.3 | 1.09× | 0 |
 
 **Read these as orders of magnitude and nothing finer.** Three successive
 revisions of this page measured the same unchanged code and disagreed about the
@@ -114,7 +115,7 @@ quiet session. Per-call medians here are not reproducible to better than roughly
 a factor of two, and no comparison between two rows that differ by less than that
 carries information.
 
-A fifth revision makes the point harder to dismiss. Between it and the fourth,
+A fifth revision made the point harder to dismiss. Between it and the fourth,
 **all twenty-three rows fell**, by between 7 and 21 per cent and mostly by about
 15, while the code under three of them got measurably *more* work: the centre
 shift gained a normalization pass over every position, the folded lift now sums
@@ -126,11 +127,54 @@ in the comparison. Nothing else here moved for a reason that can be read off
 this page. The widest row moved again as well: `digit_shift_16`, at 1.07× last
 revision, came back at 2.78×.
 
+A sixth revision moved the other way, which is the same point from the other
+side: against the fifth, most rows **rose** by 10 to 30 per cent — the narrow
+elimination from 90.1 to 115.8 ns, the lift verification from 198,247 to 233,221
+— with nothing in those paths changed between them. Two revisions of this page in
+one day, on one host, disagreed by about 15 per cent in one direction and then by
+about 20 in the other. Treat a single column of this table as a measurement of
+the host on the day.
+
+### Measuring an optimization against that noise
+
+Comparing two revisions of this page cannot show whether a change to the code
+helped, because the host moves further between revisions than most changes do.
+The deduplication of the pinning swap condition was therefore measured
+differently: the **same benchmark example, at two commits, run back to back in
+one session**, five `--measure` runs each. The twenty-three rows whose code path
+did not change then give the noise floor for that session directly, beside the
+one row that did.
+
+| Row | Before, at [`29c94c2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/29c94c2b1a3346eb65dd820a5af85a643560552e) | After | Ratio |
+| --- | ---: | ---: | ---: |
+| `pinning_swap_sweep` | 1,002,096 ns | 233,152 ns | **4.30×** |
+| The other twenty-three rows | — | — | median 1.035×, from 0.94× to 1.25× |
+
+The effect is an order of magnitude outside the band the unchanged rows occupy,
+which is what makes it a reading rather than a hope. `pinning_accept` sits at the
+top of that band, at 1.25×, for a reason that is also real: at one column the
+ordered sweep compared `entry(i, j, x, y)` against itself at `x = y`, which the
+unordered sweep does not visit at all.
+
+To reproduce it, add the `pinning_swap_sweep` case to the example at the earlier
+commit — the library there accepts the shape, charging 131,072 multiplications
+for the swap against the 26,880 it now charges — and run both.
+
+The degenerate folded lift is a count rather than a reading. `check_folded_lift`
+set a stride exponentiation for every row before looking at the columns, so a
+shape with no columns was charged `folded_lift_cost(4096, 0) = 65,538`
+multiplications and performed them: 370,889 ns measured at that shape against
+29 ns now, with the charge now zero. The figure needs no noise floor because the
+work removed is all of it.
+
 One relation does survive that caveat, because it is a ratio measured inside a
 single run rather than across them. The four `digit_shift` rows are the same
-operation at four widths, and the cost per position is 34.5, 34.4 and 33.8 ns at
-16, 64 and 256 positions — constant to within two per cent across a sixteenfold
-change in width, and the three tightest spreads in the table. That is what being
+operation at four widths, and the cost per position is 37.4, 38.6 and 37.7 ns at
+16, 64 and 256 positions — constant to within three per cent across a sixteenfold
+change in width. The ratio has now held across three revisions whose absolute
+medians moved by a quarter, which is the clearest statement on this page of what
+survives the noise and what does not: the shape of the curve does, the height of
+it does not. That is what being
 linear in the position count looks like when the measurement can see it, which
 is why those rows exist at widths the narrow fixtures do not reach.
 
