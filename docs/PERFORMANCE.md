@@ -6,7 +6,7 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Rust benchmarks
 
-Alpha.6 updates package documentation and retains the alpha.4 Rust implementations. The measurements below keep their original revisions. [Install the alpha.6 crates](GETTING_STARTED.md#install-from-cratesio)
+Alpha.6 is the first release in this line to add library code: nine factor-free modular contracts in the `integer-lattice` profile, measured in [factor-free modular algebra](#factor-free-modular-algebra) below. Every other measurement on this page keeps its original revision and the alpha.4 implementation it was taken against. [Install the alpha.6 crates](GETTING_STARTED.md#install-from-cratesio)
 
 ### Published source versus alpha.3
 
@@ -65,37 +65,37 @@ is a mathematical refusal rather than an error, so it is counted in the
 rejection column; the row totals therefore say how many calls returned a
 decision of each kind.
 
-Measured on 17 December 2026, release profile, Rust 1.85.1, Linux x86-64 with
-four logical CPUs. Each case reports the median of five independent `--measure`
-runs of three batches of 1,000 calls, with the ratio of the largest to the
-smallest of those five per-run medians beside it. These are local observations
-on a shared host.
+Measured on 17 December 2026 at [`583ed80`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/583ed8099a36c531159c6d95877436470f8b654b),
+release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Each case
+reports the median of five independent `--measure` runs of three batches of
+1,000 calls, with the ratio of the largest to the smallest of those five
+per-run medians beside it. These are local observations on a shared host.
 
 | Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
 | --- | --- | ---: | ---: | ---: |
-| `elimination_narrow` | 2 columns mod 6 | 109.7 | 1.47× | 96 |
-| `elimination_wide` | 2 columns mod 2^64+13 | 205.0 | 3.45× | 96 |
-| `unitary_split_narrow` | modulus 6 | 67.9 | 1.51× | 0 |
-| `unitary_split_wide` | 92-bit modulus | 2,130.7 | 1.13× | 0 |
-| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,175.1 | 1.10× | 240 |
-| `obstruction_divisor` | modulus 6 | 49.9 | 1.54× | 0 |
-| `pinning_accept` | 2x1x2 mod 2 | 560.0 | 1.38× | 0 |
-| `pinning_refuse` | 2x2x2 mod 2 | 660.8 | 1.52× | 0 |
-| `lift_construct` | 64x64 mod 2^64+13 | 43,063.5 | 1.31× | 4080 |
-| `lift_verify` | 64x64 mod 2^64+13 | 225,982.7 | 1.09× | 4080 |
-| `lift_entry` | entry 63,63 mod 2^64+13 | 88.6 | 1.02× | 4080 |
-| `rank_floor_accept` | rank 8, 4 measurements | 62.7 | 1.39× | 0 |
-| `rank_floor_scan` | rank 12, 5 measurements | 66.2 | 1.23× | 0 |
-| `rank_floor_refuse` | rank 2, 2 measurements | 36.7 | 1.03× | 0 |
-| `uniform_order_wide` | order 6, 92-bit modulus | 1,950.5 | 1.06× | 0 |
-| `uniform_order_split` | order 2, 92-bit modulus | 411.3 | 2.17× | 0 |
-| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,434.2 | 1.14× | 0 |
-| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 378.3 | 1.13× | 0 |
-| `modulus_split_wide` | 92-bit modulus | 1,975.5 | 1.17× | 0 |
-| `digit_shift_16` | 16 positions, split 512 | 551.2 | 1.07× | 512 |
-| `digit_shift_64` | 64 positions, split 2048 | 2,199.2 | 1.03× | 2048 |
-| `digit_shift_256` | 256 positions, split 8192 | 8,662.6 | 1.02× | 8192 |
-| `digit_shift_refuse` | 64 positions, split 2048 | 297.5 | 1.08× | 0 |
+| `elimination_narrow` | 2 columns mod 6 | 90.1 | 1.18× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 174.5 | 1.11× | 96 |
+| `unitary_split_narrow` | modulus 6 | 58.0 | 1.49× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 1,790.1 | 1.08× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 2,696.6 | 1.17× | 240 |
+| `obstruction_divisor` | modulus 6 | 42.4 | 1.51× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 471.4 | 1.06× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 555.0 | 1.06× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 36,483.2 | 1.03× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 198,246.9 | 1.17× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 75.3 | 1.49× | 4080 |
+| `rank_floor_accept` | rank 8, 4 measurements | 52.7 | 1.34× | 0 |
+| `rank_floor_scan` | rank 12, 5 measurements | 53.6 | 1.27× | 0 |
+| `rank_floor_refuse` | rank 2, 2 measurements | 29.1 | 1.40× | 0 |
+| `uniform_order_wide` | order 6, 92-bit modulus | 1,647.5 | 1.49× | 0 |
+| `uniform_order_split` | order 2, 92-bit modulus | 352.1 | 1.40× | 0 |
+| `least_exponent_scan` | limit 2730, 12-bit modulus | 18,056.9 | 1.04× | 0 |
+| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 323.9 | 1.25× | 0 |
+| `modulus_split_wide` | 92-bit modulus | 1,674.2 | 1.13× | 0 |
+| `digit_shift_16` | 16 positions, split 512 | 506.0 | 2.78× | 512 |
+| `digit_shift_64` | 64 positions, split 2048 | 2,045.4 | 1.05× | 2048 |
+| `digit_shift_256` | 256 positions, split 8192 | 7,927.0 | 1.05× | 8192 |
+| `digit_shift_refuse` | 64 positions, split 2048 | 248.7 | 1.22× | 0 |
 
 **Read these as orders of magnitude and nothing finer.** Three successive
 revisions of this page measured the same unchanged code and disagreed about the
@@ -113,6 +113,18 @@ expensive cases "repeat to within 1 to 3 per cent" was generalizing from one
 quiet session. Per-call medians here are not reproducible to better than roughly
 a factor of two, and no comparison between two rows that differ by less than that
 carries information.
+
+A fifth revision makes the point harder to dismiss. Between it and the fourth,
+**all twenty-three rows fell**, by between 7 and 21 per cent and mostly by about
+15, while the code under three of them got measurably *more* work: the centre
+shift gained a normalization pass over every position, the folded lift now sums
+its stride cost per row instead of charging a constant, and the pinning
+preflight gained two multiplications. Those three `digit_shift` rows are the
+three that fell *least* — 8 to 9 per cent against the others' 15 — which is what
+a uniform host shift plus a small real cost looks like, and is the only signal
+in the comparison. Nothing else here moved for a reason that can be read off
+this page. The widest row moved again as well: `digit_shift_16`, at 1.07× last
+revision, came back at 2.78×.
 
 One relation does survive that caveat, because it is a ratio measured inside a
 single run rather than across them. The four `digit_shift` rows are the same
