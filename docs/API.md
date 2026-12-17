@@ -79,6 +79,18 @@ every buffer.
 | Two residues with claimed orders | `combine_orders(left, lo, right, ro, D)` | The residue those coprime divisors give, and the multiple. Its order is that multiple in every residue field in which both inputs have theirs. The input orders are **assumed, not checked** — certifying the result is a separate `check_uniform_order` call. |
 | An order and a candidate order | `order_growth(maintained, candidate)` | `Ok(None)` when the candidate divides the maintained order, so the multiple equals it; otherwise the multiple, which is then at least twice the maintained order. |
 | A modulus and a witness | `split_moduli(D, z)` | `gcd(D, z)` and the unitary complement, the two moduli the rule of section 8.4 retains. A second part of `1` is the rule's discard case. `Ok(None)` when the witness is zero or a unit, so no split exists. |
+| A digit shape | `check_digit_shape(shape)` | Whether the shape is admissible: at least two positions and at most `MAX_DIGIT_POSITIONS` (4,096), a split of at least `32` per position and at most `MAX_DIGIT_SPLIT` (2³¹), and that split a power of two. `DimensionMismatch` on the position count, `InvalidModulus` on the split. |
+| A position count | `multiplicity_margin(d)` | The `4d + 4` both windows allow, which is the margin the source's `Approximate` and `Central` are stated with. |
+| A position count | `digit_shift_cost(d)` | An **upper bound** on the integer operations a shift performs, `18d + 4`, not an exact count: the end-around ripple stops as soon as no carry propagates. |
+| A digit shape | `digit_box(shape)` | The modulus `q^d − 1` for `q = s²`, by Horner. `Capacity` for any shape whose modulus exceeds a `u128`, which is most of them — the shift never needs it. |
+| Two multiplicity vectors | `centre_shift(shape, ν, μ, high, low)` | Writes the movement of section 2.3: `high[i] = (s/2 + s − ν[i] mod s) mod s` and `low[i] = (s/2 + μ[i] + 1) mod s`. The reduction of `ν` is there to keep a `u64` subtraction from underflowing, not to change the value. |
+| Digits and multiplicities | `check_approximate(shape, high, low, ν, μ)` | `Ok(None)` when the pair approximates the digits at every position, `Ok(Some(i))` at the first that refutes it. This is the premise of the shift, **checked and never derived**. |
+| Digits | `check_central(shape, high, low)` | `Ok(None)` when every digit lies in the central window, `Ok(Some(i))` at the first that does not. |
+| Digits and an addend | `add_end_around(shape, high, low, add_high, add_low)` | Adds modulo `q^d − 1` by digit ripple, returning whether the end-around carry fired. The all-maximal vector is sent to zero, which is the same residue. |
+| Digits and a subtrahend | `subtract_end_around(shape, high, low, sub_high, sub_low)` | Its inverse, by adding the digit-wise complement. |
+| Digits, multiplicities and scratch | `apply_centre_shift(shape, high, low, ν, μ, scratch_high, scratch_low)` | `Centred` when the premise holds, the shift is applied and every digit lands in the window; `NotApproximate { position }` when the premise fails, in which case the digits are **left untouched**; `Escaped { position }` when the premise held and a digit left the window, which is unreachable unless the theorem or this transcription is wrong. |
+| Exact multiplicities | `recover_digits(shape, ν, μ, high, low)` | The exact second pass, `a[i] = ν[i] − 1` and `b[i] = s − μ[i]`. `Ok(false)` when a multiplicity is outside `1..=s`, so the digits would leave their range — an answer about the input, not a failure. |
+| Digits, or an integer | `pack_digits` / `unpack_digits` | Conversion between the digit route and a single `u128`, for the shapes narrow enough to have one. `Capacity` otherwise. |
 
 The incidence array is dense and row-major within each index: the entry for
 index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`.
@@ -109,6 +121,17 @@ strict. `least_unit_exponent` computes an order modulo the modulus;
 which is the stronger statement the scan maintains and which the modulus-wide
 order does not imply; `combine_orders` builds the replacement and certifies
 nothing. The order is trial-divided, the modulus never is.
+
+The digit skeleton of section 2 is the shift and nothing around it. The two
+interpolations that produce the multiplicity vectors need a field and a
+polynomial ring and are **not** extracted; the vectors are a premise here,
+exactly as the source's `Approximate` makes them, so nothing in this group can
+confirm that a supplied multiplicity is the multiplicity of anything. The
+exponent is carried as two digits per position rather than as one integer
+because it does not fit otherwise — at 256 positions and split 8,192 the modulus
+has over six thousand bits — and `pack_digits` exists only for the narrow
+shapes. Both halves centre on `s/2` and both digits run over `[0, s)`: there is
+one centre, not one per half.
 
 The structured lift delivers the factorization and the exact recovery of any
 entry. It does **not** deliver the quasi-linear multiplication that is the

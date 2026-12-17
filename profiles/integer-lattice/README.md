@@ -127,6 +127,18 @@ be out of reach even though these questions are not.
 | `combine_orders` | A residue whose order is that multiple wherever both inputs have theirs |
 | `order_growth` | Whether replacing an order by the multiple is progress, and the doubling bound |
 | `split_moduli` | The two moduli the rule of section 8.4 retains at a nonzero nonunit witness |
+| `check_digit_shape` | Whether a digit shape is admissible: two positions or more, thirty-two per position, the split a power of two |
+| `multiplicity_margin` | The `4d + 4` the windows allow, for a shape of `d` positions |
+| `digit_shift_cost` | An upper bound on the integer operations a shift will perform, before any work is done |
+| `digit_box` | The modulus `q^d - 1` the digits run against, for shapes narrow enough to state it |
+| `centre_shift` | The movement vector section 2.3 adds, one high and one low digit per position |
+| `check_approximate` | Whether a multiplicity pair approximates the digits, or the first position that refutes it |
+| `check_central` | Whether every digit sits in the central window, or the first that does not |
+| `add_end_around` | Addition modulo `q^d - 1` by digit ripple, carrying the top carry back into the units digit |
+| `subtract_end_around` | Its inverse, by the digit-wise complement |
+| `apply_centre_shift` | Performs the shift and confirms the result is central, or names the position that refuted the premise |
+| `recover_digits` | The exact second pass: the digits read straight off exact multiplicities |
+| `pack_digits` / `unpack_digits` | Conversion to and from a single integer, where the shape is narrow enough for one |
 
 ### Eliminate over a composite modulus
 
@@ -399,6 +411,74 @@ Three things are worth stating plainly.
 `ratio_search_cost` is the limit of the successive-power computation, which is
 its exact multiplication count and the only cost here that grows with an
 argument.
+
+### Shift an exponent into the central digit window
+
+Section 2 recovers an exponent from two multiplicity estimates. The estimates
+are not exact; what makes them usable is that adding a *movement* built from
+them drives every digit of the exponent into a narrow window around the middle
+of its range, where the second pass can read the digits off exactly. This module
+is that shift, its inverse and the arithmetic underneath, and nothing else.
+
+A shape is `d` positions of a split `s`, and it is admissible when
+
+```
+2 ≤ d        32·d ≤ s        s is a power of two
+```
+
+An exponent is carried as two digits per position — a high half and a low half,
+each below `s` — against the modulus `q^d − 1` for `q = s²`. It is carried that
+way because it does not fit otherwise: at two positions and split 64 the modulus
+is already `2^24 − 1`, and at 256 positions and split 8192 it has over six
+thousand bits. `pack_digits` and `unpack_digits` exist for the shapes narrow
+enough to state as one integer, which the shift does not require.
+
+Given multiplicities `ν` and `μ`, the shift adds the movement whose digits are
+
+```
+high[i] = (s/2 + s − ν[i] mod s) mod s        low[i] = (s/2 + μ[i] + 1) mod s
+```
+
+and the guarantee, with `e = 4d + 4`, is that every shifted digit lands in
+
+```
+s/2 − e  ≤  high[i]  ≤  s/2 + 1            s/2  ≤  low[i]  ≤  s/2 + e + 1
+```
+
+provided the multiplicities *approximate* the digits — meaning
+`(ν[i] + s − high[i]) mod s ≤ e` and `(μ[i] + low[i] + 1) mod s ≤ e` at every
+position. `apply_centre_shift` decides that premise, performs the shift and
+confirms the window; `check_approximate` and `check_central` decide the two
+predicates on their own.
+
+The addition is modulo `q^d − 1`, not `q^d`, so the carry out of the top
+position comes back into the units digit. `add_end_around` does that, and it
+handles the case a plausible implementation gets wrong: the carry out can be
+zero while every digit already sits at its maximum, which is the same residue as
+zero. `subtract_end_around` inverts it by adding the digit-wise complement.
+
+Four things are worth stating plainly.
+
+- **The interpolations are not here.** Producing `ν` and `μ` needs a field and a
+  polynomial ring; this module takes them as a premise, exactly as the source's
+  `Approximate` does. It cannot confirm that a supplied multiplicity is the
+  multiplicity of anything. A caller handing it arbitrary vectors gets
+  `NotApproximate`, which refutes the pair rather than reporting a failure.
+- **Admissibility is enforced, not assumed.** Every entry point rechecks all
+  three conditions, because the window argument needs the split wide enough to
+  hold two windows either side of the centre and the carry argument needs the
+  radix to be a power of two.
+- **There is one centre, not two.** Both halves centre on `s/2` and both digits
+  run over `[0, s)`. A design with independent centres and ranges per half is
+  not what the source does and is not what this implements.
+- **`Escaped` should never appear.** It is the verdict for the premise holding
+  while a shifted digit leaves the window, which cannot happen unless the
+  underlying theorem or this transcription is wrong. It is reported rather than
+  asserted so that a caller sees it instead of a panic.
+
+`digit_shift_cost` is an upper bound rather than an exact count, because the
+end-around ripple stops as soon as no carry propagates. Everything here is
+linear in the number of positions and nothing else.
 
 ## Resources
 

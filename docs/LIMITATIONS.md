@@ -149,6 +149,21 @@ given. A `Split` verdict reports a nonzero nonunit and nothing more: it does
 both residue fields. The order is factored by trial division; the working
 modulus is not factored anywhere in this group.
 
+The digit skeleton is the shift alone. The two interpolations of section 2 that
+produce the multiplicity vectors need a field and a polynomial ring and are
+**absent**; the vectors are a premise, so nothing here can confirm that a
+supplied multiplicity is the multiplicity of anything, and nothing here
+establishes that an approximating pair exists. A caller handing it arbitrary
+vectors gets `NotApproximate`, which refutes the pair rather than reporting a
+failure. The exponent is never held as an integer — at the admissibility
+boundary the modulus passes any machine integer within a handful of positions —
+so `pack_digits` covers only the narrow shapes and the shift does not use it.
+`Escaped` exists but should never be returned: it is the premise holding while a
+digit leaves the window, which cannot happen unless the underlying theorem or
+this transcription is wrong, and no fixture can exercise it. This is the one
+B-series contract whose anchor states the whole claim, so what the reference
+tests is the transcription rather than the mathematics.
+
 The structured lift gives the factorization of `θ^(i·j)` and the exact recovery
 of any entry. It does **not** give the quasi-linear multiplication that is the
 reason to want a Hankel middle factor, and no claim is made about the cost of

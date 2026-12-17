@@ -708,8 +708,101 @@ branch re-entering at a smaller modulus; its termination needs that tree, and
 the guarantee that some $a$ below $12c$ works needs the preprint's counting over
 residue fields. Neither is extracted, and no claim is made that $12c$ is the
 right bound. With that, every §20 fragment this plan identified is either
-extracted or explicitly out of scope, and the §2 valuation skeleton is the only
-sequencing row left.
+extracted or explicitly out of scope, and the §2 valuation skeleton — the last
+sequencing row — is phase 7 below.
+
+## Phase 7 outcome
+
+`B05-VALUATION-SHIFT` is implemented in
+`profiles/integer-lattice/src/valuation_shift.rs`, replayed by
+`profiles/integer-lattice/tests/b05_reference.rs` against
+`verification/b05_reference.py`, and recorded in
+`verification/profile_evidence/b05-integer-lattice.json`.
+
+This is the last sequencing row, and it is the only one whose anchor states the
+thing being checked. The audit that preceded it is under *Phase 0 audit
+results*; what follows is what the implementation settled.
+
+### Being anchored changed what the reference had to do
+
+For B04.1 and B04.3 the reference was carrying the statement: no Lean
+declaration said what the code claimed, so the sweep was the evidence that the
+claim was true at all. Here `BinaryTwo.Carry.bounds` already says it, over the
+natural numbers, on the axiom receipt, with no `sorry`. So the reference is not
+establishing the mathematics. Its whole job is to establish that the Rust is the
+*same statement* — which is a narrower and more suspicious task, because the
+failure mode is a transcription that quietly means something else.
+
+That shaped three choices. The reference reads `Approximate`, `Central` and
+`movement` off the Lean definitions and evaluates them as written, including the
+reductions modulo the split that look redundant. Every replay case is checked
+twice, once against the published digits and once against packed integer
+arithmetic computed in the test file rather than by the profile. And the window
+claim is reduced to a finite check and then exhausted: writing a multiplicity as
+the digit plus a shortfall and the other as minus the digit minus one plus an
+excess, the shifted halves depend only on the shortfall, the excess and the two
+carries, so all 2,768,896 combinations at split 64 can be and are enumerated,
+with no violation.
+
+### The non-canonical zero is the interesting case
+
+Modulo $(s^2)^d - 1$ the all-maximal digit vector and the zero vector are the
+same residue, and `Radix.wrap_eq` is exactly the statement that the end-around
+carry identifies them. This is the one place where a plausible implementation —
+ripple the carry back into the units digit and stop — is wrong, because the
+carry out can be zero while every digit already sits at its maximum. The
+exhaustive carry check at split 4 and two positions is what pins it: all 65,280
+additions, 32,640 of them wrapping, agree with exact integer arithmetic modulo
+$(s^2)^d - 1$, and subtraction inverts every one. Two fixture cases are quiet
+wraps, so dropping either half of the rule is caught.
+
+### One mutation was an equivalence and one was a real gap
+
+Thirty-five mutations, thirty-four caught. Two earlier survivors were resolved
+rather than accepted, and they resolved in opposite directions.
+
+The first was dropping the reduction of the multiplicity before the subtraction.
+It survived because it is not a change: $(s/2 + s\cdot(\nu/s + 1) - \nu) \bmod s$
+and $(s/2 + s - \nu \bmod s) \bmod s$ are both $(s/2 - \nu) \bmod s$, and they
+agreed on every input tried. The reduction is there to stop a `u64` subtraction
+underflowing, not to fix the value, and the module now says so. The mutation was
+replaced by one that genuinely underflows, which is caught.
+
+The second was accepting every digit as centred, and that was a real coverage
+gap. Nothing routed through the shift can leave the window — that is the
+theorem — so the central predicate had no inputs that tested it. The fixture
+`central_window.tsv` was added to supply fourteen direct controls, one step
+either side of each of the four bounds, and the mutation is now caught. A
+passing suite was not evidence that the predicate was right; it was evidence
+that the predicate was never asked.
+
+The remaining survivor stops reporting `Escaped`. That is correct and expected:
+the branch is unreachable unless the theorem or this transcription is wrong, and
+no fixture can exercise it. It is the same survivor as B03's and B04.2's
+`Inconsistent`.
+
+### Width is the only cost, and it is measured at width
+
+Every operation here is linear in the number of positions and nothing else, so
+benchmarking at the two to four positions the narrow fixtures use would have
+measured only fixed overhead. `wide_shift.tsv` carries four shapes at the
+admissibility boundary, where the split is exactly thirty-two per position,
+including 256 positions at split 8192 — a modulus of over six thousand bits,
+where no packed route exists and the digits are the only representation. The
+measured round trip is 775 ns at 16 positions, 2,249 ns at 64 and 8,519 ns at
+256, which is linear within the noise this repository's timings carry.
+
+### Still not claimed
+
+The two interpolations. `BinaryTwo.Fits` is the affine interpolation problem
+that produces the multiplicity vectors, and it is the only part of §2 that needs
+a field and a polynomial ring. Nothing here derives a multiplicity, and nothing
+here establishes that an approximating pair exists — that is
+`BinaryTwo.Multiplicity.approximate_of_fits`. A caller handed arbitrary vectors
+gets `NotApproximate`, which refutes the pair rather than reporting a failure.
+Deciding the shift and producing its input are separate obligations and only the
+first is performed, the same premise pattern as the incidence arrays of B03 and
+the bare ranks of B04.2.
 
 ## Phase 0 audit results
 
@@ -1572,11 +1665,15 @@ cheaper way to deliver value from §20 than the full rank floor.
 | §17–19 adaptive Krylov scheduling | Exists to reach the $n^{9.662}$ exponent. Heavy, tightly coupled to the paper's bookkeeping, little general-purpose value. |
 | §28 opaque-label query lower bound | A lower bound, not an operation. |
 
-The §2 valuation skeleton (proposal item 4) is **deferred, not rejected**. It is
-coherent and deterministic, but with no field layer its only consumer would be
-`multivariate`'s prime-power multiplicity path, and it should not be built
-before B01–B02 have removed the factorization assumption underneath it.
-Revisit after B02 lands.
+The §2 valuation skeleton (proposal item 4) was **deferred, not rejected**, and
+is now built as B05 — see *Phase 7 outcome*. Two things in the reasoning above
+turned out to be wrong. Its consumer is not `multivariate`'s prime-power
+multiplicity path: `verify_root_multiplicities` takes one multiplicity per root
+and returns a single bound, so it never produces the per-position vector the
+shift consumes, and `multivariate` already depends on `integer-lattice` rather
+than the reverse, which is where the skeleton went. And it is not unanchored:
+`BinaryTwo.Carry` states the whole thing over the natural numbers, which this
+plan did not know when it wrote the row.
 
 ## How each contract integrates into the machinery
 
@@ -1752,7 +1849,8 @@ decision before phase 0, not during phase 1.**
 | 3 | **Done.** B03 rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
 | 4 | **Done.** B04.1 the §20.3 structured lift alone, in `folded_lift.rs`; target decided as `integer-lattice`; no Lean anchor, the identity checked over the integers instead | As phase 1 |
 | 5 | **B04.2 done.** Rank floor against `Condenser.half`, not `RankLoss` — see the second audit | As phase 1 |
-| 6 | **B04.3 done.** The §20.1 ratio search, in `ratio_search.rs`; no Lean anchor, the uniform-order criterion checked against orders computed in the residue fields instead. The §2 valuation skeleton remains | As phase 1 |
+| 6 | **B04.3 done.** The §20.1 ratio search, in `ratio_search.rs`; no Lean anchor, the uniform-order criterion checked against orders computed in the residue fields instead | As phase 1 |
+| 7 | **B05 done.** The §2 valuation and digit skeleton, in `valuation_shift.rs`; the only contract here with a complete Lean anchor, so the reference checks transcription rather than mathematics. Last row: nothing in the plan remains unbuilt | As phase 1 |
 
 Phases 1 and 2 are the whole value proposition and are independently
 shippable. Nothing after phase 3 should start before they are qualified.
