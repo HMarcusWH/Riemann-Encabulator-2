@@ -420,9 +420,7 @@ fn main() {
                 order: 8,
                 window: 8,
             };
-            floor_verdict(
-                check_rank_floor(8, shape, &[8, 6, 6, 5], &[7, 6, 6, 6]).expect("floor"),
-            )
+            floor_verdict(check_rank_floor(8, shape, &[8, 6, 6, 5], &[7, 6, 6, 6]).expect("floor"))
         },
     );
 
@@ -513,11 +511,9 @@ fn main() {
             setup_ns: 0,
             caller_bytes: 0,
         },
-        || {
-            match least_unit_exponent(3, 2730, 2731).expect("exponent") {
-                Some(value) => value.to_string(),
-                None => "none".to_string(),
-            }
+        || match least_unit_exponent(3, 2730, 2731).expect("exponent") {
+            Some(value) => value.to_string(),
+            None => "none".to_string(),
         },
     );
 
@@ -646,19 +642,11 @@ fn main() {
             setup_ns: 0,
             caller_bytes: 0,
         },
-        || {
-            match check_approximate(
-                refuse_shape,
-                &refuse[0],
-                &refuse[1],
-                &refuse[2],
-                &refuse[3],
-            )
+        || match check_approximate(refuse_shape, &refuse[0], &refuse[1], &refuse[2], &refuse[3])
             .expect("the shape is admissible")
-            {
-                Some(position) => format!("NotApproximate({position})"),
-                None => "none".to_string(),
-            }
+        {
+            Some(position) => format!("NotApproximate({position})"),
+            None => "none".to_string(),
         },
     );
 }

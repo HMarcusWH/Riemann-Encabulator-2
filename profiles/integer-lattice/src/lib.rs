@@ -8,10 +8,10 @@ mod folded_lift;
 mod homology;
 mod modular;
 mod module_elimination;
-mod rank_floor;
 mod primitive;
-mod ratio_search;
+mod rank_floor;
 mod rank_one;
+mod ratio_search;
 mod residue_arithmetic;
 mod transform_log;
 mod valuation_shift;
@@ -32,29 +32,29 @@ pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
 pub use module_elimination::{
     module_elimination_workspace_size, SolutionModule, MAX_ELIMINATION_COLUMNS,
 };
+pub use primitive::{check_primitive_certificate, obstruction_divisor, unitary_split};
 pub use rank_floor::{
     check_rank_floor, check_two_sided, frobenius_floor, rank_floor_cost, FloorShape,
     RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK, MAX_MEASUREMENTS,
-};
-pub use primitive::{check_primitive_certificate, obstruction_divisor, unitary_split};
-pub use ratio_search::{
-    check_uniform_order, combine_orders, coprime_assignment, least_unit_exponent,
-    order_growth, order_prime_divisors, ratio_search_cost, split_moduli, OrderVerdict,
-    MAX_ORDER_PRIMES, MAX_RATIO_ORDER, MAX_RATIO_WORK,
 };
 pub use rank_one::{
     rank_one_pinning_cost, PinningShape, RankOnePinning, RankOnePremise, RankOneVerdict,
     MAX_PINNING_DIMENSION, MAX_PINNING_WORK,
 };
-pub use valuation_shift::{
-    add_end_around, apply_centre_shift, check_approximate, check_central, check_digit_shape,
-    centre_shift, digit_box, digit_shift_cost, multiplicity_margin, pack_digits,
-    recover_digits, subtract_end_around, unpack_digits, DigitShape, ShiftVerdict,
-    MAX_DIGIT_POSITIONS, MAX_DIGIT_SPLIT,
+pub use ratio_search::{
+    check_uniform_order, combine_orders, coprime_assignment, least_unit_exponent, order_growth,
+    order_prime_divisors, ratio_search_cost, split_moduli, OrderVerdict, MAX_ORDER_PRIMES,
+    MAX_RATIO_ORDER, MAX_RATIO_WORK,
 };
 pub use transform_log::{
     verify_hermite_log, verify_smith_log, ElementaryTransform, TransformAxis, TransformLogSummary,
     TransformStep,
+};
+pub use valuation_shift::{
+    add_end_around, apply_centre_shift, centre_shift, check_approximate, check_central,
+    check_digit_shape, digit_box, digit_shift_cost, multiplicity_margin, pack_digits,
+    recover_digits, subtract_end_around, unpack_digits, DigitShape, ShiftVerdict,
+    MAX_DIGIT_POSITIONS, MAX_DIGIT_SPLIT,
 };
 
 use core::fmt;

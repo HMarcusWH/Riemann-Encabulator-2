@@ -8,12 +8,12 @@
 //! band entry shifted.
 
 use riemann_encabulator_integer_lattice::{
-    check_folded_lift, check_rank_floor, check_two_sided, construct_folded_lift, folded_lift_cost,
-    folded_lift_entry, folded_lift_workspace_size, frobenius_floor, rank_floor_cost, FloorShape,
-    check_uniform_order, combine_orders, coprime_assignment, least_unit_exponent, order_growth,
-    order_prime_divisors, ratio_search_cost, split_moduli, LatticeError, OrderVerdict,
-    RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK, MAX_LIFT_DIMENSION, MAX_MEASUREMENTS,
-    MAX_ORDER_PRIMES, MAX_RATIO_ORDER, MAX_RATIO_WORK,
+    check_folded_lift, check_rank_floor, check_two_sided, check_uniform_order, combine_orders,
+    construct_folded_lift, coprime_assignment, folded_lift_cost, folded_lift_entry,
+    folded_lift_workspace_size, frobenius_floor, least_unit_exponent, order_growth,
+    order_prime_divisors, rank_floor_cost, ratio_search_cost, split_moduli, FloorShape,
+    LatticeError, OrderVerdict, RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK,
+    MAX_LIFT_DIMENSION, MAX_MEASUREMENTS, MAX_ORDER_PRIMES, MAX_RATIO_ORDER, MAX_RATIO_WORK,
 };
 
 fn fixture(name: &str) -> String {
@@ -557,7 +557,10 @@ fn shared_b04_two_sided_claims() {
         let admissible = check_two_sided(rank, left, right, two_sided).expect("consistency");
         if fields[5] == "-" {
             assert_eq!(floor, None, "{case}: unrealizable ranks publish no floor");
-            assert_eq!(admissible, None, "{case}: unrealizable ranks publish no verdict");
+            assert_eq!(
+                admissible, None,
+                "{case}: unrealizable ranks publish no verdict"
+            );
             unrealizable += 1;
             continue;
         }
@@ -585,7 +588,9 @@ fn the_floor_never_exceeds_a_consistent_two_sided_rank() {
     for rank in 0..12u64 {
         for left in 0..=rank {
             for right in 0..=rank {
-                let floor = frobenius_floor(rank, left, right).expect("floor").expect("realizable");
+                let floor = frobenius_floor(rank, left, right)
+                    .expect("floor")
+                    .expect("realizable");
                 assert!(floor <= rank, "the floor cannot exceed the rank it bounds");
                 for claimed in 0..=rank {
                     assert_eq!(
@@ -716,7 +721,10 @@ fn shared_b04_uniform_order_cases() {
                 assert_eq!(prime.to_string(), field[5], "{name}: witnessing prime");
                 assert_eq!(divisor.to_string(), field[6], "{name}: split divisor");
                 // A split divisor must be proper, or it is not a split.
-                assert!(1 < divisor && divisor < modulus, "{name}: {divisor} is not proper");
+                assert!(
+                    1 < divisor && divisor < modulus,
+                    "{name}: {divisor} is not proper"
+                );
                 assert_eq!(modulus % divisor, 0, "{name}: {divisor} does not divide");
                 // and the value it came from must be a nonzero nonunit.
                 let reduced = power(base % modulus, u128::from(order / prime), modulus);
@@ -784,8 +792,14 @@ fn shared_b04_order_prime_divisors() {
                 residual /= prime;
             }
         }
-        assert_eq!(residual, 1, "{name}: the published primes do not cover the order");
-        assert!(found <= MAX_ORDER_PRIMES, "{name}: the stated bound is exceeded");
+        assert_eq!(
+            residual, 1,
+            "{name}: the published primes do not cover the order"
+        );
+        assert!(
+            found <= MAX_ORDER_PRIMES,
+            "{name}: the stated bound is exceeded"
+        );
         cases += 1;
     }
     assert_eq!(cases, 9, "order factorization cases");
@@ -871,13 +885,20 @@ fn shared_b04_modulus_split_cases() {
             Some((first, second)) => {
                 assert_eq!(first.to_string(), field[3], "{name}: first part");
                 assert_eq!(second.to_string(), field[4], "{name}: second part");
-                assert!(1 < first && first < modulus, "{name}: the first part is not proper");
+                assert!(
+                    1 < first && first < modulus,
+                    "{name}: the first part is not proper"
+                );
                 assert_eq!(modulus % first, 0, "{name}: the first part does not divide");
                 if second == 1 {
                     discarded += 1;
                 } else {
                     assert!(second < modulus, "{name}: the second part is not proper");
-                    assert_eq!(modulus % second, 0, "{name}: the second part does not divide");
+                    assert_eq!(
+                        modulus % second,
+                        0,
+                        "{name}: the second part does not divide"
+                    );
                 }
                 // Coprime, by Euclid on the spot rather than by the profile.
                 let (mut a, mut b) = (first, second);
@@ -894,7 +915,11 @@ fn shared_b04_modulus_split_cases() {
             }
         }
     }
-    assert_eq!((split, refused, discarded), (7, 2, 3), "split, refused and discarded cases");
+    assert_eq!(
+        (split, refused, discarded),
+        (7, 2, 3),
+        "split, refused and discarded cases"
+    );
 }
 
 #[test]
@@ -904,16 +929,36 @@ fn the_merge_is_always_a_coprime_split_of_the_multiple() {
         for right in 1u32..120 {
             let (multiple, left_keep, right_keep) =
                 coprime_assignment(left, right).expect("the orders are positive");
-            assert_eq!(left_keep * right_keep, multiple, "{left},{right}: not a split");
-            assert_eq!(left % left_keep, 0, "{left},{right}: left keep does not divide");
-            assert_eq!(right % right_keep, 0, "{left},{right}: right keep does not divide");
+            assert_eq!(
+                left_keep * right_keep,
+                multiple,
+                "{left},{right}: not a split"
+            );
+            assert_eq!(
+                left % left_keep,
+                0,
+                "{left},{right}: left keep does not divide"
+            );
+            assert_eq!(
+                right % right_keep,
+                0,
+                "{left},{right}: right keep does not divide"
+            );
             let (mut a, mut b) = (left_keep, right_keep);
             while b != 0 {
                 (a, b) = (b, a % b);
             }
             assert_eq!(a, 1, "{left},{right}: the keeps are not coprime");
-            assert_eq!(multiple % left, 0, "{left},{right}: not a multiple of the left order");
-            assert_eq!(multiple % right, 0, "{left},{right}: not a multiple of the right order");
+            assert_eq!(
+                multiple % left,
+                0,
+                "{left},{right}: not a multiple of the left order"
+            );
+            assert_eq!(
+                multiple % right,
+                0,
+                "{left},{right}: not a multiple of the right order"
+            );
 
             // The doubling bound, stated exactly: the multiple equals the
             // maintained order when the candidate divides it, and is at least
@@ -925,7 +970,10 @@ fn the_merge_is_always_a_coprime_split_of_the_multiple() {
                 }
                 Some(value) => {
                     assert_ne!(left % right, 0, "{left},{right}: grew while dividing");
-                    assert!(value >= 2 * left, "{left},{right}: the doubling bound failed");
+                    assert!(
+                        value >= 2 * left,
+                        "{left},{right}: the doubling bound failed"
+                    );
                 }
             }
         }
@@ -967,29 +1015,59 @@ fn combining_coprime_orders_multiplies_them() {
 #[test]
 fn the_ratio_search_refuses_degenerate_input() {
     // A modulus below two is not a residue ring.
-    assert_eq!(check_uniform_order(1, 1, 1), Err(LatticeError::InvalidModulus));
-    assert_eq!(least_unit_exponent(1, 4, 0), Err(LatticeError::InvalidModulus));
+    assert_eq!(
+        check_uniform_order(1, 1, 1),
+        Err(LatticeError::InvalidModulus)
+    );
+    assert_eq!(
+        least_unit_exponent(1, 4, 0),
+        Err(LatticeError::InvalidModulus)
+    );
     assert_eq!(split_moduli(1, 0), Err(LatticeError::InvalidModulus));
-    assert_eq!(combine_orders(1, 1, 1, 1, 1), Err(LatticeError::InvalidModulus));
+    assert_eq!(
+        combine_orders(1, 1, 1, 1, 1),
+        Err(LatticeError::InvalidModulus)
+    );
     // An order of zero would make every residue pass vacuously.
-    assert_eq!(check_uniform_order(1, 0, 7), Err(LatticeError::DimensionMismatch));
-    assert_eq!(coprime_assignment(0, 3), Err(LatticeError::DimensionMismatch));
-    assert_eq!(coprime_assignment(3, 0), Err(LatticeError::DimensionMismatch));
-    assert_eq!(order_prime_divisors(0, &mut [0u32; MAX_ORDER_PRIMES]), Err(LatticeError::DimensionMismatch));
+    assert_eq!(
+        check_uniform_order(1, 0, 7),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        coprime_assignment(0, 3),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        coprime_assignment(3, 0),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        order_prime_divisors(0, &mut [0u32; MAX_ORDER_PRIMES]),
+        Err(LatticeError::DimensionMismatch)
+    );
     assert_eq!(order_growth(0, 1), Err(LatticeError::DimensionMismatch));
     // The prime list must have room for the widest a u32 admits.
     let mut tight = [0u32; MAX_ORDER_PRIMES - 1];
-    assert_eq!(order_prime_divisors(6, &mut tight), Err(LatticeError::DimensionMismatch));
+    assert_eq!(
+        order_prime_divisors(6, &mut tight),
+        Err(LatticeError::DimensionMismatch)
+    );
     // The scan is bounded, and a zero limit is not a scan.
     assert_eq!(ratio_search_cost(0), Err(LatticeError::DimensionMismatch));
-    assert_eq!(least_unit_exponent(2, 0, 7), Err(LatticeError::DimensionMismatch));
+    assert_eq!(
+        least_unit_exponent(2, 0, 7),
+        Err(LatticeError::DimensionMismatch)
+    );
     let over = u32::try_from(MAX_RATIO_WORK + 1).expect("the ceiling fits a u32");
     assert_eq!(ratio_search_cost(over), Err(LatticeError::Capacity));
     assert_eq!(least_unit_exponent(2, over, 7), Err(LatticeError::Capacity));
     let at = u32::try_from(MAX_RATIO_WORK).expect("the ceiling fits a u32");
     assert_eq!(ratio_search_cost(at), Ok(MAX_RATIO_WORK));
     // A multiple beyond the exponent width cannot be used as one.
-    assert_eq!(coprime_assignment(65537, 65539), Err(LatticeError::Capacity));
+    assert_eq!(
+        coprime_assignment(65537, 65539),
+        Err(LatticeError::Capacity)
+    );
     assert_eq!(
         coprime_assignment(1 << 31, 3 * (1 << 30)),
         Err(LatticeError::Capacity)

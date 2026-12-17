@@ -168,7 +168,10 @@ pub fn centre_shift(
     low: &mut [u64],
 ) -> Result<(), LatticeError> {
     check_digit_shape(shape)?;
-    require_positions(shape.positions, &[nu.len(), mu.len(), high.len(), low.len()])?;
+    require_positions(
+        shape.positions,
+        &[nu.len(), mu.len(), high.len(), low.len()],
+    )?;
     let split = shape.split;
     let half = split / 2;
     for index in 0..shape.positions {
@@ -192,7 +195,10 @@ pub fn recover_digits(
     low: &mut [u64],
 ) -> Result<bool, LatticeError> {
     check_digit_shape(shape)?;
-    require_positions(shape.positions, &[nu.len(), mu.len(), high.len(), low.len()])?;
+    require_positions(
+        shape.positions,
+        &[nu.len(), mu.len(), high.len(), low.len()],
+    )?;
     let split = shape.split;
     for index in 0..shape.positions {
         if nu[index] == 0 || nu[index] > split || mu[index] == 0 || mu[index] > split {
@@ -217,7 +223,10 @@ pub fn check_approximate(
     mu: &[u64],
 ) -> Result<Option<usize>, LatticeError> {
     check_digit_shape(shape)?;
-    require_positions(shape.positions, &[nu.len(), mu.len(), high.len(), low.len()])?;
+    require_positions(
+        shape.positions,
+        &[nu.len(), mu.len(), high.len(), low.len()],
+    )?;
     let split = shape.split;
     let margin = multiplicity_margin(shape.positions)?;
     for index in 0..shape.positions {
@@ -307,8 +316,8 @@ pub fn add_end_around(
     }
     if carry == 0 {
         // The sum landed exactly on the modulus, which is zero.
-        let maximal = (0..shape.positions)
-            .all(|index| high[index] == split - 1 && low[index] == split - 1);
+        let maximal =
+            (0..shape.positions).all(|index| high[index] == split - 1 && low[index] == split - 1);
         if maximal {
             for index in 0..shape.positions {
                 high[index] = 0;
@@ -376,8 +385,8 @@ pub fn subtract_end_around(
         carry = total / split;
     }
     if carry == 0 {
-        let maximal = (0..shape.positions)
-            .all(|index| high[index] == split - 1 && low[index] == split - 1);
+        let maximal =
+            (0..shape.positions).all(|index| high[index] == split - 1 && low[index] == split - 1);
         if maximal {
             for index in 0..shape.positions {
                 high[index] = 0;

@@ -101,7 +101,11 @@ fn shared_b05_digit_shapes() {
             other => panic!("{name}: unknown verdict {other}"),
         }
     }
-    assert_eq!((admissible, refused), (5, 6), "admissible and refused shapes");
+    assert_eq!(
+        (admissible, refused),
+        (5, 6),
+        "admissible and refused shapes"
+    );
 }
 
 #[test]
@@ -123,7 +127,11 @@ fn shared_b05_centre_shift_cases() {
         let mut high = vec![0u64; positions];
         let mut low = vec![0u64; positions];
         unpack_digits(shape, exponent, &mut high, &mut low).expect("unpack");
-        assert_eq!(pack_here(shape, &high, &low), exponent, "{name}: round trip");
+        assert_eq!(
+            pack_here(shape, &high, &low),
+            exponent,
+            "{name}: round trip"
+        );
 
         // The published shift must be the one the profile builds.
         let mut shift_high = vec![0u64; positions];
@@ -177,8 +185,8 @@ fn shared_b05_centre_shift_cases() {
                     "{name}"
                 );
                 // The shifted value must be the packed sum modulo the box.
-                let wanted = (exponent + pack_here(shape, &shift_high, &shift_low))
-                    % modulus_of(shape);
+                let wanted =
+                    (exponent + pack_here(shape, &shift_high, &shift_low)) % modulus_of(shape);
                 assert_eq!(pack_here(shape, &high, &low), wanted, "{name}: packed sum");
                 // Undoing the shift restores the exponent.
                 subtract_end_around(shape, &mut high, &mut low, &shift_high, &shift_low)
@@ -218,14 +226,18 @@ fn shared_b05_end_around_cases() {
         unpack_digits(shape, left, &mut high, &mut low).expect("unpack");
         unpack_digits(shape, right, &mut right_high, &mut right_low).expect("unpack");
 
-        let fired = add_end_around(shape, &mut high, &mut low, &right_high, &right_low)
-            .expect("addition");
+        let fired =
+            add_end_around(shape, &mut high, &mut low, &right_high, &right_low).expect("addition");
         assert_eq!(
             pack_digits(shape, &high, &low).expect("pack").to_string(),
             field[5],
             "{name}: sum"
         );
-        assert_eq!(u8::from(fired).to_string(), field[6], "{name}: cyclic carry");
+        assert_eq!(
+            u8::from(fired).to_string(),
+            field[6],
+            "{name}: cyclic carry"
+        );
         assert_eq!(
             pack_here(shape, &high, &low),
             (left + right) % modulus_of(shape),
@@ -291,7 +303,11 @@ fn shared_b05_second_pass_cases() {
         assert_eq!(degree_d.to_string(), field[9], "{name}: degree of D");
         assert_eq!(degree_a.to_string(), field[10], "{name}: degree of A");
     }
-    assert_eq!((accepted, rejected), (4, 4), "accepted and rejected readings");
+    assert_eq!(
+        (accepted, rejected),
+        (4, 4),
+        "accepted and rejected readings"
+    );
 }
 
 #[test]
@@ -435,10 +451,7 @@ fn the_skeleton_refuses_degenerate_input() {
         Err(LatticeError::Capacity)
     );
     // Margin and cost refuse a zero position count.
-    assert_eq!(
-        multiplicity_margin(0),
-        Err(LatticeError::DimensionMismatch)
-    );
+    assert_eq!(multiplicity_margin(0), Err(LatticeError::DimensionMismatch));
     assert_eq!(digit_shift_cost(0), Err(LatticeError::DimensionMismatch));
     assert_eq!(
         digit_shift_cost(MAX_DIGIT_POSITIONS + 1),
