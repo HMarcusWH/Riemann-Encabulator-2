@@ -192,31 +192,42 @@ fn shared_b04_folded_lift_controls_are_refused() {
     let mut lines = text.lines();
     assert_eq!(
         lines.next().expect("header"),
-        "case\trows\tcols\tmodulus\ttheta\tposition\tamount\trow_scale\tcol_scale\tband\tverified"
+        "case\trows\tcols\tmodulus\ttheta\ttarget\tposition\tamount\trow_scale\tcol_scale\tband\tverified"
     );
-    let mut refused = 0;
+    // Every stored array must be disturbed by some control. A checker that
+    // verified the band and trusted the two scalings would pass a fixture made
+    // only of band controls, so the counts are asserted per target.
+    let (mut band_controls, mut row_controls, mut col_controls) = (0, 0, 0);
     for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
-        assert_eq!(fields.len(), 11, "{line}");
+        assert_eq!(fields.len(), 12, "{line}");
         let case = fields[0];
         let rows: usize = fields[1].parse().expect("rows");
         let cols: usize = fields[2].parse().expect("cols");
         let modulus: u128 = fields[3].parse().expect("modulus");
         let theta: u128 = fields[4].parse().expect("theta");
-        let row_scale = parse_list(fields[7]);
-        let col_scale = parse_list(fields[8]);
-        let band = parse_list(fields[9]);
-        assert_eq!(fields[10], "0", "{case}: a control must be refused");
+        let target = fields[5];
+        let row_scale = parse_list(fields[8]);
+        let col_scale = parse_list(fields[9]);
+        let band = parse_list(fields[10]);
+        assert_eq!(fields[11], "0", "{case}: a control must be refused");
 
         let accepted = check_folded_lift(rows, cols, modulus, theta, &row_scale, &col_scale, &band)
             .expect("check");
         assert!(
             !accepted,
-            "{case}: a shifted band entry was accepted, so the checker is not checking"
+            "{case}: a shifted {target} entry was accepted, so the checker is not checking"
         );
-        refused += 1;
+        match target {
+            "band" => band_controls += 1,
+            "row" => row_controls += 1,
+            "col" => col_controls += 1,
+            other => panic!("{case}: unknown control target {other}"),
+        }
     }
-    assert_eq!(refused, 8, "every control is replayed");
+    assert_eq!(band_controls, 8, "band controls replayed");
+    assert_eq!(row_controls, 4, "row-scaling controls replayed");
+    assert_eq!(col_controls, 4, "column-scaling controls replayed");
 }
 
 #[test]

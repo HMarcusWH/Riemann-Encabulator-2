@@ -113,11 +113,20 @@ class Lift:
                     return False
         return True
 
-    def corrupt(self, position, amount):
-        """Return a copy with one band entry shifted, for a negative control."""
+    def corrupt(self, target, position, amount):
+        """Return a copy with one stored entry shifted, for a negative control.
+
+        The target names which of the three arrays is disturbed. Corrupting a
+        scaling matters as much as corrupting the band: a checker that trusted
+        the scalings and verified only the band would accept those lifts, and
+        nothing else in this fixture would notice.
+        """
         other = Lift(self.rows, self.cols, self.modulus, self.theta)
+        other.row_scale = list(self.row_scale)
+        other.col_scale = list(self.col_scale)
         other.band = list(self.band)
-        other.band[position] = (other.band[position] + amount) % self.modulus
+        stored = {"row": other.row_scale, "col": other.col_scale, "band": other.band}[target]
+        stored[position] = (stored[position] + amount) % self.modulus
         return other
 
 
@@ -181,27 +190,42 @@ def case_rows():
 
 
 def control_rows():
-    """Lifts with one band entry shifted, which must be refused."""
-    yield row("case", "rows", "cols", "modulus", "theta", "position", "amount",
+    """Lifts with one stored entry shifted, which must be refused.
+
+    Each of the three arrays is disturbed, not only the band. Position 0 of a
+    scaling is always one, so shifting it is still a genuine corruption, and
+    the controls also cover a position whose correct value is not one.
+    """
+    yield row("case", "rows", "cols", "modulus", "theta", "target", "position", "amount",
               "row_scale", "col_scale", "band", "verified")
     controls = [
-        ("CONTROL-01", 3, 3, 7, 3, 0, 1),
-        ("CONTROL-02", 3, 3, 7, 3, 2, 1),
-        ("CONTROL-03", 3, 3, 7, 3, 4, 3),
-        ("CONTROL-04", 4, 4, 9, 2, 1, 3),
-        ("CONTROL-05", 4, 4, 15, 7, 6, 5),
-        ("CONTROL-06", 2, 5, 11, 4, 3, 2),
-        ("CONTROL-07", 5, 5, 16, 3, 8, 8),
-        ("CONTROL-08", 3, 3, (1 << 64) + 13, 5, 2, 1),
+        ("CONTROL-01", 3, 3, 7, 3, "band", 0, 1),
+        ("CONTROL-02", 3, 3, 7, 3, "band", 2, 1),
+        ("CONTROL-03", 3, 3, 7, 3, "band", 4, 3),
+        ("CONTROL-04", 4, 4, 9, 2, "band", 1, 3),
+        ("CONTROL-05", 4, 4, 15, 7, "band", 6, 5),
+        ("CONTROL-06", 2, 5, 11, 4, "band", 3, 2),
+        ("CONTROL-07", 5, 5, 16, 3, "band", 8, 8),
+        ("CONTROL-08", 3, 3, (1 << 64) + 13, 5, "band", 2, 1),
+        # The two arrays no band control can reach.
+        ("CONTROL-09", 3, 3, 7, 3, "row", 2, 1),
+        ("CONTROL-10", 3, 3, 7, 3, "col", 2, 1),
+        ("CONTROL-11", 4, 4, 9, 2, "row", 1, 3),
+        ("CONTROL-12", 4, 4, 15, 7, "col", 3, 5),
+        ("CONTROL-13", 2, 5, 11, 4, "row", 1, 2),
+        ("CONTROL-14", 5, 5, 16, 3, "col", 4, 8),
+        ("CONTROL-15", 3, 3, (1 << 64) + 13, 5, "row", 1, 1),
+        ("CONTROL-16", 3, 3, (1 << 64) + 13, 5, "col", 2, 7),
     ]
-    for name, rows, cols, modulus, theta, position, amount in controls:
-        lift = Lift(rows, cols, modulus, theta).corrupt(position, amount)
+    for name, rows, cols, modulus, theta, target, position, amount in controls:
+        lift = Lift(rows, cols, modulus, theta).corrupt(target, position, amount)
         yield row(
             f"REF-B04-{name}",
             rows,
             cols,
             modulus,
             theta,
+            target,
             position,
             amount,
             serialize(lift.row_scale),
@@ -245,7 +269,7 @@ def main():
     print(f"{accepted} lifts exist and reproduce their matrix by direct exponentiation")
 
     # Every control must be refused, or it is not a control.
-    for name, _, _, _, _, _, _, _, _, _, verified in (
+    for name, *_rest, verified in (
         line.split("\t") for line in list(control_rows())[1:]
     ):
         if verified != "0":

@@ -533,12 +533,22 @@ the identity under test; `check_folded_lift` likewise advances a power of
 `theta` per row rather than applying the identity. Twenty-two cases cover
 square and rectangular shapes, composite and prime moduli, a `theta` of order
 two, `theta = 1`, both degenerate shapes, three non-unit `theta`s and two
-moduli above $2^{64}$. Eight controls shift a single band entry by one unit and
-must all be refused — those test the checker, not the constructor.
+moduli above $2^{64}$. Sixteen controls each shift a single stored entry by one
+unit and must all be refused — those test the checker, not the constructor.
 
-All ten mutations were caught, including the three that matter most: storing
+The controls deliberately cover all three arrays, eight on the band and four on
+each scaling. A band-only fixture, which is what this started as, leaves a hole
+worth recording: a checker that rebuilt the scalings from `θ` instead of reading
+the ones it was handed still rejects every band-corrupted lift and still accepts
+every correct one. Simulating that mutation over the fixture shows it accepting
+all eight scaling controls and rejecting all eight band controls, so the
+scaling controls are precisely what catch it, and the eight-control version
+would have let it through.
+
+All eleven mutations were caught, including the four that matter most: storing
 `θ^k` instead of `θ^C(k,2)` in the band, indexing the band by the product
-instead of the sum, and scaling by `θ` instead of `θ⁻¹`.
+instead of the sum, scaling by `θ` instead of `θ⁻¹`, and the recomputation
+above.
 
 ## Phase 0 audit results
 
