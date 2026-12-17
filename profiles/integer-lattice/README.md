@@ -282,9 +282,10 @@ Three things are worth stating plainly.
   answer about the input, not a failure. `construct_folded_lift` reaches the
   inverse through the same extended cofactors the extraction uses, so it still
   never factors `D`. Within two rows and two columns no inverse is needed —
-  `C(0,2)` and `C(1,2)` are both zero, so every scaling is the unit — and the
-  lift is built for any base. Refusing those shapes contradicted
-  `check_folded_lift`, which accepts them.
+  `C(0,2)` and `C(1,2)` are both zero, so every scaling is the unit — and an
+  empty shape writes nothing at all, so the lift is built for any base at either
+  end of the range. Refusing those shapes contradicted `check_folded_lift`,
+  which accepts them.
 - **Nothing here squares the modulus,** so unlike the pinning check this path
   runs at the full `u128` width.
 - **This is the factorization, not a fast multiplication.** The reason to want

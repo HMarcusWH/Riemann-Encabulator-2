@@ -105,10 +105,12 @@ class Lift:
         self.theta = theta % modulus
         # The inverse appears only in the two scalings, and `choose_two` is
         # zero at its first two arguments, so a shape within two rows and two
-        # columns needs no inverse and its lift exists for any base. Tying
+        # columns needs no inverse and its lift exists for any base. An empty
+        # shape writes nothing and needs no inverse for the same reason. Tying
         # existence to the unit alone contradicted `verified`, which accepts
         # those lifts.
-        needs_inverse = choose_two(max(rows, 1) - 1) > 0 or choose_two(max(cols, 1) - 1) > 0
+        needs_inverse = rows != 0 and cols != 0 and (
+            choose_two(rows - 1) > 0 or choose_two(cols - 1) > 0)
         self.needs_inverse = needs_inverse
         self.exists = gcd(self.theta, modulus) == 1 or not needs_inverse
         if not self.exists or rows == 0 or cols == 0:
@@ -183,9 +185,13 @@ def cases():
     add("ORDER-02", 5, 5, 8, 7)
     # theta is one: every entry is one and the lift is trivial but must hold.
     add("UNIT-01", 4, 4, 9, 1)
-    # Degenerate shapes.
+    # Degenerate shapes, including at a non-unit base: nothing is written, so
+    # no inverse is needed and the checker accepts them vacuously.
     add("EMPTY-01", 0, 3, 7, 3)
     add("EMPTY-02", 3, 0, 7, 3)
+    add("EMPTY-NONUNIT-01", 0, 3, 8, 2)
+    add("EMPTY-NONUNIT-02", 3, 0, 8, 2)
+    add("EMPTY-NONUNIT-03", 0, 0, 8, 2)
     # theta not a unit: the scalings need the inverse, so no lift.
     add("NONUNIT-01", 3, 3, 9, 3)
     add("NONUNIT-02", 3, 3, 12, 8)

@@ -134,7 +134,8 @@ fn shapes_agree(rows: usize, cols: usize, row_scale: usize, col_scale: usize, ba
 /// `binomial_two` is zero at both of its first two arguments, so at two rows
 /// and two columns every negative exponent vanishes and no inverse is needed:
 /// the lift is then `θ`-independent except for its last band entry, and
-/// `check_folded_lift` accepts it for any base. Refusing it here contradicted
+/// `check_folded_lift` accepts it for any base. An empty shape writes nothing
+/// and needs no inverse for the same reason. Refusing either here contradicted
 /// the checker, which is the one asymmetry the pair must not have.
 pub fn construct_folded_lift(
     rows: usize,
@@ -157,9 +158,11 @@ pub fn construct_folded_lift(
 
     let base = canonical(theta, modulus);
     // Only a scaling exponent can be negative, and all of them are zero while
-    // both dimensions stay within the first two binomial coefficients.
+    // both dimensions stay within the first two binomial coefficients. An
+    // empty shape writes no scaling at all, so it needs no inverse either:
+    // `shapes_agree` has already required all three slices to be empty.
     let needs_inverse =
-        binomial_two(rows.saturating_sub(1)) > 0 || binomial_two(cols.saturating_sub(1)) > 0;
+        rows != 0 && cols != 0 && (binomial_two(rows - 1) > 0 || binomial_two(cols - 1) > 0);
     let (divisor, cofactor, _) = extended_cofactors(base, modulus, modulus);
     if divisor != 1 && needs_inverse {
         return Ok(false);

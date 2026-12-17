@@ -184,7 +184,7 @@ fn shared_b04_folded_lift_cases() {
         existing += 1;
         replayed += 1;
     }
-    assert_eq!(replayed, 27, "every published case is replayed");
+    assert_eq!(replayed, 30, "every published case is replayed");
     assert!(existing >= 15, "the fixture must cover lifts that exist");
     assert!(absent >= 3, "the fixture must cover a non-unit theta");
     assert!(wide >= 2, "the fixture must cross the 64-bit boundary");
@@ -648,11 +648,23 @@ fn a_lift_that_needs_no_inverse_exists_for_any_base() {
     // refuse them, which is the asymmetry this pins.
     let modulus = 8u128;
     let theta = 2u128;
-    for (rows, cols) in [(1usize, 1usize), (2, 2), (2, 1), (1, 2)] {
+    // The empty shapes are here too: they write nothing, so no exponent is
+    // ever formed and `check_folded_lift` accepts them vacuously. Refusing
+    // them left the same asymmetry at the other end of the range.
+    for (rows, cols) in [
+        (1usize, 1usize),
+        (2, 2),
+        (2, 1),
+        (1, 2),
+        (0, 3),
+        (3, 0),
+        (0, 0),
+    ] {
         let size = folded_lift_workspace_size(rows, cols).expect("size");
-        let mut row_scale = vec![0u128; rows];
-        let mut col_scale = vec![0u128; cols];
-        let mut band = vec![0u128; size - rows - cols];
+        let empty = rows == 0 || cols == 0;
+        let mut row_scale = vec![0u128; if empty { 0 } else { rows }];
+        let mut col_scale = vec![0u128; if empty { 0 } else { cols }];
+        let mut band = vec![0u128; if empty { 0 } else { size - rows - cols }];
         assert_eq!(
             construct_folded_lift(
                 rows,
@@ -672,8 +684,9 @@ fn a_lift_that_needs_no_inverse_exists_for_any_base() {
             "{rows}x{cols} must verify"
         );
         // And the entries are the matrix, reached by direct exponentiation.
-        for row in 0..rows {
-            for column in 0..cols {
+        // An empty shape has none, which is why the checker is vacuous there.
+        for row in 0..row_scale.len() {
+            for column in 0..col_scale.len() {
                 let rebuilt =
                     folded_lift_entry(modulus, &row_scale, &col_scale, &band, row, column)
                         .expect("entry");

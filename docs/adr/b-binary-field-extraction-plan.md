@@ -976,7 +976,11 @@ refuses strictly more impossible data and accepts everything realizable.
 any non-unit `θ`. But the inverse appears only in the two scalings, as `θ`
 raised to `C(i,2)`, and that coefficient is zero at `i = 0` and `i = 1`. Within
 two rows and two columns no inverse is needed, the lift exists for every base,
-and `check_folded_lift` accepted it. A constructor and a checker for one object
+and `check_folded_lift` accepted it. A third pass found the same asymmetry at
+the other end of the range — an empty shape writes nothing, so it needs no
+inverse either, and `(0, 3)` at a non-unit base was still refused while the
+checker accepted it vacuously. That one was reproduced before changing anything
+and is fixed the same way. A constructor and a checker for one object
 disagreeing about whether that object exists is the worst shape a defect in
 this pair can take, and `verification/b04_reference.py` tied existence to the
 unit in the same way, so again the cross-check agreed with itself. The
