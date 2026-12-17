@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0.0-alpha.6
 
-**Awaiting technical scope approval.** All twelve packages passed staging and the manual archive replay. Production qualification requires the owner's or independent reviewer's decision on this exact scope and verifier. Independent E6 review and publication authorization remain open.
+**Technical scope approved.** The owner [authorized this scope and verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/a74b44e3e1b35be3099d3fb309aa4dc89cccbf33/release-control/SCOPE_AUTHORIZATION.md) for production qualification. Independent E6 review and publication authorization remain open.
 
 [Draft notes and staged checksums](release-control/RELEASE_NOTES.md) · [Review pins](release-control/alpha6-pins.json) · [All artifact digests](release-control/artifact-digests.json) · [Release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/61e94ffd0626c1974032a2c32d9204a851f1d602/docs/ALPHA6_RELEASE_CHECKLIST.md)
 
@@ -8,13 +8,13 @@
 
 | Input | Value |
 | --- | --- |
-| Candidate and proposed verifier on main | [`61e94ffd0626c1974032a2c32d9204a851f1d602`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/61e94ffd0626c1974032a2c32d9204a851f1d602) |
+| Candidate and approved verifier on main | [`61e94ffd0626c1974032a2c32d9204a851f1d602`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/61e94ffd0626c1974032a2c32d9204a851f1d602) |
 | Git tree | `11abd180691427749698978cbf5d73deea3605bd` |
 | Bounded-core predecessor | `f9c3d7afac9c94215509c7768f016b300a28c037` |
-| Proposed scope SHA-256 | `bb2e176515c1616be8c78d4c71f70ef1887e0f7b152a1eb1441c8c97d8e82deb` |
+| Approved scope SHA-256 | `bb2e176515c1616be8c78d4c71f70ef1887e0f7b152a1eb1441c8c97d8e82deb` |
 | Mathematical graph SHA-256 | `29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4` |
 
-The verifier files and mathematical graph match alpha.5. The proposed core contains 202 contracts, 5,271 reference cases, 264 negative controls and 65 recipes. Nine optional integer-lattice contracts retain their proposed status.
+The verifier files and mathematical graph match alpha.5. The approved technical scope contains 202 contracts, 5,271 reference cases, 264 negative controls and 65 recipes. Nine optional integer-lattice contracts retain their proposed status.
 
 ## Reproduced evidence
 
@@ -31,7 +31,7 @@ The verifier files and mathematical graph match alpha.5. The proposed core conta
 
 ## Remaining decisions
 
-1. Review the [proposed scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50132778737/artifacts/17152028388) and verifier. Preserve the review decision outside the candidate. A reviewer must independently authenticate the approval file and its own SHA-256. The proposal digest cannot serve as that digest.
+1. The [approval file](approval.json) passed the external scope check. Its SHA-256 is `2ba50cfea2035e3921f83f11d0620fbb571727ddf9e26521a1d3275deb23502d`. The [authorization record](release-control/scope-authorization.json) binds it to the approved decision and verified inputs. The [original pins](release-control/alpha6-pins.json) preserve the proposal before approval.
 2. Complete the [qualification inputs](release-control/qualification-inputs.json) with the approval commit and digest. Run [production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/production-qualification.yml) on this exact main revision. Follow the [hosted replay procedure](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/61e94ffd0626c1974032a2c32d9204a851f1d602/verification/epochs/README.md#hosted-production-qualification-v1) for the three host receipts and final reconciliation. The rehearsal alone is insufficient.
 3. Insert the verified qualification run and attempt into the [publisher inputs](release-control/publisher-inputs.json). Null fields mark outstanding evidence. Leave `release_approved` false until independent [E6 review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/61e94ffd0626c1974032a2c32d9204a851f1d602/docs/END_TO_END.md#4-determine-what-qualifies-for-release) and the owner's explicit decision on all twelve packages and three attempts.
 4. Keep this control branch separate from main. A new candidate needs fresh staging and qualification. Repeating staging also requires a new research replay. The [manual publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/publish-crates.yml) handles upload, registry and documentation checks, tagging and GitHub prerelease creation in that order.
