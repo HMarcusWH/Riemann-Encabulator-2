@@ -6,8 +6,17 @@ Unlike alpha.5, which changed documentation only, this candidate adds library co
 
 ## Prepare one candidate
 
-1. **Check the source and guides.** Follow the [component checks](../INTEGRATED-BUILD.md) and [verification regressions](../CONTRIBUTING.md#check-verification-regressions) with full Git history. Replay `verification/b01_reference.py` through `b05_reference.py` with `--check`; each one re-reads its pinned sources at the recorded commit through `git cat-file`, so a stale pin passes silently and must be repinned whenever a pinned file changes. Check all twelve manifests, both helper locks and the [links available to Cargo consumers](RUST_CRATE_PREPARATION.md#check-what-readers-receive). Build and test the private Node runtime and Python wheel separately.
-2. **Merge so the pinned commits survive.** Each `verification/profile_evidence/b0*-integer-lattice.json` names the commit its sources were hashed at, and `check_profile_snapshot` resolves those blobs with `git cat-file`. Those five commits are reachable from the branch head but not from `main` until the branch is merged. **A squash or rebase merge discards them**, and every replay in step 1 then fails with `Pinned profile source unavailable`. Merge with a merge commit, as every prior release branch here was, or repin all five to the merged commit and re-run step 1 before staging. Check it with `git merge-base --is-ancestor <pin> HEAD` for each of the five on the staged revision.
+1. **Check the source and guides.** Follow the [component checks](../INTEGRATED-BUILD.md) and [verification regressions](../CONTRIBUTING.md#check-verification-regressions) with full Git history. Check all twelve manifests, both helper locks and the [links available to Cargo consumers](RUST_CRATE_PREPARATION.md#check-what-readers-receive). Pin the cross-package guides to a commit that already contains the candidate version before staging. The [documentation tests](../verification/test_docs.py) check all twelve pinned manifests, the registry guides and the SDK’s verifier command. Build and test the private Node runtime and Python wheel separately.
+2. **Check the evidence on the candidate.** [PR #34](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/34) preserved the four distinct commits used by the five profile records. B01 and B02 share a commit. The [evidence tests](../verification/test_evidence.py) check ancestry and compare each recorded source with both its original commit and the candidate. If the source changes, review and refresh the affected records. Run all five reference checks from the repository root before staging.
+
+   ```sh
+   set -eu
+   python3 -B verification/test_evidence.py
+   for id in 01 02 03 04 05; do
+       python3 -B "verification/b${id}_reference.py" --check
+   done
+   ```
+
 3. **Freeze the revision.** From a clean checkout of the final protected `main`, record `git rev-parse HEAD 'HEAD^{tree}'`. Run the [local rehearsal](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) on that commit. Cargo records the commit inside each archive. Any new commit, including a documentation fix or merge, requires fresh evidence.
 4. **Record three workflow attempts.** Retain each run ID, attempt number, workflow commit, provider artifact digest and the reports below. The latest attempt of each selected run on `main` must have succeeded.
 
@@ -46,10 +55,4 @@ If publication stops midway, compare each uploaded version with the reviewed che
 - Confirm that the registry-only consumer resolves the twelve approved checksums and runs both core generations alongside the verifier. Inspect the results for `encabulator-proof-verifier`, `analytic-core` and the twelve versioned docs.rs pages.
 - Check that `v2.0.0-alpha.6` points to the candidate and that the GitHub prerelease lists all twelve SHA-256 values and the three reviewed attempts.
 - Keep installation instructions, profile and companion guides, changelog, [release status](RELEASE_STATUS.md) and [documentation tests](../verification/test_docs.py) aligned with the verified release. Retain the historical reproduction paths. The Rust publisher leaves npm and PyPI untouched.
-- Advance `GUIDE_REVISION` in [the link checker](../verification/check_markdown_links.py) to the
-  published commit once it exists. The deep links that carry that revision serve the tree at that
-  commit, and the checker resolves their paths and anchors against it, so each one must name a path
-  and a heading that already exist there. Renaming a heading or adding a manifest is therefore not a
-  reason to edit those links; rewriting one to match the new name is what breaks it. Point at `main`
-  when the reader needs the current page. Advancing the revision itself is a separate step after
-  publication and not part of the candidate.
+- Confirm that the published guides still serve the version used by each archive. The [link checker](../verification/check_markdown_links.py) resolves paths and anchors at `GUIDE_REVISION`. Changing that pin after publication cannot update the links inside an existing crate. Keep historical measurements at their original commits.

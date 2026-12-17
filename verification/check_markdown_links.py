@@ -23,9 +23,9 @@ from check_docs import ROOT, check_links, inventory
 from production_scope import REPOSITORY, package_policy
 
 
-# Cross-package links use the reviewed documentation snapshot while main still
-# serves the previous release. Treat only this revision as current navigation.
-GUIDE_REVISION = "f6e04aaf2274a5f5327752594462f57672f61c5b"
+# Cross-package links must serve the same version as the staged crates.
+# Pin the guide commit before packaging so archived pages retain their instructions.
+GUIDE_REVISION = "cbb997244dcb46af16a4e8b8de13667f37c80113"
 
 LABEL = r"\[(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*\]"
 # Bare destinations may contain escaped punctuation and balanced parentheses.
