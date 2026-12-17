@@ -34,3 +34,56 @@ def check_profile_snapshot(root, snapshot, paths):
         }
         if declared[path] != identity:
             raise ValueError(f"Profile source identity differs from the proposed snapshot: {path}")
+
+
+PROFILE_SOURCES = "verification/profile_sources.json"
+SOURCE_FIELDS = frozenset(
+    ("blob_sha1", "commit", "declaration", "id", "kind", "locator", "path", "repo"))
+
+
+def profile_sources(root):
+    """Return the profile source registry, keyed by ID.
+
+    Profile contracts cite mathematical sources that the bounded core does not
+    own. They cannot live in ``verification/theorem_map.json``: the production
+    scope admits a source row there only when a selected core contract binds
+    it, and ``docs/BUILD_PLAN.md`` states that an unbound row gives no
+    coverage. This registry is the profile-side equivalent.
+    """
+    import json
+
+    document = json.loads((root / PROFILE_SOURCES).read_bytes())
+    if set(document) != {"schema_version", "sources"} or document["schema_version"] != 1:
+        raise ValueError("Unexpected profile source registry shape")
+    rows = {}
+    for row in document["sources"]:
+        if set(row) != SOURCE_FIELDS:
+            raise ValueError(f"Profile source row has unexpected fields: {row.get('id')}")
+        if not re.fullmatch(r"src:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*", str(row["id"])):
+            raise ValueError(f"Malformed profile source ID: {row['id']}")
+        if row["id"] in rows:
+            raise ValueError(f"Duplicate profile source ID: {row['id']}")
+        for field in ("commit", "blob_sha1"):
+            if not re.fullmatch(r"[0-9a-f]{40}", str(row[field])):
+                raise ValueError(f"Malformed {field} on profile source: {row['id']}")
+        if row["kind"] == "lean_declaration":
+            if not str(row["declaration"]).strip():
+                raise ValueError(f"Formal profile source without a declaration: {row['id']}")
+        elif row["declaration"] is not None:
+            raise ValueError(f"Context profile source asserts a declaration: {row['id']}")
+        rows[row["id"]] = row
+    return rows
+
+
+def check_profile_anchors(root, contracts):
+    """Require every contract anchor to name a row of the profile registry."""
+    rows = profile_sources(root)
+    for contract in contracts:
+        # The s12 and s13 records predate the registry and cite no source.
+        anchors = contract.get("anchors", [])
+        if len(set(anchors)) != len(anchors):
+            raise ValueError(f"Repeated source anchor in {contract['id']}")
+        for anchor in anchors:
+            if anchor not in rows:
+                raise ValueError(f"Unregistered source anchor in {contract['id']}: {anchor}")
+    return rows

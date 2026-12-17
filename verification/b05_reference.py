@@ -44,7 +44,7 @@ import json
 import random
 from pathlib import Path
 
-from profile_reference_source import check_profile_snapshot
+from profile_reference_source import check_profile_anchors, check_profile_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -606,6 +606,7 @@ def check_scope_record(fixtures):
     profile = PROFILE.relative_to(ROOT).as_posix()
     paths = [f"{profile}/src/{name}.rs" for name in ("lib", "valuation_shift")]
     check_profile_snapshot(ROOT, record["code_snapshot"], paths)
+    check_profile_anchors(ROOT, record["contracts"])
 
 
 def main():

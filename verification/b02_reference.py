@@ -41,7 +41,7 @@ from itertools import product
 from math import gcd
 from pathlib import Path
 
-from profile_reference_source import check_profile_snapshot
+from profile_reference_source import check_profile_anchors, check_profile_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -461,6 +461,7 @@ def check_scope_record(fixtures):
         for name in ("lib", "module_elimination", "primitive", "residue_arithmetic")
     ]
     check_profile_snapshot(ROOT, record["code_snapshot"], paths)
+    check_profile_anchors(ROOT, record["contracts"])
 
 
 def main():
