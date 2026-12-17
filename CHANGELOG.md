@@ -2,6 +2,18 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## Unreleased · Factor-free modular algebra
+
+These contracts are recorded as `PROPOSED` in
+`verification/profile_evidence/` and are not part of a published release.
+
+- Add composite-modulus solution-module elimination to the integer-lattice profile. `SolutionModule` imposes linear conditions over `Z/LZ` and returns the order each row divided the index by, with no normal form and no factorization. Workspace is `cols² + cols` cells of `u128` and the modulus range is the full width. [Contracts](docs/API.md#factor-free-modular-algebra-in-alpha5)
+- Add unit-ideal generator extraction by factor-free splitting. `unitary_split` separates a modulus into coprime parts by raising an entry to the bit length of the order and taking a gcd, naming no factor. `extract_primitive_into` reports `Ok(false)` rather than failing when a projection admits no generator, and `check_primitive_certificate` lets a second party check a supplied generator.
+- Add `obstruction_divisor` to localize a modular obstruction for `verify_modular_obstruction`. It sharpens an obstruction rather than enabling one, since the modulus itself is always a legal divisor, and the divisor it returns is not minimal.
+- Add the rank-one pinning criterion over `Z/L²Z`. `RankOnePinning::check` decides five data conditions and names the one that failed, then verifies the conclusion independently. The criterion is checked and not derived: the geometric provenance of the arrays is the caller's premise. This path requires a modulus below 2⁶⁴ because its conditions live modulo the square; elimination and extraction stay full width.
+- Add a `lattice_benchmark` example covering the eight new operations, two of them above the 64-bit boundary, with every expected answer taken from the reference fixtures rather than the code measured. [Timings](docs/PERFORMANCE.md#factor-free-modular-algebra)
+- Correct the recorded build and qualification counts, which had drifted from the measured values across several commits. [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md#test-all-twelve-rust-packages)
+
 ## 2.0.0-alpha.5 · Crate documentation
 
 - Give each of the twelve packages a versioned registry page with an exact dependency, a tested Rust example and direct API links. See the [core page](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) and [package table](docs/API.md#rust-packages-and-entry-points).

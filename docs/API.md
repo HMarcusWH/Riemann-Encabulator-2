@@ -13,7 +13,7 @@ The core and five profiles support `no_std`. Arbitrary precision and all five co
 | Cargo package | Rust library | Runtime | Where to start | Reference |
 | --- | --- | --- | --- | --- |
 | `riemann-encabulator-2` | `riemann_encabulator` | `no_std` | Use `rational::Rational` or `wide::Rational128` for bounded exact arithmetic. See the [core operations](#core-operations) below. | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.5/riemann_encabulator/) · [Example](../README.md#quick-start) |
-| `riemann-encabulator-2-integer-lattice` | `riemann_encabulator_integer_lattice` | `no_std` | Construct and replay Smith transformations with `construct_smith_log` and `verify_smith_log`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/integer-lattice/README.md) |
+| `riemann-encabulator-2-integer-lattice` | `riemann_encabulator_integer_lattice` | `no_std` | Construct and replay Smith transformations with `construct_smith_log` and `verify_smith_log`. Work over a composite modulus with no factorization using [the factor-free operations](#factor-free-modular-algebra-in-alpha5). | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/integer-lattice/README.md) |
 | `riemann-encabulator-2-arbitrary-precision` | `riemann_encabulator_arbitrary_precision` | Host | Set a magnitude limit with `Arithmetic::new` and an optional work limit with `Arithmetic::with_work_limit`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5/riemann_encabulator_arbitrary_precision/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/arbitrary-precision/README.md) |
 | `riemann-encabulator-2-exact-complex` | `riemann_encabulator_exact_complex` | `no_std` | Represent exact complex entries and forms with `GaussianRational` and `HermitianMatrix`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.5/riemann_encabulator_exact_complex/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/exact-complex/README.md) |
 | `riemann-encabulator-2-finite-combinatorics` | `riemann_encabulator_finite_combinatorics` | `no_std` | Check interlacing with `threshold_determinant` or budget sphere enumeration with `sphere::SpherePlan`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) · [API](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5/riemann_encabulator_finite_combinatorics/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/finite-combinatorics/README.md) |
@@ -43,6 +43,41 @@ Install the relevant package at `=2.0.0-alpha.5`. Each operation runs directly i
 | An optimum proof and a separate goal | Proof verifier · `optimum_policy()` | Opt into just the problem and exact optimum rules. Use `bounds_policy()` for an interval. Preserve independent pins for the verifier and the goal. |
 
 A fit returns `Ok(None)` when the data and search limits do not identify a supported candidate. A resource error leaves the question open. A forecast may be fractional. Check `is_integer()` before converting to an integer. The [ratio replay](PERFORMANCE.md#native-ratio-replay) measures held-out prediction only.
+
+## Factor-free modular algebra in alpha.5
+
+These operations answer three questions about a composite modulus `L` without
+computing a normal form, factoring `L` or testing any number for primality.
+Every modulus they return is read off a greatest common divisor. All are in
+`riemann-encabulator-2-integer-lattice` and need no allocation: the caller owns
+every buffer.
+
+| Given | Rust entry point | Result and limit |
+| --- | --- | --- |
+| Linear conditions over `Z/LZ` | `SolutionModule::new(scratch, cols, L)`, then `push_row` | A basis of the solutions of the rows pushed so far. `push_row` returns the order by which that row divided the index, so the product of the returned orders is the index of the final module; a row already satisfied returns one. Supply `module_elimination_workspace_size(cols)` cells of `u128`, which is `cols² + cols`, with `cols` at most `MAX_ELIMINATION_COLUMNS` (4,096). Full `u128` modulus range. |
+| A stored module and a candidate row | `check_row_soundness(row)` | Whether the row vanishes on the stored module. **Soundness only.** It does not establish that the module is the complete solution set of the rows seen, and needs no workspace. |
+| A modulus `m`, an entry `b` and an order `L ≥ m` | `unitary_split(m, b, L)` | `(retained, split)` with `retained · split = m` and the two coprime, where `split` is the product of the full prime powers of `m` at primes not dividing `b`. So `b` is a unit modulo `split`. `InvalidModulus` below two or when `m > L`. No factor of `m` is named. |
+| A module and chosen coordinates | `extract_primitive_into(projection, out)` | `Ok(true)` with a combination of the stored columns whose projection generates the unit ideal of `Z/LZ`, or `Ok(false)` with `out` zeroed when none exists — a mathematical answer, not a failure. `out` has one cell per column. An empty projection is never primitive. The particular generator depends on the scan order and is not pinned. |
+| Any vector and chosen coordinates | `check_primitive_certificate(entries, projection, L)` | Whether those entries generate the unit ideal on those coordinates, independently of how they were produced. |
+| A nonvanishing pairing and `L` | `obstruction_divisor(pairing, L)` | A divisor of `L` at or above two on which the pairing stays nonzero, for `verify_modular_obstruction`; `Ok(None)` when the pairing vanishes. It **sharpens** an obstruction rather than enabling one — `L` itself is always legal — and is **not minimal**: with `L = p³` and pairing `p` it returns `p³` although `p²` would serve. |
+| Incidence arrays, a weight, a distinguished vector, two scalar assignments and two vectors | `RankOnePinning::new(L, shape, weight, distinguished, incidence, negate)`, then `check(first, second, left, right)` | `Pinned` when five data conditions hold and every two-by-two minor of the scalar pair vanishes modulo `L`; `PremiseUnmet(p)` naming the condition that failed; `Inconsistent` when the conditions held and a minor did not vanish. Array conditions are read modulo `L²` and scalars modulo `L`, so **this path requires `L < 2⁶⁴`**. Dimensions at most `MAX_PINNING_DIMENSION` (128) with total work at most `MAX_PINNING_WORK`. |
+| A pinning shape | `rank_one_pinning_cost(shape)` | The exact residue-operation count before any work is done: `2·rows` for the norm, `4·indices·rows·cols` for the row action, `2·indices·cols·rows` for the orthogonality and `4·indices²·cols²·rows` for the swap. The swap term dominates, so the work ceiling binds well before the dimension ceiling. |
+
+The incidence array is dense and row-major within each index: the entry for
+index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`.
+
+Two boundaries apply to the pinning check in particular. Its five conditions are
+**checked, never derived** — whether the arrays really are the incidence data of
+a circle system is the caller's premise, the same pattern as
+`check_inherited_first_jet`. And the implication from those conditions to the
+vanishing minors is a theorem about the conditions, not something this library
+proves; it verifies the conclusion independently after the conditions pass and
+reports `Inconsistent` rather than hiding a disagreement.
+
+Elimination and extraction run at the full `u128` modulus range. Products that
+fit use a checked multiplication and the rest use double-and-add, which cannot
+overflow. [Timings, including the cost above the 64-bit
+boundary](PERFORMANCE.md#factor-free-modular-algebra) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
 
 ## Working with recurrences
 

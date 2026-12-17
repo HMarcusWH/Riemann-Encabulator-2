@@ -2,7 +2,7 @@
 
 [crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
+Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. For a composite modulus whose factorization is out of reach, use the [factor-free operations](#factor-free-modular-algebra), which eliminate, extract a unit-ideal generator and pin a pair to rank one without computing a normal form or naming a prime. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
 ## Check whether an integer solution exists
 
@@ -88,6 +88,129 @@ with bounded signed dot products. A valid mathematical complex can exceed
 this profile's checked intermediate capacity. Construction checks both
 output shapes and the chain before any writes.
 
+## Factor-free modular algebra
+
+Smith and Hermite forms answer questions about a modulus by reducing the
+matrix first. The operations in this section answer three questions about a
+composite modulus `L` **without computing a normal form, factoring `L` or
+testing any number for primality**. Every modulus they produce is read off a
+greatest common divisor. That matters when `L` is large: its factorization may
+be out of reach even though these questions are not.
+
+| Operation | Exact result |
+|---|---|
+| `module_elimination_workspace_size` | The scratch length `c² + c` a module of `c` columns needs, refused above `MAX_ELIMINATION_COLUMNS` |
+| `SolutionModule::new` | An empty solution module over `Z/LZ`, its basis initialized to the identity |
+| `SolutionModule::push_row` | Imposes one linear condition and returns the order by which it divided the index |
+| `SolutionModule::check_row_soundness` | Whether a row vanishes on the stored module. **Soundness only**: it does not establish that the module is the full solution set |
+| `SolutionModule::columns`, `column`, `cols`, `modulus` | The stored basis and its shape |
+| `unitary_split` | Splits `m` into `retained · split` with the two parts coprime, where `split` collects the full prime powers of `m` at primes not dividing the entry |
+| `SolutionModule::extract_primitive_into` | A combination of the stored columns whose projection generates the unit ideal, reporting `Ok(false)` when none exists |
+| `check_primitive_certificate` | Whether supplied entries generate the unit ideal on the named coordinates, independently of how they were produced |
+| `obstruction_divisor` | A divisor of `L` at or above two on which a nonvanishing pairing stays nonzero, for `verify_modular_obstruction` |
+| `rank_one_pinning_cost` | The exact residue-operation count of a pinning check, before any work is done |
+| `RankOnePinning::check` | Whether a scalar pair is pinned to rank one, or which condition failed |
+
+### Eliminate over a composite modulus
+
+`SolutionModule` maintains a basis of the solutions of the conditions pushed so
+far. `push_row` returns the factor by which that row cut the index down, so the
+product of the returned orders is the index of the final module. A row that is
+already satisfied returns one and changes nothing.
+
+Distinguish the two row operations. `push_row` *imposes* a condition.
+`check_row_soundness` only reports whether a row vanishes on what is already
+stored, which is a weaker statement than the module being the complete solution
+set of the rows seen; the name says so deliberately, because the earlier
+`check_row` did not.
+
+Residue arithmetic runs at the full `u128` modulus range. Products that fit use
+a checked multiplication; the rest use double-and-add, which cannot overflow.
+
+### Extract a generator of the unit ideal
+
+`unitary_split(m, b, L)` raises `b` to the bit length of `L` modulo `m` and
+takes a gcd. The result splits `m` into a part sharing a prime with `b` at every
+prime power and a coprime part on which `b` is a unit. No factor of `m` is ever
+named.
+
+`extract_primitive_into` walks the stored columns and accumulates a combination
+whose projection onto the chosen coordinates generates the unit ideal of
+`Z/LZ`. It reports `Ok(true)` with the generator written to the caller's slice,
+or `Ok(false)` with that slice zeroed when the projection admits no generator.
+That is a mathematical answer, not a failure. An empty projection is never
+primitive.
+
+A prime survives the chain only while every scanned entry is divisible by it,
+and every element of the module is a combination of the columns, so the greedy
+scan succeeds exactly when some element of the module is primitive. The
+particular generator returned depends on the scan order and is not pinned by
+any fixture; only the certificate is.
+
+`check_primitive_certificate` decides the same property for any vector, so a
+second party can check a supplied generator without rerunning the extraction.
+
+### Localize a modular obstruction
+
+`obstruction_divisor` supplies the divisor argument of
+`verify_modular_obstruction`. It returns `Ok(None)` when the pairing vanishes,
+otherwise the unitary part on which the pairing is a unit, or `L` itself.
+
+Two cautions. First, this function **sharpens** an obstruction; it does not
+enable one. `L` is always a legal divisor once the pairing is nonzero, so
+nothing here is required to make `verify_modular_obstruction` usable. The gain
+is that a proper divisor localizes the obstruction and admits witnesses that
+are only left-kernel vectors modulo that divisor. Second, the divisor is **not
+minimal**: with `L = p³` and pairing `p`, this returns `p³` although `p²`
+would serve. A minimal divisor is always a prime power, so naming one means
+naming a prime of `L`, which these operations refuse to do.
+
+To drive `verify_modular_obstruction` from an elimination, run the elimination
+on the **transpose**: its left kernel supplies the witness, and the obstruction
+is the pairing of that witness with the right-hand side.
+
+### Pin a pair to rank one
+
+`RankOnePinning` checks the five data conditions that force every two-by-two
+minor of a scalar pair to vanish modulo `L`: the scalars are even under the
+index negation, the weighted self-product of the distinguished vector is `L`
+times a unit, each array acts on each vector by its scalar, the mixed terms
+against the distinguished vector vanish, and the mixed products are symmetric
+on distinct, nonopposite positions.
+
+The incidence array is dense and row-major within each index: the entry for
+index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`. Weight,
+distinguished vector and incidence are read modulo `L²`; scalars and vectors
+modulo `L`.
+
+`check` reports `Pinned`, `PremiseUnmet(p)` naming the condition that failed,
+or `Inconsistent`. The last means the conditions held and a minor did not
+vanish, which cannot happen unless the criterion or its transcription is
+wrong; it is reported rather than hidden.
+
+Three limits are worth stating plainly.
+
+- **The conditions are checked, never derived.** Whether the arrays really are
+  the incidence data of a circle system is the caller's premise. Supplying
+  unrelated arrays that satisfy the conditions yields a sound answer about
+  those arrays and nothing about any geometry.
+- **The implication is not proved here.** It is a theorem about the conditions;
+  this library verifies the conclusion independently after the conditions pass.
+- **This path requires `L < 2⁶⁴`,** because the conditions live modulo `L²` and
+  the square must be representable. That is a limit of the representation, not
+  of the criterion. Elimination and extraction remain full width.
+
+The exemption for opposite positions is load-bearing rather than a convenience.
+Under a genuine involution, evenness forces both scalar assignments constant
+across a negated pair, so the minors there vanish whether or not the mixed
+products are symmetric. Dropping the exemption would refuse configurations the
+criterion accepts.
+
+Call `rank_one_pinning_cost` first. It charges `2·rows` for the norm,
+`4·indices·rows·cols` for the row action, `2·indices·cols·rows` for the
+orthogonality and `4·indices²·cols²·rows` for the swap. The swap term
+dominates, so `MAX_PINNING_WORK` binds well before `MAX_PINNING_DIMENSION`.
+
 ## Resources
 
 For \(r\) rows and \(c\) columns, the Smith constructor takes \(rc\) scratch entries, \(2r^2+2c^2\) transform entries, and \(\min(r,c)\) diagonal entries. The Hermite constructor takes \(rc\) form entries and \(2r^2\) transform entries. Each charged transformation updates the work matrix and both transform buffers. The supplied limit counts nontrivial transformations. The constructors can also scan columns, pivot rows, and remaining blocks between transformations. Growth in the transforms can exceed the growth in the invariant factors. Capacity or work limit failures carry no mathematical verdict, and callers must discard partial constructor outputs.
@@ -134,6 +257,30 @@ Run these checks from the repository root. To use the profile in a separate appl
 ```bash
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked
 cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked --release
+```
+
+The factor-free operations are cross-checked against independent Python
+references that answer each question a different way, and the published
+fixtures carry the expected answers. Run all three from the repository root.
+
+```bash
+python3 verification/b01_reference.py --check
+python3 verification/b02_reference.py --check
+python3 verification/b03_reference.py --check
+```
+
+The third also sweeps the whole `L = 2` configuration space exhaustively and
+confirms that the five conditions imply vanishing minors throughout. That
+sweep, not the fixture replay, is what tests the implication: the replay only
+establishes that the two implementations agree about which conditions hold.
+
+For host timings of these operations, including the cost above the 64-bit
+boundary, see the [factor-free modular
+benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#factor-free-modular-algebra).
+
+```bash
+cargo +1.85.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
+cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
 ```
 
 The regression suite compares Smith factors with independent determinantal minors, checks inverse transforms, and tests noncommuting right updates, saturated kernels, canonical Hermite forms, zero-dimensional inputs, and resource exhaustion. It also compares full modular solution families with brute-force enumeration, checks obstruction witnesses against the original input, and exercises full-width modular arithmetic and factored counts. The S11 profile remains subject to source review and production admission under v1.8 §13.6.

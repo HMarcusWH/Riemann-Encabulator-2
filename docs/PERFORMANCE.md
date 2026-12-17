@@ -26,6 +26,7 @@ Both changes are close to zero. The order alternated within each workload. The m
 | [200 matrices and output rows](#a-minimum-law-for-every-starting-state) | Rust timed finding and replaying a law valid for **every** start. Direct elimination took 11.07 ms in total and the revealing-trace Hankel route took 24.43 ms. Both verified 200/200. |
 | [250 compatible short prefixes](#short-prefixes-with-additional-structure) | With the same coefficient positions given to both methods, the Rust refit and ordinary solve took 55.66 and 55.43 µs per target. Each verified 250/250. |
 | [Core benchmark in a Cargo archive](#run-from-the-unpacked-core-crate-or-a-checkout) | Run ten fixed cases, including a deliberate refusal. This small harness is separate from the 19-workload version comparison. |
+| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Eight fixed cases over the factor-free operations, two of them above the 64-bit boundary. Elimination and extraction run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square. |
 
 The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Python supplied inputs to the Rust timers. These measurements predate the four new APIs.
 
@@ -39,6 +40,63 @@ These are correctness results. Dedicated timings for the four additions remain o
 | Polynomial ratios | [107 fits and 5,136 correct predictions](#native-ratio-replay) | Finite forecasts on frozen data. |
 | Stored-law screening | [729 six-term prefixes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b2b979a2404fc66a3c281906887bddf491bec16a/companions/theorems/tests/screen.rs) agreed with direct search. | Verify the result against the model separately. |
 | Filter policy | [Nine problems on three interfaces](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/README.md) produced 27 successful replays, 54 corruption rejections and 27 changed-goal rejections. | The interfaces share a Rust verifier. A policy selects rules for an existing proof. |
+
+### Factor-free modular algebra
+
+Host timings of the composite-modulus operations in the
+[integer-lattice profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra).
+Each case checks an independently specified answer before any timing is
+accepted, and every expected answer comes from the reference-generated fixtures
+beside the replay tests rather than from the code being measured. The fixture
+header records which fixture each case came from.
+
+```sh
+cargo +1.85.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
+cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
+```
+
+| Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `--smoke` | 1 | 1 | 8 | 7 | 1 |
+| `--measure` | 3 | 1,000 | 24 | 21,000 | 3,000 |
+
+Only `pinning_refuse` is refused. A premise that is not met is a mathematical
+refusal rather than an error, so it is counted in the rejection column; the row
+totals therefore say how many calls returned a decision of each kind.
+
+Measured on 16 December 2026 at
+[`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d),
+release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Medians of
+three batches of 1,000 calls. These are local observations on a shared host.
+
+| Case | Shape | Median ns per call | Caller bytes |
+| --- | --- | ---: | ---: |
+| `elimination_narrow` | 2 columns mod 6 | 89.1 | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 168.3 | 96 |
+| `unitary_split_narrow` | modulus 6 | 57.4 | 0 |
+| `unitary_split_wide` | 92-bit modulus | 1,753.6 | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 2,653.0 | 240 |
+| `obstruction_divisor` | modulus 6 | 42.5 | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 454.0 | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 553.1 | 0 |
+
+The timed region includes building the solution module, because a caller cannot
+reuse one across independent systems. Setup a caller really can hoist is in the
+separate `setup_ns` column of the raw rows.
+
+**What the two splits show.** `unitary_split` raises the entry to the bit length
+of the order, so its cost is linear in that length: 3 squarings at modulus 6
+against 92 at the wide modulus, a factor of 30.7, against a measured factor of
+31.0. At these widths the cost tracks the squaring count almost exactly.
+Separating that from the per-multiply cost of the overflow-free double-and-add
+path would need a dedicated probe, which this benchmark does not provide, so
+the `elimination_wide` to `elimination_narrow` ratio of 1.9 should not be read
+as a per-multiply figure: those rows also include width-independent setup.
+
+**What these timings do not establish.** The wide cases are chosen so the
+expected answer can be stated independently, not because they are typical. No
+scaling law, speed ranking or hardware guarantee follows from eight fixed
+shapes on one host.
 
 ## Research benchmarks
 

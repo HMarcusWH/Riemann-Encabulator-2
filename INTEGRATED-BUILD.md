@@ -59,18 +59,25 @@ for flags in ([], ["--release"]):
 PYTHON
 ~~~
 
-On Linux x86-64 at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), Rust 1.85.1 reported **544 passes in debug and 544 in release**. The table gives the breakdown for one mode.
+On Linux x86-64 at [`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d), Rust 1.85.1 reported **588 passes in debug and 588 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
 
-| Component | Unit and integration tests | Documentation tests | Total per mode |
+| Component | Total per mode | At `78742b2` | Change |
 | --- | ---: | ---: | ---: |
-| Finite core | 377 | 13 | 390 |
-| Six optional profiles | 106 | 0 | 106 |
-| Proof verifier | 11 | 0 | 11 |
-| Analytical core | 9 | 0 | 9 |
-| Discovery | 8 | 1 | 9 |
-| Theorems | 8 | 2 | 10 |
-| Accumulation | 8 | 1 | 9 |
-| **All twelve packages** | **527** | **17** | **544** |
+| Finite core, including 13 documentation tests | 390 | 390 | — |
+| Six optional profiles | 135 | 106 | +29 |
+| Proof verifier | 22 | 11 | +11 |
+| Analytical core | 9 | 9 | — |
+| Discovery | 9 | 9 | — |
+| Theorems | 14 | 10 | +4 |
+| Accumulation | 9 | 9 | — |
+| **All twelve packages** | **588** | **544** | **+44** |
+
+Of the 29 added in the profiles, 22 are the factor-free modular contracts in
+`integer-lattice`, which went from 25 to 47. The remaining 22 across the
+profiles, proof verifier and theorems accumulated between the two commits
+without this table being revised, so treat any count here as current only for
+the commit named beside it. The `78742b2` column was measured in a worktree at
+that commit rather than copied from the earlier revision of this file.
 
 The earlier [nine-package count](#what-passed-in-the-full-rerun) listed 503 tests and 13 core documentation tests separately. The three new libraries add 28 passes, including four documentation tests. The 50 reference laws and their altered controls run separately from Cargo's test count. The [release status](docs/RELEASE_STATUS.md#what-has-been-tested) records the package audit, historical Python discovery failures and the post-merge harness fixes.
 
@@ -83,15 +90,43 @@ python3 -B check_build.py
 python3 -B check_build.py --tests
 ~~~
 
-On 12 December 2026, a clean export of [`e4eb516`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/e4eb516643ceeae2cd2cce9cced053bfd22baafe) passed **283 Python tests** in the second command. The run took 51.5 seconds on a shared Linux x86-64 host with CPython 3.12.16 and an AMD EPYC 7763. The timings [below](#what-the-measurements-show) use the same host and revision. They describe local runs and will vary with load.
+On 16 December 2026 at [`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d), the second command passed **327 Python tests** in 33.5 seconds on a shared Linux x86-64 host with CPython 3.13.18 and four logical CPUs. The earlier figure, from a clean export of [`e4eb516`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/e4eb516643ceeae2cd2cce9cced053bfd22baafe) on 12 December 2026, was **283 Python tests** in 51.5 seconds with CPython 3.12.16 on an AMD EPYC 7763. The two runs differ in host, CPython version and test count, so the elapsed times are not comparable. The timings [below](#what-the-measurements-show) use the earlier host and revision. They describe local runs and will vary with load.
 
 | Check | Result |
 |---|---|
-| [Analytical coverage](qa/analysis/coverage.json) | Replayed 31 archived receipts and checked three newly constructed proofs. All 19 kinds rejected a changed target and malformed evidence. |
-| Regression tests | 156 analytical, 122 discovery and strategy, five pivot tests. The 156 analytical tests also passed with Python optimization enabled. |
+| [Analytical coverage](qa/analysis/coverage.json) | Replayed 31 archived receipts and checked four newly constructed proofs. All 20 kinds rejected a changed target and malformed evidence. |
+| Regression tests | 175 analytical, 147 discovery and strategy, five pivot tests. The 175 analytical tests also passed with Python optimization enabled. |
 | Fixed synthetic width study | Evidence matched the archive byte for byte. Replay performed 306 certificate checks across 24 cases and 48 route results. |
 
-To repeat the analytical tests with optimization, use `(cd companions/discovery/analysis && python3 -B -O -m unittest discover)`. The build also audits archived Lean receipts. See [Lean checks](docs/LEAN_CHECKS.md) for a fresh kernel replay.
+To repeat the analytical tests with optimization, use `(cd companions/discovery/analysis && python3 -B -O -m unittest discover)`. That run reported 175 tests in 13.6 seconds. The build also audits archived Lean receipts. See [Lean checks](docs/LEAN_CHECKS.md) for a fresh kernel replay.
+
+### What passed in the December 2026 rerun
+
+Measured at [`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d)
+on a shared Linux x86-64 host with four logical CPUs, Rust 1.85.1, CPython
+3.13.18 and Node.js 22.23.5. The historical table that follows uses a different
+host and revision; read each against the commit named beside it.
+
+| Component | Result |
+| --- | --- |
+| Twelve Rust packages | **588 passed in debug and 588 in release**, none failing. |
+| Python build audit | 31 archived receipts and four newly constructed proofs over 20 analytical kinds, each rejecting a changed target and malformed evidence. |
+| Python regression suite | **327 tests**: 175 analytical, 147 discovery and strategy, five pivot. The analytical set also passed with `-O`. |
+| Fixed synthetic width study | 24 problems, 48 route results, 306 certificate checks; evidence matched the archive byte for byte. |
+| [Node proof runtime](companions/proof-runtime/README.md) | **288 tests across 59 files**, none failing, plus two proof-verifier artifact tests and ten discovery tests. |
+| Mathematical companions | G7/G8 and held-out transfer, 50 minimal laws, 50 altered laws rejected, in debug and release. |
+| [Zeta-23 replay](docs/ZETA23_CASE_STUDY.md) | Node, Python, Python `-O` and native Rust each accepted 88 programs and rejected all 88 altered goals. |
+| Zeta-23 through WASI | 88 byte-identical receipts against native, 88 changed-goal rejections and both host errors propagated. |
+| Native analytical checker | 48 trace-rank and 48 psd-budget comparisons, six typed refusals, 27 wide PSD comparisons against `Fraction`. |
+| Python SDK from source | 19 tests passed. |
+| Lean evidence | 13 instance receipts and the executable signed Gram checker receipt; the registry reports 202 contract bindings over 103 source rows. |
+| Analytical qualification | 35 goals: 33 established and two conditional Weil directions, with all 35 rejecting an added field. |
+| Observable v3 sentinel | 144 attempts in 12 groups, 94 verified and 50 open, replayed in 0.246 s with zero losses. |
+
+The development and held-out campaign partitions are not included. Their stage
+allowances are two and eight hours, so they are run from the pinned revision in
+the [campaign guide](companions/discovery/CAMPAIGN.md#run-locally) rather
+than here.
 
 ### What passed in the full rerun
 
@@ -151,7 +186,7 @@ To reproduce the larger sample, rank and policy studies, run the following comma
 python3 -B "$analysis/qualify.py" "$run_dir/new-run"
 ~~~
 
-`check_build.py` and `qualify.py` exercise different sets of 34 goals. The build audit adds a literal ramp moment, automatic spectral routing and the canonical Weil source to the 31 archived goals. The timing study generates two routing examples and the source alongside the same 31 inputs. It covers 18 kinds. The rerun gave **32 established primary results and two conditional Weil directions**. All 34 proofs survived serialization and all 34 rejected an added field.
+`check_build.py` and `qualify.py` exercise different sets of 35 goals. The build audit adds a literal ramp moment, automatic spectral routing and the canonical Weil source to the 31 archived goals. The timing study generates routing examples and the source alongside the same 31 inputs. The rerun at [`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d) gave **33 established primary results and two conditional Weil directions**. All 35 proofs survived serialization and all 35 rejected an added field. An earlier revision of this file recorded 34 goals with 32 established.
 
 Match samples by `input_sha256` in `samples.csv` because numbering changes. The hidden-rank examples are 29–31 in the archive and 32–34 in a fresh run. The old receipts remain valid. Fresh proofs can differ, as they did for the two signed combs, the additional Volterra bound and the upper bound for uncertain jets. See the [analytical guide](companions/discovery/analysis/README.md) for limits and [the Rust checker](companions/analytic-core/README.md) for the subset that checks scalar inequalities using caller-supplied premises.
 

@@ -97,6 +97,33 @@ returns checked finite witnesses. Adaptive observation processing and
 analytic cofinal results are outside these contracts. See the [finite
 tree guide](guide/07-finite-trees.md).
 
+## Factor-free modular boundary
+
+The integer-lattice profile can eliminate over a composite modulus, extract a
+generator of the unit ideal and pin a scalar pair to rank one without computing
+a normal form, factoring the modulus or testing any number for primality. Three
+boundaries apply.
+
+`check_row_soundness` reports only that a row vanishes on the stored module. It
+does **not** establish that the module is the complete solution set of the rows
+seen. The name records that distinction, which an earlier `check_row` obscured.
+
+`obstruction_divisor` sharpens an obstruction rather than enabling one: the
+modulus itself is always a legal divisor once the pairing is nonzero. The
+divisor returned is also not the minimal one, because a minimal divisor is
+always a prime power and naming one would mean naming a prime of the modulus.
+
+The rank-one pinning check verifies five conditions on supplied arrays and then
+verifies the conclusion independently. It does not prove that the conditions
+imply the conclusion; that is a theorem about the conditions, anchored in the
+Lean registry. Whether the arrays really are the incidence data of a circle
+system is the caller's premise, the same pattern as
+`check_inherited_first_jet`. Because its conditions live modulo the square of
+the modulus, that path requires a modulus below 2⁶⁴, which is a limit of the
+`u128` representation and not of the criterion. Elimination and extraction run
+at the full `u128` range.
+[Operations and resource contracts](API.md#factor-free-modular-algebra-in-alpha5) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
+
 ## Qualification and measurement boundary
 
 An archived test run records what its particular revision and inputs exercised. Package reconciliation checks archive identity across hosts. A benchmark on fixed examples describes those examples. Check whether each reported time includes construction, result verification or both. The proposed release also requires separately authenticated scope approval, protected-verifier qualification, independent E6 review and the owner's decision. [Performance protocol](PERFORMANCE.md) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md#hosted-production-qualification-v1)
