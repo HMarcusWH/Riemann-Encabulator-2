@@ -814,3 +814,137 @@ fn the_end_around_operations_report_that_the_ripple_reduced() {
     assert_eq!(compared, 494, "the comparison count is the one described");
     assert!(reduced > 0 && quiet > 0, "both outcomes must occur");
 }
+
+/// A packed value the shape cannot hold is refused rather than reduced.
+///
+/// The whole boundary is tested and not the first value past it alone. For
+/// three shapes whose box is a proper part of the `u128` range, both ends of
+/// the canonical range unpack, the eight values above the box and `u128::MAX`
+/// are refused, and a refusal leaves arrays that were filled beforehand
+/// exactly as they were. The widest admissible box is the whole `u128` range,
+/// where the test can refuse nothing, so every value there must still unpack.
+/// The inverse is then checked across the narrowest box at both ends and at a
+/// prime stride through the middle, which crosses every digit transition.
+///
+/// An earlier revision divided the surplus out instead of refusing it, so
+/// `digit_box + 1` unpacked to every digit zero -- the same answer as zero
+/// itself -- and reported success.
+#[test]
+fn a_value_the_shape_cannot_hold_is_refused_rather_than_reduced() {
+    for shape in [
+        DigitShape {
+            positions: 2,
+            split: 64,
+        },
+        DigitShape {
+            positions: 2,
+            split: 256,
+        },
+        DigitShape {
+            positions: 3,
+            split: 128,
+        },
+    ] {
+        let box_size = digit_box(shape).expect("box");
+        assert_eq!(
+            box_size,
+            modulus_of(shape),
+            "the box is the one computed here"
+        );
+        assert!(
+            box_size < u128::MAX,
+            "this shape must leave room above its box"
+        );
+        let mut high = vec![0u64; shape.positions];
+        let mut low = vec![0u64; shape.positions];
+
+        unpack_digits(shape, 0, &mut high, &mut low).expect("zero is in range");
+        assert!(
+            high.iter().chain(low.iter()).all(|&digit| digit == 0),
+            "zero is the all-zero vector"
+        );
+        unpack_digits(shape, box_size, &mut high, &mut low).expect("the box itself is in range");
+        assert!(
+            high.iter()
+                .chain(low.iter())
+                .all(|&digit| digit == shape.split - 1),
+            "the box is the all-maximal vector"
+        );
+        assert_eq!(pack_digits(shape, &high, &low), Ok(box_size));
+
+        let guard_high = high.clone();
+        let guard_low = low.clone();
+        for step in 1..=8u128 {
+            let packed = box_size + step;
+            assert_eq!(
+                unpack_digits(shape, packed, &mut high, &mut low),
+                Err(LatticeError::DimensionMismatch),
+                "{packed} is above the box {box_size}"
+            );
+            assert_eq!(high, guard_high, "a refusal writes no high digit");
+            assert_eq!(low, guard_low, "a refusal writes no low digit");
+        }
+        assert_eq!(
+            unpack_digits(shape, u128::MAX, &mut high, &mut low),
+            Err(LatticeError::DimensionMismatch)
+        );
+        assert_eq!(high, guard_high, "a refusal writes no high digit");
+        assert_eq!(low, guard_low, "a refusal writes no low digit");
+    }
+
+    // The widest admissible box is the whole range, so the test refuses
+    // nothing there and `u128::MAX` is an ordinary value.
+    let edge = DigitShape {
+        positions: 8,
+        split: 256,
+    };
+    assert_eq!(digit_box(edge), Ok(u128::MAX));
+    let mut wide_high = vec![0u64; edge.positions];
+    let mut wide_low = vec![0u64; edge.positions];
+    for packed in [0u128, 1, u128::MAX / 2, u128::MAX - 1, u128::MAX] {
+        unpack_digits(edge, packed, &mut wide_high, &mut wide_low)
+            .expect("every value is in range");
+        assert_eq!(
+            pack_digits(edge, &wide_high, &wide_low),
+            Ok(packed),
+            "{packed} does not round trip"
+        );
+    }
+
+    // The inverse across the narrowest box: both ends and a prime stride.
+    let narrow = DigitShape {
+        positions: 2,
+        split: 64,
+    };
+    let box_size = digit_box(narrow).expect("box");
+    let mut high = vec![0u64; narrow.positions];
+    let mut low = vec![0u64; narrow.positions];
+    let mut checked = 0u32;
+    let mut values: Vec<u128> = (0..4096).collect();
+    values.extend((box_size - 4095)..=box_size);
+    values.extend((0..=box_size).step_by(4093));
+    for packed in values {
+        unpack_digits(narrow, packed, &mut high, &mut low).expect("in range");
+        assert!(
+            high.iter()
+                .chain(low.iter())
+                .all(|&digit| digit < narrow.split),
+            "{packed}: a digit left the split"
+        );
+        assert_eq!(
+            pack_digits(narrow, &high, &low),
+            Ok(packed),
+            "{packed} does not round trip"
+        );
+        assert_eq!(
+            pack_here(narrow, &high, &low),
+            packed,
+            "{packed}: packed here"
+        );
+        checked += 1;
+    }
+    assert_eq!(
+        checked, 12_292,
+        "the swept value count is the one described"
+    );
+}

@@ -138,7 +138,7 @@ be out of reach even though these questions are not.
 | `subtract_end_around` | Its inverse, by the digit-wise complement |
 | `apply_centre_shift` | Performs the shift and confirms the result is central, or names the position that refuted the premise |
 | `recover_digits` | The exact second pass: the digits read straight off exact multiplicities |
-| `pack_digits` / `unpack_digits` | Conversion to and from a single integer, where the shape is narrow enough for one |
+| `pack_digits` / `unpack_digits` | Conversion to and from a single integer, where the shape is narrow enough for one; each refuses a value the shape cannot hold |
 
 ### Eliminate over a composite modulus
 
@@ -477,6 +477,17 @@ way because it does not fit otherwise: at two positions and split 64 the modulus
 is already `2^24 − 1`, and at 256 positions and split 8192 it has over six
 thousand bits. `pack_digits` and `unpack_digits` exist for the shapes narrow
 enough to state as one integer, which the shift does not require.
+
+The two are inverse on the canonical range `0..=digit_box(shape)` and are
+defined nowhere else, so each refuses a value outside it as
+`DimensionMismatch`: a digit at or above the split going in, an integer above
+the box coming out. `unpack_digits` tests the range before it writes anything,
+so a refusal leaves the caller's arrays as they were. The alternative — taking
+the lowest `d` digits of a larger integer — returns the value modulo the box
+dressed as an answer, which is how an earlier revision behaved: one above the
+box unpacked to every digit zero, the same answer as zero itself, and reported
+success. Where the box is the whole `u128` range, at eight positions and split
+256, no value can be refused and the test costs one comparison.
 
 Given multiplicities `ν` and `μ`, the shift adds the movement whose digits are
 

@@ -512,14 +512,29 @@ pub fn pack_digits(shape: DigitShape, high: &[u64], low: &[u64]) -> Result<u128,
 
 /// Split an integer into half-digits, the inverse of [`pack_digits`] on the
 /// canonical range.
+///
+/// A value above [`digit_box`] is refused as
+/// [`LatticeError::DimensionMismatch`], which is the refusal [`pack_digits`]
+/// gives a digit at or above the split and means the same thing here: the
+/// value needs more positions than the shape declares. The range is tested
+/// before anything is written, so a refusal leaves the caller's arrays
+/// untouched and the call can be retried. An earlier revision divided the
+/// surplus out instead and returned the value modulo the box as a well-formed
+/// answer, so unpacking one above the box reported every digit zero and
+/// reported success, and a caller lost the high part without being told.
+/// Where the box is the whole `u128` range no value can be refused, and the
+/// test costs one comparison.
 pub fn unpack_digits(
     shape: DigitShape,
     packed: u128,
     high: &mut [u64],
     low: &mut [u64],
 ) -> Result<(), LatticeError> {
-    digit_box(shape)?;
+    let box_size = digit_box(shape)?;
     require_positions(shape.positions, &[high.len(), low.len()])?;
+    if packed > box_size {
+        return Err(LatticeError::DimensionMismatch);
+    }
     let split = u128::from(shape.split);
     let radix = split * split;
     let mut remaining = packed;

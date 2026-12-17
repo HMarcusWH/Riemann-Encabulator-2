@@ -82,8 +82,16 @@ def pack(split, high, low):
 
 
 def unpack(split, positions, value):
-    """The two halves of each of the lowest `positions` radix-`s*s` digits."""
+    """The two halves of each of the lowest `positions` radix-`s*s` digits.
+
+    A value the shape cannot hold is refused here rather than reduced, which is
+    the refusal `unpack_digits` gives it. Taking the lowest `positions` digits
+    of a larger value and returning them as the answer would be the value
+    modulo the box, and no caller wants that silently.
+    """
     radix = split * split
+    if not 0 <= value < radix**positions:
+        raise ValueError(f"{value} needs more than {positions} positions at split {split}")
     digits = [(value // radix**index) % radix for index in range(positions)]
     return [digit // split for digit in digits], [digit % split for digit in digits]
 
@@ -291,6 +299,51 @@ def self_check_shift(samples=3000):
                 raise ValueError("undoing the shift did not return the exponent")
             total += 1
     return total, len(shapes)
+
+
+def self_check_box(split=4, positions=2):
+    """The box boundary, exhaustively at a small radix and at both admissible ends.
+
+    `pack` and `unpack` are inverse on the canonical range and nowhere else, so
+    a value above the box has no digit vector and must be refused rather than
+    reduced. The small radix makes the sweep exhaustive on both sides: every
+    value of the box round trips, and every value of the next box up is
+    refused. The admissible shapes are then checked at the boundary itself,
+    one value either side.
+    """
+    radix = split * split
+    box = radix**positions - 1
+    inside = 0
+    for value in range(box + 1):
+        high, low = unpack(split, positions, value)
+        if any(digit >= split for digit in high + low):
+            raise ValueError(f"{value}: a digit left the split")
+        if pack(split, high, low) != value:
+            raise ValueError(f"{value} does not round trip")
+        inside += 1
+    outside = 0
+    for value in range(box + 1, 2 * (box + 1)):
+        try:
+            unpack(split, positions, value)
+        except ValueError:
+            outside += 1
+            continue
+        raise ValueError(f"{value} is above the box and was not refused")
+    for shape_positions, shape_split in ((2, 64), (3, 128), (4, 128), (2, 256)):
+        if not admissible(shape_positions, shape_split):
+            raise ValueError(f"({shape_positions}, {shape_split}) is not admissible")
+        shape_box = (shape_split * shape_split) ** shape_positions - 1
+        high, low = unpack(shape_split, shape_positions, shape_box)
+        if any(digit != shape_split - 1 for digit in high + low):
+            raise ValueError("the box is not the all-maximal vector")
+        if pack(shape_split, high, low) != shape_box:
+            raise ValueError("the box does not round trip")
+        try:
+            unpack(shape_split, shape_positions, shape_box + 1)
+        except ValueError:
+            continue
+        raise ValueError("one above the box was not refused")
+    return inside, outside
 
 
 # --- fixtures --------------------------------------------------------------
@@ -630,6 +683,7 @@ def main():
         windows = self_check_windows()
         additions, wraps = self_check_carry()
         shifted, shapes = self_check_shift()
+        inside, outside = self_check_box()
     except ValueError as error:
         parser.exit(1, f"{error}\n")
     print(f"the window algebra holds on {windows} exhaustive combinations at split 64")
@@ -637,6 +691,8 @@ def main():
           f"exhaustive additions ({wraps} wrapping), and subtraction inverts every one")
     print(f"{shifted} exponents over {shapes} admissible shapes were centred by the "
           f"shift and restored by undoing it, both routes agreeing")
+    print(f"the digit box is exhaustive at split 4: {inside} values round trip and the "
+          f"{outside} above it are refused, as is one above each admissible box")
 
     fixtures = []
     for name, build in {

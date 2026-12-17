@@ -57,13 +57,23 @@ cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `--smoke` | 1 | 1 | 24 | 22 | 2 |
-| `--measure` | 3 | 1,000 | 72 | 66,000 | 6,000 |
+| `--smoke` | 1 | 1 | 24 | 21 | 3 |
+| `--measure` | 3 | 1,000 | 72 | 63,000 | 9,000 |
 
-`pinning_refuse` and `rank_floor_refuse` are refused. A premise that is not met
-is a mathematical refusal rather than an error, so it is counted in the
-rejection column; the row totals therefore say how many calls returned a
-decision of each kind.
+`pinning_refuse`, `rank_floor_refuse` and `digit_shift_refuse` are refused. A
+premise that is not met is a mathematical refusal rather than an error, so it is
+counted in the rejection column; the row totals therefore say how many calls
+returned a decision of each kind. Each run ends with a `SUMMARY` line carrying
+these four figures, computed from the fixture's own answers and asserted against
+the counts this table quotes, so the example fails rather than print a total
+that has drifted from the page. An earlier revision tested each verdict for the
+prefix `PremiseUnmet`, which is how the pinning and rank-floor checks refuse but
+not how the centring shift does, and so reported 22 accepted and 2 refused.
+
+The three non-`Uniform` order verdicts are counted as decisions the check
+reached rather than as refusals, `uniform_order_split` among them: they answer
+what a residue's order is instead of reporting a premise unmet, which is why the
+B04 replay counts the four of them separately.
 
 Measured on 17 December 2026 at [`aa2dc38`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/aa2dc382c1dd248fa577b2134446b82db2249f01),
 release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Each case

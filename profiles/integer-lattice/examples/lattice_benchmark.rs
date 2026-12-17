@@ -25,7 +25,34 @@ use riemann_encabulator_integer_lattice::{
     OrderVerdict, PinningShape, RankFloorVerdict, RankOnePinning, RankOneVerdict, ShiftVerdict,
     SolutionModule,
 };
-use std::{hint::black_box, time::Instant};
+use std::{
+    hint::black_box,
+    sync::atomic::{AtomicUsize, Ordering},
+    time::Instant,
+};
+
+/// The fixture rows measured so far, so the closing summary can confirm that
+/// every one of them was.
+static MEASURED: AtomicUsize = AtomicUsize::new(0);
+
+/// The case and refusal counts the performance documentation quotes. Asserted
+/// rather than counted by eye: adding a case or changing a verdict must move
+/// the documented figures with it.
+const EXPECTED_CASES: usize = 24;
+const EXPECTED_REFUSALS: usize = 3;
+
+/// The expected answer of every fixture row, in file order.
+fn expected_answers() -> Vec<&'static str> {
+    include_str!("../tests/fixtures/lattice_benchmark.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .map(|line| {
+            let (_, rest) = line.split_once('\t').expect("case and the rest");
+            let (_, expected) = rest.split_once('\t').expect("dimensions and the answer");
+            expected
+        })
+        .collect()
+}
 
 /// A 92-bit modulus with two coprime factors, both Mersenne primes.
 /// Neither the split nor the extraction factors it; the value is only chosen
@@ -56,6 +83,33 @@ struct Mode {
     iterations: usize,
 }
 
+/// Whether a reported result is a mathematical refusal rather than a decision
+/// the check reached.
+///
+/// Each case reports its verdict as text, so this has to name every refusal
+/// spelling the cases can produce. An earlier revision tested for
+/// `PremiseUnmet` alone, which is how the pinning and rank-floor checks refuse,
+/// and so counted `digit_shift_refuse` as accepted: the centring shift refuses
+/// an approximation that does not hold as `NotApproximate`, and the summary
+/// reported two refusals where there are three.
+///
+/// `Escaped` is the shift's other refutation, reserved for the approximation
+/// holding while the shifted result leaves the central window. No case reaches
+/// it -- that branch is unreachable unless the theorem or its transcription is
+/// wrong -- but if one ever did it would be a refusal and not a decision.
+///
+/// The three non-`Uniform` order verdicts are deliberately not listed. They are
+/// the answer to what the order of a residue is, not a premise the check found
+/// unmet, which is why the replay counts the four of them separately rather
+/// than as accepted against refused. `uniform_order_split` is therefore counted
+/// here as a decision the check reached, which it is.
+fn refused(result: &str) -> bool {
+    result.starts_with("PremiseUnmet")
+        || result.starts_with("NotApproximate")
+        || result.starts_with("Escaped")
+        || result == "false"
+}
+
 fn check_and_measure(mode: &Mode, workload: Workload<'_>, mut operation: impl FnMut() -> String) {
     let mut matched = include_str!("../tests/fixtures/lattice_benchmark.tsv")
         .lines()
@@ -66,6 +120,7 @@ fn check_and_measure(mode: &Mode, workload: Workload<'_>, mut operation: impl Fn
     assert!(matched.next().is_none(), "duplicate benchmark reference");
     let (dims, expected) = rest.split_once('\t').expect("reference fields");
     assert_eq!(dims, workload.dimensions);
+    MEASURED.fetch_add(1, Ordering::Relaxed);
     // Check the exact independently specified answer before accepting any timing.
     let preflight = operation();
     assert_eq!(
@@ -73,23 +128,24 @@ fn check_and_measure(mode: &Mode, workload: Workload<'_>, mut operation: impl Fn
         "{} disagrees with its reference answer",
         workload.case
     );
+    // A premise that is not met is a mathematical refusal, not an error: it is
+    // counted as rejected so the row totals say how many calls returned a
+    // decision of each kind. The loop below asserts that every iteration
+    // reports the same text as this one, so the kind cannot differ between
+    // iterations and is settled once, outside the timed region.
+    let refusal = refused(&preflight);
     for batch in 0..mode.batches {
         let start = Instant::now();
-        let mut accepted = 0usize;
-        let mut rejected = 0usize;
         for _ in 0..mode.iterations {
             let result = black_box(operation());
             assert_eq!(result, preflight);
-            // A premise that is not met is a mathematical refusal, not an
-            // error: it is counted as rejected so the row totals say how many
-            // calls returned a decision of each kind.
-            if result.starts_with("PremiseUnmet") {
-                rejected += 1;
-            } else {
-                accepted += 1;
-            }
         }
         let elapsed_ns = start.elapsed().as_nanos();
+        let (accepted, rejected) = if refusal {
+            (0, mode.iterations)
+        } else {
+            (mode.iterations, 0)
+        };
         println!(
             "BENCHMARK\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             workload.case,
@@ -709,5 +765,28 @@ fn main() {
             Some(position) => format!("NotApproximate({position})"),
             None => "none".to_string(),
         },
+    );
+
+    // The outcome totals the documentation quotes, taken from the fixture's
+    // own answers rather than from the implementation, and checked here so a
+    // new case or a changed verdict cannot leave them stale.
+    let answers = expected_answers();
+    let refusals = answers.iter().filter(|answer| refused(answer)).count();
+    assert_eq!(
+        MEASURED.load(Ordering::Relaxed),
+        answers.len(),
+        "every fixture row must be measured exactly once"
+    );
+    assert_eq!(
+        (answers.len(), refusals),
+        (EXPECTED_CASES, EXPECTED_REFUSALS),
+        "the case and refusal counts the documentation quotes"
+    );
+    println!(
+        "SUMMARY\t{}\t{}\t{}\t{}",
+        answers.len(),
+        mode.batches * mode.iterations * (answers.len() - refusals),
+        mode.batches * mode.iterations * refusals,
+        mode.batches
     );
 }

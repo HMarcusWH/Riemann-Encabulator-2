@@ -1177,6 +1177,47 @@ been checked twice over by two implementations from the start. **What nothing
 checks is the sentence next to it**, and that is now where every defect on this
 branch has been found.
 
+### Two more findings on the audit commits
+
+The same reviewer read the audit commits and raised two further items, both
+real and both now fixed.
+
+The first is a genuine soundness hole rather than a contract error, and the
+only one of its kind found on this branch. `unpack_digits` took the lowest `d`
+radix-`s²` digits of whatever integer it was given and divided the rest away,
+so a value above `digit_box` came back as that value modulo the box, dressed as
+a well-formed answer and reported as success. At two positions and split 64,
+`16_777_216` unpacked to every digit zero — indistinguishable from unpacking
+zero. Every other digit-taking entry point in the module validates its input
+against the shape and refuses as `DimensionMismatch`; this was the one that did
+not, and `verification/b05_reference.py` had the same reduction in its own
+`unpack`, guarded at one call site rather than in the function, which is why
+the cross-check could not see it. Both now refuse at the boundary and the
+boundary is swept from both sides: exhaustively at a small radix in the
+reference, and at three shapes, the widest box and a strided sweep of the
+narrowest in the replay.
+
+The second is the benchmark's outcome classification. `lattice_benchmark`
+decided whether a row was a refusal by testing its reported verdict for the
+prefix `PremiseUnmet`, which is how the pinning and rank-floor checks refuse
+but not how the centring shift does, so `digit_shift_refuse` was counted among
+the accepted rows. The example now names every refusal spelling its cases can
+report, settles the question once from the preflight answer instead of per
+iteration inside the timed region, and closes with a `SUMMARY` line computed
+from the fixture's own answers and asserted against the figures
+[`docs/PERFORMANCE.md`](../PERFORMANCE.md) quotes. One judgement call is
+recorded in the code and repeated here: the three non-`Uniform` order verdicts
+stay on the accepted side, because they answer what a residue's order is rather
+than report a premise unmet, which is why `b04_reference.rs` counts the four of
+them separately rather than as accepted against refused.
+
+Neither is a counterexample to the paragraph above, and the first is a
+qualification of it. The silent reduction was not prose disagreeing with code:
+the documentation said `unpack_digits` was the inverse of `pack_digits` *on the
+canonical range*, which is true, and said nothing about what happens off it. An
+accurate sentence that stops short of the boundary leaves the same hole as an
+inaccurate one.
+
 ## Phase 0 audit results
 
 Two audits were required before implementation. Both changed the plan.

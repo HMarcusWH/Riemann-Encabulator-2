@@ -90,7 +90,7 @@ every buffer.
 | Digits and a subtrahend | `subtract_end_around(shape, high, low, sub_high, sub_low)` | Its inverse, by adding the digit-wise complement. Same normalization and the same retryable refusal. |
 | Digits, multiplicities and scratch | `apply_centre_shift(shape, high, low, ν, μ, scratch_high, scratch_low)` | `Centred` when the premise holds, the shift is applied and every digit lands in the window; `NotApproximate { position }` when the premise fails, in which case the digits are **left untouched**; `Escaped { position }` when the premise held and a digit left the window, which is unreachable unless the theorem or this transcription is wrong. |
 | Exact multiplicities | `recover_digits(shape, ν, μ, high, low)` | The exact second pass, `a[i] = ν[i] − 1` and `b[i] = s − μ[i]`. `Ok(false)` when a multiplicity is outside `1..=s`, so the digits would leave their range — an answer about the input, not a failure. |
-| Digits, or an integer | `pack_digits` / `unpack_digits` | Conversion between the digit route and a single `u128`, for the shapes narrow enough to have one. `Capacity` otherwise. |
+| Digits, or an integer | `pack_digits` / `unpack_digits` | Conversion between the digit route and a single `u128`, for the shapes narrow enough to have one. `Capacity` otherwise. Each refuses a value the shape cannot hold as `DimensionMismatch`: a digit at or above the split one way, an integer above `digit_box` the other. `unpack_digits` tests the range before writing, so a refusal leaves the caller's arrays untouched. |
 
 The incidence array is dense and row-major within each index: the entry for
 index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`.
