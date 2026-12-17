@@ -72,12 +72,25 @@ def profile_sources(root):
     for row in document["sources"]:
         if set(row) != SOURCE_FIELDS:
             raise ValueError(f"Profile source row has unexpected fields: {row.get('id')}")
-        if not re.fullmatch(r"src:[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*", str(row["id"])):
+        # Typed before anything reads a value. BUILD_PLAN fixes every field of
+        # this row as a string and says the schema is closed, with null allowed
+        # only where it names one, so coercing with str() both accepts what the
+        # schema forbids and crashes on what it cannot hash: a JSON null
+        # declaration stringified to "None" and passed the emptiness test below,
+        # a number or a boolean passed it too, and a list or an object reached
+        # the identity tuple as an unhashable value and raised TypeError rather
+        # than refusing the row.
+        for field in ("id", "kind", "repo", "path", "locator"):
+            if not isinstance(row[field], str) or not row[field].strip():
+                raise ValueError(
+                    f"Profile source field {field} must be a nonempty string: {row.get('id')}"
+                )
+        if not re.fullmatch(r"src:[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*", row["id"]):
             raise ValueError(f"Malformed profile source ID: {row['id']}")
         if row["id"] in rows:
             raise ValueError(f"Duplicate profile source ID: {row['id']}")
         for field in ("commit", "blob_sha1"):
-            if not re.fullmatch(r"[0-9a-f]{40}", str(row[field])):
+            if not isinstance(row[field], str) or not re.fullmatch(r"[0-9a-f]{40}", row[field]):
                 raise ValueError(f"Malformed {field} on profile source: {row['id']}")
         # Checked against the set rather than by elimination: a misspelled kind
         # with a null declaration used to fall through both branches below and
@@ -85,7 +98,7 @@ def profile_sources(root):
         if row["kind"] not in SOURCE_KINDS:
             raise ValueError(f"Unsupported profile source kind: {row['id']}")
         if row["kind"] == "lean_declaration":
-            if not str(row["declaration"]).strip():
+            if not isinstance(row["declaration"], str) or not row["declaration"].strip():
                 raise ValueError(f"Formal profile source without a declaration: {row['id']}")
         elif row["declaration"] is not None:
             raise ValueError(f"Context profile source asserts a declaration: {row['id']}")

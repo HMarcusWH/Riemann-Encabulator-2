@@ -264,6 +264,11 @@ class ProfileSourceRegistryControls(unittest.TestCase):
             # docs/BUILD_PLAN.md fixes.
             "Unsupported profile source kind":
                 lambda row: row.update(kind="lean_declaraton", declaration=None),
+            # str(None) is the nonempty string "None", so a formal row with a
+            # JSON null declaration passed the emptiness test until the value
+            # was required to be a string.
+            "Profile source field repo must be a nonempty string":
+                lambda row: row.update(repo=" "),
         }
         for message, mutate in cases.items():
             with self.subTest(message=message):
@@ -276,6 +281,54 @@ class ProfileSourceRegistryControls(unittest.TestCase):
                         json.dumps(altered), encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, message):
                         source_registry.profile_sources(sandbox)
+
+    def test_a_field_of_the_wrong_type_is_refused_and_never_coerced(self):
+        """BUILD_PLAN fixes every field of a source row as a string.
+
+        The validator used to coerce with ``str()``, which accepted what the
+        schema forbids and crashed on what it cannot hash. A JSON null
+        declaration on a formal row stringified to ``"None"`` and passed the
+        emptiness test; a number or a boolean passed it too; a list or an
+        object reached the identity tuple unhashable and raised ``TypeError``
+        instead of refusing the row. Every JSON type is swept here against
+        every field, and each one must raise ``ValueError``.
+        """
+        document = json.loads((self.root / source_registry.PROFILE_SOURCES).read_bytes())
+        formal = next(index for index, row in enumerate(document["sources"])
+                      if row["kind"] == "lean_declaration")
+        values = {
+            "null": None,
+            "integer": 7,
+            "float": 1.5,
+            "true": True,
+            "false": False,
+            "empty list": [],
+            "list": ["Fixture.decl"],
+            "empty object": {},
+            "object": {"declaration": "Fixture.decl"},
+            "empty string": "",
+            "whitespace": "   ",
+        }
+        fields = ("id", "kind", "repo", "path", "locator", "commit", "blob_sha1", "declaration")
+        for field in fields:
+            for label, value in values.items():
+                with self.subTest(field=field, value=label):
+                    altered = copy.deepcopy(document)
+                    altered["sources"][formal][field] = value
+                    with tempfile.TemporaryDirectory(prefix="encabulator-registry-") as directory:
+                        sandbox = Path(directory)
+                        (sandbox / "verification").mkdir()
+                        (sandbox / source_registry.PROFILE_SOURCES).write_text(
+                            json.dumps(altered), encoding="utf-8")
+                        with self.assertRaises(ValueError):
+                            source_registry.profile_sources(sandbox)
+        # A context row's declaration is null by the same schema, so the type
+        # requirement must not reach it.
+        self.assertTrue(
+            any(row["declaration"] is None for row in document["sources"]),
+            "the registry must still hold a context row with a null declaration",
+        )
+        source_registry.profile_sources(self.root)
 
     def test_every_declared_kind_is_one_of_the_three(self):
         rows = source_registry.profile_sources(self.root)
