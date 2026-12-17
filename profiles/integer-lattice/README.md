@@ -99,6 +99,7 @@ be out of reach even though these questions are not.
 
 | Operation | Exact result |
 |---|---|
+| `multiply_residues` | The product of two residues over the full `u128` modulus range, by double-and-add where the direct product would overflow |
 | `module_elimination_workspace_size` | The scratch length `c² + c` a module of `c` columns needs, refused above `MAX_ELIMINATION_COLUMNS` |
 | `SolutionModule::new` | An empty solution module over `Z/LZ`, its basis initialized to the identity |
 | `SolutionModule::push_row` | Imposes one linear condition and returns the order by which it divided the index |
@@ -592,18 +593,26 @@ cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline
 
 The factor-free operations are cross-checked against independent Python
 references that answer each question a different way, and the published
-fixtures carry the expected answers. Run all three from the repository root.
+fixtures carry the expected answers. Run all five from the repository root.
 
 ```bash
 python3 verification/b01_reference.py --check
 python3 verification/b02_reference.py --check
 python3 verification/b03_reference.py --check
+python3 verification/b04_reference.py --check
+python3 verification/b05_reference.py --check
 ```
 
 The third also sweeps the whole `L = 2` configuration space exhaustively and
 confirms that the five conditions imply vanishing minors throughout. That
 sweep, not the fixture replay, is what tests the implication: the replay only
 establishes that the two implementations agree about which conditions hold.
+The fourth checks the uniform-order criterion against the orders of the
+residue fields, which it obtains by factoring the modulus the production code
+never factors, and recomputes the rank-floor conditions measurement by
+measurement. The fifth sweeps the window algebra and the end-around ripple
+exhaustively at a narrow split against integer arithmetic, and confirms that
+subtraction inverts every addition.
 
 For host timings of these operations, including the cost above the 64-bit
 boundary, see the [factor-free modular
