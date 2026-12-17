@@ -1,0 +1,71 @@
+name: Prepare alpha.6 scope review inputs
+on:
+  push:
+    branches: ['release-control/alpha6-qualify-61e94ffd']
+    paths:
+      - 'release-control/alpha6-pins.json'
+      - 'release-control/prepare_alpha6.py'
+      - '.github/workflows/prepare-alpha6-review.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the release-control helpers
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - name: Check out the exact candidate and its history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '61e94ffd0626c1974032a2c32d9204a851f1d602'
+          fetch-depth: 0
+          path: candidate
+          persist-credentials: false
+      - name: Fetch the referenced Zeta files at both pinned revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B -I - <<'PY' > "$RUNNER_TEMP/zeta-paths"
+          import hashlib, json, re
+          from pathlib import Path
+          pins = json.loads(Path("control/release-control/alpha6-pins.json").read_bytes())
+          data = Path("candidate/verification/theorem_map.json").read_bytes()
+          if hashlib.sha256(data).hexdigest() != pins["review_file_sha256"]["verification/theorem_map.json"]:
+              raise SystemExit("Theorem map differs from the reviewed file")
+          refs = [r for r in json.loads(data)["sources"] if r["repo"] == "HMarcusWH/zeta-23-lean"]
+          if sorted({r["commit"] for r in refs}) != pins["zeta_commits"]:
+              raise SystemExit("Unexpected research revisions")
+          for path in sorted({r["path"] for r in refs}):
+              if not re.fullmatch(r"[a-zA-Z0-9._/-]+", path) or ".." in Path(path).parts:
+                  raise SystemExit("Unexpected research path")
+              print("/" + path)
+          PY
+          pins=(24895bed922d8a24ed8937c1cac56547260d4ddf d649f57310bb05a306d3d488ba019e4ab45b0b20)
+          git init -q zeta
+          git -C zeta remote add origin https://github.com/HMarcusWH/zeta-23-lean.git
+          git -C zeta config remote.origin.promisor true
+          git -C zeta config remote.origin.partialclonefilter blob:none
+          git -C zeta sparse-checkout set --no-cone --stdin < "$RUNNER_TEMP/zeta-paths"
+          git -C zeta fetch --no-tags --filter=blob:none --depth=1 origin "${pins[@]}"
+          for pin in "${pins[@]}"; do
+            git -C zeta checkout --quiet --detach "$pin"
+            test "$(git -C zeta rev-parse HEAD)" = "$pin"
+          done
+      - name: Reconstruct proposed scope and compare pinned identities
+        shell: bash
+        run: |
+          set -eu
+          python3 -B -I control/release-control/prepare_alpha6.py --repo candidate \
+            --source-repo "HMarcusWH/zeta-23-lean=$GITHUB_WORKSPACE/zeta" \
+            --output "$RUNNER_TEMP/alpha6-review-inputs"
+      - name: Upload unauthenticated review input
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: alpha6-scope-review-input-61e94ffd0626c1974032a2c32d9204a851f1d602
+          path: ${{ runner.temp }}/alpha6-review-inputs/
+          if-no-files-found: error
+          retention-days: 14

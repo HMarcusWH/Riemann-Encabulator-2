@@ -1,0 +1,25 @@
+name: Request alpha.6 archive replay
+on:
+  push:
+    branches: ['release-control/alpha6-qualify-61e94ffd']
+    paths: ['.github/workflows/dispatch-alpha6-integration.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  replay:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm main and staging before requesting the six research lanes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: '61e94ffd0626c1974032a2c32d9204a851f1d602'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50126361465" --jq '[.head_sha, .run_attempt, .conclusion, .path] | join(" ")')" = "$CANDIDATE 1 success .github/workflows/profile-packages.yml"
+          gh workflow run research-integration.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate="$CANDIDATE" -f staging_run=50126361465 -f staging_attempt=1
