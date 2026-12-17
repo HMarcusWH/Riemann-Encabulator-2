@@ -60,7 +60,7 @@ unchanged at 390 passes and its contract and API registries are untouched.
 
 ## 2.0.0-alpha.4 - Research methods and independent replay (2026-12-16)
 
-- Add [four Rust entry points](docs/API.md#native-additions-in-alpha4) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.
+- Add [four Rust entry points](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b2b979a2404fc66a3c281906887bddf491bec16a/docs/API.md#native-additions-in-alpha4) within the existing twelve crates. Use caller-owned buffers for signed Möbius cells, metered rationals for index-dependent ratios and checked `i128` for saved-law screening with Hankel fallback. The root crate and memory snapshot format stay unchanged.
 - Add `optimum_policy()` and `optimum-policy` in the native and WASI verifier interfaces. Refresh the verifier and launcher identities while retaining all nine prior goals, proofs and work counts. The default policy still excludes the filter rules.
 - Run the 107-case ratio bank against isolated Cargo consumers in debug and release. Predict 48 terms per case from a 32-term prefix and reject any mismatch.
 
