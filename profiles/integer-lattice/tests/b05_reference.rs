@@ -1,0 +1,569 @@
+//! Replay the independent B05 fixtures: the section 2 digit and valuation skeleton.
+//!
+//! Unlike the B04 contracts, this one has a complete Lean anchor —
+//! `BinaryTwo.Carry` is over the natural numbers from beginning to end — so the
+//! reference is not establishing the statement. It is establishing that the
+//! Rust is the same statement, which is why every case here is checked twice:
+//! once against the published digits, and once against packed integer
+//! arithmetic computed in this file rather than by the profile.
+
+use riemann_encabulator_integer_lattice::{
+    add_end_around, apply_centre_shift, centre_shift, check_approximate, check_central,
+    check_digit_shape, digit_box, digit_shift_cost, multiplicity_margin, pack_digits,
+    recover_digits, subtract_end_around, unpack_digits, DigitShape, LatticeError, ShiftVerdict,
+    MAX_DIGIT_POSITIONS, MAX_DIGIT_SPLIT,
+};
+
+fn fixture(name: &str) -> String {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/");
+    std::fs::read_to_string(format!("{path}{name}")).expect("fixture is readable")
+}
+
+fn parse_digits(field: &str) -> Vec<u64> {
+    if field == "-" {
+        return Vec::new();
+    }
+    field
+        .split(',')
+        .map(|value| value.parse().expect("fixture holds decimal digits"))
+        .collect()
+}
+
+/// `q^positions - 1` computed here, so the replay does not take the profile's
+/// word for the modulus it reduces against.
+fn modulus_of(shape: DigitShape) -> u128 {
+    let radix = u128::from(shape.split) * u128::from(shape.split);
+    let mut box_size = 0u128;
+    for _ in 0..shape.positions {
+        box_size = box_size * radix + (radix - 1);
+    }
+    box_size
+}
+
+/// Pack half-digits independently of the profile.
+fn pack_here(shape: DigitShape, high: &[u64], low: &[u64]) -> u128 {
+    let split = u128::from(shape.split);
+    let radix = split * split;
+    let mut packed = 0u128;
+    for index in (0..shape.positions).rev() {
+        packed = packed * radix + split * u128::from(high[index]) + u128::from(low[index]);
+    }
+    packed
+}
+
+#[test]
+fn shared_b05_digit_shapes() {
+    let text = fixture("digit_shapes.tsv");
+    let mut admissible = 0;
+    let mut refused = 0;
+    for line in text.lines().skip(1) {
+        let field: Vec<&str> = line.split('\t').collect();
+        assert_eq!(field.len(), 6, "{line}");
+        let name = field[0];
+        let positions: usize = field[1].parse().expect("positions");
+        let split: u64 = field[2].parse().expect("split");
+        let shape = DigitShape { positions, split };
+        match field[3] {
+            "ok" => {
+                admissible += 1;
+                check_digit_shape(shape).expect("the shape is admissible");
+                assert_eq!(
+                    multiplicity_margin(positions).expect("margin").to_string(),
+                    field[4],
+                    "{name}: margin"
+                );
+                assert_eq!(
+                    digit_box(shape).expect("the box fits").to_string(),
+                    field[5],
+                    "{name}: digit box"
+                );
+                assert_eq!(digit_box(shape).expect("box"), modulus_of(shape), "{name}");
+                // The admissibility inequality the windows depend on.
+                let margin = multiplicity_margin(positions).expect("margin");
+                assert!(margin + 1 < split / 2, "{name}: the windows do not fit");
+            }
+            "positions" => {
+                refused += 1;
+                assert_eq!(
+                    check_digit_shape(shape),
+                    Err(LatticeError::DimensionMismatch),
+                    "{name}"
+                );
+            }
+            "split" => {
+                refused += 1;
+                assert_eq!(
+                    check_digit_shape(shape),
+                    Err(LatticeError::InvalidModulus),
+                    "{name}"
+                );
+            }
+            other => panic!("{name}: unknown verdict {other}"),
+        }
+    }
+    assert_eq!((admissible, refused), (5, 6), "admissible and refused shapes");
+}
+
+#[test]
+fn shared_b05_centre_shift_cases() {
+    let text = fixture("centre_shift.tsv");
+    let mut centred = 0;
+    let mut refused = 0;
+    for line in text.lines().skip(1) {
+        let field: Vec<&str> = line.split('\t').collect();
+        assert_eq!(field.len(), 12, "{line}");
+        let name = field[0];
+        let positions: usize = field[1].parse().expect("positions");
+        let split: u64 = field[2].parse().expect("split");
+        let shape = DigitShape { positions, split };
+        let exponent: u128 = field[3].parse().expect("exponent");
+        let nu = parse_digits(field[4]);
+        let mu = parse_digits(field[5]);
+
+        let mut high = vec![0u64; positions];
+        let mut low = vec![0u64; positions];
+        unpack_digits(shape, exponent, &mut high, &mut low).expect("unpack");
+        assert_eq!(pack_here(shape, &high, &low), exponent, "{name}: round trip");
+
+        // The published shift must be the one the profile builds.
+        let mut shift_high = vec![0u64; positions];
+        let mut shift_low = vec![0u64; positions];
+        centre_shift(shape, &nu, &mu, &mut shift_high, &mut shift_low).expect("shift");
+        assert_eq!(
+            pack_here(shape, &shift_high, &shift_low).to_string(),
+            field[10],
+            "{name}: shift"
+        );
+        assert!(
+            pack_here(shape, &shift_high, &shift_low) <= modulus_of(shape),
+            "{name}: the shift exceeds the modulus"
+        );
+
+        let before = (high.clone(), low.clone());
+        let mut scratch_high = vec![0u64; positions];
+        let mut scratch_low = vec![0u64; positions];
+        let verdict = apply_centre_shift(
+            shape,
+            &mut high,
+            &mut low,
+            &nu,
+            &mu,
+            &mut scratch_high,
+            &mut scratch_low,
+        )
+        .expect("the case is answerable");
+
+        match field[6] {
+            "not-approximate" => {
+                refused += 1;
+                let position: usize = field[7].parse().expect("position");
+                assert_eq!(verdict, ShiftVerdict::NotApproximate { position }, "{name}");
+                assert_eq!((high.clone(), low.clone()), before, "{name}: digits moved");
+                assert_eq!(
+                    check_approximate(shape, &high, &low, &nu, &mu).expect("window"),
+                    Some(position),
+                    "{name}"
+                );
+            }
+            "centred" => {
+                centred += 1;
+                assert_eq!(verdict, ShiftVerdict::Centred, "{name}");
+                assert_eq!(field[7], "-", "{name}: a centred case names no position");
+                assert_eq!(high, parse_digits(field[8]), "{name}: shifted high");
+                assert_eq!(low, parse_digits(field[9]), "{name}: shifted low");
+                assert_eq!(
+                    check_central(shape, &high, &low).expect("central"),
+                    None,
+                    "{name}"
+                );
+                // The shifted value must be the packed sum modulo the box.
+                let wanted = (exponent + pack_here(shape, &shift_high, &shift_low))
+                    % modulus_of(shape);
+                assert_eq!(pack_here(shape, &high, &low), wanted, "{name}: packed sum");
+                // Undoing the shift restores the exponent.
+                subtract_end_around(shape, &mut high, &mut low, &shift_high, &shift_low)
+                    .expect("subtract");
+                assert_eq!(
+                    pack_here(shape, &high, &low).to_string(),
+                    field[11],
+                    "{name}: restored"
+                );
+                assert_eq!(pack_here(shape, &high, &low), exponent, "{name}");
+            }
+            other => panic!("{name}: unknown verdict {other}"),
+        }
+    }
+    assert_eq!((centred, refused), (9, 3), "centred and refused cases");
+}
+
+#[test]
+fn shared_b05_end_around_cases() {
+    let text = fixture("end_around.tsv");
+    let mut wrapped = 0;
+    let mut quiet = 0;
+    for line in text.lines().skip(1) {
+        let field: Vec<&str> = line.split('\t').collect();
+        assert_eq!(field.len(), 8, "{line}");
+        let name = field[0];
+        let positions: usize = field[1].parse().expect("positions");
+        let split: u64 = field[2].parse().expect("split");
+        let shape = DigitShape { positions, split };
+        let left: u128 = field[3].parse().expect("left");
+        let right: u128 = field[4].parse().expect("right");
+
+        let mut high = vec![0u64; positions];
+        let mut low = vec![0u64; positions];
+        let mut right_high = vec![0u64; positions];
+        let mut right_low = vec![0u64; positions];
+        unpack_digits(shape, left, &mut high, &mut low).expect("unpack");
+        unpack_digits(shape, right, &mut right_high, &mut right_low).expect("unpack");
+
+        let fired = add_end_around(shape, &mut high, &mut low, &right_high, &right_low)
+            .expect("addition");
+        assert_eq!(
+            pack_digits(shape, &high, &low).expect("pack").to_string(),
+            field[5],
+            "{name}: sum"
+        );
+        assert_eq!(u8::from(fired).to_string(), field[6], "{name}: cyclic carry");
+        assert_eq!(
+            pack_here(shape, &high, &low),
+            (left + right) % modulus_of(shape),
+            "{name}: the ripple disagrees with integer arithmetic"
+        );
+        if fired {
+            wrapped += 1;
+        } else {
+            quiet += 1;
+        }
+
+        subtract_end_around(shape, &mut high, &mut low, &right_high, &right_low)
+            .expect("subtraction");
+        assert_eq!(
+            pack_here(shape, &high, &low).to_string(),
+            field[7],
+            "{name}: difference"
+        );
+        assert_eq!(
+            pack_here(shape, &high, &low),
+            left % modulus_of(shape),
+            "{name}: subtraction does not invert"
+        );
+    }
+    assert_eq!((wrapped, quiet), (6, 2), "wrapping and quiet additions");
+}
+
+#[test]
+fn shared_b05_second_pass_cases() {
+    let text = fixture("second_pass.tsv");
+    let mut accepted = 0;
+    let mut rejected = 0;
+    for line in text.lines().skip(1) {
+        let field: Vec<&str> = line.split('\t').collect();
+        assert_eq!(field.len(), 11, "{line}");
+        let name = field[0];
+        let positions: usize = field[1].parse().expect("positions");
+        let split: u64 = field[2].parse().expect("split");
+        let shape = DigitShape { positions, split };
+        let nu = parse_digits(field[3]);
+        let mu = parse_digits(field[4]);
+        let mut high = vec![0u64; positions];
+        let mut low = vec![0u64; positions];
+        let read = recover_digits(shape, &nu, &mu, &mut high, &mut low).expect("answerable");
+        assert_eq!(u8::from(read).to_string(), field[5], "{name}: accepted");
+        if !read {
+            rejected += 1;
+            continue;
+        }
+        accepted += 1;
+        assert_eq!(high, parse_digits(field[6]), "{name}: high digits");
+        assert_eq!(low, parse_digits(field[7]), "{name}: low digits");
+        assert_eq!(
+            pack_here(shape, &high, &low).to_string(),
+            field[8],
+            "{name}: exponent"
+        );
+        // The saturation identities, recomputed here.
+        let degree_d: u64 = high.iter().map(|value| value + 1).sum();
+        let degree_a: u64 = low.iter().map(|value| split - value).sum();
+        assert_eq!(degree_d, nu.iter().sum::<u64>(), "{name}: sum of nu");
+        assert_eq!(degree_a, mu.iter().sum::<u64>(), "{name}: sum of mu");
+        assert_eq!(degree_d.to_string(), field[9], "{name}: degree of D");
+        assert_eq!(degree_a.to_string(), field[10], "{name}: degree of A");
+    }
+    assert_eq!((accepted, rejected), (4, 4), "accepted and rejected readings");
+}
+
+#[test]
+fn the_shift_centres_every_exponent_it_accepts() {
+    // The implication itself, over a dense sample at the smallest admissible
+    // shape, with the approximation built to sit at every offset in the window.
+    let shape = DigitShape {
+        positions: 2,
+        split: 64,
+    };
+    let margin = multiplicity_margin(2).expect("margin");
+    let modulus = modulus_of(shape);
+    let mut checked = 0u32;
+    let mut state = 0x243f_6a88_85a3_08d3u64;
+    for _ in 0..4000 {
+        // xorshift, so the sample is reproducible without a dependency.
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        let exponent = u128::from(state) % modulus;
+        let mut high = vec![0u64; 2];
+        let mut low = vec![0u64; 2];
+        unpack_digits(shape, exponent, &mut high, &mut low).expect("unpack");
+        let shortfall = [state % (margin + 1), (state >> 8) % (margin + 1)];
+        let excess = [(state >> 16) % (margin + 1), (state >> 24) % (margin + 1)];
+        let nu: Vec<u64> = (0..2)
+            .map(|i| (high[i] + shortfall[i]) % shape.split)
+            .collect();
+        let mu: Vec<u64> = (0..2)
+            .map(|i| (shape.split * 2 - low[i] - 1 + excess[i]) % shape.split)
+            .collect();
+        assert_eq!(
+            check_approximate(shape, &high, &low, &nu, &mu).expect("window"),
+            None,
+            "a constructed approximation was refused at exponent {exponent}"
+        );
+        let mut scratch_high = vec![0u64; 2];
+        let mut scratch_low = vec![0u64; 2];
+        let verdict = apply_centre_shift(
+            shape,
+            &mut high,
+            &mut low,
+            &nu,
+            &mu,
+            &mut scratch_high,
+            &mut scratch_low,
+        )
+        .expect("answerable");
+        assert_eq!(
+            verdict,
+            ShiftVerdict::Centred,
+            "exponent {exponent} escaped its window"
+        );
+        // and the shifted halves are exactly where the algebra puts them
+        for i in 0..2 {
+            assert!(
+                shape.split / 2 - shortfall[i] <= high[i] && high[i] <= shape.split / 2 + 1,
+                "high half {i} is outside the predicted position"
+            );
+            assert!(
+                shape.split / 2 <= low[i] && low[i] <= shape.split / 2 + excess[i] + 1,
+                "low half {i} is outside the predicted position"
+            );
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 4000);
+}
+
+#[test]
+fn the_skeleton_refuses_degenerate_input() {
+    let shape = DigitShape {
+        positions: 2,
+        split: 64,
+    };
+    let mut high = vec![0u64; 2];
+    let mut low = vec![0u64; 2];
+    // Lengths must match the declared position count.
+    assert_eq!(
+        centre_shift(shape, &[1, 2, 3], &[1, 2], &mut high, &mut low),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        check_central(shape, &[1], &[1]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    // A half-digit at or above the split is not a digit.
+    assert_eq!(
+        check_central(shape, &[64, 0], &[0, 0]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        check_approximate(shape, &[0, 0], &[0, 64], &[1, 1], &[1, 1]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        add_end_around(shape, &mut high, &mut low, &[64, 0], &[0, 0]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    // Shape refusals propagate through every entry point.
+    let bad = DigitShape {
+        positions: 1,
+        split: 64,
+    };
+    assert_eq!(digit_box(bad), Err(LatticeError::DimensionMismatch));
+    assert_eq!(
+        check_central(bad, &[1], &[1]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    let odd = DigitShape {
+        positions: 2,
+        split: 96,
+    };
+    assert_eq!(digit_box(odd), Err(LatticeError::InvalidModulus));
+    let huge = DigitShape {
+        positions: MAX_DIGIT_POSITIONS + 1,
+        split: MAX_DIGIT_SPLIT,
+    };
+    assert_eq!(digit_box(huge), Err(LatticeError::DimensionMismatch));
+    // The box boundary: 2^128 is the largest that fits, and the next shape up
+    // is refused rather than wrapped.
+    let edge = DigitShape {
+        positions: 8,
+        split: 256,
+    };
+    assert_eq!(digit_box(edge), Ok(u128::MAX));
+    let over = DigitShape {
+        positions: 9,
+        split: 512,
+    };
+    check_digit_shape(over).expect("the shape itself is admissible");
+    assert_eq!(digit_box(over), Err(LatticeError::Capacity));
+    let mut wide_high = vec![0u64; 9];
+    let mut wide_low = vec![0u64; 9];
+    assert_eq!(
+        pack_digits(over, &wide_high, &wide_low),
+        Err(LatticeError::Capacity)
+    );
+    assert_eq!(
+        unpack_digits(over, 0, &mut wide_high, &mut wide_low),
+        Err(LatticeError::Capacity)
+    );
+    // Margin and cost refuse a zero position count.
+    assert_eq!(
+        multiplicity_margin(0),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(digit_shift_cost(0), Err(LatticeError::DimensionMismatch));
+    assert_eq!(
+        digit_shift_cost(MAX_DIGIT_POSITIONS + 1),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(digit_shift_cost(2), Ok(40));
+    assert_eq!(multiplicity_margin(2), Ok(12));
+}
+
+#[test]
+fn shared_b05_central_window_cases() {
+    // Direct controls for the window predicate. Nothing built through the
+    // shift can be outside the window, so without these a `check_central`
+    // that accepts everything would pass the whole suite.
+    let text = fixture("central_window.tsv");
+    let mut centred = 0;
+    let mut outside = 0;
+    for line in text.lines().skip(1) {
+        let field: Vec<&str> = line.split('\t').collect();
+        assert_eq!(field.len(), 7, "{line}");
+        let name = field[0];
+        let shape = DigitShape {
+            positions: field[1].parse().expect("positions"),
+            split: field[2].parse().expect("split"),
+        };
+        let high = parse_digits(field[3]);
+        let low = parse_digits(field[4]);
+        let verdict = check_central(shape, &high, &low).expect("the digits are answerable");
+        match field[5] {
+            "1" => {
+                centred += 1;
+                assert_eq!(verdict, None, "{name}: should be centred");
+            }
+            "0" => {
+                outside += 1;
+                let position: usize = field[6].parse().expect("position");
+                assert_eq!(verdict, Some(position), "{name}: refusal position");
+            }
+            other => panic!("{name}: unknown flag {other}"),
+        }
+    }
+    assert_eq!((centred, outside), (6, 8), "centred and outside cases");
+}
+
+/// The wide shapes, where the exponent is far past any machine integer.
+///
+/// Every narrow case above is cross-checked against packed arithmetic in this
+/// file. Here that route does not exist — at 256 positions and split 8192 the
+/// modulus has over six thousand bits — so the digits are the only
+/// representation, and the check is that the profile reproduces the published
+/// shifted digits and then restores the originals exactly.
+#[test]
+fn shared_b05_wide_shift_cases() {
+    let text = fixture("wide_shift.tsv");
+    let mut centred = 0;
+    let mut refused = 0;
+    for line in text.lines().skip(1) {
+        let field: Vec<&str> = line.split('\t').collect();
+        assert_eq!(field.len(), 11, "{line}");
+        let name = field[0];
+        let positions: usize = field[1].parse().expect("positions");
+        let split: u64 = field[2].parse().expect("split");
+        let shape = DigitShape { positions, split };
+        check_digit_shape(shape).expect("the wide shapes are admissible");
+        let mut high = parse_digits(field[3]);
+        let mut low = parse_digits(field[4]);
+        let nu = parse_digits(field[5]);
+        let mu = parse_digits(field[6]);
+        assert_eq!(high.len(), positions, "{name}: high digits");
+        assert_eq!(low.len(), positions, "{name}: low digits");
+        assert!(
+            high.iter().chain(low.iter()).all(|digit| *digit < split),
+            "{name}: a published digit is not below the split"
+        );
+
+        let before = (high.clone(), low.clone());
+        let mut scratch_high = vec![0u64; positions];
+        let mut scratch_low = vec![0u64; positions];
+        let verdict = apply_centre_shift(
+            shape,
+            &mut high,
+            &mut low,
+            &nu,
+            &mu,
+            &mut scratch_high,
+            &mut scratch_low,
+        )
+        .expect("the case is answerable");
+
+        match field[7] {
+            "not-approximate" => {
+                refused += 1;
+                let position: usize = field[8].parse().expect("position");
+                assert_eq!(verdict, ShiftVerdict::NotApproximate { position }, "{name}");
+                assert_eq!((high.clone(), low.clone()), before, "{name}: digits moved");
+            }
+            "centred" => {
+                centred += 1;
+                assert_eq!(verdict, ShiftVerdict::Centred, "{name}");
+                assert_eq!(high, parse_digits(field[9]), "{name}: shifted high");
+                assert_eq!(low, parse_digits(field[10]), "{name}: shifted low");
+                // Every shifted digit sits inside the window the anchor names,
+                // checked here against the bounds rather than by the profile.
+                let margin = multiplicity_margin(positions).expect("margin");
+                let half = split / 2;
+                for index in 0..positions {
+                    assert!(
+                        high[index] >= half - margin && high[index] <= half + 1,
+                        "{name}: high digit {index} outside the window"
+                    );
+                    assert!(
+                        low[index] >= half && low[index] <= half + margin + 1,
+                        "{name}: low digit {index} outside the window"
+                    );
+                }
+                // Undoing the shift is subtracting the same movement back.
+                let mut shift_high = vec![0u64; positions];
+                let mut shift_low = vec![0u64; positions];
+                centre_shift(shape, &nu, &mu, &mut shift_high, &mut shift_low).expect("shift");
+                subtract_end_around(shape, &mut high, &mut low, &shift_high, &shift_low)
+                    .expect("subtract");
+                assert_eq!((high, low), before, "{name}: undoing the shift");
+            }
+            other => panic!("{name}: unknown verdict {other}"),
+        }
+    }
+    assert_eq!((centred, refused), (3, 1), "wide centred and refused cases");
+}

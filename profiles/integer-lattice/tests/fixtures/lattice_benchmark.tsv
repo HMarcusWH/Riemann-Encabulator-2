@@ -33,3 +33,7 @@ uniform_order_split	order 2, 92-bit modulus	Split(2,2147483647)
 least_exponent_scan	limit 2730, 12-bit modulus	2730
 order_merge_wide	orders 2 and 3, 92-bit modulus	2343336084049216500812730215,6
 modulus_split_wide	92-bit modulus	2147483647,2305843009213693951
+digit_shift_16	16 positions, split 512	Centred,189,293
+digit_shift_64	64 positions, split 2048	Centred,764,1205
+digit_shift_256	256 positions, split 8192	Centred,3069,4854
+digit_shift_refuse	64 positions, split 2048	NotApproximate(32)

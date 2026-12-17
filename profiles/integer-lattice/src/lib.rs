@@ -14,6 +14,7 @@ mod ratio_search;
 mod rank_one;
 mod residue_arithmetic;
 mod transform_log;
+mod valuation_shift;
 
 pub use construct::{
     construct_hermite, construct_hermite_log, construct_smith, construct_smith_log, verify_hermite,
@@ -44,6 +45,12 @@ pub use ratio_search::{
 pub use rank_one::{
     rank_one_pinning_cost, PinningShape, RankOnePinning, RankOnePremise, RankOneVerdict,
     MAX_PINNING_DIMENSION, MAX_PINNING_WORK,
+};
+pub use valuation_shift::{
+    add_end_around, apply_centre_shift, check_approximate, check_central, check_digit_shape,
+    centre_shift, digit_box, digit_shift_cost, multiplicity_margin, pack_digits,
+    recover_digits, subtract_end_around, unpack_digits, DigitShape, ShiftVerdict,
+    MAX_DIGIT_POSITIONS, MAX_DIGIT_SPLIT,
 };
 pub use transform_log::{
     verify_hermite_log, verify_smith_log, ElementaryTransform, TransformAxis, TransformLogSummary,
@@ -270,6 +277,14 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
         (a, b) = (b, a % b);
     }
     a
+}
+
+/// Every supplied length must equal the declared position count.
+fn require_positions(positions: usize, lengths: &[usize]) -> Result<(), LatticeError> {
+    if lengths.iter().any(|length| *length != positions) {
+        return Err(LatticeError::DimensionMismatch);
+    }
+    Ok(())
 }
 
 fn require_modulus(modulus: u128) -> Result<(), LatticeError> {

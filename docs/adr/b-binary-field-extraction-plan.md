@@ -977,6 +977,118 @@ $2 \cdot 3 \cdots 23 = 223{,}092{,}870 < 2^{32} < 223{,}092{,}870 \cdot 29$, so
 the prime list is a fixed-size local array and needs no caller workspace.
 
 
+### The valuation skeleton: this one *is* anchored, and the plan never said so
+
+**Finding: the whole skeleton is machine-checked over $\mathbb{N}$, in a file
+this plan never named.**
+
+B04.1 and B04.3 had no Lean anchor. This one has a complete one.
+`BinaryTwo.Carry` (`lean/binary-dlog/formal/BinaryTwo/Carry.lean`, blob
+`5f2fe978…`) imports `BinaryTwo.Basic`, `BinaryLog.Radix` and
+`Mathlib.Data.Nat.ModEq` and **mentions no field, no polynomial and no
+multiplicity of anything** — it is arithmetic on natural-number digits from
+beginning to end. Its headline is exactly the §2.3 claim:
+
+```lean
+theorem bounds (p : Size d s) (hx : x < (s*s)^d - 1)
+    (ν μ : Fin d → ℕ) (hap : Approximate s d x ν μ) :
+    Central s d ((x + movement s ν μ) % ((s*s)^d-1))
+```
+
+with, from `BinaryTwo.Basic` (blob `14baa53e…`),
+
+```lean
+structure Size (d s : ℕ) : Prop where
+  hd : 2 ≤ d ;  hs : 32*d ≤ s ;  spow : ∃ k : ℕ, s = 2^k
+def high (s d x : ℕ) (i : Fin d) : ℕ := unpack (s*s) d x i / s
+def low  (s d x : ℕ) (i : Fin d) : ℕ := unpack (s*s) d x i % s
+def Approximate (s d x : ℕ) (ν μ : Fin d → ℕ) : Prop :=
+  ∀ i, (ν i + s - high s d x i) % s ≤ 4*d+4 ∧ (μ i + low s d x i + 1) % s ≤ 4*d+4
+def Central (s d x : ℕ) : Prop :=
+  ∀ i, s/2-(4*d+4) ≤ high s d x i ∧ high s d x i ≤ s/2+1 ∧
+       s/2 ≤ low s d x i ∧ low s d x i ≤ s/2+(4*d+4)+1
+def movement (s : ℕ) (ν μ : Fin d → ℕ) : ℕ :=
+  pack (s*s) (fun i => s*((s/2+s-ν i%s)%s) + ((s/2+μ i+1)%s))
+```
+
+`Approximate` is (2.7), `Central` is (2.9), `movement` is the shift
+$H = \sum_i (s u_i + v_i) q^i$, and `Size` is $d \ge 2$, $s \ge 32d$, $s$ a
+power of two. `BinaryTwo.Carry.bounds` carries a `#print axioms` receipt in
+`formal/AuditTwo.lean`, and neither it nor `Radix.lean` contains a `sorry`.
+
+The supporting statements are all portable too, and all over $\mathbb{N}$:
+
+| Declaration | Blob | Content |
+| --- | --- | --- |
+| `Carry.digit_lt` | `5f2fe978…` | each shift digit $s u_i + v_i$ is below $s^2$ |
+| `Carry.movement_lt` | `5f2fe978…` | $H < q^d$, so $H \le N$ |
+| `Carry.split_carries` | `5f2fe978…` | each half-digit receives a carry of 0 or 1, on **both** halves |
+| `Carry.high_exact` | `5f2fe978…` | $(a + u_i + c) \bmod s = s/2 - [\nu_i + s - a]_s + c$ |
+| `Carry.low_exact` | `5f2fe978…` | $(b + v_i + c) \bmod s = s/2 + [\mu_i + b + 1]_s + c$ |
+| **`Carry.bounds`** | `5f2fe978…` | **(2.7) $\Rightarrow$ (2.9) after the shift** |
+| **`Carry.undo`** | `5f2fe978…` | $(((x+H) \bmod N) + N - H) \bmod N = x$ |
+| `Radix.wrap_eq` | `32c18a69…` | end-around carry: $(x+y+[\,Q-1 \le x+y\,]) \bmod Q = (x+y) \bmod (Q-1)$ |
+| `Radix.quotient_carry` | `32c18a69…` | a carry of two summands and one carry bit is still one bit |
+| `Radix.carry_bit`, `carry_bound` | `32c18a69…` | the digit-level consequences |
+| `Radix.pack_unpacked`, `unpack_pack`, `pack_injective`, `pack_lt`, `pack_complement` | `32c18a69…` | the radix representation itself |
+
+`BinaryTwo.reassemble` (blob `3b6f2253…`) is the exact second pass,
+`pack (s*s) (fun i => s*(ν_i - 1) + (s - μ_i))`, i.e. the paper's
+$a_i = \nu_i - 1$, $b_i = s - \mu_i$. What does **not** port is everything
+around it: `probe`, `Orders.readSpan`, `Cached.fit` and `recover_correct`
+need `[Field K] [CharP K 2]`, polynomials and the interpolation itself.
+`second_spec`'s conclusion `reassemble s (readSpan …) = x` is a field
+statement; only the digit assembly inside it is arithmetic.
+
+**Two corrections to this plan's own description of the skeleton.** The
+proposal item above writes the shift as $u_i = (c_{\text{hi}} - \nu_i) \bmod s$,
+$v_i = (c_{\text{lo}} + \mu_i + 1) \bmod s$ with $c_{\text{hi}}$ and
+$c_{\text{lo}}$ left undefined, and the canonical range as
+$0 \le a_i < s_{\text{hi}}$, $0 \le b_i < s_{\text{lo}}$. There are no two
+centres and no two ranges: §2.3 and `movement` both use $s/2$ for each half and
+$[0,s)$ for each digit. The generality was invented in the writing of this plan
+and is dropped. What the plan got right is the rest — the digits
+$a_i = \nu_i - 1$, $b_i = s - \mu_i$, and the saturation identities
+$\sum_i \nu_i = \deg D$ and $\sum_i \mu_i = \deg A$, which follow because every
+$f_i$ and $g_i$ is linear.
+
+**Target: `integer-lattice`, and not `multivariate`.** The plan said
+`profiles/multivariate/src/residue.rs` "already has
+`verify_root_multiplicities` and `MultiplicityBound`, which a valuation
+skeleton would build on." Reading them, the fit is weaker than that claim:
+`verify_root_multiplicities(coefficients, roots, multiplicity, modulus,
+scratch, work_budget)` takes **one** multiplicity applied to every root and
+returns a `MultiplicityBound { polynomial_degree, total_multiplicity,
+quotient_len }`. It does not produce the per-root vector $(\nu_i)$ this
+skeleton consumes, and it additionally requires the root differences to be
+units, which the skeleton does not need because it is handed the
+multiplicities as integers. So it is not the producer, and nothing is built on
+it.
+
+The deciding argument is the dependency direction. `multivariate` depends on
+both the core and `integer-lattice`; `integer-lattice` depends on nothing. A
+skeleton in `integer-lattice` is reachable from `multivariate` if a producer
+ever appears there; one in `multivariate` is reachable from neither. It also
+keeps the whole B series in one crate with an empty `[dependencies]` table,
+which B01–B04 already rely on.
+
+**What is checkable, and what is not.** The skeleton is checkable in full, and
+with no field anywhere: the shape predicate, the margin $e_0 = 4d+4$, the shift
+digits, end-around carry addition and subtraction modulo $q^d-1$, the two
+window predicates, the exact digit reassembly, and the round trip. The
+implication `Approximate ⟹ Central` is the one thing worth verifying rather
+than asserting, and because both sides are decidable on bare digits it can be
+**swept exhaustively** at small admissible shapes, not merely sampled.
+
+What is not here is the whole reason the skeleton exists: the two
+interpolations, which run over $J = \mathbb{F}_{q^d}$. There is still no
+finite-field arithmetic anywhere in this checkout, so nothing produces the
+$(\nu_i)$ and $(\mu_i)$ that this contract consumes, and nothing consumes the
+exponent it recovers. It is an input-preparation and output-assembly layer with
+no caller, extracted because its guarantee is exact and machine-checked, and the
+record says so.
+
+
 ## Source
 
 | Field | Value |

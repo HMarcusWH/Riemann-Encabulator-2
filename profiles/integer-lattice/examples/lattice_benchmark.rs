@@ -18,11 +18,12 @@
 #![forbid(unsafe_code)]
 
 use riemann_encabulator_integer_lattice::{
-    check_folded_lift, check_rank_floor, check_uniform_order, combine_orders,
-    construct_folded_lift, folded_lift_entry, folded_lift_workspace_size,
-    least_unit_exponent, module_elimination_workspace_size, obstruction_divisor, split_moduli,
-    unitary_split, FloorShape, OrderVerdict, PinningShape, RankFloorVerdict, RankOnePinning,
-    RankOneVerdict, SolutionModule,
+    apply_centre_shift, check_approximate, check_folded_lift, check_rank_floor,
+    check_uniform_order, combine_orders, construct_folded_lift, folded_lift_entry,
+    folded_lift_workspace_size, least_unit_exponent, module_elimination_workspace_size,
+    obstruction_divisor, split_moduli, subtract_end_around, unitary_split, DigitShape, FloorShape,
+    OrderVerdict, PinningShape, RankFloorVerdict, RankOnePinning, RankOneVerdict, ShiftVerdict,
+    SolutionModule,
 };
 use std::{hint::black_box, time::Instant};
 
@@ -548,6 +549,116 @@ fn main() {
         || match split_moduli(WIDE, WIDE_RIGHT).expect("split") {
             Some((first, second)) => format!("{first},{second}"),
             None => "none".to_string(),
+        },
+    );
+
+    // The section 2 digit shift is linear in the number of positions, so one
+    // width measures nothing. These three sit at the admissibility boundary,
+    // where the split is exactly thirty-two per position, and the exponents
+    // they move are far past any machine integer: at 256 positions and split
+    // 8192 the modulus has over six thousand bits. The digits and the expected
+    // answers come from wide_shift.tsv, which the reference generates.
+    //
+    // Each iteration shifts and then undoes the shift, so the digits are
+    // pristine at the end of every call and nothing is copied inside the
+    // timed region. The row therefore measures a round trip, not one
+    // direction: the undo is the same ripple with a complemented addend.
+    let wide = include_str!("../tests/fixtures/wide_shift.tsv");
+    let wide_case = |name: &str| -> Vec<Vec<u64>> {
+        let line = wide
+            .lines()
+            .find(|line| line.starts_with(name))
+            .expect("the wide fixture holds this case");
+        line.split('\t')
+            .skip(3)
+            .take(4)
+            .map(|field| {
+                field
+                    .split(',')
+                    .map(|value| value.parse().expect("decimal digit"))
+                    .collect()
+            })
+            .collect()
+    };
+
+    for (name, case, positions, split) in [
+        ("digit_shift_16", "REF-B05-WIDE-16", 16usize, 512u64),
+        ("digit_shift_64", "REF-B05-WIDE-64", 64, 2048),
+        ("digit_shift_256", "REF-B05-WIDE-256", 256, 8192),
+    ] {
+        let setup = Instant::now();
+        let loaded = wide_case(case);
+        let shape = DigitShape { positions, split };
+        let (nu, mu) = (loaded[2].clone(), loaded[3].clone());
+        let mut high = loaded[0].clone();
+        let mut low = loaded[1].clone();
+        let mut shift_high = vec![0u64; positions];
+        let mut shift_low = vec![0u64; positions];
+        let setup_ns = setup.elapsed().as_nanos();
+        check_and_measure(
+            &mode,
+            Workload {
+                case: name,
+                dimensions: &format!("{positions} positions, split {split}"),
+                setup_ns,
+                caller_bytes: 4 * positions * core::mem::size_of::<u64>(),
+            },
+            || {
+                let verdict = apply_centre_shift(
+                    shape,
+                    black_box(&mut high),
+                    black_box(&mut low),
+                    &nu,
+                    &mu,
+                    &mut shift_high,
+                    &mut shift_low,
+                )
+                .expect("the shape is admissible");
+                let reported = match verdict {
+                    ShiftVerdict::Centred => {
+                        format!("Centred,{},{}", high[0], low[positions - 1])
+                    }
+                    ShiftVerdict::NotApproximate { position } => {
+                        format!("NotApproximate({position})")
+                    }
+                    ShiftVerdict::Escaped { position } => format!("Escaped({position})"),
+                };
+                subtract_end_around(shape, &mut high, &mut low, &shift_high, &shift_low)
+                    .expect("undo");
+                reported
+            },
+        );
+    }
+
+    // The refusal path at width: the window fails at the middle position, so
+    // the scan stops halfway and the digits are never touched. Comparing it
+    // with digit_shift_64 is the point, since that row does the whole ripple.
+    let refuse = wide_case("REF-B05-WIDE-REFUSE");
+    let refuse_shape = DigitShape {
+        positions: 64,
+        split: 2048,
+    };
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "digit_shift_refuse",
+            dimensions: "64 positions, split 2048",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            match check_approximate(
+                refuse_shape,
+                &refuse[0],
+                &refuse[1],
+                &refuse[2],
+                &refuse[3],
+            )
+            .expect("the shape is admissible")
+            {
+                Some(position) => format!("NotApproximate({position})"),
+                None => "none".to_string(),
+            }
         },
     );
 }
