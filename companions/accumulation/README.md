@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 · Recurrence memory
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.5/riemann_encabulator_accumulation/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md)
+[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.6/riemann_encabulator_accumulation/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md)
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -11,7 +11,7 @@ Save a verified integer recurrence, recheck it on load and reuse it to simplify 
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_accumulation`.
 
 ```toml
-riemann-encabulator-2-accumulation = "=2.0.0-alpha.5"
+riemann-encabulator-2-accumulation = "=2.0.0-alpha.6"
 ```
 
 The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.

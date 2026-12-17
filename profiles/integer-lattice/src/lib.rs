@@ -4,22 +4,57 @@
 //! Construction and verification of bounded exact integer lattice certificates.
 
 mod construct;
+mod folded_lift;
 mod homology;
 mod modular;
+mod module_elimination;
+mod primitive;
+mod rank_floor;
+mod rank_one;
+mod ratio_search;
+mod residue_arithmetic;
 mod transform_log;
+mod valuation_shift;
 
 pub use construct::{
     construct_hermite, construct_hermite_log, construct_smith, construct_smith_log, verify_hermite,
     HermiteCertificate, LatticeConstructionError, SmithOutput, TransformOutput,
+};
+pub use folded_lift::{
+    check_folded_lift, construct_folded_lift, folded_lift_cost, folded_lift_entry,
+    folded_lift_workspace_size, MAX_LIFT_DIMENSION, MAX_LIFT_WORK,
 };
 pub use homology::{
     check_chain_boundary, construct_homology, homology_scratch_len, verify_homology,
     HomologyCertificate, HomologyConstructionError, HomologyOutput, VerifiedHomology,
 };
 pub use modular::{verify_modular_obstruction, ModularCoordinate, ModularSolve};
+pub use module_elimination::{
+    module_elimination_workspace_size, SolutionModule, MAX_ELIMINATION_COLUMNS,
+};
+pub use primitive::{check_primitive_certificate, obstruction_divisor, unitary_split};
+pub use rank_floor::{
+    check_rank_floor, check_two_sided, frobenius_floor, rank_floor_cost, FloorShape,
+    RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK, MAX_MEASUREMENTS,
+};
+pub use rank_one::{
+    rank_one_pinning_cost, PinningShape, RankOnePinning, RankOnePremise, RankOneVerdict,
+    MAX_PINNING_DIMENSION, MAX_PINNING_WORK,
+};
+pub use ratio_search::{
+    check_uniform_order, combine_orders, coprime_assignment, least_unit_exponent, order_growth,
+    order_prime_divisors, ratio_search_cost, split_moduli, OrderVerdict, MAX_ORDER_PRIMES,
+    MAX_RATIO_ORDER, MAX_RATIO_WORK,
+};
 pub use transform_log::{
     verify_hermite_log, verify_smith_log, ElementaryTransform, TransformAxis, TransformLogSummary,
     TransformStep,
+};
+pub use valuation_shift::{
+    add_end_around, apply_centre_shift, centre_shift, check_approximate, check_central,
+    check_digit_shape, digit_box, digit_shift_cost, multiplicity_margin, pack_digits,
+    recover_digits, subtract_end_around, unpack_digits, DigitShape, ShiftVerdict,
+    MAX_DIGIT_POSITIONS, MAX_DIGIT_SPLIT,
 };
 
 use core::fmt;
@@ -244,6 +279,14 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
     a
 }
 
+/// Every supplied length must equal the declared position count.
+fn require_positions(positions: usize, lengths: &[usize]) -> Result<(), LatticeError> {
+    if lengths.iter().any(|length| *length != positions) {
+        return Err(LatticeError::DimensionMismatch);
+    }
+    Ok(())
+}
+
 fn require_modulus(modulus: u128) -> Result<(), LatticeError> {
     if modulus < 2 {
         Err(LatticeError::InvalidModulus)
@@ -257,6 +300,21 @@ fn require_modulus(modulus: u128) -> Result<(), LatticeError> {
 pub fn is_residue_unit(value: i128, modulus: u128) -> Result<bool, LatticeError> {
     require_modulus(modulus)?;
     Ok(gcd(value.unsigned_abs(), modulus) == 1)
+}
+
+/// Product of two values in `Z/modulus`, each reduced on entry.
+///
+/// Correct at every modulus width up to `u128::MAX`. When the direct `u128`
+/// product would overflow, the reduction falls back to double-and-add over
+/// an overflow-free modular addition, so no narrowing, wrapping or saturation
+/// occurs. That fallback costs `O(log modulus)` additions.
+pub fn multiply_residues(left: u128, right: u128, modulus: u128) -> Result<u128, LatticeError> {
+    require_modulus(modulus)?;
+    Ok(residue_arithmetic::multiply_mod(
+        residue_arithmetic::canonical(left, modulus),
+        residue_arithmetic::canonical(right, modulus),
+        modulus,
+    ))
 }
 
 /// Outcome of an integral solve over a verified Smith form.

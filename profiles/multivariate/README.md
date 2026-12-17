@@ -1,6 +1,6 @@
 # Sparse rational and residue-ring polynomials
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.5/riemann_encabulator_multivariate/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.6/riemann_encabulator_multivariate/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use `sparse` for exact polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer. This `no_std` profile uses the core's `Rational128` and the integer-lattice unit test. The operations check finite polynomial identities. General discovery of recurrences indexed by several variables is outside this profile.
 
@@ -9,7 +9,7 @@ Use `sparse` for exact polynomials in a fixed list of variables and `residue` fo
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_multivariate`.
 
 ```toml
-riemann-encabulator-2-multivariate = "=2.0.0-alpha.5"
+riemann-encabulator-2-multivariate = "=2.0.0-alpha.6"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

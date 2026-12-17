@@ -6,7 +6,7 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Rust benchmarks
 
-Alpha.5 updates package documentation and retains the alpha.4 Rust implementations. The measurements below keep their original revisions. [Install the alpha.5 crates](GETTING_STARTED.md#install-from-cratesio)
+Alpha.6 is the first release in this line to add library code: nine factor-free modular contracts in the `integer-lattice` profile, measured in [factor-free modular algebra](#factor-free-modular-algebra) below. Every other measurement on this page keeps its original revision and the alpha.4 implementation it was taken against. [Install the alpha.6 crates](GETTING_STARTED.md#install-from-cratesio)
 
 ### Published source versus alpha.3
 
@@ -26,6 +26,7 @@ Both changes are close to zero. The order alternated within each workload. The m
 | [200 matrices and output rows](#a-minimum-law-for-every-starting-state) | Rust timed finding and replaying a law valid for **every** start. Direct elimination took 11.07 ms in total and the revealing-trace Hankel route took 24.43 ms. Both verified 200/200. |
 | [250 compatible short prefixes](#short-prefixes-with-additional-structure) | With the same coefficient positions given to both methods, the Rust refit and ordinary solve took 55.66 and 55.43 µs per target. Each verified 250/250. |
 | [Core benchmark in a Cargo archive](#run-from-the-unpacked-core-crate-or-a-checkout) | Run ten fixed cases, including a deliberate refusal. This small harness is separate from the 19-workload version comparison. |
+| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Twenty-four fixed cases over the factor-free operations, nine of them above the 64-bit boundary and four at digit widths no machine integer reaches. Elimination, extraction, the structured lift and the order certificate run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
 
 The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Python supplied inputs to the Rust timers. These measurements predate the four new APIs.
 
@@ -33,12 +34,223 @@ The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Enca
 
 These are correctness results. Dedicated timings for the four additions remain open.
 
-| [API](API.md#native-research-apis-in-alpha5) | Replayed evidence | Limit |
+| [API](API.md#native-research-apis-in-alpha6) | Replayed evidence | Limit |
 | --- | --- | --- |
 | Signed Möbius sums | [Signed cells and source reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RESEARCH_METHODS.md#generate-and-check-a-filter-in-rust) supply nine archived filter cases. | The sums are inputs to optimization. |
 | Polynomial ratios | [107 fits and 5,136 correct predictions](#native-ratio-replay) | Finite forecasts on frozen data. |
 | Stored-law screening | [729 six-term prefixes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b2b979a2404fc66a3c281906887bddf491bec16a/companions/theorems/tests/screen.rs) agreed with direct search. | Verify the result against the model separately. |
 | Filter policy | [Nine problems on three interfaces](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/README.md) produced 27 successful replays, 54 corruption rejections and 27 changed-goal rejections. | The interfaces share a Rust verifier. A policy selects rules for an existing proof. |
+
+### Factor-free modular algebra
+
+Host timings of the composite-modulus operations in the
+[integer-lattice profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra).
+Each case checks an independently specified answer before any timing is
+accepted, and every expected answer comes from the reference-generated fixtures
+beside the replay tests rather than from the code being measured. The fixture
+header records which fixture each case came from.
+
+```sh
+cargo +1.85.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
+cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
+```
+
+| Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `--smoke` | 1 | 1 | 24 | 21 | 3 |
+| `--measure` | 3 | 1,000 | 72 | 63,000 | 9,000 |
+
+`pinning_refuse`, `rank_floor_refuse` and `digit_shift_refuse` are refused. A
+premise that is not met is a mathematical refusal rather than an error, so it is
+counted in the rejection column; the row totals therefore say how many calls
+returned a decision of each kind. Each run ends with a `SUMMARY` line carrying
+these four figures, computed from the fixture's own answers and asserted against
+the counts this table quotes, so the example fails rather than print a total
+that has drifted from the page. An earlier revision tested each verdict for the
+prefix `PremiseUnmet`, which is how the pinning and rank-floor checks refuse but
+not how the centring shift does, and so reported 22 accepted and 2 refused.
+
+The three non-`Uniform` order verdicts are counted as decisions the check
+reached rather than as refusals, `uniform_order_split` among them: they answer
+what a residue's order is instead of reporting a premise unmet, which is why the
+B04 replay counts the four of them separately.
+
+Measured on 17 December 2026 at [`529a4d3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/529a4d3666f8bfbd2e7678586815b354ca90a392),
+release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Each case
+reports the median of five independent `--measure` runs of three batches of
+1,000 calls, with the ratio of the largest to the smallest of those five
+per-run medians beside it. These are local observations on a shared host.
+
+| Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
+| --- | --- | ---: | ---: | ---: |
+| `elimination_narrow` | 2 columns mod 6 | 111.0 | 1.20× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 203.3 | 1.14× | 96 |
+| `unitary_split_narrow` | modulus 6 | 70.2 | 1.40× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 2,154.7 | 1.19× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,203.4 | 1.39× | 240 |
+| `obstruction_divisor` | modulus 6 | 49.3 | 1.10× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 427.8 | 1.10× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 596.9 | 1.35× | 0 |
+| `pinning_swap_sweep` | 2x8x16 mod 2 | 231,069.0 | 1.05× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 41,477.4 | 1.03× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 239,674.4 | 1.08× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 89.4 | 1.28× | 4080 |
+| `rank_floor_accept` | rank 8, 4 measurements | 65.3 | 1.02× | 0 |
+| `rank_floor_scan` | rank 12, 5 measurements | 71.0 | 1.02× | 0 |
+| `rank_floor_refuse` | rank 2, 2 measurements | 36.8 | 1.03× | 0 |
+| `uniform_order_wide` | order 6, 92-bit modulus | 1,955.0 | 1.03× | 0 |
+| `uniform_order_split` | order 2, 92-bit modulus | 409.1 | 1.03× | 0 |
+| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,099.7 | 1.01× | 0 |
+| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 388.2 | 1.06× | 0 |
+| `modulus_split_wide` | 92-bit modulus | 2,032.6 | 1.07× | 0 |
+| `digit_shift_16` | 16 positions, split 512 | 616.6 | 1.06× | 512 |
+| `digit_shift_64` | 64 positions, split 2048 | 2,447.0 | 1.03× | 2048 |
+| `digit_shift_256` | 256 positions, split 8192 | 9,437.8 | 1.03× | 8192 |
+| `digit_shift_refuse` | 64 positions, split 2048 | 300.3 | 1.05× | 0 |
+
+**Read these as orders of magnitude and nothing finer.** Three successive
+revisions of this page measured the same unchanged code and disagreed about the
+spread itself: `lift_entry` repeated to 1.01×, then 1.60×, then 1.27×, and its
+median moved from 110.7 to 87.8 ns with nothing changed in the code it times;
+`lift_verify` went 1.01×, 1.37×, 1.09×, its median falling by 6 per cent. A fourth
+revision settles the question of whether the spread tracks the case: it does
+not. Between the last two runs of the same unchanged code `elimination_wide`
+went from 1.22× to 3.45×, `uniform_order_split` from 1.20× to 2.17×, and
+`rank_floor_accept` — the widest row last time at 3.48× — came back at 1.39×,
+while `rank_floor_scan`, which does strictly more work, has now repeated to
+1.37× and 1.23×. The widest row moves between revisions and the medians drift a
+few per cent with nothing changed. An earlier revision of this page claiming the
+expensive cases "repeat to within 1 to 3 per cent" was generalizing from one
+quiet session. Per-call medians here are not reproducible to better than roughly
+a factor of two, and no comparison between two rows that differ by less than that
+carries information.
+
+A fifth revision made the point harder to dismiss. Between it and the fourth,
+**all twenty-three rows fell**, by between 7 and 21 per cent and mostly by about
+15, while the code under three of them got measurably *more* work: the centre
+shift gained a normalization pass over every position, the folded lift now sums
+its stride cost per row instead of charging a constant, and the pinning
+preflight gained two multiplications. Those three `digit_shift` rows are the
+three that fell *least* — 8 to 9 per cent against the others' 15 — which is what
+a uniform host shift plus a small real cost looks like, and is the only signal
+in the comparison. Nothing else here moved for a reason that can be read off
+this page. The widest row moved again as well: `digit_shift_16`, at 1.07× last
+revision, came back at 2.78×.
+
+A sixth revision moved the other way, which is the same point from the other
+side: against the fifth, most rows **rose** by 10 to 30 per cent — the narrow
+elimination from 90.1 to 115.8 ns, the lift verification from 198,247 to 233,221
+— with nothing in those paths changed between them. Two revisions of this page in
+one day, on one host, disagreed by about 15 per cent in one direction and then by
+about 20 in the other. Treat a single column of this table as a measurement of
+the host on the day.
+
+A seventh revision is the quiet one, and says the same thing a third way.
+Against the sixth, the medians moved by a median of 1.7 per cent, with the
+largest fall 7.3 and the largest rise 3.9 — much the smallest shift between any
+two revisions of this page — even though the harness itself changed between
+them: the per-iteration test of whether a row was a refusal left the timed
+region, which removes one string prefix comparison from every call. If that
+comparison were visible it would show as a uniform fall, and it does not: nine
+of the twenty-four rows *rose*. One prefix test per call is below what this host
+can resolve, so the seventh column is comparable with the sixth.
+
+### Measuring an optimization against that noise
+
+Comparing two revisions of this page cannot show whether a change to the code
+helped, because the host moves further between revisions than most changes do.
+The deduplication of the pinning swap condition was therefore measured
+differently: the **same benchmark example, at two commits, run back to back in
+one session**, five `--measure` runs each. The twenty-three rows whose code path
+did not change then give the noise floor for that session directly, beside the
+one row that did.
+
+| Row | Before, at [`29c94c2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/29c94c2b1a3346eb65dd820a5af85a643560552e) | After | Ratio |
+| --- | ---: | ---: | ---: |
+| `pinning_swap_sweep` | 1,002,096 ns | 233,152 ns | **4.30×** |
+| The other twenty-three rows | — | — | median 1.035×, from 0.94× to 1.25× |
+
+The effect is an order of magnitude outside the band the unchanged rows occupy,
+which is what makes it a reading rather than a hope. `pinning_accept` sits at the
+top of that band, at 1.25×, for a reason that is also real: at one column the
+ordered sweep compared `entry(i, j, x, y)` against itself at `x = y`, which the
+unordered sweep does not visit at all.
+
+To reproduce it, add the `pinning_swap_sweep` case to the example at the earlier
+commit — the library there accepts the shape, charging 131,072 multiplications
+for the swap against the 26,880 it now charges — and run both.
+
+The degenerate folded lift is a count rather than a reading. `check_folded_lift`
+set a stride exponentiation for every row before looking at the columns, so a
+shape with no columns was charged `folded_lift_cost(4096, 0) = 65,538`
+multiplications and performed them: 370,889 ns measured at that shape against
+29 ns now, with the charge now zero. The figure needs no noise floor because the
+work removed is all of it.
+
+One relation does survive that caveat, because it is a ratio measured inside a
+single run rather than across them. The four `digit_shift` rows are the same
+operation at four widths, and the cost per position is 38.5, 38.2 and 36.9 ns at
+16, 64 and 256 positions — constant to within five per cent across a sixteenfold
+change in width. The ratio has now held across four revisions whose absolute
+medians moved by a quarter, which is the clearest statement on this page of what
+survives the noise and what does not: the shape of the curve does, the height of
+it does not. That is what being
+linear in the position count looks like when the measurement can see it, which
+is why those rows exist at widths the narrow fixtures do not reach.
+
+The timed region includes building the solution module, because a caller cannot
+reuse one across independent systems. Setup a caller really can hoist is in the
+separate `setup_ns` column of the raw rows, which is where the cost of building
+a lift once appears for the two cases that then read it.
+
+**What the two splits show, and what they do not.** `unitary_split` raises the
+entry to the bit length of the order, so its cost should be linear in that
+length: 3 squarings at modulus 6 against 92 at the wide modulus, a factor of
+30.7. An earlier revision of this page reported a measured factor of 31.0 from a
+single run and read it as the cost tracking the squaring count almost exactly.
+Repeated runs do not support that: the ratio has come out anywhere from 17.6 to
+30.1, and the variation is entirely in the cheap narrow case. **The claim is
+withdrawn.** What the measurements do support is the order of magnitude of the
+wide operations and the fact that the narrow ones are too cheap to time this
+way. Separating the per-multiply cost of the overflow-free double-and-add path
+from fixed overhead needs a dedicated probe that this benchmark does not
+provide; for the same reason the `elimination_wide` to `elimination_narrow`
+ratio should not be read as a per-multiply figure.
+
+**What the lift shows.** At 64 by 64 the three arrays hold 255 residues, 4,080
+bytes, against the 4,096 residues and 65,536 bytes of the matrix itself — a
+factor of 16.1 that keeps improving with the shape. That ratio is exact and
+owes nothing to the timings. Construction costs one modular exponentiation per
+stored residue and verification visits every position, which is why the two
+differ by roughly the ratio of 4,096 positions to 255 residues; both sit in the
+tens to hundreds of microseconds, the only cases here that do.
+
+**What the rank floor shows.** It sits with the cheapest operations on the page,
+in the tens of nanoseconds, and that is structural rather than lucky: it never
+sees a matrix, so its cost is a handful of integer operations per measurement
+and is independent of the size of anything it reasons about. `rank_floor_scan`
+walks all five measurements before the last one reaches the floor and
+`rank_floor_accept` stops at the first; the difference between them is well
+inside the noise described above, so it is reported as no difference.
+
+**What the ratio search shows.** `least_exponent_scan` is the only case on this
+page whose cost is stated in advance by a preflight, and the measurement bears
+the model out: 21,374 ns for the 2,730 modular multiplications
+`ratio_search_cost` charges is 7.8 ns per multiplication at a 12-bit modulus,
+the same order as the per-residue cost visible in `lift_construct`. Everything
+else in the group is bounded by a constant, and the two order rows show what
+that constant is made of: `uniform_order_split` returns at the first prime of
+the order while `uniform_order_wide` scans two, which is most of the gap between
+401 and 1,939 ns. `modulus_split_wide` sits beside `unitary_split_wide` because
+it is one gcd and the same modular exponentiation. None of these factors the
+modulus, and none would get cheaper if it did.
+
+**What these timings do not establish.** The wide cases are chosen so the
+expected answer can be stated independently, not because they are typical. No
+scaling law, speed ranking or hardware guarantee follows from nineteen fixed
+shapes on one host whose own repeatability moved by more than a third between
+sessions. The one cost model stated here, the multiplication count of the order
+computation, counts operations and does not predict time.
 
 ## Research benchmarks
 

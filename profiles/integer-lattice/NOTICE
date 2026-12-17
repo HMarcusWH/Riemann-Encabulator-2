@@ -10,3 +10,15 @@ The referenced Zeta23 project builds on work by Anthropic, PBC, and
 contains credited contributions from PrimeNumberTheoremAnd and mathlib.
 Its applicable notices and license are available at that pinned source.
 No third-party code or Lean runtime is included in this bootstrap.
+
+The B-series contracts in this package additionally derive mathematical
+statements from HMarcusWH/math-kzoacn, source pin
+2497f9b3a12b89fcedf0568245486fd770fc0ed3, a fork of kzoacn/math. Its
+preprints and companion notes are licensed under Creative Commons
+Attribution 4.0 International; its Lean formalizations, software and build
+scripts are licensed under the MIT License, copyright 2026 Kaiyi Zhang. The
+applicable notices and licenses are available at that pinned source. The
+binary-field preprint awaits peer review and states that it was produced
+with substantial machine assistance. The development repository records the
+scope of what is extracted, and what mathematical authority each contract
+claims, in docs/adr/b-binary-field-extraction-plan.md.

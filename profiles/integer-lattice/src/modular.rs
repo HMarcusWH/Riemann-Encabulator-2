@@ -1,4 +1,8 @@
-use crate::{gcd, require_modulus, IntegerMatrix, LatticeError, VerifiedSmith};
+use crate::{
+    gcd, require_modulus,
+    residue_arithmetic::{add_mod, multiply_mod},
+    IntegerMatrix, LatticeError, VerifiedSmith,
+};
 
 /// Canonical residues forming one coordinate of a modular solution family.
 ///
@@ -196,35 +200,12 @@ fn signed_residue(value: i128, modulus: u128) -> u128 {
     }
 }
 
-fn add_mod(a: u128, b: u128, modulus: u128) -> u128 {
-    if a >= modulus - b {
-        a - (modulus - b)
-    } else {
-        a + b
-    }
-}
-
 fn subtract_mod(a: u128, b: u128, modulus: u128) -> u128 {
     if a >= b {
         a - b
     } else {
         modulus - (b - a)
     }
-}
-
-fn multiply_mod(mut a: u128, mut b: u128, modulus: u128) -> u128 {
-    if let Some(product) = a.checked_mul(b) {
-        return product % modulus;
-    }
-    let mut product = 0;
-    while b != 0 {
-        if b & 1 != 0 {
-            product = add_mod(product, a, modulus);
-        }
-        b >>= 1;
-        a = add_mod(a, a, modulus);
-    }
-    product
 }
 
 // The caller has proved gcd(unit, modulus) = 1 by the diagonal reduction.

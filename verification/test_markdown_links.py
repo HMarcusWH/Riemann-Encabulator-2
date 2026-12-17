@@ -1,9 +1,10 @@
 """Regression controls for offline repository and extracted-package navigation."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import subprocess
 import unittest
 
-from check_markdown_links import GUIDE_REVISION, check, check_core_links
+from check_markdown_links import GUIDE_REVISION, PinnedTree, check, check_core_links
 
 
 class Navigation(unittest.TestCase):
@@ -136,6 +137,52 @@ name = "riemann_encabulator"
         for href in ("../code.py", "..", f"{base}/blob/main/missing"):
             with self.subTest(href=href):
                 self.assertTrue(self.audit(f"[bad]({href})", True)[1])
+
+    def pinned_repository(self, root):
+        """A repository whose worktree has moved on from its only commit."""
+        git = ["git", "-c", "user.name=control", "-c", "user.email=control@invalid",
+               "-c", "commit.gpgsign=false", "-C", str(root)]
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        (root / "dir").mkdir()
+        (root / "dir/README.md").write_text("# Old Heading\n", encoding="utf-8")
+        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "pin"], check=True)
+        revision = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        (root / "dir/README.md").write_text("# Directory\n", encoding="utf-8")
+        (root / "late.json").write_text("{}\n", encoding="utf-8")
+        return revision
+
+    def test_release_links_resolve_against_the_pinned_tree(self):
+        """A pinned link serves the tree at its commit, so the worktree cannot answer for it."""
+        remote = f"https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/{GUIDE_REVISION}"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            revision = self.pinned_repository(root)
+            (root / "README.md").write_text(
+                f"# Test\n[renamed]({remote}/dir/README.md#directory)\n"
+                f"[later]({remote}/late.json)\n[kept]({remote}/dir/README.md#old-heading)\n",
+                encoding="utf-8")
+            files = {"README.md", "dir/README.md", "late.json"}
+
+            # Resolved against the worktree the two breaks are invisible and the
+            # one link that does serve a heading is reported instead.
+            stale = check(root, files, {})[1]
+            self.assertEqual(len(stale), 1, stale)
+            self.assertIn("#old-heading", stale[0])
+
+            errors = check(root, files, {}, PinnedTree(root, revision))[1]
+            self.assertEqual(len(errors), 2, errors)
+            self.assertIn("missing heading or explicit anchor at the pinned revision", errors[0])
+            self.assertIn("missing target at the pinned revision", errors[1])
+
+    def test_pinned_tree_refuses_a_revision_it_cannot_read(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            revision = self.pinned_repository(root)
+            with self.assertRaisesRegex(ValueError, "full commit object ID"):
+                PinnedTree(root, revision[:12])
+            with self.assertRaisesRegex(ValueError, "Pinned navigation unavailable"):
+                PinnedTree(root, "0" * 40)
 
 
 if __name__ == "__main__":

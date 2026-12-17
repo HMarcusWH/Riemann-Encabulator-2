@@ -1,10 +1,10 @@
 # Riemann Encabulator 2.0 release status
 
-## Alpha.5 release checks
+## Alpha.6 release checks
 
-The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.5**. This documentation release keeps the alpha.4 Rust APIs and mathematical implementations. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
+The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.6**. This release adds the factor-free modular algebra of the integer-lattice profile to the alpha.4 Rust APIs and mathematical implementations; nothing earlier is removed or changed. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
 
-Use the [alpha.5 checklist](ALPHA5_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha5.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5). Versioned links are prepared before upload. The evidence below belongs to alpha.4. No prior approval carries over.
+Use the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha6.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6). Versioned links are prepared before upload. The evidence below belongs to alpha.4. No prior approval carries over.
 
 [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
 
@@ -23,42 +23,42 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 <a id="trying-alpha4-alongside-alpha3"></a>
 
-## Moving to alpha.5
+## Moving to alpha.6
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.5` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.6` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
-| Python or Node | Pair the alpha.5 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Python or Node | Pair the alpha.6 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
-For alpha.5, set every direct Encabulator requirement to `=2.0.0-alpha.5` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
+For alpha.6, set every direct Encabulator requirement to `=2.0.0-alpha.6` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
-The [four native research APIs in alpha.5](API.md#native-research-apis-in-alpha5) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+The [four native research APIs in alpha.6](API.md#native-research-apis-in-alpha6) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
 
 When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The default policy retains its 28 rules. The two filter policies are separate opt-ins.
 
 ## Rust packages
 
-The [alpha.5 manifest](../verification/release-packages-alpha5.json) uses the same package names and imports as [alpha.4](../verification/release-packages-alpha4.json). Each registry link below selects the exact alpha.5 version.
+The [alpha.6 manifest](../verification/release-packages-alpha6.json) uses the same package names and imports as [alpha.4](../verification/release-packages-alpha4.json). Each registry link below selects the exact alpha.6 version.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
-| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) |
-| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) |
-| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) |
-| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.5) |
-| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.5) |
-| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.5) |
-| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.5) |
-| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.5) |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.5) |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.5) |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.5) |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6) |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.6) |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.6) |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.6) |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.6) |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.6) |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.6) |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.6) |
 
 The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
@@ -69,7 +69,7 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.5 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) after upload. |
+| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.6 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) after upload. |
 
 ## What has been tested
 
@@ -81,11 +81,11 @@ The [recurrence comparison](RECURRENCE_SOLVERS.md) covers [dc1c653](https://gith
 
 ### Before alpha.2
 
-**Historical checkpoint before alpha.2.** The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence.
+**Historical checkpoint before alpha.2.** The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence; the [December 2026 rerun](../INTEGRATED-BUILD.md#what-passed-in-the-december-2026-rerun) records the current counts.
 
 | Check | Result | Reproduce |
 | --- | --- | --- |
-| Source packages | Rust 1.85.1 passed 527 unit and integration tests plus 17 documentation tests in each mode. The three recurrence libraries account for 28 of those 544 passes. | [Run all twelve manifests](../INTEGRATED-BUILD.md#test-all-twelve-rust-packages) |
+| Source packages | Rust 1.85.1 passed 597 unit and integration tests plus 17 documentation tests in each mode. The three recurrence libraries account for 28 of those 614 passes. | [Run all twelve manifests](../INTEGRATED-BUILD.md#test-all-twelve-rust-packages) |
 | Recurrence reuse | A saved filter helped recover a second law. Its support transferred to a third problem. The verifier established minimality for all 50 supplied laws and refused all 50 altered versions. | [Run the replay](../INTEGRATED-BUILD.md#run-the-mathematical-companions) |
 | Finite core | The Linux preview replayed 5,271 exact cases and 65 packaged recipes per mode on this tree. | [Preview runner](../verification/run_production_preview.py) |
 | Cargo archives | All 12 archives passed inspection. Both installed commands ran. The external consumer ran with Rust 1.85.0 in debug and 1.85.1 in release. Six crates also compiled for the embedded target. | [Audit the archives](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) |
@@ -210,7 +210,7 @@ cannot deliver the same operation.
 | Card | Selection and review |
 |---|---|
 | S10 | The validated profile implements checked range integration and factorial kernel mass, tail and finite window enclosures. The [source-specific checkers](../companions/proof-runtime/domains/source-analytic.md) bind independently pinned bytes to polynomial cells, grouped higher poles, and shifted monic Laguerre tails. The S03/S07/X04 fragments are in the proposed bounded-core selection and await independent admission. |
-| S11 | The [integer-lattice companion](../profiles/integer-lattice/README.md) constructs and replays both compact elementary-operation logs and dense Smith and row Hermite transformations. It also checks integral solutions, kernels, modular lifts and obstructions. Independent profile admission is open. |
+| S11 | The [integer-lattice companion](../profiles/integer-lattice/README.md) constructs and replays both compact elementary-operation logs and dense Smith and row Hermite transformations. It also checks integral solutions, kernels, modular lifts and obstructions. The [factor-free modular contracts](../profiles/integer-lattice/README.md#factor-free-modular-algebra) add composite-modulus elimination, unit-ideal extraction, rank-one pinning, the structured lift of a geometric evaluation matrix, the two-sided rank floor and the uniform-order certificate behind the deterministic ratio search, without factoring any working modulus; their evidence is recorded as `PROPOSED` and is not part of a published release, and the lift and the ratio search have no Lean anchor at all. Independent profile admission is open. |
 | S12 | The [multivariate companion](../profiles/multivariate/README.md) implements sparse exact polynomial arithmetic, substitution, normalized pairings and checked prime-power residue-ring operations. The proposed profile evidence supplies 24 exact substitution cases and 354 independently enumerated residue weights. Independent profile admission remains open. |
 | S13 | The opt-in finite-combinatorics companion implements the interlacing determinant, checked sphere counts, independent table verification and lexicographic enumeration. The proposed profile evidence supplies 1,476 exact determinant cases and 32 complete sphere tables with exhaustive rank checks. Separate profile admission is pending. |
 | G22 | The [exact-complex companion](../profiles/exact-complex/README.md) adds complex solves, Gram geometry, bilinear and Hermitian transformations, pole jets, Krylov and selected spectral certificates. The [validated-real companion](../profiles/validated-real/README.md) adds interval solves, elementary enclosures, complex rectangles, uniform positive-definiteness and native finite literal-ramp and right-continuous Euler–Maclaurin adapters. They check their source pin and domain, the complete finite arithmetic support or sum, and the specified endpoint and tail conventions. Independent profile admission is open. |
@@ -228,7 +228,7 @@ records which caller-authorized hypotheses a conclusion uses.
 [Closed rules](../companions/proof-verifier/RULES.md) ·
 [Conditional rules](../companions/proof-verifier/CONDITIONAL.md)
 
-In alpha.5, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
+In alpha.6, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
 
 Lean checks all 13 original closed reference instances, the general typed checker
 theorems, the conditional calculus, and the normalized signed-Gram terminal

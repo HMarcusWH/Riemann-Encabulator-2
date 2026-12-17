@@ -3,11 +3,17 @@
 Checks reachability from the README, repository paths, GitHub main and release
 guide links, fragments and relative package links. Immutable upstream citations and other remote URLs remain
 external. Fenced examples, display math, inline code and comments are excluded.
+
+A release guide link names a commit, so what a reader receives is the tree at
+that commit and not the worktree. Those links are resolved against the pinned
+tree, read from the local object database, which is what catches a path or a
+heading that the pin predates.
 """
 import html
 import json
 import posixpath
 import re
+import subprocess
 import sys
 from types import SimpleNamespace
 import unicodedata
@@ -175,7 +181,56 @@ def package_memberships(root, tracked):
     return membership
 
 
-def check(root, tracked, packages):
+class PinnedTree:
+    """The tree at one commit, read from the local object database.
+
+    A release guide link serves this tree and not the worktree, so a path the
+    pin predates and a heading renamed since are both invisible to a check that
+    resolves the link against the checked-out files.
+    """
+
+    def __init__(self, root, revision):
+        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+            raise ValueError(f"Pinned navigation requires a full commit object ID: {revision}")
+        self.revision = revision
+        self._command = ["git", "--no-replace-objects", "-C", str(root)]
+        if self._read("cat-file", "-t", revision) != b"commit\n":
+            raise ValueError(f"Pinned navigation object is not a commit: {revision}")
+        listing = self._read("ls-tree", "-r", "--name-only", "-z", revision)
+        self.files = {name for name in listing.decode("utf-8").split("\0") if name}
+        self._anchors = {}
+
+    def _read(self, *arguments):
+        try:
+            return subprocess.check_output([*self._command, *arguments], stderr=subprocess.PIPE)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise ValueError(
+                f"Pinned navigation unavailable at {self.revision}: fetch that commit "
+                "before checking the release guide links"
+            ) from error
+
+    def read(self, path):
+        return self._read("cat-file", "blob", f"{self.revision}:{path}")
+
+    def anchors(self, path):
+        """The anchors of a Markdown page in the pinned tree, or None if it holds none."""
+        if path not in self._anchors:
+            if path in self.files and path.lower().endswith((".md", ".markdown")):
+                self._anchors[path] = anchors(prose(self.read(path).decode("utf-8"), []))
+            else:
+                self._anchors[path] = None
+        return self._anchors[path]
+
+    def lines(self, path):
+        return len(self.read(path).splitlines())
+
+
+def check(root, tracked, packages, pinned=None):
+    """Audit the navigation. `pinned` is the `PinnedTree` release guide links serve.
+
+    Without it those links fall back to the worktree, which cannot see a target
+    the pin predates; the repository check always supplies one.
+    """
     errors = []
     documents = sorted(p for p in tracked if p.lower().endswith((".md", ".markdown")))
     headings = {}
@@ -201,37 +256,45 @@ def check(root, tracked, packages):
                     target = posixpath.normpath(path.lstrip("/"))
                 else:
                     target = posixpath.normpath(posixpath.join(posixpath.dirname(name), path)) if path else name
-            else:
+            snapshot = None
+            if not local:
                 live = re.fullmatch(rf"/{re.escape(REPOSITORY)}/(?:blob|tree)/(main|{GUIDE_REVISION})(?:/(.*))?", path)
                 if parts.hostname != "github.com" or not live:
                     counts["external"] += 1
                     continue
                 counts["current-main" if live[1] == "main" else "release-guide"] += 1
                 target = posixpath.normpath(live[2] or ".")
+                # The reader receives the pinned tree, so resolve against it.
+                snapshot = pinned if live[1] != "main" else None
             package_root, available = packages.get(name, ("", tracked)) if local else ("", tracked)
+            if snapshot is not None:
+                available = snapshot.files
+            at_pin = " at the pinned revision" if snapshot is not None else ""
             directory = target == "." or any(p.startswith(target + "/") for p in available)
             reason = None
             if package_root and target != package_root and not target.startswith(package_root + "/"):
                 reason = "outside package"
             elif target not in available and not directory:
-                reason = "outside package" if target in tracked else "missing target"
-            elif target in available and not (root / target).is_file():
+                reason = "outside package" if snapshot is None and target in tracked else f"missing target{at_pin}"
+            elif target in available and snapshot is None and not (root / target).is_file():
                 reason = "missing target"
             elif fragment:
                 if directory:
                     target = posixpath.normpath(posixpath.join(target, "README.md"))
-                if target in headings:
-                    if fragment not in headings[target]:
-                        reason = "missing heading or explicit anchor"
+                page_anchors = snapshot.anchors(target) if snapshot is not None else headings.get(target)
+                if page_anchors is not None:
+                    if fragment not in page_anchors:
+                        reason = f"missing heading or explicit anchor{at_pin}"
                 else:
                     lines = re.fullmatch(r"L([1-9]\d*)(?:-L([1-9]\d*))?", fragment)
-                    if not lines or target not in tracked:
+                    if not lines or target not in (snapshot.files if snapshot is not None else tracked):
                         reason = "unsupported fragment"
                     else:
                         first = int(lines[1])
                         last = int(lines[2] or lines[1])
-                        if not first <= last <= len((root / target).read_bytes().splitlines()):
-                            reason = "source line outside file"
+                        length = snapshot.lines(target) if snapshot is not None else len((root / target).read_bytes().splitlines())
+                        if not first <= last <= length:
+                            reason = f"source line outside file{at_pin}"
             if reason:
                 errors.append(f"{name}:{line}: {reason}: {url}")
             else:
@@ -255,7 +318,7 @@ def check(root, tracked, packages):
 
 if __name__ == "__main__":
     files = inventory(ROOT)
-    counts, errors = check(ROOT, files, package_memberships(ROOT, files))
+    counts, errors = check(ROOT, files, package_memberships(ROOT, files), PinnedTree(ROOT, GUIDE_REVISION))
     print(f"Markdown navigation: {counts['documents']} documents, {counts['local']} local targets, "
           f"{counts['current-main']} current-main targets, {counts['release-guide']} release guide targets, "
           f"{counts['external']} external targets.")

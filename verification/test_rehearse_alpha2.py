@@ -51,7 +51,7 @@ class ReleaseDryRun(unittest.TestCase):
             with patch("rehearse_alpha2.check_host", return_value=({}, {})) as checker, \
                     patch("rehearse_alpha2.inspect_archives", return_value={"publicationAuthorized": False}):
                 report = audit_local(folder, "a" * 40)
-                self.assertEqual(report["format"], "encabulator-alpha5-local-audit-v1")
+                self.assertEqual(report["format"], "encabulator-alpha6-local-audit-v1")
                 self.assertNotIn("run", report)
                 self.assertFalse(report["publicationAuthorized"])
                 self.assertEqual(checker.call_args.args[1], "ubuntu-latest")

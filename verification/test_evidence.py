@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zipfile
 
+import profile_reference_source as source_registry
 import reconcile_evidence as e
 import review_bundle as bundle
 from legacy_test_fixture import checkout
@@ -196,6 +197,165 @@ class FrozenCheckoutControls(unittest.TestCase):
         checkout.regular.return_value.read_bytes.return_value = graph.canonical(transition)
         with self.assertRaisesRegex(ValueError, "qualification infrastructure paths"):
             e.transitioned_frozen_files(scope["frozen_files"], checkout)
+
+
+class ProfileSourceRegistryControls(unittest.TestCase):
+    """The profile registry carries the sources the bounded core cannot own.
+
+    ``docs/BUILD_PLAN.md`` states that a source row of the core theorem map
+    gives no coverage unless a binding references it, and the production scope
+    admits a new row there only when a selected core contract anchors it. The
+    B-series contracts live in an optional profile and have neither, so their
+    sources are registered here instead. These controls keep the two registries
+    disjoint and keep every registered row cited.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = Path(__file__).resolve().parent.parent
+        cls.records = sorted((cls.root / "verification/profile_evidence").glob("*.json"))
+
+    def contracts(self):
+        for path in self.records:
+            for contract in json.loads(path.read_bytes())["contracts"]:
+                yield path.name, contract
+
+    def test_every_registered_profile_source_is_cited(self):
+        registry = source_registry.profile_sources(self.root)
+        self.assertTrue(registry)
+        cited = {anchor for _, contract in self.contracts()
+                  for anchor in contract.get("anchors", [])}
+        self.assertEqual(set(registry), cited, "unbound or unregistered profile source")
+
+    def test_profile_sources_stay_out_of_the_core_registry(self):
+        registry = source_registry.profile_sources(self.root)
+        core = json.loads((self.root / "verification/theorem_map.json").read_bytes())
+        self.assertFalse(set(registry) & {row["id"] for row in core["sources"]},
+                         "a profile source entered the core theorem map")
+
+    def test_every_record_resolves_against_the_registry(self):
+        for name, contract in self.contracts():
+            with self.subTest(record=name, contract=contract["id"]):
+                source_registry.check_profile_anchors(self.root, [contract])
+
+    def test_an_unregistered_anchor_is_refused(self):
+        contract = {"id": "ctr:FIXTURE", "anchors": ["src:NOT-REGISTERED"]}
+        with self.assertRaisesRegex(ValueError, "Unregistered source anchor"):
+            source_registry.check_profile_anchors(self.root, [contract])
+
+    def test_a_repeated_anchor_is_refused(self):
+        registry = source_registry.profile_sources(self.root)
+        repeated = sorted(registry)[0]
+        contract = {"id": "ctr:FIXTURE", "anchors": [repeated, repeated]}
+        with self.assertRaisesRegex(ValueError, "Repeated source anchor"):
+            source_registry.check_profile_anchors(self.root, [contract])
+
+    def test_a_malformed_registry_row_is_refused(self):
+        document = json.loads((self.root / source_registry.PROFILE_SOURCES).read_bytes())
+        cases = {
+            "Formal profile source without a declaration":
+                lambda row: row.update(kind="lean_declaration", declaration=" "),
+            "Context profile source asserts a declaration":
+                lambda row: row.update(kind="paper", declaration="Fixture.decl"),
+            "Malformed commit on profile source": lambda row: row.update(commit="abc"),
+            "Malformed profile source ID": lambda row: row.update(id="src:lower"),
+            # A misspelled kind with a null declaration passed both of the
+            # declaration branches until the kind was checked against the set
+            # docs/BUILD_PLAN.md fixes.
+            "Unsupported profile source kind":
+                lambda row: row.update(kind="lean_declaraton", declaration=None),
+            # str(None) is the nonempty string "None", so a formal row with a
+            # JSON null declaration passed the emptiness test until the value
+            # was required to be a string.
+            "Profile source field repo must be a nonempty string":
+                lambda row: row.update(repo=" "),
+        }
+        for message, mutate in cases.items():
+            with self.subTest(message=message):
+                altered = copy.deepcopy(document)
+                mutate(altered["sources"][0])
+                with tempfile.TemporaryDirectory(prefix="encabulator-registry-") as directory:
+                    sandbox = Path(directory)
+                    (sandbox / "verification").mkdir()
+                    (sandbox / source_registry.PROFILE_SOURCES).write_text(
+                        json.dumps(altered), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        source_registry.profile_sources(sandbox)
+
+    def test_a_field_of_the_wrong_type_is_refused_and_never_coerced(self):
+        """BUILD_PLAN fixes every field of a source row as a string.
+
+        The validator used to coerce with ``str()``, which accepted what the
+        schema forbids and crashed on what it cannot hash. A JSON null
+        declaration on a formal row stringified to ``"None"`` and passed the
+        emptiness test; a number or a boolean passed it too; a list or an
+        object reached the identity tuple unhashable and raised ``TypeError``
+        instead of refusing the row. Every JSON type is swept here against
+        every field, and each one must raise ``ValueError``.
+        """
+        document = json.loads((self.root / source_registry.PROFILE_SOURCES).read_bytes())
+        formal = next(index for index, row in enumerate(document["sources"])
+                      if row["kind"] == "lean_declaration")
+        values = {
+            "null": None,
+            "integer": 7,
+            "float": 1.5,
+            "true": True,
+            "false": False,
+            "empty list": [],
+            "list": ["Fixture.decl"],
+            "empty object": {},
+            "object": {"declaration": "Fixture.decl"},
+            "empty string": "",
+            "whitespace": "   ",
+        }
+        fields = ("id", "kind", "repo", "path", "locator", "commit", "blob_sha1", "declaration")
+        for field in fields:
+            for label, value in values.items():
+                with self.subTest(field=field, value=label):
+                    altered = copy.deepcopy(document)
+                    altered["sources"][formal][field] = value
+                    with tempfile.TemporaryDirectory(prefix="encabulator-registry-") as directory:
+                        sandbox = Path(directory)
+                        (sandbox / "verification").mkdir()
+                        (sandbox / source_registry.PROFILE_SOURCES).write_text(
+                            json.dumps(altered), encoding="utf-8")
+                        with self.assertRaises(ValueError):
+                            source_registry.profile_sources(sandbox)
+        # A context row's declaration is null by the same schema, so the type
+        # requirement must not reach it.
+        self.assertTrue(
+            any(row["declaration"] is None for row in document["sources"]),
+            "the registry must still hold a context row with a null declaration",
+        )
+        source_registry.profile_sources(self.root)
+
+    def test_every_declared_kind_is_one_of_the_three(self):
+        rows = source_registry.profile_sources(self.root)
+        self.assertEqual(
+            set(source_registry.SOURCE_KINDS),
+            {"lean_declaration", "paper", "research_record"},
+        )
+        for identifier, row in rows.items():
+            with self.subTest(source=identifier):
+                self.assertIn(row["kind"], source_registry.SOURCE_KINDS)
+
+    def test_a_repeated_source_identity_is_refused(self):
+        """BUILD_PLAN defines identity as the tuple, not the ID."""
+        document = json.loads((self.root / source_registry.PROFILE_SOURCES).read_bytes())
+        rows = document["sources"]
+        self.assertGreater(len(rows), 1)
+        twin = copy.deepcopy(rows[0])
+        twin["id"] = "src:FIXTURE-TWIN"
+        document["sources"] = rows + [twin]
+        with tempfile.TemporaryDirectory(prefix="encabulator-registry-") as directory:
+            sandbox = Path(directory)
+            (sandbox / "verification").mkdir()
+            (sandbox / source_registry.PROFILE_SOURCES).write_text(
+                json.dumps(document), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Repeated profile source identity"):
+                source_registry.profile_sources(sandbox)
+
 
 
 class ArchiveControls(unittest.TestCase):

@@ -1,6 +1,6 @@
 # Verification and evidence
 
-[Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha5-release-checks) · [Contract index](../docs/adr/README.md)
+[Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha6-release-checks) · [Contract index](../docs/adr/README.md)
 
 ## Choose a check
 
@@ -9,11 +9,11 @@ Run commands from the repository root in the matching checkout. Begin with [tool
 | Question | Start here | What to inspect |
 | --- | --- | --- |
 | Can a user follow the instructions? | [Documentation checks](../CONTRIBUTING.md) · [Example runner](replay_documentation_examples.py) | Path and registry installs, expected output, changed goals and package boundaries |
-| Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha5.json) | Archive identities, imports, host tools and embedded builds |
+| Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha6.json) | Archive identities, imports, host tools and embedded builds |
 | Does the method hold on the tested inputs? | [Research groups](../qa/integration/README.md) · [Study protocols](../research/PROTOCOLS.md) | Original inputs, positive cases, expected refusals and open cases |
 | Where do the timings come from? | [Raw measurements](measurements/alpha4/README.md) · [Benchmark guide](../docs/PERFORMANCE.md) | Revision, implementation, timed boundary and controls |
 | How much is formalized? | [Lean checks](../docs/LEAN_CHECKS.md) · [Checker refinements](formal/README.md) | Theorem statements, implementation links and remaining hypotheses |
-| What qualified for a release? | [Qualification epochs](epochs/README.md) · [Alpha.5 procedure](../docs/ALPHA5_RELEASE_CHECKLIST.md) | Selection, source tree, three attempts and published checksums |
+| What qualified for a release? | [Qualification epochs](epochs/README.md) · [Alpha.6 procedure](../docs/ALPHA6_RELEASE_CHECKLIST.md) | Selection, source tree, three attempts and published checksums |
 
 ## From a contract to a source check
 
@@ -27,6 +27,24 @@ The [design records](../docs/adr/README.md) explain the intended mathematics. Th
 | Moments and exact systems | [X02 formulas](x02/README.md) · [P20a elimination](p20a/README.md) · [P22a metrics](p22a/README.md) | [P19 moments](source_audits/p19/README.md) · [P21c classification](source_audits/p21c/README.md) |
 | Spectra and filtered forms | [P23b Abel sums](p23b/README.md) · [X14 minors](x14/README.md) | [S06 bounds](source_audits/s06/README.md) |
 | Analytic decisions | [Independent reference](native_analytic_reference/README.md) | [Source replay](source_audits/native_analytic/README.md) |
+| Factor-free modular algebra | [Profile evidence](profile_evidence/) · [B01](b01_reference.py) · [B02](b02_reference.py) · [B03](b03_reference.py) · [B04](b04_reference.py) · [B05](b05_reference.py) | [Profile sources](profile_sources.json) |
+
+## Sources outside the bounded core
+
+The nine contracts of the optional `integer-lattice` profile cite mathematical
+sources that no core contract owns. [`theorem_map.json`](theorem_map.json)
+cannot hold them: a `sources` row there needs a `bindings` row, `bindings` are
+one-to-one with the core contracts of [`module_contracts.json`](module_contracts.json),
+and [`BUILD_PLAN.md`](../docs/BUILD_PLAN.md) states that an unbound row gives no
+coverage. [`production_scope.py`](production_scope.py) enforces it on every pull
+request by regenerating the registry and comparing the bytes.
+
+[`profile_sources.json`](profile_sources.json) is the profile-side registry,
+with the same eight fields per row. `check_profile_anchors` in
+[`profile_reference_source.py`](profile_reference_source.py) requires every
+anchor of a profile evidence record to resolve against it, inside each
+`b0*_reference.py --check` replay, and [`test_evidence.py`](test_evidence.py)
+keeps the two registries disjoint and every registered row cited.
 
 ## Inherited finite contracts
 

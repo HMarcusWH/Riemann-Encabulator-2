@@ -1,0 +1,56 @@
+# Supplementary fixed factor-free modular benchmark examples; not new registry cases.
+# Every expected value is taken from the reference-generated fixtures in this
+# directory, not from the implementation under measurement:
+#   elimination_*       module_elimination.tsv, wide_elimination.tsv
+#   unitary_split_*     unitary_split.tsv
+#   primitive_extract   wide_primitive.tsv
+#   obstruction_divisor obstruction_divisor.tsv
+#   pinning_*           rank_one_pinning.tsv
+#   lift_construct      folded_lift.tsv
+#   lift_verify         folded_lift.tsv
+#   rank_floor_*        rank_floor.tsv
+#   uniform_order_*     uniform_order.tsv
+#   order_merge_wide    order_merge.tsv
+#   modulus_split_wide  modulus_split.tsv
+#   digit_shift_*       wide_shift.tsv
+# The digit_shift rows report the verdict with the first shifted high digit and
+# the last shifted low digit, both read out of wide_shift.tsv rather than
+# recomputed. The full shifted vectors are replayed by the b05 test.
+# The pinning_swap_sweep answer is not in any fixture either. It is Pinned
+# because every condition of the criterion holds by construction at that input,
+# which the example's comment derives in five lines: the scaled norm is L times
+# the unit, each product against the distinguished vector is L*L = 0 modulo L^2,
+# the row action and the minors are 0 = 0 at zero scalars and zero vectors, and
+# every mixed product is the same residue 1, so the swap is symmetric. That is a
+# property of the chosen input, not a measured result.
+# Two values are not in any fixture. The lift_entry residue is theta^(i*j) mod m
+# at i = j = 63, computed by direct modular exponentiation, which is the same
+# independent route verification/b04_reference.py uses and is not the
+# factorization being measured. The least_exponent_scan answer is 2730 because
+# 2731 is prime and 3 is a primitive root modulo it, so the scan runs to the
+# limit; that is a property of the chosen input, not a measured result.
+# case\tdimensions\texpected
+elimination_narrow	2 columns mod 6	3
+elimination_wide	2 columns mod 2^64+13	18446744073709551629
+unitary_split_narrow	modulus 6	2,3
+unitary_split_wide	92-bit modulus	2305843009213693951,2147483647
+primitive_extract_wide	3 columns, 92-bit modulus	true
+obstruction_divisor	modulus 6	3
+pinning_accept	2x1x2 mod 2	Pinned
+pinning_refuse	2x2x2 mod 2	PremiseUnmet(Swap)
+pinning_swap_sweep	2x8x16 mod 2	Pinned
+lift_construct	64x64 mod 2^64+13	true
+lift_verify	64x64 mod 2^64+13	true
+lift_entry	entry 63,63 mod 2^64+13	8879921038454242805
+rank_floor_accept	rank 8, 4 measurements	Guaranteed(0,7)
+rank_floor_scan	rank 12, 5 measurements	Guaranteed(4,12)
+rank_floor_refuse	rank 2, 2 measurements	PremiseUnmet(Window)
+uniform_order_wide	order 6, 92-bit modulus	Uniform
+uniform_order_split	order 2, 92-bit modulus	Split(2,2147483647)
+least_exponent_scan	limit 2730, 12-bit modulus	2730
+order_merge_wide	orders 2 and 3, 92-bit modulus	2343336084049216500812730215,6
+modulus_split_wide	92-bit modulus	2147483647,2305843009213693951
+digit_shift_16	16 positions, split 512	Centred,189,293
+digit_shift_64	64 positions, split 2048	Centred,764,1205
+digit_shift_256	256 positions, split 8192	Centred,3069,4854
+digit_shift_refuse	64 positions, split 2048	NotApproximate(32)

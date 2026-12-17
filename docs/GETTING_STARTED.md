@@ -1,12 +1,12 @@
 # Getting started
 
-The shortest path is a Rust program that prints `5/6`. Use the [alpha.5 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) for that calculation. The research examples below start from a separate checkout.
+The shortest path is a Rust program that prints `5/6`. Use the [alpha.6 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) for that calculation. The research examples below start from a separate checkout.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
 | Calculate with fractions using the published core | [Install from crates.io](#install-from-cratesio) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
-| Build the exact alpha.5 release | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
+| Build the exact alpha.6 release | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
 | Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |
 | Try a new sequence with a supplied model | [Run the screened worker](#try-a-new-model) | `verified` is true for the doubling law |
 | Pin a Rust application to the release commit | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
@@ -19,10 +19,10 @@ The shortest path is a Rust program that prints `5/6`. Use the [alpha.5 core](ht
 
 ## Install from crates.io
 
-The examples target [`2.0.0-alpha.5`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5). Check [release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) before installing. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
+The examples target [`2.0.0-alpha.6`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6). Check [release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) before installing. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.5"
+riemann-encabulator-2 = "=2.0.0-alpha.6"
 ```
 
 The Rust import uses `riemann_encabulator`. The [package map](API.md#rust-packages-and-entry-points) gives the other eleven package names, imports, environments and examples. A dependency on the core pulls in none of the other packages.
@@ -31,17 +31,17 @@ For an existing alpha.3 or alpha.4 application, keep a copy of the old lockfile.
 
 ## Install a command
 
-The [alpha.5 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.5) and [alpha.5 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.5) install separately. With Rust 1.85.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
+The [alpha.6 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.6) and [alpha.6 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) install separately. With Rust 1.85.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-analytic-core
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
 Expect `999900`. The solver receives aggregate constraints. See the [rank example](../README.md#minimum-rank-in-a-billion-dimensions) for the assumptions.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-proof-verifier
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-proof-verifier
 encabulator-proof-verifier optimum-policy
 ```
 
@@ -53,20 +53,20 @@ The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)
 
 ## Install from a local checkout
 
-Start in an empty parent directory. These commands select the [alpha.5 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.5) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. These commands select the [alpha.6 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.6) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
-git -C Riemann-Encabulator-2 fetch origin tag v2.0.0-alpha.5
-git -C Riemann-Encabulator-2 checkout --detach v2.0.0-alpha.5
+git -C Riemann-Encabulator-2 fetch origin tag v2.0.0-alpha.6
+git -C Riemann-Encabulator-2 checkout --detach v2.0.0-alpha.6
 git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-Compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.5`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+Compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.6`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
-Before the tag exists, fetch the candidate commit by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.5` in the fetch command and `v2.0.0-alpha.5` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha5), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
+Before the tag exists, fetch the candidate commit by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.6` in the fetch command and `v2.0.0-alpha.6` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha6), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml
@@ -87,7 +87,7 @@ cd encabulator-path-demo
 Keep the commit and tree printed by Git with your application's lockfile. Cargo reads a path dependency directly from disk, including uncommitted changes. To reproduce a result, use a clean checkout at the recorded commit. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.5" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.6" }
 ```
 
 Replace `src/main.rs` with the [first-calculation example](../README.md#your-first-exact-calculation). Run these commands from the application directory.
@@ -142,10 +142,10 @@ Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The
 
 ## Install from a pinned Git dependency
 
-To use the core at the [release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.5), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
+To use the core at the [release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.6), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
 
 ```toml
-riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", tag = "v2.0.0-alpha.5", version = "=2.0.0-alpha.5" }
+riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", tag = "v2.0.0-alpha.6", version = "=2.0.0-alpha.6" }
 ```
 
 ```sh
@@ -158,7 +158,7 @@ Keep the consumer lockfile. A Git dependency selects the core library. For the r
 
 ## Working with earlier releases
 
-To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a), use `rev = "b2b979a2404fc66a3c281906887bddf491bec16a"` with `version = "=2.0.0-alpha.4"` instead of the alpha.5 tag and version.
+To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a), use `rev = "b2b979a2404fc66a3c281906887bddf491bec16a"` with `version = "=2.0.0-alpha.4"` instead of the alpha.6 tag and version.
 
 To reproduce [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3), pin the relevant packages to `=2.0.0-alpha.3` and use the matching lockfile. Its verifier predates both filter policies. Keep the executable and its source digest with historical receipts.
 
@@ -169,7 +169,7 @@ To import the predecessor and the successor together, assign each package its ow
 ```toml
 [dependencies]
 encabulator_v1 = { package = "riemann-encabulator", version = "=1.0.0-rc.1" }
-encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.5" }
+encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.6" }
 ```
 
 For example, use `encabulator_v1::rational::Rational` and `encabulator_v2::rational::Rational` to distinguish the two types in the same source file.

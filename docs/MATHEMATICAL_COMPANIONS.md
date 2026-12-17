@@ -4,13 +4,13 @@ Suppose you know that one component of a signal doubles at each step. Can you us
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
 
-The example uses [all three libraries at alpha.5](RELEASE_STATUS.md#rust-packages). [Build the application from crates.io](#build-your-own-rust-application) with Rust alone or [run the checkout replay](#run-the-example) with Python.
+The example uses [all three libraries at alpha.6](RELEASE_STATUS.md#rust-packages). [Build the application from crates.io](#build-your-own-rust-application) with Rust alone or [run the checkout replay](#run-the-example) with Python.
 
 | Library | Input | Result | Install |
 | --- | --- | --- | --- |
-| [Discovery](../companions/discovery/rust/README.md) | One integer matrix and one output row | A minimal linear representation of that output for every initial state | [alpha.5](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.5) |
-| [Theorems](../companions/theorems/README.md) | Samples or a supplied linear model | A conjecture from a prefix, or an exact check of a law on one orbit | [alpha.5](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.5) |
-| [Accumulation](../companions/accumulation/README.md) | A source identifier, monic coefficients and a caller-supplied verifier | A reusable law, a filter, a set of powers or a versioned snapshot | [alpha.5](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.5) |
+| [Discovery](../companions/discovery/rust/README.md) | One integer matrix and one output row | A minimal linear representation of that output for every initial state | [alpha.6](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.6) |
+| [Theorems](../companions/theorems/README.md) | Samples or a supplied linear model | A conjecture from a prefix, or an exact check of a law on one orbit | [alpha.6](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.6) |
+| [Accumulation](../companions/accumulation/README.md) | A source identifier, monic coefficients and a caller-supplied verifier | A reusable law, a filter, a set of powers or a versioned snapshot | [alpha.6](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.6) |
 
 All three use the Rust standard library, checked `i128` arithmetic and no third-party dependencies. The finite core remains independently installable. The libraries implement bounded versions of the methods from [observable discovery](../research/autonomous/README.md), [conjecture generation](../research/theorems/README.md) and [mathematical reuse](../research/accumulation/README.md). The broader research programs, Python orchestration, Lean developments and data stay in the repository.
 
@@ -36,7 +36,7 @@ cd law-demo
 **From crates.io**, add the three packages at the same version and fetch them once. Continue with the [Rust program](#run-the-rust-program).
 
 ```sh
-cargo +1.85.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.5" "riemann-encabulator-2-theorems@=2.0.0-alpha.5" "riemann-encabulator-2-accumulation@=2.0.0-alpha.5"
+cargo +1.85.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.6" "riemann-encabulator-2-theorems@=2.0.0-alpha.6" "riemann-encabulator-2-accumulation@=2.0.0-alpha.6"
 cargo +1.85.1 fetch --locked
 ```
 
@@ -44,9 +44,9 @@ cargo +1.85.1 fetch --locked
 
 ```toml
 [dependencies]
-riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.5" }
-riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.5" }
-riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.5" }
+riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust", version = "=2.0.0-alpha.6" }
+riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems", version = "=2.0.0-alpha.6" }
+riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.6" }
 ```
 
 Generate the lockfile with `cargo +1.85.1 generate-lockfile --offline` for this local path setup.
@@ -158,7 +158,7 @@ The [solver guide](RECURRENCE_SOLVERS.md) compares these two questions with fitt
 
 ### Reuse and recovery
 
-The alpha.5 theorem crate can screen `Memory` directly. A verified fit to the original doubling model fails on the sum `2ᵏ + 3ᵏ`. Here the degree-one search also misses. Extending to degree two and independently removing the known factor both yield `[6, -5, 1]`. Use `Route::Stored(i)` to locate a hit in the submitted iterator. With equal bounds the search stops after the bounded pass.
+The alpha.6 theorem crate can screen `Memory` directly. A verified fit to the original doubling model fails on the sum `2ᵏ + 3ᵏ`. Here the degree-one search also misses. Extending to degree two and independently removing the known factor both yield `[6, -5, 1]`. Use `Route::Stored(i)` to locate a hit in the submitted iterator. With equal bounds the search stops after the bounded pass.
 
 - Keep the original models independently. Bind each source identifier to one model version and reject unknown identifiers. The example uses `verify_minimal` on admission and reload. Your callback determines which claims may enter memory.
 - Keep a previous snapshot if you need recovery. A load fails as a whole if an entry fails validation. Snapshots contain no executable code, and checking the laws cannot detect missing records or a rollback to an older valid file. Applications coordinate concurrent writers.

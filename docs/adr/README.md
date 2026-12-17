@@ -41,3 +41,11 @@ Read the [adapter contract](proof-v1-lean-adapter.md) first. Check the [Lean reg
 | Feasibility and optimality | [Linear inconsistency](proof-v1-lean-linear-inconsistency.md) · [LP bounds](proof-v1-lean-lp-bounds.md) · [LP infeasibility](proof-v1-lean-lp-infeasibility.md) · [Affine quadratic optimum](proof-v1-lean-affine-quadratic.md) |
 | Matrix witnesses | [Signed Gram premises](proof-v1-lean-signed-gram-checker.md) · [Native scalar refinement](native-signed-gram-refinement.md) · [Singular Schur](proof-v1-lean-singular-schur.md) · [Spectral core](proof-v1-lean-spectral-core.md) |
 | Finite stopping | [Tree witness](proof-v1-lean-stopping-tree.md) |
+
+## Proposals
+
+A proposal records an intended contract before any implementation. Check the [API](../API.md) and [qualification record](../RELEASE_STATUS.md) for what shipped.
+
+| Proposal | Intended contracts |
+| --- | --- |
+| Factor-free modular algebra | [B-series extraction plan](b-binary-field-extraction-plan.md) |

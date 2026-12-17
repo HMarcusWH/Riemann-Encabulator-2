@@ -1,6 +1,6 @@
 # Riemann Encabulator documentation
 
-[2.0.0-alpha.5 on crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [Install a profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) · [Install a command](GETTING_STARTED.md#install-a-command)
+[2.0.0-alpha.6 on crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [Install a profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) · [Install a command](GETTING_STARTED.md#install-a-command)
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
@@ -8,14 +8,14 @@
 
 | What are you trying to do? | Start here | Check the result |
 | --- | --- | --- |
-| Integrate a Rust library | [Install alpha.5](GETTING_STARTED.md#install-from-cratesio) · [Pick a package](API.md#rust-packages-and-entry-points) | [Add two fractions](../README.md#your-first-exact-calculation) and compare the result with `5/6`. |
+| Integrate a Rust library | [Install alpha.6](GETTING_STARTED.md#install-from-cratesio) · [Pick a package](API.md#rust-packages-and-entry-points) | [Add two fractions](../README.md#your-first-exact-calculation) and compare the result with `5/6`. |
 | Run a solver from the terminal | [Install a command](GETTING_STARTED.md#install-a-command) | Check a [minimum rank of 999,900](../README.md#minimum-rank-in-a-billion-dimensions). |
 | Find and check a recurrence | [Choose a solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RECURRENCE_SOLVERS.md) · [Build a Rust app](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) | Distinguish a prefix fit, a law on one orbit and a law for [every starting state](API.md#working-with-recurrences). |
 | Reproduce research | [Select the source](GETTING_STARTED.md#install-from-a-local-checkout) · [First filter](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RESEARCH_METHODS.md#first-result-in-three-commands) | Check the exact value and [reject a changed input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RESEARCH_METHODS.md#check-the-wrong-problem). |
 | Compare performance | [Rust](PERFORMANCE.md#rust-benchmarks) · [Repository](PERFORMANCE.md#research-benchmarks) | Identify the baseline, timed operation, tested revision and refusals. |
 | Check a mathematical claim | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/THEOREMS.md) · [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) | Compare the hypotheses and proof status with the [limits](LIMITATIONS.md) of each computation. |
 
-The core Cargo archive includes this index and the finite mathematics guides. Links to GitHub open the other crates and the broader research repository. For reproducible experiments, use the [release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.5) or the precise revision named by the study.
+The core Cargo archive includes this index and the finite mathematics guides. Links to GitHub open the other crates and the broader research repository. For reproducible experiments, use the [release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.6) or the precise revision named by the study.
 
 ## Install or explore
 
@@ -105,7 +105,7 @@ For the core alone, run `cargo +1.85.1 doc --lib --offline --locked --no-deps` a
 
 ## Release and qualification
 
-[Published versions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [Alpha.5 checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#alpha5-release-checks) · [Upgrade from alpha.4](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#upgrading-a-rust-application) · [Roadmap](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/ROADMAP.md)
+[Published versions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [Alpha.6 checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha6-release-checks) · [Upgrade from alpha.4](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#upgrading-a-rust-application) · [Roadmap](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/ROADMAP.md)
 
 The [integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/INTEGRATED-BUILD.md) walks through the repository replay. The [2.0 release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) tracks the bounded-core selection and its qualification. The [expansion build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/EXPANSION_BUILD_STATUS.md) lists the optional mathematics and proof packages. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) links the checked propositions and their pinned kernel receipts.
 

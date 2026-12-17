@@ -15,7 +15,7 @@ Keep the original question with the evidence. A mathematical result applies to t
 | Rust `analytic-core` | Decides supported Fourier gaps and ordinary aggregate minimum rank. Evaluates the supplied trace weight and a sufficient positivity budget. Callers must justify the scalar inputs. The executable accepts no analytical proof files. [Operations and refusals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/companions/analytic-core/README.md) |
 | Formal evidence | Source links, kernel-checked instances and general typed-checker results have different scopes. The implementation proof for the native signed-Gram terminal decision assumes normalized rationals. A whole-program proof for the Rust verifier and its parser remains open. [Lean coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 
-To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) lists the twelve alpha.5 packages and separates the alpha.4 evidence.
+To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) lists the twelve alpha.6 packages and separates the alpha.4 evidence.
 
 ## Recurrence proofs and memory
 
@@ -96,6 +96,85 @@ same topology and delay convention. The signed integer Charges branch
 returns checked finite witnesses. Adaptive observation processing and
 analytic cofinal results are outside these contracts. See the [finite
 tree guide](guide/07-finite-trees.md).
+
+## Factor-free modular boundary
+
+The integer-lattice profile can eliminate over a composite modulus, extract a
+generator of the unit ideal and pin a scalar pair to rank one without computing
+a normal form, factoring the modulus or testing any number for primality. Three
+boundaries apply.
+
+`check_row_soundness` reports only that a row vanishes on the stored module. It
+does **not** establish that the module is the complete solution set of the rows
+seen. The name records that distinction, which an earlier `check_row` obscured.
+
+`obstruction_divisor` sharpens an obstruction rather than enabling one: the
+modulus itself is always a legal divisor once the pairing is nonzero. The
+divisor returned is also not the minimal one, because a minimal divisor is
+always a prime power and naming one would mean naming a prime of the modulus.
+
+The rank-one pinning check verifies five conditions on supplied arrays and then
+verifies the conclusion independently. It does not prove that the conditions
+imply the conclusion; that is a theorem about the conditions, anchored in the
+Lean registry. Whether the arrays really are the incidence data of a circle
+system is the caller's premise, the same pattern as
+`check_inherited_first_jet`. Because its conditions live modulo the square of
+the modulus, that path requires a modulus below 2⁶⁴, which is a limit of the
+`u128` representation and not of the criterion. Elimination, extraction and the
+structured lift run at the full `u128` range.
+
+The two-sided rank floor takes **integers, never matrices**. Both statements it
+ports reach their matrices only through ranks, so it takes the ranks, and it
+cannot confirm that the numbers supplied are the ranks they claim to be. That is
+the caller's premise. Two conditions it enforces are absent from the criterion
+because matrices supply them there — a one-sided rank cannot exceed `rank(T)`,
+and `rank(T)` cannot exceed the order — and without the first the certificate
+could be fabricated. What it verifies is the Frobenius floor rather than the
+true two-sided rank, which the supplied data does not determine; the floor never
+exceeds the true rank, so establishing it establishes the criterion's conclusion
+as well. Where the one-sided loss bounds come from is not checked: in the source
+they come from a folded Wronskian needing a `θ` of multiplicative order at least
+`12c`, and none of that is required or represented here.
+
+The ratio search supplies the steps of that `θ` scan, not the scan. The loop
+over candidates, the split tree it descends and the counting argument that some
+candidate below `12c` works are **absent**, and no claim is made that `12c` is
+the right bound. `check_uniform_order` tests a claimed order and never computes
+one; `least_unit_exponent` computes an order modulo the modulus, which is
+strictly weaker than the uniform order the scan maintains — `4` has order two
+modulo `15` and order one modulo `3`. `combine_orders` assumes the orders it is
+given. A `Split` verdict reports a nonzero nonunit and nothing more: it does
+**not** mean the order survives at some prime divisors and not others, as
+`D = 12`, `g = 7`, `e = 2` shows, where the gcd is `6` while the order is one in
+both residue fields. The order is factored by trial division; the working
+modulus is not factored anywhere in this group.
+
+The digit skeleton is the shift alone. The two interpolations of section 2 that
+produce the multiplicity vectors need a field and a polynomial ring and are
+**absent**; the vectors are a premise, so nothing here can confirm that a
+supplied multiplicity is the multiplicity of anything, and nothing here
+establishes that an approximating pair exists. A caller handing it arbitrary
+vectors gets `NotApproximate`, which refutes the pair rather than reporting a
+failure. The exponent is never held as an integer — at the admissibility
+boundary the modulus passes any machine integer within a handful of positions —
+so `pack_digits` covers only the narrow shapes and the shift does not use it.
+`Escaped` exists but should never be returned: it is the premise holding while a
+digit leaves the window, which cannot happen unless the underlying theorem or
+this transcription is wrong, and no fixture can exercise it. This is the one
+B-series contract whose anchor states the whole claim, so what the reference
+tests is the transcription rather than the mathematics.
+
+The structured lift gives the factorization of `θ^(i·j)` and the exact recovery
+of any entry. It does **not** give the quasi-linear multiplication that is the
+reason to want a Hankel middle factor, and no claim is made about the cost of
+applying the matrix; the claim is the storage. Unlike the other contracts here
+it has **no Lean anchor**: no declaration in the registry states this
+factorization, and the declaration the plan originally named is about a matrix
+of polynomials over a field rather than this scalar factorization. What stands
+in its place is that the content is a single identity between integers, which
+the independent reference verifies directly over the integers rather than
+assuming. The evidence record carries that absence explicitly.
+[Operations and resource contracts](API.md#factor-free-modular-algebra-in-alpha6) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
 
 ## Qualification and measurement boundary
 
