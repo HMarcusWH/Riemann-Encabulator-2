@@ -13,7 +13,7 @@ the bounded core, and which machinery entries each one requires.
 
 | Decision | Resolution |
 | --- | --- |
-| `SOURCE_PIN` | Leave [`check_graph.py`](../../verification/check_graph.py) as legacy-replay only. Do not touch qualification infrastructure. Register `math-kzoacn` directly in [`theorem_map.json`](../../verification/theorem_map.json). |
+| `SOURCE_PIN` | Leave [`check_graph.py`](../../verification/check_graph.py) as legacy-replay only. Do not touch qualification infrastructure. Register `math-kzoacn` directly in [`theorem_map.json`](../../verification/theorem_map.json). **The last sentence was wrong and is reversed below** ([Phase 8](#phase-8-outcome)): the sources live in [`profile_sources.json`](../../verification/profile_sources.json). |
 | Modulus width | `u128` for B01 and B02, with wide intermediate multiplication so a modulus above $2^{64}$ — up to $2^{128}-1$ — never overflows. |
 | Identifier series | `B01`–`B04`, assigned. |
 | Red gates | Marked legacy. See [Do not gate on the legacy-replay tooling](#do-not-gate-on-the-legacy-replay-tooling). |
@@ -293,7 +293,8 @@ end-to-end wiring test and `the_sharpened_divisor_is_not_the_minimal_one`,
 which makes the limit executable instead of merely documented. Seven repeated
 prime-power cases were added to the fixture to pin the fallback.
 
-**Sources and gates.** `theorem_map.json` 242 → 243 sources; profile suite 32 →
+**Sources and gates.** 242 → 243 registered sources (written to `theorem_map.json`
+at the time, moved to `profile_sources.json` in phase 8); profile suite 32 →
 40 tests; core suite unchanged at 377. `residue_arithmetic.rs` and `lib.rs`
 changed, which staled B01's `code_snapshot` — the pin that
 `check_profile_snapshot` cannot detect, as phase 1 recorded. Both records were
@@ -803,6 +804,80 @@ gets `NotApproximate`, which refutes the pair rather than reporting a failure.
 Deciding the shift and producing its input are separate obligations and only the
 first is performed, the same premise pattern as the incidence arrays of B03 and
 the bare ranks of B04.2.
+
+## Phase 8 outcome
+
+Phase 8 was not planned. It exists because opening the pull request ran the P24
+rehearsal, which refused the candidate twice, and both refusals were this
+branch's own phase 0 work.
+
+### A gate the audit did not read
+
+The phase 0 `SOURCE_PIN` audit concluded that registering `math-kzoacn` in
+[`theorem_map.json`](../../verification/theorem_map.json) "changes nothing that
+is currently green", on the evidence that `check_graph.py validate` was already
+failing for an unrelated reason. That evidence was about one tool.
+[`production_scope.py`](../../verification/production_scope.py) reads the same
+registry, regenerates it from the reviewed base plus the selected scope
+fragments, and compares the bytes; it accepts a new `sources` row only when a
+selected *core* contract anchors it. The B-series contracts are deliberately
+absent from `module_contracts.json`, so no such anchor can exist, and item 3 of
+the phase 1 section had already said so. The two statements contradicted each
+other for seven phases and nothing surfaced it, because no pull request was open
+and the rehearsal runs on pull requests.
+
+[`docs/BUILD_PLAN.md`](../BUILD_PLAN.md) states the rule in prose as well:
+"Every source row must be referenced by at least one binding; no unbound source
+gives coverage." It is a frozen file. The audit had the answer available in the
+schema it was auditing.
+
+The eighteen rows now live in
+[`profile_sources.json`](../../verification/profile_sources.json). The move is
+not a workaround: `check_profile_anchors` requires every anchor of a profile
+evidence record to resolve against that registry and runs inside all five
+`b0*_reference.py --check` replays, and six controls in `test_evidence.py` keep
+the two registries disjoint and every registered row cited. Breaking an anchor
+and deleting a row were both tried; both refuse. The rows had no gate at all
+while they sat in the core registry, because the only tool that would have
+checked them was the one the audit had written off.
+
+### Restoring the file undid damage nobody had seen
+
+`theorem_map.json` is single-line canonical JSON written with
+`ensure_ascii=False`. The phase 0 appends used `json.dumps` with its default,
+which escaped the non-ASCII characters in 232 inherited rows — `ᵀ`, `−`, `Δ` and
+the rest became `\uXXXX`. The rows still parsed to the same values, so every
+test passed, and no checker compared the bytes. The P24 registry comparison is a
+byte comparison, which is why it is the thing that noticed. Returning the file
+to blob `d9eae86` reverses it.
+
+### The attribution was in the wrong notice
+
+The same phase 0 commit wrote the `math-kzoacn` attribution into the root
+`NOTICE`. That file is the bounded core's, the P24 scope freezes its exact
+bytes, and [`PROVENANCE.md`](../PROVENANCE.md) says it is "retained
+byte-for-byte". The derived material is entirely in the integer-lattice profile,
+so the paragraph belongs in that package's `NOTICE`, which Cargo ships inside
+its archive; the root file and the Python SDK's byte-for-byte copy are restored.
+A licence notice is the one thing in this plan that has to be right for a reason
+that is not mathematical, and it was filed against the wrong package for seven
+phases.
+
+### What this says about the audits
+
+The phase 0 audits were worth doing — they changed the plan twice, and the B03
+one caught a missing hypothesis. But both read the tools they expected to be
+affected. The P24 rehearsal, the alpha staging replays and the wheel delivery
+shard each read some of the same files for different reasons, and three of the
+four problems this branch had were found by one of them rather than by any test.
+A passing suite is not evidence; neither is an audit that chose its own scope.
+
+### Still not claimed
+
+Nothing in phase 8 touches the mathematics. The nine contracts, their
+verdicts, their fixtures and their bridge obligations are unchanged; so are
+`profiles/integer-lattice/src/*.rs` and every fixture byte. What changed is
+where three records live and which gate reads them.
 
 ## Phase 0 audit results
 
@@ -1749,6 +1824,13 @@ implementation into `src/` — which would be a different, larger decision.
    file held 232 sources across two repositories and fourteen distinct commits.
    Adding `math-kzoacn` is a data addition, not a schema change.
 
+   > **Corrected in phase 8.** The schema accommodates the rows; the *core
+   > registry* does not accept them. A `sources` row of `theorem_map.json`
+   > needs a `bindings` row, and item 3 of the B01 section above already said
+   > no B-series contract can have one. The rows therefore belong in
+   > [`profile_sources.json`](../../verification/profile_sources.json), which
+   > phase 8 created. The `bindings` half of this item never applied.
+
    > **Trap, found while doing it.** `verification/test_docs.py` replays the
    > inherited 1.x catalogue by truncating to the **first 31 sources and first
    > 63 bindings in list order** (`registry[key][:n]`) and comparing against
@@ -1839,6 +1921,17 @@ and `validate_sources` requires every source to match both. The live
 `theorem_map.json` already violates this at 14 commits and 2 repositories, which
 is why the validator only passes against the pinned 1.x tree.
 
+**This conclusion was wrong, and phase 8 records how.** It is true of
+`check_graph.py` and false of the repository. Two other things read the same
+rows. `verification/production_scope.py` regenerates `theorem_map.json` from
+the reviewed base plus the selected scope fragments and compares the bytes, and
+it admits a new source row only when a *selected core contract* anchors it
+(`new_authorities.keys() <= selected_sources`). `docs/BUILD_PLAN.md` states the
+same rule in prose: "Every source row must be referenced by at least one
+binding; no unbound source gives coverage." The P24 rehearsal is a check on
+every pull request, and it was green on the base. The audit looked at the one
+tool that was already red and stopped.
+
 So adding `math-kzoacn` sources changes nothing that is currently green. But if
 the owner intends to re-green this validator against this tree, `UPSTREAM`/`PIN`
 must first become a *set* of permitted (repo, commit) pairs. That is a
@@ -1850,7 +1943,7 @@ decision before phase 0, not during phase 1.**
 
 | Phase | Contents | Gate |
 | --- | --- | --- |
-| 0 | **Done.** `profiles/integer-lattice/NOTICE` attribution; `SOURCE_PIN` decided; `theorem_map.json` `sources` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
+| 0 | **Done.** `profiles/integer-lattice/NOTICE` attribution; `SOURCE_PIN` decided; `profile_sources.json` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
 | 1 | **Done.** B01 elimination over caller scratch, `u128` moduli, `check_row_soundness`, independent Python reference, fixtures and profile evidence | 30/30 profile tests debug and release; core unchanged at 377 |
 | 2 | **Done.** B02 generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
 | 3 | **Done.** B03 rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
@@ -1858,6 +1951,7 @@ decision before phase 0, not during phase 1.**
 | 5 | **B04.2 done.** Rank floor against `Condenser.half`, not `RankLoss` — see the second audit | As phase 1 |
 | 6 | **B04.3 done.** The §20.1 ratio search, in `ratio_search.rs`; no Lean anchor, the uniform-order criterion checked against orders computed in the residue fields instead | As phase 1 |
 | 7 | **B05 done.** The §2 valuation and digit skeleton, in `valuation_shift.rs`; the only contract here with a complete Lean anchor, so the reference checks transcription rather than mathematics. Last row: nothing in the plan remains unbuilt | As phase 1 |
+| 8 | **Unplanned, done.** The P24 rehearsal refused the candidate on phase 0's own work. The `src:BDLOG-*` rows moved from the core theorem map to `profile_sources.json` with a gate; the core registry returned to its reviewed bytes; the attribution moved to the profile's `NOTICE` | P24 rehearsal and scope draft replay green; six new controls in `test_evidence.py` |
 
 Phases 1 and 2 are the whole value proposition and are independently
 shippable. Nothing after phase 3 should start before they are qualified.

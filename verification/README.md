@@ -27,6 +27,24 @@ The [design records](../docs/adr/README.md) explain the intended mathematics. Th
 | Moments and exact systems | [X02 formulas](x02/README.md) · [P20a elimination](p20a/README.md) · [P22a metrics](p22a/README.md) | [P19 moments](source_audits/p19/README.md) · [P21c classification](source_audits/p21c/README.md) |
 | Spectra and filtered forms | [P23b Abel sums](p23b/README.md) · [X14 minors](x14/README.md) | [S06 bounds](source_audits/s06/README.md) |
 | Analytic decisions | [Independent reference](native_analytic_reference/README.md) | [Source replay](source_audits/native_analytic/README.md) |
+| Factor-free modular algebra | [Profile evidence](profile_evidence/) · [B01](b01_reference.py) · [B02](b02_reference.py) · [B03](b03_reference.py) · [B04](b04_reference.py) · [B05](b05_reference.py) | [Profile sources](profile_sources.json) |
+
+## Sources outside the bounded core
+
+The nine contracts of the optional `integer-lattice` profile cite mathematical
+sources that no core contract owns. [`theorem_map.json`](theorem_map.json)
+cannot hold them: a `sources` row there needs a `bindings` row, `bindings` are
+one-to-one with the core contracts of [`module_contracts.json`](module_contracts.json),
+and [`BUILD_PLAN.md`](../docs/BUILD_PLAN.md) states that an unbound row gives no
+coverage. [`production_scope.py`](production_scope.py) enforces it on every pull
+request by regenerating the registry and comparing the bytes.
+
+[`profile_sources.json`](profile_sources.json) is the profile-side registry,
+with the same eight fields per row. `check_profile_anchors` in
+[`profile_reference_source.py`](profile_reference_source.py) requires every
+anchor of a profile evidence record to resolve against it, inside each
+`b0*_reference.py --check` replay, and [`test_evidence.py`](test_evidence.py)
+keeps the two registries disjoint and every registered row cited.
 
 ## Inherited finite contracts
 
