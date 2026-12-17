@@ -377,6 +377,29 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertIn(f"/blob/{GUIDE_REVISION}/{path}", body)
                 self.assertNotIn(f"/blob/main/{path}", body)
 
+    def test_registry_guides_install_the_candidate_version(self):
+        # A valid path and heading can still install yesterday's verifier.
+        from check_markdown_links import GUIDE_REVISION, PinnedTree
+
+        snapshot = PinnedTree(d.ROOT, GUIDE_REVISION)
+        prefix = f"{self.core['repository']}/blob/{GUIDE_REVISION}/"
+        for manifest, name, _ in self.members:
+            with self.subTest(package=name):
+                relative = manifest.relative_to(d.ROOT)
+                pinned = tomllib.loads(snapshot.read(relative.as_posix()).decode("utf-8"))
+                self.assertEqual(pinned["package"]["version"], self.version)
+                guide = ("docs/GETTING_STARTED.md" if name == self.core["name"]
+                         else relative.with_name("README.md").as_posix())
+                page = manifest.with_name("CRATE.md").read_text(encoding="utf-8")
+                self.assertIn(f"[Guide]({prefix}{guide})", page)
+                self.assertIn(f"https://crates.io/crates/{name}/{self.version}",
+                              snapshot.read(guide).decode("utf-8"))
+        verifier = "companions/proof-verifier/README.md"
+        self.assertIn(f"{prefix}{verifier}#reproduce-the-published-verifier",
+                      d.read(d.ROOT, "companions/python-sdk/README.md"))
+        self.assertIn(f'--version "={self.version}" {self.core["name"]}-proof-verifier',
+                      snapshot.read(verifier).decode("utf-8"))
+
     def test_current_installation_guides(self):
         import re
 

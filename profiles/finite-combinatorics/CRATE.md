@@ -1,6 +1,6 @@
 # Finite combinatorics and signed sums
 
-[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6/riemann_encabulator_finite_combinatorics/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/profiles/finite-combinatorics/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6/riemann_encabulator_finite_combinatorics/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/finite-combinatorics/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
 
 Evaluate threshold determinants from sorted inputs, enumerate bounded lattice points on spheres and generate signed Möbius sums.
 
@@ -30,4 +30,4 @@ The first determinant is one. Repeating the input list changes it to zero.
 
 Signed Möbius plans generate arithmetic cells. Filter selection and optimality checks are separate steps.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points)

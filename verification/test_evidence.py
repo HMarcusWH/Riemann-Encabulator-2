@@ -238,6 +238,23 @@ class ProfileSourceRegistryControls(unittest.TestCase):
             with self.subTest(record=name, contract=contract["id"]):
                 source_registry.check_profile_anchors(self.root, [contract])
 
+    def test_alpha6_profile_snapshots_match_the_candidate(self):
+        # A historical snapshot can be internally valid even after its source
+        # changes. Compare only the five records selected for this release.
+        git = ["git", "--no-replace-objects", "-C", str(self.root)]
+        head = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        for number in range(1, 6):
+            name = f"b{number:02d}-integer-lattice.json"
+            with self.subTest(record=name):
+                record = json.loads((self.root / "verification/profile_evidence" / name).read_bytes())
+                snapshot = record["code_snapshot"]
+                paths = [entry["path"] for entry in snapshot["sources"]]
+                self.assertTrue(paths)
+                source_registry.check_profile_snapshot(self.root, snapshot, paths)
+                subprocess.run([*git, "merge-base", "--is-ancestor", snapshot["commit"], head],
+                               check=True)
+                source_registry.check_profile_snapshot(self.root, dict(snapshot, commit=head), paths)
+
     def test_an_unregistered_anchor_is_refused(self):
         contract = {"id": "ctr:FIXTURE", "anchors": ["src:NOT-REGISTERED"]}
         with self.assertRaisesRegex(ValueError, "Unregistered source anchor"):

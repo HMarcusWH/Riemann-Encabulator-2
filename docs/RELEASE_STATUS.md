@@ -4,9 +4,15 @@
 
 The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.6**. This release adds the factor-free modular algebra of the integer-lattice profile to the alpha.4 Rust APIs and mathematical implementations; nothing earlier is removed or changed. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
 
-Use the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha6.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6). Versioned links are prepared before upload. The evidence below belongs to alpha.4. No prior approval carries over.
+Use the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha6.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6). Versioned links are prepared before upload. The earlier checks below apply only to the revisions they name. Alpha.6 needs its own review and approval.
 
 [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
+
+## Alpha.5 release evidence
+
+[Alpha.5](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) shipped twelve packages from [`0887421`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/0887421903128b3a03965522a1a6e8b303800f9d). Each registry page carries its own version, API links and a tested example. To reproduce this release, use its [checklist](ALPHA5_RELEASE_CHECKLIST.md) and the original workflow records.
+
+[Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49705685893) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49706543583) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49706683129) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49708157785)
 
 ## Alpha.4 release evidence
 
@@ -43,7 +49,7 @@ When upgrading the verifier or WASI launcher, compare the new source identities 
 
 ## Rust packages
 
-The [alpha.6 manifest](../verification/release-packages-alpha6.json) uses the same package names and imports as [alpha.4](../verification/release-packages-alpha4.json). Each registry link below selects the exact alpha.6 version.
+The [alpha.6 manifest](../verification/release-packages-alpha6.json) uses the same package names and imports as [alpha.5](../verification/release-packages-alpha5.json). Each registry link below selects the exact alpha.6 version.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
@@ -104,7 +110,7 @@ The [historical performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-
 
 ### Release decision
 
-The [alpha.4 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) completed these checks. Use the following procedure for any subsequent release.
+The [alpha.5 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49708157785) completed these checks. Use the following procedure for any subsequent release.
 
 Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 
