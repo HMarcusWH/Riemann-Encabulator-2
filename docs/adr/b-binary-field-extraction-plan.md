@@ -980,7 +980,18 @@ and `check_folded_lift` accepted it. A third pass found the same asymmetry at
 the other end of the range — an empty shape writes nothing, so it needs no
 inverse either, and `(0, 3)` at a non-unit base was still refused while the
 checker accepted it vacuously. That one was reproduced before changing anything
-and is fixed the same way. A constructor and a checker for one object
+and is fixed the same way.
+
+Two findings being the same defect at two ends of one boundary is a pattern,
+not a coincidence, and the second fix was narrower than the boundary for the
+same reason the first was: both were written from the case reported. The
+response is not another fixture. `the_constructor_and_the_checker_agree_on_every_small_shape_and_base`
+sweeps every shape to four rows and four columns against every base below five
+moduli and asserts the agreement itself, with the refusal condition restated
+from the mathematics rather than read off the implementation and the gcd
+recomputed by subtraction rather than through the crate's own cofactors. Both
+historical defects fail it, and so does an over-correction that never refuses.
+A sampled fixture cannot close a boundary; a statement of the property can. A constructor and a checker for one object
 disagreeing about whether that object exists is the worst shape a defect in
 this pair can take, and `verification/b04_reference.py` tied existence to the
 unit in the same way, so again the cross-check agreed with itself. The

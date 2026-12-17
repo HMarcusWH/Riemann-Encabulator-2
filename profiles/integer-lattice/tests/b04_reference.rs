@@ -641,6 +641,96 @@ fn a_two_sided_rank_above_either_factor_is_refuted() {
 }
 
 #[test]
+fn the_constructor_and_the_checker_agree_on_every_small_shape_and_base() {
+    // Two findings in a row were the same defect at different ends of one
+    // boundary: the constructor refused a shape its own checker accepts. A
+    // sweep states the agreement itself instead of sampling it, so the next
+    // one cannot be a coverage gap.
+    //
+    // The refusal condition is restated here from the mathematics rather than
+    // copied from the implementation: a scaling exponent is `C(i,2)`, so the
+    // inverse is needed exactly when some written scaling index reaches two.
+    // A shape with an empty dimension writes no scaling at all.
+    for modulus in [8u128, 9, 12, 16, 35] {
+        for theta in 0..modulus {
+            for rows in 0..=4usize {
+                for cols in 0..=4usize {
+                    let empty = rows == 0 || cols == 0;
+                    let needs_inverse = !empty && (rows >= 3 || cols >= 3);
+                    let unit = {
+                        // gcd by subtraction, to avoid reusing the crate's own
+                        // cofactor routine in the statement of its contract.
+                        let (mut a, mut b) = (theta % modulus, modulus);
+                        while b != 0 {
+                            let next = a % b;
+                            a = b;
+                            b = next;
+                        }
+                        a == 1
+                    };
+                    let (row_len, col_len, band_len) = if empty {
+                        (0, 0, 0)
+                    } else {
+                        (rows, cols, rows + cols - 1)
+                    };
+                    let mut row_scale = vec![0u128; row_len];
+                    let mut col_scale = vec![0u128; col_len];
+                    let mut band = vec![0u128; band_len];
+                    let built = construct_folded_lift(
+                        rows,
+                        cols,
+                        modulus,
+                        theta,
+                        &mut row_scale,
+                        &mut col_scale,
+                        &mut band,
+                    )
+                    .expect("shape and modulus are admissible");
+                    assert_eq!(
+                        built,
+                        unit || !needs_inverse,
+                        "modulus {modulus}, theta {theta}, {rows}x{cols}"
+                    );
+                    if !built {
+                        assert!(
+                            row_scale.iter().chain(col_scale.iter()).all(|&v| v == 0)
+                                && band.iter().all(|&v| v == 0),
+                            "a refusal writes nothing"
+                        );
+                        continue;
+                    }
+                    // Built: the checker must accept it, and every entry must
+                    // be the matrix by direct exponentiation.
+                    assert_eq!(
+                        check_folded_lift(
+                            rows, cols, modulus, theta, &row_scale, &col_scale, &band
+                        ),
+                        Ok(true),
+                        "modulus {modulus}, theta {theta}, {rows}x{cols}"
+                    );
+                    for row in 0..row_len {
+                        for column in 0..col_len {
+                            let rebuilt = folded_lift_entry(
+                                modulus, &row_scale, &col_scale, &band, row, column,
+                            )
+                            .expect("entry");
+                            let mut expected = 1u128 % modulus;
+                            for _ in 0..(row * column) {
+                                expected = expected * (theta % modulus) % modulus;
+                            }
+                            assert_eq!(
+                                rebuilt, expected,
+                                "modulus {modulus}, theta {theta}, {rows}x{cols} at ({row}, {column})"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn a_lift_that_needs_no_inverse_exists_for_any_base() {
     // Every negated binomial exponent is zero within two rows and two columns,
     // so the scalings are the unit and the lift exists for a non-unit base.
