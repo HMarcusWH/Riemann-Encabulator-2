@@ -633,8 +633,83 @@ the current rank, so only `O(log 2c)` of them occur on a continuing path — is
 not claimed. That needs the residual identity `TZ = 0` and the splitting
 machinery, and the stopping test it justifies reasons modulo prime powers
 through `Condenser.primary_zero`. None of that is extracted. Neither is
-`window_loss`, nor the deterministic search for a `θ` of order at least `12c`,
-which remains the third §20 fragment.
+`window_loss`. The deterministic search for a `θ` of order at least `12c` was
+the third §20 fragment and is now B04.3 — see *Phase 6 outcome*, which also says
+which part of it is still not claimed.
+
+## Phase 6 outcome
+
+`B04-RATIO-SEARCH` is implemented in
+`profiles/integer-lattice/src/ratio_search.rs`, replayed by
+`profiles/integer-lattice/tests/b04_reference.rs` against
+`verification/b04_reference.py`, and recorded as the third contract of
+`verification/profile_evidence/b04-integer-lattice.json`.
+
+This is B04.3, the last §20 fragment. The audit that preceded it is under
+*Phase 0 audit results*; what follows is what the implementation settled.
+
+### The criterion was checked against the definition, not against itself
+
+The reference does the one thing the library must never do: it factors the
+modulus. For every modulus below 300, every unit below it and every exponent to
+40 at which the unit reaches one, it computes the order in each residue field
+and compares that with the gcd criterion. 2,437 uniform, 46,855 smaller and
+29,738 split outcomes, no disagreement. The merge is checked the same way —
+15,026 merges of residues with uniform orders, every one having the least common
+multiple as its order in **every** residue field, 5,101 of them at least
+doubling — and the rule of (8.4) on 7,550 nonzero nonunit witnesses.
+
+That sweep is also what caught the audit's own mistake. A first draft read an
+intermediate gcd as localizing the loss of order to a proper subset of the prime
+divisors of the modulus. It does not: at $D = 12$, $g = 7$, $e = 2$ the gcd is
+$\gcd(6, 12) = 6$ while $7 \equiv 1$ modulo both $2$ and $3$, so the order is
+one in both residue fields. The gcd sees prime powers, not primes. The claim
+that survives is the only one the algorithm needs — the value is a nonzero
+nonunit — and the module says exactly that and no more.
+
+### The scan order is a decision, and two fixtures pin it
+
+When the order has several primes, more than one can fail. The implementation
+scans them in increasing order and returns on the first gcd that is not one, so
+the verdict is a function of the input alone. Two fixture cases pin that in
+opposite directions: at modulus 8 with base 5 and order 6 the least prime splits
+while 3 would report a smaller order, and at modulus 9 with base 4 and order 6
+the least prime reports a smaller order while 3 would split. A third, at modulus
+9 with base 2, requires the scan to pass over a prime whose gcd is one and keep
+going. Reversing the scan, or preferring one verdict over the other, flips one
+of the three.
+
+### What the costs turned out to be
+
+Only the successive-power order computation has a cost that grows with an
+argument, and `ratio_search_cost` states it exactly as that argument. The
+measurement agrees: 21,374 ns for 2,730 modular multiplications at a 12-bit
+modulus. Everything else is bounded by a constant, and the constant is small
+because of two tight facts about a `u32` — a `u32` with no prime factor below
+its square root is prime, so 65,535 trial divisions always suffice, and
+$2 \cdot 3 \cdots 23 < 2^{32} < 2 \cdot 3 \cdots 23 \cdot 29$, so nine
+entries always hold the prime list. The list is therefore a local array and the
+contract needs no caller workspace, unlike every other B-series contract.
+
+### Mutation testing
+
+Thirty mutations, twenty-nine caught. The survivor passes the witness rather
+than its gcd with the modulus to the unitary complement. That is an equivalence
+and not a gap: the primes of $\gcd(D, z)$ are exactly the primes of $D$
+dividing $z$, so both give the same complement — verified on 69,762 nonunit
+witnesses below modulus 600 with no disagreement, and recorded in the module.
+The gcd is taken first because (8.4) names it as the first part, not because the
+complement needs it.
+
+### Still not claimed
+
+The scan. Section 20.1 iterates $a = 2, \dots, 12c$ down a split tree, each
+branch re-entering at a smaller modulus; its termination needs that tree, and
+the guarantee that some $a$ below $12c$ works needs the preprint's counting over
+residue fields. Neither is extracted, and no claim is made that $12c$ is the
+right bound. With that, every §20 fragment this plan identified is either
+extracted or explicitly out of scope, and the §2 valuation skeleton is the only
+sequencing row left.
 
 ## Phase 0 audit results
 
@@ -1326,9 +1401,9 @@ Largest and most speculative. Independent of B01–B03; schedule last.
 
 | | |
 | --- | --- |
-| Paper | §20.1 (Lemma 20.2), §20.3 (the binomial lift) |
-| Lean anchor | **B04.1: none.** The plan named `Adaptive.Condenser.folded_det` (`lean/binary-dlog/extra/Condenser.lean`, blob `952155f5…`); the phase 4 audit found it is a different statement and it is not cited. B04.2: `Adaptive.RankLoss.best_point` (blob `481d074d…`). |
-| Target | `integer-lattice`, decided in phase 4 — the lift needs modular powers of $\theta$ and $\theta^{-1}$, which is `residue_arithmetic`'s job; every other candidate works over `Rational128`. |
+| Paper | §20.1 (Lemma 20.2 and "Choosing the ratio"), §20.3 (the binomial lift), §8.4 (the split rule) |
+| Lean anchor | **B04.1: none.** The plan named `Adaptive.Condenser.folded_det` (`lean/binary-dlog/extra/Condenser.lean`, blob `952155f5…`); the phase 4 audit found it is a different statement and it is not cited. B04.2: `Adaptive.Condenser.half` and `Adaptive.Condenser.two_sided` (blob `952155f5…`), not `RankLoss.best_point` as this plan first said — see the second audit. **B04.3: none.** The third audit found the least common multiple of two orders in four places in the tree and never as the order of a single element, with everything nearby over a field. |
+| Target | `integer-lattice`, decided in phase 4 — the lift needs modular powers of $\theta$ and $\theta^{-1}$, which is `residue_arithmetic`'s job; every other candidate works over `Rational128`. B04.2 needs only integers and B04.3 needs the same residue arithmetic plus `unitary_split`, so all three sit together. |
 | Relation | `ADAPTED` |
 
 `folded_det` is machine-checked, but see *Phase 4 outcome* — it is about a
@@ -1564,7 +1639,8 @@ decision before phase 0, not during phase 1.**
 | 2 | **Done.** B02 generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
 | 3 | **Done.** B03 rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
 | 4 | **Done.** B04.1 the §20.3 structured lift alone, in `folded_lift.rs`; target decided as `integer-lattice`; no Lean anchor, the identity checked over the integers instead | As phase 1 |
-| 5 | **B04.2 done.** Rank floor against `Condenser.half`, not `RankLoss` — see the second audit. The §2 valuation skeleton and the §20.1 $\theta$ search remain | As phase 1 |
+| 5 | **B04.2 done.** Rank floor against `Condenser.half`, not `RankLoss` — see the second audit | As phase 1 |
+| 6 | **B04.3 done.** The §20.1 ratio search, in `ratio_search.rs`; no Lean anchor, the uniform-order criterion checked against orders computed in the residue fields instead. The §2 valuation skeleton remains | As phase 1 |
 
 Phases 1 and 2 are the whole value proposition and are independently
 shippable. Nothing after phase 3 should start before they are qualified.

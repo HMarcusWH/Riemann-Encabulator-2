@@ -71,6 +71,14 @@ every buffer.
 | Those three and a claimed `rank(V T Vᵀ)` | `check_two_sided(rank, left, right, two_sided)` | Whether the four are consistent. A `false` **refutes** the supplied numbers — no matrices over a field have those ranks — and does not confirm that any do. |
 | `rank(T)`, its order `c`, a window `k`, and one one-sided rank per measurement on each side | `check_rank_floor(rank, shape, left, right)` | `Guaranteed { measurement, floor }` when five conditions hold and that measurement's Frobenius floor reaches at least half of `rank(T)`; `PremiseUnmet(p)` naming the condition that failed; `Inconsistent` when the conditions held and no measurement reached the floor. Takes **integers, never matrices**, so it cannot confirm that they are the ranks they claim to be. At most `MAX_MEASUREMENTS` (4,096) measurements with every value at most `MAX_FLOOR_RANK` (2³²). |
 | A measurement count | `rank_floor_cost(measurements)` | The exact integer-operation count before any work is done: `5` per measurement plus `4`, refused above `MAX_MEASUREMENTS`. |
+| A residue, a claimed order and a modulus | `check_uniform_order(base, order, D)` | `Uniform` when the residue has that order in **every** residue field of `D`, by testing `gcd(base^(order/p) − 1, D) = 1` at each prime `p` of the order; `NotAnExponent`; `Smaller { prime }` when that cofactor already reaches one modulo the whole modulus; `Split { prime, divisor }` when it is a nonzero nonunit, the divisor being the split trigger of section 8.4. The primes are scanned in increasing order and the first non-unit gcd decides. **Does not factor `D`.** |
+| A residue, a limit and a modulus | `least_unit_exponent(base, limit, D)` | The least exponent in `1..=limit` at which the residue becomes one, by successive powers, or `Ok(None)`. This is the order *modulo `D`*, which does not imply a uniform order. Refused above `MAX_RATIO_WORK` (2²⁴). |
+| A scan limit | `ratio_search_cost(limit)` | The exact modular-multiplication count of that computation, which is the limit. Nothing else in this group needs a preflight: trial division performs at most 65,535 steps and the order test adds at most nine modular exponentiations. |
+| An order and a slice of at least `MAX_ORDER_PRIMES` (9) cells | `order_prime_divisors(order, into)` | How many distinct primes of the order were written, ascending. Nine is tight for a `u32`: `2·3·…·23 < 2³² < 2·3·…·23·29`. |
+| Two orders | `coprime_assignment(left, right)` | `(multiple, left_keep, right_keep)` with each keep dividing its order, the keeps coprime and their product the least common multiple. Each prime power goes to whichever side carries it higher. `Capacity` when the multiple exceeds `MAX_RATIO_ORDER`, since it could not then be used as an exponent. |
+| Two residues with claimed orders | `combine_orders(left, lo, right, ro, D)` | The residue those coprime divisors give, and the multiple. Its order is that multiple in every residue field in which both inputs have theirs. The input orders are **assumed, not checked** — certifying the result is a separate `check_uniform_order` call. |
+| An order and a candidate order | `order_growth(maintained, candidate)` | `Ok(None)` when the candidate divides the maintained order, so the multiple equals it; otherwise the multiple, which is then at least twice the maintained order. |
+| A modulus and a witness | `split_moduli(D, z)` | `gcd(D, z)` and the unitary complement, the two moduli the rule of section 8.4 retains. A second part of `1` is the rule's discard case. `Ok(None)` when the witness is zero or a unit, so no split exists. |
 
 The incidence array is dense and row-major within each index: the entry for
 index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`.
@@ -91,6 +99,16 @@ the floor trivially while the loss bounds still pass on truncated subtraction.
 The conclusion verified is the Frobenius floor rather than the true two-sided
 rank, which the supplied data does not determine; since the floor never exceeds
 the true rank, establishing it establishes the criterion's conclusion too.
+
+The ratio-search group supplies the steps of the source's deterministic `θ`
+scan and **not the scan**: the loop over candidates, its split tree, and the
+guarantee that some candidate below `12c` works are the caller's, as is any
+claim that `12c` is the right bound. Within that, the division of labour is
+strict. `least_unit_exponent` computes an order modulo the modulus;
+`check_uniform_order` decides whether that order holds in every residue field,
+which is the stronger statement the scan maintains and which the modulus-wide
+order does not imply; `combine_orders` builds the replacement and certifies
+nothing. The order is trial-divided, the modulus never is.
 
 The structured lift delivers the factorization and the exact recovery of any
 entry. It does **not** deliver the quasi-linear multiplication that is the

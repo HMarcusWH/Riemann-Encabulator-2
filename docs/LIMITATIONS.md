@@ -136,6 +136,19 @@ as well. Where the one-sided loss bounds come from is not checked: in the source
 they come from a folded Wronskian needing a `θ` of multiplicative order at least
 `12c`, and none of that is required or represented here.
 
+The ratio search supplies the steps of that `θ` scan, not the scan. The loop
+over candidates, the split tree it descends and the counting argument that some
+candidate below `12c` works are **absent**, and no claim is made that `12c` is
+the right bound. `check_uniform_order` tests a claimed order and never computes
+one; `least_unit_exponent` computes an order modulo the modulus, which is
+strictly weaker than the uniform order the scan maintains — `4` has order two
+modulo `15` and order one modulo `3`. `combine_orders` assumes the orders it is
+given. A `Split` verdict reports a nonzero nonunit and nothing more: it does
+**not** mean the order survives at some prime divisors and not others, as
+`D = 12`, `g = 7`, `e = 2` shows, where the gcd is `6` while the order is one in
+both residue fields. The order is factored by trial division; the working
+modulus is not factored anywhere in this group.
+
 The structured lift gives the factorization of `θ^(i·j)` and the exact recovery
 of any entry. It does **not** give the quasi-linear multiplication that is the
 reason to want a Hankel middle factor, and no claim is made about the cost of

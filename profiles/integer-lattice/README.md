@@ -119,6 +119,14 @@ be out of reach even though these questions are not.
 | `check_two_sided` | Whether a claimed two-sided rank is consistent with that bound; a refusal refutes the data |
 | `rank_floor_cost` | The exact integer-operation count of a floor check, before any work is done |
 | `check_rank_floor` | Which measurement is guaranteed to reach half the rank, or which condition failed |
+| `least_unit_exponent` | The least exponent below a stated limit at which a residue becomes one, by successive powers |
+| `ratio_search_cost` | The exact multiplication count that computation will perform, before any work is done |
+| `order_prime_divisors` | The distinct primes of an order, by trial division of the order and nothing else |
+| `check_uniform_order` | Whether a residue has a claimed order in *every* residue field of the modulus, or which prime refutes it, or the divisor to split on |
+| `coprime_assignment` | The least common multiple of two orders, split into coprime divisors of each |
+| `combine_orders` | A residue whose order is that multiple wherever both inputs have theirs |
+| `order_growth` | Whether replacing an order by the multiple is progress, and the doubling bound |
+| `split_moduli` | The two moduli the rule of section 8.4 retains at a nonzero nonunit witness |
 
 ### Eliminate over a composite modulus
 
@@ -328,6 +336,69 @@ Four things are worth stating plainly.
 ceilings are generous enough that a checked product of two in-range values can
 still overflow a `u64`; such a configuration is refused as a capacity failure,
 which carries no verdict.
+
+### Certify a multiplicative order without factoring the modulus
+
+The structured lift above needs a `θ`, and the measurement it serves needs one
+of known multiplicative order. Finding it is a scan: hold an element whose
+order is *the same in every residue field* of the working modulus, test each
+candidate against that order, and either adopt the candidate or replace the held
+element by one of the least common multiple order. The modulus is never
+factored at any point.
+
+`check_uniform_order` is the invariant. For `g` with `g^e ≡ 1`:
+
+```
+g has order exactly e in every residue field of D
+  ⟺  gcd(g^(e/p) − 1, D) = 1 for every prime p dividing e
+```
+
+Order `e` modulo `D` alone is **not** enough: `4` has order two modulo `15` and
+order one modulo `3`. The test's outcomes are the scan's outcomes.
+
+| Outcome | What it means | What the scan does |
+| --- | --- | --- |
+| `Uniform` | the order holds in every residue field | keep going |
+| `NotAnExponent` | `g^e ≢ 1`, so `e` is not an exponent at all | the claim was wrong |
+| `Smaller { prime }` | `g^(e/p) ≡ 1` modulo the whole modulus | the true order is a proper divisor |
+| `Split { prime, divisor }` | `g^(e/p) − 1` is a nonzero nonunit | split the modulus and continue on each part |
+
+The primes of `e` are scanned in increasing order and the first gcd that is not
+one decides, so the verdict is a function of the input alone.
+
+`split_moduli` applies the split, returning `gcd(D, z)` and the unitary
+complement — a second part of `1` is the rule's discard case, reported rather
+than hidden. Both parts are strictly smaller than the modulus and coprime, and
+every prime of the modulus divides one of them, though their product may be a
+proper divisor of it.
+
+`least_unit_exponent` is the order computation itself, by successive powers —
+no factoring of any kind. Its answer is the order *modulo the modulus*, which is
+weaker than a uniform order; feed it to `check_uniform_order` for that.
+
+`coprime_assignment` and `combine_orders` are the replacement step. Each prime
+power of the multiple goes to whichever side carries it higher, the two inputs
+are powered down to those coprime divisors, and the product has the multiple as
+its order in every residue field in which both inputs had theirs — coprime
+orders multiply in any abelian group, so no field is needed.
+
+Three things are worth stating plainly.
+
+- **The scan is not here.** The loop over candidates, its split tree and the
+  guarantee that some candidate below `12c` works are the caller's. So is any
+  claim that `12c` is the right bound. This module supplies the steps.
+- **The order is factored; the modulus is not.** `order_prime_divisors` trial-
+  divides the order, which is what the source licenses, and the cost is bounded
+  by a constant: a `u32` with no prime factor below its square root is prime, so
+  65,535 divisions always suffice, and a `u32` has at most nine distinct primes.
+  Nothing here factors the working modulus.
+- **`combine_orders` assumes its input orders.** It does not check them.
+  Certifying the result is a separate `check_uniform_order` call, and the
+  composition is yours to make.
+
+`ratio_search_cost` is the limit of the successive-power computation, which is
+its exact multiplication count and the only cost here that grows with an
+argument.
 
 ## Resources
 

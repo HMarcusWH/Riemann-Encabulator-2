@@ -59,21 +59,21 @@ for flags in ([], ["--release"]):
 PYTHON
 ~~~
 
-On Linux x86-64 at [`0f579a7`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/0f579a7), Rust 1.85.1 reported **599 passes in debug and 599 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
+On Linux x86-64 at [`c4480f0`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c4480f0), Rust 1.85.1 reported **606 passes in debug and 606 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
 
 | Component | Total per mode | At `78742b2` | Change |
 | --- | ---: | ---: | ---: |
 | Finite core, including 13 documentation tests | 390 | 390 | — |
-| Six optional profiles | 146 | 106 | +40 |
+| Six optional profiles | 153 | 106 | +47 |
 | Proof verifier | 22 | 11 | +11 |
 | Analytical core | 9 | 9 | — |
 | Discovery | 9 | 9 | — |
 | Theorems | 14 | 10 | +4 |
 | Accumulation | 9 | 9 | — |
-| **All twelve packages** | **599** | **544** | **+55** |
+| **All twelve packages** | **606** | **544** | **+62** |
 
-Of the 40 added in the profiles, 33 are the factor-free modular contracts in
-`integer-lattice`, which went from 25 to 58. The other 22 of the 55 — 7 in the
+Of the 47 added in the profiles, 40 are the factor-free modular contracts in
+`integer-lattice`, which went from 25 to 65. The other 22 of the 62 — 7 in the
 remaining profiles, 11 in the proof verifier and 4 in theorems — accumulated
 between the two commits without this table being revised, so treat any count
 here as current only for the commit named beside it. The `78742b2` column was measured in a worktree at
@@ -109,7 +109,7 @@ host and revision; read each against the commit named beside it.
 
 | Component | Result |
 | --- | --- |
-| Twelve Rust packages | **599 passed in debug and 599 in release**, none failing. |
+| Twelve Rust packages | **606 passed in debug and 606 in release**, none failing. |
 | Python build audit | 31 archived receipts and four newly constructed proofs over 20 analytical kinds, each rejecting a changed target and malformed evidence. |
 | Python regression suite | **327 tests**: 175 analytical, 147 discovery and strategy, five pivot. The analytical set also passed with `-O`. |
 | Fixed synthetic width study | 24 problems, 48 route results, 306 certificate checks; evidence matched the archive byte for byte. |

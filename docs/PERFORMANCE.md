@@ -26,7 +26,7 @@ Both changes are close to zero. The order alternated within each workload. The m
 | [200 matrices and output rows](#a-minimum-law-for-every-starting-state) | Rust timed finding and replaying a law valid for **every** start. Direct elimination took 11.07 ms in total and the revealing-trace Hankel route took 24.43 ms. Both verified 200/200. |
 | [250 compatible short prefixes](#short-prefixes-with-additional-structure) | With the same coefficient positions given to both methods, the Rust refit and ordinary solve took 55.66 and 55.43 µs per target. Each verified 250/250. |
 | [Core benchmark in a Cargo archive](#run-from-the-unpacked-core-crate-or-a-checkout) | Run ten fixed cases, including a deliberate refusal. This small harness is separate from the 19-workload version comparison. |
-| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Fourteen fixed cases over the factor-free operations, five of them above the 64-bit boundary. Elimination, extraction and the structured lift run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
+| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Nineteen fixed cases over the factor-free operations, nine of them above the 64-bit boundary. Elimination, extraction, the structured lift and the order certificate run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
 
 The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Python supplied inputs to the Rust timers. These measurements predate the four new APIs.
 
@@ -57,8 +57,8 @@ cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `--smoke` | 1 | 1 | 14 | 12 | 2 |
-| `--measure` | 3 | 1,000 | 42 | 36,000 | 6,000 |
+| `--smoke` | 1 | 1 | 19 | 17 | 2 |
+| `--measure` | 3 | 1,000 | 57 | 51,000 | 6,000 |
 
 `pinning_refuse` and `rank_floor_refuse` are refused. A premise that is not met
 is a mathematical refusal rather than an error, so it is counted in the
@@ -73,25 +73,34 @@ on a shared host.
 
 | Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
 | --- | --- | ---: | ---: | ---: |
-| `elimination_narrow` | 2 columns mod 6 | 113.3 | 2.29× | 96 |
-| `elimination_wide` | 2 columns mod 2^64+13 | 206.0 | 1.73× | 96 |
-| `unitary_split_narrow` | modulus 6 | 73.1 | 2.36× | 0 |
-| `unitary_split_wide` | 92-bit modulus | 2,201.5 | 2.02× | 0 |
-| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,164.9 | 1.78× | 240 |
-| `obstruction_divisor` | modulus 6 | 50.1 | 2.20× | 0 |
-| `pinning_accept` | 2x1x2 mod 2 | 556.7 | 2.06× | 0 |
-| `pinning_refuse` | 2x2x2 mod 2 | 657.1 | 2.01× | 0 |
-| `lift_construct` | 64x64 mod 2^64+13 | 43,684.4 | 1.24× | 4080 |
-| `lift_verify` | 64x64 mod 2^64+13 | 245,356.7 | 1.37× | 4080 |
-| `lift_entry` | entry 63,63 mod 2^64+13 | 110.7 | 1.60× | 4080 |
-| `rank_floor_accept` | rank 8, 4 measurements | 79.3 | 1.76× | 0 |
-| `rank_floor_scan` | rank 12, 5 measurements | 84.4 | 1.77× | 0 |
-| `rank_floor_refuse` | rank 2, 2 measurements | 44.3 | 1.98× | 0 |
+| `elimination_narrow` | 2 columns mod 6 | 109.7 | 2.43× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 207.2 | 1.22× | 96 |
+| `unitary_split_narrow` | modulus 6 | 69.5 | 1.41× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 2,123.7 | 1.32× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,208.8 | 1.34× | 240 |
+| `obstruction_divisor` | modulus 6 | 49.1 | 1.11× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 558.3 | 1.53× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 663.3 | 1.24× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 43,571.7 | 1.09× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 230,802.0 | 1.09× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 87.8 | 1.27× | 4080 |
+| `rank_floor_accept` | rank 8, 4 measurements | 65.1 | 3.48× | 0 |
+| `rank_floor_scan` | rank 12, 5 measurements | 67.6 | 1.37× | 0 |
+| `rank_floor_refuse` | rank 2, 2 measurements | 36.6 | 1.37× | 0 |
+| `uniform_order_wide` | order 6, 92-bit modulus | 1,938.9 | 1.13× | 0 |
+| `uniform_order_split` | order 2, 92-bit modulus | 400.8 | 1.20× | 0 |
+| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,374.4 | 1.13× | 0 |
+| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 364.1 | 1.17× | 0 |
+| `modulus_split_wide` | 92-bit modulus | 1,951.6 | 1.24× | 0 |
 
-**Read these as orders of magnitude and nothing finer.** Two successive
+**Read these as orders of magnitude and nothing finer.** Three successive
 revisions of this page measured the same unchanged code and disagreed about the
-spread itself: `lift_entry` repeated to 1.01× in one session and 1.60× in the
-next, `lift_verify` to 1.01× and then 1.37×. The second session ran while the
+spread itself: `lift_entry` repeated to 1.01×, then 1.60×, then 1.27×, and its
+median moved from 110.7 to 87.8 ns with nothing changed in the code it times;
+`lift_verify` went 1.01×, 1.37×, 1.09×, its median falling by 6 per cent. In
+this session `rank_floor_accept` is the widest row at 3.48× while
+`rank_floor_scan`, which does strictly more work, repeated to 1.37×, so the
+spread is not a property of the case either. The second session ran while the
 host was also executing the rank-floor sweeps, which is the likely cause, but
 the point stands either way — the spread column describes the runs it came
 from, not a property of the implementation, and an earlier revision of this
@@ -135,11 +144,24 @@ walks all five measurements before the last one reaches the floor and
 `rank_floor_accept` stops at the first; the difference between them is well
 inside the noise described above, so it is reported as no difference.
 
+**What the ratio search shows.** `least_exponent_scan` is the only case on this
+page whose cost is stated in advance by a preflight, and the measurement bears
+the model out: 21,374 ns for the 2,730 modular multiplications
+`ratio_search_cost` charges is 7.8 ns per multiplication at a 12-bit modulus,
+the same order as the per-residue cost visible in `lift_construct`. Everything
+else in the group is bounded by a constant, and the two order rows show what
+that constant is made of: `uniform_order_split` returns at the first prime of
+the order while `uniform_order_wide` scans two, which is most of the gap between
+401 and 1,939 ns. `modulus_split_wide` sits beside `unitary_split_wide` because
+it is one gcd and the same modular exponentiation. None of these factors the
+modulus, and none would get cheaper if it did.
+
 **What these timings do not establish.** The wide cases are chosen so the
 expected answer can be stated independently, not because they are typical. No
-scaling law, speed ranking or hardware guarantee follows from fourteen fixed
+scaling law, speed ranking or hardware guarantee follows from nineteen fixed
 shapes on one host whose own repeatability moved by more than a third between
-sessions.
+sessions. The one cost model stated here, the multiplication count of the order
+computation, counts operations and does not predict time.
 
 ## Research benchmarks
 
