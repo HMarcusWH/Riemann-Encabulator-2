@@ -95,19 +95,27 @@ pub enum OrderVerdict {
     },
 }
 
-/// The number of modular multiplications [`least_unit_exponent`] performs.
+/// An upper bound on the modular multiplications [`least_unit_exponent`]
+/// performs.
+///
+/// One fewer than the limit, because the power tested at the limit is never
+/// advanced: the next exponent is outside the range being searched. This is a
+/// **bound and not an exact count** — a search that finds the exponent `e`
+/// performs `e - 1` multiplications and stops, so only an exhausted search
+/// reaches the figure.
 ///
 /// Refuses a limit above [`MAX_RATIO_WORK`] as [`LatticeError::Capacity`]
-/// rather than reporting a cost the profile will not spend.
+/// rather than reporting a cost the profile will not spend. The ceiling is
+/// compared against the limit itself, so lowering the reported figure does not
+/// admit a longer search than before.
 pub fn ratio_search_cost(limit: u32) -> Result<u64, LatticeError> {
     if limit == 0 {
         return Err(LatticeError::DimensionMismatch);
     }
-    let cost = u64::from(limit);
-    if cost > MAX_RATIO_WORK {
+    if u64::from(limit) > MAX_RATIO_WORK {
         return Err(LatticeError::Capacity);
     }
-    Ok(cost)
+    Ok(u64::from(limit) - 1)
 }
 
 /// The distinct prime divisors of `order`, ascending, written into `into`.
@@ -214,6 +222,12 @@ pub fn least_unit_exponent(
     while exponent <= limit {
         if power == one {
             return Ok(Some(exponent));
+        }
+        if exponent == limit {
+            // The next power would be `base^(limit + 1)`, which is outside the
+            // range being searched. Advancing to it spent a multiplication on
+            // an exponent the answer never mentions.
+            break;
         }
         power = multiply_mod(power, residue, modulus);
         exponent += 1;

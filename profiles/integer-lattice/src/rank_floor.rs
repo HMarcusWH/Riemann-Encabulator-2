@@ -125,9 +125,14 @@ const fn loss(whole: u64, part: u64) -> u64 {
     whole.saturating_sub(part)
 }
 
-/// The number of integer operations `check_rank_floor` performs, before any
-/// work is done. Each measurement is read twice for the two loss sums and once
-/// more for its floor, and the two bounds are formed once.
+/// An upper bound on the integer operations `check_rank_floor` performs, before
+/// any work is done. Each measurement is read twice for the two loss sums and
+/// once more for its floor, and the two bounds are formed once.
+///
+/// **A bound and not an exact count.** Every premise is a separate early exit,
+/// and even a check that reaches the conclusion stops at the first measurement
+/// whose Frobenius floor reaches half the rank, so only a check that refuses
+/// the conclusion reads every measurement three times.
 pub fn rank_floor_cost(measurements: usize) -> Result<u64, LatticeError> {
     if measurements > MAX_MEASUREMENTS {
         return Err(LatticeError::Capacity);

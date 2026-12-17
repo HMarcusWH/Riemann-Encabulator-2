@@ -70,14 +70,25 @@ pub fn folded_lift_workspace_size(rows: usize, cols: usize) -> Result<usize, Lat
 ///
 /// One exponentiation per row sets the stride, then every position costs the
 /// two multiplications that rebuild the entry and the one that advances the
-/// reference power. The count is exact: the stride of row `r` is `θ^r`, so the
-/// exponent is the row index itself and [`stride_cost`] reads the real cost of
-/// [`power_mod`] off it. Charging a flat 32 per row instead refused shapes
+/// reference power. The count is exact for a check that runs to completion: the
+/// stride of row `r` is `θ^r`, so the exponent is the row index itself and
+/// [`stride_cost`] reads the real cost of [`power_mod`] off it. A check that
+/// refuses stops at the first position that disagrees and performs fewer.
+///
+/// A shape with no rows or no columns is charged nothing, because it has no
+/// position to verify and the check agrees the shape and returns. Charging a flat 32 per row instead refused shapes
 /// whose work fits — at `(4096, 1355)` the strides cost 65,538 and a flat
 /// charge made it 131,072, taking a 16,715,778 check over the ceiling.
 pub fn folded_lift_cost(rows: usize, cols: usize) -> Result<u64, LatticeError> {
     if rows > MAX_LIFT_DIMENSION || cols > MAX_LIFT_DIMENSION {
         return Err(LatticeError::Capacity);
+    }
+    if rows == 0 || cols == 0 {
+        // There are no positions to verify, so the check returns as soon as it
+        // has agreed the shape. Charging the strides of a shape with no columns
+        // charged work the check no longer performs: 65,538 multiplications at
+        // the row ceiling, which it used to spend walking rows it never read.
+        return Ok(0);
     }
     let strides = stride_cost(rows);
     let (rows, cols) = (rows as u64, cols as u64);
@@ -239,6 +250,14 @@ pub fn check_folded_lift(
     folded_lift_cost(rows, cols)?;
     if !shapes_agree(rows, cols, row_scale.len(), col_scale.len(), band.len()) {
         return Err(LatticeError::DimensionMismatch);
+    }
+
+    if rows == 0 || cols == 0 {
+        // No position to verify. `shapes_agree` has already required all three
+        // slices to be empty, so there is nothing left to establish. Walking
+        // the rows to set a stride each one spent an exponentiation per row
+        // with no column to spend it on.
+        return Ok(true);
     }
 
     let base = canonical(theta, modulus);

@@ -314,7 +314,17 @@ fn normalize_non_canonical_zero(shape: DigitShape, high: &mut [u64], low: &mut [
 ///
 /// A radix-`split` ripple over the `2 * positions` half-digits, interleaved
 /// low half first, with the carry out of the top added back at the bottom.
-/// Returns whether that cyclic carry fired.
+///
+/// **Returns whether the ripple reduced**, which is exactly when the sum of the
+/// two operands as integers reaches or exceeds the modulus. That covers two
+/// paths and not one: the cyclic carry fires when the sum is strictly above the
+/// modulus, and the sum lands on the all-maximal vector when it equals the
+/// modulus exactly, which the normalization below then rewrites as zero. An
+/// earlier revision documented this as the cyclic carry alone, which the
+/// normalizing path contradicts — it returns `true` having fired no carry. The
+/// two paths are not distinguished in the return value because a caller can see
+/// the difference only in the result, and the predicate the shift needs is
+/// whether a reduction happened.
 ///
 /// An all-maximal vector is the non-canonical representative of zero and is
 /// normalized to zero on both branches, which is what makes the reduction exact
@@ -378,8 +388,14 @@ pub fn add_end_around(
 ///
 /// The complement of a digit vector is its difference from the modulus, digit
 /// by digit, so subtraction is the same ripple applied to the complemented
-/// subtrahend. Returns whether the cyclic carry fired, and normalizes the
-/// all-maximal result to zero on both branches, as the addition does.
+/// subtrahend. It normalizes the all-maximal result to zero on both branches,
+/// as the addition does.
+///
+/// **Returns whether the ripple reduced**, on the same reading as
+/// [`add_end_around`]: the sum formed internally is `minuend + modulus -
+/// subtrahend`, which reaches the modulus exactly when the minuend is at least
+/// the subtrahend, so the returned value is that comparison. As in the addition
+/// it is `true` on the normalizing path as well as on the carry path.
 ///
 /// Every position of both operands is checked before any digit is written, so
 /// a refusal leaves the caller's vectors as they were and the call can be

@@ -684,3 +684,133 @@ fn shared_b05_wide_shift_cases() {
     }
     assert_eq!((centred, refused), (3, 1), "wide centred and refused cases");
 }
+
+/// What the end-around operations return is "the ripple reduced", not "the
+/// cyclic carry fired".
+///
+/// The two differ at exactly the points where the exact integer result lands on
+/// the modulus: there no carry leaves the top, the result is the all-maximal
+/// vector, the normalization rewrites it as zero, and `true` comes back having
+/// fired no carry. The documented contract used to name the carry alone. This
+/// states the predicate the implementation decides, with the comparison
+/// recomputed here from integer arithmetic rather than read off the digits.
+///
+/// The smallest shape the profile admits has `split >= 32 * positions`, so the
+/// narrowest modulus is `64^4 - 1 = 16,777,215` and the closed range cannot be
+/// swept in a test. This is therefore **not exhaustive**; it is aimed at the
+/// transition rather than spread over the interior. For each minuend it tests
+/// the three addends on either side of `modulus - left`, where the addition's
+/// predicate changes, and the three subtrahends on either side of `left`, where
+/// the subtraction's does, together with both representatives of zero and both
+/// ends of the range. The reference's own sweep over a complete closed range at
+/// `split = 4` is what covers the interior, and it cannot run against this
+/// crate because the crate refuses that shape.
+#[test]
+fn the_end_around_operations_report_that_the_ripple_reduced() {
+    /// Split a value in `[0, box]` into half-digits, independently of the
+    /// profile's own unpacking.
+    fn unpack_here(shape: DigitShape, mut value: u128) -> (Vec<u64>, Vec<u64>) {
+        let split = u128::from(shape.split);
+        let radix = split * split;
+        let mut high = vec![0u64; shape.positions];
+        let mut low = vec![0u64; shape.positions];
+        for index in 0..shape.positions {
+            let digit = value % radix;
+            low[index] = (digit % split) as u64;
+            high[index] = (digit / split) as u64;
+            value /= radix;
+        }
+        assert_eq!(value, 0, "the value must fit the shape");
+        (high, low)
+    }
+
+    let shape = DigitShape {
+        positions: 2,
+        split: 64,
+    };
+    let box_size = modulus_of(shape);
+    assert_eq!(box_size, 16_777_215);
+
+    let mut minuends = vec![0u128, 1, 2, 3, box_size - 2, box_size - 1, box_size];
+    let mut walk = 1u128;
+    while walk < box_size {
+        minuends.push(walk);
+        walk = walk * 7 / 5 + 1;
+    }
+    minuends.push(box_size / 2);
+    minuends.sort_unstable();
+    minuends.dedup();
+
+    let mut reduced = 0usize;
+    let mut quiet = 0usize;
+    let mut compared = 0usize;
+    for &left in &minuends {
+        let mut partners = vec![0u128, 1, box_size - 1, box_size];
+        for delta in 0..=2u128 {
+            // Around `modulus - left`, where the addition's predicate changes.
+            let near = box_size + delta;
+            if near > left {
+                let candidate = near - left - 1;
+                if candidate <= box_size {
+                    partners.push(candidate);
+                }
+            }
+            // Around `left`, where the subtraction's does.
+            if left + delta >= 1 {
+                let candidate = left + delta - 1;
+                if candidate <= box_size {
+                    partners.push(candidate);
+                }
+            }
+        }
+        partners.sort_unstable();
+        partners.dedup();
+
+        for right in partners {
+            let (mut high, mut low) = unpack_here(shape, left);
+            let (addend_high, addend_low) = unpack_here(shape, right);
+            let wrapped = add_end_around(shape, &mut high, &mut low, &addend_high, &addend_low)
+                .expect("the shape and the digits are admissible");
+            assert_eq!(
+                wrapped,
+                left + right >= box_size,
+                "addition of {left} and {right} misreports the reduction"
+            );
+            assert_eq!(
+                pack_here(shape, &high, &low),
+                (left + right) % box_size,
+                "addition of {left} and {right} is not the reduced sum"
+            );
+            if wrapped {
+                reduced += 1;
+            } else {
+                quiet += 1;
+            }
+
+            let (mut high, mut low) = unpack_here(shape, left);
+            let (subtrahend_high, subtrahend_low) = unpack_here(shape, right);
+            let borrowed = subtract_end_around(
+                shape,
+                &mut high,
+                &mut low,
+                &subtrahend_high,
+                &subtrahend_low,
+            )
+            .expect("the shape and the digits are admissible");
+            assert_eq!(
+                borrowed,
+                left >= right,
+                "subtraction of {right} from {left} misreports the reduction"
+            );
+            assert_eq!(
+                pack_here(shape, &high, &low),
+                (left + box_size - right) % box_size,
+                "subtraction of {right} from {left} is not the reduced difference"
+            );
+            compared += 1;
+        }
+    }
+    assert_eq!(minuends.len(), 52, "the minuend set is the one described");
+    assert_eq!(compared, 494, "the comparison count is the one described");
+    assert!(reduced > 0 && quiet > 0, "both outcomes must occur");
+}

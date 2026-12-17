@@ -111,16 +111,16 @@ be out of reach even though these questions are not.
 | `rank_one_pinning_cost` | An upper bound on the residue operations a complete pinning check performs, before any work is done |
 | `RankOnePinning::check` | Whether a scalar pair is pinned to rank one, or which condition failed |
 | `folded_lift_workspace_size` | The `rows + cols + (rows + cols - 1)` residues a structured lift needs, against the `rows · cols` of the matrix itself |
-| `folded_lift_cost` | The exact multiplication count a complete `check_folded_lift` will perform, before any work is done |
+| `folded_lift_cost` | The exact multiplication count a complete `check_folded_lift` will perform, before any work is done; zero for a shape with no positions |
 | `construct_folded_lift` | Factors the geometric evaluation matrix into two scalings and a Hankel band, reporting `Ok(false)` when `θ` is not a unit and the shape needs its inverse |
 | `folded_lift_entry` | Recovers any entry of the folded matrix with two multiplications |
 | `check_folded_lift` | Whether a supplied factorization reproduces every entry of `θ^(i·j)`, checked against direct exponentiation |
 | `frobenius_floor` | The certified lower bound on `rank(V T Vᵀ)` from the three other ranks |
 | `check_two_sided` | Whether a claimed two-sided rank lies between that bound and either one-sided rank; a refusal refutes the data |
-| `rank_floor_cost` | The exact integer-operation count of a floor check, before any work is done |
+| `rank_floor_cost` | An upper bound on the integer operations of a floor check, before any work is done |
 | `check_rank_floor` | Which measurement is guaranteed to reach half the rank, or which condition failed |
 | `least_unit_exponent` | The least exponent below a stated limit at which a residue becomes one, by successive powers |
-| `ratio_search_cost` | The exact multiplication count that computation will perform, before any work is done |
+| `ratio_search_cost` | An upper bound on the multiplications that computation will perform, before any work is done |
 | `order_prime_divisors` | The distinct primes of an order, by trial division of the order and nothing else |
 | `check_uniform_order` | Whether a residue has a claimed order in *every* residue field of the modulus, or which prime refutes it, or the divisor to split on |
 | `coprime_assignment` | The least common multiple of two orders, split into coprime divisors of each |
@@ -319,7 +319,9 @@ of the matrix the lift stands for, so `folded_lift_cost` charges it
 reference power — plus the exact cost of the per-row stride exponentiation, and
 `check_folded_lift` refuses any shape whose total exceeds `MAX_LIFT_WORK`. The
 stride of row `r` is `θ^r`, so its exponent is the row index and the
-exponentiation costs `r.count_ones() + r.ilog2()`, summed over the rows. At the
+exponentiation costs `r.count_ones() + r.ilog2()`, summed over the rows. A shape
+with no rows or no columns is charged nothing and not walked at all: there is no
+position to verify, so the checker agrees the shape and returns. At the
 dimension ceiling that is 65,538 multiplications in total, not the 131,072 a
 flat charge of 32 per row would report; the earlier flat charge refused shapes
 whose work fits, the widest being five columns of a 4,096-row check.
@@ -447,9 +449,13 @@ Three things are worth stating plainly.
   Certifying the result is a separate `check_uniform_order` call, and the
   composition is yours to make.
 
-`ratio_search_cost` is the limit of the successive-power computation, which is
-its exact multiplication count and the only cost here that grows with an
-argument.
+`ratio_search_cost` is one fewer than the limit of the successive-power
+computation, and the only cost here that grows with an argument. It is an
+**upper bound**, not an exact count: the power tested at the limit is never
+advanced, because the next exponent is outside the range being searched, and a
+search that finds the exponent `e` performs `e − 1` multiplications and stops.
+Only an exhausted search reaches the figure. The ceiling is compared against the
+limit itself, so the shorter count does not admit a longer search.
 
 ### Shift an exponent into the central digit window
 

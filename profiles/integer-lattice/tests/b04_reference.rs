@@ -366,6 +366,28 @@ fn the_preflight_bounds_the_shape_and_the_work() {
     );
     assert!(folded_lift_cost(64, 64).is_ok());
 
+    // A shape with no positions is charged nothing, because the checker agrees
+    // the shape and returns. Charging the strides of a column-free shape
+    // charged 65,538 multiplications at the row ceiling that the checker used
+    // to spend walking rows it never read.
+    for rows in [0usize, 1, 2, 256, 1024, 4096] {
+        assert_eq!(
+            folded_lift_cost(rows, 0),
+            Ok(0),
+            "rows {rows} with no columns"
+        );
+        assert_eq!(
+            folded_lift_cost(0, rows),
+            Ok(0),
+            "no rows with {rows} columns"
+        );
+    }
+    // The dimension ceiling still binds on a degenerate shape.
+    assert_eq!(
+        folded_lift_cost(MAX_LIFT_DIMENSION + 1, 0).unwrap_err(),
+        LatticeError::Capacity
+    );
+
     // The exponentiation term is exact, not a flat charge per row. At the
     // dimension ceiling the strides cost 65,538 multiplications; charging 32
     // each made it 131,072 and refused shapes whose work fits.
@@ -1266,7 +1288,13 @@ fn the_ratio_search_refuses_degenerate_input() {
     assert_eq!(ratio_search_cost(over), Err(LatticeError::Capacity));
     assert_eq!(least_unit_exponent(2, over, 7), Err(LatticeError::Capacity));
     let at = u32::try_from(MAX_RATIO_WORK).expect("the ceiling fits a u32");
-    assert_eq!(ratio_search_cost(at), Ok(MAX_RATIO_WORK));
+    // One fewer than the limit: the power tested at the limit is never
+    // advanced, because the next exponent is outside the range. The ceiling is
+    // still compared against the limit, so the shorter count does not admit a
+    // longer search than before.
+    assert_eq!(ratio_search_cost(at), Ok(MAX_RATIO_WORK - 1));
+    assert_eq!(ratio_search_cost(1), Ok(0));
+    assert_eq!(ratio_search_cost(2), Ok(1));
     // A multiple beyond the exponent width cannot be used as one.
     assert_eq!(
         coprime_assignment(65537, 65539),
@@ -1324,4 +1352,109 @@ fn the_lift_cost_counts_the_exponentiation_exactly() {
         );
     }
     assert_eq!(strides, 65_538);
+}
+
+/// A shape with no positions is agreed and returned, not walked.
+///
+/// `check_folded_lift` used to set a stride for every row before looking at
+/// the columns, so a column-free shape spent one exponentiation per row with
+/// no position to spend it on: 65,538 multiplications at the row ceiling, all
+/// of them establishing nothing. The shape is still validated first, so a
+/// degenerate shape carrying data is still a `DimensionMismatch` and one past
+/// the dimension ceiling is still `Capacity`.
+#[test]
+fn a_shape_with_no_positions_is_agreed_without_walking_it() {
+    for rows in [0usize, 1, 2, 255, 4096] {
+        for cols in [0usize, 1] {
+            if rows != 0 && cols != 0 {
+                continue;
+            }
+            assert_eq!(
+                check_folded_lift(rows, cols, 1_000_003, 7, &[], &[], &[]),
+                Ok(true),
+                "{rows}x{cols} has no position to verify"
+            );
+        }
+    }
+
+    // Data where the shape says there is none is still refused, before the
+    // early return, so the return does not hide a length error.
+    assert_eq!(
+        check_folded_lift(4096, 0, 1_000_003, 7, &[1], &[], &[]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        check_folded_lift(0, 4096, 1_000_003, 7, &[], &[1], &[]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    assert_eq!(
+        check_folded_lift(0, 0, 1_000_003, 7, &[], &[], &[1]),
+        Err(LatticeError::DimensionMismatch)
+    );
+    // And the ceilings still bind.
+    assert_eq!(
+        check_folded_lift(MAX_LIFT_DIMENSION + 1, 0, 1_000_003, 7, &[], &[], &[]),
+        Err(LatticeError::Capacity)
+    );
+    assert_eq!(
+        check_folded_lift(4096, 0, 1, 7, &[], &[], &[]),
+        Err(LatticeError::InvalidModulus)
+    );
+
+    // The constructor agrees with the checker on these shapes, as it must.
+    assert_eq!(
+        construct_folded_lift(4096, 0, 1_000_003, 7, &mut [], &mut [], &mut []),
+        Ok(true)
+    );
+}
+
+/// The exponent at the limit is tested; only the power past it is not formed.
+///
+/// The search used to advance the power after testing the last exponent, which
+/// spent a multiplication on `base^(limit + 1)` — an exponent no answer ever
+/// mentions. Removing it must not move the boundary, so this pins both sides:
+/// an order exactly at the limit is still found, and one just past it is still
+/// `Ok(None)`.
+#[test]
+fn the_search_tests_the_limit_and_never_reaches_past_it() {
+    // 3 has order 6 modulo 7: at a limit of 6 it is found, at 5 it is not.
+    assert_eq!(least_unit_exponent(3, 6, 7), Ok(Some(6)));
+    assert_eq!(least_unit_exponent(3, 5, 7), Ok(None));
+    assert_eq!(least_unit_exponent(3, 7, 7), Ok(Some(6)));
+
+    // Every unit of a few small moduli, at the limit that is its own order and
+    // at one below, recomputing the order by multiplication here rather than
+    // reading it from the crate.
+    let mut found = 0usize;
+    let mut missed = 0usize;
+    for modulus in [5u128, 7, 9, 11, 13, 16, 17] {
+        for base in 0..modulus {
+            let mut power = base % modulus;
+            let mut order = None;
+            for exponent in 1..=64u32 {
+                if power == 1 {
+                    order = Some(exponent);
+                    break;
+                }
+                power = power * base % modulus;
+            }
+            let Some(order) = order else { continue };
+            assert_eq!(
+                least_unit_exponent(base, order, modulus),
+                Ok(Some(order)),
+                "base {base} modulo {modulus} has order {order}"
+            );
+            found += 1;
+            if order > 1 {
+                assert_eq!(
+                    least_unit_exponent(base, order - 1, modulus),
+                    Ok(None),
+                    "base {base} modulo {modulus} reaches one before {order}"
+                );
+                missed += 1;
+            }
+        }
+    }
+    assert!(found >= 40, "the sweep must cover a range of orders");
+    assert!(missed >= 30, "the sweep must cover the exhausted search");
 }
