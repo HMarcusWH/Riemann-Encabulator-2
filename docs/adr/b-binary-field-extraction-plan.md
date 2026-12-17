@@ -1194,7 +1194,14 @@ record says so.
 | Review status | **Awaiting peer review; the paper states it is primarily AI-generated** |
 
 MIT permits incorporation into this Apache-2.0 repository provided the notice
-is retained. Record it in [`NOTICE`](../../NOTICE) before any source lands.
+is retained. Record it in the `NOTICE` of the package that carries the derived
+material before any source lands. That is
+[`profiles/integer-lattice/NOTICE`](../../profiles/integer-lattice/NOTICE), not
+the root [`NOTICE`](../../NOTICE): the root file is the bounded core's, the P24
+scope freezes its exact bytes, and
+[`PROVENANCE.md`](../PROVENANCE.md) states that it is retained byte-for-byte.
+This plan first wrote the paragraph into the root file and the P24 rehearsal
+refused the candidate for it.
 
 The review status is itself a contract obligation. Every binding below must
 carry a `rationale` in [`theorem_map.json`](../../verification/theorem_map.json)
@@ -1843,7 +1850,7 @@ decision before phase 0, not during phase 1.**
 
 | Phase | Contents | Gate |
 | --- | --- | --- |
-| 0 | **Done.** `NOTICE` attribution; `SOURCE_PIN` decided; `theorem_map.json` `sources` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
+| 0 | **Done.** `profiles/integer-lattice/NOTICE` attribution; `SOURCE_PIN` decided; `theorem_map.json` `sources` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
 | 1 | **Done.** B01 elimination over caller scratch, `u128` moduli, `check_row_soundness`, independent Python reference, fixtures and profile evidence | 30/30 profile tests debug and release; core unchanged at 377 |
 | 2 | **Done.** B02 generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
 | 3 | **Done.** B03 rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
