@@ -8,7 +8,7 @@ Use the [alpha.6 installation guide](GETTING_STARTED.md#install-from-cratesio) f
 
 The core and five profiles support `no_std`. Arbitrary precision and all five companions use the host standard library. The links open the versioned API on docs.rs and the corresponding example in this repository.
 
-[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/verification/release-packages-alpha6.json) · [Native research APIs](#native-research-apis-in-alpha6) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha6.json) · [Native research APIs](#native-research-apis-in-alpha6) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 | Cargo package | Rust library | Runtime | Where to start | Reference |
 | --- | --- | --- | --- | --- |
