@@ -75,7 +75,7 @@ reached rather than as refusals, `uniform_order_split` among them: they answer
 what a residue's order is instead of reporting a premise unmet, which is why the
 B04 replay counts the four of them separately.
 
-Measured on 17 December 2026 at [`aa2dc38`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/aa2dc382c1dd248fa577b2134446b82db2249f01),
+Measured on 17 December 2026 at [`529a4d3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/529a4d3666f8bfbd2e7678586815b354ca90a392),
 release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Each case
 reports the median of five independent `--measure` runs of three batches of
 1,000 calls, with the ratio of the largest to the smallest of those five
@@ -83,30 +83,30 @@ per-run medians beside it. These are local observations on a shared host.
 
 | Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
 | --- | --- | ---: | ---: | ---: |
-| `elimination_narrow` | 2 columns mod 6 | 115.8 | 1.03× | 96 |
-| `elimination_wide` | 2 columns mod 2^64+13 | 219.3 | 1.20× | 96 |
-| `unitary_split_narrow` | modulus 6 | 73.4 | 1.57× | 0 |
-| `unitary_split_wide` | 92-bit modulus | 2,153.5 | 1.13× | 0 |
-| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,344.9 | 1.04× | 240 |
-| `obstruction_divisor` | modulus 6 | 50.9 | 1.59× | 0 |
-| `pinning_accept` | 2x1x2 mod 2 | 454.1 | 1.53× | 0 |
-| `pinning_refuse` | 2x2x2 mod 2 | 618.6 | 1.37× | 0 |
-| `pinning_swap_sweep` | 2x8x16 mod 2 | 233,152.0 | 1.10× | 0 |
-| `lift_construct` | 64x64 mod 2^64+13 | 42,675.3 | 1.06× | 4080 |
-| `lift_verify` | 64x64 mod 2^64+13 | 233,220.9 | 1.06× | 4080 |
-| `lift_entry` | entry 63,63 mod 2^64+13 | 95.3 | 1.16× | 4080 |
-| `rank_floor_accept` | rank 8, 4 measurements | 62.8 | 1.25× | 0 |
-| `rank_floor_scan` | rank 12, 5 measurements | 68.7 | 1.16× | 0 |
-| `rank_floor_refuse` | rank 2, 2 measurements | 37.7 | 1.17× | 0 |
-| `uniform_order_wide` | order 6, 92-bit modulus | 2,060.2 | 1.11× | 0 |
-| `uniform_order_split` | order 2, 92-bit modulus | 408.6 | 1.05× | 0 |
-| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,327.2 | 1.12× | 0 |
-| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 381.6 | 1.51× | 0 |
-| `modulus_split_wide` | 92-bit modulus | 2,012.0 | 1.27× | 0 |
-| `digit_shift_16` | 16 positions, split 512 | 598.2 | 1.11× | 512 |
-| `digit_shift_64` | 64 positions, split 2048 | 2,473.2 | 1.12× | 2048 |
-| `digit_shift_256` | 256 positions, split 8192 | 9,658.9 | 1.17× | 8192 |
-| `digit_shift_refuse` | 64 positions, split 2048 | 298.3 | 1.09× | 0 |
+| `elimination_narrow` | 2 columns mod 6 | 111.0 | 1.20× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 203.3 | 1.14× | 96 |
+| `unitary_split_narrow` | modulus 6 | 70.2 | 1.40× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 2,154.7 | 1.19× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,203.4 | 1.39× | 240 |
+| `obstruction_divisor` | modulus 6 | 49.3 | 1.10× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 427.8 | 1.10× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 596.9 | 1.35× | 0 |
+| `pinning_swap_sweep` | 2x8x16 mod 2 | 231,069.0 | 1.05× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 41,477.4 | 1.03× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 239,674.4 | 1.08× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 89.4 | 1.28× | 4080 |
+| `rank_floor_accept` | rank 8, 4 measurements | 65.3 | 1.02× | 0 |
+| `rank_floor_scan` | rank 12, 5 measurements | 71.0 | 1.02× | 0 |
+| `rank_floor_refuse` | rank 2, 2 measurements | 36.8 | 1.03× | 0 |
+| `uniform_order_wide` | order 6, 92-bit modulus | 1,955.0 | 1.03× | 0 |
+| `uniform_order_split` | order 2, 92-bit modulus | 409.1 | 1.03× | 0 |
+| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,099.7 | 1.01× | 0 |
+| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 388.2 | 1.06× | 0 |
+| `modulus_split_wide` | 92-bit modulus | 2,032.6 | 1.07× | 0 |
+| `digit_shift_16` | 16 positions, split 512 | 616.6 | 1.06× | 512 |
+| `digit_shift_64` | 64 positions, split 2048 | 2,447.0 | 1.03× | 2048 |
+| `digit_shift_256` | 256 positions, split 8192 | 9,437.8 | 1.03× | 8192 |
+| `digit_shift_refuse` | 64 positions, split 2048 | 300.3 | 1.05× | 0 |
 
 **Read these as orders of magnitude and nothing finer.** Three successive
 revisions of this page measured the same unchanged code and disagreed about the
@@ -145,6 +145,16 @@ one day, on one host, disagreed by about 15 per cent in one direction and then b
 about 20 in the other. Treat a single column of this table as a measurement of
 the host on the day.
 
+A seventh revision is the quiet one, and says the same thing a third way.
+Against the sixth, the medians moved by a median of 1.7 per cent, with the
+largest fall 7.3 and the largest rise 3.9 — much the smallest shift between any
+two revisions of this page — even though the harness itself changed between
+them: the per-iteration test of whether a row was a refusal left the timed
+region, which removes one string prefix comparison from every call. If that
+comparison were visible it would show as a uniform fall, and it does not: nine
+of the twenty-four rows *rose*. One prefix test per call is below what this host
+can resolve, so the seventh column is comparable with the sixth.
+
 ### Measuring an optimization against that noise
 
 Comparing two revisions of this page cannot show whether a change to the code
@@ -179,9 +189,9 @@ work removed is all of it.
 
 One relation does survive that caveat, because it is a ratio measured inside a
 single run rather than across them. The four `digit_shift` rows are the same
-operation at four widths, and the cost per position is 37.4, 38.6 and 37.7 ns at
-16, 64 and 256 positions — constant to within three per cent across a sixteenfold
-change in width. The ratio has now held across three revisions whose absolute
+operation at four widths, and the cost per position is 38.5, 38.2 and 36.9 ns at
+16, 64 and 256 positions — constant to within five per cent across a sixteenfold
+change in width. The ratio has now held across four revisions whose absolute
 medians moved by a quarter, which is the clearest statement on this page of what
 survives the noise and what does not: the shape of the curve does, the height of
 it does not. That is what being
