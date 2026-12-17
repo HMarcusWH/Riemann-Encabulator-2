@@ -59,24 +59,24 @@ for flags in ([], ["--release"]):
 PYTHON
 ~~~
 
-On Linux x86-64 at [`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d), Rust 1.85.1 reported **588 passes in debug and 588 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
+On Linux x86-64 at [`c763da3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c763da3), Rust 1.85.1 reported **594 passes in debug and 594 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
 
 | Component | Total per mode | At `78742b2` | Change |
 | --- | ---: | ---: | ---: |
 | Finite core, including 13 documentation tests | 390 | 390 | — |
-| Six optional profiles | 135 | 106 | +29 |
+| Six optional profiles | 141 | 106 | +35 |
 | Proof verifier | 22 | 11 | +11 |
 | Analytical core | 9 | 9 | — |
 | Discovery | 9 | 9 | — |
 | Theorems | 14 | 10 | +4 |
 | Accumulation | 9 | 9 | — |
-| **All twelve packages** | **588** | **544** | **+44** |
+| **All twelve packages** | **594** | **544** | **+50** |
 
-Of the 29 added in the profiles, 22 are the factor-free modular contracts in
-`integer-lattice`, which went from 25 to 47. The remaining 22 across the
-profiles, proof verifier and theorems accumulated between the two commits
-without this table being revised, so treat any count here as current only for
-the commit named beside it. The `78742b2` column was measured in a worktree at
+Of the 35 added in the profiles, 28 are the factor-free modular contracts in
+`integer-lattice`, which went from 25 to 53. The other 22 of the 50 — 7 in the
+remaining profiles, 11 in the proof verifier and 4 in theorems — accumulated
+between the two commits without this table being revised, so treat any count
+here as current only for the commit named beside it. The `78742b2` column was measured in a worktree at
 that commit rather than copied from the earlier revision of this file.
 
 The earlier [nine-package count](#what-passed-in-the-full-rerun) listed 503 tests and 13 core documentation tests separately. The three new libraries add 28 passes, including four documentation tests. The 50 reference laws and their altered controls run separately from Cargo's test count. The [release status](docs/RELEASE_STATUS.md#what-has-been-tested) records the package audit, historical Python discovery failures and the post-merge harness fixes.
@@ -109,7 +109,7 @@ host and revision; read each against the commit named beside it.
 
 | Component | Result |
 | --- | --- |
-| Twelve Rust packages | **588 passed in debug and 588 in release**, none failing. |
+| Twelve Rust packages | **594 passed in debug and 594 in release**, none failing. |
 | Python build audit | 31 archived receipts and four newly constructed proofs over 20 analytical kinds, each rejecting a changed target and malformed evidence. |
 | Python regression suite | **327 tests**: 175 analytical, 147 discovery and strategy, five pivot. The analytical set also passed with `-O`. |
 | Fixed synthetic width study | 24 problems, 48 route results, 306 certificate checks; evidence matched the archive byte for byte. |

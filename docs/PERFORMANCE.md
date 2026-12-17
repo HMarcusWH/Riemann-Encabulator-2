@@ -26,7 +26,7 @@ Both changes are close to zero. The order alternated within each workload. The m
 | [200 matrices and output rows](#a-minimum-law-for-every-starting-state) | Rust timed finding and replaying a law valid for **every** start. Direct elimination took 11.07 ms in total and the revealing-trace Hankel route took 24.43 ms. Both verified 200/200. |
 | [250 compatible short prefixes](#short-prefixes-with-additional-structure) | With the same coefficient positions given to both methods, the Rust refit and ordinary solve took 55.66 and 55.43 µs per target. Each verified 250/250. |
 | [Core benchmark in a Cargo archive](#run-from-the-unpacked-core-crate-or-a-checkout) | Run ten fixed cases, including a deliberate refusal. This small harness is separate from the 19-workload version comparison. |
-| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Eight fixed cases over the factor-free operations, two of them above the 64-bit boundary. Elimination and extraction run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square. |
+| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Eleven fixed cases over the factor-free operations, five of them above the 64-bit boundary. Elimination, extraction and the structured lift run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square. |
 
 The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Python supplied inputs to the Rust timers. These measurements predate the four new APIs.
 
@@ -57,46 +57,79 @@ cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `--smoke` | 1 | 1 | 8 | 7 | 1 |
-| `--measure` | 3 | 1,000 | 24 | 21,000 | 3,000 |
+| `--smoke` | 1 | 1 | 11 | 10 | 1 |
+| `--measure` | 3 | 1,000 | 33 | 30,000 | 3,000 |
 
 Only `pinning_refuse` is refused. A premise that is not met is a mathematical
 refusal rather than an error, so it is counted in the rejection column; the row
 totals therefore say how many calls returned a decision of each kind.
 
-Measured on 16 December 2026 at
-[`a60278d`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a60278d),
-release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Medians of
-three batches of 1,000 calls. These are local observations on a shared host.
+Measured on 17 December 2026 at
+[`c763da3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/c763da3),
+release profile, Rust 1.85.1, Linux x86-64 with four logical CPUs. Each case
+reports the median of five independent `--measure` runs of three batches of
+1,000 calls, with the ratio of the largest to the smallest of those five
+per-run medians beside it. These are local observations on a shared host.
 
-| Case | Shape | Median ns per call | Caller bytes |
-| --- | --- | ---: | ---: |
-| `elimination_narrow` | 2 columns mod 6 | 89.1 | 96 |
-| `elimination_wide` | 2 columns mod 2^64+13 | 168.3 | 96 |
-| `unitary_split_narrow` | modulus 6 | 57.4 | 0 |
-| `unitary_split_wide` | 92-bit modulus | 1,753.6 | 0 |
-| `primitive_extract_wide` | 3 columns, 92-bit modulus | 2,653.0 | 240 |
-| `obstruction_divisor` | modulus 6 | 42.5 | 0 |
-| `pinning_accept` | 2x1x2 mod 2 | 454.0 | 0 |
-| `pinning_refuse` | 2x2x2 mod 2 | 553.1 | 0 |
+| Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
+| --- | --- | ---: | ---: | ---: |
+| `elimination_narrow` | 2 columns mod 6 | 110.5 | 1.15× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 222.1 | 1.21× | 96 |
+| `unitary_split_narrow` | modulus 6 | 110.7 | 1.69× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 2,124.5 | 1.03× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,196.6 | 1.02× | 240 |
+| `obstruction_divisor` | modulus 6 | 53.3 | 1.70× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 578.2 | 1.11× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 669.7 | 1.03× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 43,115.5 | 1.03× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 230,161.5 | 1.01× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 87.8 | 1.01× | 4080 |
+
+The spread column is why it is reported. The cases that cost thousands of
+nanoseconds repeat to within 1 to 3 per cent, but the cases under about 120 ns
+move by up to 1.7× between runs on this host — `unitary_split_narrow` landed
+anywhere from 71 to 121 ns and `obstruction_divisor` from 49 to 84. Nothing
+about the implementation changed between those runs. **Any ratio whose
+denominator is one of the cheap cases is therefore not a measurement of the
+implementation**, and the single-run figures this table previously carried
+should not be compared against it as if they were a change.
 
 The timed region includes building the solution module, because a caller cannot
 reuse one across independent systems. Setup a caller really can hoist is in the
-separate `setup_ns` column of the raw rows.
+separate `setup_ns` column of the raw rows, which is where the cost of building
+a lift once appears for the two cases that then read it.
 
-**What the two splits show.** `unitary_split` raises the entry to the bit length
-of the order, so its cost is linear in that length: 3 squarings at modulus 6
-against 92 at the wide modulus, a factor of 30.7, against a measured factor of
-31.0. At these widths the cost tracks the squaring count almost exactly.
-Separating that from the per-multiply cost of the overflow-free double-and-add
-path would need a dedicated probe, which this benchmark does not provide, so
-the `elimination_wide` to `elimination_narrow` ratio of 1.9 should not be read
-as a per-multiply figure: those rows also include width-independent setup.
+**What the two splits show, and what they do not.** `unitary_split` raises the
+entry to the bit length of the order, so its cost should be linear in that
+length: 3 squarings at modulus 6 against 92 at the wide modulus, a factor of
+30.7. An earlier revision of this page reported a measured factor of 31.0 from a
+single run and read it as the cost tracking the squaring count almost exactly.
+Five runs do not support that. The ratio came out 18.3, 18.9, 29.7, 17.6 and
+27.4, with a median of 18.9, and the variation is entirely in the cheap narrow
+case: the wide case itself is stable to 3 per cent. **The claim is withdrawn.**
+What the measurements do support is the absolute cost of the wide operations and
+the fact that the narrow ones are too cheap to time this way. Separating the
+per-multiply cost of the overflow-free double-and-add path from fixed overhead
+needs a dedicated probe that this benchmark does not provide; for the same
+reason the `elimination_wide` to `elimination_narrow` ratio, 1.87 to 2.18 across
+the five runs, should not be read as a per-multiply figure.
+
+**What the lift shows.** At 64 by 64 the three arrays hold 255 residues, 4,080
+bytes, against the 4,096 residues and 65,536 bytes of the matrix itself — a
+factor of 16.1 that keeps improving with the shape. Construction costs one
+modular exponentiation per stored residue, 43.1 µs for 255 of them, or about
+169 ns each above the 64-bit boundary. Verification visits every position, 230.2
+µs for 4,096 of them, or about 56 ns per entry, which is the figure
+`folded_lift_cost` bounds. Recovering a single entry afterwards is 87.8 ns and is
+one of the most repeatable rows here at 1.01×, though it includes formatting the
+19-digit result as decimal and so is an upper bound on the two multiplications
+themselves.
 
 **What these timings do not establish.** The wide cases are chosen so the
 expected answer can be stated independently, not because they are typical. No
-scaling law, speed ranking or hardware guarantee follows from eight fixed
-shapes on one host.
+scaling law, speed ranking or hardware guarantee follows from eleven fixed
+shapes on one host, and the spread column shows that the cheapest of them do not
+even repeat on this one.
 
 ## Research benchmarks
 
