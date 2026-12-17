@@ -103,13 +103,20 @@ class Lift:
         self.cols = cols
         self.modulus = modulus
         self.theta = theta % modulus
-        self.exists = gcd(self.theta, modulus) == 1
+        # The inverse appears only in the two scalings, and `choose_two` is
+        # zero at its first two arguments, so a shape within two rows and two
+        # columns needs no inverse and its lift exists for any base. Tying
+        # existence to the unit alone contradicted `verified`, which accepts
+        # those lifts.
+        needs_inverse = choose_two(max(rows, 1) - 1) > 0 or choose_two(max(cols, 1) - 1) > 0
+        self.needs_inverse = needs_inverse
+        self.exists = gcd(self.theta, modulus) == 1 or not needs_inverse
         if not self.exists or rows == 0 or cols == 0:
             self.row_scale = []
             self.col_scale = []
             self.band = []
             return
-        inverse = pow(self.theta, -1, modulus)
+        inverse = pow(self.theta, -1, modulus) if needs_inverse else 1
         self.row_scale = [pow(inverse, choose_two(i), modulus) for i in range(rows)]
         self.col_scale = [pow(inverse, choose_two(j), modulus) for j in range(cols)]
         self.band = [pow(self.theta, choose_two(k), modulus) for k in range(rows + cols - 1)]
@@ -179,10 +186,18 @@ def cases():
     # Degenerate shapes.
     add("EMPTY-01", 0, 3, 7, 3)
     add("EMPTY-02", 3, 0, 7, 3)
-    # theta not a unit: no inverse, so no lift.
+    # theta not a unit: the scalings need the inverse, so no lift.
     add("NONUNIT-01", 3, 3, 9, 3)
     add("NONUNIT-02", 3, 3, 12, 8)
     add("NONUNIT-03", 3, 3, 35, 14)
+    # theta not a unit, but within two rows and two columns every negated
+    # binomial exponent is zero, so the lift exists anyway and must verify.
+    add("NOINVERSE-01", 1, 1, 8, 2)
+    add("NOINVERSE-02", 2, 2, 8, 2)
+    add("NOINVERSE-03", 2, 1, 12, 8)
+    add("NOINVERSE-04", 1, 2, 35, 14)
+    # One row more and the inverse is needed again, at the same base.
+    add("NOINVERSE-05", 3, 2, 8, 2)
     # Above the 64-bit boundary, where the implementation's residue
     # multiplication takes its overflow-free path.
     add("WIDE-01", 3, 3, (1 << 64) + 13, 5)
@@ -265,6 +280,27 @@ def frobenius_floor(rank, left, right):
     never negative, matching the natural subtraction the statement is in.
     """
     return max(0, left + right - rank)
+
+
+def two_sided_ceiling(left, right):
+    """The upper bound on rank(V T Vt), which the cited theorem does not give.
+
+    V T Vt = (V T) Vt and V T Vt = (V Tt Vt)t, and the rank of a product is at
+    most the rank of either factor, so the two-sided rank cannot exceed either
+    one-sided rank. Needed because the floor alone calls (1, 1, 1, 2)
+    consistent although rank(V T Vt) <= rank(V T) = 1 forbids it.
+    """
+    return min(left, right)
+
+
+def two_sided_consistent(rank, left, right, two_sided):
+    """Whether four ranks can belong to one pair of matrices.
+
+    None when a one-sided rank exceeds rank(T), which is itself unrealizable.
+    """
+    if left > rank or right > rank:
+        return None
+    return frobenius_floor(rank, left, right) <= two_sided <= two_sided_ceiling(left, right)
 
 
 def floor_violations(rank, order, window, left, right):
@@ -462,6 +498,12 @@ def two_sided_rows():
         ("TWO-08", 3, 2, 1, 0, True),
         ("TWO-09", 6, 6, 5, 4, False),
         ("TWO-10", 6, 6, 5, 5, True),
+        # Above a one-sided rank: the product cannot out-rank either factor.
+        ("TWO-CEIL-01", 1, 1, 1, 2, False),
+        ("TWO-CEIL-02", 6, 6, 2, 3, False),
+        ("TWO-CEIL-03", 6, 2, 6, 3, False),
+        # And exactly at the ceiling, which stands.
+        ("TWO-CEIL-04", 6, 2, 6, 2, True),
         # Unrealizable one-sided ranks: no answer about admissibility.
         ("TWO-UNREAL-01", 3, 4, 3, 4, None),
         ("TWO-UNREAL-02", 3, 3, 9, 9, None),
@@ -473,8 +515,10 @@ def two_sided_rows():
                 raise ValueError(f"{name}: unrealizable claim must publish no verdict")
             published, floor_field = "-", "-"
         else:
-            if admissible != (two_sided >= floor):
-                raise ValueError(f"{name}: published admissibility disagrees with Frobenius")
+            if floor > two_sided_ceiling(left, right):
+                raise ValueError(f"{name}: the floor cannot exceed the ceiling")
+            if admissible != two_sided_consistent(rank, left, right, two_sided):
+                raise ValueError(f"{name}: published admissibility disagrees with the bounds")
             published, floor_field = int(admissible), floor
         yield row(f"REF-B04-{name}", rank, left, right, two_sided, published, floor_field)
 
@@ -967,9 +1011,11 @@ def main():
     accepted = 0
     for name, lift in cases():
         if lift.exists and not lift.verified():
-            parser.exit(1, f"{name} has a unit theta yet its lift fails\n")
+            parser.exit(1, f"{name} publishes a lift that does not reproduce its matrix\n")
         if not lift.exists and lift.row_scale:
-            parser.exit(1, f"{name} has no unit theta yet published a lift\n")
+            parser.exit(1, f"{name} has no lift yet published one\n")
+        if not lift.exists and not lift.needs_inverse:
+            parser.exit(1, f"{name} needs no inverse yet reports no lift\n")
         accepted += int(lift.exists)
     print(f"{accepted} lifts exist and reproduce their matrix by direct exponentiation")
 

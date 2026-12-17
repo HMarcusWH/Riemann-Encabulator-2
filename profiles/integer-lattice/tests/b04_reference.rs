@@ -184,7 +184,7 @@ fn shared_b04_folded_lift_cases() {
         existing += 1;
         replayed += 1;
     }
-    assert_eq!(replayed, 22, "every published case is replayed");
+    assert_eq!(replayed, 27, "every published case is replayed");
     assert!(existing >= 15, "the fixture must cover lifts that exist");
     assert!(absent >= 3, "the fixture must cover a non-unit theta");
     assert!(wide >= 2, "the fixture must cross the 64-bit boundary");
@@ -584,8 +584,8 @@ fn shared_b04_two_sided_claims() {
             refuted += 1;
         }
     }
-    assert_eq!(admitted, 6, "admissible claims replayed");
-    assert_eq!(refuted, 4, "refuted claims replayed");
+    assert_eq!(admitted, 7, "admissible claims replayed");
+    assert_eq!(refuted, 7, "refuted claims replayed");
     assert_eq!(unrealizable, 2, "unrealizable claims replayed");
 }
 
@@ -593,25 +593,116 @@ fn shared_b04_two_sided_claims() {
 fn the_floor_never_exceeds_a_consistent_two_sided_rank() {
     // The checkable conclusion is about the Frobenius floor, and it implies
     // the Lean conclusion only because the floor never exceeds the true rank.
-    // That is what `check_two_sided` encodes, so the two must agree: a claimed
-    // two-sided rank is admissible exactly when it is at least the floor.
+    // `check_two_sided` adds the ceiling the cited theorem does not give: the
+    // product cannot out-rank either factor. A claim is consistent exactly
+    // when it lies in the closed window between the two, and the window is
+    // never empty, which is the first assertion below.
     for rank in 0..12u64 {
         for left in 0..=rank {
             for right in 0..=rank {
                 let floor = frobenius_floor(rank, left, right)
                     .expect("floor")
                     .expect("realizable");
+                let ceiling = left.min(right);
                 assert!(floor <= rank, "the floor cannot exceed the rank it bounds");
+                assert!(
+                    floor <= ceiling,
+                    "the window is empty at rank {rank}, left {left}, right {right}"
+                );
                 for claimed in 0..=rank {
                     assert_eq!(
                         check_two_sided(rank, left, right, claimed).expect("claim"),
-                        Some(claimed >= floor),
+                        Some(claimed >= floor && claimed <= ceiling),
                         "rank {rank}, left {left}, right {right}, claimed {claimed}"
                     );
                 }
             }
         }
     }
+}
+
+#[test]
+fn a_two_sided_rank_above_either_factor_is_refuted() {
+    // `rank(V T Vᵀ) <= rank(V T)` and `<= rank(V Tᵀ)`, because a product
+    // cannot out-rank either factor. Without the ceiling these four ranks
+    // passed as consistent although no matrices realize them.
+    assert_eq!(check_two_sided(1, 1, 1, 2), Ok(Some(false)));
+    assert_eq!(check_two_sided(6, 6, 2, 3), Ok(Some(false)));
+    assert_eq!(check_two_sided(6, 2, 6, 3), Ok(Some(false)));
+    // One step down, at the ceiling itself, stands.
+    assert_eq!(check_two_sided(6, 2, 6, 2), Ok(Some(true)));
+    assert_eq!(check_two_sided(1, 1, 1, 1), Ok(Some(true)));
+    // A zero one-sided rank forces a zero two-sided rank, floor and ceiling
+    // agreeing at zero.
+    assert_eq!(check_two_sided(5, 0, 4, 0), Ok(Some(true)));
+    assert_eq!(check_two_sided(5, 0, 4, 1), Ok(Some(false)));
+    // The unrealizable branch still answers before either bound.
+    assert_eq!(check_two_sided(3, 4, 3, 0), Ok(None));
+}
+
+#[test]
+fn a_lift_that_needs_no_inverse_exists_for_any_base() {
+    // Every negated binomial exponent is zero within two rows and two columns,
+    // so the scalings are the unit and the lift exists for a non-unit base.
+    // `check_folded_lift` has always accepted these; the constructor used to
+    // refuse them, which is the asymmetry this pins.
+    let modulus = 8u128;
+    let theta = 2u128;
+    for (rows, cols) in [(1usize, 1usize), (2, 2), (2, 1), (1, 2)] {
+        let size = folded_lift_workspace_size(rows, cols).expect("size");
+        let mut row_scale = vec![0u128; rows];
+        let mut col_scale = vec![0u128; cols];
+        let mut band = vec![0u128; size - rows - cols];
+        assert_eq!(
+            construct_folded_lift(
+                rows,
+                cols,
+                modulus,
+                theta,
+                &mut row_scale,
+                &mut col_scale,
+                &mut band,
+            ),
+            Ok(true),
+            "{rows}x{cols} needs no inverse"
+        );
+        assert_eq!(
+            check_folded_lift(rows, cols, modulus, theta, &row_scale, &col_scale, &band),
+            Ok(true),
+            "{rows}x{cols} must verify"
+        );
+        // And the entries are the matrix, reached by direct exponentiation.
+        for row in 0..rows {
+            for column in 0..cols {
+                let rebuilt =
+                    folded_lift_entry(modulus, &row_scale, &col_scale, &band, row, column)
+                        .expect("entry");
+                let mut expected = 1u128;
+                for _ in 0..(row * column) {
+                    expected = expected * theta % modulus;
+                }
+                assert_eq!(rebuilt, expected, "{rows}x{cols} entry ({row}, {column})");
+            }
+        }
+    }
+    // One row more and the inverse is needed again, at the same base.
+    let size = folded_lift_workspace_size(3, 2).expect("size");
+    let mut row_scale = vec![0u128; 3];
+    let mut col_scale = vec![0u128; 2];
+    let mut band = vec![0u128; size - 5];
+    assert_eq!(
+        construct_folded_lift(
+            3,
+            2,
+            modulus,
+            theta,
+            &mut row_scale,
+            &mut col_scale,
+            &mut band,
+        ),
+        Ok(false)
+    );
+    assert_eq!(row_scale, vec![0u128; 3], "a refusal writes nothing");
 }
 
 #[test]

@@ -759,7 +759,7 @@ vector — two quietly and one through the end-around ripple — so dropping the
 rule on either branch is caught.
 
 The figure was 65,280 until phase 9, and the missing 256 pairs were where the
-defect lived; see [phase 9](#phase-9-outcome--four-findings-from-review).
+defect lived; see [phase 9](#phase-9-outcome--eight-findings-from-review).
 
 ### One mutation was an equivalence and one was a real gap
 
@@ -884,15 +884,15 @@ verdicts, their fixtures and their bridge obligations are unchanged; so are
 where three records live and which gate reads them. Phase 9 below does change
 three of those modules, and one fixture gains a row.
 
-## Phase 9 outcome — four findings from review
+## Phase 9 outcome — eight findings from review
 
 Phase 8 closed with the statement above that `profiles/integer-lattice/src/*.rs`
 was untouched. That held for phase 8 and stopped holding immediately
-afterwards: an automated reviewer reading the open pull request raised four
-findings against the new modules, all four were checked against the code before
-anything was changed, and all four were real. Two of them are the first defects
-in this branch that the dual-implementation cross-check could not have caught,
-for two different reasons.
+afterwards: an automated reviewer reading the open pull request raised eight
+findings against the new modules across two passes, every one was checked
+against the code before anything was changed, and seven were real. Three of them
+are the first defects in this branch that the dual-implementation cross-check
+could not have caught, for three different reasons.
 
 ### Two cost preflights that were not bounds
 
@@ -956,15 +956,67 @@ Both now share `digits_in_range`, and a test asserts the operands are
 byte-identical after each refusal — for the accumulator and for the subtrahend,
 at the last position in each.
 
-### What the four have in common
+### A second pass, after the first four were fixed
 
-None of them is a mathematical error, and none changes a verdict, a fixture
-value or a bridge obligation. Three of the four are contract errors: a bound
-that does not bound, a normalization that does not normalize on every path, a
-refusal that is not atomic. The dual implementation checks the mathematics and
-checked it correctly throughout. What it does not check is the surrounding
-contract the API documents, and that is where every defect on this branch after
-phase 0 has been.
+Four more arrived against the corrected tree. Three were real.
+
+**A consistency check that did not refute impossible data.** `check_two_sided`
+compared a claimed `rank(V T Vᵀ)` against the Frobenius floor of
+`Adaptive.Condenser.two_sided` and nothing else, so `(1, 1, 1, 2)` passed as
+consistent although `rank(V T Vᵀ) ≤ rank(V T) = 1` forbids it. The ceiling is
+not in the cited theorem, which is why it was missing: `V T Vᵀ = (V T) Vᵀ` and
+`V T Vᵀ = (V Tᵀ Vᵀ)ᵀ`, and a product cannot out-rank either factor. Transcribing
+an anchor faithfully is not the same as discharging the contract written above
+the function, which says a `false` refutes the data. The window is never empty,
+because `left` and `right` are each at most `rank`, so adding the ceiling
+refuses strictly more impossible data and accepts everything realizable.
+
+**A constructor that refused what its own checker accepts.**
+`construct_folded_lift` returned `Ok(false)` — "the lift does not exist" — for
+any non-unit `θ`. But the inverse appears only in the two scalings, as `θ`
+raised to `C(i,2)`, and that coefficient is zero at `i = 0` and `i = 1`. Within
+two rows and two columns no inverse is needed, the lift exists for every base,
+and `check_folded_lift` accepted it. A constructor and a checker for one object
+disagreeing about whether that object exists is the worst shape a defect in
+this pair can take, and `verification/b04_reference.py` tied existence to the
+unit in the same way, so again the cross-check agreed with itself. The
+`NOINVERSE` fixtures now pin four such shapes and the first shape above them.
+
+**A validator that accepted an unsupported kind.** `profile_sources` checked
+the declaration field by eliminating `lean_declaration` rather than by checking
+`kind` against the three values `docs/BUILD_PLAN.md` fixes, so a misspelled kind
+with a null declaration passed. Checking that one also showed the validator did
+not reject duplicate source *identities* under distinct IDs, which the same
+page requires; both are enforced now.
+
+**One was not reproducible.** The fourth said the B01–B05 replays fail in a
+checkout holding the candidate and its ancestors, because the pinned commits
+are unreachable. All five pins are ancestors of the branch head, verified with
+`git merge-base --is-ancestor`, so the replays pass in any full checkout of the
+branch. The finding does name a real constraint on the *merge*, though: a
+squash or rebase merge discards those commits and every replay then fails on
+`main`. That is now step 2 of the alpha.6 checklist.
+
+### What the seven have in common
+
+None of them is a mathematical error, and none changes a verdict or a bridge
+obligation. They are contract errors, every one: a bound that does not bound, a
+normalization that does not normalize on every path, a refusal that is not
+atomic, a refutation that does not refute, a constructor that contradicts its
+checker, a validator that validates by elimination. The dual implementation
+checks the mathematics and checked it correctly throughout. What it does not
+check is the surrounding contract the API documents, and that is where every
+defect on this branch after phase 0 has been.
+
+Three of the seven were invisible to the cross-check for three distinct
+reasons, and the distinction matters more than the count. The cost preflights
+have no counterpart in the reference at all, because a budget is not
+mathematics. The ripple normalization and the lift's existence rule were
+*transcribed the same way twice*: two implementations from one specification
+catch slips, not a shared misreading. And the two-sided ceiling was absent from
+both because it is absent from the anchor — faithful transcription reproduced a
+contract weaker than the one the function advertises. Only the first of those
+three is fixed by writing more tests.
 
 ## Phase 0 audit results
 

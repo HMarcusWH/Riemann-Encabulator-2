@@ -157,11 +157,20 @@ pub fn frobenius_floor(rank: u64, left: u64, right: u64) -> Result<Option<u64>, 
 }
 
 /// Whether a claimed two-sided rank is consistent with the three one-sided
-/// ranks, by `Adaptive.Condenser.two_sided`.
+/// ranks: at least the Frobenius floor of `Adaptive.Condenser.two_sided`, and
+/// at most either one-sided rank.
 ///
 /// A `false` **refutes** the supplied data: no matrices over a field have
 /// those four ranks. It does not confirm that any do. `Ok(None)` reports the
 /// same unrealizable one-sided ranks as `frobenius_floor`.
+///
+/// The ceiling is not in the cited theorem and does not need to be.
+/// `V T Vᵀ = (V T) Vᵀ` and `V T Vᵀ = (V Tᵀ Vᵀ)ᵀ`, and the rank of a product is
+/// at most the rank of either factor, so `rank(V T Vᵀ)` cannot exceed
+/// `rank(V T)` or `rank(V Tᵀ)`. Without it the function reported `(1, 1, 1, 2)`
+/// as consistent although no matrices realize it. The window is never empty:
+/// `left` and `right` are each at most `rank`, so the floor
+/// `left + right - rank` is at most either of them.
 pub fn check_two_sided(
     rank: u64,
     left: u64,
@@ -174,7 +183,8 @@ pub fn check_two_sided(
     let Some(floor) = frobenius_floor(rank, left, right)? else {
         return Ok(None);
     };
-    Ok(Some(two_sided >= floor))
+    let ceiling = if left < right { left } else { right };
+    Ok(Some(two_sided >= floor && two_sided <= ceiling))
 }
 
 /// Decide the conditions of `Adaptive.Condenser.half` on supplied rank data,

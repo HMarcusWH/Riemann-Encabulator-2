@@ -112,11 +112,11 @@ be out of reach even though these questions are not.
 | `RankOnePinning::check` | Whether a scalar pair is pinned to rank one, or which condition failed |
 | `folded_lift_workspace_size` | The `rows + cols + (rows + cols - 1)` residues a structured lift needs, against the `rows · cols` of the matrix itself |
 | `folded_lift_cost` | The exact multiplication count a complete `check_folded_lift` will perform, before any work is done |
-| `construct_folded_lift` | Factors the geometric evaluation matrix into two scalings and a Hankel band, reporting `Ok(false)` when `θ` is not a unit |
+| `construct_folded_lift` | Factors the geometric evaluation matrix into two scalings and a Hankel band, reporting `Ok(false)` when `θ` is not a unit and the shape needs its inverse |
 | `folded_lift_entry` | Recovers any entry of the folded matrix with two multiplications |
 | `check_folded_lift` | Whether a supplied factorization reproduces every entry of `θ^(i·j)`, checked against direct exponentiation |
 | `frobenius_floor` | The certified lower bound on `rank(V T Vᵀ)` from the three other ranks |
-| `check_two_sided` | Whether a claimed two-sided rank is consistent with that bound; a refusal refutes the data |
+| `check_two_sided` | Whether a claimed two-sided rank lies between that bound and either one-sided rank; a refusal refutes the data |
 | `rank_floor_cost` | The exact integer-operation count of a floor check, before any work is done |
 | `check_rank_floor` | Which measurement is guaranteed to reach half the rank, or which condition failed |
 | `least_unit_exponent` | The least exponent below a stated limit at which a residue becomes one, by successive powers |
@@ -276,11 +276,15 @@ with the shape.
 
 Three things are worth stating plainly.
 
-- **`θ` must be a unit modulo `D`,** because the two minus signs are realized
-  as powers of its inverse. A `θ` sharing a factor with `D` yields `Ok(false)`:
-  the lift does not exist. That is an answer about the input, not a failure.
-  `construct_folded_lift` reaches the inverse through the same extended
-  cofactors the extraction uses, so it still never factors `D`.
+- **`θ` must be a unit modulo `D` once the shape needs its inverse,** because
+  the two minus signs are realized as powers of that inverse. A `θ` sharing a
+  factor with `D` then yields `Ok(false)`: the lift does not exist. That is an
+  answer about the input, not a failure. `construct_folded_lift` reaches the
+  inverse through the same extended cofactors the extraction uses, so it still
+  never factors `D`. Within two rows and two columns no inverse is needed —
+  `C(0,2)` and `C(1,2)` are both zero, so every scaling is the unit — and the
+  lift is built for any base. Refusing those shapes contradicted
+  `check_folded_lift`, which accepts them.
 - **Nothing here squares the modulus,** so unlike the pinning check this path
   runs at the full `u128` width.
 - **This is the factorization, not a fast multiplication.** The reason to want
@@ -323,9 +327,13 @@ so the two-sided rank has a floor, which is what `frobenius_floor` reports:
 rank(V T Vᵀ) ≥ max(0, rank(V T) + rank(V Tᵀ) − rank(T))
 ```
 
-`check_two_sided` compares a claimed two-sided rank against that floor. A
-`false` **refutes** the four numbers — no matrices over a field have those
-ranks. It does not confirm that any do.
+`check_two_sided` places a claimed two-sided rank in the closed window between
+that floor and either one-sided rank. The ceiling is not in the cited theorem
+and does not need to be: `V T Vᵀ = (V T) Vᵀ` and `V T Vᵀ = (V Tᵀ Vᵀ)ᵀ`, and the
+rank of a product is at most the rank of either factor. The window is never
+empty, because `left` and `right` are each at most `rank`. A `false` **refutes**
+the four numbers — no matrices over a field have those ranks. It does not
+confirm that any do.
 
 `check_rank_floor` is the averaging step over a list of measurements. Given the
 rank of `T`, its order `c`, a window `k` and the two one-sided ranks per

@@ -259,6 +259,11 @@ class ProfileSourceRegistryControls(unittest.TestCase):
                 lambda row: row.update(kind="paper", declaration="Fixture.decl"),
             "Malformed commit on profile source": lambda row: row.update(commit="abc"),
             "Malformed profile source ID": lambda row: row.update(id="src:lower"),
+            # A misspelled kind with a null declaration passed both of the
+            # declaration branches until the kind was checked against the set
+            # docs/BUILD_PLAN.md fixes.
+            "Unsupported profile source kind":
+                lambda row: row.update(kind="lean_declaraton", declaration=None),
         }
         for message, mutate in cases.items():
             with self.subTest(message=message):
@@ -271,6 +276,33 @@ class ProfileSourceRegistryControls(unittest.TestCase):
                         json.dumps(altered), encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, message):
                         source_registry.profile_sources(sandbox)
+
+    def test_every_declared_kind_is_one_of_the_three(self):
+        rows = source_registry.profile_sources(self.root)
+        self.assertEqual(
+            set(source_registry.SOURCE_KINDS),
+            {"lean_declaration", "paper", "research_record"},
+        )
+        for identifier, row in rows.items():
+            with self.subTest(source=identifier):
+                self.assertIn(row["kind"], source_registry.SOURCE_KINDS)
+
+    def test_a_repeated_source_identity_is_refused(self):
+        """BUILD_PLAN defines identity as the tuple, not the ID."""
+        document = json.loads((self.root / source_registry.PROFILE_SOURCES).read_bytes())
+        rows = document["sources"]
+        self.assertGreater(len(rows), 1)
+        twin = copy.deepcopy(rows[0])
+        twin["id"] = "src:FIXTURE-TWIN"
+        document["sources"] = rows + [twin]
+        with tempfile.TemporaryDirectory(prefix="encabulator-registry-") as directory:
+            sandbox = Path(directory)
+            (sandbox / "verification").mkdir()
+            (sandbox / source_registry.PROFILE_SOURCES).write_text(
+                json.dumps(document), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Repeated profile source identity"):
+                source_registry.profile_sources(sandbox)
+
 
 
 class ArchiveControls(unittest.TestCase):

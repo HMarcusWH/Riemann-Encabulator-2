@@ -125,9 +125,17 @@ fn shapes_agree(rows: usize, cols: usize, row_scale: usize, col_scale: usize, ba
 /// Write the two scalings and the Hankel band of the structured lift.
 ///
 /// Returns `Ok(false)` without writing when `θ` is not a unit modulo the
-/// working modulus, in which case the lift does not exist. The three slices
-/// must have exactly the lengths `folded_lift_workspace_size` accounts for:
-/// one scaling per row, one per column, and `rows + cols - 1` band entries.
+/// working modulus **and the shape needs the inverse**, in which case the lift
+/// does not exist. The three slices must have exactly the lengths
+/// `folded_lift_workspace_size` accounts for: one scaling per row, one per
+/// column, and `rows + cols - 1` band entries.
+///
+/// The scalings are `θ` raised to the negated binomial coefficients, and
+/// `binomial_two` is zero at both of its first two arguments, so at two rows
+/// and two columns every negative exponent vanishes and no inverse is needed:
+/// the lift is then `θ`-independent except for its last band entry, and
+/// `check_folded_lift` accepts it for any base. Refusing it here contradicted
+/// the checker, which is the one asymmetry the pair must not have.
 pub fn construct_folded_lift(
     rows: usize,
     cols: usize,
@@ -148,10 +156,16 @@ pub fn construct_folded_lift(
     }
 
     let base = canonical(theta, modulus);
+    // Only a scaling exponent can be negative, and all of them are zero while
+    // both dimensions stay within the first two binomial coefficients.
+    let needs_inverse =
+        binomial_two(rows.saturating_sub(1)) > 0 || binomial_two(cols.saturating_sub(1)) > 0;
     let (divisor, cofactor, _) = extended_cofactors(base, modulus, modulus);
-    if divisor != 1 {
+    if divisor != 1 && needs_inverse {
         return Ok(false);
     }
+    // When no inverse is needed the cofactor is not one, but every exponent it
+    // is raised to is zero, so the scalings come out as the unit either way.
     let inverse = canonical(cofactor, modulus);
 
     for (index, slot) in row_scale.iter_mut().enumerate() {
