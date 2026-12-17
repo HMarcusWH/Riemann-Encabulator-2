@@ -81,7 +81,7 @@ The [recurrence comparison](RECURRENCE_SOLVERS.md) covers [dc1c653](https://gith
 
 ### Before alpha.2
 
-**Historical checkpoint before alpha.2.** The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence.
+**Historical checkpoint before alpha.2.** The twelve-package source and research were merged to `main` at [`179cf00`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/179cf0019691cd28bd111de88c24a6ceb5d64694). The following local Linux x86-64 checks cover the earlier [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25) checkpoint [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992), tree `ff5a955cbd3bb0e1571eb7efaa8458ba08ab01f0`. Use that revision to reproduce the figures. New commits require fresh evidence; the [December 2026 rerun](../INTEGRATED-BUILD.md#what-passed-in-the-december-2026-rerun) records the current counts.
 
 | Check | Result | Reproduce |
 | --- | --- | --- |
