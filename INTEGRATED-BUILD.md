@@ -59,21 +59,21 @@ for flags in ([], ["--release"]):
 PYTHON
 ~~~
 
-On Linux x86-64 at [`55ef012`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/55ef012), Rust 1.85.1 reported **614 passes in debug and 614 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
+On Linux x86-64 at [`b38fafe`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b38fafe32b2d0e41e111ded16853dad28a1351c8), Rust 1.85.1 reported **618 passes in debug and 618 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
 
 | Component | Total per mode | At `78742b2` | Change |
 | --- | ---: | ---: | ---: |
 | Finite core, including 13 documentation tests | 390 | 390 | — |
-| Six optional profiles | 161 | 106 | +55 |
+| Six optional profiles | 165 | 106 | +59 |
 | Proof verifier | 22 | 11 | +11 |
 | Analytical core | 9 | 9 | — |
 | Discovery | 9 | 9 | — |
 | Theorems | 14 | 10 | +4 |
 | Accumulation | 9 | 9 | — |
-| **All twelve packages** | **614** | **544** | **+70** |
+| **All twelve packages** | **618** | **544** | **+74** |
 
-Of the 55 added in the profiles, 48 are the factor-free modular contracts in
-`integer-lattice`, which went from 25 to 73. The other 22 of the 70 — 7 in the
+Of the 59 added in the profiles, 52 are the factor-free modular contracts in
+`integer-lattice`, which went from 25 to 77. The other 22 of the 74 — 7 in the
 remaining profiles, 11 in the proof verifier and 4 in theorems — accumulated
 between the two commits without this table being revised, so treat any count
 here as current only for the commit named beside it. The `78742b2` column was measured in a worktree at

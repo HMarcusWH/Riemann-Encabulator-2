@@ -751,15 +751,19 @@ Modulo $(s^2)^d - 1$ the all-maximal digit vector and the zero vector are the
 same residue, and `Radix.wrap_eq` is exactly the statement that the end-around
 carry identifies them. This is the one place where a plausible implementation —
 ripple the carry back into the units digit and stop — is wrong, because the
-carry out can be zero while every digit already sits at its maximum. The
-exhaustive carry check at split 4 and two positions is what pins it: all 65,280
-additions, 32,640 of them wrapping, agree with exact integer arithmetic modulo
-$(s^2)^d - 1$, and subtraction inverts every one. Two fixture cases are quiet
-wraps, so dropping either half of the rule is caught.
+result can have every digit at its maximum. The exhaustive carry check at split
+4 and two positions is what pins it: all 65,536 additions, 32,896 of them
+wrapping, agree with exact integer arithmetic modulo $(s^2)^d - 1$, and
+subtraction inverts every one. Three fixture cases land on the all-maximal
+vector — two quietly and one through the end-around ripple — so dropping the
+rule on either branch is caught.
+
+The figure was 65,280 until phase 9, and the missing 256 pairs were where the
+defect lived; see [phase 9](#phase-9-outcome--four-findings-from-review).
 
 ### One mutation was an equivalence and one was a real gap
 
-Thirty-five mutations, thirty-four caught. Two earlier survivors were resolved
+Thirty-eight mutations, thirty-seven caught. Two earlier survivors were resolved
 rather than accepted, and they resolved in opposite directions.
 
 The first was dropping the reduction of the multiplicity before the subtraction.
