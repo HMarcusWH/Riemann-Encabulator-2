@@ -366,6 +366,16 @@ fn the_preflight_bounds_the_shape_and_the_work() {
     );
     assert!(folded_lift_cost(64, 64).is_ok());
 
+    // The exponentiation term is exact, not a flat charge per row. At the
+    // dimension ceiling the strides cost 65,538 multiplications; charging 32
+    // each made it 131,072 and refused shapes whose work fits.
+    assert_eq!(folded_lift_cost(4096, 1355).unwrap(), 16_715_778);
+    assert_eq!(folded_lift_cost(4096, 1359).unwrap(), 16_764_930);
+    assert_eq!(
+        folded_lift_cost(4096, 1360).unwrap_err(),
+        LatticeError::Capacity
+    );
+
     // A shape the cost preflight refuses must also be refused by the checker,
     // rather than quietly doing the work anyway.
     let empty: [u128; 0] = [];
@@ -1082,4 +1092,42 @@ fn the_ratio_search_refuses_degenerate_input() {
     assert_eq!(split_moduli(15, 0), Ok(None));
     assert_eq!(split_moduli(15, 15), Ok(None));
     assert_eq!(split_moduli(7, 3), Ok(None));
+}
+
+/// The published lift cost must equal what a complete check really performs.
+///
+/// The per-position part is three multiplications by construction — two to
+/// rebuild the entry and one to advance the reference. The exponentiation part
+/// is the only part that could drift, so it is recomputed here from a mirror of
+/// `power_mod`'s own loop, for every row count up to the dimension ceiling.
+#[test]
+fn the_lift_cost_counts_the_exponentiation_exactly() {
+    fn power_mod_multiplications(exponent: u32) -> u64 {
+        let mut count = 0;
+        let mut remaining = exponent;
+        while remaining != 0 {
+            if remaining & 1 != 0 {
+                count += 1;
+            }
+            remaining >>= 1;
+            if remaining != 0 {
+                count += 1;
+            }
+        }
+        count
+    }
+
+    let mut strides = 0;
+    for rows in 1..=MAX_LIFT_DIMENSION {
+        strides += power_mod_multiplications((rows - 1) as u32);
+        // One column, so the per-position part is exactly `3 * rows` and the
+        // remainder is the exponentiation the strides cost.
+        let reported = folded_lift_cost(rows, 1).unwrap();
+        assert_eq!(
+            reported - 3 * rows as u64,
+            strides,
+            "row count {rows} misreports the stride exponentiation"
+        );
+    }
+    assert_eq!(strides, 65_538);
 }

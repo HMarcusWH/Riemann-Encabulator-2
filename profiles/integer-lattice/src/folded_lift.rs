@@ -65,24 +65,44 @@ pub fn folded_lift_workspace_size(rows: usize, cols: usize) -> Result<usize, Lat
     Ok(rows + cols + (rows + cols - 1))
 }
 
-/// The number of residue multiplications `check_folded_lift` performs, before
-/// any work is done. One exponentiation per row sets the stride, then every
-/// position costs the two multiplications that rebuild the entry and the one
-/// that advances the reference power.
+/// The number of residue multiplications a complete `check_folded_lift`
+/// performs, before any work is done.
+///
+/// One exponentiation per row sets the stride, then every position costs the
+/// two multiplications that rebuild the entry and the one that advances the
+/// reference power. The count is exact: the stride of row `r` is `θ^r`, so the
+/// exponent is the row index itself and [`stride_cost`] reads the real cost of
+/// [`power_mod`] off it. Charging a flat 32 per row instead refused shapes
+/// whose work fits — at `(4096, 1355)` the strides cost 65,538 and a flat
+/// charge made it 131,072, taking a 16,715,778 check over the ceiling.
 pub fn folded_lift_cost(rows: usize, cols: usize) -> Result<u64, LatticeError> {
     if rows > MAX_LIFT_DIMENSION || cols > MAX_LIFT_DIMENSION {
         return Err(LatticeError::Capacity);
     }
+    let strides = stride_cost(rows);
     let (rows, cols) = (rows as u64, cols as u64);
     let total = rows
         .checked_mul(cols)
         .and_then(|value| value.checked_mul(3))
-        .and_then(|value| value.checked_add(rows.checked_mul(32)?))
+        .and_then(|value| value.checked_add(strides))
         .ok_or(LatticeError::Capacity)?;
     if total > MAX_LIFT_WORK {
         return Err(LatticeError::Capacity);
     }
     Ok(total)
+}
+
+/// Multiplications the row strides of a `rows`-row check cost in total.
+///
+/// `power_mod` multiplies once per set bit of the exponent and squares once
+/// per bit after the leading one, so `θ^r` costs `r.count_ones() + r.ilog2()`
+/// and `θ^0` costs nothing. Summed over the rows rather than approximated,
+/// because the dimension ceiling keeps the loop at most
+/// [`MAX_LIFT_DIMENSION`] long and the figure is published as exact.
+fn stride_cost(rows: usize) -> u64 {
+    (1..rows)
+        .map(|row| u64::from(row.count_ones() + row.ilog2()))
+        .sum()
 }
 
 /// `C(index, 2)` as an exponent. The dimension ceiling keeps this inside a

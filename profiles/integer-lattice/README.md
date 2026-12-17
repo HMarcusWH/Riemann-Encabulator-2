@@ -111,7 +111,7 @@ be out of reach even though these questions are not.
 | `rank_one_pinning_cost` | An upper bound on the residue operations a complete pinning check performs, before any work is done |
 | `RankOnePinning::check` | Whether a scalar pair is pinned to rank one, or which condition failed |
 | `folded_lift_workspace_size` | The `rows + cols + (rows + cols - 1)` residues a structured lift needs, against the `rows · cols` of the matrix itself |
-| `folded_lift_cost` | The exact multiplication count `check_folded_lift` will perform, before any work is done |
+| `folded_lift_cost` | The exact multiplication count a complete `check_folded_lift` will perform, before any work is done |
 | `construct_folded_lift` | Factors the geometric evaluation matrix into two scalings and a Hankel band, reporting `Ok(false)` when `θ` is not a unit |
 | `folded_lift_entry` | Recovers any entry of the folded matrix with two multiplications |
 | `check_folded_lift` | Whether a supplied factorization reproduces every entry of `θ^(i·j)`, checked against direct exponentiation |
@@ -293,9 +293,14 @@ The two costs differ and are charged separately. Construction performs one
 modular exponentiation per stored residue, so `rows + cols + (rows + cols − 1)`
 of them, bounded only by `MAX_LIFT_DIMENSION`. Checking visits every position
 of the matrix the lift stands for, so `folded_lift_cost` charges it
-`3·rows·cols + 32·rows` multiplications — two to rebuild each entry, one to
-advance the reference power, and an exponentiation per row to set the stride —
-and `check_folded_lift` refuses any shape whose total exceeds `MAX_LIFT_WORK`.
+`3·rows·cols` multiplications — two to rebuild each entry and one to advance the
+reference power — plus the exact cost of the per-row stride exponentiation, and
+`check_folded_lift` refuses any shape whose total exceeds `MAX_LIFT_WORK`. The
+stride of row `r` is `θ^r`, so its exponent is the row index and the
+exponentiation costs `r.count_ones() + r.ilog2()`, summed over the rows. At the
+dimension ceiling that is 65,538 multiplications in total, not the 131,072 a
+flat charge of 32 per row would report; the earlier flat charge refused shapes
+whose work fits, the widest being five columns of a 4,096-row check.
 Construction is therefore cheap where checking is not: a shape can be built and
 its entries read back when verifying the whole of it would be refused.
 
