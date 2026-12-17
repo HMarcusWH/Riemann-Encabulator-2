@@ -85,7 +85,7 @@ The [recurrence comparison](RECURRENCE_SOLVERS.md) covers [dc1c653](https://gith
 
 | Check | Result | Reproduce |
 | --- | --- | --- |
-| Source packages | Rust 1.85.1 passed 527 unit and integration tests plus 17 documentation tests in each mode. The three recurrence libraries account for 28 of those 544 passes. | [Run all twelve manifests](../INTEGRATED-BUILD.md#test-all-twelve-rust-packages) |
+| Source packages | Rust 1.85.1 passed 597 unit and integration tests plus 17 documentation tests in each mode. The three recurrence libraries account for 28 of those 614 passes. | [Run all twelve manifests](../INTEGRATED-BUILD.md#test-all-twelve-rust-packages) |
 | Recurrence reuse | A saved filter helped recover a second law. Its support transferred to a third problem. The verifier established minimality for all 50 supplied laws and refused all 50 altered versions. | [Run the replay](../INTEGRATED-BUILD.md#run-the-mathematical-companions) |
 | Finite core | The Linux preview replayed 5,271 exact cases and 65 packaged recipes per mode on this tree. | [Preview runner](../verification/run_production_preview.py) |
 | Cargo archives | All 12 archives passed inspection. Both installed commands ran. The external consumer ran with Rust 1.85.0 in debug and 1.85.1 in release. Six crates also compiled for the embedded target. | [Audit the archives](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) |
