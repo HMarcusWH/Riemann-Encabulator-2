@@ -59,7 +59,7 @@ for flags in ([], ["--release"]):
 PYTHON
 ~~~
 
-On Linux x86-64 at [`288a1a0`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/288a1a0), Rust 1.85.1 reported **614 passes in debug and 614 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
+On Linux x86-64 at [`55ef012`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/55ef012), Rust 1.85.1 reported **614 passes in debug and 614 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
 
 | Component | Total per mode | At `78742b2` | Change |
 | --- | ---: | ---: | ---: |
