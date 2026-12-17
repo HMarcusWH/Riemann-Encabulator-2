@@ -6,7 +6,7 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Rust benchmarks
 
-Alpha.5 updates package documentation and retains the alpha.4 Rust implementations. The measurements below keep their original revisions. [Install the alpha.5 crates](GETTING_STARTED.md#install-from-cratesio)
+Alpha.6 updates package documentation and retains the alpha.4 Rust implementations. The measurements below keep their original revisions. [Install the alpha.6 crates](GETTING_STARTED.md#install-from-cratesio)
 
 ### Published source versus alpha.3
 
@@ -34,7 +34,7 @@ The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Enca
 
 These are correctness results. Dedicated timings for the four additions remain open.
 
-| [API](API.md#native-research-apis-in-alpha5) | Replayed evidence | Limit |
+| [API](API.md#native-research-apis-in-alpha6) | Replayed evidence | Limit |
 | --- | --- | --- |
 | Signed Möbius sums | [Signed cells and source reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RESEARCH_METHODS.md#generate-and-check-a-filter-in-rust) supply nine archived filter cases. | The sums are inputs to optimization. |
 | Polynomial ratios | [107 fits and 5,136 correct predictions](#native-ratio-replay) | Finite forecasts on frozen data. |

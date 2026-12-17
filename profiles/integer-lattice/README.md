@@ -1,6 +1,6 @@
 # Integer lattices and exact linear systems
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.5/riemann_encabulator_integer_lattice/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6/riemann_encabulator_integer_lattice/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. For a composite modulus whose factorization is out of reach, use the [factor-free operations](#factor-free-modular-algebra), which eliminate, extract a unit-ideal generator and pin a pair to rank one without computing a normal form or naming a prime. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
@@ -9,7 +9,7 @@ Use Smith form to test divisibility, solve integer or modular systems and recove
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_integer_lattice`.
 
 ```toml
-riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.5"
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.6"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

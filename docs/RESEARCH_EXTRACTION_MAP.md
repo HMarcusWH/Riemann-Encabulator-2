@@ -1,14 +1,14 @@
 # Research extraction map
 
-Use this map to follow a mathematical claim from its source to an executable operation and replay. The original catalogue covers the alpha.2 extraction. Alpha.5 retains the same 202 core contract bindings. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
+Use this map to follow a mathematical claim from its source to an executable operation and replay. The original catalogue covers the alpha.2 extraction. Alpha.6 retains the same 202 core contract bindings. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
 
 Start with the [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) for a complete source-to-certificate example. [Research contributions and novelty](../NOVELTY.md) explains what is inherited and what is added. [Capabilities](../CAPABILITIES.md) identifies current executable coverage, [Architecture](ARCHITECTURE.md) connects the research and reuse cycles, and [Theorems](../THEOREMS.md) records statements and proof status. The [worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) explain further operations. The [historical archive](#dated-manuscript-archive) preserves the initial P16a.1 inventory.
 
 <a id="research-methods-in-alpha4"></a>
 
-## Research methods in alpha.5
+## Research methods in alpha.6
 
-The [four Rust APIs](API.md#native-research-apis-in-alpha5) run directly in applications. The [41 research groups](../qa/integration/README.md) exercise a larger set of repository workflows. The source experiments, portable rules and mathematical theorems each have their own scope.
+The [four Rust APIs](API.md#native-research-apis-in-alpha6) run directly in applications. The [41 research groups](../qa/integration/README.md) exercise a larger set of repository workflows. The source experiments, portable rules and mathematical theorems each have their own scope.
 
 | Mathematical idea | Where to try it | What to verify |
 |---|---|---|

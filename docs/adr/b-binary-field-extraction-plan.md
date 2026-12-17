@@ -1721,7 +1721,7 @@ profiles with evidence files today.
 7. **Packaging.** `profiles/integer-lattice/CRATE.md` install pin and example,
    the external consumer in `docs/OPTIONAL_PROFILE_PACKAGES.md`, and
    `verification/profile_package_consumer.rs`. The package itself is already
-   listed in `release-packages-alpha5.json` as `packages[1]`
+   listed in `release-packages-alpha6.json` as `packages[1]`
    (`riemann-encabulator-2-integer-lattice`, `embedded: true`), so shipping
    needs no new package entry.
 

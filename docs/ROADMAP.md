@@ -1,14 +1,14 @@
 # Roadmap
 
-The [alpha.5 documentation release](RELEASE_STATUS.md#alpha5-release-checks) targets all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.6 documentation release](RELEASE_STATUS.md#alpha6-release-checks) targets all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
-The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.5 procedure](ALPHA5_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.6 procedure](ALPHA6_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Questions raised by the recurrence benchmarks
 
-The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.5.
+The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.6.
 
 | Question | Evidence a future change should provide |
 | --- | --- |

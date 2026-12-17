@@ -15,7 +15,7 @@ Keep the original question with the evidence. A mathematical result applies to t
 | Rust `analytic-core` | Decides supported Fourier gaps and ordinary aggregate minimum rank. Evaluates the supplied trace weight and a sufficient positivity budget. Callers must justify the scalar inputs. The executable accepts no analytical proof files. [Operations and refusals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/companions/analytic-core/README.md) |
 | Formal evidence | Source links, kernel-checked instances and general typed-checker results have different scopes. The implementation proof for the native signed-Gram terminal decision assumes normalized rationals. A whole-program proof for the Rust verifier and its parser remains open. [Lean coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 
-To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) lists the twelve alpha.5 packages and separates the alpha.4 evidence.
+To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) lists the twelve alpha.6 packages and separates the alpha.4 evidence.
 
 ## Recurrence proofs and memory
 
@@ -174,7 +174,7 @@ of polynomials over a field rather than this scalar factorization. What stands
 in its place is that the content is a single identity between integers, which
 the independent reference verifies directly over the integers rather than
 assuming. The evidence record carries that absence explicitly.
-[Operations and resource contracts](API.md#factor-free-modular-algebra-in-alpha5) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
+[Operations and resource contracts](API.md#factor-free-modular-algebra-in-alpha6) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
 
 ## Qualification and measurement boundary
 

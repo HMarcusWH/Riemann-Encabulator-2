@@ -2,7 +2,7 @@
 
 **Published.** The [alpha.2 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.2) lists the twelve crate checksums from [`f8169b1`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/f8169b150b069919f16097961994059162c61d1e). [Alpha.2 introduced the three recurrence libraries and analytical checker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f8169b150b069919f16097961994059162c61d1e/CHANGELOG.md).
 
-For a new release, follow the [alpha.5 checklist](ALPHA5_RELEASE_CHECKLIST.md). It adds a manual research integration run tied to the exact staging attempt. The two-run procedure below belongs to alpha.2.
+For a new release, follow the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md). It adds a manual research integration run tied to the exact staging attempt. The two-run procedure below belongs to alpha.2.
 
 ## Identify the candidate and evidence
 

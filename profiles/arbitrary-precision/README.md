@@ -1,6 +1,6 @@
 # Arbitrary-precision integers and rationals
 
-[crates.io · 2.0.0-alpha.5](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.5](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.5/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit.
 
@@ -9,7 +9,7 @@ Use this profile when an exact calculation exceeds the finite core's integer ran
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.5"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.6"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -41,7 +41,7 @@ Use `Arithmetic::with_work_limit` for a session that also meters operations. Eve
 
 <a id="find-a-changing-ratio-in-alpha4"></a>
 
-## Find a changing ratio in alpha.5
+## Find a changing ratio in alpha.6
 
 Pass a slice of `BigInt` observations and a mutable work meter to `ratio::discover_ratio`. For `[1, 1, 2, 6, 24, 120]` the fit gives `P(n) = n + 1` and `Q(n) = 1`. Use `law.next(5, &terms[5], &mut meter)` to obtain 720. The module’s Rustdoc example runs with `cargo test --doc`.
 

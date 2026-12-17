@@ -55,7 +55,7 @@ class ReleaseGate(unittest.TestCase):
         self.inspection = {"version": publisher.VERSION, "publicationAuthorized": False, "commit": self.commit,
                            "tree": self.tree, "summarySha256": digest(self.summary_path),
                            "releaseManifestSha256": digest(RELEASE), "order": rows}
-        self.dry_run = {"format": "encabulator-alpha5-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
+        self.dry_run = {"format": "encabulator-alpha6-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
         core = next(row for row in rows if row["name"] == publisher.CORE)
         self.review = {"kind": "production-hosted-technical-reconciliation",
                        "provider_run": run_context(456, 3, 789, self.verifier),
@@ -70,7 +70,7 @@ class ReleaseGate(unittest.TestCase):
         self.validate_candidate = Mock()
 
     def gate(self, command=publisher.gate, tip=None):
-        (self.bundle / "alpha5-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
+        (self.bundle / "alpha6-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         (self.args.evidence / "integration/integration.json").write_text(json.dumps(self.receipt))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY,

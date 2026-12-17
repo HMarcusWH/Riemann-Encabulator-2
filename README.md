@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0
 
-Compute exact results, discover recurrence laws and check mathematical certificates. [**2.0.0-alpha.5 on crates.io**](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) · [Core crate README](CRATE.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md)
+Compute exact results, discover recurrence laws and check mathematical certificates. [**2.0.0-alpha.6 on crates.io**](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [Core crate README](CRATE.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md)
 
 | Start here | What you can do | Measurements |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ A positive semidefinite signal matrix has trace at most 100. A Hermitian disturb
 With [Rust 1.85.1 installed](docs/GETTING_STARTED.md#prerequisites), install and run the command.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.5" riemann-encabulator-2-analytic-core
+cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -28,12 +28,12 @@ The command prints `999900`. The minimum rank is **999,900**. The command takes 
 
 | Install | Use it for |
 | --- | --- |
-| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.5) | Exact fractions, matrices, polynomials, finite trees and certificates. The `no_std` core uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
+| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) | Exact fractions, matrices, polynomials, finite trees and certificates. The `no_std` core uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
 | [Six arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/OPTIONAL_PROFILE_PACKAGES.md) | Integer lattices, Gaussian rationals, combinatorics, multivariate polynomials and validated real intervals support `no_std`. Arbitrary precision uses heap storage and explicit budgets. |
 | [Two libraries with commands](docs/GETTING_STARTED.md#install-a-command) | `analytic-core` checks Fourier and rank constraints. `encabulator-proof-verifier` checks a supplied proof against your goal and policy. |
 | [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/MATHEMATICAL_COMPANIONS.md) | Discover a law from a model, verify minimality, save it and check it again on a different model. |
 
-[Four native APIs in alpha.5](docs/API.md#native-research-apis-in-alpha5) bring signed Möbius sums, polynomial-ratio forecasts, stored-law screening and an opt-in filter policy to existing crates. All four run directly in Rust.
+[Four native APIs in alpha.6](docs/API.md#native-research-apis-in-alpha6) bring signed Möbius sums, polynomial-ratio forecasts, stored-law screening and an opt-in filter policy to existing crates. All four run directly in Rust.
 
 ## Quick start
 
@@ -48,7 +48,7 @@ cd encabulator-demo
 Add this line to the existing `[dependencies]` table in `Cargo.toml`. In Rust, import the library as `riemann_encabulator`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.5"
+riemann-encabulator-2 = "=2.0.0-alpha.6"
 ```
 
 ### Your first exact calculation
@@ -100,7 +100,7 @@ A checkout supplies Python searches, Rust workers, a Node proof planner, WASI re
 Try a **filter optimum** with Git and Python 3.12 in a fresh directory.
 
 ```sh
-git clone --branch v2.0.0-alpha.5 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git clone --branch v2.0.0-alpha.6 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
 python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
@@ -149,6 +149,6 @@ A finite certificate covers its stated inputs and assumptions. A failed search l
 
 ## Release status and evidence
 
-[Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6e04aaf2274a5f5327752594462f57672f61c5b/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Cite the [exact revision and result](CITATION.cff). [Provenance](docs/PROVENANCE.md#five-earlier-proof-compositions-in-zeta-23) · [Apache-2.0](LICENSE) · [Notice](NOTICE)
