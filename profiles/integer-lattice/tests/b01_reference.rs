@@ -144,8 +144,8 @@ fn replay_elimination(name: &str) -> usize {
                     for equation in &rows {
                         let mut total = 0u128;
                         for (&a, &x) in equation.iter().zip(vector) {
-                            total =
-                                (total + multiply_residues(a, x, modulus).expect("valid")) % modulus;
+                            total = (total + multiply_residues(a, x, modulus).expect("valid"))
+                                % modulus;
                         }
                         assert_eq!(total, 0, "{case}: enumerated element fails a row");
                     }
@@ -258,7 +258,10 @@ fn rejects_invalid_shapes_moduli_and_capacity() {
         module.check_row_soundness(&[1, 2]).unwrap_err(),
         LatticeError::DimensionMismatch
     );
-    assert_eq!(multiply_residues(1, 1, 0).unwrap_err(), LatticeError::InvalidModulus);
+    assert_eq!(
+        multiply_residues(1, 1, 0).unwrap_err(),
+        LatticeError::InvalidModulus
+    );
 }
 
 #[test]

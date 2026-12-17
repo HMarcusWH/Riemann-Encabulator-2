@@ -120,8 +120,19 @@ Lean registry. Whether the arrays really are the incidence data of a circle
 system is the caller's premise, the same pattern as
 `check_inherited_first_jet`. Because its conditions live modulo the square of
 the modulus, that path requires a modulus below 2⁶⁴, which is a limit of the
-`u128` representation and not of the criterion. Elimination and extraction run
-at the full `u128` range.
+`u128` representation and not of the criterion. Elimination, extraction and the
+structured lift run at the full `u128` range.
+
+The structured lift gives the factorization of `θ^(i·j)` and the exact recovery
+of any entry. It does **not** give the quasi-linear multiplication that is the
+reason to want a Hankel middle factor, and no claim is made about the cost of
+applying the matrix; the claim is the storage. Unlike the other contracts here
+it has **no Lean anchor**: no declaration in the registry states this
+factorization, and the declaration the plan originally named is about a matrix
+of polynomials over a field rather than this scalar factorization. What stands
+in its place is that the content is a single identity between integers, which
+the independent reference verifies directly over the integers rather than
+assuming. The evidence record carries that absence explicitly.
 [Operations and resource contracts](API.md#factor-free-modular-algebra-in-alpha5) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
 
 ## Qualification and measurement boundary

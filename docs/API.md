@@ -62,6 +62,11 @@ every buffer.
 | A nonvanishing pairing and `L` | `obstruction_divisor(pairing, L)` | A divisor of `L` at or above two on which the pairing stays nonzero, for `verify_modular_obstruction`; `Ok(None)` when the pairing vanishes. It **sharpens** an obstruction rather than enabling one — `L` itself is always legal — and is **not minimal**: with `L = p³` and pairing `p` it returns `p³` although `p²` would serve. |
 | Incidence arrays, a weight, a distinguished vector, two scalar assignments and two vectors | `RankOnePinning::new(L, shape, weight, distinguished, incidence, negate)`, then `check(first, second, left, right)` | `Pinned` when five data conditions hold and every two-by-two minor of the scalar pair vanishes modulo `L`; `PremiseUnmet(p)` naming the condition that failed; `Inconsistent` when the conditions held and a minor did not vanish. Array conditions are read modulo `L²` and scalars modulo `L`, so **this path requires `L < 2⁶⁴`**. Dimensions at most `MAX_PINNING_DIMENSION` (128) with total work at most `MAX_PINNING_WORK`. |
 | A pinning shape | `rank_one_pinning_cost(shape)` | The exact residue-operation count before any work is done: `2·rows` for the norm, `4·indices·rows·cols` for the row action, `2·indices·cols·rows` for the orthogonality and `4·indices²·cols²·rows` for the swap. The swap term dominates, so the work ceiling binds well before the dimension ceiling. |
+| A shape, a modulus `D` and a `θ` | `construct_folded_lift(rows, cols, D, θ, row_scale, col_scale, band)` | `Ok(true)` with the matrix `V[i][j] = θ^(i·j)` factored as a row scaling, a Hankel band indexed by the index sum, and a column scaling, from the integer identity `i·j = C(i+j,2) − C(i,2) − C(j,2)`. `Ok(false)` with the arrays untouched when `θ` is not a unit modulo `D` — the two minus signs need its inverse — which is a mathematical answer, not a failure. Dimensions at most `MAX_LIFT_DIMENSION` (4,096) with work at most `MAX_LIFT_WORK`. Full `u128` modulus range: nothing here squares the modulus. |
+| A shape | `folded_lift_workspace_size(rows, cols)` | The `rows + cols + (rows + cols − 1)` cells of `u128` the three arrays need, against the `rows · cols` of the matrix itself; zero when either dimension is zero. |
+| A shape | `folded_lift_cost(rows, cols)` | The exact multiplication count `check_folded_lift` will perform, before any work is done: `3·rows·cols + 32·rows`, refused above `MAX_LIFT_WORK`. Construction is charged separately and costs one modular exponentiation per stored residue, so a lift can be built and read back at shapes whose full verification is refused. |
+| A lift and a position | `folded_lift_entry(D, row_scale, col_scale, band, row, column)` | That entry of the folded matrix, from two multiplications, without consulting the matrix it reproduces. |
+| A supplied lift | `check_folded_lift(rows, cols, D, θ, row_scale, col_scale, band)` | Whether every entry agrees with `θ^(i·j)` reached by repeated multiplication rather than through the identity, so the check does not assume what it tests. `Ok(false)` on any disagreement. |
 
 The incidence array is dense and row-major within each index: the entry for
 index `i`, row `t` and column `x` is at `(i · rows + t) · cols + x`.
@@ -74,9 +79,15 @@ vanishing minors is a theorem about the conditions, not something this library
 proves; it verifies the conclusion independently after the conditions pass and
 reports `Inconsistent` rather than hiding a disagreement.
 
-Elimination and extraction run at the full `u128` modulus range. Products that
-fit use a checked multiplication and the rest use double-and-add, which cannot
-overflow. [Timings, including the cost above the 64-bit
+The structured lift delivers the factorization and the exact recovery of any
+entry. It does **not** deliver the quasi-linear multiplication that is the
+reason to want a Hankel middle factor at all, and makes no claim about the cost
+of applying `V`.
+
+Elimination, extraction and the structured lift run at the full `u128` modulus
+range; only the pinning check is capped, because it works modulo the square.
+Products that fit use a checked multiplication and the rest use double-and-add,
+which cannot overflow. [Timings, including the cost above the 64-bit
 boundary](PERFORMANCE.md#factor-free-modular-algebra) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
 
 ## Working with recurrences

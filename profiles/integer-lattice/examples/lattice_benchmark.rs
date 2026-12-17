@@ -1,8 +1,8 @@
 //! Fixed factor-free modular examples, with correctness-checked host timings.
 //!
 //! This mirrors the core crate's `math_benchmark` example for the B-series
-//! additions: composite-modulus elimination, unit-ideal extraction and
-//! rank-one pinning. Each case checks an independently specified answer before
+//! additions: composite-modulus elimination, unit-ideal extraction, rank-one
+//! pinning and the structured lift. Each case checks an independently specified answer before
 //! any timing is accepted, and the expected answers come from the
 //! reference-generated fixtures beside the replay tests rather than from this
 //! implementation.
@@ -18,6 +18,7 @@
 #![forbid(unsafe_code)]
 
 use riemann_encabulator_integer_lattice::{
+    check_folded_lift, construct_folded_lift, folded_lift_entry, folded_lift_workspace_size,
     module_elimination_workspace_size, obstruction_divisor, unitary_split, PinningShape,
     RankOnePinning, RankOneVerdict, SolutionModule,
 };
@@ -280,6 +281,106 @@ fn main() {
                 RankOneVerdict::PremiseUnmet(p) => format!("PremiseUnmet({p:?})"),
                 RankOneVerdict::Inconsistent => "Inconsistent".to_string(),
             }
+        },
+    );
+
+    // --- B04: the structured lift of the geometric evaluation matrix ---
+    // A 64-by-64 shape above the 64-bit boundary. The lift stores 255
+    // residues where the matrix itself would need 4096, and the entry case
+    // shows what recovering one of them costs.
+    const LIFT_SIDE: usize = 64;
+    const LIFT_THETA: u128 = 3;
+    let lift_bytes = folded_lift_workspace_size(LIFT_SIDE, LIFT_SIDE).expect("lift workspace")
+        * core::mem::size_of::<u128>();
+    let mut row_scale = [0u128; LIFT_SIDE];
+    let mut col_scale = [0u128; LIFT_SIDE];
+    let mut band = [0u128; 2 * LIFT_SIDE - 1];
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "lift_construct",
+            dimensions: "64x64 mod 2^64+13",
+            setup_ns: 0,
+            caller_bytes: lift_bytes,
+        },
+        || {
+            construct_folded_lift(
+                LIFT_SIDE,
+                LIFT_SIDE,
+                ABOVE_64,
+                LIFT_THETA,
+                &mut row_scale,
+                &mut col_scale,
+                &mut band,
+            )
+            .expect("construct")
+            .to_string()
+        },
+    );
+
+    // Build once more outside the timed region, so the checker and the entry
+    // case measure only their own work.
+    let (mut rows_scale, mut cols_scale, mut band_scale) = (
+        [0u128; LIFT_SIDE],
+        [0u128; LIFT_SIDE],
+        [0u128; 2 * LIFT_SIDE - 1],
+    );
+    let built = Instant::now();
+    assert!(construct_folded_lift(
+        LIFT_SIDE,
+        LIFT_SIDE,
+        ABOVE_64,
+        LIFT_THETA,
+        &mut rows_scale,
+        &mut cols_scale,
+        &mut band_scale,
+    )
+    .expect("construct"));
+    let lift_setup = built.elapsed().as_nanos();
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "lift_verify",
+            dimensions: "64x64 mod 2^64+13",
+            setup_ns: lift_setup,
+            caller_bytes: lift_bytes,
+        },
+        || {
+            check_folded_lift(
+                LIFT_SIDE,
+                LIFT_SIDE,
+                ABOVE_64,
+                LIFT_THETA,
+                &rows_scale,
+                &cols_scale,
+                &band_scale,
+            )
+            .expect("check")
+            .to_string()
+        },
+    );
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "lift_entry",
+            dimensions: "entry 63,63 mod 2^64+13",
+            setup_ns: lift_setup,
+            caller_bytes: lift_bytes,
+        },
+        || {
+            folded_lift_entry(
+                ABOVE_64,
+                &rows_scale,
+                &cols_scale,
+                &band_scale,
+                LIFT_SIDE - 1,
+                LIFT_SIDE - 1,
+            )
+            .expect("entry")
+            .to_string()
         },
     );
 }

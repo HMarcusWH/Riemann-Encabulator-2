@@ -123,7 +123,11 @@ pub enum RankOneVerdict {
 /// [`MAX_PINNING_DIMENSION`], when the count overflows, or when it exceeds
 /// [`MAX_PINNING_WORK`].
 pub fn rank_one_pinning_cost(shape: PinningShape) -> Result<u64, LatticeError> {
-    let PinningShape { rows, cols, indices } = shape;
+    let PinningShape {
+        rows,
+        cols,
+        indices,
+    } = shape;
     if rows > MAX_PINNING_DIMENSION
         || cols > MAX_PINNING_DIMENSION
         || indices > MAX_PINNING_DIMENSION
@@ -253,7 +257,11 @@ impl<'a> RankOnePinning<'a> {
     fn against(&self, index: usize, column: usize) -> u128 {
         let mut total = 0;
         for row in 0..self.shape.rows {
-            let scaled = multiply_mod(self.weight_at(row), self.incidence_at(index, row, column), self.square);
+            let scaled = multiply_mod(
+                self.weight_at(row),
+                self.incidence_at(index, row, column),
+                self.square,
+            );
             total = add_mod(
                 total,
                 multiply_mod(scaled, self.distinguished_at(row), self.square),
@@ -267,7 +275,11 @@ impl<'a> RankOnePinning<'a> {
     fn entry(&self, left: usize, right: usize, column: usize, other: usize) -> u128 {
         let mut total = 0;
         for row in 0..self.shape.rows {
-            let scaled = multiply_mod(self.weight_at(row), self.incidence_at(left, row, column), self.square);
+            let scaled = multiply_mod(
+                self.weight_at(row),
+                self.incidence_at(left, row, column),
+                self.square,
+            );
             total = add_mod(
                 total,
                 multiply_mod(scaled, self.incidence_at(right, row, other), self.square),
@@ -282,7 +294,8 @@ impl<'a> RankOnePinning<'a> {
     fn scaled_norm_holds(&self) -> bool {
         let mut total = 0;
         for row in 0..self.shape.rows {
-            let weighted = multiply_mod(self.weight_at(row), self.distinguished_at(row), self.square);
+            let weighted =
+                multiply_mod(self.weight_at(row), self.distinguished_at(row), self.square);
             total = add_mod(
                 total,
                 multiply_mod(weighted, self.distinguished_at(row), self.square),
@@ -307,11 +320,8 @@ impl<'a> RankOnePinning<'a> {
                 let mut total = 0;
                 for (column, &coordinate) in vector.iter().enumerate() {
                     let entry = self.incidence_at(index, row, column) % self.modulus;
-                    let scaled = multiply_mod(
-                        entry,
-                        canonical(coordinate, self.modulus),
-                        self.modulus,
-                    );
+                    let scaled =
+                        multiply_mod(entry, canonical(coordinate, self.modulus), self.modulus);
                     total = add_mod(total, scaled, self.modulus);
                 }
                 let expected = multiply_mod(

@@ -110,7 +110,11 @@ fn shared_b04_folded_lift_cases() {
         if exists {
             // Only a lift that exists has published arrays to compare.
             assert_eq!(
-                (published_rows.len(), published_cols.len(), published_band.len()),
+                (
+                    published_rows.len(),
+                    published_cols.len(),
+                    published_band.len()
+                ),
                 (want_rows, want_cols, want_band),
                 "{case}: published arrays do not match the declared shape"
             );
@@ -135,7 +139,10 @@ fn shared_b04_folded_lift_cases() {
         )
         .expect("construct");
 
-        assert_eq!(built, exists, "{case}: disagreed about whether a lift exists");
+        assert_eq!(
+            built, exists,
+            "{case}: disagreed about whether a lift exists"
+        );
         if !exists {
             // A non-unit theta admits no lift. That is an answer about the
             // input, so the checker must not be consulted at all.
@@ -149,11 +156,12 @@ fn shared_b04_folded_lift_cases() {
         assert_eq!(col_scale, published_cols, "{case}: column scalings differ");
         assert_eq!(band, published_band, "{case}: Hankel band differs");
 
-        let accepted = check_folded_lift(
-            rows, cols, modulus, theta, &row_scale, &col_scale, &band,
-        )
-        .expect("check");
-        assert_eq!(accepted, verified, "{case}: checker disagreed with the reference");
+        let accepted = check_folded_lift(rows, cols, modulus, theta, &row_scale, &col_scale, &band)
+            .expect("check");
+        assert_eq!(
+            accepted, verified,
+            "{case}: checker disagreed with the reference"
+        );
 
         // Independently of the checker, every entry the lift reports must
         // equal the matrix entry reached by direct exponentiation.
@@ -200,9 +208,8 @@ fn shared_b04_folded_lift_controls_are_refused() {
         let band = parse_list(fields[9]);
         assert_eq!(fields[10], "0", "{case}: a control must be refused");
 
-        let accepted =
-            check_folded_lift(rows, cols, modulus, theta, &row_scale, &col_scale, &band)
-                .expect("check");
+        let accepted = check_folded_lift(rows, cols, modulus, theta, &row_scale, &col_scale, &band)
+            .expect("check");
         assert!(
             !accepted,
             "{case}: a shifted band entry was accepted, so the checker is not checking"
@@ -222,12 +229,16 @@ fn the_lift_is_the_identity_it_claims_to_be() {
     let mut row_scale = vec![0u128; rows];
     let mut col_scale = vec![0u128; cols];
     let mut band = vec![0u128; rows + cols - 1];
-    assert!(
-        construct_folded_lift(
-            rows, cols, modulus, theta, &mut row_scale, &mut col_scale, &mut band
-        )
-        .unwrap()
-    );
+    assert!(construct_folded_lift(
+        rows,
+        cols,
+        modulus,
+        theta,
+        &mut row_scale,
+        &mut col_scale,
+        &mut band
+    )
+    .unwrap());
 
     // The band depends only on the index sum, which is what makes it Hankel:
     // two positions with equal sums must report the same entry up to the
@@ -237,7 +248,11 @@ fn the_lift_is_the_identity_it_claims_to_be() {
             let combined = row + column;
             assert_eq!(
                 band[combined],
-                power(theta, (combined * combined.saturating_sub(1) / 2) as u128, modulus),
+                power(
+                    theta,
+                    (combined * combined.saturating_sub(1) / 2) as u128,
+                    modulus
+                ),
                 "band entry {combined} is not theta^C({combined},2)"
             );
         }
@@ -246,7 +261,11 @@ fn the_lift_is_the_identity_it_claims_to_be() {
     // And the scalings really are the inverse powers: scaling times the
     // forward power is one.
     for (index, &scale) in row_scale.iter().enumerate() {
-        let forward = power(theta, (index * index.saturating_sub(1) / 2) as u128, modulus);
+        let forward = power(
+            theta,
+            (index * index.saturating_sub(1) / 2) as u128,
+            modulus,
+        );
         assert_eq!(multiply(scale, forward, modulus), 1 % modulus);
     }
 }
@@ -360,12 +379,26 @@ fn degenerate_shapes_and_entry_reduction_are_explicit() {
     // theta is reduced on read, so a representative above the modulus gives
     // the same lift as its residue.
     let (rows, cols, modulus) = (4usize, 4usize, 9u128);
-    let mut plain = (vec![0u128; rows], vec![0u128; cols], vec![0u128; rows + cols - 1]);
-    let mut raised = (vec![0u128; rows], vec![0u128; cols], vec![0u128; rows + cols - 1]);
-    assert!(
-        construct_folded_lift(rows, cols, modulus, 2, &mut plain.0, &mut plain.1, &mut plain.2)
-            .unwrap()
+    let mut plain = (
+        vec![0u128; rows],
+        vec![0u128; cols],
+        vec![0u128; rows + cols - 1],
     );
+    let mut raised = (
+        vec![0u128; rows],
+        vec![0u128; cols],
+        vec![0u128; rows + cols - 1],
+    );
+    assert!(construct_folded_lift(
+        rows,
+        cols,
+        modulus,
+        2,
+        &mut plain.0,
+        &mut plain.1,
+        &mut plain.2
+    )
+    .unwrap());
     assert!(construct_folded_lift(
         rows,
         cols,
@@ -383,16 +416,28 @@ fn degenerate_shapes_and_entry_reduction_are_explicit() {
     let mut col_scale = vec![0u128; cols];
     let mut band = vec![0u128; rows + cols - 1];
     assert!(!construct_folded_lift(
-        rows, cols, modulus, 3, &mut row_scale, &mut col_scale, &mut band
+        rows,
+        cols,
+        modulus,
+        3,
+        &mut row_scale,
+        &mut col_scale,
+        &mut band
     )
     .unwrap());
 
     // theta = 1 makes every entry one, which must still verify rather than be
     // mistaken for a degenerate input.
-    assert!(
-        construct_folded_lift(rows, cols, modulus, 1, &mut row_scale, &mut col_scale, &mut band)
-            .unwrap()
-    );
+    assert!(construct_folded_lift(
+        rows,
+        cols,
+        modulus,
+        1,
+        &mut row_scale,
+        &mut col_scale,
+        &mut band
+    )
+    .unwrap());
     assert!(row_scale.iter().all(|&v| v == 1));
     assert!(band.iter().all(|&v| v == 1));
     assert!(check_folded_lift(rows, cols, modulus, 1, &row_scale, &col_scale, &band).unwrap());

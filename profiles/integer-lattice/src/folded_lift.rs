@@ -93,13 +93,7 @@ fn binomial_two(index: usize) -> u32 {
     (index * index.saturating_sub(1) / 2) as u32
 }
 
-fn shapes_agree(
-    rows: usize,
-    cols: usize,
-    row_scale: usize,
-    col_scale: usize,
-    band: usize,
-) -> bool {
+fn shapes_agree(rows: usize, cols: usize, row_scale: usize, col_scale: usize, band: usize) -> bool {
     if rows == 0 || cols == 0 {
         // The lift of a matrix with no entries stores nothing, which is what
         // `folded_lift_workspace_size` accounts for on these shapes.

@@ -425,6 +425,121 @@ and the evidence record does not claim it. The `Surjective index` side
 condition of `Controls.full` is likewise still undischarged: this module
 checks `compare`, which does not mention it.
 
+## Phase 4 outcome
+
+`B04-STRUCTURED-LIFT` is implemented in
+`profiles/integer-lattice/src/folded_lift.rs`, replayed by
+`profiles/integer-lattice/tests/b04_reference.rs` against
+`verification/b04_reference.py`, and recorded in
+`verification/profile_evidence/b04-integer-lattice.json`.
+
+This is B04.1 only — the §20.3 lift, alone, as the Tier 3 entry said to do.
+B04.2 is untouched.
+
+### `folded_det` is not the anchor, and there is no anchor
+
+The table below named `Adaptive.Condenser.folded_det`. Reading it shows a
+different object:
+
+```lean
+theorem folded_det (θ : F) (f : Fin r → F[X]) (d : Fin r → ℕ) (g : Fin r → F[X])
+    (factor : ∀ j, f j = X^(d j)*g j) (hg : ∀ j, eval 0 (g j) = 1)
+    (inj : Function.Injective fun j => θ^(d j)) :
+    (folded θ f).det ≠ 0
+```
+
+Its entries are **polynomials** `(f j).comp (C (θ^i) * X)` over a **field**
+`F`, and the proof factors `X^(d j)` out of column `j`, evaluates at zero, and
+lands on a transposed Vandermonde determinant on the distinct `θ^(d j)`. The
+§20.3 lift factors a matrix of **scalars** over `Z/D`. The two share the
+geometric progression and nothing else. Citing `folded_det` here would have
+claimed Lean cover for a statement Lean does not make, so the evidence record
+cites `src:BDLOG-PREPRINT` and nothing else.
+
+Searching the Lean tree for the factorization found nothing. `Nat.choose`
+appears only in `BinaryHermite/Lucas.lean` and `BinaryLog/ReadCoefficients.lean`,
+both about the *parity* of binomial coefficients, which is unrelated.
+`Hankel` appears nowhere. `Vandermonde` appears only as the Mathlib import in
+`Condenser.lean` that `folded_det` uses.
+
+**B04.1 therefore has no Lean anchor at all.** That is acceptable here, and
+only here, because the content is a single identity between integers that the
+reference checks directly rather than assuming:
+
+$$\binom{i+j}{2}-\binom{i}{2}-\binom{j}{2}
+  = \frac{(i+j)(i+j-1) - i(i-1) - j(j-1)}{2} = \frac{2ij}{2} = ij$$
+
+verified over Python integers, with no modulus, on all 65536 index pairs below
+256. An identity between integers survives reduction, so the modular
+factorization follows with no separate argument. The status stays `PROPOSED`
+and the record states the absence of an anchor as a bridge obligation rather
+than leaving it to be noticed.
+
+### What `V` actually is
+
+§20.1 fixes it verbatim: "Let $V$ have $2hJ \le 10c$ rows and $c$ columns with
+entries $V_{ij} = \theta^{ij}$, $i, j \ge 0$." So $V$ is the Vandermonde matrix
+at a geometric progression, $V_{ij} = (\theta^i)^j$, and §20.3 says that matrix
+factors as diagonal · Hankel · diagonal. The band is indexed by the index
+*sum*, which is exactly what makes the middle factor Hankel.
+
+### Target: `integer-lattice`, decided
+
+The table said "undecided — not `finite-combinatorics`". The audit decided it,
+and the reason is the ring, not the subject matter:
+
+| Candidate | Why not |
+| --- | --- |
+| `finite-combinatorics` | Holds only `mobius.rs` and `sphere.rs`; its `threshold_determinant(x: &[Rational128], …)` works over rationals. |
+| core `src/hankel.rs` | Despite the name: product masks and signed alias decomposition over `Rational128`. |
+| `arbitrary-precision` | Big integers, but no modular inverse and no residue layer. |
+
+The lift needs modular powers of $\theta$ **and of $\theta^{-1}$** in
+$\mathbb{Z}/D$. That is precisely what `residue_arithmetic` already provides
+for B01–B03, so B04.1 sits beside them and reuses `extended_cofactors` for the
+inverse and the overflow-free multiplication for every product. Unlike B03,
+nothing here squares the modulus, so B04.1 is **not** capped below $2^{64}$;
+two fixture cases run above it.
+
+### What is stored, and what is not delivered
+
+`folded_lift_workspace_size` is `rows + cols + (rows + cols - 1)` against the
+`rows * cols` of the matrix itself, and any entry comes back from
+`folded_lift_entry` with two multiplications. That storage reduction is the
+claim.
+
+The paper's *reason* for wanting the shape is not the claim. §20.3 folds $V$ so
+that applying it becomes a Hankel multiplication and so costs a convolution
+rather than a dense product. The quasi-linear multiplication is not
+implemented, and the record makes no claim about the cost of applying the
+matrix.
+
+### The precondition, confirmed
+
+The earlier correction to this record was right. §20.3 says to "take integer
+representatives of the three corresponding powers of $\theta$ separately,
+**using its inverse for the two minus signs**", so $\theta$ must be a unit in
+$\mathbb{Z}/D$. `construct_folded_lift` returns `Ok(false)` when it is not —
+the lift does not exist, an answer about the input rather than a failure. The
+paper's remark that neither the order condition nor invertibility is needed
+applies to the lifted coefficients once reduced into the **auxiliary**
+convolution moduli, which this module does not constrain and does not touch.
+
+### How it is tested
+
+The reference builds each matrix by `pow(theta, i*j, modulus)` and compares it
+against the factorization it publishes, so the cross-check never routes through
+the identity under test; `check_folded_lift` likewise advances a power of
+`theta` per row rather than applying the identity. Twenty-two cases cover
+square and rectangular shapes, composite and prime moduli, a `theta` of order
+two, `theta = 1`, both degenerate shapes, three non-unit `theta`s and two
+moduli above $2^{64}$. Eight controls shift a single band entry by one unit and
+must all be refused — those test the checker, not the constructor.
+
+All ten mutations were caught, including the three that matter most: storing
+`θ^k` instead of `θ^C(k,2)` in the band, indexing the band by the product
+instead of the sum, and scaling by `θ` instead of `θ⁻¹`.
+
 ## Phase 0 audit results
 
 Two audits were required before implementation. Both changed the plan.
@@ -915,11 +1030,13 @@ Largest and most speculative. Independent of B01–B03; schedule last.
 | | |
 | --- | --- |
 | Paper | §20.1 (Lemma 20.2), §20.3 (the binomial lift) |
-| Lean anchor | `Adaptive.Condenser.folded_det` in `lean/binary-dlog/extra/Condenser.lean` (blob `952155f5…`) |
-| Target | **Undecided — not `finite-combinatorics`.** See the crate-boundary note below. |
+| Lean anchor | **B04.1: none.** The plan named `Adaptive.Condenser.folded_det` (`lean/binary-dlog/extra/Condenser.lean`, blob `952155f5…`); the phase 4 audit found it is a different statement and it is not cited. B04.2: `Adaptive.RankLoss.best_point` (blob `481d074d…`). |
+| Target | `integer-lattice`, decided in phase 4 — the lift needs modular powers of $\theta$ and $\theta^{-1}$, which is `residue_arithmetic`'s job; every other candidate works over `Rational128`. |
 | Relation | `ADAPTED` |
 
-`folded_det` is machine-checked:
+`folded_det` is machine-checked, but see *Phase 4 outcome* — it is about a
+matrix of polynomials over a field, not about the §20.3 scalar factorization,
+and it is **not** the anchor for B04.1:
 
 ```lean
 theorem folded_det (θ : F) (f : Fin r → F[X]) (d : Fin r → ℕ) (g : Fin r → F[X])
@@ -933,6 +1050,7 @@ Two separable deliverables, and they should be separate contracts:
 1. **The structured lift** (§20.3). Pure algebraic identity: $V$ as
    diagonal · Hankel · diagonal via $\binom{i+j}{2}-\binom{i}{2}-\binom{j}{2}$.
    Small, exactly checkable, useful on its own. **Do this one first and alone.**
+   **Done** — see *Phase 4 outcome*.
 
    *Precondition, stated precisely.* An earlier revision of this record said
    "valid over any residue ring, no order condition, no invertibility". That
@@ -1143,9 +1261,9 @@ decision before phase 0, not during phase 1.**
 | --- | --- | --- |
 | 0 | **Done.** `NOTICE` attribution; `SOURCE_PIN` decided; `theorem_map.json` `sources` entries; the B03 and §18.4 audits; this ADR linked from the ADR index | Link and docs checks |
 | 1 | **Done.** B01 elimination over caller scratch, `u128` moduli, `check_row_soundness`, independent Python reference, fixtures and profile evidence | 30/30 profile tests debug and release; core unchanged at 377 |
-| 2 | **B02** generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
-| 3 | **B03** rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
-| 4 | **B04.1** the §20.3 structured lift alone | As phase 1 |
+| 2 | **Done.** B02 generator extraction and CRT, using the `Primitive` predicate; wire into `verify_modular_obstruction` so it no longer needs a supplied factor | As phase 1, plus negative controls on composite moduli |
+| 3 | **Done.** B03 rank-one pinning mod $L^2$ — **five** premises per the audit, bridge obligation written before the code | As phase 2 |
+| 4 | **Done.** B04.1 the §20.3 structured lift alone, in `folded_lift.rs`; target decided as `integer-lattice`; no Lean anchor, the identity checked over the integers instead | As phase 1 |
 | 5 | **B04.2** rank floor against `RankLoss`, and the §2 valuation skeleton — only if phases 1–4 pay off | Re-scope first |
 
 Phases 1 and 2 are the whole value proposition and are independently
@@ -1171,8 +1289,14 @@ shippable. Nothing after phase 3 should start before they are qualified.
 * **Unreviewed source.** The paper awaits peer review and is self-described as
   primarily AI-generated. The Lean anchors are the mitigation and are why
   B01/B02 rank first: `kernel_iff` is a complete machine-checked statement. The
-  phase 0 audit found Lean cover for B03 (`Gram.controls`) and B04.2
-  (`RankLoss`) as well, so no B-series contract now rests on paper prose alone.
+  phase 0 audit found Lean cover for B03 and B04.2 as well — the former refined
+  in phase 3 from `Gram.controls` to `Gram.compare`, the latter `RankLoss`.
+  **B04.1 is the exception and does rest on paper prose**: the phase 4 audit
+  found no Lean declaration stating the §20.3 factorization, and `folded_det`
+  is a different statement. The mitigation there is that the content is a
+  single identity between integers, which the reference verifies directly
+  rather than assuming; the evidence record carries the absence as a bridge
+  obligation. No other B-series contract rests on prose alone.
 * **Pre-existing red gates.** Five verification scripts already fail on a clean
   tree (table above). None is caused by this proposal and none should block it,
   but anyone reviewing a B-series change will run into them and may mistake

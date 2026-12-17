@@ -47,7 +47,6 @@ pub(crate) fn multiply_mod(mut a: u128, mut b: u128, modulus: u128) -> u128 {
     product
 }
 
-
 /// A canonical residue raised to a bounded exponent.
 ///
 /// Square-and-multiply over [`multiply_mod`], so the intermediate products are

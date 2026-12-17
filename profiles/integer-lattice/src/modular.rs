@@ -200,7 +200,6 @@ fn signed_residue(value: i128, modulus: u128) -> u128 {
     }
 }
 
-
 fn subtract_mod(a: u128, b: u128, modulus: u128) -> u128 {
     if a >= b {
         a - b
@@ -208,7 +207,6 @@ fn subtract_mod(a: u128, b: u128, modulus: u128) -> u128 {
         modulus - (b - a)
     }
 }
-
 
 // The caller has proved gcd(unit, modulus) = 1 by the diagonal reduction.
 fn inverse_unit_mod(unit: u128, modulus: u128) -> u128 {

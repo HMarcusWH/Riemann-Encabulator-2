@@ -114,7 +114,11 @@ fn shared_b02_unitary_split_cases() {
         // The two parts are a factorization of the modulus into coprime
         // halves. Coprimality is what makes the later idempotent exist, and
         // it is a consequence of each part keeping whole prime powers.
-        assert_eq!(retained * split, modulus, "{case}: parts do not multiply up");
+        assert_eq!(
+            retained * split,
+            modulus,
+            "{case}: parts do not multiply up"
+        );
         assert_eq!(gcd(retained, split), 1, "{case}: parts share a prime");
 
         // The entry is a unit on the split part and shares every prime of the
@@ -171,8 +175,7 @@ fn replay_primitive(name: &str, enumerate_span: bool) -> usize {
         if found {
             // The certificate holds, independently of how it was produced.
             assert!(
-                check_primitive_certificate(&generator, &projection, modulus)
-                    .expect("certificate"),
+                check_primitive_certificate(&generator, &projection, modulus).expect("certificate"),
                 "{case}: extracted vector fails its own certificate"
             );
             // The generator is a member of the solution module.
@@ -374,10 +377,16 @@ fn shared_b02_obstruction_cases() {
         replayed += 1;
     }
     assert_eq!(replayed, 20, "every published obstruction case is replayed");
-    assert!(obstructed >= 10, "the fixture must cover unsolvable systems");
+    assert!(
+        obstructed >= 10,
+        "the fixture must cover unsolvable systems"
+    );
     // Some witness, somewhere in the fixture, must localise its obstruction to
     // a proper divisor; otherwise the sharpening is never exercised end to end.
-    assert!(localised >= 1, "no obstruction was localised below its modulus");
+    assert!(
+        localised >= 1,
+        "no obstruction was localised below its modulus"
+    );
 }
 
 #[test]
@@ -517,7 +526,9 @@ fn composite_modulus_negative_controls() {
     let mut generator = vec![0u128; 2];
     assert!(!module.extract_primitive_into(&[0], &mut generator).unwrap());
     assert!(!module.extract_primitive_into(&[1], &mut generator).unwrap());
-    assert!(module.extract_primitive_into(&[0, 1], &mut generator).unwrap());
+    assert!(module
+        .extract_primitive_into(&[0, 1], &mut generator)
+        .unwrap());
     assert!(check_primitive_certificate(&generator, &[0, 1], 6).unwrap());
     // The same vector is not primitive on either coordinate alone.
     assert!(!check_primitive_certificate(&generator, &[0], 6).unwrap());
@@ -530,7 +541,9 @@ fn composite_modulus_negative_controls() {
     module.push_row(&[3, 0]).unwrap();
     let mut generator = vec![0u128; 2];
     assert!(!module.extract_primitive_into(&[0], &mut generator).unwrap());
-    assert!(module.extract_primitive_into(&[0, 1], &mut generator).unwrap());
+    assert!(module
+        .extract_primitive_into(&[0, 1], &mut generator)
+        .unwrap());
 
     // The certificate rejects a genuine module member whose projection is not
     // primitive, so passing the rows is not sufficient on its own.
@@ -547,7 +560,10 @@ fn the_sharpened_divisor_is_not_the_minimal_one() {
     // is nonzero modulo it, but not minimal.
     for prime in [2u128, 3, 5, (1u128 << 31) - 1] {
         let modulus = prime.pow(3);
-        assert_eq!(unitary_split(modulus, prime, modulus).unwrap(), (modulus, 1));
+        assert_eq!(
+            unitary_split(modulus, prime, modulus).unwrap(),
+            (modulus, 1)
+        );
         assert_eq!(
             obstruction_divisor(prime, modulus).unwrap(),
             Some(modulus),

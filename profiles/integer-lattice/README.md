@@ -110,6 +110,11 @@ be out of reach even though these questions are not.
 | `obstruction_divisor` | A divisor of `L` at or above two on which a nonvanishing pairing stays nonzero, for `verify_modular_obstruction` |
 | `rank_one_pinning_cost` | The exact residue-operation count of a pinning check, before any work is done |
 | `RankOnePinning::check` | Whether a scalar pair is pinned to rank one, or which condition failed |
+| `folded_lift_workspace_size` | The `rows + cols + (rows + cols - 1)` residues a structured lift needs, against the `rows · cols` of the matrix itself |
+| `folded_lift_cost` | The exact multiplication count `check_folded_lift` will perform, before any work is done |
+| `construct_folded_lift` | Factors the geometric evaluation matrix into two scalings and a Hankel band, reporting `Ok(false)` when `θ` is not a unit |
+| `folded_lift_entry` | Recovers any entry of the folded matrix with two multiplications |
+| `check_folded_lift` | Whether a supplied factorization reproduces every entry of `θ^(i·j)`, checked against direct exponentiation |
 
 ### Eliminate over a composite modulus
 
@@ -210,6 +215,60 @@ Call `rank_one_pinning_cost` first. It charges `2·rows` for the norm,
 `4·indices·rows·cols` for the row action, `2·indices·cols·rows` for the
 orthogonality and `4·indices²·cols²·rows` for the swap. The swap term
 dominates, so `MAX_PINNING_WORK` binds well before `MAX_PINNING_DIMENSION`.
+
+### Fold the geometric evaluation matrix
+
+The matrix `V` with `V[i][j] = θ^(i·j)` over `Z/DZ` need not be stored. The
+identity
+
+```
+i·j = C(i+j, 2) − C(i, 2) − C(j, 2)
+```
+
+between **integers** splits the exponent into one part depending on `i`, one on
+`j`, and one on their sum alone, so `V` factors as a row scaling, a Hankel band
+and a column scaling:
+
+```
+V[i][j] = θ^(−C(i,2)) · θ^(C(i+j,2)) · θ^(−C(j,2))
+```
+
+`construct_folded_lift` fills the three arrays; `folded_lift_entry` recovers
+any entry from them with two multiplications; `check_folded_lift` confirms a
+supplied factorization against `θ^(i·j)` reached by repeated multiplication, so
+the check never applies the identity it is testing.
+
+Storage falls from `rows · cols` residues to `rows + cols + (rows + cols − 1)`.
+At 64 by 64 that is 255 residues against 4096, and the ratio keeps improving
+with the shape.
+
+Three things are worth stating plainly.
+
+- **`θ` must be a unit modulo `D`,** because the two minus signs are realized
+  as powers of its inverse. A `θ` sharing a factor with `D` yields `Ok(false)`:
+  the lift does not exist. That is an answer about the input, not a failure.
+  `construct_folded_lift` reaches the inverse through the same extended
+  cofactors the extraction uses, so it still never factors `D`.
+- **Nothing here squares the modulus,** so unlike the pinning check this path
+  runs at the full `u128` width.
+- **This is the factorization, not a fast multiplication.** The reason to want
+  a Hankel middle factor is that applying `V` then becomes a convolution rather
+  than a dense product. That multiplication is not implemented here, and no
+  claim about the cost of applying `V` is made. What is claimed is the storage
+  and the exact recovery of any entry.
+
+The two costs differ and are charged separately. Construction performs one
+modular exponentiation per stored residue, so `rows + cols + (rows + cols − 1)`
+of them, bounded only by `MAX_LIFT_DIMENSION`. Checking visits every position
+of the matrix the lift stands for, so `folded_lift_cost` charges it
+`3·rows·cols + 32·rows` multiplications — two to rebuild each entry, one to
+advance the reference power, and an exponentiation per row to set the stride —
+and `check_folded_lift` refuses any shape whose total exceeds `MAX_LIFT_WORK`.
+Construction is therefore cheap where checking is not: a shape can be built and
+its entries read back when verifying the whole of it would be refused.
+
+Either dimension may be zero, in which case the lift is empty and all three
+arrays have length zero.
 
 ## Resources
 

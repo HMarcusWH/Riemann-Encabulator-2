@@ -6,6 +6,12 @@
 #   primitive_extract   wide_primitive.tsv
 #   obstruction_divisor obstruction_divisor.tsv
 #   pinning_*           rank_one_pinning.tsv
+#   lift_construct      folded_lift.tsv
+#   lift_verify         folded_lift.tsv
+# The lift_entry residue is not in a fixture: it is theta^(i*j) mod m at
+# i = j = 63, computed by direct modular exponentiation, which is the same
+# independent route verification/b04_reference.py uses and is not the
+# factorization being measured.
 # case\tdimensions\texpected
 elimination_narrow	2 columns mod 6	3
 elimination_wide	2 columns mod 2^64+13	18446744073709551629
@@ -15,3 +21,6 @@ primitive_extract_wide	3 columns, 92-bit modulus	true
 obstruction_divisor	modulus 6	3
 pinning_accept	2x1x2 mod 2	Pinned
 pinning_refuse	2x2x2 mod 2	PremiseUnmet(Swap)
+lift_construct	64x64 mod 2^64+13	true
+lift_verify	64x64 mod 2^64+13	true
+lift_entry	entry 63,63 mod 2^64+13	8879921038454242805

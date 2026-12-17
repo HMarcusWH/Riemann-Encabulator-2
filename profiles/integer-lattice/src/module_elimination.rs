@@ -76,11 +76,7 @@ impl<'a> SolutionModule<'a> {
     ///
     /// `scratch` needs at least [`module_elimination_workspace_size`] entries.
     /// Shape and modulus are validated before any write.
-    pub fn new(
-        scratch: &'a mut [u128],
-        cols: usize,
-        modulus: u128,
-    ) -> Result<Self, LatticeError> {
+    pub fn new(scratch: &'a mut [u128], cols: usize, modulus: u128) -> Result<Self, LatticeError> {
         require_modulus(modulus)?;
         let required = module_elimination_workspace_size(cols)?;
         if scratch.len() < required {

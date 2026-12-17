@@ -95,15 +95,9 @@ fn shared_b03_rank_one_pinning_cases() {
             "{case}: published shape exceeds the cost ceiling"
         );
 
-        let pinning = RankOnePinning::new(
-            modulus,
-            shape,
-            &weight,
-            &distinguished,
-            &incidence,
-            &negate,
-        )
-        .expect("pinning arrays");
+        let pinning =
+            RankOnePinning::new(modulus, shape, &weight, &distinguished, &incidence, &negate)
+                .expect("pinning arrays");
         assert_eq!(pinning.modulus(), modulus);
         assert_eq!(pinning.shape(), shape);
 
@@ -118,7 +112,10 @@ fn shared_b03_rank_one_pinning_cases() {
                     "{case}: accepted although the reference violates {violated:?}"
                 );
                 // Acceptance asserts the conclusion, so it had better hold.
-                assert!(cross, "{case}: accepted a configuration with a nonzero minor");
+                assert!(
+                    cross,
+                    "{case}: accepted a configuration with a nonzero minor"
+                );
                 accepted += 1;
             }
             RankOneVerdict::PremiseUnmet(reported) => {
@@ -310,8 +307,7 @@ fn zero_shapes_and_entry_reduction_are_explicit() {
         cols: 1,
         indices: 2,
     };
-    let plain =
-        RankOnePinning::new(2, shape, &[1, 1], &[1, 1], &[1, 3, 1, 3], &[0, 1]).unwrap();
+    let plain = RankOnePinning::new(2, shape, &[1, 1], &[1, 1], &[1, 3, 1, 3], &[0, 1]).unwrap();
     let raised =
         RankOnePinning::new(2, shape, &[5, 9], &[13, 17], &[21, 7, 5, 31], &[0, 1]).unwrap();
     assert_eq!(
