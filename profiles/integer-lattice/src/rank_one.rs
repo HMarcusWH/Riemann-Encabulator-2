@@ -68,11 +68,14 @@ use crate::{
 /// Largest row, column or index count accepted by the pinning checker.
 pub const MAX_PINNING_DIMENSION: usize = 128;
 
-/// Largest residue multiplication count accepted by the pinning checker.
+/// Largest bounded residue multiplication count accepted by the pinning
+/// checker.
 ///
 /// The swap condition dominates at `indices^2 * cols^2 * rows` products, which
 /// grows fast enough that an unbounded request is never meaningful. A caller
-/// wanting a larger certificate must split it.
+/// wanting a larger certificate must split it. Compared against the bound of
+/// [`rank_one_pinning_cost`], so an accepted shape cannot perform more
+/// multiplications than this.
 pub const MAX_PINNING_WORK: u64 = 1 << 24;
 
 /// The shape of a pinning certificate.
@@ -117,7 +120,12 @@ pub enum RankOneVerdict {
     Inconsistent,
 }
 
-/// Residue multiplications performed by a complete check of this shape.
+/// Upper bound on the residue multiplications a complete check of this shape
+/// performs.
+///
+/// Four of the five terms are exact. Only the swap is loose: it skips the pairs
+/// whose two indices are equal or negated, which the negation map decides and
+/// the shape does not carry, so every ordered pair is charged.
 ///
 /// Returns [`LatticeError::Capacity`] when any dimension exceeds
 /// [`MAX_PINNING_DIMENSION`], when the count overflows, or when it exceeds
@@ -135,12 +143,19 @@ pub fn rank_one_pinning_cost(shape: PinningShape) -> Result<u64, LatticeError> {
         return Err(LatticeError::Capacity);
     }
     let (rows, cols, indices) = (rows as u64, cols as u64, indices as u64);
-    // Norm, then the row action, then orthogonality, then the swap.
+    // Norm, then the row action, then orthogonality, then the swap, then the
+    // two-by-two minors of the conclusion.
     let norm = rows.checked_mul(2).ok_or(LatticeError::Capacity)?;
+    // Each row action performs one multiplication per column and one more for
+    // the expected value, and there are two of them. Charging `2 * cols` per
+    // index and row instead both overstated it for wide shapes and understated
+    // it at `cols == 0`, where the expected value is still computed: a
+    // `(128, 0, 128)` certificate was charged 256 multiplications and performed
+    // 65,792.
     let action = indices
         .checked_mul(rows)
-        .and_then(|value| value.checked_mul(cols))
-        .and_then(|value| value.checked_mul(4))
+        .and_then(|value| value.checked_mul(cols.checked_add(1)?))
+        .and_then(|value| value.checked_mul(2))
         .ok_or(LatticeError::Capacity)?;
     let orthogonal = indices
         .checked_mul(cols)
@@ -154,10 +169,19 @@ pub fn rank_one_pinning_cost(shape: PinningShape) -> Result<u64, LatticeError> {
         .and_then(|value| value.checked_mul(rows))
         .and_then(|value| value.checked_mul(4))
         .ok_or(LatticeError::Capacity)?;
+    // The conclusion runs after every premise holds, so a complete check always
+    // reaches it. Leaving it out let a shape pass the ceiling and then exceed
+    // it: at `(17, 4, 124)` the other four terms sum to 16,767,066 and the
+    // minors take the total to 16,797,818, past `MAX_PINNING_WORK`.
+    let minor = indices
+        .checked_mul(indices)
+        .and_then(|value| value.checked_mul(2))
+        .ok_or(LatticeError::Capacity)?;
     let total = norm
         .checked_add(action)
         .and_then(|value| value.checked_add(orthogonal))
         .and_then(|value| value.checked_add(swap))
+        .and_then(|value| value.checked_add(minor))
         .ok_or(LatticeError::Capacity)?;
     if total > MAX_PINNING_WORK {
         return Err(LatticeError::Capacity);

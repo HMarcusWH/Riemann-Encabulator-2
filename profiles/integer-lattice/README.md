@@ -108,7 +108,7 @@ be out of reach even though these questions are not.
 | `SolutionModule::extract_primitive_into` | A combination of the stored columns whose projection generates the unit ideal, reporting `Ok(false)` when none exists |
 | `check_primitive_certificate` | Whether supplied entries generate the unit ideal on the named coordinates, independently of how they were produced |
 | `obstruction_divisor` | A divisor of `L` at or above two on which a nonvanishing pairing stays nonzero, for `verify_modular_obstruction` |
-| `rank_one_pinning_cost` | The exact residue-operation count of a pinning check, before any work is done |
+| `rank_one_pinning_cost` | An upper bound on the residue operations a complete pinning check performs, before any work is done |
 | `RankOnePinning::check` | Whether a scalar pair is pinned to rank one, or which condition failed |
 | `folded_lift_workspace_size` | The `rows + cols + (rows + cols - 1)` residues a structured lift needs, against the `rows · cols` of the matrix itself |
 | `folded_lift_cost` | The exact multiplication count `check_folded_lift` will perform, before any work is done |
@@ -236,9 +236,17 @@ products are symmetric. Dropping the exemption would refuse configurations the
 criterion accepts.
 
 Call `rank_one_pinning_cost` first. It charges `2·rows` for the norm,
-`4·indices·rows·cols` for the row action, `2·indices·cols·rows` for the
-orthogonality and `4·indices²·cols²·rows` for the swap. The swap term
-dominates, so `MAX_PINNING_WORK` binds well before `MAX_PINNING_DIMENSION`.
+`2·indices·rows·(cols+1)` for the two row actions, `2·indices·cols·rows` for the
+orthogonality, `4·indices²·cols²·rows` for the swap and `2·indices²` for the
+two-by-two minors of the conclusion. The swap term dominates, so
+`MAX_PINNING_WORK` binds well before `MAX_PINNING_DIMENSION`.
+
+The figure is an **upper bound**, not an exact count. Four terms are exact; the
+swap charges every ordered index pair although the check skips the pairs whose
+indices are equal or negated, and which those are depends on the negation map
+rather than on the shape. An accepted shape therefore cannot perform more
+multiplications than the figure reports, which is the property the ceiling
+needs.
 
 ### Fold the geometric evaluation matrix
 

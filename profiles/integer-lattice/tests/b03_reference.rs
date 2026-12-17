@@ -14,7 +14,7 @@
 
 use riemann_encabulator_integer_lattice::{
     rank_one_pinning_cost, LatticeError, PinningShape, RankOnePinning, RankOnePremise,
-    RankOneVerdict, MAX_PINNING_DIMENSION,
+    RankOneVerdict, MAX_PINNING_DIMENSION, MAX_PINNING_WORK,
 };
 
 fn fixture(name: &str) -> String {
@@ -153,8 +153,8 @@ fn the_cost_preflight_bounds_every_dimension() {
         cols: 2,
         indices: 2,
     };
-    // Norm 4, action 32, orthogonality 16, swap 128.
-    assert_eq!(rank_one_pinning_cost(small).unwrap(), 4 + 32 + 16 + 128);
+    // Norm 4, action 24, orthogonality 16, swap 128, minors 8.
+    assert_eq!(rank_one_pinning_cost(small).unwrap(), 4 + 24 + 16 + 128 + 8);
 
     // Each dimension is bounded on its own.
     for shape in [
@@ -191,6 +191,81 @@ fn the_cost_preflight_bounds_every_dimension() {
         rank_one_pinning_cost(wide).unwrap_err(),
         LatticeError::Capacity
     );
+
+    // The conclusion's minors count too, and here they alone decide. The other
+    // four terms sum to 16,767,066, which clears the ceiling; the minors take
+    // the total to 16,797,818, which does not.
+    let boundary = PinningShape {
+        rows: 17,
+        cols: 4,
+        indices: 124,
+    };
+    assert_eq!(
+        rank_one_pinning_cost(boundary).unwrap_err(),
+        LatticeError::Capacity
+    );
+    let under = PinningShape {
+        rows: 17,
+        cols: 4,
+        indices: 123,
+    };
+    assert_eq!(rank_one_pinning_cost(under).unwrap(), 16_528_282);
+    assert!(rank_one_pinning_cost(under).unwrap() <= MAX_PINNING_WORK);
+}
+
+/// The published figure is a bound, so it must never undercount a real check.
+///
+/// The actual count is computable once the negation map is known: `2 * rows`
+/// for the norm; `2 * indices * rows * (cols + 1)` for the two row actions;
+/// `2 * indices * cols * rows` for the orthogonality; `4 * rows * cols^2` for
+/// each ordered index pair the swap does not skip; and `2 * indices^2` for the
+/// minors. Only the swap term differs from the published figure.
+///
+/// The `cols == 0` shapes are the ones that matter here. The row action still
+/// computes an expected value per index and row with no columns to sum, so a
+/// term proportional to `cols` reports less work than the check performs.
+#[test]
+fn the_cost_preflight_never_undercounts_a_complete_check() {
+    fn performed(shape: PinningShape, negate: &[usize]) -> u64 {
+        let (rows, cols, indices) = (shape.rows as u64, shape.cols as u64, shape.indices as u64);
+        let pairs = (0..shape.indices)
+            .flat_map(|left| (0..shape.indices).map(move |right| (left, right)))
+            .filter(|&(left, right)| left != right && left != negate[right])
+            .count() as u64;
+        2 * rows
+            + 2 * indices * rows * (cols + 1)
+            + 2 * indices * cols * rows
+            + 4 * rows * cols * cols * pairs
+            + 2 * indices * indices
+    }
+
+    // Identity negation skips nothing beyond the diagonal; the involution on
+    // pairs skips twice as much. Both must stay under the published figure.
+    for (rows, cols, indices) in [
+        (2, 2, 2),
+        (3, 4, 4),
+        (15, 12, 43),
+        (7, 5, 6),
+        (1, 0, 1),
+        (15, 0, 44),
+        (128, 0, 128),
+        (17, 4, 123),
+    ] {
+        let shape = PinningShape {
+            rows,
+            cols,
+            indices,
+        };
+        let identity: Vec<usize> = (0..indices).collect();
+        let paired: Vec<usize> = (0..indices).map(|index| index ^ 1).collect();
+        let bound = rank_one_pinning_cost(shape).unwrap();
+        for negate in [identity, paired] {
+            assert!(
+                performed(shape, &negate) <= bound,
+                "shape {shape:?} performs more than the published bound {bound}"
+            );
+        }
+    }
 }
 
 #[test]
