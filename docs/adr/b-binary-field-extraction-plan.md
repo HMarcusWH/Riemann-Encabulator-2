@@ -784,6 +784,124 @@ would come from the core's `rank_with_certificate` and `check_rank_certificate`
 over `Rational128Matrix`; that composition is described by the contract and
 **not performed** by it.
 
+### The ratio search: no Lean statement of the combination step
+
+**Finding: the one step the search turns on is unformalized, and everything
+near it is over a field.**
+
+Section 20.1's "Choosing the ratio" paragraph, read verbatim, is a scan. Put
+$m = 12c$. Maintain an element of the *same known order* $e < m$ in every
+remaining residue field, starting from $1$ of order one. For $a = 2, \dots, m$:
+skip $a$ if $a^e = 1$; otherwise compute its order by successive powers up to
+$m-1$, applying the split rule of (8.4) whenever a difference from one is a
+nonzero nonunit; if no tested power is one, take $a$ as $\theta$; otherwise
+replace the maintained element by one of order $\operatorname{lcm}(e, e')$, by
+assigning each prime power of the lcm to one of the two orders containing it,
+powering both down to coprime orders and multiplying. Return when the order
+reaches $m$. Each replacement at least doubles the order, and the paper notes
+that trial-factoring the small $e, e'$ suffices and that **the search does not
+factor the working modulus**.
+
+The combination step — from $x$ of order $e$ and $y$ of order $e'$, produce a
+single element of order $\operatorname{lcm}(e, e')$ — is the step the whole
+paragraph rests on. Searching `lean/binary-dlog` for it:
+
+| Declaration | Blob | What it actually says |
+| --- | --- | --- |
+| `BinaryHermite.Smooth.split_order` | `7cfe24b3…` | `(hc : u.Coprime v) (hx : x^(u*v)=1) : orderOf (x^v) * orderOf (x^u) = orderOf x` — the *splitting* direction, over `[Field K]` |
+| `BinaryHermite.Smooth.faithful` | `7cfe24b3…` | `Faithful (pair x y) ((orderOf x).lcm (orderOf y))` — a property of the **pair**, not of one element |
+| `BinaryLog.PrimePower.Faithful` | `f6e01c4b…` | `∀ r, (∀ i, A i ^ r = 1) → M ∣ r` — minimal common annihilator of a family |
+| `BinaryHermite.Period.merge_correct` | `794b7671…` | Pohlig–Hellman *report* combination: periods multiplied, answers joined by `Nat.chineseRemainder` |
+| `BinaryHermite.Square.joint_eq` | `7cfe24b3…` | `s.joint x y = (orderOf x).lcm (orderOf y)` — computes the lcm, over `[Field K]` |
+
+So the lcm of two orders is everywhere in the Lean tree, but **always as a
+joint exponent of a pair that is kept as a pair**. `Faithful` is defined on a
+family `A : I → K`; `faithful` instantiates it at the two-element family
+`pair x y`. The formalization deliberately never merges two elements into one,
+because for its purpose — decoding against a known smooth order — carrying the
+pair is enough. The paper's prose merges them, because its purpose is a single
+$\theta$ to raise to powers. **No declaration states the merge.** This is the
+same posture as B04.1: the contract rests on the preprint plus an argument the
+reference verifies directly, and the status stays `PROPOSED`.
+
+`split_order` is the nearest thing, and it is the merge's *converse*. It is
+also the merge's engine: the construction powers $x$ down to order $E$ and $y$
+down to order $E'$ with $\gcd(E, E') = 1$ and $E E' = \operatorname{lcm}$, and
+in any abelian group coprime orders multiply. That argument needs no field —
+but `split_order`'s statement has `[Field K]`, so citing it would be citing a
+statement the contract does not instantiate.
+
+**The paper's invariant is stronger than "order $e$ modulo $D$", and the
+difference is checkable without factoring $D$.** Order in $\mathbb{Z}/D$ does
+not imply order $e$ in every residue field: $4$ has order $2$ modulo $15$ but
+order $1$ modulo $3$. The uniform statement is what the split rule maintains,
+and it has an exact finite certificate. For $g$ with $g^e \equiv 1$:
+
+> $g$ has order exactly $e$ in **every** residue field of $D$ if and only if
+> $\gcd(g^{e/p} - 1,\ D) = 1$ for every prime $p \mid e$.
+
+Proof of the direction that matters: let $q$ be any prime divisor of $D$. From
+$g^e \equiv 1$, $\operatorname{ord}_q(g) \mid e$. If it were proper it would
+divide $e/p$ for some prime $p \mid e$, so $q \mid g^{e/p} - 1$ and $q$ would
+divide that gcd. Brute force over every $(D, g, e)$ with $D < 300$, $g$ a unit
+and $e < 40$ satisfying $g^e \equiv 1$ — 74,249 triples — found the
+equivalence exact.
+
+The three outcomes of the test are the three outcomes of the paragraph:
+
+| Outcome | Meaning | Count in the sweep |
+| --- | --- | --- |
+| every gcd is $1$ | order exactly $e$ in every residue field | 2,389 |
+| some gcd is $D$ | $g^{e/p} \equiv 1$ modulo $D$, so the order divides $e/p$ everywhere | 59,100 |
+| some gcd is strictly between | $g^{e/p} - 1$ is a nonzero nonunit: a valid (8.4) input | 12,760 |
+
+**One thing the intermediate gcd does not mean.** An earlier draft of this
+section said it localizes the loss of order to a proper subset of the prime
+divisors of $D$. That is false, and the sweep found it: at $D = 12$, $g = 7$,
+$e = 2$ the gcd is $\gcd(6, 12) = 6$, strictly intermediate, yet $7 \equiv 1$
+modulo both $2$ and $3$, so the order is $1$ in *both* residue fields. The gcd
+is intermediate because $12$ carries $2^2$ and $7 - 1$ carries only $2^1$ —
+prime *powers*, not primes, are what it sees. What survives, and all the
+algorithm needs, is that the value is a nonzero nonunit and hence a legitimate
+(8.4) input. The implementation must claim no more than that.
+
+None of the three outcomes factors $D$. Only $e$ is factored, by trial
+division, and $e < m$ is small.
+
+**(8.4) already composes out of B02.** Given a nonzero nonunit $z$ at modulus
+$D$, the rule sets $D_1 = \gcd(D, z)$ and
+$D_2 = D / \gcd(D, g^{\lceil \log_2 D \rceil})$ with $g = D_1$, discarding
+$D_2$ if it is $1$. Here $D_1$ is one gcd and $D_2$ is exactly
+`unitary_split(D, gcd(D, z), D).split`. No new function is needed; the
+composition is documented rather than wrapped. Note $D_1$ is *not* the
+`retained` output of `unitary_split`.
+
+**What is checkable, and what is not.** Three things are exact, finite and
+bounded, and they are the contract:
+
+1. the least exponent below a stated limit at which a residue becomes one —
+   the paragraph's order computation, $O(\text{limit})$ multiplications, no
+   factoring of $D$;
+2. the uniform-order certificate above, with its `Split` outcome carrying the
+   (8.4) divisor;
+3. the coprime prime-power assignment and the merged element, with the
+   doubling bound $\operatorname{lcm}(e, e') \ge 2e$ whenever $e' \nmid e$.
+
+The scan itself is **not** claimed. It is a procedure with a split tree, each
+branch re-entering at a smaller modulus; its termination argument needs the
+tree, and the guarantee that some $a \le 12c$ works needs the paper's counting
+over residue fields. The pieces are supplied and the loop is the caller's. Nor
+is any claim made that $m = 12c$ is the right bound.
+
+**Target: `integer-lattice`, no new dependency.** The work is modular
+exponentiation, gcd and trial division of a `u32`, all of which
+`residue_arithmetic` already provides (`power_mod` takes a `u32` exponent,
+which is what bounds the order), and `unitary_split` is in the same crate. A
+`u32` has at most nine distinct prime divisors, since
+$2 \cdot 3 \cdots 23 = 223{,}092{,}870 < 2^{32} < 223{,}092{,}870 \cdot 29$, so
+the prime list is a fixed-size local array and needs no caller workspace.
+
+
 ## Source
 
 | Field | Value |

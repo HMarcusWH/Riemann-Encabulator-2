@@ -10,6 +10,7 @@ mod modular;
 mod module_elimination;
 mod rank_floor;
 mod primitive;
+mod ratio_search;
 mod rank_one;
 mod residue_arithmetic;
 mod transform_log;
@@ -35,6 +36,11 @@ pub use rank_floor::{
     RankFloorPremise, RankFloorVerdict, MAX_FLOOR_RANK, MAX_MEASUREMENTS,
 };
 pub use primitive::{check_primitive_certificate, obstruction_divisor, unitary_split};
+pub use ratio_search::{
+    check_uniform_order, combine_orders, coprime_assignment, least_unit_exponent,
+    order_growth, order_prime_divisors, ratio_search_cost, split_moduli, OrderVerdict,
+    MAX_ORDER_PRIMES, MAX_RATIO_ORDER, MAX_RATIO_WORK,
+};
 pub use rank_one::{
     rank_one_pinning_cost, PinningShape, RankOnePinning, RankOnePremise, RankOneVerdict,
     MAX_PINNING_DIMENSION, MAX_PINNING_WORK,

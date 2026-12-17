@@ -18,10 +18,11 @@
 #![forbid(unsafe_code)]
 
 use riemann_encabulator_integer_lattice::{
-    check_folded_lift, check_rank_floor, construct_folded_lift, folded_lift_entry,
-    folded_lift_workspace_size, module_elimination_workspace_size, obstruction_divisor,
-    unitary_split, FloorShape, PinningShape, RankFloorVerdict, RankOnePinning, RankOneVerdict,
-    SolutionModule,
+    check_folded_lift, check_rank_floor, check_uniform_order, combine_orders,
+    construct_folded_lift, folded_lift_entry, folded_lift_workspace_size,
+    least_unit_exponent, module_elimination_workspace_size, obstruction_divisor, split_moduli,
+    unitary_split, FloorShape, OrderVerdict, PinningShape, RankFloorVerdict, RankOnePinning,
+    RankOneVerdict, SolutionModule,
 };
 use std::{hint::black_box, time::Instant};
 
@@ -33,6 +34,14 @@ const WIDE_LEFT: u128 = 2_305_843_009_213_693_951;
 const WIDE_RIGHT: u128 = 2_147_483_647;
 /// The smallest prime above 2^64, so the fallback multiply is exercised.
 const ABOVE_64: u128 = 18_446_744_073_709_551_629;
+
+/// Residues of uniform multiplicative order two, three and six modulo
+/// [`WIDE`], and one whose order is two at the larger prime factor and one
+/// at the smaller, so the uniform-order test splits on it.
+const RATIO_TWO: u128 = 4_951_760_154_835_678_088_235_319_296;
+const RATIO_THREE: u128 = 2_608_424_070_786_461_587_422_589_082;
+const RATIO_SIX: u128 = 3_239_248_324_543_262_139_320_576_264;
+const RATIO_SPLIT: u128 = 4_951_760_145_612_306_051_380_543_492;
 
 struct Workload<'a> {
     case: &'a str,
@@ -454,6 +463,91 @@ fn main() {
                 window: 4,
             };
             floor_verdict(check_rank_floor(2, shape, &[2, 2], &[2, 2]).expect("floor"))
+        },
+    );
+
+    // --- B04: the deterministic ratio search ---
+    // The uniform-order test is a handful of modular exponentiations plus the
+    // trial factorization of the small order, so these rows separate the cost
+    // of the test from the cost of the successive-power order computation,
+    // which is the only part that grows with the bound.
+    let order_verdict = |verdict| match verdict {
+        OrderVerdict::Uniform => "Uniform".to_string(),
+        OrderVerdict::NotAnExponent => "NotAnExponent".to_string(),
+        OrderVerdict::Smaller { prime } => format!("Smaller({prime})"),
+        OrderVerdict::Split { prime, divisor } => format!("Split({prime},{divisor})"),
+    };
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "uniform_order_wide",
+            dimensions: "order 6, 92-bit modulus",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || order_verdict(check_uniform_order(RATIO_SIX, 6, WIDE).expect("order")),
+    );
+
+    // Returns at the first prime, so this row is the cheapest outcome of the
+    // same test and bounds how much of the row above is the scan.
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "uniform_order_split",
+            dimensions: "order 2, 92-bit modulus",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || order_verdict(check_uniform_order(RATIO_SPLIT, 2, WIDE).expect("order")),
+    );
+
+    // The only unbounded cost here: one modular multiplication per step, and
+    // this base is a primitive root so every step is taken.
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "least_exponent_scan",
+            dimensions: "limit 2730, 12-bit modulus",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            match least_unit_exponent(3, 2730, 2731).expect("exponent") {
+                Some(value) => value.to_string(),
+                None => "none".to_string(),
+            }
+        },
+    );
+
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "order_merge_wide",
+            dimensions: "orders 2 and 3, 92-bit modulus",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || {
+            let (element, multiple) =
+                combine_orders(RATIO_TWO, 2, RATIO_THREE, 3, WIDE).expect("merge");
+            format!("{element},{multiple}")
+        },
+    );
+
+    // One gcd and one modular exponentiation, with no factoring of the
+    // modulus: the rule of section 8.4 at the widest modulus here.
+    check_and_measure(
+        &mode,
+        Workload {
+            case: "modulus_split_wide",
+            dimensions: "92-bit modulus",
+            setup_ns: 0,
+            caller_bytes: 0,
+        },
+        || match split_moduli(WIDE, WIDE_RIGHT).expect("split") {
+            Some((first, second)) => format!("{first},{second}"),
+            None => "none".to_string(),
         },
     );
 }

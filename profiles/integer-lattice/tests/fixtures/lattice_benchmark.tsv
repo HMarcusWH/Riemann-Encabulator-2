@@ -28,3 +28,8 @@ lift_entry	entry 63,63 mod 2^64+13	8879921038454242805
 rank_floor_accept	rank 8, 4 measurements	Guaranteed(0,7)
 rank_floor_scan	rank 12, 5 measurements	Guaranteed(4,12)
 rank_floor_refuse	rank 2, 2 measurements	PremiseUnmet(Window)
+uniform_order_wide	order 6, 92-bit modulus	Uniform
+uniform_order_split	order 2, 92-bit modulus	Split(2,2147483647)
+least_exponent_scan	limit 2730, 12-bit modulus	2730
+order_merge_wide	orders 2 and 3, 92-bit modulus	2343336084049216500812730215,6
+modulus_split_wide	92-bit modulus	2147483647,2305843009213693951
