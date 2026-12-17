@@ -47,7 +47,9 @@ If publication stops midway, compare each uploaded version with the reviewed che
 - Check that `v2.0.0-alpha.6` points to the candidate and that the GitHub prerelease lists all twelve SHA-256 values and the three reviewed attempts.
 - Keep installation instructions, profile and companion guides, changelog, [release status](RELEASE_STATUS.md) and [documentation tests](../verification/test_docs.py) aligned with the verified release. Retain the historical reproduction paths. The Rust publisher leaves npm and PyPI untouched.
 - Advance `GUIDE_REVISION` in [the link checker](../verification/check_markdown_links.py) to the
-  published commit once it exists. The deep links that carry that revision pin only the URL: the
-  checker resolves their paths and anchors against the current working tree, so renaming a heading
-  or a manifest means editing every link that targets it, in the same commit. Advancing the
-  revision itself is a separate step after publication and not part of the candidate.
+  published commit once it exists. The deep links that carry that revision serve the tree at that
+  commit, and the checker resolves their paths and anchors against it, so each one must name a path
+  and a heading that already exist there. Renaming a heading or adding a manifest is therefore not a
+  reason to edit those links; rewriting one to match the new name is what breaks it. Point at `main`
+  when the reader needs the current page. Advancing the revision itself is a separate step after
+  publication and not part of the candidate.
