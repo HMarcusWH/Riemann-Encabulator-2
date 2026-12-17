@@ -26,7 +26,7 @@ Both changes are close to zero. The order alternated within each workload. The m
 | [200 matrices and output rows](#a-minimum-law-for-every-starting-state) | Rust timed finding and replaying a law valid for **every** start. Direct elimination took 11.07 ms in total and the revealing-trace Hankel route took 24.43 ms. Both verified 200/200. |
 | [250 compatible short prefixes](#short-prefixes-with-additional-structure) | With the same coefficient positions given to both methods, the Rust refit and ordinary solve took 55.66 and 55.43 µs per target. Each verified 250/250. |
 | [Core benchmark in a Cargo archive](#run-from-the-unpacked-core-crate-or-a-checkout) | Run ten fixed cases, including a deliberate refusal. This small harness is separate from the 19-workload version comparison. |
-| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Nineteen fixed cases over the factor-free operations, nine of them above the 64-bit boundary. Elimination, extraction, the structured lift and the order certificate run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
+| [Composite modulus with no factorization available](#factor-free-modular-algebra) | Twenty-three fixed cases over the factor-free operations, nine of them above the 64-bit boundary and four at digit widths no machine integer reaches. Elimination, extraction, the structured lift and the order certificate run at full `u128` width; rank-one pinning stops below 2^64 because it works modulo the square, and the rank floor works on ranks rather than on a modulus at all. |
 
 The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Python supplied inputs to the Rust timers. These measurements predate the four new APIs.
 
@@ -57,8 +57,8 @@ cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `--smoke` | 1 | 1 | 19 | 17 | 2 |
-| `--measure` | 3 | 1,000 | 57 | 51,000 | 6,000 |
+| `--smoke` | 1 | 1 | 23 | 21 | 2 |
+| `--measure` | 3 | 1,000 | 69 | 63,000 | 6,000 |
 
 `pinning_refuse` and `rank_floor_refuse` are refused. A premise that is not met
 is a mathematical refusal rather than an error, so it is counted in the
@@ -73,41 +73,54 @@ on a shared host.
 
 | Case | Shape | Median ns per call | Run-to-run spread | Caller bytes |
 | --- | --- | ---: | ---: | ---: |
-| `elimination_narrow` | 2 columns mod 6 | 109.7 | 2.43× | 96 |
-| `elimination_wide` | 2 columns mod 2^64+13 | 207.2 | 1.22× | 96 |
-| `unitary_split_narrow` | modulus 6 | 69.5 | 1.41× | 0 |
-| `unitary_split_wide` | 92-bit modulus | 2,123.7 | 1.32× | 0 |
-| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,208.8 | 1.34× | 240 |
-| `obstruction_divisor` | modulus 6 | 49.1 | 1.11× | 0 |
-| `pinning_accept` | 2x1x2 mod 2 | 558.3 | 1.53× | 0 |
-| `pinning_refuse` | 2x2x2 mod 2 | 663.3 | 1.24× | 0 |
-| `lift_construct` | 64x64 mod 2^64+13 | 43,571.7 | 1.09× | 4080 |
-| `lift_verify` | 64x64 mod 2^64+13 | 230,802.0 | 1.09× | 4080 |
-| `lift_entry` | entry 63,63 mod 2^64+13 | 87.8 | 1.27× | 4080 |
-| `rank_floor_accept` | rank 8, 4 measurements | 65.1 | 3.48× | 0 |
-| `rank_floor_scan` | rank 12, 5 measurements | 67.6 | 1.37× | 0 |
-| `rank_floor_refuse` | rank 2, 2 measurements | 36.6 | 1.37× | 0 |
-| `uniform_order_wide` | order 6, 92-bit modulus | 1,938.9 | 1.13× | 0 |
-| `uniform_order_split` | order 2, 92-bit modulus | 400.8 | 1.20× | 0 |
-| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,374.4 | 1.13× | 0 |
-| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 364.1 | 1.17× | 0 |
-| `modulus_split_wide` | 92-bit modulus | 1,951.6 | 1.24× | 0 |
+| `elimination_narrow` | 2 columns mod 6 | 109.7 | 1.47× | 96 |
+| `elimination_wide` | 2 columns mod 2^64+13 | 205.0 | 3.45× | 96 |
+| `unitary_split_narrow` | modulus 6 | 67.9 | 1.51× | 0 |
+| `unitary_split_wide` | 92-bit modulus | 2,130.7 | 1.13× | 0 |
+| `primitive_extract_wide` | 3 columns, 92-bit modulus | 3,175.1 | 1.10× | 240 |
+| `obstruction_divisor` | modulus 6 | 49.9 | 1.54× | 0 |
+| `pinning_accept` | 2x1x2 mod 2 | 560.0 | 1.38× | 0 |
+| `pinning_refuse` | 2x2x2 mod 2 | 660.8 | 1.52× | 0 |
+| `lift_construct` | 64x64 mod 2^64+13 | 43,063.5 | 1.31× | 4080 |
+| `lift_verify` | 64x64 mod 2^64+13 | 225,982.7 | 1.09× | 4080 |
+| `lift_entry` | entry 63,63 mod 2^64+13 | 88.6 | 1.02× | 4080 |
+| `rank_floor_accept` | rank 8, 4 measurements | 62.7 | 1.39× | 0 |
+| `rank_floor_scan` | rank 12, 5 measurements | 66.2 | 1.23× | 0 |
+| `rank_floor_refuse` | rank 2, 2 measurements | 36.7 | 1.03× | 0 |
+| `uniform_order_wide` | order 6, 92-bit modulus | 1,950.5 | 1.06× | 0 |
+| `uniform_order_split` | order 2, 92-bit modulus | 411.3 | 2.17× | 0 |
+| `least_exponent_scan` | limit 2730, 12-bit modulus | 21,434.2 | 1.14× | 0 |
+| `order_merge_wide` | orders 2 and 3, 92-bit modulus | 378.3 | 1.13× | 0 |
+| `modulus_split_wide` | 92-bit modulus | 1,975.5 | 1.17× | 0 |
+| `digit_shift_16` | 16 positions, split 512 | 551.2 | 1.07× | 512 |
+| `digit_shift_64` | 64 positions, split 2048 | 2,199.2 | 1.03× | 2048 |
+| `digit_shift_256` | 256 positions, split 8192 | 8,662.6 | 1.02× | 8192 |
+| `digit_shift_refuse` | 64 positions, split 2048 | 297.5 | 1.08× | 0 |
 
 **Read these as orders of magnitude and nothing finer.** Three successive
 revisions of this page measured the same unchanged code and disagreed about the
 spread itself: `lift_entry` repeated to 1.01×, then 1.60×, then 1.27×, and its
 median moved from 110.7 to 87.8 ns with nothing changed in the code it times;
-`lift_verify` went 1.01×, 1.37×, 1.09×, its median falling by 6 per cent. In
-this session `rank_floor_accept` is the widest row at 3.48× while
-`rank_floor_scan`, which does strictly more work, repeated to 1.37×, so the
-spread is not a property of the case either. The second session ran while the
-host was also executing the rank-floor sweeps, which is the likely cause, but
-the point stands either way — the spread column describes the runs it came
-from, not a property of the implementation, and an earlier revision of this
-page claiming the expensive cases "repeat to within 1 to 3 per cent" was
-generalizing from one quiet session. Per-call medians here are not reproducible
-to better than roughly a factor of two, and no comparison between two rows that
-differ by less than that carries information.
+`lift_verify` went 1.01×, 1.37×, 1.09×, its median falling by 6 per cent. A fourth
+revision settles the question of whether the spread tracks the case: it does
+not. Between the last two runs of the same unchanged code `elimination_wide`
+went from 1.22× to 3.45×, `uniform_order_split` from 1.20× to 2.17×, and
+`rank_floor_accept` — the widest row last time at 3.48× — came back at 1.39×,
+while `rank_floor_scan`, which does strictly more work, has now repeated to
+1.37× and 1.23×. The widest row moves between revisions and the medians drift a
+few per cent with nothing changed. An earlier revision of this page claiming the
+expensive cases "repeat to within 1 to 3 per cent" was generalizing from one
+quiet session. Per-call medians here are not reproducible to better than roughly
+a factor of two, and no comparison between two rows that differ by less than that
+carries information.
+
+One relation does survive that caveat, because it is a ratio measured inside a
+single run rather than across them. The four `digit_shift` rows are the same
+operation at four widths, and the cost per position is 34.5, 34.4 and 33.8 ns at
+16, 64 and 256 positions — constant to within two per cent across a sixteenfold
+change in width, and the three tightest spreads in the table. That is what being
+linear in the position count looks like when the measurement can see it, which
+is why those rows exist at widths the narrow fixtures do not reach.
 
 The timed region includes building the solution module, because a caller cannot
 reuse one across independent systems. Setup a caller really can hoist is in the

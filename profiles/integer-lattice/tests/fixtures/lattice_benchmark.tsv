@@ -9,10 +9,19 @@
 #   lift_construct      folded_lift.tsv
 #   lift_verify         folded_lift.tsv
 #   rank_floor_*        rank_floor.tsv
-# The lift_entry residue is not in a fixture: it is theta^(i*j) mod m at
-# i = j = 63, computed by direct modular exponentiation, which is the same
+#   uniform_order_*     uniform_order.tsv
+#   order_merge_wide    order_merge.tsv
+#   modulus_split_wide  modulus_split.tsv
+#   digit_shift_*       wide_shift.tsv
+# The digit_shift rows report the verdict with the first shifted high digit and
+# the last shifted low digit, both read out of wide_shift.tsv rather than
+# recomputed. The full shifted vectors are replayed by the b05 test.
+# Two values are not in any fixture. The lift_entry residue is theta^(i*j) mod m
+# at i = j = 63, computed by direct modular exponentiation, which is the same
 # independent route verification/b04_reference.py uses and is not the
-# factorization being measured.
+# factorization being measured. The least_exponent_scan answer is 2730 because
+# 2731 is prime and 3 is a primitive root modulo it, so the scan runs to the
+# limit; that is a property of the chosen input, not a measured result.
 # case\tdimensions\texpected
 elimination_narrow	2 columns mod 6	3
 elimination_wide	2 columns mod 2^64+13	18446744073709551629
