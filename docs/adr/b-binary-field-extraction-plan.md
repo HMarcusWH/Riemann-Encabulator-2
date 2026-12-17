@@ -1177,10 +1177,11 @@ been checked twice over by two implementations from the start. **What nothing
 checks is the sentence next to it**, and that is now where every defect on this
 branch has been found.
 
-### Two more findings on the audit commits
+### Four more findings on the audit commits
 
-The same reviewer read the audit commits and raised two further items, both
-real and both now fixed.
+The same reviewer read the audit commits and raised four further items. Three
+are real and are fixed; the fourth is the merge constraint, raised a second
+time and already answered.
 
 The first is a genuine soundness hole rather than a contract error, and the
 only one of its kind found on this branch. `unpack_digits` took the lowest `d`
@@ -1211,12 +1212,45 @@ stay on the accepted side, because they answer what a residue's order is rather
 than report a premise unmet, which is why `b04_reference.rs` counts the four of
 them separately rather than as accepted against refused.
 
-Neither is a counterexample to the paragraph above, and the first is a
-qualification of it. The silent reduction was not prose disagreeing with code:
-the documentation said `unpack_digits` was the inverse of `pack_digits` *on the
-canonical range*, which is true, and said nothing about what happens off it. An
-accurate sentence that stops short of the boundary leaves the same hole as an
-inaccurate one.
+The third is the merge constraint again, this time as a claim that the B01–B05
+pins are unreachable from a candidate commit `f39ccdd`. That commit is not in
+this repository, and all five pins are ancestors of the branch head with blobs
+matching the worktree. One correction to the diagnosis is worth recording,
+because it changes what the remedy has to achieve: `check_profile_snapshot`
+calls `git cat-file`, which needs the object to be **present**, not to be an
+ancestor — demonstrated with a commit created by `git commit-tree` that no ref
+points at, whose blobs read back fine. A merge commit keeps the five reachable
+from `main`; a squash or rebase leaves no ref reaching them, and a fresh clone
+then fails every replay. Repinning to the merged commit, which the finding
+proposed, is not possible before that commit exists. The constraint was already
+step 2 of the alpha.6 checklist.
+
+The fourth is a second defect inside a Phase 9 fix, and the most interesting of
+the four. `profile_sources` was corrected in Phase 9 to check `kind` against the
+three values `docs/BUILD_PLAN.md` fixes rather than to decide it by elimination.
+What that fix left in place was the coercion beside it: the declaration test
+read `str(row["declaration"]).strip()`, and `str(None)` is the nonempty string
+`"None"`, so a formal source row with a JSON null declaration passed the
+missing-declaration check and a contract anchored to it was accepted. Numbers
+and booleans passed it too. For a list or an object it did not refuse at all —
+the row reached the source-identity tuple unhashable and raised `TypeError`, a
+crash where a refusal belongs. Every field of the row is now required to be the
+string the schema says it is, swept by a control over all eleven JSON shapes
+against all eight fields.
+
+Neither of the first two is a counterexample to the paragraph above, and the
+first is a qualification of it. The silent reduction was not prose disagreeing
+with code: the documentation said `unpack_digits` was the inverse of
+`pack_digits` *on the canonical range*, which is true, and said nothing about
+what happens off it. An accurate sentence that stops short of the boundary
+leaves the same hole as an inaccurate one.
+
+The fourth is a different thing again, and it does qualify the Phase 9 finding
+rather than illustrate it. It is not prose disagreeing with code and not a
+boundary left unstated: it is a validator accepting what its own specification
+forbids, in the same function and the same release as the fix meant to close
+that class. Checking a value's shape is not checking its type, and in a
+dynamically typed validator the two read alike.
 
 ## Phase 0 audit results
 
