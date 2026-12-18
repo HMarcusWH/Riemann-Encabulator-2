@@ -10,6 +10,7 @@ import tempfile
 
 from pydantic import ValidationError
 
+from .backends import KEYS
 from .registry import TOOLS, model, modules
 
 REQUEST_LIMIT = 256 * 1024
@@ -25,23 +26,34 @@ def encode(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
-def _limits():
+def deadline(name):
+    if name == "replay_study":
+        return 420
+    if name in {"lean_recurrence", "lean_replay"}:
+        return 180
+    if name in {"screened_recurrence", "study_records", "recheck_theorem"}:
+        return 45
+    return TIMEOUT
+
+
+def _limits(name):
+    heavy = deadline(name) > TIMEOUT
     if sys.platform.startswith("linux"):
         import resource
-        for key, bound in ((resource.RLIMIT_AS, 1536 * 1024**2),
-                           (resource.RLIMIT_FSIZE, 4 * 1024**2),
-                           (resource.RLIMIT_CPU, TIMEOUT)):
+        for key, bound in ((resource.RLIMIT_AS, (8192 if heavy else 1536) * 1024**2),
+                           (resource.RLIMIT_FSIZE, (64 if heavy else 4) * 1024**2),
+                           (resource.RLIMIT_CPU, deadline(name))):
             soft, hard = resource.getrlimit(key)
             limit = min(v for v in (bound, soft, hard) if v != resource.RLIM_INFINITY)
             resource.setrlimit(key, (limit, limit))
 
 
 def run():
-    _limits()
     try:
         # Keep legacy diagnostics away from the single result pipe.
         with redirect_stdout(sys.stderr):
             name, arguments = json.loads(sys.stdin.buffer.read(REQUEST_LIMIT + 1))
+            _limits(name)
             modules()
             params = model(name).model_validate(arguments, strict=True)
             result = TOOLS[name](**params.model_dump())
@@ -83,8 +95,7 @@ async def execute(name, arguments):
         raise ValueError("Arguments exceed 256 KiB")
     allowed = ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL", "LOCALAPPDATA")
     env = {k: os.environ[k] for k in allowed if k in os.environ}
-    if name == "verify_native" and "ENCABULATOR_VERIFIER" in os.environ:
-        env["ENCABULATOR_VERIFIER"] = os.environ["ENCABULATOR_VERIFIER"]
+    env.update({k: os.environ[k] for k in KEYS if k in os.environ})
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     with tempfile.TemporaryDirectory(prefix="encabulator-") as cwd:
         env.update(TEMP=cwd, TMP=cwd, TMPDIR=cwd)
@@ -96,13 +107,13 @@ async def execute(name, arguments):
             stderr=asyncio.subprocess.DEVNULL,
         )
         try:
-            stdout, _ = await asyncio.wait_for(proc.communicate(raw), timeout=TIMEOUT)
+            stdout, _ = await asyncio.wait_for(proc.communicate(raw), timeout=deadline(name))
         except (TimeoutError, asyncio.CancelledError) as exc:
             stop(proc)
             await proc.wait()
             if isinstance(exc, asyncio.CancelledError):
                 raise
-            raise ValueError(f"Computation exceeded {TIMEOUT} seconds") from None
+            raise ValueError(f"Computation exceeded {deadline(name)} seconds") from None
     if proc.returncode or not stdout or len(stdout) > RESULT_LIMIT:
         raise ValueError("Worker failed or exceeded its resource budget")
     reply = json.loads(stdout)

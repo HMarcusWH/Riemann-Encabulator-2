@@ -1,0 +1,25 @@
+[package]
+name = "encabulator-mcp-native"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+serde_json = { version = "=1.0.157", features = ["arbitrary_precision"] }
+enc_core = { package = "riemann-encabulator-2", path = "../../.." }
+enc_discovery = { package = "riemann-encabulator-2-discovery", path = "../../discovery/rust" }
+enc_theorems = { package = "riemann-encabulator-2-theorems", path = "../../theorems" }
+enc_accumulation = { package = "riemann-encabulator-2-accumulation", path = "../../accumulation" }
+enc_analytic = { package = "riemann-encabulator-2-analytic-core", path = "../../analytic-core" }
+enc_arbitrary = { package = "riemann-encabulator-2-arbitrary-precision", path = "../../../profiles/arbitrary-precision" }
+enc_finite = { package = "riemann-encabulator-2-finite-combinatorics", path = "../../../profiles/finite-combinatorics" }
+enc_complex = { package = "riemann-encabulator-2-exact-complex", path = "../../../profiles/exact-complex" }
+enc_multivariate = { package = "riemann-encabulator-2-multivariate", path = "../../../profiles/multivariate" }
+enc_real = { package = "riemann-encabulator-2-validated-real", path = "../../../profiles/validated-real" }
+enc_lattice = { package = "riemann-encabulator-2-integer-lattice", path = "../../../profiles/integer-lattice" }
+
+[profile.release]
+overflow-checks = true
+strip = true

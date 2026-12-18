@@ -4,7 +4,7 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 
 | Start here | What you can do | Measurements |
 | --- | --- | --- |
-| [Connect an AI client over MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) | Run 37 tools for exact calculations, discovery, proof replay and research. Start with Python alone for 31 of them. | [Run a checked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#try-a-mathematical-workflow) |
+| [Connect an AI client over MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) | Run 121 tools across the core, six profiles, discovery, proofs, Lean and research. The Python base covers 42. | [Run a checked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#try-a-mathematical-workflow) |
 | [Use Rust](#quick-start) | Install the libraries you need or run either command. Start with a [rank calculation](#minimum-rank-in-a-billion-dimensions) or [exact fractions](#your-first-exact-calculation). | [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) |
 | [Replay six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) | Try a Rule 90 intersection, a graph counterexample or an exact rank threshold. Use the current source checkout. | [Proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits) |
 | [Run the repository](#what-the-repository-adds) | Search for witnesses, test counterexamples and replay experiments with the original inputs. | [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) |
@@ -114,14 +114,15 @@ Look for `verified` and then `accepted` with value **1**. Keep the proof and [ch
 
 ## Run as an MCP server
 
-Use Python 3.11+ with a fresh [main checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main). The Rust tag in the example above predates MCP. Open the folder containing `pyproject.toml` and run **one** command.
+For the **full engine** on Linux or WSL2, use Python 3.12 with pip, venv and a C linker. From a current [main checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), run one command.
 
-| Platform | Install and check |
-| --- | --- |
-| Windows PowerShell with Python 3.12 | `py -3.12 -I companions/mcp/install.py` |
-| macOS or Linux | `python3 -I companions/mcp/install.py` |
+```sh
+python3 -I companions/mcp/install.py --full
+```
 
-Look for **37 tools listed. 4 self-tests passed.** [Connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using one snippet from `.mcp-local`. Try `first_calculation` for exact addition and a Rule 90 intersection. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers wheels, uv, local HTTP, optional runtimes and troubleshooting.
+Look for **121 tools listed. 121 self-tests passed.** Append `--codex` to register automatically with Codex CLI, or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using a snippet from `.mcp-local`. Ask the client to call `engine_status`, then `core_replay` with `{"contract_id":"all"}` to run the mapped tests for all 202 core contracts.
+
+The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) includes one command without a checkout, a prebuilt Linux bundle, and a lighter Python installation for Windows, macOS and Linux. The alpha.6 Rust tag predates MCP. Use the current source for the service.
 
 ## Which recurrence solver should I use?
 

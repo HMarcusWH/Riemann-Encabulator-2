@@ -1,15 +1,12 @@
 """Static MCP catalogue, portable examples, guided workflows and call dispatch."""
 import asyncio
-import importlib.util
 import json
-import os
-from pathlib import Path
-import shutil
 import sys
 
 from . import __version__
+from .backends import available
 from .registry import ROOT, TOOLS, catalogue, example, modules
-from .worker import REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, execute
+from .worker import REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
 CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}, "completions": {}}
@@ -63,20 +60,29 @@ class RPCError(Exception):
 
 
 def runtime():
-    native = Path(os.environ.get("ENCABULATOR_VERIFIER", ""))
+    status = available()
+    groups = {}
+    missing = {}
+    for group, mod in modules().items():
+        rows = groups[group] = []
+        for name in sorted(TOOLS):
+            if TOOLS[name].__module__ != mod.__name__:
+                continue
+            backend = getattr(mod, "OPTIONAL", {}).get(name, "base")
+            ready = status[backend]
+            rows.append({"name": name, "requires": backend, "available": ready,
+                         "seconds": deadline(name)})
+            if not ready:
+                missing[name] = backend
     return {
         "server": INFO, "python": sys.version.split()[0],
-        "node_on_path": bool(shutil.which("node")),
-        "native_configured": native.is_absolute() and native.is_file() and os.access(native, os.X_OK),
-        "stability_dependencies": sys.platform.startswith("linux") and all(
-            importlib.util.find_spec(m) is not None for m in ("numpy", "scipy")),
+        "node_on_path": status["Node.js 22+"],
+        "native_configured": status["ENCABULATOR_VERIFIER"],
+        "stability_dependencies": status["Linux with NumPy and SciPy"],
+        "backends": status, "groups": groups, "unavailable": missing,
+        "available_tools": sorted(set(TOOLS) - set(missing)), "ready": not missing,
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": 2},
-        "groups": {
-            group: [{"name": name, "requires": getattr(mod, "OPTIONAL", {}).get(name, "base")}
-                    for name in sorted(TOOLS) if TOOLS[name].__module__ == mod.__name__]
-            for group, mod in modules().items()
-        },
         "instructions": INSTRUCTIONS,
     }
 

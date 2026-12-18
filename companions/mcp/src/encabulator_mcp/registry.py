@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent / "_engine"
 if not ROOT.is_dir():
     ROOT = Path(__file__).resolve().parents[4]
 
-GROUPS = ("exact", "discovery", "analytic", "proofs", "research")
+GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
+          "core_ops", "profiles", "laws", "formal", "studies", "contracts", "domains")
 TOOLS = {}
 
 

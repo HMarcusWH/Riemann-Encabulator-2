@@ -1,0 +1,225 @@
+{
+  "algebra": {
+    "addRealRoots": ["leftRoot","rightRoot","work?"],
+    "compareRealRoots": ["leftRoot","rightRoot","splits?"],
+    "dividePolynomial": ["dividend","divisor"],
+    "equalOnCommonDomain": ["leftNumerator","leftDenominator","rightNumerator","rightDenominator"],
+    "evaluate": ["polynomial","value"],
+    "isolateRealRootMultiplicities": ["coefficients","splits?"],
+    "isolateRealRoots": ["coefficients","splits?"],
+    "monic": ["polynomial"],
+    "multiplyPolynomials": ["left","right"],
+    "multiplyRealRoots": ["leftRoot","rightRoot","work?"],
+    "readPolynomial": ["values"],
+    "signAtRealRoot": ["root","coefficients","splits?"],
+    "simplifyRationalFunction": ["numerator","denominator"],
+    "transformRealRoot": ["root","scale","offset"],
+    "trim": ["coefficients"],
+    "verifyPolynomialFactorization": ["coefficients","factors"],
+    "verifyRealRoot": ["root"]
+  },
+  "certificates": {
+    "verifyConvexQuadraticMinimum": ["problem","witness"],
+    "verifyLinearProgram": ["problem","witness"],
+    "verifyMaximumFlow": ["network","certificate"],
+    "verifyPolynomialBound": ["objective","constraints","certificate"],
+    "verifySumOfSquares": ["coefficients","squares"]
+  },
+  "covariance": {
+    "checkAdaptiveMinimum": ["problem","evidence","limits?"],
+    "planAdaptiveMinimum": ["problem","limits?"],
+    "weightedGram": ["rows","weights"]
+  },
+  "displacement": {
+    "bitCorrection": ["goal"],
+    "bitPolynomial": ["k"],
+    "canCancelSlot": ["goal","interval","slot","side"],
+    "factorDisplacement": ["goal"],
+    "splitSignal": ["goal","selected"],
+    "verifyBitCorrection": ["goal","witness"],
+    "verifyDisplacement": ["goal","witness"],
+    "verifyRefinement": ["goal","fineCuts"],
+    "verifySplitSignal": ["goal","witness"]
+  },
+  "eigenvalues": {
+    "isolateSymmetricEigenvalues": ["matrix","splits?"],
+    "symmetricCharacteristicPolynomial": ["matrix"]
+  },
+  "expressions": {
+    "compareRationalExpressions": ["left","right"],
+    "normalizeRationalExpression": ["nodes"]
+  },
+  "factor": {
+    "factorPolynomial": ["coefficients","maxWork?"],
+    "solveTriangularRational": ["system","maxWork?"],
+    "verifyTriangularRationalPoint": ["system","point","maxWork?"]
+  },
+  "filter-bernstein": {
+    "checkBernstein": ["coefficients","boundary","limits?"],
+    "checkContactBounds": ["duals","lower","limits?"]
+  },
+  "finite": {
+    "conditionDistribution": ["probabilities","event"],
+    "contractTensors": ["left","right","axes"],
+    "convexHull": ["points","mode?"],
+    "expectation": ["probabilities","outcomes"],
+    "finiteMoments": ["probabilities","left","right?"],
+    "inCircle": ["a","b","c","query"],
+    "jointMarginals": ["table"],
+    "markovAbsorption": ["transition","stateClasses","work?"],
+    "markovStep": ["probabilities","transition"],
+    "planarOrientation": ["a","b","c"],
+    "polygonContainment": ["vertices","query"],
+    "rationalBetti": ["chain"],
+    "segmentIntersection": ["a","b","c","d"],
+    "segmentsIntersect": ["a","b","c","d"],
+    "verifyAffineContraction": ["matrix","offset","fixedPoint","rate"],
+    "verifyAffineTrajectory": ["matrix","offset","initial","trajectory"],
+    "verifyBipartiteMatching": ["graph","witness"],
+    "verifyConvexHull": ["points","candidate","mode?"],
+    "verifyMarkovAbsorption": ["transition","classes","witness","work?"],
+    "verifyMarkovConvergence": ["transition","stationary","witness","work?"],
+    "verifyStationaryDistribution": ["transition","stationary","work?"],
+    "verifyUndirectedConnectivity": ["graph","witness"],
+    "verifyUniqueStationaryDistribution": ["transition","stationary","work?"]
+  },
+  "graph-construction": {
+    "constructBipartiteMatching": ["graph","work?"],
+    "constructUndirectedConnectivity": ["graph","work?"]
+  },
+  "height-ledger": {
+    "classifyPrimeRoles": ["values","factorizations"],
+    "verifyHeightLedger": ["problem","witness"]
+  },
+  "homology": {
+    "classifyRationalCycle": ["chain","candidate","work?"],
+    "constructRationalHomologyBasis": ["chain","work?"],
+    "simplicialChainComplex": ["simplices","degree","work?"],
+    "verifyRationalHomologyBasis": ["chain","representatives","work?"]
+  },
+  "ideal": {
+    "constructGroebnerBasis": ["problem","work?"],
+    "verifyGroebnerBasis": ["problem","witness","work?"],
+    "verifyIdealMembership": ["problem","witness","work?"],
+    "verifySemialgebraicBound": ["problem","witness","work?"]
+  },
+  "inequality-lift": {
+    "planInequalityLift": ["problem","options?"],
+    "verifyInequalityLift": ["problem","witness"]
+  },
+  "joint-rounding": {
+    "evaluateTwoChains": ["probabilities","left","right"],
+    "planJointRounding": ["problem","limits?"],
+    "verifyCommonLaw": ["problem","probabilities"],
+    "verifyJointRounding": ["problem","witness","limits?"],
+    "verifySharedPair": ["relations","pair"]
+  },
+  "linear-program": {
+    "planLinearProgram": ["problem","options?"]
+  },
+  "lyapunov": {
+    "verifyQuadraticLyapunov": ["target","witness","work?"]
+  },
+  "maximum-flow": {
+    "constructMaximumFlow": ["network","work?"]
+  },
+  "operators": {
+    "addOperators": ["left","right","work?"],
+    "adjointOperator": ["operator","work?"],
+    "applyOperator": ["operator","vector","work?"],
+    "composeOperators": ["left","right","work?"],
+    "verifyGramReconstruction": ["target","witness","work?"],
+    "verifyOperatorAdjoint": ["operator","candidate","work?"],
+    "verifyOperatorReconstruction": ["target","witness","work?"]
+  },
+  "ordered-transform": {
+    "placedCost": ["points","alphabet"],
+    "planOrderedTransform": ["goal"],
+    "verifyCostBracket": ["goal","lower","upper"],
+    "verifyOrderedTransform": ["goal","witness"]
+  },
+  "pinned-source": {
+    "readPinnedSource": ["sourceText","admission","schema","fields"]
+  },
+  "positive-real": {
+    "boundPositiveRealFilter": ["problem","witness","limits?"],
+    "checkPositiveRealFilter": ["problem","witness","limits?"],
+    "evaluateBounds": ["problem","witness","limits?"],
+    "evaluatePositiveReal": ["problem","witness","requireOptimum","limits?"],
+    "filterArithmetic": ["limits?","scalars?"],
+    "readPositiveRealProblem": ["problem","limits?"]
+  },
+  "quadratic-program": {
+    "planConvexQuadraticMinimum": ["problem","suppliedFactor","options?"]
+  },
+  "restricted-pairs": {
+    "pairedGains": ["goal"],
+    "restrictedAction": ["goal","basis"],
+    "threeFullShift": ["z"],
+    "verifyPairedGains": ["goal","witness"]
+  },
+  "shared-labels": {
+    "projectSharedLabel": ["input"],
+    "swapInvariant": ["input"],
+    "verifyActiveSlots": ["graph","witness"],
+    "verifySharedProjection": ["input","candidate"]
+  },
+  "shortest-paths": {
+    "constructShortestPath": ["graph","source","target","work?"],
+    "verifyShortestPath": ["graph","source","target","witness","work?"]
+  },
+  "signed-correlation": {
+    "aggregateSignedCorrelation": ["problem","options?"],
+    "gramTiles": ["problem"]
+  },
+  "signed-prefix": {
+    "signedPrefixProblem": ["source","limits?"],
+    "signedPrefixTransform": ["source","levels","limits?"]
+  },
+  "source-analytic": {
+    "enclosePinnedSourceIntegral": ["sourceText","admission","request"],
+    "verifyPinnedSourceIntegral": ["sourceText","admission","request","supplied"]
+  },
+  "source": {
+    "enclosePinnedSourceIntegral": ["sourceText","admission","request"],
+    "integratePinnedPolynomial": ["sourceText","admission","window"],
+    "verifyPinnedPolynomialIntegral": ["sourceText","admission","window","result"],
+    "verifyPinnedSourceIntegral": ["sourceText","admission","request","supplied"]
+  },
+  "spanning-trees": {
+    "constructMinimumSpanningForest": ["graph","work?"],
+    "constructMinimumSpanningTree": ["graph","work?"],
+    "verifyMinimumSpanningForest": ["graph","witness","work?"],
+    "verifyMinimumSpanningTree": ["graph","witness","work?"]
+  },
+  "sunflower": {
+    "findSunflowers": ["goal"],
+    "verifySunflower": ["goal","witness"]
+  },
+  "tensors": {
+    "applyTensorMode": ["tensor","axis","matrix"],
+    "flattenTensor": ["tensor","rowAxes"],
+    "permuteTensorAxes": ["tensor","order"],
+    "reshapeTensor": ["tensor","shape"],
+    "verifyTensorCPDecomposition": ["tensor","terms","work?"],
+    "verifyTensorRankLowerBound": ["tensor","witness","work?"]
+  },
+  "typed-target": {
+    "buildTypedGoal": ["expression"],
+    "inspectGoal": ["goalText"],
+    "prepareTypedGoal": ["goalText","proofText?"]
+  },
+  "weighted-graphs": {
+    "graphWork": ["work?","charges?"],
+    "readWeightedGraph": ["value"],
+    "vertex": ["value","count","label"]
+  },
+  "word-compression": {
+    "evaluateWordSum": ["input","options?"],
+    "verifyWordSum": ["goal","witness","options?"]
+  },
+  "word-stream": {
+    "readStream": [],
+    "streamLayout": ["spec","count","slots","n"]
+  }
+}
