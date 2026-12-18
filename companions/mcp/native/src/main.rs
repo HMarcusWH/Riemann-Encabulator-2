@@ -11,7 +11,28 @@ mod profiles;
 const REQUEST_LIMIT: usize = 256 * 1024;
 const RESPONSE_LIMIT: usize = 512 * 1024;
 
-fn request() -> Result<Value, String> {
+// Keep the legacy error string. Only typed failures carry an extra discriminator.
+struct Failure {
+    message: String,
+    kind: Option<&'static str>,
+}
+
+impl From<String> for Failure {
+    fn from(message: String) -> Self {
+        Self {
+            message,
+            kind: None,
+        }
+    }
+}
+
+impl From<&str> for Failure {
+    fn from(message: &str) -> Self {
+        message.to_owned().into()
+    }
+}
+
+fn request() -> Result<Value, Failure> {
     let mut bytes = Vec::new();
     io::stdin()
         .take((REQUEST_LIMIT + 1) as u64)
@@ -26,21 +47,29 @@ fn request() -> Result<Value, String> {
         return Err("Expected named arguments".into());
     }
     match module.as_str() {
-        "profiles" => profiles::run(&op, &args),
+        "profiles" => profiles::run(&op, &args).map_err(Into::into),
         "core_ops" => core_ops::run(&op, &args),
-        "laws" => laws::run(&op, &args),
+        "laws" => laws::run(&op, &args).map_err(Into::into),
         _ => Err("Unknown native module".into()),
     }
 }
 
-fn encode_reply(answer: Result<Value, String>) -> Vec<u8> {
+fn encode_reply(answer: Result<Value, Failure>) -> Vec<u8> {
     // Move the result into its envelope. Buffer one complete bounded reply
     // before writing anything so a rejected result cannot leave partial JSON.
-    let (key, value) = match answer {
-        Ok(value) => ("ok", value),
-        Err(message) => ("error", Value::String(message)),
-    };
-    let body = Value::Object([(key.to_owned(), value)].into_iter().collect());
+    let mut fields = serde_json::Map::new();
+    match answer {
+        Ok(value) => {
+            fields.insert("ok".into(), value);
+        }
+        Err(failure) => {
+            fields.insert("error".into(), Value::String(failure.message));
+            if let Some(kind) = failure.kind {
+                fields.insert("kind".into(), Value::String(kind.into()));
+            }
+        }
+    }
+    let body = Value::Object(fields);
     let mut buffer = vec![0; RESPONSE_LIMIT];
     let mut writer = Cursor::new(buffer.as_mut_slice());
     if serde_json::to_writer(&mut writer, &body).is_err() || writer.write_all(b"\n").is_err() {

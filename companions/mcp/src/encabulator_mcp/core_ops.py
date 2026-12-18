@@ -193,6 +193,7 @@ def core_inertia(matrix: Matrix) -> dict:
     """Determine positive, negative and zero counts of a symmetric rational form.
     Return checked factors with A[permutation,permutation] = L D Lᵀ, zero-based
     indices, unit block-lower triangular L and block diagonal D.
+    On capacity errors, check alternatives for a counts-only leading-minor route.
     """
     return native("core_ops", "inertia", locals())
 

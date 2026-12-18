@@ -15,6 +15,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr, validate_call
 
+from .failures import Code, ToolFailure
 from .registry import tool
 
 
@@ -102,7 +103,7 @@ def _installed(key):
     path = Path(os.environ.get(key, ""))
     available = path.is_dir() if key == "ENCABULATOR_SOURCE" else path.is_file() and os.access(path, os.X_OK)
     if not path.is_absolute() or not available:
-        raise ValueError(f"{key} unavailable. Run the full Encabulator installer.")
+        raise ToolFailure(Code.UNAVAILABLE, f"{key} unavailable. Run the full Encabulator installer.")
     return path.resolve()
 
 
@@ -110,7 +111,7 @@ def _file(relative):
     root = _installed("ENCABULATOR_SOURCE")
     path = (root / relative).resolve()
     if not path.is_relative_to(root) or not path.is_file():
-        raise ValueError(f"Missing research file {relative}. Reinstall the full Encabulator.")
+        raise ToolFailure(Code.UNAVAILABLE, f"Missing research file {relative}. Reinstall the full Encabulator.")
     return path
 
 
@@ -210,7 +211,7 @@ def _sha_environment(work):
         return {}
     fallback = shutil.which("shasum")
     if not fallback or os.name != "posix":
-        raise ValueError("This historical replay needs sha256sum or POSIX shasum on PATH.")
+        raise ToolFailure(Code.UNAVAILABLE, "This historical replay needs sha256sum or POSIX shasum on PATH.")
     folder = work / "tools"
     folder.mkdir()
     shim = folder / "sha256sum"

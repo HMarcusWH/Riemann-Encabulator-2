@@ -12,8 +12,8 @@ use enc_core::{
     },
     dirichlet,
     elimination::{
-        check_rank_certificate, rank_with_certificate, rank_workspace_size, RankCertificate,
-        RankVerdict, RankWorkspace, RankWorkspaceSize,
+        check_rank_certificate, rank_with_certificate, rank_workspace_size, EliminationError,
+        RankCertificate, RankVerdict, RankWorkspace, RankWorkspaceSize,
     },
     energy,
     gram::{rational_ordered_minors, rational_weighted_gram},
@@ -21,7 +21,7 @@ use enc_core::{
     hermite,
     inertia::{
         congruence_workspace_size, symmetric_congruence_into, CongruenceOutput,
-        CongruenceWorkspaceSize, PivotBlock,
+        CongruenceWorkspaceSize, InertiaError, PivotBlock,
     },
     laplace_gram::{
         check_laplace_gram, confluent_laplace_determinant, laplace_gram_into, Convention,
@@ -40,7 +40,7 @@ use enc_core::{
     },
     tree::{self, Node},
     tree_construct,
-    wide::{Rational128 as Q, Rational128Matrix as Matrix},
+    wide::{Rational128 as Q, Rational128Matrix as Matrix, WideError},
 };
 use serde_json::{json, Value};
 
@@ -49,7 +49,51 @@ const DIM: usize = 24;
 const TERMS: usize = 256;
 const TREE: usize = 1023;
 
-pub fn run(op: &str, a: &Value) -> std::result::Result<Value, String> {
+#[derive(Debug)]
+struct InvalidInput(&'static str);
+
+impl std::fmt::Display for InvalidInput {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.write_str(self.0)
+    }
+}
+
+impl std::error::Error for InvalidInput {}
+
+// Inspect concrete causes before Display erases them. Never treat a generic
+// "overflow" message, workspace shortage or rejected witness as capacity.
+fn classify(error: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
+    use std::num::{IntErrorKind, ParseIntError};
+    if error.is::<InvalidInput>() {
+        return Some("invalid_input");
+    }
+    if let Some(parse) = error.downcast_ref::<ParseIntError>() {
+        return match parse.kind() {
+            IntErrorKind::PosOverflow | IntErrorKind::NegOverflow => Some("capacity_input"),
+            _ => Some("invalid_input"),
+        };
+    }
+    if matches!(error.downcast_ref::<WideError>(), Some(WideError::Overflow)) {
+        return Some("capacity_arithmetic");
+    }
+    if matches!(
+        error.downcast_ref::<EliminationError>(),
+        Some(EliminationError::Capacity(_))
+    ) {
+        return Some("capacity_elimination");
+    }
+    match error.downcast_ref::<InertiaError>()? {
+        InertiaError::Arithmetic(WideError::Overflow) => Some("capacity_arithmetic"),
+        InertiaError::IndependentRank(EliminationError::Capacity(_)) => {
+            Some("capacity_independent_rank")
+        }
+        InertiaError::NotSquare | InertiaError::NotSymmetric => Some("invalid_input"),
+        InertiaError::Rejected(_) => Some("certificate_rejected"),
+        _ => None,
+    }
+}
+
+pub(super) fn run(op: &str, a: &Value) -> std::result::Result<Value, super::Failure> {
     let dispatch = match op {
         "cookbook" => cookbook::run,
         "polynomial" => polynomial,
@@ -81,7 +125,10 @@ pub fn run(op: &str, a: &Value) -> std::result::Result<Value, String> {
         "shift" => shift,
         _ => return Err("Unknown finite core operation".into()),
     };
-    dispatch(a).map_err(|error| format!("{op}: {error}"))
+    dispatch(a).map_err(|error| super::Failure {
+        message: format!("{op}: {error}"),
+        kind: classify(error.as_ref()),
+    })
 }
 
 fn scalar(v: &Value) -> Result<Q> {
@@ -94,7 +141,7 @@ fn scalar(v: &Value) -> Result<Q> {
     let (n, d) = raw.split_once('/').unwrap_or((raw, "1"));
     let q = Q::new(n.parse()?, d.parse()?)?;
     if q.to_string() != raw {
-        return Err("expected reduced rational string".into());
+        return Err(InvalidInput("expected reduced rational string").into());
     }
     Ok(q)
 }
@@ -151,16 +198,16 @@ struct Dense {
 impl Dense {
     fn parse(v: &Value) -> Result<Self> {
         let data = list(v, DIM)?;
-        let first = data.first().ok_or("empty matrix")?;
+        let first = data.first().ok_or(InvalidInput("empty matrix"))?;
         let cols = list(first, DIM)?.len();
         if cols == 0 {
-            return Err("empty row".into());
+            return Err(InvalidInput("empty row").into());
         }
         let mut entries = Vec::with_capacity(data.len() * cols);
         for row in data {
             let input = list(row, DIM)?;
             if input.len() != cols {
-                return Err("ragged matrix".into());
+                return Err(InvalidInput("ragged matrix").into());
             }
             for x in input {
                 entries.push(scalar(x)?);
@@ -1166,4 +1213,64 @@ fn jensen(a: &Value) -> Result<Value> {
         "power_moment":result.power_moment.to_string(),"value":result.inequality.value.to_string(),
         "budget":result.inequality.budget.to_string(),"verified":result.inequality.within_budget}),
     )
+}
+
+#[cfg(test)]
+mod failure_tests {
+    use super::*;
+    use enc_core::elimination::Stage;
+    use enc_core::inertia::CongruenceRejection;
+
+    #[test]
+    fn only_typed_arithmetic_limits_are_capacity() {
+        let rank = EliminationError::Capacity(Stage::MinorVerification);
+        assert_eq!(classify(&rank), Some("capacity_elimination"));
+        assert_eq!(
+            classify(&InertiaError::IndependentRank(rank)),
+            Some("capacity_independent_rank")
+        );
+        assert_eq!(
+            classify(&InertiaError::Arithmetic(WideError::Overflow)),
+            Some("capacity_arithmetic")
+        );
+        assert_eq!(
+            classify(&InertiaError::Rejected(CongruenceRejection::RankMismatch)),
+            Some("certificate_rejected")
+        );
+        assert_eq!(classify(&InertiaError::NotSymmetric), Some("invalid_input"));
+        for other in [EliminationError::SizeOverflow, EliminationError::Invariant] {
+            assert_eq!(classify(&InertiaError::IndependentRank(other)), None);
+        }
+        assert_eq!(
+            classify(&InertiaError::Arithmetic(WideError::DivisionByZero)),
+            None
+        );
+        assert_eq!(
+            classify(&std::io::Error::other("wide arithmetic capacity exceeded")),
+            None
+        );
+    }
+
+    #[test]
+    fn inertia_failure_envelope_preserves_stage_and_message() {
+        let big = "100000000000000000000";
+        for (matrix, kind) in [
+            (json!([[i128::MAX.to_string() + "0"]]), "capacity_input"),
+            (
+                json!([["-170141183460469231731687303715884105729"]]),
+                "capacity_input",
+            ),
+            (json!([[1, big], [big, 1]]), "capacity_arithmetic"),
+            (json!([[big, 0], [0, big]]), "capacity_independent_rank"),
+            (json!([["2/4"]]), "invalid_input"),
+            (json!([[1, 2], [0]]), "invalid_input"),
+            (json!([[1, 2], [0, 1]]), "invalid_input"),
+        ] {
+            let encoded = crate::encode_reply(run("inertia", &json!({"matrix":matrix})));
+            let response: Value = serde_json::from_slice(&encoded).unwrap();
+            assert_eq!(response["kind"], kind);
+            assert!(response["error"].as_str().unwrap().starts_with("inertia: "));
+            assert!(response.get("ok").is_none());
+        }
+    }
 }

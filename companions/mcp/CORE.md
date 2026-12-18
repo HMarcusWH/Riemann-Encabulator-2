@@ -20,9 +20,33 @@ The 27 operations below accept data directly. The [core API](../../docs/API.md#c
 
 - Supply JSON integers between −9007199254740991 and 9007199254740991, or canonical strings such as `"42"` and `"-3/5"`. Use reduced fractions with positive denominator. Write `"1"` for a whole number. Scalar results are exact strings. Counts, indices and Möbius values are JSON integers.
 - Matrices are nonempty rows of equal length with at most 24 rows and 24 columns. Indices start at zero except for ordered eigenvalues and arithmetic functions on the positive integers. Polynomial coefficients run from constant term upward.
-- The core checks signed 128-bit rational components. Tree costs, weighted Gram calculations and `core_polynomial` use 64-bit components. Intermediate overflow, malformed inputs and invalid domains give tool errors. In that case there is no usable result. Reduce the input size or coefficient growth.
+- The core checks signed 128-bit rational components. Tree costs, weighted Gram calculations and `core_polynomial` use 64-bit components. Intermediate overflow, malformed inputs and invalid domains give tool errors. In that case there is no usable result. Check the [exact alternatives](README.md#exact-alternatives-after-a-tool-error) before changing any inputs.
 - Each native request is limited to 256 KiB and each complete native response to 512 KiB, including its JSON envelope. A response over the limit returns a single error. The caller never receives a partial certificate.
 - Read `verified` when present. A completed check can return `false` for a bad witness or an unmet sufficient condition. For example, failure of a proposed shift certificate leaves the actual sign of the shifted matrix open.
+
+### Recover inertia counts after overflow
+
+Try `core_inertia` with this matrix. Both entries fit signed 128-bit arithmetic, but squaring the off-diagonal entry during elimination exceeds its capacity.
+
+```json
+{"matrix":[[1,"100000000000000000000"],["100000000000000000000",1]]}
+```
+
+Expect `isError: true`, code `ARITHMETIC_CAPACITY_EXCEEDED`, stage `arithmetic` and one alternative with method `leading_principal_minors`. Input conversion and independent rank checks can also exhaust capacity. The worker checks applicability by exact elimination without pivoting under a separate 4,096-bit width and 500,000-operation budget. It reserves 1 KiB for the follow-up request envelope.
+
+For a **symmetric rational matrix** in the original order, let $D_0=1$ and let $D_k$ be the determinant of its top-left $k$ by $k$ block. Require every $D_k$ to be nonzero. Call `exact_matrix` once for **each** order listed in the recommendation, here 1 and 2.
+
+```json
+{"operation":"determinant","matrix":[[1]]}
+```
+
+```json
+{"operation":"determinant","matrix":[[1,"100000000000000000000"],["100000000000000000000",1]]}
+```
+
+Read each exact `value` as a rational. The results are $1$ and $1-10^{40}$. Starting with $D_0$, the signs are $+,+,-$. Each scalar pivot is $D_k/D_{k-1}$. By invariance of inertia under congruence, each sign change counts one negative eigenvalue and each preserved sign counts one positive eigenvalue. This gives **one positive, one negative and zero nullity**. Save all determinant inputs and outputs if you need to replay the calculation.
+
+This workflow establishes counts only. It supplies no checked native permutation, lower factor or block diagonal factor. A full determinant alone is insufficient in general. Stop if a call fails or any minor is zero. For example, `[[0,1],[1,0]]` is nonsingular with a zero first minor and works directly with native block pivoting. The fallback list stays empty when a required minor vanishes (`ZERO_LEADING_MINOR`), a bounded check stops (`CHECK_LIMIT`) or the request lacks space (`REQUEST_LIMIT`). None of these diagnoses proves singularity.
 
 ### Construct a certificate and check it independently
 
