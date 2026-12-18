@@ -10,6 +10,8 @@ import tempfile
 from pydantic import ValidationError
 
 from .backends import KEYS
+from .failures import Code, ToolFailure
+from .fallbacks import advise
 from .registry import TOOLS, group_for, load_group, model, modules
 
 REQUEST_LIMIT = 256 * 1024
@@ -53,7 +55,7 @@ def _limits(name):
             resource.setrlimit(key, (limit, limit))
 
 
-def run(group):
+def _run(group):
     try:
         # Keep legacy diagnostics away from the single result pipe.
         with redirect_stdout(sys.stderr):
@@ -65,22 +67,31 @@ def run(group):
             if name not in TOOLS or group_for(name) != group:
                 raise ValueError("Unknown tool in this group")
             params = model(name).model_validate(arguments, strict=True)
-            result = TOOLS[name](**params.model_dump())
+            try:
+                result = TOOLS[name](**params.model_dump())
+            except ToolFailure as failure:
+                return encode(advise(name, arguments, failure).packet())
             if not isinstance(result, dict):
                 raise TypeError("expected structured result")
             output = encode({"ok": result})
-            if len(output) > RESULT_LIMIT:
-                raise ValueError("Result exceeds 512 KiB. Reduce the problem size.")
     except ValidationError as exc:
         issue = exc.errors(include_input=False, include_context=False)[0]
         field = ".".join(map(str, issue["loc"]))[:96]
-        output = encode({"error": f"Invalid {field or 'arguments'}: {issue['msg'][:240]}"})
+        message = f"Invalid {field or 'arguments'}: {issue['msg'][:240]}"
+        output = encode(ToolFailure(Code.INVALID, message).packet())
     except (ValueError, ArithmeticError) as exc:
         output = encode({"error": str(exc)[:320] or "Invalid exact input"})
     except (MemoryError, RecursionError):
-        output = encode({"error": "Resource budget exceeded"})
+        output = encode(ToolFailure(Code.LIMIT, "Resource budget exceeded").packet())
     except Exception:
         output = encode({"error": "Computation failed. Check the tool example and required runtimes."})
+    return output
+
+
+def run(group):
+    output = _run(group)
+    if len(output) > RESULT_LIMIT:
+        output = encode(ToolFailure(Code.LIMIT, "Result exceeds 512 KiB. Reduce the problem size.").packet())
     sys.stdout.buffer.write(output)
 
 
@@ -102,7 +113,7 @@ async def execute(name, arguments):
         raise ValueError("Unknown tool")
     raw = encode([name, arguments])
     if len(raw) > REQUEST_LIMIT:
-        raise ValueError("Arguments exceed 256 KiB")
+        raise ToolFailure(Code.LIMIT, "Arguments exceed 256 KiB")
     allowed = ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL", "LOCALAPPDATA")
     env = {k: os.environ[k] for k in allowed if k in os.environ}
     env.update({k: os.environ[k] for k in KEYS if k in os.environ})
@@ -125,10 +136,10 @@ async def execute(name, arguments):
             await proc.communicate()
             if isinstance(exc, asyncio.CancelledError):
                 raise
-            raise ValueError(f"Computation exceeded {deadline(name)} seconds") from None
+            raise ToolFailure(Code.TIMEOUT, f"Computation exceeded {deadline(name)} seconds") from None
     if proc.returncode or not stdout or len(stdout) > RESULT_LIMIT:
         raise ValueError("Worker failed or exceeded its resource budget")
     reply = json.loads(stdout)
     if "error" in reply:
-        raise ValueError(reply["error"])
+        raise ToolFailure.from_packet(reply)
     return reply["ok"]

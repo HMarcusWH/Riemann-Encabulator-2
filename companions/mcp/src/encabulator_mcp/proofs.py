@@ -11,6 +11,7 @@ import sys
 import tempfile
 from typing import Any, Literal
 
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
 
@@ -30,7 +31,7 @@ def _load(name: str, relative: str):
     """Import only fixed, packaged sources, including the SDK's relative imports."""
     spec = importlib.util.spec_from_file_location(name, ROOT / relative)
     if not spec or not spec.loader:
-        raise ValueError("Proof implementation missing from installation")
+        raise ToolFailure(Code.UNAVAILABLE, "Proof implementation missing from installation")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     try:
@@ -98,7 +99,7 @@ def _node(*args: str, data: bytes = b"") -> bytes:
                        if Path(part).is_absolute() and (p := Path(part) / name).is_file()
                        and os.access(p, os.X_OK)), None)
     if executable is None:
-        raise ValueError("Install Node.js 22+ on the server PATH for proof planning")
+        raise ToolFailure(Code.UNAVAILABLE, "Install Node.js 22+ on the server PATH for proof planning")
     # No NODE_OPTIONS, NODE_PATH, inherited credentials or user-selected commands.
     env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
     try:
@@ -110,9 +111,9 @@ def _node(*args: str, data: bytes = b"") -> bytes:
             output.seek(0)
             raw = output.read(4 * _MAX_BYTES + 1)
     except subprocess.TimeoutExpired as exc:
-        raise ValueError("Node proof request timed out") from exc
+        raise ToolFailure(Code.TIMEOUT, "Node proof request timed out") from exc
     except OSError as exc:
-        raise ValueError("Node proof runtime could not start") from exc
+        raise ToolFailure(Code.UNAVAILABLE, "Node proof runtime could not start") from exc
     if completed.returncode or len(raw) > 4 * _MAX_BYTES:
         raise ValueError("Node proof runtime failed or exceeded its output limit")
     return raw
@@ -121,7 +122,7 @@ def _node(*args: str, data: bytes = b"") -> bytes:
 def _machine(command: str, **fields) -> Document:
     version = _node("--version").strip().split(b".")[0]
     if not version.startswith(b"v") or not version[1:].isdigit() or int(version[1:]) < 22:
-        raise ValueError("Node.js 22+ required for proof planning")
+        raise ToolFailure(Code.UNAVAILABLE, "Node.js 22+ required for proof planning")
     request = {"id": "mcp", "command": command}
     for key, value in fields.items():
         if key in ("proof", "goal"):
@@ -188,7 +189,7 @@ def verify_native(proof: Document, goal: Document, policy: NativePolicy = "defau
     """
     binary = Path(os.environ.get("ENCABULATOR_VERIFIER", ""))
     if not binary.is_absolute() or not binary.is_file() or not os.access(binary, os.X_OK):
-        raise ValueError("Set ENCABULATOR_VERIFIER to an absolute trusted Rust verifier executable")
+        raise ToolFailure(Code.UNAVAILABLE, "Set ENCABULATOR_VERIFIER to an absolute trusted Rust verifier executable")
     if policy not in ("default", "filter", "bounds", "complement", "conditional"):
         raise ValueError("Unknown native proof policy")
     if allowed_assumptions is not None and policy != "conditional":

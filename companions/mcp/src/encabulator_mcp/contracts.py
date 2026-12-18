@@ -8,6 +8,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
 
@@ -57,7 +58,7 @@ def core_replay(contract_id: Annotated[str, Field(max_length=100)]) -> dict:
     names = sorted({n for row in entries.values() for n in row["tests"]})
     path = Path(os.environ.get("ENCABULATOR_REFERENCE", ""))
     if not path.is_absolute() or not path.is_file():
-        raise ValueError("Run the full installer for the native reference suite")
+        raise ToolFailure(Code.UNAVAILABLE, "Run the full installer for the native reference suite")
     try:
         result = subprocess.run([path, "--test-threads=1", "--exact", *names],
                                 stdin=subprocess.DEVNULL, capture_output=True,

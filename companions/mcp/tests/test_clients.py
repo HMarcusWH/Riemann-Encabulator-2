@@ -85,6 +85,40 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         doc = await session.read_resource(AnyUrl("encabulator://examples/" + name))
         return json.loads(doc.contents[0].text)
 
+    async def check_fallback(self, session):
+        # Exercise the same wire contract over both SDK transports, even on
+        # a base installation without the optional native executable.
+        bad = await session.call_tool("core_inertia", {"matrix": [[True]]})
+        self.assertTrue(bad.isError)
+        self.assertEqual(bad.structuredContent["code"], "INVALID_INPUT")
+        self.assertEqual(bad.structuredContent["alternatives"], [])
+        if not os.environ.get("ENCABULATOR_NATIVE"):
+            return
+        big = str(10**20)
+        matrix = [[1, big], [big, 1]]
+        response = await session.call_tool("core_inertia", {"matrix": matrix})
+        self.assertTrue(response.isError)
+        data = response.structuredContent
+        self.assertEqual(data["code"], "ARITHMETIC_CAPACITY_EXCEEDED")
+        self.assertEqual(data["mathematical_status"], "undetermined")
+        route, = data["alternatives"]
+        self.assertIn(route["guidance"], response.content[0].text)
+        self.assertIn("exact_matrix", response.content[0].text)
+        self.assertEqual(route["method"], "leading_principal_minors")
+        self.assertFalse(route["preserves_native_certificate"])
+        values = []
+        for k in route["orders"]:
+            result = await self.checked_call(session, route["tool"], {
+                "operation": route["operation"], "matrix": [row[:k] for row in matrix[:k]],
+            })
+            values.append(result["value"])
+        self.assertEqual(values, ["1", str(1 - 10**40)])
+        blocked = await session.call_tool("core_inertia", {"matrix": [[0, 1], [1, str(2**127)]]})
+        self.assertTrue(blocked.isError)
+        self.assertEqual(blocked.structuredContent["alternatives"], [])
+        self.assertEqual(blocked.structuredContent["blocked"][0]["reason"], "ZERO_LEADING_MINOR")
+        await session.send_ping()
+
     async def test_stdio_client(self):
         env = {k: os.environ[k] for k in KEYS if k in os.environ}
         launch = StdioServerParameters(command=CLI[0], args=CLI[1:], cwd=self.directory, env=env)
@@ -94,6 +128,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             for feature in ("tools", "prompts", "resources"):
                 self.assertIsNotNone(getattr(init.capabilities, feature))
             await session.send_ping()
+            await self.check_fallback(session)
             resources = await session.list_resources()
             self.assertIn("encabulator://catalog", {str(r.uri) for r in resources.resources})
             catalog = await session.read_resource(AnyUrl("encabulator://catalog"))
@@ -234,6 +269,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 async with ClientSession(read, write, TIMEOUT) as session:
                     await session.initialize()
                     await session.send_ping()
+                    await self.check_fallback(session)
                     rank = await self.checked_call(session, "hidden_rank", {
                         "n": 10**9, "p": 100, "a": "100", "T": "100", "F": "1/100",
                     })

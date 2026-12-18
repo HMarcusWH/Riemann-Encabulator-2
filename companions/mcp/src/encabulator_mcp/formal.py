@@ -12,6 +12,7 @@ from pydantic import Field, StrictInt, StrictStr
 
 from . import proofs
 from .discovery import check_recurrence
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
 Group = Literal["local", "ring", "spectral", "rule14", "orbit", "composition", "slot-sum"]
@@ -52,7 +53,7 @@ _DIGESTS = {
 def _source():
     root = Path(os.environ.get("ENCABULATOR_SOURCE", ""))
     if not root.is_absolute() or not root.is_dir():
-        raise ValueError("The full installation with ENCABULATOR_SOURCE is required")
+        raise ToolFailure(Code.UNAVAILABLE, "The full installation with ENCABULATOR_SOURCE is required")
     return root
 
 
@@ -60,7 +61,7 @@ def _inputs(key, *paths):
     try:
         parts = [(_source() / path).read_text(encoding="utf-8") for path in paths]
     except OSError as exc:
-        raise ValueError("Required Lean sources missing. Reinstall the full server.") from exc
+        raise ToolFailure(Code.UNAVAILABLE, "Required Lean sources missing. Reinstall the full server.") from exc
     if sha256("\0".join(parts).encode()).hexdigest() != _DIGESTS[key]:
         raise ValueError("Lean source digest mismatch. Reinstall from a matching checkout.")
     return parts
@@ -81,7 +82,7 @@ def _axioms(log, required):
 def _compile(files, declarations):
     compiler = Path(os.environ.get("ENCABULATOR_LEAN", ""))
     if not compiler.is_absolute() or not compiler.is_file():
-        raise ValueError("Install the full server or set ENCABULATOR_LEAN to the official Lean 4.35.0 compiler")
+        raise ToolFailure(Code.UNAVAILABLE, "Install the full server or set ENCABULATOR_LEAN to the official Lean 4.35.0 compiler")
     with TemporaryDirectory() as work:
         env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
         env.update(PATH=str(compiler.parent), LEAN_PATH=work, TEMP=work, TMP=work, TMPDIR=work)
@@ -99,7 +100,7 @@ def _compile(files, declarations):
 
         version = run("--version").strip()
         if not _COMPILER.fullmatch(version):
-            raise ValueError("Lean 4.35.0 official release required for research replay")
+            raise ToolFailure(Code.UNAVAILABLE, "Lean 4.35.0 official release required for research replay")
         logs, hashes = [], {}
         for file, text in files.items():
             raw = text.encode()
@@ -225,7 +226,7 @@ def lean_export(proof: proofs.Document, goal: proofs.Document,
         raise ValueError("Unknown Lean adapter")
     version = proofs._node("--version").strip().split(b".")[0]
     if not version.startswith(b"v") or not version[1:].isdigit() or int(version[1:]) < 22:
-        raise ValueError("Node.js 22+ required to generate Lean proof consumers")
+        raise ToolFailure(Code.UNAVAILABLE, "Node.js 22+ required to generate Lean proof consumers")
     with TemporaryDirectory() as folder:
         work = Path(folder)
         for key, value in (("proof", proof), ("goal", goal)):

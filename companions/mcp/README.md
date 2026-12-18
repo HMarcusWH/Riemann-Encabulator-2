@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 over MCP
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.2.1 is a separate companion to Rust 2.0.0-alpha.6.
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.3.0 is a separate companion to Rust 2.0.0-alpha.6.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -120,6 +120,27 @@ python3 -IB companions/mcp/tests/full_client.py --dest .mcp-local --save recurre
 
 The client starts the generated server from a temporary directory. For one four-state matrix, changing the observation from `[1,-1,2,0]` to `[1,-1,2,1]` raises the shortest law from order 3 to order 4. Discovery checks minimality. The independent Rust calculation agrees with 16 direct terms for each observation. Lean checks validity for every integer starting state. Both recurrence tools reject reuse of the short law on the changed observation before a new proof could be issued.
 
+## Exact alternatives after a tool error
+
+A failed tool call returns `isError: true`, readable `content[0].text` and a `structuredContent` object over both stdio and HTTP. The object contains `tool`, `code`, `message`, `mathematical_status: "undetermined"` and `alternatives`. Protocol errors such as an unknown tool still use JSON-RPC errors. A completed mathematical check can still reject a witness with `isError: false`.
+
+1. Inspect `alternatives` on the **specific failed call**. An empty list means no route was established. Optional `blocked` entries explain failed checks. The `fallback_routes` list in `engine_status` and `encabulator://catalog` describes registered possibilities only.
+2. Check `requires`, `can_establish` and `preserves_native_certificate` against the original goal. If you need native factors, a counts-only route is insufficient.
+3. Issue the indicated exact calls yourself. Keep the original inputs, check each result and stop on failure. The server never retries, switches to floating point or returns a replacement proof in an error.
+
+| Code | Interpretation |
+| --- | --- |
+| `ARITHMETIC_CAPACITY_EXCEEDED` | A typed arithmetic limit was reached. The optional `stage` identifies where it happened. |
+| `INVALID_INPUT` | A schema or explicit input check failed. Correct the input. |
+| `RUNTIME_UNAVAILABLE` | Check installation and backend availability. |
+| `BUSY`, `TIMEOUT`, `RESOURCE_LIMIT` | A concurrency, time or resource limit interrupted the call. |
+| `CERTIFICATE_REJECTED` | An internal certificate check failed. No alternative is inferred. |
+| `TOOL_ERROR` | Unclassified failure, including text-only native errors from older installations. |
+
+The first registered route is [core_inertia to exact_matrix](CORE.md#recover-inertia-counts-after-overflow). Install the matching native and Python components together to get typed native errors. The portable `exact_matrix` tool can also run the determinant calls independently.
+
+To add a route, register a source tool, typed failure code, target tool and bounded checker in [fallbacks.py](src/encabulator_mcp/fallbacks.py). Return exact instructions and certificate scope only after checking the premises. Raise `Blocked` when they fail or cannot be decided within budget. Test the original failure, a successful follow-up and disqualifying cases. Never dispatch from error text.
+
 ## Tool reference
 
 Every name below has a JSON input schema in `tools/list` and runnable arguments at `encabulator://examples/{name}`. Use the installed executable with `--example NAME` to run a sample without a client. Supply reduced rational strings such as `"-3/5"`. Some exact tools also accept bounded integers. Floating-point approximations cannot replace exact inputs.
@@ -174,16 +195,16 @@ Sign in to GitHub and open a successful **main** run in the [MCP workflow](https
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.2.1-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.2.1-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.3.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.3.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.2.1-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.2.1-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.3.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.3.0-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.2.1-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.3.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -220,7 +241,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.2.1-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.3.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

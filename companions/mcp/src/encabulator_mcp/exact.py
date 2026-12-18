@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt, StrictStr
 
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
 # Require a string outside the exact integer range of common JSON clients.
@@ -82,8 +83,10 @@ def exact_arithmetic(
                 raise ValueError("unknown arithmetic operation")
             for item in values[1:]:
                 value = actions[operation](value, item)
-    except ArithmeticError as exc:
-        raise ValueError("division by zero or rational arithmetic limit") from exc
+    except ZeroDivisionError as exc:
+        raise ToolFailure(Code.INVALID, "division by zero") from exc
+    except _engine().BudgetStop as exc:
+        raise ToolFailure(Code.CAPACITY, "rational arithmetic limit") from exc
     return {"value": str(value)}
 
 
@@ -163,8 +166,10 @@ def exact_polynomial(
                 result = [work.div(x, a[-1]) for x in a]
             else:
                 raise ValueError("unknown polynomial operation")
+    except _engine().BudgetStop as exc:
+        raise ToolFailure(Code.CAPACITY, "polynomial arithmetic budget exceeded") from exc
     except ArithmeticError as exc:
-        raise ValueError("polynomial arithmetic budget exceeded") from exc
+        raise ValueError("polynomial arithmetic failed") from exc
     return {"coefficients": _strings(result) or ["0"]}
 
 
@@ -232,8 +237,10 @@ def exact_matrix(
         else:
             raise ValueError("unknown matrix operation")
         return {**info, **{k: _strings(v) if isinstance(v, list) else str(v) for k, v in result.items()}}
+    except _engine().BudgetStop as exc:
+        raise ToolFailure(Code.CAPACITY, "matrix arithmetic budget exceeded") from exc
     except ArithmeticError as exc:
-        raise ValueError("matrix arithmetic budget exceeded") from exc
+        raise ValueError("matrix arithmetic failed") from exc
 
 
 @tool

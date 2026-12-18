@@ -10,6 +10,7 @@ from pydantic import Field, StrictStr
 
 from .composition import Runs, _write_weights
 from .proofs import _node
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 from .worker import REQUEST_LIMIT, RESULT_LIMIT, encode
 
@@ -60,7 +61,7 @@ def _validate(value, depth=0):
 def _check_node():
     version = _node("--version").strip().split(b".")[0]
     if not version.startswith(b"v") or not version[1:].isdigit() or int(version[1:]) < 22:
-        raise ValueError("Install Node.js 22+ on the server PATH for domain calls")
+        raise ToolFailure(Code.UNAVAILABLE, "Install Node.js 22+ on the server PATH for domain calls")
 
 
 def _run(request, path=None):

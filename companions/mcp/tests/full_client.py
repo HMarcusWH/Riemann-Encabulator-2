@@ -73,6 +73,22 @@ def challenge(entry):
 
     if not call("engine_status")["ready"]:
         raise SystemExit("This experiment requires the full installation.")
+    # Follow the capacity advice from the installed binary and Python pair.
+    big = str(10**20)
+    form = [[1, big], [big, 1]]
+    error, = rpc(entry, [("tools/call", {"name": "core_inertia", "arguments": {"matrix": form}})])
+    data = error["structuredContent"]
+    check(error["isError"] and data["code"] == "ARITHMETIC_CAPACITY_EXCEEDED"
+          and data["mathematical_status"] == "undetermined", "Typed native overflow")
+    route, = data["alternatives"]
+    check(route["tool"] == "exact_matrix" and route["operation"] == "determinant"
+          and route["can_establish"] == "inertia_counts" and not route["preserves_native_certificate"]
+          and route["orders"] == [1, 2], "Counts-only leading-minor route")
+    minors = tools(entry, [(route["tool"], {"operation": route["operation"],
+                                          "matrix": [row[:k] for row in form[:k]]})
+                           for k in route["orders"]])
+    check(minors == [{"value": "1"}, {"value": str(1 - 10**40)}],
+          "Exact leading minors give one sign change")
     matrix = [[2, 1, 0, 0], [0, 2, 1, 0], [1, 0, -1, 0], [3, -2, 4, 7]]
     state = [1, 3, -2, 4]
     report = {"matrix": matrix, "initial": state, "observations": []}

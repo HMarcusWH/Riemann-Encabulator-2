@@ -4,11 +4,16 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased MCP server
 
-The [MCP 0.2.1 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+The [MCP 0.3.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
+
+### MCP 0.3.0 exact fallback guidance
+
+- Added structured tool failures, a discoverable route registry and bounded applicability checks over stdio and HTTP. Existing successful tool results and mathematical verdicts retain their meaning.
+- Added counts-only recovery instructions for `core_inertia` capacity failures using exact leading principal minors. Zero minors and exhausted checks suppress the recommendation. Thanks to u/CarrionCall for the [report](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/41).
 
 ### MCP 0.2.1 corrections and performance
 
