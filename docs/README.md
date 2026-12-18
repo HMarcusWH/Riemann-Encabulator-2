@@ -20,7 +20,7 @@ The core Cargo archive includes this index and the finite mathematics guides. Li
 
 ## Install or explore
 
-[Install a specific checkout](GETTING_STARTED.md#install-from-a-local-checkout) to run the repository examples. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/CAPABILITIES.md) lists supported inputs, outputs and limits.
+[Install a specific checkout](GETTING_STARTED.md#install-from-a-local-checkout) to run the repository examples. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) lists supported inputs, outputs and limits.
 
 | Component | Next step |
 | --- | --- |

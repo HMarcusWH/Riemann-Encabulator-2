@@ -6,6 +6,8 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 The [Python MCP companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) exposes 37 bounded tools, six study notes, input examples and four prompts over stdio and loopback Streamable HTTP. Its wheel contains the engine sources needed by the adapters. Native verification, Node proof planning and numerical stability replay use optional runtimes. The Rust packages are unchanged.
 
+The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) includes a private environment installer, generated client settings and an end-to-end check for changed goals. HTTP negotiation accepts split Accept headers and respects zero quality weights.
+
 ## Unreleased research in the source checkout
 
 - Added [six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) with original inputs, worked examples, proofs, counterexamples and a common replay command. The finite stability replay corrects cache invalidation while preserving the original study.

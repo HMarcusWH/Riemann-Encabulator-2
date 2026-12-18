@@ -1,6 +1,7 @@
 """Line-delimited stdio and loopback-only, stateless Streamable HTTP."""
 import asyncio
 import hmac
+import re
 import sys
 
 from .protocol import Protocol, failure, parse
@@ -76,6 +77,26 @@ async def stdio():
             task.cancel()
 
 
+def accepts_mcp(headers):
+    """Both MCP response types must be acceptable across all Accept fields."""
+    from urllib.request import parse_http_list
+
+    required = {"application/json", "text/event-stream"}
+    for field in headers.getlist("accept"):
+        for item in parse_http_list(field):
+            media, *params = item.lower().split(";")
+            for param in params:
+                key, _, value = param.partition("=")
+                if key.strip() == "q":
+                    weight = value.strip()
+                    if (not re.fullmatch(r"0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?", weight)
+                            or float(weight) == 0):
+                        break
+            else:
+                required.discard(media.strip())
+    return not required
+
+
 def http_app(port, token=None):
     """Bind the host/port allowlist to the configured endpoint, never to forwarded headers."""
     from starlette.applications import Starlette
@@ -103,8 +124,7 @@ def http_app(port, token=None):
             return Response(status_code=405, headers={"Allow": "POST"})
         if headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
             return Response(status_code=415)
-        accept = {v.split(";")[0].strip().lower() for v in headers.get("accept", "").split(",")}
-        if not {"application/json", "text/event-stream"} <= accept:
+        if not accepts_mcp(headers):
             return Response(status_code=406)
         raw = bytearray()
         try:

@@ -9,7 +9,7 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 | [Replay six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) | Try a Rule 90 intersection, a graph counterexample or an exact rank threshold. Use the current source checkout. | [Proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits) |
 | [Run the repository](#what-the-repository-adds) | Search for witnesses, test counterexamples and replay experiments with the original inputs. | [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) |
 
-[Documentation](docs/README.md) · [Choose a crate](docs/API.md#rust-packages-and-entry-points) · [Choose a solver](#which-recurrence-solver-should-i-use) · [Capabilities](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/CAPABILITIES.md) · [Release evidence](#release-status-and-evidence)
+[Documentation](docs/README.md) · [Choose a crate](docs/API.md#rust-packages-and-entry-points) · [Choose a solver](#which-recurrence-solver-should-i-use) · [Capabilities](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) · [Release evidence](#release-status-and-evidence)
 
 <a id="mathematics-that-eliminates-computation"></a>
 
@@ -114,7 +114,14 @@ Look for `verified` and then `accepted` with value **1**. Keep the proof and [ch
 
 ## Run as an MCP server
 
-From the checkout containing `companions/mcp`, run `uvx --python 3.12 --from . encabulator-mcp --check`. The bundled server speaks stdio and local Streamable HTTP. [Install the wheel, configure a client and replay a proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md). The server is distributed separately from the alpha.6 Rust crates.
+Use Python 3.11+ with a fresh [main checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main). The Rust tag in the example above predates MCP. Open the folder containing `pyproject.toml` and run **one** command.
+
+| Platform | Install and check |
+| --- | --- |
+| Windows PowerShell with Python 3.12 | `py -3.12 -I companions/mcp/install.py` |
+| macOS or Linux | `python3 -I companions/mcp/install.py` |
+
+Look for **37 tools listed. 4 self-tests passed.** [Connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using one snippet from `.mcp-local`. Try `first_calculation` for exact addition and a Rule 90 intersection. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers wheels, uv, local HTTP, optional runtimes and troubleshooting.
 
 ## Which recurrence solver should I use?
 
@@ -144,7 +151,7 @@ From the checkout containing `companions/mcp`, run `uvx --python 3.12 --from . e
 | Goal | Next steps |
 | --- | --- |
 | Learn the API | [45 topic guides](docs/README.md#learn-by-task) · [65 runnable programs](docs/COOKBOOK.md) · [Arithmetic limits](docs/NUMERICS.md) |
-| Follow a proof | [Construction and rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md) · [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/THEOREMS.md) · [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
+| Follow a proof | [Construction and rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) · [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) · [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 | Reproduce research | [Ordered products and filters](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RESEARCH_METHODS.md) · [Signed arithmetic](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_ARITHMETIC.md) · [Study protocols](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/research/PROTOCOLS.md) |
 | Evaluate a claim | [Rule 14 stability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/THEOREMS.md#rule-14-stability) · [Known obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/README.md) · [Novelty](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) · [Limits](docs/LIMITATIONS.md) |
 

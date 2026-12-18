@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "encabulator": {
+      "type": "stdio",
       "command": "uvx",
       "args": ["--python", "3.12", "--from", ".", "encabulator-mcp"]
     }
