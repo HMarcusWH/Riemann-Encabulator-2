@@ -18,6 +18,22 @@ class SourceInventory(unittest.TestCase):
         self.assertEqual(len(packages), 12)
         self.assertFalse(any(row["manifest"].startswith("research/") for row in packages))
 
+    def test_mcp_generator_stays_private_and_pinned(self):
+        manifest = "companions/mcp/native/Cargo.toml"
+        generator = "companions/mcp/native/build.rs"
+        files = ["Cargo.toml", manifest, generator]
+        self.check(files)
+        with self.assertRaisesRegex(ValueError, "in the core package"):
+            self.check(files, files)
+        with self.assertRaisesRegex(ValueError, "unexpected build.rs"):
+            self.check(["Cargo.toml", generator])
+        for extra in ("build.rs", "companions/mcp/build.rs", "companions/mcp/native/sub/build.rs"):
+            with self.assertRaisesRegex(ValueError, "unexpected build.rs"):
+                self.check(files + [extra])
+        with patch.object(policy.Path, "read_bytes", return_value=b"changed generator"):
+            with self.assertRaisesRegex(ValueError, "unreviewed MCP"):
+                self.check(files)
+
     def test_accumulation_manifests_are_standalone(self):
         for crate in ("engine", "native/profiles/arbitrary-precision", "rep/core"):
             prefix = f"research/accumulation/{crate}/"

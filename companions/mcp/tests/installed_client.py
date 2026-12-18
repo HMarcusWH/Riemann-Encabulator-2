@@ -33,7 +33,8 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 return json.loads((dest / name).read_bytes())
 
             report = read("self-test.json")
-            self.assertEqual((report["tools"], len(report["passed"])), (37, 4))
+            self.assertEqual(report["tools"], 121)
+            self.assertEqual(len(report["passed"]), 4)
             entry = read("mcp.json")["mcpServers"]["encabulator"]
             codex = tomllib.loads((dest / "codex.toml").read_text(encoding="utf-8"))
             self.assertEqual(codex["mcp_servers"]["encabulator"], entry)
@@ -52,7 +53,7 @@ class Installation(unittest.IsolatedAsyncioTestCase):
             launch = StdioServerParameters(**entry, cwd=work)
             async with stdio_client(launch) as streams, ClientSession(*streams, timedelta(seconds=40)) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 37)
+                self.assertEqual(len((await client.list_tools()).tools), report["tools"])
                 self.assertEqual(len((await client.list_resources()).resources), 7)
                 self.assertEqual(len((await client.list_prompts()).prompts), 4)
                 self.assertTrue((await client.get_prompt("first_calculation")).messages)

@@ -1,0 +1,49 @@
+"""Trusted runtime configuration. No client-supplied paths or shell commands."""
+from importlib.util import find_spec
+import json
+import os
+from pathlib import Path
+import sys
+
+KEYS = tuple("ENCABULATOR_" + key for key in
+             ("NATIVE", "VERIFIER", "ACCUMULATE", "SPARSE", "REFERENCE", "LEAN", "SOURCE"))
+
+
+def configure():
+    # The installer owns this private venv. Never search the caller's working directory.
+    path = Path(sys.prefix) / "encabulator.json"
+    if sys.prefix == sys.base_prefix or not path.is_file():
+        return
+    config = json.loads(path.read_bytes())
+    for key in KEYS:
+        if not Path(config[key]).is_absolute():
+            raise SystemExit(f"Invalid installation setting {key}")
+        os.environ[key] = config[key]
+    node = Path(config["node"])
+    if not node.is_absolute():
+        raise SystemExit("Invalid installation setting for Node")
+    os.environ["PATH"] = str(node.parent) + os.pathsep + os.environ.get("PATH", "")
+
+
+def available():
+    from .proofs import _node
+    try:
+        major = _node("--version").split(b".")[0]
+        node = major.startswith(b"v") and int(major[1:]) >= 22
+    except ValueError:
+        node = False
+
+    def binary(key):
+        p = Path(os.environ.get("ENCABULATOR_" + key, ""))
+        return p.is_absolute() and p.is_file() and os.access(p, os.X_OK)
+
+    path = Path(os.environ.get("ENCABULATOR_SOURCE", ""))
+    source = path.is_absolute() and (path / "research/kits/archive/replay.py").is_file()
+    stability = sys.platform.startswith("linux") and all(
+        find_spec(m) is not None for m in ("numpy", "scipy"))
+    return {"base": True, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
+            "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
+            "Linux with NumPy and SciPy": stability, "source": source,
+            "lean": source and binary("LEAN"),
+            "research": source and stability and node and binary("ACCUMULATE")
+                        and binary("SPARSE") and find_spec("sympy") is not None}

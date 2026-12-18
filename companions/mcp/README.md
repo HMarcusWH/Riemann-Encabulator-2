@@ -1,42 +1,53 @@
 # Riemann Encabulator 2 over MCP
 
-Run exact calculations, discover recurrence laws, check proofs and query six research studies from a local Model Context Protocol client. The base install runs **31 of 37 tools**. Six tools use [optional runtimes](#optional-runtimes). The server works offline after setup.
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.2.0 is a separate companion to Rust 2.0.0-alpha.6.
 
-[Install](#install-from-source) · [Connect a client](#connect-a-client) · [Test a proof](#try-a-mathematical-workflow) · [Tool reference](#tool-reference) · [Troubleshooting](#troubleshooting)
+[Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
 ## Install from source
 
-Use [Python](https://www.python.org/downloads/) 3.11 or later with pip and venv, plus internet access for the initial download. Python 3.12 is a good starting point. The base install needs no Rust, Node.js, API key or administrator access. The MCP companion has its own version, **0.1.0**. The Rust tag `v2.0.0-alpha.6` predates it.
+Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
-1. [Download the current source ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/archive/refs/heads/main.zip) and extract it to a permanent folder. Open a terminal in the folder containing `pyproject.toml` and `companions`. If you prefer Git, use the commands below from a fresh directory.
+**Without a checkout**, use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the public installer in one command.
 
-   ```sh
-   git clone --depth 1 --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git encabulator-mcp
-   cd encabulator-mcp
-   git rev-parse HEAD
-   ```
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/main/companions/mcp/install.py --full --from-main
+```
 
-2. Run the [installer](install.py) for your operating system. Choose **one** command.
+This runs code from the current public branch and downloads its source archive. To pin both downloads, replace `main` in the URL with a reviewed full commit hash and append `--revision` followed by that same hash. You can also review and extract the [repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) at the commit you trust. From its root run the following command instead.
 
-   **Windows PowerShell** with the Python launcher and Python 3.12
+```sh
+python3 -I companions/mcp/install.py --full
+```
 
-   ```powershell
-   py -3.12 -I companions/mcp/install.py
-   ```
+Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
 
-   **macOS or Linux**
+The installer copies the engine and research inputs, provisions Python packages, builds five executables, finds or installs Node.js 22+ and Lean 4.35.0, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.85.1 when available or downloads a temporary private toolchain. A missing Node installation triggers a private `nodejs-wheel-binaries` installation. The official Lean ZIP is about 900 MB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-   ```sh
-   python3 -I companions/mcp/install.py
-   ```
+**Check success.** Expect **121 tools listed. 121 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
-3. Look for **37 tools listed. 4 self-tests passed.** The installer creates a private environment under `.mcp-local/venv`, checks dependencies and writes `.mcp-local/self-test.json`. It checks exact addition, Rule 90, recurrence discovery and proof replay. No client settings change. Keep the installation in place because the generated snippets use absolute paths.
+```sh
+./.mcp-local/venv/bin/encabulator-mcp --check-full
+./.mcp-local/venv/bin/encabulator-mcp --example core_replay
+```
 
-4. [Register the server](#connect-a-client), then ask for the [first calculation](#try-a-mathematical-workflow). The self-test runs inside the server. A successful tool call confirms that the client can reach it.
+### Use the tested Linux bundle
+
+To skip compilation, download `encabulator-full-linux-x86_64-<commit>` from a successful **main** run of the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Use a compatible x86-64 Linux system. Extract the artifact and open the directory containing `bundle.json`. Compare its revision and checksums with the workflow log. Keep `source.zip` compressed. Run the following command.
+
+```sh
+python3 -I install.py --bundle .
+```
+
+The same runtime checks apply. The bundle contains the tested native binaries and source. Python dependencies and missing Node and Lean runtimes still need an initial download. Use `--dest /path/to/a/new/folder` to put the installation elsewhere. Start the client in the Linux environment that owns the installation.
+
+### Base installation on Windows, macOS or Linux
+
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 42 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
-For **stdio**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
+If you used `--codex`, restart Codex and check `codex mcp list`. Otherwise, for **stdio**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
 
 | Client | Generated file | Where to put the entry |
 | --- | --- | --- |
@@ -89,12 +100,28 @@ For a complete recurrence example, give `discover_recurrence` the following inpu
 
 For a proof, preserve the original goal independently. Read `encabulator://examples/verify_proof` and call `verify_proof` with that object. The first example establishes positive definiteness of the matrix `[["1"]]`. Keep the proof fixed and replace the goal matrix with `[["2"]]`. The checker rejects that proof even though the changed matrix is also positive definite.
 
+### Exercise the full installation
+
+1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 105 distinct mapped regression tests for all 202 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
+2. Run `core_cookbook` with `{}`, then use a listed recipe. The native executable contains all 65 compiled examples. It compares actual output with the guide.
+3. Call `domain_call` with `{"domain":"finite","operation":"expectation","args":[["1/3","2/3"],["1","4"]]}`. Expect an exact result of 3.
+4. Send `lean_recurrence` the matrix and output row above with `"coefficients":["1","1"]` and no initial state. Check for `kernel_checked` equal to true. Change a coefficient and expect rejection.
+5. Call `replay_study` with `{"suite":"kits"}` and inspect the six checks in the receipt. Allow up to seven minutes for long suites.
+
 ## Tool reference
 
 Every name below has a JSON input schema in `tools/list` and runnable arguments at `encabulator://examples/{name}`. Use the installed executable with `--example NAME` to run a sample without a client. Supply reduced rational strings such as `"-3/5"`. Some exact tools also accept bounded integers. Floating-point approximations cannot replace exact inputs.
 
 | Area | Tools | Scope |
 | --- | --- | --- |
+| Installation and coverage | `engine_status`, `core_contracts`, `core_replay` | Availability, scope, mapped references and native tests. |
+| [Finite Rust core](CORE.md) | `core_linear`, `core_schur`, `core_cookbook` and related tools | Parameterized calculations, checked witnesses and compiled examples. |
+| [Six Rust profiles](PROFILES.md) | `arbitrary_*`, `finite_*`, `complex_*`, `multivariate_*`, `validated_*`, `lattice_*` | Large integers, combinatorics, exact complex arithmetic, polynomials, enclosures and integral modules. |
+| [Native laws and memory](LAWS.md) | `native_*`, `historical_capability` | Discover, challenge, transfer and recheck models and snapshots. |
+| [Proof domains](DOMAINS.md) | `domain_catalog`, `domain_call` | 149 entries across 37 modules. Request a domain for its signatures and example. |
+| [Analysis and composition](COMPOSITION.md) | `compose_analysis`, `check_analysis_graph`, `discover_quotient`, `search_strategy` and related tools | Composition, scoped assumptions, exact quotient and dense strategy checks. |
+| [Formal checks](FORMAL.md) | `lean_recurrence`, `lean_replay`, `lean_export`, `lean_receipts` | Fresh kernel checks for generated recurrences and named groups. Portable Mathlib/Zeta work supports export and archived receipts. |
+| [Research archive](STUDIES.md) | `study_records`, `recheck_theorem`, `replay_study`, `screened_recurrence` | Inspect records, run named replays and submit new recurrence problems. |
 | Exact finite calculations | `exact_arithmetic`, `exact_interval`, `exact_polynomial`, `exact_matrix`, `threshold_determinant`, `signed_mobius_sums` | Python rational arithmetic, elimination, observation witnesses, intervals and finite sums. Polynomial coefficients run from constant upward. |
 | Discovery | `discover_recurrence`, `check_recurrence`, `fit_recurrence`, `forecast_recurrence` | Minimal laws for a finite model, sample proposals, reuse and conditional forecasting. |
 | Strategy | `solve_strategy`, `check_strategy` | Inline models including quotient, observability, structured polynomials, block decomposition, ordered words and positive-real filters. A checked filter optimum can also supply a portable proof. |
@@ -108,28 +135,9 @@ These are bounded operations over the [discovery code](../discovery/README.md), 
 
 ### Optional runtimes
 
-| Runtime on the server | Tools enabled | Test with `--example` |
-| --- | --- | --- |
-| Node.js 22+ on PATH | `build_goal`, `show_goal`, `plan_proof`, `admit_proof` | `plan_proof` |
-| Trusted [Rust verifier](../proof-verifier/README.md#install-the-verifier) configured by absolute path | `verify_native` | `verify_native` |
-| Linux with NumPy and SciPy | `replay_stability` | `replay_stability` |
+The full installer records only server-owned paths in `venv/encabulator.json`. The ordinary command and both transports load those paths automatically. The base wheel has no bundled native executables or Lean distribution. A locally available Node.js 22+ enables proof planning and domain calls. The Linux `stability` extra supplies NumPy and SciPy. An operator can set `ENCABULATOR_VERIFIER` to an absolute path for the independent Rust verifier. Use `--check` to list availability and test four base examples, or `--check-full` to require every backend and exercise every example.
 
-For all 37 tools, use Linux with Python 3.12, Node.js 22+, rustup and a host linker. Run these commands in Bash from the source checkout after the base installation.
-
-```sh
-node --version
-rustup toolchain install 1.85.1 --profile minimal
-cargo +1.85.1 build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir .mcp-local/native
-export ENCABULATOR_VERIFIER="$PWD/.mcp-local/native/debug/encabulator-proof-verifier"
-./.mcp-local/venv/bin/python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0
-./.mcp-local/venv/bin/encabulator-mcp --example plan_proof
-./.mcp-local/venv/bin/encabulator-mcp --example verify_native
-./.mcp-local/venv/bin/encabulator-mcp --example replay_stability
-```
-
-For stdio, set `ENCABULATOR_VERIFIER` in the MCP client's server environment to the same absolute executable path. A desktop app may have a different PATH and environment from the terminal. For HTTP, start the listener from that shell. The included JavaScript planner covers 11 families and needs no npm installation. The Rust verifier supports default, filter, bounds, complement and conditional policies. Complement restricts admission to three finite matrix rules. A conditional proof retains the allowed assumptions. Python replay supports default, filter and bounds.
-
-The catalogue reports presence checks. Run the examples above to test execution. Optional tools stay visible and return a tool error if their runtime is unavailable. The remaining tools work independently. Tool calls never install software.
+MCP supports bounded operations for each engine family. It does not expose every low-level Rust signature as a separate user-programmable function. It runs neither unrestricted source code nor historical performance campaigns. Research results distinguish stored evidence, fresh rechecks and new inputs.
 
 ## Other installation options
 
@@ -154,16 +162,16 @@ Sign in to GitHub and open a successful **main** run in the [MCP workflow](https
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.1.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.1.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.2.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.2.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.1.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.1.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.2.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.2.0-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.1.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.2.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -174,6 +182,8 @@ Continue with [client configuration](#connect-a-client). If the artifact or inst
 | Installer says the directory already exists | It refuses to overwrite an installation. Append `--dest .mcp-next` for a new folder. Substitute that folder for `.mcp-local` throughout this guide. |
 | No tools after reload | Confirm the absolute Python path exists on the client host. Check the JSON key or TOML block, server approval and startup log. An idle stdio process waits for input. |
 | Server exits immediately | Run the exact generated command and arguments with `--check` added only for diagnosis. Expect four passes. Remove the flag for normal service. |
+| Full setup stops | Check free space, `cc`, package access, GitHub releases and the first failed self-test. A partial directory is never reused. Run again with a fresh `--dest`. |
+| Full installation but only base features appear | Use the generated absolute command. The repository’s uvx shortcut starts a separate base environment. Check `engine_status` from the client itself. |
 | HTTP fails | Check the port and `/mcp` path. Check bearer credentials for 401, Host and Origin for 403 and both accepted media types for 406. |
 | A tool fails while the others work | Read `encabulator://catalog`, confirm the optional runtime, then compare the input with `encabulator://examples/{name}`. A busy worker can be retried. |
 
@@ -185,7 +195,7 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
 - The four built-in prompts are `first_calculation`, `discover_law`, `audit_proof` and `challenge_pairwise`. Clients can invoke the same tools directly.
-- A request is limited to 256 KiB. Each computation runs in a fresh worker with a 25-second deadline, two workers at a time and at most 512 KiB of serialized worker output. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
+- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
 - Do not expose the local listener directly to other networks. Host and Origin checks allow the configured loopback endpoint. No user arguments select executables. The optional native binary and the Node installation are part of the operator's trust boundary.
 
 ## Reproduce the installation tests
@@ -195,9 +205,9 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.1.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.2.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```
 
-The installer test needs network access or a populated package mirror. It starts the generated configuration from another working directory and replays the walkthrough. The [workflow](../../.github/workflows/mcp.yml) checks the source distribution and installed wheel on Linux, macOS and Windows. Linux also builds the trusted Rust verifier, provisions the stability extras and tests the project and Git launch commands. Optional integration tests skip when their backend is unavailable. The source distribution is a runtime extract. Use the checkout for the complete development tests.
+The installer test needs network access or a populated package mirror. It starts the generated configuration from another working directory and replays the walkthrough. The [workflow](../../.github/workflows/mcp.yml) checks the source distribution and installed wheel on Linux, macOS and Windows. Linux also checks both full installers, every tool through both transports, the research replays, and the project and Git launch commands. Optional integration tests skip when their backend is unavailable. The source distribution is a runtime extract. Use the checkout for the complete development tests.

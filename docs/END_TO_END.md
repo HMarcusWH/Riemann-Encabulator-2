@@ -22,10 +22,11 @@ The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an
 
 Use a fresh current checkout, separate from the alpha.6 clone in step 1. [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
 
-1. Check for four passing self-tests and 37 tool definitions. Six tools have optional dependencies.
+1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect 121 passing examples, including native replay, Lean and research. The optional base install checks four examples. Use `engine_status` for its available subset.
 2. Run `first_calculation` through the client. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
 3. [Discover and check the recurrence](../companions/mcp/README.md#try-a-mathematical-workflow). Expect rejection after changing a coefficient.
 4. Keep the proof fixed and change its goal from matrix `[["1"]]` to `[["2"]]`. Expect `rejected`. The two matrices are both positive definite. The checker detects that the supplied proof belongs to the first one.
+5. Follow the [full engine checks](../companions/mcp/README.md#exercise-the-full-installation) to test contract coverage, a proof domain, a fresh Lean proof and the six-kit replay.
 
 The [installed-client test](../companions/mcp/tests/installed_client.py) runs these checks from a fresh directory. [Reproduce the installation tests](../companions/mcp/README.md#reproduce-the-installation-tests) to check both transports and optional runtimes. Continue in a separate directory for the Rust walkthrough.
 

@@ -4,9 +4,11 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased MCP server
 
-The [Python MCP companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) exposes 37 bounded tools, six study notes, input examples and four prompts over stdio and loopback Streamable HTTP. Its wheel contains the engine sources needed by the adapters. Native verification, Node proof planning and numerical stability replay use optional runtimes. The Rust packages are unchanged.
+The [MCP 0.2.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
-The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) includes a private environment installer, generated client settings and an end-to-end check for changed goals. HTTP negotiation accepts split Accept headers and respects zero quality weights.
+- Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
+- Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
+- Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
 
 ## Unreleased research in the source checkout
 

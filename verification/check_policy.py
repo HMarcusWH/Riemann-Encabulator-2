@@ -68,6 +68,7 @@ def check_source_inventory(root, files, expected_paths):
             "companions/accumulation/Cargo.toml",
             "companions/discovery/native/Cargo.toml",
             "companions/proof-verifier/Cargo.toml",
+            "companions/mcp/native/Cargo.toml",
             "profiles/arbitrary-precision/Cargo.toml",
             "profiles/exact-complex/Cargo.toml",
             "profiles/finite-combinatorics/Cargo.toml",
@@ -89,7 +90,20 @@ def check_source_inventory(root, files, expected_paths):
         require(not unexpected, f"unexpected companion manifest: {', '.join(unexpected)}")
         require(not any(p.startswith(("profiles/", "companions/", "research/")) for p in expected_paths),
                 "companion or research files in the core package")
-    require(not any(Path(p).name == "build.rs" for p in files), "unexpected build.rs")
+    scripts = {p for p in files if Path(p).name == "build.rs"}
+    # Only the standalone, unpublished MCP executable compiles cookbook programs.
+    # Pin its generator. Root and release packages still admit no build scripts.
+    companion = "companions/mcp/native/Cargo.toml"
+    generator = "companions/mcp/native/build.rs"
+    if expected_paths is not None and companion in manifests and generator in scripts:
+        package = tomllib.loads((root / companion).read_text(encoding="utf-8"))["package"]
+        require(package.get("publish") is False and package["name"] == "encabulator-mcp-native",
+                "expected a private MCP executable")
+        digest = hashlib.sha256((root / generator).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        require(digest == "02a36b6a5d2fc8bd51ccbc53d88a69ebc3f22b944db25f58fd125cc8e01bad5e",
+                "unreviewed MCP cookbook generator")
+        scripts.remove(generator)
+    require(not scripts, "unexpected build.rs")
 
 
 def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env=None):

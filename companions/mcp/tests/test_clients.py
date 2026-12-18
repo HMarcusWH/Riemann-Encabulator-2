@@ -3,10 +3,8 @@
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import timedelta
-from importlib.util import find_spec
 import json
 import os
-import shutil
 import socket
 import sys
 import tempfile
@@ -18,6 +16,8 @@ from mcp import ClientSession, McpError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 from pydantic import AnyUrl
+
+from encabulator_mcp.backends import KEYS
 
 
 CLI = [sys.executable, "-IB", "-m", "encabulator_mcp"]
@@ -86,7 +86,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         return json.loads(doc.contents[0].text)
 
     async def test_stdio_client(self):
-        env = {k: os.environ[k] for k in ("ENCABULATOR_VERIFIER",) if k in os.environ}
+        env = {k: os.environ[k] for k in KEYS if k in os.environ}
         launch = StdioServerParameters(command=CLI[0], args=CLI[1:], cwd=self.directory, env=env)
         async with stdio_client(launch) as streams, ClientSession(*streams, TIMEOUT) as session:
             init = await session.initialize()
@@ -116,23 +116,17 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(tools), len(names))
             self.assertTrue({"exact_arithmetic", "hidden_rank", "verify_proof",
                              "rule90_intersection", "discover_recurrence", "solve_strategy"} <= names)
+            available = set(json.loads(catalog.contents[0].text)["available_tools"])
             results = {}
             for tool in tools:
                 example = await self.example(session, tool.name)
                 Draft202012Validator.check_schema(tool.inputSchema)
                 Draft202012Validator(tool.inputSchema).validate(example)
-                # Exercise external backends when explicitly available in CI.
-                if tool.name == "verify_native" and not env.get("ENCABULATOR_VERIFIER"):
-                    continue
-                if tool.name == "replay_stability" and not (
-                    sys.platform.startswith("linux") and find_spec("numpy") and find_spec("scipy")
-                ):
-                    continue
-                if tool.name in {"build_goal", "show_goal", "plan_proof", "admit_proof"} and not shutil.which("node"):
+                if tool.name not in available:
                     continue
                 results[tool.name] = await self.checked_call(session, tool.name, example)
             if os.environ.get("MCP_REQUIRE_ALL_TOOLS") == "1":
-                self.assertEqual(len(names), 37)
+                self.assertEqual(len(names), 121)
                 self.assertEqual(set(results), names)
             self.assertEqual(results["exact_arithmetic"]["value"], "5/6")
             self.assertEqual(results["rule90_intersection"]["sites"], [-11, -9, 9, 11])
@@ -233,6 +227,10 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                         "n": 10**9, "p": 100, "a": "100", "T": "100", "F": "1/100",
                     })
                     self.assertEqual(rank["results"][0]["minimum_rank"], 999900)
+                    if os.environ.get("MCP_REQUIRE_ALL_TOOLS") == "1":
+                        names = {t.name for t in (await session.list_tools()).tools}
+                        for name in sorted(names):
+                            await self.checked_call(session, name, await self.example(session, name))
 
 
 if __name__ == "__main__":
