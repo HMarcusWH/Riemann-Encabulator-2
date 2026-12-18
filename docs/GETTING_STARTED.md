@@ -1,6 +1,8 @@
 # Getting started
 
-The shortest path is a Rust program that prints `5/6`. Use the [alpha.6 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) for that calculation. The research examples below start from a separate checkout.
+For a local AI client, [install the MCP server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) from the current source using Python 3.11+. The installer checks four calculations and generates client configuration. The Rust prerequisites below apply to the library and command examples.
+
+The first Rust program prints `5/6`. Use the [alpha.6 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) for that calculation. The research examples below start from a separate checkout.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |

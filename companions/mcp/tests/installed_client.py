@@ -1,0 +1,81 @@
+"""Networked installation check. Keep it separate from offline unit-test discovery."""
+from datetime import timedelta
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from pydantic import AnyUrl
+
+
+ROOT = Path(__file__).resolve().parents[3]
+INSTALL = ROOT / "companions/mcp/install.py"
+
+
+class Installation(unittest.IsolatedAsyncioTestCase):
+    async def test_setup_and_guide(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / "MCP client"
+            folder.mkdir()
+            dest = folder / ".mcp-local"
+            install = [sys.executable, "-I", str(INSTALL)]
+            subprocess.run(install, cwd=folder, check=True, timeout=300)
+            repeat = subprocess.run(install, cwd=folder, capture_output=True, timeout=30)
+            self.assertNotEqual(repeat.returncode, 0)
+            self.assertIn(b"already exists", repeat.stderr)
+
+            def read(name):
+                return json.loads((dest / name).read_bytes())
+
+            report = read("self-test.json")
+            self.assertEqual((report["tools"], len(report["passed"])), (37, 4))
+            entry = read("mcp.json")["mcpServers"]["encabulator"]
+            codex = tomllib.loads((dest / "codex.toml").read_text(encoding="utf-8"))
+            self.assertEqual(codex["mcp_servers"]["encabulator"], entry)
+            for name, key in (("vscode.json", "servers"), ("copilot.json", "mcpServers")):
+                self.assertEqual(read(name)[key]["encabulator"], {"type": "stdio", **entry})
+            self.assertTrue(Path(entry["command"]).is_relative_to(dest / "venv"))
+
+            # Start elsewhere with only the configuration a user receives.
+            launch = StdioServerParameters(**entry, cwd=work)
+            async with stdio_client(launch) as streams, ClientSession(*streams, timedelta(seconds=40)) as client:
+                await client.initialize()
+                self.assertEqual(len((await client.list_tools()).tools), 37)
+                self.assertEqual(len((await client.list_resources()).resources), 7)
+                self.assertEqual(len((await client.list_prompts()).prompts), 4)
+                self.assertTrue((await client.get_prompt("first_calculation")).messages)
+
+                async def call(name, **args):
+                    result = await client.call_tool(name, args)
+                    self.assertFalse(result.isError, (name, result.content))
+                    self.assertEqual(result.structuredContent, json.loads(result.content[0].text))
+                    return result.structuredContent
+
+                total = await call("exact_arithmetic", operation="add", operands=["1/2", "1/3"])
+                self.assertEqual(total, {"value": "5/6"})
+                sites = await call("rule90_intersection", times=[15, 23, 27])
+                self.assertEqual(sites["sites"], [-11, -9, 9, 11])
+                model = dict(matrix=[["1", "1"], ["1", "0"]], output=["1", "0"], initial=["0", "1"])
+                law = await call("discover_recurrence", **model)
+                self.assertEqual(law["coefficients"], ["1", "1"])
+                good = await call("check_recurrence", **model, coefficients=law["coefficients"])
+                bad = await call("check_recurrence", **model, coefficients=["1", "2"])
+                self.assertEqual((good["status"], bad["status"]), ("verified", "rejected"))
+                forecast = await call("forecast_recurrence", coefficients=law["coefficients"],
+                                      seed=law["seed"], steps=4)
+                self.assertEqual(forecast["terms"], ["1", "2", "3", "5"])
+                doc = await client.read_resource(AnyUrl("encabulator://examples/verify_proof"))
+                example = json.loads(doc.contents[0].text)
+                self.assertEqual((await call("verify_proof", **example))["status"], "established")
+                example["goal"]["matrix"] = [["2"]]
+                self.assertEqual((await call("verify_proof", **example))["status"], "rejected")
+                await client.send_ping()
+
+
+if __name__ == "__main__":
+    unittest.main()

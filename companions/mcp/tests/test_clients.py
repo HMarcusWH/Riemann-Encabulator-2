@@ -131,6 +131,9 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 if tool.name in {"build_goal", "show_goal", "plan_proof", "admit_proof"} and not shutil.which("node"):
                     continue
                 results[tool.name] = await self.checked_call(session, tool.name, example)
+            if os.environ.get("MCP_REQUIRE_ALL_TOOLS") == "1":
+                self.assertEqual(len(names), 37)
+                self.assertEqual(set(results), names)
             self.assertEqual(results["exact_arithmetic"]["value"], "5/6")
             self.assertEqual(results["rule90_intersection"]["sites"], [-11, -9, 9, 11])
             self.assertEqual(results["discover_recurrence"]["coefficients"], ["1", "1"])

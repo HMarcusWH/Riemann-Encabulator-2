@@ -6,7 +6,7 @@ For a Rust application, start with the [alpha.6 registry examples](GETTING_START
 
 | What you want to check | Expected result |
 | --- | --- |
-| [Connect to the MCP server](../companions/mcp/README.md) | Run the installed self-test, call a solver over stdio or HTTP and reject an altered goal. |
+| [Connect to the MCP server](#check-the-mcp-installation) | Run the installed self-test, call a solver over stdio or HTTP and reject an altered goal. |
 | [Replay the research kits](#replay-the-research-kits) | In a current source checkout, check four studies with standard Python or six with numerical dependencies. |
 | [1. Build the Rust core](#1-check-out-the-release-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
 | [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |
@@ -17,6 +17,17 @@ For a Rust application, start with the [alpha.6 registry examples](GETTING_START
 | [4. Review the release evidence](#4-determine-what-qualifies-for-release) | The reviewer can identify the exact source, scope and archives covered by a run. |
 
 The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
+
+## Check the MCP installation
+
+Use a fresh current checkout, separate from the alpha.6 clone in step 1. [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
+
+1. Check for four passing self-tests and 37 tool definitions. Six tools have optional dependencies.
+2. Run `first_calculation` through the client. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
+3. [Discover and check the recurrence](../companions/mcp/README.md#try-a-mathematical-workflow). Expect rejection after changing a coefficient.
+4. Keep the proof fixed and change its goal from matrix `[["1"]]` to `[["2"]]`. Expect `rejected`. The two matrices are both positive definite. The checker detects that the supplied proof belongs to the first one.
+
+The [installed-client test](../companions/mcp/tests/installed_client.py) runs these checks from a fresh directory. [Reproduce the installation tests](../companions/mcp/README.md#reproduce-the-installation-tests) to check both transports and optional runtimes. Continue in a separate directory for the Rust walkthrough.
 
 ## Replay the research kits
 

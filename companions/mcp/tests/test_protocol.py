@@ -89,6 +89,23 @@ class ProtocolTests(IsolatedAsyncioTestCase):
                 self.assertEqual(r.status_code, status)
             self.assertEqual((await client.get("/mcp", headers=headers)).status_code, 405)
 
+    async def test_accept_fields_and_weights(self):
+        headers = [("Mcp-Method", "server/discover"), ("Mcp-Protocol-Version", MODERN)]
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=http_app(8001)),
+                                     base_url="http://127.0.0.1:8001") as client:
+            for fields, expected in (
+                (["application/json", "text/event-stream"], 200),
+                (["TEXT/EVENT-STREAM; q=0.001", "application/json;Q=1.000"], 200),
+                (["application/json;q=0, text/event-stream"], 406),
+                (["application/json", "text/event-stream; q=0.000"], 406),
+                (["application/json;q=invalid, text/event-stream"], 406),
+            ):
+                with self.subTest(fields=fields):
+                    request_headers = headers + [("Accept", value) for value in fields]
+                    response = await client.post("/mcp", headers=request_headers,
+                                                 json=message("server/discover"))
+                    self.assertEqual(response.status_code, expected)
+
     async def test_worker_deadline_and_recovery(self):
         with patch.object(worker, "TIMEOUT", 0.001):
             with self.assertRaisesRegex(ValueError, "exceeded"):

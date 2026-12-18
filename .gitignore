@@ -12,3 +12,6 @@ __pycache__/
 /dist/
 /*.egg-info/
 /.venv/
+
+# Virtual environment and client snippets from companions/mcp/install.py
+/.mcp-local/
