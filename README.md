@@ -4,6 +4,7 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 
 | Start here | What you can do | Measurements |
 | --- | --- | --- |
+| [Connect an AI client over MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) | Run 37 tools for exact calculations, discovery, proof replay and research. Start with Python alone for 31 of them. | [Run a checked example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#try-a-mathematical-workflow) |
 | [Use Rust](#quick-start) | Install the libraries you need or run either command. Start with a [rank calculation](#minimum-rank-in-a-billion-dimensions) or [exact fractions](#your-first-exact-calculation). | [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) |
 | [Replay six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) | Try a Rule 90 intersection, a graph counterexample or an exact rank threshold. Use the current source checkout. | [Proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits) |
 | [Run the repository](#what-the-repository-adds) | Search for witnesses, test counterexamples and replay experiments with the original inputs. | [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) |
@@ -110,6 +111,10 @@ python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json
 ```
 
 Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RESEARCH_METHODS.md#replay-intervals-independently), 40 optima are exact. The other 23 have strict bounds.
+
+## Run as an MCP server
+
+From the checkout containing `companions/mcp`, run `uvx --python 3.12 --from . encabulator-mcp --check`. The bundled server speaks stdio and local Streamable HTTP. [Install the wheel, configure a client and replay a proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md). The server is distributed separately from the alpha.6 Rust crates.
 
 ## Which recurrence solver should I use?
 

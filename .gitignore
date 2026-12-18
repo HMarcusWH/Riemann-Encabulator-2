@@ -6,3 +6,9 @@ __pycache__/
 /companions/**/target/
 /profiles/**/target/
 /verification/native_analytic_reference/target/
+
+# Python MCP wheel and local development
+/build/
+/dist/
+/*.egg-info/
+/.venv/

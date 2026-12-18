@@ -8,6 +8,7 @@
 
 | What are you trying to do? | Start here | Check the result |
 | --- | --- | --- |
+| Use a Model Context Protocol client | [Install the server and connect a client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) | [Check a recurrence or reject an altered proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#try-a-mathematical-workflow) |
 | Integrate a Rust library | [Install alpha.6](GETTING_STARTED.md#install-from-cratesio) · [Pick a package](API.md#rust-packages-and-entry-points) | [Add two fractions](../README.md#your-first-exact-calculation) and compare the result with `5/6`. |
 | Run a solver from the terminal | [Install a command](GETTING_STARTED.md#install-a-command) | Check a [minimum rank of 999,900](../README.md#minimum-rank-in-a-billion-dimensions). |
 | Find and check a recurrence | [Choose a solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RECURRENCE_SOLVERS.md) · [Build a Rust app](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) | Distinguish a prefix fit, a law on one orbit and a law for [every starting state](API.md#working-with-recurrences). |
