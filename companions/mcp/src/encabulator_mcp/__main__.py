@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 import os
+from pathlib import Path
 
 from . import __version__
 from .backends import configure
@@ -11,14 +12,27 @@ from .service import runtime
 from .transports import http_app, stdio
 
 
+PROBES = json.loads(Path(__file__).with_name("probes.json").read_bytes())
+
+
+def check_result(name, result):
+    """Match stable mathematical fields, excluding timings and platform-specific output."""
+    for field, expected in PROBES[name].items():
+        value = result
+        try:
+            for part in field.split("."):
+                value = value[int(part)] if isinstance(value, list) else value[part]
+        except (IndexError, KeyError, TypeError, ValueError):
+            raise ValueError(f"Missing result field {field}") from None
+        if type(value) is not type(expected) or value != expected:
+            raise ValueError(f"Unexpected result for {field}")
+
+
 async def check(full=False):
     from .worker import execute
-    checks = {
-        "exact_arithmetic": ("value", "5/6"),
-        "rule90_intersection": ("count", 4),
-        "discover_recurrence": ("coefficients", ["1", "1"]),
-        "verify_proof": ("status", "established"),
-    }
+    checks = ("exact_arithmetic", "rule90_intersection", "discover_recurrence", "verify_proof")
+    if set(PROBES) != set(catalogue()) or not all(PROBES.values()):
+        raise SystemExit("Tool inventory and self-test expectations differ")
     report = runtime()
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
@@ -26,10 +40,9 @@ async def check(full=False):
     for name in (catalogue() if full else checks):
         try:
             result = await execute(name, example(name))
+            check_result(name, result)
         except ValueError as exc:
             raise SystemExit(f"Failed self-test {name}: {exc}") from exc
-        if name in checks and result.get(checks[name][0]) != checks[name][1]:
-            raise SystemExit(f"Failed self-test: {name}")
         passed.append(name)
     print(json.dumps({**report, "tools": len(catalogue()), "passed": passed}, indent=2))
 

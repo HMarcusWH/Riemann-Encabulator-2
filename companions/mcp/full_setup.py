@@ -19,12 +19,17 @@ def rust_tools(work):
     env = dict(os.environ)
     env["CARGO_TARGET_DIR"] = str(work / "target")
     env["RUSTUP_TOOLCHAIN"] = RUST
+    # A rustup proxy can download a missing toolchain even for --version.
+    env["RUSTUP_AUTO_INSTALL"] = "0"
 
     def present(exe):
         if not shutil.which(exe):
             return False
-        result = subprocess.run([exe, "--version"], env=env, cwd=work, text=True,
-                                capture_output=True, timeout=30)
+        try:
+            result = subprocess.run([exe, "--version"], env=env, cwd=work, text=True,
+                                    capture_output=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            return False
         return not result.returncode and result.stdout.split()[:2] == [exe, RUST]
 
     if all(present(exe) for exe in ("rustc", "cargo")):

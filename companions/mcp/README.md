@@ -22,7 +22,7 @@ python3 -I companions/mcp/install.py --full
 
 Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
 
-The installer copies the engine and research inputs, provisions Python packages, builds five executables, finds or installs Node.js 22+ and Lean 4.35.0, then runs **every tool example**. It reuses Rust 1.85.1 when available or downloads a temporary private toolchain. A missing Node installation triggers a private `nodejs-wheel-binaries` installation. The official Lean ZIP is about 900 MB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
+The installer copies the engine and research inputs, provisions Python packages, builds five executables, finds or installs Node.js 22+ and Lean 4.35.0, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.85.1 when available or downloads a temporary private toolchain. A missing Node installation triggers a private `nodejs-wheel-binaries` installation. The official Lean ZIP is about 900 MB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
 **Check success.** Expect **121 tools listed. 121 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 

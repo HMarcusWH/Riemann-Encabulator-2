@@ -4,11 +4,22 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from encabulator_mcp import backends, contracts
+from encabulator_mcp.__main__ import PROBES, check_result
 from encabulator_mcp.registry import catalogue, example
 from encabulator_mcp.service import runtime
 
 
 class Contracts(TestCase):
+    def test_full_check_rejects_semantic_failures(self):
+        self.assertEqual(set(PROBES), set(catalogue()))
+        self.assertTrue(all(PROBES.values()))
+        for name, result in (("verify_native", {"status": "rejected"}),
+                             ("lean_recurrence", {"status": "verified", "kernel_checked": False}),
+                             ("core_replay", {"status": "passed", "contracts": 202, "tests_passed": 0}),
+                             ("native_analytic_batch", {"results": []})):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                check_result(name, result)
+
     def test_inventory(self):
         report = runtime()
         self.assertEqual(set(catalogue()), set(report["available_tools"]) | set(report["unavailable"]))
