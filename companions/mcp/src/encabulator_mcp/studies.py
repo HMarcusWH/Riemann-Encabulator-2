@@ -90,6 +90,10 @@ def required_sources():
     yield from _TABLES.values()
     yield from (args[0] for args in _SCRIPTS.values())
     yield "research/accumulation/screened.py"
+    yield "research/accumulation/capability.py"
+    yield f"{_BENCH}/dense/summarize.py"
+    yield f"{_BENCH}/controls/corruption.py"
+    yield "verification/research/consumer.mjs"
     for case in ("poly", "short", "universal", "learning"):
         yield f"{_BENCH}/{case}/audit.py"
 

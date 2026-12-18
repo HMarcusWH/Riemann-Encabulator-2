@@ -116,7 +116,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(tools), len(names))
             self.assertTrue({"exact_arithmetic", "hidden_rank", "verify_proof",
                              "rule90_intersection", "discover_recurrence", "solve_strategy"} <= names)
-            available = set(json.loads(catalog.contents[0].text)["available_tools"])
+            report = json.loads(catalog.contents[0].text)
+            available = set(report["available_tools"])
             results = {}
             for tool in tools:
                 example = await self.example(session, tool.name)
@@ -125,6 +126,10 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 if tool.name not in available:
                     continue
                 results[tool.name] = await self.checked_call(session, tool.name, example)
+            # Probe inside the sandbox too. A working compiler in the parent
+            # can fail to start under a worker's virtual address limit.
+            for field in ("ready", "backends", "available_tools", "unavailable"):
+                self.assertEqual(results["engine_status"][field], report[field], field)
             if os.environ.get("MCP_REQUIRE_ALL_TOOLS") == "1":
                 self.assertEqual(len(names), 121)
                 self.assertEqual(set(results), names)

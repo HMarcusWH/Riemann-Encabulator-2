@@ -40,7 +40,12 @@ def _limits(name):
     heavy = deadline(name) > TIMEOUT
     if sys.platform.startswith("linux"):
         import resource
-        for key, bound in ((resource.RLIMIT_AS, (8192 if heavy else 1536) * 1024**2),
+        # Even Lean --version reserves more than 1.5 GiB of virtual address
+        # space. Probe it with the same address limit as a real kernel check.
+        # Keep the normal file and time limits for engine_status.
+        probes_lean = name == "engine_status" and bool(os.environ.get("ENCABULATOR_LEAN"))
+        memory_mib = 8192 if heavy or probes_lean else 1536
+        for key, bound in ((resource.RLIMIT_AS, memory_mib * 1024**2),
                            (resource.RLIMIT_FSIZE, (64 if heavy else 4) * 1024**2),
                            (resource.RLIMIT_CPU, deadline(name))):
             soft, hard = resource.getrlimit(key)

@@ -46,6 +46,9 @@ async def check(full=False):
         async with slots:
             try:
                 result = await execute(name, example(name))
+                if name == "engine_status" and result.get("unavailable"):
+                    missing = ", ".join(sorted(set(result["unavailable"].values())))
+                    raise ValueError(f"Missing backends in worker: {missing}")
                 check_result(name, result)
             except (OSError, ValueError) as exc:
                 raise ValueError(f"Failed self-test {name}: {exc}") from exc
