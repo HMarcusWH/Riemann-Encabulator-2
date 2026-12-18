@@ -4,7 +4,9 @@
 
 The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.6**. This release adds the factor-free modular algebra of the integer-lattice profile to the alpha.4 Rust APIs and mathematical implementations; nothing earlier is removed or changed. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
 
-Use the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha6.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6). Versioned links are prepared before upload. The earlier checks below apply only to the revisions they name. Alpha.6 needs its own review and approval.
+[Alpha.6](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) shipped twelve packages from [`61e94ff`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/61e94ffd0626c1974032a2c32d9204a851f1d602). Use the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha6.json) to trace the published artifacts. The [research kits](../research/kits/README.md) were added in subsequent source work and fall outside these checks.
+
+[Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50126361465) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50135121216) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50132892315) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50154865640)
 
 [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
 

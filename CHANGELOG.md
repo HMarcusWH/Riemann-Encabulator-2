@@ -2,6 +2,11 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## Unreleased research in the source checkout
+
+- Added [six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) with original inputs, worked examples, proofs, counterexamples and a common replay command. The finite stability replay corrects cache invalidation while preserving the original study.
+- Added an offline Rule 90 explorer, a bounded multiplier search and a [walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) for checking and extending the experiments. The Rust APIs and published alpha.6 packages are unchanged.
+
 ## 2.0.0-alpha.6 · Factor-free modular algebra
 
 Alpha.6 extends the optional integer-lattice library after the documentation changes in alpha.5.

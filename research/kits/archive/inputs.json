@@ -1,0 +1,18 @@
+{
+  "qa/integration/filter/negative.json": "fc98984da867513b9c54fc53dd6f0ef7af09fe9ac0f4e69d25dbba439081699b",
+  "qa/integration/filter/positive.json": "ccaf8fc89d929d03b59d3731cdd7cfb914aac583bd890bbe7b0b09a3cc4fb521",
+  "qa/integration/filter/receipts.json": "c18348af06885882e6ea82feb1cb64a3c3c8fe3aac2f0663ac51ae84b1ff9556",
+  "qa/integration/filter/tie.json": "de880af748279776cba508d4d803ffe9eecd97dd1e65fc8aeeba505f784ab630",
+  "research/accumulation/analysis/controls.csv": "355998dc45e0d078b8821df474e229e4347191c77b582569a334cba5e79ec79d",
+  "research/accumulation/analysis/decisions.csv": "47f795772832ac090de13569f4ac310df08dc329d5fe6395ac2ea8bac19ce704",
+  "research/accumulation/analysis/growth.csv": "c3768ff1caebd6a656cfbee3a9e27e6c7d7edae16014d91c667c87304ca59e94",
+  "research/accumulation/analysis/transfers.csv": "c82008ac64eb6b2bf1520a537b0e51cce0cca8121d61ead046ca1a613a5c7af1",
+  "research/autonomous/cases.csv": "f80a37391dd3073c8c8cc5c9f4966efd352f7458fd3da71883bf193c9fd0bb9f",
+  "research/autonomous/order-results.json": "5748c1ef447ed529bdea871a4cb8d02956bb148d3e3ba3999bd4fd8b1b9fe16e",
+  "research/recurrence-benchmarks/controls/corruption.json": "bdcf356b0b5e79de73ad5087696ff4040a5f12b9c942ac59a30734a0bed2a74b",
+  "research/recurrence-benchmarks/controls/sparse.json": "eba74146a00534d2708a2c74bf03d14b517c3a0c8b9f1b533aed8ff3eabffcce",
+  "research/recurrence-benchmarks/short/ambiguous.json": "6c2cbb3b4a9784ee7f38676805b57705bd167a2ace91630a8d11285a385840d8",
+  "research/theorems/data/private.json": "3f68ecda40e88b96dcebb133c367e12ce6e0defbd58d51d58e0084dce5ee837c",
+  "research/theorems/data/public.json": "6b576f0b2666cc4694787f34e1363843f1a3e4f22e94396c77bbc97b900423d0",
+  "research/theorems/data/registry.json": "9b3bc57498f280ccaa5f581c5e81fae10abaa79b567cd756819829dd7c31778e"
+}

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Where do Rule 90 rows meet? · Riemann Encabulator</title>
+<style>
+:root {
+  --paper:#f7f6f1; --card:#fffeFA; --ink:#142e33; --sea:#006a59; --muted:#495f60;
+  --line:#ccd6cf; --peach:#ffab79; --coral:#a13d19; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+body {margin:0 auto; max-width:1220px; padding:0 clamp(16px,4vw,48px) 24px; color:var(--ink);
+  background:var(--paper); font:16px/1.53 system-ui,-apple-system,sans-serif}
+header,footer,.flex,.legend,.preset,.range {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+header,footer,.flex {justify-content:space-between}
+header {padding:20px 0; border-bottom:1px solid var(--line); font-size:.92rem}
+header strong {display:flex; align-items:center; gap:10px; letter-spacing:-.02em}
+.small,figure,.mono,table,code {font-family:var(--mono)}
+.small {font-size:.77rem; letter-spacing:.085em; text-transform:uppercase; font-weight:bold; color:var(--sea)}
+h1,h2 {font:normal clamp(2.4rem,4.35vw,3.8rem)/1.07 Georgia,serif; margin:9px 0 15px; letter-spacing:-.04em}
+h2 {font-size:clamp(1.7rem,2.7vw,2.4rem); margin:0 0 7px}
+p {margin:0 0 13px}
+.intro {display:grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); align-items:center; gap:clamp(24px,4vw,60px); padding:32px 0 26px}
+.intro p {max-width:48ch}
+form {margin-top:22px}
+form label {font-size:.91rem; font-weight:650}
+.input {display:flex; gap:8px; margin:6px 0}
+input,button {border:1px solid #939f99; border-radius:6px; background:var(--card); padding:9px 12px; color:inherit; font:inherit}
+input[type=text] {min-width:0; flex:1; font-family:var(--mono)}
+button {cursor:pointer; font-weight:550; touch-action:manipulation}
+button:hover {background:#e2eee8}
+button.primary {background:var(--sea); border-color:var(--sea); color:white; padding-inline:17px}
+button.primary:hover {background:#004e42}
+:focus-visible {outline:3px solid #b44014; outline-offset:3px}
+.hint,footer,small {font-size:.82rem; color:var(--muted)}
+#error {font-size:.9rem; color:var(--coral); font-weight:600}
+.preset {gap:6px; margin-top:10px}
+.preset button,#siteButtons button {font-size:.82rem; padding:6px 10px}
+.preset button[aria-pressed=true] {border-color:var(--sea); background:#d8eee4; color:#005644}
+figure {position:relative; margin:0; background:var(--ink); color:#e4fffa; border-radius:13px;
+  padding:18px 22px 14px; font-size:.8rem; min-width:0}
+figure .small {color:#b6dfd6}
+#triangle {display:block; width:100%; aspect-ratio:2 / 1; margin:15px 0 5px}
+figcaption {line-height:1.55; color:#c3e6dc; font-size:.76rem}
+figcaption b {color:var(--peach)}
+.result {border:1px solid var(--line); border-radius:12px; background:var(--card); padding:clamp(16px,2.4vw,30px)}
+#count {color:var(--sea)}
+#check {font:bold .8rem var(--mono); background:#deefe6; color:#075845; padding:7px 10px; border-radius:4px}
+#check.fail {color:var(--coral); background:#ffdfcd}
+#explanation {max-width:85ch; margin-top:6px}
+#siteButtons {display:flex; flex-wrap:wrap; gap:6px; align-items:center; max-height:142px; overflow:auto; margin:10px 0}
+#siteButtons button {font-family:var(--mono); border-color:#deb59f; color:var(--coral); background:#fff3ec}
+#siteButtons button:hover {background:#ffdfc8}
+.legend {font-size:.81rem; color:var(--muted); margin:15px 0 4px; gap:18px}
+.legend span {display:flex; align-items:center; gap:6px}
+.mark {display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--sea)}
+.mark.shared {background:var(--coral); border-radius:1px; transform:rotate(45deg)}
+#strips {max-height:405px; overflow:auto; padding:8px 0}
+#strips svg {display:block; width:100%; min-width:520px; height:auto}
+.range {margin-top:7px; color:var(--muted); font-size:.85rem}
+.range input {min-width:90px; max-width:340px; flex:1; padding:0; accent-color:var(--sea)}
+.range button {font-size:.82rem; padding:5px 9px}
+section.theory {display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,4vw,55px); margin:36px 0}
+.theory>div {min-width:0}
+.theory h2 {margin-top:9px}
+#formula {padding:14px 0; border-block:1px solid var(--line); color:var(--sea); font-size:.95rem; overflow-wrap:anywhere}
+code {font-size:.93em}
+.scroll {max-height:380px; overflow:auto}
+table {border-collapse:collapse; text-align:center; width:100%; font-size:.92rem; white-space:nowrap; margin:0 0 10px}
+td,th {padding:7px 5px; border-bottom:1px solid var(--line)}
+th:first-child {text-align:left; font-weight:500; padding-right:14px}
+thead th {font-size:.76rem; color:var(--muted)}
+tbody th small {font-size:.78rem}
+tfoot {background:#e1eee7; font-weight:bold}
+.open {color:#006550; font-weight:bold}
+.conflict {background:#ffd9c6; color:#812d13; font-weight:bold}
+#bitsNote {font-size:.88rem; color:var(--muted)}
+details {margin-top:15px; font-size:.9rem}
+summary {cursor:pointer; color:var(--sea); font-weight:600; margin-bottom:10px}
+footer {padding:20px 0 0; border-top:1px solid var(--line)}
+[hidden] {display:none!important}
+@media (max-width:810px) {
+  .intro,section.theory {grid-template-columns:1fr}
+  figure {padding:13px 15px}
+  .intro {padding:23px 0}
+  .result .flex {gap:3px}
+  .intro p {max-width:none}
+  header {padding:15px 0; gap:5px}
+  .hint {margin-bottom:10px}
+}
+@media print {
+  form,button,.range {display:none}
+  .intro,section.theory {display:block}
+  figure {background:white; color:black}
+  .result,table {break-inside:avoid}
+  #strips,.scroll,#siteButtons {max-height:none; overflow:visible}
+  * {print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg width="26" height="23" viewBox="0 0 7 6" fill="#006a59" aria-hidden="true">
+    <path d="M3.5 0 5 2.6H2ZM1.5 3.2 3 5.8H0ZM5.5 3.2 7 5.8H4Z"/>
+  </svg>Riemann Encabulator</strong>
+  <span class="small">Cellular automata / Rule 90</span>
+</header>
+<main>
+<div class="intro">
+  <div>
+    <div class="small">Row intersections</div>
+    <h1>Where do the rows meet?</h1>
+    <p>Start with one live cell at position zero. At each step a cell lights up when exactly one neighbor was live. Which sites light up at every selected time?</p>
+    <form id="form">
+      <label for="times">Times to compare</label>
+      <div class="input">
+        <input id="times" type="text" value="11, 55" aria-describedby="hint error" maxlength="256" autocomplete="off" spellcheck="false">
+        <button class="primary" type="submit">Compare</button>
+      </div>
+      <div class="hint" id="hint">Enter 1–32 integers from 0 to 2047, separated by commas or spaces.</div>
+      <div id="error" role="alert"></div>
+      <div class="preset" role="group" aria-label="Examples">
+        <button type="button" data-times="11, 55">×5 · Partial</button>
+        <button type="button" data-times="9, 63">×7 · Full</button>
+        <button type="button" data-times="5, 35">×7 · Empty</button>
+        <button type="button" data-times="15, 23, 27">Three rows</button>
+      </div>
+    </form>
+  </div>
+  <figure>
+    <div class="flex"><span class="small">Direct XOR evolution</span><span id="timeRange"></span></div>
+    <canvas id="triangle" role="img" aria-describedby="caption"></canvas>
+    <figcaption id="caption">Time increases downward. <b>Orange lines</b> mark the selected rows. The strips below show their individual sites.</figcaption>
+  </figure>
+</div>
+<noscript>Enable JavaScript to run the local calculation.</noscript>
+<section class="result" aria-labelledby="count">
+  <div class="flex">
+    <h2 id="count" aria-live="polite"></h2>
+    <span id="check"></span>
+  </div>
+  <p id="explanation"></p>
+  <div id="siteButtons"></div>
+  <div class="legend"><span><i class="mark shared"></i>Live in every row</span>
+    <span><i class="mark"></i>Live in some rows</span>
+    <span>Small dot · inactive</span>
+  </div>
+  <div id="strips" tabindex="0" role="region" aria-label="Selected rows at a shared position scale"></div>
+  <div class="range" id="pan">
+    <label for="center">Center at <output id="offset" for="center"></output></label>
+    <input id="center" type="range" min="-55" max="55" value="0">
+    <button id="reset" type="button">Return to zero</button>
+  </div>
+</section>
+<section class="theory">
+  <div>
+    <div class="small">The digit test</div>
+    <h2>One mask per row</h2>
+    <p>Write the signed position <i>x</i> as the nonnegative code <code>G(x) = x XOR (2x)</code>, using sign extension. This maps integers one-to-one onto nonnegative integers.</p>
+    <p>At time <i>n</i>, the code of every live site agrees with <i>n</i> except where <i>2n</i> has a one. Each of those bits is free. A fixed zero and a fixed one in the same column rule out a common site.</p>
+    <div class="mono" id="formula"></div>
+    <details>
+      <summary>Why testing pairs is enough</summary>
+      <p>For times <i>a</i> and <i>b</i>, every set bit in <code>a XOR b</code> must also be set in <code>2 × (a OR b)</code>. Otherwise they force different values at a fixed bit. If every pair passes, all fixed bits agree. Each universally free bit doubles the number of common sites.</p>
+      <p>The columns free in all rows are the ones in twice their bitwise AND. Shifting left keeps the number of ones unchanged, giving a count of <code>2^popcount(AND of times)</code> when all pairs pass.</p>
+    </details>
+  </div>
+  <div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Gray code constraints by bit">
+      <table id="bits"></table>
+    </div>
+    <p id="bitsNote">Bit zero is on the right. A star means either value is possible. A cross means the constraints conflict. The binary time appears below each row label.</p>
+    <p id="special"></p>
+  </div>
+</section>
+</main>
+<footer><span>Single seed · Infinite line · Exact integer arithmetic</span><span>Offline research companion</span></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bin = n => n.toString(2);
+const nice = x => String(x).replace("-", "−");
+const popcount = n => bin(n).replaceAll("0", "").length;
+
+function parseTimes(s) {
+  if (!/^\s*\d+(?:(?:\s*,\s*|\s+)\d+)*\s*$/.test(s)) return null;
+  const times = s.trim().split(/[,\s]+/).map(Number);
+  return times.length <= 32 && times.every(t => t <= 2047) ? times : null;
+}
+
+// Each row uses position x+n as its bit index. XOR evolves the infinite line
+// without periodic boundaries. Only requested rows are kept for intersection.
+function evolve(times, paint) {
+  const max = Math.max(...times);
+  const selected = new Set(times);
+  const rows = new Map();
+  let state = 1n;
+  for (let t = 0; t <= max; t++) {
+    const wanted = selected.has(t);
+    if (paint || wanted) {
+      const row = bin(state);
+      if (paint) paint(t, row, wanted);
+      if (wanted) {
+        const live = new Set();
+        for (let k = 0; k < row.length; k++) {
+          if (row[k] === "1") live.add(t-k);
+        }
+        rows.set(t, live);
+      }
+    }
+    state ^= state << 2n;
+  }
+  const common = [...rows.get(times[0])].filter(x => times.every(t => rows.get(t).has(x))).sort((a,b) => a-b);
+  return {rows, common, max};
+}
+
+// A separate calculation uses only time digits, never the evolved rows.
+function predict(times) {
+  let zeros = 0, ones = 0;
+  const free = times.reduce((a,b) => a & b);
+  const width = bin(2 * Math.max(...times)).length;
+  const patterns = times.map(t => {
+    const mask = 2*t;
+    let pattern = "";
+    for (let j = width-1; j >= 0; j--) {
+      const b = 1 << j;
+      pattern += (mask & b) ? "*" : (t & b) ? "1" : "0";
+    }
+    zeros |= ~(t | mask);
+    ones |= t & ~mask;
+    return pattern;
+  });
+  const conflicts = zeros & ones;
+  const count = conflicts ? 0 : 2**popcount(free);
+  let error = "";
+  if (conflicts) {
+    const j = 31 - Math.clz32(conflicts & -conflicts);
+    const zero = patterns.findIndex(p => p[width-1-j] === "0");
+    const one = patterns.findIndex(p => p[width-1-j] === "1");
+    error = "At bit " + j + ", time " + times[zero] + " requires 0 and time " + times[one] + " requires 1.";
+    if (!j) error += " Their parities differ.";
+    else error += " Both times have zero at bit " + (j-1) + ", so neither can vary bit " + j + ".";
+  }
+  return {free, width, patterns, conflicts, count, error};
+}
+
+function diagram(max) {
+  const canvas = $("triangle");
+  const unit = Math.max(1, Math.min(20, Math.floor(850 / (2*max+1))));
+  const half = Math.max(max, 4);
+  canvas.width = (2*half+1)*unit;
+  canvas.height = (half+1)*unit;
+  const ctx = canvas.getContext("2d");
+  const size = unit < 4 ? unit : unit - 1;
+  return (t,row,wanted) => {
+    const y = t*unit;
+    if (wanted) {
+      ctx.fillStyle = "#ffab79";
+      const height = Math.max(1,canvas.width / 380);
+      ctx.fillRect(0,Math.min(canvas.height-height,y+unit/2),canvas.width,height);
+    }
+    ctx.fillStyle = wanted ? "#ffcd96" : "#91dfcd";
+    for (let k = row.indexOf("1"); k >= 0; k = row.indexOf("1", k+1)) {
+      ctx.fillRect((half+t-k)*unit, y, size, size);
+    }
+  };
+}
+
+function table(times, p) {
+  const cells = word => Array.from(word, (v,i) => {
+    const clash = p.conflicts & (1 << (p.width-1-i));
+    const cls = v === "*" ? "open" : clash ? "conflict" : "";
+    return '<td class="' + cls + '">' + v + '</td>';
+  }).join("");
+  const heading = Array.from({length:p.width},(_,j) => '<th scope="col">'+(p.width-1-j)+'</th>').join("");
+  const body = p.patterns.map((pattern,i) => '<tr><th scope="row">t = ' + times[i] +
+    '<br><small>' + bin(times[i]) + '₂</small></th>' + cells(pattern) + '</tr>').join("");
+  let joint = "";
+  for (let j = 0; j < p.width; j++) {
+    const digits = new Set(p.patterns.map(row => row[j]));
+    digits.delete("*");
+    joint += digits.size > 1 ? "×" : digits.size === 1 ? [...digits][0] : "*";
+  }
+  $("bits").innerHTML = '<thead><tr><th scope="col">Bit</th>'+heading+'</tr></thead><tbody>'+body+
+    '</tbody><tfoot><tr><th scope="row">Joint</th>'+cells(joint)+'</tr></tfoot>';
+  $("formula").textContent = p.error || "AND = " + bin(p.free) + "₂   ·   2^" + popcount(p.free) +
+    " = " + p.count + (p.count === 1 ? " site" : " sites");
+}
+
+let current;
+function strips() {
+  const {times, rows, max, common} = current;
+  const shared = new Set(common);
+  const radius = Math.max(5,Math.min(16,max));
+  const middle = Number($("center").value);
+  $("offset").textContent = nice(middle);
+  const height = 37*times.length+44;
+  const place = x => 98 + (x-middle+radius) * (795/(2*radius));
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1000 '+height+
+    '" aria-label="Selected live sites from '+(middle-radius)+' to '+(middle+radius)+'" fill="#142e33" font-family="monospace" font-size="15">';
+  times.forEach((t,i) => {
+    const y = 16+i*37;
+    svg += '<text x="0" y="'+(y+5)+'">t = '+t+'</text><text x="994" text-anchor="end" y="'+(y+5)+'">'+rows.get(t).size+' live</text>';
+    for (let x = middle-radius; x <= middle+radius; x++) {
+      const u = place(x);
+      if (shared.has(x)) {
+        svg += '<path fill="#a13d19" d="M'+u+' '+(y-8)+'l8 8 -8 8 -8 -8 Z"><title>'+x+' · shared</title></path>';
+      } else {
+        const live = rows.get(t).has(x);
+        svg += '<circle cx="'+u+'" cy="'+y+'" r="'+(live?6:1.7)+'" fill="'+(live?"#006a59":"#c0ccc8")+
+          '"><title>'+x+(live?" · live":" · inactive")+'</title></circle>';
+      }
+    }
+  });
+  for (let x=middle-radius; x<=middle+radius; x++) {
+    if ((x-middle) % (radius>10 ? 4 : 2) === 0)
+      svg += '<text x="'+place(x)+'" y="'+(height-9)+'" text-anchor="middle" fill="#495f60">'+nice(x)+'</text>';
+  }
+  $("strips").innerHTML = svg + '</svg>';
+  const box = $("strips");
+  box.scrollLeft = (box.scrollWidth - box.clientWidth)/2;
+}
+
+function centerAt(x) {
+  $("center").value = x;
+  strips();
+}
+function explain(times,common,rows,p) {
+  const first = times[0];
+  const base = rows.get(first).size;
+  const count = common.length;
+  $("count").textContent = count + (count===1 ? " common site" : " common sites");
+  const matched = count === p.count && common.every(x =>
+    times.every(t => (((x ^ (2*x)) ^ t) & ~(2*t)) === 0));
+  $("check").textContent = matched ? "✓ XOR and mask agree" : "Mismatch · check the calculation";
+  $("check").classList.toggle("fail",!matched);
+  const desc = count === 0 ? "Empty intersection" : count === base ? "Full overlap" : "Partial overlap";
+  $("explanation").textContent = desc + " relative to time " + first + ". " +
+    "The selected rows share " + count + " of its " + base + (base===1 ? " site." : " sites.") +
+    (p.error ? " " + p.error : "");
+  const host = $("siteButtons");
+  host.replaceChildren();
+  if (count) {
+    const pan = current.max>16;
+    const label = document.createElement("span");
+    label.className = "hint";
+    label.textContent = pan ? "Center on a shared site" : "Shared positions";
+    host.append(label);
+    if (!pan) {
+      const list = document.createElement("span");
+      list.className = "mono";
+      list.textContent = common.map(nice).join(", ");
+      host.append(list);
+    } else for (const x of common) {
+      const b = document.createElement("button");
+      b.textContent = nice(x);
+      b.addEventListener("click", () => centerAt(x));
+      host.append(b);
+    }
+  }
+  let special = "Every pair must agree on all bits fixed by both rows. A single conflicting pair rules out the entire family.";
+  if (times.length === 2 && first>0 && times[1] >= first && times[1]%first === 0) {
+    const m = times[1]/first;
+    if ((m & (m+1))===0) {
+      const r = bin(m).length;
+      special = "The multiplier " + m + " = 2^" + r + " − 1 always gives full or empty overlap. Full overlap requires each consecutive pair of set bits in " +
+        first + " (" + bin(first) + "₂) to be at least " + r + " positions apart.";
+    } else if (m%2===0) {
+      special = "Every even multiplier gives an empty intersection at positive starting times.";
+    } else {
+      special = "The binary digits of " + m + " (" + bin(m) + "₂) include a zero. This odd multiplier permits partial overlap at some starting times.";
+    }
+  }
+  $("special").textContent = special;
+}
+function compare() {
+  const times = parseTimes($("times").value);
+  $("times").setAttribute("aria-invalid", String(!times));
+  $("error").textContent = times ? "" : "Check the times and separators. The previous result remains displayed.";
+  if (!times) return;
+  document.querySelectorAll("[data-times]").forEach(b =>
+    b.setAttribute("aria-pressed", String(parseTimes(b.dataset.times).join()===times.join())));
+  const p = predict(times);
+  const max = Math.max(...times);
+  current = {times,...evolve(times,diagram(max))};
+  $("timeRange").textContent = "t = 0 … "+max;
+  $("triangle").setAttribute("aria-label","Rule 90 through time "+max+". Selected times "+times.join(", ")+".");
+  $("pan").hidden = max<=16;
+  $("center").min = -max;
+  $("center").max = max;
+  centerAt(0);
+  table(times,p);
+  explain(times,current.common,current.rows,p);
+}
+$("form").addEventListener("submit", e => {e.preventDefault(); compare()});
+document.querySelectorAll("[data-times]").forEach(b => b.addEventListener("click", () => {
+  $("times").value = b.dataset.times;
+  compare();
+}));
+$("center").addEventListener("input",strips);
+$("reset").addEventListener("click",() => centerAt(0));
+compare();
+</script>
+</body>
+</html>

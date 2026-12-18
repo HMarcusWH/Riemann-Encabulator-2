@@ -4,6 +4,12 @@
 
 Start with the question and the information the solver received. Read the protocol before the scores. Keep amendments, disclosed fixtures and follow-up experiments separate from the original test. For a checkout replay use the revision named by each study.
 
+## Follow-up research kits
+
+The [six follow-ups](kits/README.md) are exploratory. Their authors could see the original inputs and failures. The [archive manifest](kits/archive/inputs.json) fixes the source records for reanalysis. Its [audit](kits/archive/README.md) distinguishes recalculated decisions from checks of recorded summaries. The [finite study](kits/finite/README.md) keeps the original proposer and its digest intact. Lifting a cutoff changes the mathematical question, so the [all-length comparison](kits/stability/README.md) reports both constants.
+
+For each extension record the origin, changed assumption, falsifying test and any search limit. Mutation counts measure rejection of the specified corruptions. They do not measure error rates on future inputs. The [runner](kits/replay.py) can record the arguments, versions, digests and output for a successful replay. Use the source revision under review, retain the receipt separately and cite the [scope of each claim](../THEOREMS.md#research-kits). Earlier blinded scores stand as published.
+
 ## Recurrence benchmarks
 
 The [six comparisons](recurrence-benchmarks/README.md) include their own commands and results. Choose a study by the claim you need to test.

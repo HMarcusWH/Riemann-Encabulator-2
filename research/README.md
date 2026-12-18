@@ -4,6 +4,10 @@
 
 Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence method, or [run a checked filter](../docs/RESEARCH_METHODS.md#first-result-in-three-commands) to see a proof constructed and checked. These experiments run from a source checkout. The [crate catalogue](../docs/API.md#rust-packages-and-entry-points) lists the separate Rust libraries.
 
+## Extend an earlier experiment
+
+[Six research kits](kits/README.md) connect the earlier studies to their follow-ups. Start with [ambiguous recurrences](kits/archive/README.md), [hidden rank](kits/spectral/README.md) or [finite stability](kits/finite/README.md). Then test [all critical ring lengths](kits/stability/README.md), [common live sites](kits/overlap/README.md) or [stacks of cycles](kits/graphs/README.md). Use the [checkout walkthrough](../docs/END_TO_END.md#replay-the-research-kits) for one command that checks all six.
+
 ## Run a current method
 
 | Question | Entry point | Evidence to keep |

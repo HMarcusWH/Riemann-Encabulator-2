@@ -4,6 +4,7 @@ This registry covers mathematics extracted from the research programme and resul
 
 | Research question | Records |
 | --- | --- |
+| What changed after the alpha.6 experiments? | [Research kits](#research-kits) · [Reproduce the studies](research/kits/README.md) |
 | Which alpha.6 claims have a formal proof, and which are experimental? | [Filters, ordered sums and recurrence search](#filters-ordered-sums-and-recurrence-search) |
 | What does the spectral research establish? | [Countable-divisor estimates and finite checks](#spectral-research) · [Research contributions](NOVELTY.md) |
 | What did the rule search find? | [Cellular dynamics](#cellular-dynamics) · [Exact constants and cutoffs](#exact-constants-and-cutoffs) |
@@ -15,6 +16,21 @@ This registry covers mathematics extracted from the research programme and resul
 The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). The [alpha.6 API reference](docs/API.md#native-research-apis-in-alpha6) covers the four Rust libraries used for these methods. The experiments and formal proofs remain in the checkout. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
 
 **Evidence levels.** A Lean check covers the named declaration under its explicit hypotheses. A written proof presents the argument for mathematical review. An exact computation checks its specified inputs or certificate. Experiments measure a method on a particular set of tasks. Passing any of these checks leaves historical priority and external peer review separate questions.
+
+## Research kits
+
+The [six follow-ups](research/kits/README.md) have written arguments, runnable examples and finite checks. The statements below refer to the definitions in each study. They extend the earlier experimental record without changing its scores.
+
+| Statement | Evidence and scope |
+| --- | --- |
+| [Next integer](research/kits/archive/README.md#next-value-theorem) | Given $d+k$ observations with $0\le k<d$ and one minimum-order $d$ monic integer recurrence from time zero, possible next values form a progression with at most one point removed. The step is the ratio of successive determinantal divisors. Of 250 earlier cases, 168 allow every integer and 82 allow a proper progression. |
+| [Row intersections](research/kits/overlap/README.md) | For single-seed Rule 90 on the infinite line, pairwise nonempty intersection of a finite nonempty family implies common intersection. Its size is two raised to the popcount of the bitwise AND of the times. The proof encodes rows as binary subcubes. |
+| [Multiplier spectrum](research/kits/overlap/README.md#a-family-with-arbitrarily-many-missing-initial-powers) | Among odd positive multipliers, only Mersenne numbers give all-or-nothing overlap for every positive time. All others realize every sufficiently small reciprocal power of two. For $m=1+2^r+\cdots+2^{r(L-1)}$ with $r,L\ge2$, the attainable exponents are exactly zero and all integers at least $L-1$. The [general question](research/kits/overlap/README.md#an-open-question) remains open. |
+| [Weighted Stern moments](research/kits/overlap/stern.md) | The series counting intersecting ordered tuples of rows by common size follows from the marked-site series by a fractional linear transform. The order-$n$ leading Hankel determinant scales by $(z/2)^{n-1}$ for $n\ge1$. |
+| [Stacks of cycles](research/kits/graphs/README.md) | Over all alphabets of circulant seams the sharp layer cutoffs for signed count 1 are 2, 4 and 10 at widths 5, 7 and 11. The computer-assisted proof checks closure for every maximal valid alphabet and exhibits failures for every minimal obstruction. |
+| [Rank with a positive tail](research/kits/spectral/README.md) | A least concave majorant yields the least possible convex spectral cost under the stated trace, rank and tail constraints. The four-dimensional example allows rank at most one exactly when the tail cap reaches $6-4\sqrt{2}$ or higher. |
+| [Finite stability](research/kits/finite/README.md) | An independently checked certificate gives $22/3$ for Rule 35 at width four with anchored error and defect tested through length 144. The corrected search reproduces all 14 original optima. |
+| [All-length stability](research/kits/stability/README.md) | A density comparison and Rule 43 have direct proofs. For critical lengths through $L\ge4$, the width-two anchored Rule 43 constant is $4j/(2j-1)$ with $j=\lfloor L/4\rfloor$. The all-length value is 2. Exact certificates and reflection establish 146 finite constants over the specified rule, width and error combinations. |
 
 ## Filters, ordered sums and recurrence search
 
