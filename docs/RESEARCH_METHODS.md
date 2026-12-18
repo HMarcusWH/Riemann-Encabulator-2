@@ -4,6 +4,7 @@ Use the [Rust packages](API.md#native-research-apis-in-alpha6) for signed Möbiu
 
 | Task | Required setup | Expected evidence |
 | --- | --- | --- |
+| [Extend an older experiment](../research/kits/README.md) | Source after alpha.6, Python 3.12, Linux with NumPy and SciPy for all six | [Witnesses and a replay receipt](END_TO_END.md#replay-the-research-kits) |
 | [Solve a filter problem](#first-result-in-three-commands) | Python 3.12 | An optimum of 1, an independent acceptance and a rejected change |
 | [Check the portable proof](#use-the-published-verifier) | Python 3.12 and the installed alpha.6 verifier | The proof establishes 1 and fails for a target of 2 |
 | [Use the Rust API](#generate-and-check-a-filter-in-rust) | Rust 1.85.1, the goal and a rule policy | An exact value or a separately certified interval |

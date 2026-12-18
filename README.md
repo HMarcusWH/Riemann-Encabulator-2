@@ -5,6 +5,7 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 | Start here | What you can do | Measurements |
 | --- | --- | --- |
 | [Use Rust](#quick-start) | Install the libraries you need or run either command. Start with a [rank calculation](#minimum-rank-in-a-billion-dimensions) or [exact fractions](#your-first-exact-calculation). | [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) |
+| [Replay six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) | Try a Rule 90 intersection, a graph counterexample or an exact rank threshold. Use the current source checkout. | [Proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits) |
 | [Run the repository](#what-the-repository-adds) | Search for witnesses, test counterexamples and replay experiments with the original inputs. | [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) |
 
 [Documentation](docs/README.md) · [Choose a crate](docs/API.md#rust-packages-and-entry-points) · [Choose a solver](#which-recurrence-solver-should-i-use) · [Capabilities](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/CAPABILITIES.md) · [Release evidence](#release-status-and-evidence)
@@ -15,7 +16,7 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 
 A positive semidefinite signal matrix has trace at most 100. A Hermitian disturbance has at most 100 positive eigenvalues. Their sum has trace at least 100 and squared Frobenius norm at most `1/100`. How small can the signal's rank be?
 
-Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) before using the registry commands. Before publication, use the [source build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). With [Rust 1.85.1 installed](docs/GETTING_STARTED.md#prerequisites), install and run the command.
+Check the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) for package checksums or reproduce the [source build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). With [Rust 1.85.1 installed](docs/GETTING_STARTED.md#prerequisites), install and run the command.
 
 ```sh
 cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
@@ -96,6 +97,8 @@ The [alpha.4 release comparison](docs/PERFORMANCE.md#published-source-versus-alp
 ## What the repository adds
 
 A checkout supplies Python searches, Rust workers, a Node proof planner, WASI replay, datasets and selected Lean proofs. Each workflow lists its own tools. Building at the repository root builds the Rust core alone.
+
+For the [research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md), use a checkout containing `research/kits/`. Run `python3 -IB research/kits/replay.py --stdlib` with Python 3.12 to check four studies or follow the [full replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) to include both stability studies. These experiments were added after the release tag used below.
 
 Try a **filter optimum** with Git and Python 3.12 in a fresh directory.
 

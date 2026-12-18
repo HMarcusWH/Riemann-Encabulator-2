@@ -8,6 +8,7 @@ Run commands from the repository root in the matching checkout. Begin with [tool
 
 | Question | Start here | What to inspect |
 | --- | --- | --- |
+| Can I reproduce the follow-up research? | [Six-kit replay](../research/kits/README.md) · [Study controls](../research/PROTOCOLS.md#follow-up-research-kits) | Input digests, example witnesses, independent checks and failed mutations |
 | Can a user follow the instructions? | [Documentation checks](../CONTRIBUTING.md) · [Example runner](replay_documentation_examples.py) | Path and registry installs, expected output, changed goals and package boundaries |
 | Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha6.json) | Archive identities, imports, host tools and embedded builds |
 | Does the method hold on the tested inputs? | [Research groups](../qa/integration/README.md) · [Study protocols](../research/PROTOCOLS.md) | Original inputs, positive cases, expected refusals and open cases |

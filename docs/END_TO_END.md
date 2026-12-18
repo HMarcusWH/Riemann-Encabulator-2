@@ -6,6 +6,7 @@ For a Rust application, start with the [alpha.6 registry examples](GETTING_START
 
 | What you want to check | Expected result |
 | --- | --- |
+| [Replay the research kits](#replay-the-research-kits) | In a current source checkout, check four studies with standard Python or six with numerical dependencies. |
 | [1. Build the Rust core](#1-check-out-the-release-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
 | [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |
 | [3. Test the delivered packages](#3-test-the-checkout-and-extracted-packages) | The installed Python SDK invokes the verifier built from the Cargo archive and reproduces both decisions. |
@@ -15,6 +16,25 @@ For a Rust application, start with the [alpha.6 registry examples](GETTING_START
 | [4. Review the release evidence](#4-determine-what-qualifies-for-release) | The reviewer can identify the exact source, scope and archives covered by a run. |
 
 The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an older package name and has its own checkout instructions.
+
+## Replay the research kits
+
+This optional walkthrough uses source added **after** alpha.6. Start in the root of the checkout containing [these studies](../research/kits/README.md). Keep this checkout separate from the release clone in step 1. Use Bash on Linux with Python 3.12 and venv. The first three commands also work without the numerical packages.
+
+```sh
+python3 -IB research/kits/overlap/replay.py --rows 15 23 27
+python3 -IB research/kits/graphs/replay.py --alphabet 11 5 199 341
+python3 -IB research/kits/replay.py --stdlib
+tmp=$(mktemp -d)
+python3 -m venv "$tmp/env"
+"$tmp/env/bin/python" -m pip install --only-binary=:all: -r research/kits/requirements.txt
+"$tmp/env/bin/python" -IB research/kits/replay.py --full --out "$tmp/receipt.json"
+git rev-parse HEAD
+```
+
+Look for four common sites and a failing stack with signed count 23. Remove 199 and rerun the graph query. The two remaining masks work at **every height**. The aggregate runs finish with `4 kits passed` and `6 kits passed`. Dependencies can be installed once, then all six experiments run offline. Preserve the receipt and commit together. For new input, keep the original witnesses and the new counterexample or certificate separately.
+
+The [study protocols](../research/PROTOCOLS.md#follow-up-research-kits) explain what these checks measure. The [registry](../THEOREMS.md#research-kits) separates general arguments from finite evidence. Continue from an empty directory for the release walkthrough.
 
 <a id="1-check-out-the-candidate-and-build-the-core"></a>
 

@@ -16,6 +16,20 @@ The core has **202 mathematical contract bindings: 23 direct specializations, 10
 
 For current executable coverage, use [Capabilities](CAPABILITIES.md). For exact statements and proof records, use [Theorems](THEOREMS.md). For the relationship between research and reusable machinery, use [Architecture](docs/ARCHITECTURE.md).
 
+## Research kits
+
+The [follow-up studies](research/kits/README.md) pose specific questions suggested by earlier experiments. Their [claims and bounds](THEOREMS.md#research-kits) are proposals for mathematical review. No historical priority has been established.
+
+| Established starting point | What to assess here |
+| --- | --- |
+| Integer elimination and Hankel rank | [Which next integers survive the minimum-order condition?](research/kits/archive/README.md) Check the exceptional point as well as the progression. |
+| Rule 90 signed sums and [Stern moments](https://arxiv.org/abs/1901.04647) | Check the [common-site encoding and multiplier spectrum](research/kits/overlap/README.md) and the [weighted specialization](research/kits/overlap/stern.md). The marked-site moment itself is classical. |
+| Transfer matrices and independence polynomials | Assess the [sharp cutoffs and minimal obstructions](research/kits/graphs/README.md) for variable seams and fixed circumference. |
+| Majorization and convex spectral objectives | Assess the [tail constraint and exact rank threshold](research/kits/spectral/README.md) with simultaneous disturbances. |
+| Finite ring stability certificates | Distinguish the [search correction](research/kits/finite/README.md) from the [density bounds, cutoff formula and all-length optima](research/kits/stability/README.md). |
+
+The engine checked supplied models and helped construct certificates. Moving from these cases to general results required separate proofs. A successful replay cannot settle provenance, establish completeness outside the stated domain or convert an observed pattern into a theorem.
+
 ## 1. Hidden rank from partial information
 
 **Types: extraction, algorithmic, candidate mathematical addition.**
