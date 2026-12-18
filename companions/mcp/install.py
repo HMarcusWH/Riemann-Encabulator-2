@@ -4,6 +4,7 @@ from hashlib import sha256
 import importlib.util
 import json
 import platform
+import re
 import shutil
 import tempfile
 from urllib.request import urlopen
@@ -40,19 +41,26 @@ def extract(archive, root):
                 shutil.copyfileobj(reader, writer)
 
 
-def snapshot(source, root, bundle):
+def snapshot(source, root, bundle, revision=None):
     if bundle:
         records = json.loads((bundle / "bundle.json").read_bytes())
         if records["machine"] != platform.machine():
             raise SystemExit("Wrong architecture for this bundle. Use --full from source.")
+        expected = {"install.py", "source.zip", "bin/encabulator-mcp-native",
+                    "bin/encabulator-proof-verifier", "bin/reference", "bin/sparse", "bin/accumulate"}
+        if set(records["sha256"]) != expected:
+            raise SystemExit("Unexpected or missing bundle checksum entries")
         for item, digest in records["sha256"].items():
-            if sha256((bundle / item).read_bytes()).hexdigest() != digest:
+            path = bundle / item
+            if (not path.resolve().is_relative_to(bundle) or not path.is_file()
+                    or sha256(path.read_bytes()).hexdigest() != digest):
                 raise SystemExit(f"Bundle checksum mismatch for {item}")
         extract(bundle / "source.zip", root)
         return
     if source is None:
-        print("Downloading the public main checkout", flush=True)
-        with tempfile.TemporaryFile() as archive, urlopen(MAIN, timeout=120) as stream:
+        url = MAIN if not revision else MAIN.removesuffix("refs/heads/main") + revision
+        print(f"Downloading public source at {revision or 'main'}", flush=True)
+        with tempfile.TemporaryFile() as archive, urlopen(url, timeout=120) as stream:
             while chunk := stream.read(1024**2):
                 archive.write(chunk)
                 if archive.tell() > 128 * 1024**2:
@@ -80,7 +88,7 @@ def snapshot(source, root, bundle):
         shutil.copyfile(source / part, root / part)
 
 
-def install(source, dest, full=False, bundle=None, codex=False):
+def install(source, dest, full=False, bundle=None, codex=False, revision=None):
     if sys.version_info < (3, 11):
         raise SystemExit("Install Python 3.11 or later. Python 3.12 is recommended.")
     try:
@@ -89,7 +97,7 @@ def install(source, dest, full=False, bundle=None, codex=False):
         raise SystemExit(f"{dest} already exists. Use --dest with a fresh directory.") from None
     if full:
         root = dest / "source"
-        snapshot(source, root, bundle)
+        snapshot(source, root, bundle, revision)
         source = root
     env = dest / "venv"
     print(f"Creating a private environment in {env}", flush=True)
@@ -138,10 +146,13 @@ def main():
     parser.add_argument("--wheel", type=Path, help="install a trusted local wheel instead of the checkout")
     parser.add_argument("--full", action="store_true", help="install every engine on Linux or WSL2")
     parser.add_argument("--from-main", action="store_true", help="download the public main archive for --full")
+    parser.add_argument("--revision", help="pin the remote download to a reviewed 40-digit Git commit")
     parser.add_argument("--bundle", type=Path, help="trusted full Linux bundle directory with source and binaries")
     parser.add_argument("--codex", action="store_true", help="also register the server in Codex CLI")
     args = parser.parse_args()
     full = args.full or bool(args.bundle)
+    if args.revision is not None and (not args.from_main or not re.fullmatch("[a-f0-9]{40}", args.revision)):
+        parser.error("--revision requires --from-main and a full lowercase commit SHA")
     if args.from_main and (not args.full or args.bundle):
         parser.error("--from-main requires --full and cannot be used with --bundle")
     if full and args.wheel:
@@ -166,7 +177,7 @@ def main():
         if any(server.get("name") == "encabulator" for server in servers):
             parser.error("encabulator is already registered. Omit --codex and review the new snippet.")
     install(source, args.dest.expanduser().resolve(), full,
-            args.bundle.expanduser().resolve() if args.bundle else None, args.codex)
+            args.bundle.expanduser().resolve() if args.bundle else None, args.codex, args.revision)
 
 
 if __name__ == "__main__":

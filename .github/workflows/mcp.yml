@@ -72,7 +72,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I companions/mcp/install.py --full --dest "$RUNNER_TEMP/full engine"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == HMarcusWH/Riemann-Encabulator-2 ]]; then
+            (cd "$RUNNER_TEMP" && uv run --no-project --python 3.12 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/companions/mcp/install.py" \
+              --full --from-main --revision "$GITHUB_SHA" --dest "$RUNNER_TEMP/full engine")
+          else
+            python -I companions/mcp/install.py --full --dest "$RUNNER_TEMP/full engine"
+          fi
           python - <<'PY'
           import json, os
           from pathlib import Path

@@ -6,18 +6,12 @@ The [full installer and client guide](README.md) covers setup. The native execut
 
 In a connected MCP client, ask the assistant to call `arbitrary_ratio` with `{"samples":[1,1,2,6,24,120]}`. Expect `status: "candidate"`, numerator `["1","1"]`, denominator `["1","0"]` and next term `"720"`. This fits the ratio \(a_{n+1}/a_n = n+1\) to the observed transitions. The forecast assumes the ratio persists.
 
-The same arguments are available at `encabulator://examples/arbitrary_ratio`. Substitute any tool name below in the URI to get its runnable example. To try the installed executable without a client, use one of these commands from the installed checkout.
+The same arguments are available at `encabulator://examples/arbitrary_ratio`. Substitute any tool name below in the URI to get its runnable example. To try the installed executable without a client, run this command from the installation directory’s parent.
 
-**macOS and Linux**
+**Full Linux or WSL2 installation**
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --example arbitrary_ratio
-```
-
-**Windows PowerShell**
-
-```powershell
-.\.mcp-local\venv\Scripts\encabulator-mcp.exe --example arbitrary_ratio
 ```
 
 If the server reports a missing native engine, check that the client launches the full installation. A source build can also set `ENCABULATOR_NATIVE` to the absolute path of its compiled `encabulator-mcp-native` executable in the server environment.

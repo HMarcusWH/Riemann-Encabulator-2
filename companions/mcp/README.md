@@ -6,15 +6,15 @@ The full installation gives a local Model Context Protocol client the finite Rus
 
 ## Install from source
 
-Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow several GB of free space for the build and Lean. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
+Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
 **Without a checkout**, use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the public installer in one command.
 
 ```sh
-uv run --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/main/companions/mcp/install.py --full --from-main
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/main/companions/mcp/install.py --full --from-main
 ```
 
-This runs code from the current public branch and downloads its source archive. For a fixed revision, review and extract the [repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) at the commit you trust. From its root run the following command instead.
+This runs code from the current public branch and downloads its source archive. To pin both downloads, replace `main` in the URL with a reviewed full commit hash and append `--revision` followed by that same hash. You can also review and extract the [repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) at the commit you trust. From its root run the following command instead.
 
 ```sh
 python3 -I companions/mcp/install.py --full
@@ -195,7 +195,7 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
 - The four built-in prompts are `first_calculation`, `discover_law`, `audit_proof` and `challenge_pairwise`. Clients can invoke the same tools directly.
-- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. Research queries allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
+- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
 - Do not expose the local listener directly to other networks. Host and Origin checks allow the configured loopback endpoint. No user arguments select executables. The optional native binary and the Node installation are part of the operator's trust boundary.
 
 ## Reproduce the installation tests

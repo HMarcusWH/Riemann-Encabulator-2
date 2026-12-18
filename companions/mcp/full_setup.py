@@ -18,8 +18,16 @@ PROGRAMS = {"NATIVE": "encabulator-mcp-native", "VERIFIER": "encabulator-proof-v
 def rust_tools(work):
     env = dict(os.environ)
     env["CARGO_TARGET_DIR"] = str(work / "target")
-    if all(shutil.which(exe) and subprocess.check_output(
-        [exe, "--version"], text=True).split()[1] == RUST for exe in ("rustc", "cargo")):
+    env["RUSTUP_TOOLCHAIN"] = RUST
+
+    def present(exe):
+        if not shutil.which(exe):
+            return False
+        result = subprocess.run([exe, "--version"], env=env, cwd=work, text=True,
+                                capture_output=True, timeout=30)
+        return not result.returncode and result.stdout.split()[:2] == [exe, RUST]
+
+    if all(present(exe) for exe in ("rustc", "cargo")):
         return env
     # Keep toolchain downloads out of the user's rustup and shell configuration.
     arch = platform.machine()

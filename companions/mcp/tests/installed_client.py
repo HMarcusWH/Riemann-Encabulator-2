@@ -33,7 +33,7 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 return json.loads((dest / name).read_bytes())
 
             report = read("self-test.json")
-            self.assertGreaterEqual(report["tools"], 100)
+            self.assertEqual(report["tools"], 121)
             self.assertEqual(len(report["passed"]), 4)
             entry = read("mcp.json")["mcpServers"]["encabulator"]
             codex = tomllib.loads((dest / "codex.toml").read_text(encoding="utf-8"))
