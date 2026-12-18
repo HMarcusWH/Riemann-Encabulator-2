@@ -5,8 +5,8 @@ import sys
 
 from . import __version__
 from .backends import available
-from .registry import ROOT, TOOLS, catalogue, example, modules
-from .worker import REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
+from .registry import ROOT, TOOLS, catalogue, example, group_for, modules
+from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
 CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}, "completions": {}}
@@ -61,19 +61,17 @@ class RPCError(Exception):
 
 def runtime():
     status = available()
-    groups = {}
+    implementations = modules()
+    groups = {key: [] for key in implementations}
     missing = {}
-    for group, mod in modules().items():
-        rows = groups[group] = []
-        for name in sorted(TOOLS):
-            if TOOLS[name].__module__ != mod.__name__:
-                continue
-            backend = getattr(mod, "OPTIONAL", {}).get(name, "base")
-            ready = status[backend]
-            rows.append({"name": name, "requires": backend, "available": ready,
-                         "seconds": deadline(name)})
-            if not ready:
-                missing[name] = backend
+    for name in sorted(TOOLS):
+        group = group_for(name)
+        backend = getattr(implementations[group], "OPTIONAL", {}).get(name, "base")
+        ready = status[backend]
+        groups[group].append({"name": name, "requires": backend, "available": ready,
+                              "seconds": deadline(name)})
+        if not ready:
+            missing[name] = backend
     return {
         "server": INFO, "python": sys.version.split()[0],
         "node_on_path": status["Node.js 22+"],
@@ -82,7 +80,7 @@ def runtime():
         "backends": status, "groups": groups, "unavailable": missing,
         "available_tools": sorted(set(TOOLS) - set(missing)), "ready": not missing,
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
-                   "worker_seconds": TIMEOUT, "parallel_workers": 2},
+                   "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
         "instructions": INSTRUCTIONS,
     }
 
@@ -117,7 +115,8 @@ def tool_error(message):
 
 class Service:
     def __init__(self):
-        self.slots = asyncio.Semaphore(2)
+        self.slots = asyncio.Semaphore(PARALLEL_WORKERS)
+        self.catalogue_probe = None
         catalogue()
 
     async def dispatch(self, method, params):
@@ -146,7 +145,16 @@ class Service:
         if method == "resources/read":
             if not isinstance(params.get("uri"), str):
                 raise RPCError(-32602, "Expected resource URI")
-            return {"contents": [read_resource(params["uri"])]}
+            uri = params["uri"]
+            # The catalogue probes external runtimes. A slow Node installation
+            # must not stall unrelated calls or cancellation on the event loop.
+            if uri == "encabulator://catalog":
+                # Share just the active probe. Cancelling one caller must
+                # neither abandon the thread nor cancel other readers.
+                if self.catalogue_probe is None or self.catalogue_probe.done():
+                    self.catalogue_probe = asyncio.create_task(asyncio.to_thread(read_resource, uri))
+                return {"contents": [await asyncio.shield(self.catalogue_probe)]}
+            return {"contents": [read_resource(uri)]}
         if method == "prompts/list":
             return {"prompts": [{"name": name, "description": desc, "arguments": []}
                                 for name, (desc, _) in PROMPTS.items()]}

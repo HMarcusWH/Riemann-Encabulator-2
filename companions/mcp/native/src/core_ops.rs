@@ -512,6 +512,9 @@ fn laplace(a: &Value) -> Result<Value> {
 fn projection(a: &Value) -> Result<Value> {
     let source = vector(&a["coefficients"], TERMS - 1)?;
     let n = count(&a["count"], DIM)?;
+    if n == 0 {
+        return Err("at least one moment is required".into());
+    }
     let mut projected = vec![Q::ZERO; source.len()];
     moments::boundary_flat_project_into(&source, &mut projected)?;
     checked(moments::check_projection_result(&source, &projected)?)?;
@@ -840,6 +843,9 @@ fn residual(a: &Value) -> Result<Value> {
 }
 
 fn kernel_energy(a: &Value) -> Result<Value> {
+    if a["kernel"].is_null() != a["delta"].is_null() {
+        return Err("supply kernel and delta together".into());
+    }
     let nodes = vector(&a["nodes"], DIM)?;
     let weights = vector(&a["weights"], DIM)?;
     let coefficients = vector(&a["coefficients"], DIM)?;
@@ -972,11 +978,23 @@ fn laurent(a: &Value) -> Result<Value> {
     fn series<'a>(v: &Value, data: &'a [Q]) -> Result<Laurent<'a>> {
         let lower = exponent(&v["lower"])?;
         let exact = v["exact"].as_bool().ok_or("supply exact for each series")?;
-        Ok(if exact {
+        let input = if exact {
             Laurent::exact(lower, data)?
         } else {
             Laurent::truncated(lower, data)?
-        })
+        };
+        // A returned prefix can be used as input, but its precision must
+        // follow from the coefficients and exact flag, never from metadata.
+        if let Some(claim) = v.get("known_below") {
+            let agrees = match input.known_below() {
+                Some(limit) => claim.as_i64() == Some(limit),
+                None => claim.is_null(),
+            };
+            if !agrees {
+                return Err("known_below conflicts with the supplied Laurent series".into());
+            }
+        }
+        Ok(input)
     }
     let cutoff = exponent(&a["cutoff"])?;
     let x = scalars(&a["left"]["coefficients"], 128)?;
@@ -1007,7 +1025,26 @@ fn laurent(a: &Value) -> Result<Value> {
 fn sparse_frequency(a: &Value) -> Result<Value> {
     use enc_core::sparse_frequency::{
         check_sparse_frequency, find_duplicate_frequency, multiply_frequencies_into, PrimeExponent,
+        SparseFrequency,
     };
+    // Product keys retain the primality and canonical-order checks of their
+    // inputs. Alternate two workspaces down a tree of depth at most six.
+    fn product<'a>(
+        keys: &[SparseFrequency<'a>],
+        out: &'a mut [PrimeExponent],
+        work: &mut [PrimeExponent],
+    ) -> Result<SparseFrequency<'a>> {
+        if let [key] = keys {
+            return Ok(*key);
+        }
+        let (left, right) = keys.split_at(keys.len() / 2);
+        let split = left.iter().map(|key| key.terms().len()).sum();
+        let (lo, ro) = out.split_at_mut(split);
+        let (lw, rw) = work.split_at_mut(split);
+        let x = product(left, lw, lo)?;
+        let y = product(right, rw, ro)?;
+        Ok(multiply_frequencies_into(x, y, out.len(), out)?)
+    }
     let mut keys = Vec::new();
     for key in list(&a["keys"], 64)? {
         let mut terms = Vec::new();
@@ -1033,23 +1070,17 @@ fn sparse_frequency(a: &Value) -> Result<Value> {
         .map(|k| check_sparse_frequency(k, 32, &mut budget))
         .collect::<std::result::Result<Vec<_>, _>>()?;
     let duplicate = find_duplicate_frequency(&keys, 64 * 64)?;
-    let mut product = Vec::new();
-    for key in keys {
-        let left = check_sparse_frequency(&product, 64 * 32, &mut (64 * 32 * 128))?;
-        let mut out = vec![
-            PrimeExponent {
-                prime: 0,
-                exponent: 0
-            };
-            product.len() + key.terms().len()
-        ];
-        let length = multiply_frequencies_into(left, key, 64 * 32, &mut out)?
-            .terms()
-            .len();
-        out.truncate(length);
-        product = out;
-    }
-    let pairs = product
+    let size = keys.iter().map(|key| key.terms().len()).sum();
+    let mut out = vec![
+        PrimeExponent {
+            prime: 0,
+            exponent: 0
+        };
+        size
+    ];
+    let mut work = out.clone();
+    let pairs = product(&keys, &mut out, &mut work)?
+        .terms()
         .iter()
         .map(|p| (p.prime, p.exponent))
         .collect::<Vec<_>>();

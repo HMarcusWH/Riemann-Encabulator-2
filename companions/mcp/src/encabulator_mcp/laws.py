@@ -195,7 +195,7 @@ def historical_capability(generation: Annotated[StrictInt, Field(ge=0, le=10)],
     held_out ID, 32 decimal terms for a proposal, or a model of dimension 1–16
     for a proof. Held-out replays must match the archived prediction and verdict.
     """
-    from .studies import _file, _installed, _python, _wire
+    from .studies import _file, _installed, _python, _search_status, _wire
 
     if sum(value is not None for value in (held_out, terms, model)) != 1:
         raise ValueError("provide exactly one of held_out, terms or model")
@@ -218,12 +218,7 @@ def historical_capability(generation: Annotated[StrictInt, Field(ge=0, le=10)],
         output = _python("research/accumulation/capability.py", *args, env={"ACC_BIN": str(acc)})
     result = json.loads(output)
     taps = list(map(str, result["prediction"]["v"]))
-    if result["verified"]:
-        status = "verified"
-    elif not taps:
-        status = "miss"
-    else:
-        status = "proposed" if terms is not None else "rejected"
+    status = _search_status(result, samples_only=terms is not None, proposal="proposed")
     return _wire({**result, "generation": generation, "arm": arm, "held_out": held_out,
                   "status": status, "taps": taps})
 

@@ -85,9 +85,19 @@ _TABLES = {
 _Collection = Literal[tuple(_TABLES)]
 
 
+def required_sources():
+    """Check all named tables and replay entry points when probing the full installation."""
+    yield from _TABLES.values()
+    yield from (args[0] for args in _SCRIPTS.values())
+    yield "research/accumulation/screened.py"
+    for case in ("poly", "short", "universal", "learning"):
+        yield f"{_BENCH}/{case}/audit.py"
+
+
 def _installed(key):
     path = Path(os.environ.get(key, ""))
-    if not path.is_absolute() or not (path.is_dir() if key == "ENCABULATOR_SOURCE" else path.is_file()):
+    available = path.is_dir() if key == "ENCABULATOR_SOURCE" else path.is_file() and os.access(path, os.X_OK)
+    if not path.is_absolute() or not available:
         raise ValueError(f"{key} unavailable. Run the full Encabulator installer.")
     return path.resolve()
 
@@ -281,9 +291,10 @@ def replay_study(suite: _Suite) -> dict[str, Any]:
                 result["records"] = json.loads(output)
     result["output_sha256"] = sha256(output).hexdigest()
     if suite not in ("kits", "obstructions"):
-        result["output"] = output.decode("utf-8", errors="replace")[-16384:]
-        result["truncated"] = len(output) > 16384
-    return result
+        decoded = output.decode("utf-8", errors="replace")
+        result["output"] = decoded[-16384:]
+        result["truncated"] = len(decoded) > 16384
+    return _wire(result)
 
 
 _Entry = Annotated[StrictInt, Field(ge=-10000, le=10000)]
@@ -292,6 +303,18 @@ _Matrix = Annotated[list[_Vector], Field(min_length=1, max_length=16)]
 _Sample = (Annotated[StrictInt, Field(ge=-(2**53 - 1), le=2**53 - 1)] |
            Annotated[StrictStr, Field(pattern=r"^(0|-?[1-9][0-9]{0,127})$")])
 _Prefix = Annotated[list[_Sample], Field(min_length=32, max_length=32)]
+
+
+def _search_status(result, *, samples_only, proposal):
+    """Keep resource stops separate from a genuine miss or failed model check."""
+    prediction = result["prediction"]
+    if result["verified"]:
+        return "verified"
+    if prediction.get("error") in {"width", "input-width", "work", "kernel-budget", "program-budget"}:
+        return "open"
+    if not prediction["v"]:
+        return "miss"
+    return proposal if samples_only else "rejected"
 
 
 @tool
@@ -335,8 +358,7 @@ def screened_recurrence(samples: _Prefix | None = None, matrix: _Matrix | None =
         raise ValueError("Screening failed to return a prediction")
     result = json.loads(output)
     result.update(generation=generation, samples=prefix,
-                  status="verified" if result["verified"] else
-                  "proposal" if result["prediction"]["v"] else "miss")
+                  status=_search_status(result, samples_only=samples is not None, proposal="proposal"))
     return _wire(result)
 
 

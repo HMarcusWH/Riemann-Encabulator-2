@@ -87,6 +87,26 @@ Give a connected client this request to replay a real two-step transfer.
 
 Expect factor `["-1","0","1"]`, powers `[0,2,4,6,8,10,12,14]` and two verified minimal laws. Both have order 14 and different coefficients. See the [mathematical companions guide](../../docs/MATHEMATICAL_COMPANIONS.md) for the corresponding Rust workflow.
 
+## Rational recurrences
+
+`fit_recurrence` takes 2–128 reduced rational strings in `terms`. It uses
+Berlekamp–Massey over the rationals, stopping if the minimum possible order
+passes 32 or half the sample count. A separate exact residual check covers
+every available window. A successful fit remains a sample proposal. The
+archived prefixes, including those outside the native integer range, can
+be replayed directly through this tool.
+
+Use `discover_recurrence` for a square rational matrix and output row
+of dimension 1–24. The search stops at the first linear dependence.
+Omit `initial` to cover all initial states or supply a column for one orbit.
+`check_recurrence` verifies the same scope using an independently supplied law.
+Both tools express coefficients oldest first, with no trailing monic tap.
+For a verified orbit, pass the returned `seed` and `coefficients` to
+`forecast_recurrence` with `steps` from 1 through 128. If a checked law
+needs a seed with more than 2,048 decimal digits in a numerator or denominator,
+`seed_omitted` explains why that forecast input is unavailable. The validity
+and minimality checks still apply.
+
 ## Replay a frozen search policy
 
 The preceding transfer chooses a method explicitly. To check whether a [historical policy](../../research/accumulation/PROTOCOL.md) actually selected that method, call `historical_capability`.
@@ -105,6 +125,10 @@ Expect `status="verified"` and `prediction.via="62d884a295c642a1"`. Change the n
 | D | Conventional symbolic search and rational Berlekamp–Massey | Verified |
 
 For your own experiment, replace `held_out` with exactly 32 decimal strings in `terms` or with a `model` in the same format as `native_orbit`, dimension 1–16. Terms alone yield at most a proposal. A supplied model triggers a fresh check for validity and minimality. For example, generation 8 arm C proposes an order-four law for successive powers of two. The one-state doubling model rejects it as nonminimal. Try `screened_recurrence` for the separate search that skips nonminimal matches.
+
+A native work or width stop returns `open` with details in `prediction.error`.
+A completed search with no candidate returns `miss`. Neither outcome rules
+out a mathematical law.
 
 ## Batch exact analytic decisions
 

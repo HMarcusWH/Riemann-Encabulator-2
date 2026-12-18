@@ -26,6 +26,12 @@ Use one of these two input forms.
 
 Both forms accept `generation` from 0 to 10, default 10. Compare generation 0 with 10 to inspect method use, calls and operation counts in `prediction`. Set `bounded_only` to `true` to omit the full 16 × 17 Hankel fallback. A `miss` means this search returned no admissible law. The zero sequence gives a miss because this objective requires positive degree and a nonsingular leading block. Large integer outputs use decimal strings to preserve precision.
 
+If native arithmetic reaches a width or work limit, the result is `open`.
+Read `prediction.error` for the stopping condition. A model candidate that
+fails its independent check is `rejected`. Only `verified` certifies the
+source. For rational samples or a shorter prefix, use the
+[rational recurrence tools](LAWS.md#rational-recurrences).
+
 ## Trace a failed conjecture
 
 1. Call `study_records` with `{"collection":"judgments","query":"00b18897df340644c02f8a94/assisted"}`.

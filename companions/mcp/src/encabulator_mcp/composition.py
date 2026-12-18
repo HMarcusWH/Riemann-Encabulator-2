@@ -173,7 +173,8 @@ def discover_quotient(problem: Document, route: Route = "auto", reuse: Document 
                       max_work: Work = 2_000_000, max_bits: Width = 16_384) -> Document:
     """Construct a certified rational quotient or decide an observable on an affine
     fibre. Use kind quotient with outputs or observable with rows, rhs, target and word.
-    For observables, reuse a previously checked quotient for the same operators and target.
+    For observables, word [0,1] means target * A0 * A1 * x. Reuse a previously
+    checked quotient for the same operators and target.
     Returns the original-coordinate proof and any independently checked route_evidence.
     """
     discover, verify = discovery._engine()
@@ -284,8 +285,9 @@ def search_strategy(problem: Document, mode: Mode = "auto", policy: Policy | Non
                     max_work: StrategyWork = 10_000_000, max_attempts: Attempts = 120,
                     max_bits: StrategyWidth = 12_288, max_total_work: Total | None = None) -> Document:
     """Run a strategy with a selectable scheduler, work accounting and reviewed reuse.
-    Supply returned knowledge in auto mode for another search. For dense ordered words
-    omit weights and pass lexicographic [count, rational] pairs via weight_runs.
+    For observables, word [0,1] means target * A0 * A1 * x. The orderedWordSumV1 masks
+    apply to the column state in chronological order. For dense weights supply
+    lexicographic [count, rational] pairs via weight_runs. Reuse knowledge in auto mode.
     Work above 10 million per phase requires weight_runs. The aggregate cap defaults
     to max_work. Open results prove nothing.
     """

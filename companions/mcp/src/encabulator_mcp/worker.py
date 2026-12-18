@@ -1,5 +1,4 @@
 """One-shot execution. Nothing here is shared between tool calls."""
-import asyncio
 from contextlib import redirect_stdout
 import json
 import os
@@ -11,15 +10,16 @@ import tempfile
 from pydantic import ValidationError
 
 from .backends import KEYS
-from .registry import TOOLS, model, modules
+from .registry import TOOLS, group_for, load_group, model, modules
 
 REQUEST_LIMIT = 256 * 1024
 RESULT_LIMIT = 512 * 1024
 TIMEOUT = 25
+PARALLEL_WORKERS = 2
 # The path argument is derived exclusively from this installation. -I also
 # excludes the caller's working directory, PYTHONPATH and user site packages.
 _BOOT = ("import sys; sys.path.insert(0,sys.argv[1]); "
-         "from encabulator_mcp.worker import run; run()")
+         "from encabulator_mcp.worker import run; run(sys.argv[2])")
 
 
 def encode(value):
@@ -48,13 +48,17 @@ def _limits(name):
             resource.setrlimit(key, (limit, limit))
 
 
-def run():
+def run(group):
     try:
         # Keep legacy diagnostics away from the single result pipe.
         with redirect_stdout(sys.stderr):
             name, arguments = json.loads(sys.stdin.buffer.read(REQUEST_LIMIT + 1))
             _limits(name)
-            modules()
+            # Load only this implementation and its actual dependencies. The parent
+            # has already resolved the complete catalogue and rejected unknown tools.
+            load_group(group)
+            if name not in TOOLS or group_for(name) != group:
+                raise ValueError("Unknown tool in this group")
             params = model(name).model_validate(arguments, strict=True)
             result = TOOLS[name](**params.model_dump())
             if not isinstance(result, dict):
@@ -87,6 +91,7 @@ def stop(proc):
 
 async def execute(name, arguments):
     """Apply the same allowlist, environment and deadline on both transports."""
+    import asyncio
     modules()
     if name not in TOOLS:
         raise ValueError("Unknown tool")
@@ -101,7 +106,7 @@ async def execute(name, arguments):
         env.update(TEMP=cwd, TMP=cwd, TMPDIR=cwd)
         proc = await asyncio.create_subprocess_exec(
             sys.executable, "-IB", "-X", "utf8", "-c", _BOOT,
-            str(Path(__file__).resolve().parents[1]),
+            str(Path(__file__).resolve().parents[1]), group_for(name),
             env=env, cwd=cwd, start_new_session=os.name == "posix",
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
@@ -110,7 +115,9 @@ async def execute(name, arguments):
             stdout, _ = await asyncio.wait_for(proc.communicate(raw), timeout=deadline(name))
         except (TimeoutError, asyncio.CancelledError) as exc:
             stop(proc)
-            await proc.wait()
+            # A cancelled communicate() may have left a full pipe. Drain it
+            # after killing the process group so the child can be reaped.
+            await proc.communicate()
             if isinstance(exc, asyncio.CancelledError):
                 raise
             raise ValueError(f"Computation exceeded {deadline(name)} seconds") from None

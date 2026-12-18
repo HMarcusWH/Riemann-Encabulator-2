@@ -21,6 +21,7 @@ The 27 operations below accept data directly. The [core API](../../docs/API.md#c
 - Supply JSON integers between −9007199254740991 and 9007199254740991, or canonical strings such as `"42"` and `"-3/5"`. Use reduced fractions with positive denominator. Write `"1"` for a whole number. Scalar results are exact strings. Counts, indices and Möbius values are JSON integers.
 - Matrices are nonempty rows of equal length with at most 24 rows and 24 columns. Indices start at zero except for ordered eigenvalues and arithmetic functions on the positive integers. Polynomial coefficients run from constant term upward.
 - The core checks signed 128-bit rational components. Tree costs, weighted Gram calculations and `core_polynomial` use 64-bit components. Intermediate overflow, malformed inputs and invalid domains give tool errors. In that case there is no usable result. Reduce the input size or coefficient growth.
+- Each native request is limited to 256 KiB and each complete native response to 512 KiB, including its JSON envelope. A response over the limit returns a single error. The caller never receives a partial certificate.
 - Read `verified` when present. A completed check can return `false` for a bad witness or an unmet sufficient condition. For example, failure of a proposed shift certificate leaves the actual sign of the shifted matrix open.
 
 ### Construct a certificate and check it independently
@@ -72,7 +73,7 @@ A regular nonnegative scalar gives no direction from this construction. Changing
 | `core_inertia` | Give a symmetric `matrix` for positive, negative and zero counts. Reorder both axes by `permutation` to recover $L D L^T$ from `lower` and `block_diagonal`. |
 | `core_characteristic` | Give an order $n$ square `form` and $n+1$ distinct `points` for verified coefficients of $\det(A-tG)$. The constant is $\det A$. With no `metric`, $G=I$. A supplied positive definite metric requires a symmetric form. |
 | `core_eigenvalue` | Supply symmetric `form`, positive definite `metric`, one-based `index`, `lower` and `upper`. The initial closed interval must enclose the selected eigenvalue. Set `steps` to 0–64, default 8. An exact hit gives a closed index range in `tie`. |
-| `core_shift` | Check positivity of $H+\varepsilon I$ using `form` $H$, independent `basis` columns $B$, `coordinates` $C$ with $B^TBC=B^T$, `leakage_bound` $\eta$ and `shift` $\varepsilon$. The check includes $\lVert(I-BC)H\rVert_F\leq\eta$ and $0\leq4\eta\leq\varepsilon$. |
+| `core_shift` | Check positive semidefiniteness of $H+\varepsilon I$ using `form` $H$, independent `basis` columns $B$, `coordinates` $C$ with $B^TBC=B^T$, `leakage_bound` $\eta$ and `shift` $\varepsilon$. The check includes $\lVert(I-BC)H\rVert_F\leq\eta$ and $0\leq4\eta\leq\varepsilon$. |
 | `core_residual` | Give an $m$ by $n$ `operator`, positive definite `domain_metric` and `codomain_metric` of orders $n$ and $m$, and a length $m$ `residual`. Omit `step` for adaptive minimization. A fixed step must pass the descent check. A stationary residual may be nonzero. |
 
 ### Gram forms, moments and interpolation
@@ -114,7 +115,7 @@ Try `core_tree` with `{"nodes":[[2,1,2],[1],[3]],"limit":2}`. The stopping cover
 | `core_polynomial` | Use 1–256 ascending coefficients in `values`. Choose `evaluate` with `point` and ordinary derivative `order` from 0 to 256, `differentiate` for the first derivative, or `add` and `multiply` with a second list `other`. For `interpolate`, put distinct nodes in `values` and samples in `other`. Zero has degree `null`. |
 | `core_laguerre` | Supply `degree` from 0 to 24 and positive `delta` (default 1). Returns checked monic coefficients and the scaled norm squared. |
 | `core_laurent` | Use `add`, `subtract`, `multiply` with `left` and `right`, or `invert` with `left`. Each series starts at `lower` with up to 128 `coefficients`. Set `exact` to true for a finite polynomial or false for an unknown tail. Both `lower` and the exclusive `cutoff` range from −128 to 128. A request beyond known precision fails. |
-| `core_sparse_frequency` | Supply 1–64 `keys`. Each has up to 32 pairs of strictly increasing prime bases up to 65535 and nonzero signed exponents of magnitude at most 1000000. The empty key denotes one. Returns the canonical product and first duplicate pair of indices or `null`. |
+| `core_sparse_frequency` | Supply 1–64 `keys`. Each has up to 32 pairs of strictly increasing prime bases up to 65535 and nonzero signed exponents of magnitude at most 1000000. The empty key denotes one. Returns the canonical product and the first duplicate pair of indices in increasing second-index order, or `null`. |
 | `core_atoms` | Give matching `coordinates` and `masses` of lengths 1–256. Equal coordinates merge and zero masses disappear. Returns sorted pairs, positive and negative mass magnitudes and total variation. |
 | `core_pick` | Give increasing `poles` and corresponding signed `residues`. The `samples` must avoid every pole. Each list has 1–24 values. Returns a checked real Pick Gram matrix. |
 | `core_jensen` | Give matching `weights` and `samples` of length 1–256 and an `order` from 1 to 64. Use nonnegative weights. The default `mode` requires nonnegative samples. Use `positive_part` or `negative_part` to select one side of signed samples. |
@@ -126,3 +127,11 @@ For a geometric series call `core_laurent` with the following arguments.
 ```
 
 The inverse of $1-x$ has coefficients `["1","1","1","1"]` below exponent 4. The result marks the unknown tail with `"exact":false` and `"known_below":4`.
+
+To check the inverse, pass the returned object as `left` and multiply by the original series.
+
+```json
+{"operation":"multiply","left":{"lower":0,"coefficients":["1","1","1","1"],"exact":false,"known_below":4},"right":{"lower":0,"coefficients":[1,-1],"exact":true},"cutoff":4}
+```
+
+Expect `["1","0","0","0"]` with `"exact":false`. This proves the product agrees with one through exponent 3. A cutoff of 5 asks for an unknown coefficient and fails. You can reuse a result directly when its lower exponent and coefficient count fit the input limits. The optional `known_below` field must be `null` for exact series or equal to `lower` plus the coefficient count for a truncated series.

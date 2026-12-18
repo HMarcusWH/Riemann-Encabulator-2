@@ -122,6 +122,8 @@ python3 -I companions/mcp/install.py --full
 
 Look for **121 tools listed. 121 self-tests passed.** Append `--codex` to register automatically with Codex CLI, or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using a snippet from `.mcp-local`. Ask the client to call `engine_status`, then `core_replay` with `{"contract_id":"all"}` to run the mapped tests for all 202 core contracts.
 
+To check a full installation through the generated client configuration, run `python3 -IB companions/mcp/tests/full_client.py --dest .mcp-local` from the checkout root. It tests a change of observation that raises a recurrence from order three to four and checks both laws with Lean.
+
 The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) includes one command without a checkout, a prebuilt Linux bundle, and a lighter Python installation for Windows, macOS and Linux. The alpha.6 Rust tag predates MCP. Use the current source for the service.
 
 ## Which recurrence solver should I use?

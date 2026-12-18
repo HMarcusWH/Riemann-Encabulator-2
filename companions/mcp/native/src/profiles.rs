@@ -388,8 +388,9 @@ fn sparse_polynomial<const N: usize>(a: &Value) -> Result<Value> {
         });
     }
     let mut poly = Polynomial::new(&terms, limits).checked()?;
-    let mut combined = vec![Term::ZERO; limits.terms];
+    let mut combined;
     if !a["right"].is_null() {
+        combined = vec![Term::ZERO; limits.terms];
         let rhs = vector(&a["right"], 0, limits.terms, |t| {
             Ok(Term::<N> {
                 exponents: vector(&t["exponents"], N, N, |v| Ok(bounded(v, 0, 256)? as u32))?
@@ -409,8 +410,9 @@ fn sparse_polynomial<const N: usize>(a: &Value) -> Result<Value> {
     } else if !a["operation"].is_null() {
         return Err("a polynomial operation requires right".into());
     }
-    let mut transformed = vec![Term::ZERO; limits.terms];
+    let mut transformed;
     if !a["substitution"].is_null() {
+        transformed = vec![Term::ZERO; limits.terms];
         let mut matrix = [[Q::ZERO; N]; N];
         for (row, v) in matrix.iter_mut().zip(array(&a["substitution"], N, N)?) {
             *row = vector(v, N, N, rational)?.try_into().checked()?;
@@ -1066,8 +1068,18 @@ fn dynamics(a: &Value) -> Result<Value> {
     let map = PolynomialMap::new(n, &parts).checked()?;
     let mut image = vec![Interval::point(Q::ZERO); n];
     enc_real::enclose_polynomial_map(map, &domain, &mut image, 100_000).checked()?;
-    let invariant = enc_real::check_polynomial_invariant(map, &domain, 100_000).checked()?;
-    let contraction = enc_real::certify_polynomial_contraction(map, &domain, 100_000).checked()?;
+    // Reuse the same interval image as the profile's inclusion test.
+    // Contraction certification itself requires enclosure in the domain.
+    let invariant = image.iter().zip(&domain).all(|(inner, outer)| {
+        let (lo, hi) = inner.endpoints();
+        let (left, right) = outer.endpoints();
+        left <= lo && hi <= right
+    });
+    let contraction = if invariant {
+        enc_real::certify_polynomial_contraction(map, &domain, 100_000).checked()?
+    } else {
+        None
+    };
     let image: Vec<_> = image.into_iter().map(show_interval).collect();
     let mut result = json!({"image":image,"invariant":invariant,"lipschitz":contraction.map(|c|show(c.lipschitz()))});
     if !a["trajectory"].is_null() {

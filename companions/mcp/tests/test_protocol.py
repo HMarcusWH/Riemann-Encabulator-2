@@ -3,6 +3,7 @@ import asyncio
 import base64
 from io import BytesIO
 import json
+from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ import httpx
 from encabulator_mcp import worker
 from encabulator_mcp.protocol import MODERN, PREFIX, Protocol, RPCError, VERSION, parse
 from encabulator_mcp.service import KITS, Service, read_resource
-from encabulator_mcp.transports import http_app, read_line
+from encabulator_mcp.transports import http_app, read_line, stdio
 
 
 def message(method, **params):
@@ -105,6 +106,114 @@ class ProtocolTests(IsolatedAsyncioTestCase):
                     response = await client.post("/mcp", headers=request_headers,
                                                  json=message("server/discover"))
                     self.assertEqual(response.status_code, expected)
+
+    async def test_http_metadata_rejection_before_dispatch(self):
+        headers = {"Accept": "application/json, text/event-stream", "Mcp-Method": "tools/call",
+                   "MCP-Protocol-Version": MODERN, "Mcp-Name": "rule90_spectrum"}
+        call = message("tools/call", name="rule90_spectrum")
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=http_app(8001)),
+                                     base_url="http://127.0.0.1:8001") as client:
+            with patch("encabulator_mcp.service.execute") as run:
+                for name in (b"\xe9", b" trailing ", b"bad\x01", b"=?base64?%%%?="):
+                    req = message("tools/call", name=name.decode("latin-1"))
+                    r = await client.post("/mcp", headers={**headers, "Mcp-Name": name}, json=req)
+                    self.assertEqual((r.status_code, r.json()["error"]["code"]), (400, -32020))
+                missing = message("tools/call", name="rule90_spectrum")
+                del missing["params"]["_meta"][VERSION]
+                r = await client.post("/mcp", headers=headers, json=missing)
+                self.assertEqual((r.status_code, r.json()["error"]["code"]), (400, -32020))
+                duplicate = [*headers.items(), ("mcp-name", "other")]
+                r = await client.post("/mcp", headers=duplicate, json=call)
+                self.assertEqual((r.status_code, r.json()["error"]["code"]), (400, -32020))
+                notice = {key: value for key, value in call.items() if key != "id"}
+                r = await client.post("/mcp", headers=duplicate, json=notice)
+                self.assertEqual((r.status_code, r.content), (400, b""))
+                conflict = [*headers.items(), ("Content-Type", "application/json"),
+                            ("Content-Type", "text/plain")]
+                r = await client.post("/mcp", headers=conflict, json=call)
+                self.assertEqual(r.status_code, 415)
+                run.assert_not_called()
+
+    async def test_http_disconnect_cancels_only_its_request(self):
+        incoming, outgoing = asyncio.Queue(), asyncio.Queue()
+        started, stopped = asyncio.Event(), asyncio.Event()
+
+        async def hold(*_):
+            started.set()
+            try:
+                await asyncio.Future()
+            finally:
+                stopped.set()
+
+        scope = {"type": "http", "method": "POST", "path": "/mcp", "headers": [
+            (b"host", b"localhost:8001"), (b"content-type", b"application/json"),
+            (b"accept", b"application/json, text/event-stream")]}
+        body = worker.encode({"jsonrpc": "2.0", "id": 0, "method": "tools/call",
+                              "params": {"name": "rule90_spectrum"}})
+        app = http_app(8001)
+
+        async def post(queue):
+            await queue.put({"type": "http.request", "body": body})
+            await app(scope.copy(), queue.get, outgoing.put)
+
+        other = asyncio.Queue()
+        with patch("encabulator_mcp.service.execute", hold):
+            async with asyncio.timeout(5), asyncio.TaskGroup() as jobs:
+                first = jobs.create_task(post(incoming))
+                await started.wait()
+                started.clear()
+                second = jobs.create_task(post(other))
+                await started.wait()
+                await incoming.put({"type": "http.disconnect"})
+                await first
+                self.assertTrue(stopped.is_set())
+                self.assertFalse(second.done())
+                stopped.clear()
+                await other.put({"type": "http.disconnect"})
+                await second
+                self.assertTrue(stopped.is_set())
+
+    async def test_duplicate_stdio_cancel_keeps_cleanup_and_other_results(self):
+        frames, stdout = asyncio.Queue(), BytesIO()
+        started, stopping, cleaned = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        eof = asyncio.Event()
+
+        async def read(*_):
+            frame = await frames.get()
+            if frame is None:
+                eof.set()
+                return None
+            return worker.encode(frame)
+
+        async def execute(name, args):
+            if args.get("times") == [1]:
+                started.set()
+                try:
+                    await asyncio.Future()
+                finally:
+                    stopping.set()
+                    await eof.wait()
+                    cleaned.set()
+            await eof.wait()  # A batch client's stdin closed while this call was live.
+            return {"count": 4}
+
+        stream = SimpleNamespace(stdin=SimpleNamespace(buffer=None), stdout=SimpleNamespace(buffer=stdout))
+        cancel = {"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 0}}
+        with patch("encabulator_mcp.transports.sys", stream), patch("asyncio.to_thread", read), \
+                patch("encabulator_mcp.service.execute", execute):
+            async with asyncio.timeout(5), asyncio.TaskGroup() as jobs:
+                jobs.create_task(stdio())
+                await frames.put(message("tools/call", name="rule90_intersection", arguments={"times": [1]}))
+                await started.wait()
+                await frames.put(cancel)
+                await stopping.wait()
+                await frames.put(cancel)
+                await frames.put({**message("tools/call", name="rule90_intersection"), "id": "next"})
+                await frames.put(None)
+        self.assertTrue(cleaned.is_set())
+        result, = map(json.loads, stdout.getvalue().splitlines())
+        self.assertEqual(result["id"], "next")
+        self.assertEqual(result["result"]["structuredContent"]["count"], 4)
 
     async def test_worker_deadline_and_recovery(self):
         with patch.object(worker, "TIMEOUT", 0.001):

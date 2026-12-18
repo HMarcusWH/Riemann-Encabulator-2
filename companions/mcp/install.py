@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 import importlib.util
 import json
+import os
 import platform
 import re
 import shutil
@@ -29,13 +30,18 @@ def extract(archive, root):
     with zipfile.ZipFile(archive) as source:
         if sum(f.file_size for f in source.infolist()) > 256 * 1024**2:
             raise SystemExit("Unexpected source archive size")
+        prefix = None
         for f in source.infolist():
-            parts = f.filename.split("/")[1:]
-            if not parts or f.is_dir():
-                continue
+            parts = f.filename.removesuffix("/").split("/")
             if any(not p or p in (".", "..") or "\\" in p or ":" in p for p in parts):
                 raise SystemExit("Unsafe source path")
-            target = root.joinpath(*parts)
+            if prefix is None:
+                prefix = parts[0]
+            if prefix != parts[0] or (len(parts) < 2 and not f.is_dir()):
+                raise SystemExit("Expected a single top-level source folder")
+            if f.is_dir():
+                continue
+            target = root.joinpath(*parts[1:])
             target.parent.mkdir(parents=True, exist_ok=True)
             with source.open(f) as reader, target.open("xb") as writer:
                 shutil.copyfileobj(reader, writer)
@@ -44,6 +50,9 @@ def extract(archive, root):
 def snapshot(source, root, bundle, revision=None):
     if bundle:
         records = json.loads((bundle / "bundle.json").read_bytes())
+        if (not isinstance(records, dict) or not isinstance(records.get("machine"), str)
+                or not isinstance(records.get("sha256"), dict)):
+            raise SystemExit("Invalid bundle manifest. Extract the complete Linux bundle.")
         if records["machine"] != platform.machine():
             raise SystemExit("Wrong architecture for this bundle. Use --full from source.")
         expected = {"install.py", "source.zip", "bin/encabulator-mcp-native",
@@ -58,6 +67,8 @@ def snapshot(source, root, bundle, revision=None):
         extract(bundle / "source.zip", root)
         return
     if source is None:
+        if revision is not None and not re.fullmatch("[a-f0-9]{40}", revision):
+            raise SystemExit("Invalid source revision")
         url = MAIN if not revision else MAIN.removesuffix("refs/heads/main") + revision
         print(f"Downloading public source at {revision or 'main'}", flush=True)
         with tempfile.TemporaryFile() as archive, urlopen(url, timeout=120) as stream:
@@ -75,7 +86,8 @@ def snapshot(source, root, bundle, revision=None):
                                             ".mcp-local", "__pycache__", "*.pyc")(base, names))
         for name in names:
             entry = Path(base) / name
-            if entry.is_symlink() or entry.resolve() == root.parent.resolve():
+            if (entry.is_symlink() or entry == root.parent or
+                    (entry.is_dir() and (entry / "pyvenv.cfg").is_file())):
                 skipped.add(name)
         return skipped
 
@@ -88,13 +100,7 @@ def snapshot(source, root, bundle, revision=None):
         shutil.copyfile(source / part, root / part)
 
 
-def install(source, dest, full=False, bundle=None, codex=False, revision=None):
-    if sys.version_info < (3, 11):
-        raise SystemExit("Install Python 3.11 or later. Python 3.12 is recommended.")
-    try:
-        dest.mkdir(parents=True)
-    except FileExistsError:
-        raise SystemExit(f"{dest} already exists. Use --dest with a fresh directory.") from None
+def prepare(source, dest, full, bundle, revision):
     if full:
         root = dest / "source"
         snapshot(source, root, bundle, revision)
@@ -105,7 +111,9 @@ def install(source, dest, full=False, bundle=None, codex=False, revision=None):
     python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     pip = [str(python), "-I", "-m", "pip", "--disable-pip-version-check"]
     spec = str(source) + ("[full]" if full else "")
-    subprocess.run([*pip, "install", "--only-binary=:all:", spec], check=True)
+    pip_env = {k: v for k, v in os.environ.items() if k not in ("PIP_ROOT", "PIP_TARGET", "PIP_PREFIX")}
+    subprocess.run([*pip, "install", "--no-user", "--only-binary=:all:", spec],
+                   env=pip_env, check=True)
     if full:
         loader = importlib.util.spec_from_file_location("full_setup", root / "companions/mcp/full_setup.py")
         module = importlib.util.module_from_spec(loader)
@@ -118,6 +126,9 @@ def install(source, dest, full=False, bundle=None, codex=False, revision=None):
     cli = [entry["command"], *entry["args"]]
     print("Checking every tool" if full else "Checking the base server", flush=True)
     report = json.loads(subprocess.check_output([*cli, "--check-full" if full else "--check"], cwd=dest))
+    if full and (report.get("ready") is not True or report.get("unavailable") != {}
+                 or not report.get("passed") or len(set(report["passed"])) != report.get("tools")):
+        raise SystemExit("Full self-test did not confirm every backend and tool.")
     write_json(dest / "self-test.json", report)
     write_json(dest / "mcp.json", {"mcpServers": {"encabulator": entry}})
     stdio = {"type": "stdio", **entry}
@@ -127,11 +138,82 @@ def install(source, dest, full=False, bundle=None, codex=False, revision=None):
         out.write("[mcp_servers.encabulator]\n")
         for key, value in entry.items():
             out.write(key + " = " + json.dumps(value, ensure_ascii=False) + "\n")
+        if full:
+            out.write("tool_timeout_sec = 480\n")
 
-    print(f"{report['tools']} tools listed. {len(report['passed'])} self-tests passed.")
+    print(f"{report['tools']} tools listed. {len(report['passed'])} self-tests passed.", flush=True)
+    return cli
+
+
+def codex_available(cli):
+    servers = json.loads(subprocess.check_output([cli, "mcp", "list", "--json"], timeout=30))
+    if not isinstance(servers, list) or not all(isinstance(s, dict) and "name" in s for s in servers):
+        raise SystemExit("Cannot check Codex registrations. Review the generated snippet manually.")
+    if any(s["name"] == "encabulator" for s in servers):
+        raise SystemExit("encabulator is already registered. Omit --codex and review the new snippet.")
+
+
+def cleanup_failed(dest, fd):
+    # Never recursively remove a path supplied on the command line. On POSIX
+    # anchor removal to the fresh directory, even if its name was replaced.
+    if fd is None:
+        return False
+    dirs = {"venv", "source", "lean", "bin"}
+    files = {"mcp.json", "copilot.json", "vscode.json", "codex.toml", "self-test.json"}
+    try:
+        created = os.fstat(fd)
+        entries = set(os.listdir(fd))
+        if not os.path.samestat(created, dest.lstat()) or entries - dirs - files:
+            return False
+        for name in dirs & entries:
+            shutil.rmtree(name, dir_fd=fd)
+        for name in files & entries:
+            os.unlink(name, dir_fd=fd)
+        if not os.path.samestat(created, dest.lstat()):
+            return False
+        dest.rmdir()
+        return True
+    except OSError:
+        return False
+
+
+def install(source, dest, full=False, bundle=None, codex=False, revision=None):
+    if sys.version_info < (3, 11):
+        raise SystemExit("Install Python 3.11 or later. Python 3.12 is recommended.")
     if codex:
-        subprocess.run(["codex", "mcp", "add", "encabulator", "--", *cli], check=True)
+        command = shutil.which("codex")
+        if not command:
+            raise SystemExit("--codex requires Codex CLI on PATH")
+        codex_available(command)
+    try:
+        dest.mkdir(mode=0o700, parents=True)
+    except FileExistsError:
+        raise SystemExit(f"{dest} already exists. Use --dest with a fresh directory.") from None
+    fd = None
+    if shutil.rmtree.avoids_symlink_attacks and hasattr(os, "O_NOFOLLOW"):
+        fd = os.open(dest, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        cli = prepare(source, dest, full, bundle, revision)
+    except BaseException:
+        if not cleanup_failed(dest, fd):
+            print(f"Review incomplete installation in {dest}. Retry with a fresh --dest.", file=sys.stderr)
+        raise
+    finally:
+        if fd is not None:
+            os.close(fd)
+    if codex:
+        # A long install gives other sessions time to change the registration.
+        # Retain the tested environment and snippets even if the client refuses.
+        try:
+            codex_available(command)
+            subprocess.run([command, "mcp", "add", "encabulator", "--", *cli], check=True)
+        except (OSError, ValueError, subprocess.SubprocessError, SystemExit) as exc:
+            raise SystemExit(f"Installation succeeded. Codex registration failed. "
+                             f"Check codex mcp list and review {dest / 'codex.toml'}. {exc}") from exc
         print("Registered encabulator in Codex. Restart the client and keep this folder in place.")
+        if full:
+            print("For long research calls set tool_timeout_sec = 480 under "
+                  f"[mcp_servers.encabulator] as shown in {dest / 'codex.toml'}.")
         return
     print("Merge one snippet into your client configuration.")
     for name in ("codex.toml", "copilot.json", "mcp.json", "vscode.json"):
@@ -170,15 +252,13 @@ def main():
         source = Path(__file__).resolve().parents[2]
         if not (source / "pyproject.toml").is_file() or not (source / "companions/mcp").is_dir():
             parser.error("Use a complete source checkout or supply --wheel")
-    if args.codex:
-        if not shutil.which("codex"):
-            parser.error("--codex requires Codex CLI on PATH")
-        servers = json.loads(subprocess.check_output(["codex", "mcp", "list", "--json"]))
-        if any(server.get("name") == "encabulator" for server in servers):
-            parser.error("encabulator is already registered. Omit --codex and review the new snippet.")
-    install(source, args.dest.expanduser().resolve(), full,
+    destination = args.dest.expanduser().absolute()
+    install(source, destination.parent.resolve() / destination.name, full,
             args.bundle.expanduser().resolve() if args.bundle else None, args.codex, args.revision)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
+        raise SystemExit(f"Installation failed: {exc}") from exc

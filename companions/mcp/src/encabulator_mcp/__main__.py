@@ -24,26 +24,38 @@ def check_result(name, result):
                 value = value[int(part)] if isinstance(value, list) else value[part]
         except (IndexError, KeyError, TypeError, ValueError):
             raise ValueError(f"Missing result field {field}") from None
-        if type(value) is not type(expected) or value != expected:
+        # JSON comparison also distinguishes true from 1 inside arrays and objects.
+        if json.dumps(value, sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise ValueError(f"Unexpected result for {field}")
 
 
 async def check(full=False):
-    from .worker import execute
+    from .worker import PARALLEL_WORKERS, execute
     checks = ("exact_arithmetic", "rule90_intersection", "discover_recurrence", "verify_proof")
     if set(PROBES) != set(catalogue()) or not all(PROBES.values()):
         raise SystemExit("Tool inventory and self-test expectations differ")
     report = runtime()
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
-    passed = []
-    for name in (catalogue() if full else checks):
-        try:
-            result = await execute(name, example(name))
-            check_result(name, result)
-        except ValueError as exc:
-            raise SystemExit(f"Failed self-test {name}: {exc}") from exc
-        passed.append(name)
+    # Exercise the same concurrency limit as the service. Keep the report
+    # ordered even when one backend takes longer than its neighbors.
+    passed = list(catalogue() if full else checks)
+    slots = asyncio.Semaphore(PARALLEL_WORKERS)
+
+    async def probe(name):
+        async with slots:
+            try:
+                result = await execute(name, example(name))
+                check_result(name, result)
+            except (OSError, ValueError) as exc:
+                raise ValueError(f"Failed self-test {name}: {exc}") from exc
+
+    try:
+        async with asyncio.TaskGroup() as group:
+            for name in passed:
+                group.create_task(probe(name))
+    except* ValueError as errors:
+        raise SystemExit("\n".join(map(str, errors.exceptions))) from None
     print(json.dumps({**report, "tools": len(catalogue()), "passed": passed}, indent=2))
 
 

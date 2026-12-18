@@ -161,7 +161,13 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             response = await send(json.dumps(discovery).encode())
             self.assertEqual(response["id"], 13)
             self.assertIn(VERSION, response["result"]["supportedVersions"])
-            self.assertEqual((await send(b"{"))["error"]["code"], -32700)
+            malformed = await send(b"{")
+            self.assertEqual(malformed["error"]["code"], -32700)
+            self.assertNotIn("id", malformed)
+            bad_envelope = await send(b'{"jsonrpc":"2.0","id":0,"method":false}')
+            self.assertEqual((bad_envelope["id"], bad_envelope["error"]["code"]), (0, -32600))
+            oversized = await send(b" " * (256 * 1024 + 1))
+            self.assertEqual(oversized["error"]["code"], -32600)
             bad = request("ping")
             bad["params"]["_meta"] = {**META, "io.modelcontextprotocol/protocolVersion": "2099-12-01"}
             error = (await send(json.dumps(bad).encode()))["error"]

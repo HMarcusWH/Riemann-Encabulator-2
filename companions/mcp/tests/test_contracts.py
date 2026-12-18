@@ -1,5 +1,8 @@
 """Check the inventory against the engine, including missing-runtime behavior."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import os
+import sys
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
@@ -13,7 +16,8 @@ class Contracts(TestCase):
     def test_full_check_rejects_semantic_failures(self):
         self.assertEqual(set(PROBES), set(catalogue()))
         self.assertTrue(all(PROBES.values()))
-        for name, result in (("verify_native", {"status": "rejected"}),
+        for name, result in (("finite_mobius", {"cells": [0, 0, 0, True, -1, 1, 1, 1]}),
+                             ("verify_native", {"status": "rejected"}),
                              ("lean_recurrence", {"status": "verified", "kernel_checked": False}),
                              ("core_replay", {"status": "passed", "contracts": 202, "tests_passed": 0}),
                              ("native_analytic_batch", {"results": []})):
@@ -36,6 +40,17 @@ class Contracts(TestCase):
                 contracts.core_replay("all")
             with self.assertRaisesRegex(ValueError, "Unknown"):
                 contracts.core_replay("../../private")
+
+    def test_incomplete_engine_sources(self):
+        with TemporaryDirectory() as work, patch.dict(os.environ, {
+            "ENCABULATOR_SOURCE": work, "ENCABULATOR_LEAN": sys.executable
+        }):
+            sentinel = Path(work) / "research/kits/archive/replay.py"
+            sentinel.parent.mkdir(parents=True)
+            sentinel.touch()
+            available = backends.available()
+            for group in ("research", "source", "lean"):
+                self.assertFalse(available[group], group)
 
     def test_index(self):
         self.assertEqual(contracts.core_contracts()["total"], 202)

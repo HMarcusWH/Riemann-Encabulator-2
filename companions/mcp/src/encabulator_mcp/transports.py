@@ -45,7 +45,7 @@ async def stdio():
             raw = await asyncio.to_thread(read_line, sys.stdin.buffer)
             if raw is None:
                 break
-            if not raw.strip():
+            if len(raw) <= REQUEST_LIMIT and not raw.strip():
                 continue
             try:
                 msg = parse(raw)
@@ -56,13 +56,14 @@ async def stdio():
                 if msg["method"] == "notifications/cancelled":
                     params = msg.get("params")
                     key = params.get("requestId") if isinstance(params, dict) else None
-                    if type(key) in (str, int) and key in pending:
+                    # A second cancellation must not interrupt worker cleanup.
+                    if type(key) in (str, int) and key in pending and not pending[key].cancelling():
                         pending[key].cancel()
                 continue
             key = msg["id"]
-            if key in pending:
+            if key in pending and not pending[key].done():
                 send(failure(RPCError(-32600, "Duplicate in-flight ID"), key))
-            elif msg["method"] == "tools/call":
+            elif msg["method"] in ("tools/call", "resources/read"):
                 if len(pending) >= 8:
                     send(failure(RPCError(-32603, "Too many pending calls"), key))
                     continue
@@ -70,6 +71,8 @@ async def stdio():
                 task.add_done_callback(lambda t, k=key: done(t, k))
             else:
                 await respond(msg)
+        # A batch client can close stdin after its last request and still
+        # read results. Only explicit cancellation abandons a stdio request.
         if pending:
             await asyncio.gather(*pending.values(), return_exceptions=True)
     finally:
@@ -122,7 +125,8 @@ def http_app(port, token=None):
             return Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
         if request.method != "POST":
             return Response(status_code=405, headers={"Allow": "POST"})
-        if headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        if (len(headers.getlist("content-type")) != 1
+                or headers["content-type"].split(";")[0].strip().lower() != "application/json"):
             return Response(status_code=415)
         if not accepts_mcp(headers):
             return Response(status_code=406)
@@ -136,8 +140,10 @@ def http_app(port, token=None):
             msg = parse(bytes(raw))
             for key in ("mcp-protocol-version", "mcp-name", "mcp-method"):
                 if len(headers.getlist(key)) > 1:
+                    if "id" not in msg:
+                        return Response(status_code=400)
                     err = RPCError(-32020, "Duplicate MCP header")
-                    return JSONResponse(failure(err, msg.get("id")), status_code=400)
+                    return JSONResponse(failure(err, msg["id"]), status_code=400)
         except ClientDisconnect:
             return Response(status_code=400)
         except TimeoutError:
