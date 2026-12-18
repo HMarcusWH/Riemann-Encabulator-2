@@ -39,7 +39,14 @@ class Installation(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(codex["mcp_servers"]["encabulator"], entry)
             for name, key in (("vscode.json", "servers"), ("copilot.json", "mcpServers")):
                 self.assertEqual(read(name)[key]["encabulator"], {"type": "stdio", **entry})
-            self.assertTrue(Path(entry["command"]).is_relative_to(dest / "venv"))
+            # macOS temp paths may use /var or /private/var. Compare the
+            # containing directory, preserving the venv's Python symlink.
+            command = Path(entry["command"])
+            self.assertTrue(command.is_absolute())
+            binary = "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
+            expected = dest / "venv" / binary
+            self.assertTrue(command.parent.samefile(expected.parent))
+            self.assertEqual(command.name, expected.name)
 
             # Start elsewhere with only the configuration a user receives.
             launch = StdioServerParameters(**entry, cwd=work)
