@@ -6,6 +6,7 @@ For a Rust application, start with the [alpha.6 registry examples](GETTING_START
 
 | What you want to check | Expected result |
 | --- | --- |
+| [Connect to the MCP server](../companions/mcp/README.md) | Run the installed self-test, call a solver over stdio or HTTP and reject an altered goal. |
 | [Replay the research kits](#replay-the-research-kits) | In a current source checkout, check four studies with standard Python or six with numerical dependencies. |
 | [1. Build the Rust core](#1-check-out-the-release-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
 | [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |

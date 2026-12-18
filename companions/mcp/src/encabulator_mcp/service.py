@@ -1,0 +1,173 @@
+"""Static MCP catalogue, portable examples, guided workflows and call dispatch."""
+import asyncio
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+
+from . import __version__
+from .registry import ROOT, TOOLS, catalogue, example, modules
+from .worker import REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, execute
+
+INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
+CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}, "completions": {}}
+INSTRUCTIONS = (
+    "Use reduced rational strings such as -3/5. Read encabulator://catalog and "
+    "encabulator://examples/{name} for requirements and inputs. Retain the user's goal before "
+    "planning a proof. A sample fit, stored result, conditional bound or open search is not "
+    "an unconditional proof. Report domains, bounds and verification status."
+)
+
+KITS = {
+    "archive": "Recurrence ambiguity and prior experiments",
+    "finite": "Finite stability and the cache correction",
+    "graphs": "Signed counts on stacks of cycles",
+    "overlap": "Rule 90 intersections and spectra",
+    "spectral": "Minimum rank with positive leakage",
+    "stability": "Sharp stability and unrestricted lengths",
+}
+PROMPTS = {
+    "first_calculation": (
+        "Run an exact sum and check a known intersection.",
+        "Use exact_arithmetic to add 1/2 and 1/3. Then use rule90_intersection at times "
+        "15, 23 and 27. Report the exact sum and shared sites with the seed assumptions."),
+    "audit_proof": (
+        "Construct and independently check a finite proof.",
+        "Read encabulator://examples/plan_proof. Retain the goal before making the call. "
+        "For an established result, send the proof and retained goal to verify_proof. "
+        "Change only the goal entry from 1 to 2, rerun verification and explain why rejection "
+        "of this proof leaves the changed mathematical question open. If Node is unavailable "
+        "start with the proof and independent goal from encabulator://examples/verify_proof."),
+    "discover_law": (
+        "Compare a proposed sequence law with a checked model recurrence.",
+        "Use the examples for fit_recurrence and discover_recurrence, then check_recurrence "
+        "against the original model and forecast_recurrence with the resulting seed. "
+        "Say exactly what comes from samples and what is established for the model."),
+    "challenge_pairwise": (
+        "Contrast joint Rule 90 intersections with a graph obstruction.",
+        "Check each pair and the triple 15,23,27 with rule90_intersection. With graph_stack "
+        "test all pairs and then the triple of masks 5,199,341 at width 11. "
+        "Report the witness, then read the overlap and graphs resources for proof scope."),
+}
+
+
+class RPCError(Exception):
+    def __init__(self, code, message, data=None, status=400):
+        super().__init__(message)
+        self.error = {"code": code, "message": message}
+        if data is not None:
+            self.error["data"] = data
+        self.status = status
+
+
+def runtime():
+    native = Path(os.environ.get("ENCABULATOR_VERIFIER", ""))
+    return {
+        "server": INFO, "python": sys.version.split()[0],
+        "node_on_path": bool(shutil.which("node")),
+        "native_configured": native.is_absolute() and native.is_file() and os.access(native, os.X_OK),
+        "stability_dependencies": sys.platform.startswith("linux") and all(
+            importlib.util.find_spec(m) is not None for m in ("numpy", "scipy")),
+        "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
+                   "worker_seconds": TIMEOUT, "parallel_workers": 2},
+        "groups": {
+            group: [{"name": name, "requires": getattr(mod, "OPTIONAL", {}).get(name, "base")}
+                    for name in sorted(TOOLS) if TOOLS[name].__module__ == mod.__name__]
+            for group, mod in modules().items()
+        },
+        "instructions": INSTRUCTIONS,
+    }
+
+
+def resources():
+    return [{"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
+             "mimeType": "application/json"}] + [
+        {"uri": "encabulator://kits/" + key, "name": title, "mimeType": "text/markdown"}
+        for key, title in KITS.items()
+    ]
+
+
+def read_resource(uri):
+    if uri == "encabulator://catalog":
+        data = runtime()
+    elif uri.startswith("encabulator://examples/"):
+        name = uri.removeprefix("encabulator://examples/")
+        if name not in catalogue():
+            raise RPCError(-32602, "Unknown example")
+        data = example(name)
+    elif uri.startswith("encabulator://kits/") and (key := uri.removeprefix("encabulator://kits/")) in KITS:
+        return {"uri": uri, "mimeType": "text/markdown",
+                "text": (ROOT / "research/kits" / key / "README.md").read_text(encoding="utf-8")}
+    else:
+        raise RPCError(-32602, "Unknown resource")
+    return {"uri": uri, "mimeType": "application/json", "text": json.dumps(data, indent=2)}
+
+
+def tool_error(message):
+    return {"isError": True, "content": [{"type": "text", "text": message}]}
+
+
+class Service:
+    def __init__(self):
+        self.slots = asyncio.Semaphore(2)
+        catalogue()
+
+    async def dispatch(self, method, params):
+        if method == "ping":
+            return {}
+        if method in {"tools/list", "prompts/list", "resources/list", "resources/templates/list"}:
+            if "cursor" in params:
+                raise RPCError(-32602, "No cursor was issued")
+        if method == "tools/list":
+            return {"tools": list(catalogue().values())}
+        if method == "resources/list":
+            return {"resources": resources()}
+        if method == "resources/templates/list":
+            return {"resourceTemplates": [
+                {"uriTemplate": "encabulator://examples/{name}", "name": "Example tool arguments",
+                 "description": "Use a name from tools/list.", "mimeType": "application/json"}]}
+        if method == "completion/complete":
+            ref, arg = params.get("ref"), params.get("argument")
+            if (not isinstance(ref, dict) or ref.get("type") != "ref/resource"
+                    or ref.get("uri") != "encabulator://examples/{name}"
+                    or not isinstance(arg, dict) or arg.get("name") != "name"
+                    or not isinstance(arg.get("value"), str)):
+                raise RPCError(-32602, "Expected the example resource and name argument")
+            names = [name for name in catalogue() if name.startswith(arg["value"])]
+            return {"completion": {"values": names[:100], "total": len(names), "hasMore": len(names) > 100}}
+        if method == "resources/read":
+            if not isinstance(params.get("uri"), str):
+                raise RPCError(-32602, "Expected resource URI")
+            return {"contents": [read_resource(params["uri"])]}
+        if method == "prompts/list":
+            return {"prompts": [{"name": name, "description": desc, "arguments": []}
+                                for name, (desc, _) in PROMPTS.items()]}
+        name = params.get("name")
+        if method == "prompts/get":
+            if not isinstance(name, str) or name not in PROMPTS or params.get("arguments", {}) != {}:
+                raise RPCError(-32602, "Expected a listed prompt with no arguments")
+            desc, message = PROMPTS[name]
+            return {"description": desc, "messages": [
+                {"role": "user", "content": {"type": "text", "text": message}}]}
+        if method == "tools/call":
+            if not isinstance(name, str) or name not in catalogue():
+                raise RPCError(-32602, "Unknown tool")
+            if "task" in params:
+                raise RPCError(-32602, "Asynchronous tasks are unavailable")
+            args = params.get("arguments", {})
+            if not isinstance(args, dict):
+                return tool_error("Expected an object for arguments")
+            if self.slots.locked():
+                return tool_error("Both workers are busy. Retry when a call completes.")
+            try:
+                async with self.slots:
+                    result = await execute(name, args)
+            except ValueError as exc:
+                return tool_error(str(exc))
+            except OSError:
+                return tool_error("Cannot launch the isolated computation")
+            return {"isError": False, "structuredContent": result,
+                    "content": [{"type": "text", "text": json.dumps(result, separators=(",", ":"))}]}
+        raise RPCError(-32601, "Method not found", status=404)

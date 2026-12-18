@@ -1,0 +1,111 @@
+"""One-shot execution. Nothing here is shared between tool calls."""
+import asyncio
+from contextlib import redirect_stdout
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import tempfile
+
+from pydantic import ValidationError
+
+from .registry import TOOLS, model, modules
+
+REQUEST_LIMIT = 256 * 1024
+RESULT_LIMIT = 512 * 1024
+TIMEOUT = 25
+# The path argument is derived exclusively from this installation. -I also
+# excludes the caller's working directory, PYTHONPATH and user site packages.
+_BOOT = ("import sys; sys.path.insert(0,sys.argv[1]); "
+         "from encabulator_mcp.worker import run; run()")
+
+
+def encode(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+
+
+def _limits():
+    if sys.platform.startswith("linux"):
+        import resource
+        for key, bound in ((resource.RLIMIT_AS, 1536 * 1024**2),
+                           (resource.RLIMIT_FSIZE, 4 * 1024**2),
+                           (resource.RLIMIT_CPU, TIMEOUT)):
+            soft, hard = resource.getrlimit(key)
+            limit = min(v for v in (bound, soft, hard) if v != resource.RLIM_INFINITY)
+            resource.setrlimit(key, (limit, limit))
+
+
+def run():
+    _limits()
+    try:
+        # Keep legacy diagnostics away from the single result pipe.
+        with redirect_stdout(sys.stderr):
+            name, arguments = json.loads(sys.stdin.buffer.read(REQUEST_LIMIT + 1))
+            modules()
+            params = model(name).model_validate(arguments, strict=True)
+            result = TOOLS[name](**params.model_dump())
+            if not isinstance(result, dict):
+                raise TypeError("expected structured result")
+            output = encode({"ok": result})
+            if len(output) > RESULT_LIMIT:
+                raise ValueError("Result exceeds 512 KiB. Reduce the problem size.")
+    except ValidationError as exc:
+        issue = exc.errors(include_input=False, include_context=False)[0]
+        field = ".".join(map(str, issue["loc"]))[:96]
+        output = encode({"error": f"Invalid {field or 'arguments'}: {issue['msg'][:240]}"})
+    except (ValueError, ArithmeticError) as exc:
+        output = encode({"error": str(exc)[:320] or "Invalid exact input"})
+    except (MemoryError, RecursionError):
+        output = encode({"error": "Resource budget exceeded"})
+    except Exception:
+        output = encode({"error": "Computation failed. Check the tool example and required runtimes."})
+    sys.stdout.buffer.write(output)
+
+
+def stop(proc):
+    try:
+        if os.name == "posix":
+            os.killpg(proc.pid, signal.SIGKILL)
+        elif proc.returncode is None:
+            proc.kill()
+    except ProcessLookupError:
+        pass
+
+
+async def execute(name, arguments):
+    """Apply the same allowlist, environment and deadline on both transports."""
+    modules()
+    if name not in TOOLS:
+        raise ValueError("Unknown tool")
+    raw = encode([name, arguments])
+    if len(raw) > REQUEST_LIMIT:
+        raise ValueError("Arguments exceed 256 KiB")
+    allowed = ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL", "LOCALAPPDATA")
+    env = {k: os.environ[k] for k in allowed if k in os.environ}
+    if name == "verify_native" and "ENCABULATOR_VERIFIER" in os.environ:
+        env["ENCABULATOR_VERIFIER"] = os.environ["ENCABULATOR_VERIFIER"]
+    env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    with tempfile.TemporaryDirectory(prefix="encabulator-") as cwd:
+        env.update(TEMP=cwd, TMP=cwd, TMPDIR=cwd)
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable, "-IB", "-X", "utf8", "-c", _BOOT,
+            str(Path(__file__).resolve().parents[1]),
+            env=env, cwd=cwd, start_new_session=os.name == "posix",
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            stdout, _ = await asyncio.wait_for(proc.communicate(raw), timeout=TIMEOUT)
+        except (TimeoutError, asyncio.CancelledError) as exc:
+            stop(proc)
+            await proc.wait()
+            if isinstance(exc, asyncio.CancelledError):
+                raise
+            raise ValueError(f"Computation exceeded {TIMEOUT} seconds") from None
+    if proc.returncode or not stdout or len(stdout) > RESULT_LIMIT:
+        raise ValueError("Worker failed or exceeded its resource budget")
+    reply = json.loads(stdout)
+    if "error" in reply:
+        raise ValueError(reply["error"])
+    return reply["ok"]

@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riemann-encabulator-mcp"
+version = "0.1.0"
+description = "Local Model Context Protocol server for Riemann Encabulator 2"
+readme = "companions/mcp/README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["pydantic>=2.11,<3", "starlette>=0.49.1,<2", "uvicorn>=0.35,<1"]
+
+[project.optional-dependencies]
+stability = ["numpy==2.3.5", "scipy==1.17.0"]
+test = ["mcp==1.29.0", "httpx>=0.28,<1", "jsonschema>=4.23,<5"]
+
+[project.scripts]
+encabulator-mcp = "encabulator_mcp.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
+Documentation = "https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md"
+
+[tool.setuptools]
+packages = ["encabulator_mcp", "encabulator_mcp._engine"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+encabulator_mcp = "companions/mcp/src/encabulator_mcp"
+"encabulator_mcp._engine" = "."
+
+# Ship the original sources once, in the layout their independent checkers expect.
+[tool.setuptools.package-data]
+"encabulator_mcp._engine" = [
+  "verification/check_proof_v1.py", "companions/python-sdk/src/encabulator_proof/*.py",
+  "companions/discovery/discover.py", "companions/discovery/verify.py",
+  "companions/discovery/analysis/*.py", "companions/discovery/strategy/*.py",
+  "companions/discovery/strategy/contract-registry.json",
+  "companions/proof-runtime/*.mjs", "companions/proof-runtime/domains/*.mjs",
+  "companions/proof-runtime/domains/internal/*.mjs", "companions/proof-runtime/examples/*.json",
+  "research/kits/*/README.md", "research/kits/overlap/*.md",
+  "research/kits/overlap/geometry.py", "research/kits/archive/prefixes.py",
+  "research/kits/graphs/census.py", "research/kits/graphs/replay.py",
+  "research/kits/spectral/spectrum.py", "research/kits/finite/replay.py",
+  "research/kits/stability/replay.py", "research/kits/stability/proofs/*.json",
+  "research/accumulation/ca/verify.py", "research/accumulation/ca/discover.py",
+  "research/accumulation/ca/certificates.json", "research/accumulation/ca/SEARCH.sha256",
+]
+
+[tool.setuptools.exclude-package-data]
+"encabulator_mcp._engine" = ["**/test_*.py", "**/*.test.mjs"]

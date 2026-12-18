@@ -1,0 +1,74 @@
+name: Encabulator MCP
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  installed:
+    name: Installed MCP / ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.11'}
+          - {os: macos-latest, python: '3.13'}
+    env:
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Build a source distribution and then its wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Exercise the base installation outside the checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install dist/*.whl
+          (cd "$RUNNER_TEMP" && encabulator-mcp --check)
+          python -m pip install 'mcp==1.29.0' 'httpx>=0.28,<1' 'jsonschema>=4.23,<5'
+      - name: Provision the optional certificate checkers
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0 uv
+          uvx --python 3.12 --from . encabulator-mcp --check
+          uvx --python 3.12 --from "git+file://$GITHUB_WORKSPACE@$(git rev-parse HEAD)" encabulator-mcp --example rule90_intersection
+          rustup toolchain install 1.85.1 --profile minimal
+          cargo +1.85.1 build --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$RUNNER_TEMP/native"
+          echo "ENCABULATOR_VERIFIER=$RUNNER_TEMP/native/debug/encabulator-proof-verifier" >> "$GITHUB_ENV"
+      - name: Test SDK clients, protocol requests, rejection paths and original math
+        run: python -IB -m unittest discover -s companions/mcp/tests -v
+      - name: Save tested distributions
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: encabulator-mcp-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
