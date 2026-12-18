@@ -81,9 +81,10 @@ def arbitrary_ratio(
     samples: Annotated[list[BigInteger], Field(min_length=2, max_length=128)],
     bits: Bits = 4096,
 ) -> dict:
-    """Fit a candidate a[n+1]/a[n] = P(n)/Q(n) of degree at most three to integer samples.
-    Start at n=0. Return ascending coefficient lists and an exact forecast, or no_match.
-    A match checks the supplied transitions only.
+    """Fit Q(n) a[n+1] = P(n) a[n] on integer samples starting at n=0.
+    Search degrees d=0..3 with 2d+2 or more samples, Q(0)=1 and nonnegative
+    denominator coefficients. A candidate checks the supplied transitions only.
+    The next term can be fractional. no_match includes underdetermined data.
     """
     return native("profiles", "arbitrary_ratio", locals())
 
@@ -238,6 +239,16 @@ def lattice_hermite(matrix: IntegerMatrix, certificate: HermiteCertificate | Non
     return native("profiles", "lattice_hermite", locals())
 
 
+def _check_rows(matrix, vector, rhs, modulus):
+    """Replay the original equations with integer products wider than 128 bits."""
+    m = int(modulus) if modulus is not None else None
+    x = tuple(map(int, vector))
+    for row, target in zip(matrix, rhs, strict=True):
+        error = sum(int(a) * b for a, b in zip(row, x, strict=True)) - int(target)
+        if (error % m if m is not None else error) != 0:
+            raise ValueError("Returned vector failed the original equations")
+
+
 @tool
 def lattice_smith(
     matrix: IntegerMatrix,
@@ -247,10 +258,15 @@ def lattice_smith(
 ) -> dict:
     """Verify Smith form D = U A V and give the integer kernel basis as columns.
     Supply rhs to solve over the integers and modulus >= 2 for modular solutions.
-    Return a solution family or a verified inconsistency witness against the original system.
+    Check the particular solution or inconsistency witness against the original system.
     Supply an existing certificate to replay its form before solving.
     """
-    return native("profiles", "lattice_smith", locals())
+    result = native("profiles", "lattice_smith", locals())
+    solve = result.get("solve")
+    if solve and solve["status"] == "solved":
+        _check_rows(matrix, solve["solution"], rhs, modulus)
+        solve["verified"] = True
+    return result
 
 
 @tool
@@ -272,10 +288,14 @@ def lattice_module(
     projection: Annotated[list[Annotated[StrictInt, Field(ge=0, lt=12)]], ListBound] | None = None,
 ) -> dict:
     """Intersect modular homogeneous constraints row by row over Z/mZ with m >= 2.
-    Return generating columns and row indices, checking each generator against every row.
+    Return generating columns and successive index reductions. Check each generator
+    and any extracted primitive vector against every row.
     Give zero-based coordinate indices to request a primitive projected vector or null.
     """
-    return native("profiles", "lattice_module", locals())
+    result = native("profiles", "lattice_module", locals())
+    if result.get("primitive") is not None:
+        _check_rows(matrix, result["primitive"], [0] * len(matrix), modulus)
+    return result
 
 
 @with_config(ConfigDict(extra="forbid", strict=True))
@@ -347,7 +367,7 @@ def validated_rectangle(
 ) -> dict:
     """Enclose complex functions on [[real_lo, real_hi], [imag_lo, imag_hi]].
     Use right only for binary operations. exp needs imaginary bounds in [-1,1].
-    The principal sqrt may be inconclusive on the branch cut.
+    Principal sqrt is inconclusive on boxes touching the nonpositive real axis.
     """
     return native("profiles", "validated_rectangle", locals())
 
@@ -375,6 +395,7 @@ def validated_dynamics(
     """Enclose a polynomial self-map of 1–4 coordinates on a box of intervals.
     Give a monomial list per coordinate. Check invariance and, if certified, give a
     Lipschitz bound below one. Optional trajectory boxes follow the starting domain.
+    False inclusion checks are inconclusive because interval images can be too wide.
     """
     return native("profiles", "validated_dynamics", locals())
 

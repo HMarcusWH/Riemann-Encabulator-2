@@ -41,7 +41,7 @@ def _installed(program):
     try:
         # Calling an elan proxy could install its default toolchain globally.
         manager = program.with_name("elan.exe" if os.name == "nt" else "elan")
-        if manager.is_file() and manager.samefile(program):
+        if program.resolve().name == manager.name or (manager.is_file() and manager.samefile(program)):
             return None
         with tempfile.TemporaryDirectory() as work:
             def query(exe, flag):

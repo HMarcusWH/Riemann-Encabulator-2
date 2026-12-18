@@ -1,5 +1,7 @@
 """Finite core calls through the same JSON bridge as the MCP worker."""
+import json
 import os
+import subprocess
 import unittest
 
 from encabulator_mcp import core_ops as core, registry
@@ -31,6 +33,19 @@ class CoreSchemas(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "requires built native engine")
 class FiniteCore(unittest.TestCase):
+    def test_native_request_budget(self):
+        body = json.dumps(["core_ops", "linear", {"matrix": [[1]]}]).encode()
+        limit = 256 * 1024
+        for size in (limit, limit + 1):
+            output = subprocess.check_output(
+                [os.environ["ENCABULATOR_NATIVE"]], input=body.ljust(size), timeout=18,
+            )
+            reply = json.loads(output)
+            if size == limit:
+                self.assertEqual(reply["ok"]["rank"], 1)
+            else:
+                self.assertEqual(reply, {"error": "Request exceeds 256 KiB"})
+
     def test_every_example(self):
         for name in core.EXAMPLES:
             with self.subTest(name=name):
@@ -132,6 +147,40 @@ class FiniteCore(unittest.TestCase):
         self.assertEqual(example("core_jensen")["budget"], "20")
         self.assertEqual(core.core_jensen([1, 1], [-2, 1], 2, "negative_part")["first_moment"], "2")
 
+    def test_laurent_output_is_reusable_without_losing_precision(self):
+        def run(**args):
+            params = registry.model("core_laurent").model_validate(args, strict=True)
+            return core.core_laurent(**params.model_dump())
+
+        one_minus_x = {"lower": 0, "coefficients": [1, -1], "exact": True}
+        inverse = run(operation="invert", left=one_minus_x, cutoff=4)
+        product = run(operation="multiply", left=inverse, right=one_minus_x, cutoff=4)
+        self.assertEqual(product, {"coefficients": ["1", "0", "0", "0"], "lower": 0,
+                                   "known_below": 4, "exact": False})
+        with self.assertRaises(ValueError):
+            run(operation="multiply", left=inverse, right=one_minus_x, cutoff=5)
+        zero = run(operation="subtract", left=one_minus_x, right=one_minus_x, cutoff=2)
+        self.assertIsNone(zero["known_below"])
+        self.assertTrue(run(operation="add", left=zero, right=one_minus_x, cutoff=2)["exact"])
+        for forged in (dict(inverse, known_below=5), dict(inverse, known_below=None),
+                       dict(inverse, exact=True), dict(zero, known_below=2)):
+            with self.subTest(forged=forged), self.assertRaisesRegex(ValueError, "known_below"):
+                run(operation="add", left=forged, right=one_minus_x, cutoff=2)
+
+    def test_frequency_product_preserves_cancellations_and_duplicate_order(self):
+        # Empty and unequal length keys, odd-sized partitions and cancellation
+        # across the two halves of the product.
+        keys = [[], [[2, 1]], [[3, 5]], [[2, 1]], [], [[2, -2], [3, -5]], [[65521, 1]]]
+        self.assertEqual(core.core_sparse_frequency(keys),
+                         {"product": [[65521, 1]], "duplicate": [1, 3]})
+        self.assertEqual(core.core_sparse_frequency([[]] * 64),
+                         {"product": [], "duplicate": [0, 1]})
+        primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53,
+                  59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131]
+        dense = [[p, 1_000_000] for p in primes]
+        self.assertEqual(core.core_sparse_frequency([dense] * 64),
+                         {"product": [[p, 64_000_000] for p in primes], "duplicate": [0, 1]})
+
     def test_arithmetic(self):
         inverse = example("core_dirichlet")["inverse"]
         terms = example("core_hyperbola")
@@ -178,6 +227,8 @@ class FiniteCore(unittest.TestCase):
             ("core_laplace", {"nodes": [1, 2], "multiplicities": [16, 16]}),
             ("core_hermite", {"nodes": [0, 0]}),
             ("core_moments", {"coefficients": [0, 1, 2, 3]}),
+            ("core_moments", {"count": 0}),
+            ("core_kernel_energy", {"kernel": None}),
             ("core_moment_jet", {"coefficients": [1, 2, 3]}),
             ("core_dirichlet", {"left": [0]}),
             ("core_eigenvalue", {"metric": [[0]]}),

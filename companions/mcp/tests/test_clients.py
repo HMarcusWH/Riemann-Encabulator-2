@@ -116,7 +116,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(tools), len(names))
             self.assertTrue({"exact_arithmetic", "hidden_rank", "verify_proof",
                              "rule90_intersection", "discover_recurrence", "solve_strategy"} <= names)
-            available = set(json.loads(catalog.contents[0].text)["available_tools"])
+            report = json.loads(catalog.contents[0].text)
+            available = set(report["available_tools"])
             results = {}
             for tool in tools:
                 example = await self.example(session, tool.name)
@@ -125,6 +126,10 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 if tool.name not in available:
                     continue
                 results[tool.name] = await self.checked_call(session, tool.name, example)
+            # Probe inside the sandbox too. A working compiler in the parent
+            # can fail to start under a worker's virtual address limit.
+            for field in ("ready", "backends", "available_tools", "unavailable"):
+                self.assertEqual(results["engine_status"][field], report[field], field)
             if os.environ.get("MCP_REQUIRE_ALL_TOOLS") == "1":
                 self.assertEqual(len(names), 121)
                 self.assertEqual(set(results), names)
@@ -161,7 +166,13 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             response = await send(json.dumps(discovery).encode())
             self.assertEqual(response["id"], 13)
             self.assertIn(VERSION, response["result"]["supportedVersions"])
-            self.assertEqual((await send(b"{"))["error"]["code"], -32700)
+            malformed = await send(b"{")
+            self.assertEqual(malformed["error"]["code"], -32700)
+            self.assertNotIn("id", malformed)
+            bad_envelope = await send(b'{"jsonrpc":"2.0","id":0,"method":false}')
+            self.assertEqual((bad_envelope["id"], bad_envelope["error"]["code"]), (0, -32600))
+            oversized = await send(b" " * (256 * 1024 + 1))
+            self.assertEqual(oversized["error"]["code"], -32600)
             bad = request("ping")
             bad["params"]["_meta"] = {**META, "io.modelcontextprotocol/protocolVersion": "2099-12-01"}
             error = (await send(json.dumps(bad).encode()))["error"]

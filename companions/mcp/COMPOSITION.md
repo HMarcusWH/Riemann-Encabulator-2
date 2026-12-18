@@ -86,6 +86,21 @@ Observable outcomes also include `ambiguous` and `inconsistent`.
 Pivot, free-column, integer-dot and prepared-column options affect computation.
 Verification always starts from the original problem.
 
+### Operator order
+
+The two input formats use different conventions. This matters when operators
+do not commute. With column state $x$ and output row $h$, use the following
+inputs to apply $A_0$ first and $A_1$ second.
+
+| Problem kind | Input | Computation |
+| --- | --- | --- |
+| `observable` | `"word":[1,0]` | Written product $h A_1 A_0 x$ |
+| `orderedWordSumV1` | `"masks":[[0],[1]]` | Chronological slots produce $A_1 A_0 x$ |
+
+For example, the observable word `[0,1]` means $h A_0 A_1 x$.
+Both `discover_quotient` and `search_strategy` follow this convention.
+The [JavaScript word operations](DOMAINS.md) use the chronological masks.
+
 ## Search and replay a strategy
 
 `search_strategy` offers the [strategy engine](../discovery/strategy/GUIDE.md)

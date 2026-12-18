@@ -110,6 +110,19 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(m.search_strategy(original, max_total_work=1)["status"], "open")
         self.assertEqual(m.replay_strategy(original, result["evidence"], max_work=1)["status"], "open")
 
+    def test_noncommuting_products_and_chronological_slots(self):
+        # A shear and a swap separate the two word conventions on the first basis vector.
+        operators = [[["1", "1"], ["0", "1"]], [["0", "1"], ["1", "0"]]]
+        observable = dict(m._OBSERVABLE, operators=operators, rows=[["1", "0"], ["0", "1"]],
+                          rhs=["1", "0"], word=[0, 1])
+        for route in ("direct", "quotient"):
+            proof = m.discover_quotient(observable, route=route)["evidence"]
+            self.assertEqual(proof["certificate"]["value"], "1")
+        self.assertEqual(m.search_strategy(observable)["result"]["value"], "1")
+        self.assertEqual(m.search_strategy(dict(observable, word=[1, 0]))["result"]["value"], "0")
+        words = dict(m._WORDS, dimension=2, operators=operators, initial=["1", "0"], masks=[[0], [1]])
+        self.assertEqual(m.search_strategy(words)["result"]["value"], ["0", "1"])
+
     def test_stream_and_retained_records(self):
         args = m.EXAMPLES["search_strategy"]
         result = m.search_strategy(**args)

@@ -5,6 +5,7 @@ from itertools import product
 from math import gcd
 import os
 import unittest
+from unittest.mock import patch
 
 from encabulator_mcp import profiles as p, registry
 
@@ -21,6 +22,19 @@ def matrix_product(a, b):
 
 
 class ProfileSchemas(unittest.TestCase):
+    def test_returned_vectors_must_satisfy_original_rows(self):
+        solved = {"verified": True, "solve": {"status": "solved", "solution": ["2"]}}
+        for modulus in (None, 6):
+            with patch.object(p, "native", return_value=solved), self.assertRaisesRegex(
+                ValueError, "original equations"
+            ):
+                p.lattice_smith([[2]], [2], modulus)
+        # A primitive projection alone does not establish membership in the kernel.
+        with patch.object(p, "native", return_value={"primitive": ["1", "0"]}), self.assertRaisesRegex(
+            ValueError, "original equations"
+        ):
+            p.lattice_module([[1, 1]], 6, [0])
+
     def test_examples(self):
         names = {name for name, tool in registry.TOOLS.items() if tool.__module__ == p.__name__}
         self.assertEqual(names, set(p.EXAMPLES))
@@ -48,6 +62,16 @@ class ProfileSchemas(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "set ENCABULATOR_NATIVE for native tests")
 class ProfileResults(unittest.TestCase):
+    def test_laplace_basis_scaling(self):
+        nodes = [{"frequency": [1, 1], "multiplicity": 3}]
+        ordinary = p.complex_laplace(nodes)
+        normalized = p.complex_laplace(nodes, "factorial")
+        # Third basis function scales by 1/2, in both the row and the column.
+        self.assertEqual(ordinary["gram"][2][2], ["3/4", "0"])
+        self.assertEqual(normalized["gram"][2][2], ["3/16", "0"])
+        self.assertEqual(ordinary["determinant"], "1/128")
+        self.assertEqual(normalized["determinant"], "1/512")
+
     def test_spectral_forms_and_poles(self):
         laplace = call("complex_laplace")
         self.assertTrue(laplace["verified"])
@@ -74,6 +98,19 @@ class ProfileResults(unittest.TestCase):
         self.assertTrue(dyn["invariant"] and dyn["trajectory_verified"])
         self.assertFalse(call("validated_dynamics", trajectory=[[[0, 0]]])["trajectory_verified"])
 
+    def test_box_inclusion_and_trajectory_are_distinct(self):
+        identity = [{"coefficient": 1, "exponents": [1]}]
+        result = p.validated_dynamics([identity], [[0, 1]])
+        self.assertTrue(result["invariant"])
+        self.assertIsNone(result["lipschitz"])
+        # x - x² maps [0,1] into [0,1/4], but interval evaluation loses dependence.
+        poly = identity + [{"coefficient": -1, "exponents": [2]}]
+        wide = p.validated_dynamics([poly], [[0, 1]], [[[-1, 1]]])
+        self.assertEqual(wide["image"], [["-1", "1"]])
+        self.assertFalse(wide["invariant"])
+        self.assertIsNone(wide["lipschitz"])
+        self.assertTrue(wide["trajectory_verified"])
+
     def test_sparse_operations_and_multiplicity(self):
         poly = p.multivariate_polynomial([1], [[1, 0]], [3, 5], operation="multiply",
             right=[{"exponents": [1, 0], "coefficient": 1}], substitution=[[1, 1], [0, 1]])
@@ -96,6 +133,13 @@ class ProfileResults(unittest.TestCase):
         self.assertEqual((law["status"], law["next"]), ("candidate", "720"))
         self.assertEqual(law["numerator"], ["1", "1"])
         self.assertEqual(call("arbitrary_ratio", samples=[0, 1])["status"], "no_match")
+
+    def test_ratio_search_scope(self):
+        self.assertEqual(p.arbitrary_ratio([2, 1])["next"], "1/2")
+        self.assertEqual(p.arbitrary_ratio([1, 0, 0])["next"], "0")
+        # The three ratios equal 1/(3-n), whose normalized denominator
+        # has a negative linear coefficient and falls outside this search.
+        self.assertEqual(p.arbitrary_ratio([6, 2, 1, 1])["status"], "no_match")
 
     def test_finite_profiles(self):
         self.assertEqual(call("finite_threshold")["determinant"], 1)
@@ -173,6 +217,7 @@ class ProfileResults(unittest.TestCase):
         self.assertEqual(diag, [[2, 0], [0, 4]])
         self.assertEqual(smith["kernel_basis"], [[], []])
         self.assertEqual(smith["solve"]["solution"], ["1", "0"])
+        self.assertTrue(smith["solve"]["verified"])
         basis = p.lattice_smith([[2, 4]])["kernel_basis"]
         self.assertEqual(matrix_product([[2, 4]], basis), [[0]])
         self.assertEqual(gcd(*[int(row[0]) for row in basis]), 1)
@@ -181,6 +226,14 @@ class ProfileResults(unittest.TestCase):
             self.assertEqual(obstruction["status"], "incompatible")
             self.assertTrue(obstruction["verified"])
             self.assertEqual(obstruction["divisor"], "2")
+
+    def test_smith_solution_at_full_modulus(self):
+        # The direct row product 2 * 2^127 exceeds even unsigned 128 bits.
+        modulus = str(2**128 - 1)
+        solved = p.lattice_smith([[2]], [1], modulus)["solve"]
+        self.assertTrue(solved["verified"])
+        self.assertEqual(solved["solution"], [str(2**127)])
+        self.assertEqual(p.lattice_smith([[3]], [1], modulus)["solve"]["status"], "incompatible")
 
     def test_independent_lattice_replay(self):
         for name in ("lattice_smith", "lattice_hermite", "lattice_homology"):

@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 over MCP
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.2.0 is a separate companion to Rust 2.0.0-alpha.6.
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.2.1 is a separate companion to Rust 2.0.0-alpha.6.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -22,7 +22,7 @@ python3 -I companions/mcp/install.py --full
 
 Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
 
-The installer copies the engine and research inputs, provisions Python packages, builds five executables, finds or installs Node.js 22+ and Lean 4.35.0, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.85.1 when available or downloads a temporary private toolchain. A missing Node installation triggers a private `nodejs-wheel-binaries` installation. The official Lean ZIP is about 900 MB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
+The installer copies the engine and research inputs, provisions Python packages, builds five executables, finds or installs Node.js 22+ and Lean 4.35.0, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.85.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 900 MB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
 **Check success.** Expect **121 tools listed. 121 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
@@ -47,7 +47,9 @@ In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-
 
 ## Connect a client
 
-If you used `--codex`, restart Codex and check `codex mcp list`. Otherwise, for **stdio**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
+If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
+
+For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
 
 | Client | Generated file | Where to put the entry |
 | --- | --- | --- |
@@ -98,6 +100,8 @@ For a complete recurrence example, give `discover_recurrence` the following inpu
 2. Call `check_recurrence` with the original input and coefficients. Change one coefficient to `"2"` to see rejection. Omit the initial vector when seeking a law for all starts.
 3. Call `forecast_recurrence` with the original coefficients, seed and `steps` set to 4. The next values are `["1","2","3","5"]`. Forecasts assume the supplied law. Fitting a sample alone leaves that law provisional.
 
+For a sample without a model, `fit_recurrence` uses exact rational Berlekamp–Massey and checks the proposed law against every available residual. A match has scope `sample_only`. When a model law has a seed too large for the forecast input, the result reports `seed_omitted`. The verified law still holds in the reported scope.
+
 For a proof, preserve the original goal independently. Read `encabulator://examples/verify_proof` and call `verify_proof` with that object. The first example establishes positive definiteness of the matrix `[["1"]]`. Keep the proof fixed and replace the goal matrix with `[["2"]]`. The checker rejects that proof even though the changed matrix is also positive definite.
 
 ### Exercise the full installation
@@ -107,6 +111,14 @@ For a proof, preserve the original goal independently. Read `encabulator://examp
 3. Call `domain_call` with `{"domain":"finite","operation":"expectation","args":[["1/3","2/3"],["1","4"]]}`. Expect an exact result of 3.
 4. Send `lean_recurrence` the matrix and output row above with `"coefficients":["1","1"]` and no initial state. Check for `kernel_checked` equal to true. Change a coefficient and expect rejection.
 5. Call `replay_study` with `{"suite":"kits"}` and inspect the six checks in the receipt. Allow up to seven minutes for long suites.
+
+For a repeatable experiment from the **checkout root**, run the [full client test](tests/full_client.py) against a trusted installation. Adjust `--dest` if you installed elsewhere. Use a new filename for the optional report.
+
+```sh
+python3 -IB companions/mcp/tests/full_client.py --dest .mcp-local --save recurrence-check.json
+```
+
+The client starts the generated server from a temporary directory. For one four-state matrix, changing the observation from `[1,-1,2,0]` to `[1,-1,2,1]` raises the shortest law from order 3 to order 4. Discovery checks minimality. The independent Rust calculation agrees with 16 direct terms for each observation. Lean checks validity for every integer starting state. Both recurrence tools reject reuse of the short law on the changed observation before a new proof could be issued.
 
 ## Tool reference
 
@@ -162,16 +174,16 @@ Sign in to GitHub and open a successful **main** run in the [MCP workflow](https
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.2.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.2.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.2.1-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.2.1-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.2.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.2.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.2.1-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.2.1-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.2.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.2.1-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -182,7 +194,9 @@ Continue with [client configuration](#connect-a-client). If the artifact or inst
 | Installer says the directory already exists | It refuses to overwrite an installation. Append `--dest .mcp-next` for a new folder. Substitute that folder for `.mcp-local` throughout this guide. |
 | No tools after reload | Confirm the absolute Python path exists on the client host. Check the JSON key or TOML block, server approval and startup log. An idle stdio process waits for input. |
 | Server exits immediately | Run the exact generated command and arguments with `--check` added only for diagnosis. Expect four passes. Remove the flag for normal service. |
-| Full setup stops | Check free space, `cc`, package access, GitHub releases and the first failed self-test. A partial directory is never reused. Run again with a fresh `--dest`. |
+| Full setup stops | Check free space, `cc`, package access, GitHub releases and the first failed self-test. On Linux, setup attempts to remove its own failed installation. Retry the same command if the folder is gone. If it remains, inspect it and use a fresh `--dest`. |
+| Codex registration fails after installation | The tested installation and snippets remain. Check `codex mcp list` and use the manual setup above. Avoid adding a duplicate server. |
+| Long calls stop early | Increase the client tool timeout. The full Codex snippet uses 480 seconds, which covers the 420-second study limit plus startup. |
 | Full installation but only base features appear | Use the generated absolute command. The repository’s uvx shortcut starts a separate base environment. Check `engine_status` from the client itself. |
 | HTTP fails | Check the port and `/mcp` path. Check bearer credentials for 401, Host and Origin for 403 and both accepted media types for 406. |
 | A tool fails while the others work | Read `encabulator://catalog`, confirm the optional runtime, then compare the input with `encabulator://examples/{name}`. A busy worker can be retried. |
@@ -195,6 +209,7 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
 - The four built-in prompts are `first_calculation`, `discover_law`, `audit_proof` and `challenge_pairwise`. Clients can invoke the same tools directly.
+- A stdio client can stop a pending call with `notifications/cancelled` and its request ID. Closing stdin after the last request lets pending results finish. Disconnecting an HTTP request cancels its pending computation.
 - A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
 - Do not expose the local listener directly to other networks. Host and Origin checks allow the configured loopback endpoint. No user arguments select executables. The optional native binary and the Node installation are part of the operator's trust boundary.
 
@@ -205,9 +220,11 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.2.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.2.1-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```
 
 The installer test needs network access or a populated package mirror. It starts the generated configuration from another working directory and replays the walkthrough. The [workflow](../../.github/workflows/mcp.yml) checks the source distribution and installed wheel on Linux, macOS and Windows. Linux also checks both full installers, every tool through both transports, the research replays, and the project and Git launch commands. Optional integration tests skip when their backend is unavailable. The source distribution is a runtime extract. Use the checkout for the complete development tests.
+
+To measure call latency, run `./.mcp-local/venv/bin/python -IB companions/mcp/tests/benchmark.py` from the checkout root. It warms eight representative tools once each, then times five serial calls per tool and verifies each result. The median covers 40 samples including worker startup and serialization. Server startup and transport time are excluded. Compare runs on the same host and interpreter under similar load.

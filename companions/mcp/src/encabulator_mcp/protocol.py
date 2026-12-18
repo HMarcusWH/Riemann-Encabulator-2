@@ -3,6 +3,7 @@ import base64
 import binascii
 import json
 import math
+import re
 
 from .service import CAPABILITIES, INFO, INSTRUCTIONS, RPCError
 from .worker import REQUEST_LIMIT
@@ -14,8 +15,21 @@ PREFIX = "io.modelcontextprotocol/"
 VERSION = PREFIX + "protocolVersion"
 
 
+class InvalidEnvelope(RPCError):
+    """Keep the request ID when the JSON decoded but its envelope was invalid."""
+    def __init__(self, message):
+        super().__init__(-32600, "Invalid JSON-RPC request")
+        key = message.get("id") if type(message) is dict else None
+        self.request_id = key if type(key) in (str, int) else None
+
+
 def failure(error, request_id=None):
-    return {"jsonrpc": "2.0", "id": request_id, "error": error.error}
+    if isinstance(error, InvalidEnvelope):
+        request_id = error.request_id
+    response = {"jsonrpc": "2.0", "error": error.error}
+    if request_id is not None:
+        response["id"] = request_id
+    return response
 
 
 def unique(items):
@@ -46,7 +60,7 @@ def parse(raw):
             or type(message.get("method")) is not str
             or not message["method"] or "result" in message or "error" in message
             or ("id" in message and type(message["id"]) not in (str, int))):
-        raise RPCError(-32600, "Invalid JSON-RPC request")
+        raise InvalidEnvelope(message)
     return message
 
 
@@ -73,8 +87,14 @@ def check_headers(headers, method, params, version, modern):
     named = {"tools/call": "name", "prompts/get": "name", "resources/read": "uri"}
     route = headers.get("mcp-method")
     name = headers.get("mcp-name")
+    # Validate the wire representation first. Mcp-Name can represent Unicode
+    # or surrounding whitespace only via the UTF-8 Base64 sentinel.
+    for value in (wire, route, name):
+        if value is not None and (value != value.strip(" \t") or
+                                  not re.fullmatch(r"[\x20-\x7e\t]+", value)):
+            raise RPCError(-32020, "Malformed MCP header")
     if modern or (wire is not None and wire not in LEGACY):
-        if wire != version:
+        if wire is None or wire != version:
             if wire and wire not in VERSIONS and version is None:
                 raise unsupported(wire)
             raise RPCError(-32020, "MCP version header and body must match")
@@ -103,13 +123,13 @@ class Protocol:
             version = meta.get(VERSION)
             modern = (VERSION in meta or method == "server/discover" or
                       (headers is not None and headers.get("mcp-protocol-version") == MODERN))
+            if headers is not None:
+                check_headers(headers, method, params, version, modern)
             if modern:
                 if not isinstance(version, str) or not isinstance(meta.get(PREFIX + "clientCapabilities"), dict):
                     raise RPCError(-32602, "Provide protocolVersion and clientCapabilities in _meta")
                 if PREFIX + "clientInfo" in meta and not valid_info(meta[PREFIX + "clientInfo"]):
                     raise RPCError(-32602, "Invalid clientInfo")
-            if headers is not None:
-                check_headers(headers, method, params, version, modern)
             if modern and version != MODERN:
                 raise unsupported(version)
             if notification:

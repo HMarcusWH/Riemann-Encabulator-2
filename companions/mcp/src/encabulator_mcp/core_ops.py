@@ -3,7 +3,7 @@
 from typing import Annotated, Literal
 
 from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr, with_config
-from typing_extensions import TypedDict
+from typing_extensions import NotRequired, TypedDict
 
 from .bridge import native
 from .exact import Matrix, Operands, Scalar, Vector
@@ -238,6 +238,7 @@ class Series(TypedDict):
     lower: Exponent
     coefficients: Annotated[list[Scalar], Field(max_length=128)]
     exact: StrictBool
+    known_below: NotRequired[Annotated[StrictInt, Field(ge=-128, le=256)] | None]
 
 
 @tool
@@ -265,7 +266,8 @@ def core_laurent(operation: Literal["add", "subtract", "multiply", "invert"],
                  left: Series, cutoff: Exponent, right: Series | None = None) -> dict:
     """Combine Laurent series below an exclusive exponent cutoff. Omit right for invert.
     Each coefficient list starts at lower. Set exact=true for finite support and
-    false for an unknown tail. Requests past provable precision fail.
+    false for an unknown tail. If supplied, known_below must be null for exact series
+    or lower plus coefficient count otherwise. Requests past provable precision fail.
     """
     return native("core_ops", "laurent", locals())
 

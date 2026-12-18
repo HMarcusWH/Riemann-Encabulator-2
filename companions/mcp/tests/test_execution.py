@@ -1,0 +1,167 @@
+"""Isolation, self-test orchestration and catalogue latency regressions."""
+import asyncio
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import unittest
+from unittest.mock import patch
+
+from encabulator_mcp import __main__ as cli
+from encabulator_mcp import registry, service, worker
+
+
+class LazyWorkers(unittest.TestCase):
+    def child(self, group, name):
+        # Exercise the isolated bootstrap and report imported tool groups on stderr.
+        inspect = ("; import json, encabulator_mcp.registry as r; "
+                   "print(json.dumps([g for g in r.GROUPS if 'encabulator_mcp.' + g in sys.modules]), "
+                   "file=sys.stderr)")
+        proc = subprocess.run(
+            [sys.executable, "-IB", "-X", "utf8", "-c", worker._BOOT + inspect,
+             str(Path(worker.__file__).resolve().parents[1]), group],
+            input=worker.encode([name, registry.example(name)]),
+            capture_output=True, timeout=30, check=True)
+        return json.loads(proc.stdout), json.loads(proc.stderr.splitlines()[-1])
+
+    def test_exact_does_not_import_unrelated_groups(self):
+        output, loaded = self.child("exact", "exact_arithmetic")
+        self.assertEqual(output, {"ok": {"value": "5/6"}})
+        self.assertEqual(loaded, ["exact"])
+
+    def test_group_allowlist_and_dependency_isolation(self):
+        output, loaded = self.child("../proofs", "verify_proof")
+        self.assertIn("Unknown tool group", output["error"])
+        self.assertEqual(loaded, [])
+        # Importing formal also registers discovery functions. That must not
+        # allow calls to discovery tools under the wrong group.
+        output, loaded = self.child("formal", "discover_recurrence")
+        self.assertIn("discovery", loaded)
+        self.assertIn("Unknown tool in this group", output["error"])
+
+
+class Execution(unittest.IsolatedAsyncioTestCase):
+    def test_runtime_groups_cover_the_catalogue_once(self):
+        groups = service.runtime()["groups"]
+        self.assertEqual(tuple(groups), registry.GROUPS)
+        seen = []
+        for key, items in groups.items():
+            names = [entry["name"] for entry in items]
+            self.assertEqual(names, sorted(names))
+            self.assertTrue(all(registry.group_for(name) == key for name in names))
+            seen.extend(names)
+        self.assertCountEqual(seen, registry.catalogue().keys())
+
+    async def test_invalid_requests_spawn_nothing(self):
+        with patch("asyncio.create_subprocess_exec") as spawn:
+            with self.assertRaisesRegex(ValueError, "Unknown tool"):
+                await worker.execute("exact.exact_arithmetic", {})
+            with self.assertRaisesRegex(ValueError, "256 KiB"):
+                await worker.execute("exact_arithmetic", {"operands": ["1" * worker.REQUEST_LIMIT]})
+            spawn.assert_not_called()
+
+    def test_probe_comparisons_include_nested_types(self):
+        with patch.dict(cli.PROBES, {"demo": {"items.0.evidence": {"counts": [1], "valid": True}}}):
+            cli.check_result("demo", {"items": [{"evidence": {"valid": True, "counts": [1]}}]})
+            for bad in ({"valid": 1, "counts": [1]}, {"valid": True, "counts": [True]}):
+                with self.assertRaisesRegex(ValueError, "Unexpected result"):
+                    cli.check_result("demo", {"items": [{"evidence": bad}]})
+            with self.assertRaisesRegex(ValueError, "Missing result"):
+                cli.check_result("demo", {"items": []})
+
+    async def run_probes(self, names, execute, out):
+        probes = {name: {"value": name} for name in names}
+        with patch.object(cli, "PROBES", probes), patch.object(cli, "catalogue", return_value=probes), \
+                patch.object(cli, "example", return_value={}), \
+                patch.object(cli, "runtime", return_value={"unavailable": {}}), \
+                patch.object(worker, "execute", execute), redirect_stdout(out):
+            async with asyncio.timeout(5):
+                await cli.check(full=True)
+
+    async def test_concurrent_checks_keep_inventory_order(self):
+        names = ["first", "second", "third", "last"]
+        completed = []
+        active = peak = 0
+        release = asyncio.Event()
+
+        async def execute(name, _):
+            nonlocal active, peak
+            active += 1
+            peak = max(active, peak)
+            if name == names[0]:
+                await release.wait()
+            else:
+                await asyncio.sleep(0)
+            if name == names[-1]:
+                release.set()
+            completed.append(name)
+            active -= 1
+            return {"value": name}
+
+        out = StringIO()
+        await self.run_probes(names, execute, out)
+        self.assertEqual(peak, worker.PARALLEL_WORKERS)
+        self.assertEqual(completed[-1], "first")
+        self.assertEqual(json.loads(out.getvalue())["passed"], names)
+
+    async def test_failed_probe_awaits_sibling_cleanup_and_emits_no_report(self):
+        started, cleaned = asyncio.Event(), asyncio.Event()
+
+        async def execute(name, _):
+            if name == "broken":
+                await started.wait()
+                return {"value": "wrong"}
+            started.set()
+            try:
+                await asyncio.Future()
+            finally:
+                await asyncio.sleep(0)
+                cleaned.set()
+
+        out = StringIO()
+        with self.assertRaisesRegex(SystemExit, "Failed self-test broken"):
+            await self.run_probes(["pending", "broken"], execute, out)
+        self.assertTrue(cleaned.is_set())
+        self.assertEqual(out.getvalue(), "")
+
+    async def test_catalogue_probe_is_shared_without_blocking_ping(self):
+        server = service.Service()
+        loop = asyncio.get_running_loop()
+        started, release = asyncio.Event(), threading.Event()
+        uri = "encabulator://catalog"
+
+        def probe(_):
+            loop.call_soon_threadsafe(started.set)
+            if not release.wait(5):
+                raise AssertionError("Catalogue blocked the event loop")
+            return {"uri": uri, "text": "checked"}
+
+        async def read():
+            return await server.dispatch("resources/read", {"uri": uri})
+
+        with patch.object(service, "read_resource", side_effect=probe) as inspect:
+            async with asyncio.timeout(10), asyncio.TaskGroup() as jobs:
+                first = jobs.create_task(read())
+                try:
+                    await started.wait()
+                    second = jobs.create_task(read())
+                    await asyncio.sleep(0)
+                    self.assertEqual(await server.dispatch("ping", {}), {})
+                    self.assertFalse(second.done())
+                    first.cancel()
+                    await asyncio.gather(first, return_exceptions=True)
+                    third = jobs.create_task(read())
+                    await asyncio.sleep(0)
+                finally:
+                    release.set()
+            self.assertTrue(first.cancelled())
+            self.assertEqual(second.result()["contents"][0]["text"], "checked")
+            self.assertEqual(third.result(), second.result())
+            inspect.assert_called_once_with(uri)
+            # Share only the in-flight work. The next request must recheck
+            # availability if a backend has changed since the last read.
+            await read()
+            self.assertEqual(inspect.call_count, 2)

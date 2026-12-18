@@ -40,7 +40,10 @@ def rust_tools(work):
         raise SystemExit("Supply Rust 1.85.1 on PATH for this architecture")
     url = f"https://static.rust-lang.org/rustup/dist/{arch}-unknown-linux-gnu/rustup-init"
     with urlopen(url + ".sha256", timeout=60) as stream:
-        expected = stream.read(1024).split()[0].decode("ascii")
+        fields = stream.read(1024).split()
+        if not fields or len(fields[0]) != 64:
+            raise SystemExit("Invalid Rust installer checksum")
+        expected = fields[0].decode("ascii")
     with urlopen(url, timeout=180) as stream:
         data = stream.read(64 * 1024**2)
     if sha256(data).hexdigest() != expected:
@@ -50,9 +53,11 @@ def rust_tools(work):
     init.chmod(0o700)
     env.update(RUSTUP_HOME=str(work / "rustup"), CARGO_HOME=str(work / "cargo"),
                RUSTUP_INIT_SKIP_PATH_CHECK="yes", RUSTUP_TOOLCHAIN=RUST)
+    for key in ("RUSTUP_DIST_SERVER", "RUSTUP_DIST_ROOT", "RUSTUP_UPDATE_ROOT"):
+        env.pop(key, None)
     subprocess.run([init, "-y", "--no-modify-path", "--profile", "minimal",
-                    "--default-toolchain", RUST], env=env, check=True)
-    env["PATH"] = str(work / "cargo/bin") + os.pathsep + env["PATH"]
+                    "--default-toolchain", RUST], env=env, cwd=work, check=True)
+    env["PATH"] = str(work / "cargo/bin") + os.pathsep + env.get("PATH", os.defpath)
     return env
 
 
@@ -91,16 +96,45 @@ def build(root, dest):
         compile_pair("riemann_encabulator", "src/lib.rs", harness, "reference", "--test")
 
 
+def usable_node(exe):
+    if not exe.is_absolute() or not exe.is_file() or not os.access(exe, os.X_OK):
+        return False
+    # Match the runtime's isolated environment. Version-manager shims can
+    # work in a login shell but fail in a worker without HOME or its project.
+    env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
+    try:
+        with tempfile.TemporaryDirectory() as work:
+            version = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=10,
+                                     env=env, cwd=work, stdin=subprocess.DEVNULL)
+        major = version.stdout.strip().split(".")[0]
+        return (not version.returncode and major.startswith("v") and major[1:].isdigit()
+                and int(major[1:]) >= 22)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+
+
 def node(pip, venv):
     for part in os.get_exec_path():
         exe = Path(part) / "node"
-        if exe.is_absolute() and exe.is_file() and os.access(exe, os.X_OK):
-            version = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=10)
-            major = version.stdout.strip().split(".")[0]
-            if not version.returncode and major.startswith("v") and major[1:].isdigit() and int(major[1:]) >= 22:
-                return exe.resolve()
-    subprocess.run([*pip, "install", "--only-binary=:all:", "nodejs-wheel-binaries==24.19.0"], check=True)
-    return next(p for p in venv.rglob("node") if p.is_file() and os.access(p, os.X_OK))
+        if usable_node(exe):
+            # The worker searches this directory for the name 'node'. Resolving
+            # an alternatives symlink may give a directory containing only 'node22'.
+            return exe
+    # Published PyPI SHA-256 values for the manylinux 2.28 x86-64 and ARM64 wheels.
+    with tempfile.TemporaryDirectory() as work:
+        pins = Path(work) / "node.txt"
+        pins.write_text(
+            "nodejs-wheel-binaries==24.19.0 "
+            "--hash=sha256:4196a947bcc883f2003ab101762d729f3e99b5e86b75bd09151563403e2eceb8 "
+            "--hash=sha256:4e029dadfae1295876063c96b236f673487e8c27379fe146c1e2250283520227\n",
+            encoding="ascii")
+        env = {k: v for k, v in os.environ.items() if k not in ("PIP_ROOT", "PIP_TARGET", "PIP_PREFIX")}
+        subprocess.run([*pip, "install", "--no-user", "--no-deps", "--only-binary=:all:",
+                        "--require-hashes", "-r", pins], env=env, check=True)
+    for exe in venv.rglob("node"):
+        if usable_node(exe):
+            return exe
+    raise SystemExit("The private Node runtime did not start. Install Node.js 22+ on PATH.")
 
 
 def provision(root, dest, pip, bundle):

@@ -1,6 +1,8 @@
 """Small mathematical and negative controls for the discovery interface."""
 
 from copy import deepcopy
+from fractions import Fraction
+from itertools import product
 import json
 import unittest
 
@@ -9,6 +11,42 @@ from encabulator_mcp.proofs import verify_proof
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_short_law_stops_before_unneeded_high_powers(self):
+        value = "1" + "0" * 200
+        matrix = [[value if i == j else "0" for j in range(8)] for i in range(8)]
+        result = d.discover_recurrence(matrix, ["1"] * 8)
+        self.assertEqual(result["coefficients"], [value])
+        self.assertTrue(result["minimal"])
+        zero = d.discover_recurrence(matrix, ["1"] * 8, ["0"] * 8)
+        self.assertEqual(zero["order"], 0)
+        self.assertEqual(zero["status"], "verified")
+
+    def test_wide_seed_preserves_model_verification(self):
+        # A redundant 31-step law has a seed wider than the decimal input cap.
+        value = "1" + "0" * 150
+        decision = d.check_recurrence([[value]], ["1"], ["0"] * 30 + [value], ["1"])
+        self.assertEqual(decision["status"], "verified")
+        self.assertFalse(decision["minimal"])
+        self.assertIn("seed_omitted", decision)
+
+    def test_fast_fit_agrees_with_independent_hankel_reduction(self):
+        engine, _ = d._engine()
+        for bits in product(("0", "1/2"), repeat=8):
+            seq = list(map(Fraction, bits))
+            for order in range(5):
+                width = len(seq) - order
+                span = engine.Span(width, engine.Work(10000, 4096))
+                for j in range(order):
+                    span.insert(seq[j:j+width])
+                if not any(span.reduce(seq[order:])[0]):
+                    break
+            else:
+                order = None
+            self.assertEqual(d.fit_recurrence(list(bits)).get("order"), order, bits)
+        impulse = ["0"] * 31 + ["1"] + ["0"] * 96
+        self.assertEqual(d.fit_recurrence(impulse)["coefficients"], ["0"] * 32)
+        self.assertEqual(d.fit_recurrence(["1", "1/2", "1/4", "1/8"])["coefficients"], ["1/2"])
+
     def test_examples_are_executable(self):
         for name, args in d.EXAMPLES.items():
             with self.subTest(name=name):

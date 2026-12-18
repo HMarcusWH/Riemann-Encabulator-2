@@ -139,6 +139,22 @@ def _group(group, index):
     return files, {f"{namespace}.{name}" for name in names.split()}
 
 
+def ready():
+    """Probe the exact compiler and pinned inputs without compiling any declarations."""
+    try:
+        for group in (*_RESEARCH, *_DISCOVERY, "rule14", "orbit"):
+            _group(group, 0)
+        _inputs("generator", "research/theorems/formalize.py")
+        compiler = Path(os.environ["ENCABULATOR_LEAN"])
+        with TemporaryDirectory() as work:
+            version = subprocess.run([compiler, "--version"], env={"PATH": str(compiler.parent)},
+                                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                     timeout=8, cwd=work, check=True)
+        return bool(_COMPILER.fullmatch(version.stdout.strip()))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
 @tool
 def lean_replay(group: Group, index: Index = 0) -> dict:
     """Compile a named research or discovery group in a fresh Lean 4.35.0 process.
@@ -232,19 +248,22 @@ def lean_export(proof: proofs.Document, goal: proofs.Document,
                       "EncabulatorConsumer.lean": result["consumer"]}}
 
 
+RECEIPTS = ["lean_instance_receipts.json"] + [
+    f"lean_{key}_instance_receipt.json" for key in (
+        "affine_quadratic", "linear_inconsistency", "lp_infeasible", "lp_optimal", "lp_unbounded",
+        "positive_ldl", "singular_schur", "spectral", "stopping_cover", "strict_high_path", "sum_of_squares")] + [
+    "lean_checker_refinement_receipt.json"]
+
+
 @tool
 def lean_receipts() -> dict:
     """Inspect archived portable checker records and verify kernel report hashes.
     Returns proof and goal digests for comparison. No fresh compilation is performed.
     """
     base = _source() / "verification"
-    records = ["lean_instance_receipts.json"] + [
-        f"lean_{key}_instance_receipt.json" for key in (
-            "affine_quadratic", "linear_inconsistency", "lp_infeasible", "lp_optimal", "lp_unbounded",
-            "positive_ldl", "singular_schur", "spectral", "stopping_cover", "strict_high_path", "sum_of_squares")]
     reports = {}
     pins = {}
-    for path in records + ["lean_checker_refinement_receipt.json"]:
+    for path in RECEIPTS:
         record = json.loads((base / path).read_bytes())
         expected = {key: record[key] for key in ("leanCompilerCommit", "mathlibExpectedCommit", "zetaCommit")}
         if pins and pins != expected:

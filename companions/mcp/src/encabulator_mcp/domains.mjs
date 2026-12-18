@@ -40,6 +40,22 @@ function checkStream(fn, stream) {
   return { ...stream, work };
 }
 
+// streamLayout is normally called *after* the ordered word parser has checked
+// the shape. Calling it directly with no slots can silently omit split and size.
+function checkLayout(count, slots, dimension) {
+  const bounded = (x, cap) => Number.isSafeInteger(x) && x > 0 && x <= cap;
+  requireThat(bounded(count, 1_048_576) && bounded(dimension, 24), 'invalid word count or dimension');
+  requireThat(Array.isArray(slots) && bounded(slots.length, 10), 'expected 1 to 10 masks');
+  let words = 1;
+  for (const mask of slots) {
+    requireThat(Array.isArray(mask) && bounded(mask.length, 8) &&
+      mask.every((id, i) => Number.isInteger(id) && id >= 0 && id < 8 && (!i || mask[i-1] < id)),
+    'expected increasing letter IDs in 0 through 7');
+    words *= mask.length;
+  }
+  requireThat(count === words, 'mask sizes disagree with word count');
+}
+
 async function invoke({ domain, operation, args, stream }) {
   const api = await load(domain);
   const name = Object.keys(catalog[domain]).find(key => key === operation);
@@ -48,13 +64,18 @@ async function invoke({ domain, operation, args, stream }) {
   const signature = catalog[domain][name];
   requireThat(Array.isArray(args) && args.length <= signature.length &&
     args.length >= signature.filter(v => !v.endsWith('?')).length, 'wrong argument count');
+  // Object destructuring in JavaScript silently treats false as empty options.
+  for (const [i, arg] of args.entries()) {
+    if (signature[i] === 'limits?' || signature[i] === 'options?') {
+      requireThat(arg && typeof arg === 'object' && !Array.isArray(arg), 'expected an options object');
+    }
+  }
 
   if (domain === 'word-compression') {
     const index = signature.length - 1;
     const options = args[index] === undefined ? {} : args[index];
     const allowed = name === 'evaluateWordSum' ? ['work', 'route'] : ['work'];
-    requireThat(options && typeof options === 'object' && !Array.isArray(options) &&
-      Object.keys(options).every(k => allowed.includes(k)), 'invalid word options');
+    requireThat(Object.keys(options).every(k => allowed.includes(k)), 'invalid word options');
     requireThat(!Object.hasOwn(args[0], 'weightStream'), 'supply weight_runs instead of weightStream');
     if (stream) {
       requireThat(weights, 'missing private weight stream');
@@ -63,6 +84,11 @@ async function invoke({ domain, operation, args, stream }) {
     }
   }
   if (name === 'readStream') return checkStream(fn, stream);
+  if (name === 'streamLayout') checkLayout(args[1], args[2], args[3]);
+  if (name === 'vertex') {
+    requireThat(Number.isSafeInteger(args[1]) && args[1] > 0 && typeof args[2] === 'string',
+      'expected a positive vertex count and a string label');
+  }
 
   // Convert the handful of internal exact values, closures, iterators and byte
   // inputs to JSON data here. Never deserialize executable callbacks.
@@ -92,7 +118,7 @@ async function invoke({ domain, operation, args, stream }) {
   }
   if (name === 'graphWork') {
     const charge = fn(args[0]);
-    const charges = args.length === 1 || args.length === 0 ? [] : args[1];
+    const charges = args.length < 2 ? [] : args[1];
     requireThat(Array.isArray(charges), 'expected a charge list');
     let used = 0;
     for (const amount of charges) {
@@ -118,14 +144,17 @@ async function invoke({ domain, operation, args, stream }) {
   if (domain === 'filter-bernstein') {
     const m = (await load('positive-real')).filterArithmetic(args[2]);
     const vector = v => {
-      requireThat(Array.isArray(v) && v.length >= 1 && v.length <= 24, 'expected 1 to 24 coefficients');
+      requireThat(Array.isArray(v) && v.length >= 1 && v.length <= m.limits.maxDimension,
+        'invalid filter vector length');
       return v.map(m.scalar);
     };
     if (name === 'checkBernstein') fn(vector(args[0]), args[1], m);
     else {
       requireThat(Array.isArray(args[0]) && args[0].length >= 1 && args[0].length <= 2, 'expected duals');
-      const duals = args[0].map(d => {
-        requireThat(['-1', '1'].includes(d.sign), 'invalid dual sign');
+      const duals = args[0].map((d, i) => {
+        requireThat(['-1', '1'].includes(d.sign) && (!i || args[0][i-1].sign === '-1' && d.sign === '1'),
+          'expected distinct ordered dual signs');
+        requireThat(!i || d.moments.length === args[0][0].moments.length, 'inconsistent dual dimensions');
         return { ...d, moments: vector(d.moments) };
       });
       fn(duals, m.scalar(args[1]), m);

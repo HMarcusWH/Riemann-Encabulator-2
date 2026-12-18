@@ -4,11 +4,18 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased MCP server
 
-The [MCP 0.2.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+The [MCP 0.2.1 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
+
+### MCP 0.2.1 corrections and performance
+
+- Preserved short recurrences when an unused high matrix power would exceed the work budget. Accelerated sample fitting with exact Berlekamp–Massey and independent residual checks. Resource limits leave a search open.
+- Enabled reuse of bounded Laurent results, added direct checks of modular solutions and tightened domain input validation and native output limits.
+- Reduced worker startup cost, ran self-tests two at a time and kept catalogue probes off the request loop. Fixed cancellation, JSON-RPC error IDs and HTTP validation.
+- Added failed-install recovery, isolated runtime checks and a full client test of both Linux installation routes with Rust, direct matrix iteration, Lean and an invalid transfer.
 
 ## Unreleased research in the source checkout
 

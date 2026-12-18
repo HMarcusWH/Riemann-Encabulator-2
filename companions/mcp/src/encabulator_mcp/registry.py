@@ -23,9 +23,20 @@ def tool(fn):
     return fn
 
 
+def load_group(key):
+    # The server resolves this key from the registered callable, never from tool arguments.
+    if key not in GROUPS:
+        raise ValueError("Unknown tool group")
+    return importlib.import_module("." + key, __package__)
+
+
+def group_for(name):
+    return TOOLS[name].__module__.rsplit(".", 1)[-1]
+
+
 @lru_cache
 def modules():
-    return {key: importlib.import_module("." + key, __package__) for key in GROUPS}
+    return {key: load_group(key) for key in GROUPS}
 
 
 @lru_cache
@@ -43,7 +54,7 @@ def catalogue():
     modules()
     specs = {}
     for name, fn in sorted(TOOLS.items()):
-        group = fn.__module__.split(".")[-1]
+        group = group_for(name)
         backend = getattr(modules()[group], "OPTIONAL", {}).get(name)
         desc = inspect.getdoc(fn) or name
         if backend:
@@ -60,5 +71,5 @@ def catalogue():
 
 
 def example(name):
-    modules()
-    return modules()[TOOLS[name].__module__.split(".")[-1]].EXAMPLES[name]
+    groups = modules()
+    return groups[group_for(name)].EXAMPLES[name]

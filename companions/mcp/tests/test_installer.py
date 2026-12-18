@@ -3,10 +3,12 @@ from hashlib import sha256
 import importlib.util
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -18,6 +20,9 @@ spec.loader.exec_module(installer)
 build_spec = importlib.util.spec_from_file_location("provision", Path(__file__).resolve().parents[1] / "full_setup.py")
 setup = importlib.util.module_from_spec(build_spec)
 build_spec.loader.exec_module(setup)
+lean_spec = importlib.util.spec_from_file_location("lean", Path(__file__).resolve().parents[1] / "formal_setup.py")
+lean = importlib.util.module_from_spec(lean_spec)
+lean_spec.loader.exec_module(lean)
 
 
 def archive(name):
@@ -72,6 +77,12 @@ class InstallTests(unittest.TestCase):
                 installer.extract(archive(bad), self.dest / str(i))
         self.assertFalse((self.dest / "outside").exists())
 
+    def test_bad_manifest(self):
+        for records in (None, {}, {"machine": platform.machine(), "sha256": []}, {"sha256": {}}):
+            (self.dest / "bundle.json").write_text(json.dumps(records), encoding="utf-8")
+            with self.subTest(records=records), self.assertRaisesRegex(SystemExit, "Invalid bundle"):
+                installer.snapshot(None, self.dest / "source", self.dest.resolve())
+
     def test_bundle_integrity(self):
         root = self.dest / "source"
         hashes = {}
@@ -96,3 +107,170 @@ class InstallTests(unittest.TestCase):
         write_manifest()
         with self.assertRaisesRegex(SystemExit, "missing"):
             installer.snapshot(None, root, self.dest.resolve())
+
+    def test_revision_and_single_archive_root(self):
+        with patch.object(installer, "urlopen", return_value=archive("README.md")) as fetch:
+            with self.assertRaises(SystemExit):
+                installer.snapshot(None, self.dest / "source", None, "../other")
+            fetch.assert_not_called()
+            revision = "f"*40
+            installer.snapshot(None, self.dest / "source", None, revision)
+            self.assertTrue(fetch.call_args.args[0].endswith("/zip/" + revision))
+        stream = BytesIO()
+        with ZipFile(stream, "w") as z:
+            z.writestr("a/README.md", "one")
+            z.writestr("b/install.py", "two")
+        with self.assertRaisesRegex(SystemExit, "single"):
+            installer.extract(stream, self.dest / "mixed")
+
+    def test_failed_install_keeps_prior_and_replacement_directories(self):
+        path = self.dest / "installation"
+        path.mkdir()
+        (path / "venv").mkdir()
+        with self.assertRaisesRegex(SystemExit, "already exists"):
+            installer.install(None, path)
+        self.assertTrue((path / "venv").is_dir())
+
+        def replace_install(_, dest, *args):
+            dest.rename(self.dest / "partial")
+            path.rename(dest)
+            raise RuntimeError("cancelled")
+
+        fresh = self.dest / "new"
+        with patch.object(installer, "prepare", side_effect=replace_install), \
+                self.assertRaisesRegex(RuntimeError, "cancelled"):
+            installer.install(None, fresh)
+        self.assertTrue((fresh / "venv").is_dir())
+
+    @unittest.skipUnless(installer.shutil.rmtree.avoids_symlink_attacks and hasattr(os, "O_NOFOLLOW"),
+                         "descriptor-relative cleanup")
+    def test_failed_install_can_retry_and_cleanup_does_not_follow_links(self):
+        keep = self.dest / "keep"
+        keep.mkdir()
+        (keep / "settings").write_bytes(b"untouched")
+
+        def fail(_, dest, *args):
+            (dest / "venv").mkdir()
+            (dest / "venv" / "link").symlink_to(keep, target_is_directory=True)
+            raise RuntimeError("cancelled")
+
+        target = self.dest / "new"
+        with patch.object(installer, "prepare", side_effect=fail):
+            for _ in range(2):
+                with self.assertRaisesRegex(RuntimeError, "cancelled"):
+                    installer.install(None, target)
+                self.assertFalse(target.exists())
+                self.assertEqual((keep / "settings").read_bytes(), b"untouched")
+
+    def test_codex_rechecks_before_add_and_keeps_tested_installation(self):
+        path = self.dest / "new"
+        with patch.object(installer.shutil, "which", return_value="codex"), \
+                patch.object(installer.subprocess, "check_output",
+                             side_effect=[b"[]", b'[{"name":"encabulator"}]']), \
+                patch.object(installer, "prepare", return_value=["python"]), \
+                patch.object(installer.subprocess, "run") as run:
+            with self.assertRaisesRegex(SystemExit, "Installation succeeded"):
+                installer.install(None, path, codex=True)
+            run.assert_not_called()
+        self.assertTrue(path.is_dir())
+
+    def test_full_snippets_keep_arguments_separate_and_set_codex_timeout(self):
+        path = self.dest / "full engine"
+        library = path / "venv"
+        with patch.object(installer, "snapshot"), \
+                patch.object(installer.importlib.util, "spec_from_file_location") as spec, \
+                patch.object(installer.importlib.util, "module_from_spec") as module, \
+                patch.object(installer.venv, "create", side_effect=lambda *a, **k: library.mkdir()), \
+                patch.object(installer.subprocess, "run") as run, \
+                patch.object(installer.subprocess, "check_output",
+                             return_value=b'{"tools":1,"passed":["example"],"ready":true,"unavailable":{}}'), \
+                patch.dict(os.environ, {"PIP_TARGET": "/must/not/write"}):
+            module.return_value.provision.return_value = {}
+            installer.install(None, path, full=True)
+            self.assertNotIn("PIP_TARGET", run.call_args_list[0].kwargs["env"])
+            spec.return_value.loader.exec_module.assert_called_once()
+            self.assertTrue(all(call.args[0][0] != "codex" for call in run.call_args_list))
+        entry = json.loads((path / "mcp.json").read_bytes())["mcpServers"]["encabulator"]
+        config = tomllib.loads((path / "codex.toml").read_text(encoding="utf-8"))
+        self.assertEqual(config["mcp_servers"]["encabulator"], dict(entry, tool_timeout_sec=480))
+        self.assertEqual(entry["args"], ["-IB", "-m", "encabulator_mcp"])
+        self.assertIn("full engine", entry["command"])
+
+    def test_rust_bootstrap_rejects_mismatched_download_before_running(self):
+        with patch.object(setup.platform, "machine", return_value="x86_64"), \
+                patch.object(setup.shutil, "which", return_value=None), \
+                patch.object(setup.subprocess, "run") as run, \
+                patch.object(setup, "urlopen", side_effect=[BytesIO(b"0"*64), BytesIO(b"corrupt")]):
+            with self.assertRaisesRegex(SystemExit, "checksum"):
+                setup.rust_tools(self.dest)
+            run.assert_not_called()
+        self.assertFalse((self.dest / "rustup-init").exists())
+
+    @unittest.skipUnless(os.name == "posix", "Linux runtime")
+    def test_node_probe_skips_home_dependent_shim(self):
+        shim = self.dest / "shim/node"
+        binary = self.dest / "bin/node"
+        for path, body in ((shim, 'test -n "$HOME" || exit 1'),
+                           (binary, 'test -z "$HOME$NODE_OPTIONS" || exit 2')):
+            path.parent.mkdir()
+            path.write_text(f"#!/bin/sh\n{body}\necho v24.19.0\n")
+            path.chmod(0o755)
+        with patch.dict(os.environ, {"HOME": str(self.dest), "NODE_OPTIONS": "--inspect"}), \
+                patch.object(setup.os, "get_exec_path", return_value=[str(shim.parent), str(binary.parent)]):
+            self.assertEqual(setup.node([], self.dest), binary)
+
+    @unittest.skipUnless(os.name == "posix", "Linux runtime")
+    def test_node_fallback_is_hash_pinned_and_rechecked(self):
+        broken = self.dest / "node"
+        broken.write_bytes(b"invalid")
+        broken.chmod(0o755)
+        venv = self.dest / "venv"
+        private = venv / "bin/node"
+
+        def run(cmd, **kwargs):
+            if cmd[0] == broken:
+                raise subprocess.TimeoutExpired(cmd, 10)
+            if cmd[0] == private:
+                return subprocess.CompletedProcess(cmd, 0, "v24.19.0")
+            self.assertIn("--require-hashes", cmd)
+            self.assertIn("--only-binary=:all:", cmd)
+            self.assertEqual(Path(cmd[-1]).read_text().count("--hash=sha256:"), 2)
+            private.parent.mkdir(parents=True)
+            private.write_bytes(b"fixture")
+            private.chmod(0o755)
+
+        with patch.object(setup.os, "get_exec_path", return_value=[str(self.dest)]), \
+                patch.object(setup.subprocess, "run", side_effect=run):
+            self.assertEqual(setup.node(["pip"], venv), private)
+
+    @unittest.skipUnless(os.name == "posix", "Linux runtime")
+    def test_skip_external_elan_proxy(self):
+        manager = self.dest / "elan"
+        manager.write_bytes(b"proxy")
+        proxy = self.dest / "bin/lean"
+        proxy.parent.mkdir()
+        proxy.symlink_to(manager)
+        with patch.object(lean.subprocess, "check_output") as run:
+            self.assertIsNone(lean._installed(proxy))
+            run.assert_not_called()
+
+    def test_missing_lean_uses_private_verified_release(self):
+        root = self.dest / "private lean"
+        name = f"lean-{lean.VERSION}-linux"
+        binary = root / name / "bin" / lean.EXE
+        stream = BytesIO()
+        with ZipFile(stream, "w") as z:
+            z.writestr(f"{name}/bin/{lean.EXE}", b"compiler")
+        stream.seek(0)
+        digest = sha256(stream.getvalue()).hexdigest()
+        version = f"Lean (version {lean.VERSION}, linux, commit {lean.COMMIT}, Release)"
+        with patch.dict(os.environ, {"ENCABULATOR_LEAN": "", "ELAN_HOME": str(self.dest)}), \
+                patch.object(lean.os, "get_exec_path", return_value=[]), \
+                patch.object(lean, "target", return_value="linux"), \
+                patch.dict(lean.DIGESTS, {"linux": digest}), \
+                patch.object(lean, "urlopen", return_value=stream) as fetch, \
+                patch.object(lean.subprocess, "check_output", side_effect=[str(root / name), version]):
+            self.assertEqual(lean.provision(root), binary.resolve())
+            expected = f"https://github.com/leanprover/lean4/releases/download/v{lean.VERSION}/{name}.zip"
+            fetch.assert_called_once_with(expected, timeout=120)
+        self.assertEqual(binary.read_bytes(), b"compiler")

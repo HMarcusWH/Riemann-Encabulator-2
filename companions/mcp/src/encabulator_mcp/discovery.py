@@ -1,5 +1,8 @@
 """Finite models, scalar proposals and verified strategy search."""
 
+from collections import deque
+from fractions import Fraction
+from itertools import islice
 import json
 import sys
 from typing import Annotated, Any, Literal
@@ -7,6 +10,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, StrictInt, StrictStr
 
 from .registry import ROOT, tool
+from .worker import encode, REQUEST_LIMIT
 
 Vector = Annotated[list[StrictStr], Field(max_length=32)]
 Matrix = Annotated[list[Vector], Field(min_length=1, max_length=24)]
@@ -14,6 +18,7 @@ WorkLimit = Annotated[StrictInt, Field(ge=1, le=2_000_000)]
 Steps = Annotated[StrictInt, Field(ge=1, le=128)]
 Samples = Annotated[list[StrictStr], Field(min_length=2, max_length=128)]
 Mode = Literal["auto", "direct", "structured", "compose", "classical", "fixed"]
+_SEED_CAP = 10**2048
 
 
 def _engine():
@@ -44,18 +49,19 @@ def _model(verify, matrix, output, initial):
             None if initial is None else _vector(verify, initial, n))
 
 
-def _orbits(matrix, output, initial, depth, action, dot):
-    """Project onto a trajectory only when an initial state was supplied."""
+def _orbit_rows(matrix, output, initial, action, dot):
+    """Generate only the requested Krylov rows or length-n Hankel windows."""
     n = len(matrix)
-    row = output
-    values = []
-    for i in range(depth + (1 if initial is None else n)):
-        if i:
-            row = action(row, matrix)
-        values.append(row if initial is None else dot(row, initial))
-    if initial is None:
-        return values
-    return [values[j:j+n] for j in range(depth + 1)]
+    row = output if initial is None or any(initial) else [Fraction(0)] * n
+    window = deque(maxlen=n)
+    while True:
+        if initial is None:
+            yield row
+        else:
+            window.append(dot(row, initial))
+            if len(window) == n:
+                yield list(window)
+        row = action(row, matrix)
 
 
 def _check(verify, model, coefficients):
@@ -63,7 +69,7 @@ def _check(verify, model, coefficients):
     n, d = len(matrix), len(coefficients)
     # For one trajectory, the d-lag residual is another output of the
     # n-dimensional model. Its first n zeros suffice by Cayley-Hamilton.
-    rows = _orbits(*model, d, verify.right_action, verify.dot)
+    rows = list(islice(_orbit_rows(*model, verify.right_action, verify.dot), d + 1))
     actual = verify.row_combination(coefficients, rows[:d], n)
     result = {"scope": "all_initial_states" if initial is None else "given_initial_state",
               "coefficients": list(map(str, coefficients)), "order": d}
@@ -72,7 +78,11 @@ def _check(verify, model, coefficients):
             field = "state_coordinate" if initial is None else "residual_index"
             return {**result, "status": "rejected", field: i}
     if initial is not None:
-        result["seed"] = [str(x[0]) for x in rows[:d]]
+        seed = [x[0] for x in rows[:d]]
+        if any(abs(x.numerator) >= _SEED_CAP or x.denominator >= _SEED_CAP for x in seed):
+            result["seed_omitted"] = "seed exceeds forecast_recurrence input precision"
+        else:
+            result["seed"] = list(map(str, seed))
     return {**result, "status": "verified", "minimal": verify.independent_rows(rows[:d]),
             "equalities_checked": n}
 
@@ -89,8 +99,9 @@ def discover_recurrence(matrix: Matrix, output: Vector, initial: Vector | None =
         n = len(matrix)
         work = discover.Work(2_000_000, 4096)
         span = discover.Span(n, work)
-        rows = _orbits(*model, n, lambda row, a: work.action(row, a, n), work.dot)
-        for row in rows:
+        columns = list(zip(*model[0], strict=True))
+        rows = _orbit_rows(*model, lambda row, _: [work.dot(row, col) for col in columns], work.dot)
+        for row in islice(rows, n + 1):
             independent, coefficients = span.insert_with_coordinates(row)
             if not independent:
                 result = _check(verify, model, coefficients)
@@ -119,6 +130,34 @@ def check_recurrence(matrix: Matrix, output: Vector, coefficients: Vector,
         return {"status": "open", "reason": str(exc)}
 
 
+def _sample_law(values, limit, work):
+    """Berlekamp–Massey over Q. Track the order even when the oldest tap is zero."""
+    one = Fraction(1)
+    current, previous, prior_error = [one], [one], one
+    order, gap = 0, 1
+    for i in range(len(values)):
+        error = work.dot(current, reversed(values[i-order:i+1]))
+        if not error:
+            gap += 1
+            continue
+        # A nonzero discrepancy forces order >= i+1-order. Prefix complexity
+        # cannot decrease, so a failed bound needs no larger Hankel systems.
+        new_order = max(order, i + 1 - order)
+        if new_order > limit:
+            return None
+        ratio = work.apply("div", error, prior_error)
+        old = current
+        current = old + [Fraction(0)] * (new_order - order)
+        for j, tap in enumerate(previous, gap):
+            current[j] = work.apply("sub", current[j], work.apply("mul", ratio, tap))
+        if new_order > order:
+            previous, prior_error, gap = old, error, 1
+            order = new_order
+        else:
+            gap += 1
+    return [-tap for tap in current[:0:-1]]
+
+
 @tool
 def fit_recurrence(terms: Samples) -> dict[str, Any]:
     """Fit 2 to 128 rational strings with a constant-coefficient recurrence of order
@@ -131,19 +170,10 @@ def fit_recurrence(terms: Samples) -> dict[str, Any]:
     work = discover.Work(2_000_000, 4096)
     try:
         values = _vector(verify, terms, len(terms))
-        for d in range(min(32, len(terms) // 2) + 1):
+        coefficients = _sample_law(values, min(32, len(terms) // 2), work)
+        if coefficients is not None:
+            d = len(coefficients)
             width = len(terms) - d
-            span = discover.Span(width, work)
-            chosen = []
-            for j in range(d):
-                if span.insert(values[j:j+width]):
-                    chosen.append(j)
-            residual, coordinates = span.reduce(values[d:])
-            if any(residual):
-                continue
-            coefficients = [0] * d
-            for j, c in zip(chosen, coordinates, strict=True):
-                coefficients[j] = c
             if any(verify.dot(coefficients, values[j:j+d]) != values[j+d] for j in range(width)):
                 raise ValueError("proposal failed independent residual checks")
             return {"status": "proposed", "scope": "sample_only", "order": d,
@@ -207,6 +237,9 @@ def solve_strategy(problem: dict[str, Any], mode: Mode = "auto",
     if report["status"] != "verified":
         return {"status": "open", "reason": report.get("reason", "no evidence admitted")}
     result = {k: report[k] for k in ("status", "result", "evidence")}
+    replay = {"problem": problem, "evidence": report["evidence"], "max_work": max_work}
+    if len(encode(["check_strategy", replay])) > REQUEST_LIMIT:
+        raise ValueError("Strategy proof and original problem exceed the replay request budget")
     proof = report["evidence"]["proof"]
     if problem["kind"] == "positiveRealHingeV1" and proof["rule"] == "filter_optimum":
         from analysis.positive_real import encode_optimum

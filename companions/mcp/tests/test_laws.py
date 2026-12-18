@@ -6,7 +6,7 @@ import unittest
 
 from pydantic import ValidationError
 
-from encabulator_mcp import laws, registry
+from encabulator_mcp import discovery, laws, registry
 
 
 class LawSchemaTests(unittest.TestCase):
@@ -43,6 +43,9 @@ class LawSchemaTests(unittest.TestCase):
             self.assertEqual(models.keys(), refs.keys())
             self.assertEqual(models.keys(), terms.keys())
             self.assertTrue(all(len(y) == 32 for y in terms.values()))
+            for source, prefix in terms.items():
+                proposal = discovery.fit_recurrence(prefix)
+                self.assertEqual(proposal["coefficients"], [str(-int(x)) for x in refs[source][:-1]])
             sources.update(models)
             wide_count += len(wide)
         self.assertEqual(len(sources), 130)
@@ -54,6 +57,16 @@ class LawSchemaTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("ENCABULATOR_ACCUMULATE") and os.environ.get("ENCABULATOR_SOURCE"),
                      "installed accumulation worker and research checkout required")
 class HistoricalPolicyTests(unittest.TestCase):
+    def test_width_stop_remains_open(self):
+        from random import Random
+        rng = Random(72)
+        model = dict(matrix=[[str(rng.randrange(10**38, 10**39)) for _ in range(10)] for _ in range(10)],
+                     initial=["1"] * 10, output=["1"] * 10)
+        result = laws.historical_capability(10, "C", model=model)
+        self.assertEqual(result["prediction"]["error"], "width")
+        self.assertEqual(result["status"], "open")
+        self.assertFalse(result["verified"])
+
     def test_exact_frozen_decisions(self):
         source = "4439d495135cd7110e23d0fb"
         _, refs, _, _ = laws._generation("final", source)

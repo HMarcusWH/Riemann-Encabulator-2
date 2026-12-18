@@ -4,7 +4,9 @@ The [full installer and client guide](README.md) covers setup. The native execut
 
 ## Check the connection
 
-In a connected MCP client, ask the assistant to call `arbitrary_ratio` with `{"samples":[1,1,2,6,24,120]}`. Expect `status: "candidate"`, numerator `["1","1"]`, denominator `["1","0"]` and next term `"720"`. This fits the ratio \(a_{n+1}/a_n = n+1\) to the observed transitions. The forecast assumes the ratio persists.
+In a connected MCP client, ask the assistant to call `arbitrary_ratio` with `{"samples":[1,1,2,6,24,120]}`. Expect `status: "candidate"`, numerator `["1","1"]`, denominator `["1","0"]` and next term `"720"`. This fits \(a_{n+1}=(n+1)a_n\) to the observed transitions. The forecast assumes the law persists.
+
+The tool checks \(Q(n)a_{n+1}=P(n)a_n\) so a zero term must propagate. For degree \(d\) it needs at least \(2d+2\) samples. It requires a unique fit on the first \(2d+1\) transitions, \(Q(0)=1\), nonnegative coefficients of \(Q\) and agreement on every remaining transition. A forecast may be fractional. For instance, samples `[2,1]` give `"1/2"`. A `no_match` result leaves ratios outside this search open.
 
 The same arguments are available at `encabulator://examples/arbitrary_ratio`. Substitute any tool name below in the URI to get its runnable example. To try the installed executable without a client, run this command from the installation directory’s parent.
 
@@ -63,12 +65,12 @@ Ask for `lattice_smith` with the following arguments.
 {"matrix":[[2,4]],"rhs":[2],"modulus":6}
 ```
 
-1. Check `verified` and `solve.status`. The Smith diagonal is `["2"]` and a particular solution is `["1","0"]`.
+1. Check `verified` for the Smith form and `solve.status` for compatibility. The Smith diagonal is `["2"]` and a particular solution is `["1","0"]`. The adapter also checks the solution against each original row using exact Python integers, so intermediate products can exceed the native component width. Look for `solve.verified`.
 2. Read `solve.smith_coordinates`. Each coordinate equals `residue + step * k` for \(0 \le k < \text{count}\). Here there are \(2\times6=12\) solutions. To obtain the original coordinates multiply by `certificate.right` and reduce modulo 6.
 3. Preserve the original matrix and send the returned `certificate` as an extra argument. The checker verifies the supplied transforms and diagonal before solving. Altering the diagonal to `["3"]` makes `verified` false. The same replay pattern works for `lattice_hermite` and `lattice_homology`.
 4. Restore the certificate and change the right-hand side to `[1]`. The congruence is incompatible because \(2x+4y\) is always even. The tool returns a checked witness and divisor. Omit `modulus` to solve over the integers, or omit both `rhs` and `modulus` to request only the form and kernel.
 
-The `lattice_module` tool uses a different representation. Each entry of `columns` is one generator. The `indices` are the successive index reductions. The `row_soundness` check verifies that all generators satisfy all rows. It does not independently establish completeness of the generated module.
+The `lattice_module` tool uses a different representation. Each entry of `columns` is one generator. The `indices` are the successive index reductions. The `row_soundness` check verifies that all generators satisfy all rows. Any returned `primitive` vector passes both the projected unit-ideal test and the original homogeneous equations. These checks do not independently establish completeness of the generated module.
 
 ## Check a polynomial and a uniform bound
 
@@ -87,6 +89,18 @@ For all symmetric matrices with diagonal 2 and a shared off-diagonal entry betwe
 ```
 
 Here \(F=I\) and \(s=1\). The squared Frobenius error bound is `"1/8"`, strictly less than \(s^2\), so the entire family is certified positive definite. Widening the off-diagonal interval to `[-1,1]` yields `inconclusive`. This indicates the sufficient test failed. It does not imply a counterexample exists.
+
+## Interpret interval checks
+
+Try `validated_dynamics` on \(x-x^2\) over \([0,1]\).
+
+```json
+{"components":[[{"coefficient":1,"exponents":[1]},{"coefficient":-1,"exponents":[2]}]],"domain":[[0,1]],"trajectory":[[[-1,1]]]}
+```
+
+The exact range is \([0,1/4]\), but interval subtraction encloses it in \([-1,1]\). The returned `invariant=false` means that enclosure failed to certify inclusion in the starting box. The next box contains the enclosure, so `trajectory_verified=true`. A `null` Lipschitz bound likewise leaves contraction undecided.
+
+For principal square roots, `validated_rectangle` reports `inconclusive` if the box touches the nonpositive real axis, including zero. For exponentials, the Taylor tail bound requires \(|x| < \text{steps}+2\) at the real endpoints, except where the library uses its bound for \(x\le -127\). Increasing `steps` can satisfy the tail condition but may also exhaust the checked arithmetic width.
 
 ## Limits and coverage
 

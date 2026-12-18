@@ -28,7 +28,7 @@ Use a fresh current checkout, separate from the alpha.6 clone in step 1. [Instal
 4. Keep the proof fixed and change its goal from matrix `[["1"]]` to `[["2"]]`. Expect `rejected`. The two matrices are both positive definite. The checker detects that the supplied proof belongs to the first one.
 5. Follow the [full engine checks](../companions/mcp/README.md#exercise-the-full-installation) to test contract coverage, a proof domain, a fresh Lean proof and the six-kit replay.
 
-The [installed-client test](../companions/mcp/tests/installed_client.py) runs these checks from a fresh directory. [Reproduce the installation tests](../companions/mcp/README.md#reproduce-the-installation-tests) to check both transports and optional runtimes. Continue in a separate directory for the Rust walkthrough.
+The [base client test](../companions/mcp/tests/installed_client.py) replays the first calculations and changed goal. For the full installation, run `python3 -IB companions/mcp/tests/full_client.py --dest .mcp-local` from the checkout root. It checks the generated configurations, compares the order-3 and order-4 laws for two observations of the same matrix, verifies them in Rust and Lean, and checks rejection of an invalid transfer. [Reproduce the installation tests](../companions/mcp/README.md#reproduce-the-installation-tests) to check both transports and optional runtimes. Continue in a separate directory for the Rust walkthrough.
 
 ## Replay the research kits
 

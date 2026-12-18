@@ -15,6 +15,35 @@ from encabulator_mcp.worker import execute
 
 
 class Boundaries(unittest.TestCase):
+    def test_limit_stop_rejection_and_miss_are_distinct(self):
+        samples = {"samples": [1] * 32}
+        model = studies.EXAMPLES["screened_recurrence"]
+        for error, taps, args, expected in (
+            ("width", [], samples, "open"),
+            ("work", [], model, "open"),
+            ("zero-sequence", [], samples, "miss"),
+            (None, [-1, 1], samples, "proposal"),
+            (None, [-1, 1], model, "rejected"),
+        ):
+            reply = {"verified": False, "prediction": {"error": error, "v": taps}}
+            with self.subTest(error=error, status=expected), patch.object(studies, "_installed"), \
+                    patch.object(studies, "_python", return_value=json.dumps(reply).encode()):
+                self.assertEqual(studies.screened_recurrence(**args)["status"], expected)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX executable bit")
+    def test_refuse_nonexecutable_worker(self):
+        with tempfile.NamedTemporaryFile() as temp, patch.dict(os.environ, {"ENCABULATOR_ACCUMULATE": temp.name}):
+            with self.assertRaisesRegex(ValueError, "ENCABULATOR_ACCUMULATE unavailable"):
+                studies.screened_recurrence(samples=[1] * 32)
+
+    def test_output_truncation_counts_characters(self):
+        with patch.object(studies, "_file", return_value=Path(__file__)):
+            for count in (16384, 16385):
+                with patch.object(studies, "_python", return_value=("λ" * count).encode()):
+                    result = studies.replay_study("archive")
+                    self.assertEqual(result["truncated"], count > 16384)
+                    self.assertEqual(len(result["output"]), 16384)
+
     def test_examples_are_strict_and_do_not_need_a_checkout_to_list(self):
         with patch.dict(os.environ, {"ENCABULATOR_SOURCE": ""}):
             for name, args in studies.EXAMPLES.items():

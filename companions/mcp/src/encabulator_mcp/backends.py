@@ -26,6 +26,7 @@ def configure():
 
 
 def available():
+    from . import formal, studies
     from .proofs import _node
     try:
         major = _node("--version").split(b".")[0]
@@ -38,12 +39,15 @@ def available():
         return p.is_absolute() and p.is_file() and os.access(p, os.X_OK)
 
     path = Path(os.environ.get("ENCABULATOR_SOURCE", ""))
-    source = path.is_absolute() and (path / "research/kits/archive/replay.py").is_file()
+    source = path.is_absolute()
+    receipts = source and all((path / "verification" / name).is_file()
+                              for name in (*formal.RECEIPTS, "formal/registry.json"))
+    research = source and all((path / name).is_file() for name in studies.required_sources())
     stability = sys.platform.startswith("linux") and all(
         find_spec(m) is not None for m in ("numpy", "scipy"))
     return {"base": True, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
             "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
-            "Linux with NumPy and SciPy": stability, "source": source,
-            "lean": source and binary("LEAN"),
-            "research": source and stability and node and binary("ACCUMULATE")
+            "Linux with NumPy and SciPy": stability, "source": receipts,
+            "lean": source and binary("LEAN") and formal.ready(),
+            "research": research and stability and node and binary("ACCUMULATE")
                         and binary("SPARSE") and find_spec("sympy") is not None}

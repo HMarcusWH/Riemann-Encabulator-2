@@ -69,12 +69,28 @@ class DomainOperations(unittest.TestCase):
           for (const file of readdirSync(path)) {
             if (!file.endsWith('.mjs') || file.endsWith('.test.mjs')) continue;
             const ns = await import(pathToFileURL(join(path, file)));
-            result[file.slice(0,-4)] = Object.keys(ns).filter(k => typeof ns[k] === 'function').sort();
+            result[file.slice(0,-4)] = Object.fromEntries(
+              Object.entries(ns).filter(([,fn]) => typeof fn === 'function').map(([k,fn]) => [k,fn.length]));
           }
           process.stdout.write(JSON.stringify(result));
         """
         raw = d._node("--jitless", "--input-type=module", "-", str(d._RUNTIME / "domains"), data=inspect)
-        self.assertEqual(json.loads(raw), {key: sorted(value) for key, value in d._MANIFEST.items()})
+        exported = json.loads(raw)
+        self.assertEqual({key: sorted(value) for key, value in exported.items()},
+                         {key: sorted(value) for key, value in d._MANIFEST.items()})
+        for domain, operations in exported.items():
+            for name, arity in operations.items():
+                with self.subTest(domain=domain, operation=name):
+                    signature = d._MANIFEST[domain][name]
+                    # Function.length stops at the first default argument. Some
+                    # optional budgets are forwarded to a defaulting helper.
+                    required = sum(not arg.endswith("?") for arg in signature)
+                    self.assertFalse(any(arg.endswith("?") for arg in signature[:required]))
+                    if name == "readStream":
+                        self.assertEqual((signature, arity), ([], 4))  # private path and callbacks
+                    else:
+                        self.assertLessEqual(required, arity)
+                        self.assertLessEqual(arity, len(signature))
 
     def test_all_domain_examples(self):
         results = {}
@@ -132,3 +148,37 @@ class DomainOperations(unittest.TestCase):
         self.assertFalse(call(*args, weight_runs=[[4, "0"]]))
         with self.assertRaises(ValueError):
             call("word-compression", "evaluateWordSum", dict(inputs["args"][0], weightStream={}))
+
+    def test_helpers_enforce_their_callers_preconditions(self):
+        stream = call("word-stream", "readStream", weight_runs=[[4, "1"]])
+        stream.pop("work")
+        layout = call("word-stream", "streamLayout", stream, 4, [[0, 1], [0, 1]], 1)
+        self.assertEqual((layout["split"], layout["size"]), (1, 2))
+        for slots, dimension in (([], 1), ([[0, 1]], 1), ([[0, 0], [1, 2]], 1),
+                                 ([[0, 1], [1, 8]], 1), ([[0, 1], [1, 2]], 0)):
+            with self.subTest(slots=slots, dimension=dimension), self.assertRaises(ValueError):
+                call("word-stream", "streamLayout", stream, 4, slots, dimension)
+        self.assertEqual(call("weighted-graphs", "vertex", 1, 2, "source"), 1)
+        with self.assertRaises(ValueError):
+            call("weighted-graphs", "vertex", 1, "2", "source")
+        with self.assertRaises(ValueError):
+            call("positive-real", "filterArithmetic", False)
+        with self.assertRaises(ValueError):
+            call("filter-bernstein", "checkBernstein", *example("filter-bernstein")["args"],
+                 {"maxDimension": 1})
+        dual = dict(sign="1", moments=["2", "1"], evidence={"value": "1", "contacts": [["1", "1"]]})
+        with self.assertRaises(ValueError):
+            call("filter-bernstein", "checkContactBounds", [dual, dual], "1")
+
+    def test_bounds_and_conditional_claims_remain_distinct(self):
+        problem = dict(example("positive-real")["args"][0], columns=3,
+                       rowMajor=["2", "0", "1", "-2", "0", "1"])
+        witness = dict(a=["1", "0", "1"], sign="-1", value="1", upper="1",
+                       boundary=example("filter-bernstein")["args"][1],
+                       lower=[dict(sign="-1", value="1", box=[[1, "1"]], contacts=[["0", "1"]]),
+                              dict(sign="1", value="1", box=[[0, "1"]],
+                                   contacts=[["-1", "1/2"], ["1", "1/2"]])])
+        self.assertEqual(call("positive-real", "evaluateBounds", problem, witness),
+                         {"lower": "1", "upper": "1"})
+        case = dict(prime=3, c="1", d="0", w="0", pairs=[dict(u="1", exponent=1, upperOrder=2)])
+        self.assertEqual(call("restricted-pairs", "pairedGains", case)["status"], "conditional")
