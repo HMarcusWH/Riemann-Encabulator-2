@@ -46,11 +46,11 @@ def _wire(value: Document) -> bytes:
     """Canonicalize MCP objects, preserving the proof-v1 numeric restrictions."""
     def validate(obj, depth):
         if depth > 64:
-            raise ValueError("Proof nesting exceeds the limit")
+            raise ToolFailure(Code.LIMIT, "Proof nesting exceeds the limit")
         if type(obj) is dict:
             for key, child in obj.items():
                 if type(key) is not str:
-                    raise ValueError("Only string keys are supported")
+                    raise ToolFailure(Code.INVALID, "Only string keys are supported")
                 validate(child, depth + 1)
         elif type(obj) is list:
             for child in obj:
@@ -58,14 +58,14 @@ def _wire(value: Document) -> bytes:
         elif type(obj) is str or obj is None:
             return
         elif type(obj) is not int or not 0 <= obj <= 2**32 - 1:
-            raise ValueError("Supply exact rational strings and bounded integer indices")
+            raise ToolFailure(Code.INVALID, "Supply exact rational strings and bounded integer indices")
 
     if type(value) is not dict:
-        raise ValueError("Provide a JSON object")
+        raise ToolFailure(Code.INVALID, "Provide a JSON object")
     validate(value, 0)
     data = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     if len(data) > _MAX_BYTES:
-        raise ValueError("Proof-v1 document exceeds 1 MiB")
+        raise ToolFailure(Code.LIMIT, "Proof-v1 document exceeds 1 MiB")
     return data
 
 
@@ -76,7 +76,7 @@ def verify_proof(proof: Document, goal: Document, policy: Policy = "default") ->
     are canonically encoded before hashing. A rejected proof leaves the goal undecided.
     """
     if policy not in ("default", "filter", "bounds"):
-        raise ValueError("Unknown proof policy")
+        raise ToolFailure(Code.INVALID, "Unknown proof policy")
     raw, target = _wire(proof), _wire(goal)
     only = {"filter": "positiveRealFilterOptimum", "bounds": "positiveRealFilterBoundsV1"}
     if policy in only and goal.get("type") != only[policy]:
@@ -191,9 +191,9 @@ def verify_native(proof: Document, goal: Document, policy: NativePolicy = "defau
     if not binary.is_absolute() or not binary.is_file() or not os.access(binary, os.X_OK):
         raise ToolFailure(Code.UNAVAILABLE, "Set ENCABULATOR_VERIFIER to an absolute trusted Rust verifier executable")
     if policy not in ("default", "filter", "bounds", "complement", "conditional"):
-        raise ValueError("Unknown native proof policy")
+        raise ToolFailure(Code.INVALID, "Unknown native proof policy")
     if allowed_assumptions is not None and policy != "conditional":
-        raise ValueError("Only the conditional policy accepts assumptions")
+        raise ToolFailure(Code.INVALID, "Only the conditional policy accepts assumptions")
     raw, target = _wire(proof), _wire(goal)
     sdk = _load("_encabulator_sdk", "companions/python-sdk/src/encabulator_proof/__init__.py")
     verifier = sdk.ProofVerifier(binary, timeout_seconds=4)

@@ -8,6 +8,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr, validate_call
 
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
 
@@ -231,7 +232,7 @@ def replay_stability(rule: _Rule, width: _Width, mode: _Mode, scope: _Scope) -> 
             proof = stored
             solver.verify(proof, proof["rule"], width, mode)
     except ImportError as exc:
-        raise ValueError("stability replay requires Linux with NumPy and SciPy") from exc
+        raise ToolFailure(Code.UNAVAILABLE, "stability replay requires Linux with NumPy and SciPy") from exc
     return _summary(rule, width, mode, scope, proof, "verified")
 
 

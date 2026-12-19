@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, StrictBool, StrictInt, StrictStr
 
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
 
@@ -69,7 +70,7 @@ def _document(value: Document) -> None:
         raise ValueError("expected a JSON object")
     walk(value, 0)
     if len(_api().wire(value)) > 256 * 1024:
-        raise ValueError("analytical document exceeds the MCP request limit")
+        raise ToolFailure(Code.LIMIT, "analytical document exceeds the MCP request limit")
 
 
 @tool
@@ -102,7 +103,7 @@ def prove_analysis(goal: Document) -> Document:
         raise ValueError("malformed analytical goal") from exc
     # Keep successful proof outputs usable as inputs to a second tool call.
     if len(api.wire({"goal": goal, "evidence": evidence})) > 248 * 1024:
-        raise ValueError("receipt exceeds replay input budget. Split the batch or narrow the goal")
+        raise ToolFailure(Code.LIMIT, "receipt exceeds replay input budget. Split the batch or narrow the goal")
     return {**report, "goal": goal, "evidence": evidence}
 
 

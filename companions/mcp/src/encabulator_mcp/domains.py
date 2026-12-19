@@ -31,7 +31,7 @@ def domain_catalog(domain: Domain | None = None) -> dict[str, Any]:
     for runnable domain_call arguments. No JavaScript runtime needed to browse.
     """
     if domain is not None and domain not in _MANIFEST:
-        raise ValueError("Unknown domain. Read domain_catalog for supported names.")
+        raise ToolFailure(Code.INVALID, "Unknown domain. Read domain_catalog for supported names.")
     selected = _MANIFEST if domain is None else {domain: _MANIFEST[domain]}
     out = {"domains": selected, "count": sum(map(len, selected.values()))}
     if domain is not None:
@@ -41,20 +41,20 @@ def domain_catalog(domain: Domain | None = None) -> dict[str, Any]:
 
 def _validate(value, depth=0):
     if depth > 64:
-        raise ValueError("Domain input nested too deeply")
+        raise ToolFailure(Code.INVALID, "Domain input nested too deeply")
     if type(value) is list:
         for item in value:
             _validate(item, depth + 1)
     elif type(value) is dict:
         for name, child in value.items():
             if type(name) is not str or name in {"__proto__", "prototype", "constructor", "weightsFile"}:
-                raise ValueError("Reserved domain field")
+                raise ToolFailure(Code.INVALID, "Reserved domain field")
             _validate(child, depth + 1)
     elif type(value) is int:
         if abs(value) >= 2**53:
-            raise ValueError("Use exact strings for integers outside the safe JavaScript range")
+            raise ToolFailure(Code.INVALID, "Use exact strings for integers outside the safe JavaScript range")
     elif type(value) not in (str, bool, type(None)):
-        raise ValueError("Use JSON integers and canonical rational strings")
+        raise ToolFailure(Code.INVALID, "Use JSON integers and canonical rational strings")
 
 
 @lru_cache(maxsize=1)
@@ -67,17 +67,18 @@ def _check_node():
 def _run(request, path=None):
     data = encode(request)
     if len(data) > REQUEST_LIMIT:
-        raise ValueError("Domain arguments exceed 256 KiB")
+        raise ToolFailure(Code.LIMIT, "Domain arguments exceed 256 KiB")
     _check_node()
     command = ["--jitless", "--max-old-space-size=96", str(_ADAPTER), str(_RUNTIME)]
     if path is not None:
         command.append(str(path))
     raw = _node(*command, data=data)
     if len(raw) > RESULT_LIMIT:
-        raise ValueError("Domain result exceeds 512 KiB")
+        raise ToolFailure(Code.LIMIT, "Domain result exceeds 512 KiB")
     reply = json.loads(raw)
     if "error" in reply:
-        raise ValueError(reply["error"])
+        code = Code.LIMIT if reply.get("kind") == "resource_limit" else Code.FAILED
+        raise ToolFailure(code, reply["error"])
     return {"domain": request["domain"], "operation": request["operation"], "result": reply["result"]}
 
 
@@ -91,18 +92,18 @@ def domain_call(domain: Domain, operation: Operation, args: Arguments,
     """
     signature = _MANIFEST.get(domain, {}).get(operation)
     if signature is None:
-        raise ValueError("Unknown domain operation. See domain_catalog.")
+        raise ToolFailure(Code.INVALID, "Unknown domain operation. See domain_catalog.")
     required = sum(not name.endswith("?") for name in signature)
     if type(args) is not list or not required <= len(args) <= len(signature):
-        raise ValueError(f"Expected positional args {signature}")
+        raise ToolFailure(Code.INVALID, f"Expected positional args {signature}")
     _validate(args)
     request = {"domain": domain, "operation": operation, "args": args}
     if weight_runs is None:
         if operation == "readStream":
-            raise ValueError("readStream requires weight_runs")
+            raise ToolFailure(Code.INVALID, "readStream requires weight_runs")
         return _run(request)
     if operation not in {"evaluateWordSum", "verifyWordSum", "readStream"}:
-        raise ValueError("weight_runs requires a dense word operation")
+        raise ToolFailure(Code.INVALID, "weight_runs requires a dense word operation")
     with TemporaryDirectory() as directory:
         path = Path(directory) / "weights"
         request["stream"] = _write_weights(path, weight_runs)

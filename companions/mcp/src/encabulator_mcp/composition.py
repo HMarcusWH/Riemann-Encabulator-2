@@ -13,6 +13,7 @@ from pydantic import Field, StrictBool, StrictInt, StrictStr
 from . import analytic, discovery
 from .analytic import Document, Rational
 from .discovery import Mode
+from .failures import Code, ToolFailure
 from .registry import tool
 from .worker import encode
 
@@ -34,7 +35,7 @@ Runs = Annotated[list[Run], Field(min_length=1)]
 
 def _replay_size(**arguments):
     if len(encode(arguments)) > 248 * 1024:
-        raise ValueError("Evidence exceeds the replay input budget. Narrow the problem or batch.")
+        raise ToolFailure(Code.LIMIT, "Evidence exceeds the replay input budget. Narrow the problem or batch.")
 
 
 def _graphs():
@@ -255,7 +256,7 @@ def _write_weights(path, runs):
             count += repeat
             size += repeat * len(line)
             if size > 4 * 1024**2:
-                raise ValueError("expanded weights exceed the 4 MiB worker limit")
+                raise ToolFailure(Code.LIMIT, "expanded weights exceed the 4 MiB worker limit")
             chunk = line * repeat
             file.write(chunk)
             digest.update(chunk)

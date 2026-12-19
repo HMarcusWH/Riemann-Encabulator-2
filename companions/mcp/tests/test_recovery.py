@@ -199,6 +199,31 @@ class Recovery(unittest.TestCase):
 
 
 class WorkerRoutes(unittest.IsolatedAsyncioTestCase):
+    async def test_input_and_domain_limits_are_distinct(self):
+        server = service.Service()
+        for name, args in (
+            ("exact_matrix", {"operation": "inertia", "matrix": [[1, 0], [1, 1]]}),
+            ("exact_interval", {"operation": "divide", "left": [1, 1], "right": [-1, 1]}),
+            ("exact_arithmetic", {"operation": "add", "operands": ["2/4"]}),
+            ("domain_call", {"domain": "algebra", "operation": "evaluate", "args": []}),
+            ("core_replay", {"contract_id": "invented"}),
+        ):
+            result = await server.dispatch("tools/call", {"name": name, "arguments": args})
+            data = result["structuredContent"]
+            self.assertEqual(data["code"], Code.INVALID)
+            self.assertEqual(data["recovery"]["action"], "correct_input")
+            self.assertEqual(data["alternatives"], [])
+
+    async def test_node_resource_limit_is_terminal(self):
+        if "domain_call" in service.runtime()["unavailable"]:
+            self.skipTest("requires Node.js 22+")
+        args = {"domain": "algebra", "operation": "multiplyPolynomials", "args": [["1"]*25, ["1", "1"]]}
+        response = await service.Service().dispatch("tools/call", {"name": "domain_call", "arguments": args})
+        data = response["structuredContent"]
+        self.assertEqual(data["code"], Code.LIMIT)
+        self.assertEqual(data["recovery"]["action"], "review_limits")
+        self.assertEqual(data["alternatives"], [])
+
     async def test_real_missing_backends_and_terminal_paths(self):
         server = service.Service()
         with patch.dict(os.environ, ENCABULATOR_NATIVE="", ENCABULATOR_VERIFIER="", ENCABULATOR_LEAN="",

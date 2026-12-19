@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, StrictInt, StrictStr
 
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 from .worker import encode, REQUEST_LIMIT
 
@@ -239,7 +240,7 @@ def solve_strategy(problem: dict[str, Any], mode: Mode = "auto",
     result = {k: report[k] for k in ("status", "result", "evidence")}
     replay = {"problem": problem, "evidence": report["evidence"], "max_work": max_work}
     if len(encode(["check_strategy", replay])) > REQUEST_LIMIT:
-        raise ValueError("Strategy proof and original problem exceed the replay request budget")
+        raise ToolFailure(Code.LIMIT, "Strategy proof and original problem exceed the replay request budget")
     proof = report["evidence"]["proof"]
     if problem["kind"] == "positiveRealHingeV1" and proof["rule"] == "filter_optimum":
         from analysis.positive_real import encode_optimum
