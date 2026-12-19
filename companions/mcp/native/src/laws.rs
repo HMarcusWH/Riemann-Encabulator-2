@@ -355,7 +355,7 @@ fn analytic(v: &Value) -> Check<Value> {
     Ok(json!({"results":results}))
 }
 
-pub fn run(op: &str, args: &Value) -> Result<Value, String> {
+pub(super) fn run(op: &str, args: &Value) -> Result<Value, super::Failure> {
     let result: Check<Value> = match op {
         "observable" => observable(args),
         "orbit" => {
@@ -369,5 +369,24 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
         "analytic" => analytic(args),
         _ => return Err("unknown native law operation".into()),
     };
-    result.map_err(|e| e.to_string())
+    result.map_err(|e| {
+        let kind = if matches!(
+            e.downcast_ref::<DiscoveryError>(),
+            Some(DiscoveryError::Overflow)
+        ) || matches!(
+            e.downcast_ref::<enc_theorems::Error>(),
+            Some(enc_theorems::Error::Overflow)
+        ) || matches!(
+            e.downcast_ref::<enc_accumulation::Error>(),
+            Some(enc_accumulation::Error::Overflow)
+        ) {
+            Some("capacity_arithmetic")
+        } else {
+            super::core_ops::classify(e.as_ref())
+        };
+        super::Failure {
+            message: e.to_string(),
+            kind,
+        }
+    })
 }

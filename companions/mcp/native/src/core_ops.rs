@@ -62,8 +62,18 @@ impl std::error::Error for InvalidInput {}
 
 // Inspect concrete causes before Display erases them. Never treat a generic
 // "overflow" message, workspace shortage or rejected witness as capacity.
-fn classify(error: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
+pub(super) fn classify(error: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
+    use enc_core::{
+        atomic_spectral::AtomicError, gram_witness::GramWitnessError, metric::MetricError,
+        signed_spectral::SpectralError, spectral_bounds::SpectralBoundError,
+    };
     use std::num::{IntErrorKind, ParseIntError};
+    if error.is::<InputCapacity>() {
+        return Some("capacity_input");
+    }
+    if error.is::<Rejected>() {
+        return Some("certificate_rejected");
+    }
     if error.is::<InvalidInput>() {
         return Some("invalid_input");
     }
@@ -73,7 +83,47 @@ fn classify(error: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
             _ => Some("invalid_input"),
         };
     }
-    if matches!(error.downcast_ref::<WideError>(), Some(WideError::Overflow)) {
+    if let Some(GramWitnessError::Arithmetic(e)) = error.downcast_ref::<GramWitnessError>() {
+        return classify(e);
+    }
+    if let Some(err) = error.downcast_ref::<AtomicError>() {
+        return match err {
+            AtomicError::Arithmetic(e) | AtomicError::Spectral(SpectralError::Arithmetic(e)) => {
+                classify(e)
+            }
+            AtomicError::Inertia(e) => classify(e),
+            _ => None,
+        };
+    }
+    if let Some(err) = error.downcast_ref::<MetricError>() {
+        return match err {
+            MetricError::Arithmetic(e) => classify(e),
+            MetricError::Inertia(e) => classify(e),
+            MetricError::NotPositiveDefinite => Some("invalid_input"),
+            MetricError::AdjointVerification => Some("certificate_rejected"),
+        };
+    }
+    if let Some(err) = error.downcast_ref::<SpectralBoundError>() {
+        return match err {
+            SpectralBoundError::Arithmetic(e) => classify(e),
+            SpectralBoundError::Inertia(e) => classify(e),
+            SpectralBoundError::Elimination(e) => classify(e),
+            _ => None,
+        };
+    }
+    if let Some(err) = error.downcast_ref::<solve::SolveError>() {
+        return match err {
+            solve::SolveError::Arithmetic(e) => classify(e),
+            solve::SolveError::Elimination(e) => classify(e),
+            solve::SolveError::RankCertificateRejected => Some("certificate_rejected"),
+            solve::SolveError::DimensionMismatch => Some("invalid_input"),
+        };
+    }
+    if matches!(
+        error.downcast_ref::<enc_core::Error>(),
+        Some(enc_core::Error::Overflow)
+    ) || matches!(error.downcast_ref::<WideError>(), Some(WideError::Overflow))
+    {
         return Some("capacity_arithmetic");
     }
     if matches!(
@@ -181,6 +231,17 @@ fn strings(v: &[Q]) -> Vec<String> {
 fn rows(v: &[Q], r: usize, c: usize) -> Vec<Vec<String>> {
     (0..r).map(|i| strings(&v[i * c..(i + 1) * c])).collect()
 }
+
+#[derive(Debug)]
+struct Rejected;
+
+impl std::fmt::Display for Rejected {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.write_str("generated certificate failed verification")
+    }
+}
+
+impl std::error::Error for Rejected {}
 
 fn checked(valid: bool) -> Result<()> {
     if !valid {
@@ -446,11 +507,22 @@ fn gram(a: &Value) -> Result<Value> {
     }))
 }
 
+#[derive(Debug)]
+struct InputCapacity;
+
+impl std::fmt::Display for InputCapacity {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.write_str("rational component outside signed 64-bit range")
+    }
+}
+
+impl std::error::Error for InputCapacity {}
+
 fn cost(v: &Value) -> Result<Rational> {
     let q = scalar(v)?;
     Ok(Rational::new(
-        q.numerator().try_into()?,
-        q.denominator().try_into()?,
+        q.numerator().try_into().map_err(|_| InputCapacity)?,
+        q.denominator().try_into().map_err(|_| InputCapacity)?,
     )?)
 }
 

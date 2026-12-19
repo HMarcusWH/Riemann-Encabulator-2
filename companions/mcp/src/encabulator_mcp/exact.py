@@ -182,16 +182,77 @@ def _matrix(raw):
     return rows
 
 
+def _symmetric(rows):
+    n = len(rows)
+    if len(rows[0]) != n or any(rows[i][j] != rows[j][i] for i in range(n) for j in range(i)):
+        raise ValueError("Expected a square symmetric matrix")
+
+
+def _inertia(rows, work):
+    """Counts by symmetric Schur complements. Consumes the parsed rows."""
+    _symmetric(rows)
+    active = list(range(len(rows)))
+    positive = negative = 0
+    while active:
+        # A nonzero diagonal is a scalar pivot. Otherwise any nonzero
+        # off-diagonal b gives [[0,b],[b,0]], with signs (+,-).
+        i = next((i for i in active if rows[i][i]), None)
+        if i is not None:
+            pivot = rows[i][i]
+            positive += int(pivot > 0)
+            negative += int(pivot < 0)
+            block = (i,)
+        else:
+            pair = next(((i, j) for i in active for j in active if j < i and rows[i][j]), None)
+            if pair is None:
+                break  # The entire remaining form is zero.
+            i, j = pair
+            pivot = rows[i][j]
+            positive += 1
+            negative += 1
+            block = pair
+        for index in block:
+            active.remove(index)
+        # Congruence splits off B and leaves C - X B^-1 X^T.
+        # B^-1 is the identity or exchange matrix divided by pivot.
+        for r in active:
+            factors = [work.div(rows[r][k], pivot) for k in reversed(block)]
+            for c in active:
+                if c > r:
+                    break
+                entry = rows[r][c]
+                for k, factor in zip(block, factors, strict=True):
+                    if factor and rows[k][c]:
+                        entry = work.sub(entry, work.mul(factor, rows[k][c]))
+                rows[r][c] = rows[c][r] = entry
+    return {"positive": positive, "negative": negative, "zero": len(active)}
+
+
+def _gram(rows, work):
+    # Compute each column pair once. Retain the same summation order and
+    # width checks as the general product, including for rectangular input.
+    columns = list(zip(*rows, strict=True))
+    result = [[] for _ in columns]
+    for i, column in enumerate(columns):
+        for j in range(i):
+            entry = str(work.dot(column, columns[j]))
+            result[i].append(entry)
+            result[j].append(entry)
+        result[i].append(str(work.dot(column, column)))
+    return result
+
+
 @tool
 def exact_matrix(
-    operation: Literal["determinant", "rank", "inverse", "gram", "multiply", "solve", "observe"],
+    operation: Literal["determinant", "rank", "inverse", "gram", "multiply", "solve", "observe", "inertia"],
     matrix: Matrix,
     rhs: Vector | None = None,
     other: Matrix | None = None,
     target: Vector | None = None,
 ) -> dict:
     """Exact Python linear algebra on 1–24 rows and columns. Use safe integers or reduced strings.
-    Gram means AᵀA. Give other for multiplication. For solve and observe give rhs for Ax = rhs.
+    Gram means AᵀA. Inertia counts signs of a symmetric form by exact block congruence.
+    Give other for multiplication. For solve and observe give rhs for Ax = rhs.
     Observe tests whether target dot x is forced. Inconsistent results include a left witness.
     Nonunique solutions include one direction. Pivot indices are zero-based.
     """
@@ -212,11 +273,16 @@ def exact_matrix(
     try:
         if operation == "determinant":
             return {"value": str(work.observe(check_proof_v1.determinant(a)))}
-        if operation in ("multiply", "gram"):
-            left, right = (list(zip(*a)), a) if operation == "gram" else (a, _matrix(other))
-            if len(left[0]) != len(right):
+        if operation == "inertia":
+            return _inertia(a, work)
+        if operation == "gram":
+            return {"matrix": _gram(a, work)}
+        if operation == "multiply":
+            right = _matrix(other)
+            if n != len(right):
                 raise ValueError("incompatible matrix dimensions")
-            return {"matrix": [_strings(work.action(row, right, len(right[0]))) for row in left]}
+            return {"matrix": [_strings(row) for row in
+                               _engine().rows_times(a, right, len(right[0]), work)]}
         b = _vector(rhs, m, m) if rhs is not None else [Fraction()] * m
         factor = ObservationFactor(a, b, n, work)
         info = {"rank": len(factor.pivots), "pivots": factor.pivots}

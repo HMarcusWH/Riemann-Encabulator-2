@@ -92,6 +92,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(bad.isError)
         self.assertEqual(bad.structuredContent["code"], "INVALID_INPUT")
         self.assertEqual(bad.structuredContent["alternatives"], [])
+        self.assertEqual(bad.structuredContent["recovery"]["action"], "correct_input")
+        self.assertIn(bad.structuredContent["recovery"]["check"], bad.content[0].text)
         if not os.environ.get("ENCABULATOR_NATIVE"):
             return
         big = str(10**20)
@@ -115,7 +117,11 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(values, ["1", str(1 - 10**40)])
         blocked = await session.call_tool("core_inertia", {"matrix": [[0, 1], [1, str(2**127)]]})
         self.assertTrue(blocked.isError)
-        self.assertEqual(blocked.structuredContent["alternatives"], [])
+        pivot, = blocked.structuredContent["alternatives"]
+        self.assertEqual(pivot["method"], "symmetric_block_pivots")
+        counts = await self.checked_call(session, pivot["tool"], {
+            "operation": pivot["operation"], "matrix": [[0, 1], [1, str(2**127)]]})
+        self.assertEqual(counts, {"positive": 1, "negative": 1, "zero": 0})
         self.assertEqual(blocked.structuredContent["blocked"][0]["reason"], "ZERO_LEADING_MINOR")
         await session.send_ping()
 

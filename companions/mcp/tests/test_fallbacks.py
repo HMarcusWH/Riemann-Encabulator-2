@@ -69,7 +69,17 @@ class Applicability(unittest.TestCase):
             matrix = [[a, b, c], [b, d, e], [c, e, f]]
             minors = [a, a*d - b*b, a*d*f + 2*b*c*e - a*e*e - d*c*c - f*b*b]
             failure = advise(matrix)
-            self.assertEqual(bool(failure.alternatives), all(minors), matrix)
+            route, = failure.alternatives
+            self.assertEqual(route["method"], "leading_principal_minors" if all(minors)
+                             else "symmetric_block_pivots", matrix)
+            # All roots are real, so Descartes gives the exact number of
+            # positive roots of det(tI-A) after skipping zero coefficients.
+            coeffs = [1, -a-d-f, a*d+a*f+d*f-b*b-c*c-e*e, -minors[-1]]
+            nonzero = [x for x in coeffs if x]
+            positive = sum(x*y < 0 for x, y in zip(nonzero, nonzero[1:]))
+            zero = next(i for i, x in enumerate(reversed(coeffs)) if x)
+            self.assertEqual(exact.exact_matrix("inertia", matrix),
+                             {"positive": positive, "negative": 3-positive-zero, "zero": zero}, matrix)
             if 0 in minors:
                 self.assertEqual(failure.blocked[0]["order"], minors.index(0) + 1, matrix)
 
@@ -103,7 +113,8 @@ class WorkerErrors(unittest.IsolatedAsyncioTestCase):
                          (name, code, "undetermined"))
         self.assertIn(data["message"], result["content"][0]["text"])
         self.assertNotIn("verified", data)
-        if code != Code.CAPACITY or name != "core_inertia":
+        self.assertIn(data["recovery"]["check"], result["content"][0]["text"])
+        if code not in {Code.CAPACITY, Code.UNAVAILABLE} or name not in {"core_inertia", "core_linear"}:
             self.assertEqual(data["alternatives"], [])
         return data
 
@@ -114,7 +125,8 @@ class WorkerErrors(unittest.IsolatedAsyncioTestCase):
         await self.error("core_inertia", {"matrix": [[1]], "kind": "capacity_input"}, Code.INVALID)
         await self.error("core_inertia", {"matrix": [["1"*worker.REQUEST_LIMIT]]}, Code.LIMIT)
         with patch.dict(os.environ, ENCABULATOR_NATIVE="", ENCABULATOR_REFERENCE=""):
-            await self.error("core_inertia", {"matrix": INDEFINITE}, Code.UNAVAILABLE)
+            missing = await self.error("core_inertia", {"matrix": INDEFINITE}, Code.UNAVAILABLE)
+            self.assertEqual(missing["alternatives"][0]["method"], "symmetric_block_pivots")
             await self.error("core_replay", {"contract_id": "all"}, Code.UNAVAILABLE)
         with patch.object(worker, "TIMEOUT", .001):
             await self.error("core_inertia", {"matrix": INDEFINITE}, Code.TIMEOUT)
@@ -158,17 +170,21 @@ class WorkerErrors(unittest.IsolatedAsyncioTestCase):
 
     @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "requires built native engine")
     async def test_zero_minors_invalid_premises_and_real_pivot_recovery(self):
-        for matrix, order in [([[0, OUTSIDE], [OUTSIDE, 0]], 1),
-                              ([[OUTSIDE, 0], [0, 0]], 2),
-                              ([[OUTSIDE, 0, 0], [0, 0, 1], [0, 1, 0]], 2)]:
+        for matrix, order, counts in [([[0, OUTSIDE], [OUTSIDE, 0]], 1, (1, 1, 0)),
+                                      ([[OUTSIDE, 0], [0, 0]], 2, (1, 0, 1)),
+                                      ([[OUTSIDE, 0, 0], [0, 0, 1], [0, 1, 0]], 2, (2, 1, 0))]:
             data = await self.error("core_inertia", {"matrix": matrix}, Code.CAPACITY)
-            self.assertFalse(data["alternatives"])
+            route, = data["alternatives"]
+            self.assertEqual(route["method"], "symmetric_block_pivots")
+            result = await worker.execute(route["tool"], {"operation": route["operation"], "matrix": matrix})
+            self.assertEqual((result["positive"], result["negative"], result["zero"]), counts)
             block, = data["blocked"]
             self.assertEqual((block["reason"], block["order"]), ("ZERO_LEADING_MINOR", order))
         for matrix in ([[OUTSIDE, 1], [0, 2]], [[OUTSIDE, 0], [0, "2/4"]], [[1, 0], [2, 1]],
                        [["2/4"]], [[1, 0], [0]]):
             await self.error("core_inertia", {"matrix": matrix}, Code.INVALID)
-        await self.error("core_linear", {"matrix": [[OUTSIDE]]}, Code.CAPACITY)
+        data = await self.error("core_linear", {"matrix": [[OUTSIDE]]}, Code.CAPACITY)
+        self.assertEqual(data["alternatives"][0]["operation"], "rank")
         result = await worker.execute("core_inertia", {"matrix": [[0, 1], [1, 0]]})
         self.assertTrue(result["verified"])
         self.assertEqual((result["positive"], result["negative"], result["zero"]), (1, 1, 0))

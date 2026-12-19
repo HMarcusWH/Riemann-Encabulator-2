@@ -12,6 +12,7 @@ const REQUEST_LIMIT: usize = 256 * 1024;
 const RESPONSE_LIMIT: usize = 512 * 1024;
 
 // Keep the legacy error string. Only typed failures carry an extra discriminator.
+#[derive(Debug)]
 struct Failure {
     message: String,
     kind: Option<&'static str>,
@@ -47,9 +48,9 @@ fn request() -> Result<Value, Failure> {
         return Err("Expected named arguments".into());
     }
     match module.as_str() {
-        "profiles" => profiles::run(&op, &args).map_err(Into::into),
+        "profiles" => profiles::run(&op, &args),
         "core_ops" => core_ops::run(&op, &args),
-        "laws" => laws::run(&op, &args).map_err(Into::into),
+        "laws" => laws::run(&op, &args),
         _ => Err("Unknown native module".into()),
     }
 }
@@ -73,7 +74,8 @@ fn encode_reply(answer: Result<Value, Failure>) -> Vec<u8> {
     let mut buffer = vec![0; RESPONSE_LIMIT];
     let mut writer = Cursor::new(buffer.as_mut_slice());
     if serde_json::to_writer(&mut writer, &body).is_err() || writer.write_all(b"\n").is_err() {
-        return b"{\"error\":\"Native result exceeds 512 KiB\"}\n".to_vec();
+        return b"{\"error\":\"Native result exceeds 512 KiB\",\"kind\":\"resource_limit\"}\n"
+            .to_vec();
     }
     let len = writer.position() as usize;
     buffer.truncate(len);
@@ -96,6 +98,52 @@ mod tests {
     use super::*;
 
     #[test]
+    fn typed_errors_cross_all_native_adapters() {
+        let big = "100000000000000000000";
+        let outside = "170141183460469231731687303715884105728";
+        let scalar =
+            |x: &str| serde_json::json!({"values":[x],"point":1,"order":1,"operation":"evaluate"});
+        for (result, kind) in [
+            (core_ops::run("polynomial", &scalar(big)), "capacity_input"),
+            (core_ops::run("polynomial", &scalar("1/2")), "ok"),
+            (
+                profiles::run("complex_gram", &serde_json::json!({"matrix":[[[big,0]]]})),
+                "capacity_arithmetic",
+            ),
+            (
+                profiles::run(
+                    "arbitrary_arithmetic",
+                    &serde_json::json!({
+                "left":1,"right":0,"bits":32,"operation":"divide"}),
+                ),
+                "invalid_input",
+            ),
+            (
+                laws::run(
+                    "observable",
+                    &serde_json::json!({"matrix":[[outside]],"output":["1"]}),
+                ),
+                "capacity_input",
+            ),
+            (
+                laws::run(
+                    "filter",
+                    &serde_json::json!({"taps":[big,"1"],"factor":[big,"1"]}),
+                ),
+                "capacity_arithmetic",
+            ),
+        ] {
+            let reply: Value = serde_json::from_slice(&encode_reply(result)).unwrap();
+            if kind == "ok" {
+                assert_eq!(reply["ok"]["value"], "1/2");
+            } else {
+                assert_eq!(reply["kind"], kind, "{reply}");
+                assert!(reply.get("ok").is_none());
+            }
+        }
+    }
+
+    #[test]
     fn response_budget_counts_json_escaping_and_terminator() {
         let overhead = encode_reply(Ok(Value::String(String::new()))).len();
         let payload = "x".repeat(RESPONSE_LIMIT - overhead);
@@ -108,6 +156,7 @@ mod tests {
             let reply = encode_reply(Ok(Value::String(data)));
             let parsed: Value = serde_json::from_slice(&reply).unwrap();
             assert_eq!(parsed["error"], "Native result exceeds 512 KiB");
+            assert_eq!(parsed["kind"], "resource_limit");
             assert!(parsed.get("ok").is_none());
         }
     }

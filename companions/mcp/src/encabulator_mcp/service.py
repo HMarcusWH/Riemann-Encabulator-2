@@ -3,10 +3,10 @@ import asyncio
 import json
 import sys
 
-from . import __version__, fallbacks
+from . import __version__, fallbacks, recovery
 from .backends import available
 from .failures import Code, ToolFailure
-from .registry import ROOT, TOOLS, catalogue, example, group_for, modules
+from .registry import ROOT, TOOLS, backend_for, catalogue, example, group_for, modules
 from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
@@ -16,7 +16,7 @@ INSTRUCTIONS = (
     "encabulator://examples/{name} for requirements and inputs. Retain the user's goal before "
     "planning a proof. A sample fit, stored result, conditional bound or open search is not "
     "an unconditional proof. Report domains, bounds and verification status. "
-    "On tool errors, use only alternatives that cover the required result. "
+    "On tool errors, inspect recovery and use only alternatives that cover the required result. "
     "Recommendations do not establish the goal."
 )
 
@@ -69,10 +69,10 @@ def runtime():
     missing = {}
     for name in sorted(TOOLS):
         group = group_for(name)
-        backend = getattr(implementations[group], "OPTIONAL", {}).get(name, "base")
+        backend = backend_for(name)
         ready = status[backend]
         groups[group].append({"name": name, "requires": backend, "available": ready,
-                              "seconds": deadline(name)})
+                              "seconds": deadline(name), "recovery_check": recovery.CHECKS[name]})
         if not ready:
             missing[name] = backend
     return {
@@ -85,6 +85,8 @@ def runtime():
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
         "instructions": INSTRUCTIONS, "fallback_routes": fallbacks.catalogue(),
+        "recovery_actions": {code: {"action": action, "instruction": instruction}
+                             for code, (action, instruction) in recovery.ACTIONS.items()},
     }
 
 
@@ -173,16 +175,16 @@ class Service:
             if not isinstance(args, dict):
                 return ToolFailure(Code.INVALID, "Expected an object for arguments").result(name)
             if self.slots.locked():
-                return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name)
+                return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name, args)
             try:
                 async with self.slots:
                     result = await execute(name, args)
             except ToolFailure as exc:
-                return exc.result(name)
+                return exc.result(name, args)
             except ValueError as exc:
-                return ToolFailure(Code.FAILED, str(exc)).result(name)
+                return ToolFailure(Code.FAILED, str(exc)).result(name, args)
             except OSError:
-                return ToolFailure(Code.UNAVAILABLE, "Cannot launch the isolated computation").result(name)
+                return ToolFailure(Code.UNAVAILABLE, "Cannot launch the isolated computation").result(name, args)
             return {"isError": False, "structuredContent": result,
                     "content": [{"type": "text", "text": json.dumps(result, separators=(",", ":"))}]}
         raise RPCError(-32601, "Method not found", status=404)

@@ -13,6 +13,7 @@ _KINDS = {
     "capacity_elimination": (Code.CAPACITY, "elimination"),
     "capacity_independent_rank": (Code.CAPACITY, "independent_rank"),
     "invalid_input": (Code.INVALID, None),
+    "resource_limit": (Code.LIMIT, None),
     "certificate_rejected": (Code.REJECTED, None),
 }
 
