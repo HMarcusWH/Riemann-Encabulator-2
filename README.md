@@ -9,7 +9,7 @@ Compute exact results, discover recurrence laws and check mathematical certifica
 | [Replay six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) | Try a Rule 90 intersection, a graph counterexample or an exact rank threshold. Use the current source checkout. | [Proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits) |
 | [Run the repository](#what-the-repository-adds) | Search for witnesses, test counterexamples and replay experiments with the original inputs. | [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) |
 
-[Documentation](docs/README.md) · [Choose a crate](docs/API.md#rust-packages-and-entry-points) · [Choose a solver](#which-recurrence-solver-should-i-use) · [Capabilities](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) · [Release evidence](#release-status-and-evidence)
+[Documentation](docs/README.md) · [Research applications](#research-applications) · [Choose a crate](docs/API.md#rust-packages-and-entry-points) · [Choose a solver](#which-recurrence-solver-should-i-use) · [Capabilities](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) · [Release evidence](#release-status-and-evidence)
 
 <a id="mathematics-that-eliminates-computation"></a>
 
@@ -97,7 +97,7 @@ The [alpha.4 release comparison](docs/PERFORMANCE.md#published-source-versus-alp
 
 ## What the repository adds
 
-A checkout supplies Python searches, Rust workers, a Node proof planner, WASI replay, datasets and selected Lean proofs. Each workflow lists its own tools. Building at the repository root builds the Rust core alone.
+A checkout supplies Python searches, Rust workers, a Node proof planner, WASI replay, datasets and selected Lean proofs. See [Research applications](#research-applications) for the studies and their evidence. Each workflow lists its own tools. Building at the repository root builds the Rust core alone.
 
 For the [research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md), use a checkout containing `research/kits/`. Run `python3 -IB research/kits/replay.py --stdlib` with Python 3.12 to check four studies or follow the [full replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) to include both stability studies. These experiments were added after the release tag used below.
 
@@ -154,11 +154,39 @@ The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob
 | Goal | Next steps |
 | --- | --- |
 | Learn the API | [45 topic guides](docs/README.md#learn-by-task) · [65 runnable programs](docs/COOKBOOK.md) · [Arithmetic limits](docs/NUMERICS.md) |
-| Follow a proof | [Construction and rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) · [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) · [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
-| Reproduce research | [Ordered products and filters](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RESEARCH_METHODS.md) · [Signed arithmetic](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_ARITHMETIC.md) · [Study protocols](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/research/PROTOCOLS.md) |
-| Evaluate a claim | [Rule 14 stability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/THEOREMS.md#rule-14-stability) · [Known obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/README.md) · [Novelty](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) · [Limits](docs/LIMITATIONS.md) |
+| Follow a proof | [Construction and rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) · [Rule 14 stability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#rule-14-stability) |
+| Reproduce research or evaluate a claim | [Research applications](#research-applications) |
 
-A finite certificate covers its stated inputs and assumptions. A failed search leaves the question open. The [Zeta-23 case study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) separates 88 finite certificates from the remaining unbounded estimate.
+## Research applications
+
+The Riemann Encabulator supports exact computation, mathematical discovery, proof construction and certificate verification. The studies below include work maintained here and campaigns published in separate repositories.
+
+### Research within this repository
+
+| Research area | Description |
+| --- | --- |
+| [Mathematical results and proof registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) | Find the hypotheses and proof status of results in spectral analysis, cellular dynamics, recurrence discovery, stability, exact constants, representation reduction and method transfer. |
+| [Six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) | Replay witnesses and counterexamples for recurrence laws, cellular automata, graph constructions, spectral rank and finite stability. |
+| [Original research studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/README.md#read-the-original-studies) | Inspect the experiments, controls and computational evidence for structure discovery, generated laws and method accumulation. |
+| [Spectral rank case study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SPECTRAL_LINEAGE_CASE_STUDY.md) | Follow a spectral theorem from its statement to an executable decision procedure with independently checkable certificates. |
+| [Zeta-23 case study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) | The original Riemann Hypothesis research programme used 88 portable certificates for 2,048 rational inequalities and two finite Fourier estimates. The unbounded estimate remains open. |
+| [Recurrence discovery benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/README.md) | Compare minimal laws, incomplete observations, structural sparsity and transfer between models under controlled conditions. |
+| [Research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) | Reproduce exact filter optimization, ordered products, screened recurrence search and portable proof verification. |
+| [Research arithmetic](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_ARITHMETIC.md) | Explore exact signed divisor correlations, covariance, simultaneous choices, inequality programs and arithmetic reconstruction. |
+
+**Research evidence** · [Lean verification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Study protocols](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/PROTOCOLS.md) · [Novelty and attribution](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) · [Known obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/README.md) · [Limitations](docs/LIMITATIONS.md)
+
+### Research in external repositories
+
+These projects apply the Encabulator to published papers, externally supplied problems and existing mathematical constructions. Each ↗ link opens a separate GitHub repository.
+
+| Research project | Description |
+| --- | --- |
+| [Menet Reproducibility Benchmark ↗](https://github.com/HMarcusWH/encabulator-menet-benchmark) | Reproduces and extends results from two papers on graph Lie algebras and Ramsey theory. The project records 4,922 Encabulator tool calls, 686 compiled Lean exports and independently checkable certificates. |
+| [Menet Mathematical Discovery Challenge ↗](https://github.com/HMarcusWH/encabulator-menet-round-1) | Five rounds on four externally supplied holdout problems produced universal Lean proofs, classifications, certified counterexamples and structural results in graph Lie algebras, hypergraphs and cohomology. |
+| [Norrell Stabilizer Rank Benchmark ↗](https://github.com/HMarcusWH/norrell-stabilizer-rank) | Extends Chris Hunt's work on product stabilizer rank for the qutrit Norrell state. The campaigns give improved finite-copy upper bounds, reusable tensor constructions, exact identities and independently replayable certificates. |
+
+A finite certificate covers its stated inputs and assumptions. A failed search leaves the question open. Consult each project's research records for problem definitions, methods, results, proof status, attribution, replay instructions and limitations.
 
 <a id="try-the-twelve-crate-candidate"></a>
 <a id="development-and-research"></a>
