@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 over MCP
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.3.0 is a separate companion to Rust 2.0.0-alpha.6.
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.4.0 is a separate companion to Rust 2.0.0-alpha.6.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -122,7 +122,9 @@ The client starts the generated server from a temporary directory. For one four-
 
 ## Exact alternatives after a tool error
 
-A failed tool call returns `isError: true`, readable `content[0].text` and a `structuredContent` object over both stdio and HTTP. The object contains `tool`, `code`, `message`, `mathematical_status: "undetermined"` and `alternatives`. Protocol errors such as an unknown tool still use JSON-RPC errors. A completed mathematical check can still reject a witness with `isError: false`.
+A failed tool call returns `isError: true`, readable `content[0].text` and a `structuredContent` object over both stdio and HTTP. The object contains `tool`, `code`, `message`, `mathematical_status: "undetermined"`, `recovery` and `alternatives`. Protocol errors such as an unknown tool still use JSON-RPC errors. A completed mathematical check can still reject a witness with `isError: false`.
+
+Every registered tool has a recovery procedure. Read `recovery.action` and `instruction` for the failure, then `check` for the conditions specific to the tool. The object also names the required runtime, an example URI and, for a recognized domain operation, its positional signature. The catalogue exposes the same `recovery_actions` and per-tool `recovery_check` before a call.
 
 1. Inspect `alternatives` on the **specific failed call**. An empty list means no route was established. Optional `blocked` entries explain failed checks. The `fallback_routes` list in `engine_status` and `encabulator://catalog` describes registered possibilities only.
 2. Check `requires`, `can_establish` and `preserves_native_certificate` against the original goal. If you need native factors, a counts-only route is insufficient.
@@ -137,9 +139,11 @@ A failed tool call returns `isError: true`, readable `content[0].text` and a `st
 | `CERTIFICATE_REJECTED` | An internal certificate check failed. No alternative is inferred. |
 | `TOOL_ERROR` | Unclassified failure, including text-only native errors from older installations. |
 
-The first registered route is [core_inertia to exact_matrix](CORE.md#recover-inertia-counts-after-overflow). Install the matching native and Python components together to get typed native errors. The portable `exact_matrix` tool can also run the determinant calls independently.
+The catalogue lists 56 routes across 29 source tools. They apply only to specific arithmetic overflows or missing runtimes. For example, [inertia counts](CORE.md#recover-inertia-counts-after-overflow) can be recovered by leading minors or symmetric block pivots. A recurrence check must keep the original quantifier over initial states. A sample fit remains a proposal. A portable proof replay requires the same goal and a supported policy and supplies no Lean artifact.
 
-To add a route, register a source tool, typed failure code, target tool and bounded checker in [fallbacks.py](src/encabulator_mcp/fallbacks.py). Return exact instructions and certificate scope only after checking the premises. Raise `Blocked` when they fail or cannot be decided within budget. Test the original failure, a successful follow-up and disqualifying cases. Never dispatch from error text.
+A route checks its premises and the target request. The follow-up can still exhaust its own budget. If no route covers the goal, follow the recovery instructions and leave the question open. Install matching native and Python components for typed native errors.
+
+For a new command, add its postcondition to [recovery.py](src/encabulator_mcp/recovery.py). To add a route, register a source tool, typed failure code, target tool and bounded checker in [fallbacks.py](src/encabulator_mcp/fallbacks.py). Check the premises in [reductions.py](src/encabulator_mcp/reductions.py) before returning instructions and certificate scope. Raise `Blocked` when they fail or cannot be decided within budget. Test the original failure, a successful follow-up and disqualifying cases. Never dispatch from error text.
 
 ## Tool reference
 
@@ -195,16 +199,16 @@ Sign in to GitHub and open a successful **main** run in the [MCP workflow](https
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.3.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.3.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.4.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.4.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.3.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.3.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.4.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.4.0-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.3.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.4.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -241,7 +245,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.3.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.4.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

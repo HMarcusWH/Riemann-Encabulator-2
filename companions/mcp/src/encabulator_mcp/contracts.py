@@ -53,7 +53,7 @@ def core_replay(contract_id: Annotated[str, Field(max_length=100)]) -> dict:
     entries = _contracts()
     if contract_id != "all":
         if contract_id not in entries:
-            raise ValueError("Unknown ID. Use core_contracts to find a contract.")
+            raise ToolFailure(Code.INVALID, "Unknown ID. Use core_contracts to find a contract.")
         entries = {contract_id: entries[contract_id]}
     names = sorted({n for row in entries.values() for n in row["tests"]})
     path = Path(os.environ.get("ENCABULATOR_REFERENCE", ""))
@@ -63,8 +63,10 @@ def core_replay(contract_id: Annotated[str, Field(max_length=100)]) -> dict:
         result = subprocess.run([path, "--test-threads=1", "--exact", *names],
                                 stdin=subprocess.DEVNULL, capture_output=True,
                                 timeout=20, encoding="utf-8")
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise ValueError("Core regression suite unavailable or timed out") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise ToolFailure(Code.TIMEOUT, "Core regression suite timed out") from exc
+    except OSError as exc:
+        raise ToolFailure(Code.UNAVAILABLE, "Core regression suite unavailable") from exc
     if result.returncode or not names or not {f"test {n} ... ok" for n in names}.issubset(
             result.stdout.splitlines()):
         raise ValueError("One or more mapped core reference tests failed or were missing")

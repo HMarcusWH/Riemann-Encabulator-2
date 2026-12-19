@@ -46,7 +46,15 @@ For a **symmetric rational matrix** in the original order, let $D_0=1$ and let $
 
 Read each exact `value` as a rational. The results are $1$ and $1-10^{40}$. Starting with $D_0$, the signs are $+,+,-$. Each scalar pivot is $D_k/D_{k-1}$. By invariance of inertia under congruence, each sign change counts one negative eigenvalue and each preserved sign counts one positive eigenvalue. This gives **one positive, one negative and zero nullity**. Save all determinant inputs and outputs if you need to replay the calculation.
 
-This workflow establishes counts only. It supplies no checked native permutation, lower factor or block diagonal factor. A full determinant alone is insufficient in general. Stop if a call fails or any minor is zero. For example, `[[0,1],[1,0]]` is nonsingular with a zero first minor and works directly with native block pivoting. The fallback list stays empty when a required minor vanishes (`ZERO_LEADING_MINOR`), a bounded check stops (`CHECK_LIMIT`) or the request lacks space (`REQUEST_LIMIT`). None of these diagnoses proves singularity.
+A full determinant alone is insufficient in general. Stop the sign calculation if any minor vanishes. For example, `[[0,1],[1,0]]` is nonsingular and has a zero first minor. On overflow the worker records `ZERO_LEADING_MINOR` and separately checks the `symmetric_block_pivots` route. If offered, use the original matrix unchanged. Here is a case with an off-diagonal entry just beyond the signed 128-bit range.
+
+```json
+{"operation":"inertia","matrix":[[0,"170141183460469231731687303715884105728"],["170141183460469231731687303715884105728",0]]}
+```
+
+The portable `exact_matrix` calculation returns one positive, one negative and zero nullity. Each congruence splits off a nonzero diagonal pivot when available. If every diagonal entry is zero, a nonzero off-diagonal entry $b$ gives a two-by-two block with eigenvalues $b$ and $-b$. Continue on the symmetric Schur complement. An all-zero remainder contributes its dimension to nullity.
+
+Both methods recover counts only. Neither supplies a checked native permutation, lower factor or block diagonal factor. A width or work stop (`CHECK_LIMIT`) or oversized request (`REQUEST_LIMIT`) leaves the result undetermined.
 
 ### Construct a certificate and check it independently
 

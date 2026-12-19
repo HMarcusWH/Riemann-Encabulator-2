@@ -11,6 +11,7 @@ from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr, with_c
 from typing_extensions import TypedDict
 
 from .bridge import native
+from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 from .worker import encode, REQUEST_LIMIT
 
@@ -72,7 +73,7 @@ def native_conjecture(terms: Terms, max_order: Order = 64, bounded_order: Order 
     """
     if powers is not None:
         if not powers or bounded_order is not None or saved is not None or powers[-1] > max_order:
-            raise ValueError("use powers within max_order, without bounded_order or saved")
+            raise ToolFailure(Code.INVALID, "use powers within max_order, without bounded_order or saved")
     return native("laws", "fit", locals())
 
 
@@ -107,7 +108,7 @@ def native_law_bank(models: Annotated[dict[Source, Orbit], Field(min_length=1, m
     if "snapshot" in bank:
         replay = {"models": models, "snapshot": bank["snapshot"]}
         if len(encode(["native_law_bank", replay])) > REQUEST_LIMIT:
-            raise ValueError("snapshot replay would exceed the request budget, split the bank")
+            raise ToolFailure(Code.LIMIT, "snapshot replay would exceed the request budget, split the bank")
     return bank
 
 
@@ -129,7 +130,7 @@ _DIGESTS = {
 
 def _generation(generation, source):
     if generation not in _DIGESTS:
-        raise ValueError("unknown recurrence generation")
+        raise ToolFailure(Code.INVALID, "unknown recurrence generation")
     bank = ROOT / "research/accumulation/bank"
     path = bank / "data" / (generation + ".json")
     # Source archives may have been checked out with automatic CRLF conversion.
@@ -154,7 +155,7 @@ def _generation(generation, source):
                        "output": list(map(str, row["c"])), "initial": list(map(str, row["x"]))}
         laws[key] = list(map(str, row["reference"]))
     if not models:
-        raise ValueError("source is absent from the requested generation")
+        raise ToolFailure(Code.INVALID, "source is absent from the requested generation")
     return models, laws, terms, wide
 
 
@@ -176,7 +177,7 @@ def _policy_model(model):
     a = [list(map(int, row)) for row in model["matrix"]]
     c, x = [list(map(int, model[key])) for key in ("output", "initial")]
     if not 1 <= len(a) <= 16 or any(len(row) != len(a) for row in [*a, c, x]):
-        raise ValueError("use a square model of dimension 1 through 16 with matching vectors")
+        raise ToolFailure(Code.INVALID, "use a square model of dimension 1 through 16 with matching vectors")
     state, terms = x, []
     for _ in range(32):
         terms.append(sum(t * s for t, s in zip(c, state, strict=True)))
@@ -198,7 +199,7 @@ def historical_capability(generation: Annotated[StrictInt, Field(ge=0, le=10)],
     from .studies import _file, _installed, _python, _search_status, _wire
 
     if sum(value is not None for value in (held_out, terms, model)) != 1:
-        raise ValueError("provide exactly one of held_out, terms or model")
+        raise ToolFailure(Code.INVALID, "provide exactly one of held_out, terms or model")
     acc = _installed("ENCABULATOR_ACCUMULATE")
     args = [str(generation), arm]
     with tempfile.TemporaryDirectory() as work:
@@ -207,7 +208,7 @@ def historical_capability(generation: Annotated[StrictInt, Field(ge=0, le=10)],
             if sha256(data.replace(b"\r\n", b"\n")).hexdigest() != _DIGESTS["final"]:
                 raise ValueError("held-out archive digest mismatch")
             if not any(row["id"] == held_out for row in json.loads(data)):
-                raise ValueError("choose a source ID from native_recurrence_study generation final")
+                raise ToolFailure(Code.INVALID, "choose a source ID from native_recurrence_study generation final")
             args.extend(["--held-out", held_out])
         elif terms is not None:
             args.extend(["--samples", json.dumps(list(map(int, terms)))])

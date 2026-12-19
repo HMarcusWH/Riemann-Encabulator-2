@@ -37,12 +37,16 @@ class ToolFailure(ValueError):
                    stage=packet.get("stage"), alternatives=packet.get("alternatives", ()),
                    blocked=packet.get("blocked", ()))
 
-    def result(self, name):
+    def result(self, name, arguments=None):
+        from .recovery import procedure
+
         data = self.packet()
         message = data.pop("error")
-        data.update(tool=name, message=message, mathematical_status="undetermined")
+        recovery = procedure(name, self.code, arguments)
+        data.update(tool=name, message=message, mathematical_status="undetermined", recovery=recovery)
         lines = [message]
         lines.extend(route["guidance"] for route in self.alternatives)
         lines.extend(item["message"] for item in self.blocked)
+        lines.extend([recovery["instruction"], recovery["check"]])
         return {"isError": True, "structuredContent": data,
                 "content": [{"type": "text", "text": "\n".join(lines)}]}

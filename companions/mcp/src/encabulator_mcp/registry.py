@@ -34,6 +34,12 @@ def group_for(name):
     return TOOLS[name].__module__.rsplit(".", 1)[-1]
 
 
+def backend_for(name):
+    if name not in TOOLS:
+        modules()
+    return getattr(load_group(group_for(name)), "OPTIONAL", {}).get(name, "base")
+
+
 @lru_cache
 def modules():
     return {key: load_group(key) for key in GROUPS}
@@ -54,10 +60,9 @@ def catalogue():
     modules()
     specs = {}
     for name, fn in sorted(TOOLS.items()):
-        group = group_for(name)
-        backend = getattr(modules()[group], "OPTIONAL", {}).get(name)
+        backend = backend_for(name)
         desc = inspect.getdoc(fn) or name
-        if backend:
+        if backend != "base":
             desc += f" Requires {backend}."
         specs[name] = {
             "name": name,

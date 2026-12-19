@@ -16,15 +16,50 @@ use enc_real::Interval;
 use serde_json::{json, Value};
 use std::fmt::Debug;
 
-type Result<T> = std::result::Result<T, String>;
+type Result<T> = std::result::Result<T, super::Failure>;
+
+// Some profile errors implement Debug only. Preserve concrete causes here,
+// before formatting the legacy diagnostic. Size and work limits are distinct.
+fn classify(error: &dyn std::any::Any) -> Option<&'static str> {
+    use super::core_ops::classify as core_kind;
+    use enc_arbitrary::{ArithmeticError, MeteredArithmeticError};
+    use linear::ComplexLinearError;
+
+    if let Some(e) = error.downcast_ref::<std::num::ParseIntError>() {
+        return core_kind(e);
+    }
+    if let Some(e) = error.downcast_ref::<enc_core::wide::WideError>() {
+        return core_kind(e);
+    }
+    if let Some(e) = error.downcast_ref::<enc_core::inertia::InertiaError>() {
+        return core_kind(e);
+    }
+    if let Some(e) = error.downcast_ref::<ComplexLinearError>() {
+        return match e {
+            ComplexLinearError::Arithmetic(e) => core_kind(e),
+            ComplexLinearError::Elimination(e) => core_kind(e),
+            ComplexLinearError::Solve(e) => core_kind(e),
+        };
+    }
+    match error.downcast_ref::<MeteredArithmeticError>()? {
+        MeteredArithmeticError::Arithmetic(ArithmeticError::Capacity) => {
+            Some("capacity_arithmetic")
+        }
+        MeteredArithmeticError::WorkLimitExceeded => Some("resource_limit"),
+        _ => Some("invalid_input"),
+    }
+}
 
 trait Checked<T> {
     fn checked(self) -> Result<T>;
 }
 
-impl<T, E: Debug> Checked<T> for std::result::Result<T, E> {
+impl<T, E: Debug + 'static> Checked<T> for std::result::Result<T, E> {
     fn checked(self) -> Result<T> {
-        self.map_err(|err| format!("{err:?}"))
+        self.map_err(|err| super::Failure {
+            kind: classify(&err),
+            message: format!("{err:?}"),
+        })
     }
 }
 
@@ -56,7 +91,7 @@ fn bounded(value: &Value, low: usize, high: usize) -> Result<usize> {
         .as_u64()
         .and_then(|n| usize::try_from(n).ok())
         .filter(|n| (low..=high).contains(n))
-        .ok_or_else(|| format!("expected an integer in {low}..={high}"))
+        .ok_or_else(|| format!("expected an integer in {low}..={high}").into())
 }
 
 fn fraction(text: &str) -> (&str, &str) {
@@ -82,7 +117,7 @@ fn array(value: &Value, low: usize, high: usize) -> Result<&[Value]> {
         .as_array()
         .filter(|xs| (low..=high).contains(&xs.len()))
         .map(Vec::as_slice)
-        .ok_or_else(|| format!("expected an array with {low}..={high} entries"))
+        .ok_or_else(|| format!("expected an array with {low}..={high} entries").into())
 }
 
 fn vector<T>(
@@ -131,7 +166,10 @@ fn ensure(valid: bool) -> Result<()> {
     if valid {
         Ok(())
     } else {
-        Err("profile replay rejected its constructed result".into())
+        Err(super::Failure {
+            kind: Some("certificate_rejected"),
+            message: "profile replay rejected its constructed result".into(),
+        })
     }
 }
 

@@ -91,8 +91,10 @@ def _compile(files, declarations):
             try:
                 result = subprocess.run([compiler, *flags], cwd=work, env=env, encoding="utf-8",
                                         stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
-            except (subprocess.TimeoutExpired, OSError) as exc:
-                raise ValueError("Lean timed out or failed to start") from exc
+            except subprocess.TimeoutExpired as exc:
+                raise ToolFailure(Code.TIMEOUT, "Lean timed out") from exc
+            except OSError as exc:
+                raise ToolFailure(Code.UNAVAILABLE, "Lean failed to start") from exc
             log = result.stdout + result.stderr
             if result.returncode or "warning:" in log or "sorryAx" in log:
                 raise ValueError(f"Lean could not certify {flags[-1]}. No proof was established.")

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 const [runtime, weights] = process.argv.slice(2);
 const catalog = JSON.parse(readFileSync(new URL('./domains.json', import.meta.url), 'utf8'));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const { readRational, writeRational, requireThat } = await import(pathToFileURL(join(runtime, 'exact.mjs')));
+const { ProofError, readRational, writeRational, requireThat } = await import(pathToFileURL(join(runtime, 'exact.mjs')));
 
 function bytes(text) {
   requireThat(typeof text === 'string', 'expected literal UTF-8 text');
@@ -168,10 +168,11 @@ try {
   const result = await invoke(request);
   requireThat(result !== undefined, 'missing domain result');
   const encoded = JSON.stringify({ result }, serialize);
-  requireThat(Buffer.byteLength(encoded) <= 511 * 1024, 'domain result exceeds the MCP output budget');
+  requireThat(Buffer.byteLength(encoded) <= 511 * 1024, 'domain result exceeds the MCP output budget', 'RESOURCE_LIMIT');
   process.stdout.write(encoded);
 } catch (error) {
   // Native runtime exceptions may include private worker paths.
-  const reason = error.name === 'ProofError' ? error.message : 'Malformed arguments or domain capacity exceeded';
-  process.stdout.write(JSON.stringify({ error: reason.slice(0, 320) }));
+  const reason = error instanceof ProofError ? error.message : 'Malformed arguments or domain capacity exceeded';
+  const kind = error instanceof ProofError && error.code === 'RESOURCE_LIMIT' ? 'resource_limit' : undefined;
+  process.stdout.write(JSON.stringify({ error: reason.slice(0, 320), kind }));
 }

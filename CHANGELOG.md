@@ -4,11 +4,17 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased MCP server
 
-The [MCP 0.3.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+The [MCP 0.4.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
+
+### MCP 0.4.0 recovery and exact matrices
+
+- Added recovery instructions for all 121 commands and 56 checked routes across 29 commands. The server keeps failed calls undetermined and leaves follow-up calls to the client.
+- Added exact rational block pivots for symmetric inertia, including singular matrices and zero leading minors. Portable Gram products now compute each distinct column pair once.
+- Consolidated [research applications](README.md#research-applications) with links to the two Menet campaigns and the Norrell benchmark.
 
 ### MCP 0.3.0 exact fallback guidance
 
