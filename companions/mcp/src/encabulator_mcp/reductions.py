@@ -348,13 +348,32 @@ def interpolate(a):
                  "and other as rhs. For Hermite use values as rhs. Require unique and recheck all jets.")
 
 
+def _profile_number(value):
+    # The validated Rational and BigRational profiles accept unreduced n/d.
+    # Core, domain and portable wire inputs have stricter canonicality rules.
+    try:
+        q = Fraction(value)
+    except ValueError as exc:
+        # A schema-valid BigRational can exceed Python's integer digit limit.
+        raise Blocked("TARGET_LIMIT", "Cannot normalize this operand within the conversion limit.") from exc
+    _limit(max(abs(q.numerator), q.denominator) < 10**256,
+           "A reduced rational component exceeds the portable 256-digit limit.")
+    return q
+
+
+def _profile_plan(request, requires, scope, guidance):
+    return _plan(request, requires, scope,
+                 "Reduce fractions first. Write integers without /1. " + guidance,
+                 normalization="reduced_rationals")
+
+
 def complex_matrix(a, operation):
     from . import exact
     matrix = a["matrix"]
     n = len(matrix[0])
     _require(all(len(row) == n for row in matrix), "Ragged complex matrix")
-    real = [[exact._number(x) for x, _ in row] for row in matrix]
-    imag = [[exact._number(y) for _, y in row] for row in matrix]
+    real = [[_profile_number(x) for x, _ in row] for row in matrix]
+    imag = [[_profile_number(y) for _, y in row] for row in matrix]
     block = [r + [-y for y in s] for r, s in zip(real, imag, strict=True)]
     block += [s + r for r, s in zip(real, imag, strict=True)]
     request = {"operation": operation, "matrix": [list(map(str, row)) for row in block]}
@@ -369,7 +388,7 @@ def complex_matrix(a, operation):
     elif operation == "solve":
         rhs = a["rhs"]
         _require(len(rhs) == len(matrix), "Provide one complex pair per row")
-        request["rhs"] = [str(exact._number(pair[i])) for i in (0, 1) for pair in rhs]
+        request["rhs"] = [str(_profile_number(pair[i])) for i in (0, 1) for pair in rhs]
         requires.append("matching_rhs")
         scope = "complex_solvability"
         rule = ("Stack real then imaginary parts of rhs. Split solution or left at its midpoint "
@@ -377,17 +396,18 @@ def complex_matrix(a, operation):
     else:
         scope = "hermitian_gram"
         rule = "Read the upper-left and lower-left blocks as the real and imaginary parts of A* A."
-    return _plan(request, requires, scope, f"For A=X+iY call exact_matrix with operation={operation} "
-                 "on [[X,−Y],[Y,X]] in block notation. " + rule)
+    return _profile_plan(request, requires, scope, f"For A=X+iY call exact_matrix with operation={operation} "
+                         "on [[X,−Y],[Y,X]] in block notation. " + rule)
 
 
 def threshold(a):
-    from . import exact
-    x = exact._vector(a["x"], 0, 512)
-    y = exact._vector(a["y"], len(x), len(x))
+    _require(len(a["x"]) == len(a["y"]), "Provide lists of equal length")
+    x = list(map(_profile_number, a["x"]))
+    y = list(map(_profile_number, a["y"]))
     _require(all(u >= v for row in (x, y) for u, v in zip(row, row[1:])), "Lists must be nonincreasing")
-    return _plan(a, ["equal_lengths", "nonincreasing"], "threshold_determinant",
-                 "Call threshold_determinant with the original x and y. Read value, including 1 for empty lists.")
+    request = {"x": list(map(str, x)), "y": list(map(str, y))}
+    return _profile_plan(request, ["equal_lengths", "nonincreasing"], "threshold_determinant",
+                         "Call threshold_determinant with the same x and y values. Read value, including 1 for empty lists.")
 
 
 def mobius(a):
@@ -399,40 +419,35 @@ def mobius(a):
 
 
 def arithmetic(a):
-    from . import exact
     op = a["operation"]
     if op in ("gcd", "div_rem"):
         raise Blocked("OPERATION_SCOPE", "Portable rational operations cannot replace integer gcd or div_rem.")
-    operands = [a["left"], a["right"]]
-    _limit(all(len(str(v)) <= 514 for v in operands), "The operands exceed the portable input width.")
-    for v in operands:
-        _limit(all(len(d.lstrip("-")) <= 256 for d in str(v).split("/")), "Use at most 256 digits per component.")
-    _, y = map(exact._number, operands)
+    x, y = _profile_number(a["left"]), _profile_number(a["right"])
+    operands = [str(x), str(y)]
     _require(op != "divide" or y, "Division by zero")
-    return _plan({"operation": op, "operands": operands}, ["portable_rational_operands"],
-                 "arithmetic_value", f"Call exact_arithmetic with operation={op} and operands=[left,right]. "
-                 "Read value as an exact string. This does not reproduce the requested native bit or work meter.")
+    return _profile_plan({"operation": op, "operands": operands}, ["portable_rational_operands"],
+                         "arithmetic_value", f"Call exact_arithmetic with operation={op} and operands=[left,right]. "
+                         "Read value as an exact string. This does not reproduce the requested native bit or work meter.")
 
 
 def interval(a):
-    from . import exact
-    lo, hi = exact._vector(a["interval"], 2, 2)
+    lo, hi = map(_profile_number, a["interval"])
     _require(lo <= hi, "Interval endpoints must be nondecreasing")
     if a["operation"] == "reciprocal":
         _require(not lo <= 0 <= hi, "Divisor interval contains zero")
-        return _plan({"operation": "divide", "left": [1, 1], "right": a["interval"]},
-                     ["ordered_interval", "excludes_zero"], "reciprocal_interval",
-                     "Call exact_interval with operation=divide, left=[1,1] and right=interval.")
+        return _profile_plan({"operation": "divide", "left": [1, 1], "right": [str(lo), str(hi)]},
+                             ["ordered_interval", "excludes_zero"], "reciprocal_interval",
+                             "Call exact_interval with operation=divide, left=[1,1] and right=interval.")
     if a["operation"] == "square":
         # Multiplying the original interval by itself loses the dependency
         # when it crosses zero. The absolute-value image is nonnegative.
         low = 0 if lo <= 0 <= hi else min(abs(lo), abs(hi))
         absolute = [str(low), str(max(abs(lo), abs(hi)))]
-        return _plan({"operation": "multiply", "left": absolute, "right": absolute},
-                     ["ordered_interval"], "squared_interval",
-                     "Map to the absolute-value interval. Its lower endpoint is zero if the input contains "
-                     "zero, otherwise the smaller absolute endpoint. The upper is the larger absolute endpoint. "
-                     "Call exact_interval with operation=multiply and this interval as both left and right.")
+        return _profile_plan({"operation": "multiply", "left": absolute, "right": absolute},
+                             ["ordered_interval"], "squared_interval",
+                             "Map to the absolute-value interval. Its lower endpoint is zero if the input contains "
+                             "zero, otherwise the smaller absolute endpoint. The upper is the larger absolute endpoint. "
+                             "Call exact_interval with operation=multiply and this interval as both left and right.")
     raise Blocked("OPERATION_SCOPE", "Only reciprocal and square have exact interval reductions here.")
 
 

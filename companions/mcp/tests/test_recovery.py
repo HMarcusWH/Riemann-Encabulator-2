@@ -144,6 +144,48 @@ class Recovery(unittest.TestCase):
         with patch.object(worker, "REQUEST_LIMIT", 1030):
             self.assertEqual(advice("core_linear", {"matrix": [[1]]}).blocked[0]["reason"], "REQUEST_LIMIT")
 
+    def test_profile_fractions_reduce_before_portable_validation(self):
+        matrix = [[["2/4", "0/4"]]]
+        common = "1" + "0"*280
+        cases = [
+            ("arbitrary_arithmetic", {"operation": "add", "left": "2/4", "right": 1}, "value", "3/2"),
+            ("arbitrary_arithmetic", {"operation": "add", "left": f"-{common}/{common}", "right": "1/1"},
+             "value", "0"),
+            ("finite_threshold", {"x": ["2/4", "0/3"], "y": ["1/3", "-2/4"]}, "value", 1),
+            ("validated_interval", {"operation": "reciprocal", "interval": ["2/4", "6/4"]},
+             "interval", ["2/3", "2"]),
+            ("validated_interval", {"operation": "square", "interval": ["-2/4", "6/4"]},
+             "interval", ["0", "9/4"]),
+            ("complex_gram", {"matrix": matrix}, "matrix", [["1/4", "0"], ["0", "1/4"]]),
+            ("complex_solve", {"matrix": matrix, "rhs": [["2/2", "0/8"]]}, "solution", ["2", "0"]),
+            ("complex_inertia", {"matrix": matrix}, "positive", 2),
+        ]
+        for name, args, field, expected in cases:
+            for route in fallbacks.ROUTES:
+                if route.source != name:
+                    continue
+                with self.subTest(name=name, args=args, code=route.on):
+                    failure = advice(name, args, route.on)
+                    self.assertEqual(failure.code, route.on)
+                    alt, = failure.alternatives
+                    self.assertEqual(alt["normalization"], "reduced_rationals")
+                    request = route.check(registry.model(name).model_validate(args, strict=True).model_dump()).request
+                    result = registry.TOOLS[route.target](**request)
+                    self.assertEqual(result[field], expected)
+        for code in (Code.UNAVAILABLE, Code.CAPACITY):
+            for value in ("9"*257, "1/" + "9"*257, "9"*8194):
+                failure = advice("arbitrary_arithmetic", {"operation": "add", "left": value, "right": 1}, code)
+                self.assertEqual(failure.code, code)
+                self.assertEqual(failure.alternatives, [])
+                self.assertEqual(failure.blocked[0]["reason"], "TARGET_LIMIT")
+            for invalid in ("1/0", "2/-4", "02/4"):
+                failure = advice("arbitrary_arithmetic", {"operation": "add", "left": invalid, "right": 1}, code)
+                self.assertEqual(failure.code, Code.INVALID)
+            self.assertEqual(advice("arbitrary_arithmetic", {"operation": "divide", "left": 1, "right": "0/4"},
+                                    code).code, Code.INVALID)
+            # Strict core and portable inputs still require the reduced representation.
+            self.assertEqual(advice("core_inertia", {"matrix": [["2/4"]]}, code).code, Code.INVALID)
+
     def test_proof_binding_and_opt_ins(self):
         args = registry.example("verify_native")
         for name in ("admit_proof", "verify_native", "lean_export"):
@@ -239,6 +281,16 @@ class WorkerRoutes(unittest.IsolatedAsyncioTestCase):
                 alternative, = data["alternatives"]
                 self.assertEqual(alternative["method"], route.method)
                 self.assertFalse(alternative["preserves_native_certificate"])
+            fractional_input = {"operation": "add", "left": "2/4", "right": 1}
+            result = await server.dispatch("tools/call", {"name": "arbitrary_arithmetic", "arguments": fractional_input})
+            self.assertTrue(result["isError"])
+            data = result["structuredContent"]
+            self.assertEqual(data["code"], Code.UNAVAILABLE)
+            route, = data["alternatives"]
+            self.assertEqual(route["normalization"], "reduced_rationals")
+            self.assertIn("Reduce fractions", route["guidance"])
+            actual = await worker.execute(route["tool"], {"operation": "add", "operands": ["1/2", "1"]})
+            self.assertEqual(actual["value"], "3/2")
             data = await server.dispatch("tools/call", {"name": "lean_replay", "arguments": {"group": "local"}})
             self.assertTrue(data["isError"])
             self.assertEqual(data["structuredContent"]["alternatives"], [])
@@ -258,6 +310,8 @@ class WorkerRoutes(unittest.IsolatedAsyncioTestCase):
              {"coefficients": [BIG], "other": [2]}, "coefficients", [str(2*10**20)]),
             ("complex_inertia", {"matrix": [[[BIG, 0]]]},
              {"matrix": [[BIG, 0], [0, BIG]]}, "positive", 2),
+            ("arbitrary_arithmetic", {"operation": "add", "left": "2/4", "right": 1, "bits": 2},
+             {"operands": ["1/2", "1"]}, "value", "3/2"),
             ("arbitrary_arithmetic", {"operation": "multiply", "left": 10, "right": 10, "bits": 5},
              {"operands": [10, 10]}, "value", "100"),
             ("validated_interval", {"operation": "square", "interval": [-1, BIG]},
