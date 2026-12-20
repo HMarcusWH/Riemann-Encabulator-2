@@ -12,14 +12,12 @@ from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
-ENGINE = HERE.parents[1] / "accumulation" / "ca"
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location("ca_" + name, ENGINE / (name + ".py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+spec = importlib.util.spec_from_file_location("ca_loader", HERE.parent / "ca_loader.py")
+loader = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(loader)
+load = loader.load
 
 
 V = load("verify")

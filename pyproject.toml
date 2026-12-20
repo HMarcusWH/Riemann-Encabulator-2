@@ -45,7 +45,7 @@ encabulator_mcp = ["*.mjs", "*.json"]
   "companions/discovery/strategy/contract-registry.json",
   "companions/proof-runtime/*.mjs", "companions/proof-runtime/domains/*.mjs",
   "companions/proof-runtime/domains/internal/*.mjs", "companions/proof-runtime/examples/*.json",
-  "research/kits/*/README.md", "research/kits/overlap/*.md",
+  "research/kits/ca_loader.py", "research/kits/*/README.md", "research/kits/overlap/*.md",
   "research/kits/overlap/geometry.py", "research/kits/archive/prefixes.py",
   "research/kits/graphs/census.py", "research/kits/graphs/replay.py",
   "research/kits/spectral/spectrum.py", "research/kits/finite/replay.py",

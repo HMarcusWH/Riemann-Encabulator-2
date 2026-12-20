@@ -79,7 +79,7 @@ def runtime():
         "server": INFO, "python": sys.version.split()[0],
         "node_on_path": status["Node.js 22+"],
         "native_configured": status["ENCABULATOR_VERIFIER"],
-        "stability_dependencies": status["Linux with NumPy and SciPy"],
+        "stability_dependencies": status["NumPy and SciPy"],
         "backends": status, "groups": groups, "unavailable": missing,
         "available_tools": sorted(set(TOOLS) - set(missing)), "ready": not missing,
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
