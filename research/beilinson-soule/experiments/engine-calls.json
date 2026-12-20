@@ -1,0 +1,329 @@
+{
+ "schema": "engine-call-log-v1",
+ "calls": [
+  {
+   "id": "E0",
+   "tool": "engine_status",
+   "server": "base MCP (repo .mcp.json)",
+   "input": {},
+   "output_summary": "base backend ready; native/lean not configured in the attached base server (full install has them under .mcp-local)",
+   "significance": "infrastructure record"
+  },
+  {
+   "id": "E1",
+   "tool": "exact_matrix",
+   "operation": "observe",
+   "variables": [
+    "a=dim H^p(E,Q(q))",
+    "h=dim Hom(M1(C),Q(q)[p])",
+    "b=dim H^{p-2}(E,Q(q-1))",
+    "c=dim H^p(C,Q(q))",
+    "f=dim H^p(E(C),Q(q))"
+   ],
+   "input": {
+    "matrix": [
+     [
+      -1,
+      -1,
+      -1,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      -1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ]
+    ],
+    "rhs": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "target": [
+     0,
+     -1,
+     0,
+     0,
+     1
+    ]
+   },
+   "output": {
+    "rank": 4,
+    "pivots": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "kind": "forced",
+    "point": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "lambda": [
+     "1",
+     "-1",
+     "1",
+     "1"
+    ],
+    "value": "0"
+   },
+   "significance": "Under decomposition (row1), localization with vanishing residues (row2) and induction (rows3-4), f-h is forced to 0: the only obstruction is h. Representation type: finite truncation (dimensions); bridge = Theorem H proof."
+  },
+  {
+   "id": "E2",
+   "tool": "exact_matrix",
+   "operation": "observe",
+   "input": {
+    "matrix": [
+     [
+      -1,
+      -1,
+      -1,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      -1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ]
+    ],
+    "rhs": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "target": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "output": {
+    "rank": 4,
+    "pivots": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "kind": "ambiguous",
+    "point": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "direction": [
+     "0",
+     "1",
+     "0",
+     "1",
+     "1"
+    ]
+   },
+   "significance": "f itself is NOT forced; escape direction is exactly the h1 coordinate (h=c=f=1). Exclusion fails precisely at OB-1."
+  },
+  {
+   "id": "E3",
+   "tool": "exact_matrix",
+   "operation": "observe",
+   "variables": [
+    "x_w = weight-w component of a class in K_4(F)_Q, w=1..4"
+   ],
+   "input": {
+    "matrix": [
+     [
+      -2,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      12
+     ],
+     [
+      -6,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      18,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      72
+     ]
+    ],
+    "rhs": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "target": [
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "output": {
+    "rank": 3,
+    "pivots": [
+     0,
+     2,
+     3
+    ],
+    "kind": "ambiguous",
+    "point": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "direction": [
+     "0",
+     "1",
+     "0",
+     "0"
+    ]
+   },
+   "note": "first attempt returned BUSY (both workers occupied); resubmitted unchanged",
+   "significance": "Adams eigen-constraints (psi^2=4, psi^3=9) do not force the forbidden weight-2 coordinate of K_4: finite instance of exclusion principle X2."
+  },
+  {
+   "id": "E4",
+   "tool": "exact_matrix",
+   "operation": "observe",
+   "variables": [
+    "a=dim H^p(Q,Q(q))",
+    "f=dim H^p(Q(t),Q(q))",
+    "r=dim residue sum"
+   ],
+   "input": {
+    "matrix": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      -1,
+      1,
+      -1
+     ]
+    ],
+    "rhs": [
+     0,
+     0,
+     0
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ]
+   },
+   "output": {
+    "rank": 3,
+    "pivots": [
+     0,
+     1,
+     2
+    ],
+    "kind": "forced",
+    "point": [
+     "0",
+     "0",
+     "0"
+    ],
+    "lambda": [
+     "1",
+     "1",
+     "1"
+    ],
+    "value": "0"
+   },
+   "significance": "Positive control Q(t): with outer terms zero (Borel; weight 0/<=-1 residues) the middle is forced to vanish. Row 3 encodes f <= a + r as equality, valid only because a=r=0 (bridge: Lemma L1)."
+  },
+  {
+   "id": "E5",
+   "tool": "lean (Lean 4.35.0 from the full encabulator install)",
+   "input": "lean/BSSkeleton.lean, lean/BSCountermodel.lean",
+   "output": "certificates/lean-axioms.txt",
+   "significance": "kernel check of abstract skeletons; axioms only propext, Quot.sound; no sorry"
+  },
+  {
+   "id": "E6",
+   "tool": "adapters/devissage.py + adapters/coniveau.py (workspace adapters)",
+   "input": "rule base from proofs P0-P2",
+   "output": "experiments/devissage-*.json, coniveau-support.json",
+   "significance": "frontier map and conditional reductions; coniveau bookkeeping of Kahn Lemma 6"
+  }
+ ]
+}

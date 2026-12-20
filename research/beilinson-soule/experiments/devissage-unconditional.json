@@ -1,0 +1,164 @@
+{
+ "first_open": {
+  "FG2,q=2": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=0)"
+  ],
+  "FG3,q=2": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=0)",
+   "H1(delta=2,q=2,p=-1)",
+   "H1(delta=2,q=2,p=-2)",
+   "H1(delta=2,q=2,p=-3)",
+   "H1(delta=2,q=2,p=-4)",
+   "H1(delta=2,q=2,p=0)"
+  ],
+  "FG4,q=2": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=0)",
+   "H1(delta=2,q=2,p=-1)",
+   "H1(delta=2,q=2,p=-2)",
+   "H1(delta=2,q=2,p=-3)",
+   "H1(delta=2,q=2,p=-4)",
+   "H1(delta=2,q=2,p=0)",
+   "H1(delta=3,q=2,p=-1)",
+   "H1(delta=3,q=2,p=-2)",
+   "H1(delta=3,q=2,p=-3)",
+   "H1(delta=3,q=2,p=-4)",
+   "H1(delta=3,q=2,p=0)"
+  ],
+  "FS2,q=3": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=-5)"
+  ],
+  "FS3,q=3": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=-5)",
+   "H1(delta=2,q=2,p=-1)",
+   "H1(delta=2,q=2,p=-2)",
+   "H1(delta=2,q=2,p=-3)",
+   "H1(delta=2,q=2,p=-4)",
+   "H1(delta=2,q=2,p=-5)"
+  ],
+  "PT2,q=3": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=-5)"
+  ],
+  "PT3,q=3": [
+   "H1(delta=1,q=2,p=-1)",
+   "H1(delta=1,q=2,p=-2)",
+   "H1(delta=1,q=2,p=-3)",
+   "H1(delta=1,q=2,p=-4)",
+   "H1(delta=1,q=2,p=-5)",
+   "H1(delta=2,q=2,p=-1)",
+   "H1(delta=2,q=2,p=-2)",
+   "H1(delta=2,q=2,p=-3)",
+   "H1(delta=2,q=2,p=-4)",
+   "H1(delta=2,q=2,p=-5)"
+  ]
+ },
+ "mode": "unconditional",
+ "proved_count": 607,
+ "region": {
+  "dmax": 4,
+  "pmin": -4,
+  "qmax": 5
+ },
+ "table": {
+  "FG1": {
+   "1": "BS",
+   "2": "BS",
+   "3": "BS",
+   "4": "BS",
+   "5": "BS"
+  },
+  "FG2": {
+   "1": "BS",
+   "2": "open",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  },
+  "FG3": {
+   "1": "BS",
+   "2": "open",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  },
+  "FG4": {
+   "1": "BS",
+   "2": "open",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  },
+  "FS1": {
+   "1": "BS",
+   "2": "BS",
+   "3": "BS",
+   "4": "BS",
+   "5": "BS"
+  },
+  "FS2": {
+   "1": "BS",
+   "2": "BS",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  },
+  "FS3": {
+   "1": "BS",
+   "2": "BS",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  },
+  "NF": {
+   "1": "BS",
+   "2": "BS",
+   "3": "BS",
+   "4": "BS",
+   "5": "BS"
+  },
+  "PT1": {
+   "1": "BS",
+   "2": "BS",
+   "3": "BS",
+   "4": "BS",
+   "5": "BS"
+  },
+  "PT2": {
+   "1": "BS",
+   "2": "BS",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  },
+  "PT3": {
+   "1": "BS",
+   "2": "BS",
+   "3": "open",
+   "4": "open",
+   "5": "open"
+  }
+ }
+}

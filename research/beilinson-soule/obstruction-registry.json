@@ -1,0 +1,65 @@
+{
+ "schema": "obstruction-registry-v1",
+ "obstructions": [
+  {
+   "id": "OB-1",
+   "kind": "first genuine obstruction",
+   "statement": "Hom_{DM(K,Q)}(M_1(C),Q(2)[p])=0 for p<=0, C smooth projective curve of genus>=1 over a number field K",
+   "concrete_instance": "E/Q elliptic curve: is K_4(E)_Q^(2) = H^0(E,Q(2)) = 0 ?",
+   "equivalent_to": "BS in weight 2 for the function field K(C) (Theorem H step with delta(E)=1)",
+   "blocks": [
+    "BS(K(C),q) for q>=2",
+    "BS(K(t1,t2),3) (weak form, p<=-1, suffices: H4)"
+   ],
+   "routes_failed": [
+    "A: localization reduces to it, cannot remove it",
+    "B: Adams structure blind (X2)",
+    "D: circular (X3)",
+    "E: finite coefficients blind (X1)",
+    "H: structural inputs insufficient (X4)"
+   ],
+   "status": "OPEN"
+  },
+  {
+   "id": "OB-2",
+   "kind": "general level",
+   "statement": "Hom(M_1(C),Q(q)[p])=0, q>=2, p<=0, C curve over f.g. E with delta(E)=d",
+   "equivalent_to": "BS for all f.g. fields of delta<=d+1 given delta<=d (H-d)",
+   "status": "OPEN"
+  },
+  {
+   "id": "OB-3",
+   "kind": "iteration barrier",
+   "statement": "One-variable localization k->k(t) needs weak BS in weight q-1 for ALL finite extensions of k; for q>=3 and k of trdeg>=1 these include positive-genus function fields",
+   "evidence": [
+    "lean BS.weight3_step_requirement",
+    "experiments/devissage-unconditional.json first_open PT2,q=3"
+   ],
+   "status": "PROVED (barrier for this method)"
+  },
+  {
+   "id": "OB-4",
+   "kind": "integral, degree 0",
+   "statement": "Minimal input replacing Bass in Kahn's Thm 39 argument for i=0 (H^0(F,Z(q)) torsion-free but not a priori divisible)",
+   "status": "OPEN"
+  },
+  {
+   "id": "OB-5",
+   "kind": "char p",
+   "statement": "Theorem H over imperfect f.g. bases in characteristic p",
+   "status": "OPEN"
+  },
+  {
+   "id": "OB-6",
+   "kind": "Route C",
+   "statement": "No universal contracting homotopy for z^q(F,*) in degrees n>=2q was found; cycle complexes are not functorial for arbitrary maps (moving lemmas), so a natural-in-F contraction has no evident construction",
+   "status": "OPEN (not attempted computationally beyond literature)"
+  },
+  {
+   "id": "OB-7",
+   "kind": "Route G circularity",
+   "statement": "Mixed Tate motive t-structures over F are equivalent to BS over F (Levine 1993 Th 4.2 via Deglise 5.2.10); cannot be used as input",
+   "status": "CIRCULAR (excluded)"
+  }
+ ]
+}

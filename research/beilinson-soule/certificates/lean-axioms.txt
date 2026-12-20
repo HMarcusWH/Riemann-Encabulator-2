@@ -1,0 +1,7 @@
+'BS.theoremH' depends on axioms: [propext, Quot.sound]
+'BS.theoremH_weight2' depends on axioms: [propext, Quot.sound]
+'BS.theoremA' depends on axioms: [propext, Quot.sound]
+'BS.weight3_step_requirement' does not depend on any axioms
+'BS.hyp_needed' depends on axioms: [propext, Quot.sound]
+'BS.trivialModel' depends on axioms: [propext, Quot.sound]
+'BS.fakeModel' depends on axioms: [propext, Quot.sound]

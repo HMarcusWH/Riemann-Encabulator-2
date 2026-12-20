@@ -1,0 +1,540 @@
+{
+ "schema": "claim-registry-v1",
+ "statuses": [
+  "ESTABLISHED_LITERATURE",
+  "PROVED_UNCONDITIONAL",
+  "PROVED_CONDITIONAL",
+  "FORMALLY_VERIFIED",
+  "COMPUTATIONALLY_VERIFIED",
+  "CONJECTURED",
+  "REFUTED",
+  "OPEN",
+  "UNVERIFIED_DEPENDENCY"
+ ],
+ "claims": [
+  {
+   "id": "I-W0",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "H^p(F,Q(0))=0 for p!=0, any field F",
+   "hypotheses": "none",
+   "dependencies": [],
+   "artifact": "Kahn Handbook II.4 p.365",
+   "scope": "fields",
+   "limitations": "",
+   "registry": "rational,fields"
+  },
+  {
+   "id": "I-W1",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "H^p(F,Q(1))=0 for p!=1 (Z(1)=G_m[-1]); BS holds in weights 0,1 for all regular X",
+   "hypotheses": "none",
+   "dependencies": [],
+   "artifact": "Kahn p.365; Levine EMS survey p.2051",
+   "scope": "regular schemes",
+   "limitations": "",
+   "registry": "integral,rational,regular schemes"
+  },
+  {
+   "id": "I-NF",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "K number field: H^p(K,Q(q))=0 unless (p,q)=(0,0) or p=1",
+   "hypotheses": "K number field",
+   "dependencies": [],
+   "artifact": "Deglise arXiv:2408.06233 (1.2.vanish), Thm 5.1.1; Borel; Beilinson; Burgos [BG02]",
+   "scope": "number fields",
+   "limitations": "Deglise notes comparison of regulators is technically involved",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "I-DLE1",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "Rational motivic cohomology of fields with delta<=1 (finite, number, global function fields) is known; BS holds for K and K(t) with delta(K)<=1",
+   "hypotheses": "",
+   "dependencies": [
+    "I-NF"
+   ],
+   "artifact": "Deglise intro 1.2 and 5.2.6; Kahn Lemma 41 (dim X<=1, integral)",
+   "scope": "restricted fields",
+   "limitations": "",
+   "registry": "rational,integral,restricted fields"
+  },
+  {
+   "id": "I-L6",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "BS for all regular schemes <=> BS for all fields <=> BS for all f.g. fields <=> BS for regular schemes of finite type over Z",
+   "hypotheses": "",
+   "dependencies": [
+    "I-GY",
+    "I-CT"
+   ],
+   "artifact": "Kahn Lemma 6",
+   "scope": "integral (and rational)",
+   "limitations": "sketch-level proof in source",
+   "registry": "fields,regular schemes"
+  },
+  {
+   "id": "I-L7",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "Rationally / over Q: equivalent to BS for smooth projective varieties over Q (resp. F_p, resp. semistable models over Z)",
+   "hypotheses": "resolution / de Jong",
+   "dependencies": [
+    "I-L6"
+   ],
+   "artifact": "Kahn Lemma 7",
+   "scope": "rational",
+   "limitations": "",
+   "registry": "rational,regular schemes"
+  },
+  {
+   "id": "I-T39",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "Bass conjecture (Conj 36) => Beilinson-Soule (Conj 5)",
+   "hypotheses": "",
+   "dependencies": [
+    "I-BL"
+   ],
+   "artifact": "Kahn Thm 39, ref [87] (Kahn 1996 preprint); only a sketch in the Handbook",
+   "scope": "regular schemes f.t. over Z",
+   "limitations": "sketch proves Conj 37 => Conj 5 over Z[1/2]; full proof in unpublished preprint not read",
+   "registry": "integral"
+  },
+  {
+   "id": "I-BL",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "Beilinson-Lichtenbaum: H^i(X,Z/m(q)) = H^i_et(X,mu_m^q) for i<=q (m invertible), X smooth over a field",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Kahn Conj 17 + Thm 19 (equiv. to Bloch-Kato) + Thm 21 (l=2, Voevodsky); odd l: Voevodsky 2011 (UNVERIFIED citation detail)",
+   "scope": "smooth over fields",
+   "limitations": "odd-l reference not fetched",
+   "registry": "finite coefficients"
+  },
+  {
+   "id": "I-GY",
+   "status": "UNVERIFIED_DEPENDENCY",
+   "statement": "Gysin long exact sequence for smooth closed pairs in DM(k,Q), k perfect",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Kahn (4.14) states it; Voevodsky original theorem number not checked",
+   "scope": "smooth over perfect fields",
+   "limitations": "exact reference not verified",
+   "registry": "rational"
+  },
+  {
+   "id": "I-HI",
+   "status": "UNVERIFIED_DEPENDENCY",
+   "statement": "Homotopy invariance H^p(A^1_k)=H^p(k)",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Voevodsky (standard); reference not checked",
+   "scope": "smooth over fields",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "I-CT",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "Motivic cohomology converts filtered inverse limits of regular schemes with affine transitions into direct limits",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Kahn p.364",
+   "scope": "regular schemes",
+   "limitations": "",
+   "registry": "fields,regular schemes"
+  },
+  {
+   "id": "I-DEC",
+   "status": "UNVERIFIED_DEPENDENCY",
+   "statement": "M(C) = Q + M_1(C) + Q(1)[2] in DM(E,Q) for a smooth projective geometrically connected curve C",
+   "hypotheses": "Q coefficients",
+   "dependencies": [],
+   "artifact": "Murre/Manin decomposition of curve motives + Voevodsky embedding of Chow motives; references not checked",
+   "scope": "curves over char-0 fields",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "I-CAN",
+   "status": "UNVERIFIED_DEPENDENCY",
+   "statement": "Cancellation: Hom(Q(1)[2],Q(q)[p]) = H^{p-2}(E,Q(q-1))",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Voevodsky cancellation theorem; reference not checked",
+   "scope": "fields",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "I-TR",
+   "status": "UNVERIFIED_DEPENDENCY",
+   "statement": "Transfers for finite field extensions with cor o res = degree on motivic cohomology",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "standard; reference not checked",
+   "scope": "fields",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "I-LEV93",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "BS over K <=> existence of motivic t-structure on rational Tate motives over K with weight filtration",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Levine 1993 Th 4.2 as quoted verbatim by Deglise 5.2.10",
+   "scope": "fields",
+   "limitations": "Levine 1993 not read directly",
+   "registry": "rational"
+  },
+  {
+   "id": "I-LEVSTATUS",
+   "status": "ESTABLISHED_LITERATURE",
+   "statement": "Status: even the weak BS (degrees <0) is known in general only for weight 1",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Levine, 'Motivic cohomology' (EMS Press survey) p.2051, verbatim",
+   "scope": "general fields/schemes",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "C-CORR-1",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Correction: rational BS holds for Q(t) (contrary to this session's first reply)",
+   "hypotheses": "",
+   "dependencies": [
+    "L1",
+    "I-NF",
+    "I-W0"
+   ],
+   "artifact": "proofs/P0-Qt-positive-control.md",
+   "scope": "Q(t)",
+   "limitations": "",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "L1",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "One-variable localization: V(k,q,<=N) and V(L,q-1,<=N-1) for all finite L/k imply V(k(t),q,<=N)",
+   "hypotheses": "char 0",
+   "dependencies": [
+    "I-GY",
+    "I-HI",
+    "I-CT"
+   ],
+   "artifact": "proofs/P0 Lemma L1; lean LineSetting.line field (as hypothesis)",
+   "scope": "fields char 0",
+   "limitations": "",
+   "registry": "rational,fields"
+  },
+  {
+   "id": "P0",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "BS(K(t),q) for all q>=1, K algebraic over Q (reproduces Deglise 5.2.6 for number fields)",
+   "hypotheses": "",
+   "dependencies": [
+    "L1",
+    "I-NF",
+    "I-CT"
+   ],
+   "artifact": "proofs/P0",
+   "scope": "restricted fields",
+   "limitations": "not new",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "A",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Theorem A: if BS(k,2) (char 0) then BS(k(T),2) for any set T of indeterminates",
+   "hypotheses": "char 0",
+   "dependencies": [
+    "L1",
+    "I-W1",
+    "I-CT"
+   ],
+   "artifact": "proofs/P1; lean BS.theoremA (FORMALLY_VERIFIED skeleton)",
+   "scope": "fields char 0, weight 2",
+   "limitations": "novelty unverified; likely folklore",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "A-LEAN",
+   "status": "FORMALLY_VERIFIED",
+   "statement": "Abstract skeleton of Theorem A (index bookkeeping) kernel-checked, axioms propext/Quot.sound only",
+   "hypotheses": "LineSetting hypotheses",
+   "dependencies": [
+    "A"
+   ],
+   "artifact": "lean/BSSkeleton.lean; certificates/lean-axioms.txt",
+   "scope": "abstract",
+   "limitations": "not a formalization of motivic cohomology",
+   "registry": "rational"
+  },
+  {
+   "id": "A3",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "If F has a finite extension purely transcendental over a field algebraic over Q, then BS(F,2); all weights if trdeg<=1",
+   "hypotheses": "char 0",
+   "dependencies": [
+    "A",
+    "P0",
+    "I-TR"
+   ],
+   "artifact": "proofs/P1 A3",
+   "scope": "restricted fields",
+   "limitations": "",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "A4",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "BS(K(X),2) for X geometrically unirational over a number field K (e.g. all geometrically rational varieties)",
+   "hypotheses": "",
+   "dependencies": [
+    "A3"
+   ],
+   "artifact": "proofs/P1 A4",
+   "scope": "restricted fields",
+   "limitations": "weight 2 only",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "H",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Theorem H: (char 0) rational BS for all fields <=> Hom(M_1(C),Q(q)[p])=0 for all curves C over all f.g. fields, q>=2, p<=0; level-by-level (H-d) and weight-by-weight (H-2) refinements",
+   "hypotheses": "char 0",
+   "dependencies": [
+    "I-L6",
+    "I-GY",
+    "I-CT",
+    "I-DEC",
+    "I-CAN",
+    "I-NF",
+    "I-W1"
+   ],
+   "artifact": "proofs/P2; lean BS.theoremH, BS.theoremH_weight2",
+   "scope": "fields char 0",
+   "limitations": "novelty unverified; char p not claimed",
+   "registry": "rational,fields,regular schemes"
+  },
+  {
+   "id": "H-LEAN",
+   "status": "FORMALLY_VERIFIED",
+   "statement": "Abstract skeleton of Theorem H (=> direction of the reduction) kernel-checked; consistency model and countermodel kernel-checked",
+   "hypotheses": "CurveSetting hypotheses",
+   "dependencies": [
+    "H"
+   ],
+   "artifact": "lean/BSSkeleton.lean, lean/BSCountermodel.lean",
+   "scope": "abstract",
+   "limitations": "bridges are the cited inputs",
+   "registry": "rational"
+  },
+  {
+   "id": "H3",
+   "status": "PROVED_CONDITIONAL",
+   "statement": "If the h1 atom holds for all curves over number fields, BS holds in all weights for all f.g. fields of delta<=2 (incl. K(t1,t2), function fields of curves over number fields)",
+   "hypotheses": "h1 atom for delta(E)=1",
+   "dependencies": [
+    "H"
+   ],
+   "artifact": "proofs/P2; experiments/devissage-assume-h1-delta1.json",
+   "scope": "delta<=2",
+   "limitations": "conditional",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "H4",
+   "status": "PROVED_CONDITIONAL",
+   "statement": "BS(K(t1,t2),3) follows from weak weight-2 h1 vanishing (p<=-1) for curves over number fields",
+   "hypotheses": "",
+   "dependencies": [
+    "L1",
+    "H"
+   ],
+   "artifact": "proofs/P2; experiments/devissage-unconditional.json first_open PT2,q=3",
+   "scope": "K(t1,t2)",
+   "limitations": "conditional",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "H5",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Minimal counterexample classification: a (delta,q)-minimal counterexample lives in Hom(M_1(C),Q(q)[p]) for a curve over a f.g. E with BS known in delta<=delta(E)",
+   "hypotheses": "char 0",
+   "dependencies": [
+    "H"
+   ],
+   "artifact": "proofs/P2 H5",
+   "scope": "fields char 0",
+   "limitations": "classification, not exclusion",
+   "registry": "rational,fields"
+  },
+  {
+   "id": "X1",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "For fields, H^p(F,Z(q)) torsion-free for p<=0 and uniquely divisible for p<0; integral BS <=> rational BS for fields",
+   "hypotheses": "q>=1",
+   "dependencies": [
+    "I-BL"
+   ],
+   "artifact": "proofs/P3 X1",
+   "scope": "fields",
+   "limitations": "p-part citation from memory",
+   "registry": "integral,rational,finite coefficients,fields"
+  },
+  {
+   "id": "X1-CM",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Finite-coefficient data cannot exclude a uniquely divisible summand in degrees <0",
+   "hypotheses": "",
+   "dependencies": [
+    "X1"
+   ],
+   "artifact": "proofs/P3; counterexamples/README.md",
+   "scope": "abstract countermodel",
+   "limitations": "does not satisfy all motivic axioms; shows insufficiency only",
+   "registry": "finite coefficients"
+  },
+  {
+   "id": "X2",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Rational Adams/lambda structure is consistent with any nonzero forbidden-region class (square-zero countermodel)",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "proofs/P3 X2; engine call E3",
+   "scope": "abstract",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "X2-E",
+   "status": "COMPUTATIONALLY_VERIFIED",
+   "statement": "exact_matrix observe: Adams eigen-constraints on a finite K_4 weight model do not force the weight-2 coordinate",
+   "hypotheses": "",
+   "dependencies": [
+    "X2"
+   ],
+   "artifact": "experiments/engine-calls.json E3",
+   "scope": "finite model",
+   "limitations": "finite model only",
+   "registry": "rational"
+  },
+  {
+   "id": "X3",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "For fields in degrees <0, every divisibility/finiteness weakening of Bass consumed by Kahn's Thm 39 argument is equivalent to BS itself (circular)",
+   "hypotheses": "",
+   "dependencies": [
+    "X1",
+    "I-T39"
+   ],
+   "artifact": "proofs/P3 X3",
+   "scope": "fields, i<0",
+   "limitations": "i=0 open",
+   "registry": "integral,fields"
+  },
+  {
+   "id": "X4",
+   "status": "FORMALLY_VERIFIED",
+   "statement": "Structural inputs (weights 0/1, number fields, presentation, localization, curve decomposition) do not imply BS: explicit model violates BS at delta=2,q=2,p=0",
+   "hypotheses": "",
+   "dependencies": [
+    "H-LEAN"
+   ],
+   "artifact": "lean/BSCountermodel.lean BS.hyp_needed",
+   "scope": "abstract",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "HM-E",
+   "status": "COMPUTATIONALLY_VERIFIED",
+   "statement": "Dimension model of Theorem H step: dim H^p(F) - dim Hom(M_1,Q(q)[p]) forced to 0; dim H^p(F) alone not forced (escape direction = h1 coordinate)",
+   "hypotheses": "exactness bridge from P2",
+   "dependencies": [
+    "H"
+   ],
+   "artifact": "experiments/engine-calls.json E1,E2",
+   "scope": "finite truncation",
+   "limitations": "bookkeeping only",
+   "registry": "rational"
+  },
+  {
+   "id": "DEV-E",
+   "status": "COMPUTATIONALLY_VERIFIED",
+   "statement": "Devissage engine fixpoint: unconditional frontier = weight<=2 for PT/FS classes, all weights for NF/PT1/FS1, open from weight 2 for FG(delta>=2)",
+   "hypotheses": "rules of proofs P0-P2",
+   "dependencies": [
+    "L1",
+    "A",
+    "H"
+   ],
+   "artifact": "adapters/devissage.py; experiments/devissage-*.json; tests",
+   "scope": "q<=5, delta<=4, truncated degrees",
+   "limitations": "abstract model",
+   "registry": "rational"
+  },
+  {
+   "id": "CON-E",
+   "status": "COMPUTATIONALLY_VERIFIED",
+   "statement": "Coniveau support enumeration: for dim<=4, q<=5, -3<=p<=0, all non-generic E_1 terms in totals p,p+1 die given lower-trdeg BS (bookkeeping of Kahn Lemma 6)",
+   "hypotheses": "",
+   "dependencies": [
+    "I-L6"
+   ],
+   "artifact": "adapters/coniveau.py; experiments/coniveau-support.json",
+   "scope": "finite range",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "O-BS",
+   "status": "OPEN",
+   "statement": "Rational Beilinson-Soule for all fields (the target)",
+   "hypotheses": "",
+   "dependencies": [
+    "H"
+   ],
+   "artifact": "",
+   "scope": "fields",
+   "limitations": "",
+   "registry": "rational,fields"
+  },
+  {
+   "id": "O-H1-NF-2",
+   "status": "OPEN",
+   "statement": "Hom(M_1(C),Q(2)[p])=0 for p<=0, C curve of genus>=1 over a number field (first genuine obstruction; e.g. K_4(E)_Q^(2)=0 for E/Q elliptic)",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "obstruction-registry.json OB-1",
+   "scope": "curves over number fields",
+   "limitations": "",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "O-BS2-ALL",
+   "status": "OPEN",
+   "statement": "BS in weight 2 for all fields (equivalent by H-2 to the weight-2 h1 atom over all f.g. fields)",
+   "hypotheses": "",
+   "dependencies": [
+    "H"
+   ],
+   "artifact": "",
+   "scope": "fields",
+   "limitations": "Levine: weak version known only in weight 1",
+   "registry": "rational,fields"
+  },
+  {
+   "id": "O-CHARP",
+   "status": "OPEN",
+   "statement": "Characteristic-p analogue of Theorem H",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "",
+   "scope": "fields char p",
+   "limitations": "imperfect bases",
+   "registry": "rational,fields"
+  }
+ ]
+}
