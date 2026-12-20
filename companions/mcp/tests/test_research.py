@@ -4,6 +4,7 @@ from importlib.util import find_spec
 import json
 import sys
 import unittest
+from unittest.mock import patch
 
 from encabulator_mcp import research as api
 
@@ -62,13 +63,23 @@ class Research(unittest.TestCase):
         self.assertIsNone(reflected["critical_length_limit"])
         self.assertEqual(reflected["constant"], "11")
 
-    @unittest.skipUnless(sys.platform == "linux" and find_spec("scipy") and find_spec("numpy"),
-                         "numerical proposer requires the Linux extras")
+    @unittest.skipUnless(find_spec("scipy") and find_spec("numpy"),
+                         "numerical proposer requires NumPy and SciPy")
     def test_replay(self):
         for rule, width, scope, expected in [(43, 2, "finite", "72/35"), (43, 2, "all", "2"),
                                               (84, 5, "all", "11"), (35, 4, "finite", "22/3")]:
             result = api.replay_stability(rule, width, "anchored", scope)
             self.assertEqual((result["status"], result["constant"]), ("verified", expected))
+
+    @unittest.skipUnless(find_spec("scipy") and find_spec("numpy"), "requires NumPy and SciPy")
+    def test_replay_without_resource(self):
+        # Load the numerical libraries before temporarily masking resource.
+        api._load("finite", "replay")
+        with patch.dict(sys.modules, {"resource": None}):
+            for scope in ("finite", "all"):
+                result = api.replay_stability(35, 4, "anchored", scope)
+                self.assertEqual((result["status"], result["constant"]), ("verified", "22/3"))
+                self.assertIsNone(sys.modules["resource"])
 
     def test_rejections(self):
         for function, args in [

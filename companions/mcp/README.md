@@ -172,7 +172,7 @@ These are bounded operations over the [discovery code](../discovery/README.md), 
 
 ### Optional runtimes
 
-The full installer records only server-owned paths in `venv/encabulator.json`. The ordinary command and both transports load those paths automatically. The base wheel has no bundled native executables or Lean distribution. A locally available Node.js 22+ enables proof planning and domain calls. The Linux `stability` extra supplies NumPy and SciPy. An operator can set `ENCABULATOR_VERIFIER` to an absolute path for the independent Rust verifier. Use `--check` to list availability and test four base examples, or `--check-full` to require every backend and exercise every example.
+The full installer records only server-owned paths in `venv/encabulator.json`. The ordinary command and both transports load those paths automatically. The base wheel has no bundled native executables or Lean distribution. A locally available Node.js 22+ enables proof planning and domain calls. The `stability` extra supplies NumPy and SciPy for certificate replay, including on systems without the Unix `resource` module. An operator can set `ENCABULATOR_VERIFIER` to an absolute path for the independent Rust verifier. Use `--check` to list availability and test four base examples, or `--check-full` to require every backend and exercise every example.
 
 MCP supports bounded operations for each engine family. It does not expose every low-level Rust signature as a separate user-programmable function. It runs neither unrestricted source code nor historical performance campaigns. Research results distinguish stored evidence, fresh rechecks and new inputs.
 

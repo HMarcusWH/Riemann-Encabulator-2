@@ -8,11 +8,10 @@ HERE = Path(__file__).resolve().parent
 CA = HERE.parents[1] / "accumulation/ca"
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location("ca_" + name, CA / (name + ".py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+spec = importlib.util.spec_from_file_location("ca_loader", HERE.parent / "ca_loader.py")
+loader = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(loader)
+load = loader.load
 
 
 def require(ok, message):

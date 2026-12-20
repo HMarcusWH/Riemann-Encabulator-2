@@ -1,10 +1,15 @@
 # A finite-search regression on Rule 35
 
-Use Linux with Python 3.12, NumPy 2.3.5 and SciPy 1.17.0. From the repository root run
+The reference run uses Linux with Python 3.12, NumPy 2.3.5 and SciPy 1.17.0. From the repository root run
 
 ```sh
 python3 -IB research/kits/finite/replay.py
 ```
+
+The [shared loader](../ca_loader.py) lets the finite and all-length kits run without the Unix
+`resource` module. Only the archived launchers use it to report peak memory. The kits call the
+mathematical routines directly and retain all certificate checks. The archived scripts and their
+original checksums remain unchanged.
 
 The [original proposer](../../accumulation/ca/discover.py) is frozen by [a study digest](../../accumulation/ca/SEARCH.sha256). Its cache invalidates only current maximizers after adding a constraint. A lower-scoring candidate can later become the leader while still violating the earlier constraint. In the trial, `solve(35,4,'anchored')` returned the violating probe `1101000010100001` twice, each time at 5/4, triggering the duplicate-cut assertion. Different LP bases can change this trajectory.
 

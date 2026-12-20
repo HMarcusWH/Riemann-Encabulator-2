@@ -33,7 +33,14 @@ M_z-M_2=(z-2)\mathbf1 e_k^T,\quad
 2t e_k^T R_2\mathbf1=(1-t)F_2-1 .
 $$
 
-Use $R_z=R_2+tR_2(M_z-M_2)R_z$, multiply by $e_0^T$ and $\mathbf1$, and solve for $F_z$. The denominator has constant term 2, so the formal identity holds even at $z=0$.
+Use $R_z=R_2+tR_z(M_z-M_2)R_2$. Multiplying on the left by $e_0^T$ and on the right by $\mathbf1$ gives
+
+$$
+F_z=F_2+t(z-2)F_z e_k^T R_2\mathbf1
+   =F_2+\frac{z-2}{2}F_z\big((1-t)F_2-1\big).
+$$
+
+Solving for $F_z$ gives the boxed formula. Its denominator has constant term 2 and the derivation never divides by $z$, so it also covers $z=0$.
 
 For instance, at $k=3$ the known cubic moment is $3\cdot7^{d-1}$ for $d\ge1$. Substitution gives $B_0(z)=1$, $B_1(z)=1+z$ and
 

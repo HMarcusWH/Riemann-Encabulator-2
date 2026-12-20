@@ -65,14 +65,16 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == HMarcusWH/Riemann-Encabulator-2 ]]; then
             (cd "$RUNNER_TEMP" && uvx --python 3.12 --from "git+https://github.com/$GITHUB_REPOSITORY.git@$GITHUB_SHA" encabulator-mcp --check)
           fi
-          rustup toolchain install 1.85.1 --profile minimal
+          # Avoid component conflicts with the runner's preinstalled toolchains.
+          export RUSTUP_HOME="$(mktemp -d "$RUNNER_TEMP/rustup.XXXXXXXX")"
+          echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$GITHUB_ENV"
+          rustup toolchain install 1.85.1 --profile minimal --component clippy,rustfmt
           echo "RUSTUP_TOOLCHAIN=1.85.1" >> "$GITHUB_ENV"
       - name: Test native response boundaries and check the Rust bridge
         if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
-          rustup component add clippy rustfmt
           manifest=companions/mcp/native/Cargo.toml
           cargo fmt --manifest-path "$manifest" --check
           cargo clippy --locked --manifest-path "$manifest" --all-targets --no-deps -- -D warnings

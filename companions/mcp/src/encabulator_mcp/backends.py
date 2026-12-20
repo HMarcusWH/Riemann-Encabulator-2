@@ -43,11 +43,11 @@ def available():
     receipts = source and all((path / "verification" / name).is_file()
                               for name in (*formal.RECEIPTS, "formal/registry.json"))
     research = source and all((path / name).is_file() for name in studies.required_sources())
-    stability = sys.platform.startswith("linux") and all(
+    stability = all(
         find_spec(m) is not None for m in ("numpy", "scipy"))
     return {"base": True, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
             "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
-            "Linux with NumPy and SciPy": stability, "source": receipts,
+            "NumPy and SciPy": stability, "source": receipts,
             "lean": source and binary("LEAN") and formal.ready(),
-            "research": research and stability and node and binary("ACCUMULATE")
+            "research": sys.platform.startswith("linux") and research and stability and node and binary("ACCUMULATE")
                         and binary("SPARSE") and find_spec("sympy") is not None}

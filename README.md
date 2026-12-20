@@ -183,10 +183,32 @@ These projects apply the Encabulator to published papers, externally supplied pr
 | Research project | Description |
 | --- | --- |
 | [Menet Reproducibility Benchmark ↗](https://github.com/HMarcusWH/encabulator-menet-benchmark) | Reproduces and extends results from two papers on graph Lie algebras and Ramsey theory. The project records 4,922 Encabulator tool calls, 686 compiled Lean exports and independently checkable certificates. |
-| [Menet Mathematical Discovery Challenge ↗](https://github.com/HMarcusWH/encabulator-menet-round-1) | Five rounds on four externally supplied holdout problems produced universal Lean proofs, classifications, certified counterexamples and structural results in graph Lie algebras, hypergraphs and cohomology. |
+| [Menet Mathematical Discovery Challenge ↗](https://github.com/HMarcusWH/encabulator-menet-round-1) | Julien Menet’s unsealed key matched the H1 theorem, all 7 H2 dimensions and Smith forms, all 25 H3 dimensions and all 4 H4 classifications. |
 | [Norrell Stabilizer Rank Benchmark ↗](https://github.com/HMarcusWH/norrell-stabilizer-rank) | Extends Chris Hunt's work on product stabilizer rank for the qutrit Norrell state. The campaigns give improved finite-copy upper bounds, reusable tensor constructions, exact identities and independently replayable certificates. |
 
 A finite certificate covers its stated inputs and assumptions. A failed search leaves the question open. Consult each project's research records for problem definitions, methods, results, proof status, attribution, replay instructions and limitations.
+
+### Julien Menet’s independent audit
+
+On 20 December 2026 Menet reported that all four targets in
+[the five-round submission](https://github.com/HMarcusWH/encabulator-menet-round-1/blob/f48320035b9a010460fe9bd77fe7e7cb783cfeaa/round-5/SUBMISSION.md)
+matched his sealed reference answers. The released key matched the
+[SHA-256 commitment](https://github.com/HMarcusWH/encabulator-menet-round-1/blob/f48320035b9a010460fe9bd77fe7e7cb783cfeaa/round-5/audit/manifest_check.txt).
+The work combined [Encabulator 0.2.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/2892cf71cf63761d4708c6916f24db4555e79e42),
+custom Python, mathematical reasoning and Lean.
+
+Menet rebuilt the characteristic-2 decomposition proof in Lean. He accepted two generalizations as
+**audited prose proofs (L3)** under MESHUGAH-1.2. The [H3 Block Theorem](https://github.com/HMarcusWH/encabulator-menet-round-1/tree/f483200/round-5/H3)
+excludes modular dimension jumps at primes ≥ 5. [H4 Theorem C](https://github.com/HMarcusWH/encabulator-menet-round-1/tree/f483200/round-4/H4)
+characterizes flattening-SNF rigidity by the threshold property for graphs without isolated vertices.
+He reported zero P0 or P1 defects. The audit remains incomplete because the later Mathlib builds and
+separate submission tarball were not independently reproduced.
+
+In Track 1, our [counter-audit](https://github.com/HMarcusWH/encabulator-menet-round-1/tree/f483200/round-1/Track1)
+replayed all ten research headlines on Linux. Menet accepted four findings about his mutation records,
+including missing entries and placeholder hashes. We corrected the [Stern argument](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/overlap/stern.md)
+at zero weight and removed a Unix statistics dependency from [Rule 35 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/finite/README.md).
+The original Windows audit could not run that case.
 
 <a id="try-the-twelve-crate-candidate"></a>
 <a id="development-and-research"></a>

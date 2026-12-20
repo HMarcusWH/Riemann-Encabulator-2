@@ -214,7 +214,7 @@ def stability_certificate(rule: _Rule, width: _Width, mode: _Mode, scope: _Scope
 @tool
 @validate_call(config=_STRICT)
 def replay_stability(rule: _Rule, width: _Width, mode: _Mode, scope: _Scope) -> dict[str, Any]:
-    """Recheck a critical-ring stability constant on Linux using NumPy and SciPy.
+    """Recheck a critical-ring stability constant using NumPy and SciPy.
     Re-solve the original finite cases or Rule 35 at width four (anchored) and check
     the certificate. For all lengths, replay a stored proof with reflection as needed.
     """
@@ -232,7 +232,7 @@ def replay_stability(rule: _Rule, width: _Width, mode: _Mode, scope: _Scope) -> 
             proof = stored
             solver.verify(proof, proof["rule"], width, mode)
     except ImportError as exc:
-        raise ToolFailure(Code.UNAVAILABLE, "stability replay requires Linux with NumPy and SciPy") from exc
+        raise ToolFailure(Code.UNAVAILABLE, "stability replay requires NumPy and SciPy") from exc
     return _summary(rule, width, mode, scope, proof, "verified")
 
 
@@ -248,4 +248,4 @@ EXAMPLES = {
     "stability_certificate": {"rule": 43, "width": 2, "mode": "anchored", "scope": "finite"},
     "replay_stability": {"rule": 43, "width": 2, "mode": "anchored", "scope": "all"},
 }
-OPTIONAL = {"replay_stability": "Linux with NumPy and SciPy"}
+OPTIONAL = {"replay_stability": "NumPy and SciPy"}
