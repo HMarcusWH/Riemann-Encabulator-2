@@ -206,8 +206,8 @@ separate submission tarball were not independently reproduced.
 
 In Track 1, our [counter-audit](https://github.com/HMarcusWH/encabulator-menet-round-1/tree/f483200/round-1/Track1)
 replayed all ten research headlines on Linux. Menet accepted four findings about his mutation records,
-including missing entries and placeholder hashes. We corrected the [Stern argument](research/kits/overlap/stern.md)
-at zero weight and removed a Unix statistics dependency from [Rule 35 replay](research/kits/finite/README.md).
+including missing entries and placeholder hashes. We corrected the [Stern argument](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/overlap/stern.md)
+at zero weight and removed a Unix statistics dependency from [Rule 35 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/finite/README.md).
 The original Windows audit could not run that case.
 
 <a id="try-the-twelve-crate-candidate"></a>
