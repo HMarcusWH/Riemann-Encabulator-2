@@ -1,0 +1,150 @@
+{
+ "schema": "encabulator-stack-v1",
+ "model": "coordinates.json",
+ "operators": "psi^2 (Adams), [2]^* (isogeny)",
+ "runs": [
+  {
+   "id": "S0",
+   "layer": "L0: realizations and specializations of alpha vanish (Deligne p<=0, l-adic weights, curve over F_v by Kahn L41, Borel, weight 1)",
+   "target": "alpha",
+   "word": [
+    0,
+    1
+   ],
+   "result": {
+    "kind": "ambiguous",
+    "direction": [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   "problem_sha256": "eec1b1b0cddd782b2713fbeef26252f1f18c0412cdc2dc6b65d20a632030c337",
+   "feedback": "escape is pure alpha: no row links alpha to anything; add the strongest known arithmetic constraint (Borel)"
+  },
+  {
+   "id": "S1a",
+   "layer": "L1 = L0 + r_D multiplicative (r_D<alpha,gamma> = r_D(alpha) cup r_D(gamma) = 0) + Borel injectivity on H^1(Q,Q(5))",
+   "target": "<alpha,gamma>",
+   "word": [
+    0,
+    1
+   ],
+   "result": {
+    "kind": "forced",
+    "value": "0",
+    "lambda": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "64",
+     "-64"
+    ]
+   },
+   "problem_sha256": "072d70595771a965490b2554032ba9ce8b04c561760db3df07a1c32e3f9599e9",
+   "feedback": "Lemma R (regulator annihilation) in model form: the Borel pairing of a BS-range class is 0"
+  },
+  {
+   "id": "S1b",
+   "layer": "L1",
+   "target": "alpha",
+   "word": [
+    0,
+    1
+   ],
+   "result": {
+    "kind": "ambiguous",
+    "direction": [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   "problem_sha256": "eba143e7e4f12e30327fd7adb3ff862e825a90348cdb25202b7836445db4401e",
+   "feedback": "alpha still escapes; to force it a link row (injectivity of some map on alpha) is needed -> L2"
+  },
+  {
+   "id": "S2a",
+   "layer": "L2a = L1 + link: pairing injective on alpha (<alpha,gamma> = alpha)",
+   "target": "alpha",
+   "word": [
+    0,
+    1
+   ],
+   "result": {
+    "kind": "forced",
+    "value": "0",
+    "lambda": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "8",
+     "-8",
+     "-8"
+    ]
+   },
+   "problem_sha256": "cc305016a4ded5ff7cd342829d41e918799fdf1c125aebb723a541badf8179db",
+   "feedback": "CIRCULAR: by S1a/Lemma R the pairing vanishes on every BS-range class, so the link hypothesis is equivalent to alpha=0"
+  },
+  {
+   "id": "S2b",
+   "layer": "L2b = L1 + link: specialization to a good-reduction fibre injective on alpha",
+   "target": "alpha",
+   "word": [
+    0,
+    1
+   ],
+   "result": {
+    "kind": "forced",
+    "value": "0",
+    "lambda": [
+     "0",
+     "0",
+     "8",
+     "0",
+     "0",
+     "0",
+     "0",
+     "-8"
+    ]
+   },
+   "problem_sha256": "be6b04dd632924823adcceaaaab5cb2edc75ebbe82856c2d72a2af8f26d49e42",
+   "feedback": "CIRCULAR: target H^0(E_v,Q(2)) = 0 (Kahn Lemma 41), so injectivity <=> alpha = 0"
+  }
+ ],
+ "fixed_point": {
+  "statement": "Fixed point of the stack: every map out of the alpha-line whose target is known to vanish yields a forced result only under an injectivity hypothesis equivalent to the goal; every map with a target not known to vanish (generic point, finite base change) is a restriction to a group of the same unknown kind. No further layer can be added from known structure.",
+  "layers_exhausted": [
+   "Deligne realization",
+   "l-adic realization",
+   "specialization at good primes",
+   "pullback to rational points",
+   "pushforward to base",
+   "Adams psi^k",
+   "isogenies [n]^*",
+   "Borel pairings into H^1(K,Q(m))",
+   "pairings into H^0(K,Q(0)) (impossible by weight)"
+  ],
+  "circular_links": [
+   "S2a",
+   "S2b",
+   "and by the same argument r_D, r_l, x^*, pi_* links"
+  ]
+ }
+}

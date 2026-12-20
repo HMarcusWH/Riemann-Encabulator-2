@@ -21,3 +21,4 @@
     citations (I-GY, I-HI, I-DEC, I-CAN, I-TR).
 11. **P2 draft error.** It contained a false sentence claiming Lean had caught an indexing error in
     an earlier draft. That did not happen; the sentence was replaced with the actual history (item 8).
+12. **Round 7 (stacked engine campaign).** Ran S0–S2b with discover_quotient, feeding each verdict back as the next layer; derived Lemma R and X6; recognized S2 forced verdicts as circular; stack reached a fixed point (OB-8).

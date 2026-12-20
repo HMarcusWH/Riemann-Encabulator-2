@@ -1,0 +1,11 @@
+[
+ "alpha: h1-part of H^0(E,Q(2))",
+ "r_D(alpha) in H^0_D(E_R,R(2))",
+ "r_l(alpha) in H^0_cont(E,Q_l(2))",
+ "sp_v(alpha) in H^0(E_v,Q(2)), good v",
+ "x^*alpha in H^0(Q,Q(2))",
+ "pi_*alpha in H^{-2}(Q,Q(1))",
+ "slot (unused, weight 1)",
+ "<alpha,gamma> = pi_*(alpha cup gamma) in H^1(Q,Q(5)), gamma in H^3(E,Q(4))",
+ "r_D(<alpha,gamma>) in H^1_D(R,R(5))"
+]

@@ -89,6 +89,18 @@ listed per claim by `tests/audit_claims.py`.
 | — | Verification of the exact references for I-GY, I-HI, I-DEC, I-CAN and I-TR |
 | — | Expert novelty review of Theorems A and H |
 
+## 7b. Stacked engine campaign (Round 7, `proofs/P5`, `stack/`)
+
+| Run | Engine verdict | Meaning |
+|---|---|---|
+| S0 | ambiguous, escape e_α | Known realizations and specializations leave α free |
+| S1a | forced 0 | Borel injectivity plus regulator multiplicativity force every Borel pairing to 0. This is **Lemma R**: for smooth projective X over a number field, π_*(α∪γ) = 0 for every BS-range α and every γ. Consequence **X6**: no pairing to the base detects such classes |
+| S1b | ambiguous, escape e_α | α is still free |
+| S2a, S2b | forced | Only under injectivity links into groups known to vanish. By Proposition L these links are equivalent to the conclusion, so the verdicts are circular |
+
+**Fixed point (OB-8).** The remaining known injective maps (generic point, finite base change)
+only rename α. The stack cannot advance without a genuinely new injectivity or vanishing theorem.
+
 ## 8. Strongest defensible conclusion
 
 Rational Beilinson–Soulé remains open. The work here gives three things:

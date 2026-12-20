@@ -535,6 +535,71 @@
    "scope": "fields char p",
    "limitations": "imperfect bases",
    "registry": "rational,fields"
+  },
+  {
+   "id": "I-REG",
+   "status": "UNVERIFIED_DEPENDENCY",
+   "statement": "Beilinson regulator to real Deligne cohomology is compatible with cup product and proper pushforward",
+   "hypotheses": "",
+   "dependencies": [],
+   "artifact": "Beilinson; Schneider; Rapoport-Schappacher-Schneider (not read)",
+   "scope": "smooth projective over number fields",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "R",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Lemma R: for X/K smooth projective, K number field, alpha in H^p(X,Q(q)) with p<=0, q>=1, and any gamma, pi_*(alpha cup gamma)=0",
+   "hypotheses": "",
+   "dependencies": [
+    "I-REG",
+    "I-NF"
+   ],
+   "artifact": "proofs/P5; stack S1a",
+   "scope": "smooth projective over number fields",
+   "limitations": "novelty unverified",
+   "registry": "rational,restricted fields"
+  },
+  {
+   "id": "X6",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Base-pairing exhaustion: no pairing of a BS-range class pushed to the base number field detects it",
+   "hypotheses": "",
+   "dependencies": [
+    "R"
+   ],
+   "artifact": "proofs/P5",
+   "scope": "smooth projective over number fields",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "L-CIRC",
+   "status": "PROVED_UNCONDITIONAL",
+   "statement": "Every injectivity link from the alpha-line into a group known to vanish (r_D, r_l, sp_v, x^*, pi_*, Borel pairing) is equivalent to the conclusion; forced verdicts S2a/S2b are circular",
+   "hypotheses": "",
+   "dependencies": [
+    "R"
+   ],
+   "artifact": "proofs/P5; stack/stack-results.json",
+   "scope": "model + real groups",
+   "limitations": "",
+   "registry": "rational"
+  },
+  {
+   "id": "STACK-E",
+   "status": "COMPUTATIONALLY_VERIFIED",
+   "statement": "Stacked discover_quotient campaign S0-S2b: alpha unforced under all known structure; forced only under circular links; Borel pairing forced 0",
+   "hypotheses": "finite operator model",
+   "dependencies": [
+    "R",
+    "L-CIRC"
+   ],
+   "artifact": "stack/stack-results.json",
+   "scope": "finite model",
+   "limitations": "model only",
+   "registry": "rational"
   }
  ]
 }

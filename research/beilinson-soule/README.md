@@ -15,6 +15,7 @@
 - **Exclusion principles X1–X5.** Finite coefficients, the formal Adams/λ-structure, divisibility
   weakenings of Bass, and the structural dévissage inputs each provably cannot close the gap. See
   `proofs/P3-exclusion-principles.md`.
+- **Stacked engine campaign** (`stack/`, `proofs/P5`): Lemma R (regulator annihilation) and X6. The stack reaches a fixed point: α is never forced except under circular links.
 - **Correction.** Q(t) *does* satisfy BS. The earlier assessment in this session was wrong. See
   `proofs/P0-Qt-positive-control.md`.
 

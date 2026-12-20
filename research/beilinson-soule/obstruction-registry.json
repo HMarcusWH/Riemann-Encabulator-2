@@ -60,6 +60,16 @@
    "kind": "Route G circularity",
    "statement": "Mixed Tate motive t-structures over F are equivalent to BS over F (Levine 1993 Th 4.2 via Deglise 5.2.10); cannot be used as input",
    "status": "CIRCULAR (excluded)"
+  },
+  {
+   "id": "OB-8",
+   "kind": "stack fixed point",
+   "statement": "No known injective map out of Hom(h1(C),Q(2)[p]), p<=0, lands in a group not known to vanish whose alpha-image is independently controlled; all tested links are circular (Proposition L) or rename alpha (generic point, finite base change)",
+   "evidence": [
+    "stack/stack-results.json",
+    "proofs/P5"
+   ],
+   "status": "OPEN: requires a genuinely new injectivity or vanishing theorem"
   }
  ]
 }
