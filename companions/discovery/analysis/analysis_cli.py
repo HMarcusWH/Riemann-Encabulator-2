@@ -232,7 +232,7 @@ def main():
                         help="also allow positiveRealFilterBoundsV1 on prove --filter-lp and verify")
     parser.add_argument("--export-filter", type=Path, metavar="NEW_FILE",
                         help="on verify, encode the replayed filter claim as portable proof-v1")
-    args = parser.parse_args()
+    args = parser.parse_intermixed_args()
     if args.export_filter and args.action != "verify":
         parser.error("--export-filter requires verify")
     if args.filter_lp and args.action != "prove":

@@ -1,6 +1,6 @@
 {
   "audited_boundaries": {
-    "analysis/analysis_cli.py": "eb5e96927dc856836063285d045a198986e2e658c03e7230110298c490fa5789",
+    "analysis/analysis_cli.py": "a68755c27f2c69152463e75f5000f10e1612bb8407e4541b755b7a1d36824ba8",
     "analysis/proof_graph.py": "cf9480240688f6c08de01afe03c7843839647b5298c646689d99914e577f4a5b",
     "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
     "discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
