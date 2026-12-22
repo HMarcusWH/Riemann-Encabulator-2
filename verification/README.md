@@ -1,6 +1,6 @@
 # Verification and evidence
 
-[Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha6-release-checks) · [Contract index](../docs/adr/README.md)
+[Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha7-release-checks) · [Contract index](../docs/adr/README.md)
 
 ## Choose a check
 
@@ -10,11 +10,11 @@ Run commands from the repository root in the matching checkout. Begin with [tool
 | --- | --- | --- |
 | Can I reproduce the follow-up research? | [Six-kit replay](../research/kits/README.md) · [Study controls](../research/PROTOCOLS.md#follow-up-research-kits) | Input digests, example witnesses, independent checks and failed mutations |
 | Can a user follow the instructions? | [Documentation checks](../CONTRIBUTING.md) · [Example runner](replay_documentation_examples.py) | Path and registry installs, expected output, changed goals and package boundaries |
-| Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha6.json) | Archive identities, imports, host tools and embedded builds |
+| Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha7.json) | Archive identities, imports, host tools and embedded builds |
 | Does the method hold on the tested inputs? | [Research groups](../qa/integration/README.md) · [Study protocols](../research/PROTOCOLS.md) | Original inputs, positive cases, expected refusals and open cases |
 | Where do the timings come from? | [Raw measurements](measurements/alpha4/README.md) · [Benchmark guide](../docs/PERFORMANCE.md) | Revision, implementation, timed boundary and controls |
 | How much is formalized? | [Lean checks](../docs/LEAN_CHECKS.md) · [Checker refinements](formal/README.md) | Theorem statements, implementation links and remaining hypotheses |
-| What qualified for a release? | [Qualification epochs](epochs/README.md) · [Alpha.6 procedure](../docs/ALPHA6_RELEASE_CHECKLIST.md) | Selection, source tree, three attempts and published checksums |
+| What qualified for a release? | [Qualification epochs](epochs/README.md) · [Alpha.7 procedure](../docs/ALPHA7_RELEASE_CHECKLIST.md) | Selection, source tree, three attempts and published checksums |
 
 ## From a contract to a source check
 

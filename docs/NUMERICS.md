@@ -2,7 +2,7 @@
 
 Choose the arithmetic representation for the operation. `numeric` uses checked signed 128-bit scalars and accepts 64-bit entries for integer dot products. `rational::Rational` stores reduced 64-bit components. `wide::Rational128` stores reduced 128-bit components and reports its own capacity errors. Selected elimination routines also accept the fixed 2,048-bit integer workspace. None of these core paths allocates a wider representation automatically. [Wide fractions](guide/wide-factors.md) · [Elimination workspace](guide/exact-elimination.md)
 
-The rational and interval contracts below describe the inherited 64-bit types. For a separate, allocation-backed arbitrary-precision profile or directed enclosures of elementary functions, use the relevant [optional Rust profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
+The rational and interval contracts below describe the inherited 64-bit types. For a separate, allocation-backed arbitrary-precision profile or directed enclosures of elementary functions, use the relevant [optional Rust profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 The proof of the abstract shifted-factor criterion is separate from the Rust representation argument. Successful checked arithmetic evaluates exact integer expressions. Rust's checked operations detect representational overflow. Matrix shape checks guard all indexing arithmetic. Exact integer and rational inputs are the stated mathematical objects, not unverified enclosures of different real objects.
 

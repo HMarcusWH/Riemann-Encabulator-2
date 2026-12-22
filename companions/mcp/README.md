@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 over MCP
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.5.0 is a separate companion to Rust 2.0.0-alpha.6.
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.5.0 is a separate companion to Rust 2.0.0-alpha.7.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 

@@ -1,14 +1,20 @@
 # Riemann Encabulator 2.0 release status
 
-## Alpha.6 release checks
+## Alpha.7 release checks
 
-The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.6**. This release adds the factor-free modular algebra of the integer-lattice profile to the alpha.4 Rust APIs and mathematical implementations; nothing earlier is removed or changed. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
+The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.7**. This release adds the certified [`linear` module](API.md#certified-linear-algebra-in-alpha7) of the arbitrary-precision profile and [proof policy version 2](API.md#linear-certificates-in-alpha7) to the alpha.6 Rust APIs; nothing earlier is removed or changed. The other ten packages change only their version. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
 
-[Alpha.6](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) shipped twelve packages from [`61e94ff`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/61e94ffd0626c1974032a2c32d9204a851f1d602). Use the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha6.json) to trace the published artifacts. The [research kits](../research/kits/README.md) were added in subsequent source work and fall outside these checks.
-
-[Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50126361465) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50135121216) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50132892315) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50154865640)
+Use the [alpha.7 checklist](ALPHA7_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha7.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7). Versioned links are prepared before upload. The evidence below belongs to alpha.6 and earlier. No prior approval carries over.
 
 [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
+
+<a id="alpha6-release-checks"></a>
+
+## Alpha.6 release evidence
+
+[Alpha.6](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) shipped twelve packages from [`61e94ff`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/61e94ffd0626c1974032a2c32d9204a851f1d602). It added the factor-free modular algebra of the integer-lattice profile. To reproduce this release, use its [checklist](ALPHA6_RELEASE_CHECKLIST.md), [release manifest](../verification/release-packages-alpha6.json) and the original workflow records. The [research kits](../research/kits/README.md) were added in subsequent source work and fall outside these checks.
+
+[Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50126361465) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50135121216) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50132892315) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50154865640)
 
 ## Alpha.5 release evidence
 
@@ -31,42 +37,45 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 <a id="trying-alpha4-alongside-alpha3"></a>
 
-## Moving to alpha.6
+## Moving to alpha.7
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.6` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.7` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
-| Python or Node | Pair the alpha.6 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Linear certificates above 24 variables | Select [policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2) with `linear_policy()` or the `linear-policy` command. The default policy still refuses them. |
+| Python or Node | Pair the alpha.7 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
-For alpha.6, set every direct Encabulator requirement to `=2.0.0-alpha.6` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
+For alpha.7, set every direct Encabulator requirement to `=2.0.0-alpha.7` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
-The [four native research APIs in alpha.6](API.md#native-research-apis-in-alpha6) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+The [four native research APIs in alpha.7](API.md#native-research-apis-in-alpha7) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+
+Alpha.7 adds the [certified `linear` module](API.md#certified-linear-algebra-in-alpha7) to the arbitrary-precision profile and [policy version 2](API.md#linear-certificates-in-alpha7) to the verifier. Both are opt-in, and no alpha.6 signature changes. The arbitrary-precision profile now pins `num-integer` 0.1.47, so expect that line in your lockfile diff.
 
 When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The default policy retains its 28 rules. The two filter policies are separate opt-ins.
 
 ## Rust packages
 
-The [alpha.6 manifest](../verification/release-packages-alpha6.json) uses the same package names and imports as [alpha.5](../verification/release-packages-alpha5.json). Each registry link below selects the exact alpha.6 version.
+The [alpha.7 manifest](../verification/release-packages-alpha7.json) uses the same package names and imports as [alpha.6](../verification/release-packages-alpha6.json). Each registry link below selects the exact alpha.7 version.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
-| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) |
-| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6) |
-| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) |
-| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.6) |
-| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) |
-| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.6) |
-| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.6) |
-| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.6) |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.6) |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.6) |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.6) |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7) |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.7) |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.7) |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.7) |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.7) |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.7) |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.7) |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.7) |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.7) |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.7) |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.7) |
 
 The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
@@ -77,7 +86,7 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.6 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) after upload. |
+| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.7 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) after upload. |
 
 ## What has been tested
 
@@ -236,7 +245,7 @@ records which caller-authorized hypotheses a conclusion uses.
 [Closed rules](../companions/proof-verifier/RULES.md) ·
 [Conditional rules](../companions/proof-verifier/CONDITIONAL.md)
 
-In alpha.6, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
+In alpha.7, the [opt-in filter policies](../companions/proof-verifier/RULES.md) cover an exact optimum or a certified interval on a supplied matrix. They have separate evidence from the original 13 examples.
 
 Lean checks all 13 original closed reference instances, the general typed checker
 theorems, the conditional calculus, and the normalized signed-Gram terminal

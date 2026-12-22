@@ -339,7 +339,7 @@ def packages(staging, candidate):
     require(summary['format'] == 'encabulator-profile-package-reconciliation-v1' and
             summary['status'] == 'technical-preview' and summary['commit'] == candidate and
             summary['hosts'] == sorted(HOSTS), 'invalid staging summary')
-    spec = read(V / 'release-packages-alpha6.json')
+    spec = read(V / 'release-packages-alpha7.json')
     names = {p['name'] for p in spec['packages']}
     entries = {p['name']: p for p in summary['archives']}
     require(len(entries) == len(summary['archives']) == 12 and names == entries.keys(), 'archive coverage')

@@ -60,7 +60,7 @@ These paths share mathematical ideas without sharing every wire format. The nati
 
 The [bounded core](../src/lib.rs) has no dependencies, forbids unsafe code and uses `no_std` without heap allocation. It borrows matrix data and uses caller-owned output and scratch buffers. The caller chooses the arithmetic representation. A capacity error can occur before cancellation even when the final answer would fit. [Numerical contracts](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md)
 
-The [six optional profiles](OPTIONAL_PROFILE_PACKAGES.md) are separate crates. Exact complex, finite combinatorics, multivariate and validated real use the core. Multivariate also uses the independent integer-lattice crate. Arbitrary precision uses owned Num values with explicit bit and optional work limits. Selecting it leaves the core's fixed-width operations unchanged.
+The [six optional profiles](OPTIONAL_PROFILE_PACKAGES.md) are separate crates. Exact complex, finite combinatorics, multivariate and validated real use the core. Multivariate also uses the independent integer-lattice crate. Arbitrary precision uses owned Num values with explicit bit and optional work limits. Its `linear` module proposes each rank, kernel, solution, gap, Smith form and LLL basis by modular elimination and returns a certificate that a separate check replays over ℚ. Selecting it leaves the core's fixed-width operations unchanged.
 
 The two host tools, [`encabulator-proof-verifier`](../companions/proof-verifier/README.md) and [`analytic-core`](../companions/analytic-core/README.md), each provide a library and an executable. Both build independently of the bounded core. The first replays proof documents. The second takes scalar arguments and returns a decision or bound.
 
@@ -80,7 +80,7 @@ A filter can help a search on a second problem. Its original proof still applies
 
 <a id="native-recurrence-search-in-alpha4"></a>
 
-### Native recurrence search in alpha.6
+### Native recurrence search in alpha.7
 
 The [theorem library](../companions/theorems/README.md) consumes borrowed coefficient slices, including those from `Memory::iter`. It checks every window and the leading block rank, then continues with the existing Hankel solver on a miss. The recurrence libraries keep their existing dependency boundaries. The application still owns model verification and admission. The [arbitrary-precision profile](../profiles/arbitrary-precision/README.md) handles changing ratios separately, charging the supplied arithmetic meter.
 
@@ -162,4 +162,4 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, Python discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
 
-The [alpha.6 manifest](../verification/release-packages-alpha6.json) lists the twelve Rust packages, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
+The [alpha.7 manifest](../verification/release-packages-alpha7.json) lists the twelve Rust packages, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
