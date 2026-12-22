@@ -206,7 +206,8 @@ class ReleaseGate(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "different bytes"):
                         publisher.indexed(row["name"], row["sha256"])
 
-    def test_partial_registry_replay_dry_runs_only_unpublished_crates(self):
+    def replay_partial_release(self, layout):
+        """Publish the second package after the first is already public, with Cargo's dry run in layout."""
         first, second = self.summary["archives"][:2]
         selected = {row["name"]: publisher.PACKAGES[row["name"]] for row in (first, second)}
         rows = {row["name"]: row for row in (first, second)}
@@ -215,9 +216,10 @@ class ReleaseGate(unittest.TestCase):
             self.assertIn(str(selected[second["name"]] / "Cargo.toml"), command)
             if "--dry-run" in command:
                 self.assertNotIn("CARGO_REGISTRY_TOKEN", env)
-                archive = Path(env["CARGO_TARGET_DIR"]) / "package" / second["file"]
-                archive.parent.mkdir()
-                archive.write_bytes((self.bundle / second["file"]).read_bytes())
+                for folder, raw in layout(Path(env["CARGO_TARGET_DIR"]) / "package",
+                                          (self.bundle / second["file"]).read_bytes()):
+                    folder.mkdir(parents=True, exist_ok=True)
+                    (folder / second["file"]).write_bytes(raw)
             else:
                 self.assertIn("CARGO_REGISTRY_TOKEN", env)
             return SimpleNamespace(returncode=0, stdout="", stderr="")
@@ -230,6 +232,23 @@ class ReleaseGate(unittest.TestCase):
         self.assertEqual([call.args for call in indexed.call_args_list],
                          [(row["name"], row["sha256"]) for row in (first, second, second)])
         self.assertEqual(["--dry-run" in call.args[0] for call in run.call_args_list], [True, False])
+
+    def test_partial_registry_replay_dry_runs_only_unpublished_crates(self):
+        # Cargo 1.85 leaves the dry-run archive in package/, Cargo 1.100 in package/tmp-crate/.
+        for name, layout in [("package", lambda root, raw: [(root, raw)]),
+                             ("tmp-crate", lambda root, raw: [(root / "tmp-crate", raw)]),
+                             ("both", lambda root, raw: [(root, raw), (root / "tmp-crate", raw)])]:
+            with self.subTest(layout=name):
+                self.replay_partial_release(layout)
+
+    def test_registry_dry_run_must_leave_the_reviewed_archive(self):
+        for name, layout, message in [
+                ("missing", lambda root, raw: [], "left no archive"),
+                ("changed", lambda root, raw: [(root / "tmp-crate", raw + b"x")], "differs from reviewed bytes"),
+                ("one copy changed", lambda root, raw: [(root, raw), (root / "tmp-crate", raw[:-1])],
+                 "differs from reviewed bytes")]:
+            with self.subTest(layout=name), self.assertRaisesRegex(ValueError, message):
+                self.replay_partial_release(layout)
 
     def test_existing_tag_must_match_candidate(self):
         with patch.object(publisher, "capture", return_value=self.tree + "\trefs/tags/v" + publisher.VERSION), \

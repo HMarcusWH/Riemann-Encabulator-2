@@ -57,6 +57,7 @@ their version, and the minimum Rust version stays at 1.85.
 - Update the arbitrary-precision profile's exact `num-integer` pin from 0.1.46 to 0.1.47.
 - Add `linear_policy()` and the `linear-policy` command to `riemann-encabulator-2-proof-verifier`. Policy version 2 enables only the four linear rules and adds `maxLinearDimension`, so a closed linear certificate may use up to 1,024 variables and constraints. Version 1 policies verify exactly as before. A conditional policy now refuses to embed a version 2 closed policy. [Rules](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2)
 - Rebuild consumers that pin `verifierSourceSha256`, because the verifier source digest changes. No version 1 result is widened.
+- Let the crates.io publisher find the dry-run archive that Cargo 1.100 writes to `package/tmp-crate/`. Every archive the dry run leaves must still match the reviewed bytes.
 - Describe both additions on their registry pages, in the profile and verifier guides and in the [package table](docs/API.md#rust-packages-and-entry-points). The `linear` module's Rustdoc example certifies and replays a rank and a gap. The repository build commands in the package guides use Rust 1.100.1.
 
 ## 2.0.0-alpha.6 · Factor-free modular algebra
