@@ -1,0 +1,8 @@
+{
+  "candidate_commit": "d82dd20609d5e47e27e48c5f14e6cf6b3fd72994",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "trusted_commit": "d82dd20609d5e47e27e48c5f14e6cf6b3fd72994",
+  "approval_repository": "HMarcusWH/Riemann-Encabulator-2",
+  "approval_commit": null,
+  "approval_sha256": null
+}
