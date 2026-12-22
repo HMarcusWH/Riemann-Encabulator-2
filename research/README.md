@@ -40,7 +40,7 @@ OPENBLAS_NUM_THREADS=1 python3 -IB research/accumulation/reproduce.py --quick
 
 ### Replay the original structure study
 
-The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. The alpha.6 checkout has changed several of these files. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
+The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. The alpha.7 checkout has changed several of these files. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
 
 ```sh
 archived=$(mktemp -d)

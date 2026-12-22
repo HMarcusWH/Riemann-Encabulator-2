@@ -1,6 +1,6 @@
 # Integer lattices and linear systems
 
-[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6/riemann_encabulator_integer_lattice/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/integer-lattice/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7/riemann_encabulator_integer_lattice/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/integer-lattice/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
 
 Solve integer or modular systems, compute kernel bases and compare row lattices. The library constructs and checks Smith and Hermite certificates using signed 128-bit arithmetic and caller-owned storage. It also works over a composite modulus whose factorization is out of reach, eliminating, extracting a generator of the unit ideal, pinning a pair to rank one and folding a geometric evaluation matrix into two scalings and a Hankel band, without computing a normal form or naming a prime. It also bounds a two-sided rank from one-sided measurements and decides which measurement is guaranteed to reach half of it, certifies that a residue has a claimed multiplicative order in every residue field of a composite modulus, reporting the divisor to split on when it does not, and shifts an exponent held as digits into a central window certified position by position, for exponents far past any machine integer.
 
@@ -9,7 +9,7 @@ Solve integer or modular systems, compute kernel bases and compare row lattices.
 Add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.6"
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.7"
 ```
 
 ## Test divisibility with a Smith certificate
@@ -40,4 +40,4 @@ The same matrix admits an integer solution for a right-hand side of 18 and rules
 
 Keep the original matrix with the certificate. Verification checks the transformations against that input.
 
-[Factor-free modular algebra](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra) · [Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points)
+[Factor-free modular algebra](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra) · [Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points)

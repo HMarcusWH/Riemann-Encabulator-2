@@ -80,7 +80,7 @@ A filter can help a search on a second problem. Its original proof still applies
 
 <a id="native-recurrence-search-in-alpha4"></a>
 
-### Native recurrence search in alpha.6
+### Native recurrence search in alpha.7
 
 The [theorem library](../companions/theorems/README.md) consumes borrowed coefficient slices, including those from `Memory::iter`. It checks every window and the leading block rank, then continues with the existing Hankel solver on a miss. The recurrence libraries keep their existing dependency boundaries. The application still owns model verification and admission. The [arbitrary-precision profile](../profiles/arbitrary-precision/README.md) handles changing ratios separately, charging the supplied arithmetic meter.
 
@@ -162,4 +162,4 @@ REKG-Lite is the structural graph for the inherited 1.x epoch. That revision's b
 
 The [core Cargo archive](../Cargo.toml) includes its source, tests, examples, selected consumer guides and attribution files. The Python SDK has a separate wheel. Use the full checkout for the Node planner, Python discovery and its private Rust helper, Python analysis, qualification scripts and Lean evidence.
 
-The [alpha.6 manifest](../verification/release-packages-alpha6.json) lists the twelve Rust packages, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)
+The [alpha.7 manifest](../verification/release-packages-alpha7.json) lists the twelve Rust packages, including `analytic-core`, `discovery`, `theorems` and `accumulation`. The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve. It checks the protected `main` revision against the [three-host archive reconciliation](../.github/workflows/profile-packages.yml), [production qualification](../.github/workflows/production-qualification.yml) and [full integration replay](../.github/workflows/research-integration.yml) for the candidate. A successful PR run does not trigger publication. [Package preparation](RUST_CRATE_PREPARATION.md) · [Release status](RELEASE_STATUS.md)

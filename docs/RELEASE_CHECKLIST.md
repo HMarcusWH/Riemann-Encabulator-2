@@ -1,6 +1,6 @@
 # 1.0 release admission checklist
 
-This page preserves the original 1.x candidate's decision at that checkpoint. The [1.x publication record](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469) documents the later registry release. For the successor, see [release status](RELEASE_STATUS.md), the [alpha.6 checklist](ALPHA6_RELEASE_CHECKLIST.md) and the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
+This page preserves the original 1.x candidate's decision at that checkpoint. The [1.x publication record](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469) documents the later registry release. For the successor, see [release status](RELEASE_STATUS.md), the [alpha.7 checklist](ALPHA7_RELEASE_CHECKLIST.md) and the [production epoch procedure](../verification/epochs/README.md#hosted-production-qualification-v1).
 
 Candidate version: `1.0.0-rc.1`. Status: **BLOCKED / NOT_AUTHENTICATED**. This is a development checklist derived from section 8 of [BUILD_PLAN v1.3](BUILD_PLAN.md), not a completion receipt. The [frozen scope](../verification/release_scope.json) identifies the proposed interface and mathematical bytes. The final candidate identity and review records must be bound externally; this document cannot self-bind to its own future commit hash.
 

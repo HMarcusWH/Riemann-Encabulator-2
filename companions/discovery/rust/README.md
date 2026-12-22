@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 · Observable discovery
 
-[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.6/riemann_encabulator_discovery/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/MATHEMATICAL_COMPANIONS.md)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.7/riemann_encabulator_discovery/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/MATHEMATICAL_COMPANIONS.md)
 
 Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -11,7 +11,7 @@ Find the smallest linear state that preserves one output of an integer matrix fo
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_discovery`.
 
 ```toml
-riemann-encabulator-2-discovery = "=2.0.0-alpha.6"
+riemann-encabulator-2-discovery = "=2.0.0-alpha.7"
 ```
 
 The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.

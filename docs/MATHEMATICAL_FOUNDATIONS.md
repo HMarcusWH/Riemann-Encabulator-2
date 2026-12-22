@@ -2,7 +2,7 @@
 
 ## Start here
 
-The Encabulator extracts reusable constructions from spectral, algebraic and analytical research. Exact computation includes choosing a representation that removes unnecessary work: a negative direction can be constructed from vector contractions, an observable can descend to a quotient, and an unknown matrix family can be constrained by scalar inequalities. The examples below connect that mathematics to the checks in the [alpha.6 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6).
+The Encabulator extracts reusable constructions from spectral, algebraic and analytical research. Exact computation includes choosing a representation that removes unnecessary work: a negative direction can be constructed from vector contractions, an observable can descend to a quotient, and an unknown matrix family can be constrained by scalar inequalities. The examples below connect that mathematics to the checks in the [alpha.7 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7).
 
 A certificate may describe one direction, every matrix in an interval box or every pair of matrices consistent with a few measurements. Its scope follows its hypotheses and verification contract.
 

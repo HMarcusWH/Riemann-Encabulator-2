@@ -1,6 +1,6 @@
 # Exact complex arithmetic and Hermitian forms
 
-[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.6/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.7/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
 
 Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
@@ -9,7 +9,7 @@ Work with Gaussian rationals, solve finite linear systems and check Hermitian ma
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_exact_complex`.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.6"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.7"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

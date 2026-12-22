@@ -2,7 +2,7 @@
 
 The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
 
-Use the [alpha.6 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/proof-verifier/README.md#reproduce-the-published-verifier) with the matching checkout for the filter examples. The SDK has its own version (`2.0.0a2`) and delegates proof verification to that executable. The Rust publication did not publish a Python distribution.
+Use the [alpha.7 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/proof-verifier/README.md#reproduce-the-published-verifier) with the matching checkout for the filter examples. The SDK has its own version (`2.0.0a2`) and delegates proof verification to that executable. The Rust publication did not publish a Python distribution.
 
 | Task | SDK entry point |
 | --- | --- |
@@ -283,7 +283,7 @@ built from the extracted Rust package. The conditional checks cover a spectral
 derivation with two used assumptions, a closed proof with zero dependencies,
 an unauthorized premise and a changed consequent.
 
-The SDK has its own version, `2.0.0a2`, for the alpha.6 Rust verifier.
+The SDK has its own version, `2.0.0a2`, for the alpha.7 Rust verifier.
 The workflow artifact's `python-sdk/` directory contains the wheel, source
 distribution and `replay.json`. The report identifies the tested interpreter
 versions, archive and native executable hashes, and the package modules and

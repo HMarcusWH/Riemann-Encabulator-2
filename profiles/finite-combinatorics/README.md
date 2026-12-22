@@ -1,6 +1,6 @@
 # Finite determinants, sphere counts and signed Möbius sums
 
-[crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6/riemann_encabulator_finite_combinatorics/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.7/riemann_encabulator_finite_combinatorics/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
 
 Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The library also computes signed Möbius sums.
 
@@ -9,7 +9,7 @@ Evaluate a threshold determinant from two sorted lists, or count and enumerate i
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_finite_combinatorics`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.6"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.7"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -62,7 +62,7 @@ independent qualification are recorded separately.
 
 <a id="generate-signed-cells-in-alpha4"></a>
 
-## Generate signed cells in alpha.6
+## Generate signed cells in alpha.7
 
 Create `mobius::SignedPrefixPlan::new(height, p, q)`. For each `k` from zero through `height - 1`, `fill` sums μ over the strict interval `k² < n < p·k²/q`. At `k = 3` and `p/q = 9/8` the only term is μ(10), so the answer is 1. Cell zero is empty.
 
