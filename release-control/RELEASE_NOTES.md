@@ -25,6 +25,6 @@ The table gives the upload order and SHA-256 of each reviewed archive. This rele
 | 11 | `riemann-encabulator-2-theorems` | 15,950 | `f7e99c29cb44d9851eccb639cd77f2171d4147f88f0cfe0ad1a28788a65c6f36` |
 | 12 | `riemann-encabulator-2-accumulation` | 13,499 | `44d83110a01973f1d3b832b1bbd62362a1c56dd4bd37f8b1d309962bb6b5aab7` |
 
-[Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51094293617/attempts/1) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51097768842/attempts/1) · [Release review](../RELEASE_CONTROL.md)
+[Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51094293617/attempts/1) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51097768842/attempts/1) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51099773677/attempts/1) · [Release review](../RELEASE_CONTROL.md)
 
-The protected publisher creates the GitHub prerelease after registry verification. Production qualification and owner authorization must be complete before upload. Independent E6 review remains pending.
+The protected publisher creates the GitHub prerelease after registry verification. Technical qualification has passed and the owner directed publication. Independent E6 review remains pending.
