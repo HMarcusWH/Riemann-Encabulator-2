@@ -1,6 +1,6 @@
 # Integer lattices and exact linear systems
 
-[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7/riemann_encabulator_integer_lattice/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.7/riemann_encabulator_integer_lattice/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. For a composite modulus whose factorization is out of reach, use the [factor-free operations](#factor-free-modular-algebra), which eliminate, extract a unit-ideal generator and pin a pair to rank one without computing a normal form or naming a prime. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
@@ -584,7 +584,7 @@ separate contract.
 
 ## Verification
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked

@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 · Recurrence memory
 
-[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.7/riemann_encabulator_accumulation/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/MATHEMATICAL_COMPANIONS.md)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.7/riemann_encabulator_accumulation/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/MATHEMATICAL_COMPANIONS.md)
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The program prints `[2, -3, 1]`. Multiplying the two filter polynomials gives `2x[k] - 3x[k+1] + x[k+2] = 0`. The last assertion checks the three available windows. Check the law against the complete target model before admitting it as a new record.
 
-To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
+To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
 
 ## Persistence and bounds
 

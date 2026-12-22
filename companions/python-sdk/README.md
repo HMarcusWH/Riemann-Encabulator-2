@@ -1,8 +1,8 @@
 # Encabulator Python proof SDK
 
-The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
+The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
 
-Use the [alpha.7 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/proof-verifier/README.md#reproduce-the-published-verifier) with the matching checkout for the filter examples. The SDK has its own version (`2.0.0a2`) and delegates proof verification to that executable. The Rust publication did not publish a Python distribution.
+Use the [alpha.7 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/companions/proof-verifier/README.md#reproduce-the-published-verifier) with the matching checkout for the filter examples. The SDK has its own version (`2.0.0a2`) and delegates proof verification to that executable. The Rust publication did not publish a Python distribution.
 
 | Task | SDK entry point |
 | --- | --- |
@@ -272,7 +272,7 @@ python -B verification/check_python_proof_sdk.py "$binary" companions/proof-veri
 
 ## Use the delivered wheel
 
-For a complete local run, start at [step 2 of the end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof). It creates the working directory and proof files and fetches the Rust dependencies. Continue through step 3 in the same shell to build the packages, check their hashes and replay both goals outside the checkout.
+For a complete local run, start at [step 2 of the end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof). It creates the working directory and proof files and fetches the Rust dependencies. Continue through step 3 in the same shell to build the packages, check their hashes and replay both goals outside the checkout.
 
 The [three-host package workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/proof-verifier.yml) builds
 the source distribution, builds the universal wheel from that archive and installs

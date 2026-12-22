@@ -1,6 +1,6 @@
 # Validated real intervals and enclosures
 
-[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.7/riemann_encabulator_validated_real/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.7/riemann_encabulator_validated_real/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use exact rational intervals to bound elementary functions, solve interval systems and check selected integrals. This `no_std` library uses caller-owned storage and the core's `Rational128`. An unrepresentable result or intermediate yields `WideError::Overflow`.
 
@@ -174,4 +174,4 @@ interval representation and has no new dependencies.
 
 ## Verify from a checkout
 
-From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
+From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/OPTIONAL_PROFILE_PACKAGES.md).
