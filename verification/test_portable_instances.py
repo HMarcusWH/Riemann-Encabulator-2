@@ -4,22 +4,29 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from replay_portable_instances import INSTANCE_IDS, check_results, stage
+from replay_portable_instances import INSTANCE_IDS, WIDE, check_results, stage
 
 
 class PortableReplay(unittest.TestCase):
     def test_inventory_and_missing_pair(self):
         self.assertEqual(len(INSTANCE_IDS), 14)
+        self.assertEqual(set(WIDE), {"linear-inconsistency-wide"})
+        self.assertTrue(all(policy.is_file() for policy in WIDE.values()))
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             fixtures = root / "instances"
             fixtures.mkdir()
-            for name in INSTANCE_IDS:
+            for name in INSTANCE_IDS | set(WIDE):
                 case = fixtures / name
                 case.mkdir()
                 (case / "goal.json").write_text(name, encoding="utf-8")
                 (case / "proof.json").touch()
+            # Version 2 instances are replayed separately under their policy, not in the batch.
             self.assertEqual(stage(fixtures, root), [name.encode() for name in sorted(INSTANCE_IDS)])
+            (fixtures / "linear-inconsistency-wide").rename(root / "wide")
+            with self.assertRaises(ValueError):
+                stage(fixtures, root)
+            (root / "wide").rename(fixtures / "linear-inconsistency-wide")
             (fixtures / "signed-gram/proof.json").unlink()
             with self.assertRaises(FileNotFoundError):
                 stage(fixtures, root)
