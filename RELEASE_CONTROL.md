@@ -1,5 +1,7 @@
 # Riemann Encabulator 2.0.0-alpha.7
 
+**Published on 22 December 2026.** [Publisher run 51111413996](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) uploaded all twelve packages in dependency order. Each crates.io index checksum equals the reviewed archive in the [release notes](release-control/RELEASE_NOTES.md), and docs.rs built all twelve. The publisher tagged [v2.0.0-alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) on d82dd206 and created the GitHub prerelease. Independent E6 review remains pending.
+
 **Technical qualification passed.** The owner [approved the scope and verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b07d28f1980a7efdfad12b2c843cc09ebd3203a/release-control/SCOPE_AUTHORIZATION.md) and directed publication of alpha.7. All three hosts and the final reconciliation passed. The [publisher inputs](release-control/publisher-inputs.json) select the three verified attempts. Independent E6 review remains open.
 
 This candidate replaces [candidate 5709710f](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/release-control/alpha7-qualify-5709710f/RELEASE_CONTROL.md). That candidate's publisher run stopped before any upload, because Cargo 1.100.1 moved the dry-run archive. [PR #51](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/51) fixed the publisher, and this merge commit gets fresh evidence.
