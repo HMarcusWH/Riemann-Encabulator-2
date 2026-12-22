@@ -1,0 +1,21 @@
+{
+  "candidate_commit": "5709710f768ff01bbba6d7d0d4af772b7ed46526",
+  "candidate_tree": "314d26c9dad90b935161dd1e98b535fc1e75be60",
+  "predecessor_commit": "f9c3d7afac9c94215509c7768f016b300a28c037",
+  "trusted_commit": "5709710f768ff01bbba6d7d0d4af772b7ed46526",
+  "review_input_run": 51094862937,
+  "review_input_attempt": 1,
+  "expected_sha256": "e740443a30739939e69ea042f28852a53fe6d9a501b22a9cd5795d9e1401a70d",
+  "approval_sha256": "db507e11e917f66a5bed9e0a0dc340b821a4f0f87f6709006d0cfab2ec1c0dec",
+  "approval_bytes": 5103312,
+  "approval_blob_sha1": "e31f2c854c3997a6d837b09531d3a9913182b8c2",
+  "review_ref": "https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/caf9421aafdd30e75004c605d557bbd3e597e2f8/release-control/SCOPE_AUTHORIZATION.md",
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "status": "OWNER_DIRECTED_TECHNICAL_SCOPE_AUTHORIZATION",
+  "independent_source_review": "PENDING",
+  "independent_e6": "PENDING",
+  "publication_authorized": false
+}
