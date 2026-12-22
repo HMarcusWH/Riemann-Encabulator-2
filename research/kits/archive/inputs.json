@@ -1,7 +1,7 @@
 {
   "qa/integration/filter/negative.json": "fc98984da867513b9c54fc53dd6f0ef7af09fe9ac0f4e69d25dbba439081699b",
   "qa/integration/filter/positive.json": "ccaf8fc89d929d03b59d3731cdd7cfb914aac583bd890bbe7b0b09a3cc4fb521",
-  "qa/integration/filter/receipts.json": "c18348af06885882e6ea82feb1cb64a3c3c8fe3aac2f0663ac51ae84b1ff9556",
+  "qa/integration/filter/receipts.json": "f3e8f05ffe2dcbcb159ab3d835651b8e089eed09f01d92f07a2536e8ce743429",
   "qa/integration/filter/tie.json": "de880af748279776cba508d4d803ffe9eecd97dd1e65fc8aeeba505f784ab630",
   "research/accumulation/analysis/controls.csv": "355998dc45e0d078b8821df474e229e4347191c77b582569a334cba5e79ec79d",
   "research/accumulation/analysis/decisions.csv": "47f795772832ac090de13569f4ac310df08dc329d5fe6395ac2ea8bac19ce704",

@@ -117,6 +117,20 @@ jobs:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}
           MCP_REQUIRE_ALL_TOOLS: ${{ runner.os == 'Linux' && '1' || '0' }}
         run: python -IB -m unittest discover -s companions/mcp/tests -v
+      - name: Check the polynomial tools with SymPy alone and the checker without either proposer
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          ENCABULATOR_POLYNOMIAL_PROPOSER: sympy
+        run: |
+          set -euo pipefail
+          ! python -Ic 'import flint'
+          python -IB -m unittest discover -s companions/mcp/tests -p test_algebra.py -v
+          # The checker replays stored python-flint replies with the standard library only.
+          python -IB -c 'import runpy, sys
+          sys.modules["sympy"] = sys.modules["flint"] = None
+          sys.argv[1:] = ["qa/integration/polynomial/replies.json"]
+          runpy.run_path("verification/check_polynomial.py", run_name="__main__")'
       - name: Check the downloadable installer and record SHA-256 hashes
         if: runner.os == 'Linux'
         shell: bash

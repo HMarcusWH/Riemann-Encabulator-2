@@ -10,3 +10,8 @@ The referenced Zeta23 project builds on work by Anthropic, PBC, and
 contains credited contributions from PrimeNumberTheoremAnd and mathlib.
 Its applicable notices and license are available at that pinned source.
 No third-party code or Lean runtime is included in this bootstrap.
+
+Optional runtime dependency, installed only with the MCP "full" extra:
+python-flint (LGPL-3.0-or-later), used unmodified as a dynamically
+imported library to propose polynomial factorizations. Every proposal
+is checked by verification/check_polynomial.py, which does not import it.

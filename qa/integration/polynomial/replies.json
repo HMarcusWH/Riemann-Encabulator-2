@@ -1,0 +1,392 @@
+{
+ "format": "riemann-encabulator/polynomial-replies-v1",
+ "note": "Replies proposed by python-flint 0.9.0 and replayed by verification/check_polynomial.py alone.",
+ "replies": [
+  {
+   "operation": "factor",
+   "variables": [
+    "y"
+   ],
+   "polynomial": "(y+5)^2-(y^3+17)",
+   "content": "-1",
+   "factors": [
+    {
+     "factor": "y + 1",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "y"
+     }
+    },
+    {
+     "factor": "y + 2",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "y"
+     }
+    },
+    {
+     "factor": "y - 4",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "y"
+     }
+    }
+   ],
+   "product_checked": true,
+   "complete": true
+  },
+  {
+   "operation": "factor",
+   "variables": [
+    "t",
+    "a",
+    "b"
+   ],
+   "polynomial": "(1-a)*(1-b)*t*((t-a)*(t-b))^2*(t^2+a*b+1)",
+   "content": "1",
+   "factors": [
+    {
+     "factor": "a - 1",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "a"
+     }
+    },
+    {
+     "factor": "b - 1",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "b"
+     }
+    },
+    {
+     "factor": "t",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "t"
+     }
+    },
+    {
+     "factor": "t - a",
+     "exponent": 2,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "t"
+     }
+    },
+    {
+     "factor": "t - b",
+     "exponent": 2,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "t"
+     }
+    },
+    {
+     "factor": "t^2 + a*b + 1",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "linear",
+      "variable": "a"
+     }
+    }
+   ],
+   "product_checked": true,
+   "complete": true
+  },
+  {
+   "operation": "squarefree",
+   "variables": [
+    "a",
+    "b",
+    "t"
+   ],
+   "polynomial": "(t-a)^2*(t+b)^3*(t^2-a)",
+   "content": "-1",
+   "factors": [
+    {
+     "factor": "a - t",
+     "exponent": 2,
+     "squarefree": "certified",
+     "certificate": []
+    },
+    {
+     "factor": "b + t",
+     "exponent": 3,
+     "squarefree": "certified",
+     "certificate": []
+    },
+    {
+     "factor": "a - t^2",
+     "exponent": 1,
+     "squarefree": "certified",
+     "certificate": [
+      {
+       "variable": "t",
+       "point": {
+        "a": -2,
+        "b": -1
+       }
+      }
+     ]
+    }
+   ],
+   "product_checked": true,
+   "coprime": "certified",
+   "coprimeCertificates": [
+    {
+     "pair": [
+      0,
+      1
+     ],
+     "certificate": [
+      {
+       "variable": "t",
+       "point": {
+        "a": -6,
+        "b": 0
+       }
+      }
+     ]
+    },
+    {
+     "pair": [
+      0,
+      2
+     ],
+     "certificate": [
+      {
+       "variable": "a",
+       "point": {
+        "b": 4,
+        "t": 6
+       }
+      },
+      {
+       "variable": "t",
+       "point": {
+        "a": -6,
+        "b": 0
+       }
+      }
+     ]
+    },
+    {
+     "pair": [
+      1,
+      2
+     ],
+     "certificate": [
+      {
+       "variable": "t",
+       "point": {
+        "a": -6,
+        "b": 0
+       }
+      }
+     ]
+    }
+   ],
+   "complete": true
+  },
+  {
+   "operation": "factor",
+   "variables": [
+    "x",
+    "y"
+   ],
+   "polynomial": "x^6 + x^5*y - 3*x^2*y^3 + 7*y^4 - 2",
+   "content": "1",
+   "factors": [
+    {
+     "factor": "x^6 + x^5*y - 3*x^2*y^3 + 7*y^4 - 2",
+     "exponent": 1,
+     "irreducible": "certified",
+     "certificate": {
+      "method": "specialization",
+      "variable": "y",
+      "point": {
+       "x": 6
+      },
+      "prime": 5,
+      "content": {
+       "constant": 4
+      }
+     }
+    }
+   ],
+   "product_checked": true,
+   "complete": true
+  },
+  {
+   "operation": "gcd",
+   "variables": [
+    "x",
+    "y"
+   ],
+   "polynomials": [
+    "x^2*y - y",
+    "x*y^2 + y^2"
+   ],
+   "gcd": "x*y + y",
+   "cofactors": [
+    "x - 1",
+    "y"
+   ],
+   "divides": "certified",
+   "maximal": "certified",
+   "certificate": {
+    "first": 1,
+    "weights": [
+     1,
+     0
+    ],
+    "coprime": []
+   }
+  },
+  {
+   "operation": "resultant",
+   "variables": [
+    "a",
+    "b",
+    "t"
+   ],
+   "variable": "t",
+   "f": "t^3 - a",
+   "result": "a^2 - b^3",
+   "g": "t^2 - b"
+  },
+  {
+   "operation": "discriminant",
+   "variables": [
+    "a",
+    "b",
+    "t"
+   ],
+   "variable": "t",
+   "f": "t^5 - 3*a*t^2 + b*t - 1",
+   "result": "26244*a^5 - 2187*a^4*b^2 + 20250*a^2*b - 4800*a*b^3 + 256*b^5 + 3125"
+  },
+  {
+   "operation": "parametric",
+   "variables": [
+    "a",
+    "b"
+   ],
+   "matrix": [
+    [
+     "1",
+     "0",
+     "0"
+    ],
+    [
+     "-a-b",
+     "1",
+     "1"
+    ],
+    [
+     "a*b",
+     "-b",
+     "-a"
+    ]
+   ],
+   "rhs": [
+    "0",
+    "(1-a)*(1-b)",
+    "0"
+   ],
+   "rank": 3,
+   "minor": {
+    "rows": [
+     0,
+     1,
+     2
+    ],
+    "columns": [
+     0,
+     1,
+     2
+    ]
+   },
+   "pivots": [
+    "1",
+    "1",
+    "-a + b"
+   ],
+   "kernel": [],
+   "consistent": true,
+   "numerators": [
+    "0",
+    "a^2*b - a^2 - a*b + a",
+    "-a*b^2 + a*b + b^2 - b"
+   ],
+   "denominator": "a - b",
+   "strata": [
+    {
+     "factor": "a - b",
+     "exponent": 1,
+     "irreducible": "certified"
+    }
+   ]
+  },
+  {
+   "operation": "parametric",
+   "variables": [
+    "a"
+   ],
+   "matrix": [
+    [
+     "1",
+     "a"
+    ],
+    [
+     "1",
+     "a"
+    ]
+   ],
+   "rhs": [
+    "1",
+    "2"
+   ],
+   "rank": 1,
+   "minor": {
+    "rows": [
+     0
+    ],
+    "columns": [
+     0
+    ]
+   },
+   "pivots": [
+    "1"
+   ],
+   "kernel": [
+    [
+     "-a",
+     "1"
+    ]
+   ],
+   "consistent": false,
+   "left": [
+    "-1",
+    "1"
+   ],
+   "strata": []
+  }
+ ]
+}

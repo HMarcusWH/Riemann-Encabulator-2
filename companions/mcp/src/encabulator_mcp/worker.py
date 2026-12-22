@@ -37,6 +37,8 @@ def deadline(name):
         return 45
     if name.startswith("linear_"):
         return 90
+    if name.startswith("polynomial_") or name == "parametric_solve":
+        return 60
     return TIMEOUT
 
 

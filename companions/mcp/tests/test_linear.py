@@ -152,12 +152,105 @@ class Linear(unittest.TestCase):
         self.assertEqual(caught.exception.code, Code.INVALID)
 
     def test_examples_and_reply_budget(self):
-        for name in linear.EXAMPLES:
+        for name in sorted(set(linear.EXAMPLES) - {"linear_support", "linear_program"}):
             with self.subTest(name=name):
                 result = call(name, **registry.example(name))
                 self.assertTrue(result["verified"])
                 if not registry.example(name).get("detail"):
                     self.assertLess(len(json.dumps(result)), 2048)
+
+
+def has_scipy():
+    return importlib.util.find_spec("scipy") is not None
+
+
+class Exact(unittest.TestCase):
+    """The Python-side tools: minimum support and exact linear programs."""
+
+    def test_campaign22_minimum_support_with_exhaustion(self):
+        manifest = load("campaign22-support.json")
+        D, z = load(manifest["matrix"]["file"]), load(manifest["target"])
+        self.assertEqual(hashlib.sha256((FIXTURES / manifest["matrix"]["file"]).read_bytes()).hexdigest(),
+                         manifest["matrix"]["sha256"])
+        D.pop("format")
+        result = call("linear_support", matrix=D, target=z, detail=True)
+        expected = manifest["expected"]
+        self.assertEqual(result["support"], expected["support"])
+        self.assertEqual(result["counts"], expected["counts"][:3])
+        self.assertTrue(result["verified"])
+        certificate = result["certificate"]
+        self.assertEqual(independent.check(certificate, matrix=load(manifest["matrix"]["file"]), target=z)["size"], 4)
+        # Every record matters: dropping or changing one is rejected.
+        self.assertEqual({r[0] for r in certificate["certificate"]["exhaustion"]}, {"single"})
+        for change in ("drop", "row", "kind"):
+            altered = json.loads(json.dumps(certificate))
+            records = altered["certificate"]["exhaustion"]
+            if change == "drop":
+                records.pop()
+            elif change == "row":
+                k = next(i for i, r in enumerate(records) if r[0] == "single")
+                records[k] = ["single", records[k][1] + 1]
+            else:
+                records[0] = ["span", []]
+            with self.subTest(change=change), self.assertRaises(ToolFailure) as caught:
+                call("linear_check", certificate=altered, matrix=D, target=z)
+            self.assertEqual(caught.exception.code, Code.REJECTED)
+        replay = call("linear_check", certificate=certificate, matrix=D, target=z)
+        self.assertEqual(replay["replay"]["subsets_checked"], sum(expected["counts"][:3]))
+
+    def test_span_records(self):
+        D = {"rows": 2, "columns": 4, "entries": [[0, 0, 1], [0, 1, 1], [0, 3, 1], [1, 2, 1], [1, 3, 1]]}
+        result = call("linear_support", matrix=D, target=[1, 1, 1, 0], detail=True)
+        self.assertEqual(result["support"], [0, 2, 3])
+        records = result["certificate"]["certificate"]["exhaustion"]
+        self.assertIn(["span", [[0, "1"]]], records)
+        altered = json.loads(json.dumps(result["certificate"]))
+        k = records.index(["span", [[0, "1"]]])
+        altered["certificate"]["exhaustion"][k] = ["span", [[0, "2"]]]
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=altered, matrix=D, target=[1, 1, 1, 0])
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        weights = json.loads(json.dumps(result["certificate"]))
+        weights["certificate"]["weights"][0][1] = "2"
+        with self.assertRaises(ToolFailure):
+            call("linear_check", certificate=weights, matrix=D, target=[1, 1, 1, 0])
+
+    def test_small_support_and_refusal(self):
+        result = call("linear_support", **registry.example("linear_support"))
+        self.assertEqual((result["support"], result["size"]), ([0, 1, 2], 3))
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_support", **registry.example("linear_support"), max_size=2)
+        self.assertEqual(caught.exception.code, Code.LIMIT)
+        # A column without rows that meets the target is a support of size one.
+        alone = call("linear_support", matrix={"rows": 1, "columns": 2, "entries": [[0, 0, 1]]}, target=[1, 1])
+        self.assertEqual(alone["support"], [1])
+
+    @unittest.skipUnless(has_scipy(), "needs SciPy HiGHS")
+    def test_programs_with_hundreds_of_columns(self):
+        fixture = json.loads((ROOT / "qa/integration/linear-program/transport-360.json").read_bytes())
+        args = {k: fixture[k] for k in ("objective", "rhs", "constraints")}
+        result = call("linear_program", **args, detail=True)
+        self.assertEqual((result["status"], result["value"]), ("optimal", fixture["certificate"]["value"]))
+        self.assertTrue(result["proof"]["established"])
+        self.assertIn("certificate_omitted", result) if result["certificate_bytes"] > 384 * 1024 else None
+        certificate = result["certificate"]
+        self.assertEqual(independent.check(certificate, matrix=args["constraints"], rhs=args["rhs"],
+                                           objective=args["objective"])["value"], fixture["certificate"]["value"])
+        cheaper = dict(args, objective=["0"] + args["objective"][1:])
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=certificate, matrix=args["constraints"], rhs=args["rhs"],
+                 objective=cheaper["objective"])
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        example = call("linear_program", **registry.example("linear_program"))
+        self.assertEqual((example["status"], example["value"]), ("optimal", "1"))
+        infeasible = call("linear_program", objective=[1, 1], rhs=[1, -1],
+                          constraints={"rows": 2, "columns": 2, "entries": [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]]},
+                          detail=True)
+        self.assertEqual(infeasible["status"], "infeasible")
+        self.assertTrue(infeasible["proof"]["established"])
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_program", objective=[-1], rhs=[0], constraints={"rows": 1, "columns": 1, "entries": []})
+        self.assertEqual(caught.exception.code, Code.INVALID)
 
 
 if __name__ == "__main__":

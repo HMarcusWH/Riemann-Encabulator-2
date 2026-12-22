@@ -3,8 +3,9 @@
     python3 -B verification/check_linear_policy.py RUST_VERIFIER
 
 Every verifier must establish the degree-5 Beilinson-Soule obstruction packet
-under the version 2 policy, refuse it under version 1, and reject the same
-mutated and oversized packets. Requires Node.js 22+ on PATH.
+and a 360-column linear program under the version 2 policy, refuse both under
+version 1, and reject the same mutated and oversized packets. Requires Node.js
+22+ on PATH.
 """
 import copy
 import importlib.util
@@ -16,6 +17,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "qa/integration/beilinson-soule/obstruction-d5"
+PROGRAM = ROOT / "qa/integration/linear-program/transport-360.json"
 RUNTIME = (ROOT / "companions/proof-runtime/verify.mjs").as_uri()
 _SPEC = importlib.util.spec_from_file_location("check_proof_v1", ROOT / "verification/check_proof_v1.py")
 python_checker = importlib.util.module_from_spec(_SPEC)
@@ -80,6 +82,31 @@ def oversized(n):
     return proof, goal
 
 
+def program_packet():
+    """Build the dense proof-v1 packet for the pinned transportation program."""
+    fixture = json.loads(PROGRAM.read_bytes())
+    m = fixture["constraints"]
+    dense = [["0"] * m["columns"] for _ in range(m["rows"])]
+    for i, j, v in m["entries"]:
+        dense[i][j] = v
+    program = {"objective": fixture["objective"], "constraints": dense, "rhs": fixture["rhs"]}
+
+    def full(entries, length):
+        out = ["0"] * length
+        for i, v in entries:
+            out[i] = v
+        return out
+
+    body = fixture["certificate"]
+    point = full(body["primal"], m["columns"])
+    statement = {"type": "linearProgramOptimal", "problem": program, "point": point, "value": body["value"]}
+    proof = {"format": "riemann-encabulator/proof-v1", "statement": statement, "conclusion": "certificate",
+             "steps": [{"id": "problem", "rule": "linearProgramProblem", "premises": [], "witness": program},
+                       {"id": "certificate", "rule": "linearProgramCertificate", "premises": ["problem"],
+                        "witness": {"kind": "optimal", "primal": point, "dual": full(body["dual"], m["rows"])}}]}
+    return proof, statement
+
+
 def main(binary):
     binary = Path(binary).resolve(strict=True)
     policy = json.loads(subprocess.check_output([binary, "linear-policy"]))
@@ -98,6 +125,10 @@ def main(binary):
     tight["limits"]["maxLinearDimension"] = 159
     nonlinear = copy.deepcopy(policy)
     nonlinear["allowedRules"] = sorted(nonlinear["allowedRules"] + ["positiveByLdl"])
+    lp = program_packet()
+    lp_wrong = copy.deepcopy(lp[0])
+    dual = lp_wrong["steps"][1]["witness"]["dual"]
+    dual[0] = str(int(dual[0]) + 1) if dual[0].lstrip("-").isdigit() else "1"
     cases = [
         ("degree-5 packet, version 2", proof, goal, policy, True),
         ("degree-5 packet, version 1", proof, goal, "v1", False),
@@ -105,6 +136,9 @@ def main(binary):
         ("changed goal", proof, changed_goal, policy, False),
         ("policy ceiling below 160", proof, goal, tight, False),
         ("nonlinear rule in version 2", proof, goal, nonlinear, False),
+        ("360-column program, version 2", *lp, policy, True),
+        ("360-column program, version 1", *lp, "v1", False),
+        ("360-column program, changed dual", lp_wrong, lp[1], policy, False),
         ("1,024 variables", *oversized(1024), policy, True),
         ("1,025 variables", *oversized(1025), policy, False),
     ]

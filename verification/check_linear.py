@@ -7,7 +7,7 @@ integer arithmetic. Use it as a library or from the command line:
     python3 -I verification/check_linear.py CERTIFICATE INPUT... [--old-columns FILE]
 
 Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve),
-J S (gap) or BASIS (lll). It prints one JSON line and exits 0 on acceptance.
+J S (gap), BASIS (lll), MATRIX TARGET (support) or MATRIX RHS OBJECTIVE (lp). It prints one JSON line and exits 0 on acceptance.
 """
 from fractions import Fraction
 import hashlib
@@ -380,7 +380,82 @@ def determinant(a):
     return det
 
 
-def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None):
+def supports(m):
+    cols = [set() for _ in range(m.columns)]
+    for i, j, _ in m.entries:
+        cols[j].add(i)
+    return cols
+
+
+def single_row(cols, subset):
+    """A row met by exactly one column of the subset, or None."""
+    seen, repeated = set(), set()
+    for j in subset:
+        repeated |= seen & cols[j]
+        seen |= cols[j]
+    lonely = seen - repeated
+    return min(lonely) if lonely else None
+
+
+def check_support(m, z, c):
+    """Minimum support T of a vector v with D_T v = 0 and z.v != 0, and its exhaustion record.
+
+    Every nonempty subset of live columns smaller than T with z nonzero on it is
+    covered in enumeration order by a row met once (so a gain would survive in a
+    smaller subset) or by y with y D_S = z_S (so z.v = 0 on its kernel).
+    """
+    from itertools import combinations
+    cols = supports(m)
+    support = [index(j, m.columns) for j in c["support"]]
+    require(support == sorted(set(support)) and support, "invalid support")
+    # A column without rows that meets z is a support of size one; otherwise every
+    # minimal support uses only columns with rows, the live ones enumerated below.
+    require(len(support) == 1 or all(cols[j] or not z[j] for j in range(m.columns)),
+            "a column without rows meets the target")
+    live = [j for j in range(m.columns) if cols[j]]
+    weights = sparse(c["weights"], m.columns)
+    require(all(weights[j] for j in support) and all(not weights[j] for j in range(m.columns) if j not in support),
+            "the weights must be nonzero exactly on the support")
+    require(not any(m.apply(weights)) and dot(z, weights) != 0, "the support vector fails D v = 0, z.v != 0")
+    records = iter(c["exhaustion"])
+    counts = []
+    for size in range(1, len(support)):
+        tested = 0
+        for subset in combinations(live, size):
+            if not any(z[j] for j in subset):
+                continue
+            tested += 1
+            record = next(records, None)
+            require(isinstance(record, list) and len(record) == 2, "the exhaustion record ends early")
+            if record[0] == "single":
+                require(record[1] == single_row(cols, subset), "the named row is not met exactly once")
+            else:
+                require(record[0] == "span", "unknown exhaustion record")
+                y = sparse(record[1], m.rows)
+                left = m.apply_left(y)
+                require(all(left[j] == z[j] for j in subset), "y D_S differs from z_S")
+        counts.append(tested)
+    require(next(records, None) is None, "unused exhaustion records")
+    require(c.get("counts") == counts, "the subset counts differ")
+    return {"support": support, "size": len(support), "subsets_checked": sum(counts)}
+
+
+def check_lp(m, cost, b, c):
+    """Standard form: minimize cost.x subject to A x = b, x >= 0."""
+    if c["kind"] == "infeasible":
+        y = sparse(c["dual"], m.rows)
+        require(all(v >= 0 for v in m.apply_left(y)) and dot(b, y) < 0, "the Farkas certificate fails")
+        return {"status": "infeasible"}
+    require(c["kind"] == "optimal", "unknown LP certificate kind")
+    x, y = sparse(c["primal"], m.columns), sparse(c["dual"], m.rows)
+    require(m.apply(x) == b and all(v >= 0 for v in x), "the primal point is infeasible")
+    require(all(r <= q for r, q in zip(m.apply_left(y), cost)), "the dual point is infeasible")
+    value = dot(cost, x)
+    require(value == dot(b, y) and rational(c["value"]) == value, "the primal and dual values differ")
+    return {"status": "optimal", "value": text(value)}
+
+
+def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None, target=None, objective=None):
     """Replay a certificate. Returns the replay summary or raises Rejected."""
     require(cert.get("format") == CERTIFICATE_FORMAT, "unsupported certificate format")
     kind, body = cert["kind"], cert["certificate"]
@@ -395,6 +470,15 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
         return check_lll(rows, body)
     m = Matrix(matrix)
     require(cert.get("matrix_sha256") == m.digest(), "digest mismatch")
+    if kind == "support":
+        z = vector(target, m.columns)
+        require(cert.get("target_sha256") == sha256(sparse_text(z)), "digest mismatch")
+        return check_support(m, z, body)
+    if kind == "lp":
+        cost, b = vector(objective, m.columns), vector(rhs, m.rows)
+        require(cert.get("objective_sha256") == sha256(sparse_text(cost))
+                and cert.get("rhs_sha256") == sha256(sparse_text(b)), "digest mismatch")
+        return check_lp(m, cost, b, body)
     if kind in ("rank", "kernel"):
         if "free_columns" in body:
             return {"rank": check_modular(m, body), "field": f"F_{body['prime']}"}
@@ -428,7 +512,8 @@ def main(argv):
     load = lambda path: json.loads(open(path, "rb").read())  # noqa: E731
     cert, inputs = load(args[0]), [load(p) for p in args[1:]]
     kind = cert.get("kind")
-    named = {"gap": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",)}.get(kind, ("matrix",))
+    named = {"gap": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
+             "support": ("matrix", "target"), "lp": ("matrix", "rhs", "objective")}.get(kind, ("matrix",))
     try:
         require(len(inputs) == len(named), f"{kind} takes {len(named)} input(s)")
         result = check(cert, old_columns=old, **dict(zip(named, inputs)))

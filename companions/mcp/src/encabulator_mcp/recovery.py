@@ -137,6 +137,12 @@ CHECKS = {
     "linear_smith": "Check U A V = D, both inverses and the divisibility chain. Rational entries change the lattice.",
     "linear_lll": "Check |det U| = 1, B' = U B, size reduction and the Lovasz condition for the stated delta.",
     "linear_check": "Match every input digest before replay. A certificate proves nothing about other inputs.",
+    "linear_support": "Keep D, z and every smaller subset. Check D v = 0, z.v != 0 and each exclusion record.",
+    "linear_program": "Check A x = b, x >= 0, A^T y <= c and equal values, or A^T y >= 0 with b.y < 0.",
+    "polynomial_factor": "Expand content times the factors exactly. Treat each unchecked irreducibility as open.",
+    "polynomial_gcd": "Check gcd times each cofactor. Maximality holds only when certified by coprime cofactors.",
+    "polynomial_resultant": "Recompute from the Sylvester matrix over Q. Keep the elimination variable and order.",
+    "parametric_solve": "Check A N = d b by expansion. The formula holds only where the denominator is nonzero.",
     # Native laws
     "native_observable": "Require minimality for all starting states. A single observed orbit may hide a mode.",
     "native_orbit": "Retain the initial state and monic taps. Check every-shift validity and minimality separately.",
