@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0.0-alpha.7
 
-**Technical qualification passed.** The owner [approved the scope and verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/caf9421aafdd30e75004c605d557bbd3e597e2f8/release-control/SCOPE_AUTHORIZATION.md) and directed publication of alpha.7. All three hosts and the final reconciliation passed. The [publisher inputs](release-control/publisher-inputs.json) select the three verified attempts. Independent E6 review remains open.
+**Superseded before upload.** The [publisher run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51101692712/attempts/1) for this candidate passed its gate, then stopped before uploading any package: Cargo 1.100.1 writes the dry-run archive to `package/tmp-crate/`, and the publisher only looked in `package/`. crates.io kept 2.0.0-alpha.6 and no tag was created. [PR #51](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/51) fixes the publisher. Its merge commit is a new candidate and gets fresh evidence on a new release-control branch. The evidence below remains a record of this candidate.
 
 [Draft notes and staged checksums](release-control/RELEASE_NOTES.md) · [Review pins](release-control/alpha7-pins.json) · [All artifact digests](release-control/artifact-digests.json) · [Release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5709710f768ff01bbba6d7d0d4af772b7ed46526/docs/ALPHA7_RELEASE_CHECKLIST.md)
 
