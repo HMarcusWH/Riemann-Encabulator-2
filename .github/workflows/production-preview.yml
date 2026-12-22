@@ -58,7 +58,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: Host and staged external consumer replay
         run: >-
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
@@ -69,13 +69,14 @@ jobs:
           python3 -B verification/test_preview_link_timing.py
           python3 -B verification/test_markdown_links.py
           python3 -B verification/check_markdown_links.py
-          cargo +1.85.1 fmt --all -- --check
-          cargo +1.85.1 clippy --offline --locked --all-targets -- -D warnings
-          RUSTDOCFLAGS="-D warnings" cargo +1.85.1 doc --offline --locked --no-deps
+          cargo +1.100.1 fmt --all -- --check
+          # The core's sources are frozen by the release scope; two lints added after Rust 1.85 stay allowed.
+          cargo +1.100.1 clippy --offline --locked --all-targets -- -D warnings -A clippy::manual_div_ceil -A clippy::needless_range_loop
+          RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps
           rustup toolchain install 1.85.0 --profile minimal
           cargo +1.85.0 test --offline --locked --all-targets
-          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
-          cargo +1.85.1 check --offline --locked --lib --target thumbv7em-none-eabi
+          rustup target add thumbv7em-none-eabi --toolchain 1.100.1
+          cargo +1.100.1 check --offline --locked --lib --target thumbv7em-none-eabi
       - name: Replay public witness, completion and elimination oracles
         if: runner.os == 'Linux'
         run: |
@@ -143,12 +144,12 @@ jobs:
           fi
       - name: Install pinned Rust
         if: steps.profile.outputs.manifest != ''
-        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: Fetch locked dependencies
         if: steps.profile.outputs.manifest != '' && matrix.fetch_dependencies
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
-        run: cargo +1.85.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
+        run: cargo +1.100.1 fetch --manifest-path "$PROFILE_MANIFEST" --locked
       - name: Replay the companion exact references
         if: steps.profile.outputs.manifest != '' && matrix.reference != ''
         env:
@@ -161,25 +162,25 @@ jobs:
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: |
-          cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked
-          cargo +1.85.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked --release
+          cargo +1.100.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked
+          cargo +1.100.1 test --manifest-path "$PROFILE_MANIFEST" --offline --locked --release
       - name: Check companion formatting
         if: always() && steps.profile.outputs.manifest != ''
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
-        run: cargo +1.85.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
+        run: cargo +1.100.1 fmt --manifest-path "$PROFILE_MANIFEST" -- --check
       - name: Lint the companion
         if: always() && steps.profile.outputs.manifest != ''
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
-        run: cargo +1.85.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
+        run: cargo +1.100.1 clippy --manifest-path "$PROFILE_MANIFEST" --offline --locked --all-targets -- -D warnings
       - name: Check bare-metal compilation
         if: steps.profile.outputs.manifest != '' && matrix.embedded
         env:
           PROFILE_MANIFEST: ${{ steps.profile.outputs.manifest }}
         run: |
-          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
-          cargo +1.85.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
+          rustup target add thumbv7em-none-eabi --toolchain 1.100.1
+          cargo +1.100.1 check --manifest-path "$PROFILE_MANIFEST" --offline --locked --lib --target thumbv7em-none-eabi
   proof-runtime-preview:
     name: Independent proof runtime preview
     needs: preflight
@@ -204,7 +205,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         if: steps.proof.outputs.present == 'true'
         with:
-          node-version: '22'
+          node-version: '26'
           package-manager-cache: false
       - name: Replay proof runtime tests
         if: steps.proof.outputs.present == 'true'

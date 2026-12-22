@@ -10,7 +10,7 @@ import sys
 import tempfile
 from urllib.request import urlopen
 
-RUST = "1.85.1"
+RUST = "1.100.1"
 PROGRAMS = {"NATIVE": "encabulator-mcp-native", "VERIFIER": "encabulator-proof-verifier",
             "ACCUMULATE": "accumulate", "SPARSE": "sparse", "REFERENCE": "reference"}
 
@@ -37,7 +37,7 @@ def rust_tools(work):
     # Keep toolchain downloads out of the user's rustup and shell configuration.
     arch = platform.machine()
     if arch not in {"x86_64", "aarch64"}:
-        raise SystemExit("Supply Rust 1.85.1 on PATH for this architecture")
+        raise SystemExit("Supply Rust 1.100.1 on PATH for this architecture")
     url = f"https://static.rust-lang.org/rustup/dist/{arch}-unknown-linux-gnu/rustup-init"
     with urlopen(url + ".sha256", timeout=60) as stream:
         fields = stream.read(1024).split()

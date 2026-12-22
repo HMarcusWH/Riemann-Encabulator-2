@@ -68,10 +68,10 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: rustup toolchain install 1.100.1 --profile minimal
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22'
+          node-version: '26'
       - name: Verify all three attempts, twelve packaged READMEs and the main revision
         env:
           GH_TOKEN: ${{ github.token }}

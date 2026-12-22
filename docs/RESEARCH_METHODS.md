@@ -7,7 +7,7 @@ Use the [Rust packages](API.md#native-research-apis-in-alpha6) for signed Möbiu
 | [Extend an older experiment](../research/kits/README.md) | Source after alpha.6, Python 3.12, Linux with NumPy and SciPy for all six | [Witnesses and a replay receipt](END_TO_END.md#replay-the-research-kits) |
 | [Solve a filter problem](#first-result-in-three-commands) | Python 3.12 | An optimum of 1, an independent acceptance and a rejected change |
 | [Check the portable proof](#use-the-published-verifier) | Python 3.12 and the installed alpha.6 verifier | The proof establishes 1 and fails for a target of 2 |
-| [Use the Rust API](#generate-and-check-a-filter-in-rust) | Rust 1.85.1, the goal and a rule policy | An exact value or a separately certified interval |
+| [Use the Rust API](#generate-and-check-a-filter-in-rust) | Rust 1.100.1, the goal and a rule policy | An exact value or a separately certified interval |
 | [Run a model through search](#run-a-checked-model) | Python 3.12, SymPy and Rust | A proposed law and a check against the supplied model |
 | [Replay an ordered product](#replay-a-million-ordered-words) | Python and the specified weight representation | An exact vector, work counts and a digest |
 | [Review an experiment](PERFORMANCE.md#research-benchmarks) | Saved results or the linked reproduction environment | Inputs, controls, resource limits and a result with its scope |
@@ -117,7 +117,7 @@ The optional [LP proposer](../companions/discovery/analysis/positive_real_lp.py)
 In a Python 3.12 virtual environment, run the following from the repository root. The first example solves an arithmetic problem with the right endpoint ratio 17/16. The second runs the deterministic regression panels.
 
 ~~~sh
-python -m pip install numpy==2.3.5 scipy==1.17.0
+python -m pip install numpy==2.5.5 scipy==1.18.1
 python -B qa/integration/filter/discover.py one-run.json --height 4096 --ratio 17/16
 python -B qa/integration/filter/discover.py endpoint.json --height 128 --ratio 6/5 --bounds
 python -B verification/research/filter_panels.py --out-dir panels > panels.json
@@ -177,11 +177,11 @@ For a clean sequence with enough terms, [direct Hankel](RECURRENCE_SOLVERS.md#cl
 
 ### Run a checked model
 
-Use Python 3.12 with SymPy 1.14.0 and Rust 1.85.1. From the repository root, build the locked worker and use a temporary file for the example.
+Use Python 3.12 with SymPy 1.14.0 and Rust 1.100.1. From the repository root, build the locked worker and use a temporary file for the example.
 
 ~~~sh
 python -m pip install sympy==1.14.0
-cargo +1.85.1 build --release --locked --manifest-path research/accumulation/engine/Cargo.toml
+cargo +1.100.1 build --release --locked --manifest-path research/accumulation/engine/Cargo.toml
 python -IB qa/integration/test_screened.py -v
 example=$(mktemp)
 python -c 'import json; print(json.dumps(dict(id="powers", A=[[2]], x=[1], c=[1], train=[2**i for i in range(32)])))' > "$example"
@@ -213,10 +213,10 @@ The [larger comparison](PERFORMANCE.md#reusing-verified-laws) also used a separa
 
 To fit just the ratio in Rust, the [alpha.6 precision profile](../profiles/arbitrary-precision/README.md#find-a-changing-ratio-in-alpha6) uses `Q(n) a[n+1] = P(n) a[n]`. The zero-sum worker below represents those coefficients as `[-P, Q]`. Only the worker experiment checks against a separate generating rule. [Native forecast results](PERFORMANCE.md#native-ratio-replay)
 
-The screened worker targets fixed coefficients. To try coefficients that depend on the index, call the [research worker](../research/accumulation/engine/src/main.rs) directly. Run this from the repository root in Bash with Python 3.12 and Rust 1.85.1. The input uses decimal strings so even $31!$ reaches the worker exactly.
+The screened worker targets fixed coefficients. To try coefficients that depend on the index, call the [research worker](../research/accumulation/engine/src/main.rs) directly. Run this from the repository root in Bash with Python 3.12 and Rust 1.100.1. The input uses decimal strings so even $31!$ reaches the worker exactly.
 
 ~~~sh
-python -B - <<'PY' | cargo +1.85.1 run --quiet --locked --release --manifest-path research/accumulation/engine/Cargo.toml
+python -B - <<'PY' | cargo +1.100.1 run --quiet --locked --release --manifest-path research/accumulation/engine/Cargo.toml
 import json
 from math import factorial
 
@@ -240,10 +240,10 @@ The [word theorems](../companions/discovery/strategy/slot-sum-lean/README.md) re
 
 ## Run the build
 
-Use Python 3.12, Node 22 or later with npm, Rust 1.85.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Use a Git checkout containing the v2.0.0-alpha.3 tag and its history. Commit local changes before comparing versions. Choose new output paths for evidence files.
+Use Python 3.12, Node 22 or later with npm, Rust 1.100.1 and the wasm32-wasip1 target. The fresh verifier, isolated wheel and their build dependencies require a first download. For offline replay prefetch locked Cargo dependencies and set `ENCABULATOR_WHEELHOUSE` to the prepared [wheel dependencies](../verification/replay_python_wheel.py). Use a Git checkout containing the v2.0.0-alpha.3 tag and its history. Commit local changes before comparing versions. Choose new output paths for evidence files.
 
 ```sh
-rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
+rustup toolchain install 1.100.1 --profile minimal --target wasm32-wasip1
 python -B check_build.py --tests
 python -B verification/replay_integration.py --quick
 python -B verification/replay_integration.py --full --out local-results.json --samples paired-samples.json
@@ -257,7 +257,7 @@ For the original 88 LPs, the canonical goal and proof digests remain fixed. The 
 
 ## Release boundary
 
-The finite and delivery jobs each install Rust 1.85.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
+The finite and delivery jobs each install Rust 1.100.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
 
 The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA6_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
 

@@ -102,8 +102,8 @@ qualification use the exact candidate's profile and contract review.
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
-cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --release
+cargo +1.100.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked
+cargo +1.100.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --release
 ```
 
 ## Exact reference cases
@@ -115,7 +115,7 @@ resulting fixtures through the public constructor and verifier methods.
 
 ```sh
 python3 -B verification/s12_reference.py --check
-cargo +1.85.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --test s12_reference
+cargo +1.100.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked --test s12_reference
 ```
 
 The reference command checks fixture digests and verifies the source objects at

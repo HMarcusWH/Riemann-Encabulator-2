@@ -130,10 +130,10 @@ also cover zero capacities and infeasibility.
 
 ## 4. Native Rust: decide without materializing matrices
 
-From a repository checkout, with Rust 1.85.1 installed, run:
+From a repository checkout, with Rust 1.100.1 installed, run:
 
 ~~~sh
-cargo +1.85.1 run --quiet \
+cargo +1.100.1 run --quiet \
   --manifest-path companions/analytic-core/Cargo.toml \
   --target-dir target/analytic-core --release --locked --offline -- \
   hidden-rank 1000000000 100 100 100 1/100

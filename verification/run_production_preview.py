@@ -138,7 +138,7 @@ def reference(env, inherited_cases):
 
 def rust(root, env, profile, expected, timing=None, timing_dir=None, lane=None, links=None):
     options = ["--release"] if profile == "release" else []
-    cargo = ["cargo", "+1.85.1", "test", "--offline", "--locked", *options, "--all-targets"]
+    cargo = ["cargo", "+1.100.1", "test", "--offline", "--locked", *options, "--all-targets"]
     if timing is not None:
         linker_setup, link_log = links
         compile_elapsed, link_timing = preview_link_timing.cold_build(
@@ -170,7 +170,7 @@ def main(timing_dir=None):
     plan = inherited_plan(env)
     expected = reference(env, plan[0])
     host = HOSTS[sys.platform]
-    toolchain = run(["rustc", "+1.85.1", "-vV"], ROOT, env)
+    toolchain = run(["rustc", "+1.100.1", "-vV"], ROOT, env)
     commit, tree = run(["git", "rev-parse", "HEAD", "HEAD^{tree}"], ROOT, env).splitlines()
     report = {"scope": "FINITE_CORE_PREVIEW", "release_admission": "BLOCKED",
               "commit": commit, "tree": tree, "host": host, "version": version,
@@ -205,7 +205,7 @@ def main(timing_dir=None):
         (app / "src/lib.rs").write_text("// external crate\n", encoding="utf-8")
         consumer_env = {**env, "CARGO_HOME": str(root / "cargo"),
                         "CARGO_TARGET_DIR": str(root / "consumer-target")}
-        run(["cargo", "+1.85.1", "generate-lockfile", "--offline"], app, consumer_env)
+        run(["cargo", "+1.100.1", "generate-lockfile", "--offline"], app, consumer_env)
         consumer_checks.check_resolution(app, consumer_env, version, policy.CORE_PACKAGE)
         for profile in PROFILES:
             candidate_times, external_times = ({}, {}) if timing_dir is not None else (None, None)
@@ -227,7 +227,7 @@ def main(timing_dir=None):
                                         "recipe_build_and_execution_wall_ns": perf_counter_ns() - started})
         report["privacy"] = consumer_checks.privacy_controls(app, consumer_env)
         report["profiles"] = profiles
-        doctest = ["cargo", "+1.85.1", "test", "--doc", "--offline", "--locked"]
+        doctest = ["cargo", "+1.100.1", "test", "--doc", "--offline", "--locked"]
         if timing_dir is not None:
             doctest.append("--timings")
         result, elapsed = timed_command(doctest, library, candidate_env)

@@ -33,8 +33,11 @@ ROOT = Path(__file__).resolve().parents[1]
 INHERITED_COMMIT = "f9c3d7afac9c94215509c7768f016b300a28c037"
 INHERITED_TREE = "80ada07cf022557ec0629cdd10e317ea905893cb"
 HOSTS = {"linux": "linux", "win32": "windows", "darwin": "macos"}
-RUST_RELEASES = {"1.85.1": ("4eb161250e340c8f48f66e2b929ef4a5bed7c181", "2025-03-15"),
+RUST_RELEASES = {"1.100.1": ("20ddd01716a87c0fcf06ae4752d85a4abc15bcdf", "2026-11-25"),
+                 "1.85.1": ("4eb161250e340c8f48f66e2b929ef4a5bed7c181", "2025-03-15"),
                  "1.85.0": ("4d91de4e48198da2e33413efdcd9cd2cc0c46688", "2025-02-17")}
+# The core sources are frozen by the release scope. Lints added after Rust 1.85 stay allowed there.
+CORE_CLIPPY_ALLOW = ("-A", "clippy::manual_div_ceil", "-A", "clippy::needless_range_loop")
 RUST_TARGETS = {"linux": "unknown-linux-gnu", "windows": "pc-windows-msvc", "macos": "apple-darwin"}
 PROFILES = ("debug", "release")
 PROBE_TESTS = {"exported_signatures", "exported_traits", "exported_fields_and_variants", "non_static_borrows"}
@@ -128,7 +131,7 @@ def recorded(argv, root, env):
             "stderr_sha256": sha256(result.stderr.encode())}
 
 
-def cargo(command, args=(), *, toolchain="1.85.1"):
+def cargo(command, args=(), *, toolchain="1.100.1"):
     return ["cargo", "+" + toolchain, command, "--offline", "--locked", *args]
 
 
@@ -146,12 +149,12 @@ def staged_command_plan():
 def portability_command_plan(nightly):
     return [cargo("test", ["--all-targets"], toolchain="1.85.0"),
             cargo("check", ["--lib", "--target", "thumbv7em-none-eabi"]),
-            cargo("clippy", ["--all-targets", "--", "-D", "warnings"]),
-            ["cargo", "+1.85.1", "fmt", "--all", "--", "--check"], cargo("tree"),
+            cargo("clippy", ["--all-targets", "--", "-D", "warnings", *CORE_CLIPPY_ALLOW]),
+            ["cargo", "+1.100.1", "fmt", "--all", "--", "--check"], cargo("tree"),
             cargo("rustdoc", ["--lib", "--", "-Z", "unstable-options", "--output-format", "json"], toolchain=nightly)]
 
 
-def validate_rustc(version_output, host, release="1.85.1"):
+def validate_rustc(version_output, host, release="1.100.1"):
     commit, date = RUST_RELEASES[release]
     lines = version_output.splitlines()
     require(lines and lines[0] == f"rustc {release} ({commit[:9]} {date})", "unexpected stable rustc header")
@@ -268,7 +271,7 @@ def consumer(root, env, library, work, plan, package_paths, version, inventory, 
     (app / "tests/api_probe.rs").write_bytes(probe)
     (app / "Cargo.toml").write_text(consumer_checks.consumer_manifest(version, policy.CORE_PACKAGE), encoding="utf-8")
     (app / "src/lib.rs").write_text("// External consumer crate\n", encoding="utf-8")
-    qualification.command(["cargo", "+1.85.1", "generate-lockfile", "--offline"], cwd=app, env=env)
+    qualification.command(["cargo", "+1.100.1", "generate-lockfile", "--offline"], cwd=app, env=env)
     consumer_checks.check_resolution(app, env, version, policy.CORE_PACKAGE)
     lock_hash = sha256((app / "Cargo.lock").read_bytes())
     profiles = []
@@ -317,7 +320,7 @@ def production(root, approved, tracked, work, env, host):
             "source API census differs from reviewed scope")
     version = approved["candidate_version"]
     policy.source_policy(root, version, expected_paths=package_paths, env=env)
-    rustc = qualification.command(["rustc", "+1.85.1", "-vV"], cwd=root, env=env).stdout
+    rustc = qualification.command(["rustc", "+1.100.1", "-vV"], cwd=root, env=env).stdout
     validate_rustc(rustc, host)
     profiles = rust_profiles(root, env, plan)
     host_steps = [recorded(command, root, env) for command in host_command_plan()]

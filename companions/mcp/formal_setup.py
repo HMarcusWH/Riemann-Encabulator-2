@@ -13,15 +13,15 @@ from urllib.request import urlopen
 import zipfile
 
 
-VERSION = "4.35.0"
-COMMIT = "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
-# Official leanprover/lean4 release asset SHA-256 digests, v4.35.0.
+VERSION = "4.37.1"
+COMMIT = "6be762c4573d467cf3159beda61a8e74cc269a36"
+# Official leanprover/lean4 release asset SHA-256 digests, v4.37.1.
 DIGESTS = {
-    "darwin": "67002270b63c6cb12d6024fd00a38aa1e5fc9dc9b6c91cd3bd6f5aa34ed333ef",
-    "darwin_aarch64": "55132a570e3dfc6203626944b262793c0f0f6a8230c0d09344a06ac992fac4a9",
-    "linux": "c8531faaa4a93d5a4dae0c742cbc1bd42a2993594d02f93a9d629ebf299fb2c8",
-    "linux_aarch64": "ffdfdbe00c975e3f31880fcb636135f6bec806d569583dcb280f5a68b6873e05",
-    "windows": "5fc033e93e1a7bc59c5ebf311103d2c9cd18d4b3eddda4ffa3414e8adb0ef79e",
+    "darwin": "eca187bcedcdd372d6c675cda394c6005b36194c7bcc3e4ecd5799b308e7f156",
+    "darwin_aarch64": "9a8b6e4ada5a92736a48dbb841fe7ce8a87a716adaa1b55cf84734e6c73f409d",
+    "linux": "989267d989e6fa830df3106dc5fccddc97abf63e3ad9e19e697f47df62e5094c",
+    "linux_aarch64": "8cb24d17a0aeab2d3d81b2113e31775e5130a5b0da61afd6f1f1675371ca2f21",
+    "windows": "9d68c16e1b2c98cc7ffd6540ffaa1c4bc58cb0690263a7d7c892fe9d329df463",
 }
 EXE = "lean.exe" if os.name == "nt" else "lean"
 

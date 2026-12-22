@@ -112,6 +112,6 @@ The C22a profile and its sources still require separate admission under build sp
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
-cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked --release
+cargo +1.100.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked
+cargo +1.100.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked --release
 ```

@@ -7,13 +7,13 @@ The bounded core is a dependency-free `no_std` Rust library with caller-owned st
 Use a full Git checkout with its history, Git, rustup, a host linker and Python 3.12. The commands below run from the repository root in Bash. On Windows with Git Bash, use `python` if that is the Python 3 command. Install the toolchain and components before running offline checks.
 
 ```sh
-rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
-cargo +1.85.1 fmt --all -- --check
-cargo +1.85.1 clippy --offline --locked --all-targets -- -D warnings
-cargo +1.85.1 test --offline --locked --all-targets
-cargo +1.85.1 test --offline --locked --release --all-targets
-cargo +1.85.1 test --offline --locked --doc
-RUSTDOCFLAGS="-D warnings" cargo +1.85.1 doc --offline --locked --no-deps
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+cargo +1.100.1 fmt --all -- --check
+cargo +1.100.1 clippy --offline --locked --all-targets -- -D warnings
+cargo +1.100.1 test --offline --locked --all-targets
+cargo +1.100.1 test --offline --locked --release --all-targets
+cargo +1.100.1 test --offline --locked --doc
+RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps
 ```
 
 For the packaged consumer path, run the finite-core preview below on Linux, Windows or macOS. It reads the pinned predecessor from Git history, extracts the Cargo package, builds an external consumer, and checks the cookbook's programs and expected output in debug and release. A successful run writes `target/production-preview.json`. [Hosted preview](.github/workflows/production-preview.yml)

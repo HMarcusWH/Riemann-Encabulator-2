@@ -63,7 +63,7 @@ def replay_guide(binary, output):
 
 def cargo(manifest, target, verb, *options):
     subprocess.run(
-        ["cargo", "+1.85.1", verb, "--manifest-path", str(manifest),
+        ["cargo", "+1.100.1", verb, "--manifest-path", str(manifest),
          "--offline", "--locked", *options],
         cwd=ROOT, env={**os.environ, "CARGO_TARGET_DIR": str(target)}, check=True,
     )

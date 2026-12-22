@@ -41,7 +41,7 @@ class EvidenceControls(unittest.TestCase):
                 "macos": "aarch64-apple-darwin", "reference": ""}[lane.split("-")[0]]
         return {"schema_version": 1, "source": self.source, "graph_sha256": self.identity[1],
                 "run_id": 10, "run_attempt": 2, "lane": lane, "job_name": e.lane_job(lane),
-                "toolchain": "Python 3.12.0" if lane in e.PY_LANES else f"rustc 1.85.1 (fixture)\nhost: {host}\nrelease: 1.85.1\n",
+                "toolchain": "Python 3.12.0" if lane in e.PY_LANES else f"rustc 1.100.1 (fixture)\nhost: {host}\nrelease: 1.100.1\n",
                 "commands": [{"target": target, "argv": argv, "exit_code": 0, "stdout": raw, "stderr": "",
                               "stdout_sha256": e.sha256(raw.encode()), "stderr_sha256": e.sha256(b"")}]}
 
@@ -72,10 +72,10 @@ class EvidenceControls(unittest.TestCase):
 
     def test_wrong_or_ambiguous_toolchain(self):
         for lane, value in (
-            ("linux-debug", "rustc 1.85.1 (fixture)\nhost: aarch64-apple-darwin\nrelease: 1.85.1\n"),
-            ("windows-debug", "rustc 1.85.1 (fixture)\nrelease: 1.85.1\n"),
+            ("linux-debug", "rustc 1.100.1 (fixture)\nhost: aarch64-apple-darwin\nrelease: 1.100.1\n"),
+            ("windows-debug", "rustc 1.100.1 (fixture)\nrelease: 1.100.1\n"),
             ("macos-debug", self.records["macos-debug"]["toolchain"] + "host: x86_64-apple-darwin\n"),
-            ("linux-debug", self.records["linux-debug"]["toolchain"].replace("release: 1.85.1", "release: 1.85.0")),
+            ("linux-debug", self.records["linux-debug"]["toolchain"].replace("release: 1.100.1", "release: 1.85.0")),
             ("reference-normal", "Python 3.11.9"),
         ):
             records = copy.deepcopy(self.records)

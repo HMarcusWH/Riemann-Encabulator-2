@@ -15,7 +15,7 @@ The first Rust program prints `5/6`. Use the [alpha.6 core](https://crates.io/cr
 
 ## Prerequisites
 
-- Install [rustup](https://rustup.rs/) and a host linker. For the Windows MSVC target, install the Visual Studio C++ build tools. On macOS, install the Xcode Command Line Tools. On Linux, install the distribution's C toolchain. The core supports Rust 1.85 and the examples use the pinned Rust 1.85.1 toolchain.
+- Install [rustup](https://rustup.rs/) and a host linker. For the Windows MSVC target, install the Visual Studio C++ build tools. On macOS, install the Xcode Command Line Tools. On Linux, install the distribution's C toolchain. The core supports Rust 1.85 and the examples use the pinned Rust 1.100.1 toolchain.
 - Install Git for a source dependency. Use Bash or PowerShell. The initial toolchain and source downloads need network access.
 - The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md).
 
@@ -29,21 +29,21 @@ riemann-encabulator-2 = "=2.0.0-alpha.6"
 
 The Rust import uses `riemann_encabulator`. The [package map](API.md#rust-packages-and-entry-points) gives the other eleven package names, imports, environments and examples. A dependency on the core pulls in none of the other packages.
 
-For an existing alpha.3, alpha.4 or alpha.5 application, keep a copy of the old lockfile. Change direct pins together, resolve the new lockfile and check `cargo +1.85.1 tree --locked -d`. Rebuild any pinned verifier and compare its identity before accepting new receipts. [Upgrade notes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+For an existing alpha.3, alpha.4 or alpha.5 application, keep a copy of the old lockfile. Change direct pins together, resolve the new lockfile and check `cargo +1.100.1 tree --locked -d`. Rebuild any pinned verifier and compare its identity before accepting new receipts. [Upgrade notes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 ## Install a command
 
-The [alpha.6 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.6) and [alpha.6 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) install separately. With Rust 1.85.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
+The [alpha.6 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.6) and [alpha.6 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
 Expect `999900`. The solver receives aggregate constraints. See the [rank example](../README.md#minimum-rank-in-a-billion-dimensions) for the assumptions.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-proof-verifier
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-proof-verifier
 encabulator-proof-verifier optimum-policy
 ```
 
@@ -58,7 +58,7 @@ The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)
 Start in an empty parent directory. These commands select the [alpha.6 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.6) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
-rustup toolchain install 1.85.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 git -C Riemann-Encabulator-2 fetch origin tag v2.0.0-alpha.6
 git -C Riemann-Encabulator-2 checkout --detach v2.0.0-alpha.6
@@ -71,10 +71,10 @@ Compare both identifiers with the release record. Expect `Validated 12 release m
 Before the tag exists, fetch the candidate commit by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.6` in the fetch command and `v2.0.0-alpha.6` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha6), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
 ```sh
-cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml
-cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/arbitrary-precision/Cargo.toml
-cargo +1.85.1 test --locked --manifest-path Riemann-Encabulator-2/companions/theorems/Cargo.toml
-cargo +1.85.1 run --locked --quiet --manifest-path Riemann-Encabulator-2/companions/proof-verifier/Cargo.toml -- optimum-policy
+cargo +1.100.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml
+cargo +1.100.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/arbitrary-precision/Cargo.toml
+cargo +1.100.1 test --locked --manifest-path Riemann-Encabulator-2/companions/theorems/Cargo.toml
+cargo +1.100.1 run --locked --quiet --manifest-path Riemann-Encabulator-2/companions/proof-verifier/Cargo.toml -- optimum-policy
 ```
 
 The final command prints a policy with exactly the problem and optimum rules. Save it separately from the proof. [How to replay a filter certificate](API.md#checking-a-portable-proof-in-rust)
@@ -82,7 +82,7 @@ The final command prints a policy with exactly the problem and optimum rules. Sa
 **For recurrence reuse**, continue directly to the [demonstration](#run-the-recurrence-demonstration). **For the core**, stay in the parent directory and create a sibling application.
 
 ```sh
-cargo +1.85.1 new encabulator-path-demo --edition 2021 --bin
+cargo +1.100.1 new encabulator-path-demo --edition 2021 --bin
 cd encabulator-path-demo
 ```
 
@@ -95,15 +95,15 @@ riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-a
 Replace `src/main.rs` with the [first-calculation example](../README.md#your-first-exact-calculation). Run these commands from the application directory.
 
 ```sh
-cargo +1.85.1 generate-lockfile --offline
-cargo +1.85.1 run --offline --locked
+cargo +1.100.1 generate-lockfile --offline
+cargo +1.100.1 run --offline --locked
 ```
 
 Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
 
 ## Run the recurrence demonstration
 
-From the parent directory used above, enter the checkout. If you are in the path demo's directory, use `cd ../Riemann-Encabulator-2` for the first command. The replay script builds all three companion libraries, checks the saved law after reloading it and reruns the research examples with the original inputs. It uses only Python 3.12, Rust 1.85.1 and a host linker.
+From the parent directory used above, enter the checkout. If you are in the path demo's directory, use `cd ../Riemann-Encabulator-2` for the first command. The replay script builds all three companion libraries, checks the saved law after reloading it and reruns the research examples with the original inputs. It uses only Python 3.12, Rust 1.100.1 and a host linker.
 
 ```sh
 cd Riemann-Encabulator-2
@@ -120,7 +120,7 @@ The Rust accumulation crate stores laws under a verifier you supply. The search 
 
 ## Run the supplied examples
 
-Run any of these commands from the **library repository root** with Rust 1.85.1 installed. Each example checks its result before printing it.
+Run any of these commands from the **library repository root** with Rust 1.100.1 installed. Each example checks its result before printing it.
 
 | Example | What to look for |
 | --- | --- |
@@ -131,13 +131,13 @@ Run any of these commands from the **library repository root** with Rust 1.85.1 
 | [Finite tree](../examples/finite_tree.rs) | Evaluate a fork with leaf values `1` and `3` and obtain `2` at the root. |
 
 ```sh
-cargo +1.85.1 run --offline --locked --example rational_arithmetic
-cargo +1.85.1 run --offline --locked --example matrix_algebra
-cargo +1.85.1 run --offline --locked --example matrix_certification
-cargo +1.85.1 run --offline --locked --example polynomial_interpolation
-cargo +1.85.1 run --offline --locked --example finite_tree
-cargo +1.85.1 test --offline --locked
-cargo +1.85.1 doc --offline --locked --no-deps
+cargo +1.100.1 run --offline --locked --example rational_arithmetic
+cargo +1.100.1 run --offline --locked --example matrix_algebra
+cargo +1.100.1 run --offline --locked --example matrix_certification
+cargo +1.100.1 run --offline --locked --example polynomial_interpolation
+cargo +1.100.1 run --offline --locked --example finite_tree
+cargo +1.100.1 test --offline --locked
+cargo +1.100.1 doc --offline --locked --no-deps
 ```
 
 Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The [cookbook](COOKBOOK.md) includes complete programs for more operations. Copy a recipe's Rust block into the consumer's `src/main.rs` and run the consumer again. The text block following the recipe gives the expected stdout.
@@ -151,9 +151,9 @@ riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulato
 ```
 
 ```sh
-cargo +1.85.1 generate-lockfile
-cargo +1.85.1 fetch --locked
-cargo +1.85.1 run --offline --locked
+cargo +1.100.1 generate-lockfile
+cargo +1.100.1 fetch --locked
+cargo +1.100.1 run --offline --locked
 ```
 
 Keep the consumer lockfile. A Git dependency selects the core library. For the research drivers, use the [full checkout](#install-from-a-local-checkout).

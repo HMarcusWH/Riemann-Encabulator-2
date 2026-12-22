@@ -18,10 +18,10 @@ Use Bash at the repository root with a Python virtual environment activated, rus
 
 ```sh
 python -m pip install ./companions/python-sdk
-rustup toolchain install 1.85.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
-cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
-cargo +1.85.1 build --offline --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+cargo +1.100.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+cargo +1.100.1 build --offline --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
 ```
 
 ## Check a closed proof and reject a changed goal

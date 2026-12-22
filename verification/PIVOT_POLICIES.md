@@ -25,8 +25,8 @@ directory. Use the executable's .exe suffix on Windows.
 
 ~~~sh
 work=$(mktemp -d)
-cargo +1.85.1 build --lib --locked --offline --target-dir "$work/target"
-rustc +1.85.1 --edition=2021 \
+cargo +1.100.1 build --lib --locked --offline --target-dir "$work/target"
+rustc +1.100.1 --edition=2021 \
   --extern "riemann_encabulator=$work/target/debug/libriemann_encabulator.rlib" \
   -L "dependency=$work/target/debug/deps" verification/p20a/production_probe.rs \
   -o "$work/probe"

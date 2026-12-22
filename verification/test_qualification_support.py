@@ -300,7 +300,7 @@ class RunControls(unittest.TestCase):
         hosts = {"linux": "x86_64-unknown-linux-gnu", "windows": "x86_64-pc-windows-msvc", "macos": "aarch64-apple-darwin"}
         for host, triple in hosts.items():
             details["consumer-" + host] = {
-                "rustc": f"rustc 1.85.1 (fixture)\nhost: {triple}\nrelease: 1.85.1\n",
+                "rustc": f"rustc 1.100.1 (fixture)\nhost: {triple}\nrelease: 1.100.1\n",
                 "signature_probes": sorted(x["symbol"] for x in inventory if x["kind"] in {"function", "method"}),
                 "trait_probes": sorted(x["symbol"] for x in inventory if x["kind"] == "trait"),
                 "package_paths": package_paths,

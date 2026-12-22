@@ -28,7 +28,7 @@ This checks the recorded comparisons and reruns the sparse and corrupted-input c
 
 ## Run the mathematical companions
 
-With Rust 1.85.1 and a host linker installed, this command works offline. It builds the three libraries in temporary directories, tests them in both modes and runs the [worked example](docs/MATHEMATICAL_COMPANIONS.md) twice per mode so that the second process reads what the first saved.
+With Rust 1.100.1 and a host linker installed, this command works offline. It builds the three libraries in temporary directories, tests them in both modes and runs the [worked example](docs/MATHEMATICAL_COMPANIONS.md) twice per mode so that the second process reads what the first saved.
 
 ~~~sh
 python3 -B verification/replay_mathematical_companions.py
@@ -38,13 +38,13 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.85.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha6.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha6.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
-rustup toolchain install 1.85.1 --profile minimal
-cargo +1.85.1 fetch --locked --manifest-path profiles/arbitrary-precision/Cargo.toml
-cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+rustup toolchain install 1.100.1 --profile minimal
+cargo +1.100.1 fetch --locked --manifest-path profiles/arbitrary-precision/Cargo.toml
+cargo +1.100.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
 python3 -B verification/replay_profile_packages.py --check-manifest
 python3 - <<'PYTHON'
 import json
@@ -54,7 +54,7 @@ import subprocess
 packages = json.loads(Path("verification/release-packages-alpha6.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
-        subprocess.run(["cargo", "+1.85.1", "test", "--offline", "--locked",
+        subprocess.run(["cargo", "+1.100.1", "test", "--offline", "--locked",
                         "--manifest-path", package["manifest"], *flags], check=True)
 PYTHON
 ~~~
@@ -152,7 +152,7 @@ Run `python3 -B verification/replay_zeta23.py` with Node.js 22 and Python 3.12. 
 To compare Python results with the optional native checker, build the dependency-free Rust executable. The explicit target directory keeps the executable path the same even if you have set `CARGO_TARGET_DIR`.
 
 ~~~sh
-cargo +1.85.1 build --offline --locked --manifest-path companions/analytic-core/Cargo.toml \
+cargo +1.100.1 build --offline --locked --manifest-path companions/analytic-core/Cargo.toml \
   --target-dir companions/analytic-core/target
 checker=companions/analytic-core/target/debug/analytic-core
 if [ -f "$checker.exe" ]; then checker="$checker.exe"; fi
@@ -209,7 +209,7 @@ The following smoke test uses a new directory for the proof files. It exercises 
 set -eu
 work=$(mktemp -d)
 analysis=companions/discovery/analysis
-cargo +1.85.1 build --release --locked --offline --manifest-path companions/analytic-core/Cargo.toml --target-dir "$work/native"
+cargo +1.100.1 build --release --locked --offline --manifest-path companions/analytic-core/Cargo.toml --target-dir "$work/native"
 binary="$work/native/release/analytic-core"
 if [ -f "$binary.exe" ]; then binary="$binary.exe"; fi
 "$binary" signed-comb 8 16

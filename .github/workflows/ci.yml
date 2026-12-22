@@ -21,7 +21,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$LEGACY_COMMIT"
           test "$(git rev-parse 'HEAD^{tree}')" = "$LEGACY_TREE"
-          rustup toolchain install 1.85.1 --profile minimal
+          rustup toolchain install 1.100.1 --profile minimal
       - name: Replay historical contracts and reference cases
         run: |
           for mode in normal optimized; do
@@ -38,6 +38,6 @@ jobs:
           python3 -B verification/check_policy.py links
       - name: Replay historical Rust tests
         run: |
-          cargo +1.85.1 test --offline --locked --all-targets
-          cargo +1.85.1 test --offline --locked --release --all-targets
-          cargo +1.85.1 test --offline --locked --doc
+          cargo +1.100.1 test --offline --locked --all-targets
+          cargo +1.100.1 test --offline --locked --release --all-targets
+          cargo +1.100.1 test --offline --locked --doc

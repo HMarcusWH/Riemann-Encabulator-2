@@ -6,10 +6,10 @@ The dependency-free `riemann-encabulator-2-analytic-core` crate provides two fin
 
 ## Install the command
 
-From a shell with Rust 1.85.1 installed, run the published executable on five aggregate constraints.
+From a shell with Rust 1.100.1 installed, run the published executable on five aggregate constraints.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -39,12 +39,12 @@ The first two calls decide feasibility within the finite signed-comb problem. Th
 
 ## Run
 
-To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.85.1.
+To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
 
 ~~~sh
-cargo +1.85.1 test --locked --offline
-cargo +1.85.1 run --quiet --release --locked --offline -- signed-comb 8 16
-cargo +1.85.1 run --quiet --release --locked --offline -- signed-comb 8 17
+cargo +1.100.1 test --locked --offline
+cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 16
+cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 17
 ~~~
 
 The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.

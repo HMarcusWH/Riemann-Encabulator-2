@@ -2,7 +2,6 @@
 
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import timedelta
 import json
 import os
 import socket
@@ -10,18 +9,17 @@ import sys
 import tempfile
 import unittest
 
-import httpx
+import httpx2
 from jsonschema import Draft202012Validator
-from mcp import ClientSession, McpError, StdioServerParameters
+from mcp import ClientSession, MCPError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
-from pydantic import AnyUrl
 
 from encabulator_mcp.backends import KEYS
 
 
 CLI = [sys.executable, "-IB", "-m", "encabulator_mcp"]
-TIMEOUT = timedelta(seconds=40)
+TIMEOUT = 40.0
 VERSION = "2026-07-28"
 META = {
     "io.modelcontextprotocol/protocolVersion": VERSION,
@@ -46,14 +44,14 @@ async def http_server(directory):
     )
     url = f"http://127.0.0.1:{port}/mcp"
     try:
-        async with httpx.AsyncClient(trust_env=False, timeout=40) as client:
+        async with httpx2.AsyncClient(trust_env=False, timeout=40) as client:
             for _ in range(150):
                 if process.returncode is not None:
                     raise RuntimeError(f"MCP listener exited with {process.returncode}")
                 try:
                     await client.get(url, timeout=1)
                     break
-                except httpx.ConnectError:
+                except httpx2.ConnectError:
                     await asyncio.sleep(.1)
             else:
                 raise TimeoutError("MCP listener failed to start")
@@ -76,31 +74,31 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
 
     async def checked_call(self, session, name, arguments):
         result = await session.call_tool(name, arguments)
-        self.assertFalse(result.isError, (name, result.content))
-        self.assertIsInstance(result.structuredContent, dict, name)
-        self.assertEqual(json.loads(result.content[0].text), result.structuredContent, name)
-        return result.structuredContent
+        self.assertFalse(result.is_error, (name, result.content))
+        self.assertIsInstance(result.structured_content, dict, name)
+        self.assertEqual(json.loads(result.content[0].text), result.structured_content, name)
+        return result.structured_content
 
     async def example(self, session, name):
-        doc = await session.read_resource(AnyUrl("encabulator://examples/" + name))
+        doc = await session.read_resource("encabulator://examples/" + name)
         return json.loads(doc.contents[0].text)
 
     async def check_fallback(self, session):
         # Exercise the same wire contract over both SDK transports, even on
         # a base installation without the optional native executable.
         bad = await session.call_tool("core_inertia", {"matrix": [[True]]})
-        self.assertTrue(bad.isError)
-        self.assertEqual(bad.structuredContent["code"], "INVALID_INPUT")
-        self.assertEqual(bad.structuredContent["alternatives"], [])
-        self.assertEqual(bad.structuredContent["recovery"]["action"], "correct_input")
-        self.assertIn(bad.structuredContent["recovery"]["check"], bad.content[0].text)
+        self.assertTrue(bad.is_error)
+        self.assertEqual(bad.structured_content["code"], "INVALID_INPUT")
+        self.assertEqual(bad.structured_content["alternatives"], [])
+        self.assertEqual(bad.structured_content["recovery"]["action"], "correct_input")
+        self.assertIn(bad.structured_content["recovery"]["check"], bad.content[0].text)
         if not os.environ.get("ENCABULATOR_NATIVE"):
             return
         big = str(10**20)
         matrix = [[1, big], [big, 1]]
         response = await session.call_tool("core_inertia", {"matrix": matrix})
-        self.assertTrue(response.isError)
-        data = response.structuredContent
+        self.assertTrue(response.is_error)
+        data = response.structured_content
         self.assertEqual(data["code"], "ARITHMETIC_CAPACITY_EXCEEDED")
         self.assertEqual(data["mathematical_status"], "undetermined")
         route, = data["alternatives"]
@@ -116,13 +114,13 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             values.append(result["value"])
         self.assertEqual(values, ["1", str(1 - 10**40)])
         blocked = await session.call_tool("core_inertia", {"matrix": [[0, 1], [1, str(2**127)]]})
-        self.assertTrue(blocked.isError)
-        pivot, = blocked.structuredContent["alternatives"]
+        self.assertTrue(blocked.is_error)
+        pivot, = blocked.structured_content["alternatives"]
         self.assertEqual(pivot["method"], "symmetric_block_pivots")
         counts = await self.checked_call(session, pivot["tool"], {
             "operation": pivot["operation"], "matrix": [[0, 1], [1, str(2**127)]]})
         self.assertEqual(counts, {"positive": 1, "negative": 1, "zero": 0})
-        self.assertEqual(blocked.structuredContent["blocked"][0]["reason"], "ZERO_LEADING_MINOR")
+        self.assertEqual(blocked.structured_content["blocked"][0]["reason"], "ZERO_LEADING_MINOR")
         await session.send_ping()
 
     async def test_stdio_client(self):
@@ -130,20 +128,20 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         launch = StdioServerParameters(command=CLI[0], args=CLI[1:], cwd=self.directory, env=env)
         async with stdio_client(launch) as streams, ClientSession(*streams, TIMEOUT) as session:
             init = await session.initialize()
-            self.assertEqual(init.protocolVersion, "2025-11-25")
+            self.assertEqual(init.protocol_version, "2025-11-25")
             for feature in ("tools", "prompts", "resources"):
                 self.assertIsNotNone(getattr(init.capabilities, feature))
             await session.send_ping()
             await self.check_fallback(session)
             resources = await session.list_resources()
             self.assertIn("encabulator://catalog", {str(r.uri) for r in resources.resources})
-            catalog = await session.read_resource(AnyUrl("encabulator://catalog"))
+            catalog = await session.read_resource("encabulator://catalog")
             self.assertIn("rule90_intersection", catalog.contents[0].text)
             templates = await session.list_resource_templates()
             self.assertIn("encabulator://examples/{name}",
-                          {t.uriTemplate for t in templates.resourceTemplates})
-            with self.assertRaises(McpError):
-                await session.read_resource(AnyUrl("encabulator://examples/missing_tool"))
+                          {t.uri_template for t in templates.resource_templates})
+            with self.assertRaises(MCPError):
+                await session.read_resource("encabulator://examples/missing_tool")
             prompts = (await session.list_prompts()).prompts
             self.assertTrue(prompts)
             prompt = min(prompts, key=lambda p: len(p.arguments or []))
@@ -162,8 +160,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             results = {}
             for tool in tools:
                 example = await self.example(session, tool.name)
-                Draft202012Validator.check_schema(tool.inputSchema)
-                Draft202012Validator(tool.inputSchema).validate(example)
+                Draft202012Validator.check_schema(tool.input_schema)
+                Draft202012Validator(tool.input_schema).validate(example)
                 if tool.name not in available:
                     continue
                 results[tool.name] = await self.checked_call(session, tool.name, example)
@@ -189,7 +187,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             # The next call must still work after an invalid tool invocation.
             for bad in ({"times": [True]}, {**ROWS, "extra": 1}, {"times": [-1]}):
                 rejected = await session.call_tool("rule90_intersection", bad)
-                self.assertTrue(rejected.isError)
+                self.assertTrue(rejected.is_error)
             await session.send_ping()
 
     async def test_modern_stdio_recovery(self):
@@ -271,7 +269,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.json()["result"]["structuredContent"]["count"], 4)
 
             # A conventional SDK can talk to the same endpoint after those calls.
-            async with streamable_http_client(url, http_client=client) as (read, write, _):
+            async with streamable_http_client(url, http_client=client) as (read, write):
                 async with ClientSession(read, write, TIMEOUT) as session:
                     await session.initialize()
                     await session.send_ping()

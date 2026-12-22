@@ -46,7 +46,7 @@ The merged research studies have a separate [mathematical results and proof regi
 
 | Research family | Formal coverage and replay |
 | --- | --- |
-| Rule 14 stability | [Eleven Lean modules](../research/accumulation/lean/README.md) cover the quantitative estimates, width obstruction and stated sector-diameter reduction. The [recorded audit](../research/accumulation/lean/checked.log) lists 13 declarations. Run `python3 -IB research/accumulation/lean/replay.py` from the repository root with Lean 4.35.0. |
+| Rule 14 stability | [Eleven Lean modules](../research/accumulation/lean/README.md) cover the quantitative estimates, width obstruction and stated sector-diameter reduction. The [recorded audit](../research/accumulation/lean/checked.log) lists 13 declarations. Run `python3 -IB research/accumulation/lean/replay.py` from the repository root with Lean 4.37.1. |
 | Generated integer trajectories | [24 declarations in `Orbits.lean`](../research/theorems/formal/Orbits.lean) prove the generated recurrences for every integer trajectory satisfying their supplied transition equations. From `research/theorems`, run `python3 -IB leancheck.py formal/Orbits.lean` with the [recorded toolchain](../research/theorems/README.md#reproduce) and compare the [axiom log](../research/theorems/formal/checked.txt). These 24 belong to the 50 accepted model proofs. |
 | Cellular dynamics and spectral identities | The [cellular-dynamics record](../THEOREMS.md#cellular-dynamics) identifies the local conservation statements checked in Lean. The [spectral record](../THEOREMS.md#spectral-estimates) distinguishes the two local Lean identities from the larger written analytic argument and its open upper bound. |
 

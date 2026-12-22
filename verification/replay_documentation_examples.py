@@ -72,10 +72,10 @@ def core_build(guide):
             "git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git",
             "git rev-parse HEAD 'HEAD^{tree}'"]
             or "cd Riemann-Encabulator-2" not in setup.splitlines()
-            or "rustup toolchain install 1.85.1 --profile minimal" not in setup.splitlines()):
+            or "rustup toolchain install 1.100.1 --profile minimal" not in setup.splitlines()):
         raise ValueError("current checkout must acquire main, record its identity and install Rust")
     commands = [line.split() for line in build.splitlines() if line.startswith("cargo ")]
-    if ([args[:3] for args in commands] != [["cargo", "+1.85.1", "build"], ["cargo", "+1.85.1", "run"]]
+    if ([args[:3] for args in commands] != [["cargo", "+1.100.1", "build"], ["cargo", "+1.100.1", "run"]]
             or any(not {"--offline", "--locked"}.issubset(args) for args in commands)):
         raise ValueError("current core needs a locked offline build and example")
     historical = blocks(guide, "sh", REHEARSAL_SECTION)
@@ -119,7 +119,7 @@ def core_dependency_examples(directory):
             '[package]\nname = "guide-consumer"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n'
             + deps, encoding="utf-8",
         )
-        command = ["cargo", "+1.85.1"]
+        command = ["cargo", "+1.100.1"]
         env = {**os.environ, "CARGO_TARGET_DIR": target}
         subprocess.run([*command, "generate-lockfile", "--offline"], cwd=app, env=env, check=True)
         lock = app / "Cargo.lock"

@@ -18,7 +18,7 @@ class DocumentationExamples(unittest.TestCase):
             guide = Path(temp) / docs.GUIDE.name
             for old, new, diagnostic in (
                 ("git clone --branch main", "git clone --branch refs/pull/42/head", "current checkout"),
-                ("rustup toolchain install 1.85.1 --profile minimal", "", "current checkout"),
+                ("rustup toolchain install 1.100.1 --profile minimal", "", "current checkout"),
                 (build, build.replace("--locked", "", 1), "current core"),
                 ("CANDIDATE_COMMIT=" + docs.REHEARSAL_COMMIT, "CANDIDATE_COMMIT=" + "0" * 40, "historical"),
             ):
@@ -64,7 +64,7 @@ class DocumentationExamples(unittest.TestCase):
     def test_delivery_prerequisites(self):
         # CI supplies cached dependencies and a staged wheel. Readers must obtain both first.
         for section, prerequisite, operation in (
-            (docs.PROOF_SECTION, 'fetch --locked --manifest-path "$manifest"', "cargo +1.85.1 build"),
+            (docs.PROOF_SECTION, 'fetch --locked --manifest-path "$manifest"', "cargo +1.100.1 build"),
             ("## 3. Test the checkout and extracted packages", "replay_python_wheel.py prepare",
              "replay_rust_proof_verifier.py"),
         ):

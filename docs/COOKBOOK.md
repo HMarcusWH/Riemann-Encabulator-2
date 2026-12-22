@@ -4,7 +4,7 @@ Each of these 65 recipes is a complete Rust program for the finite core. For rec
 
 1. [Create a consumer application](GETTING_STARTED.md) using the alpha.6 core or the matching source checkout.
 2. Follow a task link. Copy its Rust block into the application's `src/main.rs`.
-3. Run `cargo +1.85.1 run --offline --locked` in the application directory. Compare stdout with the text below the program.
+3. Run `cargo +1.100.1 run --offline --locked` in the application directory. Compare stdout with the text below the program.
 
 The preview workflow compiles and runs the marked programs against the extracted Cargo package in debug and release mode. The ID in each row lets you find the same program in the test report.
 

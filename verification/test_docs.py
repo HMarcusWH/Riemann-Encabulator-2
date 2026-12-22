@@ -33,19 +33,19 @@ def legacy_onboarding():
         "Cargo.toml": '[package]\nname = "riemann-encabulator"\nversion = "1.0.0-rc.1"\npublish = false\n',
         "README.md": f"""First acquisition of the repository/toolchain requires network access.
 {F}sh
-rustup toolchain install 1.85.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 git clone {repo}.git
 git -C Riemann-Encabulator checkout --detach {pin}
 git -C Riemann-Encabulator rev-parse HEAD
-cargo +1.85.1 new encabulator-demo --edition 2021 --bin
+cargo +1.100.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 {F}
 {F}toml
 riemann-encabulator = {{ path = "../Riemann-Encabulator", version = "=1.0.0-rc.1" }}
 {F}
 {F}sh
-cargo +1.85.1 generate-lockfile --offline
-cargo +1.85.1 run --offline --locked
+cargo +1.100.1 generate-lockfile --offline
+cargo +1.100.1 run --offline --locked
 {F}
 ## Release status and evidence
 This is an unpublished release candidate and there is no stable release or registry installation yet.
@@ -53,16 +53,16 @@ This is an unpublished release candidate and there is no stable release or regis
 """,
         "docs/GETTING_STARTED.md": f"""The initial lockfile generation and fetch require network access.
 {F}sh
-cargo +1.85.1 new encabulator-git-demo --edition 2021 --bin
+cargo +1.100.1 new encabulator-git-demo --edition 2021 --bin
 cd encabulator-git-demo
 {F}
 {F}toml
 riemann-encabulator = {{ git = "{repo}.git", rev = "{pin}", version = "=1.0.0-rc.1" }}
 {F}
 {F}sh
-cargo +1.85.1 generate-lockfile
-cargo +1.85.1 fetch --locked
-cargo +1.85.1 run --offline --locked
+cargo +1.100.1 generate-lockfile
+cargo +1.100.1 fetch --locked
+cargo +1.100.1 run --offline --locked
 {F}
 There is no crates.io installation instruction until actual publication.
 {run}
@@ -247,11 +247,11 @@ class DocsControls(unittest.TestCase):
              'rev = "' + "0" * 40 + '"'),
             ("README.md", 'version = "=1.0.0-rc.1"', 'version = "=1.0.0"'),
             ("docs/GETTING_STARTED.md", 'version = "=1.0.0-rc.1"', 'version = "=1.0.0"'),
-            ("README.md", "rustup toolchain install 1.85.1 --profile minimal\n", ""),
-            ("README.md", "cargo +1.85.1 generate-lockfile --offline\n", ""),
-            ("docs/GETTING_STARTED.md", "cargo +1.85.1 fetch --locked\n", ""),
-            ("docs/GETTING_STARTED.md", "cargo +1.85.1 generate-lockfile\n",
-             "cargo +1.85.1 generate-lockfile --offline\n"),
+            ("README.md", "rustup toolchain install 1.100.1 --profile minimal\n", ""),
+            ("README.md", "cargo +1.100.1 generate-lockfile --offline\n", ""),
+            ("docs/GETTING_STARTED.md", "cargo +1.100.1 fetch --locked\n", ""),
+            ("docs/GETTING_STARTED.md", "cargo +1.100.1 generate-lockfile\n",
+             "cargo +1.100.1 generate-lockfile --offline\n"),
             ("README.md", "First acquisition of the repository/toolchain requires network access",
              "No network is needed"),
             ("docs/GETTING_STARTED.md", "The initial lockfile generation and fetch require network access",
@@ -260,7 +260,7 @@ class DocsControls(unittest.TestCase):
             ("docs/GETTING_STARTED.md", "There is no crates.io installation instruction until actual publication.",
              "cargo add riemann-encabulator"),
             ("README.md", "## Release status and evidence",
-             "cargo +1.85.1 install riemann-encabulator\n\n## Release status and evidence"),
+             "cargo +1.100.1 install riemann-encabulator\n\n## Release status and evidence"),
             ("docs/README.md", "actions/runs/" + d.ONBOARDING_RUN, "actions/runs/0"),
             ("README.md", "/blob/" + d.ONBOARDING_PIN + "/docs/INDEPENDENT_REVIEW.md",
              "/blob/main/docs/INDEPENDENT_REVIEW.md"),
@@ -469,7 +469,7 @@ class SuccessorDocs(unittest.TestCase):
     def test_verifier_installation(self):
         verifier = d.ROOT / "companions/proof-verifier/README.md"
         current = blocks(verifier, "sh", "## Install the verifier")
-        self.assertIn("cargo +1.85.1 install --locked --path companions/proof-verifier", current)
+        self.assertIn("cargo +1.100.1 install --locked --path companions/proof-verifier", current)
         self.assertNotIn("--version", current)
         replay = blocks(verifier, "sh", "### Reproduce the published verifier")
         self.assertIn(f'--locked --version "={self.target}" riemann-encabulator-2-proof-verifier', replay)
@@ -499,10 +499,10 @@ class SuccessorDocs(unittest.TestCase):
 
     def test_acquisition_before_offline_runs(self):
         # A warm CI cache would otherwise hide a missing toolchain, fetch or lockfile step.
-        install = "rustup toolchain install 1.85.1 --profile minimal"
-        lock = "cargo +1.85.1 generate-lockfile"
-        fetch = "cargo +1.85.1 fetch --locked"
-        run = "cargo +1.85.1 run --offline --locked"
+        install = "rustup toolchain install 1.100.1 --profile minimal"
+        lock = "cargo +1.100.1 generate-lockfile"
+        fetch = "cargo +1.100.1 fetch --locked"
+        run = "cargo +1.100.1 run --offline --locked"
         for path, heading, steps in (
             (self.readme, None, [install, lock, fetch, run]),
             (self.getting, self.local, [install, "git clone --branch main " + self.core["repository"] + ".git",

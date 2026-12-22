@@ -130,12 +130,8 @@ fn bernstein_basis(residual: &[Scalar], a: &mut Arithmetic) -> Result<Vector> {
     let mut coeffs = Vec::with_capacity(n + 1);
     for k in 0..=n {
         let mut sum = Scalar::zero();
-        for j in k..=n {
-            let factor = if (j - k) % 2 == 0 {
-                choose[j][k]
-            } else {
-                -choose[j][k]
-            };
+        for (j, row) in choose.iter().enumerate().skip(k) {
+            let factor = if (j - k) % 2 == 0 { row[k] } else { -row[k] };
             let term = a.mul(&residual[j], &integer(factor))?;
             sum = a.add(&sum, &term)?;
         }

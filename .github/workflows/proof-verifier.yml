@@ -83,6 +83,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
+          # Keep the documentation replay on the declared minimum runtime, Node.js 22.
           node-version: '22'
           package-manager-cache: false
       - name: Replay proof runtime guides from source and the npm package
@@ -104,7 +105,7 @@ jobs:
         with:
           fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
           persist-credentials: false
-      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: Install minimum Python SDK consumer
         if: runner.os == 'Linux'
         id: minimum
@@ -117,12 +118,12 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          node-version: '22'
+          node-version: '26'
           package-manager-cache: false
-      - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
-      - run: cargo +1.85.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
-      - run: cargo +1.85.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
-      - run: cargo +1.85.1 test --locked --offline --lib --manifest-path companions/proof-verifier/Cargo.toml
+      - run: cargo +1.100.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+      - run: cargo +1.100.1 fmt --manifest-path companions/proof-verifier/Cargo.toml --all -- --check
+      - run: cargo +1.100.1 clippy --locked --offline --all-targets --manifest-path companions/proof-verifier/Cargo.toml -- -D warnings
+      - run: cargo +1.100.1 test --locked --offline --lib --manifest-path companions/proof-verifier/Cargo.toml
       - name: Replay the historical and current core dependency examples
         if: runner.os == 'Linux'
         env:

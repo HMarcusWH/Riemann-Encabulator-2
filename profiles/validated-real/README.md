@@ -174,4 +174,4 @@ interval representation and has no new dependencies.
 
 ## Verify from a checkout
 
-From the repository root, run `cargo +1.85.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
+From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).

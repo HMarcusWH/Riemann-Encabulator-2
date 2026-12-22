@@ -19,7 +19,7 @@ The two filter conclusions require explicit policies. Keep the original problem 
 For the published command use [crates.io](#reproduce-the-published-verifier). To test a local change, build the matching source from the repository root in Bash.
 
 ```sh
-cargo +1.85.1 install --locked --path companions/proof-verifier --root ./target/verifier
+cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target/verifier
 ./target/verifier/bin/encabulator-proof-verifier policy
 ```
 
@@ -28,7 +28,7 @@ cargo +1.85.1 install --locked --path companions/proof-verifier --root ./target/
 The alpha.6 binary uses `serde_json` version `1.0.157`. Install it separately to compare policies without replacing another executable on your path.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-proof-verifier --root ./target/alpha6
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-proof-verifier --root ./target/alpha6
 ./target/alpha6/bin/encabulator-proof-verifier policy
 ./target/alpha6/bin/encabulator-proof-verifier optimum-policy
 ```

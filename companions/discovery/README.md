@@ -14,7 +14,7 @@ Choose the tool by the mathematical object you have and the result you need.
 
 The [recurrence solver guide](../../docs/RECURRENCE_SOLVERS.md) compares ordinary scalar Hankel search, discovery across all starting states and fitting on known coefficient positions. It includes cases where a short prefix admits two different next values.
 
-The Python and Node commands below use their standard libraries and the bundled source. The optional helper in `native/` builds with Rust 1.85.1. The separate Rust library in `rust/` has no external dependencies. To try it from this directory, run `cargo +1.85.1 test --manifest-path rust/Cargo.toml --locked --offline`.
+The Python and Node commands below use their standard libraries and the bundled source. The optional helper in `native/` builds with Rust 1.100.1. The separate Rust library in `rust/` has no external dependencies. To try it from this directory, run `cargo +1.100.1 test --manifest-path rust/Cargo.toml --locked --offline`.
 
 ## Run a raw problem
 

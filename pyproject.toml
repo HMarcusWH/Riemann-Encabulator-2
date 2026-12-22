@@ -13,9 +13,9 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = ["pydantic>=2.11,<3", "starlette>=0.49.1,<2", "uvicorn>=0.35,<1"]
 
 [project.optional-dependencies]
-full = ["numpy==2.3.5", "scipy==1.17.0", "sympy==1.14.0", "mpmath==1.3.0"]
-stability = ["numpy==2.3.5", "scipy==1.17.0"]
-test = ["mcp==1.29.0", "httpx>=0.28,<1", "jsonschema>=4.23,<5"]
+full = ["numpy==2.5.5; python_version >= '3.12'", "numpy==2.3.5; python_version < '3.12'", "scipy==1.18.1; python_version >= '3.12'", "scipy==1.17.0; python_version < '3.12'", "sympy==1.14.0", "mpmath==1.3.0", "python-flint==0.9.0"]
+stability = ["numpy==2.5.5; python_version >= '3.12'", "numpy==2.3.5; python_version < '3.12'", "scipy==1.18.1; python_version >= '3.12'", "scipy==1.17.0; python_version < '3.12'"]
+test = ["mcp==2.4.0", "httpx>=0.28,<1", "httpx2>=2.18,<3", "jsonschema>=4.23,<5"]
 
 [project.scripts]
 encabulator-mcp = "encabulator_mcp.__main__:main"

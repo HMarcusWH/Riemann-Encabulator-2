@@ -20,7 +20,7 @@ Index = Annotated[StrictInt, Field(ge=0, le=23)]
 Integer = Annotated[StrictStr, Field(pattern=r"^(0|-?[1-9][0-9]{0,5})$")]
 Vector = Annotated[list[Integer], Field(max_length=8)]
 Matrix = Annotated[list[Vector], Field(min_length=1, max_length=8)]
-_COMPILER = re.compile(r"Lean \(version 4\.35\.0, [^,]+, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release\)")
+_COMPILER = re.compile(r"Lean \(version 4\.37\.1, [^,]+, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release\)")
 _AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 _REPORT = re.compile(r"^'([^'\n]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$", re.M)
 _RULE14 = "CA Relax Comparison Segments Counts Reduction Bounds Improved Obstruction Optimize Variants"
@@ -82,7 +82,7 @@ def _axioms(log, required):
 def _compile(files, declarations):
     compiler = Path(os.environ.get("ENCABULATOR_LEAN", ""))
     if not compiler.is_absolute() or not compiler.is_file():
-        raise ToolFailure(Code.UNAVAILABLE, "Install the full server or set ENCABULATOR_LEAN to the official Lean 4.35.0 compiler")
+        raise ToolFailure(Code.UNAVAILABLE, "Install the full server or set ENCABULATOR_LEAN to the official Lean 4.37.1 compiler")
     with TemporaryDirectory() as work:
         env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
         env.update(PATH=str(compiler.parent), LEAN_PATH=work, TEMP=work, TMP=work, TMPDIR=work)
@@ -102,7 +102,7 @@ def _compile(files, declarations):
 
         version = run("--version").strip()
         if not _COMPILER.fullmatch(version):
-            raise ToolFailure(Code.UNAVAILABLE, "Lean 4.35.0 official release required for research replay")
+            raise ToolFailure(Code.UNAVAILABLE, "Lean 4.37.1 official release required for research replay")
         logs, hashes = [], {}
         for file, text in files.items():
             raw = text.encode()
@@ -160,7 +160,7 @@ def ready():
 
 @tool
 def lean_replay(group: Group, index: Index = 0) -> dict:
-    """Compile a named research or discovery group in a fresh Lean 4.35.0 process.
+    """Compile a named research or discovery group in a fresh Lean 4.37.1 process.
     For orbit select one of 24 integer matrix proofs by zero-based index. Other groups
     require index zero. Returns the actual axiom dependencies of the audited declarations.
     """

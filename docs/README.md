@@ -103,7 +103,7 @@ Use the [example application](https://github.com/HMarcusWH/Riemann-Encabulator-2
 - The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) maps the 63 inherited contracts to their sources. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) tracks declarations, audits, proof instances and soundness results for the successor. The [provenance guide](PROVENANCE.md) explains attribution.
 - The [performance guide](PERFORMANCE.md) describes the fixed benchmark inputs and how to reproduce them. The [campaign results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md) compare how many goals each search strategy verified under the same budget.
 
-For the core alone, run `cargo +1.85.1 doc --lib --offline --locked --no-deps` at the root of the checkout or extracted crate. With the default target directory, open `target/doc/riemann_encabulator/index.html`.
+For the core alone, run `cargo +1.100.1 doc --lib --offline --locked --no-deps` at the root of the checkout or extracted crate. With the default target directory, open `target/doc/riemann_encabulator/index.html`.
 
 ## Release and qualification
 

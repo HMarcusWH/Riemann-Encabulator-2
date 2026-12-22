@@ -55,21 +55,21 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-wasip1
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-wasip1
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          node-version: '22'
+          node-version: '26'
           package-manager-cache: false
-      - run: cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+      - run: cargo +1.100.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
       - name: Build with a 64 MiB Wasm memory ceiling
         env:
           CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS: '-C link-arg=--max-memory=67108864'
-        run: cargo +1.85.1 build --release --locked --offline --target wasm32-wasip1 --manifest-path companions/proof-verifier/Cargo.toml
+        run: cargo +1.100.1 build --release --locked --offline --target wasm32-wasip1 --manifest-path companions/proof-verifier/Cargo.toml
       - run: node verification/check_rust_proof_verifier.mjs --wasi companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
         env:
           ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/wasi-proof-artifacts
       - name: Build the native verifier for receipt comparison
-        run: cargo +1.85.1 build --release --locked --offline --manifest-path companions/proof-verifier/Cargo.toml
+        run: cargo +1.100.1 build --release --locked --offline --manifest-path companions/proof-verifier/Cargo.toml
       - name: Compare conditional native and WASI receipts and rejection boundaries
         run: >-
           node verification/check_conditional_wasi.mjs

@@ -19,7 +19,7 @@ from replay_mathematical_companions import COMPANIONS, consumer_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PINNED = "1.85.1"
+PINNED = "1.100.1"
 MSRV = "1.85.0"
 PROFILES = (
     "integer-lattice", "arbitrary-precision", "exact-complex", "finite-combinatorics",

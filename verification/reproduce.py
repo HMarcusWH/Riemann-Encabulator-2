@@ -38,7 +38,7 @@ def replay_legacy(root, env):
 def reproduce(co, plan, expected_graph):
     cases, controls, targets = plan
     env = q.local_env()
-    rustc = q.command(["rustc", "+1.85.1", "-vV"], env=env).stdout
+    rustc = q.command(["rustc", "+1.100.1", "-vV"], env=env).stdout
     replay.validate_toolchain(rustc, "linux-debug")
     steps = []
     with tempfile.TemporaryDirectory(prefix="encabulator-reproduce-") as directory:
@@ -48,10 +48,10 @@ def reproduce(co, plan, expected_graph):
         replay_legacy(root, env)
         for profile in ("debug", "release"):
             flags = ["--release"] if profile == "release" else []
-            q.command(["cargo", "+1.85.1", "test", "--offline", "--locked", *flags, "--all-targets"], env=env)
+            q.command(["cargo", "+1.100.1", "test", "--offline", "--locked", *flags, "--all-targets"], env=env)
             tests = set()
             for path, names in sorted(targets.items()):
-                p = q.command(["cargo", "+1.85.1", "test", "--offline", "--locked", *flags, "--test",
+                p = q.command(["cargo", "+1.100.1", "test", "--offline", "--locked", *flags, "--test",
                                Path(path).stem, "--", "--nocapture", "--test-threads=1"], env=env)
                 tests.update((path, name) for name in replay.parse_rust(p.stdout, names))
             q.require(set(controls.values()) <= tests, "missing reproduced control tests")
@@ -65,8 +65,8 @@ def reproduce(co, plan, expected_graph):
             q.command([sys.executable, "-B", "-E", *flags, "verification/generate_scope.py", "check"], env=env)
         q.command([sys.executable, "-B", "verification/check_policy.py", "source"], env=env)
         q.command([sys.executable, "-B", "verification/check_policy.py", "package"], env=env)
-        q.command(["cargo", "+1.85.1", "check", "--offline", "--locked", "--lib"], env=env)
-        q.command(["cargo", "+1.85.1", "test", "--offline", "--locked", "--doc"], env=env)
+        q.command(["cargo", "+1.100.1", "check", "--offline", "--locked", "--lib"], env=env)
+        q.command(["cargo", "+1.100.1", "test", "--offline", "--locked", "--doc"], env=env)
         # Reconstruct the canonical graph again from the exact clean checkout.
         current = g.digest(g.canonical(g.Registry(co).graph))
         q.require(current == expected_graph, "reproduction graph mismatch")

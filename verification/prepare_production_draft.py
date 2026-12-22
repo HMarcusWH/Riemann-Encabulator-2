@@ -362,7 +362,7 @@ def exact_outputs(repo, base_commit, commit):
             env = {**env, "CARGO_TARGET_DIR": str(work / "target")}
             ident = compiler.inspection_identity(original["compiler_api_contract"], env)
             host = qualification.HOSTS[sys.platform]
-            rust_version = run_combined(["rustc", "+1.85.1", "-vV"], checkout, env)
+            rust_version = run_combined(["rustc", "+1.100.1", "-vV"], checkout, env)
             qualification.validate_rustc(rust_version, host)
             nightly = ident["nightly"]
             run_combined(qualification.cargo("rustdoc", ["--lib", "--", "-Z", "unstable-options", "--output-format", "json"],

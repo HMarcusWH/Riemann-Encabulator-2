@@ -12,14 +12,14 @@ import tomllib
 import qualification_support as qualification
 
 
-TOOLCHAIN = "+1.85.1"
+TOOLCHAIN = "+1.100.1"
 WRAPPER_SETTINGS = ("rustc", "rustc-wrapper", "rustc-workspace-wrapper")
 QUOTED = r'"(?:[^"\\]|\\.)*"'
 ASSIGNMENT = re.compile(rf"(\w+)=({QUOTED})\s+")
 
 
 def probed_linker(stdout, env):
-    # Rust 1.85.1 --print=link-args renders the child's Command. On Unix
+    # Rust 1.100.1 --print=link-args renders the child's Command. On Unix
     # explicit environment assignments precede the program. MSVC supplies
     # the Visual Studio executable selected by rustc's own lookup.
     line = stdout.strip()

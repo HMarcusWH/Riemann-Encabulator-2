@@ -20,7 +20,7 @@ There are thirteen job instances, including the final reporter. Final output is 
 
 The compiler audit is a pinned-schema check of the represented public surface, not a proof of Rust compiler correctness or every possible generic lifetime relationship. The nominal shape specification is explicit in [compiler_api_contract.json](../verification/compiler_api_contract.json); lifetime-bearing Rustdoc signatures are retained in the record. The external [typed probes](../verification/consumer/api_probe.rs) compile 73 authored function/method signatures and 47 trait entries, verify public fields/variants and exercise non-static borrowed matrices. The eight frozen integration targets are copied to the external test crate; all 279 mapped reference markers and 65 negative-control records are reconciled to their owning tests in each profile. This is replay of the same selected mathematical tests from the customer interface, not an independent mathematical oracle. The private module and private-field construction probes must fail with their respective Rust diagnostic codes, not merely fail to build.
 
-The core compiler remains stable 1.85.1, with existing MSRV 1.85.0 and compile-only bare-metal checks. The inspection-only nightly 2025-03-20 is rustc and rustdoc 1.87.0-nightly, commit `1aeb99d248e1b0069110cb03c6f1dcc7b36fd7f3` (2025-03-19). Its [exact Rustdoc JSON schema](https://github.com/rust-lang/rust/blob/1aeb99d248e1b0069110cb03c6f1dcc7b36fd7f3/src/rustdoc-json-types/lib.rs) declares format 42. The earlier format-41 source pin was not the nightly's actual compiler revision; the schema diff adds return-type notation. The adapter rejects other format versions and unsupported generic argument representations. Full verbose rustc and rustdoc identities, including matching hosts, are required.
+The core compiler is stable 1.100.1, with existing MSRV 1.85.0 and compile-only bare-metal checks. The inspection-only nightly 2025-03-20 is rustc and rustdoc 1.87.0-nightly, commit `1aeb99d248e1b0069110cb03c6f1dcc7b36fd7f3` (2025-03-19). Its [exact Rustdoc JSON schema](https://github.com/rust-lang/rust/blob/1aeb99d248e1b0069110cb03c6f1dcc7b36fd7f3/src/rustdoc-json-types/lib.rs) declares format 42. The earlier format-41 source pin was not the nightly's actual compiler revision; the schema diff adds return-type notation. The adapter rejects other format versions and unsupported generic argument representations. Full verbose rustc and rustdoc identities, including matching hosts, are required.
 
 ## Evidence and authority
 
@@ -41,7 +41,7 @@ python3 -B verification/check_docs.py
 python3 -B -O verification/check_docs.py
 python3 -B verification/test_docs.py
 python3 -B -O verification/test_docs.py
-cargo +1.85.1 package --list --offline --locked
+cargo +1.100.1 package --list --offline --locked
 python3 -B verification/check_policy.py package
 ```
 

@@ -117,5 +117,5 @@ from these combinatorial costs.
 ```sh
 python3 -B verification/s09_reference.py
 python3 -B -O verification/s09_reference.py
-cargo +1.85.1 test --offline --locked --test s09_population
+cargo +1.100.1 test --offline --locked --test s09_population
 ```

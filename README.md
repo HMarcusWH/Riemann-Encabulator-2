@@ -129,10 +129,10 @@ Allow the positive eigenvalues of $B$ beyond the largest 100 to sum to at most o
 <details>
 <summary>Run the Rust calculation and check the Python certificate</summary>
 
-With [Rust 1.85.1](docs/GETTING_STARTED.md#prerequisites) installed, reproduce the original case. The command prints `999900`.
+With [Rust 1.100.1](docs/GETTING_STARTED.md#prerequisites) installed, reproduce the original case. The command prints `999900`.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -340,8 +340,8 @@ This example uses the [Rust core](CRATE.md). To run a research campaign, start w
 With rustup and a host linker installed, create a small application.
 
 ```sh
-rustup toolchain install 1.85.1 --profile minimal
-cargo +1.85.1 new encabulator-demo --edition 2021 --bin
+rustup toolchain install 1.100.1 --profile minimal
+cargo +1.100.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 ```
 
@@ -381,9 +381,9 @@ Expected output:
 Fetch once and keep the lockfile for subsequent offline runs.
 
 ```sh
-cargo +1.85.1 generate-lockfile
-cargo +1.85.1 fetch --locked
-cargo +1.85.1 run --offline --locked
+cargo +1.100.1 generate-lockfile
+cargo +1.100.1 fetch --locked
+cargo +1.100.1 run --offline --locked
 ```
 
 Initial setup requires network access. Next, try a [matrix certificate](docs/COOKBOOK.md) or find the [right crate and Rust import](docs/API.md#rust-packages-and-entry-points).

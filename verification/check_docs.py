@@ -356,25 +356,25 @@ def check_onboarding(root=ROOT):
     require(dependencies(getting) == [{"riemann-encabulator": {
                 "git": base_url + ".git", "rev": ONBOARDING_PIN, "version": version}}],
             "onboarding Git dependency pin or version mismatch")
-    checkout = ("rustup toolchain install 1.85.1 --profile minimal\n"
+    checkout = ("rustup toolchain install 1.100.1 --profile minimal\n"
                 "git clone " + base_url + ".git\n"
                 "git -C Riemann-Encabulator checkout --detach " + ONBOARDING_PIN + "\n"
                 "git -C Riemann-Encabulator rev-parse HEAD\n"
-                "cargo +1.85.1 new encabulator-demo --edition 2021 --bin\n"
+                "cargo +1.100.1 new encabulator-demo --edition 2021 --bin\n"
                 "cd encabulator-demo")
     require(checkout in blocks(readme, "sh"), "onboarding checkout pin or acquisition steps mismatch")
     require(re.findall(r"^git -C Riemann-Encabulator checkout --detach (\S+)$",
                        readme, flags=re.MULTILINE) == [ONBOARDING_PIN],
             "onboarding ambiguous checkout pin")
-    require("cargo +1.85.1 generate-lockfile --offline\n"
-            "cargo +1.85.1 run --offline --locked" in blocks(readme, "sh"),
+    require("cargo +1.100.1 generate-lockfile --offline\n"
+            "cargo +1.100.1 run --offline --locked" in blocks(readme, "sh"),
             "onboarding local offline lock/run steps missing")
-    require("cargo +1.85.1 new encabulator-git-demo --edition 2021 --bin\n"
+    require("cargo +1.100.1 new encabulator-git-demo --edition 2021 --bin\n"
             "cd encabulator-git-demo" in blocks(getting, "sh"),
             "onboarding Git consumer creation steps missing")
-    require("cargo +1.85.1 generate-lockfile\n"
-            "cargo +1.85.1 fetch --locked\n"
-            "cargo +1.85.1 run --offline --locked" in blocks(getting, "sh"),
+    require("cargo +1.100.1 generate-lockfile\n"
+            "cargo +1.100.1 fetch --locked\n"
+            "cargo +1.100.1 run --offline --locked" in blocks(getting, "sh"),
             "onboarding Git online fetch/offline run steps missing")
     require("First acquisition of the repository/toolchain requires network access" in readme
             and "The initial lockfile generation and fetch require network access" in getting,
@@ -414,7 +414,7 @@ def cargo_executables(root, env, args, kind, expected_sources):
     if not expected_sources:
         return {}
     result = subprocess.run(
-        ["cargo", "+1.85.1", *args, "--message-format=json"], cwd=root, env=env,
+        ["cargo", "+1.100.1", *args, "--message-format=json"], cwd=root, env=env,
         capture_output=True, text=True, encoding="utf-8")
     require(result.returncode == 0, f"Cargo target build failed:\n{result.stdout}\n{result.stderr}")
     expected = {name: (root / source).resolve() for name, source in expected_sources.items()}

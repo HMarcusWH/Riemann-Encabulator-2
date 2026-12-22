@@ -4,7 +4,7 @@ The discovery companion may call this host executable to solve a proposed finite
 
 ## Build and test
 
-From the integrated Encabulator 2.0 repository root, with Rust 1.85.1 or later and a linker, run
+From the integrated Encabulator 2.0 repository root, with Rust 1.100.1 or later and a linker, run
 
 ```text
 cargo build --release --offline --locked --manifest-path companions/discovery/native/Cargo.toml

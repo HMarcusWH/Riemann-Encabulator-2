@@ -72,9 +72,9 @@ class ReviewControls(unittest.TestCase):
     def test_missing_host_and_wrong_stable_pin(self):
         with self.assertRaisesRegex(ValueError, "exact Linux, macOS and Windows"):
             review.reconcile(None, None, None, None, None, {"linux": None})
-        commit, date = runner.RUST_RELEASES["1.85.1"]
-        observed = f"rustc 1.85.1 ({commit[:9]} {date})\nbinary: rustc\ncommit-hash: {commit}\n" + (
-            f"commit-date: {date}\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\n"
+        commit, date = runner.RUST_RELEASES["1.100.1"]
+        observed = f"rustc 1.100.1 ({commit[:9]} {date})\nbinary: rustc\ncommit-hash: {commit}\n" + (
+            f"commit-date: {date}\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\n"
         )
         runner.validate_rustc(observed, "linux")
         with self.assertRaisesRegex(ValueError, "wrong stable rustc host"):
