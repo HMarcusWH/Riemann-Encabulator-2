@@ -239,6 +239,17 @@ def retry_delay(output):
     return 610
 
 
+def dry_run_archives(work, filename):
+    """Return every archive a publish dry run left behind.
+
+    Cargo 1.85 writes it to package/ in the target directory, and Cargo 1.100 to package/tmp-crate/.
+    """
+    found = [path for path in (Path(work) / "package" / "tmp-crate" / filename, Path(work) / "package" / filename)
+             if path.is_file()]
+    require(found, f"the registry dry run left no archive named {filename}")
+    return found
+
+
 def publish(evidence):
     rows = archives(evidence)
     token = os.environ.pop("CARGO_REGISTRY_TOKEN", None)
@@ -253,8 +264,8 @@ def publish(evidence):
             command = ["cargo", TOOLCHAIN, "publish", "--locked", "--registry", "crates-io",
                        "--manifest-path", str(folder / "Cargo.toml")]
             subprocess.run([*command, "--dry-run"], cwd=ROOT, env=env, check=True)
-            actual = Path(work) / "package" / row["file"]
-            require(sha256(actual) == row["sha256"], f"registry dry-run differs from reviewed bytes for {name}")
+            for actual in dry_run_archives(work, row["file"]):
+                require(sha256(actual) == row["sha256"], f"registry dry-run differs from reviewed bytes for {name}")
             deadline = time.monotonic() + 5400
             while True:
                 result = subprocess.run(command, cwd=ROOT, env={**env, "CARGO_REGISTRY_TOKEN": token},
