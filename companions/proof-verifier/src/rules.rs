@@ -326,6 +326,7 @@ fn parse_graph<'a>(
             )?;
             positions.push(position);
         }
+        a.select(policy.limits.for_rule(name));
         visit(name, &positions, witness, a)?;
         ids.insert(id, nodes.len());
         nodes.push(Step {
@@ -359,6 +360,7 @@ fn parse_graph<'a>(
 
 pub(crate) fn inspect(value: &Value, policy: &Policy, a: &mut Arithmetic) -> Result<Value> {
     let graph = parse_graph(value, policy, a, |_, _, _, _| Ok(()))?;
+    a.select(policy.limits.for_goal(graph.declared));
     check_goal(graph.declared, a)?;
     let steps: Vec<_> = graph
         .steps

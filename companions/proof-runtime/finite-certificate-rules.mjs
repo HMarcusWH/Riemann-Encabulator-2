@@ -1,5 +1,5 @@
 import {
-  MAX_DIMENSION, ONE, dimension, dot, matrixVector, multiply, negate, positive, quadratic, readMatrix,
+  ONE, dimension, dimensionCeiling, dot, matrixVector, multiply, negate, positive, quadratic, readMatrix,
   readRational, readVector, record, requireThat, writeMatrix, writeRational, writeVector, zero,
 } from './exact.mjs';
 import { verifySumOfSquares } from './domains/certificates.mjs';
@@ -8,7 +8,7 @@ import { verifyLdl } from './ldl-verifier.mjs';
 export function readProofLinearSystem(input) {
   const { variables, matrix, rhs } = record(input, ['variables', 'matrix', 'rhs'], 'linear system');
   requireThat(Number.isSafeInteger(variables) && variables >= 0, 'invalid linear system variable count');
-  requireThat(variables <= MAX_DIMENSION, 'linear system variable count exceeds the dimension budget', 'RESOURCE_LIMIT');
+  requireThat(variables <= dimensionCeiling(), 'linear system variable count exceeds the dimension budget', 'RESOURCE_LIMIT');
   const rows = dimension(matrix, 'linear system rows');
   return {
     variables,

@@ -21,8 +21,8 @@ Family = Literal[
     "spectral-complement-budget", "linear-program", "linear-inconsistency",
     "sum-of-squares", "singular-schur", "stopping-cover", "strict-high-path",
 ]
-Policy = Literal["default", "filter", "bounds"]
-NativePolicy = Literal["default", "filter", "bounds", "complement", "conditional"]
+Policy = Literal["default", "filter", "bounds", "linear"]
+NativePolicy = Literal["default", "filter", "bounds", "linear", "complement", "conditional"]
 _MAX_BYTES = 1_048_576
 
 
@@ -72,10 +72,11 @@ def _wire(value: Document) -> bytes:
 @tool
 def verify_proof(proof: Document, goal: Document, policy: Policy = "default") -> Document:
     """Replay closed proof-v1 objects with Python exact arithmetic against an independent goal.
-    Use policy filter for a positive-real optimum or bounds for an interval. JSON objects
+    Use policy filter for a positive-real optimum or bounds for an interval. Policy linear
+    (version 2) admits only the linear rules, with up to 1,024 variables. JSON objects
     are canonically encoded before hashing. A rejected proof leaves the goal undecided.
     """
-    if policy not in ("default", "filter", "bounds"):
+    if policy not in ("default", "filter", "bounds", "linear"):
         raise ToolFailure(Code.INVALID, "Unknown proof policy")
     raw, target = _wire(proof), _wire(goal)
     only = {"filter": "positiveRealFilterOptimum", "bounds": "positiveRealFilterBoundsV1"}
@@ -83,8 +84,11 @@ def verify_proof(proof: Document, goal: Document, policy: Policy = "default") ->
         return {"status": "rejected", "backend": "python", "reason": "Goal outside selected policy"}
     checker = _load("_encabulator_closed", "verification/check_proof_v1.py")
     try:
+        linear = None if policy != "linear" else {
+            "format": checker.LINEAR_POLICY, "allowedAssumptions": [],
+            "allowedRules": list(checker.LINEAR_RULES), "limits": dict(checker.LINEAR_LIMITS)}
         result = checker.replay(proof, goal, allow_filter=policy == "filter",
-                                allow_bounds=policy == "bounds")
+                                allow_bounds=policy == "bounds", linear_policy=linear)
     except checker.ReplayError as exc:
         return {"status": "rejected", "backend": "python", "reason": str(exc)}
     return {"status": "established", "backend": "python", "statement": result,
@@ -184,13 +188,14 @@ def verify_native(proof: Document, goal: Document, policy: NativePolicy = "defau
     """Replay via the operator-configured native Rust binary and return its SDK-checked receipt.
     Policy complement opts into only the finite spectral-complement-budget certificate
     and its two input rules. It proves the stated matrix bound for the supplied data.
+    Policy linear is version 2: only the linear rules, with up to 1,024 variables.
     For conditional proofs pass a sequent as goal and independently authorize each assumption.
     A conditional receipt establishes an implication under its listed assumptions only.
     """
     binary = Path(os.environ.get("ENCABULATOR_VERIFIER", ""))
     if not binary.is_absolute() or not binary.is_file() or not os.access(binary, os.X_OK):
         raise ToolFailure(Code.UNAVAILABLE, "Set ENCABULATOR_VERIFIER to an absolute trusted Rust verifier executable")
-    if policy not in ("default", "filter", "bounds", "complement", "conditional"):
+    if policy not in ("default", "filter", "bounds", "linear", "complement", "conditional"):
         raise ToolFailure(Code.INVALID, "Unknown native proof policy")
     if allowed_assumptions is not None and policy != "conditional":
         raise ToolFailure(Code.INVALID, "Only the conditional policy accepts assumptions")
@@ -211,7 +216,7 @@ def verify_native(proof: Document, goal: Document, policy: NativePolicy = "defau
             result = verifier.verify(raw, goal=target, policy=sdk.canonical_bytes(settings))
         else:
             fetch = {"default": verifier.policy, "filter": verifier.filter_policy,
-                     "bounds": verifier.bounds_policy}
+                     "bounds": verifier.bounds_policy, "linear": verifier.linear_policy}
             result = verifier.verify(raw, goal=target, policy=fetch[policy]())
     except sdk.VerifierError as exc:
         raise ValueError("Native verifier failed to provide a valid, bound response") from exc

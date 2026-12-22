@@ -24,6 +24,11 @@ impl Arithmetic {
         Self { limits, used: 0 }
     }
 
+    /// Apply the dimension ceiling of one rule; the work meter carries over.
+    pub fn select(&mut self, limits: Limits) {
+        self.limits = limits;
+    }
+
     pub fn used(&self) -> usize {
         self.used
     }

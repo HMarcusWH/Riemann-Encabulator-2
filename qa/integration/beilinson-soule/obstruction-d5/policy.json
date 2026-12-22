@@ -1,0 +1,21 @@
+{
+  "allowedAssumptions": [],
+  "allowedRules": [
+    "linearInconsistency",
+    "linearProgramCertificate",
+    "linearProgramProblem",
+    "rationalLinearSystem"
+  ],
+  "format": "riemann-encabulator/rust-proof-policy-v2",
+  "limits": {
+    "maxComponentBits": 16384,
+    "maxDepth": 12,
+    "maxDimension": 24,
+    "maxInputDigits": 256,
+    "maxLinearDimension": 1024,
+    "maxNodes": 131072,
+    "maxSteps": 64,
+    "maxWireBytes": 1048576,
+    "maxWork": 1000000
+  }
+}

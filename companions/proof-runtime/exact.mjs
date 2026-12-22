@@ -1,4 +1,21 @@
 export const MAX_DIMENSION = 24;
+// Policy version 2 raises the ceiling for the linear rules only.
+export const MAX_LINEAR_DIMENSION = 1024;
+let dimensionLimit = MAX_DIMENSION;
+
+/** The dimension ceiling in force for the rule being checked. */
+export const dimensionCeiling = () => dimensionLimit;
+
+/** Run one check under another dimension ceiling, then restore the previous one. */
+export function withDimensionLimit(limit, check) {
+  const saved = dimensionLimit;
+  dimensionLimit = limit;
+  try {
+    return check();
+  } finally {
+    dimensionLimit = saved;
+  }
+}
 export const MAX_RATIONAL_DIGITS = 256;
 const MAX_WORK_BITS = 16_384n;
 const CANONICAL_INTEGER = /^(?:0|-?[1-9][0-9]*)$/;
@@ -92,7 +109,7 @@ export const half = value => divide(value, [2n, 1n]);
 
 export function dimension(value, label, min = 0) {
   requireThat(Array.isArray(value) && value.length >= min, `${label} has an invalid dimension`);
-  requireThat(value.length <= MAX_DIMENSION, `${label} exceeds the dimension budget`, 'RESOURCE_LIMIT');
+  requireThat(value.length <= dimensionLimit, `${label} exceeds the dimension budget`, 'RESOURCE_LIMIT');
   array(value, value.length, label);
   return value.length;
 }

@@ -10,7 +10,8 @@ from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
 
-from check_proof_v1 import ReplayError, check_restricted_hessian, determinant, read_wire, replay
+from check_proof_v1 import (LINEAR_LIMITS, LINEAR_POLICY, LINEAR_RULES, ReplayError, check_restricted_hessian,
+                            determinant, read_wire, replay)
 from check_proof_v1_batch import check_pair
 
 
@@ -391,6 +392,40 @@ class ProofV1OracleTests(unittest.TestCase):
         document["steps"][-1]["witness"] = {"left": ["1", "0"]}
         with self.assertRaisesRegex(ReplayError, "does not contradict"):
             replay(document, goal)
+
+    def test_linear_policy_version_two(self):
+        policy = {"format": LINEAR_POLICY, "allowedAssumptions": [], "allowedRules": list(LINEAR_RULES),
+                  "limits": dict(LINEAR_LIMITS)}
+
+        def wide(n):
+            row = ["1"] * n
+            system = {"variables": n, "matrix": [row, row], "rhs": ["1", "2"]}
+            goal = {"type": "linearSystemInconsistent", "system": system}
+            return certificate("rationalLinearSystem", system, "linearInconsistency", {"left": ["1", "-1"]}, goal), goal
+
+        packet, goal = wide(300)
+        with self.assertRaises(ReplayError):
+            replay(packet, goal)
+        self.assertEqual(replay(packet, goal, linear_policy=policy), goal)
+        with self.assertRaises(ReplayError):
+            replay(packet, goal)
+        small, small_goal = wide(3)
+        self.assertEqual(replay(small, small_goal), replay(small, small_goal, linear_policy=policy))
+        self.assertEqual(replay(*wide(1024), linear_policy=policy)["type"], "linearSystemInconsistent")
+        with self.assertRaises(ReplayError):
+            replay(*wide(1025), linear_policy=policy)
+        for change in ({"format": "riemann-encabulator/rust-proof-policy-v1"},
+                       {"allowedRules": [*LINEAR_RULES, "positiveByLdl"]},
+                       {"limits": {**LINEAR_LIMITS, "maxLinearDimension": 1025}},
+                       {"limits": {**LINEAR_LIMITS, "maxLinearDimension": 23}},
+                       {"limits": {**LINEAR_LIMITS, "maxLinearDimension": 299}},
+                       {"allowedAssumptions": ["x"]}):
+            with self.subTest(change=change), self.assertRaises(ReplayError):
+                replay(packet, goal, linear_policy={**policy, **change})
+        wrong = copy.deepcopy(packet)
+        wrong["steps"][1]["witness"]["left"] = ["1", "1"]
+        with self.assertRaises(ReplayError):
+            replay(wrong, goal, linear_policy=policy)
 
     def test_sos_replays_complete_polynomial_and_trailing_factor_zero(self):
         poly = ["1", "-2", "2", "-2", "1"]

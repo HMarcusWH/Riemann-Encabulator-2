@@ -145,6 +145,21 @@ def check_filter(binary, source_sha):
             {"id": "Q", "rule": "positiveRealFilterOptimum", "premises": ["P"], "witness": witness},
         ],
     })
+    linear = client.linear_policy()
+    wide = {"variables": 30, "matrix": [["1"] * 30, ["1"] * 30], "rhs": ["1", "2"]}
+    wide_statement = {"type": "linearSystemInconsistent", "system": wide}
+    wide_goal = canonical_bytes(wide_statement)
+    wide_packet = canonical_bytes({
+        "format": "riemann-encabulator/proof-v1", "conclusion": "N", "statement": wide_statement,
+        "steps": [
+            {"id": "S", "rule": "rationalLinearSystem", "premises": [], "witness": wide},
+            {"id": "N", "rule": "linearInconsistency", "premises": ["S"], "witness": {"left": ["1", "-1"]}},
+        ],
+    })
+    require(client.verify(wide_packet, goal=wide_goal, policy=linear).status is VerificationStatus.ESTABLISHED,
+            "the linear policy did not establish a 30-variable inconsistency")
+    require(client.verify(wide_packet, goal=wide_goal, policy=client.policy()).status
+            is VerificationStatus.RESOURCE_LIMIT, "the default policy admitted 30 variables")
     policy = client.filter_policy()
     result = client.verify(packet, goal=goal, policy=policy)
     require(result.status is VerificationStatus.ESTABLISHED and result.receipt.work == 47,

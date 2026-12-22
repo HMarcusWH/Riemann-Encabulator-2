@@ -14,7 +14,15 @@ from pathlib import Path
 FORMAT = "riemann-encabulator/proof-v1"
 MAX_BYTES = 1_048_576
 MAX_DIMENSION = 24
+MAX_LINEAR_DIMENSION = 1024
 MAX_STEPS = 64
+LINEAR_POLICY = "riemann-encabulator/rust-proof-policy-v2"
+# Under a version 2 policy these rules follow maxLinearDimension; nothing else is allowed.
+LINEAR_RULES = ("linearInconsistency", "linearProgramCertificate", "linearProgramProblem", "rationalLinearSystem")
+LINEAR_LIMITS = {"maxComponentBits": 16384, "maxDepth": 12, "maxDimension": MAX_DIMENSION, "maxInputDigits": 256,
+                 "maxLinearDimension": MAX_LINEAR_DIMENSION, "maxNodes": 131072, "maxSteps": MAX_STEPS,
+                 "maxWireBytes": MAX_BYTES, "maxWork": 1000000}
+_ceiling = [MAX_DIMENSION]
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,47}")
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]{0,255})(?:/[1-9][0-9]{0,255})?")
 PREMISES = {
@@ -125,7 +133,7 @@ def rational(text):
 def vector(values, size=None):
     require(isinstance(values, list), "expected a rational vector")
     if size is None:
-        require(1 <= len(values) <= MAX_DIMENSION, "vector dimension outside bounds")
+        require(1 <= len(values) <= _ceiling[0], "vector dimension outside bounds")
     else:
         require(len(values) == size, "wrong vector dimension")
     return [rational(value) for value in values]
@@ -137,7 +145,7 @@ def matrix(values, rows, columns):
 
 
 def length(values, minimum=0):
-    require(isinstance(values, list) and minimum <= len(values) <= MAX_DIMENSION,
+    require(isinstance(values, list) and minimum <= len(values) <= _ceiling[0],
             "array dimension outside bounds")
     return len(values)
 
@@ -467,7 +475,7 @@ def transpose_apply(rows, values, n):
 def replay_inconsistency(nodes, root):
     problem = fields(nodes[root.premises[0]].witness, "linear system", "variables", "matrix", "rhs")
     n = problem["variables"]
-    require(type(n) is int and 0 <= n <= MAX_DIMENSION, "invalid variable count")
+    require(type(n) is int and 0 <= n <= _ceiling[0], "invalid variable count")
     m = length(problem["matrix"])
     rows = matrix(problem["matrix"], m, n)
     rhs = vector(problem["rhs"], m)
@@ -838,7 +846,37 @@ CONCLUSIONS = {
 }
 
 
-def replay(proof, goal, *, allow_filter=False, allow_bounds=False):
+def linear_ceiling(policy):
+    """Validate a version 2 policy and return its linear dimension ceiling."""
+    require(isinstance(policy, dict) and set(policy) == {"format", "allowedAssumptions", "allowedRules", "limits"},
+            "invalid linear policy")
+    require(policy["format"] == LINEAR_POLICY, "unknown linear policy")
+    require(policy["allowedAssumptions"] == [], "only closed goals are supported")
+    rules = policy["allowedRules"]
+    require(isinstance(rules, list) and len(set(rules)) == len(rules) and set(rules) <= set(LINEAR_RULES),
+            "policy version 2 admits only the linear rules")
+    limits = policy["limits"]
+    require(isinstance(limits, dict) and set(limits) == set(LINEAR_LIMITS), "invalid linear policy limits")
+    require(all(type(limits[k]) is int and 1 <= limits[k] <= top for k, top in LINEAR_LIMITS.items()),
+            "policy limit outside the supported range")
+    require(limits["maxLinearDimension"] >= limits["maxDimension"], "linear ceiling below the general one")
+    return limits, set(rules)
+
+
+def replay(proof, goal, *, allow_filter=False, allow_bounds=False, linear_policy=None):
+    if linear_policy is not None:
+        limits, allowed = linear_ceiling(linear_policy)
+        steps = proof.get("steps") if isinstance(proof, dict) else None
+        require(isinstance(steps, list) and len(steps) <= limits["maxSteps"] and all(
+            isinstance(step, dict) and step.get("rule") in allowed for step in steps),
+            "proof rule is disabled by the linear policy")
+        require(len(canonical(proof)) <= limits["maxWireBytes"] and len(canonical(goal)) <= limits["maxWireBytes"],
+                "wire size exceeds the policy")
+        _ceiling[0] = limits["maxLinearDimension"]
+        try:
+            return replay(proof, goal, allow_filter=allow_filter, allow_bounds=allow_bounds)
+        finally:
+            _ceiling[0] = MAX_DIMENSION
     nodes, root = proof_graph(proof)
     require(root.rule in CONCLUSIONS, "unsupported conclusion rule")
     if root.rule in ("positiveRealFilterOptimum", "positiveRealFilterBoundsV1"):
@@ -859,10 +897,12 @@ def main():
     parser.add_argument("goal", type=Path)
     parser.add_argument("--allow-filter", action="store_true", help="permit standalone positive-real filter proofs")
     parser.add_argument("--allow-bounds", action="store_true", help="permit positive-real interval proofs")
+    parser.add_argument("--linear-policy", type=Path, help="version 2 policy for linear rules above 24 variables")
     args = parser.parse_args()
     try:
+        policy = read_wire(args.linear_policy) if args.linear_policy else None
         result = replay(read_wire(args.proof), read_wire(args.goal), allow_filter=args.allow_filter,
-                        allow_bounds=args.allow_bounds)
+                        allow_bounds=args.allow_bounds, linear_policy=policy)
     except (OSError, ReplayError) as error:
         parser.exit(1, f"proof-v1 replay failed: {error}\n")
     sys.stdout.buffer.write(canonical(result))

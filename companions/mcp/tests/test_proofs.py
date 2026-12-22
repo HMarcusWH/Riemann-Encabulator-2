@@ -101,6 +101,23 @@ class Proofs(unittest.TestCase):
         self.assertEqual(rejected["status"], "rejected")
         self.assertNotIn("receipt", rejected)
 
+    def test_linear_policy_version_two(self):
+        root = Path(__file__).resolve().parents[3] / "qa/integration/beilinson-soule/obstruction-d5"
+        proof, goal = (json.loads((root / name).read_bytes()) for name in ("proof.json", "goal.json"))
+        self.assertEqual(proofs.verify_proof(proof, goal)["status"], "rejected")
+        linear = proofs.verify_proof(proof, goal, policy="linear")
+        self.assertEqual(linear["status"], "established")
+        self.assertEqual(linear["statement"]["type"], "linearSystemInconsistent")
+        self.assertEqual(proofs.verify_proof(**self.input, policy="linear")["status"], "rejected")
+        changed = deepcopy(goal)
+        changed["system"]["rhs"][0] = "7" if changed["system"]["rhs"][0] != "7" else "8"
+        self.assertEqual(proofs.verify_proof(proof, changed, policy="linear")["status"], "rejected")
+        if os.environ.get("ENCABULATOR_VERIFIER"):
+            native = proofs.verify_native(proof, goal, policy="linear")
+            self.assertEqual(native["status"], "established")
+            self.assertEqual(native["receipt"]["goalSha256"], linear["goalSha256"])
+            self.assertEqual(proofs.verify_native(proof, goal)["status"], "resource_limit")
+
     def test_relative_path_does_not_find_node(self):
         with patch.dict(os.environ, PATH="."), self.assertRaisesRegex(ValueError, "Node.js"):
             proofs.show_goal(self.changed)

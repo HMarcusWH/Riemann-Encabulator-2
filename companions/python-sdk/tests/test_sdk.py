@@ -82,6 +82,20 @@ class WireTests(unittest.TestCase):
         with patch.object(client, "_policy", return_value=wider), self.assertRaises(VerifierProtocolError):
             client.bounds_policy()
 
+    def test_linear_policy_is_version_two_and_linear_only(self):
+        client = ProofVerifier("unused")
+        rules = ["linearInconsistency", "linearProgramCertificate", "linearProgramProblem", "rationalLinearSystem"]
+        settings = {"format": "riemann-encabulator/rust-proof-policy-v2", "allowedAssumptions": [],
+                    "allowedRules": rules, "limits": {"maxDimension": 24, "maxLinearDimension": 1024}}
+        policy = canonical_bytes(settings)
+        with patch.object(client, "_policy", return_value=policy) as emit:
+            self.assertEqual(client.linear_policy(), policy)
+            emit.assert_called_once_with("linear-policy", settings["format"])
+        for changed in ({"allowedRules": rules + ["positiveByLdl"]}, {"allowedAssumptions": ["x"]}):
+            with (patch.object(client, "_policy", return_value=canonical_bytes({**settings, **changed})),
+                  self.assertRaises(VerifierProtocolError)):
+                client.linear_policy()
+
     def test_exact_canonical_encoding(self):
         value = {"z": [Fraction(-4, 6), Fraction(2), None], "a": {"code": 2, "text": "é"}}
         expected = (

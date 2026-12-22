@@ -33,7 +33,7 @@ cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2
 ./target/alpha6/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The first policy lists the 28 default rules. The second selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval.
+The first policy lists the 28 default rules. The second selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
 For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.6"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 

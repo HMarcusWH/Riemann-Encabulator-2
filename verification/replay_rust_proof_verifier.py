@@ -83,6 +83,10 @@ def replay(target, profile, source, delivery):
          "--native", str(binary)], cwd=ROOT, check=True,
     )
     subprocess.run(
+        [sys.executable, "-B", ROOT / "verification/check_linear_policy.py", str(binary)],
+        cwd=ROOT, check=True,
+    )
+    subprocess.run(
         [sys.executable, "-B", str(PYTHON_SDK), str(binary), str(source)],
         cwd=ROOT, check=True,
     )

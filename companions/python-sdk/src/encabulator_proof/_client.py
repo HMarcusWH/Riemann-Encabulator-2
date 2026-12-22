@@ -19,6 +19,7 @@ from ._wire import MAX_WIRE_BYTES, canonical_bytes, decode_canonical_object
 
 _RECEIPT_FORMAT = "riemann-encabulator/verification-receipt-v1"
 _POLICY_FORMAT = "riemann-encabulator/rust-proof-policy-v1"
+_LINEAR_POLICY_FORMAT = "riemann-encabulator/rust-proof-policy-v2"
 _CONDITIONAL_POLICY = "riemann-encabulator/conditional-policy-v1"
 _CONDITIONAL_PROOF = "riemann-encabulator/conditional-proof-v1"
 _CONDITIONAL_GOAL = "riemann-encabulator/conditional-goal-v1"
@@ -178,6 +179,17 @@ class ProofVerifier:
     def policy(self) -> bytes:
         """Retrieve canonical default policy bytes for explicit caller use."""
         return self._policy("policy", _POLICY_FORMAT)
+
+    def linear_policy(self) -> bytes:
+        """Retrieve the version 2 policy: only the linear rules, with up to 1,024 variables."""
+        data = self._policy("linear-policy", _LINEAR_POLICY_FORMAT)
+        settings = decode_canonical_object(data)
+        if (settings.get("allowedAssumptions") != []
+                or settings.get("allowedRules") != ["linearInconsistency", "linearProgramCertificate",
+                                                    "linearProgramProblem", "rationalLinearSystem"]
+                or type(settings.get("limits")) is not dict):
+            raise VerifierProtocolError("unexpected linear policy")
+        return data
 
     def filter_policy(self) -> bytes:
         """Opt into only the two standalone positive-real filter rules."""
