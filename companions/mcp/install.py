@@ -55,7 +55,7 @@ def snapshot(source, root, bundle, revision=None):
             raise SystemExit("Invalid bundle manifest. Extract the complete Linux bundle.")
         if records["machine"] != platform.machine():
             raise SystemExit("Wrong architecture for this bundle. Use --full from source.")
-        expected = {"install.py", "source.zip", "bin/encabulator-mcp-native",
+        expected = {"install.py", "source.zip", "bin/encabulator-mcp-native", "bin/encabulator-linear",
                     "bin/encabulator-proof-verifier", "bin/reference", "bin/sparse", "bin/accumulate"}
         if set(records["sha256"]) != expected:
             raise SystemExit("Unexpected or missing bundle checksum entries")

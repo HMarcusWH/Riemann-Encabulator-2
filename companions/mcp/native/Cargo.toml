@@ -8,6 +8,9 @@ license = "Apache-2.0"
 
 [dependencies]
 serde_json = { version = "=1.0.157", features = ["arbitrary_precision"] }
+sha2 = "=0.10.9"
+num-bigint = "=0.4.6"
+num-rational = "=0.4.2"
 enc_core = { package = "riemann-encabulator-2", path = "../../.." }
 enc_discovery = { package = "riemann-encabulator-2-discovery", path = "../../discovery/rust" }
 enc_theorems = { package = "riemann-encabulator-2-theorems", path = "../../theorems" }
@@ -19,6 +22,14 @@ enc_complex = { package = "riemann-encabulator-2-exact-complex", path = "../../.
 enc_multivariate = { package = "riemann-encabulator-2-multivariate", path = "../../../profiles/multivariate" }
 enc_real = { package = "riemann-encabulator-2-validated-real", path = "../../../profiles/validated-real" }
 enc_lattice = { package = "riemann-encabulator-2-integer-lattice", path = "../../../profiles/integer-lattice" }
+
+[[bin]]
+name = "encabulator-mcp-native"
+path = "src/main.rs"
+
+[[bin]]
+name = "encabulator-linear"
+path = "src/bin/encabulator-linear.rs"
 
 [profile.release]
 overflow-checks = true

@@ -129,6 +129,14 @@ CHECKS = {
     "lattice_smith": "Verify both unimodular transforms and diagonal divisibility. Preserve the integer or modular solution domain.",
     "lattice_homology": "Check the chain identity and both integral Smith forms. Retain the torsion factors.",
     "lattice_module": "Keep the modulus and projection. Verify each generator and any primitive vector against every row.",
+    # Certified sparse linear algebra
+    "linear_rank": "Keep the field. A nonzero minor mod p bounds the rank below; only an exact kernel bounds it above.",
+    "linear_kernel": "Check A Z = 0 exactly and the identity block on the free columns. A modular kernel holds only mod p.",
+    "linear_solve": "Replay A x = b exactly, or check y A = 0 with y b nonzero, against the original rational system.",
+    "linear_gap": "Require J S = 0. Check every functional against S, the representatives against J and the dual pairing.",
+    "linear_smith": "Check U A V = D, both inverses and the divisibility chain. Rational entries change the lattice.",
+    "linear_lll": "Check |det U| = 1, B' = U B, size reduction and the Lovasz condition for the stated delta.",
+    "linear_check": "Match every input digest before replay. A certificate proves nothing about other inputs.",
     # Native laws
     "native_observable": "Require minimality for all starting states. A single observed orbit may hide a mode.",
     "native_orbit": "Retain the initial state and monic taps. Check every-shift validity and minimality separately.",

@@ -18,7 +18,7 @@ _KINDS = {
 }
 
 
-def native(module, op, args):
+def native(module, op, args, timeout=18):
     path = Path(os.environ.get("ENCABULATOR_NATIVE", ""))
     if not path.is_absolute() or not path.is_file():
         raise ToolFailure(Code.UNAVAILABLE, "Install the full engine or set ENCABULATOR_NATIVE "
@@ -29,7 +29,7 @@ def native(module, op, args):
     try:
         with tempfile.TemporaryFile() as output:
             result = subprocess.run([str(path)], input=data, stdout=output,
-                                    stderr=subprocess.DEVNULL, timeout=18, check=False)
+                                    stderr=subprocess.DEVNULL, timeout=timeout, check=False)
             output.seek(0)
             raw = output.read(524289)
     except subprocess.TimeoutExpired as exc:

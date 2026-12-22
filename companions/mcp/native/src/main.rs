@@ -5,6 +5,8 @@ use std::io::{self, Cursor, Read, Write};
 
 mod core_ops;
 mod laws;
+mod linear;
+mod linear_ops;
 mod profiles;
 
 // These are byte limits on the complete native envelopes, as in bridge.py.
@@ -51,6 +53,7 @@ fn request() -> Result<Value, Failure> {
         "profiles" => profiles::run(&op, &args),
         "core_ops" => core_ops::run(&op, &args),
         "laws" => laws::run(&op, &args),
+        "linear" => linear_ops::run(&op, &args),
         _ => Err("Unknown native module".into()),
     }
 }

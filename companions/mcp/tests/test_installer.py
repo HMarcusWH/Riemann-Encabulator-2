@@ -86,7 +86,7 @@ class InstallTests(unittest.TestCase):
     def test_bundle_integrity(self):
         root = self.dest / "source"
         hashes = {}
-        for name in ("bin/encabulator-mcp-native", "bin/encabulator-proof-verifier",
+        for name in ("bin/encabulator-mcp-native", "bin/encabulator-linear", "bin/encabulator-proof-verifier",
                      "bin/sparse", "bin/accumulate", "bin/reference", "install.py", "source.zip"):
             file = self.dest / name
             file.parent.mkdir(exist_ok=True)

@@ -15,6 +15,7 @@ from mcp import ClientSession, MCPError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 
+from encabulator_mcp import registry
 from encabulator_mcp.backends import KEYS
 
 
@@ -170,7 +171,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
             for field in ("ready", "backends", "available_tools", "unavailable"):
                 self.assertEqual(results["engine_status"][field], report[field], field)
             if os.environ.get("MCP_REQUIRE_ALL_TOOLS") == "1":
-                self.assertEqual(len(names), 121)
+                self.assertEqual(names, set(registry.catalogue()))
                 self.assertEqual(set(results), names)
             self.assertEqual(results["exact_arithmetic"]["value"], "5/6")
             self.assertEqual(results["rule90_intersection"]["sites"], [-11, -9, 9, 11])

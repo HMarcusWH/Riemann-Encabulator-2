@@ -96,12 +96,7 @@ fn require(condition: bool, status: Status, message: &'static str) -> Result<()>
 }
 
 fn digest(bytes: &[u8]) -> String {
-    hex(&Sha256::digest(bytes))
-}
-
-// sha2 0.11 returns a fixed array without a hex formatter.
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    format!("{:x}", Sha256::digest(bytes))
 }
 
 // Only the embedded sources and static rule tables are shared across replays.
@@ -132,7 +127,7 @@ fn hash_verifier_sources() -> String {
         hash.update((bytes.len() as u64).to_be_bytes());
         hash.update(bytes);
     }
-    hex(&hash.finalize())
+    format!("{:x}", hash.finalize())
 }
 
 /// Obtain a canonical policy to save and pass explicitly to `verify`.

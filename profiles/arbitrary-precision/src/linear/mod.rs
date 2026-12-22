@@ -1,0 +1,105 @@
+//! Exact linear algebra for large sparse rational matrices, with certificates.
+//!
+//! An untrusted computation proposes each answer and a separate replay checks
+//! its certificate against the original matrix:
+//!
+//! * rank over ℚ: a minor that is nonzero modulo a prime (rank ≥ r) and a
+//!   kernel basis with an identity block on its free columns (rank ≤ r);
+//! * solutions of Ax = b, or a witness y with yᵀA = 0 and yᵀb ≠ 0;
+//! * the relative kernel gap of a pair J, S with JS = 0, with obstruction
+//!   functionals and an optional split into inherited and new directions;
+//! * rank and kernel over a prime field 𝔽ₚ;
+//! * the Smith normal form over ℤ with unimodular transforms and inverses;
+//! * LLL-reduced lattice bases with a unimodular transform.
+//!
+//! Rational work runs modulo 31-bit primes and is lifted by Chinese
+//! remaindering and rational reconstruction. Each call takes a [`Budget`]
+//! and refuses early with [`LinearError::WorkLimit`] when the estimated
+//! elimination work exceeds it.
+
+mod echelon;
+pub mod field;
+mod gap;
+mod lll;
+pub mod matrix;
+mod rank;
+mod smith;
+
+pub use gap::{certify_gap, check_gap, GapCertificate, GapPart, GapSplit};
+pub use lll::{check_lll, lll_reduce, LllCertificate};
+pub use matrix::{parse_rational, rational_text, SparseMatrix, SPARSE_MATRIX_FORMAT};
+pub use rank::{
+    certify_kernel, certify_rank, check_rank, check_rank_mod_prime, check_solve, rank_mod_prime,
+    solve, KernelBasis, ModularRank, RankCertificate, SolveCertificate,
+};
+pub use smith::{check_smith, smith_form, SmithCertificate};
+
+/// Typed failures. Capacity and work refusals leave the question unresolved.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum LinearError {
+    /// The input is malformed.
+    InvalidMatrix(&'static str),
+    /// A number exceeds the configured bit budget.
+    Capacity,
+    /// The estimated or actual work exceeds the budget.
+    WorkLimit,
+    /// The modulus is not a supported prime.
+    NotPrime,
+    /// A certificate failed its replay.
+    Rejected(String),
+}
+
+impl core::fmt::Display for LinearError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::InvalidMatrix(why) => write!(f, "invalid input: {why}"),
+            Self::Capacity => write!(f, "a number exceeds the bit budget"),
+            Self::WorkLimit => write!(f, "the work budget is exhausted"),
+            Self::NotPrime => write!(f, "the modulus must be a prime below 2^63"),
+            Self::Rejected(why) => write!(f, "certificate rejected: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for LinearError {}
+
+/// A work budget in elementary operations: one modular multiply-add, or
+/// one machine word of a big-integer operation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Budget {
+    limit: u64,
+    used: u64,
+}
+
+impl Budget {
+    pub const fn new(limit: u64) -> Self {
+        Self { limit, used: 0 }
+    }
+
+    pub const fn used(&self) -> u64 {
+        self.used
+    }
+
+    pub const fn limit(&self) -> u64 {
+        self.limit
+    }
+
+    /// Consume work, failing once the limit is passed.
+    pub fn charge(&mut self, work: u64) -> Result<(), LinearError> {
+        self.used = self.used.saturating_add(work);
+        if self.used > self.limit {
+            Err(LinearError::WorkLimit)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Refuse before starting when an estimate cannot fit.
+    pub fn reserve(&self, estimate: u64) -> Result<(), LinearError> {
+        if self.used.saturating_add(estimate) > self.limit {
+            Err(LinearError::WorkLimit)
+        } else {
+            Ok(())
+        }
+    }
+}

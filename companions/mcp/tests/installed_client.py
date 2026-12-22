@@ -13,6 +13,8 @@ from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[3]
 INSTALL = ROOT / "companions/mcp/install.py"
+# The self-test expectations list every tool exactly once.
+TOOLS = len(json.loads((ROOT / "companions/mcp/src/encabulator_mcp/probes.json").read_bytes()))
 
 
 class Installation(unittest.IsolatedAsyncioTestCase):
@@ -31,7 +33,7 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 return json.loads((dest / name).read_bytes())
 
             report = read("self-test.json")
-            self.assertEqual(report["tools"], 121)
+            self.assertEqual(report["tools"], TOOLS)
             self.assertEqual(len(report["passed"]), 4)
             entry = read("mcp.json")["mcpServers"]["encabulator"]
             codex = tomllib.loads((dest / "codex.toml").read_text(encoding="utf-8"))

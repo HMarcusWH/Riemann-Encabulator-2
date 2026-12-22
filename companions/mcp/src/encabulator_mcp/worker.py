@@ -35,6 +35,8 @@ def deadline(name):
         return 180
     if name in {"screened_recurrence", "study_records", "recheck_theorem"}:
         return 45
+    if name.startswith("linear_"):
+        return 90
     return TIMEOUT
 
 
