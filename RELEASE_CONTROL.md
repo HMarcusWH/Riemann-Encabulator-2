@@ -12,6 +12,6 @@ Run [prepare_alpha7.py](release-control/prepare_alpha7.py) with a clean candidat
 
 ## Packaging and remaining decisions
 
-Three-host staging of the candidate is running. The Linux archive audit, the research replay against the staged archives and production qualification follow on this branch.
+[Staging attempt 1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51094293617/attempts/1) produced the same 12 archives on Linux, Windows and Intel macOS. The [Linux package audit](release-control/local-linux-audit.json) reproduced all 12 byte for byte from a clean checkout of the candidate and checked each registry page. The [hosted scope reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51094862937/attempts/1) matched the local reconstruction byte for byte. [P24](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51094293668/attempts/1) is a rehearsal. The [replay request](.github/workflows/dispatch-alpha7-integration.yml) runs the six research lanes against the staged archives.
 
 Owner or reviewer authorization of the exact scope and verifier is pending. Production qualification requires that decision. Independent E6 review and explicit permission to publish remain separate.
