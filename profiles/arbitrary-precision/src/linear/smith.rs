@@ -342,7 +342,10 @@ mod tests {
             for b in [-7i64, -4, -2, -1, 1, 2, 4, 7] {
                 let q = nearest(&BigInt::from(a), &BigInt::from(b));
                 let r: BigInt = BigInt::from(a) - q * BigInt::from(b);
-                assert!((&r * BigInt::from(2)).abs() <= BigInt::from(b).abs(), "{a} {b}");
+                assert!(
+                    (&r * BigInt::from(2)).abs() <= BigInt::from(b).abs(),
+                    "{a} {b}"
+                );
             }
         }
     }

@@ -11,7 +11,7 @@ Use the [alpha.6 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/bl
 | Check an integral against pinned polynomial data | [`verify_polynomial_source_integral`](#pinned-finite-polynomial-sources) |
 | Establish a finite filter optimum | [`filter_goal` and `filter_policy`](#replay-a-positive-real-filter-certificate) |
 | Establish a lower and upper bound | [`filter_bounds_goal` and `bounds_policy`](#verify-an-interval-with-a-separate-policy) |
-| Establish a linear certificate above 24 variables | `linear_policy()`, the [version 2 policy](../proof-verifier/RULES.md#linear-policy-version-2) for at most 1,024 |
+| Establish a linear certificate above 24 variables | `linear_policy()`, the [version 2 policy](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2) for at most 1,024 |
 
 ## Run from the checkout
 

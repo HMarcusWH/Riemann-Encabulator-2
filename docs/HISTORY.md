@@ -14,7 +14,7 @@ For current installation instructions see [Getting started](GETTING_STARTED.md).
 
 ## Design and planning archive
 
-For current work, use the [roadmap](ROADMAP.md) and [design records](adr/README.md). The [extraction plan](NEXT_EXTRACTION_PLAN.md) and [optimization audit](OPTIMIZATION_AUDIT_FOLLOW_UP.md) explain earlier engineering choices. The [foundational qualification procedure](FOUNDATION_QUALIFICATION.md) and [documentation plan](RELEASE_DOCUMENTATION_PLAN.md) preserve earlier review criteria.
+For current work, use the [roadmap](ROADMAP.md) and [design records](adr/README.md). The [extraction plan](NEXT_EXTRACTION_PLAN.md) and [optimization audit](OPTIMIZATION_AUDIT_FOLLOW_UP.md) explain earlier engineering choices. The [issue 48 plan](ISSUE_48_PLAN.md) records how MCP 0.5.0 met the Beilinson–Soulé requests. The [foundational qualification procedure](FOUNDATION_QUALIFICATION.md) and [documentation plan](RELEASE_DOCUMENTATION_PLAN.md) preserve earlier review criteria.
 
 ## Original project and source records
 
