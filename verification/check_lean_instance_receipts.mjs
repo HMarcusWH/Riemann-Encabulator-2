@@ -19,6 +19,7 @@ const bridgeReceipts = [
   ['lean_lp_unbounded_instance_receipt.json', 'linear-program-unbounded'],
   ['lean_singular_schur_instance_receipt.json', 'singular-schur'],
   ['lean_linear_inconsistency_instance_receipt.json', 'linear-inconsistency'],
+  ['lean_linear_inconsistency_wide_instance_receipt.json', 'linear-inconsistency-wide'],
   ['lean_affine_quadratic_instance_receipt.json', 'affine-quadratic'],
 ];
 const allowedAxioms = new Set(['Classical.choice', 'Quot.sound', 'propext']);
@@ -111,10 +112,14 @@ function checkInstance(row, fixtures) {
 
 function checkSingleReceipt(filename, id, fixtures, requireBridge) {
   const document = JSON.parse(readFileSync(new URL(`./${filename}`, import.meta.url), 'utf8'));
-  for (const key of ['schemaVersion', 'evidenceKind', 'trust', 'compilerVersion',
+  for (const key of ['schemaVersion', 'evidenceKind', 'trust',
     'leanCompilerCommit', 'mathlibExpectedCommit', 'zetaCommit']) {
     assert.equal(document[key], receipt[key], `${id}: stale ${key}`);
   }
+  // A receipt may be recorded on another host; the release and commit must match.
+  const recorded = /^Lean \(version ([^,]+), [^,]+, commit ([a-f0-9]{40}), Release\)$/.exec(document.compilerVersion);
+  assert.ok(recorded, `${id}: expected a recorded official Lean release compiler`);
+  assert.deepEqual([recorded[1], recorded[2]], [compiler[1], compiler[2]], `${id}: stale compilerVersion`);
   assert.deepEqual(document.instances.map(instance => instance.id), [id]);
   assert.equal(Boolean(document.instances[0].bridge), requireBridge, `${id}: unexpected bridge disposition`);
   checkInstance(document.instances[0], fixtures);

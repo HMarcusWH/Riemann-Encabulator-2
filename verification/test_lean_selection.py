@@ -40,6 +40,11 @@ class LeanSelection(unittest.TestCase):
         self.assertEqual(impact({root / "Proofs.txt", root.parent / "formal/Proofs.txt"}),
                          (False, selection("strategy,coefficients,slot-sum")))
 
+    def test_wide_instance_inputs_are_portable(self):
+        self.assertEqual(impact({Path("qa/integration/beilinson-soule/obstruction-d5/proof.json")}), (True, GROUPS))
+        self.assertEqual(impact({Path("qa/integration/beilinson-soule/campaign22-D.json"),
+                                 Path("companions/discovery/README.md")}), (False, ()))
+
     def test_main_portable_inputs_and_uncertainty_are_full(self):
         for name in ("verification/check_lean_rust_gram.py", "companions/proof-runtime/lean-adapter.mjs",
                      "companions/proof-verifier/src/rules.rs", "companions/discovery/analysis/New.lean",

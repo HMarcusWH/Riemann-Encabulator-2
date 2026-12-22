@@ -136,6 +136,23 @@ Its [replay guide](adr/proof-v1-lean-linear-inconsistency.md) specifies how to r
 the exact fixture, and the [kernel report](../verification/lean_instance_reports/linear-inconsistency-receipt.txt)
 records the finite theorem and instance axiom dependencies.
 
+The [wide inconsistency receipt](../verification/lean_linear_inconsistency_wide_instance_receipt.json)
+records the degree-5 Beilinson–Soulé obstruction: 165 equations in 160 unknowns, admitted under
+[proof policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2). Past 24
+dimensions the generated target raises Lean's recursion limit, and the consumer writes the left
+multiplier as a sum of `Pi.single` terms, extracts each used row and right-hand entry by kernel
+reduction and adds the literal rows. The [kernel report](../verification/lean_instance_reports/linear-inconsistency-wide-receipt.txt)
+lists only the standard axioms. The kernel check takes under a minute with the pinned toolchain.
+`generateLeanConsumer(proof, goal, { policy })` produces the source. At 240 KB it exceeds the MCP
+`lean_export` reply budget, which keeps the version 1 route. Reproduce the receipt with
+
+```sh
+node verification/replay_lean_adapter.mjs --linear-inconsistency-wide /path/to/pinned-mathlib /path/to/new-output
+```
+
+The kernel lane stays on Lean 4.33.0-rc2 with Mathlib `51e6992`. The pinned Zeta source closure
+does not build against Mathlib for Lean 4.37.1. The MCP formal tools and research replays use Lean 4.37.1.
+
 The [affine quadratic receipt](../verification/lean_affine_quadratic_instance_receipt.json) binds the original constraints, exact optimum, finite bridge and kernel output. Its [replay guide](adr/proof-v1-lean-affine-quadratic.md) describes the checked kernel coverage and restricted LDL identities.
 
 The [signed Gram checker receipt](../verification/lean_checker_refinement_receipt.json)
