@@ -2,7 +2,7 @@
 
 [crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.6](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit.
+Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, Smith normal forms and LLL bases of large sparse rational matrices.
 
 ## Try a 129-bit integer
 
@@ -48,6 +48,27 @@ Pass a slice of `BigInt` observations and a mutable work meter to `ratio::discov
 The search tries degrees 0 through 3 in order. Degree `d` needs at least `2d + 2` observations. A unique normalized solution must fit every transition and have nonnegative denominator coefficients with `Q(0) = 1`. Access the ascending coefficients through `numerator()` and `denominator()`. A fit applies to the supplied data. Check any claim about unseen indices separately.
 
 `Ok(None)` covers insufficient, ambiguous or incompatible input. Work exhaustion and capacity errors propagate. The meter charges for conversions and arithmetic operations. Heap use also depends on integer size. Forecasts are exact rationals, so check integrality before conversion.
+
+## Certify linear algebra
+
+The `linear` module answers linear algebra questions about large sparse rational matrices. Each answer comes with a certificate, and a separate check replays it against the original matrix. A certificate that fails the replay is rejected instead of returned.
+
+| Question | Certify | Check |
+| --- | --- | --- |
+| Rank over ℚ, with an optional kernel basis | `certify_rank`, `certify_kernel` | `check_rank` |
+| Solve Ax = b, or show that no solution exists | `solve` | `check_solve` |
+| Relative kernel gap of J and S with JS = 0, optionally split into inherited and new directions | `certify_gap` | `check_gap` |
+| Rank over 𝔽ₚ for a prime p below 2⁶³ | `rank_mod_prime` | `check_rank_mod_prime` |
+| Smith normal form over ℤ, with unimodular transforms and their inverses | `smith_form` | `check_smith` |
+| LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
+
+Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
+
+A rank certificate pairs a minor that is nonzero modulo a prime, which proves rank ≥ r, with a kernel basis that has an identity block on its free columns, which proves rank ≤ r. Elimination runs modulo 31-bit primes and is lifted by Chinese remaindering and rational reconstruction. The checks recompute over ℚ, so they do not rely on the modular stage.
+
+Every call takes a `Budget` of elementary operations. A call refuses with `LinearError::WorkLimit` before it starts when the estimated elimination work cannot fit. `Capacity` and `WorkLimit` leave the question unresolved. `Rejected` means that a certificate failed its replay.
+
+The MCP server's `encabulator-linear` command and `linear_*` tools use this module on `encabulator/sparse-matrix-v1` files. [Certified linear and polynomial algebra](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md) describes the file format, the certificates and the independent Python checker.
 
 ## Verify from a checkout
 

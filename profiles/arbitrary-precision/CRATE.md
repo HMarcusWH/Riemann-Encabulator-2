@@ -2,7 +2,7 @@
 
 [crates.io · 2.0.0-alpha.6](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/PERFORMANCE.md#rust-benchmarks)
 
-Choose a bit budget for heap-backed integers and reduced rationals. Use polynomial ratios to forecast sequences whose successive terms depend on the index.
+Choose a bit budget for heap-backed integers and reduced rationals. Use polynomial ratios to forecast sequences whose successive terms depend on the index. Use the `linear` module to certify the rank, kernel, solutions and relative kernel gaps of large sparse rational matrices, their Smith normal form and LLL-reduced bases. A separate check replays each certificate against the original matrix.
 
 ## Install
 

@@ -44,6 +44,21 @@ Requested in [issue 48](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
 - Added [six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) with original inputs, worked examples, proofs, counterexamples and a common replay command. The finite stability replay corrects cache invalidation while preserving the original study.
 - Added an offline Rule 90 explorer, a bounded multiplier search and a [walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) for checking and extending the experiments. The Rust APIs and published alpha.6 packages are unchanged.
 
+## 2.0.0-alpha.7 · Certified linear algebra
+
+Alpha.7 publishes the two library additions requested in
+[issue 48](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/48): the
+`linear` module of the arbitrary-precision profile and proof policy version 2.
+Both only add API. Every alpha.6 signature, the default proof policy and its
+limits are unchanged. The other ten packages, the core among them, change only
+their version, and the minimum Rust version stays at 1.85.
+
+- Add the `linear` module to `riemann-encabulator-2-arbitrary-precision`. It certifies rank and kernels over ℚ, solutions of `Ax = b` or a witness that none exists, relative kernel gaps with an optional split into inherited and new directions, rank over 𝔽ₚ for primes below 2⁶³, the Smith normal form over ℤ and LLL-reduced bases. A separate `check_*` function replays each certificate against the original matrix, and every call takes a work `Budget` that refuses before elimination starts. [Contracts](docs/API.md#certified-linear-algebra-in-alpha7)
+- Update the arbitrary-precision profile's exact `num-integer` pin from 0.1.46 to 0.1.47.
+- Add `linear_policy()` and the `linear-policy` command to `riemann-encabulator-2-proof-verifier`. Policy version 2 enables only the four linear rules and adds `maxLinearDimension`, so a closed linear certificate may use up to 1,024 variables and constraints. Version 1 policies verify exactly as before. A conditional policy now refuses to embed a version 2 closed policy. [Rules](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2)
+- Rebuild consumers that pin `verifierSourceSha256`, because the verifier source digest changes. No version 1 result is widened.
+- Describe both additions on their registry pages, in the profile and verifier guides and in the [package table](docs/API.md#rust-packages-and-entry-points). The `linear` module's Rustdoc example certifies and replays a rank and a gap. The repository build commands in the package guides use Rust 1.100.1.
+
 ## 2.0.0-alpha.6 · Factor-free modular algebra
 
 Alpha.6 extends the optional integer-lattice library after the documentation changes in alpha.5.

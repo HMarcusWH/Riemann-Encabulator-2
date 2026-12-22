@@ -60,7 +60,7 @@ These paths share mathematical ideas without sharing every wire format. The nati
 
 The [bounded core](../src/lib.rs) has no dependencies, forbids unsafe code and uses `no_std` without heap allocation. It borrows matrix data and uses caller-owned output and scratch buffers. The caller chooses the arithmetic representation. A capacity error can occur before cancellation even when the final answer would fit. [Numerical contracts](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md)
 
-The [six optional profiles](OPTIONAL_PROFILE_PACKAGES.md) are separate crates. Exact complex, finite combinatorics, multivariate and validated real use the core. Multivariate also uses the independent integer-lattice crate. Arbitrary precision uses owned Num values with explicit bit and optional work limits. Selecting it leaves the core's fixed-width operations unchanged.
+The [six optional profiles](OPTIONAL_PROFILE_PACKAGES.md) are separate crates. Exact complex, finite combinatorics, multivariate and validated real use the core. Multivariate also uses the independent integer-lattice crate. Arbitrary precision uses owned Num values with explicit bit and optional work limits. Its `linear` module proposes each rank, kernel, solution, gap, Smith form and LLL basis by modular elimination and returns a certificate that a separate check replays over ℚ. Selecting it leaves the core's fixed-width operations unchanged.
 
 The two host tools, [`encabulator-proof-verifier`](../companions/proof-verifier/README.md) and [`analytic-core`](../companions/analytic-core/README.md), each provide a library and an executable. Both build independently of the bounded core. The first replays proof documents. The second takes scalar arguments and returns a decision or bound.
 

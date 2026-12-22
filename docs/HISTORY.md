@@ -6,6 +6,7 @@ For current installation instructions see [Getting started](GETTING_STARTED.md).
 
 | Release | Rust packages | What changed | Reproduce |
 | --- | ---: | --- | --- |
+| [alpha.6](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) | 12 | Added factor-free modular algebra to the integer-lattice profile. | [Archive checks](ALPHA6_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50154865640) |
 | [alpha.5](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) | 12 | Added versioned registry pages and checked their packaged examples. | [Archive checks](ALPHA5_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49708157785) |
 | [alpha.4](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.4) | 12 | Added signed Möbius sums, polynomial ratios, stored-law screening and an opt-in optimum policy. | [Archive checks](ALPHA4_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) |
 | [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3) | 12 | Refreshed the proof verifier dependency and source identity. | [Archive checks](ALPHA3_RELEASE_CHECKLIST.md) |

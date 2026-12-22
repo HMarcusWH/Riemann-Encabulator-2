@@ -28,7 +28,7 @@ fn main() {
 }
 ```
 
-The policy permits just the problem and optimum rules. Select `bounds_policy()` for an interval instead.
+The policy permits just the problem and optimum rules. Select `bounds_policy()` for an interval instead. Select `linear_policy()` to accept closed linear certificates with up to 1,024 variables. It is policy version 2, which allows only the four linear rules; version 1 policies verify exactly as before.
 
 Selecting a policy alone establishes no result. Call `verify` with the proof, expected goal and policy. Keep a separate copy of the input and check the returned receipt.
 
@@ -39,6 +39,6 @@ cargo install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-proof-ve
 encabulator-proof-verifier optimum-policy
 ```
 
-The command prints the two allowed rules and the resource limits as JSON.
+The command prints the two allowed rules and the resource limits as JSON. `encabulator-proof-verifier linear-policy` prints policy version 2.
 
 [Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/API.md#rust-packages-and-entry-points)

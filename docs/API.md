@@ -14,12 +14,12 @@ The core and five profiles support `no_std`. Arbitrary precision and all five co
 | --- | --- | --- | --- | --- |
 | `riemann-encabulator-2` | `riemann_encabulator` | `no_std` | Use `rational::Rational` or `wide::Rational128` for bounded exact arithmetic. See the [core operations](#core-operations) below. | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.6/riemann_encabulator/) · [Example](../README.md#quick-start) |
 | `riemann-encabulator-2-integer-lattice` | `riemann_encabulator_integer_lattice` | `no_std` | Construct and replay Smith transformations with `construct_smith_log` and `verify_smith_log`. Work over a composite modulus with no factorization using [the factor-free operations](#factor-free-modular-algebra-in-alpha6). | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.6/riemann_encabulator_integer_lattice/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/integer-lattice/README.md) |
-| `riemann-encabulator-2-arbitrary-precision` | `riemann_encabulator_arbitrary_precision` | Host | Set a magnitude limit with `Arithmetic::new` and an optional work limit with `Arithmetic::with_work_limit`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6/riemann_encabulator_arbitrary_precision/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/arbitrary-precision/README.md) |
+| `riemann-encabulator-2-arbitrary-precision` | `riemann_encabulator_arbitrary_precision` | Host | Set a magnitude limit with `Arithmetic::new` and an optional work limit with `Arithmetic::with_work_limit`. Certify the rank, kernel and solutions of sparse rational matrices with [the `linear` module](#certified-linear-algebra-in-alpha7). | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.6/riemann_encabulator_arbitrary_precision/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/arbitrary-precision/README.md) |
 | `riemann-encabulator-2-exact-complex` | `riemann_encabulator_exact_complex` | `no_std` | Represent exact complex entries and forms with `GaussianRational` and `HermitianMatrix`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.6/riemann_encabulator_exact_complex/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/exact-complex/README.md) |
 | `riemann-encabulator-2-finite-combinatorics` | `riemann_encabulator_finite_combinatorics` | `no_std` | Check interlacing with `threshold_determinant` or budget sphere enumeration with `sphere::SpherePlan`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6/riemann_encabulator_finite_combinatorics/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/finite-combinatorics/README.md) |
 | `riemann-encabulator-2-multivariate` | `riemann_encabulator_multivariate` | `no_std` | Evaluate sparse polynomials with `sparse::evaluate_at` or work modulo a prime power with `residue::PrimePower`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.6/riemann_encabulator_multivariate/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/multivariate/README.md) |
 | `riemann-encabulator-2-validated-real` | `riemann_encabulator_validated_real` | `no_std` | Enclose real values with `Interval` and check source records with `replay_literal_ramp` and `replay_euler_maclaurin`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.6/riemann_encabulator_validated_real/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/profiles/validated-real/README.md) |
-| `riemann-encabulator-2-proof-verifier` | `encabulator_proof_verifier` | Host | Call `verify` for a closed proof or `verify_conditional` for a sequent with explicit hypotheses. | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6/encabulator_proof_verifier/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/proof-verifier/README.md) |
+| `riemann-encabulator-2-proof-verifier` | `encabulator_proof_verifier` | Host | Call `verify` for a closed proof or `verify_conditional` for a sequent with explicit hypotheses. Select `linear_policy()` for [linear certificates with up to 1,024 variables](#linear-certificates-in-alpha7). | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.6/encabulator_proof_verifier/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/proof-verifier/README.md) |
 | `riemann-encabulator-2-analytic-core` | `analytic_core` | Host | Decide finite Fourier gaps and minimum rank with `signed_comb_feasible` and `minimum_rank`. Check conditional bounds with `trace_rank` and `psd_budget`. | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.6/analytic_core/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/analytic-core/README.md) |
 | `riemann-encabulator-2-discovery` | `riemann_encabulator_discovery` | Host | Use `discover` to find a linear observable reduction and `samples` to compute exact outputs. | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.6/riemann_encabulator_discovery/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/discovery/rust/README.md) |
 | `riemann-encabulator-2-theorems` | `riemann_encabulator_theorems` | Host | Use `conjecture` to fit a recurrence to samples and `verify` to check it against the state model. | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.6) · [API](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.6/riemann_encabulator_theorems/) · [Example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/companions/theorems/README.md) |
@@ -145,6 +145,37 @@ Products that fit use a checked multiplication and the rest use double-and-add,
 which cannot overflow. [Timings, including the cost above the 64-bit
 boundary](PERFORMANCE.md#factor-free-modular-algebra) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md#factor-free-modular-algebra)
 
+## Certified linear algebra in alpha.7
+
+The `linear` module of `riemann-encabulator-2-arbitrary-precision` works on
+large sparse rational matrices. Each operation returns a certificate, and a
+separate check replays it against the original matrix over ℚ. Elimination runs
+modulo 31-bit primes and is lifted by Chinese remaindering and rational
+reconstruction; the checks do not rely on that stage. The module needs no
+dependency beyond the profile's Num crates and leaves the core untouched.
+
+| Given | Rust entry point in `linear` | Result and limit |
+| --- | --- | --- |
+| Entries as `(row, column, value)` triples | `SparseMatrix::new(rows, columns, entries)` or `from_dense` | A validated matrix. Triples must be sorted by row and then column, nonzero and unrepeated. `parse_rational(text, max_bits)` reads entries such as `-3/5` under a bit bound. `canonical()` writes the `encabulator/sparse-matrix-v1` text. |
+| A matrix | `certify_rank(a, with_kernel, budget)`, `certify_kernel(a, budget)`, then `check_rank(a, certificate, budget)` | The rank over ℚ. A minor that is nonzero modulo a prime proves rank ≥ r. A kernel basis with an identity block on its free columns proves rank ≤ r and is required unless r equals the smaller dimension. |
+| A matrix and a right-hand side | `solve(a, b, budget)`, then `check_solve(a, b, certificate, budget)` | `SolveCertificate::Solution(x)` with Ax = b, or `Inconsistent(y)` with yᵀA = 0 and yᵀb = 1. |
+| J and S with JS = 0, and optional old columns | `certify_gap(j, s, old_columns, budget)`, then `check_gap(j, s, old_columns, certificate, budget)` | The relative kernel gap (columns of J − rank J) − rank S, with representatives and obstruction functionals. With old columns, the gap is split into directions inherited from the kernel of J on those columns and new ones, and `check_gap` returns both counts. |
+| A matrix and a prime p | `rank_mod_prime(a, p, budget)`, then `check_rank_mod_prime(a, certificate, budget)` | The rank and a kernel over 𝔽ₚ for any prime below 2⁶³. `NotPrime` otherwise. |
+| An integer matrix | `smith_form(a, budget)`, then `check_smith(a, certificate, budget)` | U·A·V = D with d₁ \| d₂ \| … \| dᵣ positive. The check proves U and V unimodular from the supplied inverses and returns the rank. |
+| Integer basis rows and δ in (1/4, 1) | `lll_reduce(basis, delta, budget)`, then `check_lll(basis, certificate, budget)` | B′ = U·B with \|det U\| = 1, size reduced and satisfying the Lovász condition for the stated δ. |
+
+Every call takes a `Budget` of elementary operations: one modular
+multiply-add or one machine word of a big-integer operation. A call refuses
+with `LinearError::WorkLimit` before it starts when the estimated work cannot
+fit. `Capacity` and `WorkLimit` leave the question unresolved. `Rejected`
+means that a certificate failed its replay. The
+[profile guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/README.md#certify-linear-algebra)
+has a summary, and the module's Rustdoc example certifies and replays a rank
+and a gap. The MCP server exposes the same operations as `linear_*` tools and
+the `encabulator-linear` command; its
+[linear algebra guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md)
+describes the file format and the independent Python checker.
+
 ## Working with recurrences
 
 **Which Hankel operation?** The core's [`hankel::check_hankel_decomposition`](../src/hankel.rs) checks a supplied [product kernel](guide/product-kernel.md). For a recurrence from scalar observations, start with the theorem companion's `conjecture`. For a recurrence valid across every starting state, pass the matrix and output row to `discover`. [Compare methods on matched inputs](PERFORMANCE.md#recurrence-solvers-on-matched-inputs)
@@ -195,6 +226,18 @@ For a closed finite filter problem, choose the policy that authorizes the target
 | [A rational interval](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#positive-real-filter-bounds) | `bounds_policy()` or the `bounds-policy` command enables the problem and `positiveRealFilterBoundsV1`. Equal endpoints establish the exact value and preserve the interval statement type. |
 
 Bind the expected goal to the canonical problem bytes, including the final newline. The result covers the supplied finite matrix. See the [worked certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/RESEARCH_METHODS.md#recreate-an-optimum) for the separate source construction and replay steps.
+
+### Linear certificates in alpha.7
+
+The default policy caps every rule at 24 variables. For a closed linear
+certificate above that size, select
+[policy version 2](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2)
+with `linear_policy()` or the `linear-policy` command. It enables only
+`rationalLinearSystem`, `linearInconsistency`, `linearProgramProblem` and
+`linearProgramCertificate`, and adds `maxLinearDimension`, up to 1,024
+variables and constraints. Every other limit is unchanged. Pass the version 2
+policy to `verify` as usual. Version 1 policies verify exactly as before, and a
+conditional policy cannot embed a version 2 closed policy.
 
 ## Generate Rustdoc
 

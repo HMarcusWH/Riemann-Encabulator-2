@@ -16,6 +16,31 @@
 //! remaindering and rational reconstruction. Each call takes a [`Budget`]
 //! and refuses early with [`LinearError::WorkLimit`] when the estimated
 //! elimination work exceeds it.
+//!
+//! # Example
+//!
+//! Certify a rank and a relative kernel gap, then replay both certificates.
+//! [`parse_rational`] reads exact entries, so callers need no other crate.
+//!
+//! ```
+//! use riemann_encabulator_arbitrary_precision::linear::{
+//!     certify_gap, certify_rank, check_gap, check_rank, parse_rational, Budget, SparseMatrix,
+//! };
+//!
+//! let q = |text: &str| parse_rational(text, 64).unwrap();
+//! // J = [1 -1 0] and S = [1 1 0]ᵀ, so JS = 0.
+//! let j = SparseMatrix::new(1, 3, vec![(0, 0, q("1")), (0, 1, q("-1"))]).unwrap();
+//! let s = SparseMatrix::new(3, 1, vec![(0, 0, q("1")), (1, 0, q("1"))]).unwrap();
+//!
+//! let mut budget = Budget::new(1_000_000);
+//! let rank = certify_rank(&j, true, &mut budget).unwrap();
+//! assert_eq!(check_rank(&j, &rank, &mut budget), Ok(1));
+//!
+//! // The kernel of J has dimension 2 and S spans one direction of it.
+//! let gap = certify_gap(&j, &s, None, &mut budget).unwrap();
+//! assert_eq!(check_gap(&j, &s, None, &gap, &mut budget), Ok((1, None)));
+//! assert_eq!(gap.total.functionals.len(), 1);
+//! ```
 
 mod echelon;
 pub mod field;
