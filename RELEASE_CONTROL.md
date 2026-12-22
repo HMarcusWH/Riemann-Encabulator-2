@@ -36,7 +36,7 @@ The verifier files and mathematical graph match alpha.6. The approved technical 
 ## Remaining decisions
 
 1. Complete [independent E6 review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5709710f768ff01bbba6d7d0d4af772b7ed46526/docs/END_TO_END.md#4-determine-what-qualifies-for-release) for this candidate and record the disposition of the mathematical claims, assumptions, resource limits, source applicability, controls and licensing. The technical report retains `release_state = BLOCKED` and `publication_authorized = false`.
-2. The owner directed publication of all twelve packages. A separate commit on this branch requests the [manual publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/publish-crates.yml) with the three selected attempts and `release_approved`.
+2. The owner directed publication of all twelve packages. The [publish request](.github/workflows/dispatch-alpha7-publish.yml) rechecks main and the three selected attempts, then starts the [manual publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/publish-crates.yml) with `release_approved` set.
 3. Keep this release-control branch separate from main. A new candidate needs fresh staging and qualification. Repeating staging also requires a new research replay. The publisher checks the current main revision and latest attempts again, uploads crates in dependency order, verifies registry consumers and documentation, then creates the tag and GitHub prerelease.
 
 ## Reproduce the scope inputs
