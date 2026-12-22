@@ -109,7 +109,7 @@ while using the server.
 
 Otherwise, the helper selects the official release ZIP for Linux or macOS
 on x86-64 or ARM64, or Windows x86-64. It verifies the SHA-256 digest before
-extracting the compiler and libraries privately. Allow about 900 MB of
+extracting the compiler and libraries privately. Allow about 1 GB of
 download and 4 GB of free space for this step alone. No system Lean setting
 changes. These platform names describe the Lean component. See the
 [installation guide](README.md) for whole-server prerequisites and platform

@@ -60,13 +60,13 @@ def _installed(program):
 
 def _download(archive, name, digest):
     url = f"https://github.com/leanprover/lean4/releases/download/v{VERSION}/{name}.zip"
-    print(f"Downloading {name}.zip (about 900 MB)", file=sys.stderr, flush=True)
+    print(f"Downloading {name}.zip (about 1 GB)", file=sys.stderr, flush=True)
     checksum = sha256()
     size = 0
     with urlopen(url, timeout=120) as stream, archive.open("xb") as file:
         while chunk := stream.read(1024 * 1024):
             size += len(chunk)
-            if size > 1_000_000_000:
+            if size > 1_200_000_000:      # the v4.37.1 ZIPs are 0.97-1.02 GB
                 raise ValueError("Lean download exceeded its release size bound")
             checksum.update(chunk)
             file.write(chunk)
