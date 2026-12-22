@@ -1,0 +1,55 @@
+# Certified linear and polynomial algebra
+
+[MCP overview](README.md#tool-reference) · [Proof policy version 2](../proof-verifier/RULES.md#linear-policy-version-2) · [Lean checks](../../docs/LEAN_CHECKS.md)
+
+These 13 tools do exact algebra at research scale: matrices with hundreds of rows and columns, rational entries past 128 bits, and polynomials in several variables. A fast routine proposes each answer. Before the reply is returned, an exact check confirms it. Every reply has `"verified": true` and SHA-256 digests of its inputs. With `detail: true` the reply also carries a certificate that `linear_check` or the checkers below replay on their own.
+
+## Linear algebra over Q and F<sub>p</sub>
+
+| Tool | Result | What is checked |
+| --- | --- | --- |
+| `linear_rank` | Rank over Q, or over F<sub>p</sub> for a prime p < 2<sup>63</sup> | A nonzero minor modulo a prime gives rank ≥ r. Below full rank, an exact kernel basis with an identity block gives rank ≤ r. |
+| `linear_kernel` | Kernel basis | Each basis vector has an identity block on the free columns, and AZ = 0 holds exactly. |
+| `linear_solve` | x with Ax = b, or y with yA = 0 and y·b ≠ 0 | Both outcomes are replayed against the original system. |
+| `linear_gap` | gap = dim ker J − rank S when JS = 0, optionally split into inherited and new parts | Representatives and dual functionals. The two parts are exact and sum to the gap. |
+| `linear_smith` | Smith normal form of an integer matrix | Unimodular U and V with their inverses, UAV = D, and each invariant factor dividing the next. |
+| `linear_lll` | LLL-reduced basis, δ in (1/4, 1) | A unimodular U with B′ = UB, size reduction \|μ\| ≤ 1/2 and the Lovász condition. |
+| `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z carries either a row met by only one of its columns or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. |
+| `linear_program` | Optimum or infeasibility of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS proposes a basis. Exact solves then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y, or a Farkas vector. The reply also includes a proof-v1 packet, replayed under policy version 2. |
+| `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
+
+Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools run in the native Rust executable. `linear_support` needs only Python. `linear_program` needs NumPy and SciPy.
+
+For larger inputs, use the `encabulator-linear` command from the full installation. It reads `sparse-matrix-v1` files of up to 1 GiB and prints one JSON summary line, so no matrix passes through a client's context:
+
+```sh
+encabulator-linear rank J.json --out rank.json
+encabulator-linear gap J.json S.json --old-columns old.json --out gap.json
+encabulator-linear check gap.json J.json S.json --old-columns old.json
+```
+
+The commands are `rank`, `kernel`, `solve`, `gap`, `smith`, `lll` and `check`. `--budget WORK` limits the work. [`verification/check_linear.py`](../../verification/check_linear.py) checks the same certificates with Python integers and fractions alone.
+
+## Polynomials over Q
+
+| Tool | Result | What is checked |
+| --- | --- | --- |
+| `polynomial_factor` | Content and factors, each integral and primitive with a positive lex-leading coefficient; or squarefree parts | content · ∏ factor<sup>exponent</sup> is expanded exactly. Each factor is marked irreducible `certified` (Rabin's test modulo p, a degree-one criterion, or an irreducible specialization with a content certificate) or `unchecked`. Squarefree parts are certified squarefree and pairwise coprime. |
+| `polynomial_gcd` | gcd of 2–16 polynomials with exact cofactors | gcd · cofactor is expanded exactly for each input. Maximality is `certified` when nonzero specialized resultants show the cofactors coprime. |
+| `polynomial_resultant` | Res<sub>x</sub>(f, g), or the discriminant of f when g is omitted | The value is recomputed from the Sylvester matrix by fraction-free elimination. |
+| `parametric_solve` | Ax = b over Q(parameters): generic rank, x = N/d, a kernel basis and the pivots whose zero sets are the exceptional strata | AN = d·b and Ak = 0 are expanded, and the rank is certified by a nonzero minor. A generically inconsistent system returns y with yA = 0 and y·b ≠ 0. |
+
+Write polynomials with `+ - * / ^`, integers and variable names, for example `"(y+5)^2-(y^3+17)"`. Division is only by constants. A call accepts up to 12 variables and, for `parametric_solve`, a 24 × 24 matrix. python-flint 0.9.0 proposes when it is installed (the `full` extra). pip installs it from PyPI under its own licence, LGPL-3.0-or-later; the repository does not redistribute it. SymPy proposes otherwise. Set `ENCABULATOR_POLYNOMIAL_PROPOSER` to `flint` or `sympy` to choose. [`verification/check_polynomial.py`](../../verification/check_polynomial.py) imports neither library: it replays any reply, or every reply in [the stored python-flint replies](../../qa/integration/polynomial/replies.json).
+
+An `unchecked` factor may still be irreducible. For example, x⁴ + 1 is irreducible over Q but reducible modulo every prime, so neither certificate applies. Treat `complete: false` as an open question about that factor, not as a factorization.
+
+## Fixtures
+
+[`qa/integration/beilinson-soule`](../../qa/integration/beilinson-soule) holds the pilot matrices and expected numbers from the Beilinson–Soulé research programme:
+
+- the J and S matrices for each arm and degree;
+- all 234 encoder-2 arguments with their research factorizations;
+- the Campaign 22 matrix with minimum support [54, 56, 78, 86];
+- the 165 × 160 degree-5 obstruction as a proof-v1 packet. All three verifiers accept it under policy version 2, and the [Lean kernel](../../docs/LEAN_CHECKS.md) checks it with `--trust=0`.
+
+[`qa/integration/linear-program/transport-360.json`](../../qa/integration/linear-program/transport-360.json) is a 360-column transportation problem with exact optimum 2005.

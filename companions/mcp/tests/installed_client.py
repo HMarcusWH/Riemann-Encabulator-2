@@ -1,5 +1,4 @@
 """Networked installation check. Keep it separate from offline unit-test discovery."""
-from datetime import timedelta
 import json
 from pathlib import Path
 import subprocess
@@ -10,11 +9,12 @@ import unittest
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from pydantic import AnyUrl
 
 
 ROOT = Path(__file__).resolve().parents[3]
 INSTALL = ROOT / "companions/mcp/install.py"
+# The self-test expectations list every tool exactly once.
+TOOLS = len(json.loads((ROOT / "companions/mcp/src/encabulator_mcp/probes.json").read_bytes()))
 
 
 class Installation(unittest.IsolatedAsyncioTestCase):
@@ -33,7 +33,7 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 return json.loads((dest / name).read_bytes())
 
             report = read("self-test.json")
-            self.assertEqual(report["tools"], 121)
+            self.assertEqual(report["tools"], TOOLS)
             self.assertEqual(len(report["passed"]), 4)
             entry = read("mcp.json")["mcpServers"]["encabulator"]
             codex = tomllib.loads((dest / "codex.toml").read_text(encoding="utf-8"))
@@ -51,7 +51,7 @@ class Installation(unittest.IsolatedAsyncioTestCase):
 
             # Start elsewhere with only the configuration a user receives.
             launch = StdioServerParameters(**entry, cwd=work)
-            async with stdio_client(launch) as streams, ClientSession(*streams, timedelta(seconds=40)) as client:
+            async with stdio_client(launch) as streams, ClientSession(*streams, 40.0) as client:
                 await client.initialize()
                 self.assertEqual(len((await client.list_tools()).tools), report["tools"])
                 self.assertEqual(len((await client.list_resources()).resources), 7)
@@ -60,9 +60,9 @@ class Installation(unittest.IsolatedAsyncioTestCase):
 
                 async def call(name, **args):
                     result = await client.call_tool(name, args)
-                    self.assertFalse(result.isError, (name, result.content))
-                    self.assertEqual(result.structuredContent, json.loads(result.content[0].text))
-                    return result.structuredContent
+                    self.assertFalse(result.is_error, (name, result.content))
+                    self.assertEqual(result.structured_content, json.loads(result.content[0].text))
+                    return result.structured_content
 
                 total = await call("exact_arithmetic", operation="add", operands=["1/2", "1/3"])
                 self.assertEqual(total, {"value": "5/6"})
@@ -77,7 +77,7 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 forecast = await call("forecast_recurrence", coefficients=law["coefficients"],
                                       seed=law["seed"], steps=4)
                 self.assertEqual(forecast["terms"], ["1", "2", "3", "5"])
-                doc = await client.read_resource(AnyUrl("encabulator://examples/verify_proof"))
+                doc = await client.read_resource("encabulator://examples/verify_proof")
                 example = json.loads(doc.contents[0].text)
                 self.assertEqual((await call("verify_proof", **example))["status"], "established")
                 example["goal"]["matrix"] = [["2"]]

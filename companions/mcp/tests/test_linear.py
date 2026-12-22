@@ -1,0 +1,257 @@
+"""Certified linear algebra through the MCP layer: pilot fixtures, digests and refusals."""
+
+from fractions import Fraction
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import unittest
+
+from encabulator_mcp import linear, registry
+from encabulator_mcp.bridge import native
+from encabulator_mcp.failures import Code, ToolFailure
+
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURES = ROOT / "qa/integration/beilinson-soule"
+_SPEC = importlib.util.spec_from_file_location("check_linear", ROOT / "verification/check_linear.py")
+independent = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(independent)
+
+
+def call(name, **args):
+    params = registry.model(name).model_validate(args, strict=True)
+    return registry.TOOLS[name](**params.model_dump(exclude_unset=True))
+
+
+def load(name):
+    return json.loads((FIXTURES / name).read_bytes())
+
+
+def dense(m):
+    a = [[Fraction(0)] * m["columns"] for _ in range(m["rows"])]
+    for i, j, v in m["entries"]:
+        a[i][j] = Fraction(v)
+    return a
+
+
+@unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "needs the native executable")
+class Linear(unittest.TestCase):
+    def test_pilot_fixtures_reproduce_the_research_numbers(self):
+        manifest = load("manifest.json")
+        self.assertEqual(len(manifest["cases"]), 6)
+        for case in manifest["cases"]:
+            with self.subTest(case=case["id"]):
+                J, S = load(case["J"]["file"]), load(case["S"]["file"])
+                for m, meta in ((J, case["J"]), (S, case["S"])):
+                    raw = (FIXTURES / meta["file"]).read_bytes().rstrip(b"\n")
+                    self.assertEqual(hashlib.sha256(raw).hexdigest(), meta["sha256"])
+                old = load(case["old_columns"]["file"])
+                result = call("linear_gap", J=J, S=S, old_columns=old)
+                want = case["expected"]
+                self.assertEqual(result["J_sha256"], case["J"]["sha256"])
+                self.assertEqual(result["S_sha256"], case["S"]["sha256"])
+                for key, field in (("rank_J", "rank_J"), ("kernel_J", "kernel_J"), ("rank_S", "rank_S"),
+                                   ("gap", "gap"), ("inherited", "inherited"), ("new", "new")):
+                    self.assertEqual(result[key], want[field], key)
+                self.assertTrue(result["verified"])
+                self.assertLess(len(json.dumps(result)), 2048)
+                rank = call("linear_rank", matrix=J)
+                self.assertEqual(rank["rank"], want["rank_J"])
+
+    def test_detail_certificates_replay_and_bind_their_inputs(self):
+        J, S = load("elliptic-d4-J.json"), load("elliptic-d4-S.json")
+        old = load("elliptic-d4-old.json")
+        full = call("linear_gap", J=J, S=S, old_columns=old, detail=True)
+        cert = full["certificate"]
+        again = call("linear_check", certificate=cert, J=J, S=S, old_columns=old)
+        self.assertEqual(again["replay"], {"gap": 1, "inherited": 1, "new": 0})
+        self.assertEqual(again["certificate_sha256"], full["certificate_sha256"])
+        # The representative of the inherited class lies on old columns and in ker J.
+        rep = cert["certificate"]["split"]["inherited"]["representatives"][0]
+        self.assertTrue({i for i, _ in rep} <= set(old))
+        a = dense(J)
+        z = {i: Fraction(v) for i, v in rep}
+        self.assertTrue(all(sum(row[i] * v for i, v in z.items()) == 0 for row in a))
+        tampered = json.loads(json.dumps(cert))
+        tampered["certificate"]["split"]["inherited"]["functionals"][0][0][1] = "12345"
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=tampered, J=J, S=S, old_columns=old)
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        other = load("elliptic-d5-J.json")
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=cert, J=other, S=S, old_columns=old)
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+
+    def test_independent_python_checker_agrees(self):
+        for case in load("manifest.json")["cases"]:
+            with self.subTest(case=case["id"]):
+                J, S = load(case["J"]["file"]), load(case["S"]["file"])
+                old = load(case["old_columns"]["file"])
+                full = call("linear_gap", J=J, S=S, old_columns=old, detail=True)
+                cert = full["certificate"]
+                self.assertEqual(independent.sha256(cert), full["certificate_sha256"])
+                replay = independent.check(cert, matrix=J, second=S, old_columns=old)
+                self.assertEqual(replay, full["replay"])
+                for path in (("J", "rank"), ("S", "rank"), ("gap",)):
+                    bad = json.loads(json.dumps(cert))
+                    node = bad["certificate"]
+                    for key in path[:-1]:
+                        node = node[key]
+                    node[path[-1]] += 1
+                    with self.assertRaises(independent.Rejected):
+                        independent.check(bad, matrix=J, second=S, old_columns=old)
+                    with self.assertRaises(ToolFailure):
+                        call("linear_check", certificate=bad, J=J, S=S, old_columns=old)
+        J = load("elliptic-d4-J.json")
+        for args in ({}, {"modulus": 2}):
+            full = call("linear_kernel", matrix=J, detail=True, **args)
+            self.assertEqual(independent.check(full["certificate"], matrix=J)["rank"], full["rank"])
+        # Dense transforms of the pilot span matrices exceed the reply budget.
+        S = load("encoder2-control-d3-S.json")
+        self.assertIn("certificate_omitted", call("linear_smith", matrix=S, detail=True))
+        example = registry.example("linear_smith")["matrix"]
+        smith = call("linear_smith", matrix=example, detail=True)
+        self.assertEqual(independent.check(smith["certificate"], matrix=example), {"rank": 3})
+        bad = json.loads(json.dumps(smith["certificate"]))
+        bad["certificate"]["invariants"] = ["2", "12", "6"]
+        with self.assertRaises(independent.Rejected):
+            independent.check(bad, matrix=example)
+
+    def test_prime_fields_smith_and_solve(self):
+        J = load("elliptic-d4-J.json")
+        self.assertEqual(call("linear_rank", matrix=J, modulus=2)["rank"], 54)
+        self.assertEqual(call("linear_rank", matrix=J, modulus=(1 << 61) - 1)["rank"], 56)
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_rank", matrix=J, modulus=4)
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        smith = call("linear_smith", matrix=load("encoder2-control-d3-S.json"))
+        self.assertEqual((smith["rank"], smith["torsion"]), (105, ["2"]))
+        m = {"rows": 2, "columns": 2, "entries": [[0, 0, 2], [1, 1, "1/3"]]}
+        solved = call("linear_solve", matrix=m, rhs={"length": 2, "entries": [[0, 1]]}, detail=True)
+        self.assertEqual(solved["certificate"]["certificate"]["solution"], [[0, "1/2"]])
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_smith", matrix=m)
+        self.assertEqual(caught.exception.code, Code.INVALID)
+
+    def test_refusals_are_typed(self):
+        for bad in ({"rows": 1, "columns": 1, "entries": [[0, 0, 0]]},
+                    {"rows": 1, "columns": 1, "entries": [[0, 1, 1]]},
+                    {"rows": 2, "columns": 1, "entries": [[1, 0, 1], [0, 0, 1]]},
+                    {"rows": 1, "columns": 1, "entries": [[0, 0, "2/4"]]}):
+            with self.subTest(bad=bad), self.assertRaises((ToolFailure, ValueError)) as caught:
+                call("linear_rank", matrix=bad)
+            if isinstance(caught.exception, ToolFailure):
+                self.assertEqual(caught.exception.code, Code.INVALID)
+        with self.assertRaises(ToolFailure) as caught:
+            native("linear", "rank", {"matrix": load("elliptic-d5-J.json"), "work": 1000}, timeout=30)
+        self.assertEqual(caught.exception.code, Code.LIMIT)
+        nonzero = {"rows": 1, "columns": 2, "entries": [[0, 0, 1]]}
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_gap", J=nonzero, S={"rows": 2, "columns": 1, "entries": [[0, 0, 1]]})
+        self.assertEqual(caught.exception.code, Code.INVALID)
+
+    def test_examples_and_reply_budget(self):
+        for name in sorted(set(linear.EXAMPLES) - {"linear_support", "linear_program"}):
+            with self.subTest(name=name):
+                result = call(name, **registry.example(name))
+                self.assertTrue(result["verified"])
+                if not registry.example(name).get("detail"):
+                    self.assertLess(len(json.dumps(result)), 2048)
+
+
+def has_scipy():
+    return importlib.util.find_spec("scipy") is not None
+
+
+class Exact(unittest.TestCase):
+    """The Python-side tools: minimum support and exact linear programs."""
+
+    def test_campaign22_minimum_support_with_exhaustion(self):
+        manifest = load("campaign22-support.json")
+        D, z = load(manifest["matrix"]["file"]), load(manifest["target"])
+        self.assertEqual(hashlib.sha256((FIXTURES / manifest["matrix"]["file"]).read_bytes()).hexdigest(),
+                         manifest["matrix"]["sha256"])
+        D.pop("format")
+        result = call("linear_support", matrix=D, target=z, detail=True)
+        expected = manifest["expected"]
+        self.assertEqual(result["support"], expected["support"])
+        self.assertEqual(result["counts"], expected["counts"][:3])
+        self.assertTrue(result["verified"])
+        certificate = result["certificate"]
+        self.assertEqual(independent.check(certificate, matrix=load(manifest["matrix"]["file"]), target=z)["size"], 4)
+        # Every record matters: dropping or changing one is rejected.
+        self.assertEqual({r[0] for r in certificate["certificate"]["exhaustion"]}, {"single"})
+        for change in ("drop", "row", "kind"):
+            altered = json.loads(json.dumps(certificate))
+            records = altered["certificate"]["exhaustion"]
+            if change == "drop":
+                records.pop()
+            elif change == "row":
+                k = next(i for i, r in enumerate(records) if r[0] == "single")
+                records[k] = ["single", records[k][1] + 1]
+            else:
+                records[0] = ["span", []]
+            with self.subTest(change=change), self.assertRaises(ToolFailure) as caught:
+                call("linear_check", certificate=altered, matrix=D, target=z)
+            self.assertEqual(caught.exception.code, Code.REJECTED)
+        replay = call("linear_check", certificate=certificate, matrix=D, target=z)
+        self.assertEqual(replay["replay"]["subsets_checked"], sum(expected["counts"][:3]))
+
+    def test_span_records(self):
+        D = {"rows": 2, "columns": 4, "entries": [[0, 0, 1], [0, 1, 1], [0, 3, 1], [1, 2, 1], [1, 3, 1]]}
+        result = call("linear_support", matrix=D, target=[1, 1, 1, 0], detail=True)
+        self.assertEqual(result["support"], [0, 2, 3])
+        records = result["certificate"]["certificate"]["exhaustion"]
+        self.assertIn(["span", [[0, "1"]]], records)
+        altered = json.loads(json.dumps(result["certificate"]))
+        k = records.index(["span", [[0, "1"]]])
+        altered["certificate"]["exhaustion"][k] = ["span", [[0, "2"]]]
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=altered, matrix=D, target=[1, 1, 1, 0])
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        weights = json.loads(json.dumps(result["certificate"]))
+        weights["certificate"]["weights"][0][1] = "2"
+        with self.assertRaises(ToolFailure):
+            call("linear_check", certificate=weights, matrix=D, target=[1, 1, 1, 0])
+
+    def test_small_support_and_refusal(self):
+        result = call("linear_support", **registry.example("linear_support"))
+        self.assertEqual((result["support"], result["size"]), ([0, 1, 2], 3))
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_support", **registry.example("linear_support"), max_size=2)
+        self.assertEqual(caught.exception.code, Code.LIMIT)
+        # A column without rows that meets the target is a support of size one.
+        alone = call("linear_support", matrix={"rows": 1, "columns": 2, "entries": [[0, 0, 1]]}, target=[1, 1])
+        self.assertEqual(alone["support"], [1])
+
+    @unittest.skipUnless(has_scipy(), "needs SciPy HiGHS")
+    def test_programs_with_hundreds_of_columns(self):
+        fixture = json.loads((ROOT / "qa/integration/linear-program/transport-360.json").read_bytes())
+        args = {k: fixture[k] for k in ("objective", "rhs", "constraints")}
+        result = call("linear_program", **args, detail=True)
+        self.assertEqual((result["status"], result["value"]), ("optimal", fixture["certificate"]["value"]))
+        self.assertTrue(result["proof"]["established"])
+        self.assertIn("certificate_omitted", result) if result["certificate_bytes"] > 384 * 1024 else None
+        certificate = result["certificate"]
+        self.assertEqual(independent.check(certificate, matrix=args["constraints"], rhs=args["rhs"],
+                                           objective=args["objective"])["value"], fixture["certificate"]["value"])
+        cheaper = dict(args, objective=["0"] + args["objective"][1:])
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=certificate, matrix=args["constraints"], rhs=args["rhs"],
+                 objective=cheaper["objective"])
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        example = call("linear_program", **registry.example("linear_program"))
+        self.assertEqual((example["status"], example["value"]), ("optimal", "1"))
+        infeasible = call("linear_program", objective=[1, 1], rhs=[1, -1],
+                          constraints={"rows": 2, "columns": 2, "entries": [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]]},
+                          detail=True)
+        self.assertEqual(infeasible["status"], "infeasible")
+        self.assertTrue(infeasible["proof"]["established"])
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_program", objective=[-1], rhs=[0], constraints={"rows": 1, "columns": 1, "entries": []})
+        self.assertEqual(caught.exception.code, Code.INVALID)
+
+
+if __name__ == "__main__":
+    unittest.main()

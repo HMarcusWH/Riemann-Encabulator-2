@@ -66,7 +66,7 @@ Version 1 starts with ASCII `REAM`, one version byte `0x01` and a little-endian 
 
 ## Replay the regression
 
-Run `cargo +1.85.1 test --locked --offline` in this directory. The tests apply the generation-seven filter to the generation-eight samples from the [accumulation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md). This checks the recorded finite transform and resulting degree-14 support.
+Run `cargo +1.100.1 test --locked --offline` in this directory. The tests apply the generation-seven filter to the generation-eight samples from the [accumulation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md). This checks the recorded finite transform and resulting degree-14 support.
 
 ## Reproduce the alpha.2 integration commit
 

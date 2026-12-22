@@ -1,0 +1,211 @@
+{
+ "format": "encabulator/pilot-fixtures-v1",
+ "research_commit": "dbffa0333376fbe249b0eed0bae8faf53ffda1e7",
+ "source": "roadmap/nonsplit.py and roadmap/encoder2.py",
+ "cases": [
+  {
+   "id": "control-d4",
+   "arm": "control x^2-y",
+   "degree": 4,
+   "encoder": 1,
+   "J": {
+    "file": "control-d4-J.json",
+    "rows": 339,
+    "columns": 150,
+    "nonzeros": 4002,
+    "sha256": "37df707a14b5d41a979323cdcdbcbdf145a20a686b3fccc31f386e7dab6867f6"
+   },
+   "S": {
+    "file": "control-d4-S.json",
+    "rows": 150,
+    "columns": 115,
+    "nonzeros": 950,
+    "sha256": "a2b920603df983e1b68ab24f3ff5d5cd17e9c420963b8db5e1528b9462fead21"
+   },
+   "old_columns": {
+    "file": "control-d4-old.json",
+    "count": 102
+   },
+   "expected": {
+    "rank_J": 69,
+    "kernel_J": 81,
+    "rank_S": 81,
+    "gap": 0,
+    "inherited": 0,
+    "new": 0,
+    "symbols": 150,
+    "p_symbols": 48
+   }
+  },
+  {
+   "id": "control-d5",
+   "arm": "control x^2-y",
+   "degree": 5,
+   "encoder": 1,
+   "J": {
+    "file": "control-d5-J.json",
+    "rows": 339,
+    "columns": 150,
+    "nonzeros": 4002,
+    "sha256": "37df707a14b5d41a979323cdcdbcbdf145a20a686b3fccc31f386e7dab6867f6"
+   },
+   "S": {
+    "file": "control-d5-S.json",
+    "rows": 150,
+    "columns": 115,
+    "nonzeros": 950,
+    "sha256": "a2b920603df983e1b68ab24f3ff5d5cd17e9c420963b8db5e1528b9462fead21"
+   },
+   "old_columns": {
+    "file": "control-d5-old.json",
+    "count": 102
+   },
+   "expected": {
+    "rank_J": 69,
+    "kernel_J": 81,
+    "rank_S": 81,
+    "gap": 0,
+    "inherited": 0,
+    "new": 0,
+    "symbols": 150,
+    "p_symbols": 48
+   }
+  },
+  {
+   "id": "elliptic-d4",
+   "arm": "elliptic x^2-(y^3-y)",
+   "degree": 4,
+   "encoder": 1,
+   "J": {
+    "file": "elliptic-d4-J.json",
+    "rows": 377,
+    "columns": 156,
+    "nonzeros": 2766,
+    "sha256": "0c6fc8778b5af63bcd6c4e319bffd33d9d2d93b0ac6a2f3064a378b6917cb769"
+   },
+   "S": {
+    "file": "elliptic-d4-S.json",
+    "rows": 156,
+    "columns": 151,
+    "nonzeros": 859,
+    "sha256": "60a0702cdd116855f48676f9a7f341dc445995cb1a3f5a811590d7692487a23f"
+   },
+   "old_columns": {
+    "file": "elliptic-d4-old.json",
+    "count": 144
+   },
+   "expected": {
+    "rank_J": 56,
+    "kernel_J": 100,
+    "rank_S": 99,
+    "gap": 1,
+    "inherited": 1,
+    "new": 0,
+    "symbols": 156,
+    "p_symbols": 12
+   }
+  },
+  {
+   "id": "elliptic-d5",
+   "arm": "elliptic x^2-(y^3-y)",
+   "degree": 5,
+   "encoder": 1,
+   "J": {
+    "file": "elliptic-d5-J.json",
+    "rows": 515,
+    "columns": 165,
+    "nonzeros": 3594,
+    "sha256": "44ecee2d1c54340ee601da34c46f56e2428029138567df0cbdc828721fafbfc3"
+   },
+   "S": {
+    "file": "elliptic-d5-S.json",
+    "rows": 165,
+    "columns": 160,
+    "nonzeros": 903,
+    "sha256": "cbe9609990f50ec2c803a87a5376a4a3cb335fc9de4367104e4834946564eaf3"
+   },
+   "old_columns": {
+    "file": "elliptic-d5-old.json",
+    "count": 147
+   },
+   "expected": {
+    "rank_J": 60,
+    "kernel_J": 105,
+    "rank_S": 104,
+    "gap": 1,
+    "inherited": 1,
+    "new": 0,
+    "symbols": 165,
+    "p_symbols": 18
+   }
+  },
+  {
+   "id": "encoder2-control-d3",
+   "arm": "control x^2-y",
+   "degree": 3,
+   "encoder": 2,
+   "J": {
+    "file": "encoder2-control-d3-J.json",
+    "rows": 428,
+    "columns": 189,
+    "nonzeros": 4628,
+    "sha256": "2c7000cf94eefc0ed135760464add373fad1b26909eb174e81745d1b4bfa6a23"
+   },
+   "S": {
+    "file": "encoder2-control-d3-S.json",
+    "rows": 189,
+    "columns": 136,
+    "nonzeros": 953,
+    "sha256": "eba75d8def988f07d0f75d8671f89e24ebba9cd3123ab0a717fb1ce656bed3a5"
+   },
+   "old_columns": {
+    "file": "encoder2-control-d3-old.json",
+    "count": 144
+   },
+   "expected": {
+    "rank_J": 82,
+    "kernel_J": 107,
+    "rank_S": 105,
+    "gap": 2,
+    "inherited": 2,
+    "new": 0,
+    "symbols": 189,
+    "p_symbols": 45
+   }
+  },
+  {
+   "id": "encoder2-secant-d3",
+   "arm": "Mordell-Weil secants x^2-(y^3+17)",
+   "degree": 3,
+   "encoder": 2,
+   "J": {
+    "file": "encoder2-secant-d3-J.json",
+    "rows": 700,
+    "columns": 138,
+    "nonzeros": 2812,
+    "sha256": "af3402b63be70aa8fb85bb5c1e1b1008e8ec22af8e79a06bb67783498db7c3e7"
+   },
+   "S": {
+    "file": "encoder2-secant-d3-S.json",
+    "rows": 138,
+    "columns": 116,
+    "nonzeros": 216,
+    "sha256": "ff6fa48c2c02119f743d24387093597029192b0d27057cc08526f82daf60cc56"
+   },
+   "old_columns": {
+    "file": "encoder2-secant-d3-old.json",
+    "count": 123
+   },
+   "expected": {
+    "rank_J": 45,
+    "kernel_J": 93,
+    "rank_S": 93,
+    "gap": 0,
+    "inherited": 0,
+    "new": 0,
+    "symbols": 138,
+    "p_symbols": 15
+   }
+  }
+ ]
+}

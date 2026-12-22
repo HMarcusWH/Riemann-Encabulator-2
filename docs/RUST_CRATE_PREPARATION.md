@@ -53,7 +53,7 @@ Only `arbitrary-precision` and `proof-verifier` require third-party crates. Fetc
 The two replay commands exercise different artifacts.
 
 - [Mathematical replay](../verification/replay_mathematical_companions.py) runs the three libraries' own tests, checks 50 supplied laws and their altered controls, and runs an example twice to reload a snapshot. It also checks that a truncated snapshot fails to load.
-- [Package replay](../verification/replay_profile_packages.py) builds twelve archives with Cargo 1.85.1, records the commit and checksums, and tests both installed commands. The isolated application imports the six profiles, analytical library and three mathematical companions. It resolves the core through four dependent profiles. Both the application and the installed `analytic-core` command exercise all four analytical operations.
+- [Package replay](../verification/replay_profile_packages.py) builds twelve archives with Cargo 1.100.1, records the commit and checksums, and tests both installed commands. The isolated application imports the six profiles, analytical library and three mathematical companions. It resolves the core through four dependent profiles. Both the application and the installed `analytic-core` command exercise all four analytical operations.
 
 Both replays run the [three-system recurrence example](../verification/mathematical_consumer.rs). The runner checks the source data against the [study checksums](../research/accumulation/bank/BANK.sha256) before generating the consumer. Study data stays outside the crates. The hosted comparison checks the digest of the complete generated source, including the selected cases.
 
@@ -71,9 +71,9 @@ fi
 work=$(mktemp -d)
 commit=$(git rev-parse HEAD)
 rustup toolchain install 1.85.0 --profile minimal
-rustup toolchain install 1.85.1 --profile minimal --target thumbv7em-none-eabi
-cargo +1.85.1 fetch --locked --manifest-path profiles/arbitrary-precision/Cargo.toml
-cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+rustup toolchain install 1.100.1 --profile minimal --target thumbv7em-none-eabi
+cargo +1.100.1 fetch --locked --manifest-path profiles/arbitrary-precision/Cargo.toml
+cargo +1.100.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
 python3 -B verification/replay_profile_packages.py --check-manifest
 python3 -B verification/replay_mathematical_companions.py
 python3 -B verification/replay_profile_packages.py --out "$work/archives"

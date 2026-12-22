@@ -5,7 +5,7 @@ comparison. Supply the executable with its `.exe` suffix on Windows.
 
 ```sh
 target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
-cargo +1.85.1 build --release --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+cargo +1.100.1 build --release --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
 node verification/compare_proof_construction.mjs "$target_dir/release/encabulator-proof-verifier"
 ```
 

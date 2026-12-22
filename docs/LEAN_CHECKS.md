@@ -46,7 +46,7 @@ The merged research studies have a separate [mathematical results and proof regi
 
 | Research family | Formal coverage and replay |
 | --- | --- |
-| Rule 14 stability | [Eleven Lean modules](../research/accumulation/lean/README.md) cover the quantitative estimates, width obstruction and stated sector-diameter reduction. The [recorded audit](../research/accumulation/lean/checked.log) lists 13 declarations. Run `python3 -IB research/accumulation/lean/replay.py` from the repository root with Lean 4.35.0. |
+| Rule 14 stability | [Eleven Lean modules](../research/accumulation/lean/README.md) cover the quantitative estimates, width obstruction and stated sector-diameter reduction. The [recorded audit](../research/accumulation/lean/checked.log) lists 13 declarations. Run `python3 -IB research/accumulation/lean/replay.py` from the repository root with Lean 4.37.1. |
 | Generated integer trajectories | [24 declarations in `Orbits.lean`](../research/theorems/formal/Orbits.lean) prove the generated recurrences for every integer trajectory satisfying their supplied transition equations. From `research/theorems`, run `python3 -IB leancheck.py formal/Orbits.lean` with the [recorded toolchain](../research/theorems/README.md#reproduce) and compare the [axiom log](../research/theorems/formal/checked.txt). These 24 belong to the 50 accepted model proofs. |
 | Cellular dynamics and spectral identities | The [cellular-dynamics record](../THEOREMS.md#cellular-dynamics) identifies the local conservation statements checked in Lean. The [spectral record](../THEOREMS.md#spectral-estimates) distinguishes the two local Lean identities from the larger written analytic argument and its open upper bound. |
 
@@ -135,6 +135,23 @@ records a separate local replay of a left obstruction for a system with unrestri
 Its [replay guide](adr/proof-v1-lean-linear-inconsistency.md) specifies how to regenerate and check
 the exact fixture, and the [kernel report](../verification/lean_instance_reports/linear-inconsistency-receipt.txt)
 records the finite theorem and instance axiom dependencies.
+
+The [wide inconsistency receipt](../verification/lean_linear_inconsistency_wide_instance_receipt.json)
+records the degree-5 Beilinson–Soulé obstruction: 165 equations in 160 unknowns, admitted under
+[proof policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2). Past 24
+dimensions the generated target raises Lean's recursion limit, and the consumer writes the left
+multiplier as a sum of `Pi.single` terms, extracts each used row and right-hand entry by kernel
+reduction and adds the literal rows. The [kernel report](../verification/lean_instance_reports/linear-inconsistency-wide-receipt.txt)
+lists only the standard axioms. The kernel check takes under a minute with the pinned toolchain.
+`generateLeanConsumer(proof, goal, { policy })` produces the source. At 240 KB it exceeds the MCP
+`lean_export` reply budget, which keeps the version 1 route. Reproduce the receipt with
+
+```sh
+node verification/replay_lean_adapter.mjs --linear-inconsistency-wide /path/to/pinned-mathlib /path/to/new-output
+```
+
+The kernel lane stays on Lean 4.33.0-rc2 with Mathlib `51e6992`. The pinned Zeta source closure
+does not build against Mathlib for Lean 4.37.1. The MCP formal tools and research replays use Lean 4.37.1.
 
 The [affine quadratic receipt](../verification/lean_affine_quadratic_instance_receipt.json) binds the original constraints, exact optimum, finite bridge and kernel output. Its [replay guide](adr/proof-v1-lean-affine-quadratic.md) describes the checked kernel coverage and restricted LDL identities.
 

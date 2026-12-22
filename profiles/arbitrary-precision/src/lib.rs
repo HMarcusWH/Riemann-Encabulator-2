@@ -2,6 +2,7 @@
 
 //! Owned integer and rational operations with an explicit magnitude budget.
 //! Use [`ratio`] for metered first-order polynomial-ratio fits and exact forecasts.
+//! Use [`linear`] for certified exact linear algebra on large sparse matrices.
 
 use core::cmp::Ordering;
 use num_bigint::BigInt;
@@ -9,6 +10,7 @@ use num_integer::Integer;
 use num_rational::BigRational;
 use num_traits::Zero;
 
+pub mod linear;
 mod metered;
 pub mod ratio;
 

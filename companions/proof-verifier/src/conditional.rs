@@ -103,6 +103,11 @@ impl<'a> Settings<'a> {
             ],
         )?;
         format(tag, POLICY)?;
+        require(
+            base.get("format").and_then(Value::as_str) == Some(wire::POLICY_FORMAT),
+            Status::Unsupported,
+            "a conditional policy embeds a version 1 closed policy",
+        )?;
         let closed = Policy::parse(&canonical_bytes(base)?)?;
         require(
             !closed.rules.iter().any(|name| filter::is_rule(name)),

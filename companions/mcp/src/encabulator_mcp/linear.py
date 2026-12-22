@@ -1,0 +1,512 @@
+"""Stateless certified linear algebra over Q, F_p and Z on sparse inputs.
+
+Every tool returns a short summary first: the result, the SHA-256 digests of
+the inputs and of the certificate, and the replay by an independent checker.
+Pass detail=true for the certificate itself when it fits the reply budget.
+Larger inputs and certificates belong to the encabulator-linear command-line
+tool, which reads and writes the same JSON forms.
+"""
+
+from fractions import Fraction
+from functools import lru_cache
+import importlib.util
+from itertools import combinations
+import json
+import sys
+from typing import Annotated, Any, Literal
+
+from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr, with_config
+from typing_extensions import NotRequired, TypedDict
+
+from .bridge import native
+from .failures import Code, ToolFailure
+from .registry import ROOT, tool
+
+# Elimination budgets are counted in native work units; the bridge waits a
+# little longer than the budget needs so a refusal arrives as RESOURCE_LIMIT.
+SECONDS = 80
+
+_SAFE = (1 << 53) - 1
+Index = Annotated[StrictInt, Field(ge=0, le=1 << 20)]
+Value = Annotated[StrictInt, Field(ge=-_SAFE, le=_SAFE)] | Annotated[
+    StrictStr, Field(max_length=2050, pattern=r"^(0|-?[1-9][0-9]*)(/[1-9][0-9]*)?$")
+]
+Entry = Annotated[list[Index | Value], Field(min_length=3, max_length=3)]
+Pair = Annotated[list[Index | Value], Field(min_length=2, max_length=2)]
+Modulus = Annotated[StrictInt, Field(ge=2, lt=1 << 63)]
+Delta = Annotated[StrictStr, Field(max_length=64, pattern=r"^[1-9][0-9]*/[1-9][0-9]*$")]
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class SparseMatrix(TypedDict):
+    """encabulator/sparse-matrix-v1: sorted unique nonzero [row, column, value] triples."""
+    rows: Index
+    columns: Index
+    entries: Annotated[list[Entry], Field(max_length=40000)]
+    format: NotRequired[Literal["encabulator/sparse-matrix-v1"]]
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class SparseVector(TypedDict):
+    length: Index
+    entries: Annotated[list[Pair], Field(max_length=40000)]
+
+
+Vector = Annotated[list[Value], Field(max_length=40000)] | SparseVector
+Columns = Annotated[list[Index], Field(max_length=1 << 16)]
+Basis = Annotated[list[Annotated[list[Value], Field(min_length=1, max_length=256)]],
+                  Field(min_length=1, max_length=256)]
+
+
+def _call(op, args):
+    result = native("linear", op, {k: v for k, v in args.items() if v is not None}, timeout=SECONDS)
+    if result.get("checked") is not True:
+        raise ValueError("The native checker did not confirm the certificate")
+    result["verified"] = True
+    return result
+
+
+@tool
+def linear_rank(matrix: SparseMatrix, modulus: Modulus | None = None, detail: StrictBool = False) -> dict:
+    """Certified rank of a sparse rational matrix over Q, or over F_p for a prime modulus below 2^63.
+    Over Q a nonzero minor modulo a prime proves rank >= r, and below full rank an exact
+    kernel basis with an identity block proves rank <= r. Over F_p the kernel is replayed mod p.
+    Returns the rank, kernel dimension and SHA-256 digests. detail=true adds the certificate.
+    """
+    return _call("rank", locals())
+
+
+@tool
+def linear_kernel(matrix: SparseMatrix, modulus: Modulus | None = None, detail: StrictBool = False) -> dict:
+    """Certified kernel basis of a sparse rational matrix over Q, or over F_p for a prime modulus.
+    Each basis vector has an identity block on the free columns and is checked exactly with AZ = 0.
+    Returns the rank, kernel dimension and digests. detail=true adds the basis as sparse vectors.
+    """
+    return _call("kernel", locals())
+
+
+@tool
+def linear_solve(matrix: SparseMatrix, rhs: Vector, detail: StrictBool = False) -> dict:
+    """Solve A x = b exactly over Q, or certify inconsistency with y such that y A = 0 and y b != 0.
+    Supply rhs densely or as {"length": n, "entries": [[index, value], ...]}.
+    Both outcomes are replayed exactly against the original system.
+    """
+    return _call("solve", locals())
+
+
+@tool
+def linear_gap(J: SparseMatrix, S: SparseMatrix, old_columns: Columns | None = None,
+               detail: StrictBool = False) -> dict:
+    """Certify gap = dim ker J - rank S when J S = 0, with representatives and dual functionals.
+    With old_columns, also split the gap into the part inherited from the kernel of J
+    restricted to those columns and the new part. Both parts are exact and sum to the gap.
+    """
+    return _call("gap", locals())
+
+
+@tool
+def linear_smith(matrix: SparseMatrix, detail: StrictBool = False) -> dict:
+    """Smith normal form of an integer matrix with big integers: unimodular U and V with
+    their inverses and U A V = D, each invariant dividing the next. Returns the rank,
+    the invariant factor counts and the torsion. Rational entries are refused.
+    """
+    return _call("smith", locals())
+
+
+@tool
+def linear_lll(basis: Basis, delta: Delta | None = None, detail: StrictBool = False) -> dict:
+    """LLL-reduce linearly independent integer rows with exact rationals, delta in (1/4, 1), default 3/4.
+    The certificate is a unimodular transform U with B' = U B, size reduction |mu| <= 1/2 and
+    the Lovasz condition, all checked exactly.
+    """
+    return _call("lll", locals())
+
+
+@tool
+def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None,
+                 J: SparseMatrix | None = None, S: SparseMatrix | None = None,
+                 rhs: Vector | None = None, old_columns: Columns | None = None,
+                 basis: Basis | None = None, target: Vector | None = None,
+                 objective: Vector | None = None) -> dict:
+    """Replay an encabulator/linear-certificate-v1 document against the inputs it names.
+    Supply matrix (rank, kernel, solve, smith), J and S (gap), rhs (solve) or basis (lll);
+    matrix and target (support); matrix, rhs and objective (lp).
+    Input digests in the certificate must match the supplied inputs.
+    """
+    if certificate.get("kind") in ("support", "lp"):
+        c = _checker()
+        try:
+            replay = c.check(certificate, matrix=_matrix_doc(matrix), rhs=rhs, target=target, objective=objective)
+        except (c.Rejected, KeyError, TypeError, ValueError) as error:
+            raise ToolFailure(Code.REJECTED, f"certificate rejected: {error}") from None
+        return {"kind": certificate["kind"], "checked": True, "verified": True, "replay": replay,
+                "certificate_sha256": c.sha256(certificate)}
+    if target is not None or objective is not None:
+        raise ToolFailure(Code.INVALID, "target and objective belong to support and lp certificates")
+    args = {k: v for k, v in locals().items() if k not in ("target", "objective")}
+    return _call("check", args)
+
+
+@lru_cache(maxsize=1)
+def _checker():
+    """The packaged independent checker (Fraction arithmetic, no native code)."""
+    name = "_encabulator_linear_checker"
+    spec = importlib.util.spec_from_file_location(name, ROOT / "verification/check_linear.py")
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, "Linear checker missing from installation")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _matrix_doc(matrix):
+    if matrix is None:
+        raise ToolFailure(Code.INVALID, "Supply the matrix")
+    entries = [[i, j, v if isinstance(v, str) else str(v)] for i, j, v in matrix["entries"]]
+    return {"rows": matrix["rows"], "columns": matrix["columns"], "entries": entries}
+
+
+def _read(matrix, *vectors):
+    c = _checker()
+    try:
+        m = c.Matrix(_matrix_doc(matrix))
+        lengths = {"columns": m.columns, "rows": m.rows}
+        values = [c.vector(_vector_doc(v), lengths[k]) for v, k in vectors]
+    except (c.Rejected, KeyError, TypeError) as error:
+        raise ToolFailure(Code.INVALID, str(error)) from None
+    return c, m, values
+
+
+def _vector_doc(v):
+    if isinstance(v, list):
+        return [x if isinstance(x, str) else str(x) for x in v]
+    return {"length": v["length"], "entries": [[i, x if isinstance(x, str) else str(x)] for i, x in v["entries"]]}
+
+
+def _envelope(c, kind, digests, body, detail):
+    certificate = {"format": c.CERTIFICATE_FORMAT, "kind": kind, **digests, "certificate": body}
+    size = len(c.canonical(certificate))
+    out = {"certificate_sha256": c.sha256(certificate), "certificate_bytes": size}
+    if detail and size <= 384 * 1024:
+        out["certificate"] = certificate
+    elif detail:
+        out["certificate_omitted"] = "larger than 384 KiB; call the checker module directly"
+    return certificate, out
+
+
+def _eliminate(rows, columns, track=False):
+    """Gauss-Jordan on Fraction rows over the first `columns` columns.
+
+    Returns (pivot columns, reduced rows, trackers, order): order[k] is the
+    original row that became pivot row k; trackers express each reduced row in
+    the original rows when track is true.
+    """
+    a = [list(r) for r in rows]
+    t = [[Fraction(int(i == k)) for k in range(len(rows))] for i in range(len(rows))] if track else None
+    order = list(range(len(rows)))
+    pivots, r = [], 0
+    for c in range(columns):
+        p = next((i for i in range(r, len(a)) if a[i][c]), None)
+        if p is None:
+            continue
+        a[r], a[p] = a[p], a[r]
+        order[r], order[p] = order[p], order[r]
+        if track:
+            t[r], t[p] = t[p], t[r]
+        inv = 1 / a[r][c]
+        a[r] = [x * inv for x in a[r]]
+        if track:
+            t[r] = [x * inv for x in t[r]]
+        for i in range(len(a)):
+            if i != r and a[i][c]:
+                f = a[i][c]
+                a[i] = [x - f * y for x, y in zip(a[i], a[r])]
+                if track:
+                    t[i] = [x - f * y for x, y in zip(t[i], t[r])]
+        pivots.append(c)
+        r += 1
+    return pivots, a, t, order
+
+
+def _span_or_gain(columns, subset, z):
+    """y with y D_S = z_S over the rows the subset meets, or v on S with D_S v = 0 and z.v != 0."""
+    rows = sorted(set().union(*(columns[j].keys() for j in subset)))
+    position = {u: k for k, u in enumerate(rows)}
+    system = []
+    for j in subset:
+        row = [Fraction(0)] * (len(rows) + 1)
+        for u, value in columns[j].items():
+            row[position[u]] = value
+        row[-1] = z[j]
+        system.append(row)
+    pivots, reduced, track, _ = _eliminate(system, len(rows), track=True)
+    for i in range(len(pivots), len(reduced)):
+        if reduced[i][-1]:
+            return None, {j: w for j, w in zip(subset, track[i]) if w}
+    y = {}
+    for i, c in enumerate(pivots):
+        if reduced[i][-1]:
+            y[rows[c]] = reduced[i][-1]
+    return y, None
+
+
+@tool
+def linear_support(matrix: SparseMatrix, target: Vector, max_size: Annotated[StrictInt, Field(ge=1, le=6)] = 4,
+                   detail: StrictBool = False) -> dict:
+    """Minimum support of v with D v = 0 and z.v != 0 among columns of D, with an exhaustion certificate.
+    Subsets grow in size. Each smaller subset with z nonzero on it carries a row met by only one of
+    its columns, or y with y D_S = z_S, so no smaller support exists. The found subset carries v.
+    The Fraction checker replays everything. detail=true adds the certificate if under 384 KiB.
+    """
+    c, m, (z,) = _read(matrix, (target, "columns"))
+    columns = [dict() for _ in range(m.columns)]
+    for i, j, v in m.entries:
+        columns[j][i] = v
+    owner = c.supports(m)
+    found, records, counts = None, [], []
+    dead = [j for j in range(m.columns) if not owner[j] and z[j]]
+    if dead:
+        found = {dead[0]: Fraction(1)}
+    live = [j for j in range(m.columns) if owner[j]]
+    size = 0
+    while found is None and size < max_size:
+        size += 1
+        level, tested = [], 0
+        for subset in combinations(live, size):
+            if not any(z[j] for j in subset):
+                continue
+            tested += 1
+            row = c.single_row(owner, subset)
+            if row is not None:
+                level.append(["single", row])
+                continue
+            y, v = _span_or_gain(columns, subset, z)
+            if v is not None:
+                found = v
+                break
+            level.append(["span", [[u, c.text(q)] for u, q in sorted(y.items())]])
+        if found is None:
+            records += level
+            counts.append(tested)
+    if found is None:
+        raise ToolFailure(Code.LIMIT, f"No support up to size {max_size}; every smaller subset was excluded",
+                          alternatives=["raise max_size"])
+    support = sorted(found)
+    body = {"support": support, "weights": [[j, c.text(found[j])] for j in support],
+            "exhaustion": records, "counts": counts}
+    digests = {"matrix_sha256": m.digest(), "target_sha256": c.sha256(c.sparse_text(z))}
+    certificate, out = _envelope(c, "support", digests, body, detail)
+    replay = c.check(certificate, matrix=_matrix_doc(matrix), target=_vector_doc(target))
+    return {"support": support, "weights": body["weights"], "size": len(support), "counts": counts,
+            "replay": replay, "checked": True, "verified": True, **digests, **out}
+
+
+def _exact_basis(m, candidates):
+    """Rows R and columns B (from candidates, greedily in order) with A[R, B] nonsingular."""
+    where = {j: k for k, j in enumerate(candidates)}
+    dense = [[Fraction(0)] * len(candidates) for _ in range(m.rows)]
+    for i, j, v in m.entries:
+        if j in where:
+            dense[i][where[j]] = v
+    pivots, _, _, order = _eliminate(dense, len(candidates))
+    return order[:len(pivots)], [candidates[k] for k in pivots]
+
+
+def _solve_square(rows_matrix, rhs):
+    n = len(rows_matrix)
+    pivots, reduced, _, _ = _eliminate([r + [b] for r, b in zip(rows_matrix, rhs)], n)
+    if len(pivots) != n:
+        return None
+    return [reduced[i][-1] for i in range(n)]
+
+
+def _certify_optimal(m, cost, b, proposal):
+    """Exact primal and dual points from the proposer's basis, or None when they fail the checks.
+
+    The basis takes the positive columns first, then columns by the proposer's reduced cost, so a
+    degenerate optimum is completed by columns that keep the dual feasible.
+    """
+    n = m.columns
+    x_float, reduced = list(proposal.x), list(proposal.lower.marginals)
+    positive = sorted((j for j in range(n) if x_float[j] > 1e-9), key=lambda j: -x_float[j])
+    chosen = set(positive)
+    candidates = positive + sorted((j for j in range(n) if j not in chosen), key=lambda j: abs(reduced[j]))
+    rows, basis = _exact_basis(m, candidates[: len(positive) + m.rows])
+    if len(basis) != len(rows):
+        return None
+    cell = {(i, j): v for i, j, v in m.entries}
+    square = [[cell.get((i, j), Fraction(0)) for j in basis] for i in rows]
+    xb = _solve_square(square, [b[i] for i in rows])
+    yr = _solve_square([list(col) for col in zip(*square)], [cost[j] for j in basis])
+    if xb is None or yr is None or any(v < 0 for v in xb):
+        return None
+    x = [Fraction(0)] * n
+    for j, v in zip(basis, xb):
+        x[j] = v
+    y = [Fraction(0)] * m.rows
+    for i, v in zip(rows, yr):
+        y[i] = v
+    if m.apply(x) != b or any(r > q for r, q in zip(m.apply_left(y), cost)):
+        return None
+    return x, y
+
+
+def _highs(m, cost, b):
+    try:
+        import numpy as np
+        from scipy.optimize import linprog
+        from scipy.sparse import csr_matrix
+    except ImportError:
+        raise ToolFailure(Code.UNAVAILABLE, "linear_program proposes with SciPy HiGHS ([full] extra)") from None
+    A = csr_matrix(([float(v) for _, _, v in m.entries], ([i for i, _, _ in m.entries], [j for _, j, _ in m.entries])),
+                   shape=(m.rows, m.columns))
+    result = linprog(np.array([float(v) for v in cost]), A_eq=A, b_eq=np.array([float(v) for v in b]),
+                     bounds=(0, None), method="highs",
+                     options={"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10})
+    return result
+
+
+def _program(m, cost, b):
+    return {"objective": [c_text(v) for v in cost],
+            "constraints": [[c_text(v) for v in row] for row in _dense(m)], "rhs": [c_text(v) for v in b]}
+
+
+def c_text(q):
+    return _checker().text(q)
+
+
+def _dense(m):
+    out = [[Fraction(0)] * m.columns for _ in range(m.rows)]
+    for i, j, v in m.entries:
+        out[i][j] = v
+    return out
+
+
+@tool
+def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, detail: StrictBool = False) -> dict:
+    """Exact standard-form LP: minimize c.x subject to A x = b, x >= 0, with up to 1,024 columns.
+    SciPy HiGHS proposes a basis; exact rational solves give the primal and dual points and the
+    checker confirms A x = b, x >= 0, A^T y <= c and c.x = b.y, or a Farkas y with A^T y >= 0
+    and b.y < 0. The result is also a proof-v1 packet replayed under the version 2 linear policy.
+    """
+    c, m, (cost, b) = _read(constraints, (objective, "columns"), (rhs, "rows"))
+    if m.columns > 1024 or m.rows > 1024:
+        raise ToolFailure(Code.LIMIT, "At most 1,024 rows and columns")
+    proposal = _highs(m, cost, b)
+    if proposal.status == 0:
+        found = _certify_optimal(m, cost, b, proposal)
+        if found is None:
+            raise ToolFailure(Code.REJECTED, "The proposed basis did not verify exactly")
+        x, y = found
+        body = {"kind": "optimal", "primal": c.sparse_text(x), "dual": c.sparse_text(y), "value": c.text(c.dot(cost, x))}
+    elif proposal.status == 2:
+        y = _farkas(c, m, b)
+        if y is None:
+            raise ToolFailure(Code.REJECTED, "The infeasibility proposal did not verify exactly")
+        body = {"kind": "infeasible", "dual": c.sparse_text(y)}
+    elif proposal.status == 3:
+        raise ToolFailure(Code.INVALID, "The program is unbounded; this tool certifies optima and infeasibility")
+    else:
+        raise ToolFailure(Code.LIMIT, f"HiGHS stopped without a basis: {proposal.message}")
+    digests = {"matrix_sha256": m.digest(), "objective_sha256": c.sha256(c.sparse_text(cost)),
+               "rhs_sha256": c.sha256(c.sparse_text(b))}
+    certificate, out = _envelope(c, "lp", digests, body, detail)
+    replay = c.check(certificate, matrix=_matrix_doc(constraints), rhs=_vector_doc(rhs),
+                     objective=_vector_doc(objective))
+    proof, statement = _proof(m, cost, b, body)
+    oracle = _load_oracle()
+    policy = {"format": oracle.LINEAR_POLICY, "allowedAssumptions": [], "allowedRules": list(oracle.LINEAR_RULES),
+              "limits": dict(oracle.LINEAR_LIMITS)}
+    oracle.replay(proof, statement, linear_policy=policy)
+    wire = (json.dumps(proof, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+    goal = (json.dumps(statement, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+    import hashlib
+    result = {"status": body["kind"], "replay": replay, "checked": True, "verified": True, **digests, **out,
+              "proof": {"policy": oracle.LINEAR_POLICY, "established": True,
+                        "proofSha256": hashlib.sha256(wire).hexdigest(), "goalSha256": hashlib.sha256(goal).hexdigest(),
+                        "bytes": len(wire)}}
+    if body["kind"] == "optimal":
+        result["value"] = body["value"]
+    if detail and len(wire) + len(goal) <= 384 * 1024:
+        result["proof"]["document"], result["proof"]["goal"] = proof, statement
+    return result
+
+
+def _farkas(c, m, b):
+    """Phase one: minimize the artificial sum; its exact duals give the Farkas multiplier."""
+    signs = [1 if v >= 0 else -1 for v in b]
+    entries = [[i, j, c.text(signs[i] * v)] for i, j, v in m.entries]
+    entries += [[i, m.columns + i, "1"] for i in range(m.rows)]
+    phase = c.Matrix({"rows": m.rows, "columns": m.columns + m.rows, "entries": sorted(entries)})
+    cost = [Fraction(0)] * m.columns + [Fraction(1)] * m.rows
+    rhs = [abs(v) for v in b]
+    proposal = _highs(phase, cost, rhs)
+    if proposal.status != 0:
+        return None
+    found = _certify_optimal(phase, cost, rhs, proposal)
+    if found is None:
+        return None
+    _, y = found
+    farkas = [-s * v for s, v in zip(signs, y)]
+    if any(v < 0 for v in m.apply_left(farkas)) or c.dot(b, farkas) >= 0:
+        return None
+    return farkas
+
+
+def _proof(m, cost, b, body):
+    c = _checker()
+    program = _program(m, cost, b)
+    def full(vector, length):
+        out = ["0"] * length
+        for i, v in vector:
+            out[i] = v
+        return out
+    if body["kind"] == "optimal":
+        point = full(body["primal"], m.columns)
+        witness = {"kind": "optimal", "primal": point, "dual": full(body["dual"], m.rows)}
+        statement = {"type": "linearProgramOptimal", "problem": program, "point": point, "value": body["value"]}
+    else:
+        witness = {"kind": "infeasible", "dual": full(body["dual"], m.rows)}
+        statement = {"type": "linearProgramInfeasible", "problem": program}
+    proof = {"format": "riemann-encabulator/proof-v1", "statement": statement, "conclusion": "certificate",
+             "steps": [{"id": "problem", "rule": "linearProgramProblem", "premises": [], "witness": program},
+                       {"id": "certificate", "rule": "linearProgramCertificate", "premises": ["problem"],
+                        "witness": witness}]}
+    del c
+    return proof, statement
+
+
+def _load_oracle():
+    from .proofs import _load
+    return _load("_encabulator_closed", "verification/check_proof_v1.py")
+
+
+EXAMPLES = {
+    "linear_rank": {"matrix": {"rows": 2, "columns": 3, "entries": [[0, 0, 1], [0, 2, "1/2"], [1, 0, 2], [1, 2, 1]]}},
+    "linear_kernel": {"matrix": {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]},
+                      "detail": True},
+    "linear_solve": {"matrix": {"rows": 2, "columns": 2, "entries": [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]]},
+                     "rhs": [1, 2]},
+    "linear_gap": {"J": {"rows": 1, "columns": 4, "entries": [[0, 0, 1], [0, 1, 1]]},
+                   "S": {"rows": 4, "columns": 1, "entries": [[0, 0, 1], [1, 0, -1]]},
+                   "old_columns": [0, 1, 2]},
+    "linear_smith": {"matrix": {"rows": 3, "columns": 3, "entries": [
+        [0, 0, 2], [0, 1, 4], [0, 2, 4], [1, 0, -6], [1, 1, 6], [1, 2, 12],
+        [2, 0, 10], [2, 1, -4], [2, 2, -16]]}},
+    "linear_lll": {"basis": [[1, 1, 1], [-1, 0, 2], [3, 5, 6]]},
+    "linear_support": {"matrix": {"rows": 2, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 2, -1]]},
+                       "target": [0, 1, 1]},
+    "linear_program": {"objective": [1, 2, 0], "rhs": [1],
+                       "constraints": {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, -1]]}},
+    "linear_check": {
+        "certificate": {
+            "format": "encabulator/linear-certificate-v1", "kind": "kernel",
+            "matrix_sha256": "80a75468205a256aa92a2837be1c87fdaf11c49345833e28c1d38c70796f6592",
+            "certificate": {"rank": 1, "prime": 2147483647, "minor": {"rows": [0], "columns": [0]},
+                            "kernel": {"free_columns": [1], "vectors": [[[0, "-1"], [1, "1"]]]}}},
+        "matrix": {"rows": 1, "columns": 2, "entries": [[0, 0, 1], [0, 1, 1]]}},
+}
+OPTIONAL = {name: "native" for name in EXAMPLES}
+OPTIONAL["linear_support"] = "base"
+OPTIONAL["linear_program"] = "NumPy and SciPy"

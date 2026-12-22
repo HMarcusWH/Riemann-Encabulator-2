@@ -63,7 +63,7 @@ def replay_guide(binary, output):
 
 def cargo(manifest, target, verb, *options):
     subprocess.run(
-        ["cargo", "+1.85.1", verb, "--manifest-path", str(manifest),
+        ["cargo", "+1.100.1", verb, "--manifest-path", str(manifest),
          "--offline", "--locked", *options],
         cwd=ROOT, env={**os.environ, "CARGO_TARGET_DIR": str(target)}, check=True,
     )
@@ -81,6 +81,10 @@ def replay(target, profile, source, delivery):
     subprocess.run(
         [sys.executable, "-B", ROOT / "verification/test_check_conditional_proof.py",
          "--native", str(binary)], cwd=ROOT, check=True,
+    )
+    subprocess.run(
+        [sys.executable, "-B", ROOT / "verification/check_linear_policy.py", str(binary)],
+        cwd=ROOT, check=True,
     )
     subprocess.run(
         [sys.executable, "-B", str(PYTHON_SDK), str(binary), str(source)],

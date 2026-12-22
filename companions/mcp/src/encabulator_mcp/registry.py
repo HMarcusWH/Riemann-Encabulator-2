@@ -12,7 +12,7 @@ if not ROOT.is_dir():
     ROOT = Path(__file__).resolve().parents[4]
 
 GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
-          "core_ops", "profiles", "laws", "formal", "studies", "contracts", "domains")
+          "core_ops", "profiles", "linear", "algebra", "laws", "formal", "studies", "contracts", "domains")
 TOOLS = {}
 
 

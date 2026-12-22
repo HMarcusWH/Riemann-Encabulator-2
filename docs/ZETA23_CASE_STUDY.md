@@ -38,12 +38,12 @@ The first command reports `established`. The second intentionally exits with sta
 
 ### Add native Rust verification
 
-With Rust 1.85.1 installed, fetch the locked dependencies once. These commands use Bash. On Windows append `.exe` to the verifier path.
+With Rust 1.100.1 installed, fetch the locked dependencies once. These commands use Bash. On Windows append `.exe` to the verifier path.
 
 ```sh
 manifest=companions/proof-verifier/Cargo.toml
-cargo +1.85.1 fetch --locked --manifest-path "$manifest"
-cargo +1.85.1 build --release --locked --offline --manifest-path "$manifest" \
+cargo +1.100.1 fetch --locked --manifest-path "$manifest"
+cargo +1.100.1 build --release --locked --offline --manifest-path "$manifest" \
   --target-dir target/zeta23-build --bin encabulator-proof-verifier
 python3 -B verification/replay_zeta23.py --out target/zeta23-native \
   --native target/zeta23-build/release/encabulator-proof-verifier
@@ -56,9 +56,9 @@ Each `rust.json` receipt binds the proof, goal and policy by SHA-256. The runner
 With the native evidence above, install the WebAssembly target and build the same verifier with the workflow's 64 MiB ceiling. The [batch regression](../verification/check_zeta23_wasi.mjs) makes repeated calls from one Node.js application.
 
 ```sh
-rustup target add wasm32-wasip1 --toolchain 1.85.1
+rustup target add wasm32-wasip1 --toolchain 1.100.1
 CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
-  cargo +1.85.1 build --release --locked --offline --target wasm32-wasip1 \
+  cargo +1.100.1 build --release --locked --offline --target wasm32-wasip1 \
   --manifest-path companions/proof-verifier/Cargo.toml --target-dir target/zeta23-build
 node verification/check_zeta23_wasi.mjs \
   target/zeta23-build/wasm32-wasip1/release/encabulator-proof-verifier.wasm target/zeta23-native

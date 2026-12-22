@@ -48,8 +48,9 @@ def tools(entry, pairs):
 
 def config(folder):
     report = json.loads((folder / "self-test.json").read_bytes())
-    check(report["ready"] and len(set(report["passed"])) == report["tools"] == 121,
-          "121 self-tests in the full installation")
+    tools = len(json.loads((Path(__file__).resolve().parents[1] / "src/encabulator_mcp/probes.json").read_bytes()))
+    check(report["ready"] and len(set(report["passed"])) == report["tools"] == tools,
+          f"{tools} self-tests in the full installation")
     binary = "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
     command = folder / "venv" / binary
     entry = json.loads((folder / "mcp.json").read_bytes())["mcpServers"]["encabulator"]

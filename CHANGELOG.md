@@ -4,11 +4,22 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased MCP server
 
-The [MCP 0.4.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 121 tools have examples. The base install supports 42 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 134 tools have examples. The base install supports 43 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
+
+### MCP 0.5.0 certified algebra at research scale
+
+Requested in [issue 48](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/48) for the Beilinson–Soulé programme. See [certified linear and polynomial algebra](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md).
+
+- Added an arbitrary-precision `linear` module to the `arbitrary-precision` profile, covering rank, kernels, solutions, relative kernel gaps, Smith normal form and LLL. It is exposed as the `encabulator-linear` command for `sparse-matrix-v1` files and as seven `linear_*` tools. Every result carries a certificate. The native checker replays each certificate, and [`check_linear.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear.py) replays it again with Python fractions.
+- Added minimum supports with exhaustion certificates and exact linear programs up to 1,024 columns. SciPy proposes the linear-program basis and exact arithmetic checks it.
+- Added `polynomial_factor`, `polynomial_gcd`, `polynomial_resultant` and `parametric_solve`. python-flint 0.9.0, now in the `full` extra, or SymPy proposes. [`check_polynomial.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_polynomial.py) checks every claim and imports neither library.
+- Added the opt-in [proof policy version 2](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2) in the Rust, Node.js and Python verifiers and the SDK. It admits only the linear rules, up to 1,024 variables. The default policy and its limits are unchanged.
+- The Lean kernel lane checks the 165 × 160 degree-5 obstruction with `--trust=0` through a sparse consumer.
+- Upgraded the build toolchains to Rust 1.100.1, Node.js 26 and Lean 4.37.1 for MCP and research replays. The package MSRV stays at 1.85. The kernel lane stays on its pinned Lean 4.33.0-rc2 and Mathlib.
 
 ### MCP 0.4.0 recovery and exact matrices
 

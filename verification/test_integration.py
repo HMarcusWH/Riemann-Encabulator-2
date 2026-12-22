@@ -141,7 +141,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(workflow.count('rustup toolchain install'), 1)
         self.assertIn("matrix.shard == 'finite' || matrix.shard == 'delivery'", workflow[:install])
         self.assertIn('RUSTUP_HOME=$(mktemp -d "$RUNNER_TEMP/', workflow[:install])
-        self.assertIn('export RUSTUP_HOME RUSTUP_TOOLCHAIN=1.85.1', workflow[:install])
+        self.assertIn('export RUSTUP_HOME RUSTUP_TOOLCHAIN=1.100.1', workflow[:install])
         self.assertIn('--target wasm32-wasip1', workflow[:install])
         handoff = workflow[install:workflow.index('python -B verification/replay_integration.py')]
         self.assertIn('"$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"', handoff)

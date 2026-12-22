@@ -16,7 +16,7 @@ All three use the Rust standard library, checked `i128` arithmetic and no third-
 
 ## Run the example
 
-Use a [twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout) with Rust 1.85.1, a host linker and Python 3.12. This command runs the example in a temporary directory, tests the libraries in debug and release and replays the [three research cases](#replay-the-research-result). After you have the source and toolchain, it works offline.
+Use a [twelve-package checkout](GETTING_STARTED.md#install-from-a-local-checkout) with Rust 1.100.1, a host linker and Python 3.12. This command runs the example in a temporary directory, tests the libraries in debug and release and replays the [three research cases](#replay-the-research-result). After you have the source and toolchain, it works offline.
 
 ```sh
 python3 -B verification/replay_mathematical_companions.py
@@ -26,18 +26,18 @@ The last line reports the transfer, 50 minimal laws, 50 rejected alterations and
 
 ## Build your own Rust application
 
-With Rust 1.85.1 and a host linker, create an application. For the optional checkout path, run `cargo new` from the parent directory of `Riemann-Encabulator-2` so the two projects sit side by side.
+With Rust 1.100.1 and a host linker, create an application. For the optional checkout path, run `cargo new` from the parent directory of `Riemann-Encabulator-2` so the two projects sit side by side.
 
 ```sh
-cargo +1.85.1 new law-demo --edition 2021 --bin
+cargo +1.100.1 new law-demo --edition 2021 --bin
 cd law-demo
 ```
 
 **From crates.io**, add the three packages at the same version and fetch them once. Continue with the [Rust program](#run-the-rust-program).
 
 ```sh
-cargo +1.85.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.6" "riemann-encabulator-2-theorems@=2.0.0-alpha.6" "riemann-encabulator-2-accumulation@=2.0.0-alpha.6"
-cargo +1.85.1 fetch --locked
+cargo +1.100.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.6" "riemann-encabulator-2-theorems@=2.0.0-alpha.6" "riemann-encabulator-2-accumulation@=2.0.0-alpha.6"
+cargo +1.100.1 fetch --locked
 ```
 
 **From source**, skip the registry commands and replace the empty `[dependencies]` section of `Cargo.toml` with this table. It uses sibling paths for all three packages. In both cases the Rust imports come from the [API reference](API.md#rust-packages-and-entry-points).
@@ -49,7 +49,7 @@ riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/t
 riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation", version = "=2.0.0-alpha.6" }
 ```
 
-Generate the lockfile with `cargo +1.85.1 generate-lockfile --offline` for this local path setup.
+Generate the lockfile with `cargo +1.100.1 generate-lockfile --offline` for this local path setup.
 
 ### Run the Rust program
 
@@ -121,8 +121,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 From `law-demo`, run the program twice with the same file name.
 
 ```sh
-cargo +1.85.1 run --offline --locked -- laws.bin
-cargo +1.85.1 run --offline --locked -- laws.bin
+cargo +1.100.1 run --offline --locked -- laws.bin
+cargo +1.100.1 run --offline --locked -- laws.bin
 ```
 
 Both runs print `Verified [6, -5, 1]`. The first creates `laws.bin`. The second loads the file and checks the law against its model before reusing it. The replay harness also truncates its own temporary copy and checks that loading fails.

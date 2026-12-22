@@ -24,7 +24,7 @@ For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), 
 For example, to check a threshold determinant, add the [alpha.6 finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.6) from your application's directory.
 
 ```sh
-cargo +1.85.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.6"
+cargo +1.100.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.6"
 ```
 
 The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [example](#run-the-example) without adding a path dependency. The first registry build may need network access. For other domains, use the [package and import table](RELEASE_STATUS.md#rust-packages).
@@ -42,7 +42,7 @@ riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/
 
 ## Run the example
 
-With Rust 1.85.1 installed, put this in the application's `src/main.rs`. The first call uses a strictly interlacing pair. The second puts an endpoint on the excluded boundary.
+With Rust 1.100.1 installed, put this in the application's `src/main.rs`. The first call uses a strictly interlacing pair. The second puts an endpoint on the excluded boundary.
 
 ```rust
 use riemann_encabulator_finite_combinatorics::{threshold_determinant, Rational128 as Q};
@@ -55,24 +55,24 @@ fn main() {
 
 Run the application from its directory. Both assertions pass silently.
 
-- **Registry alpha.6** — run `cargo +1.85.1 run --locked` after adding the registry dependency.
-- **Checkout alpha.6** — run `cargo +1.85.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.85.1 run --offline --locked`. This example needs no external crates.
+- **Registry alpha.6** — run `cargo +1.100.1 run --locked` after adding the registry dependency.
+- **Checkout alpha.6** — run `cargo +1.100.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.100.1 run --offline --locked`. This example needs no external crates.
 
-To run the profile's own tests from the checkout root, use `cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked`. For another profile, substitute its manifest path. [Generate Rustdoc](API.md#generate-rustdoc)
+To run the profile's own tests from the checkout root, use `cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked`. For another profile, substitute its manifest path. [Generate Rustdoc](API.md#generate-rustdoc)
 
 Cargo follows the local paths to the core for `exact-complex`, `finite-combinatorics`, `multivariate` and `validated-real`. The `multivariate` profile also uses `integer-lattice`, which has no dependencies. For `arbitrary-precision`, fetch its locked Num dependencies before offline tests. A new application using this profile may need network access for its initial lockfile and fetch. [Package order and dependencies](RUST_CRATE_PREPARATION.md#package-order-and-dependencies)
 
 ## Reproduce the package check
 
-The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.85.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
+The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.100.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
 From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. For the full mathematical replay and comparison with Git source bytes, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 
 ```sh
 rustup toolchain install 1.85.0 --profile minimal
-rustup toolchain install 1.85.1 --profile minimal --target thumbv7em-none-eabi
-cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
-cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
+rustup toolchain install 1.100.1 --profile minimal --target thumbv7em-none-eabi
+cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
+cargo +1.100.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 

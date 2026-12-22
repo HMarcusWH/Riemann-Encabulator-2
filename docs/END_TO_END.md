@@ -60,14 +60,14 @@ set -e
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
 git rev-parse HEAD 'HEAD^{tree}'
-rustup toolchain install 1.85.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 ```
 
 This first build checks the finite core on `main`. Record the commit and tree printed by Git so the result identifies the source you actually built.
 
 ```sh
-cargo +1.85.1 build --lib --offline --locked
-cargo +1.85.1 run --offline --locked --example rational_arithmetic
+cargo +1.100.1 build --lib --offline --locked
+cargo +1.100.1 run --offline --locked --example rational_arithmetic
 ```
 
 Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also checks that division by zero returns `Error::InvalidDomain`. The allocation-free `no_std` core has no external dependencies.
@@ -86,7 +86,7 @@ Record the selected commit and tree, validate all twelve manifests and repeat th
 ```sh
 git rev-parse HEAD 'HEAD^{tree}'
 python3 -B verification/replay_profile_packages.py --check-manifest
-cargo +1.85.1 run --offline --locked --example rational_arithmetic
+cargo +1.100.1 run --offline --locked --example rational_arithmetic
 ```
 
 Expect `Validated 12 release manifests and locks at 2.0.0-alpha.6` and the same fraction. Keep this checkout for the remaining steps.
@@ -111,8 +111,8 @@ work=$(mktemp -d)
 printf 'Replay files in %s\n' "$work"
 runtime=companions/proof-runtime
 manifest=companions/proof-verifier/Cargo.toml
-cargo +1.85.1 fetch --locked --manifest-path "$manifest"
-cargo +1.85.1 build --release --locked --offline --manifest-path "$manifest" --target-dir "$work/verifier-target"
+cargo +1.100.1 fetch --locked --manifest-path "$manifest"
+cargo +1.100.1 build --release --locked --offline --manifest-path "$manifest" --target-dir "$work/verifier-target"
 bin="$work/verifier-target/release/encabulator-proof-verifier"
 if [ -f "$bin.exe" ]; then bin="$bin.exe"; fi
 ```
@@ -184,9 +184,9 @@ Start with [step 2](#2-construct-and-independently-replay-a-proof) in this same 
 ```sh
 : "${work:?Run step 2 in this shell first}"
 test -f "$work/example/receipt.json"
-cargo +1.85.1 test --offline --locked --all-targets
-cargo +1.85.1 test --release --offline --locked --all-targets
-cargo +1.85.1 test --offline --locked --doc
+cargo +1.100.1 test --offline --locked --all-targets
+cargo +1.100.1 test --release --offline --locked --all-targets
+cargo +1.100.1 test --offline --locked --doc
 (cd companions/proof-runtime && node --test)
 python3 -B verification/replay_python_wheel.py prepare --wheelhouse "$work/sdk-build-tools"
 ENCABULATOR_VERIFIER_EVIDENCE="$work/native" python3 -B verification/replay_rust_proof_verifier.py \
@@ -270,9 +270,9 @@ The installed SDK prints `goal: established` and `wrong-goal: rejected` after pi
 This optional route uses the [step 2](#2-construct-and-independently-replay-a-proof) files directly. Install the WebAssembly target once with network access. The build caps linear memory at 64 MiB. Node's WASI Preview 1 launcher runs the same Rust verifier with the same three inputs.
 
 ```sh
-rustup target add wasm32-wasip1 --toolchain 1.85.1
+rustup target add wasm32-wasip1 --toolchain 1.100.1
 CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
-  cargo +1.85.1 build --release --offline --locked --target wasm32-wasip1 \
+  cargo +1.100.1 build --release --offline --locked --target wasm32-wasip1 \
   --manifest-path "$manifest" --target-dir "$work/verifier-target"
 module="$work/verifier-target/wasm32-wasip1/release/encabulator-proof-verifier.wasm"
 node companions/proof-verifier/wasm.mjs "$module" verify \
@@ -335,7 +335,7 @@ These checks cover finite arithmetic used in the filter argument. The paper draw
 
 | Optional route | How to run it | What to keep |
 | --- | --- | --- |
-| Rust package replay | Install 1.85.0, add `thumbv7em-none-eabi` to 1.85.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) · [Archive audit](RUST_CRATE_PREPARATION.md) | Twelve candidate archives, the external consumer lockfile and `replay.json`. |
+| Rust package replay | Install 1.85.0, add `thumbv7em-none-eabi` to 1.100.1, fetch the arbitrary-precision and proof-verifier manifests' locked dependencies, then run `python3 -B verification/replay_profile_packages.py --out "$work/profiles"`. [Exact setup](OPTIONAL_PROFILE_PACKAGES.md) · [Archive audit](RUST_CRATE_PREPARATION.md) | Twelve candidate archives, the external consumer lockfile and `replay.json`. |
 | Lean | Follow the source and compiler pins from the candidate's kernel workflow. It retrieves the required source closure, rebuilds the generated instances and checks their expected types and recorded receipts. [Kernel workflow](../.github/workflows/lean-kernel.yml) · [Evidence registry](LEAN_CHECKS.md) | The exact source identities, independent targets and kernel receipts. The registry distinguishes source audit, instance replay and soundness of a named executable checker. |
 
 ## 4. Determine what qualifies for release
@@ -364,9 +364,9 @@ cd Riemann-Encabulator-2
 git checkout --detach "$CANDIDATE_COMMIT"
 test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
 git rev-parse HEAD 'HEAD^{tree}'
-rustup toolchain install 1.85.1 --profile minimal
-cargo +1.85.1 build --lib --offline --locked
-cargo +1.85.1 run --offline --locked --example rational_arithmetic
+rustup toolchain install 1.100.1 --profile minimal
+cargo +1.100.1 build --lib --offline --locked
+cargo +1.100.1 run --offline --locked --example rational_arithmetic
 ```
 
 The historical commit `cce95268` has tree `48066b67a929c4d65e5eb6e30c0682e1dd90f8a7`. For a sibling application at that revision, use this entry under `[dependencies]` and the same Rust import `riemann_encabulator`.
@@ -375,4 +375,4 @@ The historical commit `cce95268` has tree `48066b67a929c4d65e5eb6e30c0682e1dd90f
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
-From the application directory, generate the lockfile with `cargo +1.85.1 generate-lockfile --offline`, then build with `cargo +1.85.1 build --offline --locked`. The published alpha.1 package and current candidate both use the [successor name](GETTING_STARTED.md).
+From the application directory, generate the lockfile with `cargo +1.100.1 generate-lockfile --offline`, then build with `cargo +1.100.1 build --offline --locked`. The published alpha.1 package and current candidate both use the [successor name](GETTING_STARTED.md).

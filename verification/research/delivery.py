@@ -28,7 +28,7 @@ from research import panel_replay
 
 RULES = ["positiveRealFilterOptimum", "positiveRealFilterProblem"]
 WASI_TARGET = "wasm32-wasip1"
-TOOLCHAIN = "+1.85.1"
+TOOLCHAIN = "+1.100.1"
 WORK = {16: 220, 32: 585, 64: 1415, 128: 3262, 256: 7078,
         512: 20257, 1024: 42795, 2048: 89310, 4096: 193818}
 

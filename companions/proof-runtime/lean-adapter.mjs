@@ -1,4 +1,5 @@
-import { admitProof } from './admission.mjs';
+import { admitLinearProof, admitProof } from './admission.mjs';
+import { MAX_DIMENSION } from './exact.mjs';
 import { affineLeanWitness, ldlTransposeInverse } from './lean-affine-witness.mjs';
 import { decodeProof, MAX_WIRE_BYTES, ProofError } from './verify.mjs';
 
@@ -611,6 +612,10 @@ end EncabulatorConsumer
 `;
 }
 
+// Past the version 1 dimension the vector literals nest deeper than Lean's default.
+const wide = (rows, columns) => Math.max(rows, columns) > MAX_DIMENSION;
+const RECURSION = 'set_option maxRecDepth 100000\n';
+
 function linearSystemExpected(system) {
   const n = system.variables;
   const m = system.rhs.length;
@@ -619,7 +624,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 noncomputable section
-
+${wide(m, n) ? RECURSION : ''}
 open Matrix
 
 namespace EncabulatorExpected
@@ -629,6 +634,56 @@ def rhs : Fin ${m} → ℝ := ${vec(system.rhs, real)}
 def Statement : Prop := ¬ ∃ x : Fin ${n} → ℝ, inputMatrix *ᵥ x = rhs
 
 end EncabulatorExpected
+`;
+}
+
+// A wide obstruction is a short combination of rows: write y as a sum of
+// Pi.single terms, extract each used row by reduction and add the literal rows.
+function wideLinearSystemConsumer(left, rows, rhs) {
+  const used = left.map((value, index) => [index, value]).filter(([, value]) => value !== '0');
+  const multiplier = used.map(([index, value]) => `Pi.single ${index} ${real(value)}`).join(' + ');
+  const extracted = used.flatMap(([index]) => [
+    `  have row${index} : inputMatrix ${index} = ${vec(rows[index], real)} := rfl`,
+    `  have rhs${index} : rhs ${index} = ${real(rhs[index])} := rfl`,
+  ]);
+  return `import EncabulatorExpected
+import ${LINEAR_SYSTEM_BRIDGE.module}
+import Mathlib.Tactic.NormNum
+
+noncomputable section
+set_option maxHeartbeats 4000000
+set_option linter.unusedTactic false
+${RECURSION}
+open Matrix EncabulatorExpected
+
+namespace EncabulatorConsumer
+
+private def multiplier : Fin ${left.length} → ℝ := ${multiplier}
+
+private theorem singleRow (i : Fin ${left.length}) (c : ℝ) :
+    Pi.single i c ᵥ* inputMatrix = c • inputMatrix i := by
+  funext j
+  simp [Matrix.vecMul, dotProduct, Pi.single_apply]
+
+private theorem singleDot (i : Fin ${left.length}) (c : ℝ) : Pi.single i c ⬝ᵥ rhs = c * rhs i := by
+  simp [dotProduct, Pi.single_apply]
+
+theorem checked : EncabulatorExpected.Statement := by
+${extracted.join('\n')}
+  have hleft : multiplier ᵥ* inputMatrix = 0 := by
+    simp only [multiplier, add_vecMul, singleRow, ${used.map(([index]) => `row${index}`).join(', ')}]
+    simp only [Matrix.smul_cons, Matrix.smul_empty, Matrix.cons_add_cons, Matrix.empty_add_empty]
+    norm_num
+    all_goals exact Subsingleton.elim _ _
+  have hrhs : multiplier ⬝ᵥ rhs ≠ 0 := by
+    simp only [multiplier, add_dotProduct, singleDot, ${used.map(([index]) => `rhs${index}`).join(', ')}]
+    norm_num
+  exact Encabulator.LinearSystem.inconsistent inputMatrix rhs multiplier hleft hrhs
+
+end EncabulatorConsumer
+
+#print axioms ${LINEAR_SYSTEM_BRIDGE.theorem}
+#print axioms EncabulatorConsumer.checked
 `;
 }
 
@@ -1002,7 +1057,9 @@ function sources(proof, goal, refinement) {
       theorem: MATRIX_MULTIPLICATION,
       bridge: LINEAR_SYSTEM_BRIDGE,
       expected: linearSystemExpected(goal.system),
-      consumer: linearSystemConsumer(goal.system.variables, root.witness.left),
+      consumer: wide(goal.system.rhs.length, goal.system.variables)
+        ? wideLinearSystemConsumer(root.witness.left, goal.system.matrix, goal.system.rhs)
+        : linearSystemConsumer(goal.system.variables, root.witness.left),
     };
   }
   if (root.rule === 'uniqueGlobalMinimum') {
@@ -1033,10 +1090,12 @@ function sources(proof, goal, refinement) {
   throw new ProofError('UNSUPPORTED_LEAN_RULE', 'this proof rule has no Lean adapter');
 }
 
-function generate(proofBytes, goalBytes, refinement) {
+function generate(proofBytes, goalBytes, refinement, policy) {
   const proofSnapshot = snapshot(proofBytes, 'proof');
   const goalSnapshot = snapshot(goalBytes, 'goal');
-  const verdict = admitProof(proofSnapshot, goalSnapshot);
+  const verdict = policy === undefined
+    ? admitProof(proofSnapshot, goalSnapshot)
+    : admitLinearProof(proofSnapshot, goalSnapshot, policy);
   if (verdict.status !== 'established') throw new ProofError(verdict.code, verdict.message);
 
   const proof = decodeProof(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(proofSnapshot));
@@ -1065,9 +1124,12 @@ function generate(proofBytes, goalBytes, refinement) {
   };
 }
 
-/** Generate an offline consumer of one independently supplied proof-v1 goal. */
-export function generateLeanConsumer(proofBytes, goalBytes) {
-  return generate(proofBytes, goalBytes);
+/**
+ * Generate an offline consumer of one independently supplied proof-v1 goal.
+ * Pass a version 2 linear policy to admit linear proofs past 24 variables.
+ */
+export function generateLeanConsumer(proofBytes, goalBytes, { policy } = {}) {
+  return generate(proofBytes, goalBytes, undefined, policy);
 }
 
 /** Generate a signed Gram consumer that evaluates the Lean Boolean premise checker. */

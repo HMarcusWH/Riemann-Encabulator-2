@@ -40,7 +40,7 @@ def stage(co, library, consumer):
 
 
 def check_resolution(consumer, env, version=check_policy.LEGACY_VERSION, package_name=check_policy.LEGACY_PACKAGE):
-    p = q.command(["cargo", "+1.85.1", "metadata", "--offline", "--locked", "--format-version", "1"],
+    p = q.command(["cargo", "+1.100.1", "metadata", "--offline", "--locked", "--format-version", "1"],
                   cwd=consumer, env=env)
     metadata = bundle.parse(p.stdout.encode())
     pkgs = {p["name"]: p for p in metadata["packages"]}
@@ -66,7 +66,7 @@ def privacy_controls(consumer, env):
     try:
         for name, code, text in checks:
             src.write_text(text, encoding="utf-8")
-            p = q.command(["cargo", "+1.85.1", "check", "--offline", "--locked", "--lib",
+            p = q.command(["cargo", "+1.100.1", "check", "--offline", "--locked", "--lib",
                            "--message-format=json"], cwd=consumer, env=env, check=False)
             diagnostics = [bundle.parse(line.encode()) for line in p.stdout.splitlines() if line.strip()]
             errors = {r["message"]["code"]["code"] for r in diagnostics
@@ -76,7 +76,7 @@ def privacy_controls(consumer, env):
             completed.append({"probe": name, "diagnostic": code})
     finally:
         src.write_bytes(original)
-    q.command(["cargo", "+1.85.1", "check", "--offline", "--locked", "--lib"], cwd=consumer, env=env)
+    q.command(["cargo", "+1.100.1", "check", "--offline", "--locked", "--lib"], cwd=consumer, env=env)
     return completed
 
 
@@ -85,7 +85,7 @@ def main():
     cases, controls, targets = plan
     host = os.environ["RUNNER_OS"].lower()
     q.require(host in {"linux", "windows", "macos"}, "wrong consumer host")
-    rustc = q.command(["rustc", "+1.85.1", "-vV"], env=q.local_env()).stdout
+    rustc = q.command(["rustc", "+1.100.1", "-vV"], env=q.local_env()).stdout
     replay.validate_toolchain(rustc, host + "-debug")
     inventory = bundle.parse((q.ROOT / "verification/api_inventory.json").read_bytes())
     probe = co.regular("verification/consumer/api_probe.rs", "consumer probe").read_bytes()
@@ -112,14 +112,14 @@ def main():
         env = q.local_env()
         env.update(CARGO_HOME=str(root / "cargo-home"), CARGO_TARGET_DIR=str(root / "target"),
                    RUST_TEST_NOCAPTURE="1")
-        q.command(["cargo", "+1.85.1", "generate-lockfile", "--offline"], cwd=consumer, env=env)
+        q.command(["cargo", "+1.100.1", "generate-lockfile", "--offline"], cwd=consumer, env=env)
         check_resolution(consumer, env)
         lock_hash = q.sha256((consumer / "Cargo.lock").read_bytes())
         for profile in ("debug", "release"):
             flags = ["--release"] if profile == "release" else []
             tests = set()
             for path in [*test_paths, "tests/api_probe.rs"]:
-                p = q.command(["cargo", "+1.85.1", "test", "--offline", "--locked", *flags, "--test", Path(path).stem,
+                p = q.command(["cargo", "+1.100.1", "test", "--offline", "--locked", *flags, "--test", Path(path).stem,
                                "--", "--nocapture", "--test-threads=1"], cwd=consumer, env=env)
                 names = replay.parse_rust(p.stdout, targets.get(path, {}))
                 q.require(bool(names), "empty consumer test target: " + path)

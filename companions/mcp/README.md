@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 over MCP
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.4.0 is a separate companion to Rust 2.0.0-alpha.6.
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.5.0 is a separate companion to Rust 2.0.0-alpha.6.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -22,9 +22,9 @@ python3 -I companions/mcp/install.py --full
 
 Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
 
-The installer copies the engine and research inputs, provisions Python packages, builds five executables, finds or installs Node.js 22+ and Lean 4.35.0, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.85.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 900 MB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
+The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **121 tools listed. 121 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **134 tools listed. 134 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 42 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 43 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
@@ -159,6 +159,7 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 | [Analysis and composition](COMPOSITION.md) | `compose_analysis`, `check_analysis_graph`, `discover_quotient`, `search_strategy` and related tools | Composition, scoped assumptions, exact quotient and dense strategy checks. |
 | [Formal checks](FORMAL.md) | `lean_recurrence`, `lean_replay`, `lean_export`, `lean_receipts` | Fresh kernel checks for generated recurrences and named groups. Portable Mathlib/Zeta work supports export and archived receipts. |
 | [Research archive](STUDIES.md) | `study_records`, `recheck_theorem`, `replay_study`, `screened_recurrence` | Inspect records, run named replays and submit new recurrence problems. |
+| [Certified linear and polynomial algebra](LINEAR.md) | `linear_*`, `polynomial_*`, `parametric_solve` | Rank, kernels, solutions, relative gaps, Smith form, LLL, minimum supports and linear programs at research scale, plus factorization, gcd, resultants and parametric elimination over Q. Each answer is checked exactly before it is returned. |
 | Exact finite calculations | `exact_arithmetic`, `exact_interval`, `exact_polynomial`, `exact_matrix`, `threshold_determinant`, `signed_mobius_sums` | Python rational arithmetic, elimination, observation witnesses, intervals and finite sums. Polynomial coefficients run from constant upward. |
 | Discovery | `discover_recurrence`, `check_recurrence`, `fit_recurrence`, `forecast_recurrence` | Minimal laws for a finite model, sample proposals, reuse and conditional forecasting. |
 | Strategy | `solve_strategy`, `check_strategy` | Inline models including quotient, observability, structured polynomials, block decomposition, ordered words and positive-real filters. A checked filter optimum can also supply a portable proof. |
@@ -199,16 +200,16 @@ Sign in to GitHub and open a successful **main** run in the [MCP workflow](https
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.4.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.4.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.5.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.5.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.4.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.4.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.5.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.5.0-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.4.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.5.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -245,7 +246,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.4.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.5.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

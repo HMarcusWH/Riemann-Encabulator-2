@@ -45,6 +45,14 @@ const modes = new Map([
     directory: 'mathlib',
     usePreparedLibrary: true,
   }],
+  ['--linear-inconsistency-wide', {
+    id: 'linear-inconsistency-wide',
+    module: 'Mathlib.Data.Matrix.Mul',
+    blob: '35e734e219e8e417d3d3569323aacfe9b2cd160f',
+    receipt: 'lean_linear_inconsistency_wide_instance_receipt.json',
+    directory: 'mathlib',
+    usePreparedLibrary: true,
+  }],
   ['--affine-quadratic', {
     id: 'affine-quadratic',
     module: 'Mathlib.Data.Matrix.Mul',

@@ -1,0 +1,529 @@
+"""Independent replay of encabulator/linear-certificate-v1 documents.
+
+This checker shares no code with the Rust one: it reads the JSON forms with
+the Python standard library and replays every identity with Fraction and
+integer arithmetic. Use it as a library or from the command line:
+
+    python3 -I verification/check_linear.py CERTIFICATE INPUT... [--old-columns FILE]
+
+Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve),
+J S (gap), BASIS (lll), MATRIX TARGET (support) or MATRIX RHS OBJECTIVE (lp). It prints one JSON line and exits 0 on acceptance.
+"""
+from fractions import Fraction
+import hashlib
+import json
+import math
+import re
+import sys
+
+MATRIX_FORMAT = "encabulator/sparse-matrix-v1"
+CERTIFICATE_FORMAT = "encabulator/linear-certificate-v1"
+_RATIONAL = re.compile(r"^(0|-?[1-9][0-9]*)(/[1-9][0-9]*)?$")
+
+
+class Rejected(ValueError):
+    pass
+
+
+def require(ok, why):
+    if not ok:
+        raise Rejected(why)
+
+
+def rational(value):
+    if isinstance(value, bool):
+        raise Rejected("values must be integers or reduced fractions")
+    if isinstance(value, int):
+        return Fraction(value)
+    require(isinstance(value, str) and _RATIONAL.match(value), "values must be canonical rationals")
+    q = Fraction(value)
+    require(text(q) == value, "fractions must be reduced, with denominator above 1")
+    return q
+
+
+def text(q):
+    return str(q.numerator) if q.denominator == 1 else f"{q.numerator}/{q.denominator}"
+
+
+def index(value, bound=None):
+    require(isinstance(value, int) and not isinstance(value, bool) and value >= 0, "indices are naturals")
+    require(bound is None or value < bound, "index out of range")
+    return value
+
+
+class Matrix:
+    def __init__(self, doc):
+        require(isinstance(doc, dict), "a matrix is an object")
+        require(doc.get("format", MATRIX_FORMAT) == MATRIX_FORMAT, "unsupported matrix format")
+        self.rows, self.columns = index(doc["rows"]), index(doc["columns"])
+        self.entries = []
+        for e in doc["entries"]:
+            require(isinstance(e, list) and len(e) == 3, "entries are [row, column, value]")
+            i, j, v = index(e[0], self.rows), index(e[1], self.columns), rational(e[2])
+            require(v != 0, "entries must be nonzero")
+            self.entries.append((i, j, v))
+        keys = [(i, j) for i, j, _ in self.entries]
+        require(keys == sorted(set(keys)), "entries must be sorted and unique")
+        self.by_row = [[] for _ in range(self.rows)]
+        for i, j, v in self.entries:
+            self.by_row[i].append((j, v))
+
+    def canonical(self):
+        body = ",".join(f'[{i},{j},"{text(v)}"]' for i, j, v in self.entries)
+        return (f'{{"format":"{MATRIX_FORMAT}","rows":{self.rows},"columns":{self.columns},'
+                f'"entries":[{body}]}}').encode()
+
+    def digest(self):
+        return hashlib.sha256(self.canonical()).hexdigest()
+
+    def apply(self, x):
+        return [sum((v * x[j] for j, v in row), Fraction(0)) for row in self.by_row]
+
+    def apply_left(self, y):
+        out = [Fraction(0)] * self.columns
+        for i, j, v in self.entries:
+            if y[i]:
+                out[j] += y[i] * v
+        return out
+
+    def select(self, columns):
+        position = {c: k for k, c in enumerate(columns)}
+        m = Matrix({"rows": self.rows, "columns": len(columns), "entries": []})
+        m.entries = sorted((i, position[j], v) for i, j, v in self.entries if j in position)
+        m.by_row = [[] for _ in range(m.rows)]
+        for i, j, v in m.entries:
+            m.by_row[i].append((j, v))
+        return m
+
+
+def canonical(value):
+    return json.dumps(value, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()
+
+
+def sha256(value):
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def sparse(vector, length):
+    require(isinstance(vector, list), "sparse vectors are lists")
+    out = [Fraction(0)] * length
+    last = -1
+    for e in vector:
+        require(isinstance(e, list) and len(e) == 2, "sparse entries are [index, value]")
+        i, v = index(e[0], length), rational(e[1])
+        require(i > last and v != 0, "sparse entries must be increasing and nonzero")
+        out[i], last = v, i
+    return out
+
+
+def sparse_text(vector):
+    return [[i, text(v)] for i, v in enumerate(vector) if v]
+
+
+def vector(doc, length):
+    if isinstance(doc, list):
+        require(len(doc) == length, "the vector has the wrong length")
+        return [rational(v) for v in doc]
+    require(index(doc["length"]) == length, "the vector has the wrong length")
+    out = [Fraction(0)] * length
+    for e in doc["entries"]:
+        out[index(e[0], length)] = rational(e[1])
+    return out
+
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d, s = d // 2, s + 1
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def residue(q, p):
+    require(q.denominator % p != 0, "the prime divides a denominator")
+    return q.numerator * pow(q.denominator, -1, p) % p
+
+
+def integer_rows(m):
+    """Each row times the lcm of its denominators: rank and kernels are unchanged."""
+    out = []
+    for row in m.by_row:
+        scale = 1
+        for _, v in row:
+            scale = scale * v.denominator // math.gcd(scale, v.denominator)
+        out.append([(j, int(v * scale)) for j, v in row])
+    return out
+
+
+def determinant_mod(rows, minor_rows, minor_columns, p):
+    """Determinant modulo p of the selected minor of integer or residue rows."""
+    position = {c: k for k, c in enumerate(minor_columns)}
+    a = [[0] * len(minor_columns) for _ in minor_rows]
+    for r, i in enumerate(minor_rows):
+        for j, v in rows[i]:
+            if j in position:
+                a[r][position[j]] = v % p
+    det = 1
+    n = len(a)
+    for c in range(n):
+        pivot = next((r for r in range(c, n) if a[r][c]), None)
+        if pivot is None:
+            return 0
+        if pivot != c:
+            a[c], a[pivot] = a[pivot], a[c]
+            det = -det
+        det = det * a[c][c] % p
+        inverse = pow(a[c][c], -1, p)
+        for r in range(c + 1, n):
+            f = a[r][c] * inverse % p
+            if f:
+                a[r] = [(x - f * y) % p for x, y in zip(a[r], a[c], strict=True)]
+    return det % p
+
+
+def distinct(values, bound):
+    return len(set(values)) == len(values) and all(index(v, bound) is not None for v in values)
+
+
+def check_kernel(m, kernel, rank):
+    n = m.columns
+    free = kernel["free_columns"]
+    vectors = [sparse(v, n) for v in kernel["vectors"]]
+    require(len(free) == len(vectors) == n - rank and distinct(free, n), "the kernel basis has the wrong dimension")
+    for k, z in enumerate(vectors):
+        require(all(z[f] == (1 if k == l else 0) for l, f in enumerate(free)), "the kernel lacks the identity block")
+        require(not any(m.apply(z)), "a kernel vector is not annihilated")
+    return vectors
+
+
+def check_rank(m, c):
+    r, minor = c["rank"], c["minor"]
+    require(isinstance(r, int) and len(minor["rows"]) == len(minor["columns"]) == r, "the minor must be rank by rank")
+    require(distinct(minor["rows"], m.rows) and distinct(minor["columns"], m.columns), "minor indices invalid")
+    require(isinstance(c["prime"], int) and c["prime"] < 1 << 63 and is_prime(c["prime"]), "the modulus is not prime")
+    require(determinant_mod(integer_rows(m), minor["rows"], minor["columns"], c["prime"]) != 0,
+            "the minor is singular")
+    kernel = c.get("kernel")
+    if kernel is None:
+        require(r == min(m.rows, m.columns), "a kernel basis is required below full rank")
+        return r, None
+    return r, check_kernel(m, kernel, r)
+
+
+def check_modular(m, c):
+    p, r, minor = c["prime"], c["rank"], c["minor"]
+    require(isinstance(p, int) and p < 1 << 63 and is_prime(p), "the modulus is not prime")
+    require(len(minor["rows"]) == len(minor["columns"]) == r and distinct(minor["rows"], m.rows)
+            and distinct(minor["columns"], m.columns), "minor indices invalid")
+    rows = [[(j, residue(v, p)) for j, v in row] for row in m.by_row]
+    require(determinant_mod(rows, minor["rows"], minor["columns"], p) != 0, "the minor is singular mod p")
+    free, n = c["free_columns"], m.columns
+    require(len(free) == len(c["kernel"]) == n - r and distinct(free, n), "the kernel has the wrong dimension")
+    for k, entries in enumerate(c["kernel"]):
+        z = [0] * n
+        for i, x in entries:
+            x = int(x)
+            require(0 < x < p, "residues must lie in (0, p)")
+            z[index(i, n)] = x
+        require(all(z[f] == (1 if k == l else 0) for l, f in enumerate(free)), "the kernel lacks the identity block")
+        require(all(sum(v * z[j] for j, v in row) % p == 0 for row in rows), "a kernel vector fails mod p")
+    return r
+
+
+def dot(u, v):
+    return sum((a * b for a, b in zip(u, v, strict=True) if a and b), Fraction(0))
+
+
+def check_part(J, S, part, vanish=()):
+    n = J.columns
+    reps = [sparse(z, n) for z in part["representatives"]]
+    funcs = [sparse(f, n) for f in part["functionals"]]
+    require(len(reps) == len(funcs), "each representative needs one functional")
+    for z in reps:
+        require(not any(J.apply(z)), "a representative is not in the kernel of J")
+    for f in funcs:
+        require(not any(S.apply_left(f)), "a functional does not vanish on S")
+        require(not any(dot(f, v) for v in vanish), "a new functional does not vanish on the old kernel")
+    for i, f in enumerate(funcs):
+        for k, z in enumerate(reps):
+            require(dot(f, z) == (1 if i == k else 0), "the functionals are not dual to the representatives")
+    return reps
+
+
+def check_gap(J, S, old, c):
+    n = J.columns
+    require(S.rows == n, "S must have one row per column of J")
+    for col in range(S.columns):
+        column = [Fraction(0)] * n
+        for i, j, v in S.entries:
+            if j == col:
+                column[i] = v
+        require(not any(J.apply(column)), "JS is not zero")
+    rank_j, _ = check_rank(J, c["J"])
+    rank_s, _ = check_rank(S, c["S"])
+    gap = c["gap"]
+    require(n - rank_j - rank_s == gap and gap >= 0, "the gap differs from dim ker J - rank S")
+    require(len(c["total"]["representatives"]) == gap, "the total part has the wrong size")
+    check_part(J, S, c["total"])
+    split = c.get("split")
+    if old is None:
+        require(split is None, "the split does not match the request")
+        return {"gap": gap}
+    require(split is not None and split["old_columns"] == old, "the split does not match the request")
+    require(old == sorted(set(old)) and all(index(x, n) is not None for x in old), "old columns invalid")
+    rank_old, kernel = check_rank(J.select(old), split["old"])
+    require(kernel is not None and len(kernel) == len(old) - rank_old, "the old kernel basis is incomplete")
+    z_old = []
+    for v in kernel:
+        z = [Fraction(0)] * n
+        for k, x in zip(old, v, strict=True):
+            z[k] = x
+        z_old.append(z)
+    old_set = set(old)
+    for z in check_part(J, S, split["inherited"]):
+        require(all(x == 0 for i, x in enumerate(z) if i not in old_set), "an inherited representative uses a new column")
+    check_part(J, S, split["new"], z_old)
+    inherited, new = len(split["inherited"]["representatives"]), len(split["new"]["representatives"])
+    require(inherited + new == gap, "the parts do not add up to the gap")
+    return {"gap": gap, "inherited": inherited, "new": new}
+
+
+def integers(rows):
+    out = []
+    for row in rows:
+        q = [rational(x) for x in row]
+        require(all(x.denominator == 1 for x in q), "expected integers")
+        out.append([int(x) for x in q])
+    return out
+
+
+def multiply(a, b):
+    return [[sum(x * y for x, y in zip(row, col)) for col in zip(*b)] for row in a]
+
+
+def identity(n):
+    return [[int(i == j) for j in range(n)] for i in range(n)]
+
+
+def check_smith(m, c):
+    require(all(v.denominator == 1 for _, _, v in m.entries), "Smith form needs an integer matrix")
+    a = [[0] * m.columns for _ in range(m.rows)]
+    for i, j, v in m.entries:
+        a[i][j] = int(v)
+    u, ui, v, vi = (integers(c[k]) for k in ("u", "u_inverse", "v", "v_inverse"))
+    d = [int(rational(x)) for x in c["invariants"]]
+    require(multiply(u, ui) == identity(m.rows) and multiply(v, vi) == identity(m.columns), "transforms are not inverse")
+    product = multiply(multiply(u, a), v)
+    want = [[d[i] if i == j and i < len(d) else 0 for j in range(m.columns)] for i in range(m.rows)]
+    require(product == want, "U A V differs from D")
+    require(all(x > 0 for x in d) and all(d[k + 1] % d[k] == 0 for k in range(len(d) - 1)), "invariants must divide")
+    return {"rank": len(d)}
+
+
+def gram_schmidt(b):
+    star, norms, mu = [], [], [[Fraction(0)] * len(b) for _ in b]
+    for i, row in enumerate(b):
+        v = [Fraction(x) for x in row]
+        for j in range(i):
+            mu[i][j] = dot([Fraction(x) for x in row], star[j]) / norms[j]
+            v = [x - mu[i][j] * y for x, y in zip(v, star[j])]
+        norm = dot(v, v)
+        require(norm != 0, "the basis is dependent")
+        star.append(v)
+        norms.append(norm)
+    return mu, norms
+
+
+def check_lll(basis, c):
+    delta = rational(c["delta"])
+    require(Fraction(1, 4) < delta < 1, "delta must lie in (1/4, 1)")
+    u, reduced = integers(c["transform"]), integers(c["reduced"])
+    k = len(basis)
+    require(len(u) == len(reduced) == k and all(len(r) == k for r in u), "wrong shapes")
+    require(abs(determinant(u)) == 1, "the transform is not unimodular")
+    require(multiply(u, basis) == reduced, "the reduced basis is not U B")
+    mu, norms = gram_schmidt(reduced)
+    for i in range(1, k):
+        require(all(abs(mu[i][j]) <= Fraction(1, 2) for j in range(i)), "not size reduced")
+        require(norms[i] >= (delta - mu[i][i - 1] ** 2) * norms[i - 1], "the Lovasz condition fails")
+    return {"reduced": True}
+
+
+def determinant(a):
+    a = [[Fraction(x) for x in row] for row in a]
+    n, det = len(a), Fraction(1)
+    for c in range(n):
+        p = next((r for r in range(c, n) if a[r][c]), None)
+        if p is None:
+            return 0
+        if p != c:
+            a[c], a[p] = a[p], a[c]
+            det = -det
+        det *= a[c][c]
+        for r in range(c + 1, n):
+            f = a[r][c] / a[c][c]
+            a[r] = [x - f * y for x, y in zip(a[r], a[c])]
+    return det
+
+
+def supports(m):
+    cols = [set() for _ in range(m.columns)]
+    for i, j, _ in m.entries:
+        cols[j].add(i)
+    return cols
+
+
+def single_row(cols, subset):
+    """A row met by exactly one column of the subset, or None."""
+    seen, repeated = set(), set()
+    for j in subset:
+        repeated |= seen & cols[j]
+        seen |= cols[j]
+    lonely = seen - repeated
+    return min(lonely) if lonely else None
+
+
+def check_support(m, z, c):
+    """Minimum support T of a vector v with D_T v = 0 and z.v != 0, and its exhaustion record.
+
+    Every nonempty subset of live columns smaller than T with z nonzero on it is
+    covered in enumeration order by a row met once (so a gain would survive in a
+    smaller subset) or by y with y D_S = z_S (so z.v = 0 on its kernel).
+    """
+    from itertools import combinations
+    cols = supports(m)
+    support = [index(j, m.columns) for j in c["support"]]
+    require(support == sorted(set(support)) and support, "invalid support")
+    # A column without rows that meets z is a support of size one; otherwise every
+    # minimal support uses only columns with rows, the live ones enumerated below.
+    require(len(support) == 1 or all(cols[j] or not z[j] for j in range(m.columns)),
+            "a column without rows meets the target")
+    live = [j for j in range(m.columns) if cols[j]]
+    weights = sparse(c["weights"], m.columns)
+    require(all(weights[j] for j in support) and all(not weights[j] for j in range(m.columns) if j not in support),
+            "the weights must be nonzero exactly on the support")
+    require(not any(m.apply(weights)) and dot(z, weights) != 0, "the support vector fails D v = 0, z.v != 0")
+    records = iter(c["exhaustion"])
+    counts = []
+    for size in range(1, len(support)):
+        tested = 0
+        for subset in combinations(live, size):
+            if not any(z[j] for j in subset):
+                continue
+            tested += 1
+            record = next(records, None)
+            require(isinstance(record, list) and len(record) == 2, "the exhaustion record ends early")
+            if record[0] == "single":
+                require(record[1] == single_row(cols, subset), "the named row is not met exactly once")
+            else:
+                require(record[0] == "span", "unknown exhaustion record")
+                y = sparse(record[1], m.rows)
+                left = m.apply_left(y)
+                require(all(left[j] == z[j] for j in subset), "y D_S differs from z_S")
+        counts.append(tested)
+    require(next(records, None) is None, "unused exhaustion records")
+    require(c.get("counts") == counts, "the subset counts differ")
+    return {"support": support, "size": len(support), "subsets_checked": sum(counts)}
+
+
+def check_lp(m, cost, b, c):
+    """Standard form: minimize cost.x subject to A x = b, x >= 0."""
+    if c["kind"] == "infeasible":
+        y = sparse(c["dual"], m.rows)
+        require(all(v >= 0 for v in m.apply_left(y)) and dot(b, y) < 0, "the Farkas certificate fails")
+        return {"status": "infeasible"}
+    require(c["kind"] == "optimal", "unknown LP certificate kind")
+    x, y = sparse(c["primal"], m.columns), sparse(c["dual"], m.rows)
+    require(m.apply(x) == b and all(v >= 0 for v in x), "the primal point is infeasible")
+    require(all(r <= q for r, q in zip(m.apply_left(y), cost)), "the dual point is infeasible")
+    value = dot(cost, x)
+    require(value == dot(b, y) and rational(c["value"]) == value, "the primal and dual values differ")
+    return {"status": "optimal", "value": text(value)}
+
+
+def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None, target=None, objective=None):
+    """Replay a certificate. Returns the replay summary or raises Rejected."""
+    require(cert.get("format") == CERTIFICATE_FORMAT, "unsupported certificate format")
+    kind, body = cert["kind"], cert["certificate"]
+    if kind == "gap":
+        J, S = Matrix(matrix), Matrix(second)
+        require(cert.get("J_sha256") == J.digest() and cert.get("S_sha256") == S.digest(), "digest mismatch")
+        require(cert.get("old_columns") == old_columns, "old columns differ from the certificate")
+        return check_gap(J, S, old_columns, body)
+    if kind == "lll":
+        rows = integers(basis)
+        require(cert.get("basis_sha256") == sha256([[str(x) for x in r] for r in rows]), "digest mismatch")
+        return check_lll(rows, body)
+    m = Matrix(matrix)
+    require(cert.get("matrix_sha256") == m.digest(), "digest mismatch")
+    if kind == "support":
+        z = vector(target, m.columns)
+        require(cert.get("target_sha256") == sha256(sparse_text(z)), "digest mismatch")
+        return check_support(m, z, body)
+    if kind == "lp":
+        cost, b = vector(objective, m.columns), vector(rhs, m.rows)
+        require(cert.get("objective_sha256") == sha256(sparse_text(cost))
+                and cert.get("rhs_sha256") == sha256(sparse_text(b)), "digest mismatch")
+        return check_lp(m, cost, b, body)
+    if kind in ("rank", "kernel"):
+        if "free_columns" in body:
+            return {"rank": check_modular(m, body), "field": f"F_{body['prime']}"}
+        require(kind == "rank" or body.get("kernel") is not None, "a kernel certificate needs the basis")
+        return {"rank": check_rank(m, body)[0], "field": "Q"}
+    if kind == "smith":
+        return check_smith(m, body)
+    if kind == "solve":
+        b = vector(rhs, m.rows)
+        require(cert.get("rhs_sha256") == sha256(sparse_text(b)), "digest mismatch")
+        x, y = body.get("solution"), body.get("witness")
+        require((x is None) != (y is None), "give exactly one of solution and witness")
+        if x is not None:
+            require(m.apply(sparse(x, m.columns)) == b, "A x differs from b")
+            return {"verdict": "solution"}
+        w = sparse(y, m.rows)
+        require(not any(m.apply_left(w)) and dot(w, b) != 0, "the inconsistency witness fails")
+        return {"verdict": "inconsistent"}
+    raise Rejected("unknown certificate kind")
+
+
+def main(argv):
+    args, old = list(argv), None
+    if "--old-columns" in args:
+        k = args.index("--old-columns")
+        old = json.loads(open(args[k + 1], "rb").read())
+        del args[k:k + 2]
+    if not args:
+        print(__doc__, file=sys.stderr)
+        return 2
+    load = lambda path: json.loads(open(path, "rb").read())  # noqa: E731
+    cert, inputs = load(args[0]), [load(p) for p in args[1:]]
+    kind = cert.get("kind")
+    named = {"gap": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
+             "support": ("matrix", "target"), "lp": ("matrix", "rhs", "objective")}.get(kind, ("matrix",))
+    try:
+        require(len(inputs) == len(named), f"{kind} takes {len(named)} input(s)")
+        result = check(cert, old_columns=old, **dict(zip(named, inputs)))
+    except (Rejected, KeyError, TypeError) as error:
+        print(json.dumps({"error": f"certificate rejected: {error}", "kind": "certificate_rejected"}))
+        return 1
+    print(json.dumps({"kind": kind, "checked": True, "replay": result,
+                      "certificate_sha256": sha256(cert)}, separators=(",", ":"), sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

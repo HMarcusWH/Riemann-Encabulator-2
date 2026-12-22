@@ -1,0 +1,26 @@
+{
+ "format": "encabulator/support-fixture-v1",
+ "research_commit": "dbffa0333376fbe249b0eed0bae8faf53ffda1e7",
+ "source": "campaign22/search.py run() before discover()",
+ "matrix": {
+  "file": "campaign22-D.json",
+  "sha256": "322bfc1a973e041f1ab28c9059cec5075021eefc3b0ab2d7a5b117945b94ccb2",
+  "rows": 54,
+  "columns": 116
+ },
+ "target": "campaign22-z.json",
+ "expected": {
+  "support": [
+   54,
+   56,
+   78,
+   86
+  ],
+  "counts": [
+   10,
+   495,
+   12045,
+   151043
+  ]
+ }
+}

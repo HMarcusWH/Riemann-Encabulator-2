@@ -179,7 +179,7 @@ def delivery(work, staging):
     target = work / 'host'
     mf = D / 'native/Cargo.toml'
     for mode in ('test', 'build'):
-        execute('cargo', '+1.85.1', mode, '--manifest-path', mf, '--locked', '--release', '--target-dir', target)
+        execute('cargo', '+1.100.1', mode, '--manifest-path', mf, '--locked', '--release', '--target-dir', target)
     host = target / 'release' / ('encabulator-discovery-native' + ('.exe' if os.name == 'nt' else ''))
     cases = work / 'cases'
     execute(*PY, QA / 'filter/regenerate.py', '--host', host, '--out', cases)

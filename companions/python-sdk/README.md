@@ -11,6 +11,7 @@ Use the [alpha.6 verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/bl
 | Check an integral against pinned polynomial data | [`verify_polynomial_source_integral`](#pinned-finite-polynomial-sources) |
 | Establish a finite filter optimum | [`filter_goal` and `filter_policy`](#replay-a-positive-real-filter-certificate) |
 | Establish a lower and upper bound | [`filter_bounds_goal` and `bounds_policy`](#verify-an-interval-with-a-separate-policy) |
+| Establish a linear certificate above 24 variables | `linear_policy()`, the [version 2 policy](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2) for at most 1,024 |
 
 ## Run from the checkout
 
@@ -18,10 +19,10 @@ Use Bash at the repository root with a Python virtual environment activated, rus
 
 ```sh
 python -m pip install ./companions/python-sdk
-rustup toolchain install 1.85.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 target_dir=${CARGO_TARGET_DIR:-companions/proof-verifier/target}
-cargo +1.85.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
-cargo +1.85.1 build --offline --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
+cargo +1.100.1 fetch --locked --manifest-path companions/proof-verifier/Cargo.toml
+cargo +1.100.1 build --offline --locked --manifest-path companions/proof-verifier/Cargo.toml --target-dir "$target_dir"
 ```
 
 ## Check a closed proof and reject a changed goal

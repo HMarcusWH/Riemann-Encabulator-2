@@ -178,11 +178,11 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.85.0 --profile minimal
-      - run: rustup toolchain install 1.85.1 --profile minimal --target thumbv7em-none-eabi
+      - run: rustup toolchain install 1.100.1 --profile minimal --target thumbv7em-none-eabi
       - name: Fetch the separately locked profile and proof-verifier dependencies
         run: |
-          cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
-          cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
+          cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
+          cargo +1.100.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
       - name: Build archives and replay the isolated consumer offline
         env:
           PROFILE_PACKAGE_OUTPUT: ${{ runner.temp }}/profile-package-evidence

@@ -39,11 +39,17 @@ def mathlib_imports(groups=GROUPS):
                         yield name
 
 
+WIDE_INSTANCE = Path("qa/integration/beilinson-soule/obstruction-d5")
+
+
 def impact(paths):
     """Only known discovery-only changes can skip the portable kernel."""
     discovery = ROOT.relative_to(CHECKOUT)
     selected = set()
     for path in paths:
+        if path.is_relative_to(WIDE_INSTANCE):
+            # The wide linear-inconsistency kernel instance reads these bytes.
+            return True, GROUPS
         if not path.is_relative_to(discovery):
             # Ordinary docs, test and package edits commonly accompany discovery
             # changes. Keep unknown, shared workflow and portable paths fail-closed.

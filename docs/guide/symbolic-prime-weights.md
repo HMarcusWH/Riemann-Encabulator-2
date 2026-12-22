@@ -109,5 +109,5 @@ centering must come from the matching external normalization.
 ```sh
 python3 -B verification/s04_reference.py
 python3 -B -O verification/s04_reference.py
-cargo +1.85.1 test --offline --locked --test s04_arithmetic
+cargo +1.100.1 test --offline --locked --test s04_arithmetic
 ```

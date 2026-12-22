@@ -72,7 +72,7 @@ For order `r`, `verify_minimal` also checks that the leading `r × r` Hankel mat
 - A search returns `Ok(None)` when the data do not determine an eligible integer fit. A verifier returns `Ok(false)` when the requested claim fails, including a valid but nonminimal law supplied to `verify_minimal`.
 - Proofs accept square matrices of dimension 1–64 with matching vectors and monic laws of order 0–64. An `Err` reports invalid input, a size limit or unresolved overflow. It leaves the claim undecided.
 
-From this package directory run `cargo +1.85.1 test --locked --offline` and repeat with `--release`. Tests include a prefix that fails on the next term, all 6,561 two-state models with entries in `{-1, 0, 1}`, and the [held-out recurrence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md) with ID `4439d495135cd7110e23d0fb`.
+From this package directory run `cargo +1.100.1 test --locked --offline` and repeat with `--release`. Tests include a prefix that fails on the next term, all 6,561 two-state models with entries in `{-1, 0, 1}`, and the [held-out recurrence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78742b2311392f5046ca0cc94400d14b13d30992/research/accumulation/README.md) with ID `4439d495135cd7110e23d0fb`.
 
 ## Reproduce the alpha.2 integration commit
 

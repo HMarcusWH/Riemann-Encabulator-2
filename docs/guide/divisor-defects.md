@@ -86,5 +86,5 @@ repository root.
 ```sh
 python3 -B verification/x16_reference.py
 python3 -B -O verification/x16_reference.py
-cargo +1.85.1 test --offline --locked --test x16_divisor_defect
+cargo +1.100.1 test --offline --locked --test x16_divisor_defect
 ```

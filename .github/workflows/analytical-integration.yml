@@ -109,7 +109,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22'
+          node-version: '26'
           package-manager-cache: false
       - name: Replay analytical samples, audit Lean receipts and run regression tests
         run: python -B check_build.py --tests
@@ -130,19 +130,19 @@ jobs:
           ENCABULATOR_SPECTRAL_PYTHON: python
         run: node --test companions/discovery/spectral.test.mjs
       - name: Install pinned Rust
-        run: rustup toolchain install 1.85.1 --profile minimal
+        run: rustup toolchain install 1.100.1 --profile minimal
       - name: Test native discovery against the local Rust core
-        run: cargo +1.85.1 test --manifest-path companions/discovery/native/Cargo.toml --locked --offline --release --all-targets
+        run: cargo +1.100.1 test --manifest-path companions/discovery/native/Cargo.toml --locked --offline --release --all-targets
       - name: Test analytical scalar checks
-        run: cargo +1.85.1 test --manifest-path companions/analytic-core/Cargo.toml --locked --offline --release --all-targets
+        run: cargo +1.100.1 test --manifest-path companions/analytic-core/Cargo.toml --locked --offline --release --all-targets
       - name: Build the native analytical executable
-        run: cargo +1.85.1 build --manifest-path companions/analytic-core/Cargo.toml --locked --offline --release --bin analytic-core
+        run: cargo +1.100.1 build --manifest-path companions/analytic-core/Cargo.toml --locked --offline --release --bin analytic-core
       - name: Compare the native executable with independent rational arithmetic
         run: python -B companions/analytic-core/cross_check.py "${{ env.CARGO_TARGET_DIR }}/release/analytic-core${{ matrix.suffix }}" companions/discovery/analysis
       - name: Fetch the locked standalone verifier dependencies
-        run: cargo +1.85.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
+        run: cargo +1.100.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
       - name: Build the native proof verifier
-        run: cargo +1.85.1 build --manifest-path companions/proof-verifier/Cargo.toml --locked --offline --release --bin encabulator-proof-verifier
+        run: cargo +1.100.1 build --manifest-path companions/proof-verifier/Cargo.toml --locked --offline --release --bin encabulator-proof-verifier
       - name: Replay portable proofs and rejection controls with the native verifier
         run: node verification/check_rust_proof_verifier.mjs "${{ env.CARGO_TARGET_DIR }}/release/encabulator-proof-verifier${{ matrix.suffix }}"
       - name: Replay 88 Zeta-23 filter certificates and altered goals

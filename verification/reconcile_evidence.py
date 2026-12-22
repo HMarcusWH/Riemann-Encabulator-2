@@ -162,7 +162,7 @@ def validate_toolchain(toolchain, lane):
         version = re.fullmatch(r"Python 3\.(\d+)\.\d+\s*", toolchain)
         require(version is not None and int(version[1]) >= 12, "wrong Python toolchain")
         return
-    require(toolchain.startswith("rustc 1.85.1 "), "wrong Rust toolchain")
+    require(toolchain.startswith("rustc 1.100.1 "), "wrong Rust toolchain")
     hosts = re.findall(r"^host: (\S+)$", toolchain, flags=re.MULTILINE)
     releases = re.findall(r"^release: (\S+)$", toolchain, flags=re.MULTILINE)
     allowed = {
@@ -171,7 +171,7 @@ def validate_toolchain(toolchain, lane):
         "macos": {"x86_64-apple-darwin", "aarch64-apple-darwin"},
     }
     require(len(hosts) == 1 and hosts[0] in allowed[lane.split("-")[0]], "wrong or ambiguous Rust host")
-    require(releases == ["1.85.1"], "wrong or ambiguous Rust release")
+    require(releases == ["1.100.1"], "wrong or ambiguous Rust release")
 
 
 def validate_capture(record, lane, identity, run_id, attempt, plan):

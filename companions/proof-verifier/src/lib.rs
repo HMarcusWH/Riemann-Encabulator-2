@@ -14,6 +14,8 @@ mod filter_tests;
 mod gram_energy;
 #[cfg(test)]
 mod gram_energy_tests;
+#[cfg(test)]
+mod linear_policy_tests;
 mod rules;
 mod wire;
 
@@ -137,6 +139,12 @@ pub fn default_policy() -> Value {
 
 /// Opt into only the filter problem and exact optimum rules.
 /// This does not authorize interval or conditional proofs.
+/// Policy version 2: only the linear rules, which may use up to 1,024
+/// variables. Version 1 policies verify exactly as before.
+pub fn linear_policy() -> Value {
+    wire::linear_policy()
+}
+
 pub fn optimum_policy() -> Value {
     let mut policy = default_policy();
     policy["allowedRules"] = json!([filter::OPTIMUM, filter::PROBLEM]);
@@ -174,7 +182,7 @@ pub fn inspect(proof: &[u8], policy: &[u8]) -> Result<Value> {
 pub fn verify(proof: &[u8], goal: &[u8], policy: &[u8]) -> Result<Value> {
     let settings = wire::Policy::parse(policy).map_err(|error| error.in_phase("policy"))?;
     let expected = wire::parse(goal, settings.limits).map_err(|error| error.in_phase("goal"))?;
-    let mut work = arithmetic::Arithmetic::new(settings.limits);
+    let mut work = arithmetic::Arithmetic::new(settings.limits.for_goal(&expected));
     rules::check_goal(&expected, &mut work).map_err(|error| error.in_phase("goal"))?;
     let parsed = wire::parse(proof, settings.limits).map_err(|error| error.in_phase("proof"))?;
     let statement = rules::replay(&parsed, &settings, &mut work)?;

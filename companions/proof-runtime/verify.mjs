@@ -1,8 +1,8 @@
 import {
-  ZERO, ProofError, add, array, dimension, divide, dot, equal, explicitGram, half,
+  MAX_DIMENSION, MAX_LINEAR_DIMENSION, ZERO, ProofError, add, array, dimension, divide, dot, equal, explicitGram, half,
   matrixVector, multiply, negate, positive, problem, quadratic, readMatrix, readRational, readSymmetricMatrix, readVector,
   record, requireThat, restriction, sameMatrix, sameVector, signedGram, subtract, vectorAdd,
-  writeMatrix, writeProblem, writeRational, writeVector, zero,
+  withDimensionLimit, writeMatrix, writeProblem, writeRational, writeVector, zero,
 } from './exact.mjs';
 import { filterRules } from './positive-real-rules.mjs';
 import { finiteCertificateRules } from './finite-certificate-rules.mjs';
@@ -223,6 +223,72 @@ const rules = new Map([
 
 export function verifyProof(proof, expectedStatement) {
   return replay(proof, expectedStatement, rules);
+}
+
+export const LINEAR_POLICY = 'riemann-encabulator/rust-proof-policy-v2';
+// Rules whose sizes follow maxLinearDimension; every other rule keeps maxDimension.
+export const LINEAR_RULES = ['linearInconsistency', 'linearProgramCertificate', 'linearProgramProblem', 'rationalLinearSystem'];
+const LINEAR_LIMITS = {
+  maxComponentBits: 16_384, maxDepth: 12, maxDimension: MAX_DIMENSION, maxInputDigits: 256,
+  maxLinearDimension: MAX_LINEAR_DIMENSION, maxNodes: 131_072, maxSteps: MAX_STEPS,
+  maxWireBytes: MAX_WIRE_BYTES, maxWork: 1_000_000,
+};
+
+/** The version 2 policy: only the linear rules, with up to 1,024 variables. */
+export function linearPolicy() {
+  return { format: LINEAR_POLICY, allowedAssumptions: [], allowedRules: [...LINEAR_RULES], limits: { ...LINEAR_LIMITS } };
+}
+
+function readLinearPolicy(policy) {
+  const { format, allowedAssumptions, allowedRules, limits } = record(policy,
+    ['format', 'allowedAssumptions', 'allowedRules', 'limits'], 'linear policy');
+  requireThat(format === LINEAR_POLICY, 'unknown linear policy', 'UNSUPPORTED_GOAL');
+  requireThat(Array.isArray(allowedAssumptions) && !allowedAssumptions.length,
+    'only closed goals are supported', 'UNSUPPORTED_GOAL');
+  requireThat(Array.isArray(allowedRules) && new Set(allowedRules).size === allowedRules.length,
+    'policy must supply distinct rules');
+  for (const name of allowedRules) {
+    requireThat(LINEAR_RULES.includes(name), 'policy version 2 admits only the linear rules', 'UNSUPPORTED_GOAL');
+  }
+  record(limits, Object.keys(LINEAR_LIMITS), 'linear policy limits');
+  for (const [key, ceiling] of Object.entries(LINEAR_LIMITS)) {
+    requireThat(Number.isSafeInteger(limits[key]) && limits[key] >= 1 && limits[key] <= ceiling,
+      'policy limit outside the supported range');
+  }
+  requireThat(limits.maxLinearDimension >= limits.maxDimension,
+    'the linear dimension ceiling is below the general one');
+  return { limits, allowed: new Set(allowedRules) };
+}
+
+function checkLinearEnvelope(value, limits) {
+  let remaining = limits.maxNodes;
+  function count(x, depth) {
+    requireThat(--remaining >= 0 && depth <= limits.maxDepth, 'proof structure exceeds policy', 'RESOURCE_LIMIT');
+    if (x !== null && typeof x === 'object') {
+      for (const child of Object.values(x)) count(child, depth + 1);
+    }
+  }
+  count(value, 0);
+  requireThat(Buffer.byteLength(encodeProof(value)) <= limits.maxWireBytes, 'wire size exceeds policy', 'RESOURCE_LIMIT');
+}
+
+/**
+ * Replay a closed linear proof under an explicit version 2 policy. Linear rules
+ * may use up to maxLinearDimension variables; the default replay is unchanged.
+ */
+export function verifyLinearProof(proof, expectedStatement, policy) {
+  const { limits, allowed } = readLinearPolicy(policy);
+  checkLinearEnvelope(proof, limits);
+  checkLinearEnvelope(expectedStatement, limits);
+  requireThat(Array.isArray(proof?.steps) && proof.steps.length <= limits.maxSteps,
+    'proof exceeds the step budget', 'RESOURCE_LIMIT');
+  const registry = new Map();
+  for (const [name, contract] of rules) {
+    if (!allowed.has(name)) continue;
+    const ceiling = LINEAR_RULES.includes(name) ? limits.maxLinearDimension : limits.maxDimension;
+    registry.set(name, { ...contract, check: (inputs, witness) => withDimensionLimit(ceiling, () => contract.check(inputs, witness)) });
+  }
+  return replay(proof, expectedStatement, registry);
 }
 
 /** Replay only a closed filter optimum against a separate target and explicit policy. */

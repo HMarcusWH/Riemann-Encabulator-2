@@ -587,8 +587,8 @@ separate contract.
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
-cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked --release
+cargo +1.100.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked
+cargo +1.100.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked --release
 ```
 
 The factor-free operations are cross-checked against independent Python
@@ -619,8 +619,8 @@ boundary, see the [factor-free modular
 benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#factor-free-modular-algebra).
 
 ```bash
-cargo +1.85.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
-cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
+cargo +1.100.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
+cargo +1.100.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
 ```
 
 The regression suite compares Smith factors with independent determinantal minors, checks inverse transforms, and tests noncommuting right updates, saturated kernels, canonical Hermite forms, zero-dimensional inputs, and resource exhaustion. It also compares full modular solution families with brute-force enumeration, checks obstruction witnesses against the original input, and exercises full-width modular arithmetic and factored counts. The S11 profile remains subject to source review and production admission under v1.8 §13.6.

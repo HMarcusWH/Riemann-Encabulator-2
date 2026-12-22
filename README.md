@@ -59,7 +59,7 @@ The project supports three kinds of reuse.
 
 ### Mathematical domains
 
-The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) exposes **121 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
+The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) exposes **134 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
 
 <details>
 <summary>Explore the mathematics by field</summary>
@@ -129,10 +129,10 @@ Allow the positive eigenvalues of $B$ beyond the largest 100 to sum to at most o
 <details>
 <summary>Run the Rust calculation and check the Python certificate</summary>
 
-With [Rust 1.85.1](docs/GETTING_STARTED.md#prerequisites) installed, reproduce the original case. The command prints `999900`.
+With [Rust 1.100.1](docs/GETTING_STARTED.md#prerequisites) installed, reproduce the original case. The command prints `999900`.
 
 ```sh
-cargo +1.85.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.6" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -241,13 +241,13 @@ The [extra proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/r
 
 ## Run as an MCP server
 
-Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.4.0 and the research kits. The Rust alpha.6 tag predates both. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
+Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.5.0 and the research kits. The Rust alpha.6 tag predates both. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
 
 ```sh
 python3 -I companions/mcp/install.py --full
 ```
 
-A successful full installation lists **121 tools** and passes **121 self-tests**. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 42-tool Python base for Windows, macOS and Linux.
+A successful full installation lists **134 tools** and passes **134 self-tests**. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 43-tool Python base for Windows, macOS and Linux.
 
 ### Give an agent a research problem
 
@@ -340,8 +340,8 @@ This example uses the [Rust core](CRATE.md). To run a research campaign, start w
 With rustup and a host linker installed, create a small application.
 
 ```sh
-rustup toolchain install 1.85.1 --profile minimal
-cargo +1.85.1 new encabulator-demo --edition 2021 --bin
+rustup toolchain install 1.100.1 --profile minimal
+cargo +1.100.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 ```
 
@@ -381,9 +381,9 @@ Expected output:
 Fetch once and keep the lockfile for subsequent offline runs.
 
 ```sh
-cargo +1.85.1 generate-lockfile
-cargo +1.85.1 fetch --locked
-cargo +1.85.1 run --offline --locked
+cargo +1.100.1 generate-lockfile
+cargo +1.100.1 fetch --locked
+cargo +1.100.1 run --offline --locked
 ```
 
 Initial setup requires network access. Next, try a [matrix certificate](docs/COOKBOOK.md) or find the [right crate and Rust import](docs/API.md#rust-packages-and-entry-points).

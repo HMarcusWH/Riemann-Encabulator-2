@@ -63,7 +63,7 @@ selects one matrix trajectory theorem. Only `orbit` takes a nonzero index.
 | `slot-sum` | [Slot-sum theorems and controls](../discovery/strategy/slot-sum-lean/) | 9 |
 
 The server checks source hashes, uses a fresh temporary directory and runs
-the pinned Lean 4.35.0 compiler with `--trust=0`. It rejects warnings, incomplete
+the pinned Lean 4.37.1 compiler with `--trust=0`. It rejects warnings, incomplete
 axiom reports and dependencies outside `propext`, `Classical.choice` and
 `Quot.sound`. An empty list means the declaration has no axiom dependencies.
 The two discovery groups are fresh checks under this compiler. Their historical
@@ -100,16 +100,16 @@ both carry `kernel_checked: false`.
 ## Installation and troubleshooting
 
 The full installer calls [formal_setup.py](formal_setup.py) automatically.
-It reuses the official Lean 4.35.0 release if available on the server's
+It reuses the official Lean 4.37.1 release if available on the server's
 PATH or in the standard elan toolchain directory. To select an existing
 installation explicitly, set `ENCABULATOR_LEAN` to the absolute path of its
 real compiler before running the installer. The required compiler commit is
-`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`. Keep that compiler installed
+`6be762c4573d467cf3159beda61a8e74cc269a36`. Keep that compiler installed
 while using the server.
 
 Otherwise, the helper selects the official release ZIP for Linux or macOS
 on x86-64 or ARM64, or Windows x86-64. It verifies the SHA-256 digest before
-extracting the compiler and libraries privately. Allow about 900 MB of
+extracting the compiler and libraries privately. Allow about 1 GB of
 download and 4 GB of free space for this step alone. No system Lean setting
 changes. These platform names describe the Lean component. See the
 [installation guide](README.md) for whole-server prerequisites and platform

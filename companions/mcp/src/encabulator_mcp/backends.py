@@ -48,6 +48,7 @@ def available():
     return {"base": True, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
             "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
             "NumPy and SciPy": stability, "source": receipts,
+            "SymPy or python-flint": find_spec("flint") is not None or find_spec("sympy") is not None,
             "lean": source and binary("LEAN") and formal.ready(),
             "research": sys.platform.startswith("linux") and research and stability and node and binary("ACCUMULATE")
                         and binary("SPARSE") and find_spec("sympy") is not None}

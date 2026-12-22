@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { types } from 'node:util';
 import {
-  MAX_RATIONAL_DIGITS, ProofError, array, divide, problem, readRational, readSymmetricMatrix,
-  readVector, record, requireThat, writeRational,
+  MAX_LINEAR_DIMENSION, MAX_RATIONAL_DIGITS, ProofError, array, divide, problem, readRational, readSymmetricMatrix,
+  readVector, record, requireThat, withDimensionLimit, writeRational,
 } from './exact.mjs';
 import { readProofLinearSystem, readProofPolynomial } from './finite-certificate-rules.mjs';
-import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyProof, verifyPositiveRealBounds, verifyPositiveRealOptimum } from './verify.mjs';
+import { FORMAT, MAX_WIRE_BYTES, decodeProof, encodeProof, verifyLinearProof, verifyProof, verifyPositiveRealBounds, verifyPositiveRealOptimum } from './verify.mjs';
 export { positiveRealBoundsPolicy, positiveRealPolicy } from './positive-real-rules.mjs';
 import { readProofLinearProgram } from './linear-program-rules.mjs';
 import { readStoppingTreeProblem } from './stopping-tree-rules.mjs';
@@ -178,7 +178,7 @@ function assessFailure(error, phase) {
 }
 
 /** Admit a proof-v1 proposition only against explicitly supplied goal bytes. */
-function admit(loadProof, loadGoal) {
+function admit(loadProof, loadGoal, replayProof = proof => verifyProof(proof)) {
   let phase = 'goal';
   try {
     const goal = loadGoal();
@@ -190,7 +190,7 @@ function admit(loadProof, loadGoal) {
       throw new ProofError('UNSUPPORTED_PROOF_FORMAT', 'unsupported proof wire format');
     }
     phase = 'replay';
-    const statement = verifyProof(proof.value);
+    const statement = replayProof(proof.value, goal.value);
     if (encodeProof(statement) !== goal.text) {
       return failure('rejected', 'TARGET_MISMATCH', phase, 'verified conclusion differs from the independently supplied goal');
     }
@@ -208,6 +208,14 @@ function admit(loadProof, loadGoal) {
 
 export function admitProof(proofBytes, goalBytes) {
   return admit(() => captureProofWire(proofBytes, 'proof'), () => parseGoal(captureProofWire(goalBytes, 'expected goal')));
+}
+
+/** Admit a closed linear proof under an explicit version 2 policy (see verifyLinearProof). */
+export function admitLinearProof(proofBytes, goalBytes, policy) {
+  // The goal is read under the version 2 ceiling; the policy's own limits apply on replay.
+  return admit(() => captureProofWire(proofBytes, 'proof'),
+    () => withDimensionLimit(MAX_LINEAR_DIMENSION, () => parseGoal(captureProofWire(goalBytes, 'expected goal'))),
+    (proof, goal) => verifyLinearProof(proof, goal, policy));
 }
 
 /** Admit on captures previously checked against provider pins. */

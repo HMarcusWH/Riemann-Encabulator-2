@@ -9,12 +9,23 @@ use std::io::{self, Write};
 pub const MAX_WIRE_BYTES: usize = 1_048_576;
 pub const MAX_STEPS: usize = 64;
 pub const MAX_DIMENSION: usize = 24;
+/// Opt-in ceiling for the linear rules under policy version 2.
+pub const MAX_LINEAR_DIMENSION: usize = 1024;
 pub const MAX_INPUT_DIGITS: usize = 256;
 pub const MAX_BITS: usize = 16_384;
 const MAX_DEPTH: usize = 12;
 const MAX_NODES: usize = 131_072;
 const MAX_WORK: usize = 1_000_000;
-const POLICY_FORMAT: &str = "riemann-encabulator/rust-proof-policy-v1";
+pub(crate) const POLICY_FORMAT: &str = "riemann-encabulator/rust-proof-policy-v1";
+const POLICY_FORMAT_V2: &str = "riemann-encabulator/rust-proof-policy-v2";
+/// Rules whose sizes follow `maxLinearDimension` under policy version 2.
+/// Every other rule, including all nonlinear ones, keeps `maxDimension`.
+pub(crate) const LINEAR_RULES: [&str; 4] = [
+    "linearInconsistency",
+    "linearProgramCertificate",
+    "linearProgramProblem",
+    "rationalLinearSystem",
+];
 
 #[derive(Clone, Copy)]
 pub(crate) struct Limits {
@@ -23,6 +34,7 @@ pub(crate) struct Limits {
     pub nodes: usize,
     pub steps: usize,
     pub dimension: usize,
+    pub linear_dimension: usize,
     pub digits: usize,
     pub bits: usize,
     pub work: usize,
@@ -35,6 +47,7 @@ impl Limits {
         nodes: MAX_NODES,
         steps: MAX_STEPS,
         dimension: MAX_DIMENSION,
+        linear_dimension: MAX_DIMENSION,
         digits: MAX_INPUT_DIGITS,
         bits: MAX_BITS,
         work: MAX_WORK,
@@ -65,6 +78,42 @@ pub(crate) fn default_policy() -> Value {
     })
 }
 
+/// Version 2: the linear rules only, with their dimension ceiling raised.
+pub(crate) fn linear_policy() -> Value {
+    let mut policy = default_policy();
+    policy["format"] = json!(POLICY_FORMAT_V2);
+    policy["allowedRules"] = json!(LINEAR_RULES);
+    policy["limits"]["maxLinearDimension"] = json!(MAX_LINEAR_DIMENSION);
+    policy
+}
+
+impl Limits {
+    /// The dimension ceiling that applies while checking one rule.
+    pub(crate) fn for_rule(self, rule: &str) -> Self {
+        if LINEAR_RULES.contains(&rule) {
+            Self {
+                dimension: self.linear_dimension,
+                ..self
+            }
+        } else {
+            self
+        }
+    }
+}
+
+impl Limits {
+    /// The ceiling for a goal statement: linear conclusions follow their rule.
+    pub(crate) fn for_goal(self, goal: &Value) -> Self {
+        match goal.get("type").and_then(Value::as_str) {
+            Some("linearSystemInconsistent") => self.for_rule("linearInconsistency"),
+            Some("linearProgramOptimal" | "linearProgramInfeasible" | "linearProgramUnbounded") => {
+                self.for_rule("linearProgramCertificate")
+            }
+            _ => self,
+        }
+    }
+}
+
 impl Policy {
     pub fn parse(bytes: &[u8]) -> Result<Self> {
         let value = parse(bytes, Limits::DEFAULT)?;
@@ -72,11 +121,16 @@ impl Policy {
             &value,
             ["format", "allowedAssumptions", "allowedRules", "limits"],
         )?;
-        require(
-            format.as_str() == Some(POLICY_FORMAT),
-            Status::Unsupported,
-            "unknown policy format",
-        )?;
+        let version = match format.as_str() {
+            Some(POLICY_FORMAT) => 1,
+            Some(POLICY_FORMAT_V2) => 2,
+            _ => {
+                return Err(VerificationError::new(
+                    Status::Unsupported,
+                    "unknown policy format",
+                ))
+            }
+        };
         require(
             array(assumptions)?.is_empty(),
             Status::Unsupported,
@@ -96,19 +150,38 @@ impl Policy {
                 "duplicate policy rule",
             )?;
         }
-        let [wire, depth, nodes, steps, dimension, digits, bits, work] = fields(
-            limits,
-            [
-                "maxWireBytes",
-                "maxDepth",
-                "maxNodes",
-                "maxSteps",
-                "maxDimension",
-                "maxInputDigits",
-                "maxComponentBits",
-                "maxWork",
-            ],
-        )?;
+        const NAMES: [&str; 8] = [
+            "maxWireBytes",
+            "maxDepth",
+            "maxNodes",
+            "maxSteps",
+            "maxDimension",
+            "maxInputDigits",
+            "maxComponentBits",
+            "maxWork",
+        ];
+        let ([wire, depth, nodes, steps, dimension, digits, bits, work], linear) = if version == 1 {
+            (fields(limits, NAMES)?, None)
+        } else {
+            let [wire, depth, nodes, steps, dimension, digits, bits, work, linear] = fields(
+                limits,
+                [
+                    NAMES[0],
+                    NAMES[1],
+                    NAMES[2],
+                    NAMES[3],
+                    NAMES[4],
+                    NAMES[5],
+                    NAMES[6],
+                    NAMES[7],
+                    "maxLinearDimension",
+                ],
+            )?;
+            (
+                [wire, depth, nodes, steps, dimension, digits, bits, work],
+                Some(linear),
+            )
+        };
         let limit = |value: &Value, ceiling| {
             let value = index(value)?;
             require(
@@ -118,12 +191,33 @@ impl Policy {
             )?;
             Ok(value)
         };
+        let dimension = limit(dimension, MAX_DIMENSION)?;
+        let linear_dimension = match linear {
+            None => dimension,
+            Some(value) => {
+                let value = limit(value, MAX_LINEAR_DIMENSION)?;
+                require(
+                    value >= dimension,
+                    Status::InvalidInput,
+                    "the linear dimension ceiling is below the general one",
+                )?;
+                require(
+                    rules
+                        .iter()
+                        .all(|name| LINEAR_RULES.contains(&name.as_str())),
+                    Status::Unsupported,
+                    "policy version 2 admits only the linear rules",
+                )?;
+                value
+            }
+        };
         let limits = Limits {
             bytes: limit(wire, MAX_WIRE_BYTES)?,
             depth: limit(depth, MAX_DEPTH)?,
             nodes: limit(nodes, MAX_NODES)?,
             steps: limit(steps, MAX_STEPS)?,
-            dimension: limit(dimension, MAX_DIMENSION)?,
+            dimension,
+            linear_dimension,
             digits: limit(digits, MAX_INPUT_DIGITS)?,
             bits: limit(bits, MAX_BITS)?,
             work: limit(work, MAX_WORK)?,

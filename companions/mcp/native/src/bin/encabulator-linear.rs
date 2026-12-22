@@ -1,0 +1,206 @@
+//! Certified exact linear algebra on sparse-matrix-v1 files.
+//!
+//! Every command builds a certificate, replays it with the independent
+//! checker, optionally writes it to a file, and prints one JSON summary line.
+//! `check` replays a stored certificate against the input files.
+#![forbid(unsafe_code)]
+#[path = "../linear.rs"]
+mod linear;
+
+use linear::{Inputs, Problem};
+use serde_json::{json, Value};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage:
+  encabulator-linear rank MATRIX [--modulus P]
+  encabulator-linear kernel MATRIX [--modulus P]
+  encabulator-linear solve MATRIX RHS
+  encabulator-linear gap J S [--old-columns COLUMNS]
+  encabulator-linear smith MATRIX
+  encabulator-linear lll BASIS [--delta 3/4]
+  encabulator-linear check CERTIFICATE INPUT... [--old-columns COLUMNS]
+options for every command: --out CERTIFICATE  --budget WORK
+MATRIX, J and S are encabulator/sparse-matrix-v1 JSON files. RHS is a JSON
+vector, dense or {\"length\":n,\"entries\":[[i,v],...]}. BASIS is a JSON list
+of integer rows. COLUMNS is a JSON list of column indices.";
+
+/// Inputs above this size are refused rather than read.
+const FILE_LIMIT: u64 = 1 << 30;
+const DEFAULT_BUDGET: u64 = 1 << 44;
+
+fn read_json(path: &str) -> Result<Value, Problem> {
+    let meta = std::fs::metadata(path).map_err(|e| Problem::invalid(format!("{path}: {e}")))?;
+    if meta.len() > FILE_LIMIT {
+        return Err(Problem {
+            message: format!("{path} exceeds 1 GiB"),
+            kind: "capacity_input",
+        });
+    }
+    let bytes = std::fs::read(path).map_err(|e| Problem::invalid(format!("{path}: {e}")))?;
+    serde_json::from_slice(&bytes).map_err(|e| Problem::invalid(format!("{path}: {e}")))
+}
+
+struct Args {
+    command: String,
+    positional: Vec<String>,
+    modulus: Option<u64>,
+    delta: Option<String>,
+    old_columns: Option<String>,
+    out: Option<String>,
+    budget: u64,
+}
+
+fn parse(mut raw: std::env::Args) -> Result<Args, String> {
+    raw.next();
+    let command = raw.next().ok_or("missing command")?;
+    let mut a = Args {
+        command,
+        positional: Vec::new(),
+        modulus: None,
+        delta: None,
+        old_columns: None,
+        out: None,
+        budget: DEFAULT_BUDGET,
+    };
+    while let Some(word) = raw.next() {
+        let mut value = |name: &str| raw.next().ok_or(format!("{name} needs a value"));
+        match word.as_str() {
+            "--modulus" => {
+                a.modulus = Some(
+                    value("--modulus")?
+                        .parse()
+                        .map_err(|_| "--modulus must be an integer")?,
+                )
+            }
+            "--delta" => a.delta = Some(value("--delta")?),
+            "--old-columns" => a.old_columns = Some(value("--old-columns")?),
+            "--out" => a.out = Some(value("--out")?),
+            "--budget" => {
+                a.budget = value("--budget")?
+                    .parse()
+                    .map_err(|_| "--budget must be an integer")?
+            }
+            "-h" | "--help" => return Err(String::new()),
+            flag if flag.starts_with("--") => return Err(format!("unknown option {flag}")),
+            _ => a.positional.push(word),
+        }
+    }
+    Ok(a)
+}
+
+fn inputs_for(kind: &str, files: &[String], old: Option<&str>) -> Result<Inputs, Problem> {
+    let count = |n: usize| {
+        if files.len() == n {
+            Ok(())
+        } else {
+            Err(Problem::invalid(format!("{kind} takes {n} input file(s)")))
+        }
+    };
+    let mut inputs = Inputs {
+        matrix: None,
+        second: None,
+        rhs: None,
+        old_columns: None,
+        basis: None,
+    };
+    match kind {
+        "rank" | "kernel" | "smith" => {
+            count(1)?;
+            inputs.matrix = Some(linear::parse_matrix(&read_json(&files[0])?)?);
+        }
+        "solve" => {
+            count(2)?;
+            let a = linear::parse_matrix(&read_json(&files[0])?)?;
+            inputs.rhs = Some(linear::parse_vector(&read_json(&files[1])?, a.rows())?);
+            inputs.matrix = Some(a);
+        }
+        "gap" => {
+            count(2)?;
+            inputs.matrix = Some(linear::parse_matrix(&read_json(&files[0])?)?);
+            inputs.second = Some(linear::parse_matrix(&read_json(&files[1])?)?);
+            if let Some(path) = old {
+                let list = read_json(path)?;
+                let columns = list
+                    .as_array()
+                    .ok_or_else(|| Problem::invalid("--old-columns must hold a JSON list"))?
+                    .iter()
+                    .map(|v| v.as_u64().and_then(|x| usize::try_from(x).ok()))
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or_else(|| Problem::invalid("old columns are nonnegative integers"))?;
+                inputs.old_columns = Some(columns);
+            }
+        }
+        "lll" => {
+            count(1)?;
+            inputs.basis = Some(linear::read_basis(&read_json(&files[0])?)?);
+        }
+        _ => return Err(Problem::invalid(format!("unknown command {kind}"))),
+    }
+    Ok(inputs)
+}
+
+fn write(path: &str, value: &Value) -> Result<(), Problem> {
+    let mut text = linear::canonical(value);
+    text.push('\n');
+    std::fs::write(path, text).map_err(|e| Problem::invalid(format!("{path}: {e}")))
+}
+
+fn run(a: &Args) -> Result<Value, Problem> {
+    if a.command == "check" {
+        let (certificate, files) = a
+            .positional
+            .split_first()
+            .ok_or_else(|| Problem::invalid("check needs a certificate"))?;
+        let cert = read_json(certificate)?;
+        let kind = cert
+            .get("kind")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let inputs = inputs_for(&kind, files, a.old_columns.as_deref())?;
+        let replay = linear::check(&cert, &inputs, a.budget)?;
+        return Ok(json!({
+            "kind": kind, "checked": true, "replay": replay,
+            "certificate_sha256": linear::sha256(linear::canonical(&cert).as_bytes()),
+        }));
+    }
+    let inputs = inputs_for(&a.command, &a.positional, a.old_columns.as_deref())?;
+    let delta = a
+        .delta
+        .as_deref()
+        .map(|d| linear::scalar(&Value::String(d.to_owned())))
+        .transpose()?;
+    let outcome = linear::compute(&a.command, &inputs, a.modulus, delta, a.budget)?;
+    if let Some(path) = &a.out {
+        write(path, &outcome.certificate)?;
+    }
+    Ok(Value::Object(outcome.summary))
+}
+
+fn main() -> ExitCode {
+    let args = match parse(std::env::args()) {
+        Ok(a) => a,
+        Err(why) => {
+            if !why.is_empty() {
+                eprintln!("encabulator-linear: {why}");
+            }
+            eprintln!("{USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    let start = std::time::Instant::now();
+    match run(&args) {
+        Ok(mut summary) => {
+            summary["seconds"] = json!(format!("{:.3}", start.elapsed().as_secs_f64()));
+            println!("{}", linear::canonical(&summary));
+            ExitCode::SUCCESS
+        }
+        Err(problem) => {
+            println!(
+                "{}",
+                json!({"error": problem.message, "kind": problem.kind})
+            );
+            ExitCode::from(1)
+        }
+    }
+}

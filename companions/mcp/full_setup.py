@@ -10,9 +10,11 @@ import sys
 import tempfile
 from urllib.request import urlopen
 
-RUST = "1.85.1"
+RUST = "1.100.1"
 PROGRAMS = {"NATIVE": "encabulator-mcp-native", "VERIFIER": "encabulator-proof-verifier",
             "ACCUMULATE": "accumulate", "SPARSE": "sparse", "REFERENCE": "reference"}
+# Installed for people and scripts; the server itself never runs these.
+COMMANDS = ("encabulator-linear",)
 
 
 def rust_tools(work):
@@ -37,7 +39,7 @@ def rust_tools(work):
     # Keep toolchain downloads out of the user's rustup and shell configuration.
     arch = platform.machine()
     if arch not in {"x86_64", "aarch64"}:
-        raise SystemExit("Supply Rust 1.85.1 on PATH for this architecture")
+        raise SystemExit("Supply Rust 1.100.1 on PATH for this architecture")
     url = f"https://static.rust-lang.org/rustup/dist/{arch}-unknown-linux-gnu/rustup-init"
     with urlopen(url + ".sha256", timeout=60) as stream:
         fields = stream.read(1024).split()
@@ -75,7 +77,7 @@ def build(root, dest):
                        "research/accumulation/engine"):
             run("cargo", "build", "--release", "--jobs", "2", "--locked",
                 "--manifest-path", module + "/Cargo.toml")
-        for exe in ("encabulator-mcp-native", "encabulator-proof-verifier", "accumulate"):
+        for exe in ("encabulator-mcp-native", "encabulator-proof-verifier", "accumulate", *COMMANDS):
             shutil.copy2(work / "target/release" / exe, dest / exe)
 
         def compile_pair(module, lib, entry, binary, *flags):
@@ -141,7 +143,7 @@ def provision(root, dest, pip, bundle):
     binaries = dest / "bin"
     binaries.mkdir()
     if bundle:
-        for name in PROGRAMS.values():
+        for name in (*PROGRAMS.values(), *COMMANDS):
             shutil.copyfile(bundle / "bin" / name, binaries / name)
             (binaries / name).chmod(0o755)
     else:

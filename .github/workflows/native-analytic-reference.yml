@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.10'
-      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: rustup toolchain install 1.100.1 --profile minimal
       - name: Install the pinned Linux reference wheel
         run: |
           python -m pip install --only-binary=:all: --no-deps --require-hashes \
@@ -45,7 +45,7 @@ jobs:
       - name: Compile the public native adapters and compare their exact output
         run: |
           python -B verification/native_analytic_reference/stage.py "$RUNNER_TEMP/arb-consumer"
-          cargo +1.85.1 build --release --locked --offline --target-dir "$RUNNER_TEMP/arb-probe" \
+          cargo +1.100.1 build --release --locked --offline --target-dir "$RUNNER_TEMP/arb-probe" \
             --manifest-path "$RUNNER_TEMP/arb-consumer/Cargo.toml"
           python -B verification/native_analytic_reference/check.py \
             --probe "$RUNNER_TEMP/arb-probe/release/native-analytic-reference-probe" \

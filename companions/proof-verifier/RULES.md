@@ -144,3 +144,26 @@ $q_s+\sum_k t_k P_b(x_k)\ge q_s$. The checker requires $L=\min_s q_s$.
 This argument uses the entire feasible polynomial class even though the
 certificate names only finitely many contact points. The bounds apply to the
 given finite problem.
+
+## Linear policy version 2
+
+The `linear-policy` command (`linear_policy()` in Rust and the Python SDK,
+`linearPolicy()` in `@riemann-encabulator/proof-runtime`) emits
+`riemann-encabulator/rust-proof-policy-v2`. It enables only
+`rationalLinearSystem`, `linearInconsistency`, `linearProgramProblem` and
+`linearProgramCertificate`, and adds one limit, `maxLinearDimension`, with a
+ceiling of 1,024. Those four rules and the goals `linearSystemInconsistent`,
+`linearProgramOptimal` and `linearProgramInfeasible` use it in place of
+`maxDimension`, so a closed linear certificate may have up to 1,024 variables
+and constraints. Every other limit, the exact arithmetic meter and the wire
+ceilings are unchanged. A version 2 policy must list only linear rules, and
+`maxLinearDimension` must lie between `maxDimension` and 1,024.
+
+Version 1 policies and their test vectors are unchanged: the default policy
+still refuses a 25-variable system with `resource_limit`. A conditional policy
+cannot embed a version 2 closed policy. In Node.js use
+`verifyLinearProof(proof, goal, policy)`; in Python run
+`python verification/check_proof_v1.py --linear-policy policy.json proof.json goal.json`.
+`verification/check_linear_policy.py` checks that all three verifiers establish
+the degree-5 packet in `qa/integration/beilinson-soule/obstruction-d5` under
+version 2, refuse it under version 1, and reject the same altered packets.

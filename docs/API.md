@@ -201,18 +201,18 @@ Bind the expected goal to the canonical problem bytes, including the final newli
 Run this command from the repository root or the extracted core package. With Cargo's default settings, open `target/doc/riemann_encabulator/index.html`.
 
 ```sh
-cargo +1.85.1 doc --lib --locked --offline --no-deps
+cargo +1.100.1 doc --lib --locked --offline --no-deps
 ```
 
 The other eleven packages have separate manifests. From a full checkout, use `profiles/<profile>/Cargo.toml` for the six profiles, `companions/discovery/rust/Cargo.toml` for discovery and `companions/<suffix>/Cargo.toml` for the remaining four packages. The suffix follows `riemann-encabulator-2-` in the package name. These examples put the generated pages under `target/doc/<Rust library>/index.html` at the repository root.
 
 ```sh
-cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path profiles/finite-combinatorics/Cargo.toml
-cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/analytic-core/Cargo.toml
-cargo +1.85.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/discovery/rust/Cargo.toml
+cargo +1.100.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path profiles/finite-combinatorics/Cargo.toml
+cargo +1.100.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/analytic-core/Cargo.toml
+cargo +1.100.1 doc --lib --locked --offline --no-deps --target-dir target --manifest-path companions/discovery/rust/Cargo.toml
 ```
 
-For `arbitrary-precision` or `proof-verifier`, first fetch any uncached dependencies online with `cargo +1.85.1 fetch --locked --manifest-path` followed by the chosen manifest path. The core archive includes the [core source](../src/lib.rs) and [worked recipes](COOKBOOK.md). The [optional profile guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md) and tool sources are separate.
+For `arbitrary-precision` or `proof-verifier`, first fetch any uncached dependencies online with `cargo +1.100.1 fetch --locked --manifest-path` followed by the chosen manifest path. The core archive includes the [core source](../src/lib.rs) and [worked recipes](COOKBOOK.md). The [optional profile guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md) and tool sources are separate.
 
 ## Core operations
 

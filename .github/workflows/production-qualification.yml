@@ -93,13 +93,13 @@ jobs:
           persist-credentials: false
           path: approval
       - name: Install pinned stable Rust
-        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: Install Linux portability and inspection toolchains
         if: matrix.host == 'linux'
         run: |
           rustup toolchain install 1.85.0 --profile minimal
           rustup toolchain install nightly-2025-03-20 --profile minimal
-          rustup target add thumbv7em-none-eabi --toolchain 1.85.1
+          rustup target add thumbv7em-none-eabi --toolchain 1.100.1
       - name: Qualify the exact approved candidate
         shell: bash
         env:

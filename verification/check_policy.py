@@ -121,7 +121,7 @@ def source_policy(root=ROOT, version=LEGACY_VERSION, *, expected_paths=None, env
     require("exclude" not in pkg, "unexpected Cargo package excludes")
     lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
     require(lock.get("package") == [{"name": pkg["name"], "version": pkg["version"]}], "lockfile contains other package/source/dependency")
-    metadata = json.loads(command("cargo", "+1.85.1", "metadata", "--offline", "--locked", "--all-features",
+    metadata = json.loads(command("cargo", "+1.100.1", "metadata", "--offline", "--locked", "--all-features",
                                   "--format-version", "1", cwd=root, env=env))
     packages = metadata["packages"]
     require(len(packages) == 1 and not packages[0]["dependencies"] and packages[0]["source"] is None, "external resolved package")
@@ -178,7 +178,7 @@ def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_
     with tempfile.TemporaryDirectory(prefix="encabulator-crate-") as directory:
         target_dir = Path(directory).resolve()
         build_env["CARGO_TARGET_DIR"] = str(target_dir)
-        listed = command("cargo", "+1.85.1", "package", "--list", "--offline", "--locked", cwd=root,
+        listed = command("cargo", "+1.100.1", "package", "--list", "--offline", "--locked", cwd=root,
                          env=build_env).splitlines()
         # Cargo's human-readable listing uses native Windows separators.
         # Canonicalize at ingress only; tar members remain strict POSIX paths.
@@ -186,7 +186,7 @@ def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_
         if expected_paths is not None:
             require(".cargo_vcs_info.json" in listed, "missing package candidate identity")
         # Inspect the local Cargo archive before compiling its extracted contents.
-        command("cargo", "+1.85.1", "package", "--offline", "--locked", "--no-verify", cwd=root, env=build_env)
+        command("cargo", "+1.100.1", "package", "--offline", "--locked", "--no-verify", cwd=root, env=build_env)
         package_name = CORE_PACKAGE if expected_paths is not None else LEGACY_PACKAGE
         name = f"{package_name}-{version}"
         archive = target_dir / "package" / (name + ".crate")
@@ -252,9 +252,9 @@ def package():
         dst = Path(d)
         record = stage_package(dst)
         env = dict(os.environ, CARGO_TARGET_DIR=str(dst / "target"), CARGO_NET_OFFLINE="true")
-        command("cargo", "+1.85.1", "check", "--lib", "--offline", "--locked", cwd=dst, env=env)
-        command("cargo", "+1.85.1", "check", "--all-targets", "--offline", "--locked", cwd=dst, env=env)
-        command("cargo", "+1.85.1", "test", "--doc", "--offline", "--locked", cwd=dst, env=env)
+        command("cargo", "+1.100.1", "check", "--lib", "--offline", "--locked", cwd=dst, env=env)
+        command("cargo", "+1.100.1", "check", "--all-targets", "--offline", "--locked", cwd=dst, env=env)
+        command("cargo", "+1.100.1", "test", "--doc", "--offline", "--locked", cwd=dst, env=env)
     print(f"PACKAGE_STAGE_OK: {len(record['archive_paths'])} listed paths; inspected local archive; clean staged targets/doctests; no publication")
 
 

@@ -63,7 +63,7 @@ To check taps from another process, call `replay` with the original matrix and o
 - `Error::InvalidCertificate` means the supplied relation failed its form, identity or minimality check. `Error::Overflow` leaves the question open. The direct and reduced paths can encounter different intermediate values in checked `i128` arithmetic.
 - A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
 
-From this package directory, run `cargo +1.85.1 test --locked --offline` to check the example and the regression suite. The [research implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) also explores multiple operators and arbitrary precision.
+From this package directory, run `cargo +1.100.1 test --locked --offline` to check the example and the regression suite. The [research implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) also explores multiple operators and arbitrary precision.
 
 ## Reproduce the alpha.2 integration commit
 

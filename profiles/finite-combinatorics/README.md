@@ -50,8 +50,8 @@ table verifier with those fixture bytes.
 ```bash
 python3 -B verification/s13_reference.py --check
 python3 -B -O verification/s13_reference.py --check
-cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --test s13_reference
-cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --release --test s13_reference
+cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --test s13_reference
+cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --release --test s13_reference
 ```
 
 The existing profile tests separately cover ordering and dimensions,
@@ -73,6 +73,6 @@ Choose a power of two from 4 through 4,096 and `1 < p/q ≤ 5/4`. Inspect `work_
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
-cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --release
+cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked
+cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked --release
 ```

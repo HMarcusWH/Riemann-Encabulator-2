@@ -54,9 +54,9 @@ The search tries degrees 0 through 3 in order. Degree `d` needs at least `2d + 2
 Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cbb997244dcb46af16a4e8b8de13667f37c80113/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
-cargo +1.85.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
-cargo +1.85.1 test --manifest-path profiles/arbitrary-precision/Cargo.toml --offline --locked
-cargo +1.85.1 test --manifest-path profiles/arbitrary-precision/Cargo.toml --offline --locked --release
+cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
+cargo +1.100.1 test --manifest-path profiles/arbitrary-precision/Cargo.toml --offline --locked
+cargo +1.100.1 test --manifest-path profiles/arbitrary-precision/Cargo.toml --offline --locked --release
 python3 -I verification/md01_reference.py
 python3 -I -O verification/md01_reference.py
 ```

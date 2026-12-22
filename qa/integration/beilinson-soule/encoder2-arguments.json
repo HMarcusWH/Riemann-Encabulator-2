@@ -1,0 +1,3150 @@
+{
+ "format": "encabulator/encoder2-arguments-v1",
+ "research_commit": "dbffa0333376fbe249b0eed0bae8faf53ffda1e7",
+ "variables": [
+  "x",
+  "y"
+ ],
+ "degree": 3,
+ "source": "roadmap/encoder2.py build2",
+ "arguments": [
+  {
+   "arm": "control",
+   "polynomial": "x - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y",
+   "content": "1",
+   "factors": [
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y^2 - 1",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y^2",
+   "content": "1",
+   "factors": [
+    [
+     "y",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x - y",
+   "content": "1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y",
+   "content": "-1",
+   "factors": [
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x + y",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - y^2",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y^2",
+   "content": "-1",
+   "factors": [
+    [
+     "y",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - y",
+   "content": "1",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x",
+   "content": "2",
+   "factors": [
+    [
+     "x",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*y",
+   "content": "2",
+   "factors": [
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - y",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y + y",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 + x*y - x - y",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - x*y + x - y",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - x^2",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     2
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - y",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - y^2",
+   "content": "1",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2*y + x^2",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     2
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + x*y",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - x*y",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 + x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y + x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 + x*y",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x + y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y^2 + y",
+   "content": "-1",
+   "factors": [
+    [
+     "y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y^2 - y",
+   "content": "1",
+   "factors": [
+    [
+     "y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + y^2",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-2*y",
+   "content": "-2",
+   "factors": [
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - y^2",
+   "content": "1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - 2*x + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 + 2*x + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "4*x",
+   "content": "4",
+   "factors": [
+    [
+     "x",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - x - y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y + x + y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x + 2*y",
+   "content": "2",
+   "factors": [
+    [
+     "x + y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x*y - 2*x",
+   "content": "2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - x*y - x + y",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 + x*y + x + y",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x + y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x*y + 2*x",
+   "content": "2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + y^2",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y^2 + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y + x - y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - x + y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-2*x + 2*y",
+   "content": "-2",
+   "factors": [
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y - x + y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x*y - 2",
+   "content": "2",
+   "factors": [
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-2*x*y - 2*x",
+   "content": "-2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-2*x*y + 2*x",
+   "content": "-2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 - x*y + x + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x^2 - 2*y",
+   "content": "2",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y^2 - 2*y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "y - 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "y^2 + 2*y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "4*y",
+   "content": "4",
+   "factors": [
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y^2 - 2*x*y + x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - 2*x*y + y",
+   "content": "1",
+   "factors": [
+    [
+     "x - 1",
+     2
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - x*y^2 - x + y",
+   "content": "1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y^2 + 2*x*y - x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + x + y^2 - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y + x + y^2 + y",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x*y + 2*y",
+   "content": "2",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + x - y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y^2 - x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y^2 - y",
+   "content": "1",
+   "factors": [
+    [
+     "x*y - 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y^2 + x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y + x*y^2 - x - y",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + x - y^2 + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y + x - y^2 - y",
+   "content": "1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x*y - 2*y",
+   "content": "2",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 - 2*x*y + y^2",
+   "content": "1",
+   "factors": [
+    [
+     "x - y",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2 + 2*x*y + y^2",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "4*x*y",
+   "content": "4",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2*y + x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y^2 + 2*x*y + x",
+   "content": "1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y + 2*x*y + y",
+   "content": "1",
+   "factors": [
+    [
+     "x + 1",
+     2
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y^2 - 2*x*y - x",
+   "content": "-1",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y - x^2 - y^2 + y",
+   "content": "1",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + 2*x*y - y^2",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2*y + x^2 + y^2 - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - x + y^2 - y",
+   "content": "1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y - x + y^2 + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x^2*y + x^2 - y^2 - y",
+   "content": "1",
+   "factors": [
+    [
+     "x^2 - y",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "x*y - x - y^2 + y",
+   "content": "1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y - x - y^2 - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 - 2*x*y - y^2",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x*y + x + y - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "2*x - 2*y",
+   "content": "2",
+   "factors": [
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + x*y - x + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-4*x",
+   "content": "-4",
+   "factors": [
+    [
+     "x",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-2*x - 2*y",
+   "content": "-2",
+   "factors": [
+    [
+     "x + y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + x*y + x - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "x - y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-4*y",
+   "content": "-4",
+   "factors": [
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2*y + x*y^2 + x - y",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y",
+     1
+    ],
+    [
+     "x*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2*y + y",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 1",
+     1
+    ],
+    [
+     "x - 1",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-4*x*y",
+   "content": "-4",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-x^2 + 2*x - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "control",
+   "polynomial": "-y^2 + 2*y - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 1",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - y^3 - 17",
+   "content": "1",
+   "factors": [
+    [
+     "x^2 - y^3 - 17",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^3 - 17",
+   "content": "-1",
+   "factors": [
+    [
+     "y^3 + 17",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y + 2",
+   "content": "1",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y - 2",
+   "content": "1",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y - 4",
+   "content": "1",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y - 8",
+   "content": "1",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x + y + 5",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x + y + 5",
+   "content": "1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x - y - 5",
+   "content": "1",
+   "factors": [
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x - 2*y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y + 4",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x + 2*y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*y + 6",
+   "content": "3",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x + 3*y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "4*y + 4",
+   "content": "4",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x - y - 5",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*y - 6",
+   "content": "-3",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x - 3*y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x - 3*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-4*y - 4",
+   "content": "-4",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x + 2*y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y + 2",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x - 2*y - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x + 3*y - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 3*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x - 3*y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y - 2",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*y - 8",
+   "content": "2",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*y - 6",
+   "content": "3",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*y - 16",
+   "content": "2",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "5*y - 10",
+   "content": "5",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*y - 2",
+   "content": "-2",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*y - 12",
+   "content": "3",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^2 + 3*y + 2",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^2 - 12*y + 32",
+   "content": "1",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ],
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-15*y + 30",
+   "content": "-15",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*y + 4",
+   "content": "-2",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^2 - 6*y - 16",
+   "content": "1",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^2 - 6*y + 8",
+   "content": "1",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-6*x*y - 12*x",
+   "content": "-6",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - 3*x*y - 6*x + 2*y^2 + 11*y + 5",
+   "content": "1",
+   "factors": [
+    [
+     "x - 2*y - 1",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 + 3*x*y + 6*x + 2*y^2 + 11*y + 5",
+   "content": "1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x + y + 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "6*x*y + 12*x",
+   "content": "6",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "6*y + 6",
+   "content": "6",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-5*y - 10",
+   "content": "-5",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "10*y + 10",
+   "content": "10",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-9*y - 18",
+   "content": "-9",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^2 - 3*y - 4",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^2 - 4*y + 4",
+   "content": "1",
+   "factors": [
+    [
+     "y - 2",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y + 8",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "5*y - 20",
+   "content": "5",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*y - 24",
+   "content": "3",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*y - 4",
+   "content": "-2",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*x*y + 4*x",
+   "content": "-2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - x*y + 2*x - 6*y^2 - y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x - 3*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 + x*y - 2*x - 6*y^2 - y + 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ],
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*x*y - 4*x",
+   "content": "2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*x*y + 8*x",
+   "content": "-2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - x*y + 4*x - 2*y^2 - 11*y - 5",
+   "content": "1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 + x*y - 4*x - 2*y^2 - 11*y - 5",
+   "content": "1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*x*y - 8*x",
+   "content": "2",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - y^2 - 10*y - 25",
+   "content": "1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - 4*y^2 - 4*y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*y^2 + 6*y + 24",
+   "content": "-3",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - 4*x*y - 4*x + 3*y^2 + 14*y - 5",
+   "content": "1",
+   "factors": [
+    [
+     "x - 3*y + 1",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 + 4*x*y + 4*x + 3*y^2 + 14*y - 5",
+   "content": "1",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ],
+    [
+     "x + y + 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "8*x*y + 8*x",
+   "content": "8",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "5*y + 10",
+   "content": "5",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*y + 2",
+   "content": "2",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "5*y - 40",
+   "content": "5",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "9*y - 36",
+   "content": "9",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*x*y + 6*x - 9*y^2 - 15*y + 6",
+   "content": "3",
+   "factors": [
+    [
+     "x - 3*y + 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "4*x*y + 4*x - 8*y^2 - 12*y - 4",
+   "content": "4",
+   "factors": [
+    [
+     "x - 2*y - 1",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x*y - 2*x + y^2 + 3*y - 10",
+   "content": "1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*x*y + 6*x + 9*y^2 + 15*y - 6",
+   "content": "3",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "4*x*y + 4*x + 8*y^2 + 12*y + 4",
+   "content": "4",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x*y - 2*x - y^2 - 3*y + 10",
+   "content": "1",
+   "factors": [
+    [
+     "x - y - 5",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^3 + y^2 + 10*y + 8",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^3 - y^2 - 10*y - 8",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^3 + 4*y^2 + 4*y - 16",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^3 - 4*y^2 - 4*y + 16",
+   "content": "1",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*x*y - 6*x - 9*y^2 - 15*y + 6",
+   "content": "-3",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*x*y - 6*x + 9*y^2 + 15*y - 6",
+   "content": "-3",
+   "factors": [
+    [
+     "x - 3*y + 1",
+     1
+    ],
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^2 + 4*y - 4",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 2",
+     2
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^3 + 9*y^2 - 6*y - 16",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ],
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2 - 9*y^2 + 6*y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 3*y - 1",
+     1
+    ],
+    [
+     "x - 3*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^3 - 9*y^2 + 6*y + 16",
+   "content": "1",
+   "factors": [
+    [
+     "y + 1",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ],
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2*y + x^2 - 4*y^3 - 8*y^2 - 5*y - 1",
+   "content": "1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x - 2*y - 1",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "x^2*y - 2*x^2 - y^3 - 8*y^2 - 5*y + 50",
+   "content": "1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*x^2 + 3*y^3 + 51",
+   "content": "-3",
+   "factors": [
+    [
+     "x^2 - y^3 - 17",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "y^3 + 17",
+   "content": "1",
+   "factors": [
+    [
+     "y^3 + 17",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*y + 8",
+   "content": "-2",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-2*y + 16",
+   "content": "-2",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*y + 12",
+   "content": "-3",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "15*y - 30",
+   "content": "15",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*y - 4",
+   "content": "2",
+   "factors": [
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2 + 3*x*y + 6*x - 2*y^2 - 11*y - 5",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 2*y - 1",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "9*y + 18",
+   "content": "9",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "2*y + 4",
+   "content": "2",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2 + x*y - 2*x + 6*y^2 + y - 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x - 3*y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2 + x*y - 4*x + 2*y^2 + 11*y + 5",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*y^2 - 6*y - 24",
+   "content": "3",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 4",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-8*x*y - 8*x",
+   "content": "-8",
+   "factors": [
+    [
+     "x",
+     1
+    ],
+    [
+     "y + 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-3*y + 24",
+   "content": "-3",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-5*y + 40",
+   "content": "-5",
+   "factors": [
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x*y + 2*x - y^2 - 3*y + 10",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x*y + 2*x + y^2 + 3*y - 10",
+   "content": "-1",
+   "factors": [
+    [
+     "x - y - 5",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2 + y^3 + 17",
+   "content": "-1",
+   "factors": [
+    [
+     "x^2 - y^3 - 17",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "3*x^2 - 3*y^3 - 51",
+   "content": "3",
+   "factors": [
+    [
+     "x^2 - y^3 - 17",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^2 + 12*y - 32",
+   "content": "-1",
+   "factors": [
+    [
+     "y - 4",
+     1
+    ],
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-y^2 + 6*y + 16",
+   "content": "-1",
+   "factors": [
+    [
+     "y + 2",
+     1
+    ],
+    [
+     "y - 8",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2 + 4*y^2 + 4*y + 1",
+   "content": "-1",
+   "factors": [
+    [
+     "x + 2*y + 1",
+     1
+    ],
+    [
+     "x - 2*y - 1",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2 + 4*x*y + 4*x - 3*y^2 - 14*y + 5",
+   "content": "-1",
+   "factors": [
+    [
+     "x - 3*y + 1",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ]
+   ]
+  },
+  {
+   "arm": "secant",
+   "polynomial": "-x^2*y + 2*x^2 + y^3 + 8*y^2 + 5*y - 50",
+   "content": "-1",
+   "factors": [
+    [
+     "x + y + 5",
+     1
+    ],
+    [
+     "x - y - 5",
+     1
+    ],
+    [
+     "y - 2",
+     1
+    ]
+   ]
+  }
+ ]
+}

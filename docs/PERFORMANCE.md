@@ -51,8 +51,8 @@ beside the replay tests rather than from the code being measured. The fixture
 header records which fixture each case came from.
 
 ```sh
-cargo +1.85.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
-cargo +1.85.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
+cargo +1.100.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
+cargo +1.100.1 run --offline --locked --release --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --measure
 ```
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected refusals |
@@ -382,7 +382,7 @@ Median peak resident memory through cell generation fell from 145,644 to 79,308 
 
 ### Repeat the measurements
 
-The source checkout includes the reports in `verification/measurements/alpha4/`. Run the following in Bash with Python 3.12, Rust 1.85.1 and Node 22 or later. Use a clean checkout with both measured revisions in its Git history. The probes build in separate temporary directories.
+The source checkout includes the reports in `verification/measurements/alpha4/`. Run the following in Bash with Python 3.12, Rust 1.100.1 and Node 22 or later. Use a clean checkout with both measured revisions in its Git history. The probes build in separate temporary directories.
 
 ```sh
 (
@@ -392,7 +392,7 @@ echo "Comparison files in $out"
 git worktree add --detach "$out/base" c30854aaafbf9f6f29304fc752734cf9ab77c053
 git worktree add --detach "$out/candidate" f1463d7705ccd203c37406f1ebaa0f3daf965646
 for tree in "$out/base" "$out/candidate"; do
-  cargo +1.85.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
+  cargo +1.100.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
 done
 python3 -B verification/compare_core.py "$out/base" "$out/candidate" --out "$out/core.json"
 python3 -B verification/compare_optional_profiles.py "$out/base" "$out/candidate" --common-only --out "$out/profiles.json"
@@ -519,7 +519,7 @@ git worktree add --detach "$out/base" 488b503371d1d573824d6c4b9493afd468dec7fa
 git worktree add --detach "$out/candidate" e4eb516643ceeae2cd2cce9cced053bfd22baafe
 python3 -B verification/compare_core.py "$out/base" "$out/candidate" --out "$out/core.json"
 for tree in "$out/base" "$out/candidate"; do
-  cargo +1.85.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
+  cargo +1.100.1 fetch --locked --manifest-path "$tree/profiles/arbitrary-precision/Cargo.toml"
 done
 python3 -B verification/compare_optional_profiles.py "$out/base" "$out/candidate" --out "$out/profiles.json"
 git worktree remove "$out/base"
@@ -535,11 +535,11 @@ Run `python3 -B verification/test_alpha2_measurements.py` from the checkout cont
 
 ### Run from the unpacked core crate or a checkout
 
-Run from the directory containing the root `Cargo.toml` with Rust 1.85.1 and a host linker. The example prints tab-separated `BENCHMARK` rows to standard output.
+Run from the directory containing the root `Cargo.toml` with Rust 1.100.1 and a host linker. The example prints tab-separated `BENCHMARK` rows to standard output.
 
 ```sh
-cargo +1.85.1 run --offline --locked --example math_benchmark -- --smoke
-cargo +1.85.1 run --offline --locked --release --example math_benchmark -- --measure
+cargo +1.100.1 run --offline --locked --example math_benchmark -- --smoke
+cargo +1.100.1 run --offline --locked --release --example math_benchmark -- --measure
 ```
 
 | Mode | Batches per case | Calls per batch | Rows | Accepted calls | Expected rejections |
