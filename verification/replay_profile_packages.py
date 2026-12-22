@@ -383,8 +383,12 @@ def replay(work, evidence):
         archives.append(record)
         if manifest == ANALYTIC:
             install = work / "analytic-installed"
+            # Install the staged archive by path. From Cargo 1.97 a registry install of a package with
+            # no dependencies from a directory source fails with "failed to find package with id":
+            # the second resolve never loads the source. The path is the same extracted archive and
+            # --locked uses its packaged lock, so the installed binary is the one users receive.
             run(["cargo", "+" + PINNED, "install", "--offline", "--locked", "--root", install,
-                 "--version", "=" + version, "--bin", "analytic-core", name], work, env)
+                 "--bin", "analytic-core", "--path", vendor / f"{name}-{version}"], work, env)
             binary = install / "bin" / ("analytic-core" + (".exe" if os.name == "nt" else ""))
             require(run([binary, "trace-rank", "3", "9", "84", "1", "9"],
                         work, capture=True).strip() == "3", "installed analytic rank mismatch")
