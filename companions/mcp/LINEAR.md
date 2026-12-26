@@ -14,7 +14,7 @@ These 13 tools do exact algebra at research scale: matrices with hundreds of row
 | `linear_gap` | gap = dim ker J − rank S when JS = 0, optionally split into inherited and new parts | Representatives and dual functionals. The two parts are exact and sum to the gap. |
 | `linear_smith` | Smith normal form of an integer matrix | Unimodular U and V with their inverses, UAV = D, and each invariant factor dividing the next. |
 | `linear_lll` | LLL-reduced basis, δ in (1/4, 1) | A unimodular U with B′ = UB, size reduction \|μ\| ≤ 1/2 and the Lovász condition. |
-| `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z carries either a row met by only one of its columns or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. |
+| `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z, in enumeration order, carries either the row met by only one of its columns, named by its index, or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. If v checks but an exclusion record fails, the replay rejects the minimum and reports the size of v only as a feasible upper bound. |
 | `linear_program` | Optimum or infeasibility of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS proposes a basis. Exact solves then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y, or a Farkas vector. The reply also includes a proof-v1 packet, replayed under policy version 2. |
 | `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
 

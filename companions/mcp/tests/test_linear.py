@@ -1,5 +1,6 @@
 """Certified linear algebra through the MCP layer: pilot fixtures, digests and refusals."""
 
+import asyncio
 from fractions import Fraction
 import hashlib
 import importlib.util
@@ -8,7 +9,7 @@ import os
 from pathlib import Path
 import unittest
 
-from encabulator_mcp import linear, registry
+from encabulator_mcp import linear, registry, worker
 from encabulator_mcp.bridge import native
 from encabulator_mcp.failures import Code, ToolFailure
 
@@ -214,6 +215,43 @@ class Exact(unittest.TestCase):
         weights["certificate"]["weights"][0][1] = "2"
         with self.assertRaises(ToolFailure):
             call("linear_check", certificate=weights, matrix=D, target=[1, 1, 1, 0])
+
+    def test_forged_minimum_is_rejected_in_every_replay_path(self):
+        """Issue #52 U1: D = [[1,1,1]], z = (1,0,0) has minimum support 2, not 3."""
+        D = {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]}
+        z = [1, 0, 0]
+        true = call("linear_support", matrix=D, target=z, detail=True)
+        self.assertEqual((true["support"], true["counts"]), ([0, 1], [1]))
+        self.assertEqual(call("linear_check", certificate=true["certificate"], matrix=D, target=z)["replay"]["size"], 2)
+        forged = json.loads(json.dumps(true["certificate"]))
+        forged["certificate"].update(support=[0, 1, 2], weights=[[0, "2"], [1, "-1"], [2, "-1"]],
+                                     exhaustion=[["single", 0], ["single", None], ["single", None]], counts=[1, 2])
+        variants = {"null_rows": forged}
+        for name, exhaustion in {"boolean_row": [["single", False]], "trailing_null": [["single", 0], None]}.items():
+            v = json.loads(json.dumps(true["certificate"]))
+            v["certificate"]["exhaustion"] = exhaustion
+            variants[name] = v
+        boolean_counts = json.loads(json.dumps(true["certificate"]))
+        boolean_counts["certificate"]["counts"] = [True]
+        variants["boolean_counts"] = boolean_counts
+        for name, certificate in variants.items():
+            with self.subTest(path="mcp", variant=name), self.assertRaises(ToolFailure) as caught:
+                call("linear_check", certificate=certificate, matrix=D, target=z)
+            self.assertEqual(caught.exception.code, Code.REJECTED)
+            with self.subTest(path="worker", variant=name), self.assertRaises(ToolFailure) as caught:
+                asyncio.run(worker.execute("linear_check", {"certificate": certificate, "matrix": D, "target": z}))
+            self.assertEqual(caught.exception.code, Code.REJECTED)
+            if name == "null_rows":
+                self.assertIn("3 is a feasible upper bound", str(caught.exception))
+            with self.subTest(path="standalone", variant=name), self.assertRaises(independent.Rejected):
+                independent.check(certificate, matrix=D, target=z)
+        # The forged vector itself checks, so the rejection keeps its size as a feasible upper bound.
+        with self.assertRaises(independent.Rejected) as caught:
+            independent.check(forged, matrix=D, target=z)
+        self.assertEqual(caught.exception.upper_bound, 3)
+        self.assertIn("feasible upper bound", str(caught.exception))
+        self.assertEqual(asyncio.run(worker.execute("linear_check", {"certificate": true["certificate"],
+                                                                      "matrix": D, "target": z}))["replay"]["size"], 2)
 
     def test_small_support_and_refusal(self):
         result = call("linear_support", **registry.example("linear_support"))

@@ -397,15 +397,32 @@ def single_row(cols, subset):
     return min(lonely) if lonely else None
 
 
+_END = object()  # private end marker: no record value, not even null, can equal it
+
+
+def naturals(value, what):
+    """A list of strict nonnegative integers. Booleans are refused even where 0 or 1 would fit."""
+    require(isinstance(value, list), f"{what} must be a list")
+    for x in value:
+        require(type(x) is int and x >= 0, f"{what} must hold nonnegative integers")
+    return value
+
+
 def check_support(m, z, c):
     """Minimum support T of a vector v with D_T v = 0 and z.v != 0, and its exhaustion record.
 
     Every nonempty subset of live columns smaller than T with z nonzero on it is
     covered in enumeration order by a row met once (so a gain would survive in a
-    smaller subset) or by y with y D_S = z_S (so z.v = 0 on its kernel).
+    smaller subset) or by y with y D_S = z_S (so z.v = 0 on its kernel). A
+    "single" record must name that row as an in-range natural number, equal to
+    the deterministic choice of single_row. A subset with no such row has no
+    "single" proof: a missing row can never stand in for one.
     """
     from itertools import combinations
+    require(isinstance(c, dict) and set(c) == {"support", "weights", "exhaustion", "counts"},
+            "a support certificate has exactly support, weights, exhaustion and counts")
     cols = supports(m)
+    require(isinstance(c["support"], list), "the support must be a list")
     support = [index(j, m.columns) for j in c["support"]]
     require(support == sorted(set(support)) and support, "invalid support")
     # A column without rows that meets z is a support of size one; otherwise every
@@ -417,27 +434,48 @@ def check_support(m, z, c):
     require(all(weights[j] for j in support) and all(not weights[j] for j in range(m.columns) if j not in support),
             "the weights must be nonzero exactly on the support")
     require(not any(m.apply(weights)) and dot(z, weights) != 0, "the support vector fails D v = 0, z.v != 0")
+    try:
+        counts = _exhaust(m, z, c, cols, live, len(support))
+    except Rejected as error:
+        # The vector checked, so its support size remains a feasible upper bound.
+        failure = Rejected(f"{error} (minimality is not proved; the vector itself checks, so "
+                           f"{len(support)} is a feasible upper bound)")
+        failure.upper_bound = len(support)
+        raise failure from None
+    return {"support": support, "size": len(support), "subsets_checked": sum(counts)}
+
+
+def _exhaust(m, z, c, cols, live, size_of_support):
+    """Replay the exclusion of every eligible subset smaller than the support. Returns the counts."""
+    from itertools import combinations
+    require(isinstance(c["exhaustion"], list), "the exhaustion record must be a list")
     records = iter(c["exhaustion"])
     counts = []
-    for size in range(1, len(support)):
+    for size in range(1, size_of_support):
         tested = 0
         for subset in combinations(live, size):
             if not any(z[j] for j in subset):
                 continue
             tested += 1
-            record = next(records, None)
-            require(isinstance(record, list) and len(record) == 2, "the exhaustion record ends early")
-            if record[0] == "single":
-                require(record[1] == single_row(cols, subset), "the named row is not met exactly once")
-            else:
-                require(record[0] == "span", "unknown exhaustion record")
-                y = sparse(record[1], m.rows)
+            record = next(records, _END)
+            require(record is not _END, "the exhaustion record ends early")
+            require(isinstance(record, list) and len(record) == 2 and type(record[0]) is str,
+                    "each exhaustion record is [tag, data]")
+            tag, data = record
+            if tag == "single":
+                lonely = single_row(cols, subset)
+                require(lonely is not None, "no row of this subset is met exactly once")
+                require(index(data, m.rows) == lonely, "the named row is not met exactly once")
+            elif tag == "span":
+                y = sparse(data, m.rows)
                 left = m.apply_left(y)
                 require(all(left[j] == z[j] for j in subset), "y D_S differs from z_S")
+            else:
+                raise Rejected("unknown exhaustion record")
         counts.append(tested)
-    require(next(records, None) is None, "unused exhaustion records")
-    require(c.get("counts") == counts, "the subset counts differ")
-    return {"support": support, "size": len(support), "subsets_checked": sum(counts)}
+    require(next(records, _END) is _END, "unused exhaustion records")
+    require(naturals(c["counts"], "counts") == counts, "the subset counts differ")
+    return counts
 
 
 def check_lp(m, cost, b, c):

@@ -10,6 +10,12 @@ The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blo
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
 
+### Issue 52 certified reductions and research checkers (in progress)
+
+Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/52) for the Beilinson–Soulé programme.
+
+- Fixed the minimum-support replay in [`check_linear.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear.py), which `linear_check` also uses. A `single` exclusion record must name, as a natural number, the row that its subset meets once. A missing row, `null`, a Boolean, a trailing record, an extra field or a Boolean count is rejected. Before the fix, `D = [[1, 1, 1]]`, `z = (1, 0, 0)` accepted a forged minimum of three; the true minimum is two. A rejected minimality proof whose vector checks now reports that size as a feasible upper bound only. An [exhaustive oracle and mutation corpus](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/test_check_linear_support.py) covers every matrix up to 2 × 3 with entries in {−1, 0, 1}.
+
 ### MCP 0.5.0 certified algebra at research scale
 
 Requested in [issue 48](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/48) for the Beilinson–Soulé programme. See [certified linear and polynomial algebra](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md).

@@ -112,6 +112,10 @@ jobs:
           python -I install.py --bundle . --dest "$RUNNER_TEMP/from bundle"
           "$RUNNER_TEMP/from bundle/venv/bin/encabulator-mcp" --example core_replay
           python -IB "$GITHUB_WORKSPACE/companions/mcp/tests/full_client.py" --dest "$RUNNER_TEMP/from bundle"
+      - name: Replay forged and exhaustive minimum-support certificates with the standard library
+        run: |
+          python -IB verification/test_check_linear_support.py -v
+          python -IB -O verification/test_check_linear_support.py
       - name: Test SDK clients, protocol requests, rejection paths and original math
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}
