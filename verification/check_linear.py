@@ -7,7 +7,9 @@ integer arithmetic. Use it as a library or from the command line:
     python3 -I verification/check_linear.py CERTIFICATE INPUT... [--old-columns FILE]
 
 Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve),
-J S (gap), BASIS (lll), MATRIX TARGET (support) or MATRIX RHS OBJECTIVE (lp). It prints one JSON line and exits 0 on acceptance.
+J S (gap), S T (reduce: relations, then targets), BASIS (lll), MATRIX TARGET
+(support) or MATRIX RHS OBJECTIVE (lp). It prints one JSON line and exits 0 on
+acceptance.
 """
 from fractions import Fraction
 import hashlib
@@ -478,6 +480,87 @@ def _exhaust(m, z, c, cols, live, size_of_support):
     return counts
 
 
+def shaped(doc, rows, columns, what):
+    """A sparse matrix whose declared shape is checked before any storage is allocated."""
+    require(isinstance(doc, dict) and set(doc) <= {"format", "rows", "columns", "entries"},
+            f"{what} is a sparse matrix")
+    require(index(doc.get("rows")) == rows and index(doc.get("columns")) == columns,
+            f"{what} must be {rows} x {columns}")
+    require(isinstance(doc.get("entries"), list), f"{what} needs an entry list")
+    return Matrix(doc)
+
+
+def by_column(m):
+    out = {}
+    for i, j, v in m.entries:
+        out.setdefault(j, []).append((i, v))
+    return out
+
+
+def check_reduction(S, T, c):
+    """Batch reduction of the targets T by the relations S over Q (issue #52, R1).
+
+    With g = len(I) and U = T[:, I], require Y S = 0 on every relation, Y U = I_g,
+    and T = S X + U C with an empty remainder on every row. Then g equals
+    rank [S T] - rank S, and a combination a of targets reduces exactly when
+    C a = 0, with relation coefficients X a.
+    """
+    require(isinstance(c, dict) and {"I", "X", "C", "Y"} <= set(c) <= {"field", "I", "X", "C", "Y"},
+            "a reduction has I, X, C and Y, and optionally field")
+    require(c.get("field", "Q") == "Q", "reductions are certified over Q")
+    m, s, t = S.rows, S.columns, T.columns
+    require(T.rows == m, "S and T must have the same number of rows")
+    require(isinstance(c["I"], list), "I must be a list")
+    selected = [index(j, t) for j in c["I"]]
+    require(len(set(selected)) == len(selected), "I repeats a target")
+    g = len(selected)
+    X, C, Y = shaped(c["X"], s, t, "X"), shaped(c["C"], g, t, "C"), shaped(c["Y"], g, m, "Y")
+    position = {j: l for l, j in enumerate(selected)}
+    t_rows = {}
+    for i, j, v in T.entries:
+        if j in position:
+            t_rows.setdefault(i, []).append((position[j], v))
+    for r, row in enumerate(Y.by_row):
+        ys, yu = {}, {}
+        for i, w in row:
+            for k, v in S.by_row[i]:
+                ys[k] = ys.get(k, 0) + w * v
+            for l, v in t_rows.get(i, ()):
+                yu[l] = yu.get(l, 0) + w * v
+        bad = [k for k in sorted(ys) if ys[k]]
+        require(not bad, f"Y S is nonzero at dual row {r}, relation {bad[0] if bad else ''}")
+        for l in range(g):
+            require(yu.get(l, 0) == (1 if l == r else 0),
+                    f"Y U differs from the identity at dual row {r}, selected target {selected[l]}")
+    s_cols, t_cols, x_cols, c_cols = by_column(S), by_column(T), by_column(X), by_column(C)
+    reducible = []
+    for j in range(t):
+        rest = {}
+        for k, a in x_cols.get(j, ()):
+            for i, v in s_cols.get(k, ()):
+                rest[i] = rest.get(i, 0) + a * v
+        for l, a in c_cols.get(j, ()):
+            for i, v in t_cols.get(selected[l], ()):
+                rest[i] = rest.get(i, 0) + a * v
+        for i, v in t_cols.get(j, ()):
+            rest[i] = rest.get(i, 0) - v
+        bad = [i for i in sorted(rest) if rest[i]]
+        require(not bad, f"target {j}: S X + U C differs from T at row {bad[0] if bad else ''}")
+        if j not in c_cols:
+            reducible.append(j)
+    return {"field": "Q", "residual_dimension": g, "representatives": selected, "reducible_targets": reducible}
+
+
+def reduction_combination(c, a):
+    """For a checked reduction body: X a when the combination a of targets reduces, else None."""
+    t = index(c["C"]["columns"])
+    require(isinstance(a, list) and len(a) == t, "one coefficient per target")
+    a = [rational(v) if not isinstance(v, Fraction) else v for v in a]
+    if any(Matrix(c["C"]).apply(a)):
+        return None
+    return Matrix(c["X"]).apply(a)
+
+
 def check_lp(m, cost, b, c):
     """Standard form: minimize cost.x subject to A x = b, x >= 0."""
     if c["kind"] == "infeasible":
@@ -502,6 +585,10 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
         require(cert.get("J_sha256") == J.digest() and cert.get("S_sha256") == S.digest(), "digest mismatch")
         require(cert.get("old_columns") == old_columns, "old columns differ from the certificate")
         return check_gap(J, S, old_columns, body)
+    if kind == "reduce":
+        S, T = Matrix(matrix), Matrix(second)
+        require(cert.get("S_sha256") == S.digest() and cert.get("T_sha256") == T.digest(), "digest mismatch")
+        return check_reduction(S, T, body)
     if kind == "lll":
         rows = integers(basis)
         require(cert.get("basis_sha256") == sha256([[str(x) for x in r] for r in rows]), "digest mismatch")
@@ -550,7 +637,7 @@ def main(argv):
     load = lambda path: json.loads(open(path, "rb").read())  # noqa: E731
     cert, inputs = load(args[0]), [load(p) for p in args[1:]]
     kind = cert.get("kind")
-    named = {"gap": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
+    named = {"gap": ("matrix", "second"), "reduce": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
              "support": ("matrix", "target"), "lp": ("matrix", "rhs", "objective")}.get(kind, ("matrix",))
     try:
         require(len(inputs) == len(named), f"{kind} takes {len(named)} input(s)")
