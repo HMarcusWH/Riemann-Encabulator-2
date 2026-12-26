@@ -10,9 +10,9 @@ import json
 import unittest
 
 from encabulator_mcp import outputs
-from encabulator_mcp.backends import configure
+from encabulator_mcp.backends import available, configure
 from encabulator_mcp.failures import Code, ToolFailure
-from encabulator_mcp.registry import PROFILES, TOOLS, advertised, catalogue, example
+from encabulator_mcp.registry import backend_for, PROFILES, TOOLS, advertised, catalogue, example
 from encabulator_mcp.service import RPCError, Service
 from encabulator_mcp.worker import execute
 
@@ -35,6 +35,7 @@ class OutputSchemas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         configure()
+        cls.native = available()["native"]
         cls.validators = {name: Draft202012Validator(spec["outputSchema"]) for name, spec in catalogue().items()}
 
     def valid(self, name, value):
@@ -48,11 +49,19 @@ class OutputSchemas(unittest.TestCase):
         for name, spec in catalogue().items():
             Draft202012Validator.check_schema(spec["outputSchema"])
             self.assertEqual(spec["outputSchema"]["type"], "object", name)
-        self.assertEqual(sorted(outputs.SCHEMAS), ["linear_exclude", "linear_program", "linear_support", "native_orbit"])
+        self.assertEqual(set(outputs.SCHEMAS), {
+            "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
+            "case_propose", "case_replay", "case_adapters", "verify_sparse_linear"})
 
     def test_examples_and_actual_success(self):
         for name in outputs.SCHEMAS:
-            self.valid(name, run(name, example(name)))
+            if backend_for(name) == "native" and not self.native:
+                with self.assertRaises(ToolFailure) as missing:
+                    run(name, example(name))
+                self.assertEqual(missing.exception.code, Code.UNAVAILABLE)
+                self.valid(name, missing.exception.result(name, example(name))["structuredContent"])
+            else:
+                self.valid(name, run(name, example(name)))
         self.valid("linear_program", run("linear_program", dict(example("linear_program"), detail=True)))
         infeasible = {"objective": ["1"], "rhs": ["-1"], "constraints": {"rows": 1, "columns": 1, "entries": [[0, 0, "1"]]}}
         self.valid("linear_program", run("linear_program", infeasible))
@@ -67,14 +76,15 @@ class OutputSchemas(unittest.TestCase):
         stopped = _exclude_core(matrix, [1] * 28, 5, False, work=1000)[1]
         self.assertEqual(stopped["status"], "open")
         self.valid("linear_exclude", stopped)
-        both = str(((1 << 31) - 1) * ((1 << 32) - 5))
-        open_minimum = run("native_orbit", {"model": {"matrix": [["1"]], "output": [both], "initial": [str(2**127 - 1)]},
-                                            "taps": ["-1", "1"], "detail": True})
-        self.assertEqual((open_minimum["status"], open_minimum["minimality"]), ("verified", "open"))
-        self.assertNotIn("minimal", open_minimum)
-        self.valid("native_orbit", open_minimum)
-        rejected = run("native_orbit", dict(example("native_orbit"), taps=["5", "-6", "1"], detail=True))
-        self.valid("native_orbit", rejected)
+        if self.native:
+            both = str(((1 << 31) - 1) * ((1 << 32) - 5))
+            open_minimum = run("native_orbit", {"model": {"matrix": [["1"]], "output": [both], "initial": [str(2**127 - 1)]},
+                                                "taps": ["-1", "1"], "detail": True})
+            self.assertEqual((open_minimum["status"], open_minimum["minimality"]), ("verified", "open"))
+            self.assertNotIn("minimal", open_minimum)
+            self.valid("native_orbit", open_minimum)
+            rejected = run("native_orbit", dict(example("native_orbit"), taps=["5", "-6", "1"], detail=True))
+            self.valid("native_orbit", rejected)
         # An exact LP result whose proof admission failed is a partial success, reported beside it.
         program = run("linear_program", example("linear_program"))
         program["proof"].update(established=False, admission={"status": "rejected", "reason": "wire size"})
@@ -101,7 +111,9 @@ class OutputSchemas(unittest.TestCase):
     def test_malformed_responses_are_refused(self):
         support = run("linear_support", example("linear_support"))
         program = run("linear_program", example("linear_program"))
-        orbit = run("native_orbit", example("native_orbit"))
+        orbit = (run("native_orbit", example("native_orbit")) if self.native else
+                 {"scope": "given_initial_state", "taps": ["-2", "1"], "status": "verified", "minimal": True})
+        self.valid("native_orbit", orbit)
         exclusion = run("linear_exclude", example("linear_exclude"))
         cases = [("linear_support", support, {"verified": False}), ("linear_support", support, {"support": []}),
                  ("linear_support", support, {"weights": [[0, "1.5"]]}), ("linear_support", support, {"matrix_sha256": "x"}),
@@ -165,6 +177,8 @@ class Profiles(unittest.TestCase):
                                       {"uri": "encabulator://capabilities"})["contents"][0]["text"])
         self.assertIsNotNone(summary["tools"]["linear_exclude"]["offline_route"])
         self.assertTrue(summary["tools"]["linear_program"]["typed_output"])
+        for name in ("linear_exactness", "case_replay", "case_propose", "linear_check", "verify_sparse_linear"):
+            self.assertIsNotNone(summary["tools"][name]["offline_route"])
 
     def test_unknown_profile(self):
         with self.assertRaises(ValueError):

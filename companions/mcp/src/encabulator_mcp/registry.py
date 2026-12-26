@@ -12,6 +12,7 @@ if not ROOT.is_dir():
     ROOT = Path(__file__).resolve().parents[4]
 
 GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
+          "research_math", "research_linear", "case_proposals",
           "core_ops", "profiles", "linear", "algebra", "laws", "formal", "studies", "contracts", "domains")
 TOOLS = {}
 
@@ -83,6 +84,13 @@ def catalogue():
 PROFILES = {"full": None, "linear": ("linear", "algebra"), "laws": ("laws", "discovery", "studies"),
             "analysis": ("analytic", "composition"), "formal": ("proofs", "formal")}
 SHARED = ("engine_status",)
+CASE_TOOLS = {"case_summary", "case_adapters", "case_replay", "case_propose"}
+PROFILE_EXTRAS = {
+    "linear": CASE_TOOLS | {"linear_exactness", "verify_sparse_linear"},
+    "laws": CASE_TOOLS,
+    "analysis": CASE_TOOLS | {"affine_matrix_bound"},
+    "formal": CASE_TOOLS | {"verify_sparse_linear"},
+}
 
 
 def advertised(profile="full"):
@@ -93,7 +101,8 @@ def advertised(profile="full"):
     groups = PROFILES[profile]
     if groups is None:
         return sorted(TOOLS)
-    return sorted(name for name in TOOLS if group_for(name) in groups or name in SHARED)
+    return sorted(name for name in TOOLS if group_for(name) in groups or name in SHARED
+                  or name in PROFILE_EXTRAS[profile])
 
 
 def example(name):

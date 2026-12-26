@@ -147,7 +147,7 @@ ENCABULATOR_SOURCE="$PWD" PYTHONPATH="$PWD/companions/mcp/src" python3 -B -m uni
 python3 -B companions/mcp/tests/listing_benchmark.py typed
 ```
 
-The [MCP workflow](../.github/workflows/mcp.yml) exercises both wheel configurations. The [installed test](../companions/mcp/tests/installed_linear.py) requires all linear and affine tests to run, checks the installed adapter dependencies and replays both B11 pilots. Its Python 3.11 environment uses the stability extra without FLINT. Python 3.12 uses the full extra. Run these checks on Linux after setting the two native paths above.
+The [MCP workflow](../.github/workflows/mcp.yml) exercises both wheel configurations. The [installed test](../companions/mcp/tests/installed_linear.py) requires the linear, affine, inline replay and proposal tests to run, checks the installed adapter dependencies and replays both B11 pilots. Its Python 3.11 environment uses the stability extra without FLINT. Python 3.12 uses the full extra. Run these checks on Linux after setting the two native paths above.
 
 ```bash
 set -eu
@@ -178,4 +178,16 @@ The separate `python -IB companions/mcp/tests/installed_client.py -v` checks ins
 - [The Rust build at 33d98cc](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33d98ccba2a5f49669673bfaf02884383e1922c3) passed all 12 extracted package replays with the debug consumer on Rust 1.85.0 and release consumer on Rust 1.100.1. From a clean checkout with both toolchains, the thumbv7em-none-eabi target and locked dependencies available, run `python3 -B verification/replay_profile_packages.py --out "$w/packages"`. The [Node proof runtime](../companions/proof-runtime/package.json) passed all 294 tests via `npm test --prefix companions/proof-runtime`.
 - Additional rejection tests exercise unrecognized field labels even when they cancel, exactness limits before row allocation, malformed assumption lists and Boolean or missing expected fields. An inconclusive chart rank retains every comparison obligation.
 - The separate toy theorem used Lean 4.33.0-rc2 at d8b18978322d. It confers no kernel status on other cases. The large Mathlib consumer and the full multi-platform installer remain separate release checks. No new release or production qualification is claimed. Stage-by-stage memory and repeated timing measurements are available only for the documented benchmark workloads.
-- `verification/check_docs.py` and `verification/check_policy.py source` expect the old 1.x guide inventory and fail on this checkout, as on the handover revision. Their [historical job](../.github/workflows/ci.yml) checks a pinned checkout of the original repository. The current Markdown navigation check runs separately.
+- The documentation and source checks now use the current 2.x inventory. They still exercise the legacy rules for 1.x inputs. Run `python3 -B verification/check_docs.py`, `python3 -B verification/check_policy.py source` and `python3 -B verification/check_policy.py links`.
+
+## Integration checks for PR #53
+
+The [MCP catalogue](../companions/mcp/README.md#tool-reference) exposes 149 tools. Every profile includes [inline replay](../companions/discovery/CASES.md#replay-through-mcp). The installed test enumerates every generator, checks the original goals and exercises both native stage generators. The [fallback tests](../companions/mcp/tests/test_linear_fallbacks.py) include a missing proposer, native disagreement, a forged continuation and sparse proof rejection. The [exactness tests](../companions/mcp/tests/test_linear_research.py) distinguish a failed composite from an inconclusive minor search.
+
+In B9, processing exterior coordinates first avoids repeating elimination over the enlarged span. The [coverage tests](../verification/test_bs10_11_coverage.py) compare exact ranks on 160 generated cases and check all four windows. One CPU-time sample for n = 8 fell from 278.376 s at [5fa0b6c](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/5fa0b6c51a0940bbd19ee6980bb2adae0b660e7d) to 1.133 s on the same host, excluding input generation. Reproduce in each checkout with
+
+```sh
+python3 -IB -m timeit -p -n 1 -r 1 \
+  -s 'import sys; sys.path.insert(0,"verification"); import check_relative_image as c; I,A,E,_=c.window_inputs(8)' \
+  'c.coverage(I,A,E)'
+```

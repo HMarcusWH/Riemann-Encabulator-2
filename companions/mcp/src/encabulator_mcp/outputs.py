@@ -1,6 +1,6 @@
 """Typed output schemas, shipped first for support, exclusion, LP and orbit results (issue #52, U7).
 
-Every other tool keeps the unconstrained object schema. A typed schema is
+Tools outside SCHEMAS keep the unconstrained object schema. A typed schema is
 `{"type": "object", "anyOf": [success, failure]}`: the success shape names each
 status a tool can return, including partial successes such as an open exclusion
 or a failed proof admission beside an exact LP result, and the failure shape is
@@ -94,6 +94,38 @@ ORBIT = {
 }
 
 SCHEMAS = {"linear_support": SUPPORT, "linear_exclude": EXCLUSION, "linear_program": PROGRAM, "native_orbit": ORBIT}
+
+
+def _object(**fields):
+    return {"type": "object", "required": sorted(fields), "properties": fields}
+
+
+_IDS = {"type": "array", "items": {"type": "string"}}
+_CHECKED = _object(status={"const": "checked"}, adapter={"type": "string"}, checked={"const": True},
+                   conclusion={"type": "object"}, assumptions=_IDS, work=NATURAL,
+                   delivery={"type": "object", "required": ["status", "replay_bytes"],
+                             "properties": {"status": {"enum": ["inline", "offline"]}, "replay_bytes": NATURAL}})
+_CHECKED["oneOf"] = [
+    {"required": ["evidence"], "properties": {"evidence": {"type": "object"},
+     "delivery": {"properties": {"status": {"const": "inline"}}}}},
+    {"required": ["evidence_sha256"], "properties": {"evidence_sha256": HEX,
+     "delivery": {"properties": {"status": {"const": "offline"}}}}}]
+SCHEMAS.update({
+    "linear_exactness": _success(["kind", "gap", "exact", "replay_operands", "certificate_sha256"],
+        {"kind": {"enum": ["gap", "exactness"]}, "gap": NATURAL, "exact": {"type": "boolean"},
+         "replay_operands": {"enum": [["M", "S"], ["J", "S"]]}},
+        [{"if": {"properties": {"gap": {"const": 0}}}, "then": {"properties": {"exact": {"const": True}}},
+          "else": {"properties": {"exact": {"const": False}, "kind": {"const": "gap"}}}}]),
+    "verify_sparse_linear": _object(format={"const": "encabulator/sparse-linear-receipt-v1"},
+        status={"const": "established"}, work=NATURAL, proofSha256=HEX, goalSha256=HEX,
+        policySha256=HEX, problemSha256=HEX),
+    "case_adapters": _object(kind={"const": "adapter_catalogue"}, count=NATURAL,
+        adapters={"type": "array", "items": {"type": "object", "required": ["adapter", "adapter_version", "missing"]}}),
+    "case_replay": _object(kind={"const": "replay"}, replayed={"type": "boolean"}, established=_IDS,
+        conditional=_IDS, unresolved=_IDS, nodes={"type": "array", "items": {"type": "object"}}),
+    "case_propose": {"oneOf": [_CHECKED, _object(status={"const": "open"}, checked={"const": False},
+                                                 adapter={"const": "recurrence_route"}, route={"type": "object"})]},
+})
 
 
 def schema_for(name):

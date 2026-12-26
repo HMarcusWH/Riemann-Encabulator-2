@@ -265,14 +265,28 @@ def law_min_support(model: Orbit, degree_cap: Order, max_terms: Annotated[Strict
               "problem_sha256": evidence["problem_sha256"], "evidence_sha256": sha256(wire).hexdigest(),
               "evidence_bytes": len(wire)}
     win = replay.get("winner")
-    if win and win["integral"] and scope=="given_initial_state":  # a representable monic integer law: the native orbit checker too
+    if win and win["integral"] and scope == "given_initial_state":
+        # Native minimality is by degree. A sparsest law can have larger
+        # degree, so only a disagreement about validity is contradictory.
         try:
-            orbit = native("laws", "orbit", {"model": model, "taps": win["taps"]})
-            result["orbit_check"] = {"status": orbit.get("status"), "scope": orbit.get("scope")}
+            orbit = native("laws", "orbit", {"model": model, "taps": win["taps"], "detail": True})
         except ToolFailure as error:
-            result["orbit_check"] = {"status": "unavailable", "reason": str(error)}
+            if error.code == Code.REJECTED:
+                raise
+            result["orbit_check"] = {"status": "unavailable" if error.code == Code.UNAVAILABLE else "open",
+                                     "code": error.code, "reason": str(error)}
+        else:
+            if orbit.get("status") == "rejected" or orbit.get("validity") == "fails":
+                raise ToolFailure(Code.REJECTED, "Native orbit validity disagrees with the exact law replay")
+            if (orbit.get("scope") != scope or orbit.get("taps") != win["taps"] or
+                    (orbit.get("status"), orbit.get("validity")) not in
+                    {("verified", "holds"), ("open", "open"), ("open", "not_run")}):
+                raise ToolFailure(Code.FAILED, "The native orbit response does not bind this law")
+            result["orbit_check"] = orbit if detail else {k: orbit[k] for k in ("status", "scope")}
     if detail and len(wire) <= 384 * 1024:
         result["evidence"] = evidence
+    elif detail:
+        result["evidence_omitted"] = "larger than 384 KiB. Run companions/discovery/law_support.py offline."
     return result
 
 

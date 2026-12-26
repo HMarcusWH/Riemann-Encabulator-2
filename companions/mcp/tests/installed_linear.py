@@ -56,7 +56,7 @@ def check_adapters():
 if __name__ == "__main__":
     check_installation()
     suite = unittest.TestSuite()
-    for pattern in ("test_linear*.py", "test_affine_support_mcp.py"):
+    for pattern in ("test_linear*.py", "test_affine_support_mcp.py", "test_research_math.py", "test_case_proposals.py"):
         tests = unittest.defaultTestLoader.discover(str(TESTS), pattern=pattern)
         if not tests.countTestCases():
             raise SystemExit(f"No tests found for {pattern}")

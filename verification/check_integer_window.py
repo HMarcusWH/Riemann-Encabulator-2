@@ -202,9 +202,11 @@ def read_goal(goal):
         reasons.append("torsion: the group is not Z")
     L = max((abs(x) for x in points), default=0)
     R = max((abs(x) for x in sums), default=0)
-    if sorted(points) != list(range(-L, L + 1)):
+    # Sparse labels may be arbitrarily far apart. Compare sizes before constructing
+    # the complete reference intervals, even when only checking applicability.
+    if len(points) != 2 * L + 1 or sorted(points) != list(range(-L, L + 1)):
         reasons.append("the points are not a complete window [-L, L]")
-    if sorted(sums) != list(range(-R, R + 1)):
+    if len(sums) != 2 * R + 1 or sorted(sums) != list(range(-R, R + 1)):
         reasons.append("the sums are not a complete window [-R, R]")
     pairs = w.get("pairs", "all")
     if pairs != "all":
@@ -240,6 +242,8 @@ def evaluate(goal):
     out.update({"zero_sum": str(z), "positive_sums": str(p), "formula_value": str(value), "materialized_gap": None,
                 "comparison": "formula-only", "assumptions": [DERIVATION]})
     if goal["materialize"]:
+        require(2 * L + 1 <= 400 and 2 * R + 1 <= 800,
+                "materialized window too large for the explicit point or sum limits")
         points = list(range(-L, L + 1))
         gap = materialized(points, list(range(-R, R + 1)), sector)
         out.update({"materialized_gap": str(gap), "comparison": "equal" if gap == value else "differ"})

@@ -312,6 +312,26 @@ class SuccessorDocs(unittest.TestCase):
         cls.version, cls.members = release_members()
         cls.core = toml(d.ROOT / "Cargo.toml")["package"]
 
+    def test_successor_inventory_and_historical_tables(self):
+        version, paths = d.successor_package()
+        self.assertEqual(version, self.target)
+        self.assertIn("CRATE.md", paths)
+        self.assertTrue(d.ROOT_FILES | d.CONSUMER_DOCS <= paths)
+        d.validate_successor(version, paths)
+        with self.assertRaisesRegex(ValueError, "authority inventory"):
+            d.verify_indexes(d.ROOT)
+        # A glob still matches after deleting one guide. Keep the inherited floor.
+        with patch.object(d, "inventory", return_value=d.inventory() - {min(d.GUIDE_PATHS)}):
+            with self.assertRaisesRegex(ValueError, "missing inherited"):
+                d.successor_package()
+
+    def test_cli_selects_only_recognized_package_identities(self):
+        with patch.object(d, "read", return_value=legacy_onboarding()["Cargo.toml"]):
+            self.assertIsNone(d.successor_package())
+        with patch.object(d, "read", return_value='[package]\nname = "unsupported"'):
+            with self.assertRaisesRegex(ValueError, "unknown package identity"):
+                d.successor_package()
+
     def test_release_packages(self):
         status = d.read(d.ROOT, "docs/RELEASE_STATUS.md")
         for doc in (status, d.read(d.ROOT, "README.md")):

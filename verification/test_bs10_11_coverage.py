@@ -2,13 +2,15 @@
 
 Standard library only and offline. The generic rule runs on the mandatory 3-coordinate
 example and its mutations; the Beilinson-Soule window all_sums_interval_v1 is replayed
-for n = 5 and 6 on every run and for n = 7 and 8 with RE2_BS_FULL=1 (about 2 minutes).
+for n = 5 and 6 on every run and for n = 7 and 8 with RE2_BS_FULL=1.
 
     python3 -IB -m unittest discover -s verification -p 'test_bs10_11_coverage.py' -v
 """
+from fractions import Fraction
 import json
 import os
 from pathlib import Path
+import random
 import shutil
 import sys
 import tempfile
@@ -26,6 +28,22 @@ TABLE = {5: (50, 47, 38, 21, 24, 3, 0), 6: (120, 104, 190, 89, 105, 16, 0),
 
 def row(r):
     return (r["inside"], r["rank_W"], r["pencils"], r["rank_out"], r["rank_A"], r["covered"], r["missing"])
+
+
+def dense_rank(columns, rows):
+    """Independent oracle. Eliminate dense rows over Q in the given column order."""
+    m = [[Fraction(col.get(r, 0)) for col in columns] for r in rows]
+    pivot = 0
+    for j in range(len(columns)):
+        k = next((i for i in range(pivot, len(m)) if m[i][j]), None)
+        if k is None:
+            continue
+        m[k], m[pivot] = m[pivot], m[k]
+        for i in range(pivot + 1, len(m)):
+            ratio = m[i][j] / m[pivot][j]
+            m[i] = [x - ratio * y for x, y in zip(m[i], m[pivot])]
+        pivot += 1
+    return pivot
 
 
 class Generic(unittest.TestCase):
@@ -79,6 +97,35 @@ class Generic(unittest.TestCase):
         doc["columns"] = [{"a": 0}]
         with self.assertRaises(cr.Rejected):
             cr.read_case(doc)
+
+    def test_exact_rational_pivots_and_containment(self):
+        # A tiny nonzero minor must survive denominator clearing and cancellation.
+        n = 1 << 257
+        columns = [{"a": 1, "b": "1/3"}, {"a": 3, "b": f"{n + 1}/{n}"}]
+        self.assertEqual(cr.rank(columns), 2)
+        with self.assertRaisesRegex(cr.Rejected, "column 1"):
+            cr.coverage(["a"], columns, {"a": {"e": 1}, "b": {"e": -3}})
+
+    def test_partition_ranks_match_two_independent_dense_eliminations(self):
+        rng = random.Random(5209)
+        for case in range(160):
+            labels = list(range(rng.randrange(9)))
+            inner = rng.sample(labels, rng.randrange(len(labels) + 1))
+            outside = set(labels) - set(inner)
+            columns = [{r: Fraction(rng.randrange(-7, 8), rng.randrange(1, 10))
+                        for r in labels if rng.randrange(3)} for _ in range(rng.randrange(10))]
+            if columns:
+                # Insert an exact dependency, including a possible zero column.
+                columns.append({r: str(x * Fraction(-5, 11)) for r, x in rng.choice(columns).items()})
+            saved = [dict(col) for col in columns]
+            full = dense_rank(columns, labels)
+            restricted = dense_rank(columns, outside)
+            with self.subTest(case=case):
+                result = cr.coverage(inner, columns, {r: {} for r in labels})
+                self.assertEqual((result["rank_A"], result["rank_out"]), (full, restricted))
+                self.assertEqual(result["covered"], full - restricted)
+                self.assertEqual(cr.rank(reversed(columns)), full)
+                self.assertEqual(columns, saved)
 
 
 class Windows(unittest.TestCase):

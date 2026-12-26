@@ -101,6 +101,16 @@ def capabilities(profile="full"):
     """A compact summary per advertised tool: backend, scope, limits, its check and offline route."""
     from . import outputs
     from .linear_export import OFFLINE_TOOLS
+    from .research_math import _OFFLINE
+    offline = dict.fromkeys(OFFLINE_TOOLS,
+                            "python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR")
+    offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
+    offline.update(
+        case_propose="python3 -B companions/discovery/research_case.py pack --plan PLAN.json --out NEW_DIR",
+        linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
+        linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
+        verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
+    )
     status = available()
     tools = {}
     for name in advertised(profile):
@@ -109,8 +119,7 @@ def capabilities(profile="full"):
         tools[name] = {"group": group_for(name), "requires": backend, "available": status[backend],
                        "scope": doc, "seconds": deadline(name), "check": recovery.CHECKS[name],
                        "typed_output": name in outputs.SCHEMAS,
-                       "offline_route": ("python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR"
-                                         if name in OFFLINE_TOOLS else None)}
+                       "offline_route": offline.get(name)}
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}
 

@@ -10,7 +10,6 @@ tool, which reads and writes the same JSON forms.
 from fractions import Fraction
 from functools import lru_cache
 import importlib.util
-from itertools import combinations
 import json
 import math
 import sys
@@ -148,13 +147,70 @@ def linear_reduce(S: SparseMatrix, T: SparseMatrix, detail: StrictBool = False) 
 
 @tool
 def linear_affine_support(matrix: SparseMatrix, rhs: Vector, charged_columns: Columns | None = None,
-                          detail: StrictBool = False) -> dict:
+                          detail: StrictBool = False,
+                          through_cost: Annotated[StrictInt, Field(ge=0, le=5)] | None = None) -> dict:
     """Minimize nonzero coefficients of Ax = rhs over Q in selected original columns.
     Charges default to all columns. An empty list charges none. The exact route covers
     charged freedom of dimension <= 2 after eliminating free columns. Feasible only
     certifies an upper bound. An inconsistent result includes a checked obstruction.
+    Set through_cost to continue a feasible result by exclusion through a charged cost
+    of 0 to 5. The separate continuation binds its bounds and solution to all rows.
+    With detail, pass continuation.evidence and the incumbent certificate to linear_check.
     """
-    return _call("affine_support", locals())
+    operands = {"matrix": matrix, "rhs": rhs}
+    if charged_columns is not None:
+        operands["charged_columns"] = charged_columns
+    result = _call("affine_support", dict(operands, detail=detail or through_cost is not None))
+    if through_cost is None:
+        return result
+    incumbent = result.get("certificate")
+    if not detail:
+        result.pop("certificate", None)
+        result.pop("certificate_omitted", None)
+        result["delivery"] = "summary"
+    if result["status"] != "feasible":
+        return dict(result, continuation={"status": "not_needed"})
+    if incumbent is None:
+        return dict(result, continuation={"status": "open", "reason": "incumbent requires offline export"})
+    c = _checker()
+    try:
+        # If the existing point costs k, excluding costs 0..k-1 already proves it optimal.
+        cutoff = min(through_cost, max(0, result["objective"] - 1))
+        reduction = _affine_reduction(matrix, rhs, charged_columns)
+        evidence, replay = bounded_affine_support(matrix, rhs, incumbent, cutoff, charged_columns, reduction)
+    except (ToolFailure, c.Refused) as exc:
+        if isinstance(exc, ToolFailure) and exc.code not in (Code.UNAVAILABLE, Code.LIMIT, Code.CAPACITY, Code.TIMEOUT):
+            raise
+        return dict(result, continuation={"status": "open", "reason": str(exc)})
+    except c.Rejected as exc:
+        raise ToolFailure(Code.REJECTED, f"Affine continuation failed replay: {exc}") from None
+    evidence.pop("incumbent")
+    followup = {"status": replay["status"], "replay": replay, "through_cost": through_cost,
+                "evidence_sha256": c.sha256(evidence)}
+    result["continuation"] = followup
+    if detail:
+        call = limits.call_bytes("linear_check", dict(operands, certificate=incumbent, continuation=evidence))
+        if call <= limits.REQUEST_LIMIT and limits.result_bytes(result) + len(c.canonical(evidence)) + 32 <= limits.RESULT_LIMIT:
+            followup["evidence"] = evidence
+        else:
+            followup["evidence_omitted"] = "Replay offline with bounded_affine_support and check_affine_window"
+    return result
+
+
+def _affine_reduction(matrix, rhs, charged):
+    """Reduce the charged columns followed by b against the uncharged columns once."""
+    if charged is None or len(charged) == matrix["columns"]:
+        return None
+    c, m, (b,) = _read(matrix, (rhs, "rows"))
+    free = sorted(set(range(m.columns)) - set(charged))
+    a = m.select(charged)
+    entries = [[i, j, c.text(v)] for i, j, v in a.entries] + [[i, len(charged), v] for i, v in c.sparse_text(b)]
+    targets = {"rows": m.rows, "columns": len(charged) + 1, "entries": sorted(entries)}
+    relations = json.loads(m.select(free).canonical())
+    reduced = linear_reduce(relations, targets, detail=True)
+    if "certificate" not in reduced:
+        raise ToolFailure(Code.LIMIT, "Free-column reduction needs offline export")
+    return reduced["certificate"]["certificate"]
 
 
 @tool
@@ -176,6 +232,25 @@ def linear_block_quotient(J: SparseMatrix, S: SparseMatrix, blocks: BlockPartiti
     return _call("block_quotient", locals())
 
 
+# Exact operands for each replay route. In particular S is a relation matrix
+# for reduce, the second factor for gap or exactness, and never an alias for T.
+_REPLAY_INPUTS = {
+    "rank": ({"matrix"}, set()),
+    "kernel": ({"matrix"}, set()),
+    "solve": ({"matrix", "rhs"}, set()),
+    "smith": ({"matrix"}, set()),
+    "lll": ({"basis"}, set()),
+    "gap": ({"J", "S"}, {"old_columns"}),
+    "exactness": ({"M", "S"}, set()),
+    "reduce": ({"S", "T"}, set()),
+    "affine_support": ({"matrix", "rhs"}, {"charged_columns", "continuation"}),
+    "block_quotient": ({"J", "S", "blocks"}, {"representative", "charged_columns"}),
+    "support": ({"matrix", "target"}, set()),
+    "exclusion": ({"matrix", "target"}, set()),
+    "lp": ({"matrix", "objective", "rhs"}, set()),
+}
+
+
 @tool
 def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None,
                  J: SparseMatrix | None = None, S: SparseMatrix | None = None,
@@ -183,49 +258,75 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
                  basis: Basis | None = None, target: Vector | None = None,
                  objective: Vector | None = None, T: SparseMatrix | None = None,
                  blocks: BlockPartition | None = None, representative: Vector | None = None,
-                 charged_columns: Columns | None = None) -> dict:
-    """Replay an encabulator/linear-certificate-v1 document against the inputs it names.
-    Supply matrix (rank, kernel, solve, smith), J and S (gap), rhs (solve) or basis (lll);
-    matrix and target (support, exclusion); matrix, rhs and objective (lp); S and T (reduce); J, S and
-    blocks with the original representative and charged_columns, if any (block_quotient).
-    Input digests in the certificate must match the supplied inputs.
+                 charged_columns: Columns | None = None, M: SparseMatrix | None = None,
+                 continuation: dict[str, Any] | None = None) -> dict:
+    """Replay a linear-certificate-v1 against its original operands. Python can replay without Rust.
+
+    Supply matrix for rank, kernel and smith, matrix and rhs for solve or affine_support,
+    J and S for gap, M and S for exactness, S and T for reduce, basis for lll, matrix
+    and target for support or exclusion, matrix, rhs and objective for lp, J, S and blocks
+    for block_quotient. Preserve old_columns, representative and charged_columns when used.
+    For an affine continuation also pass its evidence. A native rejection is final.
     """
+    given = {k: v for k, v in locals().items() if v is not None and k != "certificate"}
     kind = certificate.get("kind")
-    given = {"matrix": matrix, "J": J, "S": S, "rhs": rhs, "old_columns": old_columns, "basis": basis,
-             "target": target, "objective": objective, "T": T, "blocks": blocks,
-             "representative": representative, "charged_columns": charged_columns}
-    supplied = {k for k, v in given.items() if v is not None}
-    if kind == "reduce" and supplied != {"S", "T"}:
-        raise ToolFailure(Code.INVALID, "a reduce certificate is replayed against exactly S and T")
-    if kind != "reduce" and T is not None:
-        raise ToolFailure(Code.INVALID, "T belongs to reduce certificates")
-    if kind == "affine_support":
-        if supplied - {"charged_columns"} != {"matrix", "rhs"}:
-            raise ToolFailure(Code.INVALID, "affine support needs matrix, rhs and optional charged_columns")
-        return _call("check", dict(given, certificate=certificate))
-    block_inputs = {"blocks", "representative", "charged_columns"}
-    if kind == "block_quotient":
-        if not {"J", "S", "blocks"} <= supplied or not supplied <= {"J", "S"} | block_inputs:
-            raise ToolFailure(Code.INVALID, "a block_quotient certificate is replayed against J, S and blocks, "
-                              "with the original representative and charged_columns when they were given")
-        return _call("check", dict(given, certificate=certificate))
-    if supplied & block_inputs:
-        raise ToolFailure(Code.INVALID, "blocks, representative and charged_columns belong to block_quotient")
-    if kind in ("support", "exclusion", "lp"):
-        c = _checker()
+    if not isinstance(kind, str) or kind not in _REPLAY_INPUTS:
+        raise ToolFailure(Code.INVALID, "unknown linear certificate kind")
+    required, optional = _REPLAY_INPUTS[kind]
+    if not required <= given.keys() <= required | optional:
+        raise ToolFailure(Code.INVALID, f"{kind} requires {sorted(required)} and allows only {sorted(optional)} as extras")
+    given.pop("continuation", None)
+    if kind not in ("support", "exclusion", "lp"):
         try:
-            replay = c.check(certificate, matrix=_matrix_doc(matrix), rhs=rhs, target=target, objective=objective)
-        except c.Refused as error:
-            raise ToolFailure(Code.LIMIT, f"not checked: {error}; replay offline with "
-                              "verification/check_linear.py and a larger max_visits") from None
-        except (c.Rejected, KeyError, TypeError, ValueError) as error:
-            raise ToolFailure(Code.REJECTED, f"certificate rejected: {error}") from None
-        return {"kind": certificate["kind"], "checked": True, "verified": True, "replay": replay,
-                "certificate_sha256": c.sha256(certificate)}
-    if target is not None or objective is not None:
-        raise ToolFailure(Code.INVALID, "target and objective belong to support, exclusion and lp certificates")
-    args = {k: v for k, v in given.items() if k not in ("target", "objective") and k not in block_inputs}
-    return _call("check", dict(args, certificate=certificate))
+            result = _call("check", dict(given, certificate=certificate))
+        except ToolFailure as failure:
+            # A missing optional executable can use independent exact replay.
+            # Never reclassify a resource refusal, a timeout or a rejection.
+            if failure.code != Code.UNAVAILABLE:
+                raise
+        else:
+            if continuation is None:
+                return result
+            return _with_affine_replay(result, certificate, given, continuation)
+    c = _checker()
+    if kind == "reduce":
+        inputs = {"matrix": S, "second": T}
+    elif kind in ("gap", "exactness", "block_quotient"):
+        inputs = {k: v for k, v in given.items() if k not in ("M", "J", "S")}
+        inputs.update(matrix=M if kind == "exactness" else J, second=S)
+    else:
+        inputs = given
+    # The independent dense transform and kernel checks need bounded arrays.
+    # Their native equivalents are separately metered.
+    if kind in ("rank", "kernel", "smith", "gap", "block_quotient", "affine_support"):
+        for key in ("matrix", "second"):
+            doc = inputs.get(key)
+            if doc and max(doc["rows"], doc["columns"]) > 2048:
+                raise ToolFailure(Code.LIMIT, "Python dense replay exceeds 2,048 rows or columns. Use the native checker.")
+    try:
+        replay = c.check(certificate, **inputs)
+    except c.Refused as error:
+        raise ToolFailure(Code.LIMIT, f"not checked: {error}. Replay offline with verification/check_linear.py") from None
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as error:
+        raise ToolFailure(Code.REJECTED, f"certificate rejected: {error}") from None
+    result = {"kind": kind, "checked": True, "verified": True, "replay": replay,
+              "certificate_sha256": c.sha256(certificate), "checker": "python"}
+    if continuation is None:
+        return result
+    return _with_affine_replay(result, certificate, given, continuation)
+
+
+def _with_affine_replay(result, certificate, operands, continuation):
+    c = _checker()
+    try:
+        c.exact_keys(continuation, ("exclusion", "hit", "reduction"), "continuation")
+        proof = dict(continuation, incumbent=certificate)
+        replay = c.check_affine_window(operands["matrix"], operands["rhs"], operands.get("charged_columns"), proof)
+    except c.Refused as error:
+        raise ToolFailure(Code.LIMIT, f"affine continuation not checked: {error}") from None
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as error:
+        raise ToolFailure(Code.REJECTED, f"affine continuation rejected: {error}") from None
+    return dict(result, continuation={"replay": replay, "evidence_sha256": c.sha256(continuation)})
 
 
 @lru_cache(maxsize=1)
@@ -383,9 +484,7 @@ def _subsets(c, columns, owner, z, live, size):
     with y D_S = z_S, or ("gain", v) with D v = 0 and z.v != 0 on the subset. A pure
     enumerator: linear_support and linear_exclude record its output differently.
     """
-    for subset in combinations(live, size):
-        if not any(z[j] for j in subset):
-            continue
+    for subset in c.eligible_subsets(live, z, size):
         row = c.single_row(owner, subset)
         if row is not None:
             yield subset, "single", row
@@ -411,17 +510,27 @@ def _support_core(matrix, target, max_size, detail):
     found, records, counts = None, [], []
     if dead:
         found = {dead[0]: Fraction(1)}
-    size = 0
+    size = visited = record_bytes = 0
     while found is None and size < max_size:
         size += 1
         level, tested = [], 0
         for _, kind, data in _subsets(c, columns, owner, z, live, size):
+            if visited >= c.EXCLUSION_VISITS:
+                raise ToolFailure(Code.LIMIT, f"Support work exhausted at size {size}. "
+                                  "Use linear_exclude for the completed levels.")
+            visited += 1
             tested += 1
             if kind == "gain":
                 found = data
                 break
-            level.append(["single", data] if kind == "single"
-                         else ["span", [[u, c.text(q)] for u, q in sorted(data.items())]])
+            if size < max_size:  # no later witness can need the last level
+                record = (["single", data] if kind == "single"
+                          else ["span", [[u, c.text(q)] for u, q in sorted(data.items())]])
+                record_bytes += len(c.canonical(record)) + 1
+                if record_bytes > EXCLUDE_BYTES:
+                    raise ToolFailure(Code.LIMIT, f"Support records exceed the byte budget at size {size}. "
+                                      "Use linear_exclude for compact replay.")
+                level.append(record)
         if found is None:
             records += level
             counts.append(tested)
@@ -616,7 +725,8 @@ def _normalized(c, m, b):
 def _zero_cost_point(c, m, b):
     """An exact x >= 0 with A x = b from a zero-cost proposal, or None."""
     zero = [Fraction(0)] * m.columns
-    for mm, bb in ((m, b), _normalized(c, m, b)):
+    for normalize in (False, True):
+        mm, bb = _normalized(c, m, b) if normalize else (m, b)
         proposal = _highs(mm, zero, bb)
         if proposal is not None and proposal.status == 0:
             found = _certify_optimal(m, zero, b, proposal)
@@ -650,7 +760,7 @@ def _unbounded(c, m, cost, b):
     return "unbounded", base, ray
 
 
-def _decide(c, m, cost, b):
+def _proposal(c, m, cost, b):
     """Propose with HiGHS, retry once on exactly normalized rows, and certify on the original rationals.
 
     Returns (body, report). body is None when no exact certificate was found; the program's
@@ -682,6 +792,104 @@ def _decide(c, m, cost, b):
     return None, report
 
 
+def _rational_lp(c, m, cost, b):
+    """Bounded two-phase simplex. The caller still replays the original LP certificate.
+
+    Start with one artificial variable per equation. Their tableau columns
+    track the row operations for the dual, including after dropping redundant
+    rows. Bland's rule breaks both entering and leaving ties deterministically.
+    """
+    n, h = m.columns, m.rows
+    if n > 24 or h > 16:
+        raise ToolFailure(Code.LIMIT, "Exact simplex supports at most 16 rows and 24 columns")
+    signs = [1 if v >= 0 else -1 for v in b]
+    rows = [[signs[i] * q for q in row] + [Fraction(i == j) for j in range(h)] + [abs(b[i])]
+            for i, row in enumerate(_dense(m))]
+    basis = list(range(n, n+h))
+    pivots = 0
+
+    def pivot(i, j):
+        nonlocal pivots
+        if pivots >= 512:
+            raise ToolFailure(Code.LIMIT, "Exact LP pivot budget exhausted")
+        pivots += 1
+        d = rows[i][j]
+        rows[i] = [q / d for q in rows[i]]
+        for r, row in enumerate(rows):
+            if r != i and row[j]:
+                rows[r] = [a - row[j] * t for a, t in zip(row, rows[i])]
+        if any(max(q.numerator.bit_length(), q.denominator.bit_length()) > 8192 for row in rows for q in row):
+            raise ToolFailure(Code.LIMIT, "Exact LP tableau growth limit exceeded")
+        basis[i] = j
+
+    def optimize(prices):
+        while True:
+            basic = [(prices[k], row) for k, row in zip(basis, rows) if prices[k]]
+            j = next((j for j, q in enumerate(prices) if sum(p * row[j] for p, row in basic) > q), None)
+            if j is None:
+                # The multipliers use the original row signs, including in phase one.
+                return None, [signs[i] * sum((p * row[n+i] for p, row in basic), Fraction(0))
+                              for i in range(h)]
+            leave = min(((row[-1] / row[j], k, i) for i, (k, row) in enumerate(zip(basis, rows))
+                         if row[j] > 0), default=None)
+            if leave is None:
+                return j, None
+            pivot(leave[2], j)
+
+    entering, dual = optimize([0] * n + [1] * h)
+    if entering is not None:
+        raise ToolFailure(Code.FAILED, "Artificial LP unexpectedly has a negative ray")
+    if any(row[-1] for k, row in zip(basis, rows) if k >= n):
+        return {"kind": "infeasible", "dual": c.sparse_text([-v for v in dual])}
+
+    # Pivot basic artificials out at zero, or discard a zero original equation.
+    for i in reversed(range(len(rows))):
+        if basis[i] >= n:
+            j = next((j for j in range(n) if rows[i][j]), None)
+            if j is None:
+                rows.pop(i)
+                basis.pop(i)
+            else:
+                pivot(i, j)
+    entering, dual = optimize(cost)
+    x = [Fraction(0)] * n
+    for j, row in zip(basis, rows):
+        x[j] = row[-1]
+    if entering is None:
+        return {"kind": "optimal", "primal": c.sparse_text(x), "dual": c.sparse_text(dual),
+                "value": c.text(c.dot(cost, x))}
+    ray = [Fraction(0)] * n
+    ray[entering] = Fraction(1)
+    for j, row in zip(basis, rows):
+        ray[j] = -row[entering]
+    return {"kind": "unbounded", "primal": c.sparse_text(x), "ray": c.sparse_text(ray)}
+
+
+def _decide(c, m, cost, b):
+    if not m.columns or not m.rows:
+        # Empty shapes are legal in the sparse LP, but unsupported by HiGHS.
+        if any(b):
+            i = next(i for i, q in enumerate(b) if q)
+            return {"kind": "infeasible", "dual": [[i, "-1" if b[i] > 0 else "1"]]}, []
+        j = next((j for j, q in enumerate(cost) if q < 0), None)
+        if j is not None:
+            return {"kind": "unbounded", "primal": [], "ray": [[j, "1"]]}, []
+        return {"kind": "optimal", "primal": [], "dual": [], "value": "0"}, []
+    if not any(b) and all(q >= 0 for q in cost):
+        # The zero point and zero dual meet, even above the simplex fallback cap.
+        return {"kind": "optimal", "primal": [], "dual": [], "value": "0"}, [{"attempt": "zero_pair"}]
+    try:
+        body, attempts = _proposal(c, m, cost, b)
+    except ToolFailure as failure:
+        if failure.code != Code.UNAVAILABLE or m.rows > 16 or m.columns > 24:
+            raise
+        body, attempts = None, [{"attempt": "highs", "available": False}]
+    if body is None and m.rows <= 16 and m.columns <= 24:
+        body = _rational_lp(c, m, cost, b)
+        attempts.append({"attempt": "rational_simplex"})
+    return body, attempts
+
+
 def _program(m, cost, b):
     return {"objective": [c_text(v) for v in cost],
             "constraints": [[c_text(v) for v in row] for row in _dense(m)], "rhs": [c_text(v) for v in b]}
@@ -699,23 +907,88 @@ def _dense(m):
 
 
 @tool
-def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, detail: StrictBool = False) -> dict:
+def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, detail: StrictBool = False,
+                   sparse: StrictBool = False, sparse_goal: dict[str, Any] | None = None,
+                   sparse_policy: dict[str, Any] | None = None) -> dict:
     """Exact standard-form LP: minimize c.x subject to A x = b, x >= 0, with up to 1,024 columns.
-    SciPy HiGHS only proposes; one retry divides each row exactly by its largest entry. Exact
+    SciPy HiGHS only proposes. A rational simplex fallback handles up to 16 rows and 24
+    columns without SciPy or after inconclusive proposals, subject to a 512-pivot cap. Exact
     rational solves on the original data give an optimum (A x = b, x >= 0, A^T y <= c,
     c.x = b.y), a Farkas y (A^T y >= 0, b.y < 0) or unboundedness (a feasible point and a ray
     d >= 0 with A d = 0, c.d < 0). Without such a certificate the status stays open. The
     certificate is then exported as a proof-v1 packet and replayed under the version 2 linear
-    policy; a failed export or admission is reported beside the exact result, never instead of it.
+    policy. Set sparse=true to prepare a separate sparse proof, detail=true to include it.
+    For sparse admission also supply an independently retained sparse_goal and sparse_policy.
+    Each admission has its own status and leaves the exact LP verdict unchanged.
     """
-    return _program_core(objective, constraints, rhs, detail)[2]
+    if (sparse_goal is None) != (sparse_policy is None) or (not sparse and sparse_goal is not None):
+        raise ToolFailure(Code.INVALID, "Sparse admission requires sparse=true, sparse_goal and sparse_policy")
+    _, data, result = _program_core(objective, constraints, rhs, detail)
+    if sparse:
+        result["sparse_proof"] = _sparse_stage(*data, detail, sparse_goal, sparse_policy)
+        if limits.result_bytes(result) > limits.RESULT_LIMIT:
+            result = limits.fit_result(result, [(("proof", "document"), ("proof", "delivery")),
+                                                (("proof", "goal"), ("proof", "delivery")),
+                                                (("certificate",), ("delivery",)),
+                                                (("sparse_proof", "document"), ("sparse_proof", "delivery"))])
+    return result
+
+
+def _sparse_document(m, cost, b, body):
+    """Construct the opt-in proof directly from checked operands, never the dense grid."""
+    program = {"objective": [c_text(v) for v in cost], "rhs": [c_text(v) for v in b],
+               "constraints": {"rows": m.rows, "columns": m.columns,
+                               "entries": [[i, j, c_text(v)] for i, j, v in m.entries]}}
+    steps, statement = _proof(m, cost, b, body, program=program)
+    return {"format": "encabulator/sparse-linear-proof-v1", "statement": statement,
+            "witness": steps["steps"][1]["witness"]}
+
+
+def _sparse_stage(m, cost, b, body, detail, goal, policy):
+    from .research_linear import verify_sparse_linear
+    oracle = _load_oracle()
+    doc = _sparse_document(m, cost, b, body)
+    wire = oracle.canonical(doc)
+    out = {"status": "prepared", "established": False, "proofSha256": hashlib_sha256(wire), "bytes": len(wire)}
+    if goal is None:
+        # Size a minimal future request only. Never feed an inferred goal into admission.
+        statement = doc["statement"]
+        example = {"proof": doc, "goal": {"format": "encabulator/sparse-linear-goal-v1", "statement": statement},
+                   "policy": {"format": "encabulator/sparse-linear-policy-v1", "allowedTypes": [statement["type"]]}}
+        size = limits.call_bytes("verify_sparse_linear", example)
+        out.update(minimum_replay_call_bytes=size, requires=["sparse_goal", "sparse_policy"])
+    else:
+        request = {"proof": doc, "goal": goal, "policy": policy}
+        size = limits.call_bytes("verify_sparse_linear", request)
+        out["replay_call_bytes"] = size
+        try:
+            receipt = verify_sparse_linear(**request)
+        except ToolFailure as error:
+            out.update(status="rejected" if error.code == Code.REJECTED else "unavailable",
+                       reason=str(error), code=error.code)
+        else:
+            if receipt.get("status") == "established" and receipt.get("proofSha256") == out["proofSha256"]:
+                out.update(status="established", established=True, receipt=receipt)
+            else:
+                out.update(status="rejected", code=Code.REJECTED, reason="Unexpected sparse replay receipt")
+    if not detail:
+        out["delivery"] = {"status": "not_requested"}
+    elif size > limits.REQUEST_LIMIT or len(wire) > limits.DETAIL_LIMIT:
+        route = limits.OFFLINE_ROUTE + " --sparse-goal GOAL.json --sparse-policy POLICY.json"
+        out["delivery"] = (limits.offline("request_limit", size, limits.REQUEST_LIMIT, route)
+                           if size > limits.REQUEST_LIMIT else
+                           limits.offline("detail_limit", len(wire), limits.DETAIL_LIMIT, route))
+    else:
+        out["document"] = doc
+        out["delivery"] = {"status": "inline", "bytes": len(wire)}
+    return out
 
 
 def _program_core(objective, constraints, rhs, detail, *, dense_export=True):
     """The full certificate, the exact data and body, and the tool result."""
-    c, m, (cost, b) = _read(constraints, (objective, "columns"), (rhs, "rows"))
-    if m.columns > 1024 or m.rows > 1024:
+    if constraints["columns"] > 1024 or constraints["rows"] > 1024:
         raise ToolFailure(Code.LIMIT, "At most 1,024 rows and columns")
+    c, m, (cost, b) = _read(constraints, (objective, "columns"), (rhs, "rows"))
     body, attempts = _decide(c, m, cost, b)
     if body is None:
         raise ToolFailure(Code.REJECTED, "No exact certificate was found, so the program's status stays open "
@@ -726,7 +999,8 @@ def _program_core(objective, constraints, rhs, detail, *, dense_export=True):
                                  {"matrix": constraints, "rhs": rhs, "objective": objective})
     replay = c.check(certificate, matrix=_matrix_doc(constraints), rhs=_vector_doc(rhs),
                      objective=_vector_doc(objective))
-    result = {"status": body["kind"], "replay": replay, "checked": True, "verified": True, **digests, **out}
+    result = {"status": body["kind"], "replay": replay, "checked": True, "verified": True,
+              "route": attempts[-1]["attempt"] if attempts else "empty_shape", **digests, **out}
     if body["kind"] == "optimal":
         result["value"] = body["value"]
     if dense_export:
@@ -874,7 +1148,7 @@ def _farkas(c, m, b):
     cost = [Fraction(0)] * m.columns + [Fraction(1)] * m.rows
     rhs = [abs(v) for v in b]
     proposal = _highs(phase, cost, rhs)
-    if proposal.status != 0:
+    if proposal is None or proposal.status != 0:
         return None
     found = _certify_optimal(phase, cost, rhs, proposal)
     if found is None:
@@ -965,4 +1239,5 @@ OPTIONAL = {name: "native" for name in EXAMPLES}
 OPTIONAL["linear_support"] = "base"
 OPTIONAL["linear_exclude"] = "base"
 OPTIONAL["linear_conflict"] = "base"
-OPTIONAL["linear_program"] = "NumPy and SciPy"
+OPTIONAL["linear_check"] = "base"
+OPTIONAL["linear_program"] = "base"

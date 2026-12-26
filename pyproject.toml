@@ -42,7 +42,7 @@ encabulator_mcp = ["*.mjs", "*.json"]
   "verification/check_recurrence_route.py", "companions/discovery/recurrence_route.py",
   "verification/check_cubical_lift.py", "companions/discovery/cubical_lift.py",
   "verification/check_prime_transfer.py", "companions/discovery/prime_transfer.py",
-  "verification/check_graph_chain.py", "companions/discovery/translate_rank.py", "companions/discovery/graph_chain.py",
+  "verification/check_graph_chain.py", "companions/discovery/translate_rank.py", "companions/discovery/graph_chain.py", "companions/discovery/graph_periods.py",
   "verification/check_sparse_linear.py", "verification/check_relation_maps.py", "verification/check_affine_cases.py",
   "verification/check_enlargement.py", "verification/check_induction.py", "verification/pivot_common.py",
   "verification/check_pivot_trace.py", "verification/check_w3_trace.py",

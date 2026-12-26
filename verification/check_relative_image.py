@@ -38,8 +38,10 @@ the geometric obligations that stay open.
 Scope: a finite coordinate statement for one n. Nothing is claimed for n = 9 or for an
 infinite family.
 """
+from collections import Counter
 from fractions import Fraction
 from itertools import combinations
+from math import gcd, lcm
 import importlib.util
 import json
 from pathlib import Path
@@ -57,43 +59,67 @@ def require(ok, why):
         raise Rejected(why)
 
 
-def _reduce(basis, vector):
-    v = dict(vector)
-    for pivot in sorted(basis):
-        f = v.get(pivot)
-        if f:
-            for k, x in basis[pivot].items():
-                y = v.get(k, 0) - f * x
+def _exact(value):
+    return value if type(value) in (int, Fraction) else Fraction(value)
+
+
+def _primitive(v):
+    """Divide out a common integer factor without changing the column span over Q."""
+    content = gcd(*v.values())
+    return {i: x // content for i, x in v.items()} if content > 1 else v
+
+
+def _ranks(columns, inside):
+    """Compute full and exterior ranks together by exact sparse column elimination.
+
+    All exterior coordinates precede every inside coordinate. A basis column
+    with an inside pivot therefore restricts to zero on the exterior. The
+    remaining columns retain distinct leading pivots after restriction and
+    span the projected image, since we used only column operations.
+    """
+    columns = sorted(columns, key=len)
+    frequency = Counter(label for col in columns for label in col)
+    # Within each part, try rare rows first to limit fill. Replace a pivot
+    # with a shorter column at the same row whenever possible.
+    order = sorted(frequency, key=lambda r: (r in inside, frequency[r]))
+    index = {r: i for i, r in enumerate(order)}
+    exterior = sum(r not in inside for r in order)
+    basis = {}
+    for column in columns:
+        q = {index[r]: _exact(x) for r, x in column.items()}
+        scale = lcm(*(x.denominator for x in q.values()))
+        v = _primitive({i: x.numerator * (scale // x.denominator) for i, x in q.items() if x})
+        while v:
+            p = min(v)
+            u = basis.get(p)
+            if u is None:
+                basis[p] = v
+                break
+            if len(v) < len(u):
+                u, v = v, u
+                basis[p] = u
+            # Eliminate p with a primitive multiple of u[p] v - v[p] u.
+            # The leading row strictly increases unless v becomes zero.
+            a, b = u[p], v[p]
+            g = gcd(a, b)
+            a, b = a // g, b // g
+            if a < 0:
+                a, b = -a, -b
+            if a != 1:
+                v = {i: a * x for i, x in v.items()}
+            for i, x in u.items():
+                y = v.get(i, 0) - b * x
                 if y:
-                    v[k] = y
+                    v[i] = y
                 else:
-                    v.pop(k, None)
-    return v
+                    v.pop(i, None)
+            v = _primitive(v)
+    return len(basis), sum(p < exterior for p in basis)
 
 
 def rank(columns):
-    """Exact rank over Q of sparse columns {row: value}, by reduction to a normalized echelon basis."""
-    basis = {}
-    count = 0
-    for column in columns:
-        v = _reduce(basis, {r: Fraction(x) for r, x in column.items() if x})
-        if not v:
-            continue
-        pivot = min(v)
-        inverse = 1 / v[pivot]
-        row = {k: x * inverse for k, x in v.items()}
-        for q, other in basis.items():
-            f = other.get(pivot)
-            if f:
-                for k, x in row.items():
-                    y = other.get(k, 0) - f * x
-                    if y:
-                        other[k] = y
-                    else:
-                        other.pop(k, None)
-        basis[pivot] = row
-        count += 1
-    return count
+    """Exact rank over Q of sparse columns {row: value}."""
+    return _ranks(columns, frozenset())[0]
 
 
 def coverage(inside, columns, next_map):
@@ -108,13 +134,13 @@ def coverage(inside, columns, next_map):
     for j, column in enumerate(columns):
         product = {}
         for label, value in column.items():
+            value = _exact(value)
             for row, e in next_map[label].items():
-                product[row] = product.get(row, 0) + Fraction(e) * Fraction(value)
+                product[row] = product.get(row, 0) + _exact(e) * value
         bad = sorted(r for r, v in product.items() if v)
         require(not bad, f"column {j} is outside the kernel of the next map: first nonzero row {bad[:1]}")
     rank_w = rank([next_map[label] for label in inside])
-    rank_a = rank(columns)
-    rank_out = rank([{r: v for r, v in c.items() if r not in inner} for c in columns])
+    rank_a, rank_out = _ranks(columns, inner)
     wanted = len(inside) - rank_w
     covered = rank_a - rank_out
     require(0 <= covered <= wanted, f"covered {covered} contradicts wanted {wanted}: containment fails")

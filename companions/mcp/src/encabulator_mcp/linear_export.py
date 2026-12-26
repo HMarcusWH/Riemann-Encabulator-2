@@ -384,17 +384,26 @@ def export_request(request, destination, *, sparse_goal=None, sparse_policy=None
     proof-v1 packet with its goal and policy, and manifest.json with sizes and SHA-256 digests
     of every file. The reopened files are replayed by verification/check_linear.py and, for
     an LP, by verification/check_proof_v1.py under the version 2 policy. For U8 supply
-    sparse_goal and sparse_policy as independent canonical bytes to opt into sparse replay.
+    sparse_goal and sparse_policy as independent canonical bytes or include both as
+    objects in the original sparse=true request. If present in both places they must agree.
     """
     from .linear import _exclude_core, _proof, _load_oracle, _program_core, _support_core
     from .registry import ROOT, model
-    from . import linear  # noqa: F401  (registers the tool models)
+    from . import linear
     if not isinstance(request, dict) or set(request) != {"tool", "arguments"} or request["tool"] not in OFFLINE_TOOLS:
         _fail("prepare", "the request is {tool: linear_support | linear_exclude | linear_program, arguments}")
     params = model(request["tool"]).model_validate(request["arguments"], strict=True).model_dump()
     params.pop("detail", None)
     root = ROOT
-    sparse = sparse_goal is not None or sparse_policy is not None
+    sparse = params.get("sparse") or sparse_goal is not None or sparse_policy is not None
+    if params.get("sparse_goal") is not None or params.get("sparse_policy") is not None:
+        if not params["sparse"] or params["sparse_goal"] is None or params["sparse_policy"] is None:
+            _fail("prepare", "include sparse=true with both sparse_goal and sparse_policy")
+        canonical = _load_oracle().canonical
+        retained = canonical(params["sparse_goal"]), canonical(params["sparse_policy"])
+        if (sparse_goal is not None or sparse_policy is not None) and (sparse_goal, sparse_policy) != retained:
+            _fail("prepare", "sparse goal or policy differs from the original request")
+        sparse_goal, sparse_policy = retained
     if sparse and (request["tool"] != "linear_program" or type(sparse_goal) is not bytes
                    or type(sparse_policy) is not bytes):
         _fail("prepare", "sparse export requires an LP, an independent goal and a sparse policy")
@@ -425,15 +434,9 @@ def export_request(request, destination, *, sparse_goal=None, sparse_policy=None
         checks.append({"checker": "verification/check_linear.py", "replay": independent["replay"]})
         recipe = "python -m encabulator_mcp.linear_export --request request.json --out NEW_DIR"
         if sparse:
-            # Inputs are normalized independently of the caller-retained expected statement.
-            program = {"objective": [linear.c_text(v) for v in cost], "rhs": [linear.c_text(v) for v in b],
-                       "constraints": {"rows": m.rows, "columns": m.columns,
-                                       "entries": [[i, j, linear.c_text(v)] for i, j, v in m.entries]}}
-            steps, statement = _proof(m, cost, b, body, program=program)
-            doc = {"format": "encabulator/sparse-linear-proof-v1", "statement": statement,
-                   "witness": steps["steps"][1]["witness"]}
+            doc = linear._sparse_document(m, cost, b, body)
             cap = 1 << 20
-            proof = (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+            proof = _load_oracle().canonical(doc)
             bundle.write("proof.json", proof, cap)
             bundle.write("goal.json", sparse_goal, cap)
             bundle.write("policy.json", sparse_policy, cap)
@@ -493,7 +496,57 @@ def verify_offline(directory):
                          check=False)
     if run.returncode != 0:
         _fail("verify", "the independent checker rejected the certificate: " + run.stdout.strip()[:200])
-    return json.loads(run.stdout)
+    verdict = json.loads(run.stdout)
+    if canonical_json(verdict["replay"]) != (directory / "replay.json").read_bytes():
+        _fail("verify", "replay.json differs from the independent replay")
+    if request["tool"] == "linear_program":
+        _verify_lp_export(directory, request["arguments"], manifest, checker)
+    return verdict
+
+
+def _verify_lp_export(directory, args, manifest, checker):
+    """Bind the reopened proof to the checked LP, including after a manifest refresh."""
+    from . import linear
+    for label, key in (("matrix", "constraints"), ("rhs", "rhs"), ("objective", "objective")):
+        if (directory / f"{label}.json").read_bytes() != canonical_json(args[key]):
+            _fail("verify", "LP differs from the original request", key)
+    cert = json.loads((directory / "certificate.json").read_bytes())
+    if cert["kind"] != "lp" or sha256(canonical_json(cert)) != manifest["certificate_sha256"]:
+        _fail("verify", "LP certificate differs from the published result")
+    _, m, (cost, b) = linear._read(args["constraints"], (args["objective"], "columns"), (args["rhs"], "rows"))
+    inputs = m, cost, b, cert["certificate"]
+    oracle = linear._load_oracle()
+    check = manifest["checks"][-1]
+    paths = [directory / name for name in ("proof.json", "goal.json", "policy.json")]
+    if args.get("sparse") or check["checker"] == "verification/check_sparse_linear.py":
+        if not all(path.is_file() for path in paths):
+            _fail("verify", "the sparse proof, goal and policy are required")
+        proof, goal, policy = (path.read_bytes() for path in paths)
+        if proof != oracle.canonical(linear._sparse_document(*inputs)):
+            _fail("verify", "sparse proof differs from the checked LP certificate")
+        for key, wire in (("sparse_goal", goal), ("sparse_policy", policy)):
+            if args.get(key) is not None and oracle.canonical(args[key]) != wire:
+                _fail("verify", "sparse admission input differs from the request", key)
+        run = subprocess.run([sys.executable, "-IB", checker.with_name("check_sparse_linear.py"), *paths],
+                             capture_output=True, text=True, timeout=600, check=False)
+        if run.returncode or json.loads(run.stdout) != check.get("replay"):
+            _fail("verify", "the independent sparse admission differs from the retained receipt")
+        return
+    if max(linear._dense_wire_sizes(*inputs)) > oracle.MAX_BYTES:
+        if check.get("status") != "rejected" or any(path.exists() for path in paths):
+            _fail("verify", "inconsistent oversized dense proof export")
+        return
+    proof, goal = linear._proof(*inputs)
+    policy = {"format": oracle.LINEAR_POLICY, "allowedAssumptions": [],
+              "allowedRules": list(oracle.LINEAR_RULES), "limits": dict(oracle.LINEAR_LIMITS)}
+    for path, doc in zip(paths, (proof, goal, policy)):
+        if not path.is_file() or path.read_bytes() != oracle.canonical(doc):
+            _fail("verify", "dense proof differs from the checked LP certificate", path.name)
+    run = subprocess.run([sys.executable, "-IB", checker.with_name("check_proof_v1.py"),
+                          "--linear-policy", paths[2], *paths[:2]],
+                         capture_output=True, text=True, timeout=600, check=False)
+    if ("passed" if run.returncode == 0 else "rejected") != check.get("status"):
+        _fail("verify", "the independent dense admission differs from the published status")
 
 
 def main(argv=None):

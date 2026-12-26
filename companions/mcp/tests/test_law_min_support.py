@@ -32,6 +32,10 @@ class LawMinSupport(unittest.TestCase):
         z = laws.law_min_support(model=CUBIC, degree_cap=4, max_terms=4, domain="Z")
         self.assertEqual(z["orbit_check"], {"status": "verified", "scope": "given_initial_state"})
 
+        detailed = laws.law_min_support(model=CUBIC, degree_cap=4, max_terms=4, domain="Z", detail=True)
+        self.assertEqual(detailed["orbit_check"]["taps"], z["replay"]["winner"]["taps"])
+        self.assertEqual(detailed["orbit_check"]["validity"], "holds")
+
     def test_negative_search_and_detail(self):
         result = laws.law_min_support(**dict(laws.EXAMPLES["law_min_support"], degree_cap=1), detail=True)
         self.assertEqual(result["status"], "excluded_through")

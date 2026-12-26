@@ -6,6 +6,9 @@
   "arbitrary_arithmetic": {"value": "1267650600228229401496703205376/3"},
   "arbitrary_ratio": {"next": "720", "status": "candidate"},
   "build_goal": {"status": "constructed"},
+  "case_adapters": {"kind": "adapter_catalogue", "count": 38},
+  "case_propose": {"checked": true, "conclusion.status": "verified", "route.route": "support"},
+  "case_replay": {"kind": "replay", "replayed": true, "established": ["joint"]},
   "case_summary": {"kind": "inventory", "replayed": false, "nodes.0.goal_matches": true},
   "check_analysis_graph": {"rule": "hidden-rank", "status": "established"},
   "check_quotient": {"kind": "quotient", "status": "accepted"},
@@ -85,6 +88,7 @@
   "linear_affine_support": {"status": "optimal", "method": "plane", "objective": 1, "verified": true},
   "linear_block_quotient": {"gap": 1, "rank_W": 1, "fixed_class.objective": 2, "nonzero_class.objective": 2, "nonzero_class.status": "optimal", "verified": true},
   "linear_support": {"support": [0, 1, 2], "size": 3, "verified": true},
+  "linear_exactness": {"exact": true, "gap": 0, "verified": true},
   "linear_exclude": {"status": "excluded_through", "excluded_through": 2, "replay.subsets_checked": 6, "verified": true},
   "linear_program": {"status": "optimal", "value": "1", "proof.established": true, "verified": true},
   "polynomial_factor": {"content": "-1", "complete": true, "verified": true},
@@ -142,5 +146,6 @@
   "validated_system": {"contraction": "0", "radius": "1/4", "status": "enclosed"},
   "verify_analysis": {"status": "established"},
   "verify_native": {"status": "established"},
+  "verify_sparse_linear": {"status": "established", "format": "encabulator/sparse-linear-receipt-v1"},
   "verify_proof": {"status": "established"}
 }

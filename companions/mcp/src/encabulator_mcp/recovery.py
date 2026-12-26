@@ -60,8 +60,13 @@ CHECKS = {
     # Research kits
     "affine_matrix_bound": ("Keep shared parameters as parameters; an entrywise box forgets them. Declare a degree-2 "
                             "source with its interval rather than endpoint values, and keep arithmetic sources conditional."),
+    "case_adapters": "Check the adapter version, goal fields, file inventory and missing dependencies.",
+    "case_propose": "Retain the original goal, review assumptions and replay the evidence with case_replay.",
+    "case_replay": "Bind goals and allowed assumptions independently. Preserve unresolved parents and finite scope.",
+    "linear_exactness": "Keep all rows. Replay compact exactness with M and S, or a gap certificate with J=M and S.",
+    "verify_sparse_linear": "Retain the independent sparse goal and policy. A rejected packet cannot be used as evidence.",
     "case_summary": ("Pass the manifest and an expected statement written independently of the evidence. "
-                     "The summary is an inventory; replay the case offline with research_case.py check."),
+                     "Use case_replay for inline evidence or research_case.py check for a bundle."),
     "rule90_intersection": "Keep all times and the first reference row. Pairwise intersections cannot determine the joint intersection.",
     "rule90_spectrum": "Check residue minima and witness times for the same multiplier. A finite scan cannot establish completeness.",
     "stern_moments": "Recompute the transfer with the same order and weight from depth zero through the requested depth.",

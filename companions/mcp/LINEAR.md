@@ -2,7 +2,7 @@
 
 [MCP overview](README.md#tool-reference) · [Proof policy version 2](../proof-verifier/RULES.md#linear-policy-version-2) · [Lean checks](../../docs/LEAN_CHECKS.md)
 
-These 16 tools do exact algebra at research scale: matrices with hundreds of rows and columns, rational entries past 128 bits, and polynomials in several variables. A fast routine proposes each answer. Before the reply is returned, an exact check confirms it. Every reply has `"verified": true` and SHA-256 digests of its inputs. With `detail: true` the reply also carries a certificate that `linear_check` or the checkers below replay on their own.
+These tools use exact algebra for sparse matrices, large rationals and polynomials. A checked conclusion applies to the supplied operands. Request `detail: true` for evidence when it fits inline. Preserve the input documents and inspect delivery and proof admission separately.
 
 ## Linear algebra over Q and F<sub>p</sub>
 
@@ -20,9 +20,11 @@ These 16 tools do exact algebra at research scale: matrices with hundreds of row
 | `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z, in enumeration order, carries either the row met by only one of its columns, named by its index, or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. If v checks but an exclusion record fails, the replay rejects the minimum and reports the size of v only as a feasible upper bound. |
 | `linear_exclude` | No v with Dv = 0 and z·v ≠ 0 has support of size at most k; or a minimum hit; or the last completed size | The checker regenerates every eligible subset of each size in order. A subset with a row met once takes no record. Every other subset needs a span exception [ordinal, y] with yD<sub>T</sub> = z<sub>T</sub>. Levels are contiguous from size one, and counts must equal C(live, k) − C(live without z, k). |
 | `linear_program` | Optimum, infeasibility or unboundedness of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS only proposes. Exact solves on the original rationals then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y; or a Farkas vector; or a feasible point x and a ray d ≥ 0 with Ad = 0 and c·d < 0. Without such a certificate the status stays open and the call is refused. The reply also includes a proof-v1 packet, replayed under policy version 2. |
+| `linear_exactness` | Equality of im S and ker M over Q | Check every entry of MS and show the two ranks sum to the middle dimension. An inconclusive minor bound routes to `linear_gap`. |
+| `verify_sparse_linear` | Sparse receipt | Require the separate goal and policy, then check the sparse proof independently in Python. |
 | `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
 
-Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools, `linear_reduce`, `linear_affine_support` and `linear_block_quotient` run in the native Rust executable. `linear_support` and `linear_exclude` need only Python. `linear_program` needs NumPy and SciPy.
+Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools, `linear_exactness`, `linear_reduce`, `linear_affine_support` and `linear_block_quotient` run in the native Rust executable. `linear_support` and `linear_exclude` need only Python. `linear_program` uses NumPy and SciPy when available. `linear_check` supports independent Python replay when the native checker is unavailable. Rejection, timeout and work exhaustion are terminal. Python bounds dense transform and kernel replays to 2,048 rows and columns per matrix.
 
 For larger inputs, use the `encabulator-linear` command from the full installation. It reads `sparse-matrix-v1` files of up to 1 GiB and prints one JSON summary line, so no matrix passes through a client's context:
 
@@ -53,7 +55,7 @@ A certificate proves a statement about the matrices it names. Which problem thos
 
 ### Compact exactness over the rationals
 
-For the single question whether the image of S equals the kernel of M, use the offline file interface. Both inputs use the same sparse format and ordered middle space. See [the one-pair controls](../../docs/ISSUE-52.md) for a generator.
+Call `linear_exactness(M, S, detail=True)` or use the file interface below. On MCP, pass the certificate and the named `replay_operands` to `linear_check`. For compact evidence these are `M` and `S`. If the minor bounds fall short, the native gap calculation uses `J=M` and the same `S`. A nonzero composite is invalid and stops the calculation. Both inputs use the same sparse format and ordered middle space. See [the one-pair controls](../../docs/ISSUE-52.md) for a generator.
 
 ```sh
 encabulator-linear exactness M.json S.json --out proof.json
@@ -114,7 +116,9 @@ The Python checker and the Rust checker read `rank`, `kernel` and `solve` bodies
 
 ### Exact LP conclusions and transport limits
 
-A floating status is a proposal, never a conclusion (issue #52, U2). The proposer runs on the original problem and then once more with each row divided by its largest absolute entry or right side; a zero row keeps scale 1. Every certificate is replayed on the original rationals. So 10⁻¹⁰x = 0 with cost −x is optimal with value 0, at either scale, although HiGHS calls it unbounded. A solver error, overflow or non-finite float leaves the status open.
+A floating status is a proposal, never a conclusion (issue #52, U2). The proposer runs on the original problem and then once more with each row divided by its largest absolute entry or right side; a zero row keeps scale 1. Every certificate is replayed on the original rationals. So 10⁻¹⁰x = 0 with cost −x is optimal with value 0, at either scale, although HiGHS calls it unbounded. An empty shape or a feasible zero primal and zero dual can settle the problem immediately. When SciPy is missing or both proposals are inconclusive, a two-phase rational simplex handles up to 16 equations and 24 variables with a 512-pivot budget. Larger unsolved requests and exhausted searches have no established conclusion.
+
+Set `sparse=True, detail=True` to request sparse evidence separately. Without an independently retained `sparse_goal` and `sparse_policy`, the result is only `prepared` when a document can be generated. Supply both inputs for replay, or call `verify_sparse_linear(proof=document, goal=sparse_goal, policy=sparse_policy)` with the returned document. Inspect `sparse_proof.status`, its receipt and `proof.admission` separately. Dense policy rejection can coexist with successful sparse verification. Neither changes the original LP conclusion. Use the same options with the offline exporter for large requests.
 
 | Status | Certificate | Replay |
 | --- | --- | --- |
@@ -178,7 +182,9 @@ The scope is the formal cube model. General cross-pencil cancellation, the remai
 
 ### Charged affine support
 
-`linear_affine_support(matrix, rhs, charged_columns=None, detail=False)` asks for the fewest nonzero coefficients among selected original columns in an exact rational solution. Omitting the list charges every column. An explicit empty list charges none. Pass the original matrix, RHS and same charges to `linear_check`. The output separates `objective` from `support_size`, which also counts auxiliary coefficients.
+`linear_affine_support(matrix, rhs, charged_columns=None, detail=False, through_cost=None)` asks for the fewest nonzero coefficients among selected original columns in an exact rational solution. Omitting the list charges every column. An explicit empty list charges none. Pass the original matrix, RHS and same charges to `linear_check`. The output separates `objective` from `support_size`, which also counts auxiliary coefficients.
+
+For a feasible incumbent, `through_cost` from 0 to 5 continues the search by reducing away uncharged columns and excluding lower costs. Keep the original operands. With details enabled pass the incumbent certificate and `continuation=reply["continuation"]["evidence"]` to `linear_check` when evidence is delivered. A partial search preserves its attained upper bound and the last completed exclusion level.
 
 For example, replay the pinned cube over its complete 24-column dictionary from the repository root with the installed CLI on PATH.
 

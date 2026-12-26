@@ -82,7 +82,7 @@ class Matrix:
         return hashlib.sha256(self.canonical()).hexdigest()
 
     def apply(self, x):
-        return [sum((v * x[j] for j, v in row), Fraction(0)) for row in self.by_row]
+        return [sum((v * x[j] for j, v in row if x[j]), Fraction(0)) for row in self.by_row]
 
     def apply_left(self, y):
         out = [Fraction(0)] * self.columns
@@ -129,11 +129,8 @@ def vector(doc, length):
     if isinstance(doc, list):
         require(len(doc) == length, "the vector has the wrong length")
         return [rational(v) for v in doc]
-    require(index(doc["length"]) == length, "the vector has the wrong length")
-    out = [Fraction(0)] * length
-    for e in doc["entries"]:
-        out[index(e[0], length)] = rational(e[1])
-    return out
+    require(isinstance(doc, dict) and index(doc["length"]) == length, "the vector has the wrong length")
+    return sparse(doc["entries"], length)
 
 
 def is_prime(n):
@@ -207,8 +204,9 @@ def distinct(values, bound):
 def check_kernel(m, kernel, rank):
     n = m.columns
     free = kernel["free_columns"]
+    require(len(free) == len(kernel["vectors"]) == n - rank and distinct(free, n),
+            "the kernel basis has the wrong dimension")
     vectors = [sparse(v, n) for v in kernel["vectors"]]
-    require(len(free) == len(vectors) == n - rank and distinct(free, n), "the kernel basis has the wrong dimension")
     for k, z in enumerate(vectors):
         require(all(z[f] == (1 if k == l else 0) for l, f in enumerate(free)), "the kernel lacks the identity block")
         require(not any(m.apply(z)), "a kernel vector is not annihilated")
@@ -217,7 +215,7 @@ def check_kernel(m, kernel, rank):
 
 def check_rank(m, c):
     r, minor = c["rank"], c["minor"]
-    require(isinstance(r, int) and len(minor["rows"]) == len(minor["columns"]) == r, "the minor must be rank by rank")
+    require(type(r) is int and len(minor["rows"]) == len(minor["columns"]) == r, "the minor must be rank by rank")
     require(distinct(minor["rows"], m.rows) and distinct(minor["columns"], m.columns), "minor indices invalid")
     require(isinstance(c["prime"], int) and c["prime"] < 1 << 63 and is_prime(c["prime"]), "the modulus is not prime")
     require(determinant_mod(integer_rows(m), minor["rows"], minor["columns"], c["prime"]) != 0,
@@ -243,7 +241,7 @@ def modular_residue(x, p):
 def check_modular(m, c):
     p, r, minor = c["prime"], c["rank"], c["minor"]
     require(isinstance(p, int) and p < 1 << 63 and is_prime(p), "the modulus is not prime")
-    require(len(minor["rows"]) == len(minor["columns"]) == r and distinct(minor["rows"], m.rows)
+    require(type(r) is int and len(minor["rows"]) == len(minor["columns"]) == r and distinct(minor["rows"], m.rows)
             and distinct(minor["columns"], m.columns), "minor indices invalid")
     rows = [[(j, residue(v, p)) for j, v in row] for row in m.by_row]
     require(determinant_mod(rows, minor["rows"], minor["columns"], p) != 0, "the minor is singular mod p")
@@ -321,7 +319,7 @@ def check_gap(J, S, old, c):
     require(product_is_zero(J, S), "JS is not zero")
     rank_j, _ = check_rank(J, c["J"])
     rank_s, _ = check_rank(S, c["S"])
-    gap = c["gap"]
+    gap = index(c["gap"])
     require(n - rank_j - rank_s == gap and gap >= 0, "the gap differs from dim ker J - rank S")
     require(len(c["total"]["representatives"]) == gap, "the total part has the wrong size")
     check_part(J, S, c["total"])
@@ -349,6 +347,7 @@ def check_gap(J, S, old, c):
 
 
 def integers(rows):
+    require(isinstance(rows, list) and all(isinstance(row, list) for row in rows), "expected integer rows")
     out = []
     for row in rows:
         q = [rational(x) for x in row]
@@ -371,7 +370,11 @@ def check_smith(m, c):
     for i, j, v in m.entries:
         a[i][j] = int(v)
     u, ui, v, vi = (integers(c[k]) for k in ("u", "u_inverse", "v", "v_inverse"))
-    d = [int(rational(x)) for x in c["invariants"]]
+    require(all(len(mat) == n and all(len(row) == n for row in mat)
+                for mat, n in ((u, m.rows), (ui, m.rows), (v, m.columns), (vi, m.columns))),
+            "Smith transforms must be square with the original dimensions")
+    d = integers([c["invariants"]])[0]
+    require(len(d) <= min(m.rows, m.columns), "too many Smith invariants")
     require(multiply(u, ui) == identity(m.rows) and multiply(v, vi) == identity(m.columns), "transforms are not inverse")
     product = multiply(multiply(u, a), v)
     want = [[d[i] if i == j and i < len(d) else 0 for j in range(m.columns)] for i in range(m.rows)]
@@ -399,6 +402,7 @@ def check_lll(basis, c):
     require(Fraction(1, 4) < delta < 1, "delta must lie in (1/4, 1)")
     u, reduced = integers(c["transform"]), integers(c["reduced"])
     k = len(basis)
+    require(k and basis[0] and all(len(row) == len(basis[0]) for row in basis), "ragged or empty basis")
     require(len(u) == len(reduced) == k and all(len(r) == k for r in u), "wrong shapes")
     require(abs(determinant(u)) == 1, "the transform is not unimodular")
     require(multiply(u, basis) == reduced, "the reduced basis is not U B")
@@ -464,7 +468,6 @@ def check_support(m, z, c):
     the deterministic choice of single_row. A subset with no such row has no
     "single" proof: a missing row can never stand in for one.
     """
-    from itertools import combinations
     require(isinstance(c, dict) and set(c) == {"support", "weights", "exhaustion", "counts"},
             "a support certificate has exactly support, weights, exhaustion and counts")
     cols = supports(m)
@@ -493,15 +496,12 @@ def check_support(m, z, c):
 
 def _exhaust(m, z, c, cols, live, size_of_support):
     """Replay the exclusion of every eligible subset smaller than the support. Returns the counts."""
-    from itertools import combinations
     require(isinstance(c["exhaustion"], list), "the exhaustion record must be a list")
     records = iter(c["exhaustion"])
     counts = []
     for size in range(1, size_of_support):
         tested = 0
-        for subset in combinations(live, size):
-            if not any(z[j] for j in subset):
-                continue
+        for subset in eligible_subsets(live, z, size):
             tested += 1
             record = next(records, _END)
             require(record is not _END, "the exhaustion record ends early")
@@ -539,6 +539,47 @@ def eligible(live, quiet, size):
     return comb(live, size) - comb(quiet, size)
 
 
+def eligible_subsets(live, z, size):
+    """Canonical lexicographic order without scanning combinations on which z vanishes.
+
+    With one detecting column, as in affine homogenization, insertion of that
+    same column into every sorted tuple preserves their order. More generally
+    an all-quiet prefix can stop once there is no later detecting column.
+    """
+    from bisect import bisect_left
+    from itertools import combinations
+    if not 1 <= size <= len(live):
+        return
+    active = [i for i, j in enumerate(live) if z[j]]
+    if not active:
+        return
+    if len(active) == 1:
+        pos = active[0]
+        j = live[pos]
+        for subset in combinations(live[:pos] + live[pos+1:], size-1):
+            slot = bisect_left(subset, j)
+            yield subset[:slot] + (j,) + subset[slot:]
+    elif len(active) == len(live):
+        yield from combinations(live, size)
+    elif size > 6 or 2 * len(active) >= len(live):
+        # Legacy offline proofs can use levels above the bounded MCP depth.
+        yield from (s for s in combinations(live, size) if any(z[j] for j in s))
+    else:
+        def walk(prefix, start, remaining, met):
+            if remaining == 1:
+                options = range(start, len(live)) if met else active[bisect_left(active, start):]
+                for i in options:
+                    yield prefix + (live[i],)
+                return
+            stop = len(live) - remaining + 1
+            if not met:
+                stop = min(stop, active[-1] + 1)
+            for i in range(start, stop):
+                j = live[i]
+                yield from walk(prefix + (j,), i + 1, remaining - 1, met or bool(z[j]))
+        yield from walk((), 0, size, False)
+
+
 def check_exclusion(m, z, c, max_visits=EXCLUSION_VISITS):
     """No v with D v = 0 and z.v != 0 has support of size at most through_size (issue #52, U5).
 
@@ -552,7 +593,6 @@ def check_exclusion(m, z, c, max_visits=EXCLUSION_VISITS):
     with y D_T = z_T. Levels are contiguous from size one. Counts, ordinals and records
     must match exactly. Nothing is said about supports larger than through_size.
     """
-    from itertools import combinations
     require(isinstance(c, dict) and set(c) == {"format", "through_size", "levels"},
             "an exclusion certificate has exactly format, through_size and levels")
     require(c["format"] == EXCLUSION_FORMAT, "unsupported exclusion format")
@@ -591,9 +631,7 @@ def check_exclusion(m, z, c, max_visits=EXCLUSION_VISITS):
         pending = iter(records)
         record = next(pending, _END)
         ordinal = 0
-        for subset in combinations(live, k):
-            if not any(z[j] for j in subset):
-                continue
+        for subset in eligible_subsets(live, z, k):
             if single_row(cols, subset) is not None:
                 require(record is _END or record[0] != ordinal,
                         f"size {k} subset {ordinal} has a row met once and takes no span exception")
@@ -605,6 +643,7 @@ def check_exclusion(m, z, c, max_visits=EXCLUSION_VISITS):
                         f"size {k} subset {ordinal}: y D_T differs from z_T")
                 record = next(pending, _END)
             ordinal += 1
+        require(ordinal == counts[k - 1], "the enumerated subsets differ from the combinatorial count")
         require(record is _END, f"size {k} has unused span exceptions")
         exceptions.append(len(records))
     return {"excluded_through": through, "eligible": counts, "span_exceptions": exceptions,
@@ -699,6 +738,7 @@ def check_lp(m, cost, b, c):
     feasible point and an improving ray d >= 0 with A d = 0 and cost.d < 0).
     """
     if c["kind"] == "infeasible":
+        exact_keys(c, ("kind", "dual"), "an infeasibility certificate")
         y = sparse(c["dual"], m.rows)
         require(all(v >= 0 for v in m.apply_left(y)) and dot(b, y) < 0, "the Farkas certificate fails")
         return {"status": "infeasible"}
@@ -711,6 +751,7 @@ def check_lp(m, cost, b, c):
         require(dot(cost, d) < 0, "the ray does not improve the objective")
         return {"status": "unbounded"}
     require(c["kind"] == "optimal", "unknown LP certificate kind")
+    exact_keys(c, ("kind", "primal", "dual", "value"), "an optimality certificate")
     x, y = sparse(c["primal"], m.columns), sparse(c["dual"], m.rows)
     require(m.apply(x) == b and all(v >= 0 for v in x), "the primal point is infeasible")
     require(all(r <= q for r, q in zip(m.apply_left(y), cost)), "the dual point is infeasible")
@@ -1197,6 +1238,8 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
         require(cert.get("target_sha256") == sha256(sparse_text(z)), "digest mismatch")
         return check_exclusion(m, z, body)
     if kind == "lp":
+        exact_keys(cert, ("format", "kind", "certificate", "matrix_sha256", "objective_sha256", "rhs_sha256"),
+                   "linear program")
         cost, b = vector(objective, m.columns), vector(rhs, m.rows)
         require(cert.get("objective_sha256") == sha256(sparse_text(cost))
                 and cert.get("rhs_sha256") == sha256(sparse_text(b)), "digest mismatch")

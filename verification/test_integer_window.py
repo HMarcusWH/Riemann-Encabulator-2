@@ -104,6 +104,12 @@ class Matrices(unittest.TestCase):
         r = w.evaluate(goal({"points": list(range(-5, 6)), "sums": list(range(-5, 6))}, "odd", True))
         self.assertEqual((r["formula_value"], r["materialized_gap"], r["comparison"]), ("2", "2", "equal"))
 
+    def test_sparse_far_apart_labels_do_not_expand_intervals(self):
+        scale = 10 ** 28
+        r = w.evaluate(goal({"points": [-scale, 0, scale], "sums": [0, scale]}))
+        self.assertEqual((r["comparison"], r["materialized_gap"]), ("general-matrix-route", "0"))
+        self.assertIsNone(r["formula_value"])
+
 
 class Refusals(unittest.TestCase):
     def test_bad_goals(self):
@@ -114,6 +120,8 @@ class Refusals(unittest.TestCase):
                 (goal({"L": 10 ** 31, "R": 4}), "digits"),
                 (goal({"L": 5, "R": 4}, rule_version=2), "rule version"),
                 (goal({"L": 50, "R": 40}, materialize=True), "too large"),
+                (goal({"L": 10 ** 28, "R": 5}, materialize=True), "too large"),
+                (goal({"L": 3, "R": 10 ** 28}, materialize=True), "too large"),
                 (goal({"L": True, "R": 4}), "integer")):
             with self.assertRaises(w.Rejected, msg=reason) as caught:
                 w.evaluate(doc)

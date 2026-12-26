@@ -9,6 +9,7 @@ from pathlib import Path
 import posixpath
 import re
 import subprocess
+import sys
 import tomllib
 from urllib.parse import unquote, urlsplit
 
@@ -287,10 +288,15 @@ def source_link(source):
             + (f"#L{line}" if line else ""))
 
 
-def verify_indexes(root):
+def verify_indexes(root, *, inherited_prefix=False):
     api = json.loads(read(root, "verification/api_inventory.json"))["items"]
     registry = json.loads(read(root, "verification/module_contracts.json"))["contracts"]
     mapping = json.loads(read(root, "verification/theorem_map.json"))
+    if inherited_prefix:
+        # Only the historical tables in API.md and MATHEMATICAL_FOUNDATIONS.md
+        # use these prefixes. Validate the full successor registries separately.
+        api, registry = api[:161], registry[:63]
+        mapping = {"sources": mapping["sources"][:31], "bindings": mapping["bindings"][:63]}
     sources = {s["id"]: s for s in mapping["sources"]}
     bindings = {b["contract_id"]: b for b in mapping["bindings"]}
     require(len(api) == 161 and len(registry) == len(bindings) == 63 and len(sources) == 31,
@@ -409,6 +415,60 @@ def validate(root=ROOT):
     print(f"DOCS_OK: {len(recipes(root))} recipes; 161 public entries; 63 contracts; 31 sources; {count} local package links")
 
 
+def successor_package(root=ROOT):
+    """Return the reviewed 2.x core inputs, or None for the separate 1.x checks."""
+    from production_scope import CORE_PACKAGE, LEGACY_PACKAGE
+
+    package = tomllib.loads(read(root, "Cargo.toml"))["package"]
+    if package["name"] == LEGACY_PACKAGE:
+        return None
+    require(package["name"] == CORE_PACKAGE, "unknown package identity")
+    from check_markdown_links import core_package_paths
+    from replay_profile_packages import check_consumer_pins
+
+    version = package["version"]
+    require(version.startswith("2."), "expected a 2.x core")
+    check_consumer_pins(version, root)
+    tracked = inventory(root)
+    paths = core_package_paths(root, tracked)
+    require(set(package["include"]) == INCLUDE | {"/CRATE.md"}, "successor Cargo include policy mismatch")
+    require(ROOT_FILES | CONSUMER_DOCS | {"CRATE.md"} <= paths, "missing inherited core package path")
+    require(all(p.endswith(".md") for p in paths if p.startswith("docs/guide/")), "unexpected guide input")
+    return version, paths
+
+
+def validate_successor(version, paths):
+    """Check the current checkout without treating its guides as the frozen 1.x set."""
+    import check_api
+    from replay_profile_packages import release_members
+    from run_production_preview import recipes as production_recipes
+
+    release, members = release_members()
+    require(version == release, "documentation release version mismatch")
+    found = production_recipes(ROOT)
+    require(all(found.get(k) == v for k, v in recipes(ROOT).items()), "missing inherited recipe")
+    require({p for p in paths if p.startswith("docs/guide/")} <= {r["path"] for r in found.values()},
+            "packaged guide missing a checked recipe")
+    count = check_links(ROOT, paths, docs={p for p in paths if p.endswith(".md")})
+    review_count = check_review_navigation(ROOT, inventory())
+    scope = json.loads(read(ROOT, "verification/release_scope.json"))
+    for path in ("verification/api_inventory.json", "verification/module_contracts.json",
+                 "verification/theorem_map.json"):
+        require(check_api.blob_sha(regular(ROOT, path).read_bytes()) == scope["frozen_files"][path],
+                "release scope registry mismatch: " + path)
+    api, contracts, sources = check_api.load(ROOT)
+    entries, implemented = check_api.validate(api, contracts, sources, production=True)
+    require(sorted(c["id"] for c in contracts["contracts"]) == scope["selected_contracts"],
+            "release contract selection changed")
+    mapping = json.loads(read(ROOT, "verification/theorem_map.json"))
+    pins = {s["id"]: {"blob_sha1": s["blob_sha1"], "path": s["path"]} for s in mapping["sources"]}
+    require(pins == scope["source_pins"] and len(pins) == len(mapping["sources"]), "source pins changed")
+    verify_indexes(ROOT, inherited_prefix=True)
+    print(f"REVIEW_LINKS_OK: {review_count} local release-review links")
+    print(f"DOCS_OK: {version}, {len(members)} packages, {len(found)} recipes, {entries} public entries, "
+          f"{implemented} contracts, {len(pins)} sources, {count} local package links")
+
+
 def cargo_executables(root, env, args, kind, expected_sources):
     """Build selected targets and match their executables to exact source paths."""
     if not expected_sources:
@@ -469,4 +529,9 @@ def run_recipes(library, consumer, env, profile, *, recipe_loader=recipes):
 
 
 if __name__ == "__main__":
-    validate()
+    sys.path.insert(0, str(ROOT / "verification"))
+    current = successor_package()
+    if current is None:
+        validate()
+    else:
+        validate_successor(*current)

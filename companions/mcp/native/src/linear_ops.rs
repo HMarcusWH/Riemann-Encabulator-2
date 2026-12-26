@@ -173,7 +173,28 @@ fn work(args: &Value) -> Result<u64, Problem> {
 fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
     let block = names_kind(op, args, "block_quotient", "block_quotient");
     let affine = names_kind(op, args, "affine_support", "affine_support");
-    let inputs = if affine {
+    let exact = names_kind(op, args, "exactness", "exactness");
+    if !exact && args.get("M").is_some_and(|v| !v.is_null()) {
+        return Err(Problem::invalid("M belongs to exactness certificates"));
+    }
+    let inputs = if exact {
+        for (key, value) in args
+            .as_object()
+            .ok_or_else(|| Problem::invalid("expected operands"))?
+        {
+            if !value.is_null()
+                && !matches!(key.as_str(), "M" | "S" | "work" | "detail")
+                && !(op == "check" && key == "certificate")
+            {
+                return Err(Problem::invalid(format!("exactness does not take {key}")));
+            }
+        }
+        Inputs {
+            matrix: Some(matrix(args, "M")?.ok_or_else(|| Problem::invalid("M is required"))?),
+            second: Some(matrix(args, "S")?.ok_or_else(|| Problem::invalid("S is required"))?),
+            ..Inputs::default()
+        }
+    } else if affine {
         for key in [
             "J",
             "S",
@@ -258,7 +279,7 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
 pub fn run(op: &str, args: &Value) -> Result<Value, Failure> {
     match op {
         "rank" | "kernel" | "solve" | "gap" | "smith" | "lll" | "reduce" | "block_quotient"
-        | "affine_support" | "check" => run_inner(op, args).map_err(failure),
+        | "affine_support" | "exactness" | "check" => run_inner(op, args).map_err(failure),
         _ => Err("Unknown linear operation".into()),
     }
 }
@@ -266,6 +287,23 @@ pub fn run(op: &str, args: &Value) -> Result<Value, Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exactness_binds_both_maps() {
+        let m = json!({"rows":1,"columns":2,"entries":[[0,0,1]]});
+        let s = json!({"rows":2,"columns":1,"entries":[[1,0,1]]});
+        let result = run("exactness", &json!({"M":m,"S":s,"detail":true})).unwrap();
+        assert_eq!(result["gap"], 0);
+        let mut args = json!({"certificate":result["certificate"], "M":m, "S":s});
+        assert_eq!(run("check", &args).unwrap()["replay"]["rank_M"], 1);
+        args["old_columns"] = json!([]);
+        assert!(run("check", &args).is_err());
+        args["old_columns"] = Value::Null;
+        args["M"]["entries"][0][2] = json!(2);
+        assert!(run("check", &args).is_err());
+        assert!(run("reduce", &json!({"S":s,"T":s,"M":m})).is_err());
+        assert!(run("exactness", &json!({"J":m,"S":s})).is_err());
+    }
 
     #[test]
     fn reduce_reads_s_and_t_in_order() {

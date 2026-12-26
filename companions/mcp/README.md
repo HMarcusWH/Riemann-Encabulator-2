@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **144 tools listed. 144 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **149 tools listed. 149 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 50 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 56 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
@@ -171,13 +171,16 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 | Affine matrix families | `affine_matrix_bound` | Positive definiteness of H(t) + E − cI over a whole parameter box, keeping shared parameters. Every vertex is certified by LDL, a weighted diagonal bound or sign corners; a failure returns a point, a remainder and a direction. See [AFFINE.md](../discovery/analysis/AFFINE.md). |
 | Portable proofs | `verify_proof`, `build_goal`, `show_goal`, `plan_proof`, `admit_proof`, `verify_native` | Python replay, optional Node construction and admission, optional Rust receipts. |
 | Six research kits | `rule90_intersection`, `rule90_spectrum`, `stern_moments`, `graph_stack`, `prefix_continuations`, `spectral_tail_rank`, `stability_certificate`, `replay_stability` | Exact queries, witnesses and checks. A stored constant is labelled `lookup_only` until replayed. |
-| Portable research cases | `case_summary` | An inventory of an in-memory case manifest against an independent expected statement. Nothing is replayed; [`research_case.py`](../discovery/research_case.py) packs, checks, compares and ranks cases offline. |
+| [Portable research cases](../discovery/CASES.md) | `case_summary`, `case_adapters`, `case_propose`, `case_replay` | Inventory, generate and check evidence, including typed parents, assumption lists and unresolved goals. The first two calls only describe inputs and capabilities. |
+| [Exactness and sparse proofs](LINEAR.md) | `linear_exactness`, `verify_sparse_linear` | Complementary minors or an explicit rational gap, and independent sparse replay with a retained goal and policy. |
 
 These are bounded operations over the [discovery code](../discovery/README.md), [proof runtime](../proof-runtime/README.md), [verifier SDK](../python-sdk/README.md) and [research kits](../../research/kits/README.md). Portable arithmetic runs in Python. Use the [Rust libraries](../../docs/API.md) for lower-level operations and embedded targets. The server cannot execute arbitrary Rust, Lean, Python, shell commands or client-selected files. An open search, conditional bound or sampled recurrence carries only its stated scope.
 
 ### Optional runtimes
 
 The full installer records only server-owned paths in `venv/encabulator.json`. The ordinary command and both transports load those paths automatically. The base wheel has no bundled native executables or Lean distribution. A locally available Node.js 22+ enables proof planning and domain calls. The `stability` extra supplies NumPy and SciPy for certificate replay, including on systems without the Unix `resource` module. An operator can set `ENCABULATOR_VERIFIER` to an absolute path for the independent Rust verifier. Use `--check` to list availability and test four base examples, or `--check-full` to require every backend and exercise every example.
+
+The base count covers tools with a Python entry point. Some requests need additional engines. Consult `case_adapters` before selecting a generator. For example, generating support enlargement needs Rust, while replaying the supplied stage certificates uses Python. See [bounded LP and exact replay](LINEAR.md#exact-lp-conclusions-and-transport-limits) for the SciPy and native fallback conditions.
 
 MCP supports bounded operations for each engine family. It does not expose every low-level Rust signature as a separate user-programmable function. It runs neither unrestricted source code nor historical performance campaigns. Research results distinguish stored evidence, fresh rechecks and new inputs.
 
@@ -242,14 +245,14 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
   | Profile | Tools | Groups | tools/list bytes |
   | --- | ---: | --- | ---: |
-  | `full` | 144 | all | 206,387 |
-  | `linear` | 19 | linear, algebra | 47,631 |
-  | `laws` | 22 | laws, discovery, studies | 29,223 |
-  | `analysis` | 22 | analytic, composition | 24,406 |
-  | `formal` | 11 | proofs, formal | 9,033 |
+  | `full` | 149 | all | 220,610 |
+  | `linear` | 25 | linear, algebra, cases | 62,834 |
+  | `laws` | 26 | laws, discovery, studies, cases | 38,168 |
+  | `analysis` | 26 | analytic, composition, cases | 33,351 |
+  | `formal` | 16 | proofs, formal, cases, sparse replay | 19,846 |
 
 - **Capability summary.** `encabulator://capabilities` gives each advertised tool's group, backend, availability, scope, time limit, check, typed-output flag and offline route.
-- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. Every other tool keeps an open object schema. The typed schemas add 7,795 bytes, 3.9 %, to the full listing. Measure with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
+- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. The same contract covers `case_adapters`, `case_propose`, `case_replay`, `linear_exactness` and `verify_sparse_linear`. Other tools keep an open object schema. On Python 3.12 the typed schemas add 13,804 bytes (6.7%) to the full listing. Measure with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
 - The four built-in prompts are `first_calculation`, `discover_law`, `audit_proof` and `challenge_pairwise`. Clients can invoke the same tools directly.
 - A stdio client can stop a pending call with `notifications/cancelled` and its request ID. Closing stdin after the last request lets pending results finish. Disconnecting an HTTP request cancels its pending computation.
 - A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.

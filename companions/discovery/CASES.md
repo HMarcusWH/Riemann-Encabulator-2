@@ -11,6 +11,15 @@ python3 -B companions/discovery/research_case.py next --case CASE --expect EXPEC
 
 `check` exits with 0 when every requested output replays, 1 when one is unresolved, and 2 for an invalid case. The MCP tool `case_summary` takes an in-memory manifest and expected statement. It returns an inventory and replays nothing.
 
+## Replay through MCP
+
+1. Call `case_adapters()` to list the 38 adapters, versions, goal fields, required bundle members, missing dependencies and available generators. Use `case_adapters(adapter="recurrence_route")` for one.
+2. Keep the original problem as `goal`. For example, take the goal from [the recurrence example](examples/recurrence-route.json) and call `case_propose(adapter="recurrence_route", goal=goal)`. The 16 proposal routes check the evidence against the goal before returning it. An open proposal supplies no certificate. Replay-only adapters take evidence from a separate producer.
+3. For an inline checked result, call `case_replay(nodes=[{"id":"law", "adapter":"recurrence_route", "goal":goal, "evidence":reply["evidence"]}])`. To require a particular result, supply `expected_conclusion` independently. Add only premises you accept to `allowed_assumptions`. A successful replay can describe a conditional result, a negative finding or a bounded search. Inspect each conclusion and the `established`, `conditional` and `unresolved` lists.
+4. Compose up to 16 nodes with `parents` entries containing `id`, `conclusion` and `transformation`. Specify the desired root IDs as `requested`. A failed dependency cannot establish a child. Multi-file evidence uses a `files` object mapping the fixed names to parsed JSON documents. No local paths or commands are accepted.
+
+Inline replay shares the offline checker. The limits include 100,000 work units, coverage windows through n = 6, pencil radius through 5 and partial scans of at most 50 assignments. Use the file commands above for larger inputs and full scans. Retain the expected statement independently in both modes. The [round-trip tests](../mcp/tests/test_case_proposals.py) give all 16 proposal inputs and [replay tests](../mcp/tests/test_research_math.py) include the 557- and 398-term lifts.
+
 ## Contents of a case
 
 - **Manifest.** `manifest.json` has format `encabulator/research-case-v1`, the source revision, the producer versions, the ordered nodes, the roots and an object table.

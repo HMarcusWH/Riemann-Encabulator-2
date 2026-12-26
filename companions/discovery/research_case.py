@@ -732,7 +732,8 @@ def _node_shape(node, keys):
     exact(node, keys, what=f"node {node.get('id') if isinstance(node, dict) else node!r}")
     need(isinstance(node["id"], str) and ID.match(node["id"]), f"bad node id {node['id']!r}")
     need(node["adapter"] in ADAPTERS, f"unknown adapter {node['adapter']}")
-    need(node["adapter_version"] == ADAPTERS[node["adapter"]].version, f"unknown mandatory version of {node['adapter']}")
+    need(type(node["adapter_version"]) is int and node["adapter_version"] == ADAPTERS[node["adapter"]].version,
+         f"unknown mandatory version of {node['adapter']}")
     need(isinstance(node["scope"], str), "a scope is a string")
     need(isinstance(node["allowed_assumptions"], list) and all(isinstance(a, str) for a in node["allowed_assumptions"])
          and isinstance(node["parameters"], dict) and isinstance(node["parents"], list), "bad node fields")
@@ -903,10 +904,19 @@ def write_case(out, manifest, objects, request):
 
 # --- reading and checking ---------------------------------------------------------------
 
+def _read_bounded(path):
+    with path.open("rb") as stream:
+        size = os.fstat(stream.fileno()).st_size
+        need(size <= MAX_OBJECT, "case document exceeds the object budget")
+        data = stream.read(size + 1)
+    need(len(data) == size, "case document changed during read")
+    return data
+
+
 def read_case(folder):
     """The manifest and every object, with exact inventory, digests and node shape checks."""
     folder = Path(folder)
-    manifest = strict_json((folder / "manifest.json").read_bytes(), "manifest")
+    manifest = strict_json(_read_bounded(folder / "manifest.json"), "manifest")
     exact(manifest, ("format", "source_revision", "producers", "nodes", "roots", "objects"), what="manifest")
     need(manifest["format"] == CASE, "unknown case format")
     need(manifest["producers"].get("research_case") == 1, "unknown mandatory research_case version")
@@ -919,7 +929,7 @@ def read_case(folder):
         need(SHA.match(digest) and entry["path"] == f"objects/{digest}", "objects are content-addressed")
         path = folder / "objects" / digest
         need(path.is_file() and not path.is_symlink(), f"object {digest[:12]} is missing")
-        data = path.read_bytes()
+        data = _read_bounded(path)
         need(len(data) == entry["bytes"] and sha256(data) == digest, f"object {digest[:12]} changed")
         objects[digest] = data
     present = sorted(p.name for p in (folder / "objects").iterdir())
@@ -955,7 +965,7 @@ def read_case(folder):
 
 
 def read_expected(path_or_doc):
-    doc = path_or_doc if isinstance(path_or_doc, dict) else strict_json(Path(path_or_doc).read_bytes(), "expected")
+    doc = path_or_doc if isinstance(path_or_doc, dict) else strict_json(_read_bounded(Path(path_or_doc)), "expected")
     exact(doc, ("format", "requested", "nodes"), optional=("max_work",), what="expected")
     need(doc["format"] == EXPECTED, "unknown expected format")
     need(type(doc.get("max_work", 1)) is int and doc.get("max_work", 1) > 0, "max_work is a positive integer")
@@ -983,10 +993,15 @@ class _Budget(Exception):
     pass
 
 
-@_with_graph_session
 def check_case(folder, expected):
     """Replay every node in order. Nothing recorded as a verdict is read."""
     manifest, order, loaded = read_case(folder)
+    return _check_loaded(manifest, order, loaded, read_expected(expected))
+
+
+@_with_graph_session
+def _check_loaded(manifest, order, loaded, expected):
+    """Common replay after file validation or independently bound in-memory inputs."""
     results, retained, spent = {}, {}, 0
     budget = expected.get("max_work")
     for node in order:
@@ -1026,6 +1041,8 @@ def check_case(folder, expected):
             if "conclusion" in want:
                 differs = [k for k, v in want["conclusion"].items() if k not in conclusion or canonical(conclusion[k]) != canonical(v)]
                 need(not differs, f"the replayed conclusion differs from the expected one in {differs}", Rejected)
+            if budget is not None and spent + cost > budget:
+                raise _Budget(f"the next node exceeds the remaining {budget - spent} work units")
             spent += cost
             record.update(status="replayed", conclusion=conclusion, outstanding=outstanding, cost=cost,
                           conclusion_sha256=sha256(canonical(conclusion)))
