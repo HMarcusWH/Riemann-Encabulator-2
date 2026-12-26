@@ -299,6 +299,20 @@ class Integrity(unittest.TestCase):
         want["nodes"]["lp"]["conclusion"]["value"] = "2"
         self.assertEqual(by_id(rc.check_case(Cases.get("base"), want)["nodes"])["lp"]["status"], "rejected")
 
+    def test_strict_external_expectations(self):
+        want = copy.deepcopy(expected("base"))
+        node = want["nodes"]["translate"]
+        node["allowed_assumptions"] = "prefix-closure-comparison-hypotheses"
+        with self.assertRaisesRegex(rc.CaseError, "list of strings"):
+            rc.read_expected(want)
+        node["allowed_assumptions"] = ["closure-comparison-hypotheses"]
+        case = Cases.get("base")
+        rank = by_id(rc.check_case(case, want)["nodes"])["translate"]["conclusion"]["r_n"]
+        self.assertIn(rank, (0, 1))
+        for bad in ({"missing": None}, {"r_n": bool(rank)}):
+            node["conclusion"] = bad
+            self.assertEqual(by_id(rc.check_case(case, want)["nodes"])["translate"]["status"], "rejected")
+
     def test_work_budget(self):
         want = dict(expected("base"), max_work=1)
         report = rc.check_case(Cases.get("base"), want)

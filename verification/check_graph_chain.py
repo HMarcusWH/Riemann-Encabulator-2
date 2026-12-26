@@ -133,4 +133,5 @@ def check_graph_chain(goal, evidence):
             inputs=len(goal["cycles"]),
         )
     )
-    return dict(result, model=goal["model"], weight=goal["weight"], charted=True)
+    return dict(result, model=goal["model"], weight=goal["weight"], charted=True,
+                open_obligations=list(tr.CLOSURE_HYPOTHESES))

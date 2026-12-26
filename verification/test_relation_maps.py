@@ -34,6 +34,10 @@ class FiniteTests(unittest.TestCase):
             self.assertEqual((result["r_n"], result["conclusion"]), (0, "matrix_only"))
             adapter = research_case.ADAPTERS["graph_chain_translate"]
             self.assertEqual(adapter.check(goal, evidence, {}, {}, {})[1], sorted(result["open_obligations"]))
+            withheld = dict(goal, dictionary=[])
+            partial, inconclusive = graph_chain.solve(withheld)
+            self.assertEqual(inconclusive["conclusion"], "inconclusive")
+            self.assertEqual(adapter.check(withheld, partial, {}, {}, {})[1], sorted(result["open_obligations"]))
             broken = deepcopy(goal)
             broken["cycles"][1][0][0] *= -1
             with self.assertRaisesRegex(ValueError, "not closed"):
@@ -66,6 +70,14 @@ class FiniteTests(unittest.TestCase):
             "S": {"rows": [1], "columns": [0], "prime": 5},
         }
         self.assertEqual(linear.check_exactness(linear.Matrix(m), linear.Matrix(s), c)["rank_S"], 1)
+        cert = dict(format=linear.CERTIFICATE_FORMAT, kind="exactness", certificate=c,
+                    M_sha256=linear.Matrix(m).digest(), S_sha256=linear.Matrix(s).digest())
+        with self.assertRaisesRegex(ValueError, "only M and S"):
+            linear.check(cert, m, s, old_columns=[9])
+        with self.assertRaises(linear.Refused):
+            linear.check(cert, m, dict(s, columns=4_000_001))
+        with self.assertRaises(linear.Refused):
+            linear.check(cert, doc(1,2,(0,0,1 << 16384)), s)
         for tag, k, v in [("M", "prime", 2), ("S", "prime", 9), ("S", "columns", [1]), ("S", "rows", [1, 1])]:
             bad = deepcopy(c)
             bad[tag][k] = v
@@ -172,6 +184,10 @@ class FiniteTests(unittest.TestCase):
         a, terms = direct16.prime_cubics(5)
         v = direct16.kernel(a, terms)[1][0]
         _, q, l = direct16.correct(a, v)
+        with self.assertRaisesRegex(ValueError, "field label"):
+            correction.replay(5, v, q, {**l, (6, 7, 8): 1, (7, 6, 8): -1})
+        with self.assertRaisesRegex(ValueError, "field label"):
+            correction.replay(5, v, {**q, ((0, 5), (1, 6)): 1, ((5, 0), (1, 6)): -1}, l)
         with self.assertRaises(ValueError):
             correction.replay(5, {(t[0], t[1], (t[2] + 1) % 6): v[t] for t in v}, q, l)
 

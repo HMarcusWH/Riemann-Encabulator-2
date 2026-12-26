@@ -157,6 +157,16 @@ def local(p):
 
 
 def replay(p, cubics, q, l):
+    d.need(type(p) is int and p in one_pair.EXPECTED, "unsupported field")
+    def check_labels(labels):
+        d.need(all(type(i) is int and 0 <= i <= p for i in labels), "invalid field label")
+    # Validate labels before combining terms. Invalid terms may cancel exactly.
+    for poles, ones, z in cubics:
+        check_labels((*poles, *ones, z))
+    for left, right in q:
+        check_labels((*left, *right))
+    for triple in l:
+        check_labels(triple)
     group, terms = d.prime_cubics(p)
     d.need(set(cubics) <= set(terms), "incompatible normalized quadratic fibre or extra zero")
     initial = d.remainder(group, cubics, {}, {})

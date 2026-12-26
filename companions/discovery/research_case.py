@@ -391,6 +391,8 @@ class LinearCertificate:
         linear = _linear()
         try:
             replay = linear.check(evidence, **dict(zip(names, goal["inputs"])), **goal.get("options", {}))
+        except linear.Refused as error:
+            raise Unavailable(str(error)) from None
         except (linear.Rejected, KeyError, TypeError, AttributeError) as error:
             raise Rejected(f"linear certificate: {error}") from None
         return dict(replay, type=goal["kind"]), [], 1
@@ -957,10 +959,18 @@ def read_expected(path_or_doc):
     exact(doc, ("format", "requested", "nodes"), optional=("max_work",), what="expected")
     need(doc["format"] == EXPECTED, "unknown expected format")
     need(type(doc.get("max_work", 1)) is int and doc.get("max_work", 1) > 0, "max_work is a positive integer")
+    need(isinstance(doc["nodes"], dict) and isinstance(doc["requested"], list)
+         and all(isinstance(n, str) for n in doc["requested"]), "invalid expected nodes or request")
     for nid, entry in doc["nodes"].items():
         exact(entry, ("adapter", "goal_sha256", "allowed_assumptions"), optional=("conclusion",),
               what=f"expected {nid}")
-        need(entry["goal_sha256"] == "derived" or SHA.match(entry["goal_sha256"]), "a goal digest or 'derived'")
+        need(isinstance(entry["goal_sha256"], str)
+             and (entry["goal_sha256"] == "derived" or SHA.fullmatch(entry["goal_sha256"])),
+             "a goal digest or 'derived'")
+        need(isinstance(entry["allowed_assumptions"], list)
+             and all(isinstance(a, str) for a in entry["allowed_assumptions"]),
+             "expected allowed_assumptions must be a list of strings")
+        need(isinstance(entry.get("conclusion", {}), dict), "expected conclusion must be an object")
     need(all(r in doc["nodes"] for r in doc["requested"]), "a requested output has no expectation")
     return doc
 
@@ -1014,7 +1024,7 @@ def check_case(folder, expected):
                           or a not in node["allowed_assumptions"]]
             need(not disallowed, f"assumptions not allowed here: {disallowed}", Rejected)
             if "conclusion" in want:
-                differs = [k for k, v in want["conclusion"].items() if conclusion.get(k) != v]
+                differs = [k for k, v in want["conclusion"].items() if k not in conclusion or canonical(conclusion[k]) != canonical(v)]
                 need(not differs, f"the replayed conclusion differs from the expected one in {differs}", Rejected)
             spent += cost
             record.update(status="replayed", conclusion=conclusion, outstanding=outstanding, cost=cost,

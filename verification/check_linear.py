@@ -910,11 +910,13 @@ def check_exactness(m, s, body):
                 if k not in basis:
                     inv = pow(c, -1, p)
                     fill += len(v) + 1
-                    require(fill <= 4000000, "minor fill limit")
+                    if fill > 4_000_000:
+                        raise Refused("minor fill limit")
                     basis[k] = {j: n * inv % p for j, n in v.items()}
                     break
                 work += len(basis[k]) + 1
-                require(work <= 100000000, "minor replay work limit")
+                if work > 100_000_000:
+                    raise Refused("minor replay work limit")
                 for j, n in basis[k].items():
                     t = (v.get(j, 0) - c*n) % p
                     if t:
@@ -1164,7 +1166,16 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
         require(cert.get("old_columns") == old_columns, "old columns differ from the certificate")
         return check_gap(J, S, old_columns, body)
     if kind == "exactness":
+        require((rhs, old_columns, basis, target, objective) == (None,) * 5, "exactness takes only M and S")
+        for doc in (matrix, second):
+            require(isinstance(doc, dict) and isinstance(doc.get("entries"), list), "matrix entries")
+            if max(index(doc["rows"]), index(doc["columns"]), len(doc["entries"])) > 4_000_000:
+                raise Refused("exactness matrix capacity exceeded")
         M, S = Matrix(matrix), Matrix(second)
+        for operand in (M, S):
+            if any(max(q.numerator.bit_length(), q.denominator.bit_length()) > 16384
+                   for _, _, q in operand.entries):
+                raise Refused("exactness coefficient capacity exceeded")
         require(cert.get("M_sha256") == M.digest() and cert.get("S_sha256") == S.digest(), "digest mismatch")
         return check_exactness(M, S, body)
     if kind == "reduce":
