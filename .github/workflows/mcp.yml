@@ -167,6 +167,8 @@ jobs:
           python -IBOO -m unittest discover -s verification -p 'test_descent.py'
           python -IB -m unittest discover -s verification -p 'test_linear_grammar.py' -v
           python -IBOO -m unittest discover -s verification -p 'test_linear_grammar.py'
+          python -IB -m unittest discover -s verification -p 'test_zero_product.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_zero_product.py'
           d=$(mktemp -d) && python -IB qa/integration/research-capabilities/conflicts/make.py --out "$d/c" \
             && python -IB qa/integration/research-capabilities/affine/make.py --out "$d/a" \
             && diff -r -x make.py "$d/c" qa/integration/research-capabilities/conflicts \

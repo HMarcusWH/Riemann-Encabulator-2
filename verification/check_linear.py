@@ -281,7 +281,27 @@ def check_part(J, S, part, vanish=()):
     return reps
 
 
-def check_gap(J, S, old, c):
+def product_is_zero(J, S):
+    """Decide J S = 0 exactly, row by row (issue #52, U5).
+
+    For each row of J, the products J_ik S_k* are accumulated only for the k present in
+    that row, using the row index of S, into a map keyed by output column. The row is
+    tested once all its summands have arrived, then discarded. Work is the number of
+    touched products; no dense column or result is allocated.
+    """
+    require(J.columns == S.rows, "S must have one row per column of J")
+    for row in J.by_row:
+        acc = {}
+        for k, a in row:
+            for j, b in S.by_row[k]:
+                acc[j] = acc.get(j, 0) + a * b
+        if any(acc.values()):
+            return False
+    return True
+
+
+def product_is_zero_columns(J, S):
+    """The earlier column-by-column loop, kept as an independent comparison in tests."""
     n = J.columns
     require(S.rows == n, "S must have one row per column of J")
     for col in range(S.columns):
@@ -289,7 +309,15 @@ def check_gap(J, S, old, c):
         for i, j, v in S.entries:
             if j == col:
                 column[i] = v
-        require(not any(J.apply(column)), "JS is not zero")
+        if any(J.apply(column)):
+            return False
+    return True
+
+
+def check_gap(J, S, old, c):
+    n = J.columns
+    require(S.rows == n, "S must have one row per column of J")
+    require(product_is_zero(J, S), "JS is not zero")
     rank_j, _ = check_rank(J, c["J"])
     rank_s, _ = check_rank(S, c["S"])
     gap = c["gap"]
@@ -704,10 +732,7 @@ def check_block_quotient(J, S, P, v, charged, c):
         for i, x in entries:
             total[P.block_of[i]] += P.weights[i] * x
         require(not any(total), f"move {move} has a nonzero block total")
-        column = [Fraction(0)] * n
-        for i, x in entries:
-            column[i] = x
-        require(not any(J.apply(column)), "J S is not zero")
+    require(product_is_zero(J, S), "J S is not zero")
     span = c["span_proof"]
     require(isinstance(span, dict) and span.get("kind") in ("rank", "all_differences"),
             "the span proof is rank or all_differences")

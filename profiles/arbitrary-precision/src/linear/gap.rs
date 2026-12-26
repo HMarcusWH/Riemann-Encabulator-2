@@ -2,7 +2,7 @@
 
 use super::echelon::{echelon, ModMatrix};
 use super::field::Primes;
-use super::matrix::SparseMatrix;
+use super::matrix::{bit_length, SparseMatrix};
 use super::rank::{certify_kernel, certify_rank, check_rank, KernelBasis, RankCertificate};
 use super::{Budget, LinearError};
 use num_rational::BigRational;
@@ -44,30 +44,75 @@ fn dot(u: &[BigRational], v: &[BigRational]) -> BigRational {
         .sum()
 }
 
+/// Work actually done by [`product_is_zero`], apart from the logical budget it charges.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ProductWork {
+    /// Entries read to build the column indexes of J and S.
+    pub construction: u64,
+    /// Products J_ik S_kc formed.
+    pub touched: u64,
+    /// Largest number of live entries in one column accumulator.
+    pub live: u64,
+    /// Largest bit length of an accumulated value.
+    pub bits: u64,
+}
+
+/// Decide JS = 0 exactly, column by column of S.
+///
+/// The logical budget is unchanged from the earlier dense loop: `J.nonzeros() + 1`
+/// per column of S, charged before that column, in column order, stopping at the
+/// first nonzero column. So refusals and early exits are the same. Each column of
+/// JS is now formed from the column index of J into a column-local map, so the
+/// products formed never exceed that charge, and no dense column is allocated.
 pub(crate) fn product_is_zero(
     j: &SparseMatrix,
     s: &SparseMatrix,
     budget: &mut Budget,
 ) -> Result<bool, LinearError> {
-    let columns = s.transpose();
-    let mut column = vec![BigRational::zero(); s.rows()];
-    let mut start = 0;
-    let entries = columns.entries();
-    for c in 0..columns.rows() {
-        budget.charge(j.nonzeros() as u64 + 1)?;
-        let end = start + entries[start..].iter().take_while(|e| e.0 == c).count();
-        for (_, i, v) in &entries[start..end] {
-            column[*i] = v.clone();
-        }
-        if j.apply(&column).iter().any(|x| !x.is_zero()) {
-            return Ok(false);
-        }
-        for (_, i, _) in &entries[start..end] {
-            column[*i] = BigRational::zero();
-        }
-        start = end;
+    product_work(j, s, budget).map(|(zero, _)| zero)
+}
+
+/// [`product_is_zero`] with the work it did.
+pub fn product_work(
+    j: &SparseMatrix,
+    s: &SparseMatrix,
+    budget: &mut Budget,
+) -> Result<(bool, ProductWork), LinearError> {
+    use std::collections::BTreeMap;
+    if j.columns() != s.rows() {
+        return Err(LinearError::InvalidMatrix(
+            "S must have one row per column of J",
+        ));
     }
-    Ok(true)
+    let mut work = ProductWork {
+        construction: (j.nonzeros() + s.nonzeros()) as u64,
+        ..ProductWork::default()
+    };
+    let mut j_columns: Vec<Vec<(usize, &BigRational)>> = vec![Vec::new(); j.columns()];
+    for (i, k, a) in j.entries() {
+        j_columns[*k].push((*i, a));
+    }
+    let mut s_columns: Vec<Vec<(usize, &BigRational)>> = vec![Vec::new(); s.columns()];
+    for (k, c, b) in s.entries() {
+        s_columns[*c].push((*k, b));
+    }
+    for column in &s_columns {
+        budget.charge(j.nonzeros() as u64 + 1)?;
+        let mut acc: BTreeMap<usize, BigRational> = BTreeMap::new();
+        for (k, b) in column {
+            for (i, a) in &j_columns[*k] {
+                work.touched += 1;
+                let value = acc.entry(*i).or_insert_with(BigRational::zero);
+                *value += *a * *b;
+                work.bits = work.bits.max(bit_length(value));
+            }
+            work.live = work.live.max(acc.len() as u64);
+        }
+        if acc.values().any(|x| !x.is_zero()) {
+            return Ok((false, work));
+        }
+    }
+    Ok((true, work))
 }
 
 /// Columns of `candidates` that raise the rank over `base`, chosen greedily

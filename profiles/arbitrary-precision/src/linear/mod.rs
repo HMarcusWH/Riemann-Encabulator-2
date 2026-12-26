@@ -60,7 +60,9 @@ pub use block_quotient::{
     BlockQuotientCertificate, BlockQuotientOutcome, BlockQuotientReplay, ClassMinimum, FixedClass,
     NonzeroClass, SpanProof,
 };
-pub use gap::{certify_gap, check_gap, GapCertificate, GapPart, GapSplit};
+pub use gap::{
+    certify_gap, check_gap, product_work, GapCertificate, GapPart, GapSplit, ProductWork,
+};
 pub use lll::{check_lll, lll_reduce, LllCertificate};
 pub use matrix::{parse_rational, rational_text, SparseMatrix, SPARSE_MATRIX_FORMAT};
 pub use rank::{
