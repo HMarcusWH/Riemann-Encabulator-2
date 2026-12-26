@@ -28,6 +28,11 @@ def load():
 
 
 class Grammar(unittest.TestCase):
+    def test_inputs_survive_case_insensitive_checkout(self):
+        names = {name for case in load() for name in case["inputs"]}
+        self.assertEqual(len(names), len({name.casefold() for name in names}))
+        self.assertEqual(names, {path.name for path in (CASES / "inputs").glob("*.json")})
+
     def test_python_checker(self):
         cases = load()
         self.assertEqual((len(cases), sum(c["expect"] == "accept" for c in cases)), (39, 9))

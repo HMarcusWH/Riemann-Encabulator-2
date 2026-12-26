@@ -46,7 +46,7 @@ def cases():
     load = lambda name: json.loads((HERE / "positive" / f"{name}.json").read_bytes())  # noqa: E731
     mod, sol, inc = load("modular-kernel"), load("solve-solution"), load("solve-inconsistent")
     full, ranked, deficient = load("rank-full"), load("rank-kernel"), load("rank-deficient")
-    a, ab, bc = ["A.json"], ["A.json", "b.json"], ["B.json", "c.json"]
+    a, ab, bc = ["A.json"], ["A.json", "rhs-b.json"], ["B.json", "rhs-c.json"]
     vec = ("certificate", "kernel", 0)
     out = [("modular kernel", mod, a, "accept"), ("solve solution", sol, ab, "accept"),
            ("solve inconsistent", inc, bc, "accept"), ("rank with kernel", ranked, a, "accept"),
