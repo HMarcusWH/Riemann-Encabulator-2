@@ -1,0 +1,29 @@
+name: Request approved alpha.8 technical qualification
+on:
+  push:
+    branches: ['release-control/alpha8-qualify-d15cdbbc']
+    paths: ['.github/workflows/dispatch-alpha8-qualification.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  qualify:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm the approved main revision and request production qualification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: 'd15cdbbce5b474e285eb5f0fe380209eb1d5a9a4'
+          APPROVAL: '58f06ab603836addbf1831cfff925788485176f9'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/contents/approval.json?ref=$APPROVAL" --jq .sha)" = 'de79e1829792124a3a77b10173aa2bc586a49718'
+          gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate_commit="$CANDIDATE" -f trusted_commit="$CANDIDATE" \
+            -f predecessor_commit='f9c3d7afac9c94215509c7768f016b300a28c037' \
+            -f approval_repository="$GITHUB_REPOSITORY" -f approval_commit="$APPROVAL" \
+            -f approval_sha256='a4f1079d81c4d8e6e330f29abc1ecb5ce72b07ecfcaf644503a371a9b41c1ca7'
