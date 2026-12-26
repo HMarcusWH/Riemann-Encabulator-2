@@ -1,0 +1,10 @@
+{
+  "candidate": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+  "staging_run": "52010524272",
+  "staging_attempt": "1",
+  "qualification_run": null,
+  "qualification_attempt": null,
+  "integration_run": "52013983987",
+  "integration_attempt": "1",
+  "release_approved": false
+}

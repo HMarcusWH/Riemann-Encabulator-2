@@ -1,0 +1,110 @@
+[
+  {
+    "name": "alpha8-scope-review-input-d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "workflow_commit": "16d2321cc872bd9e57f0ae6c5c15e4545bbd5080",
+    "run": "52010652311",
+    "attempt": "1",
+    "artifact_id": "17935908406",
+    "sha256": "ee736763807f84dfb2583db6908306572f35c15dd9498f6db82f7a9f598e766f",
+    "expires_at": "2027-01-09T21:30:45Z"
+  },
+  {
+    "name": "filter-panels-52013983987-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17938455006",
+    "sha256": "30242873a59418ae1b1803b76f458caf4592824aa015f777ea02e8cdc2af1c77",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "optional-profile-summary-d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4-52010524272-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52010524272",
+    "attempt": "1",
+    "artifact_id": "17937225343",
+    "sha256": "9f9b8b364b6b0c5a2af3af207cec776d6046cd4563fae1886be15be8055ba9bd",
+    "expires_at": "2027-03-26T21:22:05Z"
+  },
+  {
+    "name": "p24-rehearsal-summary-52010524213-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52010524213",
+    "attempt": "1",
+    "artifact_id": "17936297209",
+    "sha256": "933902607b4ab05efca2fe7763a2b540bc5221eea18a39cffe164a0542226611",
+    "expires_at": "2027-03-26T21:22:05Z"
+  },
+  {
+    "name": "paired-samples-52013983987-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17937417462",
+    "sha256": "e2f1c2ca948517765df44c060de78bf1b56446237f480a531b70e17375666753",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-integration-d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4-52013983987-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17937277806",
+    "sha256": "4849f4183157336dd965c06e03961e7afd4ee9d6909b3958d22d0c2a8dda0061",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-lane-52013983987-1-delivery-ubuntu-latest",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17937358259",
+    "sha256": "f87807e4abdb998cbe2c18721b8131991dbcb54be596da6c640a0c17b052b34f",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-lane-52013983987-1-finite-ubuntu-latest",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17936928878",
+    "sha256": "ea5f38fb6bb4869324f81732c592acdca6f1097e3820c7f9b4ce441c8931338f",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-lane-52013983987-1-quick-macos-15-intel",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17937479123",
+    "sha256": "4edfb197caabe8c37ab71c25f6db882a2c2164219f5bc3cee8289d7443abf39f",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-lane-52013983987-1-quick-ubuntu-latest",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17937459130",
+    "sha256": "6e198c0e7f35e2b0796c5f142a4f93a60371d02e13e0c881ad0ac0f860ce2922",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-lane-52013983987-1-quick-windows-latest",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17937412071",
+    "sha256": "52bb7b01639378697a6fa08704ed7d6dd1a7d991b10ba573cd734aaca3821a59",
+    "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "research-lane-52013983987-1-spectral-ubuntu-latest",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52013983987",
+    "attempt": "1",
+    "artifact_id": "17938006441",
+    "sha256": "20e0fa8eefb5c8ee0ae8d487f3278ad8a58a126679a3e25b9bc601fb27652831",
+    "expires_at": "2027-03-26T21:52:05Z"
+  }
+]
