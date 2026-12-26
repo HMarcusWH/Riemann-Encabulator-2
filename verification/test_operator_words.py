@@ -20,7 +20,7 @@ check = producer.replay.check
 
 class OperatorWords(unittest.TestCase):
     def setUp(self):
-        self.p = json.loads(EXAMPLE.read_text())
+        self.p = json.loads(EXAMPLE.read_bytes())
 
     def test_order_and_tie(self):
         e = producer.propose(self.p)

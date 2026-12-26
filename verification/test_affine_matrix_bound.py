@@ -26,19 +26,19 @@ def load(name, relative):
 
 
 check = load("check_affine_matrix_bound", "verification/check_affine_matrix_bound.py")
-MANIFEST = json.loads((FIXTURES / "manifest.json").read_text())
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_bytes())
 
 
 def fixture(name):
     case = next(c for c in MANIFEST["cases"] if c["name"] == name)
-    return (json.loads((FIXTURES / case["goal"]).read_text()), json.loads((FIXTURES / case["evidence"]).read_text()))
+    return (json.loads((FIXTURES / case["goal"]).read_bytes()), json.loads((FIXTURES / case["evidence"]).read_bytes()))
 
 
 class Fixtures(unittest.TestCase):
     def test_every_case_replays(self):
         for case in MANIFEST["cases"]:
-            goal = json.loads((FIXTURES / case["goal"]).read_text())
-            evidence = json.loads((FIXTURES / case["evidence"]).read_text())
+            goal = json.loads((FIXTURES / case["goal"]).read_bytes())
+            evidence = json.loads((FIXTURES / case["evidence"]).read_bytes())
             self.assertEqual(check.digest(goal), case["goal_sha256"], case["name"])
             result = check.check(goal, evidence)
             for key, value in case["expect"].items():
@@ -46,7 +46,7 @@ class Fixtures(unittest.TestCase):
 
     def test_refused_goals(self):
         for case in MANIFEST["refused"]:
-            goal = json.loads((FIXTURES / case["goal"]).read_text())
+            goal = json.loads((FIXTURES / case["goal"]).read_bytes())
             with self.assertRaises(check.Rejected) as caught:
                 check.read_goal(goal)
             self.assertIn(case["reason"], str(caught.exception))

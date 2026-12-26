@@ -197,10 +197,10 @@ class Rejection(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_stored_cases_replay(self):
-        manifest = json.loads((FIXTURES / "manifest.json").read_text())
+        manifest = json.loads((FIXTURES / "manifest.json").read_bytes())
         for case in manifest["cases"]:
-            doc = json.loads((FIXTURES / case["problem"]).read_text())
-            evidence = json.loads((FIXTURES / case["evidence"]).read_text())
+            doc = json.loads((FIXTURES / case["problem"]).read_bytes())
+            evidence = json.loads((FIXTURES / case["evidence"]).read_bytes())
             self.assertEqual(check.digest(doc), case["problem_sha256"], case["name"])
             result = check.check(doc, evidence)
             for key, value in case["expect"].items():
@@ -210,7 +210,7 @@ class Fixtures(unittest.TestCase):
                 self.assertEqual(got, value, f"{case['name']}: {key}")
 
     def test_cli(self):
-        case = json.loads((FIXTURES / "manifest.json").read_text())["cases"][0]
+        case = json.loads((FIXTURES / "manifest.json").read_bytes())["cases"][0]
         run = subprocess.run([sys.executable, "-IB", str(ROOT / "verification" / "check_linear_conflict.py"),
                               str(FIXTURES / case["problem"]), str(FIXTURES / case["evidence"])],
                              capture_output=True, text=True, check=False)

@@ -31,12 +31,12 @@ def load(name, relative):
 
 
 ck = load("check_cubical", "verification/check_cubical.py")
-MANIFEST = json.loads((FIXTURES / "manifest.json").read_text())
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_bytes())
 RESULTS = {c["name"]: c for c in MANIFEST["cases"]}
 
 
 def trace(name):
-    return json.loads((FIXTURES / f"{name}.trace.json").read_text())
+    return json.loads((FIXTURES / f"{name}.trace.json").read_bytes())
 
 
 def space(marks=range(-8, 9), domain=None):
@@ -46,7 +46,7 @@ def space(marks=range(-8, 9), domain=None):
 class Fixtures(unittest.TestCase):
     def test_replay_and_manifest(self):
         for name, case in RESULTS.items():
-            doc = json.loads((FIXTURES / (f"{name}.json" if name.endswith(".flat") else f"{name}.trace.json")).read_text())
+            doc = json.loads((FIXTURES / (f"{name}.json" if name.endswith(".flat") else f"{name}.trace.json")).read_bytes())
             self.assertEqual(ck.digest(doc), case["trace_sha256"], name)
             result = ck.check(doc)
             if "thinning" in case["result"]:
@@ -85,7 +85,7 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(r["quadruple"]["blocks"], 35)
         self.assertEqual(len(r["residual"]["blocks"]), 35)
         self.assertEqual(r["separation"]["reason"], "more than eight sums")
-        b1 = json.loads((ROOT / "qa/integration/beilinson-soule/odd-sums/block-quotient-full.json").read_text())
+        b1 = json.loads((ROOT / "qa/integration/beilinson-soule/odd-sums/block-quotient-full.json").read_bytes())
         self.assertEqual(len(b1["certificate"]["fixed_class"]["active_blocks"]), 35)
         self.assertIn("nonzero total", r["missing_premise"])
         totals = Counter(b["total"] for b in r["residual"]["blocks"])
@@ -93,7 +93,7 @@ class Fixtures(unittest.TestCase):
 
     def test_synthetic_controls(self):
         linear = load("check_linear", "verification/check_linear.py")
-        controls = json.loads((FIXTURES / "synthetic-controls.json").read_text())
+        controls = json.loads((FIXTURES / "synthetic-controls.json").read_bytes())
         self.assertEqual(linear.check(controls["gap"], matrix=controls["J"], second=controls["S_plus_v"]), {"gap": 0})
         blocked, cancelled = controls["blocked"], controls["cancelled"]
         self.assertEqual(linear.check(blocked["certificate"], matrix=blocked["matrix"], rhs=blocked["rhs"]),
@@ -315,7 +315,7 @@ class Guards(unittest.TestCase):
 class Thinning(unittest.TestCase):
     def test_dependent_columns_are_thinned(self):
         cubical = load("cubical", "companions/discovery/cubical.py")
-        doc = copy.deepcopy(json.loads((FIXTURES / "mixed-zero-totals.flat.json").read_text()))
+        doc = copy.deepcopy(json.loads((FIXTURES / "mixed-zero-totals.flat.json").read_bytes()))
         # Add the six forget faces of F(50; -6, -5, -4, -3, -2, -1) with alternating signs: a zero boundary.
         marks = [-6, -5, -4, -3, -2, -1]
         for i in range(6):
@@ -348,7 +348,7 @@ class Commands(unittest.TestCase):
 
     def test_u7_adapter(self):
         rc = load("research_case", "companions/discovery/research_case.py")
-        problem = json.loads((FIXTURES / "pilot-half.problem.json").read_text())
+        problem = json.loads((FIXTURES / "pilot-half.problem.json").read_bytes())
         adapter = rc.ADAPTERS["signed_cubical_trace"]
         evidence = adapter.propose({"problem": problem}, {}, {})
         conclusion, assumptions, cost = adapter.check({"problem": problem}, evidence, {}, {}, {})

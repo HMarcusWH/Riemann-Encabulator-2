@@ -27,11 +27,11 @@ def load(name, relative):
 
 
 check = load("check_law_support", "verification/check_law_support.py")
-MANIFEST = json.loads((FIXTURES / "manifest.json").read_text())
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_bytes())
 
 
 def read(entry):
-    return json.loads((FIXTURES / entry["problem"]).read_text()), json.loads((FIXTURES / entry["evidence"]).read_text())
+    return json.loads((FIXTURES / entry["problem"]).read_bytes()), json.loads((FIXTURES / entry["evidence"]).read_bytes())
 
 
 def lookup(result, key):

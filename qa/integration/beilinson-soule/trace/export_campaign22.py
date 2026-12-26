@@ -19,8 +19,8 @@ def build(root):
     pilot = root / "campaign22" / "pilot"
     sys.path.insert(0, str(pilot))
     import check_lift as upstream
-    data = json.loads((pilot / "evidence.json").read_text())
-    search = json.loads((pilot.parent / "search.json").read_text())
+    data = json.loads((pilot / "evidence.json").read_bytes())
+    search = json.loads((pilot.parent / "search.json").read_bytes())
     old, new = data["cases"][-2:]
     _, B = upstream.build(old)
     ext, C = upstream.build(new)

@@ -31,13 +31,13 @@ def load(name, relative):
 
 
 check = load("check_laurent", "verification/check_laurent.py")
-MANIFEST = json.loads((FIXTURES / "manifest.json").read_text())
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_bytes())
 CASES = {c["name"]: c for c in MANIFEST["cases"]}
 
 
 def read(name):
     case = CASES[name]
-    return json.loads((FIXTURES / case["goal"]).read_text()), json.loads((FIXTURES / case["evidence"]).read_text())
+    return json.loads((FIXTURES / case["goal"]).read_bytes()), json.loads((FIXTURES / case["evidence"]).read_bytes())
 
 
 def terms(doc):
@@ -198,14 +198,14 @@ class Blocks(unittest.TestCase):
                 out[r] += a * x
         self.assertFalse(any(out.values()), "J v = 0")
         linear = load("check_linear", "verification/check_linear.py")
-        cert = json.loads((ODD_SUMS / "block-quotient-full.json").read_text())
+        cert = json.loads((ODD_SUMS / "block-quotient-full.json").read_bytes())
         self.assertEqual(linear.sha256(linear.sparse_text([Fraction(x) for x in v])), cert["representative_sha256"])
         self.assertEqual([k for k, x in enumerate(self.values) if x], cert["certificate"]["fixed_class"]["active_blocks"])
 
     def test_odd_lift(self):
         # The odd representative is the projection of the full one; check it against the stored bytes.
         odd = self.odd_sums.system(self.odd_sums.ODD_GOAL)
-        rep = json.loads((ODD_SUMS / "representative.json").read_text())
+        rep = json.loads((ODD_SUMS / "representative.json").read_bytes())
         self.assertEqual(rep, self.odd_sums.witness(odd, self.f))
 
 

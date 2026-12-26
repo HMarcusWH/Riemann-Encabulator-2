@@ -23,7 +23,7 @@ def main():
     import check_lift  # noqa: E402
     commit = subprocess.run(["git", "-C", research, "rev-parse", "HEAD"], capture_output=True,
                             text=True, check=True).stdout.strip()
-    evidence = json.loads((research / "campaign22/pilot/evidence.json").read_text())
+    evidence = json.loads((research / "campaign22/pilot/evidence.json").read_bytes())
     old, new = evidence["cases"][-2:]
     ids, B = check_lift.build(old)
     ext, C = check_lift.build(new)
@@ -39,7 +39,7 @@ def main():
     (out / "campaign22-D.json").write_bytes(matrix)
     vector = {"length": D.cols, "entries": [[j, str(z[0, j])] for j in range(D.cols) if z[0, j] != 0]}
     (out / "campaign22-z.json").write_text(json.dumps(vector, separators=(",", ":")) + "\n")
-    frozen = json.loads((research / "campaign22/search.json").read_text())
+    frozen = json.loads((research / "campaign22/search.json").read_bytes())
     manifest = {"format": "encabulator/support-fixture-v1", "research_commit": commit,
                 "source": "campaign22/search.py run() before discover()",
                 "matrix": {"file": "campaign22-D.json", "sha256": hashlib.sha256(matrix).hexdigest(),

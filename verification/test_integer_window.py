@@ -27,7 +27,7 @@ def load(name, relative):
 
 
 w = load("check_integer_window", "verification/check_integer_window.py")
-EXPECTED = json.loads((ROOT / "qa/integration/beilinson-soule/odd-sums/expected.json").read_text())["windows"]
+EXPECTED = json.loads((ROOT / "qa/integration/beilinson-soule/odd-sums/expected.json").read_bytes())["windows"]
 
 
 def goal(window, sector="full", materialize=False, **change):
@@ -137,11 +137,11 @@ class Refusals(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_replay(self):
-        manifest = json.loads((FIXTURES / "manifest.json").read_text())
+        manifest = json.loads((FIXTURES / "manifest.json").read_bytes())
         self.assertEqual(manifest["dictionary_digest"], w.DICTIONARY_DIGEST)
         for case in manifest["cases"]:
-            g = json.loads((FIXTURES / f"{case['name']}.goal.json").read_text())
-            r = json.loads((FIXTURES / f"{case['name']}.result.json").read_text())
+            g = json.loads((FIXTURES / f"{case['name']}.goal.json").read_bytes())
+            r = json.loads((FIXTURES / f"{case['name']}.result.json").read_bytes())
             self.assertEqual(w.check(g, r), r, case["name"])
 
     def test_cli_and_adapter(self):
@@ -151,7 +151,7 @@ class Fixtures(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         rc = load("research_case", "companions/discovery/research_case.py")
-        g = json.loads((FIXTURES / f"{name}.goal.json").read_text())
+        g = json.loads((FIXTURES / f"{name}.goal.json").read_bytes())
         adapter = rc.ADAPTERS["integer_sum_window"]
         conclusion, assumptions, _ = adapter.check(g, adapter.propose(g, {}, {}), {}, {}, {})
         self.assertEqual((conclusion["value"], conclusion["comparison"]), ("50", "equal"))

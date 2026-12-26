@@ -26,12 +26,12 @@ def load(name, relative):
 
 
 check = load("check_distinguish_models", "verification/check_distinguish_models.py")
-MANIFEST = json.loads((FIXTURES / "manifest.json").read_text())
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_bytes())
 NAMES = {c["name"]: c for c in MANIFEST["cases"]}
 
 
 def read(entry):
-    return json.loads((FIXTURES / entry["problem"]).read_text()), json.loads((FIXTURES / entry["evidence"]).read_text())
+    return json.loads((FIXTURES / entry["problem"]).read_bytes()), json.loads((FIXTURES / entry["evidence"]).read_bytes())
 
 
 class Fixtures(unittest.TestCase):

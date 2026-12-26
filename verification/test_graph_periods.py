@@ -195,13 +195,13 @@ class Refusals(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_replay(self):
-        manifest = json.loads((FIXTURES / "manifest.json").read_text())
+        manifest = json.loads((FIXTURES / "manifest.json").read_bytes())
         self.assertEqual(len(manifest["cases"]), len(EXAMPLES))
         for case in manifest["cases"]:
             g = gp.strict_load((FIXTURES / f"{case['name']}.goal.json").read_bytes())
             c = gp.strict_load((FIXTURES / f"{case['name']}.claims.json").read_bytes())
             self.assertEqual(gp.check(g, c), c["result"], case["name"])
-        self.assertEqual(json.loads((FIXTURES / "labels.json").read_text()), gp.labels(32))
+        self.assertEqual(json.loads((FIXTURES / "labels.json").read_bytes()), gp.labels(32))
 
     def test_cli_and_adapter(self):
         name = "doubled-faithful-all-pairs"

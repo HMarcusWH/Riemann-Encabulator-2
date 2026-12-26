@@ -20,7 +20,7 @@ check = route.judge.check
 
 class ScopeFirst(unittest.TestCase):
     def setUp(self):
-        self.p = json.loads(EXAMPLE.read_text())
+        self.p = json.loads(EXAMPLE.read_bytes())
 
     def test_refit_and_ties(self):
         answer = route.propose(self.p)
@@ -108,4 +108,4 @@ class ScopeFirst(unittest.TestCase):
             report = subprocess.check_output([sys.executable, "-IB", ROOT / "verification/check_recurrence_route.py",
                                               EXAMPLE, path])
             self.assertEqual(json.loads(report)["law"], json.loads(proposal)["law"])
-            self.assertNotIn("attempts", json.loads(path.read_text()))
+            self.assertNotIn("attempts", json.loads(path.read_bytes()))

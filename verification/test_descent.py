@@ -127,12 +127,12 @@ class Refusals(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_replay(self):
-        manifest = json.loads((FIXTURES / "manifest.json").read_text())
+        manifest = json.loads((FIXTURES / "manifest.json").read_bytes())
         self.assertEqual(sorted(c["name"] for c in manifest["cases"]), sorted(EXAMPLES))
         for case in manifest["cases"]:
             doc = cd.strict_load((FIXTURES / f"{case['name']}.witness.json").read_bytes())
             got = cd.check(doc)
-            want = json.loads((FIXTURES / f"{case['name']}.result.json").read_text())
+            want = json.loads((FIXTURES / f"{case['name']}.result.json").read_bytes())
             self.assertEqual(got, want, case["name"])
 
     def test_cli_and_adapter(self):
