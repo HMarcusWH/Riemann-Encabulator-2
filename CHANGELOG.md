@@ -29,6 +29,13 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
   - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
   - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
+- Added gaps of complete integer sum windows (B5):
+  - **Checker.** [`check_integer_window.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_integer_window.py) gives the full and odd gaps by a constant-time hockey-stick formula, by the literal sum and by an independent matrix route.
+  - **Completeness gate.** Missing sums, torsion, truncated pairs and extra relations go to the matrix route.
+  - **Results.**
+    - The formula equals the literal sum on all 22,927 pairs and the matrix gap on all 96 windows.
+    - It reproduces (5,4) → (1,1), (5,5) → (3,2), (6,5) → (12,8), (8,6) → (80,50) and the two 24-digit values at L = R = 10⁶.
+  - **Status.** A formula value assumes the documented derivation. U7 adapter `integer_sum_window`. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/integer-window)
 - Added signed cubical traces for elliptic cubes of defect at most two (B3):
   - **Checker.** [`check_cubical.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_cubical.py) computes the formal F and T faces of DEFECT §2, collects degree-three rows under relation (3) and replays the phases: root pairs, orbit blocks and the lower chain. It recomputes each remainder from the input, checks strict key decrease, replays the flattened chain and checks d4 d5 = 0. The Q_t faces of DEFECT (8) and J_t = J_(s−t) are premises: every result lists them under `conditional_on`.
   - **Results.**

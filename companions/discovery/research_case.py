@@ -557,7 +557,27 @@ class SignedCubicalTrace:
         return module.reduce(goal["problem"])
 
 
+class IntegerSumWindow:
+    """B5: the gap of a complete integer window, by formula, literal sum or matrix."""
+    version, checkers = 1, ["verification/check_integer_window.py"]
+
+    def check(self, goal, evidence, parents, params, policy):
+        window = load_module("_case_check_window", ROOT / "verification" / "check_integer_window.py")
+        try:
+            result = window.check(goal, evidence)
+        except window.Rejected as error:
+            raise Rejected(f"integer window: {error}") from None
+        value = result["formula_value"] if result["formula_value"] is not None else result["materialized_gap"]
+        return ({"type": "integer-window-gap", "sector": result["sector"], "value": value,
+                 "comparison": result["comparison"]}, result["assumptions"], 1)
+
+    def propose(self, goal, parents, params):
+        window = load_module("_case_check_window", ROOT / "verification" / "check_integer_window.py")
+        return window.evaluate(goal)
+
+
 ADAPTERS = {
+    "integer_sum_window": IntegerSumWindow(),
     "signed_cubical_trace": SignedCubicalTrace(),
     "laurent_product": LaurentProduct(),
     "weil_source": WeilSource(), "weil_bracket": WeilBracket(), "weil_portable": WeilPortable(),

@@ -1,0 +1,1 @@
+{"L":"5","R":"4","assumptions":[],"comparison":"general-matrix-route","dictionary_digest":"74d3994225ba1c56316637ff67fb12d022fabe69e56097f7fe5985dc476a45a8","format":"encabulator/integer-sum-window-v1","formula_value":null,"materialized_gap":"0","positive_sums":null,"route_reasons":["the sums are not a complete window [-R, R]"],"rule_version":1,"sector":"full","zero_sum":null}
