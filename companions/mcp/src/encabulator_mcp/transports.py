@@ -23,8 +23,8 @@ def read_line(stream):
     return line
 
 
-async def stdio():
-    protocol = Protocol(Service())
+async def stdio(profile="full"):
+    protocol = Protocol(Service(profile))
     pending = {}
 
     def send(message):
@@ -100,14 +100,14 @@ def accepts_mcp(headers):
     return not required
 
 
-def http_app(port, token=None):
+def http_app(port, token=None, profile="full"):
     """Bind the host/port allowlist to the configured endpoint, never to forwarded headers."""
     from starlette.applications import Starlette
     from starlette.requests import ClientDisconnect
     from starlette.responses import JSONResponse, Response
     from starlette.routing import Route
 
-    service = Service()
+    service = Service(profile)
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     if port == 80:
         hosts.update({"127.0.0.1", "localhost"})

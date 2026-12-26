@@ -237,7 +237,19 @@ To **upgrade**, install a reviewed checkout or wheel to a fresh directory, rerun
 
 The server implements [per-request discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) and [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) with JSON responses. It accepts the legacy initialization handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 over stdio. Modern requests carry version and client capabilities in their metadata. HTTP also checks method, name and version headers. The two transports share the same tool registry. The server advertises only the supported features.
 
-- Read `encabulator://catalog` for groups, runtime indicators and limits. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
+- Read `encabulator://catalog` for groups, runtime indicators and limits of the advertised tools. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
+- **Profiles.** Start the server with `--profile linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists every tool. A profile filters `tools/list`, completion, examples, the catalog and its fallback routes the same way on both transports. A tool outside the profile is still implemented: a call to it is refused with `implemented: true` and the remedy `--profile full`. Each profile keeps `engine_status` and its family's checker. `--check` and `--check-full` always test the full inventory.
+
+  | Profile | Tools | Groups | tools/list bytes |
+  | --- | ---: | --- | ---: |
+  | `full` | 143 | all | 203,567 |
+  | `linear` | 18 | linear, algebra | 44,959 |
+  | `laws` | 22 | laws, discovery, studies | 29,075 |
+  | `analysis` | 22 | analytic, composition | 24,406 |
+  | `formal` | 11 | proofs, formal | 9,033 |
+
+- **Capability summary.** `encabulator://capabilities` gives each advertised tool's group, backend, availability, scope, time limit, check, typed-output flag and offline route.
+- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. Every other tool keeps an open object schema. The typed schemas add 7,795 bytes, 4.0 %, to the full listing. Measure with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
 - The four built-in prompts are `first_calculation`, `discover_law`, `audit_proof` and `challenge_pairwise`. Clients can invoke the same tools directly.
 - A stdio client can stop a pending call with `notifications/cancelled` and its request ID. Closing stdin after the last request lets pending results finish. Disconnecting an HTTP request cancels its pending computation.
 - A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.

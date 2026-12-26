@@ -6,7 +6,7 @@ import sys
 from . import __version__, fallbacks, recovery, studies
 from .backends import available
 from .failures import Code, ToolFailure
-from .registry import ROOT, TOOLS, backend_for, catalogue, example, group_for, modules
+from .registry import ROOT, TOOLS, advertised, backend_for, catalogue, example, group_for, modules
 from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
@@ -62,12 +62,13 @@ class RPCError(Exception):
         self.status = status
 
 
-def runtime():
+def runtime(profile="full"):
     status = available()
     implementations = modules()
-    groups = {key: [] for key in implementations}
+    names = advertised(profile)
+    groups = {key: [] for key in implementations if any(group_for(name) == key for name in names)}
     missing = {}
-    for name in sorted(TOOLS):
+    for name in names:
         group = group_for(name)
         backend = backend_for(name)
         ready = status[backend]
@@ -82,30 +83,65 @@ def runtime():
         "stability_dependencies": status["NumPy and SciPy"],
         "backends": status, "groups": groups, "unavailable": missing,
         "study_collections": studies.readable_collections(),
-        "available_tools": sorted(set(TOOLS) - set(missing)), "ready": not missing,
+        "available_tools": sorted(set(names) - set(missing)), "ready": not missing,
+        "profile": {"name": profile, "advertised": len(names), "implemented": len(TOOLS),
+                    "note": "a tool outside the profile is implemented but not advertised or accepted"},
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
-        "instructions": INSTRUCTIONS, "fallback_routes": fallbacks.catalogue(),
+        "instructions": INSTRUCTIONS,
+        # The full profile reproduces the unfiltered routes; a narrower one marks unlisted targets.
+        "fallback_routes": fallbacks.catalogue() if profile == "full" else
+        [dict(route, advertised=route["tool"] in names) for route in fallbacks.catalogue() if route["source"] in names],
         "recovery_actions": {code: {"action": action, "instruction": instruction}
                              for code, (action, instruction) in recovery.ACTIONS.items()},
     }
 
 
+def capabilities(profile="full"):
+    """A compact summary per advertised tool: backend, scope, limits, its check and offline route."""
+    from . import outputs
+    from .linear_export import OFFLINE_TOOLS
+    status = available()
+    tools = {}
+    for name in advertised(profile):
+        backend = backend_for(name)
+        doc = (TOOLS[name].__doc__ or name).strip().split("\n")[0]
+        tools[name] = {"group": group_for(name), "requires": backend, "available": status[backend],
+                       "scope": doc, "seconds": deadline(name), "check": recovery.CHECKS[name],
+                       "typed_output": name in outputs.SCHEMAS,
+                       "offline_route": ("python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR"
+                                         if name in OFFLINE_TOOLS else None)}
+    return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
+                                           "parallel_workers": PARALLEL_WORKERS}, "tools": tools}
+
+
 def resources():
     return [{"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
+             "mimeType": "application/json"},
+            {"uri": "encabulator://capabilities", "name": "Compact capability summary of the advertised tools",
              "mimeType": "application/json"}] + [
         {"uri": "encabulator://kits/" + key, "name": title, "mimeType": "text/markdown"}
         for key, title in KITS.items()
     ]
 
 
-def read_resource(uri):
+def not_advertised(name, profile):
+    return RPCError(-32602, f"{name} is implemented but not advertised in the {profile} profile",
+                    {"profile": profile, "implemented": True, "advertised": False,
+                     "remedy": "restart the server with --profile full"})
+
+
+def read_resource(uri, profile="full"):
     if uri == "encabulator://catalog":
-        data = runtime()
+        data = runtime(profile)
+    elif uri == "encabulator://capabilities":
+        data = capabilities(profile)
     elif uri.startswith("encabulator://examples/"):
         name = uri.removeprefix("encabulator://examples/")
         if name not in catalogue():
             raise RPCError(-32602, "Unknown example")
+        if name not in advertised(profile):
+            raise not_advertised(name, profile)
         data = example(name)
     elif uri.startswith("encabulator://kits/") and (key := uri.removeprefix("encabulator://kits/")) in KITS:
         return {"uri": uri, "mimeType": "text/markdown",
@@ -116,10 +152,12 @@ def read_resource(uri):
 
 
 class Service:
-    def __init__(self):
+    def __init__(self, profile="full"):
         self.slots = asyncio.Semaphore(PARALLEL_WORKERS)
         self.catalogue_probe = None
-        catalogue()
+        self.profile = profile
+        self.names = advertised(profile)
+        self.listed = [catalogue()[name] for name in self.names]
 
     async def dispatch(self, method, params):
         if method == "ping":
@@ -128,7 +166,7 @@ class Service:
             if "cursor" in params:
                 raise RPCError(-32602, "No cursor was issued")
         if method == "tools/list":
-            return {"tools": list(catalogue().values())}
+            return {"tools": self.listed}
         if method == "resources/list":
             return {"resources": resources()}
         if method == "resources/templates/list":
@@ -142,7 +180,7 @@ class Service:
                     or not isinstance(arg, dict) or arg.get("name") != "name"
                     or not isinstance(arg.get("value"), str)):
                 raise RPCError(-32602, "Expected the example resource and name argument")
-            names = [name for name in catalogue() if name.startswith(arg["value"])]
+            names = [name for name in self.names if name.startswith(arg["value"])]
             return {"completion": {"values": names[:100], "total": len(names), "hasMore": len(names) > 100}}
         if method == "resources/read":
             if not isinstance(params.get("uri"), str):
@@ -154,9 +192,9 @@ class Service:
                 # Share just the active probe. Cancelling one caller must
                 # neither abandon the thread nor cancel other readers.
                 if self.catalogue_probe is None or self.catalogue_probe.done():
-                    self.catalogue_probe = asyncio.create_task(asyncio.to_thread(read_resource, uri))
+                    self.catalogue_probe = asyncio.create_task(asyncio.to_thread(read_resource, uri, self.profile))
                 return {"contents": [await asyncio.shield(self.catalogue_probe)]}
-            return {"contents": [read_resource(uri)]}
+            return {"contents": [read_resource(uri, self.profile)]}
         if method == "prompts/list":
             return {"prompts": [{"name": name, "description": desc, "arguments": []}
                                 for name, (desc, _) in PROMPTS.items()]}
@@ -170,6 +208,8 @@ class Service:
         if method == "tools/call":
             if not isinstance(name, str) or name not in catalogue():
                 raise RPCError(-32602, "Unknown tool")
+            if name not in self.names:
+                raise not_advertised(name, self.profile)
             if "task" in params:
                 raise RPCError(-32602, "Asynchronous tasks are unavailable")
             args = params.get("arguments", {})

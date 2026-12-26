@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .backends import configure
-from .registry import catalogue, example
+from .registry import PROFILES, catalogue, example
 from .service import runtime
 from .transports import http_app, stdio
 
@@ -68,6 +68,8 @@ def main():
     parser.add_argument("--transport", choices=("stdio", "http"), default="stdio",
                         help="stdio (default) or loopback Streamable HTTP at /mcp")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port (default 8765)")
+    parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
+                        help="advertise every tool (full, the default) or one family; the self-test is always full")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="run a local self-test and exit")
     action.add_argument("--example", metavar="TOOL", help="execute a built-in tool example and exit")
@@ -94,11 +96,11 @@ def main():
         if secret is not None and (len(secret) < 32 or not secret.isascii() or
                                    not secret.isprintable() or " " in secret):
             parser.error("ENCABULATOR_MCP_TOKEN must have at least 32 visible non-space ASCII characters")
-        app = http_app(args.port, secret.encode("ascii") if secret else None)
+        app = http_app(args.port, secret.encode("ascii") if secret else None, args.profile)
         uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False,
                     log_level="warning", access_log=False, limit_concurrency=24, ws="none")
     else:
-        asyncio.run(stdio())
+        asyncio.run(stdio(args.profile))
 
 
 if __name__ == "__main__":
