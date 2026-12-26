@@ -29,6 +29,13 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
   - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
   - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
+- Added finite graph periods and character projections (B4):
+  - **Checker.** [`check_graph_periods.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_graph_periods.py) verifies closed walks, a complete cycle basis, signed actions with their relators, odd and faithful projectors, equivariant periods, the kernel covered by supplied zero loops, and AF5 descent before any induced map.
+  - **Labels.** `--labels` reproduces the PARITY §7 separation for n = 1..32 and detects the three mutations.
+  - **Synthetic controls.** They give ranks 6/3/2, and 4/2/2 on the doubled graph. Coverage fails when one generator is omitted.
+  - **AF5.** The PR 8 small exact control and its mutations pass.
+  - **Scope.** The PARITY §8 quotient and the full primitive image stay Open.
+  - **Integration.** U7 adapter `graph_periods`. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/graph-periods)
 - Added gaps of complete integer sum windows (B5):
   - **Checker.** [`check_integer_window.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_integer_window.py) gives the full and odd gaps by a constant-time hockey-stick formula, by the literal sum and by an independent matrix route.
   - **Completeness gate.** Missing sums, torsion, truncated pairs and extra relations go to the matrix route.

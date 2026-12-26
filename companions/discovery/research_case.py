@@ -576,7 +576,30 @@ class IntegerSumWindow:
         return window.evaluate(goal)
 
 
+class GraphPeriods:
+    """B4: finite graph periods, character projections and AF5 descent on a common quotient."""
+    version, checkers = 1, ["verification/check_graph_periods.py"]
+
+    def check(self, goal, evidence, parents, params, policy):
+        graph = load_module("_case_check_graph", ROOT / "verification" / "check_graph_periods.py")
+        try:
+            result = graph.check(goal, evidence)
+        except graph.Rejected as error:
+            raise Rejected(f"graph periods: {error}") from None
+        t = result["transgression"]
+        return ({"type": "graph-periods", "level_id": result["level_id"], "sector": result["sector"],
+                 "image_dimension": result["image_dimension"], "kernel_dimension": result["kernel_dimension"],
+                 "kernel_covered": result["kernel"] == "equals the span of the supplied zero loops",
+                 "transgression": t["status"], "descent": t.get("descent"), "target_zero": t.get("target_zero")},
+                result["dependencies"], result["edges"])
+
+    def propose(self, goal, parents, params):
+        proposer = load_module("_case_graph_periods", ROOT / "companions" / "discovery" / "graph_periods.py")
+        return proposer.prove(goal)
+
+
 ADAPTERS = {
+    "graph_periods": GraphPeriods(),
     "integer_sum_window": IntegerSumWindow(),
     "signed_cubical_trace": SignedCubicalTrace(),
     "laurent_product": LaurentProduct(),
