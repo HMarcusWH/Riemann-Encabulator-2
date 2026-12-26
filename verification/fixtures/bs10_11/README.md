@@ -57,6 +57,41 @@ The checker rebuilds everything from labels: the Laurent cycle, the face table, 
   - **minimum 398 for this fixed solution and lift domain**;
   - **398 as an upper bound for unrestricted full support**.
 
+## Coverage of complete windows (B9)
+
+[`check_relative_image.py`](../../check_relative_image.py) checks the window `all_sums_interval_v1`:
+
+- **Inside.** I is every block of three distinct reflection orbits of a common sum in [−n, n].
+- **Next map.** E is the wedge of the three first-minus-second orbit differences.
+- **Columns.** The columns are the four-times block totals of every pencil lift at radius n − 1 with w = n, keeping every auxiliary orbit.
+
+The checker requires E A = 0 on the whole union before it counts anything. [`relative_image.py`](../../../companions/discovery/relative_image.py) publishes native rank certificates for W, A and A_out. The checker replays them on matrices it rebuilds, and recomputes every rank exactly.
+
+| n | Inside blocks | rank W | Pencils | rank outside | rank A | Covered | Missing | Stored |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 5 | 50 | 47 | 38 | 21 | 24 | 3 | 0 | `coverage/window-5/` bundle |
+| 6 | 120 | 104 | 190 | 89 | 105 | 16 | 0 | `coverage/window-6/` bundle |
+| 7 | 245 | 195 | 630 | 259 | 309 | 50 | 0 | `coverage/runs/window-7.*` (bundle 628 KB, 21 s to publish) |
+| 8 | 448 | 328 | 1,643 | 605 | 725 | 120 | 0 | `coverage/runs/window-8.*` (bundle 3.4 MB, 190 s to publish) |
+
+All four rows match issue #52. Coverage is proved in this finite coordinate model, for these four windows only. Nothing is claimed for n = 9 or beyond. The tests replay n = 5 and 6 on every run, and n = 7 and 8 with `RE2_BS_FULL=1`.
+
+## Joint cancellation and the translate pilot (B10, B11)
+
+- **B10.** `joint_cancellation` in `check_relative_image.py` returns one of four outcomes:
+  - a failed cycle, when GHx ≠ 0;
+  - a fixed-pencil case, when Hx = 0;
+  - cancellation only after identification;
+  - with allowed changes, a replayed separately cancelling representative or a persisting residual.
+
+  `traces` checks two items on six free labels: `triangle_projection` (36 orderings, the overlap zero and the determinant identity, with a projected differential four times the formula) and `singleton_common_mark` (five deletions and both repeated-root examples). Five geometric premises stay **open** obligations: `defect4_prepend` and `defect3_local`, which need B3; the reflection acting by −1; the vanishing defect-two image; and general cross-pencil cancellation.
+- **B11.** [`check_translate_rank.py`](../../check_translate_rank.py) replays `rank_only` cases:
+  - the exact r_n;
+  - factorization upper bounds;
+  - single-input dependences.
+
+  A conclusion about classes is only ever conditional on the four comparison hypotheses of BS CLOSURE §3–4. `chain_pilot` is refused with named obligations, because RE2 has no audited higher Chow chain encoder. The residue control {t, x₁} gives the diagonal pattern in characteristics 2 and 3, and the degree-one rule refuses it.
+
 ## Old and enlarged results side by side
 
 | Dictionary | Same corrected cycle? | Result | Scope |
@@ -78,6 +113,8 @@ python3 -IB verification/check_pencils.py bundle verification/fixtures/bs10_11/s
 python3 -IB verification/check_pencils.py discovery verification/fixtures/bs10_11/discovery
 python3 -IB verification/check_pencils.py minimum verification/fixtures/bs10_11/expected.json verification/fixtures/bs10_11/projected/support.json
 python3 -IB verification/check_pencils.py scan verification/fixtures/bs10_11/scan/scan.json verification/fixtures/bs10_11/expected.json
+python3 -IB verification/check_relative_image.py window 5 --certificates verification/fixtures/bs10_11/coverage/window-5
+python3 -IB verification/check_relative_image.py traces
 python3 -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
 ```
 
@@ -94,6 +131,7 @@ python3 -B companions/discovery/pencil_search.py discover --linear "$L" --out "$
 python3 -B companions/discovery/pencil_search.py export --marks 2,-1,3,0 --linear "$L" --out "$(mktemp -d)/supplement"
 python3 -B companions/discovery/pencil_search.py export --marks 2,-1,-3,0 --linear "$L" --out "$(mktemp -d)/winner"
 python3 -B companions/discovery/pencil_search.py scan --out "$(mktemp -d)/scan.json"
+python3 -B companions/discovery/relative_image.py window 5 --linear "$L" --out "$(mktemp -d)/window-5"
 ```
 
 `export` stages beside its destination and reopens every file. It replays the solve with `encabulator-linear check`, then runs `check_pencils.py bundle` on the reopened files. It publishes with one no-replace rename.

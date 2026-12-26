@@ -24,6 +24,11 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Proposer.** [`pencil_search.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/pencil_search.py).
   - **Scope.** General cross-pencil cancellation and elliptic vanishing stay open.
   - [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification/fixtures/bs10_11)
+- Added relative image coverage, joint cancellation and the translate pilot (B9–B11):
+  - **B9.** The windows n = 5 to 8 give missing 0, matching issue 52. The checker requires E A = 0, recomputes every rank exactly and replays native rank certificates.
+  - **B10.** Joint cancellation with replayed representatives, and the triangle and singleton formal checks on free labels.
+  - **B11.** Exact translate ranks with upper-bound witnesses. Conclusions about classes are conditional only, and chain pilots are refused.
+  - **Open.** DESCENT premises, the comparison hypotheses and general cross-pencil cancellation.
 - Made certificate exports transactional (B12):
   - **Single files.** `encabulator-linear --out` writes a staged file, reads it back and renames it over the destination.
   - **Bundles.** `encabulator_mcp.linear_export` publishes fresh bundles with read-back and replay. It writes the manifest last and publishes with a no-replace rename, so exactly one of two racing publishers wins.
