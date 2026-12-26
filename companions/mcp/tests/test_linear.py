@@ -551,6 +551,21 @@ class Exact(unittest.TestCase):
             self.assertIn("not decided", result["scope"])
             self.assertTrue(result["replay"]["excluded_through"] == result["excluded_through"])
 
+    def test_exclusion_deadline_equality(self):
+        from unittest.mock import patch
+        from encabulator_mcp.linear import _exclude_core
+
+        matrix = {"rows": 28, "columns": 28, "entries": [[j, j, 1] for j in range(28)]}
+        for seconds in (0, 1):
+            # One reading sets the deadline. The first checkpoint lands on it.
+            with self.subTest(seconds=seconds), patch("time.monotonic", side_effect=[10, 10 + seconds]):
+                cert, result = _exclude_core(matrix, [1] * 28, 3, True, seconds=seconds)
+            self.assertEqual((result["status"], result["excluded_through"]), ("open", 1))
+            self.assertEqual(result["stopped"], {"reason": "time", "at_size": 2, "visited": 256,
+                                                 "limit_seconds": seconds})
+            replay = call("linear_check", certificate=cert, matrix=matrix, target=[1] * 28)
+            self.assertEqual(replay["replay"]["excluded_through"], 1)
+
     def test_exclusion_replay_limit_is_a_refusal(self):
         row = {"rows": 1, "columns": 2000, "entries": [[0, j, 1] for j in range(2000)]}
         cert = {"format": "encabulator/linear-certificate-v1", "kind": "exclusion",

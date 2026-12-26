@@ -600,7 +600,9 @@ def _exclude_core(matrix, target, through_size, detail, seconds=None, work=None,
             if size > size_limit:
                 stopped = {"reason": "bytes", "at_size": k, "visited": ordinal, "limit": size_limit}
                 break
-            if ordinal % 256 == 0 and time.monotonic() > stop:
+            # Consecutive readings can coincide on coarse clocks. A deadline
+            # reached exactly has already exhausted the time budget.
+            if ordinal % 256 == 0 and time.monotonic() >= stop:
                 stopped = {"reason": "time", "at_size": k, "visited": ordinal, "limit_seconds": seconds}
                 break
         if hit is not None or stopped is not None:
