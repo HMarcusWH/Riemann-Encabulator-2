@@ -1,0 +1,356 @@
+"""Pencil fillings of the corrected nine-sum cycle (issue #52, B6-B8 and B12): fixtures and mutations.
+
+Standard library only and offline: the fixtures in verification/fixtures/bs10_11 are the
+pinned Beilinson-Soule PR 11 evidence and two RE2 bundles. Every test uses explicit
+checks, so the results agree under -O and -OO; one test runs the checker in fresh
+children in every optimization mode. Run from the repository root:
+
+    python3 -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
+    RE2_BS_FULL=1 python3 -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
+
+RE2_BS_FULL=1 adds the complete 625-assignment scan replay (about 16 s).
+"""
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_pencils as cp  # noqa: E402
+
+FIXTURES = HERE / "fixtures" / "bs10_11"
+ARCHIVE = FIXTURES / "archive" / "pencil-solve"
+FULL = os.environ.get("RE2_BS_FULL") == "1"
+
+
+def load(path):
+    return json.loads(Path(path).read_bytes())
+
+
+def write(path, doc):
+    Path(path).write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+
+
+EXPECTED = load(FIXTURES / "expected.json")
+
+
+class Fixtures(unittest.TestCase):
+    def test_every_file_matches_its_recorded_digest(self):
+        source = load(FIXTURES / "source.json")
+        for rel, record in source["imported"].items():
+            self.assertEqual(hashlib.sha256((FIXTURES / rel).read_bytes()).hexdigest(), record["sha256"], rel)
+        for name, record in source["derived"].items():
+            for f, digest in record["files"].items():
+                self.assertEqual(hashlib.sha256((FIXTURES / name / f).read_bytes()).hexdigest(), digest, f"{name}/{f}")
+        self.assertEqual(source["imported"]["archive/pencil-solve/full/chain.json"]["sha256"],
+                         EXPECTED["lifts"]["archive"]["chain_sha256"])
+
+    def test_bundle_manifests_bind_their_files(self):
+        for name in ("supplement", "winner"):
+            manifest = load(FIXTURES / name / "manifest.json")
+            for f, digest in manifest["files"].items():
+                self.assertEqual(hashlib.sha256((FIXTURES / name / f).read_bytes()).hexdigest(), digest)
+            self.assertEqual(sorted(p.name for p in (FIXTURES / name).iterdir()),
+                             sorted([*manifest["files"], "manifest.json"]))
+
+
+class Target(unittest.TestCase):
+    def test_corrected_cycle(self):
+        z, (leading, low, f) = cp.target()
+        self.assertEqual((len(z), leading, low, f), (324, 140, 280, 184))
+        self.assertEqual(cp.four_boundary(z), ({}, {}))
+
+    def test_naked_leading_terms_are_not_the_target(self):
+        chain = cp.read_chain(load(ARCHIVE / "full" / "chain.json"))
+        naked = cp.leading_terms()
+        self.assertEqual(len(naked), 140)
+        self.assertTrue(cp.four_boundary(naked)[1], "the naked terms have lower faces")
+        with self.assertRaises(cp.Rejected):
+            cp.check_chain(chain, naked)
+
+
+class SignedLifts(unittest.TestCase):
+    def test_archive_five_pencils(self):
+        r = cp.check_archive(ARCHIVE / "full")
+        e = EXPECTED["lifts"]["archive"]
+        self.assertEqual((r["terms"], r["rows"], r["nonzeros"], r["chain_sha256"]),
+                         (e["terms"], e["rows"], e["nonzeros"], e["chain_sha256"]))
+        self.assertEqual(r["families"], dict(sorted(e["families"].items())))
+        self.assertEqual(r["rows_by_family"], dict(sorted(e["rows_by_family"].items())))
+
+    def test_four_pencil_bundles(self):
+        for name in ("supplement", "winner"):
+            r = cp.check_bundle(FIXTURES / name)
+            e = EXPECTED["lifts"][name]
+            self.assertEqual((r["terms"], r["rows"], r["chain_sha256"]), (e["terms"], e["rows"], e["chain_sha256"]))
+            if "families" in e:
+                self.assertEqual(r["families"], dict(sorted(e["families"].items())))
+                self.assertEqual(r["nonzeros"], e["nonzeros"])
+
+    def test_projected_archive(self):
+        r = cp.check_projected(ARCHIVE)
+        e = EXPECTED["projected"]
+        self.assertEqual((r["rows"], r["columns"], r["nonzeros"]), (e["rows"], e["columns"], e["nonzeros"]))
+        self.assertEqual(r["solution"], e["archived_solution"])
+
+
+class Mutations(unittest.TestCase):
+    """Each mutation keeps the files well formed and refreshes any digest; the checker must reject."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.folder = self.tmp / "full"
+        shutil.copytree(ARCHIVE / "full", self.folder)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def rejects(self, folder=None):
+        with self.assertRaises(cp.Rejected):
+            cp.check_archive(folder or self.folder)
+
+    def test_sign_flip(self):
+        chain = load(self.folder / "chain.json")
+        chain[17][3] = chain[17][3][1:] if chain[17][3].startswith("-") else "-" + chain[17][3]
+        write(self.folder / "chain.json", chain)
+        self.rejects()
+
+    def test_swapped_column_coefficients(self):
+        chain = load(self.folder / "chain.json")
+        i = next(k for k in range(len(chain) - 1) if chain[k][3] != chain[k + 1][3])
+        chain[i][3], chain[i + 1][3] = chain[i + 1][3], chain[i][3]
+        write(self.folder / "chain.json", chain)
+        self.rejects()
+
+    def test_swapped_matrix_columns(self):
+        m = load(self.folder / "matrix.json")
+        m["entries"] = sorted([i, {0: 1, 1: 0}.get(j, j), v] for i, j, v in m["entries"])
+        write(self.folder / "matrix.json", m)
+        self.rejects()
+
+    def test_dropped_zero_target_face(self):
+        m, b = load(self.folder / "matrix.json"), load(self.folder / "target.json")
+        nonzero = {i for i, _ in b["entries"]}
+        drop = next(i for i, _, _ in m["entries"] if i not in nonzero)
+        shift = lambda i: i - (i > drop)  # noqa: E731
+        m["entries"] = [[shift(i), j, v] for i, j, v in m["entries"] if i != drop]
+        m["rows"] -= 1
+        b["entries"] = [[shift(i), v] for i, v in b["entries"]]
+        b["length"] -= 1
+        write(self.folder / "matrix.json", m)
+        write(self.folder / "target.json", b)
+        # With refreshed digests the cropped system still has the same solution, so an
+        # arithmetic replay alone passes. Only the rebuild from labels notices the lost row.
+        linear = cp.linear_checker()
+        cert = load(self.folder / "solve.json")
+        cert["matrix_sha256"] = linear.Matrix(m).digest()
+        cert["rhs_sha256"] = linear.sha256(linear.sparse_text(linear.vector(b, m["rows"])))
+        write(self.folder / "solve.json", cert)
+        self.assertEqual(linear.check(cert, matrix=m, rhs=b)["verdict"], "solution")
+        self.rejects()
+
+    def test_same_sum_rows_merged(self):
+        m = load(self.folder / "matrix.json")
+        z, _ = cp.target()
+        labels, rows, _, _ = cp.system(cp.read_chain(load(self.folder / "chain.json")), z)
+        js = [k for k, r in enumerate(rows) if r[0] == "J"]
+        a, b = next((p, q) for p in js for q in js if p < q and sum(rows[p][2]) == sum(rows[q][2]))
+        merged = {}
+        for i, j, v in m["entries"]:
+            key = (a if i == b else i, j)
+            merged[key] = merged.get(key, 0) + int(v)
+        m["entries"] = sorted([i, j, str(v)] for (i, j), v in merged.items() if v)
+        write(self.folder / "matrix.json", m)
+        self.rejects()
+
+    def test_conflating_or_unguarded_j_labels(self):
+        original = cp.j_label
+        try:
+            cp.j_label = lambda t, p, U: min((t, p), (t, sum(U) - p))  # drop the guarded (p - t, p) form
+            self.rejects()
+            cp.j_label = lambda t, p, U: min((t, p), (t, sum(U) - p), (p - t, p))  # identify without the guard
+            self.rejects()
+            cp.j_label = lambda t, p, U: (t + p + sum(U), 0)  # conflate by a shared sum
+            self.rejects()
+        finally:
+            cp.j_label = original
+        cp.check_archive(self.folder)
+
+    def test_invalid_marks(self):
+        chain = load(self.folder / "chain.json")
+        bad = copy.deepcopy(chain)
+        bad[0][2][1] = bad[0][2][0]
+        write(self.folder / "chain.json", bad)
+        self.rejects()
+        p = next(k for k, e in enumerate(chain) if e[0] == "P")
+        bad = copy.deepcopy(chain)
+        w = bad[p][1][2]
+        bad[p][2] = sorted(m if m != w else 9 for m in bad[p][2])
+        write(self.folder / "chain.json", bad)
+        self.rejects()
+
+    def test_omitted_f_correction(self):
+        b, m = load(self.folder / "target.json"), load(self.folder / "matrix.json")
+        z, _ = cp.target()
+        _, rows, _, _ = cp.system(cp.read_chain(load(self.folder / "chain.json")), z)
+        b["entries"] = [[i, v] for i, v in b["entries"] if rows[i][0] == "T"]
+        write(self.folder / "target.json", b)
+        self.rejects()
+
+    def test_changed_rhs_with_refreshed_digest(self):
+        b = load(self.folder / "target.json")
+        b["entries"][0][1] = str(int(b["entries"][0][1]) + 1)
+        write(self.folder / "target.json", b)
+        source = load(FIXTURES / "source.json")
+        source["imported"]["archive/pencil-solve/full/target.json"]["sha256"] = \
+            hashlib.sha256((self.folder / "target.json").read_bytes()).hexdigest()
+        self.rejects()
+
+    def test_projection_only_certificate(self):
+        shutil.copy(ARCHIVE / "solve.json", self.folder / "solve.json")
+        self.rejects()
+        with self.assertRaises(cp.Rejected):
+            cp.check_bundle(self.folder)
+
+    def test_first_difference_is_reported(self):
+        chain = cp.read_chain(load(self.folder / "chain.json"))
+        key = sorted(chain)[0]
+        chain[key] += 1
+        with self.assertRaisesRegex(cp.Rejected, r"differs from z first at .* with residual"):
+            cp.check_chain(chain)
+
+
+class ProjectedMinimum(unittest.TestCase):
+    def test_minimum_four_and_its_certificate(self):
+        r = cp.check_minimum(EXPECTED, load(FIXTURES / "projected" / "support.json"))
+        self.assertEqual((r["triples_excluded"], r["rank"], r["nullity"], r["minimum_support"]), (8436, 24, 14, 4))
+
+    def test_corrupted_final_exclusion(self):
+        cert = load(FIXTURES / "projected" / "support.json")
+        last = cert["certificate"]["exhaustion"][-1]
+        last[1] = last[1] + 1 if last[0] == "single" else [[last[1][0][0], str(int(last[1][0][1].split("/")[0]) + 7)]]
+        with self.assertRaises(cp.Rejected):
+            cp.check_minimum(EXPECTED, cert)
+
+    def test_zero_target_control(self):
+        _, _, columns = cp.projected()
+        with self.assertRaisesRegex(cp.Rejected, "reach the target"):
+            cp.projected_minimum(columns, {}, ([], []))
+
+    def test_wrong_witness(self):
+        bad = copy.deepcopy(EXPECTED)
+        bad["projected"]["four_pencils"]["weights"][0] = "1"
+        with self.assertRaises(cp.Rejected):
+            cp.check_minimum(bad)
+
+    def test_factor_four_and_orbits(self):
+        z, _ = cp.target()
+        b = cp.block_totals(z)
+        slot = {}
+        for (a, bb, x, y), v in cp.normal_part(z).items():
+            slot[(a, bb, x, y)] = v
+        # Four orientations of each oriented quadruple land on one block, so totals are 4 times a slot sum.
+        self.assertTrue(all(v % 4 == 0 for v in b.values()))
+        params, _, columns = cp.projected()
+        self.assertEqual(len(params), 38)
+        self.assertEqual(len({tuple(p) for p in params}), 38, "no duplicated pair")
+
+
+class Scan(unittest.TestCase):
+    def setUp(self):
+        self.scan = load(FIXTURES / "scan" / "scan.json")
+
+    def test_table_rows(self):
+        by = {tuple(r["marks"]): r for r in self.scan["records"]}
+        for row in EXPECTED["scan"]["rows"]:
+            self.assertEqual((by[tuple(row["marks"])]["terms"], by[tuple(row["marks"])]["rows"]), (row["terms"], row["rows"]))
+        winner = by[(2, -1, -3, 0)]
+        self.assertEqual(winner["chain_sha256"], EXPECTED["lifts"]["winner"]["chain_sha256"])
+        self.assertEqual(by[(2, -1, 3, 0)]["chain_sha256"], EXPECTED["lifts"]["supplement"]["chain_sha256"])
+
+    def test_prefix_is_only_an_upper_bound(self):
+        r = cp.check_scan(self.scan, EXPECTED, limit=6)
+        self.assertEqual((r["status"], r["complete"], r["replayed"]), ("upper_bound", False, 6))
+
+    def test_record_mutations(self):
+        cases = {
+            "omitted": lambda s: s["records"].pop(),
+            "duplicated": lambda s: s["records"].__setitem__(1, copy.deepcopy(s["records"][0])),
+            "misordered": lambda s: s["records"].insert(0, s["records"].pop(1)),
+            "stale digest": lambda s: s["records"][2].__setitem__("chain_sha256", "0" * 64),
+            "wrong score": lambda s: s["records"][3].__setitem__("terms", s["records"][3]["terms"] - 1),
+            "invalid mark": lambda s: s["records"][4].__setitem__("marks", [5, 5, 5, 6]),
+            "other domains": lambda s: s["domains"][0].append(3),
+        }
+        for name, mutate in cases.items():
+            with self.subTest(name):
+                bad = copy.deepcopy(self.scan)
+                mutate(bad)
+                with self.assertRaises(cp.Rejected):
+                    cp.check_scan(bad, EXPECTED, limit=None if name in ("omitted", "duplicated", "other domains") else 8)
+
+    @unittest.skipUnless(FULL, "RE2_BS_FULL=1 replays all 625 assignments")
+    def test_complete_scan(self):
+        r = cp.check_scan(self.scan, EXPECTED)
+        self.assertEqual((r["status"], r["incumbent"]["terms"], r["incumbent"]["rows"], r["term_ties"]),
+                         ("minimum_in_domain", 398, 1339, 3))
+        self.assertEqual(r["incumbent"]["marks"], [2, -1, -3, 0])
+
+
+class OptimizationModes(unittest.TestCase):
+    """The checker gives the same verdicts in fresh children at every optimization level."""
+
+    MODES = [(["-IB"], {}, 0), (["-IBO"], {}, 1), (["-IBOO"], {}, 2),
+             (["-B"], {"PYTHONOPTIMIZE": "1"}, 1), (["-B"], {"PYTHONOPTIMIZE": "2"}, 2)]
+
+    def run_mode(self, flags, env, args):
+        environment = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        environment.update(env)
+        probe = ("import runpy,sys;print(sys.flags.optimize,file=sys.stderr);"
+                 f"sys.argv=['check_pencils.py',*{args!r}];runpy.run_path({str(HERE / 'check_pencils.py')!r},run_name='__main__')")
+        done = subprocess.run([sys.executable, *flags, "-c", probe], capture_output=True, text=True, env=environment,
+                              cwd=str(HERE.parent), timeout=300)
+        return done.returncode, done.stdout, int(done.stderr.strip().splitlines()[0])
+
+    def test_modes_agree(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            bad = tmp / "bad"
+            shutil.copytree(ARCHIVE / "full", bad)
+            chain = load(bad / "chain.json")
+            chain[0][3] = "7"
+            write(bad / "chain.json", chain)
+            outputs = []
+            for flags, env, level in self.MODES:
+                good = self.run_mode(flags, env, ["archive", str(ARCHIVE / "full")])
+                worse = self.run_mode(flags, env, ["archive", str(bad)])
+                self.assertEqual((good[0], good[2], worse[0], worse[2]), (0, level, 1, level), flags)
+                outputs.append((good[1], worse[1]))
+            self.assertEqual(len(set(outputs)), 1)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_assert_wrapped_calls_vanish_under_O(self):
+        # The PR 10 failure pattern: a necessary call inside assert. A counter shows it skipped
+        # under -O, while the explicit require pattern used in RE2 always runs.
+        code = ("calls=[0]\n"
+                "def run():\n calls[0]+=1\n return True\n"
+                "def require(ok):\n if not ok: raise SystemExit(3)\n"
+                "assert run()\nrequire(run())\nprint(calls[0])\n")
+        for flags, env, level in self.MODES:
+            environment = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+            environment.update(env)
+            out = subprocess.run([sys.executable, *flags, "-c", code], capture_output=True, text=True,
+                                 env=environment, timeout=60).stdout.strip()
+            self.assertEqual(out, "1" if level else "2", flags)
+
+
+if __name__ == "__main__":
+    unittest.main()

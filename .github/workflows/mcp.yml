@@ -80,8 +80,10 @@ jobs:
           cargo clippy --locked --manifest-path "$manifest" --all-targets --no-deps -- -D warnings
           cargo test --locked --manifest-path "$manifest"
           cargo build --locked --manifest-path "$manifest" --bin encabulator-linear
-          ENCABULATOR_LINEAR="$PWD/companions/mcp/native/target/debug/encabulator-linear" \
-            python -IB verification/test_bs9.py -v BlockQuotient
+          export ENCABULATOR_LINEAR="$PWD/companions/mcp/native/target/debug/encabulator-linear"
+          python -IB verification/test_bs9.py -v BlockQuotient
+          python -IB -m unittest discover -s companions/mcp/tests -p 'test_linear_export.py' -v
+          python -IBO -m unittest discover -s companions/mcp/tests -p 'test_linear_export.py'
       - name: Install every engine in one command
         if: runner.os == 'Linux'
         shell: bash
@@ -115,7 +117,7 @@ jobs:
           python -I install.py --bundle . --dest "$RUNNER_TEMP/from bundle"
           "$RUNNER_TEMP/from bundle/venv/bin/encabulator-mcp" --example core_replay
           python -IB "$GITHUB_WORKSPACE/companions/mcp/tests/full_client.py" --dest "$RUNNER_TEMP/from bundle"
-      - name: Replay minimum-support, batch-reduction and block-quotient certificates with the standard library
+      - name: Replay linear certificates and the elliptic pencil fillings with the standard library
         run: |
           python -IB verification/test_check_linear_support.py -v
           python -IB -O verification/test_check_linear_support.py
@@ -124,6 +126,8 @@ jobs:
           python -IB qa/integration/beilinson-soule/reduction/test_fixtures.py -v
           python -IB verification/test_bs9.py -v
           python -IBO verification/test_bs9.py
+          python -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_bs10_11*.py'
       - name: Test SDK clients, protocol requests, rejection paths and original math
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}

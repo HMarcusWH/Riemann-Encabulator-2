@@ -182,10 +182,65 @@ fn inputs_for(kind: &str, files: &[String], a: &Args) -> Result<Inputs, Problem>
     Ok(inputs)
 }
 
+/// Replace `path` with the canonical certificate, or leave the old file untouched.
+///
+/// The text goes to a fresh file in the destination's directory, created exclusively,
+/// synced and read back before one rename over `path`. A crash or a failed check
+/// leaves either the old file or the new one, never a truncated certificate.
 fn write(path: &str, value: &Value) -> Result<(), Problem> {
+    use std::io::{Read, Write};
+    let fail = |e: std::io::Error| Problem::invalid(format!("{path}: {e}"));
     let mut text = linear::canonical(value);
     text.push('\n');
-    std::fs::write(path, text).map_err(|e| Problem::invalid(format!("{path}: {e}")))
+    let target = std::path::Path::new(path);
+    if target.is_dir() || target.is_symlink() {
+        return Err(Problem::invalid(format!(
+            "{path}: the output must be a regular file"
+        )));
+    }
+    let parent = match target.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
+        _ => std::path::PathBuf::from("."),
+    };
+    let name = target
+        .file_name()
+        .ok_or_else(|| Problem::invalid(format!("{path}: no file name")))?
+        .to_string_lossy()
+        .into_owned();
+    let mut attempt = 0u32;
+    let (temp, mut file) = loop {
+        let candidate = parent.join(format!(".{name}.{}.{attempt}.tmp", std::process::id()));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(f) => break (candidate, f),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && attempt < 64 => attempt += 1,
+            Err(e) => return Err(fail(e)),
+        }
+    };
+    let staged = (|| {
+        file.write_all(text.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        let mut back = String::new();
+        std::fs::File::open(&temp)?.read_to_string(&mut back)?;
+        if back != text {
+            return Err(std::io::Error::other(
+                "the staged certificate differs on read-back",
+            ));
+        }
+        std::fs::rename(&temp, target)
+    })();
+    if let Err(e) = staged {
+        let _ = std::fs::remove_file(&temp);
+        return Err(fail(e));
+    }
+    if let Ok(dir) = std::fs::File::open(&parent) {
+        let _ = dir.sync_all();
+    }
+    Ok(())
 }
 
 fn run(a: &Args) -> Result<Value, Problem> {

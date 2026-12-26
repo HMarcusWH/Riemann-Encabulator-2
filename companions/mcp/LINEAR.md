@@ -65,6 +65,47 @@ A certificate proves a statement about the matrices it names. Which problem thos
 
 The certificate binds `J_sha256`, `S_sha256`, `blocks_sha256`, `charged_columns_sha256` (of `{"field": "Q", "length": n, "charged_columns": [...]}` with omitted charges expanded) and `representative_sha256` (null without a representative). `linear_check` and both checkers need the same blocks, representative and charges again. The scope is `original_slots_mod_supplied_moves`: a minimum is over the stated slots modulo the stated moves, not over a larger dictionary. [The odd-sums fixtures](../../qa/integration/beilinson-soule/odd-sums) certify gap 1 with minimum 20 of 87 slots (odd sector) and 35 of 144 (full).
 
+### Checked exports
+
+Certificates written to disk go through two routes. Both reopen what they wrote before anything counts as published.
+
+- **Single files.** `encabulator-linear … --out FILE` writes a new file beside FILE, created exclusively. It syncs the file, reads it back and renames it over FILE. A failed write or check leaves the old FILE untouched. A directory or symlink as FILE is refused.
+- **Bundles.** [`encabulator_mcp.linear_export`](src/encabulator_mcp/linear_export.py) is standard library only, and no MCP tool exposes it. It publishes a fresh directory:
+  1. it stages beside the destination;
+  2. it creates every file exclusively;
+  3. it runs subprocesses with checked status and timeouts;
+  4. it reopens every file against the exact inventory and digests;
+  5. it replays the certificate with `encabulator-linear check` and, optionally, `check_linear.py`;
+  6. it writes `manifest.json` last;
+  7. it publishes with one no-replace rename: `renameat2` on Linux, `renamex_np` on macOS and `MoveFileEx` on Windows.
+
+  An existing destination, even a dangling symlink, is refused. Of two concurrent publishers exactly one wins. A failure before the rename removes only this bundle's stage. A sync failure after the rename is reported separately, as a committed bundle that may not be durable.
+
+Every check in both routes is an explicit test, never an `assert`, so `python -O` runs it too. [BS PR 10](https://github.com/HMarcusWH/beilinson-soule-encabulator/pull/10) fixed a research script whose essential call sat inside `assert`. [`test_linear_export.py`](tests/test_linear_export.py) covers:
+
+- the race between two publishers;
+- staged files that are changed, missing, extra or truncated;
+- malformed JSON and duplicate keys;
+- a full disk and an interrupted manifest;
+- a nonzero exit, a timeout, and a zero exit that writes nothing;
+- the native single-file overwrite;
+- every optimization mode.
+
+### Elliptic pencil fillings
+
+[`verification/check_pencils.py`](../../verification/check_pencils.py) is standard library only and independent of the proposer [`companions/discovery/pencil_search.py`](../discovery/pencil_search.py). It rebuilds from labels the corrected nine-sum cycle of [BS PR 11](https://github.com/HMarcusWH/beilinson-soule-encabulator/pull/11): 324 terms, 140 T and 184 F. It then rebuilds the signed face table of issue 52 B7, every column and the row order, and replays each solve with `check_linear.py`. [The fixtures](../../verification/fixtures/bs10_11/README.md) give three explicit fillings:
+
+| Filling | Terms | Rows |
+| --- | ---: | ---: |
+| Archived five pencils | 557 | 1,796 |
+| Four pencils, marks (2, −1, 3, 0) | 398 | 1,342 |
+| Four pencils, marks (2, −1, −3, 0) | 398 | 1,339 |
+
+- **Projected minimum.** No three of the 38 projected pencil columns reach the target, so the minimum is four.
+- **Scan.** All 625 auxiliary-mark assignments of the fixed four-pencil solution give a minimum of 398 terms, with three ties.
+
+The scope is the formal cube model. General cross-pencil cancellation, the remaining odd primitive image and elliptic vanishing stay open.
+
 ## Polynomials over Q
 
 | Tool | Result | What is checked |

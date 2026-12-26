@@ -40,6 +40,7 @@ encabulator_mcp = ["*.mjs", "*.json"]
   "research/accumulation/bank/data/*.json", "research/accumulation/bank/admission.py",
   "companions/discovery/analysis/checker_dependencies.json",
   "verification/check_proof_v1.py", "verification/check_polynomial.py", "verification/check_linear.py",
+  "verification/check_pencils.py",
   "companions/python-sdk/src/encabulator_proof/*.py",
   "companions/discovery/discover.py", "companions/discovery/verify.py",
   "companions/discovery/analysis/*.py", "companions/discovery/strategy/*.py",

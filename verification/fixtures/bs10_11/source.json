@@ -1,0 +1,81 @@
+{
+ "format": "encabulator/research-fixture-source-v1",
+ "research_repository": "HMarcusWH/beilinson-soule-encabulator",
+ "pins": [
+  {
+   "pull_request": 10,
+   "commit": "4b0a816c390cb14e4a6f5cfd2dfe89685a684502",
+   "used_for": "corrected nine-sum target (SUMS.md) and the upstream -O fix in elliptic_sums.py; no files copied"
+  },
+  {
+   "pull_request": 11,
+   "commit": "14e8edefacce635bdb15bb309a4efbd45f609fba",
+   "used_for": "pencil-solve evidence, signed formulas (PENCILS.md), builder elliptic_fill.py, replay_pencils.py"
+  }
+ ],
+ "license": "No license file at either pin. Same owner as RE2. Data copied byte for byte for offline replay, with provenance.",
+ "registry": {
+  "path": "roadmap/evidence/registry.json",
+  "commit": "14e8edefacce635bdb15bb309a4efbd45f609fba",
+  "sha256": "9cb4cae1140091439e921f8c7415747d4b4f64ce504a06a976b690bb142fa432",
+  "entries": [
+   "pencil-solve",
+   "pencil-solve-full"
+  ]
+ },
+ "imported": {
+  "archive/pencil-solve/full/chain.json": {
+   "source_path": "roadmap/evidence/pencil-solve/full/chain.json",
+   "sha256": "c66c46ee45ac27d44badad45dbe4600fe87f21e460ff22e7fbb50d0dec77c434"
+  },
+  "archive/pencil-solve/full/matrix.json": {
+   "source_path": "roadmap/evidence/pencil-solve/full/matrix.json",
+   "sha256": "d04216b5f7273767bc23e187d49f4f1a19c56ef92a8778fbccc0fb84fec1aa90"
+  },
+  "archive/pencil-solve/full/solve.json": {
+   "source_path": "roadmap/evidence/pencil-solve/full/solve.json",
+   "sha256": "9a090daa12e5ba0a6d0495c703702726614d789f52e984669ba9ab0fe6b2908f"
+  },
+  "archive/pencil-solve/full/target.json": {
+   "source_path": "roadmap/evidence/pencil-solve/full/target.json",
+   "sha256": "f866b04dee6656fcf916165c797ee729a63b92eafa86be041d0da2e123e65e96"
+  },
+  "archive/pencil-solve/matrix.json": {
+   "source_path": "roadmap/evidence/pencil-solve/matrix.json",
+   "sha256": "7b37e5b361a1e90bcfc3f56389e20e2b0b7d4c5e728e7917be4485ef9f5e46d2"
+  },
+  "archive/pencil-solve/solve.json": {
+   "source_path": "roadmap/evidence/pencil-solve/solve.json",
+   "sha256": "a2ccc9409c3f9a7ee78221284b8d9ea284c397784992dbeaa326adb0be8a4d08"
+  },
+  "archive/pencil-solve/target.json": {
+   "source_path": "roadmap/evidence/pencil-solve/target.json",
+   "sha256": "b72184e733f5bbc52e12918ce7bac63dd5a9b777c7cb6e6d212b321dfcc3b399"
+  }
+ },
+ "derived": {
+  "supplement": {
+   "recipe": "PR 11 description: pencils [22, 26, 34, 35] in B6 order, weights -1, marks (2, -1, 3, 0)",
+   "command": "python3 -B companions/discovery/pencil_search.py export --marks 2,-1,3,0 --linear BIN --out NEW_DIR",
+   "files": {
+    "chain.json": "d6109548300e603788b85df6814a32603858e471e7a4a50bf91d4c69ad48c9e8",
+    "matrix.json": "29a17fefc6432bebbdf85efb66aaf87da7da30639a5e8541899a34ce54f21b08",
+    "target.json": "652d40a2476dd52236cf79e7fcc088d859fbaa6ad888a058e7bc5718b6d13d1f",
+    "solve.json": "ba1092de11c89a13ba5461ff7ea0c82d839fa673132b57f07acff3752d8d492e",
+    "manifest.json": "e81c979b9cf8d97c82c99e5d8dc596da42183b8a82241a056a1f99e860889ebe"
+   }
+  },
+  "winner": {
+   "recipe": "issue #52 B8 table: same pencils and weights, marks (2, -1, -3, 0)",
+   "command": "python3 -B companions/discovery/pencil_search.py export --marks 2,-1,-3,0 --linear BIN --out NEW_DIR",
+   "files": {
+    "chain.json": "a6dde1236b6a5301bed8cd52ad4cc96c40610f5f1bc0b34607979f06ad88ddce",
+    "matrix.json": "70750ede33c5af6d3e4d15856b594b02783993081d2da5f2367cf6d1d9ca483b",
+    "target.json": "65afab39751f5d6399dd72f933d565b8aa30819eca60a12b905babd2a2263cc0",
+    "solve.json": "30ee3fcf3305908d813eee7ec8d6dd645cbea16314340ea2ef360d5e68aded6e",
+    "manifest.json": "df95f86b050d9cc16c148923b6c9b5c6c26658d8a5a37fb8518a777b4b0f7ac5"
+   }
+  }
+ },
+ "scope": "PENCILS.md: the corrected nine-sum cycle in the rational elliptic cube model. No claim about general cross-pencil cancellation, the remaining odd primitive image, elliptic vanishing or Beilinson-Soule."
+}
