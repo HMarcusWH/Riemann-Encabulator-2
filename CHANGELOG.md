@@ -29,6 +29,14 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
   - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
   - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
+- Added signed cubical traces for elliptic cubes of defect at most two (B3):
+  - **Checker.** [`check_cubical.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_cubical.py) computes the formal F and T faces of DEFECT §2, collects degree-three rows under relation (3) and replays the phases: root pairs, orbit blocks and the lower chain. It recomputes each remainder from the input, checks strict key decrease, replays the flattened chain and checks d4 d5 = 0. The Q_t faces of DEFECT (8) and J_t = J_(s−t) are premises: every result lists them under `conditional_on`.
+  - **Results.**
+    - The pilot (−3, 3), (−2, 2), (−1, 1) reduces with both differences and with coefficients ±1/2.
+    - A double root, a boundary with a 50-column lower chain, mixed sums with zero totals and a Z/13 case reduce.
+    - The nine-sum B0 witness stays a residual of 35 nonzero-total blocks, the same blocks as B1.
+  - **Synthetic controls.** Appending v to S gives gap 0. A new row blocks the target, and an independent cancellation restores it. These are linear tests only.
+  - **Open.** Mixed-sum fillings, the geometric premises and generic R3 are not done. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/cubical)
 - Added sparse Laurent certificates (B2):
   - **Checker.** [`check_laurent.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_laurent.py) shifts each table by its minimum, multiplies with `check_polynomial.Ring` and always multiplies back, also for a supplied quotient. Boxes are reported but never taken as supports. A cyclic group of finite order is refused.
   - **PR 9 rule.** D has 153 terms; F has 1,680, with T from −4 to 4 and labels in [−5, 5]. The product and determinant forms agree. Swaps, reflections, joint inversion and all eight zero substitutions hold, and F / D is the determinant. A translated seed scaled by 3/7 keeps the swaps and reflections but not joint inversion.

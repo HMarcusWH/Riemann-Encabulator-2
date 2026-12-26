@@ -34,6 +34,7 @@ without unresolved ancestors by blocked requested outputs, then cost, then id. I
 recommends; it approves nothing.
 """
 import argparse
+from collections import Counter
 from fractions import Fraction
 import hashlib
 import importlib.util
@@ -524,7 +525,40 @@ class LaurentProduct:
         return module.prove(goal)
 
 
+class SignedCubicalTrace:
+    """B3: a cubical reduction trace replayed by check_cubical against the problem's own input."""
+    version, checkers = 1, ["verification/check_cubical.py"]
+
+    def check(self, goal, evidence, parents, params, policy):
+        exact(goal, ("problem",), what="cubical goal")
+        cubical = load_module("_case_check_cubical", ROOT / "verification" / "check_cubical.py")
+        problem = goal["problem"]
+        need(isinstance(problem, dict) and isinstance(evidence, dict), "the goal and the trace are objects", Rejected)
+        try:
+            replay = cubical.check(evidence)
+            same = (evidence["domain"] == problem.get("domain") and evidence["ordered_marks"] == problem.get("ordered_marks"))
+            space = cubical.Space(cubical.Group(problem["domain"]), problem["ordered_marks"])
+            want = Counter()
+            for (family, params_, marks), q in problem["input_cycle"]:
+                key, sign = space.key(family, params_, marks)
+                want[key] += sign * cubical.rational(q)
+            cells = {r["id"]: (*cubical.parse_cell(space, r), r) for r in evidence["cell_basis"]}
+            got = cubical.canonical_chain(cells, cubical.coefficients(cells, evidence["input_cycle"], "input"))
+        except (cubical.Rejected, KeyError, TypeError, ValueError) as error:
+            raise Rejected(f"cubical trace: {error}") from None
+        need(same and got == {k: v for k, v in want.items() if v}, "the trace reduces another input", Rejected)
+        return ({"type": "cubical-" + replay["status"], "phases": [p["steps"] for p in replay["phases"]],
+                 "collected_support": replay["flattened"]["collected_support"],
+                 "missing_premise": replay.get("missing_premise")}, replay["conditional_on"],
+                replay["flattened"]["collected_support"])
+
+    def propose(self, goal, parents, params):
+        module = load_module("_case_cubical", ROOT / "companions" / "discovery" / "cubical.py")
+        return module.reduce(goal["problem"])
+
+
 ADAPTERS = {
+    "signed_cubical_trace": SignedCubicalTrace(),
     "laurent_product": LaurentProduct(),
     "weil_source": WeilSource(), "weil_bracket": WeilBracket(), "weil_portable": WeilPortable(),
     "linear_program": LinearProgram(), "linear_program_portable": LinearProgramPortable(),
