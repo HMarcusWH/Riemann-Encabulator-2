@@ -13,7 +13,7 @@ class LawSchemaTests(unittest.TestCase):
     def test_examples_are_strict_wire_arguments(self):
         for name, args in laws.EXAMPLES.items():
             with self.subTest(name=name):
-                runtime = "research" if name == "historical_capability" else "native"
+                runtime = {"historical_capability": "research", "law_min_support": "base"}.get(name, "native")
                 self.assertEqual(laws.OPTIONAL[name], runtime)
                 model = registry.model(name)
                 model.model_validate(json.loads(json.dumps(args)), strict=True)

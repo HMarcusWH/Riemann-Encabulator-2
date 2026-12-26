@@ -233,6 +233,55 @@ def native_analytic_batch(queries: Annotated[list[Query], Field(min_length=1, ma
     return native("laws", "analytic", locals())
 
 
+@tool
+def law_min_support(model: Orbit, degree_cap: Order, max_terms: Annotated[StrictInt, Field(ge=1, le=6)],
+                    domain: Literal["Q", "Z"] = "Q", detail: StrictBool = False) -> dict:
+    """Find the monic law of one integer orbit with fewest nonzero taps, then lowest degree, and prove it.
+
+    Candidates run by term count, degree and support up to degree_cap and max_terms. Every cheaper
+    or tie-preferred support is excluded by a replayable record, so status optimal means no cheaper
+    law exists within the caps. excluded_through proves no law at all within them. A work limit
+    returns best_known with a lower bound, or open. Q and Z optima differ: a rational law is never
+    reported as an integer winner. Scope: the given initial state only.
+    """
+    problem = {"format": "encabulator/law-min-support-problem-v1", "model": model, "degree_cap": degree_cap,
+               "max_terms": max_terms, "domain": domain, "scope": "given_initial_state"}
+    checker = _engine("_encabulator_law_check", "verification/check_law_support.py")
+    proposer = _engine("_encabulator_law", "companions/discovery/law_support.py")
+    try:
+        checker.read_problem(problem)
+        evidence = proposer.propose(problem)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.LIMIT if "exceeds" in str(error) else Code.INVALID, str(error)) from None
+    try:
+        replay = checker.check(problem, evidence)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.REJECTED, f"The proposed evidence did not replay: {error}") from None
+    wire = checker.canonical(evidence)
+    result = {"status": evidence["status"], "verified": True, "replay": replay,
+              "problem_sha256": evidence["problem_sha256"], "evidence_sha256": sha256(wire).hexdigest(),
+              "evidence_bytes": len(wire)}
+    win = replay.get("winner")
+    if win and win["integral"]:  # a representable monic integer law: the native orbit checker too
+        try:
+            orbit = native("laws", "orbit", {"model": model, "taps": win["taps"]})
+            result["orbit_check"] = {"status": orbit.get("status"), "scope": orbit.get("scope")}
+        except ToolFailure as error:
+            result["orbit_check"] = {"status": "unavailable", "reason": str(error)}
+    if detail and len(wire) <= 384 * 1024:
+        result["evidence"] = evidence
+    return result
+
+
+def _engine(name, relative):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, f"{relative} is missing from this installation")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 _MODEL = {"matrix": [["2", "0"], ["0", "3"]], "output": ["1", "1"], "initial": ["1", "1"]}
 _TAPS = ["6", "-5", "1"]
 EXAMPLES = {
@@ -251,5 +300,8 @@ EXAMPLES = {
         {"operation": "hidden-rank", "values": ["4", "1", "3", "12", "83"]},
     ]},
 }
+EXAMPLES["law_min_support"] = {"model": {"matrix": [["0", "-1"], ["1", "-1"]], "output": ["1", "-1"],
+                                          "initial": ["1", "0"]}, "degree_cap": 3, "max_terms": 3}
 OPTIONAL = dict.fromkeys(EXAMPLES, "native")
+OPTIONAL["law_min_support"] = "base"
 OPTIONAL["historical_capability"] = "research"

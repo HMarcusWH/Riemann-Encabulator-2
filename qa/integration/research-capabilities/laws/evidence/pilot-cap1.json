@@ -1,0 +1,1 @@
+{"assumptions":[],"exclusions":[{"counts":[1],"degree":0,"records":[["single",0]],"through":1},{"counts":[1,1],"degree":1,"records":[["single",0],["single",1]],"through":2}],"format":"encabulator/law-min-support-v1","problem_sha256":"ba24414f2a54b706fd1599799998d4865141d146902d70c1705fd248464142ef","scope":"given_initial_state","status":"excluded_through"}

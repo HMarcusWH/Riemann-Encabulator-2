@@ -1,0 +1,1 @@
+{"candidates":[{"id":"a","taps":["-1","0","1"]},{"id":"b","taps":["-2","0","1"]}],"format":"encabulator/distinguish-models-problem-v1","menu":[{"cost":"1","id":"q2","index":2},{"cost":"7","id":"q3","index":3},{"cost":"0","id":"q4","index":4},{"cost":"2","id":"q5","index":5}],"observations":[[5,"3"]],"prefix":["0","1"]}

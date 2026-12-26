@@ -88,9 +88,10 @@ node --test spectral.test.mjs
 
 [CASES.md](CASES.md) describes `research_case.py`. It records what a sequence of checked results established, which assumptions carry it, and what changed since an earlier run.
 
-## Linear conflicts and affine families
+## Laws, observations, conflicts and affine families
 
 - **Conflicts.** [CONFLICTS.md](CONFLICTS.md) describes `linear_conflict.py`: an inclusion-minimal inconsistent row set in the original labels, and the allowed one-edit repairs.
+- **Simplest laws and next measurements.** [LAWS-AND-OBSERVATIONS.md](LAWS-AND-OBSERVATIONS.md) describes `law_support.py` and `distinguish_models.py`: the fewest-term law with its exclusions, and the next observation that best separates surviving candidates.
 - **Affine families.** [AFFINE.md](analysis/AFFINE.md) describes `analysis/affine_family.py`: positive definiteness over a whole parameter box, keeping shared parameters.
 
 ## Qualification and extension

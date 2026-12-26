@@ -142,6 +142,10 @@ CHECKS = {
     "linear_lll": "Check |det U| = 1, B' = U B, size reduction and the Lovasz condition for the stated delta.",
     "linear_check": "Match every input digest before replay. A certificate proves nothing about other inputs.",
     "linear_reduce": "Keep every row of S and T, exterior rows included. Check Y S = 0, Y U = I and T = S X + U C.",
+    "law_min_support": ("Raise degree_cap or max_terms only as far as the question needs; optimal needs every "
+                        "cheaper support excluded. Use domain Z for integer laws: a rational optimum is not one."),
+    "distinguish_models": ("Give every candidate enough seed values and a homogeneous kind. After measuring, add the "
+                           "value to observations and ask again; agreement on a finite menu is not equivalence."),
     "linear_conflict": ("Keep the original row ids and protect rows that must not change. A conflict is "
                         "inclusion-minimal only with a deletion point per row; a smallest claim needs smallest = true."),
     "linear_block_quotient": ("Give every slot of J a block and a nonzero weight. Check J = W B on every column, "
