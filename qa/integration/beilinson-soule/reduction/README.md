@@ -2,6 +2,8 @@
 
 These fixtures test certified batch reduction (R1 of [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/52)) on small controls and on research data from [Beilinson–Soulé commit e639d12](https://github.com/HMarcusWH/beilinson-soule-encabulator/tree/e639d12716cb8626b615a9c94b430b1246593dbd). A `reduce` certificate proves g = rank [S T] − rank S for the matrices it names. A case document says which research question those matrices encode. [Batch reductions in LINEAR.md](../../../../companions/mcp/LINEAR.md#batch-reductions) describes the certificate.
 
+See [finite enlargement and descent](../trace/README.md) for the R2, R3 and U9c replay commands.
+
 ## Contents
 
 | File | Role |

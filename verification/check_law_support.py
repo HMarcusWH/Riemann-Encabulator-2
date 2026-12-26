@@ -26,7 +26,7 @@ The checker recomputes the moments from the model and trusts no supplied value.
   `best_known` with a proven lower bound on the term count. With no winner, `excluded_through`
   needs every degree through min(max_terms, j + 1); anything less is `open`.
 
-Scope: the stated initial state only. An all-state law needs its own admission path.
+All-state replay uses the output rows c A^i. Single-orbit replay uses moments from the stated initial state.
 """
 from fractions import Fraction
 from itertools import combinations
@@ -103,7 +103,7 @@ def read_problem(doc):
     terms = doc["max_terms"]
     require(type(terms) is int and 1 <= terms <= MAX_TERMS, "max_terms is 1 to 6")
     require(doc["domain"] in ("Q", "Z"), "domain is Q (rational monic) or Z (integer monic)")
-    require(doc["scope"] == "given_initial_state", "only the given initial state is admitted")
+    require(doc["scope"] in ("given_initial_state", "all_states"), "unsupported law scope")
     return A, c, x, cap, terms, doc["domain"]
 
 
@@ -120,7 +120,22 @@ def moments(A, c, x, count):
     return out
 
 
+def orbit_data(A, c, x, cap, scope):
+    if scope == "given_initial_state":
+        return moments(A, c, x, len(A) + cap)
+    # c p(A) vanishes on every initial vector iff this row is zero.
+    require(len(A)**2*(cap+1) <= WORK, "all-state budget exceeded")
+    rows = []
+    for _ in range(cap+1):
+        require(all(abs(a).bit_length()<=MAX_BITS for a in c), "all-state bit limit")
+        rows.append(c)
+        c = [sum(a*b for a,b in zip(c,col)) for col in zip(*A)]
+    return rows
+
+
 def column(u, n, i):
+    if isinstance(u[0], list):
+        return u[i]
     return [u[i + j] for j in range(n)]
 
 
@@ -130,7 +145,7 @@ def law_holds(u, n, taps):
     for t in taps:
         lcm = lcm * t.denominator // _gcd(lcm, t.denominator)
     scaled = [int(t * lcm) for t in taps]
-    return all(sum(s * u[i + j] for i, s in enumerate(scaled)) == 0 for j in range(n))
+    return all(sum(a*b for a,b in zip(scaled,row)) == 0 for row in zip(*(column(u,n,i) for i in range(len(taps)))))
 
 
 def _gcd(a, b):
@@ -205,6 +220,17 @@ def replay_degree(u, n, j, record, domain, terms):
                 for i in subset:
                     value = sum((y[r] * cols[i][r] for r in y), Fraction(0))
                     require(value == (1 if i == j else 0), "y D_S differs from e_j on the subset")
+            elif tag == "modular":
+                require(domain=="Z" and isinstance(data,list) and len(data)==2,"modular record")
+                require(isinstance(data[1],list) and len(data[1])==n,"modular shape")
+                raw=[data[0], *data[1]]
+                require(all(isinstance(a,str) and len(a)<=4096 and _INTEGER.fullmatch(a) for a in raw),
+                        "modular integers")
+                modulus,*z=map(int,raw)
+                require(modulus>1 and all(0<=a<modulus for a in z),"modular multiplier")
+                for i in subset:
+                    hit=sum(a*b for a,b in zip(z,cols[i]))%modulus
+                    require(bool(hit)==(i==j),"bad integer obstruction")
             elif tag == "unique":
                 require(domain == "Z", "a nonintegral solution excludes a support only over Z")
                 exact(data, ("rows", "taps"), what="unique record")
@@ -236,7 +262,8 @@ def check(problem, evidence):
     require(evidence["format"] == EVIDENCE, "unknown evidence format")
     require(evidence["problem_sha256"] == digest(problem), "the evidence answers another problem")
     require(evidence["assumptions"] == [], "this domain uses no assumptions")
-    u = moments(A, c, x, n + cap)
+    require(evidence["scope"] == problem["scope"], "wrong state scope")
+    u = orbit_data(A, c, x, cap, problem["scope"])
     result = {"status": evidence["status"], "domain": domain, "degree_cap": cap, "max_terms": terms}
     winner = None
     if "winner" in evidence:
@@ -286,7 +313,7 @@ def check(problem, evidence):
     if "interrupted" in evidence:
         require(status in ("best_known", "open"), "only an incomplete result records an interruption")
         result["interrupted"] = exact(evidence["interrupted"], ("phase", "work"), what="interruption")
-    result["scope"] = "given_initial_state; " + ("rational" if domain == "Q" else "integer") + " monic laws"
+    result["scope"] = problem["scope"] + "; " + ("rational" if domain == "Q" else "integer") + " monic laws"
     return result
 
 

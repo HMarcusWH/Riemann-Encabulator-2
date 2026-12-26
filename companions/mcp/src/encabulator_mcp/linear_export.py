@@ -376,23 +376,28 @@ def _revision(root):
     return out.stdout.strip() or None
 
 
-def export_request(request, destination):
+def export_request(request, destination, *, sparse_goal=None, sparse_policy=None):
     """Recompute a support, exclusion or LP result without transport trimming and publish it checked.
 
     The request is {"tool": "linear_support" | "linear_exclude" | "linear_program", "arguments": {...}}. The bundle
     holds the request, the problem documents, certificate.json, replay.json, for an LP the
     proof-v1 packet with its goal and policy, and manifest.json with sizes and SHA-256 digests
     of every file. The reopened files are replayed by verification/check_linear.py and, for
-    an LP, by verification/check_proof_v1.py under the version 2 policy.
+    an LP, by verification/check_proof_v1.py under the version 2 policy. For U8 supply
+    sparse_goal and sparse_policy as independent canonical bytes to opt into sparse replay.
     """
     from .linear import _exclude_core, _proof, _load_oracle, _program_core, _support_core
-    from .registry import model
+    from .registry import ROOT, model
     from . import linear  # noqa: F401  (registers the tool models)
     if not isinstance(request, dict) or set(request) != {"tool", "arguments"} or request["tool"] not in OFFLINE_TOOLS:
         _fail("prepare", "the request is {tool: linear_support | linear_exclude | linear_program, arguments}")
     params = model(request["tool"]).model_validate(request["arguments"], strict=True).model_dump()
     params.pop("detail", None)
-    root = Path(__file__).resolve().parents[4]
+    root = ROOT
+    sparse = sparse_goal is not None or sparse_policy is not None
+    if sparse and (request["tool"] != "linear_program" or type(sparse_goal) is not bytes
+                   or type(sparse_policy) is not bytes):
+        _fail("prepare", "sparse export requires an LP, an independent goal and a sparse policy")
     checker = root / "verification" / "check_linear.py"
     oracle_path = root / "verification" / "check_proof_v1.py"
     with Bundle(destination, request) as bundle:
@@ -405,7 +410,7 @@ def export_request(request, destination):
             problem = {"matrix.json": params["matrix"], "target.json": params["target"]}
         else:
             certificate, (m, cost, b, body), result = _program_core(params["objective"], params["constraints"],
-                                                                    params["rhs"], False)
+                                                                    params["rhs"], False, dense_export=not sparse)
             problem = {"matrix.json": params["constraints"], "rhs.json": params["rhs"],
                        "objective.json": params["objective"]}
         for name, doc in problem.items():
@@ -418,7 +423,31 @@ def export_request(request, destination):
         if independent.get("checked") is not True or independent.get("replay") != result["replay"]:
             _fail("verify", "the independent replay of the reopened certificate differs")
         checks.append({"checker": "verification/check_linear.py", "replay": independent["replay"]})
-        if request["tool"] == "linear_program":
+        recipe = "python -m encabulator_mcp.linear_export --request request.json --out NEW_DIR"
+        if sparse:
+            # Inputs are normalized independently of the caller-retained expected statement.
+            program = {"objective": [linear.c_text(v) for v in cost], "rhs": [linear.c_text(v) for v in b],
+                       "constraints": {"rows": m.rows, "columns": m.columns,
+                                       "entries": [[i, j, linear.c_text(v)] for i, j, v in m.entries]}}
+            steps, statement = _proof(m, cost, b, body, program=program)
+            doc = {"format": "encabulator/sparse-linear-proof-v1", "statement": statement,
+                   "witness": steps["steps"][1]["witness"]}
+            cap = 1 << 20
+            proof = (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+            bundle.write("proof.json", proof, cap)
+            bundle.write("goal.json", sparse_goal, cap)
+            bundle.write("policy.json", sparse_policy, cap)
+            replay = json.loads(bundle.run(
+                [sys.executable, "-IB", checker.with_name("check_sparse_linear.py"),
+                 bundle.path("proof.json"), bundle.path("goal.json"), bundle.path("policy.json")], 600, "sparse"))
+            if replay.get("status") != "established" or replay.get("goalSha256") != sha256(sparse_goal):
+                _fail("verify", "sparse proof does not establish the supplied goal")
+            checks.append({"checker": "verification/check_sparse_linear.py", "replay": replay})
+            recipe += " --sparse-goal goal.json --sparse-policy policy.json"
+        elif request["tool"] == "linear_program" and result["proof"].get("export", {}).get("status") == "omitted":
+            checks.append({"checker": "verification/check_proof_v1.py --linear-policy",
+                           "status": "rejected", "output": result["proof"]["export"]})
+        elif request["tool"] == "linear_program":
             oracle = _load_oracle()
             proof, statement = _proof(m, cost, b, body)
             policy = {"format": oracle.LINEAR_POLICY, "allowedAssumptions": [],
@@ -435,7 +464,7 @@ def export_request(request, destination):
                            "output": (run.stdout or run.stderr).strip()[:320]})
         manifest = {"format": OFFLINE_FORMAT, "request_sha256": sha256(canonical_json(request)),
                     "revision": _revision(root),
-                    "regenerate": "python -m encabulator_mcp.linear_export --request request.json --out NEW_DIR",
+                    "regenerate": recipe,
                     "files": {n: {"bytes": len(bundle.read(n)), "sha256": bundle.written[n]}
                               for n in sorted(bundle.written)},
                     "certificate_sha256": sha256(canonical_json(certificate)), "checks": checks}
@@ -457,7 +486,8 @@ def verify_offline(directory):
     request = json.loads((directory / "request.json").read_bytes())
     problem = ["matrix.json", "target.json"] if request["tool"] in ("linear_support", "linear_exclude") else \
         ["matrix.json", "rhs.json", "objective.json"]
-    checker = Path(__file__).resolve().parents[4] / "verification" / "check_linear.py"
+    from .registry import ROOT
+    checker = ROOT / "verification" / "check_linear.py"
     run = subprocess.run([sys.executable, "-IB", str(checker), str(directory / "certificate.json"),
                           *[str(directory / n) for n in problem]], capture_output=True, text=True, timeout=600,
                          check=False)
@@ -473,14 +503,26 @@ def main(argv=None):
     ap.add_argument("--request", type=Path, help="{tool, arguments} JSON")
     ap.add_argument("--out", type=Path, help="a new directory")
     ap.add_argument("--verify", type=Path, help="replay a published export instead")
+    ap.add_argument("--sparse-goal", type=Path, help="retained canonical sparse LP goal")
+    ap.add_argument("--sparse-policy", type=Path, help="explicit sparse rule allowlist")
     args = ap.parse_args(argv)
+
+    def bounded(path):
+        if path is None:
+            return None
+        with path.open("rb") as stream:
+            return stream.read((1 << 20) + 1)
+
     try:
         if args.verify:
+            if args.sparse_goal or args.sparse_policy:
+                ap.error("use check_sparse_linear.py with the independent goal and policy for sparse replay")
             print(json.dumps(verify_offline(args.verify), sort_keys=True))
             return 0
         if not (args.request and args.out):
             ap.error("--request and --out are required")
-        published, manifest = export_request(json.loads(args.request.read_bytes()), args.out)
+        published, manifest = export_request(json.loads(args.request.read_bytes()), args.out,
+                                             sparse_goal=bounded(args.sparse_goal), sparse_policy=bounded(args.sparse_policy))
     except ExportFailed as error:
         print(json.dumps({"error": str(error), "stage": error.stage}), file=sys.stderr)
         return 1

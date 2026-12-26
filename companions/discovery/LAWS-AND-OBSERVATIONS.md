@@ -16,7 +16,7 @@ The MCP tools are `law_min_support` and `distinguish_models`. Both propose, repl
 
 ### Problem
 
-`encabulator/law-min-support-problem-v1`: one integer orbit `{matrix, output, initial}` of dimension 1 to 64, `degree_cap` 0 to 64, `max_terms` 1 to 6, `domain` Q or Z, and `scope` `given_initial_state`.
+`encabulator/law-min-support-problem-v1`: one integer orbit `{matrix, output, initial}` of dimension 1 to 64, `degree_cap` 0 to 64, `max_terms` 1 to 6, `domain` Q or Z, and `scope` `given_initial_state` or `all_states`. The latter uses columns c Aⁱ and checks that c p(A) vanishes on every initial vector.
 
 ### Method
 
@@ -26,9 +26,10 @@ The MCP tools are `law_min_support` and `distinguish_models`. Both propose, repl
 - **Exclusions.** At degree j the columns are D_i = (u[i], …, u[i + n − 1]) and z = e_j. Each support S of nonzero columns that contains j is excluded by:
   - `single`: the least row met by exactly one column of S, so the kernel lives on a smaller, already excluded subset;
   - `span`: y D_S = e_S, so v_j = 0 on the kernel of D_S;
-  - `unique` (Z only): a nonzero minor makes the monic solution on S unique, and it is not integral.
+  - `unique` (Z only) uses a nonzero minor to establish uniqueness of a nonintegral solution.
+  - `modular` (Z only) supplies a left multiplier and a modulus greater than one. The multiplier kills the nonleading columns modulo that modulus and detects the leading column. This rules out integer solutions even for a positive-dimensional rational family.
 - **Shared format.** The Q records are the exhaustion records of `check_linear.py` minimum supports. A test replays them through `check_linear.py` too.
-- **Native recheck.** An integral winner is also passed to the native orbit checker when it is installed. A rational winner never is.
+- **Native recheck.** An integral single-orbit winner is also passed to the native orbit checker when it is installed. A rational winner never is.
 
 ### Statuses
 
@@ -60,6 +61,47 @@ The pilot is A = [[0, −1], [1, −1]], x = (1, 0), c = (1, −1), so u = 1, �
 | Same, Q, max_terms 3, work 30 | `open`, lower bound 2 terms. |
 
 Every degree-four monic multiple of the companion polynomial is (t + s)(t³ + 4t² + 2t + 1). Three terms need s = −1/2, so Q and Z optima differ. Changing the goal's domain from Q to Z makes the rational optimum fail admission.
+
+## Select a law by scope
+
+The offline [selector](recurrence_route.py) finds a checked law. Use the fewest-term route above for optimality claims. In the [example](examples/recurrence-route.json), a stored law predicts a factor of five. The target orbit doubles. The selector rejects the old coefficients, refits on the allowed shifts and checks the new law on the supplied model.
+
+```sh
+out=$(mktemp -d)
+p=companions/discovery/examples/recurrence-route.json
+python3 -IB companions/discovery/recurrence_route.py "$p" --strategy auto --work 2000000 --out "$out/law.json"
+python3 -IB verification/check_recurrence_route.py "$p" "$out/law.json"
+```
+
+A problem has format `encabulator/recurrence-route-problem-v1`, a scope and a degree cap from 0 to 64. Use one of these input shapes.
+
+| Scope | Input | Replay |
+| --- | --- | --- |
+| `all_states` | Integer model with matrix and output. Initial state optional. | Check c p(A) = 0 as a full row. The direct route uses observable rows. |
+| `given_initial_state` | Same model with initial state required | Check n consecutive windows of c Aᵏ x. The direct route uses a Hankel matrix. |
+| `samples` | 2–256 reduced rational strings in `samples` | Check every complete observed window. The status `sample_fit` says nothing about unseen terms. |
+
+Optional `stored` holds up to 32 lists of ascending monic taps. A missing bank disables transfer. Automatic selection screens stored laws in ascending degree and then bank order. With a model it next refits coefficients on the stored supports. Every success requires [independent replay](../../verification/check_recurrence_route.py) on the current target. The `fixed` route solves at `fixed_order`, which defaults to one within the cap. On samples, the selector tries the fixed order and then ratios before support refitting. A ratio satisfies Q(i) u[i+1] = P(i) u[i] with both degrees at most three and Q nonzero at every observed transition. The final direct scan uses observable rows or Hankel windows.
+
+The input, proof and argument limits are 256 KiB per document, 257 characters per rational string, 4,096 aggregate denominator bits per vector and 16,384 arithmetic bits. The two-million-unit work ceiling includes input generation, transfer screening, conservative elimination estimates, proof construction and a fresh replay allowance. Attempts, failures and unused work appear only in diagnostics. An unresolved search emits `open` and creates no proof file. The checker verifies only the stated law, scope and problem binding.
+
+### Matched route benchmark
+
+Run `python3 -IB research/recurrence-benchmarks/route_selection.py --count 6`. The [driver](../../research/recurrence-benchmarks/route_selection.py) gives every arm the same target, fixed order, degree cap, four frozen training laws and work limit. It uses six archived holdout models for each model scope and six archived polynomial prefixes of length 32. The external control checks basis vectors for all-state results, longer traces for orbit results and every observed equation for samples.
+
+| Scope | Auto | Transfer | Refit | Fixed | Ratio | Hankel | Observable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All states | 6 | 0 | 6 | 1 | — | — | 6 |
+| One orbit | 6 | 0 | 6 | 2 | — | 6 | — |
+| Samples | 6 | 0 | 1 | 0 | 6 | 1 | — |
+
+Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports all arms including refusals. Here are the automatic route measurements on Python 3.12.16 with tracemalloc active, including proposal, checking and proof encoding. Proof bytes are totals, peak bytes are the largest traced allocation peaks and the 95th percentile is the slowest of six cases.
+
+| Scope | p50 ms | p95 ms | Peak bytes | Proof bytes |
+| --- | ---: | ---: | ---: | ---: |
+| All states | 14.07 | 107.20 | 39,472 | 1,432 |
+| One orbit | 14.97 | 99.54 | 39,888 | 1,447 |
+| Samples | 61.26 | 90.09 | 61,212 | 1,408 |
 
 ## Next measurement (U6b)
 
@@ -101,14 +143,28 @@ Every degree-four monic multiple of the companion polynomial is (t + s)(t³ + 4t
 
 Eight committed mutations are refused, with fresh digests: an omitted cheaper separator, a changed cost, a duplicate prediction row, a falsely unconditional forecast, a wrong prediction, a cost-first minimax choice, a hidden elimination and a missing seed.
 
+## Operator words
+
+The offline [word adapter](operator_words.py) accepts [finite rational models](examples/operator-words.json) with a shared alphabet. The empty word gives `c x`. The word `[0,1]` gives `c A₀ A₁ x`. The proposer applies the matrices to the initial column from the last letter backward. The [independent checker](../../verification/check_operator_words.py) applies the output row from left to right, reusing shared prefixes with the quotient checker's convention.
+
+```sh
+out=$(mktemp -d)
+p=companions/discovery/examples/operator-words.json
+cmd=companions/discovery/operator_words.py
+python3 -IB "$cmd" propose "$p" --out "$out/evidence.json"
+python3 -IB verification/check_operator_words.py "$p" "$out/evidence.json"
+python3 -IB "$cmd" observe "$p" --word '[0,1]' --value 3 --out "$out/updated.json"
+python3 -IB "$cmd" propose "$out/updated.json" --out "$out/updated-evidence.json"
+```
+
+The two noncommuting models agree on the free query. At cost 1/2, `[0,1]` precedes `[1,0]` lexicographically and predicts 1 versus 0. Observing 3 leaves no survivors. Evidence uses the same finite-menu contract as index queries, with word arrays in place of indices. Costs default to one. The checker recomputes the first mismatch in lexicographic order and applies the same cheapest-separator and minimax rules.
+
+Use 2–64 models of dimension 1–24, 1–6 operators, 1–128 distinct menu words, at most 4,096 observations and at most 128 letters per word. Limits are 256 KiB for input, 1 MiB for evidence, 256 digits per rational component, 16,384 bits for arithmetic and 2,000,000 multiply-add slots before prefix reuse. A resource refusal leaves the model unresolved. The separate `--work` budget counts survivor predictions for query selection. Partial searches return `best_known` or `open`.
+
 ## Tests
 
+- `python3 -IB -m unittest discover -s verification -p test_operator_words.py -v`
+- `python3 -IB -m unittest discover -s verification -p test_recurrence_route.py -v`
 - `python3 -IB -m unittest discover -s verification -p test_law_support.py -v`
 - `python3 -IB -m unittest discover -s verification -p test_distinguish_models.py -v`
 - `companions/mcp/tests/test_law_min_support.py` and `companions/mcp/tests/test_distinguish_models.py`.
-
-## Not done
-
-- **All-state laws and other coefficient domains.** Each needs its own admission path.
-- **Z with a positive-dimensional family on a support.** Integrality there is a lattice question. The search stops with `best_known` or `open`.
-- **Operator-word queries.** Only index queries are enabled. Words would reuse the quotient checker's ordering.

@@ -1,0 +1,9 @@
+{
+  "allowedTypes": [
+    "linearProgramInfeasible",
+    "linearProgramOptimal",
+    "linearProgramUnbounded",
+    "linearSystemInconsistent"
+  ],
+  "format": "encabulator/sparse-linear-policy-v1"
+}

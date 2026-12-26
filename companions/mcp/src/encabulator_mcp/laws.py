@@ -237,17 +237,18 @@ def native_analytic_batch(queries: Annotated[list[Query], Field(min_length=1, ma
 
 @tool
 def law_min_support(model: Orbit, degree_cap: Order, max_terms: Annotated[StrictInt, Field(ge=1, le=6)],
-                    domain: Literal["Q", "Z"] = "Q", detail: StrictBool = False) -> dict:
+                    domain: Literal["Q", "Z"] = "Q", detail: StrictBool = False,
+                    scope: Literal["given_initial_state", "all_states"] = "given_initial_state") -> dict:
     """Find the monic law of one integer orbit with fewest nonzero taps, then lowest degree, and prove it.
 
     Candidates run by term count, degree and support up to degree_cap and max_terms. Every cheaper
     or tie-preferred support is excluded by a replayable record, so status optimal means no cheaper
     law exists within the caps. excluded_through proves no law at all within them. A work limit
     returns best_known with a lower bound, or open. Q and Z optima differ: a rational law is never
-    reported as an integer winner. Scope: the given initial state only.
+    reported as an integer winner. Choose the given initial state or all states of this output model.
     """
     problem = {"format": "encabulator/law-min-support-problem-v1", "model": model, "degree_cap": degree_cap,
-               "max_terms": max_terms, "domain": domain, "scope": "given_initial_state"}
+               "max_terms": max_terms, "domain": domain, "scope": scope}
     checker = _engine("_encabulator_law_check", "verification/check_law_support.py")
     proposer = _engine("_encabulator_law", "companions/discovery/law_support.py")
     try:
@@ -264,7 +265,7 @@ def law_min_support(model: Orbit, degree_cap: Order, max_terms: Annotated[Strict
               "problem_sha256": evidence["problem_sha256"], "evidence_sha256": sha256(wire).hexdigest(),
               "evidence_bytes": len(wire)}
     win = replay.get("winner")
-    if win and win["integral"]:  # a representable monic integer law: the native orbit checker too
+    if win and win["integral"] and scope=="given_initial_state":  # a representable monic integer law: the native orbit checker too
         try:
             orbit = native("laws", "orbit", {"model": model, "taps": win["taps"]})
             result["orbit_check"] = {"status": orbit.get("status"), "scope": orbit.get("scope")}

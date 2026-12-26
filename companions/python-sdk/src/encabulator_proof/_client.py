@@ -191,6 +191,44 @@ class ProofVerifier:
             raise VerifierProtocolError("unexpected linear policy")
         return data
 
+    def sparse_policy(self) -> bytes:
+        """Retrieve the opt-in rule allowlist for sparse replay."""
+        data = self._policy("sparse-policy", "encabulator/sparse-linear-policy-v1")
+        if decode_canonical_object(data).get("allowedTypes") != [
+            "linearProgramInfeasible", "linearProgramOptimal", "linearProgramUnbounded", "linearSystemInconsistent"
+        ]:
+            raise VerifierProtocolError("unexpected sparse policy")
+        return data
+
+    def verify_sparse(self, proof: bytes, *, goal: bytes, policy: bytes) -> VerificationResult:
+        """Replay a sparse v1 packet, binding the independently supplied sparse goal."""
+        code, raw, value = self._replay("verify-sparse", proof, goal, policy)
+        if code != 0:
+            return self._check_failure(code, value)
+        keys = (_RECEIPT_KEYS - {"statement", "usedAssumptions"}) | {"problemSha256"}
+        if (value.keys() != keys or value["format"] != "encabulator/sparse-linear-receipt-v1"
+                or value["status"] != VerificationStatus.ESTABLISHED):
+            raise VerifierProtocolError("unexpected sparse receipt")
+        try:
+            target = decode_canonical_object(goal)
+            doc = decode_canonical_object(proof)
+            settings = decode_canonical_object(policy)
+            statement = target["statement"]
+            problem = statement["system" if statement["type"] == "linearSystemInconsistent" else "problem"]
+            if (target["format"] != "encabulator/sparse-linear-goal-v1"
+                    or doc["format"] != "encabulator/sparse-linear-proof-v1"
+                    or settings["format"] != "encabulator/sparse-linear-policy-v1"
+                    or statement["type"] not in settings["allowedTypes"]
+                    or canonical_bytes(statement) != canonical_bytes(doc["statement"])
+                    or _sha256(canonical_bytes(problem)) != value["problemSha256"]):
+                raise ValueError("sparse inputs disagree")
+        except (ValueError, KeyError, TypeError, RecursionError) as exc:
+            raise VerifierProtocolError("inconsistent sparse bindings") from exc
+        # The compact receipt hashes the submitted goal rather than repeating its matrix.
+        fields = self._receipt_fields(raw, dict(value, statement=statement), proof, goal, policy)
+        receipt = VerificationReceipt(statement_bytes=canonical_bytes(statement), **fields)
+        return VerificationResult(VerificationStatus.ESTABLISHED, receipt=receipt)
+
     def filter_policy(self) -> bytes:
         """Opt into only the two standalone positive-real filter rules."""
         settings = decode_canonical_object(self.policy())
@@ -404,7 +442,8 @@ class _BatchVerifier(ProofVerifier):
 
     @staticmethod
     def _exchange(process, command, documents):
-        process.stdin.write(b"\x00" if command == "verify" else b"\x01")
+        commands = {"verify": b"\x00", "verify-conditional": b"\x01", "verify-sparse": b"\x02"}
+        process.stdin.write(commands[command])
         for data in documents:
             process.stdin.write(struct.pack(">I", len(data)))
             process.stdin.write(data)

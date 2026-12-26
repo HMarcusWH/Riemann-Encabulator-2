@@ -172,7 +172,35 @@ fn work(args: &Value) -> Result<u64, Problem> {
 
 fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
     let block = names_kind(op, args, "block_quotient", "block_quotient");
-    let inputs = if is_reduction(op, args) {
+    let affine = names_kind(op, args, "affine_support", "affine_support");
+    let inputs = if affine {
+        for key in [
+            "J",
+            "S",
+            "T",
+            "delta",
+            "modulus",
+            "representative",
+            "blocks",
+            "basis",
+            "objective",
+            "target",
+            "old_columns",
+        ] {
+            if args.get(key).is_some_and(|v| !v.is_null()) {
+                return Err(Problem::invalid(format!(
+                    "affine_support does not take {key}"
+                )));
+            }
+        }
+        let mut input = inputs(args)?;
+        input.charged = args
+            .get("charged_columns")
+            .filter(|c| !c.is_null())
+            .map(linear::parse_charges)
+            .transpose()?;
+        input
+    } else if is_reduction(op, args) {
         reduction_inputs(args)?
     } else if block {
         block_inputs(args)?
@@ -221,7 +249,7 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
             delivery = "omitted";
         }
     }
-    if block {
+    if block || affine {
         reply["delivery"] = delivery.into();
     }
     Ok(reply)
@@ -230,7 +258,7 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
 pub fn run(op: &str, args: &Value) -> Result<Value, Failure> {
     match op {
         "rank" | "kernel" | "solve" | "gap" | "smith" | "lll" | "reduce" | "block_quotient"
-        | "check" => run_inner(op, args).map_err(failure),
+        | "affine_support" | "check" => run_inner(op, args).map_err(failure),
         _ => Err("Unknown linear operation".into()),
     }
 }

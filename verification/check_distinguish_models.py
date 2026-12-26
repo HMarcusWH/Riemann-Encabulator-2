@@ -197,23 +197,30 @@ def key(pred, survivors, query):
 
 def check(problem, evidence):
     observed, candidates, kind, queries = read_problem(problem)
+    top = max([max(observed, default=0)] + [q[1] for q in queries])
+    pred = Predictor(candidates, observed, top)
+    return check_menu(problem, evidence, observed, candidates, kind, queries, pred)
+
+
+def check_menu(problem, evidence, observed, candidates, kind, queries, pred):
+    """Shared finite-menu replay. Both checkers build their own predictor from the retained problem."""
     exact(evidence, ("format", "problem_sha256", "scope", "assumptions", "status", "basis", "survivors",
                      "eliminated", "evaluated", "predictions"), optional=("chosen", "unexplained"), what="evidence")
     require(evidence["format"] == EVIDENCE, "unknown evidence format")
     require(evidence["problem_sha256"] == digest(problem), "the evidence answers another problem")
     require(evidence["assumptions"] == [], "the candidate list is the stated scope, not an assumption")
+    require(evidence["scope"] == "finite candidate list and menu", "wrong scope")
     require(evidence["basis"] == BASIS[kind], f"predictions of {kind}s are {BASIS[kind]}")
     by_id = {q[0]: q for q in queries}
     evaluated = evidence["evaluated"]
-    require(isinstance(evaluated, list) and len(set(evaluated)) == len(evaluated) and all(q in by_id for q in evaluated),
+    require(isinstance(evaluated, list) and all(type(q) is str and q in by_id for q in evaluated)
+            and len(set(evaluated)) == len(evaluated),
             "evaluated queries are distinct menu ids")
     require(evaluated == [q[0] for q in queries if q[0] in set(evaluated)], "evaluated queries keep menu order")
-    top = max([max(observed, default=0)] + [by_id[q][1] for q in evaluated] + [q[1] for q in queries])
-    pred = Predictor(candidates, observed, top)
     gone = eliminations(pred, candidates, observed)
     expected_gone = [{"id": cid, "index": k, "observed": text(o), "predicted": text(p)}
                      for cid, (k, o, p) in ((c, gone[c]) for c, _, _ in candidates if c in gone)]
-    require(evidence["eliminated"] == expected_gone, "the eliminations differ from the first mismatches")
+    require(canonical(evidence["eliminated"]) == canonical(expected_gone), "the eliminations differ from the first mismatches")
     survivors = [cid for cid, _, _ in candidates if cid not in gone]
     require(evidence["survivors"] == survivors, "the survivors differ")
     table = evidence["predictions"]
@@ -229,9 +236,10 @@ def check(problem, evidence):
     if len(survivors) < 2:
         require(status == ("single_survivor" if survivors else "no_survivor"), "fewer than two candidates survive")
         require("chosen" not in evidence, "nothing is chosen without two survivors")
+        require(not evaluated and ("unexplained" in evidence) == (not survivors), "wrong terminal evidence")
         if not survivors:
             unexplained = sorted({k for k, _, _ in gone.values()})
-            require(evidence.get("unexplained") == [[k, text(observed[k])] for k in unexplained],
+            require(canonical(evidence.get("unexplained")) == canonical([[k, text(observed[k])] for k in unexplained]),
                     "the unexplained observations are named")
             result["unexplained"] = evidence["unexplained"]
         result["scope"] = "conditional on the original candidate list"
@@ -253,11 +261,11 @@ def check(problem, evidence):
     chosen = evidence.get("chosen")
     exact(chosen, ("query", "score", "partition"), what="chosen")
     qid = chosen["query"]
-    require(qid in keys and keys[qid] is not None, "the chosen query was not evaluated or does not separate")
+    require(type(qid) is str and qid in keys and keys[qid] is not None, "the chosen query was not evaluated or does not separate")
     best = min((k for k in keys.values() if k is not None))
     require(keys[qid] == best, "a cheaper or tie-preferred evaluated query exists")
     score = keys[qid]
-    require(chosen["score"] == score_json(score), "the score is not the recomputed objective")
+    require(canonical(chosen["score"]) == canonical(score_json(score)), "the score is not the recomputed objective")
     require(chosen["partition"] == groups(pred, survivors, by_id[qid][1]), "the partition differs")
     if status == "optimal":
         if len(survivors) == 2:

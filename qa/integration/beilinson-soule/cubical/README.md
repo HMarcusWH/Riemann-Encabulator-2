@@ -105,9 +105,20 @@ The guards are checked too:
 
 - **2026-12-26, solve bodies.** The two synthetic solve certificates in `synthetic-controls.json` gained their null key: `"witness": null` for `cancelled` and `"solution": null` for `blocked`. The shared solve grammar of issue #52 U4 requires both keys with exactly one null, as every producer writes them, and Rust already refused the one-key form. The replays and `manifest.json` are unchanged.
 
-## Not done
+## Continue a mixed residual
 
-- **Geometric premises.** The Q faces and the J identification are premises, not checked geometry.
-- **Mixed sums.** No filling exists here for blocks of nonzero total.
-- **Generic R3.** The phase table is specific to this dictionary. The generic R3 trace format of M2 is not built yet.
-- **AF6.** The `support_budget` record carries the AF6 fields, but AF6 itself is not built.
+The [retained goal](../cubical-lift/goal.json) stops the existing mixed-zero-totals example after root-pair elimination. Its ordered groups contain only authorized five-cell IDs and rational coefficients. The first group is available initially. The next two enlarge the space.
+
+```sh
+p=qa/integration/beilinson-soule/cubical-lift
+python3 -IB verification/check_cubical_lift.py "$p/goal.json" "$p/evidence.json"
+out=$(mktemp -d)
+python3 -IB companions/discovery/cubical_lift.py "$p/goal.json" --budget 2000000 --gap --out "$out/evidence.json"
+python3 -IB -m unittest discover -s verification -p test_cubical_lift.py
+```
+
+Regeneration uses `encabulator-linear` on PATH. The checker reconstructs each boundary, including every lower or exterior row. It requires J faces to cancel inside each group, checks the differential and recomputes block totals for the old and enlarged spaces. A nonzero total invalidates the block compression. A null result for that test means the move is outside the slot basis. The checker always runs the full R1/R2 route.
+
+The original dual fails on enlargement. The full target reduces via one grouped R3 step, then the original B3 prefix and new columns flatten to 13 five-cubes. The finite complex still has gap **2**. Without a separate gap certificate the gap remains unknown. The Q faces and J identification remain geometric premises.
+
+The nine-sum example still has 35 nonzero block totals and 420 residual terms. The checker reports the missing premise, block separators and a full-space dual for the admitted columns. No new geometric filling for those directions is claimed.

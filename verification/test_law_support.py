@@ -108,7 +108,7 @@ class Limits(unittest.TestCase):
     def test_problem_limits(self):
         problem, _ = read(MANIFEST["cases"][0])
         for change in ({"degree_cap": 65}, {"max_terms": 7}, {"max_terms": 0}, {"domain": "R"},
-                       {"scope": "all_states"}, {"model": {"matrix": [["1", "2"]], "output": ["1"], "initial": ["1"]}}):
+                       {"scope": "unknown_scope"}, {"model": {"matrix": [["1", "2"]], "output": ["1"], "initial": ["1"]}}):
             with self.assertRaises(check.Rejected, msg=change):
                 check.read_problem(dict(copy.deepcopy(problem), **change))
         with self.assertRaises(check.Rejected):

@@ -53,8 +53,15 @@ class Installation(unittest.IsolatedAsyncioTestCase):
             launch = StdioServerParameters(**entry, cwd=work)
             async with stdio_client(launch) as streams, ClientSession(*streams, 40.0) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), report["tools"])
-                self.assertEqual(len((await client.list_resources()).resources), 7)
+                tools = (await client.list_tools()).tools
+                self.assertEqual(len(tools), report["tools"])
+                resources = (await client.list_resources()).resources
+                self.assertEqual(len(resources), 8)
+                self.assertIn("encabulator://capabilities", {str(r.uri) for r in resources})
+                doc = await client.read_resource("encabulator://capabilities")
+                advertised = json.loads(doc.contents[0].text)["tools"]
+                self.assertEqual(set(advertised), {tool.name for tool in tools})
+                self.assertIn("linear_affine_support", advertised)
                 self.assertEqual(len((await client.list_prompts()).prompts), 4)
                 self.assertTrue((await client.get_prompt("first_calculation")).messages)
 

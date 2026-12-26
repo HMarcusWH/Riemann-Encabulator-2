@@ -68,7 +68,7 @@ def verifier_source_digest(source, *, change_filter=False):
     for relative in (
         "Cargo.lock", "src/lib.rs", "src/arithmetic.rs", "src/bernstein.rs", "src/conditional.rs", "src/extensions.rs",
         "src/filter.rs", "src/gram_energy.rs",
-        "src/rules.rs", "src/wire.rs",
+        "src/rules.rs", "src/sparse.rs", "src/wire.rs",
     ):
         contents = (source / relative).read_bytes()
         if change_filter and relative == "src/filter.rs":

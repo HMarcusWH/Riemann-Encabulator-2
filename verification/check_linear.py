@@ -7,8 +7,8 @@ integer arithmetic. Use it as a library or from the command line:
     python3 -I verification/check_linear.py CERTIFICATE INPUT... [--old-columns FILE]
         [--representative FILE] [--charged-columns FILE]
 
-Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve),
-J S (gap), S T (reduce: relations, then targets), BASIS (lll), MATRIX TARGET
+Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve, affine_support with optional --charged-columns),
+J S (gap), M S (exactness), S T (reduce: relations, then targets), BASIS (lll), MATRIX TARGET
 (support, exclusion), MATRIX RHS OBJECTIVE (lp) or J S BLOCKS (block_quotient,
 with an optional representative and charge list). It prints one JSON line and
 exits 0 on acceptance, 1 on rejection, and 3 when a check exceeds its stated
@@ -887,11 +887,259 @@ def check_block_quotient(J, S, P, v, charged, c):
             "rank_W": rank_w, "gap": gap, "fixed_class": fixed_summary, "nonzero_class": nonzero_summary}
 
 
+def check_exactness(m, s, body):
+    """Two sparse minor lower bounds meet at the dimension of the middle space."""
+    require(set(body) == {"M", "S", "r"}, "wrong exactness fields")
+    r = index(body["r"], m.columns + 1)
+    require(product_is_zero(m, s), "nonzero composite")
+    for a, record, size in ((m, body["M"], r), (s, body["S"], m.columns - r)):
+        require(set(record) == {"rows", "columns", "prime"}, "minor fields")
+        p = index(record["prime"], 1 << 63)
+        require(is_prime(p), "bad prime")
+        rows, cols = record["rows"], record["columns"]
+        for ids, bound in ((rows, a.rows), (cols, a.columns)):
+            require(isinstance(ids, list) and len(ids) == size and
+                    len({index(i, bound) for i in ids}) == size, "bad minor indices")
+        # Work only in selected columns and eliminate from sparse rows.
+        selected, basis, fill, work = set(cols), {}, 0, 0
+        for i in rows:
+            v = {j: t for j, q in a.by_row[i] if j in selected and (t := residue(q, p))}
+            while v:
+                k = max(v)
+                c = v.pop(k)
+                if k not in basis:
+                    inv = pow(c, -1, p)
+                    fill += len(v) + 1
+                    require(fill <= 4000000, "minor fill limit")
+                    basis[k] = {j: n * inv % p for j, n in v.items()}
+                    break
+                work += len(basis[k]) + 1
+                require(work <= 100000000, "minor replay work limit")
+                for j, n in basis[k].items():
+                    t = (v.get(j, 0) - c*n) % p
+                    if t:
+                        v[j] = t
+                    else:
+                        v.pop(j, None)
+            else:
+                raise Rejected("singular minor")
+    return {"field": "Q", "rank_M": r, "rank_S": m.columns - r, "gap": 0}
+
+
+def affine_window(matrix, rhs, charged_columns, reduction):
+    """Build the homogenized support problem after checked free-column removal."""
+    m = Matrix(matrix)
+    b = vector(rhs, m.rows)
+    charges = charge_list(charged_columns, m.columns)
+    n = len(charges)
+    free = sorted(set(range(m.columns)) - set(charges))
+    if free:
+        t = m.select(charges)
+        entries = [[i, j, text(v)] for i, j, v in t.entries] + [[i, n, v] for i, v in sparse_text(b)]
+        targets = Matrix({"rows": m.rows, "columns": n + 1, "entries": sorted(entries)})
+        check_reduction(m.select(free), targets, reduction)
+        coordinates = Matrix(reduction["C"])
+        entries = [[i, j, text(-v if j == n else v)] for i, j, v in coordinates.entries]
+        height = coordinates.rows
+    else:
+        require(reduction is None, "unexpected reduction")
+        entries = [[i, j, text(v)] for i, j, v in m.entries] + [
+            [i, n, text(-v)] for i, v in enumerate(b) if v
+        ]
+        height = m.rows
+    D = {"rows": height, "columns": n + 1, "entries": sorted(entries)}
+    return D, [0] * n + [1], charges, free
+
+
+def check_affine_window(matrix, rhs, charged_columns, certificate):
+    """Combine a checked incumbent, R1 quotient and bounded U5 exclusion."""
+    exact_keys(certificate, ("incumbent", "reduction", "exclusion", "hit"), "affine window")
+    point = certificate["incumbent"]
+    require(
+        point["kind"] == "affine_support"
+        and check(point, matrix=matrix, rhs=rhs, charged_columns=charged_columns)["status"] == "feasible",
+        "expected a feasible affine incumbent",
+    )
+    m = Matrix(matrix)
+    x = sparse(point["certificate"]["solution"], m.columns)
+    D, z, C, F = affine_window(matrix, rhs, charged_columns, certificate["reduction"])
+    exclusion = certificate["exclusion"]
+    require(exclusion["kind"] == "exclusion", "U5 exclusion expected")
+    lower = check(exclusion, matrix=D, target=z)["excluded_through"]
+    if certificate["hit"] is not None:
+        v = sparse(certificate["hit"], len(z))
+        require(v[-1] and not any(Matrix(D).apply(v)), "invalid homogenized hit")
+        a = [value / v[-1] for value in v[:-1]]
+        if F:
+            y = reduction_combination(certificate["reduction"], [-u for u in a] + [1])
+            require(y is not None, "invalid lift")
+            for i, t in zip(F, y):
+                x[i] = t
+        for i, t in zip(C, a):
+            x[i] = t
+    require(m.apply(x) == vector(rhs, m.rows), "invalid original lift")
+    upper = sum(bool(x[i]) for i in C)
+    require(lower <= upper, "inconsistent bounds")
+    return {
+        "lower_bound": lower,
+        "upper_bound": upper,
+        "solution": sparse_text(x),
+        "status": "optimal" if lower == upper else "feasible",
+    }
+
+
+def arrangement_bound(x, directions, method):
+    """Lower bound by parallel classes or all intersections in affine dimension two."""
+    from collections import Counter, defaultdict
+    from itertools import combinations
+
+    require(len(directions) <= 2 and all(len(d) == len(x) for d in directions), "bad directions")
+    if method == "unique":
+        require(not directions, "a unique solution needs a trivial kernel")
+        return sum(bool(q) for q in x)
+    require(directions and method in ("histogram", "plane"), "invalid arrangement method")
+    h = defaultdict(Counter)
+    fixed = 0
+    for value, *row in zip(x, *directions, strict=True):
+        scale = next((r for r in row if r), None)
+        if scale is None:
+            fixed += bool(value)
+        else:
+            h[tuple(r / scale for r in row)][-value / scale] += 1
+    total = fixed + sum(sum(v.values()) for v in h.values())
+    if method == "histogram":
+        return total - sum(max(v.values()) for v in h.values())
+    require(len(directions) == 2, "plane requires two directions")
+    line_count = sum(map(len, h.values()))
+    pairs = (line_count**2 - sum(len(v) ** 2 for v in h.values())) // 2
+    if (pairs + line_count) * len(h) > 5_000_000:
+        raise Refused("plane intersection budget exceeded")
+
+    def candidates():
+        yield 0, 0
+        for (u, _), offsets in h.items():
+            for a in offsets:
+                yield (a, 0) if u else (0, a)
+        for ((u, v), left), ((s, t), right) in combinations(h.items(), 2):
+            det = u * t - s * v
+            for a in left:
+                for b in right:
+                    yield (t * a - v * b) / det, (u * b - s * a) / det
+
+    return total - max(sum(offsets[u * i + v * j] for (u, v), offsets in h.items()) for i, j in candidates())
+
+
+def check_affine_support(m, b, charged, c):
+    """Replay the R1 lift, a rank witness and the charged zero arrangement."""
+
+    def read(raw, n):
+        value = sparse(raw, n)
+        require(raw == sparse_text(value), "affine certificate values must be reduced strings")
+        return value
+
+    result = {"field": "Q", "status": c["status"]}
+    if c["status"] == "inconsistent":
+        exact_keys(c, ("status", "witness"), "inconsistency")
+        w = read(c["witness"], m.rows)
+        require(not any(m.apply_left(w)) and dot(w, b), "invalid original-row obstruction")
+        return result
+    common = ("solution", "status", "support", "charged_support", "objective")
+    x = read(c["solution"], m.columns)
+    require(m.apply(x) == b, "affine solution fails an original row")
+    support = [i for i, v in enumerate(x) if v]
+    counted = [i for i in charged if x[i]]
+    require(
+        charge_list(c["support"], m.columns) == support
+        and c["support"] is not None
+        and charge_list(c["charged_support"], m.columns) == counted
+        and c["charged_support"] is not None
+        and index(c["objective"]) == len(counted),
+        "wrong support or cost",
+    )
+    result.update(objective=len(counted), support_size=len(support))
+    if c["status"] == "feasible":
+        exact_keys(c, common + ("reason",), "feasible point")
+        require(c["reason"] == "dimension_or_work_limit", "wrong reason")
+        return dict(result, reason=c["reason"])
+    method = c["method"]
+    require(c["status"] == "optimal" and index(c["lower_bound"]) == len(counted), "wrong bound")
+    common += ("method", "lower_bound")
+    result.update(method=method, lower_bound=len(counted))
+    if method == "zero_cost":
+        exact_keys(c, common, "zero-cost point")
+        require(not counted, "positive cost")
+        return result
+    exact_keys(
+        c,
+        common + ("reduction", "particular", "kernel_certificate", "directions", "parameters"),
+        "affine minimum",
+    )
+    n = len(charged)
+    free = sorted(set(range(m.columns)) - set(charged))
+    r = c["reduction"]
+    if free:
+        t = m.select(charged)
+        entries = [[i, j, text(v)] for i, j, v in t.entries] + [[i, n, v] for i, v in sparse_text(b)]
+        targets = Matrix({"rows": m.rows, "columns": n + 1, "entries": sorted(entries)})
+        check_reduction(m.select(free), targets, r)
+        coordinates = Matrix(r["C"])
+        A = coordinates.select(range(n))
+        rhs = coordinates.apply([0] * n + [1])
+        y = Matrix(r["X"]).apply([-x[i] for i in charged] + [1])
+        require(y == [x[i] for i in free], "wrong free lift")
+    else:
+        require(r is None, "unexpected reduction")
+        A, rhs = m, b
+    particular = read(c["particular"], n)
+    require(A.apply(particular) == rhs, "bad particular point")
+    rank = exact_keys(c["kernel_certificate"], ("rank", "minor", "prime", "kernel"), "affine rank")
+    exact_keys(rank["minor"], ("rows", "columns"), "affine minor")
+    ker = exact_keys(rank["kernel"], ("free_columns", "vectors"), "affine kernel")
+    require(
+        type(rank["rank"]) is int
+        and type(rank["prime"]) is int
+        and len(ker["vectors"]) == n - rank["rank"] <= 2,
+        "wrong dimension",
+    )
+    _, basis = check_rank(A, rank)
+    require(ker["vectors"] == list(map(sparse_text, basis)), "noncanonical kernel")
+    params = read(c["parameters"], len(basis))
+    expected = sorted([i, j, text(v)] for j, d in enumerate(basis) for i, v in enumerate(d) if v)
+    require(
+        canonical(c["directions"]) == canonical({"rows": n, "columns": len(basis), "entries": expected}),
+        "wrong directions",
+    )
+    require(
+        all(
+            x[i] == particular[j] + sum(t * d[j] for t, d in zip(params, basis))
+            for j, i in enumerate(charged)
+        ),
+        "wrong affine point",
+    )
+    require(arrangement_bound(particular, basis, method) == len(counted), "minimum not proved")
+    return result
+
+
 def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None, target=None, objective=None,
           blocks=None, representative=None, charged_columns=None):
     """Replay a certificate. Returns the replay summary or raises Rejected."""
     require(cert.get("format") == CERTIFICATE_FORMAT, "unsupported certificate format")
     kind, body = cert["kind"], cert["certificate"]
+    if kind == "affine_support":
+        require((blocks, representative, second, old_columns, basis, target, objective) == (None,)*7,
+                "affine support takes a matrix, rhs and optional charges")
+        require(index(matrix["columns"]) <= 1 << 20 and index(matrix["rows"]) <= 1 << 20,
+                "affine input exceeds dimension limit")
+        m = Matrix(matrix)
+        b = vector(rhs, m.rows)
+        if isinstance(rhs, dict):
+            require(sparse(rhs["entries"], m.rows) == b, "invalid sparse RHS")
+        charged = charge_list(charged_columns, m.columns)
+        digests = {"matrix_sha256": m.digest(), "rhs_sha256": sha256(sparse_text(b)),
+                   "charged_columns_sha256": sha256({"field":"Q","length":m.columns,"charged_columns":charged})}
+        exact_keys(cert, ("format", "kind", "certificate", *digests), "affine certificate")
+        require(all(cert[k] == v for k,v in digests.items()), "affine input mismatch")
+        return check_affine_support(m, b, charged, body)
     block_inputs = (blocks, representative, charged_columns)
     require(kind == "block_quotient" or block_inputs == (None, None, None),
             "blocks, representative and charged columns belong to block-quotient certificates")
@@ -915,6 +1163,10 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
         require(cert.get("J_sha256") == J.digest() and cert.get("S_sha256") == S.digest(), "digest mismatch")
         require(cert.get("old_columns") == old_columns, "old columns differ from the certificate")
         return check_gap(J, S, old_columns, body)
+    if kind == "exactness":
+        M, S = Matrix(matrix), Matrix(second)
+        require(cert.get("M_sha256") == M.digest() and cert.get("S_sha256") == S.digest(), "digest mismatch")
+        return check_exactness(M, S, body)
     if kind == "reduce":
         S, T = Matrix(matrix), Matrix(second)
         require(cert.get("S_sha256") == S.digest() and cert.get("T_sha256") == T.digest(), "digest mismatch")
@@ -979,7 +1231,7 @@ def main(argv):
         return 2
     cert, inputs = load(args[0]), [load(p) for p in args[1:]]
     kind = cert.get("kind")
-    named = {"gap": ("matrix", "second"), "reduce": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
+    named = {"gap": ("matrix", "second"), "exactness": ("matrix", "second"), "reduce": ("matrix", "second"), "solve": ("matrix", "rhs"), "affine_support": ("matrix", "rhs"), "lll": ("basis",),
              "support": ("matrix", "target"), "exclusion": ("matrix", "target"), "lp": ("matrix", "rhs", "objective"),
              "block_quotient": ("matrix", "second", "blocks")}.get(kind, ("matrix",))
     try:

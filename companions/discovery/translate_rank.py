@@ -71,7 +71,7 @@ def propose(A_doc, T_doc, n, inputs):
     rows = A_doc["rows"]
     case = {"format": "encabulator/translate-rank-case-v1", "mode": "rank_only", "n": n, "inputs": inputs,
             "A": A_doc, "T": T_doc}
-    if len(L) <= n * inputs - 1:
+    if len(L) < n:
         case["witness"] = {"X": X, "Y": Y, "L": {"format": "encabulator/sparse-matrix-v1", "rows": rows,
                                                  "columns": len(L),
                                                  "entries": sorted([i, j, text(v)] for j, c in enumerate(L)

@@ -15,7 +15,7 @@ vector a with T_n a = A x is a dependence and proves r_n <= n - 1; for several i
 dependence alone proves nothing about each input.
 
 **Conclusions.** The conclusion is a matrix statement. The implication "upper bound
-strictly below n (per input) => the classes come from the base field" holds only under
+strictly below n across the whole batch => the classes come from the base field" holds only under
 the comparison hypotheses of BS CLOSURE sections 3-4. Those are returned as open
 obligations, never as passed checks. r_n >= n is inconclusive: A may be incomplete.
 
@@ -112,6 +112,7 @@ def check_case(doc):
     require(isinstance(doc, dict) and doc.get("format") == "encabulator/translate-rank-case-v1", "unknown case format")
     allowed = {"format", "mode", "n", "inputs", "A", "T", "witness", "dependence", "allow_conditional"}
     require(set(doc) <= allowed and {"format", "mode", "n", "inputs", "A", "T"} <= set(doc), "unknown or missing fields")
+    require(type(doc.get("allow_conditional", False)) is bool, "conditional mode requires a boolean")
     if doc["mode"] == "chain_pilot":
         return {"status": "blocked", "conclusion": None,
                 "open_obligations": ["audited chart and face tables for the inputs",
@@ -131,7 +132,7 @@ def check_case(doc):
         w = doc["witness"]
         require(isinstance(w, dict) and set(w) == {"X", "L", "Y"}, "a witness has X, L and Y")
         _, L = columns_of(w["L"], rows)
-        require(len(L) <= n * inputs - 1, "L must have fewer columns than T_n")
+        require(len(L) < n, "a translate upper-bound witness must have fewer than n columns")
         X = [sparse_vector(c) for c in w["X"]]
         Y = [sparse_vector(c) for c in w["Y"]]
         require(len(X) == len(T) == len(Y), "X and Y give one column per column of T_n")
@@ -156,8 +157,8 @@ def check_case(doc):
     for bound in result["bounds"]:
         if bound["r_n_at_most"] is not None:
             require(r_n <= bound["r_n_at_most"], "a verified bound is below the exact rank")
-    per_input = n * inputs
-    if r_n < per_input:
+    # Each non-base direction contributes n independent translates, even for a batch.
+    if r_n < n:
         conditional = {"implication": "the supplied classes come from the base field",
                        "hypotheses": CLOSURE_HYPOTHESES, "status": "conditional"}
         result["conclusion"] = conditional if doc.get("allow_conditional") else "matrix_only"

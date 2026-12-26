@@ -82,6 +82,7 @@
   "linear_lll": {"first": ["0", "1", "0"], "verified": true},
   "linear_check": {"replay.rank": 1, "verified": true},
   "linear_reduce": {"residual_dimension": 1, "representatives": [0], "reducible_targets": [1], "verified": true},
+  "linear_affine_support": {"status": "optimal", "method": "plane", "objective": 1, "verified": true},
   "linear_block_quotient": {"gap": 1, "rank_W": 1, "fixed_class.objective": 2, "nonzero_class.objective": 2, "nonzero_class.status": "optimal", "verified": true},
   "linear_support": {"support": [0, 1, 2], "size": 3, "verified": true},
   "linear_exclude": {"status": "excluded_through", "excluded_through": 2, "replay.subsets_checked": 6, "verified": true},

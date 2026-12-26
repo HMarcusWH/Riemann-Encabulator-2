@@ -75,6 +75,16 @@ pub(crate) fn echelon(
     budget: &mut Budget,
 ) -> Result<Echelon, LinearError> {
     let (rows, columns) = (m.rows, m.columns);
+    let nnz = |data: &[u64]| data.iter().filter(|&&v| v != 0).count();
+    let mut live = 0;
+    if let Some(stats) = budget.stats.as_mut() {
+        stats.modular_passes += 1;
+        live = nnz(&m.data);
+        stats.peak_nonzeros = stats.peak_nonzeros.max(live);
+        stats.peak_matrix_bytes = stats
+            .peak_matrix_bytes
+            .max(core::mem::size_of_val(m.data.as_slice()));
+    }
     let mut origin: Vec<usize> = (0..rows).collect();
     let mut pivot_columns = Vec::new();
     let mut k = 0;
@@ -113,7 +123,14 @@ pub(crate) fn echelon(
             };
             let f = row[c];
             if f != 0 {
-                axpy(&mut row[c..], source, field.neg(f), field);
+                if let Some(stats) = budget.stats.as_mut() {
+                    let before = nnz(&row[c..]);
+                    axpy(&mut row[c..], source, field.neg(f), field);
+                    live = live - before + nnz(&row[c..]);
+                    stats.peak_nonzeros = stats.peak_nonzeros.max(live);
+                } else {
+                    axpy(&mut row[c..], source, field.neg(f), field);
+                }
             }
         }
         pivot_columns.push(c);
@@ -259,6 +276,13 @@ pub(crate) fn rational_echelon_selected(
         let Some(values) = reconstruct_all(&residues, &modulus, budget)? else {
             continue;
         };
+        if let Some(stats) = budget.stats.as_mut() {
+            for q in values.iter().flatten() {
+                stats.peak_reconstructed_bits = stats
+                    .peak_reconstructed_bits
+                    .max(q.numer().bits().max(q.denom().bits()));
+            }
+        }
         let candidate = RationalEchelon {
             field: *first_field,
             pivot_rows: pivot_rows.clone(),

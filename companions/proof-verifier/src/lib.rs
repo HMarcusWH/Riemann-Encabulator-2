@@ -17,6 +17,7 @@ mod gram_energy_tests;
 #[cfg(test)]
 mod linear_policy_tests;
 mod rules;
+mod sparse;
 mod wire;
 
 use serde_json::{json, Value};
@@ -25,6 +26,7 @@ use std::fmt;
 use std::sync::LazyLock;
 
 pub use conditional::{default_conditional_policy, verify_conditional};
+pub use sparse::{sparse_policy, verify_sparse};
 pub use wire::{canonical_bytes, MAX_WIRE_BYTES};
 
 /// Wire format shared with the Encabulator proof planner.
@@ -119,6 +121,7 @@ fn hash_verifier_sources() -> String {
         ("src/filter.rs", include_bytes!("filter.rs")),
         ("src/gram_energy.rs", include_bytes!("gram_energy.rs")),
         ("src/rules.rs", include_bytes!("rules.rs")),
+        ("src/sparse.rs", include_bytes!("sparse.rs")),
         ("src/wire.rs", include_bytes!("wire.rs")),
     ];
     let mut hash = Sha256::new();

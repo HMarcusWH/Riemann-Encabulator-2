@@ -35,6 +35,9 @@ class Smoke(unittest.TestCase):
                                     dependence={"a": [[0, "1"]], "x": [[0, "1"]]}))
         self.assertEqual(result["r_n"], 2)
         self.assertIsNone(result["bounds"][0]["r_n_at_most"])
+        self.assertEqual(result["conclusion"], "inconclusive")
+        batch = case([[0], [1], [0], [2]], inputs=2, allow_conditional=True)
+        self.assertEqual(ct.check_case(batch)["conclusion"], "inconclusive")
 
     def test_factorization_bound(self):
         # T = [e2, e2] = A*0 + L*[1, 1] with L = [e2]: r_n <= 1.

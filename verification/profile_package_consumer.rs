@@ -213,6 +213,43 @@ fn native_profiles() {
     let (zero, work) = product_work(&j, &s, &mut budget).unwrap();
     assert!(zero && work.touched == 2 && budget.used() == 3);
 
+    {
+        use riemann_encabulator_arbitrary_precision::linear::{
+            certify_affine_support, check_affine_support,
+        };
+        let mut work = Budget::new(100_000);
+        let cert = certify_affine_support(&j, &[q("1")], &[0, 1], &mut work).unwrap();
+        check_affine_support(&j, &[q("1")], &[0, 1], &cert, &mut work).unwrap();
+    }
+
+    {
+        use riemann_encabulator_arbitrary_precision::linear::support_trace::{
+            check_ordered_trace, reduce_windows, Stage,
+        };
+        let mut work = Budget::profiled(100_000);
+        let stage = Stage {
+            relations: &s,
+            targets: &s,
+            from_previous: None,
+            candidate: None,
+        };
+        let result = reduce_windows(&[stage], true, &mut work);
+        assert!(result.aborted.is_none());
+        assert_eq!(result.completed[0].residual_dimension(), 0);
+        assert!(work.elimination_stats().unwrap().modular_passes > 0);
+        let groups = SparseMatrix::new(1, 1, vec![(0, 0, q("1"))]).unwrap();
+        let flat = check_ordered_trace(
+            &s,
+            &[q("1"), q("1")],
+            &[0, 1],
+            &groups,
+            &[q("0"), q("0")],
+            &mut work,
+        )
+        .unwrap();
+        assert_eq!(flat, vec![q("1")]);
+    }
+
     let plan = SignedPrefixPlan::new(8, 9, 8).unwrap();
     let mut cells = [0; 8];
     let mut sieve = vec![0; plan.sieve_len()];

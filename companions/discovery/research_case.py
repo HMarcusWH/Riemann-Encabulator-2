@@ -34,6 +34,8 @@ without unresolved ancestors by blocked requested outputs, then cost, then id. I
 recommends; it approves nothing.
 """
 import argparse
+from contextvars import ContextVar
+from functools import wraps
 from collections import Counter
 from fractions import Fraction
 import hashlib
@@ -157,25 +159,50 @@ def _analysis():
     return proof_graph
 
 
-_REPLAYED = {}
+# Never retain a verified answer from a previous request. Only the canonical
+# source and untrusted proposal work may be shared inside this case operation.
+_GRAPH_SCOPE = ContextVar("research_case_graph_scope", default=None)
 
 
-def _memo(kind, inputs, run):
-    """Identical inputs to the same deterministic checker in one process replay once."""
-    key = (kind, sha256(canonical(inputs)), fingerprint(WeilSource.checkers))
-    if key not in _REPLAYED:
+def _with_graph_session(run):
+    @wraps(run)
+    def scoped(*args, **kwargs):
+        if _GRAPH_SCOPE.get() is not None:  # diff replays two cases in one operation
+            return run(*args, **kwargs)
+        token = _GRAPH_SCOPE.set({})
         try:
-            _REPLAYED[key] = (True, run())
-        except (ValueError, ArithmeticError, TypeError, KeyError) as error:
-            _REPLAYED[key] = (False, str(error))
-    ok, value = _REPLAYED[key]
-    if not ok:
-        raise Rejected(f"{kind}: {value}")
-    return value
+            return run(*args, **kwargs)
+        finally:
+            _GRAPH_SCOPE.reset(token)
+    return scoped
+
+
+def _graph_session():
+    state = _GRAPH_SCOPE.get()
+    if state is None:
+        return None
+    if "session" not in state:
+        state["session"] = _analysis()._BatchSession()
+    return state["session"]
+
+
+def _graph_stats():
+    session = (_GRAPH_SCOPE.get() or {}).get("session")
+    return {"source_rebuilds": session.source_rebuilds if session else 0,
+            "shared_proposals": session.shared_proposals if session else 0}
+
+
+def _graph_construct(plan):
+    api = _analysis()
+    return api._construct(api._prepare_plan(plan), None, session=_graph_session())[0]
 
 
 def _graph_verify(plan, evidence):
-    return _memo("graph replay", [plan, evidence], lambda: _analysis().verify(plan, evidence))
+    api = _analysis()
+    try:
+        return api._verify(api._prepare_plan(plan), evidence, session=_graph_session())
+    except (ValueError, ArithmeticError, TypeError, KeyError) as error:
+        raise Rejected(f"graph replay: {error}") from None
 
 
 class WeilSource:
@@ -188,7 +215,7 @@ class WeilSource:
                 "nodes": [{"id": "source", "goal": goal}]}
 
     def propose(self, goal, parents, params):
-        return _analysis().construct(self.plan(goal))[0]
+        return _graph_construct(self.plan(goal))
 
     def check(self, goal, evidence, parents, params, policy):
         exact(goal, ("kind", "aperture"), what="Weil source goal")
@@ -212,7 +239,7 @@ class WeilBracket:
 
     def propose(self, goal, parents, params):
         parent = self._parent(parents)
-        evidence = _analysis().construct(self.plan(goal, parent))[0]
+        evidence = _graph_construct(self.plan(goal, parent))
         return {"floor": evidence["proofs"]["floor"]}
 
     def combined(self, goal, evidence, parent):
@@ -242,8 +269,10 @@ class WeilPortable:
         need(len(parents) == 1, "the portable child has one bracket parent")
         parent = next(iter(parents.values()))
         plan, proof = WeilBracket().combined(parent["goal"], parent["evidence"], parent["parents"]["source"])
-        return _memo("portable export", [plan, proof, params["slack"]],
-                     lambda: _analysis().export_portable(plan, proof, params["slack"]))
+        try:
+            return _analysis()._export_portable(plan, proof, params["slack"], _graph_session())
+        except (ValueError, ArithmeticError, TypeError, KeyError) as error:
+            raise Rejected(f"portable export: {error}") from None
 
     def derive(self, parents, params):
         return {"statement": self._export(parents, params)[0]}
@@ -350,7 +379,8 @@ class LinearProgramPortable:
 class LinearCertificate:
     """Any check_linear certificate on independently supplied inputs (B0/B1 parents)."""
     version, checkers = 1, ["verification/check_linear.py"]
-    INPUTS = {"block_quotient": ("matrix", "second", "blocks"), "gap": ("matrix", "second"),
+    INPUTS = {"exactness": ("matrix", "second"), "affine_support": ("matrix", "rhs"),
+              "block_quotient": ("matrix", "second", "blocks"), "gap": ("matrix", "second"),
               "solve": ("matrix", "rhs"), "rank": ("matrix",), "reduce": ("matrix", "second")}
 
     def check(self, goal, evidence, parents, params, policy):
@@ -493,7 +523,10 @@ class TranslateRank:
 
     def check(self, goal, evidence, parents, params, policy):
         ct = load_module("_case_translate", ROOT / "verification" / "check_translate_rank.py")
-        doc = dict(goal, **(evidence or {}))
+        need(isinstance(goal, dict) and isinstance(evidence, dict) and
+             set(evidence) <= {"witness","dependence"} and not set(goal).intersection(evidence),
+             "translate evidence may only supply independent witnesses", Rejected)
+        doc = dict(goal, **evidence)
         try:
             result = ct.check_case(doc)
         except ct.Rejected as error:
@@ -620,7 +653,57 @@ class DescentWitness:
         return goal
 
 
+class FiniteReplay:
+    """Closed registry. Never read a module path or function name from evidence."""
+    version = 1
+
+    def __init__(self, kind, module, method, *dependencies):
+        self.kind, self.method = kind, method
+        self.checkers = [f"verification/{name}.py" for name in (module, "check_linear", *dependencies)]
+        if module == "check_operator_words":
+            self.checkers.append("companions/discovery/verify.py")
+
+    def check(self, goal, evidence, parents, params, policy):
+        need(not params, "this adapter takes no optional parameters")
+        try:
+            checker = load_module("_case_" + self.kind, ROOT / self.checkers[0])
+            result = getattr(checker, self.method)(goal, evidence)
+        except ImportError as error:
+            raise Unavailable(str(error)) from None
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError) as error:
+            raise Rejected(f"{self.kind}: {error}") from None
+        outstanding = []
+        for field in ("conditional_on", "open", "open_obligations"):
+            items = result.get(field, [])
+            need(isinstance(items, list) and all(isinstance(item, str) for item in items),
+                 "invalid checker obligations", Rejected)
+            outstanding.extend(items)
+        return dict(result, type=self.kind), sorted(set(outstanding)), 1
+
+
 ADAPTERS = {
+    "recurrence_route": FiniteReplay("recurrence_route", "check_recurrence_route", "check", "check_law_support"),
+    "operator_words": FiniteReplay("operator_words", "check_operator_words", "check", "check_distinguish_models"),
+    "law_min_support": FiniteReplay("law_min_support", "check_law_support", "check"),
+    "distinguish_models": FiniteReplay("distinguish_models", "check_distinguish_models", "check"),
+    "cubical_lift": FiniteReplay("cubical_lift", "check_cubical_lift", "check_lift", "check_cubical",
+                                  "check_enlargement", "check_pivot_trace", "pivot_common"),
+    "prime_transfer": FiniteReplay("prime_transfer", "check_prime_transfer", "check_prime_transfer", "check_translate_rank"),
+    "graph_chain_translate": FiniteReplay("graph_chain_translate", "check_graph_chain", "check_graph_chain", "check_translate_rank"),
+    "support_enlargement": FiniteReplay("support_enlargement", "check_enlargement", "check_sequence", "pivot_common"),
+    "pivot_trace": FiniteReplay("pivot_trace", "check_pivot_trace", "check_trace", "pivot_common"),
+    "w3_trace": FiniteReplay("w3_trace", "check_w3_trace", "check_w3_trace", "pivot_common", "check_pivot_trace"),
+    "reduction_obligations": FiniteReplay("reduction_obligations", "check_induction", "check_obligations",
+                                          "pivot_common", "check_pivot_trace"),
+    "circle_quotient": FiniteReplay("circle_quotient", "check_affine_cases", "check_circle", "check_graph_periods"),
+    "relative_filling": FiniteReplay("relative_filling", "check_affine_cases", "check_relative", "check_graph_periods"),
+    "quadratic_dependency": FiniteReplay("quadratic_dependency", "check_affine_cases", "check_quadratic_dependency",
+                                          "check_graph_periods"),
+    "good_place_ledger": FiniteReplay("good_place_ledger", "check_affine_cases", "check_places", "check_graph_periods"),
+    "signed_primitive_image": FiniteReplay("signed_primitive_image", "check_affine_cases", "check_signed_image",
+                                           "check_graph_periods"),
+    **{key: FiniteReplay(key, "check_relation_maps", key)
+       for key in ("pullback", "symmetry", "characters", "substitution", "lp_conflict")},
     "descent_witness": DescentWitness(),
     "graph_periods": GraphPeriods(),
     "integer_sum_window": IntegerSumWindow(),
@@ -697,6 +780,7 @@ def cache_key(node, goal, policy, parents):
                              "python": list(sys.version_info[:3])}))
 
 
+@_with_graph_session
 def pack(plan_path, out, cache=None):
     """Build a case directory from a plan. Proposals run here and are checked; check replays again."""
     sys.path.insert(0, str(ROOT / "companions" / "mcp" / "src"))
@@ -798,6 +882,7 @@ def pack(plan_path, out, cache=None):
                 "objects": {d: {"path": f"objects/{d}", "bytes": len(data), "formats": sorted(fmts)}
                             for d, (data, fmts) in sorted(objects.items())}}
     write_case(out, manifest, {d: data for d, (data, _) in objects.items()}, sha256(raw))
+    stats["analytic_session"] = _graph_stats()
     return manifest, stats
 
 
@@ -888,6 +973,7 @@ class _Budget(Exception):
     pass
 
 
+@_with_graph_session
 def check_case(folder, expected):
     """Replay every node in order. Nothing recorded as a verdict is read."""
     manifest, order, loaded = read_case(folder)
@@ -953,7 +1039,7 @@ def check_case(folder, expected):
         results[nid] = record
     requested = expected["requested"]
     good = lambda r: results.get(r, {}).get("status") == "replayed"  # noqa: E731
-    return {"format": REPORT, "case_source_revision": manifest["source_revision"], "requested": requested,
+    return {"format": REPORT, "analytic_session": _graph_stats(), "case_source_revision": manifest["source_revision"], "requested": requested,
             "missing_requested": [r for r in requested if r not in results],
             "nodes": [results[n["id"]] for n in order],
             "established": [r for r in requested if good(r) and not results[r]["outstanding"]],
@@ -971,6 +1057,7 @@ def descendants(order, changed):
     return out
 
 
+@_with_graph_session
 def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
     """Compare two cases. The new one is always replayed; the old one is replayed unless a report is given."""
     if old_report is None:
@@ -1031,7 +1118,8 @@ def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
                      "first_failure": res.get("first_failure"), "own_claim_replayed": res["status"] == "own_claim_only"})
     for nid in sorted(set(old) - set(new_res)):
         rows.append({"id": nid, "status": "removed", "old_status": old_res[nid]["status"]})
-    return {"format": "encabulator/research-case-diff-v1", "directly_changed": changed,
+    return {"format": "encabulator/research-case-diff-v1", "analytic_session": _graph_stats(),
+            "directly_changed": changed,
             "dependents": sorted(affected - set(changed)), "nodes": rows,
             "unaffected_replayed": [r["id"] for r in rows if r["status"] == "unchanged_replayed"]}
 

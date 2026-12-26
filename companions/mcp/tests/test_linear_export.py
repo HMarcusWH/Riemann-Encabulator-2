@@ -317,6 +317,46 @@ class OfflineRoute(Base):
         with self.assertRaisesRegex(module.ExportFailed, "digest mismatch"):
             module.verify_offline(moved)
 
+    def test_sparse_export_replays_independent_goal_without_a_dense_matrix(self):
+        module = _module_or_skip()
+        try:
+            import scipy  # noqa: F401
+        except ImportError:
+            self.skipTest("needs SciPy HiGHS")
+        from encabulator_mcp import linear
+        n = 180
+        a = {"columns": n, "rows": n, "entries": [[i, i, "1"] for i in range(n)]}
+        args = {"objective": ["1"] * n, "constraints": a, "rhs": ["0"] * n}
+        request = {"tool": "linear_program", "arguments": args}
+        policy = (ROOT / "companions/proof-verifier/examples/sparse-linear/policy.json").read_bytes()
+        target = {"format": "encabulator/sparse-linear-goal-v1", "statement": {
+            "problem": args, "type": "linearProgramOptimal", "point": ["0"] * n, "value": "0"}}
+        goal = (json.dumps(target, sort_keys=True, indent=2) + "\n").encode()
+        with mock.patch.object(linear, "_dense", side_effect=AssertionError("unexpected densification")):
+            result = linear.linear_program(**args, detail=True)
+            self.assertGreater(result["proof"]["bytes"], 1 << 20)
+            published, manifest = module.export_request(request, self.dest, sparse_goal=goal, sparse_policy=policy)
+            self.assertEqual((published / "goal.json").read_bytes(), goal)
+            self.assertEqual(manifest["checks"][-1]["replay"]["status"], "established")
+            self.assertEqual(module.verify_offline(published)["checked"], True)
+            wrong = goal.replace(b'"value": "0"', b'"value": "1"')
+            with self.assertRaises(module.ExportFailed):
+                module.export_request(request, self.tmp / "bad", sparse_goal=wrong, sparse_policy=policy)
+            self.assertFalse((self.tmp / "bad").exists())
+
+    def test_dense_size_is_exact_with_irregular_entries(self):
+        _module_or_skip()
+        from encabulator_mcp import linear
+        from types import SimpleNamespace
+        from fractions import Fraction
+        for rows, cols in ((0, 0), (1, 0), (3, 5), (5, 3)):
+            matrix = SimpleNamespace(rows=rows, columns=cols,
+                                     entries=[(i, i, Fraction(-3, 17)) for i in range(min(rows, cols))])
+            args = matrix, [1] * cols, [0] * rows, {"kind": "infeasible", "dual": []}
+            expected = tuple(len(json.dumps(d, indent=2, sort_keys=True).encode()) + 1
+                             for d in linear._proof(*args))
+            self.assertEqual(linear._dense_wire_sizes(*args), expected)
+
     def test_program_bundle_carries_the_proof_packet(self):
         module = _module_or_skip()
         try:

@@ -1,0 +1,15 @@
+{
+  "format": "encabulator/operator-words-problem-v1",
+  "observations": [[[], "1"]],
+  "candidates": [
+    {"id":"a", "initial":["1","0"], "output":["1","0"],
+     "operators":[[["0","1"],["0","0"]],[["0","0"],["1","0"]]]},
+    {"id":"b", "initial":["1","0"], "output":["1","0"],
+     "operators":[[["0","0"],["1","0"]],[["0","1"],["0","0"]]]}
+  ],
+  "menu": [
+    {"id":"reverse","word":[1,0],"cost":"1/2"},
+    {"id":"forward","word":[0,1],"cost":"1/2"},
+    {"id":"one","word":[1],"cost":"0"}
+  ]
+}

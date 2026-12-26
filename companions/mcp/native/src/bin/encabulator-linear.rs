@@ -15,9 +15,11 @@ const USAGE: &str = "usage:
   encabulator-linear rank MATRIX [--modulus P]
   encabulator-linear kernel MATRIX [--modulus P]
   encabulator-linear solve MATRIX RHS
+  encabulator-linear affine-support MATRIX RHS [--charged-columns C]
   encabulator-linear gap J S [--old-columns COLUMNS]
   encabulator-linear smith MATRIX
   encabulator-linear lll BASIS [--delta 3/4]
+  encabulator-linear exactness M S
   encabulator-linear reduce S T [--route shared|repeated]
   encabulator-linear block-quotient J S BLOCKS [--representative V] [--charged-columns C]
   encabulator-linear check CERTIFICATE INPUT... [--old-columns COLUMNS]
@@ -107,7 +109,9 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
 
 fn inputs_for(kind: &str, files: &[String], a: &Args) -> Result<Inputs, Problem> {
     let old = a.old_columns.as_deref();
-    if kind != "block_quotient" && (a.representative.is_some() || a.charged.is_some()) {
+    if kind != "block_quotient"
+        && (a.representative.is_some() || (a.charged.is_some() && kind != "affine_support"))
+    {
         return Err(Problem::invalid(
             "--representative and --charged-columns belong to block-quotient",
         ));
@@ -125,7 +129,15 @@ fn inputs_for(kind: &str, files: &[String], a: &Args) -> Result<Inputs, Problem>
             count(1)?;
             inputs.matrix = Some(linear::parse_matrix(&read_json(&files[0])?)?);
         }
-        "solve" => {
+        "solve" | "affine_support" => {
+            if kind == "affine_support" {
+                if old.is_some() {
+                    return Err(Problem::invalid("affine-support takes no --old-columns"));
+                }
+                if let Some(path) = &a.charged {
+                    inputs.charged = Some(linear::parse_charges(&read_json(path)?)?);
+                }
+            }
             count(2)?;
             let a = linear::parse_matrix(&read_json(&files[0])?)?;
             inputs.rhs = Some(linear::parse_vector(&read_json(&files[1])?, a.rows())?);
@@ -151,10 +163,12 @@ fn inputs_for(kind: &str, files: &[String], a: &Args) -> Result<Inputs, Problem>
             count(1)?;
             inputs.basis = Some(linear::read_basis(&read_json(&files[0])?)?);
         }
-        "reduce" => {
+        "reduce" | "exactness" => {
             count(2)?;
             if old.is_some() {
-                return Err(Problem::invalid("reduce does not take --old-columns"));
+                return Err(Problem::invalid(
+                    "reduce and exactness do not take --old-columns",
+                ));
             }
             inputs.matrix = Some(linear::parse_matrix(&read_json(&files[0])?)?);
             inputs.second = Some(linear::parse_matrix(&read_json(&files[1])?)?);
@@ -244,7 +258,9 @@ fn write(path: &str, value: &Value) -> Result<(), Problem> {
 }
 
 fn run(a: &Args) -> Result<Value, Problem> {
-    let command = if a.command == "block-quotient" {
+    let command = if a.command == "affine-support" {
+        "affine_support"
+    } else if a.command == "block-quotient" {
         "block_quotient"
     } else if a.command == "block_quotient" {
         return Err(Problem::invalid(
@@ -253,7 +269,8 @@ fn run(a: &Args) -> Result<Value, Problem> {
     } else {
         a.command.as_str()
     };
-    if matches!(command, "reduce" | "block_quotient") && (a.modulus.is_some() || a.delta.is_some())
+    if matches!(command, "reduce" | "exactness" | "block_quotient")
+        && (a.modulus.is_some() || a.delta.is_some())
     {
         return Err(Problem::invalid(
             "this command works over Q and takes neither --modulus nor --delta",
@@ -273,7 +290,7 @@ fn run(a: &Args) -> Result<Value, Problem> {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        if matches!(kind.as_str(), "reduce" | "block_quotient")
+        if matches!(kind.as_str(), "reduce" | "exactness" | "block_quotient")
             && (a.modulus.is_some() || a.delta.is_some())
         {
             return Err(Problem::invalid(

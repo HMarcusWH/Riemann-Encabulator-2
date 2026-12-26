@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **143 tools listed. 143 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **144 tools listed. 144 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -242,14 +242,14 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
   | Profile | Tools | Groups | tools/list bytes |
   | --- | ---: | --- | ---: |
-  | `full` | 143 | all | 203,567 |
-  | `linear` | 18 | linear, algebra | 44,959 |
-  | `laws` | 22 | laws, discovery, studies | 29,075 |
+  | `full` | 144 | all | 206,387 |
+  | `linear` | 19 | linear, algebra | 47,631 |
+  | `laws` | 22 | laws, discovery, studies | 29,223 |
   | `analysis` | 22 | analytic, composition | 24,406 |
   | `formal` | 11 | proofs, formal | 9,033 |
 
 - **Capability summary.** `encabulator://capabilities` gives each advertised tool's group, backend, availability, scope, time limit, check, typed-output flag and offline route.
-- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. Every other tool keeps an open object schema. The typed schemas add 7,795 bytes, 4.0 %, to the full listing. Measure with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
+- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. Every other tool keeps an open object schema. The typed schemas add 7,795 bytes, 3.9 %, to the full listing. Measure with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
 - The four built-in prompts are `first_calculation`, `discover_law`, `audit_proof` and `challenge_pairwise`. Clients can invoke the same tools directly.
 - A stdio client can stop a pending call with `notifications/cancelled` and its request ID. Closing stdin after the last request lets pending results finish. Disconnecting an HTTP request cancels its pending computation.
 - A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.

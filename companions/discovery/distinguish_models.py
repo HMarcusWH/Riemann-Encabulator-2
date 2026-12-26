@@ -34,9 +34,13 @@ def propose(problem, limits=None):
     c = checker()
     observed, candidates, kind, queries = c.read_problem(problem)
     limit = (limits or {}).get("work", WORK)
-    order = sorted(queries, key=lambda q: (q[2], q[1], q[0]))
     budget_top = max([max(observed, default=0)] + [q[1] for q in queries])
     pred = c.Predictor(candidates, observed, budget_top)  # the checker's own replay bound
+    return propose_menu(c, problem, limit, observed, candidates, kind, queries, pred)
+
+
+def propose_menu(c, problem, limit, observed, candidates, kind, queries, pred):
+    order = sorted(queries, key=lambda q: (q[2], q[1], q[0]))
     gone = c.eliminations(pred, candidates, observed)
     survivors = [cid for cid, _, _ in candidates if cid not in gone]
     base = {"format": c.EVIDENCE, "problem_sha256": c.digest(problem), "scope": "finite candidate list and menu",

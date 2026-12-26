@@ -39,7 +39,7 @@ Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a mo
 | `weil_portable` | `check_proof_v1.replay`, then `export_portable` from the parent | The rational positiveDefinite child, with its bridge to the parent |
 | `linear_program` | `check_linear.check` on the `lp` certificate | The exact optimum or infeasibility |
 | `linear_program_portable` | The statement rebuilt from the parent, then `check_proof_v1.replay` with the version 2 linear policy | The portable optimum |
-| `linear_certificate` | `check_linear.check` on rank, solve, gap, reduce or block_quotient certificates | The replayed summary |
+| `linear_certificate` | `check_linear.check` on rank, solve, gap, reduce, exactness, affine_support or block_quotient certificates | The replayed summary |
 | `descent_witness` | `check_descent.check`: prepend, reorientation and fixed-pencil witnesses of DESCENT §1–2 (B10) | Rule, status, highest output defect, remaining 3+1 terms; the named geometric premises are assumptions |
 | `graph_periods` | `check_graph_periods.check`: closed walks, cycle basis, signed actions, sector projectors, equivariant periods, kernel coverage and AF5 descent (B4) | Sector, image and kernel dimensions, coverage, descent, target zero; dependencies of the polynomial-period rule |
 | `integer_sum_window` | `check_integer_window.check`: the gap of a complete integer window by the fast formula, or by the matrix route when the window is incomplete (B5) | Sector, value, comparison; a formula value assumes the B5 derivation |
@@ -50,7 +50,16 @@ Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a mo
 | `lift_cost_search` (B8) | `check_pencils.check_minimum` and `check_scan` | The B8 statements, with the policy's `scan_limit` giving an upper bound only |
 | `relative_image_coverage` (B9) | `check_relative_image.check_window` with native rank certificates | Wanted, covered and missing for one window |
 | `joint_face_cancellation` (B10) | `check_relative_image.joint_cancellation` | The combinatorial status. With `reading: geometric`, the five open premises become assumptions |
-| `disjoint_translate_rank` (B11) | `check_translate_rank.check_case` | The exact r_n. A class conclusion carries `closure-comparison-hypotheses`. Chain pilots are `unavailable` |
+| `disjoint_translate_rank` (B11) | `check_translate_rank.check_case` | The exact r_n. A class conclusion carries `closure-comparison-hypotheses`. Unspecified chain charts remain unavailable |
+| `support_enlargement`, `pivot_trace`, `w3_trace` | `check_enlargement`, `check_pivot_trace`, `check_w3_trace` | Checked stages with dual pairings or a replay of the flattened trace |
+| `pullback`, `symmetry`, `characters`, `substitution`, `lp_conflict` | `check_relation_maps` | The finite map, ledger or conflict for the supplied operands |
+| `reduction_obligations` | `check_induction` | Finite seed checks with open general obligations |
+| `law_min_support`, `distinguish_models`, `recurrence_route`, `operator_words` | Independent law and query checkers | The requested model or sample scope |
+| `circle_quotient`, `relative_filling`, `signed_primitive_image`, `quadratic_dependency`, `good_place_ledger` | `check_affine_cases` | Finite dimensions, charged support or a dependency record |
+| `cubical_lift` | `check_cubical_lift` | A residual or a reconstructed five-chain over the supplied dictionary |
+| `graph_chain_translate`, `prime_transfer` | `check_graph_chain`, `check_prime_transfer` | Chart-specific matrices, ranks and remaining comparison obligations |
+
+The finite adapters accept an independent goal and evidence with empty parameters. They use the closed registry of local checker functions. A checker can report `open`, `conditional_on` and `open_obligations`. Each item must be allowed in both the case and the external expectation and remains visible to `next`. See [the replay guide](../../docs/ISSUE-52.md) for executable examples.
 
 ## Statuses
 
@@ -75,7 +84,7 @@ Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a mo
 - each parent's id, typed conclusion, transformation and replayed conclusion digest;
 - the checker fingerprint and the Python version.
 
-A hit skips the proposal only. The cached evidence is replayed under the current goal, and a failed replay proposes afresh. Within one process, identical graph replays run once.
+A hit skips the proposal only. The cached evidence is replayed under the current goal, and a failed replay proposes afresh. Each pack, check or diff receives a fresh analytical graph session. The source, bracket and portable matrix adapters share one rebuilt canonical source within the operation. Every supplied transcript is still compared with it. A diff checks both cases in one session, even when only one source transcript is valid. The report records the source rebuild and shared proposal counts in `analytic_session`.
 
 ## The two bridges and the comparison test
 
@@ -120,5 +129,3 @@ python3 -I companions/mcp/install.py doctor --diff INSTALL_A INSTALL_B
 - **What it ignores.** Moving an installation, its caches and `direct_url.json` count as no difference.
 - **What it never does.** It never changes or activates an installation.
 - **Tests.** [`test_install_manifest.py`](../mcp/tests/test_install_manifest.py) covers an equivalent reinstall and a changed dependency for source, bundle and wheel layouts.
-
-**Not done.** Graph nodes do not yet share one analytic batch session that would rebuild the canonical source once. Each process replays identical graph inputs once instead.

@@ -815,6 +815,143 @@ fn envelope(kind: &str, digests: Map<String, Value>, body: Value) -> Value {
     Value::Object(out)
 }
 
+fn affine_charges(inputs: &Inputs) -> Result<Vec<usize>> {
+    let a = inputs
+        .matrix
+        .as_ref()
+        .ok_or_else(|| Problem::invalid("matrix required"))?;
+    if inputs.rhs.is_none()
+        || inputs.basis.is_some()
+        || inputs.old_columns.is_some()
+        || inputs.second.is_some()
+        || inputs.partition.is_some()
+        || inputs.representative.is_some()
+    {
+        return Err(Problem::invalid(
+            "affine support takes a matrix, rhs and optional charges",
+        ));
+    }
+    if a.columns() > 1 << 20 || a.rows() > 1 << 20 {
+        return Err(LinearError::Capacity.into());
+    }
+    let c = inputs
+        .charged
+        .clone()
+        .unwrap_or_else(|| (0..a.columns()).collect());
+    if c.last().is_some_and(|&j| j >= a.columns()) || c.windows(2).any(|p| p[0] >= p[1]) {
+        return Err(Problem::invalid("invalid charged columns"));
+    }
+    Ok(c)
+}
+
+fn affine_json(c: &linear::AffineSupportCertificate, charged: &[usize]) -> Result<Value> {
+    use linear::AffineSupportCertificate::*;
+    let x = match c {
+        Inconsistent(y) => return Ok(json!({"status":"inconsistent","witness":sparse(y)})),
+        Minimum(x, _) | ZeroCost(x) | Feasible(x) => x,
+    };
+    let support: Vec<_> = x
+        .iter()
+        .enumerate()
+        .filter(|(_, v)| v.numer() != &BigInt::from(0))
+        .map(|(i, _)| i)
+        .collect();
+    let counted: Vec<_> = support
+        .iter()
+        .copied()
+        .filter(|j| charged.binary_search(j).is_ok())
+        .collect();
+    let mut body = json!({"status":"optimal","solution":sparse(x),"support":support,"charged_support":counted,"objective":counted.len()});
+    match c {
+        Feasible(_) => {
+            body["status"] = "feasible".into();
+            body["reason"] = "dimension_or_work_limit".into();
+        }
+        ZeroCost(_) => {
+            body["method"] = "zero_cost".into();
+            body["lower_bound"] = 0.into();
+        }
+        Minimum(_, p) => {
+            body["lower_bound"] = counted.len().into();
+            body["method"] = p.method.clone().into();
+            body["particular"] = sparse(&p.particular);
+            body["parameters"] = sparse(&p.parameters);
+            body["kernel_certificate"] = rank_json(&p.rank);
+            let k = &p
+                .rank
+                .kernel
+                .as_ref()
+                .ok_or_else(|| Problem::invalid("missing kernel"))?
+                .vectors;
+            body["directions"] = matrix_json(&SparseMatrix::from_columns(charged.len(), k)?);
+            body["reduction"] = p
+                .reduction
+                .as_ref()
+                .map(reduction_json)
+                .unwrap_or(Value::Null);
+        }
+        Inconsistent(_) => unreachable!(),
+    }
+    Ok(body)
+}
+
+fn affine_summary(body: &Value) -> Map<String, Value> {
+    let mut out = summary_of(&[("field", "Q".into()), ("status", body["status"].clone())]);
+    for key in ["method", "objective", "lower_bound", "reason"] {
+        if let Some(value) = body.get(key) {
+            out.insert(key.to_owned(), value.clone());
+        }
+    }
+    if let Some(s) = body["support"].as_array() {
+        out.insert("support_size".into(), s.len().into());
+    }
+    out
+}
+
+fn read_affine(
+    body: &Value,
+    a: &SparseMatrix,
+    n: usize,
+) -> Result<linear::AffineSupportCertificate> {
+    use linear::AffineSupportCertificate::*;
+    if body["status"] == "inconsistent" {
+        return Ok(Inconsistent(read_sparse(&body["witness"], a.rows())?));
+    }
+    let x = read_sparse(&body["solution"], a.columns())?;
+    if body["status"] == "feasible" {
+        return Ok(Feasible(x));
+    }
+    if body["method"] == "zero_cost" {
+        return Ok(ZeroCost(x));
+    }
+    let method = body["method"]
+        .as_str()
+        .ok_or_else(|| Problem::invalid("missing method"))?;
+    let cert = &body["kernel_certificate"];
+    let dim = cert["kernel"]["vectors"]
+        .as_array()
+        .ok_or_else(|| Problem::invalid("missing basis"))?
+        .len();
+    if dim > 2 {
+        return Err(Problem::invalid("expected at most two directions"));
+    }
+    let reduction = if body["reduction"].is_null() {
+        None
+    } else {
+        Some(read_reduction(&body["reduction"])?)
+    };
+    Ok(Minimum(
+        x,
+        Box::new(linear::AffineMinimum {
+            reduction,
+            particular: read_sparse(&body["particular"], n)?,
+            rank: read_rank(cert, n)?,
+            parameters: read_sparse(&body["parameters"], dim)?,
+            method: method.into(),
+        }),
+    ))
+}
+
 fn digests_for(kind: &str, inputs: &Inputs) -> Result<Map<String, Value>> {
     let mut m = Map::new();
     let need = |x: &Option<SparseMatrix>, what: &str| {
@@ -829,6 +966,10 @@ fn digests_for(kind: &str, inputs: &Inputs) -> Result<Map<String, Value>> {
             if let Some(old) = &inputs.old_columns {
                 m.insert("old_columns".into(), json!(old));
             }
+        }
+        "exactness" => {
+            m.insert("M_sha256".into(), need(&inputs.matrix, "M")?.into());
+            m.insert("S_sha256".into(), need(&inputs.second, "S")?.into());
         }
         "reduce" => {
             m.insert("S_sha256".into(), need(&inputs.matrix, "S")?.into());
@@ -868,6 +1009,13 @@ fn digests_for(kind: &str, inputs: &Inputs) -> Result<Map<String, Value>> {
                 "matrix_sha256".into(),
                 need(&inputs.matrix, "matrix")?.into(),
             );
+            if kind == "affine_support" {
+                let charges = affine_charges(inputs)?;
+                m.insert(
+                    "charged_columns_sha256".into(),
+                    charged_digest(&charges, inputs.matrix.as_ref().unwrap().columns()).into(),
+                );
+            }
             if let Some(b) = &inputs.rhs {
                 m.insert(
                     "rhs_sha256".into(),
@@ -940,6 +1088,18 @@ pub fn compute(
             ]);
             (rank_json(&c), summary)
         }
+        ("affine_support", None) if delta.is_none() => {
+            let charged = affine_charges(inputs)?;
+            let c = linear::certify_affine_support(
+                matrix()?,
+                inputs.rhs.as_ref().unwrap(),
+                &charged,
+                &mut work,
+            )?;
+            let body = affine_json(&c, &charged)?;
+            let summary = affine_summary(&body);
+            (body, summary)
+        }
         ("solve", _) => {
             let a = matrix()?;
             let b = inputs
@@ -981,6 +1141,24 @@ pub fn compute(
                 summary.insert("new".into(), split.new.representatives.len().into());
             }
             (gap_json(&c), summary)
+        }
+        ("exactness", None) => {
+            let (m, s) = reduction_inputs(inputs)?;
+            let c =
+                linear::exactness::certify_exactness(m, s, &mut work)?.ok_or_else(|| Problem {
+                    kind: "inconclusive",
+                    message: "rank lower bounds did not meet".into(),
+                })?;
+            let minor = |x: &linear::exactness::Minor| json!({"rows":x.rows,"columns":x.columns,"prime":x.prime});
+            (
+                json!({"r":c.m.rows.len(),"M":minor(&c.m),"S":minor(&c.s)}),
+                summary_of(&[
+                    ("field", "Q".into()),
+                    ("rank_M", c.m.rows.len().into()),
+                    ("rank_S", c.s.rows.len().into()),
+                    ("gap", 0.into()),
+                ]),
+            )
         }
         ("reduce", _) => {
             let (s, t) = reduction_inputs(inputs)?;
@@ -1127,6 +1305,22 @@ pub fn check(certificate: &Value, inputs: &Inputs, budget: u64) -> Result<Value>
             }
             json!({"rank": check_rank(a, &c, &mut work)?, "field": "Q"})
         }
+        "affine_support" => {
+            let charged = affine_charges(inputs)?;
+            let a = matrix()?;
+            let proof = read_affine(body, a, charged.len()).map_err(|e| reject(&e.message))?;
+            linear::check_affine_support(
+                a,
+                inputs.rhs.as_ref().unwrap(),
+                &charged,
+                &proof,
+                &mut work,
+            )?;
+            if *certificate != envelope(kind, expected, affine_json(&proof, &charged)?) {
+                return Err(reject("noncanonical affine certificate or incorrect costs"));
+            }
+            Value::Object(affine_summary(body))
+        }
         "solve" => {
             let a = matrix()?;
             let b = inputs
@@ -1168,6 +1362,33 @@ pub fn check(certificate: &Value, inputs: &Inputs, budget: u64) -> Result<Value>
         "smith" => {
             let a = matrix()?;
             json!({"rank": check_smith(a, &read_smith(body)?, &mut work)?})
+        }
+        "exactness" => {
+            use linear::exactness::{check_exactness, Exactness, Minor};
+            let (m, s) = reduction_inputs(inputs)?;
+            let read = |v: &Value| -> Result<Minor> {
+                if v.as_object().map(Map::len) != Some(3) {
+                    return Err(reject("minor fields"));
+                }
+                Ok(Minor {
+                    rows: indices(field(v, "rows")?)?,
+                    columns: indices(field(v, "columns")?)?,
+                    prime: field(v, "prime")?
+                        .as_u64()
+                        .ok_or_else(|| reject("minor prime"))?,
+                })
+            };
+            let c = Exactness {
+                m: read(field(body, "M")?)?,
+                s: read(field(body, "S")?)?,
+            };
+            if body.as_object().map(Map::len) != Some(3)
+                || index(field(body, "r")?, "r")? != c.m.rows.len()
+            {
+                return Err(reject("exactness rank or fields"));
+            }
+            check_exactness(m, s, &c, &mut work)?;
+            json!({"field":"Q","rank_M":c.m.rows.len(),"rank_S":c.s.rows.len(),"gap":0})
         }
         "reduce" => {
             let (s, t) = reduction_inputs(inputs)?;

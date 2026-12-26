@@ -150,6 +150,7 @@ CHECKS = {
                            "value to observations and ask again; agreement on a finite menu is not equivalence."),
     "linear_conflict": ("Keep the original row ids and protect rows that must not change. A conflict is "
                         "inclusion-minimal only with a deletion point per row; a smallest claim needs smallest = true."),
+    "linear_affine_support": "Bind matrix, RHS and charged columns. Check the original solution and the support lower bound.",
     "linear_block_quotient": ("Give every slot of J a block and a nonzero weight. Check J = W B on every column, "
                               "B S = 0, J S = 0 and rank S = slots - blocks before trusting a minimum."),
     "linear_support": "Keep D, z and every smaller subset. Check D v = 0, z.v != 0 and each exclusion record.",

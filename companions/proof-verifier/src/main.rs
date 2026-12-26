@@ -2,8 +2,8 @@
 
 use encabulator_proof_verifier::{
     bounds_policy, canonical_bytes, default_conditional_policy, default_policy, inspect,
-    linear_policy, optimum_policy, verify, verify_conditional, Status, VerificationError,
-    MAX_WIRE_BYTES,
+    linear_policy, optimum_policy, sparse_policy, verify, verify_conditional, verify_sparse,
+    Status, VerificationError, MAX_WIRE_BYTES,
 };
 use serde_json::{json, Value};
 use std::error::Error;
@@ -48,7 +48,7 @@ fn emit(value: &Value) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-// Request: command byte (0 closed, 1 conditional), then three framed inputs.
+// Request: command byte (0 closed, 1 conditional, 2 sparse), then three framed inputs.
 // Response: one-shot exit code byte, then one framed canonical JSON result.
 // Every frame begins with a 32-bit big-endian byte length.
 #[cfg(not(target_os = "wasi"))]
@@ -76,6 +76,7 @@ fn serve_batch(mut input: impl Read, mut output: impl Write) -> Result<(), Box<d
         let replay = match command[0] {
             0 => verify,
             1 => verify_conditional,
+            2 => verify_sparse,
             _ => {
                 return Err(
                     io::Error::new(io::ErrorKind::InvalidData, "unknown batch command").into(),
@@ -109,6 +110,10 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             emit(&default_policy())?;
             Ok(ExitCode::SUCCESS)
         }
+        [command] if command == "sparse-policy" => {
+            emit(&sparse_policy())?;
+            Ok(ExitCode::SUCCESS)
+        }
         [command] if command == "linear-policy" => {
             emit(&linear_policy())?;
             Ok(ExitCode::SUCCESS)
@@ -131,6 +136,13 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             emit(&inspect(&proof, &policy)?)?;
             Ok(ExitCode::SUCCESS)
         }
+        [command, proof, goal, policy] if command == "verify-sparse" => {
+            let proof = read_bounded(Path::new(proof), "proof")?;
+            let goal = read_bounded(Path::new(goal), "goal")?;
+            let policy = read_bounded(Path::new(policy), "policy")?;
+            emit(&verify_sparse(&proof, &goal, &policy)?)?;
+            Ok(ExitCode::SUCCESS)
+        }
         [command, proof, goal, policy] if command == "verify" => {
             let proof = read_bounded(Path::new(proof), "proof")?;
             let goal = read_bounded(Path::new(goal), "goal")?;
@@ -146,7 +158,7 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
             Ok(ExitCode::SUCCESS)
         }
         _ => {
-            eprintln!("Usage: encabulator-proof-verifier policy | linear-policy | optimum-policy | bounds-policy | conditional-policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify <proof.json> <goal.json> <policy.json>\n       encabulator-proof-verifier verify-conditional <proof.json> <sequent.json> <policy.json>");
+            eprintln!("Usage: encabulator-proof-verifier policy | sparse-policy | linear-policy | optimum-policy | bounds-policy | conditional-policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify|verify-sparse <proof.json> <goal.json> <policy.json>\n       encabulator-proof-verifier verify-conditional <proof.json> <sequent.json> <policy.json>");
             Ok(ExitCode::from(2))
         }
     }

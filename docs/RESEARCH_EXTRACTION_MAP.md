@@ -18,6 +18,10 @@ The [four Rust APIs](API.md#native-research-apis-in-alpha7) run directly in appl
 | Scalar recurrence, rational ratio or observable law | [Solver guide](RECURRENCE_SOLVERS.md) | State the data available to the solver and whether the conclusion covers one orbit or every starting state. |
 | Failed constructions | [Research inventory](../qa/integration/README.md) | Reproduce an adverse case before generalizing the proposed method. |
 
+## Finite relation and descent checks
+
+[Issue 52](ISSUE-52.md) maps each research operation to its finite input, checker, adverse control, resource limits and outstanding mathematical premises. Start with the two-row obstruction and its enlargement. For the [affine controls](../companions/mcp/LINEAR.md#charged-affine-support), preserve the charged set. For the [sparse wire pilot](../companions/proof-verifier/SPARSE.md), keep the goal and policy independent.
+
 ## From source to replay
 
 For the bounded core, find the contract ID in [module contracts](../verification/module_contracts.json), then read its `relation`, `anchors` and `bridge_obligations` in the [theorem map](../verification/theorem_map.json). Match each anchor to its source ID, repository, commit, file, blob and locator. The [selected fragments](../verification/epochs/production-selection.json) identify each proposed addition. The 202 bindings comprise 23 direct specializations, 105 adaptations and 74 support operations. The [1.x index](MATHEMATICAL_FOUNDATIONS.md#operation-by-operation-index) retains the original 63 within that total.

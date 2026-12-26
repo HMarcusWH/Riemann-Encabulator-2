@@ -147,6 +147,17 @@ def linear_reduce(S: SparseMatrix, T: SparseMatrix, detail: StrictBool = False) 
 
 
 @tool
+def linear_affine_support(matrix: SparseMatrix, rhs: Vector, charged_columns: Columns | None = None,
+                          detail: StrictBool = False) -> dict:
+    """Minimize nonzero coefficients of Ax = rhs over Q in selected original columns.
+    Charges default to all columns. An empty list charges none. The exact route covers
+    charged freedom of dimension <= 2 after eliminating free columns. Feasible only
+    certifies an upper bound. An inconsistent result includes a checked obstruction.
+    """
+    return _call("affine_support", locals())
+
+
+@tool
 def linear_block_quotient(J: SparseMatrix, S: SparseMatrix, blocks: BlockPartition,
                           representative: Vector | None = None, charged_columns: Columns | None = None,
                           detail: StrictBool = False) -> dict:
@@ -188,6 +199,10 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
         raise ToolFailure(Code.INVALID, "a reduce certificate is replayed against exactly S and T")
     if kind != "reduce" and T is not None:
         raise ToolFailure(Code.INVALID, "T belongs to reduce certificates")
+    if kind == "affine_support":
+        if supplied - {"charged_columns"} != {"matrix", "rhs"}:
+            raise ToolFailure(Code.INVALID, "affine support needs matrix, rhs and optional charged_columns")
+        return _call("check", dict(given, certificate=certificate))
     block_inputs = {"blocks", "representative", "charged_columns"}
     if kind == "block_quotient":
         if not {"J", "S", "blocks"} <= supplied or not supplied <= {"J", "S"} | block_inputs:
@@ -344,6 +359,21 @@ def linear_support(matrix: SparseMatrix, target: Vector, max_size: Annotated[Str
     replay call fit the transport limits; otherwise a delivery record names the offline export.
     """
     return _support_core(matrix, target, max_size, detail)[1]
+
+
+def bounded_affine_support(matrix, rhs, incumbent, through_cost, charged_columns=None, reduction=None):
+    """Offline U5 continuation. For free columns supply R1's body for B and [A b].
+
+    Excluding homogenized hits through k+1 rules out charged costs through k.
+    Keep the complete exclusion even when the displayed MCP result would be trimmed.
+    """
+    if type(through_cost) is not int or not 0 <= through_cost <= 5:
+        raise ValueError("the charged cutoff must be 0 through 5")
+    c = _checker()
+    D, z, _, _ = c.affine_window(matrix, rhs, charged_columns, reduction)
+    proof, out = _exclude_core(D, z, through_cost + 1, False)
+    evidence = {"incumbent": incumbent, "reduction": reduction, "exclusion": proof, "hit": out.get("weights")}
+    return evidence, c.check_affine_window(matrix, rhs, charged_columns, evidence)
 
 
 def _subsets(c, columns, owner, z, live, size):
@@ -681,7 +711,7 @@ def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, de
     return _program_core(objective, constraints, rhs, detail)[2]
 
 
-def _program_core(objective, constraints, rhs, detail):
+def _program_core(objective, constraints, rhs, detail, *, dense_export=True):
     """The full certificate, the exact data and body, and the tool result."""
     c, m, (cost, b) = _read(constraints, (objective, "columns"), (rhs, "rows"))
     if m.columns > 1024 or m.rows > 1024:
@@ -699,25 +729,47 @@ def _program_core(objective, constraints, rhs, detail):
     result = {"status": body["kind"], "replay": replay, "checked": True, "verified": True, **digests, **out}
     if body["kind"] == "optimal":
         result["value"] = body["value"]
-    result["proof"] = _proof_stage(m, cost, b, body, detail)
+    if dense_export:
+        result["proof"] = _proof_stage(m, cost, b, body, detail)
     return certificate, (m, cost, b, body), limits.fit_result(result, [(("proof", "document"), ("proof", "delivery")),
                                       (("proof", "goal"), ("proof", "delivery")),
                                       (("certificate",), ("delivery",))])
+
+
+def _dense_wire_sizes(m, cost, b, body):
+    """Count both canonical matrix occurrences exactly without allocating the dense grid."""
+    program = {"objective": [c_text(v) for v in cost], "constraints": [], "rhs": [c_text(v) for v in b]}
+    skeleton, goal = _proof(m, cost, b, body, program=program)
+    extra = sum(len(c_text(v)) - 1 for _, _, v in m.entries)
+
+    def growth(depth):
+        # Replace [] at the given depth with m.rows rows. Each row has n quoted
+        # zeros, plus the extra characters of the stored nonzeros.
+        if not m.rows:
+            return 0
+        row = 2 * (depth + 1) + 2
+        if m.columns:
+            row += 2 * (depth + 1) + m.columns * (2 * (depth + 2) + 5)
+        return 2 * depth + m.rows * (2 + row) + extra
+
+    def size(value):
+        return len(json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2).encode()) + 1
+
+    return size(skeleton) + growth(3) + growth(4), size(goal) + growth(2)
 
 
 def _proof_stage(m, cost, b, body, detail):
     """Export the proof-v1 packet and replay it under the v2 policy, reporting each stage separately."""
     import hashlib
     oracle = _load_oracle()
-    dense = (m.rows + 1) * (m.columns + 1)
-    digits = max((len(c_text(v)) for _, _, v in m.entries), default=1) + 3
-    estimate = dense * digits
-    limit = oracle.LINEAR_LIMITS.get("maxDimension")
-    del limit
-    if estimate > 64 * 1024 * 1024:
-        return {"policy": oracle.LINEAR_POLICY, "established": False,
+    estimate, goal_size = _dense_wire_sizes(m, cost, b, body)
+    if max(estimate, goal_size) > oracle.MAX_BYTES:
+        return {"policy": oracle.LINEAR_POLICY, "established": False, "bytes": estimate, "goalBytes": goal_size,
+                "admission": {"status": "rejected", "reason": "proof-v1 wire ceiling exceeded"},
+                "delivery": limits.offline("wire_limit", estimate + goal_size, oracle.MAX_BYTES)
+                            if detail else {"status": "not_requested"},
                 "export": {"status": "omitted", "reason": "dense_size_preflight", "estimated_bytes": estimate,
-                           "limit": 64 * 1024 * 1024}}
+                           "limit": oracle.MAX_BYTES}}
     proof, statement = _proof(m, cost, b, body)
     wire = (json.dumps(proof, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     goal = (json.dumps(statement, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
@@ -834,9 +886,9 @@ def _farkas(c, m, b):
     return farkas
 
 
-def _proof(m, cost, b, body):
-    c = _checker()
-    program = _program(m, cost, b)
+def _proof(m, cost, b, body, *, program=None):
+    if program is None:
+        program = _program(m, cost, b)
     def full(vector, length):
         out = ["0"] * length
         for i, v in vector:
@@ -859,7 +911,6 @@ def _proof(m, cost, b, body):
              "steps": [{"id": "problem", "rule": "linearProgramProblem", "premises": [], "witness": program},
                        {"id": "certificate", "rule": "linearProgramCertificate", "premises": ["problem"],
                         "witness": witness}]}
-    del c
     return proof, statement
 
 
@@ -883,6 +934,8 @@ EXAMPLES = {
     "linear_lll": {"basis": [[1, 1, 1], [-1, 0, 2], [3, 5, 6]]},
     "linear_reduce": {"S": {"rows": 2, "columns": 1, "entries": [[0, 0, 1], [1, 0, 1]]},
                       "T": {"rows": 2, "columns": 2, "entries": [[0, 0, 1], [0, 1, 2], [1, 1, 2]]}},
+    "linear_affine_support": {"matrix": {"rows": 1, "columns": 3,
+                                         "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]}, "rhs": [1], "detail": True},
     "linear_block_quotient": {
         "J": {"rows": 1, "columns": 4, "entries": [[0, 0, "1"], [0, 1, "1"], [0, 2, "-1"], [0, 3, "-1"]]},
         "S": {"rows": 4, "columns": 2, "entries": [[0, 0, "1"], [1, 0, "-1"], [2, 1, "1"], [3, 1, "-1"]]},

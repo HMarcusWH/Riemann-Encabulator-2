@@ -80,6 +80,7 @@ class CleanRun(unittest.TestCase):
         os.rename(moved / "inner", moved / "moved")
         report = rc.check_case(moved / "moved", expected("base"))
         self.assertEqual(report["established"], ["bracket", "matrix", "lp", "lp-proof"])
+        self.assertEqual(report["analytic_session"]["source_rebuilds"], 1)
         self.assertEqual(report["conditional"], ["translate"])
         nodes = by_id(report["nodes"])
         self.assertEqual(nodes["matrix"]["conclusion"]["bridge"], "established from the replayed parent bracket")
@@ -124,6 +125,7 @@ class WeilBridge(unittest.TestCase):
 
     def test_corrupted_source_channel(self):
         d = self.diff("corrupt-source", "base")
+        self.assertEqual(d["analytic_session"]["source_rebuilds"], 1)
         rows = by_id(d["nodes"])
         self.assertEqual(rows["source"]["status"], "rejected")
         self.assertIn("transcript", rows["source"]["first_failure"])
@@ -335,6 +337,8 @@ class Cache(unittest.TestCase):
         (work / "plan.json").write_bytes(rc.canonical(plan))
         _, first = rc.pack(work / "plan.json", work / "a", cache=work / "cache")
         _, second = rc.pack(work / "plan.json", work / "b", cache=work / "cache")
+        for stats in (first, second):
+            self.assertEqual(stats["analytic_session"]["source_rebuilds"], 1)
         self.assertEqual((first["proposed"], first["cache_replayed"]), (3, 0))
         self.assertEqual((second["proposed"], second["cache_replayed"]), (0, 3))
         self.assertEqual((work / "a" / "manifest.json").read_bytes(), (work / "b" / "manifest.json").read_bytes())
