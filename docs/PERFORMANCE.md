@@ -4,7 +4,7 @@
 
 Read each timing with its **input, claim and clock**. A Rust timer inside a benchmark can measure a library call even when Python prepares the data. A clock around the worker includes communication. CPU seconds, elapsed milliseconds and checker work units answer different questions.
 
-The [post-alpha.8 measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) compare the twelve Zeta-23 systems and seven Beilinson–Soulé reductions against the alpha.8 checkout, with raw samples, replay checks and commands.
+The [post-alpha.8 measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) compare the twelve Zeta-23 systems and seven Beilinson–Soulé reductions against the alpha.8 checkout, with raw samples, replay checks and commands.
 
 ## Rust benchmarks
 

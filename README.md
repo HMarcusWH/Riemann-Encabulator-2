@@ -177,7 +177,7 @@ These projects combine the Encabulator with mathematical reasoning and project-s
 | [Graph Lie algebras and Ramsey theory](https://github.com/HMarcusWH/encabulator-menet-benchmark) | The earlier public study reproduced and extended results from two papers. | Its 4,922 tool calls and 686 compiled Lean exports belong to that reproduction study, separate from the sealed challenge. |
 | [Zeta-23](https://github.com/HMarcusWH/zeta-23-lean) | The research reduced a spectral estimate to 2,048 rational inequalities and two finite Fourier estimates. | [Replay of 88 portable certificates](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) checks those finite claims and rejects altered goals. The unbounded estimate remains open. |
 
-**New in the source checkout.** [The sixth Zeta-23 route and Beilinson–Soulé](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) give reusable comparisons, simultaneous lifts, signed orbit checks and a Rust solver for exponential primitives. Fitting recurrences to the Encabulator’s own arithmetic led to a faster solver. The study includes the paired timings and limits of each claim.
+**New in the source checkout.** [The sixth Zeta-23 route and Beilinson–Soulé](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) give reusable comparisons, simultaneous lifts, signed orbit checks and a Rust solver for exponential primitives. Fitting recurrences to the Encabulator’s own arithmetic led to a faster solver. The study includes the paired timings and limits of each claim.
 
 <a id="two-research-cycles"></a>
 <a id="how-one-saved-term-becomes-four"></a>

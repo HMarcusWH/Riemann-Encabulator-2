@@ -4,7 +4,7 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased research and arbitrary precision
 
-- Added [gain exclusion, simultaneous lifts and two-rank flag descent](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md), bringing the research interface to 41 replay adapters and 19 proposal routes. Added signed orbit controls and five Lean theorems about comparison and substitution.
+- Added [gain exclusion, simultaneous lifts and two-rank flag descent](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md), bringing the research interface to 41 replay adapters and 19 proposal routes. Added signed orbit controls and five Lean theorems about comparison and substitution.
 - Added metered `divided_power::primitive` and `check_primitive` in the arbitrary-precision profile. Accelerated one-sided structured solves, sparse pivot updates and recovery of selected columns. Kept the original finite core and certificate formats.
 
 <a id="unreleased-rust-libraries"></a>

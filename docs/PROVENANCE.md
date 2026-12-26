@@ -52,7 +52,7 @@ The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) records all th
 
 ## Sixth terminal composition in Zeta-23
 
-The [six-endpoint catalogue](https://github.com/HMarcusWH/zeta-23-lean/blob/c60de92bdcee566dcf9436fc26fecb2dc8ed09ad/PROOFS.md) adds an OpenAI tensor arithmetic route to the five earlier compositions. The [extraction and replay study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) separates the stored Lean evidence for this sixth endpoint from fresh local checks of the general comparison, finite witnesses and substitution rule. The earlier records below retain their original scope.
+The [six-endpoint catalogue](https://github.com/HMarcusWH/zeta-23-lean/blob/c60de92bdcee566dcf9436fc26fecb2dc8ed09ad/PROOFS.md) adds an OpenAI tensor arithmetic route to the five earlier compositions. The [extraction and replay study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) separates the stored Lean evidence for this sixth endpoint from fresh local checks of the general comparison, finite witnesses and substitution rule. The earlier records below retain their original scope.
 
 ## Earlier research proof records
 
