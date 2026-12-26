@@ -1,0 +1,105 @@
+{
+  "format": "encabulator-alpha8-local-audit-v1",
+  "host": "x86_64-unknown-linux-gnu",
+  "publicationAuthorized": false,
+  "version": "2.0.0-alpha.8",
+  "commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+  "tree": "7699e6e082e0a0a0ea757413f95e000825d2a80e",
+  "releaseManifestSha256": "5c30156de4a2f898eff41bbff4dd0ef448ac52721aaf4a57404941aad6e1f7bf",
+  "summarySha256": "d2acd54c299e370b5bf082e44395d215c1dc95f03d50296d851a321c7a269d70",
+  "order": [
+    {
+      "name": "riemann-encabulator-2",
+      "sha256": "53a8fa43163dbfee36511acf99620cde9c6116b069f03abc79c6a853c849e8b8",
+      "requires": [],
+      "packagedLockSha256": "4397cdb7919e89f04b3cb782cb45fabb77878f783c563e65734b3b67af106448",
+      "registryReadmeSha256": "a74458c2c7de43bc7938f281fc3baa3d2317b8de51ee56cfa87c1e778186e77d"
+    },
+    {
+      "name": "riemann-encabulator-2-integer-lattice",
+      "sha256": "2e82ab221ae1b505467a9e31561d49fcb36598bd0b43619fc2347190d4435adf",
+      "requires": [],
+      "packagedLockSha256": "46a91fe5d37334f806ba1df8220e575ac9c09c0b471922120755fb8dbdb4ec8f",
+      "registryReadmeSha256": "1723a3a89e9124469381126070b7c5c522a25486506173bcf1325b9285ae6a87"
+    },
+    {
+      "name": "riemann-encabulator-2-arbitrary-precision",
+      "sha256": "e323c6452be6bad11356bb4d657a2f3415891f6393b218a241dfe891d89d79a5",
+      "requires": [],
+      "packagedLockSha256": "91858736d092a64bcd5a45a11d7f5a9c4ff6b2f5d6e1ba51ee28b64122b4c398",
+      "registryReadmeSha256": "aec676f50dc7ae27d2032d4c1a44bb5cd8440d55756d12b9ac9275fb555d3883"
+    },
+    {
+      "name": "riemann-encabulator-2-exact-complex",
+      "sha256": "2cb2110741f3b6e693137ff3793d7caab19cb6284a2211c055eae42bd35e2bb8",
+      "requires": [
+        "riemann-encabulator-2"
+      ],
+      "packagedLockSha256": "fb64f7be3c30b1a875a0f0246fc23cf3aa09d5e278e31846c025028587d50e2f",
+      "registryReadmeSha256": "b022883be700e2095116c4316b0188cc18f29c382f1cb482894cf8f95aa6afff"
+    },
+    {
+      "name": "riemann-encabulator-2-finite-combinatorics",
+      "sha256": "dd1fda1b941bc44c26b684b95e1266514a0af528e7ab832daeee3dd6b112223b",
+      "requires": [
+        "riemann-encabulator-2"
+      ],
+      "packagedLockSha256": "2d2c9fb037fd0db1ef361865fc48ea4d4e1e80d2a503c29b53b07625b4e0349c",
+      "registryReadmeSha256": "43952344cd9ab480d6432d9042644b2b2e09beb110a3a40b5ec113d2b253d4aa"
+    },
+    {
+      "name": "riemann-encabulator-2-multivariate",
+      "sha256": "ac45e14cb4aacfc54574d7d2612b2cf4197e82074177f57b72f706cbdc51cb17",
+      "requires": [
+        "riemann-encabulator-2",
+        "riemann-encabulator-2-integer-lattice"
+      ],
+      "packagedLockSha256": "7e81c846c6c67ed0f460652cccd1ca2b58708eed18e0dd4fb6bec4b4c48e4f1b",
+      "registryReadmeSha256": "6b7fe65422fec8be0f32f0a380c693a0bd72621c8068cd4cae94fb916f0d7211"
+    },
+    {
+      "name": "riemann-encabulator-2-validated-real",
+      "sha256": "2325ab4a0261e7c24b25619048ee01573fc26da46e5e00453b4070ba364e4bfa",
+      "requires": [
+        "riemann-encabulator-2"
+      ],
+      "packagedLockSha256": "20c5f60bc1461e5e27e440c269c6bf6d28b0f3f9df0db6d4f04bed3cb428d0d1",
+      "registryReadmeSha256": "a531dd8aaa78ac3f7fe659cbf74e18952da4b9a95eeb17c26bf3373d887fb1ea"
+    },
+    {
+      "name": "riemann-encabulator-2-proof-verifier",
+      "sha256": "611cb2b339d9c841b64db93efb08b67af647713e1a233a5dc7a27000568a9c3e",
+      "requires": [],
+      "packagedLockSha256": "a6e6073014122ef09045f1b360214476c64ba84ae1f0c0bbdbd371befa229e9f",
+      "registryReadmeSha256": "91c73c5969b770ff5505ff209e5dc1568c7b19dc1da9eb7117d5c60790b6e360"
+    },
+    {
+      "name": "riemann-encabulator-2-analytic-core",
+      "sha256": "5038a2debae1dad5412f012f6d2cd8c4e50e4f49784601219c41e2dc4abc3750",
+      "requires": [],
+      "packagedLockSha256": "642c6d8a2a6e4c34513fc092ce3bb2dadedbdb8e47686956da73b567bbfb3f5a",
+      "registryReadmeSha256": "0099d8d712a3eb86b78b99c1f678df9bacf43f96bcc10f915ea22beb5ad93989"
+    },
+    {
+      "name": "riemann-encabulator-2-discovery",
+      "sha256": "3da8d2bd50cd1ca6d6c603338bd37597d9244a35514f4263555de8335d9cb19e",
+      "requires": [],
+      "packagedLockSha256": "1fcfef7c3139599d19ceaeb3f99bfd6bdf360ff158dc4e96cb657e06bd716dcc",
+      "registryReadmeSha256": "c39fccd4b31cb3b01314a65a086369bed5bfdaaa532fe99009e13e3b14376c8b"
+    },
+    {
+      "name": "riemann-encabulator-2-theorems",
+      "sha256": "cc77a9da3be0b26178b7380ee0392feb1c0172846f4085d9adfb96996182493d",
+      "requires": [],
+      "packagedLockSha256": "0c8e63d28ca121de4d2e2239bbdb6160ce77b7a6216f18c4883134ce64dd37cd",
+      "registryReadmeSha256": "0945bd0a204c796e30f4f41546a129fd7e753b9f1acd0649ce2b88dbdf73882e"
+    },
+    {
+      "name": "riemann-encabulator-2-accumulation",
+      "sha256": "55acf6f0e4ae8fd717baefbc5d42a00a1cdf01d6931718fa392d2b426be60eb3",
+      "requires": [],
+      "packagedLockSha256": "bc35b027d108375930085afead8698db88f5aa2cb5f4c5b7a2a5736d845a4f46",
+      "registryReadmeSha256": "ae545407d4e689f148c052deb1c8139662b76929d83bb61dd3f2eb885639872e"
+    }
+  ]
+}

@@ -14,6 +14,6 @@ Run [prepare_alpha8.py](release-control/prepare_alpha8.py) with a clean candidat
 
 ## Packaging and remaining decisions
 
-Three-host staging of the candidate is queued. The Linux archive audit, the research replay against the staged archives and production qualification follow on this branch.
+[Staging attempt 1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52010524272/attempts/1) produced the same 12 archives on Linux, Windows and Intel macOS. The [Linux package audit](release-control/local-linux-audit.json) reproduced all 12 byte for byte from a clean checkout of the candidate and checked each registry page. The [hosted scope reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52010652311/attempts/1) matched the local reconstruction byte for byte. [P24](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52010524213/attempts/1) is a rehearsal. The [replay request](.github/workflows/dispatch-alpha8-integration.yml) runs the six research lanes against the staged archives.
 
 The owner [approved this scope and verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/86b60bd05a5d1744cc6d3b607eb77d108dbf6b83/release-control/SCOPE_AUTHORIZATION.md) for technical qualification. The [approval file](approval.json) passed the external scope check. Its SHA-256 is `a4f1079d81c4d8e6e330f29abc1ecb5ce72b07ecfcaf644503a371a9b41c1ca7`. Production qualification starts after staging and the research replay pass. Independent E6 review and explicit permission to publish remain separate.
