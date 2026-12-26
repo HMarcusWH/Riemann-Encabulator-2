@@ -6,6 +6,7 @@ For current installation instructions see [Getting started](GETTING_STARTED.md).
 
 | Release | Rust packages | What changed | Reproduce |
 | --- | ---: | --- | --- |
+| [alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) | 12 | Added block quotients and batch reductions to the arbitrary-precision profile, `classify` to the theorems crate and a sparse linear route to the verifier. | [Archive checks](ALPHA8_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) |
 | [alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) | 12 | Added certified linear algebra to the arbitrary-precision profile and proof policy version 2 to the verifier. | [Archive checks](ALPHA7_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) |
 | [alpha.6](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) | 12 | Added factor-free modular algebra to the integer-lattice profile. | [Archive checks](ALPHA6_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50154865640) |
 | [alpha.5](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5) | 12 | Added versioned registry pages and checked their packaged examples. | [Archive checks](ALPHA5_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49708157785) |

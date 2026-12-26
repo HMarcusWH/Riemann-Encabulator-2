@@ -1,8 +1,10 @@
 # Riemann Encabulator 2.0 release status
 
-## Alpha.8 release checks
+<a id="alpha8-release-checks"></a>
 
-The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.8**. Three packages gain library code.
+## Alpha.8 release evidence
+
+**[2.0.0-alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) shipped on 26 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) uploaded the [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) and the other eleven [Rust packages](#rust-packages) from [`d15cdbb`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4). Three packages gain library code.
 
 | Package | Library change since [alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) |
 | --- | --- |
@@ -13,7 +15,9 @@ The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8)
 
 The other eight packages change only their version. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
 
-Use the [alpha.8 checklist](ALPHA8_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha8.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). Versioned links are prepared before upload. The evidence below belongs to alpha.7 and earlier. No prior approval carries over.
+Use the [alpha.8 checklist](ALPHA8_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha8.json) to reproduce this release. The [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) lists all twelve SHA-256 values. Independent E6 review remains pending.
+
+[Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52010524272/attempts/1) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52014630131/attempts/1) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52013983987/attempts/1) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1)
 
 [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
 
@@ -105,7 +109,7 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.8 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) after upload. |
+| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.8 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). |
 
 ## What has been tested
 

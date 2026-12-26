@@ -1,6 +1,6 @@
 # Roadmap
 
-The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) targets all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
