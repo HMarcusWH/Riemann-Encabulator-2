@@ -5,9 +5,10 @@
 //! `encabulator/linear-certificate-v1`. Digests are SHA-256 of the canonical
 //! bytes: compact JSON with sorted keys, values as reduced decimal strings.
 use enc_arbitrary::linear::{
-    self, certify_gap, certify_rank, check_gap, check_lll, check_rank, check_rank_mod_prime,
-    check_smith, check_solve, lll_reduce, rank_mod_prime, smith_form, solve, Budget,
-    GapCertificate, KernelBasis, LinearError, LllCertificate, ModularRank, RankCertificate,
+    self, certify_gap, certify_rank, certify_reduction, certify_reduction_shared, check_gap,
+    check_lll, check_rank, check_rank_mod_prime, check_reduction, check_smith, check_solve,
+    lll_reduce, rank_mod_prime, smith_form, solve, Budget, GapCertificate, KernelBasis,
+    LinearError, LllCertificate, ModularRank, RankCertificate, ReductionCertificate,
     SmithCertificate, SolveCertificate, SparseMatrix,
 };
 use num_bigint::BigInt;
@@ -400,6 +401,48 @@ fn read_lll(value: &Value) -> Result<LllCertificate> {
     })
 }
 
+/// A sparse matrix as `{"rows", "columns", "entries"}` with reduced string values.
+pub fn matrix_json(a: &SparseMatrix) -> Value {
+    json!({
+        "rows": a.rows(), "columns": a.columns(),
+        "entries": a.entries().iter().map(|(i, j, v)| json!([i, j, text(v)])).collect::<Vec<_>>(),
+    })
+}
+
+fn reduction_json(c: &ReductionCertificate) -> Value {
+    json!({
+        "field": "Q", "I": c.selected,
+        "X": matrix_json(&c.coefficients), "C": matrix_json(&c.coordinates),
+        "Y": matrix_json(&c.duals),
+    })
+}
+
+/// Read a reduction body. Only `field` ("Q"), `I`, `X`, `C` and `Y` are allowed.
+fn read_reduction(value: &Value) -> Result<ReductionCertificate> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| Problem::invalid("a reduction certificate is an object"))?;
+    if let Some(extra) = object
+        .keys()
+        .find(|k| !matches!(k.as_str(), "field" | "I" | "X" | "C" | "Y"))
+    {
+        return Err(Problem::invalid(format!(
+            "unexpected field {extra} in a reduction"
+        )));
+    }
+    if object.get("field").is_some_and(|f| f != "Q") {
+        return Err(Problem::invalid(
+            "reductions are certified over the rationals, field \"Q\"",
+        ));
+    }
+    Ok(ReductionCertificate {
+        selected: indices(field(value, "I")?)?,
+        coefficients: parse_matrix(field(value, "X")?)?,
+        coordinates: parse_matrix(field(value, "C")?)?,
+        duals: parse_matrix(field(value, "Y")?)?,
+    })
+}
+
 /// The inputs a certificate refers to.
 pub struct Inputs {
     pub matrix: Option<SparseMatrix>,
@@ -432,6 +475,10 @@ fn digests_for(kind: &str, inputs: &Inputs) -> Result<Map<String, Value>> {
             if let Some(old) = &inputs.old_columns {
                 m.insert("old_columns".into(), json!(old));
             }
+        }
+        "reduce" => {
+            m.insert("S_sha256".into(), need(&inputs.matrix, "S")?.into());
+            m.insert("T_sha256".into(), need(&inputs.second, "T")?.into());
         }
         "lll" => {
             let basis = inputs
@@ -473,13 +520,20 @@ fn summary_of(pairs: &[(&str, Value)]) -> Map<String, Value> {
 }
 
 /// Compute a certificate, replay it with a fresh budget, and summarize it.
+/// For `reduce`, `route` chooses the proposer: `shared` (default), one
+/// elimination of `[S T]` and one for all dual rows, or `repeated`, the
+/// reference that solves once per target. Both produce the same format.
 pub fn compute(
     kind: &str,
     inputs: &Inputs,
     modulus: Option<u64>,
     delta: Option<BigRational>,
+    route: Option<&str>,
     budget: u64,
 ) -> Result<Outcome> {
+    if route.is_some() && kind != "reduce" {
+        return Err(Problem::invalid("only reduce takes a route"));
+    }
     let mut work = Budget::new(budget);
     let digests = digests_for(kind, inputs)?;
     let matrix = || {
@@ -551,6 +605,42 @@ pub fn compute(
                 summary.insert("new".into(), split.new.representatives.len().into());
             }
             (gap_json(&c), summary)
+        }
+        ("reduce", _) => {
+            let (s, t) = reduction_inputs(inputs)?;
+            let (c, factorizations) = match route.unwrap_or("shared") {
+                "shared" => {
+                    let c = certify_reduction_shared(s, t, &mut work)?;
+                    let f = 1 + usize::from(c.residual_dimension() > 0);
+                    (c, f)
+                }
+                "repeated" => {
+                    let c = certify_reduction(s, t, &mut work)?;
+                    let f = t.columns() + c.residual_dimension();
+                    (c, f)
+                }
+                _ => return Err(Problem::invalid("route must be shared or repeated")),
+            };
+            let g = c.residual_dimension();
+            let reducible: Vec<usize> = (0..t.columns())
+                .filter(|j| !c.coordinates.entries().iter().any(|e| e.1 == *j))
+                .collect();
+            let summary = summary_of(&[
+                ("field", "Q".into()),
+                ("rows", s.rows().into()),
+                ("relations", s.columns().into()),
+                ("targets", t.columns().into()),
+                ("residual_dimension", g.into()),
+                ("representatives", json!(c.selected)),
+                ("reducible_targets", json!(reducible)),
+                (
+                    "individually_obstructed",
+                    (t.columns() - reducible.len()).into(),
+                ),
+                ("route", route.unwrap_or("shared").into()),
+                ("factorizations", factorizations.into()),
+            ]);
+            (reduction_json(&c), summary)
         }
         ("smith", _) => {
             let a = matrix()?;
@@ -698,6 +788,17 @@ pub fn check(certificate: &Value, inputs: &Inputs, budget: u64) -> Result<Value>
             let a = matrix()?;
             json!({"rank": check_smith(a, &read_smith(body)?, &mut work)?})
         }
+        "reduce" => {
+            let (s, t) = reduction_inputs(inputs)?;
+            let c = read_reduction(body)?;
+            let replay = check_reduction(s, t, &c, &mut work)?;
+            json!({
+                "field": "Q",
+                "residual_dimension": replay.residual_dimension,
+                "representatives": c.selected,
+                "reducible_targets": replay.reducible_targets,
+            })
+        }
         "lll" => {
             let basis = inputs
                 .basis
@@ -709,6 +810,22 @@ pub fn check(certificate: &Value, inputs: &Inputs, budget: u64) -> Result<Value>
         _ => return Err(Problem::invalid("unknown certificate kind")),
     };
     Ok(result)
+}
+
+/// S (relations) and T (targets) of a reduction, in that order.
+fn reduction_inputs(inputs: &Inputs) -> Result<(&SparseMatrix, &SparseMatrix)> {
+    if inputs.rhs.is_some() || inputs.old_columns.is_some() || inputs.basis.is_some() {
+        return Err(Problem::invalid("a reduction takes only S and T"));
+    }
+    let s = inputs
+        .matrix
+        .as_ref()
+        .ok_or_else(|| Problem::invalid("S is required"))?;
+    let t = inputs
+        .second
+        .as_ref()
+        .ok_or_else(|| Problem::invalid("T is required"))?;
+    Ok((s, t))
 }
 
 pub fn read_basis(value: &Value) -> Result<Vec<Vec<BigInt>>> {
@@ -733,7 +850,7 @@ mod tests {
     fn rank_certificate_round_trip_and_digest_binding() {
         let m = json!({"rows": 2, "columns": 3, "entries": [[0, 0, 1], [0, 2, "1/2"], [1, 0, 2], [1, 2, 1]]});
         let i = inputs(m);
-        let out = compute("kernel", &i, None, None, 1 << 30).unwrap();
+        let out = compute("kernel", &i, None, None, None, 1 << 30).unwrap();
         assert_eq!(out.summary["rank"], 1);
         assert_eq!(out.summary["kernel_dimension"], 2);
         assert!(check(&out.certificate, &i, 1 << 30).is_ok());
@@ -743,10 +860,77 @@ mod tests {
         let mut bad = out.certificate.clone();
         bad["certificate"]["rank"] = 2.into();
         assert!(check(&bad, &i, 1 << 30).is_err());
-        let p = compute("rank", &i, Some(2), None, 1 << 30);
+        let p = compute("rank", &i, Some(2), None, None, 1 << 30);
         assert!(p.is_err(), "2 divides a denominator");
-        let p = compute("rank", &i, Some(3), None, 1 << 30).unwrap();
+        let p = compute("rank", &i, Some(3), None, None, 1 << 30).unwrap();
         assert!(check(&p.certificate, &i, 1 << 30).is_ok());
+    }
+
+    fn pair(s: Value, t: Value) -> Inputs {
+        Inputs {
+            matrix: Some(parse_matrix(&s).unwrap()),
+            second: Some(parse_matrix(&t).unwrap()),
+            rhs: None,
+            old_columns: None,
+            basis: None,
+        }
+    }
+
+    #[test]
+    fn reduction_round_trip_binding_and_order() {
+        let s = json!({"rows": 2, "columns": 1, "entries": [[0, 0, 1], [1, 0, 1]]});
+        let t = json!({"rows": 2, "columns": 1, "entries": [[0, 0, 1]]});
+        let i = pair(s.clone(), t.clone());
+        let out = compute("reduce", &i, None, None, None, 1 << 30).unwrap();
+        assert_eq!(out.summary["residual_dimension"], 1);
+        assert_eq!(out.summary["reducible_targets"], json!([]));
+        assert_eq!(
+            out.certificate["certificate"]["Y"],
+            json!({"rows": 1, "columns": 2, "entries": [[0, 0, "1"], [0, 1, "-1"]]})
+        );
+        // The hand-written document from the plan replays.
+        let mut hand = out.certificate.clone();
+        hand["certificate"] = json!({
+            "I": [0], "X": {"rows": 1, "columns": 1, "entries": []},
+            "C": {"rows": 1, "columns": 1, "entries": [[0, 0, "1"]]},
+            "Y": {"rows": 1, "columns": 2, "entries": [[0, 0, "1"], [0, 1, "-1"]]},
+        });
+        assert_eq!(check(&hand, &i, 1 << 30).unwrap()["residual_dimension"], 1);
+        // Reversing S and T changes the problem and the digests.
+        let reversed = pair(t.clone(), s.clone());
+        let e = check(&out.certificate, &reversed, 1 << 30).unwrap_err();
+        assert_eq!(e.kind, "certificate_rejected");
+        let r = compute("reduce", &reversed, None, None, None, 1 << 30).unwrap();
+        assert_eq!(r.summary["residual_dimension"], 1);
+        assert_ne!(r.summary["S_sha256"], out.summary["S_sha256"]);
+        // A second relation (0,1) makes g = 0; the old separator fails on fresh digests.
+        let s2 = json!({"rows": 2, "columns": 2, "entries": [[0, 0, 1], [1, 0, 1], [1, 1, 1]]});
+        let i2 = pair(s2, t);
+        let mut stale = out.certificate.clone();
+        stale["S_sha256"] = digests_for("reduce", &i2).unwrap()["S_sha256"].clone();
+        stale["certificate"]["X"] = json!({"rows": 2, "columns": 1, "entries": []});
+        assert_eq!(
+            check(&stale, &i2, 1 << 30).unwrap_err().kind,
+            "certificate_rejected"
+        );
+        let mut extra = hand.clone();
+        extra["certificate"]["note"] = json!(1);
+        assert_eq!(
+            check(&extra, &i, 1 << 30).unwrap_err().kind,
+            "invalid_input"
+        );
+        let mut field = hand.clone();
+        field["certificate"]["field"] = json!("F_2");
+        assert_eq!(
+            check(&field, &i, 1 << 30).unwrap_err().kind,
+            "invalid_input"
+        );
+        let mut bad_value = hand;
+        bad_value["certificate"]["Y"]["entries"][0][2] = json!("2/4");
+        assert_eq!(
+            check(&bad_value, &i, 1 << 30).unwrap_err().kind,
+            "invalid_input"
+        );
     }
 
     #[test]

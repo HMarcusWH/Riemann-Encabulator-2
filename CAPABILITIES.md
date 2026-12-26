@@ -4,7 +4,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 
 | I want to… | Start here |
 | --- | --- |
-| Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [134 tools and their execution requirements](companions/mcp/README.md#tool-reference) |
+| Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [135 tools and their execution requirements](companions/mcp/README.md#tool-reference) |
 | Calculate with exact data or verify a portable proof | [Core, profiles and proof tools](#exact-libraries-and-portable-proofs) |
 | Decide a finite Fourier gap or bound a hidden rank | [Native analytical decisions](#native-analytical-decisions) |
 | Find a recurrence, prove it or reuse it | [Discovery and memory](#discovery-recurrence-proofs-and-memory) · [Which recurrence solver should I use?](docs/RECURRENCE_SOLVERS.md) |

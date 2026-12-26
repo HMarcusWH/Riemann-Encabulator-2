@@ -61,6 +61,42 @@ fn inputs(args: &Value) -> Result<Inputs, Problem> {
     })
 }
 
+/// A reduction names its operands S (relations) and T (targets) and nothing else.
+/// This mapping runs before the generic one, which reads S as a second matrix.
+fn reduction_inputs(args: &Value) -> Result<Inputs, Problem> {
+    for key in [
+        "matrix",
+        "J",
+        "rhs",
+        "old_columns",
+        "basis",
+        "modulus",
+        "delta",
+    ] {
+        if args.get(key).is_some_and(|v| !v.is_null()) {
+            return Err(Problem::invalid(format!("a reduction does not take {key}")));
+        }
+    }
+    let s = matrix(args, "S")?.ok_or_else(|| Problem::invalid("S is required"))?;
+    let t = matrix(args, "T")?.ok_or_else(|| Problem::invalid("T is required"))?;
+    Ok(Inputs {
+        matrix: Some(s),
+        second: Some(t),
+        rhs: None,
+        old_columns: None,
+        basis: None,
+    })
+}
+
+fn is_reduction(op: &str, args: &Value) -> bool {
+    op == "reduce"
+        || (op == "check"
+            && args
+                .get("certificate")
+                .and_then(|c| c.get("kind"))
+                .is_some_and(|k| k == "reduce"))
+}
+
 fn modulus(args: &Value) -> Result<Option<u64>, Problem> {
     match args.get("modulus") {
         None | Some(Value::Null) => Ok(None),
@@ -83,7 +119,14 @@ fn work(args: &Value) -> Result<u64, Problem> {
 }
 
 fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
-    let inputs = inputs(args)?;
+    let inputs = if is_reduction(op, args) {
+        reduction_inputs(args)?
+    } else {
+        if args.get("T").is_some_and(|v| !v.is_null()) {
+            return Err(Problem::invalid("T belongs to reduce certificates"));
+        }
+        inputs(args)?
+    };
     let budget = work(args)?;
     if op == "check" {
         let certificate = args
@@ -99,7 +142,7 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
         None | Some(Value::Null) => None,
         Some(d) => Some(linear::scalar(d)?),
     };
-    let outcome = linear::compute(op, &inputs, modulus(args)?, delta, budget)?;
+    let outcome = linear::compute(op, &inputs, modulus(args)?, delta, None, budget)?;
     let mut reply = Value::Object(outcome.summary);
     if args.get("detail") == Some(&Value::Bool(true)) {
         let size = linear::canonical(&outcome.certificate).len();
@@ -116,9 +159,60 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
 
 pub fn run(op: &str, args: &Value) -> Result<Value, Failure> {
     match op {
-        "rank" | "kernel" | "solve" | "gap" | "smith" | "lll" | "check" => {
+        "rank" | "kernel" | "solve" | "gap" | "smith" | "lll" | "reduce" | "check" => {
             run_inner(op, args).map_err(failure)
         }
         _ => Err("Unknown linear operation".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reduce_reads_s_and_t_in_order() {
+        let identity = json!({"rows": 2, "columns": 2, "entries": [[0, 0, 1], [1, 1, 1]]});
+        let diagonal = json!({"rows": 2, "columns": 1, "entries": [[0, 0, 1], [1, 0, 1]]});
+        let forward = run(
+            "reduce",
+            &json!({"S": identity, "T": diagonal, "detail": true}),
+        )
+        .unwrap();
+        assert_eq!(forward["residual_dimension"], 0);
+        let reverse = run("reduce", &json!({"S": diagonal, "T": identity})).unwrap();
+        assert_eq!(reverse["residual_dimension"], 1);
+        let replay = run(
+            "check",
+            &json!({"certificate": forward["certificate"], "S": identity, "T": diagonal}),
+        )
+        .unwrap();
+        assert_eq!(replay["replay"]["residual_dimension"], 0);
+        let swapped = run(
+            "check",
+            &json!({"certificate": forward["certificate"], "S": diagonal, "T": identity}),
+        )
+        .unwrap_err();
+        assert_eq!(swapped.kind, Some("certificate_rejected"));
+        for (key, value) in [
+            ("matrix", identity.clone()),
+            ("J", identity.clone()),
+            ("modulus", json!(5)),
+        ] {
+            let mut args = json!({"S": identity, "T": diagonal});
+            args[key] = value;
+            assert_eq!(
+                run("reduce", &args).unwrap_err().kind,
+                Some("invalid_input"),
+                "{key}"
+            );
+        }
+        let gap_with_t =
+            run("gap", &json!({"J": identity, "S": diagonal, "T": diagonal})).unwrap_err();
+        assert_eq!(gap_with_t.kind, Some("invalid_input"));
+        assert_eq!(
+            run("reduce", &json!({"S": identity})).unwrap_err().kind,
+            Some("invalid_input")
+        );
     }
 }

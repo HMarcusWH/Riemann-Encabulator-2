@@ -123,17 +123,37 @@ def linear_lll(basis: Basis, delta: Delta | None = None, detail: StrictBool = Fa
 
 
 @tool
+def linear_reduce(S: SparseMatrix, T: SparseMatrix, detail: StrictBool = False) -> dict:
+    """Which combinations of the target columns T follow from the relation columns S over Q.
+    S and T share one ordered row space. Returns g = rank [S T] - rank S, the g target
+    columns kept as representatives, the targets that reduce individually and the count
+    that do not. The certificate gives coefficients X with T = S X + U C, coordinates C and
+    dual rows Y with Y S = 0 and Y U = I, all checked exactly on every row of S and T.
+    A combination a of targets reduces exactly when C a = 0, with relation coefficients X a.
+    """
+    return _call("reduce", locals())
+
+
+@tool
 def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None,
                  J: SparseMatrix | None = None, S: SparseMatrix | None = None,
                  rhs: Vector | None = None, old_columns: Columns | None = None,
                  basis: Basis | None = None, target: Vector | None = None,
-                 objective: Vector | None = None) -> dict:
+                 objective: Vector | None = None, T: SparseMatrix | None = None) -> dict:
     """Replay an encabulator/linear-certificate-v1 document against the inputs it names.
     Supply matrix (rank, kernel, solve, smith), J and S (gap), rhs (solve) or basis (lll);
-    matrix and target (support); matrix, rhs and objective (lp).
+    matrix and target (support); matrix, rhs and objective (lp); S and T (reduce).
     Input digests in the certificate must match the supplied inputs.
     """
-    if certificate.get("kind") in ("support", "lp"):
+    kind = certificate.get("kind")
+    given = {"matrix": matrix, "J": J, "S": S, "rhs": rhs, "old_columns": old_columns, "basis": basis,
+             "target": target, "objective": objective, "T": T}
+    supplied = {k for k, v in given.items() if v is not None}
+    if kind == "reduce" and supplied != {"S", "T"}:
+        raise ToolFailure(Code.INVALID, "a reduce certificate is replayed against exactly S and T")
+    if kind != "reduce" and T is not None:
+        raise ToolFailure(Code.INVALID, "T belongs to reduce certificates")
+    if kind in ("support", "lp"):
         c = _checker()
         try:
             replay = c.check(certificate, matrix=_matrix_doc(matrix), rhs=rhs, target=target, objective=objective)
@@ -143,8 +163,8 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
                 "certificate_sha256": c.sha256(certificate)}
     if target is not None or objective is not None:
         raise ToolFailure(Code.INVALID, "target and objective belong to support and lp certificates")
-    args = {k: v for k, v in locals().items() if k not in ("target", "objective")}
-    return _call("check", args)
+    args = {k: v for k, v in given.items() if k not in ("target", "objective")}
+    return _call("check", dict(args, certificate=certificate))
 
 
 @lru_cache(maxsize=1)
@@ -495,6 +515,8 @@ EXAMPLES = {
         [0, 0, 2], [0, 1, 4], [0, 2, 4], [1, 0, -6], [1, 1, 6], [1, 2, 12],
         [2, 0, 10], [2, 1, -4], [2, 2, -16]]}},
     "linear_lll": {"basis": [[1, 1, 1], [-1, 0, 2], [3, 5, 6]]},
+    "linear_reduce": {"S": {"rows": 2, "columns": 1, "entries": [[0, 0, 1], [1, 0, 1]]},
+                      "T": {"rows": 2, "columns": 2, "entries": [[0, 0, 1], [0, 1, 2], [1, 1, 2]]}},
     "linear_support": {"matrix": {"rows": 2, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 2, -1]]},
                        "target": [0, 1, 1]},
     "linear_program": {"objective": [1, 2, 0], "rhs": [1],

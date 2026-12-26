@@ -2,7 +2,7 @@
 
 [MCP overview](README.md#tool-reference) · [Proof policy version 2](../proof-verifier/RULES.md#linear-policy-version-2) · [Lean checks](../../docs/LEAN_CHECKS.md)
 
-These 13 tools do exact algebra at research scale: matrices with hundreds of rows and columns, rational entries past 128 bits, and polynomials in several variables. A fast routine proposes each answer. Before the reply is returned, an exact check confirms it. Every reply has `"verified": true` and SHA-256 digests of its inputs. With `detail: true` the reply also carries a certificate that `linear_check` or the checkers below replay on their own.
+These 14 tools do exact algebra at research scale: matrices with hundreds of rows and columns, rational entries past 128 bits, and polynomials in several variables. A fast routine proposes each answer. Before the reply is returned, an exact check confirms it. Every reply has `"verified": true` and SHA-256 digests of its inputs. With `detail: true` the reply also carries a certificate that `linear_check` or the checkers below replay on their own.
 
 ## Linear algebra over Q and F<sub>p</sub>
 
@@ -14,11 +14,12 @@ These 13 tools do exact algebra at research scale: matrices with hundreds of row
 | `linear_gap` | gap = dim ker J − rank S when JS = 0, optionally split into inherited and new parts | Representatives and dual functionals. The two parts are exact and sum to the gap. |
 | `linear_smith` | Smith normal form of an integer matrix | Unimodular U and V with their inverses, UAV = D, and each invariant factor dividing the next. |
 | `linear_lll` | LLL-reduced basis, δ in (1/4, 1) | A unimodular U with B′ = UB, size reduction \|μ\| ≤ 1/2 and the Lovász condition. |
+| `linear_reduce` | Which combinations of the target columns T follow from the relation columns S over Q: g = rank [S T] − rank S, the representatives, the individually reducible targets | Coefficients X, coordinates C and dual rows Y with YS = 0, YU = I and T = SX + UC, checked on every row of S and T, exterior rows included. A combination a reduces exactly when Ca = 0, with witness Xa. |
 | `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z, in enumeration order, carries either the row met by only one of its columns, named by its index, or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. If v checks but an exclusion record fails, the replay rejects the minimum and reports the size of v only as a feasible upper bound. |
 | `linear_program` | Optimum or infeasibility of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS proposes a basis. Exact solves then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y, or a Farkas vector. The reply also includes a proof-v1 packet, replayed under policy version 2. |
 | `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
 
-Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools run in the native Rust executable. `linear_support` needs only Python. `linear_program` needs NumPy and SciPy.
+Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools and `linear_reduce` run in the native Rust executable. `linear_support` needs only Python. `linear_program` needs NumPy and SciPy.
 
 For larger inputs, use the `encabulator-linear` command from the full installation. It reads `sparse-matrix-v1` files of up to 1 GiB and prints one JSON summary line, so no matrix passes through a client's context:
 
@@ -26,9 +27,23 @@ For larger inputs, use the `encabulator-linear` command from the full installati
 encabulator-linear rank J.json --out rank.json
 encabulator-linear gap J.json S.json --old-columns old.json --out gap.json
 encabulator-linear check gap.json J.json S.json --old-columns old.json
+encabulator-linear reduce S.json T.json --out reduction.json
+encabulator-linear check reduction.json S.json T.json
+python3 -IB verification/check_linear.py reduction.json S.json T.json
 ```
 
-The commands are `rank`, `kernel`, `solve`, `gap`, `smith`, `lll` and `check`. `--budget WORK` limits the work. [`verification/check_linear.py`](../../verification/check_linear.py) checks the same certificates with Python integers and fractions alone.
+The commands are `rank`, `kernel`, `solve`, `gap`, `smith`, `lll`, `reduce` and `check`. For `reduce`, `--route shared` (the default) eliminates [S T] once and solves for all dual rows together; `--route repeated` is the reference that solves once per target. Both write the same certificate format. `--budget WORK` limits the work. [`verification/check_linear.py`](../../verification/check_linear.py) checks the same certificates with Python integers and fractions alone.
+
+### Batch reductions
+
+`linear_reduce` answers which combinations of targets follow from relations, in one ordered row space. The `reduce` certificate binds `S_sha256` and `T_sha256`; its body holds `I` (the g representatives `U = T[:, I]`), `X` (s × t), `C` (g × t) and `Y` (g × m) as sparse matrices with explicit shapes. The replay needs no search and no rank computation:
+
+- **Y S = 0 on every relation and Y U = I**, so at least g target directions survive;
+- **T = S X + U C with an empty remainder on every row**, so at most g survive.
+
+So g = rank [S T] − rank S, and C = Y T. A target reduces exactly when its column of C is zero. The reply reports `residual_dimension` separately from `individually_obstructed`, the count of targets that do not reduce alone. Two targets can each be obstructed while their difference reduces.
+
+A certificate proves a statement about the matrices it names. Which problem those matrices encode — the field, row labels, column origins, window and declared lower terms — is a separate claim. [The reduction fixtures](../../qa/integration/beilinson-soule/reduction) bind it with a case manifest and an independent regeneration. Cropping the rows outside the targets of the C₂ × ℤ split window gives a valid certificate that every target reduces, a different problem from the one asked; the case check rejects it.
 
 ## Polynomials over Q
 
@@ -50,6 +65,7 @@ An `unchecked` factor may still be irreducible. For example, x⁴ + 1 is irreduc
 - the J and S matrices for each arm and degree;
 - all 234 encoder-2 arguments with their research factorizations;
 - the Campaign 22 matrix with minimum support [54, 56, 78, 86];
+- [batch-reduction cases](../../qa/integration/beilinson-soule/reduction/manifest.json): exterior-row and false-zero controls, graph cycles, three whole-kernel cases and the C₂ × ℤ split window 244 × 912 with joint residual 5, reconstructed in original symbols;
 - the 165 × 160 degree-5 obstruction as a proof-v1 packet. All three verifiers accept it under policy version 2, and the [Lean kernel](../../docs/LEAN_CHECKS.md) checks it with `--trust=0`.
 
 [`qa/integration/linear-program/transport-360.json`](../../qa/integration/linear-program/transport-360.json) is a 360-column transportation problem with exact optimum 2005.

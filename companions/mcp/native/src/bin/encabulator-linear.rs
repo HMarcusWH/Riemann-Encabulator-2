@@ -18,9 +18,13 @@ const USAGE: &str = "usage:
   encabulator-linear gap J S [--old-columns COLUMNS]
   encabulator-linear smith MATRIX
   encabulator-linear lll BASIS [--delta 3/4]
+  encabulator-linear reduce S T [--route shared|repeated]
   encabulator-linear check CERTIFICATE INPUT... [--old-columns COLUMNS]
 options for every command: --out CERTIFICATE  --budget WORK
-MATRIX, J and S are encabulator/sparse-matrix-v1 JSON files. RHS is a JSON
+MATRIX, J, S and T are encabulator/sparse-matrix-v1 JSON files. For reduce,
+the columns of S are relations and the columns of T are targets in the same
+row space; check takes S then T for a reduce certificate. The shared route
+eliminates [S T] once; repeated solves once per target. RHS is a JSON
 vector, dense or {\"length\":n,\"entries\":[[i,v],...]}. BASIS is a JSON list
 of integer rows. COLUMNS is a JSON list of column indices.";
 
@@ -47,6 +51,7 @@ struct Args {
     delta: Option<String>,
     old_columns: Option<String>,
     out: Option<String>,
+    route: Option<String>,
     budget: u64,
 }
 
@@ -60,6 +65,7 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
         delta: None,
         old_columns: None,
         out: None,
+        route: None,
         budget: DEFAULT_BUDGET,
     };
     while let Some(word) = raw.next() {
@@ -75,6 +81,7 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
             "--delta" => a.delta = Some(value("--delta")?),
             "--old-columns" => a.old_columns = Some(value("--old-columns")?),
             "--out" => a.out = Some(value("--out")?),
+            "--route" => a.route = Some(value("--route")?),
             "--budget" => {
                 a.budget = value("--budget")?
                     .parse()
@@ -134,6 +141,14 @@ fn inputs_for(kind: &str, files: &[String], old: Option<&str>) -> Result<Inputs,
             count(1)?;
             inputs.basis = Some(linear::read_basis(&read_json(&files[0])?)?);
         }
+        "reduce" => {
+            count(2)?;
+            if old.is_some() {
+                return Err(Problem::invalid("reduce does not take --old-columns"));
+            }
+            inputs.matrix = Some(linear::parse_matrix(&read_json(&files[0])?)?);
+            inputs.second = Some(linear::parse_matrix(&read_json(&files[1])?)?);
+        }
         _ => return Err(Problem::invalid(format!("unknown command {kind}"))),
     }
     Ok(inputs)
@@ -146,7 +161,15 @@ fn write(path: &str, value: &Value) -> Result<(), Problem> {
 }
 
 fn run(a: &Args) -> Result<Value, Problem> {
+    if a.command == "reduce" && (a.modulus.is_some() || a.delta.is_some()) {
+        return Err(Problem::invalid(
+            "reduce works over Q and takes neither --modulus nor --delta",
+        ));
+    }
     if a.command == "check" {
+        if a.route.is_some() {
+            return Err(Problem::invalid("check takes no --route"));
+        }
         let (certificate, files) = a
             .positional
             .split_first()
@@ -157,6 +180,11 @@ fn run(a: &Args) -> Result<Value, Problem> {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
+        if kind == "reduce" && (a.modulus.is_some() || a.delta.is_some()) {
+            return Err(Problem::invalid(
+                "a reduce certificate takes neither --modulus nor --delta",
+            ));
+        }
         let inputs = inputs_for(&kind, files, a.old_columns.as_deref())?;
         let replay = linear::check(&cert, &inputs, a.budget)?;
         return Ok(json!({
@@ -170,7 +198,14 @@ fn run(a: &Args) -> Result<Value, Problem> {
         .as_deref()
         .map(|d| linear::scalar(&Value::String(d.to_owned())))
         .transpose()?;
-    let outcome = linear::compute(&a.command, &inputs, a.modulus, delta, a.budget)?;
+    let outcome = linear::compute(
+        &a.command,
+        &inputs,
+        a.modulus,
+        delta,
+        a.route.as_deref(),
+        a.budget,
+    )?;
     if let Some(path) = &a.out {
         write(path, &outcome.certificate)?;
     }

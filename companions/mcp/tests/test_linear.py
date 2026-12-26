@@ -165,6 +165,75 @@ def has_scipy():
     return importlib.util.find_spec("scipy") is not None
 
 
+REDUCTION = FIXTURES / "reduction"
+
+
+@unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "needs the native executable")
+class Reduce(unittest.TestCase):
+    """Issue #52 R1: batch reduction through MCP, the worker and the independent checker."""
+
+    def case(self, name):
+        manifest = json.loads((REDUCTION / "manifest.json").read_bytes())
+        case = next(c for c in manifest["cases"] if c["id"] == name)
+        S, T = (json.loads((REDUCTION / case[k]["file"]).read_bytes()) for k in ("S", "T"))
+        S.pop("format"), T.pop("format")
+        return case, S, T
+
+    def test_two_row_and_graph_examples(self):
+        for name in ("exterior-row", "exterior-row-closed", "dual-update", "square-diagonal", "annulus"):
+            case, S, T = self.case(name)
+            with self.subTest(case=name):
+                reply = call("linear_reduce", S=S, T=T, detail=True)
+                self.assertTrue(reply["verified"])
+                self.assertEqual({k: reply[k] for k in case["expected"]}, case["expected"])
+                self.assertEqual(reply["individually_obstructed"],
+                                 T["columns"] - len(case["expected"]["reducible_targets"]))
+                certificate = reply["certificate"]
+                self.assertEqual(call("linear_check", certificate=certificate, S=S, T=T)["replay"],
+                                 independent.check(certificate, matrix=S, second=T))
+                worker_reply = asyncio.run(worker.execute("linear_check", {"certificate": certificate, "S": S, "T": T}))
+                self.assertEqual(worker_reply["replay"]["residual_dimension"], case["expected"]["residual_dimension"])
+                # The stored native certificate and the fresh one both replay; witnesses may differ.
+                stored = json.loads((REDUCTION / case["certificate"]["file"]).read_bytes())
+                self.assertEqual(call("linear_check", certificate=stored, S=S, T=T)["replay"]["residual_dimension"],
+                                 case["expected"]["residual_dimension"])
+
+    def test_negatives_and_operand_rules(self):
+        case, S, T = self.case("exterior-row-closed")
+        stale = json.loads((REDUCTION / case["negative"][0]["file"]).read_bytes())
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=stale, S=S, T=T)
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        with self.assertRaises(ToolFailure) as caught:
+            asyncio.run(worker.execute("linear_check", {"certificate": stale, "S": S, "T": T}))
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        good = call("linear_reduce", S=S, T=T, detail=True)["certificate"]
+        for extra in ({"matrix": S}, {"J": S}, {"rhs": [1, 0]}):
+            with self.subTest(extra=list(extra)), self.assertRaises(ToolFailure) as caught:
+                call("linear_check", certificate=good, S=S, T=T, **extra)
+            self.assertEqual(caught.exception.code, Code.INVALID)
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", **registry.example("linear_check"), T=T)
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        # Swapping S and T asks a different question.
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=good, S=T, T=S)
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_reduce", S=S, T={"rows": 3, "columns": 1, "entries": []})
+        self.assertEqual(caught.exception.code, Code.INVALID)
+
+    def test_split_window_and_budget(self):
+        case, S, T = self.case("split-r12")
+        reply = call("linear_reduce", S=S, T=T)
+        self.assertEqual((reply["residual_dimension"], reply["reducible_targets"], reply["relations"]), (5, [], 912))
+        self.assertEqual((reply["S_sha256"], reply["T_sha256"]), (case["S"]["sha256"], case["T"]["sha256"]))
+        # A refused work budget leaves the question open with a typed limit.
+        with self.assertRaises(ToolFailure) as caught:
+            native("linear", "reduce", {"S": S, "T": T, "work": 1000}, timeout=60)
+        self.assertEqual(caught.exception.code, Code.LIMIT)
+
+
 class Exact(unittest.TestCase):
     """The Python-side tools: minimum support and exact linear programs."""
 
