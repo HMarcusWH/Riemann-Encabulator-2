@@ -88,6 +88,11 @@ node --test spectral.test.mjs
 
 [CASES.md](CASES.md) describes `research_case.py`. It records what a sequence of checked results established, which assumptions carry it, and what changed since an earlier run.
 
+## Linear conflicts and affine families
+
+- **Conflicts.** [CONFLICTS.md](CONFLICTS.md) describes `linear_conflict.py`: an inclusion-minimal inconsistent row set in the original labels, and the allowed one-edit repairs.
+- **Affine families.** [AFFINE.md](analysis/AFFINE.md) describes `analysis/affine_family.py`: positive definiteness over a whole parameter box, keeping shared parameters.
+
 ## Qualification and extension
 
 Read [source correspondence](RECONSTRUCTION.md), [literature](LITERATURE.md), [implementation priorities](FOLLOWUP-RESEARCH.md), [mathematical foundations](METHOD.md), [verification](VERIFICATION.md), and [qualification](QUALIFICATION.md). The optional [Lean audit](formal/README.md) fixes the theorem types and only imports Mathlib. The original source pins are in sources.json. The 202-row predecessor register is carried in contracts-alpha1.csv.

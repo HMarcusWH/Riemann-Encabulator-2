@@ -1,0 +1,1 @@
+{"assumptions":[],"counterexample":{"direction":["1"],"point":{"u":"-1"},"realized":{"u":"0"},"remainder":[["0"]],"value":"-1"},"format":"encabulator/affine-matrix-bound-v1","problem_sha256":"5753d12e5e6fe34ed9bf7910d141616f229c2a106e6af5a1b13ebca660dcf0a3","scope":"this finite matrix family","status":"negative"}

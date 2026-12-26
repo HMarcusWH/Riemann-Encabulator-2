@@ -494,6 +494,77 @@ def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, de
     return result
 
 
+@with_config(ConfigDict(extra="forbid", strict=True))
+class LabelledRow(TypedDict):
+    """One equation: a distinct id, sparse [column, value] coefficients and its right side."""
+    id: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9_.:-]{1,64}$")]
+    coefficients: Annotated[list[Pair], Field(max_length=1024)]
+    rhs: Value
+
+
+@tool
+def linear_conflict(rows: Annotated[list[LabelledRow], Field(min_length=1, max_length=128)],
+                    columns: Annotated[StrictInt, Field(ge=1, le=1024)],
+                    protected: Annotated[list[StrictStr], Field(max_length=128)] = [],
+                    repair: Literal["none", "rhs_one"] = "rhs_one", smallest: StrictBool = False,
+                    detail: StrictBool = False) -> dict:
+    """Explain an inconsistent exact system A x = b in its original row labels, and locate one-edit repairs.
+
+    Returns a checked point when the rows are consistent. Otherwise starts from a left witness
+    (y A = 0, y b = -1), deletes rows only when the rest stays inconsistent, and proves the
+    final set inclusion-minimal with a feasible point for each deletion. With repair = "rhs_one"
+    every unprotected row is tried on the full system: excluded by a witness, or repaired with
+    the value it forces, unique by a row-span witness or free by two points. smallest = true
+    also proves the smallest cardinality by checking every smaller subset (at most 4,096).
+    Exact rational equations only; LP inequalities are another domain. The source is never edited.
+    """
+    problem = {"format": "encabulator/linear-conflict-problem-v1", "columns": columns, "rows": rows,
+               "protected": protected, "repair": repair}
+    checker = _engine_module("_encabulator_conflict_check", "verification/check_linear_conflict.py")
+    proposer = _engine_module("_encabulator_conflict", "companions/discovery/linear_conflict.py")
+    try:
+        checker.read_problem(problem)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.INVALID, str(error)) from None
+    try:
+        evidence, report = proposer.propose(problem, smallest=smallest)
+    except proposer.WorkLimit as error:
+        raise ToolFailure(Code.LIMIT, str(error)) from None
+    try:
+        replay = checker.check(problem, evidence)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.REJECTED, f"The proposed evidence did not replay: {error}") from None
+    wire = checker.canonical(evidence)
+    result = {"status": evidence["status"], "verified": True, "replay": replay, "work": report["work"],
+              "problem_sha256": evidence["problem_sha256"], "evidence_sha256": hashlib_sha256(wire),
+              "evidence_bytes": len(wire), "scope": evidence["scope"]}
+    if "interrupted" in report:
+        result["interrupted"] = report["interrupted"]
+        result["minimality"] = "unproved"
+    if "smallest" in report:
+        result["smallest"] = report["smallest"]  # why no smallest-cardinality proof was returned
+    if detail and len(wire) <= 384 * 1024:
+        result["evidence"] = evidence
+    elif detail:
+        result["evidence_omitted"] = "larger than 384 KiB; run companions/discovery/linear_conflict.py offline"
+    return result
+
+
+def hashlib_sha256(data):
+    import hashlib
+    return hashlib.sha256(data).hexdigest()
+
+
+@lru_cache(maxsize=4)
+def _engine_module(name, relative):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, f"{relative} is missing from this installation")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _farkas(c, m, b):
     """Phase one: minimize the artificial sum; its exact duals give the Farkas multiplier."""
     signs = [1 if v >= 0 else -1 for v in b]
@@ -576,6 +647,12 @@ EXAMPLES = {
                             "kernel": {"free_columns": [1], "vectors": [[[0, "-1"], [1, "1"]]]}}},
         "matrix": {"rows": 1, "columns": 2, "entries": [[0, 0, 1], [0, 1, 1]]}},
 }
+EXAMPLES["linear_conflict"] = {"rows": [{"id": "x", "coefficients": [[0, 1]], "rhs": 1},
+                                         {"id": "y", "coefficients": [[1, 1]], "rhs": 2},
+                                         {"id": "sum", "coefficients": [[0, 1], [1, 1]], "rhs": 4},
+                                         {"id": "z", "coefficients": [[2, 1]], "rhs": 8}],
+                                "columns": 3, "protected": ["x", "y"]}
 OPTIONAL = {name: "native" for name in EXAMPLES}
 OPTIONAL["linear_support"] = "base"
+OPTIONAL["linear_conflict"] = "base"
 OPTIONAL["linear_program"] = "NumPy and SciPy"

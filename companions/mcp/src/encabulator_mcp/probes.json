@@ -1,5 +1,6 @@
 {
   "admit_proof": {"status": "established"},
+  "affine_matrix_bound": {"status": "positive", "replay.vertices": 2, "verified": true},
   "analysis_graph_batch": {"results.0.status": "established", "results.1.status": "established"},
   "analytical_examples": {"goals.0.kind": "spectral-inertia"},
   "arbitrary_arithmetic": {"value": "1267650600228229401496703205376/3"},
@@ -70,6 +71,7 @@
   "lattice_hermite": {"rank": 2, "verified": true},
   "lattice_homology": {"free_rank": 1, "verified": true},
   "lattice_module": {"row_soundness": true},
+  "linear_conflict": {"status": "inclusion_minimal", "replay.repair.verdict": "unique_repair", "verified": true},
   "linear_rank": {"rank": 1, "kernel_dimension": 2, "field": "Q", "verified": true},
   "linear_kernel": {"rank": 1, "kernel_dimension": 2, "certificate.certificate.kernel.free_columns": [1, 2], "verified": true},
   "linear_solve": {"verdict": "inconsistent", "verified": true},

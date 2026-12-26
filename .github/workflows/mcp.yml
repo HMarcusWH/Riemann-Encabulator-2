@@ -146,6 +146,14 @@ jobs:
           python -IBOO -m unittest discover -s verification -p 'test_bs10_11*.py'
           python -IB -m unittest discover -s verification -p test_research_case.py -v
           python -IBO -m unittest discover -s verification -p test_research_case.py
+          python -IB -m unittest discover -s verification -p 'test_linear_conflict.py' -v
+          python -IB -m unittest discover -s verification -p 'test_affine_matrix_bound.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_linear_conflict.py'
+          python -IBOO -m unittest discover -s verification -p 'test_affine_matrix_bound.py'
+          d=$(mktemp -d) && python -IB qa/integration/research-capabilities/conflicts/make.py --out "$d/c" \
+            && python -IB qa/integration/research-capabilities/affine/make.py --out "$d/a" \
+            && diff -r -x make.py "$d/c" qa/integration/research-capabilities/conflicts \
+            && diff -r -x make.py "$d/a" qa/integration/research-capabilities/affine
       - name: Test SDK clients, protocol requests, rejection paths and original math
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}

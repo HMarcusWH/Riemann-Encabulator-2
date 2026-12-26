@@ -1,0 +1,1 @@
+{"assumptions":[],"format":"encabulator/affine-matrix-bound-v1","problem_sha256":"ce07d5d9c733bdc9a16dc1e387489cbc30b2d9c2cf6cb5c947f675cabb555436","scope":"this finite matrix family","status":"positive","vertices":[{"factor":{"D":["5/3","1/15"],"L":[["1","0"],["2/5","1"]]},"key":[],"method":"ldl"}]}

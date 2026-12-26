@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **137 tools listed. 137 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **139 tools listed. 139 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 44 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 46 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
@@ -160,12 +160,14 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 | [Formal checks](FORMAL.md) | `lean_recurrence`, `lean_replay`, `lean_export`, `lean_receipts` | Fresh kernel checks for generated recurrences and named groups. Portable Mathlib/Zeta work supports export and archived receipts. |
 | [Research archive](STUDIES.md) | `study_records`, `recheck_theorem`, `replay_study`, `screened_recurrence` | Inspect records, run named replays and submit new recurrence problems. |
 | [Certified linear and polynomial algebra](LINEAR.md) | `linear_*`, `polynomial_*`, `parametric_solve` | Rank, kernels, solutions, relative gaps, batch reductions, block quotients with minimum slot supports, Smith form, LLL, minimum supports and linear programs at research scale, plus factorization, gcd, resultants and parametric elimination over Q. Each answer is checked exactly before it is returned. |
+| Linear conflicts | `linear_conflict` | An inclusion-minimal inconsistent row set in the original labels, with a deletion point per row, and the allowed one-edit repairs: excluded by a witness, or a forced value with uniqueness evidence. See [CONFLICTS.md](../discovery/CONFLICTS.md). |
 | Exact finite calculations | `exact_arithmetic`, `exact_interval`, `exact_polynomial`, `exact_matrix`, `threshold_determinant`, `signed_mobius_sums` | Python rational arithmetic, elimination, observation witnesses, intervals and finite sums. Polynomial coefficients run from constant upward. |
 | Discovery | `discover_recurrence`, `check_recurrence`, `fit_recurrence`, `forecast_recurrence` | Minimal laws for a finite model, sample proposals, reuse and conditional forecasting. |
 | Strategy | `solve_strategy`, `check_strategy` | Inline models including quotient, observability, structured polynomials, block decomposition, ordered words and positive-real filters. A checked filter optimum can also supply a portable proof. |
 | Analytical receipts | `analytical_examples`, `prove_analysis`, `verify_analysis` | Twenty goal kinds. Use one supplied example or a batch, and replay the evidence against the retained goal. |
 | Rank and positivity | `hidden_rank`, `signed_comb`, `trace_rank`, `trace_rank_bound`, `psd_budget` | Finite certificates or conditional bounds. The billion-dimensional example returns a minimum rank of 999,900 using only five scalar inputs. |
 | Enclosures | `signed_sum`, `gaussian_weights`, `eigenvalue_bracket` | Finite weighted sums, interval weights and smallest-eigenvalue bounds. |
+| Affine matrix families | `affine_matrix_bound` | Positive definiteness of H(t) + E − cI over a whole parameter box, keeping shared parameters. Every vertex is certified by LDL, a weighted diagonal bound or sign corners; a failure returns a point, a remainder and a direction. See [AFFINE.md](../discovery/analysis/AFFINE.md). |
 | Portable proofs | `verify_proof`, `build_goal`, `show_goal`, `plan_proof`, `admit_proof`, `verify_native` | Python replay, optional Node construction and admission, optional Rust receipts. |
 | Six research kits | `rule90_intersection`, `rule90_spectrum`, `stern_moments`, `graph_stack`, `prefix_continuations`, `spectral_tail_rank`, `stability_certificate`, `replay_stability` | Exact queries, witnesses and checks. A stored constant is labelled `lookup_only` until replayed. |
 | Portable research cases | `case_summary` | An inventory of an in-memory case manifest against an independent expected statement. Nothing is replayed; [`research_case.py`](../discovery/research_case.py) packs, checks, compares and ranks cases offline. |

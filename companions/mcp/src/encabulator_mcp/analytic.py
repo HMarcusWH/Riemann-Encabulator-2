@@ -246,6 +246,63 @@ def eigenvalue_bracket(enclosure: Annotated[list[list[Interval]], Field(min_leng
     return {"status": "established", "certificate": certificate, **result}
 
 
+Square = Annotated[list[Annotated[list[Rational], Field(min_length=1, max_length=9)]], Field(min_length=1, max_length=9)]
+
+
+@tool
+def affine_matrix_bound(midpoint: Square, parameters: Annotated[list[Document], Field(max_length=8)],
+                        remainder_radius: Square, lower: Rational, source_claim: StrictStr | None = None,
+                        detail: StrictBool = False) -> Document:
+    """Prove H(t) + E - lower*I positive definite on a whole affine family, keeping shared parameters.
+
+    H(t) = midpoint + sum t_i B_i for parameters {id, lo, hi, matrix} (at most eight; a fixed
+    interval is one value), with |E_ij| <= remainder_radius_ij. Every vertex of the parameter box
+    is checked exactly (at most 256), by LDL, the weighted diagonal bound or sign corners. An
+    entrywise box would forget the sharing and can fail where the family holds. A negative answer
+    gives a legal point, a realizable remainder and a direction. A parameter may declare a source
+    t = p(s) of degree at most 2, whose range the declared interval must enclose; a nonlinear
+    source without one is refused. source_claim keeps an arithmetic application conditional.
+    """
+    goal = {"format": "encabulator/affine-matrix-goal-v1", "midpoint": midpoint, "parameters": parameters,
+            "remainder_radius": remainder_radius, "lower": lower}
+    if source_claim is not None:
+        goal["source_claim"] = source_claim
+    checker = _engine("_encabulator_affine_check", "verification/check_affine_matrix_bound.py")
+    proposer = _engine("_encabulator_affine", "companions/discovery/analysis/affine_family.py")
+    try:
+        checker.read_goal(goal)
+    except (checker.Rejected, ZeroDivisionError) as error:
+        raise ToolFailure(Code.INVALID, str(error)) from None
+    evidence = proposer.propose(goal)
+    try:
+        replay = checker.check(goal, evidence)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.REJECTED, f"The proposed evidence did not replay: {error}") from None
+    wire = checker.canonical(evidence)
+    import hashlib
+    result = {"status": evidence["status"], "verified": True, "replay": replay,
+              "problem_sha256": evidence["problem_sha256"], "evidence_sha256": hashlib.sha256(wire).hexdigest(),
+              "evidence_bytes": len(wire), "assumptions": evidence["assumptions"]}
+    if detail and len(wire) <= 384 * 1024:
+        result["evidence"] = evidence
+    return result
+
+
+@lru_cache(maxsize=4)
+def _engine(name, relative):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, f"{relative} is missing from this installation")
+    module = importlib.util.module_from_spec(spec)
+    saved = sys.path[:]
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = saved
+    return module
+
+
 _SAMPLE = {"kind": "hidden-rank", "n": 4, "p": 1, "a": "3", "T": "12", "F": "84"}
 _DIGEST = "69aa502456be98da0da1305c042cb5c1a34cdbdb7680eb62742ac818e9dd29eb"
 EXAMPLES = {
@@ -264,5 +321,8 @@ EXAMPLES = {
     "gaussian_weights": {"knots": [["-1","-1"], ["0","0"], ["1","1"]], "decay": ["1","1"]},
     "eigenvalue_bracket": {"enclosure": [[["2","2"], ["1","1"]], [["1","1"], ["2","2"]]],
                            "lower": "0", "upper": "2", "refine_steps": 24},
+    "affine_matrix_bound": {"midpoint": [["1", "0"], ["0", "1"]],
+                            "parameters": [{"id": "t", "lo": "-2/3", "hi": "2/3", "matrix": [["1", "1"], ["1", "-1"]]}],
+                            "remainder_radius": [["0", "0"], ["0", "0"]], "lower": "0"},
 }
 OPTIONAL = {}

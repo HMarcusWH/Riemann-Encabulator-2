@@ -1,0 +1,1 @@
+{"columns":3,"format":"encabulator/linear-conflict-problem-v1","protected":[],"repair":"rhs_one","rows":[{"coefficients":[[0,1]],"id":"x","rhs":1},{"coefficients":[[1,1]],"id":"y","rhs":2},{"coefficients":[[0,1],[1,1]],"id":"sum","rhs":4},{"coefficients":[[2,1]],"id":"z","rhs":8}]}

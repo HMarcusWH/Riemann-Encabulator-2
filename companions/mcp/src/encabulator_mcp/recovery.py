@@ -56,6 +56,8 @@ CHECKS = {
     "verify_native": "Bind the receipt to the exact proof, goal, policy and authorized assumptions. Require Rust for a native receipt.",
     "verify_proof": "Use the same closed proof, independent goal and policy. Require established status.",
     # Research kits
+    "affine_matrix_bound": ("Keep shared parameters as parameters; an entrywise box forgets them. Declare a degree-2 "
+                            "source with its interval rather than endpoint values, and keep arithmetic sources conditional."),
     "case_summary": ("Pass the manifest and an expected statement written independently of the evidence. "
                      "The summary is an inventory; replay the case offline with research_case.py check."),
     "rule90_intersection": "Keep all times and the first reference row. Pairwise intersections cannot determine the joint intersection.",
@@ -140,6 +142,8 @@ CHECKS = {
     "linear_lll": "Check |det U| = 1, B' = U B, size reduction and the Lovasz condition for the stated delta.",
     "linear_check": "Match every input digest before replay. A certificate proves nothing about other inputs.",
     "linear_reduce": "Keep every row of S and T, exterior rows included. Check Y S = 0, Y U = I and T = S X + U C.",
+    "linear_conflict": ("Keep the original row ids and protect rows that must not change. A conflict is "
+                        "inclusion-minimal only with a deletion point per row; a smallest claim needs smallest = true."),
     "linear_block_quotient": ("Give every slot of J a block and a nonzero weight. Check J = W B on every column, "
                               "B S = 0, J S = 0 and rank S = slots - blocks before trusting a minimum."),
     "linear_support": "Keep D, z and every smaller subset. Check D v = 0, z.v != 0 and each exclusion record.",
