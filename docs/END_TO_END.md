@@ -74,7 +74,7 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-Use the [alpha.8 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) for the published sources. To rehearse a checkout before tagging, stay on the exact candidate commit and skip the next two commands.
+Use the [alpha.8 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) for the published sources. To rehearse a later candidate, stay on its exact commit and skip the next two commands.
 
 ```sh
 git fetch origin tag v2.0.0-alpha.8

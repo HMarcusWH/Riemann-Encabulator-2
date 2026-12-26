@@ -21,7 +21,7 @@ The first Rust program prints `5/6`. Use the [alpha.8 core](https://crates.io/cr
 
 ## Install from crates.io
 
-The examples target [`2.0.0-alpha.8`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8). Check [release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RELEASE_STATUS.md) before installing. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
+The examples target [`2.0.0-alpha.8`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) links its evidence. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2 = "=2.0.0-alpha.8"
@@ -68,7 +68,7 @@ python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check
 
 Compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.8`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
-Before the tag exists, fetch the candidate commit by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.8` in the fetch command and `v2.0.0-alpha.8` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
+To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.8` in the fetch command and `v2.0.0-alpha.8` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
 ```sh
 cargo +1.100.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml

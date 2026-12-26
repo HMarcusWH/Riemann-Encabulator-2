@@ -10,7 +10,7 @@ packaging commands for consumers and the handoff to independent reviewers.
 
 ## Current release boundary
 
-The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) targets twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
+The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) includes twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
 
 ## Release and proof composition
 

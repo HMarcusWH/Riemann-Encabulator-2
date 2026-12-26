@@ -6,7 +6,7 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## 2.0.0-alpha.8 · Block quotients and sparse certificates
 
-Three of the twelve packages have new library code. Every alpha.7 signature is unchanged. The other nine libraries change only their version. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists every entry point, and the [issue 52 notes](#issue-52-certified-reductions-and-research-checkers) give the details.
+[Published on 26 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). Three of the twelve packages have new library code. Every alpha.7 signature is unchanged. The other nine libraries change only their version. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists every entry point, and the [issue 52 notes](#issue-52-certified-reductions-and-research-checkers) give the details.
 
 - **Arbitrary precision.** Added certified batch reductions, block quotients, affine minimum support, compact exactness and growing-window reductions to the `linear` module, plus `product_work` and elimination statistics.
 - **Theorems.** Added `classify`, which reports validity and minimality separately, and a second witness prime for `verify_minimal`. **Changed result:** some inputs that returned `Err(Overflow)` in alpha.7 now return `Ok(true)`. Code that expects the overflow needs an update.
