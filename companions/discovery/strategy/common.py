@@ -107,6 +107,11 @@ def require(conclusion, reason):
 
 
 def number(value, digits=256):
+    if type(value) is str and digits >= 1:
+        if value == "0":
+            return ZERO
+        if value == "1":
+            return ONE
     require(type(value) is str and len(value) <= 2 * digits + 2 and RAT.fullmatch(value),
             "expected exact canonical rational string")
     numerator, _, denominator = value.partition("/")

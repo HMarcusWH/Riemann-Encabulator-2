@@ -1,0 +1,76 @@
+namespace EncabulatorGain.Trials
+
+set_option autoImplicit false
+
+private theorem natOrder : Comparison Nat :=
+  ⟨Nat.le_trans, fun n => ⟨n + 1, Nat.not_succ_le_self n⟩⟩
+
+/-- Actual excess at small scales is compatible with eventual exclusion. -/
+def small : Family Nat Unit Unit Nat where
+  height := id
+  excess s := s ≤ 5
+  Witness _ := Unit
+  allowed _ _ _ := True
+  gain _ s _ := s
+
+theorem smallExcess : small.excess 5 ∧ ¬ Frequently small.height small.excess := by
+  refine ⟨Nat.le_refl _, excludeFrequent small natOrder ?_ ?_⟩
+  · exact ⟨(), fun _ => ⟨5, 0, fun _ _ h _ _ => h⟩⟩
+  · exact fun _ => ⟨(), fun r => ⟨r, fun _ h => ⟨(), trivial, h⟩⟩⟩
+
+/-- The two copies of every height give disjoint cofinal sets. -/
+theorem disjointScales :
+    Frequently Prod.fst (fun s : Nat × Bool => s.2 = true) ∧
+    Frequently Prod.fst (fun s : Nat × Bool => s.2 = false) ∧
+    ¬ Frequently Prod.fst (fun s : Nat × Bool => s.2 = true ∧ s.2 = false) := by
+  refine ⟨fun n => ⟨(n, true), Nat.le_refl _, rfl⟩,
+          fun n => ⟨(n, false), Nat.le_refl _, rfl⟩, ?_⟩
+  intro often
+  obtain ⟨_, _, h, k⟩ := often 0
+  exact Bool.noConfusion (h.symm.trans k)
+
+def priced : Family Nat Bool Unit Nat where
+  height := id
+  excess _ := True
+  Witness _ := Unit
+  allowed _ _ _ := True
+  gain p s _ := if p then s else 0
+
+/-- Using a different price for the lower bound destroys the contradiction. -/
+theorem differentPrices :
+    Upper priced false ∧ Lower priced true ∧ Frequently priced.height priced.excess :=
+  ⟨fun _ => ⟨0, 0, fun _ _ _ _ _ => Nat.le_refl _⟩,
+   ⟨(), fun r => ⟨r, fun _ h => ⟨(), trivial, h⟩⟩⟩,
+   fun n => ⟨n, Nat.le_refl _, trivial⟩⟩
+
+def limited : Family Nat Unit Nat Nat where
+  height := id
+  excess _ := True
+  Witness _ := Nat
+  allowed budget _ w := w ≤ budget
+  gain _ _ w := w
+
+/-- Changing the budget after seeing the request admits a bounded family. -/
+theorem movingBudget :
+    Upper limited () ∧
+    (∀ r, ∃ c, Eventually limited.height fun s =>
+      ∃ w, limited.allowed c s w ∧ r ≤ limited.gain () s w) ∧
+    Frequently limited.height limited.excess :=
+  ⟨fun c => ⟨c, 0, fun _ _ _ _ ok => ok⟩,
+   fun r => ⟨r, 0, fun _ _ => ⟨r, Nat.le_refl _, Nat.le_refl _⟩⟩,
+   fun n => ⟨n, Nat.le_refl _, trivial⟩⟩
+
+/-- With k = 1, each divided-power equation is previous - x = b.
+The boundary is zero. Rows start at the highest degree. -/
+theorem signedPrimitive :
+    substitute (fun a b : Int => a - b) 0 [1, -3, 5, 0] = [-1, 2, -3, -3] ∧
+    evaluate (fun a x : Int => a - x) 0 [-1, 2, -3, -3] = [1, -3, 5, 0] :=
+  ⟨rfl, rfl⟩
+
+#print axioms smallExcess
+#print axioms disjointScales
+#print axioms differentPrices
+#print axioms movingBudget
+#print axioms signedPrimitive
+
+end EncabulatorGain.Trials

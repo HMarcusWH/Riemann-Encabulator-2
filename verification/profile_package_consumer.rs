@@ -205,8 +205,17 @@ fn native_profiles() {
     use riemann_encabulator_arbitrary_precision::ratio::discover_ratio;
     use riemann_encabulator_finite_combinatorics::mobius::SignedPrefixPlan;
 
-    // J = [1 -1] and S = [1 1]^T, so JS = 0 with two products formed and the logical charge kept.
     let q = |text| parse_rational(text, 64).unwrap();
+    {
+        use riemann_encabulator_arbitrary_precision::divided_power::{check_primitive, primitive};
+        let mut meter = Arithmetic::new(64).unwrap().with_work_limit(32);
+        let f = [q("0"), q("0"), q("1")];
+        let p = primitive(&q("2"), &f, &mut meter).unwrap().unwrap();
+        assert_eq!(p, [q("-1/8"), q("-1/4"), q("-1/2")]);
+        assert!(check_primitive(&q("2"), &f, &p, &mut meter).unwrap());
+        assert!(!check_primitive(&q("3"), &f, &p, &mut meter).unwrap());
+    }
+    // J = [1 -1] and S = [1 1]^T, so JS = 0 with two products formed and the logical charge kept.
     let j = SparseMatrix::new(1, 2, vec![(0, 0, q("1")), (0, 1, q("-1"))]).unwrap();
     let s = SparseMatrix::new(2, 1, vec![(0, 0, q("1")), (1, 0, q("1"))]).unwrap();
     let mut budget = Budget::new(3);

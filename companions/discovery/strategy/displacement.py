@@ -257,6 +257,24 @@ def _levinson(diagonals, b, work):
     a0 = diagonals[origin]
     if not a0:
         raise ValueError("Levinson cannot start with a zero leading pivot")
+    # A one-sided first difference has constant leading pivots. Solve it in
+    # the direction of dependence, even for an arbitrary signed right side.
+    # One step x = (b - edge * previous) / a0 grows numerator/denominator
+    # width by at most 3*w + 1. Keep the old path under narrow bit limits.
+    if n > 2 and not any(diagonals[:origin-1]) and not any(diagonals[origin+2:]):
+        upper, lower = diagonals[origin-1], diagonals[origin+1]
+        if not (upper and lower):
+            width = max(max(q.numerator.bit_length(), q.denominator.bit_length())
+                        for q in (*b, a0, upper, lower))
+            if n * (3 * width + 1) <= work.max_bits:
+                edge = upper or lower
+                order = range(n-1, -1, -1) if upper else range(n)
+                x = [ZERO] * n
+                previous = ZERO
+                for i in order:
+                    rhs = work.sub(b[i], work.mul(edge, previous)) if edge and previous else b[i]
+                    previous = x[i] = work.div(rhs, a0)
+                return x, [a0] * n
     x = [work.div(b[0], a0)]
     pivots = [a0]
     if n == 1:
@@ -310,7 +328,11 @@ def _dominant(a, row_order, column_order, work):
             off = ZERO
             for j, original_column in enumerate(column_order):
                 if i != j:
-                    off = work.add(off, abs(a[original_row][original_column]))
+                    entry = a[original_row][original_column]
+                    if entry:
+                        off = work.add(off, abs(entry))
+                    else:
+                        work.tick()
             if abs(a[original_row][column_order[i]]) <= off:
                 return False
     except BudgetStop as error:

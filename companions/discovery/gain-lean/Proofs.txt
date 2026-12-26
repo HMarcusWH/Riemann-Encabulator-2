@@ -1,0 +1,87 @@
+namespace EncabulatorGain
+
+set_option autoImplicit false
+universe u v w x y
+
+variable {S : Type u} {Price : Type v} {Budget : Type w} {Value : Type x}
+
+private theorem shared {height : S → Nat} {p q : S → Prop}
+    (hp : Eventually height p) (hq : Eventually height q) :
+    Eventually height (fun s => p s ∧ q s) := by
+  obtain ⟨m, hm⟩ := hp
+  obtain ⟨n, hn⟩ := hq
+  exact ⟨m + n, fun s hs =>
+    ⟨hm s (Nat.le_trans (Nat.le_add_right m n) hs),
+     hn s (Nat.le_trans (Nat.le_add_left n m) hs)⟩⟩
+
+theorem commonTail (height : S → Nat) (Index : Type y) : CommonTail height Index := by
+  intro ps indices
+  induction indices with
+  | nil =>
+    intro _
+    exact ⟨0, fun _ _ i h => (List.not_mem_nil h).elim⟩
+  | cons j rest ih =>
+    intro hp
+    have head := hp j (List.Mem.head rest)
+    have tail := ih (fun i h => hp i (List.Mem.tail j h))
+    obtain ⟨n, joint⟩ := shared head tail
+    refine ⟨n, ?_⟩
+    intro s hs i hi
+    cases hi with
+    | head => exact (joint s hs).1
+    | tail _ mem => exact (joint s hs).2 _ mem
+
+variable [LE Value] (f : Family S Price Budget Value)
+
+/-- The fixed-gap step also applies when a model only supplies one
+requested value outside one specified cap. -/
+private theorem separatedTail (price : Price) (budget : Budget) (cap requested : Value)
+    (chain : ∀ {a b c : Value}, a ≤ b → b ≤ c → a ≤ c)
+    (gap : ¬ requested ≤ cap)
+    (bounded : Eventually f.height fun s =>
+      f.excess s → ∀ w, f.allowed budget s w → f.gain price s w ≤ cap)
+    (built : Eventually f.height fun s =>
+      ∃ w, f.allowed budget s w ∧ requested ≤ f.gain price s w) :
+    Eventually f.height (fun s => ¬ f.excess s) := by
+  obtain ⟨n, joint⟩ := shared bounded built
+  refine ⟨n, ?_⟩
+  intro s hs excess
+  obtain ⟨bound, w, ok, big⟩ := joint s hs
+  exact gap (chain big (bound excess w ok))
+
+theorem eventualNoExcess : Exclusion f := by
+  intro order price upper lower
+  obtain ⟨budget, construct⟩ := lower
+  obtain ⟨cap, bounded⟩ := upper budget
+  obtain ⟨requested, gap⟩ := order.beyond cap
+  exact separatedTail f price budget cap requested order.chain gap bounded (construct requested)
+
+theorem excludeFrequent : Incompatibility f := by
+  intro order upper lower often
+  obtain ⟨price, cap⟩ := upper
+  obtain ⟨n, excluded⟩ := eventualNoExcess f order price cap (lower price)
+  obtain ⟨s, hs, excess⟩ := often n
+  exact excluded s hs excess
+
+theorem substitutionSolves {V : Type u} (row step : V → V → V) : Solves row step := by
+  intro cancel a rhs
+  induction rhs generalizing a with
+  | nil => rfl
+  | cons b rest ih =>
+    rw [substitute, evaluate, cancel, ih]
+
+theorem substitutionUnique {V : Type u} (row step : V → V → V) : Unique row step := by
+  intro cancel a rhs values h
+  subst rhs
+  induction values generalizing a with
+  | nil => rfl
+  | cons x rest ih =>
+    rw [evaluate, substitute, cancel, ← ih]
+
+#print axioms commonTail
+#print axioms eventualNoExcess
+#print axioms excludeFrequent
+#print axioms substitutionSolves
+#print axioms substitutionUnique
+
+end EncabulatorGain
