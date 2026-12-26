@@ -30,6 +30,7 @@ Neither pin carries a license file. Both repositories have the same owner. The t
 |---|---|---|
 | `archive/pencil-solve/{matrix,target,solve}.json` | Projected 128 × 38 system on four-times block totals and the archived five-pencil solve | BS #11 |
 | `archive/pencil-solve/full/{chain,matrix,target,solve}.json` | The 557-term signed chain, its 1,796-row system and a solve returning the chain | BS #11 |
+| `discovery/` | B6 then B7 from definitions alone. It enumerates the 38 pencils, solves the projection natively, lifts with w = 5 and solves the full system. The fresh solve is the archived `[(0,−2),(1,1),(4,−2),(5,1),(18,−1)]`, and `chain.json` is byte-identical to the archived chain. | RE2 `pencil_search.py discover` |
 | `supplement/` | The PR 11 four-pencil recipe: pencils 22, 26, 34 and 35, weights −1, marks (2, −1, 3, 0). 398 terms, 1,342 rows. | RE2 `pencil_search.py export` |
 | `winner/` | Same pencils and weights, marks (2, −1, −3, 0). 398 terms, 1,339 rows. | RE2 `pencil_search.py export` |
 | `projected/support.json` | Minimum-support certificate on `[A | −b]`: no support of size up to four, so no three columns reach b | MCP `linear_support` |
@@ -74,6 +75,7 @@ python3 -IB verification/check_pencils.py target
 python3 -IB verification/check_pencils.py archive verification/fixtures/bs10_11/archive/pencil-solve/full
 python3 -IB verification/check_pencils.py projected verification/fixtures/bs10_11/archive/pencil-solve
 python3 -IB verification/check_pencils.py bundle verification/fixtures/bs10_11/supplement
+python3 -IB verification/check_pencils.py discovery verification/fixtures/bs10_11/discovery
 python3 -IB verification/check_pencils.py minimum verification/fixtures/bs10_11/expected.json verification/fixtures/bs10_11/projected/support.json
 python3 -IB verification/check_pencils.py scan verification/fixtures/bs10_11/scan/scan.json verification/fixtures/bs10_11/expected.json
 python3 -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
@@ -88,6 +90,7 @@ Run each step into a new directory. Then compare digests with `source.json`; nev
 ```bash
 L=companions/mcp/native/target/debug/encabulator-linear
 cargo build --manifest-path companions/mcp/native/Cargo.toml --bin encabulator-linear
+python3 -B companions/discovery/pencil_search.py discover --linear "$L" --out "$(mktemp -d)/discovery"
 python3 -B companions/discovery/pencil_search.py export --marks 2,-1,3,0 --linear "$L" --out "$(mktemp -d)/supplement"
 python3 -B companions/discovery/pencil_search.py export --marks 2,-1,-3,0 --linear "$L" --out "$(mktemp -d)/winner"
 python3 -B companions/discovery/pencil_search.py scan --out "$(mktemp -d)/scan.json"

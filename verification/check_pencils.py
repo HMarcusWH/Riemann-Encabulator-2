@@ -9,6 +9,7 @@ behaves identically under python -O and -OO. Run from the repository root:
     python3 -IB verification/check_pencils.py archive DIR
     python3 -IB verification/check_pencils.py projected DIR
     python3 -IB verification/check_pencils.py bundle DIR
+    python3 -IB verification/check_pencils.py discovery DIR
     python3 -IB verification/check_pencils.py minimum EXPECTED.json [SUPPORT.json]
     python3 -IB verification/check_pencils.py scan SCAN.json EXPECTED.json [--limit N]
 
@@ -24,6 +25,9 @@ solve (chain.json, matrix.json, target.json, solve.json): the system must be the
 rebuilt from the chain, and the solve, which need not return the chain's own
 coefficients, must replay and give a chain that bounds z.
 
+`discovery` also checks the ordered candidate list of `cubic_pencils_221_v1`, the
+projected system rebuilt from its parameters and the projected solve, and requires
+chain.json to be exactly the lift of that solve before checking it as a bundle.
 `minimum` rebuilds the 38 projected columns, checks by exact elimination that none of the
 8,436 column triples reaches the block totals of z, checks the declared four-column
 witness and the rank, and optionally replays a support certificate for [A | -b] with
@@ -406,6 +410,54 @@ def check_archive(folder):
             "chain_sha256": hashlib.sha256((folder / "chain.json").read_bytes()).hexdigest()}
 
 
+def check_candidates(doc):
+    """The ordered candidate list of cubic_pencils_221_v1, regenerated from its parameters."""
+    require(isinstance(doc, dict) and doc.get("format") == "encabulator/pencil-candidates-v1"
+            and set(doc) == {"format", "enumerator", "parameters", "count", "exhausted", "candidates"},
+            "a candidate list has exactly format, enumerator, parameters, count, exhausted and candidates")
+    require(doc["enumerator"] == "cubic_pencils_221_v1", "unknown enumerator")
+    params = doc["parameters"]
+    require(isinstance(params, dict) and set(params) == {"radius", "w"} and all(integer(params[k]) for k in params),
+            "the enumerator takes integer radius and w")
+    radius, w = params["radius"], params["w"]
+    require(radius >= 1 and abs(w) > radius, "w must lie outside [-radius, radius]")
+    want = [[list(X), list(Y)] for X, Y in pencil_pairs(radius)]
+    given = doc["candidates"]
+    require(isinstance(given, list) and doc["count"] == len(given), "count differs from the list")
+    require(len({json.dumps(c) for c in given}) == len(given), "a candidate is repeated")
+    require(given == want[:len(given)], "the candidates differ from the enumeration order")
+    require(doc["exhausted"] is (len(given) == len(want)), "the exhausted flag does not match the enumeration")
+    return radius, w, [(tuple(X), tuple(Y)) for X, Y in given]
+
+
+def check_discovery(folder):
+    """candidates.json, projected/{matrix,target,solve}.json and the full bundle from that solve."""
+    folder = Path(folder)
+    load = lambda name: json.loads((folder / name).read_bytes())  # noqa: E731
+    radius, w, params = check_candidates(load("candidates.json"))
+    require(len(params) == len(list(pencil_pairs(radius))), "a discovery needs the complete candidate list")
+    _, _, columns = projected(radius, w)
+    z, _ = target()
+    b = block_totals(z)
+    rows = sorted(set(b).union(*columns))
+    index = {r: i for i, r in enumerate(rows)}
+    matrix = {"format": "encabulator/sparse-matrix-v1", "rows": len(rows), "columns": len(columns),
+              "entries": sorted([index[r], j, str(v)] for j, col in enumerate(columns) for r, v in col.items())}
+    rhs = {"format": "encabulator/sparse-vector-v1", "length": len(rows),
+           "entries": sorted([index[k], str(v)] for k, v in b.items())}
+    require(load("projected/matrix.json") == matrix, "the projected matrix differs from the rebuilt columns")
+    require(load("projected/target.json") == rhs, "the projected target differs from the block totals of z")
+    _, weights = check_solve(load("projected/solve.json"), matrix, rhs, labels=list(range(len(columns))))
+    selected = [(j, a) for j, a in sorted(weights.items()) if a]
+    chain = assemble(z, [((*params[j], w), a) for j, a in selected])
+    raw = (folder / "chain.json").read_bytes()
+    require(raw == encode(chain), "chain.json is not the lift of the projected solution")
+    full = check_bundle(folder)
+    return {"candidates": len(params), "projected": {"rows": len(rows), "columns": len(columns),
+                                                     "nonzeros": len(matrix["entries"])},
+            "selected": [[j, str(a)] for j, a in selected], "full": full}
+
+
 def check_bundle(folder):
     """A fresh solve of a rebuilt full system; the solution need not equal the chain."""
     folder = Path(folder)
@@ -523,6 +575,53 @@ def check_projected(folder, radius=4):
     weights = [[i, v] for i, v in cert["certificate"]["solution"]]
     return {"rows": len(rows), "columns": len(columns), "nonzeros": len(matrix["entries"]),
             "solution": weights, "pencils": [[list(params[i][0]), list(params[i][1])] for i, _ in weights]}
+
+
+# --- B6: a generic finite enlargement, explicit_finite_v1 ------------------------------
+
+def check_explicit_enlargement(old, candidates, rhs, cert):
+    """Old move columns S, candidate columns D and target z, all {row: value} on one row universe.
+
+    The certificate is a solve of [S | D] x = z. A solution must satisfy S x + D a = z;
+    the candidate coefficients a are returned with the indices they use. An inconsistent
+    verdict must carry y with y S = 0, y D = 0 and y.z != 0 on the entire enlarged matrix.
+    Returns ("filled", {candidate: coefficient}) or ("obstructed", y).
+    """
+    rows = sorted(set(rhs).union(*old, *candidates))
+    index = {r: i for i, r in enumerate(rows)}
+    columns = list(old) + list(candidates)
+    matrix = {"format": "encabulator/sparse-matrix-v1", "rows": len(rows), "columns": len(columns),
+              "entries": sorted([index[r], j, str(Fraction(v))] for j, c in enumerate(columns) for r, v in c.items() if v)}
+    vector = {"length": len(rows), "entries": sorted([index[r], str(Fraction(v))] for r, v in rhs.items() if v)}
+    linear = linear_checker()
+    try:
+        replay = linear.check(cert, matrix=matrix, rhs=vector)
+    except (linear.Rejected, KeyError, TypeError) as error:
+        raise Rejected(f"the enlargement solve does not replay: {error}") from None
+    body = cert["certificate"]
+    if replay.get("verdict") == "inconsistent":
+        y = {rows[i]: Fraction(v) for i, v in body["witness"]}
+        require(all(sum(y.get(r, 0) * Fraction(v) for r, v in c.items()) == 0 for c in columns),
+                "the functional does not annihilate every old and new column")
+        require(sum(y.get(r, 0) * Fraction(v) for r, v in rhs.items()) != 0, "the functional misses the target")
+        return "obstructed", y
+    x = {j: Fraction(v) for j, v in body["solution"]}
+    total = {}
+    for j, c in enumerate(columns):
+        for r, v in c.items():
+            total[r] = total.get(r, 0) + x.get(j, 0) * Fraction(v)
+    require({r: v for r, v in total.items() if v} == {r: Fraction(v) for r, v in rhs.items() if v},
+            "S x + D a differs from z")
+    return "filled", {j - len(old): a for j, a in sorted(x.items()) if j >= len(old) and a}
+
+
+def check_obstruction(y, old, candidates, rhs):
+    """A functional proves the enlarged dictionary insufficient only if it kills every column."""
+    for c in list(old) + list(candidates):
+        require(sum(Fraction(y.get(r, 0)) * Fraction(v) for r, v in c.items()) == 0,
+                "the old obstruction pairs nonzero with a new column, so it is stale")
+    require(sum(Fraction(y.get(r, 0)) * Fraction(v) for r, v in rhs.items()) != 0, "the functional misses the target")
+    return True
 
 
 # --- B8: the projected minimum and the auxiliary-mark scan -----------------------------
@@ -726,7 +825,8 @@ def check_scan(scan, expected, limit=None):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("target", "chain", "archive", "projected", "bundle", "minimum", "scan"):
+    if not argv or argv[0] not in ("target", "chain", "archive", "projected", "bundle", "minimum", "scan",
+                                   "discovery"):
         print(__doc__, file=sys.stderr)
         return 2
     try:
@@ -741,6 +841,8 @@ def main(argv):
             result = check_archive(argv[1])
         elif argv[0] == "bundle":
             result = check_bundle(argv[1])
+        elif argv[0] == "discovery":
+            result = check_discovery(argv[1])
         elif argv[0] == "minimum":
             result = check_minimum(json.loads(Path(argv[1]).read_bytes()),
                                    json.loads(Path(argv[2]).read_bytes()) if len(argv) > 2 else None)

@@ -12,10 +12,14 @@ code with this module, replays every chain it writes.
         --weights -1,-1,-1,-1 --marks 2,-1,3,0 --out CHAIN.json
     python3 -B companions/discovery/pencil_search.py scan --pencils 22,26,34,35 \\
         --weights -1,-1,-1,-1 [--limit N] --out SCAN.json
+    python3 -B companions/discovery/pencil_search.py discover --linear PATH/encabulator-linear \\
+        [--radius 4] --out NEW_DIR
     python3 -B companions/discovery/pencil_search.py export --marks 2,-1,3,0 \\
         --linear PATH/encabulator-linear --out NEW_DIR
 
-`export` publishes a fresh directory with chain.json, matrix.json, target.json, a native
+`discover` reads no archived data: it enumerates the pencils, solves the projected
+system natively, lifts the solution with w = r + 1, solves the full system and publishes
+both, checked by verification/check_pencils.py. `export` publishes a fresh directory with chain.json, matrix.json, target.json, a native
 solve.json and manifest.json through encabulator_mcp.linear_export: it stages beside
 NEW_DIR, reopens every file, replays the solve with `encabulator-linear check`, runs
 verification/check_pencils.py and verification/check_linear.py on the reopened files,
@@ -330,6 +334,78 @@ def full_system(z, chain):
     return labels, matrix, rhs
 
 
+def projected_documents(radius=RADIUS, w=None):
+    """Candidates, projected matrix and target, built from definitions alone."""
+    w = radius + 1 if w is None else w
+    params, columns, rhs, rows = projected_system(radius, w)
+    index = {r: i for i, r in enumerate(rows)}
+
+    def text(v):
+        v = Fraction(v)
+        return str(v.numerator) if v.denominator == 1 else f"{v.numerator}/{v.denominator}"
+    candidates = {"format": "encabulator/pencil-candidates-v1", "enumerator": "cubic_pencils_221_v1",
+                  "parameters": {"radius": radius, "w": w}, "count": len(params), "exhausted": True,
+                  "candidates": [[list(X), list(Y)] for X, Y in params]}
+    matrix = {"format": "encabulator/sparse-matrix-v1", "rows": len(rows), "columns": len(columns),
+              "entries": sorted([index[r], j, text(v)] for j, col in enumerate(columns) for r, v in col.items())}
+    target = {"format": "encabulator/sparse-vector-v1", "length": len(rows),
+              "entries": sorted([index[k], text(v)] for k, v in rhs.items())}
+    return params, candidates, matrix, target
+
+
+def _solve_in(bundle, prefix, linear, timeout):
+    """Native solve of PREFIX/matrix.json and PREFIX/target.json, replayed natively from disk."""
+    from encabulator_mcp.linear_export import ExportFailed
+    args = [bundle.path(prefix + "matrix.json"), bundle.path(prefix + "target.json")]
+    summary = json.loads(bundle.run([linear, "solve", *args, "--out", bundle.path(prefix + "solve.json")],
+                                    timeout, prefix + "solve"))
+    bundle.adopt(prefix + "solve.json")
+    native = json.loads(bundle.run([linear, "check", bundle.path(prefix + "solve.json"), *args], timeout,
+                                   prefix + "check"))
+    if native.get("checked") is not True or native.get("replay") != summary.get("replay"):
+        raise ExportFailed("verify", "the native replay of the reopened solve disagrees", prefix + "solve.json")
+    return native["replay"], bundle.read_json(prefix + "solve.json")
+
+
+def discover(destination, linear, radius=RADIUS, w=None, timeout=600):
+    """B6 then B7 without archived data: enumerate, solve the projection, lift, solve in full, publish."""
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / "companions" / "mcp" / "src"))
+    from encabulator_mcp.linear_export import Bundle, ExportFailed, canonical_json, sha256
+    params, candidates, matrix, target_doc = projected_documents(radius, w)
+    w = candidates["parameters"]["w"]
+    z = target()
+    with Bundle(destination, {"producer": "pencil_search.py discover", "radius": radius, "w": w}) as bundle:
+        bundle.write("candidates.json", canonical_json(candidates))
+        bundle.write("projected/matrix.json", canonical_json(matrix))
+        bundle.write("projected/target.json", canonical_json(target_doc))
+        replay, cert = _solve_in(bundle, "projected/", linear, timeout)
+        if replay.get("verdict") != "solution":
+            raise ExportFailed("verify", "the pencils do not reach the projected target", "projected/solve.json")
+        weights = [(j, Fraction(v)) for j, v in cert["certificate"]["solution"]]
+        chain = assemble(z, [((*params[j], w), a) for j, a in weights])
+        _, full_matrix, full_target = full_system(z, chain)
+        bundle.write("chain.json", encode(chain))
+        bundle.write("matrix.json", canonical_json(full_matrix))
+        bundle.write("target.json", canonical_json(full_target))
+        full_replay, _ = _solve_in(bundle, "", linear, timeout)
+        if full_replay.get("verdict") != "solution":
+            raise ExportFailed("verify", "the full solve is not a solution", "solve.json")
+        checker = root / "verification" / "check_pencils.py"
+        independent = json.loads(bundle.run([sys.executable, "-IB", checker, "discovery", bundle.stage], timeout,
+                                            "check_pencils"))
+        if independent.get("checked") is not True:
+            raise ExportFailed("verify", "the independent replay rejected the discovery")
+        manifest = {"format": "encabulator/linear-export-v1", "request": bundle.request,
+                    "files": {n: bundle.written[n] for n in sorted(bundle.written)},
+                    "checks": [{"checker": "encabulator-linear check", "replay": {"projected": replay, "full": full_replay}},
+                               {"checker": "verification/check_pencils.py discovery",
+                                "replay": {k: v for k, v in independent.items() if k != "checked"}}]}
+        bundle.write("manifest.json", canonical_json(manifest))
+        bundle.publish()
+        return manifest, sha256(canonical_json(manifest))
+
+
 def export(chain, z, destination, linear, timeout=600):
     """Publish chain, full system, native solve and manifest as one checked fresh bundle."""
     root = Path(__file__).resolve().parents[2]
@@ -403,11 +479,12 @@ def scan(z, selected, weights, limit=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=("lift", "scan", "projected", "export"))
+    ap.add_argument("command", choices=("lift", "scan", "projected", "export", "discover"))
     ap.add_argument("--pencils", default="22,26,34,35")
     ap.add_argument("--weights", default="-1,-1,-1,-1")
     ap.add_argument("--marks")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--radius", type=int, default=RADIUS)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--linear", help="the encabulator-linear binary, for export")
     a = ap.parse_args(argv)
@@ -419,6 +496,12 @@ def main(argv=None):
         params, columns, rhs, rows = projected_system()
         print(json.dumps({"rows": len(rows), "columns": len(columns),
                           "nonzeros": sum(len(c) for c in columns)}))
+        return 0
+    if a.command == "discover":
+        need(a.out is not None and a.linear, "discover needs --out NEW_DIR and --linear")
+        manifest, digest = discover(a.out, a.linear, a.radius)
+        print(json.dumps({"published": str(a.out), "manifest_sha256": digest,
+                          "checks": manifest["checks"][1]["replay"]}))
         return 0
     if a.command == "export":
         need(a.out is not None and a.linear, "export needs --out NEW_DIR and --linear")

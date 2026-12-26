@@ -75,6 +75,21 @@
     "solve.json": "30ee3fcf3305908d813eee7ec8d6dd645cbea16314340ea2ef360d5e68aded6e",
     "manifest.json": "df95f86b050d9cc16c148923b6c9b5c6c26658d8a5a37fb8518a777b4b0f7ac5"
    }
+  },
+  "discovery": {
+   "recipe": "issue #52 B6 then B7 without archived data: 38 pencils at r=4, native projected solve, lift with w=5, native full solve",
+   "command": "python3 -B companions/discovery/pencil_search.py discover --linear BIN --out NEW_DIR",
+   "files": {
+    "candidates.json": "b03e804c5b342b3ff5e15a50900667cb1dd095d257a4706aa79c802199d3cae1",
+    "chain.json": "c66c46ee45ac27d44badad45dbe4600fe87f21e460ff22e7fbb50d0dec77c434",
+    "manifest.json": "7eb31bfe118a6024333e3948738bd760255a08c446a8ba4678233813ed9c7f40",
+    "matrix.json": "a5685c64ad0f42af037248a6dd31fb323feb4133e91b3adeb96d9ec2d615b682",
+    "projected/matrix.json": "e77a06e0715df887a682ed821ef3a3c400fb53f8778dea022dd8c1817c8b19a1",
+    "projected/solve.json": "a2ccc9409c3f9a7ee78221284b8d9ea284c397784992dbeaa326adb0be8a4d08",
+    "projected/target.json": "5f987449ecfc247e586e9c6e26dbabcf96f3e5773ace2570e4e8697104948421",
+    "solve.json": "9a090daa12e5ba0a6d0495c703702726614d789f52e984669ba9ab0fe6b2908f",
+    "target.json": "e29b5574250d2b44a3276371c1fc4db236e49f3d5cdcb64c55b74dfbee4e08b8"
+   }
   }
  },
  "scope": "PENCILS.md: the corrected nine-sum cycle in the rational elliptic cube model. No claim about general cross-pencil cancellation, the remaining odd primitive image, elliptic vanishing or Beilinson-Soule."

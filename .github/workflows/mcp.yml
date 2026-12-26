@@ -82,6 +82,7 @@ jobs:
           cargo build --locked --manifest-path "$manifest" --bin encabulator-linear
           export ENCABULATOR_LINEAR="$PWD/companions/mcp/native/target/debug/encabulator-linear"
           python -IB verification/test_bs9.py -v BlockQuotient
+          python -IB -m unittest discover -s verification -p 'test_bs10_11*.py'
           python -IB -m unittest discover -s companions/mcp/tests -p 'test_linear_export.py' -v
           python -IBO -m unittest discover -s companions/mcp/tests -p 'test_linear_export.py'
       - name: Install every engine in one command

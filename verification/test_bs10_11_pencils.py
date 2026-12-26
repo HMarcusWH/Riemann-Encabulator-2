@@ -227,6 +227,131 @@ class Mutations(unittest.TestCase):
             cp.check_chain(chain)
 
 
+class Discovery(unittest.TestCase):
+    """B6 then B7 from definitions alone: the stored bundle and its mutations."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.folder = self.tmp / "discovery"
+        shutil.copytree(FIXTURES / "discovery", self.folder)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_fresh_solve_reproduces_the_archive(self):
+        r = cp.check_discovery(self.folder)
+        self.assertEqual(r["selected"], EXPECTED["projected"]["archived_solution"])
+        self.assertEqual(r["full"]["chain_sha256"], EXPECTED["lifts"]["archive"]["chain_sha256"])
+        self.assertEqual((FIXTURES / "discovery" / "chain.json").read_bytes(), (ARCHIVE / "full" / "chain.json").read_bytes())
+
+    def mutate_candidates(self, change):
+        doc = load(self.folder / "candidates.json")
+        change(doc)
+        write(self.folder / "candidates.json", doc)
+        with self.assertRaises(cp.Rejected):
+            cp.check_discovery(self.folder)
+
+    def test_duplicated_pair(self):
+        self.mutate_candidates(lambda d: (d["candidates"].insert(5, d["candidates"][4]), d.update(count=39)))
+
+    def test_changed_order_without_remapping(self):
+        self.mutate_candidates(lambda d: d["candidates"].insert(0, d["candidates"].pop(1)))
+
+    def test_omitted_final_candidate_claimed_complete(self):
+        self.mutate_candidates(lambda d: (d["candidates"].pop(), d.update(count=37)))
+        doc = load(FIXTURES / "discovery" / "candidates.json")
+        doc["candidates"].pop()
+        doc["count"] = 37
+        with self.assertRaises(cp.Rejected):
+            cp.check_candidates(doc)  # exhausted stays true for a prefix
+        doc["exhausted"] = False
+        self.assertEqual(len(cp.check_candidates(doc)[2]), 37)
+
+    def test_missing_orbit_row(self):
+        m, b = load(self.folder / "projected" / "matrix.json"), load(self.folder / "projected" / "target.json")
+        nonzero = {i for i, _ in b["entries"]}
+        drop = next(i for i, _, _ in m["entries"] if i not in nonzero)
+        shift = lambda i: i - (i > drop)  # noqa: E731
+        m["entries"] = [[shift(i), j, v] for i, j, v in m["entries"] if i != drop]
+        m["rows"] -= 1
+        b["entries"] = [[shift(i), v] for i, v in b["entries"]]
+        b["length"] -= 1
+        write(self.folder / "projected" / "matrix.json", m)
+        write(self.folder / "projected" / "target.json", b)
+        with self.assertRaises(cp.Rejected):
+            cp.check_discovery(self.folder)
+
+    def test_wrong_factor_on_both_sides(self):
+        from fractions import Fraction
+        for name in ("matrix", "target"):
+            doc = load(self.folder / "projected" / f"{name}.json")
+            doc["entries"] = [[*e[:-1], str(Fraction(e[-1]) / 4)] for e in doc["entries"]]
+            write(self.folder / "projected" / f"{name}.json", doc)
+        with self.assertRaises(cp.Rejected):
+            cp.check_discovery(self.folder)
+
+    def test_chain_must_be_the_lift_of_the_solve(self):
+        shutil.copy(FIXTURES / "supplement" / "chain.json", self.folder / "chain.json")
+        with self.assertRaisesRegex(cp.Rejected, "not the lift"):
+            cp.check_discovery(self.folder)
+
+
+class ExplicitEnlargement(unittest.TestCase):
+    """explicit_finite_v1: no old moves, target (1, 0), columns (1, 1) and (0, -1)."""
+
+    linear = cp.linear_checker()
+    z = {0: 1}
+    D = [{0: 1, 1: 1}, {1: -1}]
+
+    def certificate(self, columns, verdict):
+        """A solve certificate in the native layout, with digests of the given inputs."""
+        if verdict == "solution":
+            body = {"solution": [[0, "1"], [1, "1"]], "witness": None}
+        else:
+            body = {"solution": None, "witness": [[0, "1"], [1, "-1"]]}
+        matrix = {"format": "encabulator/sparse-matrix-v1", "rows": 2, "columns": len(columns),
+                  "entries": sorted([r, j, str(v)] for j, c in enumerate(columns) for r, v in c.items())}
+        vector = {"length": 2, "entries": [[0, "1"]]}
+        return {"format": "encabulator/linear-certificate-v1", "kind": "solve",
+                "matrix_sha256": self.linear.Matrix(matrix).digest(),
+                "rhs_sha256": self.linear.sha256(self.linear.sparse_text(self.linear.vector(vector, 2))),
+                "certificate": body}
+
+    def test_both_columns_are_needed(self):
+        verdict, a = cp.check_explicit_enlargement([], self.D, self.z, self.certificate(self.D, "solution"))
+        self.assertEqual((verdict, a), ("filled", {0: 1, 1: 1}))
+        verdict, y = cp.check_explicit_enlargement([], self.D[:1], self.z, self.certificate(self.D[:1], "inconsistent"))
+        self.assertEqual(verdict, "obstructed")
+
+    def test_stale_old_obstruction(self):
+        # (1, 0) obstructs the empty old dictionary; it pairs to zero with the second column
+        # but not with the first, so it says nothing about the enlarged one.
+        self.assertTrue(cp.check_obstruction({0: 1}, [], [], self.z))
+        with self.assertRaisesRegex(cp.Rejected, "stale"):
+            cp.check_obstruction({0: 1}, [], self.D, self.z)
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_LINEAR"), "ENCABULATOR_LINEAR names encabulator-linear")
+    def test_native_solves(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for columns, verdict in ((self.D, "filled"), (self.D[:1], "obstructed")):
+                m = {"format": "encabulator/sparse-matrix-v1", "rows": 2, "columns": len(columns),
+                     "entries": sorted([r, j, str(v)] for j, c in enumerate(columns) for r, v in c.items())}
+                write(tmp / "m.json", m)
+                write(tmp / "z.json", {"length": 2, "entries": [[0, "1"]]})
+                subprocess.run([os.environ["ENCABULATOR_LINEAR"], "solve", tmp / "m.json", tmp / "z.json",
+                                "--out", tmp / "s.json"], check=True, capture_output=True, timeout=60)
+                self.assertEqual(cp.check_explicit_enlargement([], columns, self.z, load(tmp / "s.json"))[0], verdict)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_forged_solution(self):
+        cert = self.certificate(self.D, "solution")
+        cert["certificate"]["solution"] = [[0, "1"]]
+        with self.assertRaises(cp.Rejected):
+            cp.check_explicit_enlargement([], self.D, self.z, cert)
+
+
 class ProjectedMinimum(unittest.TestCase):
     def test_minimum_four_and_its_certificate(self):
         r = cp.check_minimum(EXPECTED, load(FIXTURES / "projected" / "support.json"))
