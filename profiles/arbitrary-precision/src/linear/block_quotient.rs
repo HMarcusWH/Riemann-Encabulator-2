@@ -394,13 +394,6 @@ fn check_minimum(
     Ok(())
 }
 
-fn kernel_vectors(c: &RankCertificate) -> Vec<Vec<BigRational>> {
-    c.kernel
-        .as_ref()
-        .map(|k| k.vectors.clone())
-        .unwrap_or_default()
-}
-
 fn lift(p: &BlockPartition, section: &[usize], u: &[BigRational]) -> Vec<BigRational> {
     let mut x = vec![BigRational::zero(); p.slots()];
     for (k, &i) in section.iter().enumerate() {
@@ -439,11 +432,11 @@ pub fn certify_block_quotient(
         )));
     }
     let w_rank = certify_kernel(&w, budget)?;
-    let kernel = kernel_vectors(&w_rank);
+    let kernel = w_rank.kernel_vectors();
     let free = w_rank
         .kernel
         .as_ref()
-        .map(|k| k.free_columns.clone())
+        .map(|k| k.free_columns.as_slice())
         .unwrap_or_default();
     let quotient = GapPart {
         representatives: kernel.iter().map(|u| lift(p, &section, u)).collect(),
@@ -571,7 +564,7 @@ pub fn check_block_quotient(
     if b > 0 && c.w_rank.kernel.is_none() {
         return reject("the rank of W needs its complete kernel basis".into());
     }
-    let kernel = kernel_vectors(&c.w_rank);
+    let kernel = c.w_rank.kernel_vectors();
     let gap = b - rank_w;
     if kernel.len() != gap || c.quotient.representatives.len() != gap {
         return reject("the quotient needs one representative per kernel vector of W".into());

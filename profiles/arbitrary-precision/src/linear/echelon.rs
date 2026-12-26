@@ -32,7 +32,7 @@ impl ModMatrix {
         }
     }
 
-    fn row(&self, i: usize) -> &[u64] {
+    pub(crate) fn row(&self, i: usize) -> &[u64] {
         &self.data[i * self.columns..(i + 1) * self.columns]
     }
 }
@@ -42,7 +42,7 @@ pub(crate) struct Echelon {
     pub pivot_rows: Vec<usize>,
     pub pivot_columns: Vec<usize>,
     /// Reduced rows in pivot order when a full reduction was requested.
-    pub reduced: Vec<Vec<u64>>,
+    pub reduced: ModMatrix,
 }
 
 impl Echelon {
@@ -69,9 +69,22 @@ fn axpy(dst: &mut [u64], src: &[u64], factor: u64, field: Field) {
 /// form a minor whose determinant is nonzero modulo p. With `full`, rows
 /// above each pivot are cleared too, giving the reduced row echelon form.
 pub(crate) fn echelon(
+    m: ModMatrix,
+    field: Field,
+    full: bool,
+    budget: &mut Budget,
+) -> Result<Echelon, LinearError> {
+    eliminate(m, field, full, None, budget)
+}
+
+// With selected columns only those entries of the reduced rows may be
+// consumed. Keep all columns for pivot decisions. Profiled callers keep
+// the original Gauss–Jordan update order to measure the same live fill.
+fn eliminate(
     mut m: ModMatrix,
     field: Field,
     full: bool,
+    selected: Option<&[usize]>,
     budget: &mut Budget,
 ) -> Result<Echelon, LinearError> {
     let (rows, columns) = (m.rows, m.columns);
@@ -85,6 +98,7 @@ pub(crate) fn echelon(
             .peak_matrix_bytes
             .max(core::mem::size_of_val(m.data.as_slice()));
     }
+    let mut active = Vec::new();
     let mut origin: Vec<usize> = (0..rows).collect();
     let mut pivot_columns = Vec::new();
     let mut k = 0;
@@ -104,15 +118,25 @@ pub(crate) fn echelon(
         let width = columns - c;
         let start = if full { 0 } else { k + 1 };
         budget.charge((rows - start) as u64 * width as u64)?;
-        let inverse = field.inv(m.data[k * columns + c]);
-        for j in c..columns {
-            let x = &mut m.data[k * columns + j];
-            *x = field.mul(*x, inverse);
-        }
         let (above, rest) = m.data.split_at_mut(k * columns);
         let (pivot_row, below) = rest.split_at_mut(columns);
-        let source = &pivot_row[c..];
-        for i in start..rows {
+        let source = &mut pivot_row[c..];
+        let inverse = field.inv(source[0]);
+        // Cache the nonzero part of a sparse pivot, retaining the original
+        // width for budget charges. Stop indexing once dense work is cheaper.
+        active.clear();
+        let limit = width / 4;
+        for (j, x) in source.iter_mut().enumerate() {
+            if *x != 0 {
+                *x = field.mul(*x, inverse);
+                if active.len() < limit {
+                    active.push((j, *x));
+                }
+            }
+        }
+        let sparse = active.len() < limit;
+        let first = if selected.is_some() { k + 1 } else { start };
+        for i in first..rows {
             if i == k {
                 continue;
             }
@@ -123,28 +147,56 @@ pub(crate) fn echelon(
             };
             let f = row[c];
             if f != 0 {
-                if let Some(stats) = budget.stats.as_mut() {
-                    let before = nnz(&row[c..]);
-                    axpy(&mut row[c..], source, field.neg(f), field);
-                    live = live - before + nnz(&row[c..]);
-                    stats.peak_nonzeros = stats.peak_nonzeros.max(live);
+                let dst = &mut row[c..];
+                let factor = field.neg(f);
+                let before = if budget.stats.is_some() { nnz(dst) } else { 0 };
+                if sparse && field.small() {
+                    for &(j, s) in &active {
+                        dst[j] = field.reduce_small(dst[j] + factor * s);
+                    }
+                } else if sparse {
+                    for &(j, s) in &active {
+                        dst[j] = field.add(dst[j], field.mul(factor, s));
+                    }
                 } else {
-                    axpy(&mut row[c..], source, field.neg(f), field);
+                    axpy(dst, source, factor, field);
+                }
+                if let Some(stats) = budget.stats.as_mut() {
+                    live = live - before + nnz(dst);
+                    stats.peak_nonzeros = stats.peak_nonzeros.max(live);
                 }
             }
         }
         pivot_columns.push(c);
         k += 1;
     }
-    let reduced = if full {
-        (0..k).map(|i| m.row(i).to_vec()).collect()
-    } else {
-        Vec::new()
-    };
+    if let Some(wanted) = selected {
+        // The pivot block is unit upper triangular. Solve U X = B for
+        // just the requested columns B. Later pivots have zero entries
+        // left of their own pivot, so each stored multiplier is still valid.
+        for (i, &c) in pivot_columns.iter().enumerate().rev() {
+            let (above, rest) = m.data.split_at_mut(i * columns);
+            let pivot = &rest[..columns];
+            for row in above.chunks_exact_mut(columns) {
+                let f = row[c];
+                if f != 0 {
+                    let factor = field.neg(f);
+                    for &j in wanted {
+                        row[j] = field.add(row[j], field.mul(factor, pivot[j]));
+                    }
+                }
+            }
+        }
+    }
+    // Keep the pivot prefix in its original allocation. A second dense
+    // copy peaks at twice the workspace on a wide, full-row-rank problem.
+    m.rows = if full { k } else { 0 };
+    m.data.truncate(m.rows * columns);
+    m.data.shrink_to_fit();
     Ok(Echelon {
         pivot_rows: origin[..k].to_vec(),
         pivot_columns,
-        reduced,
+        reduced: m,
     })
 }
 
@@ -230,8 +282,16 @@ pub(crate) fn rational_echelon_selected(
     let mut residues: Vec<Vec<BigInt>> = Vec::new();
     let mut modulus = BigInt::one();
     let mut free: Vec<usize> = Vec::new();
+    let selected = (budget.stats.is_none() && wanted.iter().filter(|&&v| v).count() < columns / 4)
+        .then(|| (0..columns).filter(|&j| wanted[j]).collect::<Vec<_>>());
     for field in Primes::new() {
-        let e = echelon(ModMatrix::reduce(rows, columns, field), field, true, budget)?;
+        let e = eliminate(
+            ModMatrix::reduce(rows, columns, field),
+            field,
+            true,
+            selected.as_deref(),
+            budget,
+        )?;
         let better = match &best {
             None => true,
             Some((pivots, _, _)) => {
@@ -249,10 +309,12 @@ pub(crate) fn rational_echelon_selected(
             free = (0..columns)
                 .filter(|&c| !is_pivot[c] && wanted[c])
                 .collect();
-            residues = e
-                .reduced
-                .iter()
-                .map(|row| free.iter().map(|&f| BigInt::from(row[f])).collect())
+            residues = (0..e.rank())
+                .map(|i| {
+                    free.iter()
+                        .map(|&f| BigInt::from(e.reduced.row(i)[f]))
+                        .collect()
+                })
                 .collect();
             modulus = BigInt::from(field.modulus());
             best = Some((e.pivot_columns.clone(), e.pivot_rows.clone(), field));
@@ -261,7 +323,8 @@ pub(crate) fn rational_echelon_selected(
             let p = BigInt::from(field.modulus());
             let m_inv = field.inv(field.residue(&modulus));
             budget.charge((residues.len() * free.len()) as u64 * (modulus.bits() / 64 + 1))?;
-            for (row, reduced) in residues.iter_mut().zip(&e.reduced) {
+            for (i, row) in residues.iter_mut().enumerate() {
+                let reduced = e.reduced.row(i);
                 for (x, &f) in row.iter_mut().zip(&free) {
                     let r = reduced[f];
                     let delta = field.mul(field.add(r, field.neg(field.residue(x))), m_inv);
@@ -311,6 +374,11 @@ fn reconstruct_all(
         let mut denominator = BigInt::one();
         for i in 0..rows {
             budget.charge(modulus.bits() / 16 + 1)?;
+            // Zero reconstructs to 0/1 regardless of the running denominator.
+            // Keep the initialized zero and the same logical work charge.
+            if residues[i][k].is_zero() {
+                continue;
+            }
             let scaled = (&residues[i][k] * &denominator).mod_floor(modulus);
             let Some((a, b)) = reconstruct(&scaled, modulus) else {
                 return Ok(None);

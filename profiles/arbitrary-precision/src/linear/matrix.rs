@@ -172,11 +172,13 @@ impl SparseMatrix {
     pub fn integer_rows(&self) -> (Vec<Vec<(usize, BigInt)>>, Vec<BigInt>) {
         let mut scale = vec![BigInt::one(); self.rows];
         for (i, _, v) in &self.entries {
-            scale[*i] = scale[*i].lcm(v.denom());
+            if !v.denom().is_one() {
+                scale[*i] = scale[*i].lcm(v.denom());
+            }
         }
         let mut rows = vec![Vec::new(); self.rows];
         for (i, j, v) in &self.entries {
-            rows[*i].push((*j, v.numer() * (&scale[*i] / v.denom())));
+            rows[*i].push((*j, scaled_numerator(v, &scale[*i])));
         }
         (rows, scale)
     }
@@ -186,7 +188,7 @@ impl SparseMatrix {
         let mut out = vec![BigRational::zero(); self.rows];
         for (i, j, v) in &self.entries {
             if !x[*j].is_zero() {
-                out[*i] += v * &x[*j];
+                add_product(&mut out[*i], v, &x[*j]);
             }
         }
         out
@@ -197,7 +199,7 @@ impl SparseMatrix {
         let mut out = vec![BigRational::zero(); self.columns];
         for (i, j, v) in &self.entries {
             if !y[*i].is_zero() {
-                out[*j] += v * &y[*i];
+                add_product(&mut out[*j], v, &y[*i]);
             }
         }
         out
@@ -268,13 +270,40 @@ pub fn parse_rational(text: &str, max_bits: u64) -> Result<BigRational, LinearEr
     Ok(BigRational::new_raw(n, d))
 }
 
+// Exact sparse products often have integer coefficients. Avoid the
+// fraction cross-cancellation gcds when both denominators are one.
+pub(super) fn add_product(sum: &mut BigRational, a: &BigRational, b: &BigRational) {
+    if a.denom().is_one() && b.denom().is_one() {
+        let product = a.numer() * b.numer();
+        if sum.denom().is_one() {
+            *sum = BigRational::from_integer(sum.numer() + product);
+        } else {
+            *sum += product;
+        }
+    } else {
+        *sum += a * b;
+    }
+}
+
+// Integer presentations are common. Scaling by the stored denominator
+// just copies the numerator, even for a non-integral entry.
+fn scaled_numerator(v: &BigRational, scale: &BigInt) -> BigInt {
+    if scale == v.denom() {
+        v.numer().clone()
+    } else {
+        v.numer() * (scale / v.denom())
+    }
+}
+
 /// Least common denominator of a vector and its integer multiple.
 pub fn integer_vector(v: &[BigRational]) -> (Vec<BigInt>, BigInt) {
     let mut d = BigInt::one();
     for x in v {
-        d = d.lcm(x.denom());
+        if !x.denom().is_one() {
+            d = d.lcm(x.denom());
+        }
     }
-    let ints = v.iter().map(|x| x.numer() * (&d / x.denom())).collect();
+    let ints = v.iter().map(|x| scaled_numerator(x, &d)).collect();
     (ints, d)
 }
 

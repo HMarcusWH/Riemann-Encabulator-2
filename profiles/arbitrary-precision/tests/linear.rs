@@ -400,3 +400,114 @@ fn zero_product_timing() {
         );
     }
 }
+
+#[test]
+fn narrow_batch_matches_full_elimination_and_refusals() {
+    use riemann_encabulator_arbitrary_precision::linear::{
+        certify_reduction_shared, check_reduction, LinearError,
+    };
+    let mut rng = Rng(159);
+    for case in 0..24 {
+        // Leave the bottom two rows outside S. Some targets are pivots,
+        // others need the selected-column back substitution. The profiled
+        // route keeps full Gauss–Jordan elimination for live-fill counts.
+        let mut entries = Vec::new();
+        for i in 0..12 {
+            for j in i..45 {
+                if j == i || rng.below(12) <= case % 6 {
+                    let v = if case == 0 && i == 0 && j == 0 {
+                        // This pivot disappears at the first prime.
+                        r(2_147_483_647, 1)
+                    } else {
+                        r(rng.below(4) as i64 + 1, rng.below(3) as i64 + 1)
+                    };
+                    entries.push((i, j, v));
+                }
+            }
+        }
+        let s = rational_matrix(14, 45, entries);
+        let mut targets = sparse(12, 4, 3, 5, &mut rng).entries().to_vec();
+        targets.extend([(12, 0, r(1, 1)), (12, 2, r(2, 1)), (13, 1, r(1, 1))]);
+        let t = rational_matrix(14, 4, targets);
+        let mut fast = Budget::new(1 << 40);
+        let mut reference = Budget::profiled(1 << 40);
+        let c = certify_reduction_shared(&s, &t, &mut fast).unwrap();
+        let other = certify_reduction_shared(&s, &t, &mut reference).unwrap();
+        assert_eq!(c, other, "case {case}");
+        assert_eq!(c.selected, [0, 1]);
+        assert_eq!(fast.used(), reference.used());
+        let limit = fast.used() - 1;
+        for mut tight in [Budget::new(limit), Budget::profiled(limit)] {
+            assert_eq!(
+                certify_reduction_shared(&s, &t, &mut tight),
+                Err(LinearError::WorkLimit)
+            );
+        }
+        // The extra row is essential even though the span of S ignores it.
+        let mut changed = t.entries().to_vec();
+        changed.push((13, 3, r(1, 3)));
+        let wrong = rational_matrix(14, 4, changed);
+        assert!(matches!(
+            check_reduction(&s, &wrong, &c, &mut fast),
+            Err(LinearError::Rejected(_))
+        ));
+    }
+}
+
+#[test]
+fn sparse_pivots_preserve_kernel_and_catch_changes() {
+    let a = rational_matrix(
+        4,
+        40,
+        vec![
+            (0, 1, r(1, 1)),
+            (0, 39, r(-1, 1)),
+            (1, 0, r(1, 1)),
+            (1, 1, r(1, 1)),
+            (2, 0, r(-3, 1)),
+            (2, 38, r(1, 1)),
+            (3, 2, r(1, 1)),
+            (3, 39, r(-2, 1)),
+        ],
+    );
+    for p in [2, (1 << 31) - 1, (1 << 61) - 1] {
+        let mut budget = Budget::profiled(1 << 25);
+        let mut k = rank_mod_prime(&a, p, &mut budget).unwrap();
+        assert_eq!(check_rank_mod_prime(&a, &k, &mut budget), Ok(4));
+        assert_eq!(
+            budget.elimination_stats().unwrap().peak_matrix_bytes,
+            4 * 40 * 8
+        );
+        let slot = &mut k.kernel[0][k.minor_columns[0]];
+        *slot = (*slot + 1) % p;
+        assert!(check_rank_mod_prime(&a, &k, &mut budget).is_err());
+    }
+}
+
+#[test]
+fn sparse_products_mix_integers_and_fractions_without_narrowing() {
+    use riemann_encabulator_arbitrary_precision::linear::matrix::integer_vector;
+    let huge = BigRational::from_integer((BigInt::one() << 257usize) + 1);
+    let data = vec![
+        vec![huge.clone(), -huge.clone(), r(1, 3)],
+        vec![r(-5, 6), r(3, 1), r(4, 1)],
+    ];
+    let a = SparseMatrix::from_dense(&data).unwrap();
+    let x = [huge.clone(), huge.clone(), r(-7, 1)];
+    let y = [r(5, 1), r(-7, 1)];
+    assert_eq!(a.apply(&x), [r(-7, 3), r(13, 6) * &huge - r(28, 1)]);
+    let expected: Vec<_> = (0..3)
+        .map(|i| &data[0][i] * &y[0] + &data[1][i] * &y[1])
+        .collect();
+    assert_eq!(a.apply_left(&y), expected);
+    let (rows, scales) = a.integer_rows();
+    assert_eq!(scales, [3.into(), 6.into()]);
+    for (i, row) in data.iter().enumerate() {
+        let (ints, d) = integer_vector(row);
+        assert_eq!(d, scales[i]);
+        for (j, v) in &rows[i] {
+            assert_eq!(*v, ints[*j]);
+            assert_eq!(BigRational::new(v.clone(), d.clone()), row[*j]);
+        }
+    }
+}
