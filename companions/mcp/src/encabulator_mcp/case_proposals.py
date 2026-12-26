@@ -9,7 +9,7 @@ Adapter = Literal["recurrence_route", "operator_words", "law_min_support", "dist
                   "graph_chain_translate", "prime_transfer", "disjoint_translate_rank",
                   "integer_sum_window", "graph_periods", "signed_cubical_trace", "laurent_product",
                   "joint_face_cancellation", "descent_witness", "support_enlargement", "cubical_lift",
-                  "reduction_obligations"]
+                  "reduction_obligations", "gain_exclusion", "simultaneous_lifts", "flag_descent"]
 _DISCOVERY = ROOT / "companions/discovery"
 
 
@@ -44,6 +44,9 @@ def _produce(rc, name, goal, seeds, source_revision):
         raise ToolFailure(Code.INVALID, "Only reduction_obligations takes seeds and source_revision")
     if name == "reduction_obligations":
         return module("induction").extract(seeds, source_revision), None
+    if name in ("gain_exclusion", "simultaneous_lifts", "flag_descent"):
+        evidence = rc.ADAPTERS[name].try_propose(goal)
+        return evidence, None if evidence is not None else {"reason": "bounded search open"}
     if name == "recurrence_route":
         route = module("recurrence_route").propose(goal)
         return route.pop("evidence", None), route

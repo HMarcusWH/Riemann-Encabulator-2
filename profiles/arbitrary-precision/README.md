@@ -4,6 +4,8 @@
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
+In this checkout the [divided-power module](src/divided_power.rs) solves and replays $P'-kP=F$ over rational coefficients for nonzero $k$. The [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) covers this unreleased API and the linear solver changes.
+
 ## Try a 129-bit integer
 
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.

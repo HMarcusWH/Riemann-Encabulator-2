@@ -46,6 +46,9 @@ _FILES = {
     "relative_image_coverage": ("W.json", "A.json", "A_out.json"),
 }
 _GOALS = {
+    "gain_exclusion": "format family origin stride cap_from cap epsilon lanes initial_price final_price charge admissibility",
+    "simultaneous_lifts": "format thresholds cells, or format band threshold cells for closed intervals",
+    "flag_descent": "format rank columns target",
     "recurrence_route": "format scope degree_cap and samples or model",
     "operator_words": "format candidates observations menu",
     "law_min_support": "format model degree_cap max_terms domain scope",
@@ -92,6 +95,9 @@ _PARAMETERS = {"weil_portable": "slack", "joint_face_cancellation": "reading"}
 # Additional discovery modules imported by the proposer. Their absence must
 # never prevent a client from replaying independently constructed evidence.
 _PROPOSERS = {
+    "gain_exclusion": ("tensor_transfer",),
+    "simultaneous_lifts": ("tensor_transfer",),
+    "flag_descent": ("linear_conflict",),
     "recurrence_route": ("recurrence_route", "law_support"),
     "operator_words": ("operator_words",),
     "law_min_support": ("law_support",),

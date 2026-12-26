@@ -683,7 +683,36 @@ class FiniteReplay:
         return dict(result, type=self.kind), sorted(set(outstanding)), 1
 
 
+class TransferCase(FiniteReplay):
+    """Keep replay independent of the optional search implementation."""
+
+    def __init__(self, kind, checker, method, producer, proposal):
+        super().__init__(kind, checker, method)
+        self.producer, self.proposal = producer, proposal
+        if checker == "check_tensor_transfer":
+            self.checkers = self.checkers[:1]
+
+    def try_propose(self, goal):
+        module = load_module("_propose_" + self.kind, ROOT / self.producer)
+        return getattr(module, self.proposal)(goal)
+
+    def propose(self, goal, parents, params):
+        need(not params, "this adapter takes no optional parameters")
+        try:
+            evidence = self.try_propose(goal)
+        except ValueError as exc:
+            raise CaseError(f"{self.kind}: {exc}") from None
+        need(evidence is not None, f"{self.kind}: bounded search open", Unavailable)
+        return evidence
+
+
 ADAPTERS = {
+    "gain_exclusion": TransferCase("gain_exclusion", "check_tensor_transfer", "check_gain",
+                                    "companions/discovery/tensor_transfer.py", "propose_gain"),
+    "simultaneous_lifts": TransferCase("simultaneous_lifts", "check_tensor_transfer", "check_lifts",
+                                        "companions/discovery/tensor_transfer.py", "propose_lifts"),
+    "flag_descent": TransferCase("flag_descent", "check_flag_descent", "check",
+                                  "verification/check_flag_descent.py", "try_propose"),
     "recurrence_route": FiniteReplay("recurrence_route", "check_recurrence_route", "check", "check_law_support"),
     "operator_words": FiniteReplay("operator_words", "check_operator_words", "check", "check_distinguish_models"),
     "law_min_support": FiniteReplay("law_min_support", "check_law_support", "check"),
@@ -1246,6 +1275,9 @@ def main(argv=None):
             result = diff_cases(a.old, a.new, read_expected(a.expect_old), read_expected(a.expect_new), old_report)
         else:
             result = next_steps(a.case, read_expected(a.expect))
+    except Unavailable as error:
+        print(json.dumps({"error": str(error), "kind": "unavailable"}))
+        return 1
     except (CaseError, OSError) as error:
         print(json.dumps({"error": str(error), "kind": "invalid_case"}))
         return 2

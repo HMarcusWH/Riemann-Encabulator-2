@@ -2,6 +2,11 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## Unreleased research and arbitrary precision
+
+- Added [gain exclusion, simultaneous lifts and two-rank flag descent](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md), bringing the research interface to 41 replay adapters and 19 proposal routes. Added signed orbit controls and five Lean theorems about comparison and substitution.
+- Added metered `divided_power::primitive` and `check_primitive` in the arbitrary-precision profile. Accelerated one-sided structured solves, sparse pivot updates and recovery of selected columns. Kept the original finite core and certificate formats.
+
 <a id="unreleased-rust-libraries"></a>
 
 ## 2.0.0-alpha.8 · Block quotients and sparse certificates

@@ -1,5 +1,7 @@
 # Research extraction map
 
+The [post-alpha.8 study](tensor-transfer.md) traces the sixth Zeta-23 proof route, the latest Beilinson–Soulé reductions and a recurrence found in RE2's own solver. It lists the new case adapters, Lean theorems, Rust primitive and paired measurements.
+
 For machine access use the [MCP research case workflow](../companions/discovery/CASES.md#replay-through-mcp). Its adapter catalogue separates generation from replay. The [linear bridge](../companions/mcp/LINEAR.md) also handles exactness, affine search continuations and the sparse proof policy.
 
 Use this map to follow a mathematical claim from its source to an executable operation and replay. The original catalogue covers the alpha.2 extraction. Alpha.8 retains the same 202 core contract bindings. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.

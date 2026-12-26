@@ -1,0 +1,78 @@
+"""Bounded proposals for two research cases. The separate checker owns admission."""
+from importlib.util import module_from_spec, spec_from_file_location
+from math import prod
+from pathlib import Path
+
+_spec = spec_from_file_location("_transfer_check", Path(__file__).resolve().parents[2]
+                                / "verification/check_tensor_transfer.py")
+judge = module_from_spec(_spec)
+_spec.loader.exec_module(judge)
+
+
+def propose_gain(goal):
+    cap, eps, polys = judge.progression(goal)
+    size = max(map(len, polys))
+    lanes, initial, final, charge, *slacks = [list(p) + [0]*(size-len(p)) for p in polys]
+    gap = [j - h - c - (cap + eps)*n for n, h, j, c in zip(lanes, initial, final, charge)]
+    lanes[0] -= 1
+
+    def trial(index):
+        first = goal["origin"] + goal["stride"] * index
+        if first < goal["cap_from"]:
+            return None
+        rows = []
+        for polynomial in (lanes, gap, *slacks):
+            values = []
+            for j in range(size):
+                s = first + j * goal["stride"]
+                value = 0
+                for c in reversed(polynomial):
+                    value = value * s + c
+                values.append(value)
+            row = []
+            while values:
+                if values[0] < 0:
+                    return None
+                row.append(str(values[0]))
+                values = [b-a for a, b in zip(values, values[1:])]
+            rows.append(row)
+        return dict(goal_sha256=judge.digest(goal), start_index=index, newton=rows)
+
+    # A shift by one replaces each forward difference by itself plus the
+    # next one. Once all are nonnegative, every later index also works.
+    lo, hi = -1, 0
+    while trial(hi) is None:
+        if hi == judge.MAX_INDEX:
+            return None
+        lo, hi = hi, min(judge.MAX_INDEX, 2 * hi + 1)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if trial(mid) is None:
+            lo = mid
+        else:
+            hi = mid
+    return trial(hi)
+
+
+def propose_lifts(goal):
+    targets, cells = judge.lift_data(goal)
+    # Row-wise maxima bound unmade choices. They can disprove a partial
+    # assignment but cannot certify one common choice across scenarios.
+    suffix = [[0] * len(targets)]
+    for cell in reversed(cells):
+        suffix.append([a + max(col) for a, col in zip(suffix[-1], zip(*cell))])
+    stack = [((), targets)]
+    for _ in range(20_000):
+        if not stack:
+            if prod(map(len, cells)) <= judge.MAX_ENUM:
+                return dict(goal_sha256=judge.digest(goal), choices=None)
+            return None
+        choices, remaining = stack.pop()
+        k = len(choices)
+        if any(x > bound for x, bound in zip(remaining, suffix[len(cells)-k])):
+            continue
+        if k == len(cells):
+            return dict(goal_sha256=judge.digest(goal), choices=list(choices))
+        for i in reversed(range(len(cells[k]))):
+            stack.append((choices + (i,), [a-b for a, b in zip(remaining, cells[k][i])]))
+    return None

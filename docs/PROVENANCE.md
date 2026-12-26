@@ -50,6 +50,10 @@ The upstream [LICENSE](https://github.com/HMarcusWH/zeta-23-lean/blob/d649f57310
 
 The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) records all three manuscript archives (21, 26 and 29 November 2026), including the updated Papers XXX–XXXV. The later bibliography is navigation context, not a silent update of the frozen mathematical extraction pin. It does not change any operation's premise or source correspondence.
 
+## Sixth terminal composition in Zeta-23
+
+The [six-endpoint catalogue](https://github.com/HMarcusWH/zeta-23-lean/blob/c60de92bdcee566dcf9436fc26fecb2dc8ed09ad/PROOFS.md) adds an OpenAI tensor arithmetic route to the five earlier compositions. The [extraction and replay study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) separates the stored Lean evidence for this sixth endpoint from fresh local checks of the general comparison, finite witnesses and substitution rule. The earlier records below retain their original scope.
+
 ## Earlier research proof records
 
 The following record is retained from the README, with its original dates, source pins, qualification links and external-replay limitations. It concerns the separate research project.

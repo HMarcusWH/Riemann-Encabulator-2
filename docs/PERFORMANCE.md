@@ -4,6 +4,8 @@
 
 Read each timing with its **input, claim and clock**. A Rust timer inside a benchmark can measure a library call even when Python prepares the data. A clock around the worker includes communication. CPU seconds, elapsed milliseconds and checker work units answer different questions.
 
+The [post-alpha.8 measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) compare the twelve Zeta-23 systems and seven Beilinson–Soulé reductions against the alpha.8 checkout, with raw samples, replay checks and commands.
+
 ## Rust benchmarks
 
 Alpha.6 is the first release in this line to add library code: nine factor-free modular contracts in the `integer-lattice` profile, measured in [factor-free modular algebra](#factor-free-modular-algebra) below. Every other measurement on this page keeps its original revision and the alpha.4 implementation it was taken against. Alpha.7 added the arbitrary-precision `linear` module and proof policy version 2, which this page does not measure. Alpha.8 extends `linear`. [Sparse product checks](#sparse-product-checks) times one of its changes through the source checkout. [Install the alpha.8 crates](GETTING_STARTED.md#install-from-cratesio)
