@@ -234,6 +234,28 @@ const LINEAR_LIMITS = {
   maxWireBytes: MAX_WIRE_BYTES, maxWork: 1_000_000,
 };
 
+/**
+ * What verifyLinearProof enforces from a version 2 policy (issue #52, U4). Admission and
+ * resource metering belong to the Rust verifier. enforced: any requested value applies.
+ * ceiling_only: a fixed cap equal to the ceiling applies, but a tighter value cannot.
+ * unsupported: not metered. not_applicable: maxDimension bounds only nonlinear rules,
+ * which version 2 does not admit. A ceiling_only or unsupported limit below its ceiling
+ * is refused with UNSUPPORTED_LIMIT, never silently ignored.
+ */
+export const LINEAR_CAPABILITIES = Object.freeze({
+  maxComponentBits: 'ceiling_only', maxDepth: 'enforced', maxDimension: 'not_applicable',
+  maxInputDigits: 'ceiling_only', maxLinearDimension: 'enforced', maxNodes: 'enforced',
+  maxSteps: 'enforced', maxWireBytes: 'enforced', maxWork: 'unsupported',
+});
+
+function refuse(condition, message, code, limit, phase) {
+  if (!condition) {
+    const error = new ProofError(code, message);
+    Object.assign(error, { limit, phase });
+    throw error;
+  }
+}
+
 /** The version 2 policy: only the linear rules, with up to 1,024 variables. */
 export function linearPolicy() {
   return { format: LINEAR_POLICY, allowedAssumptions: [], allowedRules: [...LINEAR_RULES], limits: { ...LINEAR_LIMITS } };
@@ -257,19 +279,26 @@ function readLinearPolicy(policy) {
   }
   requireThat(limits.maxLinearDimension >= limits.maxDimension,
     'the linear dimension ceiling is below the general one');
+  for (const [key, capability] of Object.entries(LINEAR_CAPABILITIES)) {
+    refuse(!(capability === 'ceiling_only' || capability === 'unsupported') || limits[key] === LINEAR_LIMITS[key],
+      `${key} below ${LINEAR_LIMITS[key]} is not enforced by this runtime; use the Rust verifier for strict admission`,
+      'UNSUPPORTED_LIMIT', key, 'policy');
+  }
   return { limits, allowed: new Set(allowedRules) };
 }
 
-function checkLinearEnvelope(value, limits) {
+function checkLinearEnvelope(value, limits, phase) {
   let remaining = limits.maxNodes;
   function count(x, depth) {
-    requireThat(--remaining >= 0 && depth <= limits.maxDepth, 'proof structure exceeds policy', 'RESOURCE_LIMIT');
+    refuse(--remaining >= 0, 'proof structure exceeds policy', 'RESOURCE_LIMIT', 'maxNodes', phase);
+    refuse(depth <= limits.maxDepth, 'proof structure exceeds policy', 'RESOURCE_LIMIT', 'maxDepth', phase);
     if (x !== null && typeof x === 'object') {
       for (const child of Object.values(x)) count(child, depth + 1);
     }
   }
   count(value, 0);
-  requireThat(Buffer.byteLength(encodeProof(value)) <= limits.maxWireBytes, 'wire size exceeds policy', 'RESOURCE_LIMIT');
+  refuse(Buffer.byteLength(encodeProof(value)) <= limits.maxWireBytes, 'wire size exceeds policy', 'RESOURCE_LIMIT',
+    'maxWireBytes', phase);
 }
 
 /**
@@ -278,15 +307,23 @@ function checkLinearEnvelope(value, limits) {
  */
 export function verifyLinearProof(proof, expectedStatement, policy) {
   const { limits, allowed } = readLinearPolicy(policy);
-  checkLinearEnvelope(proof, limits);
-  checkLinearEnvelope(expectedStatement, limits);
-  requireThat(Array.isArray(proof?.steps) && proof.steps.length <= limits.maxSteps,
-    'proof exceeds the step budget', 'RESOURCE_LIMIT');
+  checkLinearEnvelope(proof, limits, 'proof');
+  checkLinearEnvelope(expectedStatement, limits, 'goal');
+  refuse(Array.isArray(proof?.steps) && proof.steps.length <= limits.maxSteps,
+    'proof exceeds the step budget', 'RESOURCE_LIMIT', 'maxSteps', 'replay');
   const registry = new Map();
   for (const [name, contract] of rules) {
     if (!allowed.has(name)) continue;
     const ceiling = LINEAR_RULES.includes(name) ? limits.maxLinearDimension : limits.maxDimension;
-    registry.set(name, { ...contract, check: (inputs, witness) => withDimensionLimit(ceiling, () => contract.check(inputs, witness)) });
+    const limit = LINEAR_RULES.includes(name) ? 'maxLinearDimension' : 'maxDimension';
+    registry.set(name, { ...contract, check: (inputs, witness) => {
+      try {
+        return withDimensionLimit(ceiling, () => contract.check(inputs, witness));
+      } catch (error) {
+        if (error instanceof ProofError && error.limit === 'dimension') Object.assign(error, { limit, phase: 'replay' });
+        throw error;
+      }
+    } });
   }
   return replay(proof, expectedStatement, registry);
 }

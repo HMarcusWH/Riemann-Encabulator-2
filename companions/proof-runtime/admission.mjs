@@ -172,7 +172,7 @@ function assessFailure(error, phase) {
   }
   let status = 'invalid_input';
   if (error.code === 'RESOURCE_LIMIT') status = 'resource_limit';
-  else if (error.code === 'UNSUPPORTED_GOAL' || error.code === 'UNSUPPORTED_PROOF_FORMAT') status = 'unsupported';
+  else if (['UNSUPPORTED_GOAL', 'UNSUPPORTED_PROOF_FORMAT', 'UNSUPPORTED_LIMIT'].includes(error.code)) status = 'unsupported';
   else if (phase === 'replay') status = 'rejected';
   return failure(status, error.code, phase, error.message);
 }

@@ -65,6 +65,30 @@ class ReplayError(ValueError):
     """The supplied portable proof did not establish the supplied goal."""
 
 
+class PolicyRefusal(ReplayError):
+    """A version 2 policy refusal with a machine-readable category, limit and phase.
+
+    category is "resource_limit" for an enforced limit that the packet exceeds, and
+    "unsupported" for a requested restriction this oracle does not meter.
+    """
+
+    def __init__(self, reason, *, category, limit, phase):
+        super().__init__(reason)
+        self.category, self.limit, self.phase = category, limit, phase
+
+
+# What this oracle enforces from a version 2 policy (issue #52, U4). Admission and
+# resource metering belong to the Rust verifier; this oracle checks the mathematics.
+#   enforced        any requested value is applied;
+#   ceiling_only    a fixed cap equal to the ceiling applies, but a tighter value cannot be;
+#   unsupported     the quantity is not metered at all;
+#   not_applicable  maxDimension bounds only nonlinear rules, which version 2 does not admit.
+# A ceiling_only or unsupported limit below its ceiling is refused, never silently ignored.
+LINEAR_CAPABILITIES = {"maxComponentBits": "unsupported", "maxDepth": "enforced", "maxDimension": "not_applicable",
+                       "maxInputDigits": "ceiling_only", "maxLinearDimension": "enforced", "maxNodes": "enforced",
+                       "maxSteps": "enforced", "maxWireBytes": "enforced", "maxWork": "unsupported"}
+
+
 @dataclass(frozen=True)
 class Step:
     rule: str
@@ -75,6 +99,32 @@ class Step:
 def require(condition, reason):
     if not condition:
         raise ReplayError(reason)
+
+
+def within_ceiling(n, reason):
+    """The dimension ceiling, reported as a resource refusal under a version 2 policy."""
+    if n > _ceiling[0]:
+        if _ceiling[0] == MAX_DIMENSION:
+            raise ReplayError(reason)
+        raise PolicyRefusal(reason, category="resource_limit", limit="maxLinearDimension", phase="replay")
+
+
+def linear_envelope(value, limits, phase):
+    """Count JSON nodes and depth exactly as the Node.js runtime does, without recursion."""
+    remaining, stack = limits["maxNodes"], [(value, 0)]
+    while stack:
+        item, depth = stack.pop()
+        remaining -= 1
+        if remaining < 0:
+            raise PolicyRefusal("proof structure exceeds policy", category="resource_limit", limit="maxNodes",
+                                phase=phase)
+        if depth > limits["maxDepth"]:
+            raise PolicyRefusal("proof structure exceeds policy", category="resource_limit", limit="maxDepth",
+                                phase=phase)
+        if isinstance(item, dict):
+            stack.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            stack.extend((child, depth + 1) for child in item)
 
 
 def fields(value, label, *names):
@@ -133,7 +183,8 @@ def rational(text):
 def vector(values, size=None):
     require(isinstance(values, list), "expected a rational vector")
     if size is None:
-        require(1 <= len(values) <= _ceiling[0], "vector dimension outside bounds")
+        require(len(values) >= 1, "vector dimension outside bounds")
+        within_ceiling(len(values), "vector dimension outside bounds")
     else:
         require(len(values) == size, "wrong vector dimension")
     return [rational(value) for value in values]
@@ -145,8 +196,8 @@ def matrix(values, rows, columns):
 
 
 def length(values, minimum=0):
-    require(isinstance(values, list) and minimum <= len(values) <= _ceiling[0],
-            "array dimension outside bounds")
+    require(isinstance(values, list) and minimum <= len(values), "array dimension outside bounds")
+    within_ceiling(len(values), "array dimension outside bounds")
     return len(values)
 
 
@@ -475,7 +526,8 @@ def transpose_apply(rows, values, n):
 def replay_inconsistency(nodes, root):
     problem = fields(nodes[root.premises[0]].witness, "linear system", "variables", "matrix", "rhs")
     n = problem["variables"]
-    require(type(n) is int and 0 <= n <= _ceiling[0], "invalid variable count")
+    require(type(n) is int and 0 <= n, "invalid variable count")
+    within_ceiling(n, "invalid variable count")
     m = length(problem["matrix"])
     rows = matrix(problem["matrix"], m, n)
     rhs = vector(problem["rhs"], m)
@@ -860,18 +912,29 @@ def linear_ceiling(policy):
     require(all(type(limits[k]) is int and 1 <= limits[k] <= top for k, top in LINEAR_LIMITS.items()),
             "policy limit outside the supported range")
     require(limits["maxLinearDimension"] >= limits["maxDimension"], "linear ceiling below the general one")
+    for key, capability in LINEAR_CAPABILITIES.items():
+        if capability in ("ceiling_only", "unsupported") and limits[key] < LINEAR_LIMITS[key]:
+            raise PolicyRefusal(f"{key} below {LINEAR_LIMITS[key]} is not enforced by the Python oracle; "
+                                "use the Rust verifier for strict admission",
+                                category="unsupported", limit=key, phase="policy")
     return limits, set(rules)
 
 
 def replay(proof, goal, *, allow_filter=False, allow_bounds=False, linear_policy=None):
     if linear_policy is not None:
         limits, allowed = linear_ceiling(linear_policy)
+        for value, phase in ((proof, "proof"), (goal, "goal")):
+            linear_envelope(value, limits, phase)
+            if len(canonical(value)) > limits["maxWireBytes"]:
+                raise PolicyRefusal("wire size exceeds the policy", category="resource_limit",
+                                    limit="maxWireBytes", phase=phase)
         steps = proof.get("steps") if isinstance(proof, dict) else None
-        require(isinstance(steps, list) and len(steps) <= limits["maxSteps"] and all(
-            isinstance(step, dict) and step.get("rule") in allowed for step in steps),
-            "proof rule is disabled by the linear policy")
-        require(len(canonical(proof)) <= limits["maxWireBytes"] and len(canonical(goal)) <= limits["maxWireBytes"],
-                "wire size exceeds the policy")
+        if isinstance(steps, list) and len(steps) > limits["maxSteps"]:
+            raise PolicyRefusal("proof exceeds the step budget", category="resource_limit", limit="maxSteps",
+                                phase="replay")
+        require(isinstance(steps, list) and all(isinstance(step, dict) and step.get("rule") in allowed
+                                                for step in steps),
+                "proof rule is disabled by the linear policy")
         _ceiling[0] = limits["maxLinearDimension"]
         try:
             return replay(proof, goal, allow_filter=allow_filter, allow_bounds=allow_bounds)

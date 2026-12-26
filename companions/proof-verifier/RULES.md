@@ -167,3 +167,57 @@ cannot embed a version 2 closed policy. In Node.js use
 `verification/check_linear_policy.py` checks that all three verifiers establish
 the degree-5 packet in `qa/integration/beilinson-soule/obstruction-d5` under
 version 2, refuse it under version 1, and reject the same altered packets.
+
+### What each runtime enforces
+
+Admission and resource metering belong to the Rust verifier. The Node.js runtime
+and the Python oracle check the mathematics independently, but they do not meter
+everything a version 2 policy can restrict. Each declares what it enforces:
+`LINEAR_CAPABILITIES` in `verify.mjs` and in `check_proof_v1.py`.
+
+| Limit | Rust | Node.js | Python |
+| --- | --- | --- | --- |
+| `maxSteps`, `maxWireBytes`, `maxNodes`, `maxDepth`, `maxLinearDimension` | enforced | enforced | enforced |
+| `maxInputDigits` | enforced | ceiling only | ceiling only |
+| `maxComponentBits` | enforced | ceiling only | unsupported |
+| `maxWork` | enforced | unsupported | unsupported |
+| `maxDimension` | not applicable | not applicable | not applicable |
+
+- **Enforced.** Any requested value applies.
+- **Ceiling only.** A fixed cap equal to the ceiling applies; a tighter value cannot.
+- **Unsupported.** The quantity is not metered.
+- **Not applicable.** `maxDimension` bounds only nonlinear rules, which version 2 does not admit.
+
+A ceiling-only or unsupported limit set below its ceiling is refused, never
+ignored. Node.js throws `UNSUPPORTED_LIMIT`, which admission reports as
+`unsupported`. Python raises `PolicyRefusal` with `category` `"unsupported"`. Both name the
+limit and the phase `policy`. For strict admission under such a policy, use Rust.
+An enforced limit that a packet exceeds is a `RESOURCE_LIMIT` refusal naming the
+limit and the phase `proof`, `goal` or `replay`.
+
+The checker's boundary corpus tightens each limit alone on two rows `[10]` with
+right sides 1 and 2 and left witness `[1, -1]`. It finds the least value Rust
+accepts and compares every runtime at that value and one unit on either side.
+
+| Limit | Least value Rust accepts |
+| --- | ---: |
+| `maxComponentBits` | 4 |
+| `maxDepth` | 6 |
+| `maxInputDigits` | 2 |
+| `maxLinearDimension` | 2 |
+| `maxNodes` | 39 |
+| `maxSteps` | 2 |
+| `maxWireBytes` | 843 |
+| `maxWork` | 20 |
+
+Each outcome, limit name and phase must match the declared capability. One
+difference is declared, not hidden: Rust bounds a goal's dimensions while reading
+it (phase `goal`), whereas Node.js and Python apply the same ceiling during replay.
+No runtime reports the rule at which a refusal happened, so the corpus compares
+phases instead.
+
+The WASI launcher has the `linear-policy` command too. On 2026-12-26, a module
+built for `wasm32-wasip1` emitted the same bytes as the native command and the
+stored packet policy, and `verification/check_rust_proof_verifier.mjs --wasi`
+established the degree-5 packet under version 2 and refused it under version 1.
+The SDK and WASI share the Rust logic, so they are not independent implementations.

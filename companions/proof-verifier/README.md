@@ -175,7 +175,10 @@ CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
 module="$target_dir/wasm32-wasip1/release/encabulator-proof-verifier.wasm"
 node companions/proof-verifier/wasm.mjs "$module" verify "$work/proof.json" "$work/goal.json" "$work/policy.json"
 node companions/proof-verifier/wasm.mjs "$module" inspect "$work/proof.json" "$work/policy.json"
+node companions/proof-verifier/wasm.mjs "$module" linear-policy
 ```
+
+`linear-policy` prints the same version 2 policy bytes as the native command; see [Linear policy version 2](RULES.md#linear-policy-version-2).
 
 For conditional spectral proofs, authorize the complete typed assumptions and pass the caller's sequent separately. Run the native example in the [conditional proof guide](CONDITIONAL.md) in this shell to create `conditional_work` and its `policy.json`. The same inputs replay in WASI.
 

@@ -185,6 +185,43 @@ class NativeLawTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             laws.native_filter(["-1", "1"], ["1"])
 
+    def test_orbit_validity_and_minimality_are_separate(self):
+        """U4: an overflow in the minimality check never erases a proved validity."""
+        k = str(((1 << 31) - 1) << 95)
+        diag = [["2", "0"], ["0", "3"]]
+        f4 = {"matrix": diag, "output": [k, k], "initial": ["1", "1"]}
+        self.assertTrue(laws.native_orbit(f4, ["6", "-5", "1"])["minimal"])
+        both = str(((1 << 31) - 1) * ((1 << 32) - 5))
+        cases = [
+            (f4, ["6", "-5", "1"], ("verified", "holds", "holds", True)),
+            ({"matrix": diag, "output": ["1", "1"], "initial": ["1", "0"]}, ["6", "-5", "1"],
+             ("verified", "holds", "fails", False)),
+            ({"matrix": diag, "output": ["0", "0"], "initial": ["1", "1"]}, ["-2", "1"],
+             ("verified", "holds", "fails", False)),
+            ({"matrix": diag, "output": ["1", "1"], "initial": ["0", "1"]}, ["-2", "1"],
+             ("rejected", "fails", "not_run", False)),
+            ({"matrix": [["1"]], "output": [both], "initial": [str(2**127 - 1)]}, ["-1", "1"],
+             ("verified", "holds", "open", None)),
+            ({"matrix": [[str(2**127 - 1)]], "output": ["1"], "initial": ["2"]}, ["-1", "1"],
+             ("open", "open", "not_run", None)),
+        ]
+        for model, taps, (status, validity, minimality, minimal) in cases:
+            with self.subTest(taps=taps, minimality=minimality):
+                out = laws.native_orbit(model, taps, detail=True)
+                self.assertEqual((out["status"], out["validity"], out["minimality"], out.get("minimal")),
+                                 (status, validity, minimality, minimal))
+                if minimal is None:  # the strict Boolean contract still refuses an unknown verdict
+                    with self.assertRaises(ValueError):
+                        laws.native_orbit(model, taps)
+                else:
+                    plain = laws.native_orbit(model, taps)
+                    self.assertEqual((plain["status"], plain["minimal"]), (status, minimal))
+                    self.assertNotIn("validity", plain)
+        for model, taps in (({"matrix": [["1", "0"]], "output": ["1"], "initial": ["1"]}, ["-1", "1"]),
+                            ({"matrix": diag, "output": ["1", "1"], "initial": ["1", "1"]}, ["6", "-5", "2"])):
+            with self.assertRaises(ValueError):
+                laws.native_orbit(model, taps, detail=True)
+
     def test_analytic_operations_and_row_level_refusals(self):
         queries = laws.EXAMPLES["native_analytic_batch"]["queries"] + [
             {"operation": "psd-budget", "values": ["5", "3", "1"]},

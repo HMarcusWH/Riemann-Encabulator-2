@@ -55,10 +55,12 @@ def native_observable(matrix: Matrix, output: Vector, initial: Vector | None = N
 
 
 @tool
-def native_orbit(model: Orbit, taps: Taps) -> dict:
+def native_orbit(model: Orbit, taps: Taps, detail: StrictBool = False) -> dict:
     """Verify a monic law for every shift of one integer orbit and test minimality.
     Supply matrix, output and initial as decimal strings, dimension 1–64. Taps
-    include the final 1, so ["-2","1"] tests doubling.
+    include the final 1, so ["-2","1"] tests doubling. detail=true reports validity
+    and minimality separately as holds, fails, open or not_run, so an arithmetic
+    overflow in the minimality check keeps a proved validity.
     """
     return native("laws", "orbit", locals())
 

@@ -30,6 +30,10 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Proposer option.** `ENCABULATOR_POLYNOMIAL_PROPOSER` is validated and forwarded to polynomial workers. A forced proposer is never replaced by the other one.
   - **Typed failures.** A violated `psd_budget` premise is `INVALID_INPUT`, and Node proof-runtime failures keep their own category.
   - **Readiness.** `study_records` needs only the saved tables.
+- Stated exactly what replay enforced (U4):
+  - **Orbit laws.** `classify` in the theorems crate decides validity and minimality separately. `native_orbit` with `detail` reports both. An overflow in the minimality check no longer erases a proved validity, and an unknown minimum is never reported as `false`. A second witness prime, 2³² − 5, settles the F4 case: `diag(2, 3)`, `c = (k, k)`, `k = (2³¹ − 1)·2⁹⁵`.
+  - **Policy capabilities.** Node.js and Python declare what they enforce from a version 2 policy. They refuse a limit they cannot meter below its ceiling (`UNSUPPORTED_LIMIT`, `PolicyRefusal`) instead of ignoring it. Python now counts nodes and depth as Node.js does. [`check_linear_policy.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear_policy.py) compares all three runtimes at each limit's boundary and one unit on either side.
+  - **WASI.** The launcher has `linear-policy`. A compiled module emits the native bytes.
 - Added portable research cases (U7):
   - **Offline.** `research_case.py` packs, checks, compares and ranks cases offline, with fixed adapters for the Weil graph, linear programs, linear certificates and B6–B11.
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.

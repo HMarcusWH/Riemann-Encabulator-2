@@ -14,7 +14,7 @@ For a square transition matrix $A$, output row $c$ and initial column $x$, the o
 
    The result is `proposed`, with route `fallback` and taps `["6","-5","1"]`. No first-order law sufficed. These taps give $y_{k+2}=5y_{k+1}-6y_k$. The rational tools `fit_recurrence` and `check_recurrence` express the same law as `coefficients=["-6","5"]`. Drop the last tap and negate the others to convert.
 
-2. Call `native_orbit` to check the proposal for every nonnegative shift.
+2. Call `native_orbit` to check the proposal for every nonnegative shift. Add `"detail": true` to see validity and minimality as separate verdicts, each `holds`, `fails`, `open` or `not_run`. Without it the Boolean `minimal` field is unchanged, and an undecided minimum is still an `ARITHMETIC_CAPACITY_EXCEEDED` refusal, never `false`. With it, an overflow in the minimality check keeps `status: "verified"` and omits `minimal`.
 
    ```json
    {
