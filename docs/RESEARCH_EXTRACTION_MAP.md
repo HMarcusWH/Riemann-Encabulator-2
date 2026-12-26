@@ -64,6 +64,14 @@ The [contribution catalogue](../NOVELTY.md) applies these questions to the princ
 | Metric-orthogonal projectors and commuting coefficient maps | [Product search](../companions/discovery/strategy/PRODUCT.md) can select a few coefficients to propose a split. The verifier checks the entire polynomial field for cross terms. | [Late coupling](../companions/discovery/strategy/examples/late-coupling.json), [scored refinement tests](../companions/discovery/strategy/test_scored_refinement.py) and [full-field checker](../companions/discovery/strategy/product_verify.py) |
 | [Displacement and reciprocal rank](../companions/discovery/strategy/DISPLACEMENT.md) | A Cauchy representation needs distinct axes, separation and nonzero weights. Check the original system after solving in the new coordinates. | [Displacement tests](../companions/discovery/strategy/test_displacement.py). Failed recognition says nothing about solvability by another method. |
 
+### Relation reduction and obstructions
+
+These operations come from the [Beilinson–Soulé research repository](https://github.com/HMarcusWH/beilinson-soule-encabulator) and [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/52). Each certificate proves a statement about the matrices it names. A separate case check binds those matrices to the field, rows, columns and window of the research question.
+
+| Source or argument | Finite implementation | Evidence to inspect |
+| --- | --- | --- |
+| [Split-window reach](https://github.com/HMarcusWH/beilinson-soule-encabulator/blob/e639d12716cb8626b615a9c94b430b1246593dbd/roadmap/w3torus.py) and the joint rank of [S T] | [Batch reduction (R1)](../companions/mcp/LINEAR.md#batch-reductions) over Q. Inputs are sparse rational S and T with the same ordered rows. The certificate gives g = rank [S T] − rank S with coefficients, coordinates and dual rows; the replay needs no rank computation. Limits: 40,000 entries per MCP matrix, 30·10⁹ native work units, the CLI budget 2⁴⁴. A whole-kernel claim uses a checked kernel basis as T. | [Fixtures and manifest](../qa/integration/beilinson-soule/reduction/manifest.json), [independent replay tests](../verification/test_check_linear_reduce.py) and [reconstruction in original symbols](../qa/integration/beilinson-soule/reduction/replay.py). Adverse controls: the cropped split window and an exterior row. Open upstream: the research-side `reduce_targets` adapter and exporter. |
+
 ### Analytical decisions and bounds
 
 | Source or argument | Finite implementation | Evidence to inspect |
