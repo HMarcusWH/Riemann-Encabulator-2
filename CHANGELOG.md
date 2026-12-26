@@ -29,6 +29,10 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
   - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
   - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
+- Added a stable resume cursor to the B8 lift-cost scan:
+  - **Cursor.** An interrupted scan records the next ordinal with digests of its input and scoring policy. `--resume` continues from it and refuses a changed input or rule.
+  - **Checker.** The checker recomputes both digests and reports an interrupted scan only as an upper bound.
+  - **Tests.** Resumed runs equal a clean run under changed budgets. A cut after 624 keeps the checked 398-term incumbent as an upper bound.
 - Added finite descent witnesses for the B10 trace library:
   - **Checker.** [`check_descent.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_descent.py) replays `defect4_prepend` and the three parts of `defect3_local` from DESCENT §1–2. It uses the line calculus of DEFECT §1.
   - **Prepend rules.** `defect4_prepend` and `evaluation_prepend` check every face of the prepended five-cube.

@@ -786,11 +786,27 @@ def union_rows(z, chain):
     return rows
 
 
+SCAN_POLICY = {"rule": "elliptic-fill-v1: prepend the first root, fixed sum, cone at 0",
+               "cost_order": ["terms", "rows", "marks"], "enumeration": "lexicographic product of the mark domains"}
+
+
+def scan_binding(z, indices, weights, domains):
+    """Recompute the input and policy digests a resume cursor must carry."""
+    params = list(pencil_pairs(4))
+    digest = lambda v: hashlib.sha256(json.dumps(v, separators=(",", ":"), sort_keys=True).encode()).hexdigest()  # noqa: E731
+    data = {"target_sha256": hashlib.sha256(encode(z)).hexdigest(),
+            "pencils": [[list(params[i][0]), list(params[i][1])] for i in indices],
+            "weights": [str(Fraction(w)) for w in weights], "domains": domains}
+    return {"input_sha256": digest(data), "policy_sha256": digest(SCAN_POLICY)}
+
+
 def check_scan(scan, expected, limit=None):
     """Regenerate every assignment of the fixed four-pencil solution and compare the records.
 
     Returns the minimum and its ties. With limit, only the first `limit` records are
-    replayed and the result is an upper bound for the scan, never a minimum.
+    replayed and the result is an upper bound for the scan, never a minimum. An interrupted
+    scan carries a cursor bound to the input and policy digests; it is replayed in full and is
+    likewise only an upper bound.
     """
     params = list(pencil_pairs(4))
     four = expected["projected"]["four_pencils"]
@@ -809,6 +825,16 @@ def check_scan(scan, expected, limit=None):
     for dom in domains:
         total *= len(dom)
     require(isinstance(records, list) and scan.get("assignments") == total, "the scan does not cover the product")
+    cursor = scan.get("cursor")
+    if cursor is not None:
+        # An interrupted scan: the cursor must sit after the last record and be bound to this
+        # input and this policy. Every present record is replayed; the result is an upper bound.
+        require(scan.get("complete") is False and len(records) < total, "a cursor belongs to an incomplete scan")
+        require(cursor.get("next_ordinal") == len(records), "the cursor does not follow the last record")
+        binding = scan_binding(z, indices, weights, domains)
+        require(cursor.get("input_sha256") == binding["input_sha256"], "the cursor is bound to another input")
+        require(cursor.get("policy_sha256") == binding["policy_sha256"], "the cursor is bound to another policy")
+        limit = len(records) if limit is None else min(limit, len(records))
     require(limit is not None or len(records) == total, f"the scan has {len(records)} records for {total} assignments")
     require(len({json.dumps(r.get("marks")) for r in records if isinstance(r, dict)}) == len(records),
             "the scan repeats an assignment")

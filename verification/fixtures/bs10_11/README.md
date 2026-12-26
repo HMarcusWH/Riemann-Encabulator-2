@@ -56,6 +56,10 @@ The checker rebuilds everything from labels: the Laurent cycle, the face table, 
 - **Scan.** The scan covers 625 assignments. The minimum is 398 terms, with three ties at 1,339, 1,342 and 1,361 rows. Results:
   - **minimum 398 for this fixed solution and lift domain**;
   - **398 as an upper bound for unrestricted full support**.
+- **Interrupted scans.** `pencil_search.py scan --limit N` stops at ordinal N. The result then carries a cursor with the next ordinal and the input and policy digests. `--resume FILE` continues from that cursor. A resume with other weights, pencils or domains, or with another lift rule or cost order, is refused.
+  - **Replay.** `check_pencils.py scan` recomputes both digests and replays every present record. It reports only `upper_bound`.
+  - **Tests.** Runs resumed under changed budgets (5, then 3, 9 and 12) equal a clean run to 12. Tampered cursors are refused.
+  - **Budget cut.** A cut after 624 assignments keeps the checked incumbent of 398 terms and 1,339 rows with three ties, but only as an upper bound. The full lane `RE2_BS_FULL=1` replays all 624 records in about 16 s.
 
 ## Coverage of complete windows (B9)
 

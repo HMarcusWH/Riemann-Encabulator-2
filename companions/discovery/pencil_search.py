@@ -447,8 +447,31 @@ def allowed_marks(X, Y, span=5):
     return [m for m in range(-span, span + 1) if m not in X and m not in Y]
 
 
-def scan(z, selected, weights, limit=None):
-    """Score every assignment of auxiliary marks for a fixed projected solution."""
+SCAN_POLICY = {"rule": "elliptic-fill-v1: prepend the first root, fixed sum, cone at 0",
+               "cost_order": ["terms", "rows", "marks"], "enumeration": "lexicographic product of the mark domains"}
+
+
+def _digest(value):
+    return hashlib.sha256(json.dumps(value, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
+
+
+def scan_binding(z, selected, weights, domains):
+    """Digests that a resume cursor is bound to: the input and the scoring policy."""
+    params = pencils()
+    data = {"target_sha256": hashlib.sha256(encode(z)).hexdigest(),
+            "pencils": [[list(params[i][0]), list(params[i][1])] for i in selected],
+            "weights": [str(Fraction(w)) for w in weights], "domains": domains}
+    return {"input_sha256": _digest(data), "policy_sha256": _digest(SCAN_POLICY)}
+
+
+def scan(z, selected, weights, limit=None, resume=None):
+    """Score assignments of auxiliary marks for a fixed projected solution.
+
+    `limit` is the ordinal at which the run stops (the budget). An incomplete result carries
+    a cursor bound to the input and policy digests; passing that result back as `resume`
+    continues from the cursor. A resume with another input or policy is refused. The
+    incumbent of an interrupted run is kept, and it is only an upper bound.
+    """
     params = pencils()
     _, columns, _, _ = projected_system()
     domains = []
@@ -458,23 +481,38 @@ def scan(z, selected, weights, limit=None):
         for m in marks:
             need(totals(d(lift(X, Y, m))) == columns[i], f"pencil {i} with mark {m} changes its projection")
         domains.append(marks)
-    records, best, total = [], None, 1
+    binding = scan_binding(z, selected, weights, domains)
+    records, start = [], 0
+    if resume is not None:
+        cursor = resume.get("cursor")
+        need(isinstance(cursor, dict), "only an incomplete scan with a cursor can be resumed")
+        need(cursor.get("input_sha256") == binding["input_sha256"], "the resume cursor belongs to another input")
+        need(cursor.get("policy_sha256") == binding["policy_sha256"], "the resume cursor belongs to another policy")
+        records = [dict(r) for r in resume["records"]]
+        start = cursor.get("next_ordinal")
+        need(start == len(records) and [r["ordinal"] for r in records] == list(range(start)),
+             "the resumed records do not end at the cursor")
+    total = 1
     for dom in domains:
         total *= len(dom)
     for ordinal, marks in enumerate(product(*domains)):
+        if ordinal < start:
+            continue
         if limit is not None and ordinal >= limit:
             break
         choices = [((*params[i], m), w) for i, m, w in zip(selected, marks, weights)]
         chain = assemble(z, choices)
-        score = (len(chain), len(union_rows(z, chain)), marks)
-        records.append({"ordinal": ordinal, "marks": list(marks), "terms": score[0], "rows": score[1],
-                        "chain_sha256": hashlib.sha256(encode(chain)).hexdigest()})
-        best = score if best is None or score < best else best
+        records.append({"ordinal": ordinal, "marks": list(marks), "terms": len(chain),
+                        "rows": len(union_rows(z, chain)), "chain_sha256": hashlib.sha256(encode(chain)).hexdigest()})
+    best = min(((r["terms"], r["rows"], tuple(r["marks"])) for r in records), default=None)
     complete = len(records) == total
     ties = sum(1 for r in records if best and r["terms"] == best[0])
-    return {"assignments": total, "visited": len(records), "complete": complete,
-            "domains": domains, "incumbent": {"terms": best[0], "rows": best[1], "marks": list(best[2])} if best else None,
-            "term_ties": ties, "status": "minimum_in_domain" if complete else "upper_bound", "records": records}
+    out = {"assignments": total, "visited": len(records), "complete": complete,
+           "domains": domains, "incumbent": {"terms": best[0], "rows": best[1], "marks": list(best[2])} if best else None,
+           "term_ties": ties, "status": "minimum_in_domain" if complete else "upper_bound", "records": records}
+    if not complete:
+        out["cursor"] = dict(binding, next_ordinal=len(records))
+    return out
 
 
 def main(argv=None):
@@ -483,7 +521,8 @@ def main(argv=None):
     ap.add_argument("--pencils", default="22,26,34,35")
     ap.add_argument("--weights", default="-1,-1,-1,-1")
     ap.add_argument("--marks")
-    ap.add_argument("--limit", type=int)
+    ap.add_argument("--limit", type=int, help="the ordinal at which a scan stops")
+    ap.add_argument("--resume", type=Path, help="an incomplete scan to continue from its cursor")
     ap.add_argument("--radius", type=int, default=RADIUS)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--linear", help="the encabulator-linear binary, for export")
@@ -523,7 +562,8 @@ def main(argv=None):
                 stream.write(data)
         print(json.dumps(summary))
         return 0
-    result = scan(z, selected, [w for w in weights], a.limit)
+    resume = json.loads(a.resume.read_bytes()) if a.resume else None
+    result = scan(z, selected, [w for w in weights], a.limit, resume)
     if a.out:
         with open(a.out, "x") as stream:
             json.dump(result, stream, separators=(",", ":"))

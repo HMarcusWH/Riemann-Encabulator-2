@@ -8,7 +8,8 @@ children in every optimization mode. Run from the repository root:
     python3 -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
     RE2_BS_FULL=1 python3 -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
 
-RE2_BS_FULL=1 adds the complete 625-assignment scan replay (about 16 s).
+RE2_BS_FULL=1 adds the complete 625-assignment scan replay and the 624-assignment budget cut
+(about 16 s each).
 """
 import copy
 import hashlib
@@ -427,6 +428,84 @@ class Scan(unittest.TestCase):
         self.assertEqual((r["status"], r["incumbent"]["terms"], r["incumbent"]["rows"], r["term_ties"]),
                          ("minimum_in_domain", 398, 1339, 3))
         self.assertEqual(r["incumbent"]["marks"], [2, -1, -3, 0])
+
+
+def proposer():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_pencil_search", HERE.parent / "companions" / "discovery" /
+                                                  "pencil_search.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Resume(unittest.TestCase):
+    """B8: a stable resume cursor bound to input and policy; an interrupted scan stays an upper bound."""
+
+    SELECTED, WEIGHTS = [22, 26, 34, 35], [-1, -1, -1, -1]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ps = proposer()
+        cls.z = cls.ps.target()
+
+    def run_scan(self, limit, resume=None, weights=None):
+        return self.ps.scan(self.z, self.SELECTED, weights or self.WEIGHTS, limit, resume)
+
+    def test_resume_equals_clean_scan_under_changed_budgets(self):
+        clean = self.run_scan(12)
+        first = self.run_scan(5)
+        self.assertEqual((first["status"], first["cursor"]["next_ordinal"]), ("upper_bound", 5))
+        stalled = self.run_scan(3, first)
+        self.assertEqual(stalled["records"], first["records"], "a smaller budget adds nothing and loses nothing")
+        resumed = self.run_scan(12, self.run_scan(9, stalled))
+        self.assertEqual(resumed, clean)
+        r = cp.check_scan(resumed, EXPECTED)
+        self.assertEqual((r["status"], r["replayed"], r["incumbent"]), ("upper_bound", 12, clean["incumbent"]))
+
+    def test_changed_input_or_rule_is_refused(self):
+        partial = self.run_scan(4)
+        with self.assertRaisesRegex(self.ps.Failed, "another input"):
+            self.run_scan(8, partial, weights=[-1, -1, -1, 1])
+        original = self.ps.SCAN_POLICY
+        self.ps.SCAN_POLICY = dict(original, rule="another lift rule")
+        try:
+            with self.assertRaisesRegex(self.ps.Failed, "another policy"):
+                self.run_scan(8, partial)
+        finally:
+            self.ps.SCAN_POLICY = original
+
+    def test_checker_refuses_tampered_cursors(self):
+        partial = self.run_scan(6)
+        cases = {
+            "next ordinal": lambda s: s["cursor"].__setitem__("next_ordinal", 5),
+            "input digest": lambda s: s["cursor"].__setitem__("input_sha256", "0" * 64),
+            "policy digest": lambda s: s["cursor"].__setitem__("policy_sha256", "0" * 64),
+            "claims complete": lambda s: s.__setitem__("complete", True),
+        }
+        for name, mutate in cases.items():
+            with self.subTest(name):
+                bad = copy.deepcopy(partial)
+                mutate(bad)
+                with self.assertRaises(cp.Rejected):
+                    cp.check_scan(bad, EXPECTED)
+
+    def cut_after_624(self):
+        stored = load(FIXTURES / "scan" / "scan.json")
+        cut = dict(stored, records=stored["records"][:624], visited=624, complete=False, status="upper_bound")
+        binding = self.ps.scan_binding(self.z, self.SELECTED, self.WEIGHTS, stored["domains"])
+        cut["cursor"] = dict(binding, next_ordinal=624)
+        return cut
+
+    def test_budget_cut_after_624_is_an_upper_bound(self):
+        r = cp.check_scan(self.cut_after_624(), EXPECTED, limit=6)
+        self.assertEqual((r["status"], r["complete"]), ("upper_bound", False))
+
+    @unittest.skipUnless(FULL, "RE2_BS_FULL=1 replays 624 assignments")
+    def test_budget_cut_after_624_full(self):
+        r = cp.check_scan(self.cut_after_624(), EXPECTED)
+        self.assertEqual((r["status"], r["replayed"], r["incumbent"]["terms"], r["incumbent"]["rows"], r["term_ties"]),
+                         ("upper_bound", 624, 398, 1339, 3))
 
 
 class OptimizationModes(unittest.TestCase):
