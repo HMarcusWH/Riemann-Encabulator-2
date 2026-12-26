@@ -1,0 +1,19 @@
+# Riemann Encabulator 2.0.0-alpha.8 release control
+
+This branch holds review evidence for [main at d15cdbbc](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4), the merge of [PR #54](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/54). Keep it separate from main. A new candidate requires fresh evidence.
+
+## Technical review
+
+The [scope inputs](release-control/alpha8-pins.json) identify the exact candidate, verifier, predecessor, two research revisions and reviewed files. The proposed scope has SHA-256 `d0bee7c47730762b6d9eb41c6659d0c5d417b6e91298772fc250cc9cd4e8caa4`. All 86 candidate references and 146 pinned source references matched.
+
+Compared with the [approved alpha.7 scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/23cae95c8790ce8e0576171ae2a8be0ae26514ee/approval.json), the mathematical graph (`29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4`), contract membership, fragments, package paths, scope epoch and bounded-core predecessor are unchanged. The version, the tree, the release scope registry entry, the selection digest and the digests of the files changed since alpha.7 differ. The scope validator and generator match alpha.7. The core's Rust source is identical to alpha.7.
+
+New library code is confined to the arbitrary-precision, theorems and proof-verifier packages. The bounded-core scope does not cover it. Package staging and the research replay test those packages separately. `theorems::verify_minimal` returns `Ok(true)` for some inputs where alpha.7 returned `Err(Overflow)`.
+
+Run [prepare_alpha8.py](release-control/prepare_alpha8.py) with a clean candidate checkout and both pinned research commits available. The [review workflow](.github/workflows/prepare-alpha8-review.yml) also reconstructs both JSON inputs on GitHub.
+
+## Packaging and remaining decisions
+
+Three-host staging of the candidate is queued. The Linux archive audit, the research replay against the staged archives and production qualification follow on this branch.
+
+Owner or reviewer authorization of the exact scope and verifier is pending. Production qualification requires that decision. Independent E6 review and explicit permission to publish remain separate.
