@@ -101,6 +101,10 @@ The guards are checked too:
 - **PAIRS reversal.** It refuses an intersecting pair, a repeated label, a triangle, an invalid transport and an odd total. With other flags and no certificate it is conditional.
 - **Row bound.** The conditional bound 4·C(|S|, 4)·(q + 1)⁴ lists its missing premises.
 
+## Changes to stored files
+
+- **2026-12-26, solve bodies.** The two synthetic solve certificates in `synthetic-controls.json` gained their null key: `"witness": null` for `cancelled` and `"solution": null` for `blocked`. The shared solve grammar of issue #52 U4 requires both keys with exactly one null, as every producer writes them, and Rust already refused the one-key form. The replays and `manifest.json` are unchanged.
+
 ## Not done
 
 - **Geometric premises.** The Q faces and the J identification are premises, not checked geometry.

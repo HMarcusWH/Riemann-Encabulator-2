@@ -228,6 +228,17 @@ def check_rank(m, c):
     return r, check_kernel(m, kernel, r)
 
 
+RESIDUE = re.compile(r"[1-9][0-9]*")
+
+
+def modular_residue(x, p):
+    """The shared residue grammar: a canonical decimal string for a value in (0, p)."""
+    require(isinstance(x, str) and RESIDUE.fullmatch(x) is not None, "residues are canonical decimal strings")
+    value = int(x)
+    require(value < p, "residues must lie in (0, p)")
+    return value
+
+
 def check_modular(m, c):
     p, r, minor = c["prime"], c["rank"], c["minor"]
     require(isinstance(p, int) and p < 1 << 63 and is_prime(p), "the modulus is not prime")
@@ -238,11 +249,13 @@ def check_modular(m, c):
     free, n = c["free_columns"], m.columns
     require(len(free) == len(c["kernel"]) == n - r and distinct(free, n), "the kernel has the wrong dimension")
     for k, entries in enumerate(c["kernel"]):
-        z = [0] * n
-        for i, x in entries:
-            x = int(x)
-            require(0 < x < p, "residues must lie in (0, p)")
-            z[index(i, n)] = x
+        require(isinstance(entries, list), "kernel vectors are lists")
+        z, last = [0] * n, -1
+        for e in entries:
+            require(isinstance(e, list) and len(e) == 2, "each entry is [index, residue]")
+            i, x = index(e[0], n), modular_residue(e[1], p)
+            require(i > last, "residue entries must have strictly increasing indices")
+            z[i], last = x, i
         require(all(z[f] == (1 if k == l else 0) for l, f in enumerate(free)), "the kernel lacks the identity block")
         require(all(sum(v * z[j] for j, v in row) % p == 0 for row in rows), "a kernel vector fails mod p")
     return r
@@ -818,7 +831,10 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
     if kind == "solve":
         b = vector(rhs, m.rows)
         require(cert.get("rhs_sha256") == sha256(sparse_text(b)), "digest mismatch")
-        x, y = body.get("solution"), body.get("witness")
+        # Both keys are present and exactly one is null, as every producer writes them.
+        require(isinstance(body, dict) and set(body) == {"solution", "witness"},
+                "a solve certificate has exactly the keys solution and witness")
+        x, y = body["solution"], body["witness"]
         require((x is None) != (y is None), "give exactly one of solution and witness")
         if x is not None:
             require(m.apply(sparse(x, m.columns)) == b, "A x differs from b")

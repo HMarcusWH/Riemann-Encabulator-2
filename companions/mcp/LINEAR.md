@@ -65,6 +65,10 @@ A certificate proves a statement about the matrices it names. Which problem thos
 
 The certificate binds `J_sha256`, `S_sha256`, `blocks_sha256`, `charged_columns_sha256` (of `{"field": "Q", "length": n, "charged_columns": [...]}` with omitted charges expanded) and `representative_sha256` (null without a representative). `linear_check` and both checkers need the same blocks, representative and charges again. The scope is `original_slots_mod_supplied_moves`: a minimum is over the stated slots modulo the stated moves, not over a larger dictionary. [The odd-sums fixtures](../../qa/integration/beilinson-soule/odd-sums) certify gap 1 with minimum 20 of 87 slots (odd sector) and 35 of 144 (full).
 
+### One certificate grammar
+
+The Python checker and the Rust checker read `rank`, `kernel` and `solve` bodies by one grammar (issue #52, U4). A modular residue is a canonical decimal string for a value in (0, p). Residue indices strictly increase. A solve body has exactly `solution` and `witness`, one of them null. The [shared cases](../../qa/integration/linear-grammar/README.md) fix the verdict of 39 positive and malformed certificates for both checkers.
+
 ### Exact LP conclusions and transport limits
 
 A floating status is a proposal, never a conclusion (issue #52, U2). The proposer runs on the original problem and then once more with each row divided by its largest absolute entry or right side; a zero row keeps scale 1. Every certificate is replayed on the original rationals. So 10⁻¹⁰x = 0 with cost −x is optimal with value 0, at either scale, although HiGHS calls it unbounded. A solver error, overflow or non-finite float leaves the status open.

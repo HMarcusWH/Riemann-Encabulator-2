@@ -485,6 +485,23 @@ class Exact(unittest.TestCase):
         self.assertEqual(result["proof"]["delivery"]["status"],
                          "inline" if result["proof"]["delivery"].get("bytes", 0) <= 384 * 1024 else "offline")
 
+    def test_shared_certificate_grammar(self):
+        """U4: the native linear_check route gives each shared grammar case its stated verdict."""
+        folder = ROOT / "qa/integration/linear-grammar"
+        cases = json.loads((folder / "cases.json").read_bytes())["cases"]
+        names = {"rank": ("matrix",), "kernel": ("matrix",), "solve": ("matrix", "rhs")}
+        for case in cases:
+            inputs = [json.loads((folder / "inputs" / n).read_bytes()) for n in case["inputs"]]
+            with self.subTest(case["name"]):
+                try:
+                    call("linear_check", certificate=case["certificate"],
+                         **dict(zip(names[case["certificate"]["kind"]], inputs)))
+                    verdict = "accept"
+                except ToolFailure as failure:
+                    self.assertIn(failure.code, (Code.REJECTED, Code.INVALID))
+                    verdict = "reject"
+                self.assertEqual(verdict, case["expect"])
+
     @unittest.skipUnless(has_scipy(), "needs SciPy HiGHS")
     def test_lp_statuses_are_exact(self):
         """U2: a floating status is only a proposal; every conclusion carries an exact certificate."""

@@ -257,6 +257,18 @@ fn modular_json(c: &ModularRank) -> Value {
     })
 }
 
+/// The shared residue grammar (issue #52, U4): a canonical decimal string,
+/// with no sign, padding or leading zero. The range check against p is the
+/// checker's; zero is excluded here.
+fn residue(value: &Value) -> Result<u64> {
+    let text = value
+        .as_str()
+        .filter(|s| !s.is_empty() && !s.starts_with('0') && s.bytes().all(|b| b.is_ascii_digit()))
+        .ok_or_else(|| Problem::invalid("residues are canonical decimal strings"))?;
+    text.parse()
+        .map_err(|_| Problem::invalid("residues are canonical decimal strings"))
+}
+
 fn read_modular(value: &Value, columns: usize) -> Result<ModularRank> {
     let minor = field(value, "minor")?;
     let prime = field(value, "prime")?
@@ -268,6 +280,7 @@ fn read_modular(value: &Value, columns: usize) -> Result<ModularRank> {
         .ok_or_else(|| Problem::invalid("kernel must be a list"))?
     {
         let mut dense = vec![0u64; columns];
+        let mut last = None;
         for e in v
             .as_array()
             .ok_or_else(|| Problem::invalid("kernel vectors are lists"))?
@@ -276,16 +289,14 @@ fn read_modular(value: &Value, columns: usize) -> Result<ModularRank> {
                 return Err(Problem::invalid("each entry is [index, residue]"));
             };
             let i = index(i, "index")?;
-            let x: u64 = x
-                .as_str()
-                .and_then(|s| s.parse().ok())
-                .ok_or_else(|| Problem::invalid("residues are decimal strings"))?;
-            if i >= columns || x == 0 {
+            let x = residue(x)?;
+            if i >= columns || last.is_some_and(|l| i <= l) {
                 return Err(Problem::invalid(
-                    "residue entries must be nonzero and in range",
+                    "residue entries must have strictly increasing indices in range",
                 ));
             }
             dense[i] = x;
+            last = Some(i);
         }
         kernel.push(dense);
     }
@@ -1122,6 +1133,11 @@ pub fn check(certificate: &Value, inputs: &Inputs, budget: u64) -> Result<Value>
                 .rhs
                 .as_ref()
                 .ok_or_else(|| Problem::invalid("rhs is required"))?;
+            if body.as_object().map(|o| o.len()) != Some(2) {
+                return Err(reject(
+                    "a solve certificate has exactly the keys solution and witness",
+                ));
+            }
             let c = match (body.get("solution"), body.get("witness")) {
                 (Some(x), Some(Value::Null)) if !x.is_null() => {
                     SolveCertificate::Solution(read_sparse(x, a.columns())?)

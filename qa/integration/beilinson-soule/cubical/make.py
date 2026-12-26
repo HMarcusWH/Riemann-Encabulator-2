@@ -54,7 +54,8 @@ def main(argv=None):
     for key in ("blocked", "cancelled"):
         part = controls[key]
         m = linear.Matrix(part["matrix"])
-        body = {"solution": part["solution"]} if "solution" in part else {"witness": part["witness"]}
+        # The shared solve grammar (issue #52, U4): both keys, exactly one null.
+        body = {"solution": part.get("solution"), "witness": part.get("witness")}
         cert = {"format": linear.CERTIFICATE_FORMAT, "kind": "solve", "matrix_sha256": m.digest(),
                 "rhs_sha256": linear.sha256(linear.sparse_text(linear.vector(part["rhs"], m.rows))), "certificate": body}
         controls[key]["certificate"] = cert
