@@ -1,0 +1,104 @@
+{
+  "approval_sha256": "a4f1079d81c4d8e6e330f29abc1ecb5ce72b07ecfcaf644503a371a9b41c1ca7",
+  "artifacts": {
+    "linux": {
+      "id": 17938027000,
+      "name": "production-v1-linux-52014630131-1",
+      "report_sha256": "8625c1ec026bd01c8c1f33faa58b75bb789ab8d4533f9c049121eb9dcd412003",
+      "zip_sha256": "40771ba68e62c3c47189da1e0c4571ca080c62621fc5218b9f3907b7c418c512"
+    },
+    "macos": {
+      "id": 17938625927,
+      "name": "production-v1-macos-52014630131-1",
+      "report_sha256": "6b415c4b41995cd2a43705fb09515e39a55393ad64b59271dc963e6aff9dec92",
+      "zip_sha256": "7780abcaa29db566375c175fb3c31f75d62e904fd6faf42d385c91abd21f3391"
+    },
+    "windows": {
+      "id": 17938645663,
+      "name": "production-v1-windows-52014630131-1",
+      "report_sha256": "1b309e1949bf0befd5a304105f881d33ff0eda167a9091f74246153420e7de9b",
+      "zip_sha256": "c2c9519c0f7e000a2307b9462797a8607bc18c8ec0cfc66daf9134ac9b96397a"
+    }
+  },
+  "authentication": "NOT_AUTHENTICATED",
+  "candidate_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+  "candidate_tree": "7699e6e082e0a0a0ea757413f95e000825d2a80e",
+  "final_artifact": {
+    "id": 17937438610,
+    "name": "production-v1-final-52014630131-1",
+    "report_sha256": "e762bbc17789a0b1b18e1888eef7faeb8996599b5d6b07bfce4bed1b9976c306",
+    "zip_sha256": "461241c7fc0acea1242ea9d5e27c38ad45cffda5bb81af1075e6d228e7282459"
+  },
+  "final_job": {
+    "conclusion": "success",
+    "head_sha": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "id": 160827838242,
+    "run_attempt": 1,
+    "run_id": 52014630131,
+    "status": "completed"
+  },
+  "graph_sha256": "29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4",
+  "jobs": {
+    "Production qualification (linux)": {
+      "conclusion": "success",
+      "head_sha": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+      "id": 160824741238,
+      "run_attempt": 1,
+      "run_id": 52014630131,
+      "status": "completed"
+    },
+    "Production qualification (macos)": {
+      "conclusion": "success",
+      "head_sha": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+      "id": 160824741059,
+      "run_attempt": 1,
+      "run_id": 52014630131,
+      "status": "completed"
+    },
+    "Production qualification (windows)": {
+      "conclusion": "success",
+      "head_sha": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+      "id": 160824741324,
+      "run_attempt": 1,
+      "run_id": 52014630131,
+      "status": "completed"
+    }
+  },
+  "kind": "production-hosted-technical-reconciliation",
+  "negative_controls": 264,
+  "package_sha256": "53a8fa43163dbfee36511acf99620cde9c6116b069f03abc79c6a853c849e8b8",
+  "package_size_bytes": 593552,
+  "provider_integrity": "FINAL_AND_HOST_ARTIFACT_DIGESTS_VERIFIED",
+  "provider_run": {
+    "head_sha": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run_attempt": 1,
+    "run_id": 52014630131,
+    "source": {
+      "checked_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+      "repo": "HMarcusWH/Riemann-Encabulator-2"
+    },
+    "workflow": {
+      "commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+      "event": "workflow_dispatch",
+      "head_repository_id": 1481027583,
+      "path": ".github/workflows/production-qualification.yml",
+      "repository_id": 1481027583
+    }
+  },
+  "publication_authorized": false,
+  "raw_compiler_rechecked": true,
+  "recipes": 65,
+  "reference_cases": 5271,
+  "release_state": "BLOCKED",
+  "reports": {
+    "linux": "8625c1ec026bd01c8c1f33faa58b75bb789ab8d4533f9c049121eb9dcd412003",
+    "macos": "6b415c4b41995cd2a43705fb09515e39a55393ad64b59271dc963e6aff9dec92",
+    "windows": "1b309e1949bf0befd5a304105f881d33ff0eda167a9091f74246153420e7de9b"
+  },
+  "schema_version": 1,
+  "scope_sha256": "b1ac57d15a50309b63158e11960a4b4bc6819393950a7e6e211a95eebdfe2a51",
+  "trusted_verifier": {
+    "commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "tree": "7699e6e082e0a0a0ea757413f95e000825d2a80e"
+  }
+}

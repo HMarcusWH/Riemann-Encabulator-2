@@ -45,6 +45,42 @@
     "expires_at": "2027-03-26T21:52:05Z"
   },
   {
+    "name": "production-v1-final-52014630131-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52014630131",
+    "attempt": "1",
+    "artifact_id": "17937438610",
+    "sha256": "461241c7fc0acea1242ea9d5e27c38ad45cffda5bb81af1075e6d228e7282459",
+    "expires_at": "2027-03-26T21:57:56Z"
+  },
+  {
+    "name": "production-v1-linux-52014630131-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52014630131",
+    "attempt": "1",
+    "artifact_id": "17938027000",
+    "sha256": "40771ba68e62c3c47189da1e0c4571ca080c62621fc5218b9f3907b7c418c512",
+    "expires_at": "2027-03-26T21:57:56Z"
+  },
+  {
+    "name": "production-v1-macos-52014630131-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52014630131",
+    "attempt": "1",
+    "artifact_id": "17938625927",
+    "sha256": "7780abcaa29db566375c175fb3c31f75d62e904fd6faf42d385c91abd21f3391",
+    "expires_at": "2027-03-26T21:57:56Z"
+  },
+  {
+    "name": "production-v1-windows-52014630131-1",
+    "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
+    "run": "52014630131",
+    "attempt": "1",
+    "artifact_id": "17938645663",
+    "sha256": "c2c9519c0f7e000a2307b9462797a8607bc18c8ec0cfc66daf9134ac9b96397a",
+    "expires_at": "2027-03-26T21:57:56Z"
+  },
+  {
     "name": "research-integration-d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4-52013983987-1",
     "workflow_commit": "d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4",
     "run": "52013983987",
@@ -106,5 +142,14 @@
     "artifact_id": "17938006441",
     "sha256": "20e0fa8eefb5c8ee0ae8d487f3278ad8a58a126679a3e25b9bc601fb27652831",
     "expires_at": "2027-03-26T21:52:05Z"
+  },
+  {
+    "name": "verified-alpha8-52014630131-1",
+    "workflow_commit": "6cee906defbca6806b132103cb2f03b9c32c72bf",
+    "run": "52015704895",
+    "attempt": "1",
+    "artifact_id": "17937892599",
+    "sha256": "a553fc2e00495caa672c8b049db1cea6cc036d3ba40df0c539691834f2da20d7",
+    "expires_at": "2027-03-26T22:07:03Z"
   }
 ]
