@@ -241,13 +241,13 @@ The [extra proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/r
 
 ## Run as an MCP server
 
-Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.5.0 and the research kits. The Rust alpha.6 tag predates both. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
+Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.5.0 and the research kits. The alpha.7 tag has an earlier MCP build with 134 tools. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
 
 ```sh
 python3 -I companions/mcp/install.py --full
 ```
 
-A successful full installation lists **149 tools** and passes **149 self-tests**. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 50-tool Python base for Windows, macOS and Linux.
+A successful full installation lists **149 tools** and passes **149 self-tests**. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 56-tool Python base for Windows, macOS and Linux.
 
 ### Give an agent a research problem
 

@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 56 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 56 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.7 tag has an earlier build with 134 tools.
 
 ## Connect a client
 
@@ -222,7 +222,7 @@ Continue with [client configuration](#connect-a-client). If the artifact or inst
 
 | Symptom | Check |
 | --- | --- |
-| Missing file or `pyproject.toml` | Open the extracted repository root. The alpha.6 tag and Rust crates lack the MCP source. |
+| Missing file or `pyproject.toml` | Open the extracted repository root. The Rust crates and tags before alpha.7 lack the MCP source. |
 | Python launcher missing or venv fails | Use your Python 3.11+ executable in place of `py -3.12` or `python3`. Install pip and venv for that interpreter. Check network access to the Python package index. |
 | Installer says the directory already exists | It refuses to overwrite an installation. Append `--dest .mcp-next` for a new folder. Substitute that folder for `.mcp-local` throughout this guide. |
 | No tools after reload | Confirm the absolute Python path exists on the client host. Check the JSON key or TOML block, server approval and startup log. An idle stdio process waits for input. |

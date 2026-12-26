@@ -22,7 +22,7 @@ The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an
 
 Use a fresh current checkout, separate from the alpha.7 clone in step 1. [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
 
-1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect 121 passing examples, including native replay, Lean and research. The optional base install checks four examples. Use `engine_status` for its available subset.
+1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect 149 passing examples, including native replay, Lean and research. The optional base install checks four examples. Use `engine_status` for its available subset.
 2. Run `first_calculation` through the client. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
 3. [Discover and check the recurrence](../companions/mcp/README.md#try-a-mathematical-workflow). Expect rejection after changing a coefficient.
 4. Keep the proof fixed and change its goal from matrix `[["1"]]` to `[["2"]]`. Expect `rejected`. The two matrices are both positive definite. The checker detects that the supplied proof belongs to the first one.
@@ -32,7 +32,7 @@ The [base client test](../companions/mcp/tests/installed_client.py) replays the 
 
 ## Replay the research kits
 
-This optional walkthrough uses source added **after** alpha.6. Start in the root of the checkout containing [these studies](../research/kits/README.md). Keep this checkout separate from the release clone in step 1. Use Bash on Linux with Python 3.12 and venv. The first three commands also work without the numerical packages.
+The alpha.7 tag and `main` both include these studies. Alpha.6 and earlier do not. Start in the root of the checkout containing [these studies](../research/kits/README.md). Keep this checkout separate from the release clone in step 1. Use Bash on Linux with Python 3.12 and venv. The first three commands also work without the numerical packages.
 
 ```sh
 python3 -IB research/kits/overlap/replay.py --rows 15 23 27
@@ -350,7 +350,7 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.7 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA7_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.4 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49690945892/attempts/1) recorded these checks.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.7 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA7_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) recorded these checks.
 
 ## Appendix. Reproduce the December 3 rehearsal
 

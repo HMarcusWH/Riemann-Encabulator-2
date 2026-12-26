@@ -53,7 +53,7 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 | `conjecture_on_support` | New samples determine coefficients on a supplied set of allowed powers. The result can have higher order than a fit using other powers. |
 | `verify` | The law holds at every shift for the specified transition, output and initial state. Multiples of the shortest law also qualify. |
 | `verify_minimal` | The law holds and no nonzero lower-degree polynomial over the rationals gives a law for this orbit. |
-| `classify` | Validity and minimality as two separate verdicts, each `Holds`, `Fails`, `Open` or `NotRun`. An overflow in the minimality check leaves a proved validity standing. |
+| `classify` | Validity and minimality as two separate verdicts, each `Holds`, `Fails`, `Open` or `NotRun`. An overflow in the minimality check leaves a proved validity standing. Added after alpha.7. |
 
 For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 

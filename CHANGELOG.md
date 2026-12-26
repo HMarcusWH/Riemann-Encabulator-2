@@ -2,6 +2,14 @@
 
 The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.1) includes eight separately named Rust packages. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## Unreleased Rust libraries
+
+These additions are on `main` and absent from the published alpha.7 crates. Three of the twelve packages have new library code. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-on-main-after-alpha7) lists every entry point, and the [issue 52 notes](#issue-52-certified-reductions-and-research-checkers) give the details.
+
+- **Arbitrary precision.** Added certified batch reductions, block quotients, affine minimum support, compact exactness and growing-window reductions to the `linear` module, plus `product_work` and elimination statistics.
+- **Theorems.** Added `classify`, which reports validity and minimality separately, and a second witness prime for `verify_minimal`. **Changed result:** some inputs that returned `Err(Overflow)` in alpha.7 now return `Ok(true)`. Code that expects the overflow needs an update.
+- **Proof verifier.** Added `sparse_policy` and `verify_sparse`, an opt-in pilot for sparse linear statements.
+
 ## Unreleased MCP server
 
 The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 149 tools have examples. The base install supports 56 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
@@ -10,7 +18,7 @@ The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blo
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
-- Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
+- Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps.
 
 ### Issue 52 certified reductions and research checkers
 

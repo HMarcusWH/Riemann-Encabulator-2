@@ -44,7 +44,7 @@ fn dot(u: &[BigRational], v: &[BigRational]) -> BigRational {
         .sum()
 }
 
-/// Work actually done by [`product_is_zero`], apart from the logical budget it charges.
+/// Work actually done by [`product_work`], apart from the logical budget it charges.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct ProductWork {
     /// Entries read to build the column indexes of J and S.
@@ -72,7 +72,7 @@ pub(crate) fn product_is_zero(
     product_work(j, s, budget).map(|(zero, _)| zero)
 }
 
-/// [`product_is_zero`] with the work it did.
+/// Decide whether JS = 0 exactly and report the work it took.
 pub fn product_work(
     j: &SparseMatrix,
     s: &SparseMatrix,

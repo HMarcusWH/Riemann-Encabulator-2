@@ -65,6 +65,8 @@ The `linear` module answers linear algebra questions about large sparse rational
 | LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
 | Whether JS = 0, with the work done: index entries read, products formed, the largest live accumulator and the widest value | — | `product_work` |
 
+Batch reductions, block quotients and `product_work` were added after alpha.7, so the published `=2.0.0-alpha.7` crate lacks them.
+
 Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
 
 A rank certificate pairs a minor that is nonzero modulo a prime, which proves rank ≥ r, with a kernel basis that has an identity block on its free columns, which proves rank ≤ r. Elimination runs modulo 31-bit primes and is lifted by Chinese remaindering and rational reconstruction. The checks recompute over ℚ, so they do not rely on the modular stage.

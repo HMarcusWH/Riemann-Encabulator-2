@@ -2,11 +2,26 @@
 
 ## Alpha.7 release checks
 
-The [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) and the other eleven [Rust packages](#rust-packages) target **2.0.0-alpha.7**. This release adds the certified [`linear` module](API.md#certified-linear-algebra-in-alpha7) of the arbitrary-precision profile and [proof policy version 2](API.md#linear-certificates-in-alpha7) to the alpha.6 Rust APIs; nothing earlier is removed or changed. The other ten packages change only their version. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
+**[2.0.0-alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) shipped on 22 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) uploaded the [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) and the other eleven [Rust packages](#rust-packages) from [`d82dd20`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d82dd20609d5e47e27e48c5f14e6cf6b3fd72994). This release adds the certified [`linear` module](API.md#certified-linear-algebra-in-alpha7) of the arbitrary-precision profile and [proof policy version 2](API.md#linear-certificates-in-alpha7) to the alpha.6 Rust APIs; nothing earlier is removed or changed. The other ten packages change only their version. Each Cargo manifest selects a dedicated `CRATE.md` for crates.io. The [core page](../CRATE.md) shows exactly what goes in that archive.
 
-Use the [alpha.7 checklist](ALPHA7_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha7.json) to review the candidate. Confirm availability against the [registry](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.7) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7). Versioned links are prepared before upload. The evidence below belongs to alpha.6 and earlier. No prior approval carries over.
+To reproduce this release, use its [checklist](ALPHA7_RELEASE_CHECKLIST.md), [release manifest](../verification/release-packages-alpha7.json) and the original workflow records. The [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) lists all twelve SHA-256 values.
+
+[Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51105512598/attempts/1) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51108832976/attempts/1) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51107332223/attempts/1) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1)
 
 [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
+
+## On main since alpha.7
+
+The current source has moved past the published crates but still carries the version `2.0.0-alpha.7`. Record the commit when you build from `main`. crates.io never replaces a published version, so the next release needs a new version number, a new manifest and fresh evidence for that commit. No alpha.7 approval carries over.
+
+| Package | Library change since [`v2.0.0-alpha.7`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) |
+| --- | --- |
+| Arbitrary precision | [New `linear` certificates](API.md#added-on-main-after-alpha7) for batch reductions, block quotients, affine support, exactness and growing windows. |
+| Theorems | [`classify`](API.md#recurrence-laws-and-sparse-proofs) decides validity and minimality separately. `verify_minimal` tries a second witness prime, so it returns `Ok(true)` for some inputs where alpha.7 returned `Err(Overflow)`. |
+| Proof verifier | An opt-in [sparse linear pilot](../companions/proof-verifier/SPARSE.md) with its own policy. |
+| Multivariate | A new `laurent_check` example. The library is unchanged. |
+
+The other eight packages have no source changes. The [changelog](../CHANGELOG.md#unreleased-rust-libraries) lists the additions.
 
 <a id="alpha6-release-checks"></a>
 
@@ -121,7 +136,7 @@ The [historical performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-
 
 ### Release decision
 
-The [alpha.5 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/49708157785) completed these checks. Use the following procedure for any subsequent release.
+The [alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) completed these checks. Use the following procedure for any subsequent release.
 
 Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 

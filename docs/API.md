@@ -162,8 +162,6 @@ dependency beyond the profile's Num crates and leaves the core untouched.
 | A matrix | `certify_rank(a, with_kernel, budget)`, `certify_kernel(a, budget)`, then `check_rank(a, certificate, budget)` | The rank over ℚ. A minor that is nonzero modulo a prime proves rank ≥ r. A kernel basis with an identity block on its free columns proves rank ≤ r and is required unless r equals the smaller dimension. |
 | A matrix and a right-hand side | `solve(a, b, budget)`, then `check_solve(a, b, certificate, budget)` | `SolveCertificate::Solution(x)` with Ax = b, or `Inconsistent(y)` with yᵀA = 0 and yᵀb = 1. |
 | J and S with JS = 0, and optional old columns | `certify_gap(j, s, old_columns, budget)`, then `check_gap(j, s, old_columns, certificate, budget)` | The relative kernel gap (columns of J − rank J) − rank S, with representatives and obstruction functionals. With old columns, the gap is split into directions inherited from the kernel of J on those columns and new ones, and `check_gap` returns both counts. |
-| Relations S and targets T with the same rows | `certify_reduction_shared(s, t, budget)` or the reference `certify_reduction(s, t, budget)`, then `check_reduction(s, t, certificate, budget)` | g = rank [S T] − rank S. The `ReductionCertificate` selects g target columns U, coefficients X, coordinates C and dual rows Y with Y S = 0, Y U = I and T = S X + U C on every row. `combination(a)` returns X a exactly when C a = 0. `join_lower_terms` and `split_coefficients` join and split declared lower terms. The shared route eliminates [S T] once and solves all dual rows together; the reference solves once per target. Added for issue 52. |
-| J, moves S and a weighted partition of the columns of J into blocks | `BlockPartition::new(count, block_of, weights)`, `certify_block_quotient(j, s, partition, representative, charged, budget)`, then `check_block_quotient(j, s, partition, representative, charged, certificate, budget)` | `Certified` or `NotApplicable(reason)`. When J = WB on every column for W = JE (first slot of each block), BS = 0, JS = 0 and rank S = slots − blocks (a rank proof or explicit differences, `SpanProof`), ker J / im S ≅ ker W and gap = blocks − rank W. `FixedClass` gives the minimum (charged) slot support of the class of a representative v with an attaining x and Sz = v − x; `NonzeroClass` is `NoNonzeroClass` at gap 0, `Optimal` at gap 1 and `Open` above. `compressed_boundary` rebuilds W. Added for issue 52. |
 | A matrix and a prime p | `rank_mod_prime(a, p, budget)`, then `check_rank_mod_prime(a, certificate, budget)` | The rank and a kernel over 𝔽ₚ for any prime below 2⁶³. `NotPrime` otherwise. |
 | An integer matrix | `smith_form(a, budget)`, then `check_smith(a, certificate, budget)` | U·A·V = D with d₁ \| d₂ \| … \| dᵣ positive. The check proves U and V unimodular from the supplied inverses and returns the rank. |
 | Integer basis rows and δ in (1/4, 1) | `lll_reduce(basis, delta, budget)`, then `check_lll(basis, certificate, budget)` | B′ = U·B with \|det U\| = 1, size reduced and satisfying the Lovász condition for the stated δ. |
@@ -179,6 +177,37 @@ and a gap. The MCP server exposes the same operations as `linear_*` tools and
 the `encabulator-linear` command; its
 [linear algebra guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md)
 describes the file format and the independent Python checker.
+
+## Added on main after alpha.7
+
+These functions are in the current source and **not in the published
+`=2.0.0-alpha.7` crates**. Use a [local checkout](GETTING_STARTED.md#install-from-a-local-checkout)
+of `main` to try them. Every alpha.7 call keeps its signature. One result
+changes: `theorems::verify_minimal` now returns `Ok(true)` for some inputs where
+alpha.7 returned `Err(Overflow)`, because it tries a second prime. In a checkout they still carry the alpha.7 version number, so record
+the commit as well.
+
+### Linear algebra
+
+These are in the `linear` module of the arbitrary-precision profile.
+
+| Given | Rust entry point in `linear` | Result and limit |
+| --- | --- | --- |
+| Relations S and targets T with the same rows | `certify_reduction_shared(s, t, budget)` or the reference `certify_reduction(s, t, budget)`, then `check_reduction(s, t, certificate, budget)` | g = rank [S T] − rank S. The `ReductionCertificate` selects g target columns U, coefficients X, coordinates C and dual rows Y with Y S = 0, Y U = I and T = S X + U C on every row. `combination(a)` returns X a exactly when C a = 0. `join_lower_terms` and `split_coefficients` join and split declared lower terms. The shared route eliminates [S T] once and solves all dual rows together; the reference solves once per target. |
+| J, moves S and a weighted partition of the columns of J into blocks | `BlockPartition::new(count, block_of, weights)`, `certify_block_quotient(j, s, partition, representative, charged, budget)`, then `check_block_quotient(j, s, partition, representative, charged, certificate, budget)` | `Certified` or `NotApplicable(reason)`. When J = WB on every column for W = JE (first slot of each block), BS = 0, JS = 0 and rank S = slots − blocks (a rank proof or explicit differences, `SpanProof`), ker J / im S ≅ ker W and gap = blocks − rank W. `FixedClass` gives the minimum (charged) slot support of the class of a representative v with an attaining x and Sz = v − x; `NonzeroClass` is `NoNonzeroClass` at gap 0, `Optimal` at gap 1 and `Open` above. `compressed_boundary` rebuilds W. |
+| J and S | `product_work(j, s, budget)` | Whether JS = 0, with a `ProductWork` count of the entries read, products formed, largest accumulator and widest value. |
+| A, b and the charged columns | `certify_affine_support(a, b, charged, budget)`, then `check_affine_support` | The fewest nonzero charged entries among solutions of Ax = b. When the charged dimension exceeds two, it returns a feasible point with no minimality claim. |
+| M and S with MS = 0 | `exactness::certify_exactness(m, s, budget)`, then `exactness::check_exactness` | Whether im S = ker M over ℚ, from two minors whose ranks sum to the middle dimension. `Ok(None)` is inconclusive and never evidence of a gap. |
+| A sequence of growing windows | `support_trace::reduce_windows(stages, stop, budget)` | One reduction certificate per window. If the budget runs out, `Sequence` keeps the completed prefix and reports the error for the next window. |
+
+### Recurrence laws and sparse proofs
+
+| Package | Rust entry point | Result and limit |
+| --- | --- | --- |
+| Theorems | `classify(matrix, output, initial, taps)` | A `Classified` value that decides `valid` and `minimal` separately. Each is a `Decision`: `Holds`, `Fails`, `Open` or `NotRun`. |
+| Proof verifier | `sparse_policy()` and `verify_sparse(proof, goal, policy)` | An [opt-in pilot](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/SPARSE.md) for sparse linear statements with its own policy. The default policy is unchanged. |
+
+The [issue 52 record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ISSUE-52.md) explains the research behind them.
 
 ## Working with recurrences
 

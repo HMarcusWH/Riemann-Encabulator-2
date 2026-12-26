@@ -59,7 +59,9 @@ for flags in ([], ["--release"]):
 PYTHON
 ~~~
 
-On Linux x86-64 at [`529a4d3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/529a4d3666f8bfbd2e7678586815b354ca90a392), Rust 1.85.1 reported **626 passes in debug and 626 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
+On 26 December 2026 at [`1aa6066`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/1aa60664a9dd99078fa2f1bb538bee7e8dc2e2ff), Rust 1.100.1 on Linux x86-64 reported **678 passes in debug and 678 in release**, with none failing. That is 390 for the core, 220 across the six profiles, 25 for the proof verifier, 16 for theorems and nine each for the analytical core, discovery and accumulation.
+
+The earlier count below shows how the total grew. On Linux x86-64 at [`529a4d3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/529a4d3666f8bfbd2e7678586815b354ca90a392), Rust 1.85.1 reported **626 passes in debug and 626 in release**, with none failing. The table gives the breakdown for one mode and the change since the earlier count at [`78742b2`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992).
 
 | Component | Total per mode | At `78742b2` | Change |
 | --- | ---: | ---: | ---: |
