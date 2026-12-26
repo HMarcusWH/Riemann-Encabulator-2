@@ -201,9 +201,8 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
         try:
             replay = c.check(certificate, matrix=_matrix_doc(matrix), rhs=rhs, target=target, objective=objective)
         except c.Refused as error:
-            raise ToolFailure(Code.LIMIT, f"not checked: {error}",
-                              alternatives=["replay offline with verification/check_linear.py and a larger "
-                                            "max_visits"]) from None
+            raise ToolFailure(Code.LIMIT, f"not checked: {error}; replay offline with "
+                              "verification/check_linear.py and a larger max_visits") from None
         except (c.Rejected, KeyError, TypeError, ValueError) as error:
             raise ToolFailure(Code.REJECTED, f"certificate rejected: {error}") from None
         return {"kind": certificate["kind"], "checked": True, "verified": True, "replay": replay,
@@ -397,8 +396,8 @@ def _support_core(matrix, target, max_size, detail):
             records += level
             counts.append(tested)
     if found is None:
-        raise ToolFailure(Code.LIMIT, f"No support up to size {max_size}; every smaller subset was excluded",
-                          alternatives=["raise max_size", "linear_exclude for a reusable exclusion record"])
+        raise ToolFailure(Code.LIMIT, f"No support up to size {max_size}; every smaller subset was excluded. "
+                          "Raise max_size, or use linear_exclude for a reusable exclusion record")
     support = sorted(found)
     body = {"support": support, "weights": [[j, c.text(found[j])] for j in support],
             "exhaustion": records, "counts": counts}

@@ -485,6 +485,25 @@ class Exact(unittest.TestCase):
         self.assertEqual(result["proof"]["delivery"]["status"],
                          "inline" if result["proof"]["delivery"].get("bytes", 0) <= 384 * 1024 else "offline")
 
+    def test_linear_failures_reach_the_client_typed(self):
+        """A no-hit support search and a refused replay return typed failures through the service.
+
+        Before 2026-12-26 both carried plain-string alternatives, and ToolFailure.result raised
+        TypeError inside Service.dispatch instead of returning the failure.
+        """
+        import asyncio
+        from encabulator_mcp.service import Service
+        row = {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]}
+
+        async def dispatch(name, arguments):
+            return await Service().dispatch("tools/call", {"name": name, "arguments": arguments})
+        out = asyncio.run(dispatch("linear_support", {"matrix": row, "target": [1, 1, 1], "max_size": 2}))
+        self.assertTrue(out["isError"])
+        self.assertEqual(out["structuredContent"]["code"], Code.LIMIT)
+        self.assertIn("linear_exclude", out["structuredContent"]["message"])
+        with self.assertRaises(TypeError):
+            ToolFailure(Code.LIMIT, "x", alternatives=["free advice"])
+
     def test_exclusion_route(self):
         """U5: linear_exclude reports excluded_through, hit or open, and linear_check replays its record."""
         row = {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]}
