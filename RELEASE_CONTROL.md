@@ -4,7 +4,7 @@ This branch holds review evidence for [main at d15cdbbc](https://github.com/HMar
 
 ## Technical review
 
-The [scope inputs](release-control/alpha8-pins.json) identify the exact candidate, verifier, predecessor, two research revisions and reviewed files. The proposed scope has SHA-256 `d0bee7c47730762b6d9eb41c6659d0c5d417b6e91298772fc250cc9cd4e8caa4`. All 86 candidate references and 146 pinned source references matched.
+The [scope inputs](release-control/alpha8-pins.json) identify the exact candidate, verifier, predecessor, two research revisions and reviewed files. The approved scope has SHA-256 `d0bee7c47730762b6d9eb41c6659d0c5d417b6e91298772fc250cc9cd4e8caa4`. All 86 candidate references and 146 pinned source references matched.
 
 Compared with the [approved alpha.7 scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/23cae95c8790ce8e0576171ae2a8be0ae26514ee/approval.json), the mathematical graph (`29470caa7d8bc344b9cf5ab267e1cf9dc33e2c98f1fc418fb8f9bf29934709e4`), contract membership, fragments, package paths, scope epoch and bounded-core predecessor are unchanged. The version, the tree, the release scope registry entry, the selection digest and the digests of the files changed since alpha.7 differ. The scope validator and generator match alpha.7. The core's Rust source is identical to alpha.7.
 
@@ -16,4 +16,4 @@ Run [prepare_alpha8.py](release-control/prepare_alpha8.py) with a clean candidat
 
 Three-host staging of the candidate is queued. The Linux archive audit, the research replay against the staged archives and production qualification follow on this branch.
 
-Owner or reviewer authorization of the exact scope and verifier is pending. Production qualification requires that decision. Independent E6 review and explicit permission to publish remain separate.
+The owner [approved this scope and verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/86b60bd05a5d1744cc6d3b607eb77d108dbf6b83/release-control/SCOPE_AUTHORIZATION.md) for technical qualification. The [approval file](approval.json) passed the external scope check. Its SHA-256 is `a4f1079d81c4d8e6e330f29abc1ecb5ce72b07ecfcaf644503a371a9b41c1ca7`. Production qualification starts after staging and the research replay pass. Independent E6 review and explicit permission to publish remain separate.
