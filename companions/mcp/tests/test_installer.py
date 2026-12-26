@@ -39,6 +39,18 @@ class InstallTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.dest = Path(temporary.name)
 
+    def test_snapshot_preserves_top_level_engine_modules(self):
+        checkout = Path(__file__).resolve().parents[3]
+        root = self.dest / "source"
+        # Only the root mapping matters here. Avoid copying build trees.
+        with patch.object(installer.shutil, "copytree"):
+            installer.snapshot(checkout, root, None)
+        config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(config["tool"]["setuptools"]["package-dir"]["encabulator_mcp._engine"], ".")
+        # Use the shipped module names, so untracked local scripts cannot
+        # silently become snapshot inputs.
+        self.assertEqual((root / "check_build.py").read_bytes(), (checkout / "check_build.py").read_bytes())
+
     def test_rust_probes_never_auto_install(self):
         def probe(command, **kwargs):
             self.assertEqual(kwargs["env"]["RUSTUP_AUTO_INSTALL"], "0")

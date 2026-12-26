@@ -189,7 +189,9 @@ jobs:
             "$py" -IBOO -m unittest discover -s verification -p "test_$suite.py"
           done
       - name: Replay linear certificates and the elliptic pencil fillings with the standard library
+        shell: bash
         run: |
+          set -euo pipefail
           python -IB verification/test_check_linear_support.py -v
           python -IB -O verification/test_check_linear_support.py
           python -IB verification/test_check_linear_reduce.py -v

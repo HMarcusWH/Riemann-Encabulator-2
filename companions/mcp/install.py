@@ -191,7 +191,9 @@ def snapshot(source, root, bundle, revision=None):
     for part in ("companions", "docs", "profiles", "qa", "research", "src", "tests", "verification",
                  "examples"):
         shutil.copytree(source / part, root / part, ignore=ignore)
-    for part in ("pyproject.toml", "README.md", "LICENSE", "NOTICE", "Cargo.toml",
+    # The repository root is the setuptools package directory for
+    # encabulator_mcp._engine. Its Python modules ship in archive builds too.
+    for part in ("check_build.py", "pyproject.toml", "README.md", "LICENSE", "NOTICE", "Cargo.toml",
                  "Cargo.lock", "rust-toolchain.toml", "CRATE.md"):
         shutil.copyfile(source / part, root / part)
 
