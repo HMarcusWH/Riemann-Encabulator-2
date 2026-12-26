@@ -598,7 +598,30 @@ class GraphPeriods:
         return proposer.prove(goal)
 
 
+class DescentWitness:
+    """B10 trace library: finite replay of DESCENT sections 1-2; geometric premises stay assumptions."""
+    version, checkers = 1, ["verification/check_descent.py"]
+
+    def check(self, goal, evidence, parents, params, policy):
+        descent = load_module("_case_check_descent", ROOT / "verification" / "check_descent.py")
+        doc = evidence if evidence is not None else goal
+        if doc != goal:
+            raise Rejected("descent witness: the evidence must be the goal witness itself")
+        try:
+            result = descent.check(doc)
+        except descent.Rejected as error:
+            raise Rejected(f"descent witness: {error}") from None
+        remaining = len(result.get("three_plus_one", [])) if result["rule"] == "fixed_pencil" else 0
+        return ({"type": "descent", "rule": result["rule"], "status": result["status"],
+                 "max_output_defect": result.get("max_output_defect"), "remaining": remaining},
+                result["conditional_on"], result.get("added_rows", result.get("terms", 1)))
+
+    def propose(self, goal, parents, params):
+        return goal
+
+
 ADAPTERS = {
+    "descent_witness": DescentWitness(),
     "graph_periods": GraphPeriods(),
     "integer_sum_window": IntegerSumWindow(),
     "signed_cubical_trace": SignedCubicalTrace(),

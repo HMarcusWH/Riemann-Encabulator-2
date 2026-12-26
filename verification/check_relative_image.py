@@ -459,9 +459,11 @@ def check_singleton():
 
 OPEN_OBLIGATIONS = [
     {"rule": "defect4_prepend", "source": "BS DESCENT.md section 1", "status": "open",
-     "needs": "the aligned presentation, the saturated degree-two line and a certified zero; no finite witness format exists until B3"},
+     "finite_replay": "verification/check_descent.py",
+     "needs": "the geometric premises: the saturated degree-two line, the zero of M -> A and nonsplitting"},
     {"rule": "defect3_local", "source": "BS DESCENT.md section 2", "status": "open",
-     "needs": "B3 signed traces for evaluation-point prepending and two-pair reorientation"},
+     "finite_replay": "verification/check_descent.py",
+     "needs": "the geometric premises: the evaluation and fibre lifts, the pencil fibres and the 2+2 removal"},
     {"rule": "reflection_acts_by_minus_one", "source": "BS SINGLETON.md assumption 1", "status": "open"},
     {"rule": "defect_two_image_vanishes", "source": "BS SINGLETON.md assumption 2", "status": "open"},
     {"rule": "general_cross_pencil_cancellation", "source": "BS PR 11", "status": "open"},

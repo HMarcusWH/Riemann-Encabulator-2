@@ -29,6 +29,14 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
   - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
   - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
+- Added finite descent witnesses for the B10 trace library:
+  - **Checker.** [`check_descent.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_descent.py) replays `defect4_prepend` and the three parts of `defect3_local` from DESCENT §1–2. It uses the line calculus of DEFECT §1.
+  - **Prepend rules.** `defect4_prepend` and `evaluation_prepend` check every face of the prepended five-cube.
+  - **Reorientation.** `two_pair_reorientation` covers ramified residual roots.
+  - **Fixed pencil.** `fixed_pencil` checks separate cancellation, a filling on at most two fibres, the cone and the 2+2 / 3+1 split.
+  - **Refusals.** A reused mark, a point outside the zero divisor, touching fibres, a wrong filling or a stale cone point are refused.
+  - **Scope.** The geometric premises stay open obligations.
+  - **Integration.** U7 adapter `descent_witness`. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/descent)
 - Added finite graph periods and character projections (B4):
   - **Checker.** [`check_graph_periods.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_graph_periods.py) verifies closed walks, a complete cycle basis, signed actions with their relators, odd and faithful projectors, equivariant periods, the kernel covered by supplied zero loops, and AF5 descent before any induced map.
   - **Labels.** `--labels` reproduces the PARITY §7 separation for n = 1..32 and detects the three mutations.

@@ -162,6 +162,8 @@ jobs:
           python -IBOO -m unittest discover -s verification -p 'test_integer_window.py'
           python -IB -m unittest discover -s verification -p 'test_graph_periods.py' -v
           python -IBOO -m unittest discover -s verification -p 'test_graph_periods.py'
+          python -IB -m unittest discover -s verification -p 'test_descent.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_descent.py'
           d=$(mktemp -d) && python -IB qa/integration/research-capabilities/conflicts/make.py --out "$d/c" \
             && python -IB qa/integration/research-capabilities/affine/make.py --out "$d/a" \
             && diff -r -x make.py "$d/c" qa/integration/research-capabilities/conflicts \
@@ -177,7 +179,9 @@ jobs:
             && python -IB qa/integration/beilinson-soule/integer-window/make.py --out "$d/iw" \
             && diff -r -x make.py -x README.md "$d/iw" qa/integration/beilinson-soule/integer-window \
             && python -IB qa/integration/beilinson-soule/graph-periods/make.py --out "$d/gp" \
-            && diff -r -x make.py -x README.md "$d/gp" qa/integration/beilinson-soule/graph-periods
+            && diff -r -x make.py -x README.md "$d/gp" qa/integration/beilinson-soule/graph-periods \
+            && python -IB qa/integration/beilinson-soule/descent/make.py --out "$d/de" \
+            && diff -r -x make.py -x README.md "$d/de" qa/integration/beilinson-soule/descent
       - name: Test SDK clients, protocol requests, rejection paths and original math
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}

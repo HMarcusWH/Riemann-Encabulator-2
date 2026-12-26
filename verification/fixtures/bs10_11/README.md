@@ -84,7 +84,7 @@ All four rows match issue #52. Coverage is proved in this finite coordinate mode
   - cancellation only after identification;
   - with allowed changes, a replayed separately cancelling representative or a persisting residual.
 
-  `traces` checks two items on six free labels: `triangle_projection` (36 orderings, the overlap zero and the determinant identity, with a projected differential four times the formula) and `singleton_common_mark` (five deletions and both repeated-root examples). Five geometric premises stay **open** obligations: `defect4_prepend` and `defect3_local`, which need B3; the reflection acting by −1; the vanishing defect-two image; and general cross-pencil cancellation.
+  `traces` checks two items on six free labels: `triangle_projection` (36 orderings, the overlap zero and the determinant identity, with a projected differential four times the formula) and `singleton_common_mark` (five deletions and both repeated-root examples). Five geometric premises stay **open** obligations: `defect4_prepend` and `defect3_local`; the reflection acting by −1; the vanishing defect-two image; and general cross-pencil cancellation. The finite parts of the first two now replay with [`check_descent.py`](../../check_descent.py) on the [descent witnesses](../../../qa/integration/beilinson-soule/descent/README.md). Their geometric premises stay open.
 - **B11.** [`check_translate_rank.py`](../../check_translate_rank.py) replays `rank_only` cases:
   - the exact r_n;
   - factorization upper bounds;

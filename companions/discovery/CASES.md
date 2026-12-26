@@ -40,6 +40,7 @@ Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a mo
 | `linear_program` | `check_linear.check` on the `lp` certificate | The exact optimum or infeasibility |
 | `linear_program_portable` | The statement rebuilt from the parent, then `check_proof_v1.replay` with the version 2 linear policy | The portable optimum |
 | `linear_certificate` | `check_linear.check` on rank, solve, gap, reduce or block_quotient certificates | The replayed summary |
+| `descent_witness` | `check_descent.check`: prepend, reorientation and fixed-pencil witnesses of DESCENT §1–2 (B10) | Rule, status, highest output defect, remaining 3+1 terms; the named geometric premises are assumptions |
 | `graph_periods` | `check_graph_periods.check`: closed walks, cycle basis, signed actions, sector projectors, equivariant periods, kernel coverage and AF5 descent (B4) | Sector, image and kernel dimensions, coverage, descent, target zero; dependencies of the polynomial-period rule |
 | `integer_sum_window` | `check_integer_window.check`: the gap of a complete integer window by the fast formula, or by the matrix route when the window is incomplete (B5) | Sector, value, comparison; a formula value assumes the B5 derivation |
 | `signed_cubical_trace` | `check_cubical.check` on a reduction trace whose input equals the goal's problem (B3) | Status, phase steps, collected support; the geometric premises become assumptions |
