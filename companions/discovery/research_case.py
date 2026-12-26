@@ -506,7 +506,26 @@ class TranslateRank:
             assumptions, 1
 
 
+class LaurentProduct:
+    """B2: a sparse Laurent product or exact quotient over Q, multiplied back by check_laurent."""
+    version, checkers = 1, ["verification/check_laurent.py", "verification/check_polynomial.py"]
+
+    def check(self, goal, evidence, parents, params, policy):
+        laurent = load_module("_case_check_laurent", ROOT / "verification" / "check_laurent.py")
+        try:
+            replay = laurent.check(goal, evidence)
+        except laurent.Rejected as error:
+            raise Rejected(f"laurent: {error}") from None
+        return {"type": "laurent-" + replay["operation"], "terms": replay["terms"], "extrema": replay["extrema"],
+                "checks": replay["checks"]}, [], replay["terms"]
+
+    def propose(self, goal, parents, params):
+        module = load_module("_case_laurent", ROOT / "companions" / "discovery" / "laurent.py")
+        return module.prove(goal)
+
+
 ADAPTERS = {
+    "laurent_product": LaurentProduct(),
     "weil_source": WeilSource(), "weil_bracket": WeilBracket(), "weil_portable": WeilPortable(),
     "linear_program": LinearProgram(), "linear_program_portable": LinearProgramPortable(),
     "linear_certificate": LinearCertificate(),

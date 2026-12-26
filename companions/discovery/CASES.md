@@ -40,6 +40,7 @@ Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a mo
 | `linear_program` | `check_linear.check` on the `lp` certificate | The exact optimum or infeasibility |
 | `linear_program_portable` | The statement rebuilt from the parent, then `check_proof_v1.replay` with the version 2 linear policy | The portable optimum |
 | `linear_certificate` | `check_linear.check` on rank, solve, gap, reduce or block_quotient certificates | The replayed summary |
+| `laurent_product` | `check_laurent.check`: a Laurent product or exact quotient multiplied back, with the requested symmetry checks (B2) | Term count, boxes and check results |
 | `generator_enlargement` (B6) | `check_pencils.check_projected_discovery` | The projected solution over `cubic_pencils_221_v1` |
 | `signed_full_lift` (B7) | `check_pencils.check_discovery` from the parent's files, or `check_bundle` for a direct witness | The signed filling with dY = z |
 | `lift_cost_search` (B8) | `check_pencils.check_minimum` and `check_scan` | The B8 statements, with the policy's `scan_limit` giving an upper bound only |
