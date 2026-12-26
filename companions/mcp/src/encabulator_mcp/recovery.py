@@ -151,6 +151,8 @@ CHECKS = {
     "linear_block_quotient": ("Give every slot of J a block and a nonzero weight. Check J = W B on every column, "
                               "B S = 0, J S = 0 and rank S = slots - blocks before trusting a minimum."),
     "linear_support": "Keep D, z and every smaller subset. Check D v = 0, z.v != 0 and each exclusion record.",
+    "linear_exclude": ("Keep D and z. A completed level excludes supports of that size only, and open keeps the "
+                       "last completed level. Recompute rows met once and check y D_T = z_T for each exception."),
     "linear_program": "Check A x = b, x >= 0, A^T y <= c and equal values, or A^T y >= 0 with b.y < 0.",
     "polynomial_factor": "Expand content times the factors exactly. Treat each unchecked irreducibility as open.",
     "polynomial_gcd": "Check gcd times each cofactor. Maximality holds only when certified by coprime cofactors.",

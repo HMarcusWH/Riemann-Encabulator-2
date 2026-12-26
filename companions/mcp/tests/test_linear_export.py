@@ -278,6 +278,19 @@ class OfflineRoute(Base):
         return {"tool": "linear_support", "arguments": {
             "matrix": {"rows": 27, "columns": 28, "entries": entries}, "target": [1] * 28, "max_size": 5}}
 
+    def test_exclusion_bundle_is_compact_and_moves(self):
+        """U5: the same search as a compact exclusion record through size 4 replays after a move."""
+        module = _module_or_skip()
+        request = {"tool": "linear_exclude", "arguments": dict(self.case()["arguments"], through_size=4)}
+        del request["arguments"]["max_size"]
+        published, manifest = module.export_request(request, self.dest)
+        self.assertEqual(manifest["checks"][0]["replay"], {"eligible": [28, 378, 3276, 20475], "excluded_through": 4,
+                                                          "span_exceptions": [0, 0, 0, 0], "subsets_checked": 24157})
+        self.assertLess(manifest["files"]["certificate.json"]["bytes"], 1024)
+        moved = self.tmp / "moved-exclusion"
+        published.rename(moved)
+        self.assertEqual(module.verify_offline(moved)["replay"]["excluded_through"], 4)
+
     def test_support_bundle_moves_and_refuses_edits(self):
         module = _module_or_skip()
         published, manifest = module.export_request(self.case(), self.dest)

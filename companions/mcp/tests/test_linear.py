@@ -485,6 +485,68 @@ class Exact(unittest.TestCase):
         self.assertEqual(result["proof"]["delivery"]["status"],
                          "inline" if result["proof"]["delivery"].get("bytes", 0) <= 384 * 1024 else "offline")
 
+    def test_exclusion_route(self):
+        """U5: linear_exclude reports excluded_through, hit or open, and linear_check replays its record."""
+        row = {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]}
+        out = call("linear_exclude", matrix=row, target=[1, 1, 1], through_size=2, detail=True)
+        self.assertEqual((out["status"], out["excluded_through"]), ("excluded_through", 2))
+        body = out["certificate"]["certificate"]
+        self.assertEqual(body["levels"][1]["span_exceptions"], [[0, [[0, "1"]]], [1, [[0, "1"]]], [2, [[0, "1"]]]])
+        self.assertIn("larger supports are not addressed", out["scope"])
+        replay = call("linear_check", certificate=out["certificate"], matrix=row, target=[1, 1, 1])
+        self.assertEqual(replay["replay"]["subsets_checked"], 6)
+        broken = json.loads(json.dumps(out["certificate"]))
+        del broken["certificate"]["levels"][1]["span_exceptions"][1]
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=broken, matrix=row, target=[1, 1, 1])
+        self.assertEqual(caught.exception.code, Code.REJECTED)
+        # The legacy route keeps its no-hit refusal; the new route turns the same search into a record.
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_support", matrix=row, target=[1, 1, 1], max_size=2)
+        self.assertEqual(caught.exception.code, Code.LIMIT)
+
+    def test_exclusion_agrees_with_linear_support(self):
+        entries = sorted([[i, i, 1] for i in range(27)] + [[i, 27, 1] for i in range(4)])
+        matrix = {"rows": 27, "columns": 28, "entries": entries}
+        support = call("linear_support", matrix=matrix, target=[1] * 28, max_size=5)
+        through4 = call("linear_exclude", matrix=matrix, target=[1] * 28, through_size=4)
+        self.assertEqual([lv["eligible"] for lv in through4["levels"]], support["counts"])
+        self.assertEqual(through4["certificate_bytes"] < 1000, True)
+        hit = call("linear_exclude", matrix=matrix, target=[1] * 28, through_size=5)
+        self.assertEqual((hit["status"], hit["support"], hit["excluded_through"]), ("hit", support["support"], 4))
+
+    def test_exclusion_stops_cooperatively(self):
+        """Work, time and size budgets each leave the last completed level, never a false exclusion."""
+        from encabulator_mcp.linear import _exclude_core
+        entries = sorted([[i, i, 1] for i in range(27)] + [[i, 27, 1] for i in range(4)])
+        matrix = {"rows": 27, "columns": 28, "entries": entries}
+        _, work = _exclude_core(matrix, [1] * 28, 5, False, work=1000)
+        self.assertEqual((work["status"], work["excluded_through"], work["stopped"]["reason"]), ("open", 2, "work"))
+        _, late = _exclude_core(matrix, [1] * 28, 5, False, seconds=0)
+        self.assertEqual((late["status"], late["stopped"]["reason"]), ("open", "time"))
+        self.assertEqual(late["excluded_through"], 1)
+        row = {"rows": 1, "columns": 40, "entries": [[0, j, 1] for j in range(40)]}
+        _, big = _exclude_core(row, [1] * 40, 3, False, size_limit=2000)
+        self.assertEqual((big["status"], big["excluded_through"], big["stopped"]["reason"]), ("open", 1, "bytes"))
+        for result in (work, late, big):
+            self.assertIn("not decided", result["scope"])
+            self.assertTrue(result["replay"]["excluded_through"] == result["excluded_through"])
+
+    def test_exclusion_replay_limit_is_a_refusal(self):
+        row = {"rows": 1, "columns": 2000, "entries": [[0, j, 1] for j in range(2000)]}
+        cert = {"format": "encabulator/linear-certificate-v1", "kind": "exclusion",
+                "certificate": {"format": "encabulator/support-exclusion-v1", "through_size": 2,
+                                "levels": [{"size": 1, "eligible": 2000, "span_exceptions": []},
+                                           {"size": 2, "eligible": 1999000, "span_exceptions": []}]}}
+        from encabulator_mcp.linear import _checker, _read
+        c, m, (z,) = _read(row, ([1] * 2000, "columns"))
+        cert.update(matrix_sha256=m.digest(), target_sha256=c.sha256(c.sparse_text(z)))
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", certificate=cert, matrix=row, target=[1] * 2000)
+        self.assertEqual(caught.exception.code, Code.LIMIT)
+        self.assertIn("not checked", str(caught.exception))
+        self.assertTrue(_checker().Refused)
+
     def test_shared_certificate_grammar(self):
         """U4: the native linear_check route gives each shared grammar case its stated verdict."""
         folder = ROOT / "qa/integration/linear-grammar"

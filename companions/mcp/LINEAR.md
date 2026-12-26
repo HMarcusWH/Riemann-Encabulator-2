@@ -17,10 +17,11 @@ These 15 tools do exact algebra at research scale: matrices with hundreds of row
 | `linear_reduce` | Which combinations of the target columns T follow from the relation columns S over Q: g = rank [S T] − rank S, the representatives, the individually reducible targets | Coefficients X, coordinates C and dual rows Y with YS = 0, YU = I and T = SX + UC, checked on every row of S and T, exterior rows included. A combination a reduces exactly when Ca = 0, with witness Xa. |
 | `linear_block_quotient` | Block totals of cycles of J modulo moves S over Q: gap = blocks − rank W for the compressed boundary W = JE, the minimum slot support of a supplied class and, when gap = 1, of every nonzero class | J = WB on every column, BS = 0, JS = 0 and rank S = slots − blocks; an exact rank and complete kernel of W; representatives and dual functionals in original slots; each minimum attains its lower bound, one nonzero slot per active block. |
 | `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z, in enumeration order, carries either the row met by only one of its columns, named by its index, or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. If v checks but an exclusion record fails, the replay rejects the minimum and reports the size of v only as a feasible upper bound. |
+| `linear_exclude` | No v with Dv = 0 and z·v ≠ 0 has support of size at most k; or a minimum hit; or the last completed size | The checker regenerates every eligible subset of each size in order. A subset with a row met once takes no record. Every other subset needs a span exception [ordinal, y] with yD<sub>T</sub> = z<sub>T</sub>. Levels are contiguous from size one, and counts must equal C(live, k) − C(live without z, k). |
 | `linear_program` | Optimum, infeasibility or unboundedness of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS only proposes. Exact solves on the original rationals then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y; or a Farkas vector; or a feasible point x and a ray d ≥ 0 with Ad = 0 and c·d < 0. Without such a certificate the status stays open and the call is refused. The reply also includes a proof-v1 packet, replayed under policy version 2. |
 | `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
 
-Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools, `linear_reduce` and `linear_block_quotient` run in the native Rust executable. `linear_support` needs only Python. `linear_program` needs NumPy and SciPy.
+Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools, `linear_reduce` and `linear_block_quotient` run in the native Rust executable. `linear_support` and `linear_exclude` need only Python. `linear_program` needs NumPy and SciPy.
 
 For larger inputs, use the `encabulator-linear` command from the full installation. It reads `sparse-matrix-v1` files of up to 1 GiB and prints one JSON summary line, so no matrix passes through a client's context:
 
@@ -65,6 +66,33 @@ A certificate proves a statement about the matrices it names. Which problem thos
 
 The certificate binds `J_sha256`, `S_sha256`, `blocks_sha256`, `charged_columns_sha256` (of `{"field": "Q", "length": n, "charged_columns": [...]}` with omitted charges expanded) and `representative_sha256` (null without a representative). `linear_check` and both checkers need the same blocks, representative and charges again. The scope is `original_slots_mod_supplied_moves`: a minimum is over the stated slots modulo the stated moves, not over a larger dictionary. [The odd-sums fixtures](../../qa/integration/beilinson-soule/odd-sums) certify gap 1 with minimum 20 of 87 slots (odd sector) and 35 of 144 (full).
 
+### Bounded exclusion records
+
+`linear_exclude(matrix, target, through_size, detail=False)` searches supports level by level, for sizes 1 to `through_size` ≤ 6 (issue #52, U5). It returns one of three statuses:
+
+| Status | Meaning |
+| --- | --- |
+| `excluded_through` | No support of size at most `through_size`. Larger supports are not addressed. |
+| `hit` | A checked vector of minimum size. Every smaller size is excluded. |
+| `open` | A budget stopped a level. `excluded_through` is the last completed size. The `stopped` record names the budget: work, time or bytes. |
+
+A finished level that has no hit is an `encabulator/support-exclusion-v1` record, kind `exclusion`, with the matrix and target digests outside it. For D = [[1, 1, 1]] and z = (1, 1, 1):
+
+```json
+{"format": "encabulator/support-exclusion-v1", "through_size": 2,
+ "levels": [{"size": 1, "eligible": 3, "span_exceptions": []},
+            {"size": 2, "eligible": 3, "span_exceptions": [[0, [[0, "1"]]], [1, [[0, "1"]]], [2, [[0, "1"]]]]}]}
+```
+
+How the record stays small and complete:
+
+- **Recomputed singles.** A subset with a row met once is excluded by recomputation. That row forces its coefficient to vanish, which leaves a smaller case. It takes no record.
+- **Span exceptions by ordinal.** Every other subset needs the next exception, which names its ordinal among the eligible subsets of its size and gives y with yD<sub>T</sub> = z<sub>T</sub>.
+- **Preflight.** Before each level, the producer counts C(live, k) − C(live without z, k) and stops if the count exceeds the remaining work. A level is recorded only when it is complete. A time limit of 60 s, inside the 90 s worker deadline, and a 16 MiB size limit stop a level cooperatively. A killed worker gives only the usual timeout.
+- **Replay limit.** The checker refuses before enumerating more than 2,000,000 subsets: `RESOURCE_LIMIT` in MCP, exit code 3 offline. A refusal is neither acceptance nor rejection. The producer stops at the same bound.
+
+On the 27 × 28 case from U3, the legacy `linear_support` record lists 24,157 exclusions in 318 KB. Here every subset has a row met once, so the exclusion through size 4 has no exceptions and fits in under 1 KB. `linear_support` and its no-hit refusal are unchanged. [`test_support_exclusion.py`](../../verification/test_support_exclusion.py) rejects a deleted, moved, repeated or fabricated exception, a null record, an interrupted final level and an omitted size-one hit.
+
 ### One certificate grammar
 
 The Python checker and the Rust checker read `rank`, `kernel` and `solve` bodies by one grammar (issue #52, U4). A modular residue is a canonical decimal string for a value in (0, p). Residue indices strictly increase. A solve body has exactly `solution` and `witness`, one of them null. The [shared cases](../../qa/integration/linear-grammar/README.md) fix the verdict of 39 positive and malformed certificates for both checkers.
@@ -90,7 +118,7 @@ python -m encabulator_mcp.linear_export --request request.json --out NEW_DIR
 python -m encabulator_mcp.linear_export --verify NEW_DIR
 ```
 
-`request.json` is `{"tool": "linear_support" | "linear_program", "arguments": {...}}` with the same arguments as the MCP call. The bundle holds the request, the problem files, `certificate.json`, `replay.json`, for an LP the proof-v1 `proof.json`, `goal.json` and `policy.json`, and `manifest.json` with the size and SHA-256 of every file, the revision and the regeneration command. `--verify` checks every digest and replays the certificate with [`verification/check_linear.py`](../../verification/check_linear.py), so a moved bundle still checks. A changed coefficient fails the manifest; a refreshed manifest with a changed goal fails the certificate's own digest. The 27 × 28 support case from the U0 reproduction, with 24,157 exclusions and a 318 KB certificate, takes this route.
+`request.json` is `{"tool": "linear_support" | "linear_exclude" | "linear_program", "arguments": {...}}` with the same arguments as the MCP call. The bundle holds the request, the problem files, `certificate.json`, `replay.json`, for an LP the proof-v1 `proof.json`, `goal.json` and `policy.json`, and `manifest.json` with the size and SHA-256 of every file, the revision and the regeneration command. `--verify` checks every digest and replays the certificate with [`verification/check_linear.py`](../../verification/check_linear.py), so a moved bundle still checks. A changed coefficient fails the manifest; a refreshed manifest with a changed goal fails the certificate's own digest. The 27 × 28 support case from the U0 reproduction, with 24,157 exclusions and a 318 KB certificate, takes this route.
 
 ### Checked exports
 

@@ -9,9 +9,10 @@ integer arithmetic. Use it as a library or from the command line:
 
 Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve),
 J S (gap), S T (reduce: relations, then targets), BASIS (lll), MATRIX TARGET
-(support), MATRIX RHS OBJECTIVE (lp) or J S BLOCKS (block_quotient, with an
-optional representative and charge list). It prints one JSON line and exits 0
-on acceptance.
+(support, exclusion), MATRIX RHS OBJECTIVE (lp) or J S BLOCKS (block_quotient,
+with an optional representative and charge list). It prints one JSON line and
+exits 0 on acceptance, 1 on rejection, and 3 when a check exceeds its stated
+replay limit and was not run (an exclusion over EXCLUSION_VISITS subsets).
 """
 from fractions import Fraction
 import hashlib
@@ -523,6 +524,93 @@ def _exhaust(m, z, c, cols, live, size_of_support):
     return counts
 
 
+EXCLUSION_FORMAT = "encabulator/support-exclusion-v1"
+# Subset visits a default exclusion replay may make. The MCP producer stops at the same bound.
+EXCLUSION_VISITS = 2_000_000
+
+
+class Refused(Exception):
+    """The check was not run because it exceeds a stated limit: neither accepted nor rejected."""
+
+
+def eligible(live, quiet, size):
+    """Subsets of `size` live columns meeting z: C(live, size) - C(quiet, size), quiet = live with z = 0."""
+    from math import comb
+    return comb(live, size) - comb(quiet, size)
+
+
+def check_exclusion(m, z, c, max_visits=EXCLUSION_VISITS):
+    """No v with D v = 0 and z.v != 0 has support of size at most through_size (issue #52, U5).
+
+    The checker derives the live columns (those with a row) and refuses a column without
+    rows that meets z, which would be a support of size one. It regenerates every
+    eligible subset of each size in the canonical U1 order: combinations of live columns,
+    skipping those on which z vanishes. A subset with a row met exactly once is excluded
+    by recomputation, since that row forces its coefficient to vanish and leaves a smaller
+    case, and it takes no record. Every other subset needs the next span exception
+    [ordinal, y], naming its zero-based ordinal among the eligible subsets of its size,
+    with y D_T = z_T. Levels are contiguous from size one. Counts, ordinals and records
+    must match exactly. Nothing is said about supports larger than through_size.
+    """
+    from itertools import combinations
+    require(isinstance(c, dict) and set(c) == {"format", "through_size", "levels"},
+            "an exclusion certificate has exactly format, through_size and levels")
+    require(c["format"] == EXCLUSION_FORMAT, "unsupported exclusion format")
+    through = c["through_size"]
+    require(type(through) is int and through >= 0, "through_size must be a natural number")
+    levels = c["levels"]
+    require(isinstance(levels, list) and len(levels) == through,
+            "the levels must run from size one through through_size")
+    cols = supports(m)
+    require(through == 0 or all(cols[j] or not z[j] for j in range(m.columns)),
+            "a column without rows meets the target: that is a support of size one")
+    live = [j for j in range(m.columns) if cols[j]]
+    quiet = sum(1 for j in live if not z[j])
+    counts = [eligible(len(live), quiet, k) for k in range(1, through + 1)]
+    if sum(counts) > max_visits:
+        raise Refused(f"the exclusion visits {sum(counts)} subsets, over this replay's limit of {max_visits}")
+    entries = [[] for _ in range(m.columns)]
+    for i, j, v in m.entries:
+        entries[j].append((i, v))
+    exceptions = []
+    for k, level in enumerate(levels, 1):
+        require(isinstance(level, dict) and set(level) == {"size", "eligible", "span_exceptions"},
+                "a level has exactly size, eligible and span_exceptions")
+        require(type(level["size"]) is int and level["size"] == k, "the levels must be contiguous from size one")
+        require(type(level["eligible"]) is int and level["eligible"] == counts[k - 1],
+                f"size {k} has {counts[k - 1]} eligible subsets")
+        records = level["span_exceptions"]
+        require(isinstance(records, list), "span_exceptions must be a list")
+        ordinals = []
+        for record in records:
+            require(isinstance(record, list) and len(record) == 2 and type(record[0]) is int and record[0] >= 0,
+                    "a span exception is [ordinal, y]")
+            ordinals.append(record[0])
+        require(all(a < b for a, b in zip(ordinals, ordinals[1:])), "span exception ordinals must strictly increase")
+        require(not ordinals or ordinals[-1] < counts[k - 1], "a span exception ordinal is out of range")
+        pending = iter(records)
+        record = next(pending, _END)
+        ordinal = 0
+        for subset in combinations(live, k):
+            if not any(z[j] for j in subset):
+                continue
+            if single_row(cols, subset) is not None:
+                require(record is _END or record[0] != ordinal,
+                        f"size {k} subset {ordinal} has a row met once and takes no span exception")
+            else:
+                require(record is not _END and record[0] == ordinal,
+                        f"size {k} subset {ordinal} has no row met once and needs a span exception")
+                y = sparse(record[1], m.rows)
+                require(all(sum((y[i] * v for i, v in entries[j]), Fraction(0)) == z[j] for j in subset),
+                        f"size {k} subset {ordinal}: y D_T differs from z_T")
+                record = next(pending, _END)
+            ordinal += 1
+        require(record is _END, f"size {k} has unused span exceptions")
+        exceptions.append(len(records))
+    return {"excluded_through": through, "eligible": counts, "span_exceptions": exceptions,
+            "subsets_checked": sum(counts)}
+
+
 def shaped(doc, rows, columns, what):
     """A sparse matrix whose declared shape is checked before any storage is allocated."""
     require(isinstance(doc, dict) and set(doc) <= {"format", "rows", "columns", "entries"},
@@ -841,6 +929,10 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
         z = vector(target, m.columns)
         require(cert.get("target_sha256") == sha256(sparse_text(z)), "digest mismatch")
         return check_support(m, z, body)
+    if kind == "exclusion":
+        z = vector(target, m.columns)
+        require(cert.get("target_sha256") == sha256(sparse_text(z)), "digest mismatch")
+        return check_exclusion(m, z, body)
     if kind == "lp":
         cost, b = vector(objective, m.columns), vector(rhs, m.rows)
         require(cert.get("objective_sha256") == sha256(sparse_text(cost))
@@ -888,7 +980,7 @@ def main(argv):
     cert, inputs = load(args[0]), [load(p) for p in args[1:]]
     kind = cert.get("kind")
     named = {"gap": ("matrix", "second"), "reduce": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
-             "support": ("matrix", "target"), "lp": ("matrix", "rhs", "objective"),
+             "support": ("matrix", "target"), "exclusion": ("matrix", "target"), "lp": ("matrix", "rhs", "objective"),
              "block_quotient": ("matrix", "second", "blocks")}.get(kind, ("matrix",))
     try:
         require(len(inputs) == len(named), f"{kind} takes {len(named)} input(s)")
@@ -896,6 +988,9 @@ def main(argv):
     except (Rejected, KeyError, TypeError, AttributeError) as error:
         print(json.dumps({"error": f"certificate rejected: {error}", "kind": "certificate_rejected"}))
         return 1
+    except Refused as error:
+        print(json.dumps({"error": f"not checked: {error}", "kind": "refused"}))
+        return 3
     print(json.dumps({"kind": kind, "checked": True, "replay": result,
                       "certificate_sha256": sha256(cert)}, separators=(",", ":"), sort_keys=True))
     return 0

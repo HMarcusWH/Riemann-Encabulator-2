@@ -175,7 +175,7 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
                  charged_columns: Columns | None = None) -> dict:
     """Replay an encabulator/linear-certificate-v1 document against the inputs it names.
     Supply matrix (rank, kernel, solve, smith), J and S (gap), rhs (solve) or basis (lll);
-    matrix and target (support); matrix, rhs and objective (lp); S and T (reduce); J, S and
+    matrix and target (support, exclusion); matrix, rhs and objective (lp); S and T (reduce); J, S and
     blocks with the original representative and charged_columns, if any (block_quotient).
     Input digests in the certificate must match the supplied inputs.
     """
@@ -196,16 +196,20 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
         return _call("check", dict(given, certificate=certificate))
     if supplied & block_inputs:
         raise ToolFailure(Code.INVALID, "blocks, representative and charged_columns belong to block_quotient")
-    if kind in ("support", "lp"):
+    if kind in ("support", "exclusion", "lp"):
         c = _checker()
         try:
             replay = c.check(certificate, matrix=_matrix_doc(matrix), rhs=rhs, target=target, objective=objective)
+        except c.Refused as error:
+            raise ToolFailure(Code.LIMIT, f"not checked: {error}",
+                              alternatives=["replay offline with verification/check_linear.py and a larger "
+                                            "max_visits"]) from None
         except (c.Rejected, KeyError, TypeError, ValueError) as error:
             raise ToolFailure(Code.REJECTED, f"certificate rejected: {error}") from None
         return {"kind": certificate["kind"], "checked": True, "verified": True, "replay": replay,
                 "certificate_sha256": c.sha256(certificate)}
     if target is not None or objective is not None:
-        raise ToolFailure(Code.INVALID, "target and objective belong to support and lp certificates")
+        raise ToolFailure(Code.INVALID, "target and objective belong to support, exclusion and lp certificates")
     args = {k: v for k, v in given.items() if k not in ("target", "objective") and k not in block_inputs}
     return _call("check", dict(args, certificate=certificate))
 
@@ -343,41 +347,58 @@ def linear_support(matrix: SparseMatrix, target: Vector, max_size: Annotated[Str
     return _support_core(matrix, target, max_size, detail)[1]
 
 
-def _support_core(matrix, target, max_size, detail):
-    """The full certificate and the tool result, before any transport trimming."""
-    c, m, (z,) = _read(matrix, (target, "columns"))
+def _subsets(c, columns, owner, z, live, size):
+    """The eligible subsets of one size in the canonical U1 order, each with its decision.
+
+    Yields (subset, kind, data): ("single", row) for a row met exactly once, ("span", y)
+    with y D_S = z_S, or ("gain", v) with D v = 0 and z.v != 0 on the subset. A pure
+    enumerator: linear_support and linear_exclude record its output differently.
+    """
+    for subset in combinations(live, size):
+        if not any(z[j] for j in subset):
+            continue
+        row = c.single_row(owner, subset)
+        if row is not None:
+            yield subset, "single", row
+            continue
+        y, v = _span_or_gain(columns, subset, z)
+        yield (subset, "gain", v) if v is not None else (subset, "span", y)
+
+
+def _support_setup(c, m, z):
     columns = [dict() for _ in range(m.columns)]
     for i, j, v in m.entries:
         columns[j][i] = v
     owner = c.supports(m)
-    found, records, counts = None, [], []
     dead = [j for j in range(m.columns) if not owner[j] and z[j]]
+    live = [j for j in range(m.columns) if owner[j]]
+    return columns, owner, dead, live
+
+
+def _support_core(matrix, target, max_size, detail):
+    """The full certificate and the tool result, before any transport trimming."""
+    c, m, (z,) = _read(matrix, (target, "columns"))
+    columns, owner, dead, live = _support_setup(c, m, z)
+    found, records, counts = None, [], []
     if dead:
         found = {dead[0]: Fraction(1)}
-    live = [j for j in range(m.columns) if owner[j]]
     size = 0
     while found is None and size < max_size:
         size += 1
         level, tested = [], 0
-        for subset in combinations(live, size):
-            if not any(z[j] for j in subset):
-                continue
+        for _, kind, data in _subsets(c, columns, owner, z, live, size):
             tested += 1
-            row = c.single_row(owner, subset)
-            if row is not None:
-                level.append(["single", row])
-                continue
-            y, v = _span_or_gain(columns, subset, z)
-            if v is not None:
-                found = v
+            if kind == "gain":
+                found = data
                 break
-            level.append(["span", [[u, c.text(q)] for u, q in sorted(y.items())]])
+            level.append(["single", data] if kind == "single"
+                         else ["span", [[u, c.text(q)] for u, q in sorted(data.items())]])
         if found is None:
             records += level
             counts.append(tested)
     if found is None:
         raise ToolFailure(Code.LIMIT, f"No support up to size {max_size}; every smaller subset was excluded",
-                          alternatives=["raise max_size"])
+                          alternatives=["raise max_size", "linear_exclude for a reusable exclusion record"])
     support = sorted(found)
     body = {"support": support, "weights": [[j, c.text(found[j])] for j in support],
             "exhaustion": records, "counts": counts}
@@ -386,6 +407,94 @@ def _support_core(matrix, target, max_size, detail):
     replay = c.check(certificate, matrix=_matrix_doc(matrix), target=_vector_doc(target))
     return certificate, {"support": support, "weights": body["weights"], "size": len(support), "counts": counts,
                          "replay": replay, "checked": True, "verified": True, **digests, **out}
+
+
+# Producer budgets for linear_exclude. Work matches the default replay limit, so every
+# completed record can be replayed by check_linear.py as shipped. Time stops well inside
+# the 90 s worker deadline, so a stopped search still reports its last completed level.
+EXCLUDE_SECONDS = 60.0
+EXCLUDE_BYTES = 16 * 1024 * 1024
+
+
+@tool
+def linear_exclude(matrix: SparseMatrix, target: Vector, through_size: Annotated[StrictInt, Field(ge=1, le=6)],
+                   detail: StrictBool = False) -> dict:
+    """Exclude, level by level, every support of size <= through_size of v with D v = 0 and z.v != 0.
+    status "excluded_through": no such support of size at most excluded_through; larger supports
+    are not addressed. status "hit": a verified vector whose size is the minimum, with every smaller
+    size excluded. status "open": the work, time or size budget stopped the search before a level
+    finished; excluded_through is the last completed level. Each completed level is a compact
+    encabulator/support-exclusion-v1 record: only subsets without a row met once carry a span
+    exception, by ordinal. The Fraction checker replays it with linear_check.
+    """
+    return _exclude_core(matrix, target, through_size, detail)[1]
+
+
+def _exclude_core(matrix, target, through_size, detail, seconds=None, work=None, size_limit=None):
+    """The exclusion certificate and the tool result. The keyword budgets exist for tests."""
+    import time
+    seconds = EXCLUDE_SECONDS if seconds is None else seconds
+    work = _checker().EXCLUSION_VISITS if work is None else work
+    size_limit = EXCLUDE_BYTES if size_limit is None else size_limit
+    c, m, (z,) = _read(matrix, (target, "columns"))
+    columns, owner, dead, live = _support_setup(c, m, z)
+    stop = time.monotonic() + seconds
+    quiet = sum(1 for j in live if not z[j])
+    levels, hit, stopped, visited, size = [], None, None, 0, 0
+    if dead:
+        hit = {dead[0]: Fraction(1)}
+    while hit is None and stopped is None and len(levels) < through_size:
+        k = len(levels) + 1
+        count = c.eligible(len(live), quiet, k)
+        if visited + count > work:
+            stopped = {"reason": "work", "at_size": k, "eligible": count, "remaining": work - visited}
+            break
+        exceptions, ordinal = [], 0
+        for subset, kind, data in _subsets(c, columns, owner, z, live, k):
+            if kind == "gain":
+                hit = data
+                break
+            if kind == "span":
+                record = [ordinal, [[u, c.text(q)] for u, q in sorted(data.items())]]
+                size += len(json.dumps(record, separators=(",", ":"))) + 1
+                exceptions.append(record)
+            ordinal += 1
+            if size > size_limit:
+                stopped = {"reason": "bytes", "at_size": k, "visited": ordinal, "limit": size_limit}
+                break
+            if ordinal % 256 == 0 and time.monotonic() > stop:
+                stopped = {"reason": "time", "at_size": k, "visited": ordinal, "limit_seconds": seconds}
+                break
+        if hit is not None or stopped is not None:
+            break
+        visited += count
+        levels.append({"size": k, "eligible": count, "span_exceptions": exceptions})
+    body = {"format": c.EXCLUSION_FORMAT, "through_size": len(levels), "levels": levels}
+    digests = {"matrix_sha256": m.digest(), "target_sha256": c.sha256(c.sparse_text(z))}
+    certificate, out = _envelope(c, "exclusion", digests, body, detail, {"matrix": matrix, "target": target})
+    replay = c.check(certificate, matrix=_matrix_doc(matrix), target=_vector_doc(target))
+    result = {"excluded_through": len(levels), "through_size": through_size, "verified": True,
+              "levels": [{"size": lv["size"], "eligible": lv["eligible"], "span_exceptions": len(lv["span_exceptions"])}
+                         for lv in levels],
+              "replay": replay, "checked": True, **digests, **out}
+    if hit is not None:
+        support = sorted(hit)
+        weights = [0] * m.columns
+        for j in support:
+            weights[j] = hit[j]
+        if any(m.apply(weights)) or not c.dot(z, weights):
+            raise ToolFailure(Code.FAILED, "the support vector failed its exact check")
+        result.update(status="hit", support=support, size=len(support),
+                      weights=[[j, c.text(hit[j])] for j in support],
+                      scope=f"minimum: a support of size {len(support)} exists and every smaller size is excluded")
+    elif stopped is not None:
+        result.update(status="open", stopped=stopped,
+                      scope=f"interrupted: sizes through {len(levels)} are excluded; size {stopped['at_size']} "
+                            "and above are not decided")
+    else:
+        result.update(status="excluded_through",
+                      scope=f"no support of size at most {through_size}; larger supports are not addressed")
+    return certificate, result
 
 
 def _exact_basis(m, candidates):
@@ -783,6 +892,8 @@ EXAMPLES = {
         "representative": [2, -1, 0, 1], "detail": True},
     "linear_support": {"matrix": {"rows": 2, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 2, -1]]},
                        "target": [0, 1, 1]},
+    "linear_exclude": {"matrix": {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, 1]]},
+                       "target": [1, 1, 1], "through_size": 2},
     "linear_program": {"objective": [1, 2, 0], "rhs": [1],
                        "constraints": {"rows": 1, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [0, 2, -1]]}},
     "linear_check": {
@@ -800,5 +911,6 @@ EXAMPLES["linear_conflict"] = {"rows": [{"id": "x", "coefficients": [[0, 1]], "r
                                 "columns": 3, "protected": ["x", "y"]}
 OPTIONAL = {name: "native" for name in EXAMPLES}
 OPTIONAL["linear_support"] = "base"
+OPTIONAL["linear_exclude"] = "base"
 OPTIONAL["linear_conflict"] = "base"
 OPTIONAL["linear_program"] = "NumPy and SciPy"

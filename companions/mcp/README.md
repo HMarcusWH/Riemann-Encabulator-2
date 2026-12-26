@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **141 tools listed. 141 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **142 tools listed. 142 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 48 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 49 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
@@ -159,7 +159,7 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 | [Analysis and composition](COMPOSITION.md) | `compose_analysis`, `check_analysis_graph`, `discover_quotient`, `search_strategy` and related tools | Composition, scoped assumptions, exact quotient and dense strategy checks. |
 | [Formal checks](FORMAL.md) | `lean_recurrence`, `lean_replay`, `lean_export`, `lean_receipts` | Fresh kernel checks for generated recurrences and named groups. Portable Mathlib/Zeta work supports export and archived receipts. |
 | [Research archive](STUDIES.md) | `study_records`, `recheck_theorem`, `replay_study`, `screened_recurrence` | Inspect records, run named replays and submit new recurrence problems. |
-| [Certified linear and polynomial algebra](LINEAR.md) | `linear_*`, `polynomial_*`, `parametric_solve` | Rank, kernels, solutions, relative gaps, batch reductions, block quotients with minimum slot supports, Smith form, LLL, minimum supports and linear programs at research scale, plus factorization, gcd, resultants and parametric elimination over Q. Each answer is checked exactly before it is returned. |
+| [Certified linear and polynomial algebra](LINEAR.md) | `linear_*`, `polynomial_*`, `parametric_solve` | Rank, kernels, solutions, relative gaps, batch reductions, block quotients with minimum slot supports, Smith form, LLL, minimum supports, bounded support exclusions and linear programs at research scale, plus factorization, gcd, resultants and parametric elimination over Q. Each answer is checked exactly before it is returned. |
 | Linear conflicts | `linear_conflict` | An inclusion-minimal inconsistent row set in the original labels, with a deletion point per row, and the allowed one-edit repairs: excluded by a witness, or a forced value with uniqueness evidence. See [CONFLICTS.md](../discovery/CONFLICTS.md). |
 | Exact finite calculations | `exact_arithmetic`, `exact_interval`, `exact_polynomial`, `exact_matrix`, `threshold_determinant`, `signed_mobius_sums` | Python rational arithmetic, elimination, observation witnesses, intervals and finite sums. Polynomial coefficients run from constant upward. |
 | Discovery | `discover_recurrence`, `check_recurrence`, `fit_recurrence`, `forecast_recurrence` | Minimal laws for a finite model, sample proposals, reuse and conditional forecasting. |

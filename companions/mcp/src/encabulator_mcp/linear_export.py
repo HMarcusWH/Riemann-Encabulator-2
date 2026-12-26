@@ -364,7 +364,7 @@ def export_linear(command, operands, destination, linear, checker=None, options=
 # --- offline export of support and LP results (issue #52, U3) ---------------------------------
 
 OFFLINE_FORMAT = "encabulator/linear-offline-export-v1"
-OFFLINE_TOOLS = ("linear_support", "linear_program")
+OFFLINE_TOOLS = ("linear_support", "linear_exclude", "linear_program")
 
 
 def _revision(root):
@@ -377,19 +377,19 @@ def _revision(root):
 
 
 def export_request(request, destination):
-    """Recompute a support or LP result without transport trimming and publish it checked.
+    """Recompute a support, exclusion or LP result without transport trimming and publish it checked.
 
-    The request is {"tool": "linear_support" | "linear_program", "arguments": {...}}. The bundle
+    The request is {"tool": "linear_support" | "linear_exclude" | "linear_program", "arguments": {...}}. The bundle
     holds the request, the problem documents, certificate.json, replay.json, for an LP the
     proof-v1 packet with its goal and policy, and manifest.json with sizes and SHA-256 digests
     of every file. The reopened files are replayed by verification/check_linear.py and, for
     an LP, by verification/check_proof_v1.py under the version 2 policy.
     """
-    from .linear import _proof, _load_oracle, _program_core, _support_core
+    from .linear import _exclude_core, _proof, _load_oracle, _program_core, _support_core
     from .registry import model
     from . import linear  # noqa: F401  (registers the tool models)
     if not isinstance(request, dict) or set(request) != {"tool", "arguments"} or request["tool"] not in OFFLINE_TOOLS:
-        _fail("prepare", "the request is {tool: linear_support | linear_program, arguments}")
+        _fail("prepare", "the request is {tool: linear_support | linear_exclude | linear_program, arguments}")
     params = model(request["tool"]).model_validate(request["arguments"], strict=True).model_dump()
     params.pop("detail", None)
     root = Path(__file__).resolve().parents[4]
@@ -399,6 +399,9 @@ def export_request(request, destination):
         bundle.write("request.json", canonical_json(request))
         if request["tool"] == "linear_support":
             certificate, result = _support_core(params["matrix"], params["target"], params["max_size"], False)
+            problem = {"matrix.json": params["matrix"], "target.json": params["target"]}
+        elif request["tool"] == "linear_exclude":
+            certificate, result = _exclude_core(params["matrix"], params["target"], params["through_size"], False)
             problem = {"matrix.json": params["matrix"], "target.json": params["target"]}
         else:
             certificate, (m, cost, b, body), result = _program_core(params["objective"], params["constraints"],
@@ -452,7 +455,7 @@ def verify_offline(directory):
         if len(data) != meta["bytes"] or sha256(data) != meta["sha256"]:
             _fail("verify", "a file differs from its manifest digest", name)
     request = json.loads((directory / "request.json").read_bytes())
-    problem = ["matrix.json", "target.json"] if request["tool"] == "linear_support" else \
+    problem = ["matrix.json", "target.json"] if request["tool"] in ("linear_support", "linear_exclude") else \
         ["matrix.json", "rhs.json", "objective.json"]
     checker = Path(__file__).resolve().parents[4] / "verification" / "check_linear.py"
     run = subprocess.run([sys.executable, "-IB", str(checker), str(directory / "certificate.json"),
@@ -465,7 +468,8 @@ def verify_offline(directory):
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(description="Export a linear_support or linear_program result offline, checked.")
+    ap = argparse.ArgumentParser(description="Export a linear_support, linear_exclude or linear_program result "
+                                             "offline, checked.")
     ap.add_argument("--request", type=Path, help="{tool, arguments} JSON")
     ap.add_argument("--out", type=Path, help="a new directory")
     ap.add_argument("--verify", type=Path, help="replay a published export instead")
