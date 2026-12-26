@@ -15,13 +15,17 @@ Three of the twelve packages have new library code. Every alpha.7 signature is u
 
 ## Unreleased MCP server
 
-The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 149 tools have examples. The base install supports 56 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
-
-- Connected the [research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) to MCP with 38 replay adapters and 16 evidence generators. Added compact exactness, independent sparse proof replay and a bounded exact LP fallback. Improved the relative image rank computation and checked both documentation inventories.
+The [MCP 0.6.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 149 tools have examples. The base install supports 56 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps.
+
+### MCP 0.6.0 research cases, block quotients and exclusions
+
+The server grows from 134 to 149 tools. The [issue 52 notes](#issue-52-certified-reductions-and-research-checkers) list each addition and fix.
+
+- Connected the [research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) to MCP with 38 replay adapters and 16 evidence generators. Added compact exactness, independent sparse proof replay and a bounded exact LP fallback. Improved the relative image rank computation and checked both documentation inventories.
 
 ### Issue 52 certified reductions and research checkers
 

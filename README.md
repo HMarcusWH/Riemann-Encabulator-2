@@ -241,7 +241,7 @@ The [extra proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/r
 
 ## Run as an MCP server
 
-Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.5.0 and the research kits. The alpha.7 tag has an earlier MCP build with 134 tools. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
+Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.6.0, with 149 tools, and the research kits. The alpha.7 tag has MCP 0.5.0 with 134 tools. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
 
 ```sh
 python3 -I companions/mcp/install.py --full
