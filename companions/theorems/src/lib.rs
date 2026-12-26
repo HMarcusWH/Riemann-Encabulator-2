@@ -281,7 +281,9 @@ pub fn verify(
 /// nonzero kernel vector yields r initial zeros and the verified law
 /// propagates them forever. Order zero is the constant polynomial one.
 /// If exact rank elimination overflows, an invertible reduction modulo
-/// 2^31 - 1 still proves full rank. A singular reduction leaves the error intact.
+/// 2^31 - 1 or 2^32 - 5 still proves full rank. Singular reductions leave
+/// the error intact. Use [`classify`] to keep a proved validity when
+/// minimality stays open.
 pub fn verify_minimal(
     matrix: &[Vec<i128>],
     output: &[i128],
@@ -291,13 +293,113 @@ pub fn verify_minimal(
     if !verify(matrix, output, initial, taps)? {
         return Ok(false);
     }
+    match minimality(matrix, output, initial, taps)? {
+        Decision::Holds => Ok(true),
+        Decision::Fails => Ok(false),
+        Decision::Open | Decision::NotRun => Err(Error::Overflow),
+    }
+}
+
+/// One part of a [`classify`] result.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Decision {
+    /// The claim is proved.
+    Holds,
+    /// The claim is refuted.
+    Fails,
+    /// Checked arithmetic overflowed and no modular witness settled the claim.
+    Open,
+    /// The claim was not examined, because validity is not proved.
+    NotRun,
+}
+
+impl Decision {
+    /// The lower-case wire name: `holds`, `fails`, `open` or `not_run`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Holds => "holds",
+            Self::Fails => "fails",
+            Self::Open => "open",
+            Self::NotRun => "not_run",
+        }
+    }
+}
+
+/// Validity and degree-minimality of one orbit law, decided separately.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Classified {
+    /// Whether the law annihilates every shift of the orbit's outputs.
+    pub valid: Decision,
+    /// Whether no nonzero lower-degree rational polynomial does. `NotRun`
+    /// unless `valid` holds; an unknown minimum is `Open`, never `Fails`.
+    pub minimal: Decision,
+}
+
+/// Decide [`verify`] and the minimality part of [`verify_minimal`] once
+/// each, without letting an overflow in the second erase the first.
+///
+/// Shape, tap and size errors are returned as errors, as in [`verify`].
+/// An overflow while checking validity gives `valid: Open`. A valid law
+/// of degree above the dimension is never minimal.
+///
+/// ```
+/// use riemann_encabulator_theorems::{classify, Decision};
+/// let matrix = [vec![2, 0], vec![0, 3]];
+/// let k = ((1i128 << 31) - 1) << 95; // 5k exceeds i128
+/// let law = classify(&matrix, &[k, k], &[1, 1], &[6, -5, 1]).unwrap();
+/// assert_eq!((law.valid, law.minimal), (Decision::Holds, Decision::Holds));
+/// ```
+pub fn classify(
+    matrix: &[Vec<i128>],
+    output: &[i128],
+    initial: &[i128],
+    taps: &[i128],
+) -> Result<Classified, Error> {
+    let valid = match verify(matrix, output, initial, taps) {
+        Ok(true) => Decision::Holds,
+        Ok(false) => Decision::Fails,
+        Err(Error::Overflow) => Decision::Open,
+        Err(error) => return Err(error),
+    };
+    let minimal = if valid == Decision::Holds {
+        minimality(matrix, output, initial, taps)?
+    } else {
+        Decision::NotRun
+    };
+    Ok(Classified { valid, minimal })
+}
+
+// Primes whose nonzero Hankel determinant residue certifies full rank.
+const WITNESS_PRIMES: [i128; 2] = [(1 << 31) - 1, (1 << 32) - 5];
+
+// Minimality of a law already proved valid.
+fn minimality(
+    matrix: &[Vec<i128>],
+    output: &[i128],
+    initial: &[i128],
+    taps: &[i128],
+) -> Result<Decision, Error> {
     let r = taps.len() - 1;
-    if r == 0 || r > matrix.len() {
-        return Ok(r == 0);
+    if r == 0 {
+        return Ok(Decision::Holds);
+    }
+    if r > matrix.len() {
+        return Ok(Decision::Fails);
     }
     match hankel_rank(matrix, output, initial, r) {
-        Err(Error::Overflow) if modular_witness(matrix, output, initial, r) => Ok(true),
-        result => result,
+        Ok(true) => Ok(Decision::Holds),
+        Ok(false) => Ok(Decision::Fails),
+        Err(Error::Overflow) => Ok(
+            if WITNESS_PRIMES
+                .iter()
+                .any(|&p| modular_witness(matrix, output, initial, r, p))
+            {
+                Decision::Holds
+            } else {
+                Decision::Open
+            },
+        ),
+        Err(error) => Err(error),
     }
 }
 
@@ -319,19 +421,24 @@ fn hankel_rank(
 
 // A nonzero determinant modulo a prime certifies a nonzero integer
 // determinant. Failure to find a modular witness is inconclusive, so
-// the caller propagates the original arithmetic error in that case.
-fn modular_witness(matrix: &[Vec<i128>], output: &[i128], initial: &[i128], r: usize) -> bool {
-    const P: i128 = (1 << 31) - 1;
-    // Each dot product sums at most 64 products of residues below 2^31,
-    // so the sum is below 2^68, even for i128::MIN inputs.
+// the caller reports the claim as open in that case.
+fn modular_witness(
+    matrix: &[Vec<i128>],
+    output: &[i128],
+    initial: &[i128],
+    r: usize,
+    prime: i128,
+) -> bool {
+    // prime < 2^32. Each dot product sums at most 64 products of residues below
+    // 2^32, so the sum is below 2^70, even for i128::MIN inputs.
     let residue = |row: &[i128], state: &[i128]| {
         row.iter()
             .zip(state)
-            .map(|(x, y)| x.rem_euclid(P) * y)
+            .map(|(x, y)| x.rem_euclid(prime) * y)
             .sum::<i128>()
-            % P
+            % prime
     };
-    let mut state: Vec<_> = initial.iter().map(|x| x.rem_euclid(P)).collect();
+    let mut state: Vec<_> = initial.iter().map(|x| x.rem_euclid(prime)).collect();
     let mut values = vec![residue(output, &state)];
     for _ in 1..(2 * r - 1) {
         state = matrix.iter().map(|row| residue(row, &state)).collect();
@@ -346,8 +453,8 @@ fn modular_witness(matrix: &[Vec<i128>], output: &[i128], initial: &[i128], r: u
         let (top, below) = rows.split_at_mut(j + 1);
         for row in below {
             for k in j + 1..r {
-                // Both products are below 2^62. Column j is never used again.
-                row[k] = (top[j][j] * row[k] - row[j] * top[j][k]).rem_euclid(P);
+                // Both products are below 2^64. Column j is never used again.
+                row[k] = (top[j][j] * row[k] - row[j] * top[j][k]).rem_euclid(prime);
             }
         }
     }

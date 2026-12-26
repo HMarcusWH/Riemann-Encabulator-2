@@ -199,8 +199,56 @@ fn synthetic_integer_checks() {
 }
 
 fn native_profiles() {
+    use riemann_encabulator_arbitrary_precision::linear::{
+        parse_rational, product_work, Budget, SparseMatrix,
+    };
     use riemann_encabulator_arbitrary_precision::ratio::discover_ratio;
     use riemann_encabulator_finite_combinatorics::mobius::SignedPrefixPlan;
+
+    // J = [1 -1] and S = [1 1]^T, so JS = 0 with two products formed and the logical charge kept.
+    let q = |text| parse_rational(text, 64).unwrap();
+    let j = SparseMatrix::new(1, 2, vec![(0, 0, q("1")), (0, 1, q("-1"))]).unwrap();
+    let s = SparseMatrix::new(2, 1, vec![(0, 0, q("1")), (1, 0, q("1"))]).unwrap();
+    let mut budget = Budget::new(3);
+    let (zero, work) = product_work(&j, &s, &mut budget).unwrap();
+    assert!(zero && work.touched == 2 && budget.used() == 3);
+
+    {
+        use riemann_encabulator_arbitrary_precision::linear::{
+            certify_affine_support, check_affine_support,
+        };
+        let mut work = Budget::new(100_000);
+        let cert = certify_affine_support(&j, &[q("1")], &[0, 1], &mut work).unwrap();
+        check_affine_support(&j, &[q("1")], &[0, 1], &cert, &mut work).unwrap();
+    }
+
+    {
+        use riemann_encabulator_arbitrary_precision::linear::support_trace::{
+            check_ordered_trace, reduce_windows, Stage,
+        };
+        let mut work = Budget::profiled(100_000);
+        let stage = Stage {
+            relations: &s,
+            targets: &s,
+            from_previous: None,
+            candidate: None,
+        };
+        let result = reduce_windows(&[stage], true, &mut work);
+        assert!(result.aborted.is_none());
+        assert_eq!(result.completed[0].residual_dimension(), 0);
+        assert!(work.elimination_stats().unwrap().modular_passes > 0);
+        let groups = SparseMatrix::new(1, 1, vec![(0, 0, q("1"))]).unwrap();
+        let flat = check_ordered_trace(
+            &s,
+            &[q("1"), q("1")],
+            &[0, 1],
+            &groups,
+            &[q("0"), q("0")],
+            &mut work,
+        )
+        .unwrap();
+        assert_eq!(flat, vec![q("1")]);
+    }
 
     let plan = SignedPrefixPlan::new(8, 9, 8).unwrap();
     let mut cells = [0; 8];

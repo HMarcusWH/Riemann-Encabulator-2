@@ -2,7 +2,7 @@
 
 [crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.7/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, Smith normal forms and LLL bases of large sparse rational matrices.
+Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
 ## Try a 129-bit integer
 
@@ -58,13 +58,18 @@ The `linear` module answers linear algebra questions about large sparse rational
 | Rank over ℚ, with an optional kernel basis | `certify_rank`, `certify_kernel` | `check_rank` |
 | Solve Ax = b, or show that no solution exists | `solve` | `check_solve` |
 | Relative kernel gap of J and S with JS = 0, optionally split into inherited and new directions | `certify_gap` | `check_gap` |
+| Which combinations of target columns T follow from relation columns S: g = rank [S T] − rank S, coefficients and separating dual rows | `certify_reduction_shared`, `certify_reduction` | `check_reduction` |
+| Block totals of cycles of J modulo moves S for a weighted block partition: gap = blocks − rank W, and the minimum slot support of one class or, at gap 1, of every nonzero class | `certify_block_quotient` | `check_block_quotient` |
 | Rank over 𝔽ₚ for a prime p below 2⁶³ | `rank_mod_prime` | `check_rank_mod_prime` |
 | Smith normal form over ℤ, with unimodular transforms and their inverses | `smith_form` | `check_smith` |
 | LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
+| Whether JS = 0, with the work done: index entries read, products formed, the largest live accumulator and the widest value | — | `product_work` |
 
 Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
 
 A rank certificate pairs a minor that is nonzero modulo a prime, which proves rank ≥ r, with a kernel basis that has an identity block on its free columns, which proves rank ≤ r. Elimination runs modulo 31-bit primes and is lifted by Chinese remaindering and rational reconstruction. The checks recompute over ℚ, so they do not rely on the modular stage.
+
+`check_gap` and `check_block_quotient` decide JS = 0 one column of S at a time from a column index of J, so they form only the products that occur. The budget charge is still `J.nonzeros() + 1` per column, in column order, so every refusal is as before.
 
 Every call takes a `Budget` of elementary operations. A call refuses with `LinearError::WorkLimit` before it starts when the estimated elimination work cannot fit. `Capacity` and `WorkLimit` leave the question unresolved. `Rejected` means that a certificate failed its replay.
 

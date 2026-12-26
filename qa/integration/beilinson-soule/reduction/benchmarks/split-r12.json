@@ -1,0 +1,103 @@
+{
+ "case": "split-r12",
+ "arguments": [
+  "2,0",
+  "1",
+  "2"
+ ],
+ "research_commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+ "engine_commit": "4c11aa206f418d0b54691d6ede35dd9de149cac2",
+ "toolchain": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+ },
+ "hardware": {
+  "machine": "x86_64",
+  "cpus": 4,
+  "system": "Linux"
+ },
+ "domain": "Q",
+ "digests": {
+  "S": "acea228a14d547cb7e29872196745d064507343f7e81f54db5fa21c1edf23a73",
+  "T": "8732fbcdb889c11d2462a8cddfb66448d7c5903bec36e5fd31667999669edf54"
+ },
+ "pinned": {
+  "S": "acea228a14d547cb7e29872196745d064507343f7e81f54db5fa21c1edf23a73",
+  "T": "8732fbcdb889c11d2462a8cddfb66448d7c5903bec36e5fd31667999669edf54"
+ },
+ "stages": {
+  "export": {
+   "median_seconds": 1.2485,
+   "peak_kib": 50276,
+   "repeats": 3
+  },
+  "batch": {
+   "median_seconds": 1.2626,
+   "peak_kib": 38216,
+   "repeats": 3,
+   "residual_dimension": 5,
+   "work": 525433009,
+   "factorizations": 20,
+   "certificate_bytes": 6307,
+   "native_replay": {
+    "median_seconds": 0.0418,
+    "peak_kib": 20088,
+    "repeats": 3
+   },
+   "independent_replay": {
+    "median_seconds": 0.1341,
+    "peak_kib": 23448,
+    "repeats": 3
+   },
+   "reconstruction": {
+    "median_seconds": 1.1318,
+    "peak_kib": 32768,
+    "repeats": 3
+   }
+  },
+  "shared": {
+   "median_seconds": 0.1244,
+   "peak_kib": 20088,
+   "repeats": 3,
+   "residual_dimension": 5,
+   "work": 47190189,
+   "factorizations": 2,
+   "certificate_bytes": 6307,
+   "native_replay": {
+    "median_seconds": 0.0421,
+    "peak_kib": 20088,
+    "repeats": 3
+   },
+   "independent_replay": {
+    "median_seconds": 0.2275,
+    "peak_kib": 23448,
+    "repeats": 3
+   },
+   "reconstruction": {
+    "median_seconds": 0.9268,
+    "peak_kib": 32772,
+    "repeats": 3
+   }
+  },
+  "per-target": {
+   "total_median_seconds": 2.4078,
+   "peak_kib": 32332,
+   "factorizations": 15,
+   "timeouts": 0,
+   "note": "decides each target alone; no joint residual dimension"
+  },
+  "research": {
+   "median_seconds": 0.5649,
+   "peak_kib": 29688,
+   "repeats": 3
+  }
+ },
+ "dimensions": {
+  "rows": 244,
+  "relations": 912,
+  "nonzeros": 14332,
+  "targets": 15
+ },
+ "command": "python -B qa/integration/beilinson-soule/reduction/acceptance.py BS_ROOT --linear companions/mcp/native/target/release/encabulator-linear --cases r12 --repeat 3 --out DIR",
+ "recorded": "2026-12-26"
+}

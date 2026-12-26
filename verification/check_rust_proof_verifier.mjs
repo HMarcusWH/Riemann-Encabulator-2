@@ -364,6 +364,15 @@ try {
   reject(largeSource, largeGoal, withLimit({ maxDimension: 10 }), 'resource_limit');
   large.proposed.steps[1].witness.lower[0].box.pop();
   reject(encodeProof(large.proposed), largeGoal, filterPolicy, 'rejected', true);
+  // Policy version 2 (issue #52, U4): the native and WASI commands emit the same bytes,
+  // which equal the stored packet policy; the wide packet is established under it and
+  // refused under version 1.
+  const linear = spawnSync(binary, [...launcher, 'linear-policy'], { encoding: 'utf8', timeout: 60_000 });
+  assert.equal(linear.status, 0, linear.stderr);
+  const packet = name => readFileSync(new URL(`../qa/integration/beilinson-soule/obstruction-d5/${name}.json`, import.meta.url), 'utf8');
+  assert.equal(linear.stdout, packet('policy'), 'linear-policy differs from the stored version 2 policy bytes');
+  assert.equal(verify(packet('proof'), packet('goal'), linear.stdout).value.status, 'established');
+  assert.equal(verify(packet('proof'), packet('goal'), fullPolicy).value.status, 'resource_limit');
   const independent = expectedResults.length;
   if (target !== '--wasi') {
     assert.equal(smokeTested.size, 2);

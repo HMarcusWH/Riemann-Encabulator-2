@@ -508,6 +508,10 @@ def verify_batch(plans, proofs):
 
 def export_portable(original,evidence,slack):
     """Emit the rational child of a successfully replayed canonical lower bound."""
+    return _export_portable(original, evidence, slack, session=None)
+
+
+def _export_portable(original, evidence, slack, session):
     fields(evidence,"format","target","proofs")
     nodes, _, identity = _prepare_plan(original)
     mb.require(evidence["format"]==EVIDENCE and evidence["target"]==identity
@@ -521,9 +525,9 @@ def export_portable(original,evidence,slack):
     source=next(n for n in nodes if n["id"]==target["parents"][0])
     goal=source.get("goal")
     mb.require(type(goal) is dict and goal.get("kind")=="canonical-weil-source","expected canonical source")
-    subject,computed,conditions=_leaf_claim(goal,evidence["proofs"][source["id"]])
-    claim=Claim(goal["kind"],subject,computed,conditions,leaf.digest(subject))
-    _evaluate(target,[claim],evidence["proofs"][target["id"]])
+    claim = _evaluate(source, [], evidence["proofs"][source["id"]], session)
+    computed = claim.conclusion
+    _evaluate(target, [claim], evidence["proofs"][target["id"]], session)
     endpoints = ("lower", "upper") if rule == "weil-spectrum-bracket" else ("lower",)
     options = _bracket_options(target["parameters"], endpoints)
     transport = evidence["proofs"][target["id"]].get("transport")

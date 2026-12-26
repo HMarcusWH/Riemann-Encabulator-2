@@ -6,7 +6,13 @@ from typing import get_args
 import unittest
 
 from encabulator_mcp import analytic as m
-from encabulator_mcp import registry
+from encabulator_mcp import registry, worker
+from encabulator_mcp.failures import Code, ToolFailure
+
+
+def call(name, **arguments):
+    import asyncio
+    return asyncio.run(worker.execute(name, arguments))
 
 
 class AnalyticalTools(unittest.TestCase):
@@ -85,8 +91,40 @@ class AnalyticalTools(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.signed_comb(spacing, spacing - 1)
 
+    def test_preconditions_are_invalid_input(self):
+        """U3: a violated premise is the caller's error; a failed sufficient test stays inconclusive."""
+        with self.assertRaises(ToolFailure) as caught:
+            call("psd_budget", epsilon="1", eta="1", gamma="1/2")
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        self.assertEqual(call("psd_budget", epsilon="1", eta="3/4", gamma="1/2")["status"], "inconclusive")
+
     def test_conditional_and_interval_tools(self):
         self.assertEqual(m.psd_budget("5", "3", "2")["margin"], "0")
+        self.check_psd_batch()
+
+    def check_psd_batch(self):
+        """U5: one worker for 128 items, each equal to its single call; an invalid item leaves siblings alone."""
+        items = [{"id": f"q{k}", "epsilon": str(Fraction(5 + k, 3)), "eta": "3/2", "gamma": str(k % 7)} for k in range(127)]
+        items.insert(40, {"id": "bad", "epsilon": "1", "eta": "1", "gamma": "0"})
+        out = call("psd_budget_batch", items=items)
+        self.assertEqual([r["id"] for r in out["results"]], [i["id"] for i in items])
+        for item, result in zip(items, out["results"]):
+            if item["id"] == "bad":
+                self.assertEqual(result["status"], "invalid_input")
+                continue
+            single = m.psd_budget(item["epsilon"], item["eta"], item["gamma"])
+            self.assertEqual({k: result[k] for k in ("status", "sufficient", "margin")},
+                             {k: single[k] for k in ("status", "sufficient", "margin")})
+        self.assertEqual(sum(out["counts"].values()), 128)
+        self.assertEqual(out["counts"]["invalid_input"], 1)
+        wide = "1" + "0" * 200  # beyond the 128-bit native batch, exact here
+        big = call("psd_budget_batch", items=[{"id": "w", "epsilon": wide, "eta": "3", "gamma": "2"}])
+        self.assertEqual(big["results"][0]["margin"], str(2 * (int(wide) - Fraction(1, 2)) - 9))
+        with self.assertRaises(ToolFailure) as caught:
+            call("psd_budget_batch", items=[{"id": "x", "epsilon": "1", "eta": "0", "gamma": "0"}] * 2)
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        with self.assertRaises(ToolFailure):
+            call("psd_budget_batch", items=items + [{"id": "extra", "epsilon": "1", "eta": "0", "gamma": "0"}])
         self.assertEqual(m.psd_budget("5", "7/2", "2")["status"], "inconclusive")
         self.assertTrue(m.psd_budget("5", "4", "11")["sufficient"])
         with self.assertRaises(ValueError):

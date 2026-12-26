@@ -47,6 +47,10 @@ The wrapper also accepts a top-level object with kind **all** and a **goals** li
 
 The [power-window audit](POWER-WINDOWS.md) and [modular pencil proposer](MODULAR-PENCIL.md) produce ordinary analytical evidence. For per-node checker identities and assumptions, use the [graph scope report](GRAPH.md#inspect-a-checked-claim).
 
+## Affine matrix families
+
+[AFFINE.md](AFFINE.md) describes `affine_family.py` and its independent checker. It proves H(t) + E − cI positive definite over a whole parameter box at every vertex, and is not one of the profiles above. The MCP tool is `affine_matrix_bound`.
+
 ## How the compositions work
 
 **Automatic inertia.** The `spectral-auto` profile validates the original pencil and metric first. A sector search that stays open or exceeds the rational width budget on derived data can retry direct inertia on the same input. A checker rejection ends the attempt. The `prove` command records `route_attempts` by goal digest outside the proof. If both routes reach their width limits the result remains open and includes both attempts. Replay checks only the submitted route and never switches routes to rescue a failed proof.

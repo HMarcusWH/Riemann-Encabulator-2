@@ -1,0 +1,741 @@
+{
+ "format": "encabulator/reduction-fixtures-v1",
+ "research_commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+ "conventions": {
+  "columns": "S holds relations and T targets, in one ordered row space",
+  "field": "Q",
+  "certificate": "encabulator/linear-certificate-v1 kind reduce",
+  "invariants": "residual_dimension and reducible_targets; witnesses may differ"
+ },
+ "regenerated": {
+  "split-r13": {
+   "command": "export_split.py RESEARCH_ROOT 2,0 1 3 --tag r13",
+   "S": {
+    "rows": 881,
+    "columns": 4952,
+    "nonzeros": 78216,
+    "sha256": "81b73ca6204a513f5136f40067ada9c84dc48822e47ccc415a1819bd96a38248"
+   },
+   "T": {
+    "rows": 881,
+    "columns": 15,
+    "nonzeros": 20,
+    "sha256": "d11bd31ca5f1266a522a8e1359a82f17b2edb8b274b2ae04ab0385c67867079a"
+   },
+   "expected": {
+    "residual_dimension": 5,
+    "reducible_targets": []
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "exterior-row",
+   "kind": "small",
+   "note": "dropping the second coordinate gives the historical false zero",
+   "S": {
+    "file": "exterior-row-S.json",
+    "rows": 2,
+    "columns": 1,
+    "nonzeros": 2,
+    "sha256": "477a55e60f7991bfb7619aee014fdc9094c8afc374242ac267a7188b009fe3e3"
+   },
+   "T": {
+    "file": "exterior-row-T.json",
+    "rows": 2,
+    "columns": 1,
+    "nonzeros": 1,
+    "sha256": "e8380fb8353e53b21e1d43ad659ba6aa3ae6a6201d25079d5f75f339397e6ff3"
+   },
+   "certificate": {
+    "file": "exterior-row-reduce.json",
+    "sha256": "953ae65eff42490a66ae45742317513b4e64ceec9222d04f4a318e6de618ad7b"
+   },
+   "expected": {
+    "residual_dimension": 1,
+    "reducible_targets": []
+   },
+   "negative": [
+    {
+     "file": "exterior-row-cropped.json",
+     "reason": "claims the target reduces by ignoring the exterior row",
+     "rejection": "target 0: S X + U C differs from T at row 1"
+    }
+   ]
+  },
+  {
+   "id": "exterior-row-closed",
+   "kind": "small",
+   "note": "appending (0,1) closes the target with coefficients (1,-1)",
+   "S": {
+    "file": "exterior-row-closed-S.json",
+    "rows": 2,
+    "columns": 2,
+    "nonzeros": 3,
+    "sha256": "4aec25c653a25b5fbc5240e008ed574e01ed565927fcc136b81099a33a4278a4"
+   },
+   "T": {
+    "file": "exterior-row-closed-T.json",
+    "rows": 2,
+    "columns": 1,
+    "nonzeros": 1,
+    "sha256": "e8380fb8353e53b21e1d43ad659ba6aa3ae6a6201d25079d5f75f339397e6ff3"
+   },
+   "certificate": {
+    "file": "exterior-row-closed-reduce.json",
+    "sha256": "8c24567492f93ec100f009d3ce8ceb6043acae0cbd763a598a4eebb9abe33329"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0
+    ]
+   },
+   "negative": [
+    {
+     "file": "exterior-row-closed-stale-separator.json",
+     "reason": "the separator of exterior-row pairs with the appended relation (0,1)",
+     "rejection": "Y S is nonzero at dual row 0, relation 1"
+    }
+   ]
+  },
+  {
+   "id": "prime-multiple",
+   "kind": "small",
+   "note": "reduces modulo p, not over Q",
+   "S": {
+    "file": "prime-multiple-S.json",
+    "rows": 2,
+    "columns": 1,
+    "nonzeros": 2,
+    "sha256": "28833290feeba4fb02e6801859e98d04ff4b5f76b5dc56b4c96d3c9ae9b04eba"
+   },
+   "T": {
+    "file": "prime-multiple-T.json",
+    "rows": 2,
+    "columns": 1,
+    "nonzeros": 1,
+    "sha256": "e8380fb8353e53b21e1d43ad659ba6aa3ae6a6201d25079d5f75f339397e6ff3"
+   },
+   "certificate": {
+    "file": "prime-multiple-reduce.json",
+    "sha256": "05974b83975db145c71e954f806e6132a3ee365895b04021cc2c8787672a2da1"
+   },
+   "expected": {
+    "residual_dimension": 1,
+    "reducible_targets": []
+   },
+   "negative": [
+    {
+     "file": "prime-multiple-modular-zero.json",
+     "reason": "(1,p) equals (1,0) only modulo p",
+     "rejection": "target 0: S X + U C differs from T at row 1"
+    }
+   ]
+  },
+  {
+   "id": "dual-update",
+   "kind": "small",
+   "note": "the third target has coordinates (2,1); catches a stale first dual row",
+   "S": {
+    "file": "dual-update-S.json",
+    "rows": 2,
+    "columns": 0,
+    "nonzeros": 0,
+    "sha256": "5b90df97f8baeec77113f5ee0287f2587b389227bd95d7bd97cc799dd9e5d29c"
+   },
+   "T": {
+    "file": "dual-update-T.json",
+    "rows": 2,
+    "columns": 3,
+    "nonzeros": 5,
+    "sha256": "dafd09ebcce7d8c4d0ffcab275417453a480221d301ee168875e2b6b011784a7"
+   },
+   "certificate": {
+    "file": "dual-update-reduce.json",
+    "sha256": "6d8367c53d7b39704228bba08dd5bfebef2d6725a1caa3f3fb1ad95afbd8ad21"
+   },
+   "expected": {
+    "residual_dimension": 2,
+    "reducible_targets": []
+   },
+   "negative": [
+    {
+     "file": "dual-update-stale-dual.json",
+     "reason": "the first dual row was not cleared on the second target",
+     "rejection": "Y U differs from the identity at dual row 0, selected target 1"
+    }
+   ]
+  },
+  {
+   "id": "repeated-targets",
+   "kind": "small",
+   "note": "repeated, zero and dependent targets; the sum of 0 and 2 is the relation",
+   "S": {
+    "file": "repeated-targets-S.json",
+    "rows": 3,
+    "columns": 1,
+    "nonzeros": 2,
+    "sha256": "7019e43c0d5cee065582c1e638d5d556c6547f2b521cd93c7166551da4e27cb4"
+   },
+   "T": {
+    "file": "repeated-targets-T.json",
+    "rows": 3,
+    "columns": 5,
+    "nonzeros": 5,
+    "sha256": "9b994c9e986fdcd7b7c9f6e5956620d49a842959f072cdc5bdf38cab2b9cc42f"
+   },
+   "certificate": {
+    "file": "repeated-targets-reduce.json",
+    "sha256": "fb97db3cc335e8118df21a1936694cd6145ecc327b68db66466abd5986dff780"
+   },
+   "expected": {
+    "residual_dimension": 1,
+    "reducible_targets": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "zero-ambient",
+   "kind": "small",
+   "note": "no rows",
+   "S": {
+    "file": "zero-ambient-S.json",
+    "rows": 0,
+    "columns": 2,
+    "nonzeros": 0,
+    "sha256": "4ef14a53072b07399a3cfbe36622c8129242ecaf197cfbf4da863c9f7fad7678"
+   },
+   "T": {
+    "file": "zero-ambient-T.json",
+    "rows": 0,
+    "columns": 1,
+    "nonzeros": 0,
+    "sha256": "5e8d2f4b5053aaadd2f4c593904bdcc3ac12401d17040dfb30500d15a06d616e"
+   },
+   "certificate": {
+    "file": "zero-ambient-reduce.json",
+    "sha256": "b0a28c09bed0be9d506f9c11aa2791ac7ebfbd933d0a44710511085628d2f590"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "square-diagonal",
+   "kind": "graph",
+   "note": "both triangles sum to the perimeter",
+   "edges": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "S": {
+    "file": "square-diagonal-S.json",
+    "rows": 5,
+    "columns": 2,
+    "nonzeros": 6,
+    "sha256": "5c11d626583bf2756ed63a450f0acba57e85ea8b1a274afa754a6a7d45520a7f"
+   },
+   "T": {
+    "file": "square-diagonal-T.json",
+    "rows": 5,
+    "columns": 1,
+    "nonzeros": 4,
+    "sha256": "7519efb12ce6515e718d1d9e08644b6f8184e7815413b26e12a3bc64f6065142"
+   },
+   "certificate": {
+    "file": "square-diagonal-reduce.json",
+    "sha256": "ddaead1fb36d2b81934b13cad27ced4c6cbb15c2d2bf3b48608a364fd0388682"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "square-one-triangle",
+   "kind": "graph",
+   "note": "the perimeter is unreachable",
+   "edges": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "S": {
+    "file": "square-one-triangle-S.json",
+    "rows": 5,
+    "columns": 1,
+    "nonzeros": 3,
+    "sha256": "50bb61fa6f73a5eff17dda89085fd5e00b1ddbe6441c064967c99e72d5ae3b9e"
+   },
+   "T": {
+    "file": "square-one-triangle-T.json",
+    "rows": 5,
+    "columns": 1,
+    "nonzeros": 4,
+    "sha256": "7519efb12ce6515e718d1d9e08644b6f8184e7815413b26e12a3bc64f6065142"
+   },
+   "certificate": {
+    "file": "square-one-triangle-reduce.json",
+    "sha256": "5c1381123812524cd2d05e7707ed8cc82c1f9f5a228ac8077eebb518c8ffd553"
+   },
+   "expected": {
+    "residual_dimension": 1,
+    "reducible_targets": []
+   }
+  },
+  {
+   "id": "annulus",
+   "kind": "graph",
+   "edges": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     11,
+     15
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     14,
+     15
+    ]
+   ],
+   "note": "targets: inner boundary, outer boundary, one face; the boundaries differ by the faces",
+   "S": {
+    "file": "annulus-S.json",
+    "rows": 24,
+    "columns": 8,
+    "nonzeros": 32,
+    "sha256": "b1e9a251fc9dca4afada79eab276eb2e819a7a29507ca4edf3184ff04908cc99"
+   },
+   "T": {
+    "file": "annulus-T.json",
+    "rows": 24,
+    "columns": 3,
+    "nonzeros": 20,
+    "sha256": "7e06835693b70211f1dd0d40fd4a81955e8911849fce21086726c0e156c3c413"
+   },
+   "certificate": {
+    "file": "annulus-reduce.json",
+    "sha256": "7df1ef9618bef1db49c787c3487a1d63f07631ba60595b905eddc9ade22b740b"
+   },
+   "expected": {
+    "residual_dimension": 1,
+    "reducible_targets": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "local-c4",
+   "kind": "kernel",
+   "note": "T is the certified kernel basis of J; J S = 0 and g = 0 give span S = ker J",
+   "source": {
+    "commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+    "files": {
+     "roadmap/evidence/local-c4/J.json": "dadff689675dbe0de53dea2f66c24452bc767e025d6c0420773fc61734a41884",
+     "roadmap/evidence/local-c4/S.json": "f25c1250eaf78eb94447ac9b7630a83305f8bfa03d9bfd8615c8f7db2c2b2f1c"
+    }
+   },
+   "J": {
+    "file": "local-c4-J.json",
+    "sha256": "9dfab4e2ddfce8cd0e8ea0223a7214692b51de96d323a5fc1d1ae45a3f3c4e41"
+   },
+   "kernel_certificate": "local-c4-kernel.json",
+   "S": {
+    "file": "local-c4-S.json",
+    "rows": 16,
+    "columns": 24,
+    "nonzeros": 240,
+    "sha256": "c652957a8d825c94c3fa6a2eb78be1db692205cb36b42e6f6170fb891954534b"
+   },
+   "T": {
+    "file": "local-c4-T.json",
+    "rows": 16,
+    "columns": 5,
+    "nonzeros": 43,
+    "sha256": "55dccd05bfc71c9323397fdd72aaf0d65998e9ae54f983d9335690d83e2be5ff"
+   },
+   "certificate": {
+    "file": "local-c4-reduce.json",
+    "sha256": "41ed5c7ad0c22dc9e31850301b33ba15e1c751e15d31747ac52f80957a2a572c"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "local-c6",
+   "kind": "kernel",
+   "note": "T is the certified kernel basis of J; J S = 0 and g = 0 give span S = ker J",
+   "source": {
+    "commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+    "files": {
+     "roadmap/evidence/local-c6/J.json": "39773aa847ea6af65545f15ca949f29ad5cd32f269ede9269380d6eee8e3a9a3",
+     "roadmap/evidence/local-c6/S.json": "8b32693e9513a0705ae3c2766dd07bbed8ded9e3eedcfc77721732cddfbb82ec"
+    }
+   },
+   "J": {
+    "file": "local-c6-J.json",
+    "sha256": "d84f2fffe1fbe295d5c3e5213d81256363f1e8d19800f2530eb2ba71d73a98a4"
+   },
+   "kernel_certificate": "local-c6-kernel.json",
+   "S": {
+    "file": "local-c6-S.json",
+    "rows": 54,
+    "columns": 360,
+    "nonzeros": 3888,
+    "sha256": "7325487ccb2af8980969eca644681678c225f3ebfd4c92872fe2f85e37ece4da"
+   },
+   "T": {
+    "file": "local-c6-T.json",
+    "rows": 54,
+    "columns": 26,
+    "nonzeros": 403,
+    "sha256": "b92af391e1b42bf8e0d74fdcfb826c182b97e062aa92381a121cdd2d4687dcc6"
+   },
+   "certificate": {
+    "file": "local-c6-reduce.json",
+    "sha256": "7f1d4b088669e4bc7de94cc32ce7723dfa540fbaa4178a1ff227ebb65737a7c2"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "w3-deg2-F2",
+   "kind": "kernel",
+   "note": "T is the certified kernel basis of J; J S = 0 and g = 0 give span S = ker J",
+   "source": {
+    "commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+    "files": {
+     "roadmap/evidence/w3-deg2-F2/J.json": "05c98fc4c9d6c57ba1c918a27e19d2287bce7f32c5951924acd62640fc8f4213",
+     "roadmap/evidence/w3-deg2-F2/S.json": "850ae53960a84710f45798301a75588a1df07e4422260851fdee34139815ea8b"
+    }
+   },
+   "J": {
+    "file": "w3-deg2-F2-J.json",
+    "sha256": "06bc8e00d3e749b2ca538725271f8b5241211e78057b9bba4b7e3c28eca66d99"
+   },
+   "kernel_certificate": "w3-deg2-F2-kernel.json",
+   "S": {
+    "file": "w3-deg2-F2-S.json",
+    "rows": 15,
+    "columns": 9,
+    "nonzeros": 30,
+    "sha256": "e70111d3110e37733b06ba0d563084eaff3d28cfcb311cd7ee644c9755330a5b"
+   },
+   "T": {
+    "file": "w3-deg2-F2-T.json",
+    "rows": 15,
+    "columns": 8,
+    "nonzeros": 28,
+    "sha256": "12ca3506249c29da73b30a14f4f582b27c8c9049f6b569f6aa9c8b519be2bbc3"
+   },
+   "certificate": {
+    "file": "w3-deg2-F2-reduce.json",
+    "sha256": "73b9695814fde536c7b84e91c0c13e38af72d298ce88c06725ca479b946f299c"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  },
+  {
+   "id": "split-r12",
+   "kind": "split",
+   "case": "split-r12-case.json",
+   "source": {
+    "commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+    "generator": "roadmap/w3torus.py split_reach, extracted before _sparse_basis",
+    "arguments": [
+     "split",
+     "2,0",
+     "1",
+     "2"
+    ],
+    "files": {
+     "roadmap/w3local.py": "539c9a3fc3afdffd239af8582280d09c36e3f3a81eb8f2550c64dc6b7071a84d",
+     "roadmap/w3torus.py": "0238c7d79f63e6f35e7e047d2cf34581bf83cd3f1ffcb8eff21db6f4a92c4b3f"
+    }
+   },
+   "S": {
+    "columns": 912,
+    "file": "split-r12-S.json",
+    "nonzeros": 14332,
+    "rows": 244,
+    "sha256": "acea228a14d547cb7e29872196745d064507343f7e81f54db5fa21c1edf23a73"
+   },
+   "T": {
+    "columns": 15,
+    "file": "split-r12-T.json",
+    "nonzeros": 20,
+    "rows": 244,
+    "sha256": "8732fbcdb889c11d2462a8cddfb66448d7c5903bec36e5fd31667999669edf54"
+   },
+   "certificate": {
+    "file": "split-r12-reduce.json",
+    "sha256": "1d1b8c9cb9e0008b73d616e5416d3fce9cfec53af5c20c9c1efe15dd11a8287c"
+   },
+   "expected": {
+    "residual_dimension": 5,
+    "reducible_targets": []
+   }
+  },
+  {
+   "id": "literal-r12",
+   "kind": "literal",
+   "case": "literal-r12-case.json",
+   "source": {
+    "commit": "e639d12716cb8626b615a9c94b430b1246593dbd",
+    "generator": "tests/test_plan.py test_w3_exterior_terms, literal matrix",
+    "arguments": [
+     "literal",
+     "0,2",
+     "1",
+     "2"
+    ],
+    "files": {
+     "roadmap/w3local.py": "539c9a3fc3afdffd239af8582280d09c36e3f3a81eb8f2550c64dc6b7071a84d",
+     "roadmap/w3torus.py": "0238c7d79f63e6f35e7e047d2cf34581bf83cd3f1ffcb8eff21db6f4a92c4b3f",
+     "tests/test_plan.py": "a068bf7d2ed27946e5bec0f54fbacaebc9edc1af46524d2cbd12b31b58147ba2"
+    }
+   },
+   "S": {
+    "columns": 1041,
+    "file": "literal-r12-S.json",
+    "nonzeros": 10323,
+    "rows": 387,
+    "sha256": "af9df1197f9963d48de11a8c0da026b2d43aca8c2423a7544e81c11651b65fe0"
+   },
+   "T": {
+    "columns": 15,
+    "file": "literal-r12-T.json",
+    "nonzeros": 15,
+    "rows": 387,
+    "sha256": "9660ba362f5c8adfa87dfe2d7821df152291f89535d5861adbf2bbf745e67034"
+   },
+   "certificate": {
+    "file": "literal-r12-reduce.json",
+    "sha256": "4019e5a1512cc0b96e2de9c5e971e72df3a508f2d1a29e7a299dbdee19267b2a"
+   },
+   "expected": {
+    "residual_dimension": 5,
+    "reducible_targets": []
+   }
+  },
+  {
+   "id": "split-r12-cropped",
+   "kind": "cropped",
+   "note": "split-r12 restricted to the rows its targets meet; the linear certificate is valid for this problem, which is not the one the case manifest asks about",
+   "S": {
+    "file": "split-r12-cropped-S.json",
+    "rows": 10,
+    "columns": 912,
+    "nonzeros": 160,
+    "sha256": "34ca99029aa6fcf2be78536a10cf22950a975980179932a73a1b776ab26dd241"
+   },
+   "T": {
+    "file": "split-r12-cropped-T.json",
+    "rows": 10,
+    "columns": 15,
+    "nonzeros": 20,
+    "sha256": "31bfd1deaa13ad404c8c3a33264fbb6f5cbfebda0d88d318618c70e19f6303e3"
+   },
+   "certificate": {
+    "file": "split-r12-cropped-reduce.json",
+    "sha256": "60f5e288ce58177c922eaf7109e07e4f51b5b51a1b856125ae2e4801e8be7f99"
+   },
+   "expected": {
+    "residual_dimension": 0,
+    "reducible_targets": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   }
+  }
+ ]
+}

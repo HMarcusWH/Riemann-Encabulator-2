@@ -1,6 +1,6 @@
 use riemann_encabulator_theorems::{
-    conjecture, conjecture_on_support, verify, verify_minimal, Error, MAX_DIMENSION, MAX_ORDER,
-    MAX_SAMPLES,
+    classify, conjecture, conjecture_on_support, verify, verify_minimal, Decision, Error,
+    MAX_DIMENSION, MAX_ORDER, MAX_SAMPLES,
 };
 
 #[test]
@@ -162,9 +162,15 @@ fn modular_rank_certifies_only_nonzero_determinants() {
     let matrix = [vec![1]];
     let large = i128::MAX;
     assert_eq!(verify_minimal(&matrix, &[2], &[large], &[-1, 1]), Ok(true));
-    // The true determinant is divisible by the witness prime.
+    // Divisible by the first witness prime only: the second one certifies it.
     assert_eq!(
         verify_minimal(&matrix, &[(1 << 31) - 1], &[large], &[-1, 1]),
+        Ok(true)
+    );
+    // The true determinant is divisible by every witness prime.
+    let both = ((1i128 << 31) - 1) * ((1i128 << 32) - 5);
+    assert_eq!(
+        verify_minimal(&matrix, &[both], &[large], &[-1, 1]),
         Err(Error::Overflow)
     );
     // A genuinely nonminimal law cannot be certified by the fallback.
@@ -173,4 +179,56 @@ fn modular_rank_certifies_only_nonzero_determinants() {
         verify_minimal(&hidden, &[2, 0], &[large, 0], &[-1, 0, 1]),
         Err(Error::Overflow)
     );
+}
+
+#[test]
+fn classified_validity_survives_an_open_minimum() -> Result<(), Error> {
+    use Decision::{Fails, Holds, NotRun, Open};
+    let diag = [vec![2, 0], vec![0, 3]];
+    let at =
+        |o: &[i128], x: &[i128], t: &[i128]| classify(&diag, o, x, t).map(|c| (c.valid, c.minimal));
+    // F4: (t-2)(t-3) kills the state; 5k exceeds i128 and k vanishes mod 2^31 - 1.
+    let k = ((1i128 << 31) - 1) << 95;
+    assert_eq!(at(&[k, k], &[1, 1], &[6, -5, 1])?, (Holds, Holds));
+    assert_eq!(
+        verify_minimal(&diag, &[k, k], &[1, 1], &[6, -5, 1]),
+        Ok(true)
+    );
+    // Valid but not minimal: the orbit of (1, 0) obeys t - 2 already.
+    assert_eq!(at(&[1, 1], &[1, 0], &[6, -5, 1])?, (Holds, Fails));
+    // Zero output: every law holds, and only the constant one is minimal.
+    assert_eq!(at(&[0, 0], &[1, 1], &[-2, 1])?, (Holds, Fails));
+    assert_eq!(at(&[0, 0], &[1, 1], &[1])?, (Holds, Holds));
+    // Wrong initial state for the law t - 2: invalid, minimality not examined.
+    assert_eq!(at(&[1, 1], &[0, 1], &[-2, 1])?, (Fails, NotRun));
+    // A degree above the dimension is valid here but never minimal.
+    assert_eq!(at(&[1, 1], &[1, 1], &[0, 6, -5, 1])?, (Holds, Fails));
+    // Malformed shape and missing monic term stay errors.
+    assert_eq!(
+        classify(&[vec![1, 0]], &[1], &[1], &[-1, 1]),
+        Err(Error::InvalidShape)
+    );
+    assert_eq!(
+        classify(&diag, &[1, 1], &[1, 1], &[6, -5, 2]),
+        Err(Error::InvalidTaps)
+    );
+    // Validity itself overflowing is open, not an error, and never a refutation.
+    let big = [vec![i128::MAX]];
+    assert_eq!(
+        classify(&big, &[1], &[2], &[-1, 1]).map(|c| (c.valid, c.minimal)),
+        Ok((Open, NotRun))
+    );
+    // A determinant divisible by both witness primes keeps minimality open.
+    let both = ((1i128 << 31) - 1) * ((1i128 << 32) - 5);
+    assert_eq!(
+        classify(&[vec![1]], &[both], &[i128::MAX], &[-1, 1])?.minimal,
+        Open
+    );
+    // A hidden nonminimal law cannot be certified by any prime.
+    let hidden = [vec![1, 0], vec![0, 1]];
+    assert_eq!(
+        classify(&hidden, &[2, 0], &[i128::MAX, 0], &[-1, 0, 1])?.minimal,
+        Open
+    );
+    Ok(())
 }

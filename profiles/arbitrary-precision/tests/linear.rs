@@ -201,3 +201,202 @@ fn certified_rank_at_two_thousand() {
     );
     assert!(total.as_secs() < 60, "{total:?}");
 }
+
+/// The dense column loop that `product_work` replaced (issue #52, U5), kept as an
+/// independent comparison. It returns the verdict and the logical charge it made.
+fn dense_product_is_zero(
+    j: &SparseMatrix,
+    s: &SparseMatrix,
+    limit: u64,
+) -> Result<(bool, u64), ()> {
+    let mut used = 0u64;
+    for c in 0..s.columns() {
+        used += j.nonzeros() as u64 + 1;
+        if used > limit {
+            return Err(());
+        }
+        let mut column = vec![BigRational::zero(); s.rows()];
+        for (i, k, v) in s.entries() {
+            if *k == c {
+                column[*i] = v.clone();
+            }
+        }
+        if j.apply(&column).iter().any(|x| !x.is_zero()) {
+            return Ok((false, used));
+        }
+    }
+    Ok((true, used))
+}
+
+fn rational_matrix(
+    rows: usize,
+    columns: usize,
+    entries: Vec<(usize, usize, BigRational)>,
+) -> SparseMatrix {
+    let mut entries: Vec<_> = entries.into_iter().filter(|e| !e.2.is_zero()).collect();
+    entries.sort_by_key(|e| (e.0, e.1));
+    SparseMatrix::new(rows, columns, entries).unwrap()
+}
+
+fn r(n: i64, d: i64) -> BigRational {
+    BigRational::new(BigInt::from(n), BigInt::from(d))
+}
+
+#[test]
+fn zero_product_keeps_the_logical_budget_and_agrees_with_the_dense_loop() {
+    use riemann_encabulator_arbitrary_precision::linear::product_work;
+    let mut rng = Rng(52);
+    let mut zero = 0;
+    for round in 0..400 {
+        let (m, k, n) = (
+            1 + rng.below(5) as usize,
+            1 + rng.below(5) as usize,
+            1 + rng.below(5) as usize,
+        );
+        let value = |rng: &mut Rng| r(rng.below(7) as i64 - 3, 1 + rng.below(3) as i64);
+        let (mut je, mut se) = (Vec::new(), Vec::new());
+        if round % 3 == 0 && k >= 2 {
+            // J has dependent columns 0 and 1, and S sends every column to e0 + e1.
+            for i in 0..m {
+                je.push((i, 0, r(1, 1)));
+                je.push((i, 1, r(-1, 1)));
+            }
+            for c in 0..n {
+                se.push((0, c, r(1, 1)));
+                se.push((1, c, r(1, 1)));
+            }
+        } else {
+            for i in 0..m {
+                for c in 0..k {
+                    if rng.below(2) == 0 {
+                        je.push((i, c, value(&mut rng)));
+                    }
+                }
+            }
+            for i in 0..k {
+                for c in 0..n {
+                    if rng.below(2) == 0 {
+                        se.push((i, c, value(&mut rng)));
+                    }
+                }
+            }
+        }
+        let (j, s) = (rational_matrix(m, k, je), rational_matrix(k, n, se));
+        let limit = rng.below(40);
+        let mut budget = Budget::new(limit);
+        let new = product_work(&j, &s, &mut budget);
+        match dense_product_is_zero(&j, &s, limit) {
+            Ok((verdict, used)) => {
+                let (got, work) = new.unwrap();
+                assert_eq!((got, budget.used()), (verdict, used), "round {round}");
+                assert!(work.touched <= used, "round {round}");
+                zero += verdict as usize;
+            }
+            Err(()) => assert!(new.is_err(), "round {round}: the dense loop refused"),
+        }
+    }
+    assert!(zero > 60, "{zero} zero products");
+}
+
+#[test]
+fn zero_product_edge_cases() {
+    use riemann_encabulator_arbitrary_precision::linear::product_work;
+    let run = |j: &SparseMatrix, s: &SparseMatrix| {
+        product_work(j, s, &mut Budget::new(u64::MAX)).map(|x| x.0)
+    };
+    // Partial sums grow to 1,999 and cancel only at the last of 2,000 terms.
+    let n = 2000;
+    let j = rational_matrix(1, n, (0..n).map(|k| (0, k, r(1, 1))).collect());
+    let chain = |last: BigRational| {
+        let mut e: Vec<_> = (0..n - 1).map(|k| (k, 0, r(1, 1))).collect();
+        e.push((n - 1, 0, last));
+        rational_matrix(n, 1, e)
+    };
+    assert_eq!(run(&j, &chain(r(-(n as i64 - 1), 1))), Ok(true));
+    assert_eq!(run(&j, &chain(r(-(2 * n as i64 - 3), 2))), Ok(false));
+    let (_, work) = product_work(
+        &j,
+        &chain(r(-(n as i64 - 1), 1)),
+        &mut Budget::new(u64::MAX),
+    )
+    .unwrap();
+    assert_eq!(
+        (work.construction, work.touched, work.live),
+        (4000, 2000, 1)
+    );
+    // Empty rows, empty columns and zero dimensions.
+    assert_eq!(
+        run(
+            &rational_matrix(0, 3, vec![]),
+            &rational_matrix(3, 2, vec![(0, 0, r(1, 1))])
+        ),
+        Ok(true)
+    );
+    assert_eq!(
+        run(
+            &rational_matrix(2, 0, vec![]),
+            &rational_matrix(0, 4, vec![])
+        ),
+        Ok(true)
+    );
+    assert_eq!(
+        run(
+            &rational_matrix(3, 2, vec![(2, 1, r(5, 1))]),
+            &rational_matrix(2, 0, vec![])
+        ),
+        Ok(true)
+    );
+    // Mismatched shapes are refused as input, not decided.
+    assert!(run(
+        &rational_matrix(2, 3, vec![]),
+        &rational_matrix(2, 2, vec![])
+    )
+    .is_err());
+}
+
+/// Product check only, J = [I I] and S = [I; -I]; medians of three.
+/// `cargo test --release --all-features --test linear -- --ignored --nocapture zero_product_timing`
+#[test]
+#[ignore]
+fn zero_product_timing() {
+    use riemann_encabulator_arbitrary_precision::linear::product_work;
+    use std::time::Instant;
+    println!("| n | dense loop (ms) | indexed (ms) | products formed | logical charge |");
+    println!("| ---: | ---: | ---: | ---: | ---: |");
+    for n in [120usize, 240, 480] {
+        let j = rational_matrix(
+            n,
+            2 * n,
+            (0..n)
+                .flat_map(|i| [(i, i, r(1, 1)), (i, n + i, r(1, 1))])
+                .collect(),
+        );
+        let s = rational_matrix(
+            2 * n,
+            n,
+            (0..n)
+                .flat_map(|i| [(i, i, r(1, 1)), (n + i, i, r(-1, 1))])
+                .collect(),
+        );
+        let median = |f: &dyn Fn() -> bool| {
+            let mut t: Vec<f64> = (0..3)
+                .map(|_| {
+                    let start = Instant::now();
+                    assert!(f());
+                    start.elapsed().as_secs_f64() * 1e3
+                })
+                .collect();
+            t.sort_by(f64::total_cmp);
+            t[1]
+        };
+        let dense = median(&|| dense_product_is_zero(&j, &s, u64::MAX).unwrap().0);
+        let indexed = median(&|| product_work(&j, &s, &mut Budget::new(u64::MAX)).unwrap().0);
+        let mut budget = Budget::new(u64::MAX);
+        let (_, work) = product_work(&j, &s, &mut budget).unwrap();
+        println!(
+            "| {n} | {dense:.3} | {indexed:.3} | {} | {} |",
+            work.touched,
+            budget.used()
+        );
+    }
+}

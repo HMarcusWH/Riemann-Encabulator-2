@@ -8,6 +8,7 @@ import tempfile
 from .failures import Code, ToolFailure
 
 _KINDS = {
+    "inconclusive": (Code.CAPACITY, "minor_bounds"),
     "capacity_input": (Code.CAPACITY, "input"),
     "capacity_arithmetic": (Code.CAPACITY, "arithmetic"),
     "capacity_elimination": (Code.CAPACITY, "elimination"),

@@ -1,7 +1,7 @@
 {
   "audited_boundaries": {
     "analysis/analysis_cli.py": "a68755c27f2c69152463e75f5000f10e1612bb8407e4541b755b7a1d36824ba8",
-    "analysis/proof_graph.py": "cf9480240688f6c08de01afe03c7843839647b5298c646689d99914e577f4a5b",
+    "analysis/proof_graph.py": "25f9cb11d1d1d9abbd7aa7bc649c633bbca7e4c9a38e1a0e3c1f2e9e52368910",
     "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
     "discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
     "strategy/common.py": "13dc868346d8e3b5cd9d28725218ba83f6b3612556cc6d7e6f09f5781be0923f",

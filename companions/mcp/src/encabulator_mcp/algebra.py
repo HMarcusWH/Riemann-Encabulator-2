@@ -41,22 +41,23 @@ def checker():
 
 
 def proposer():
-    """Return ("flint", module) or ("sympy", module); ENCABULATOR_POLYNOMIAL_PROPOSER may force sympy."""
-    forced = os.environ.get("ENCABULATOR_POLYNOMIAL_PROPOSER", "")
-    if forced not in ("", "flint", "sympy"):
+    """Return ("flint", module) or ("sympy", module) by backends.polynomial_provider.
+
+    ENCABULATOR_POLYNOMIAL_PROPOSER may force either; a forced provider is never replaced.
+    """
+    from .backends import polynomial_provider
+    kind, reason = polynomial_provider()
+    if reason == "invalid":
         raise ToolFailure(Code.INVALID, "ENCABULATOR_POLYNOMIAL_PROPOSER must be flint or sympy")
-    if forced != "sympy":
-        try:
-            import flint
-            return "flint", flint
-        except ImportError:
-            if forced == "flint":
-                raise ToolFailure(Code.UNAVAILABLE, "python-flint is not installed") from None
+    if kind is None:
+        message = ("Polynomial tools need python-flint or SymPy ([full] extra)" if reason.startswith("neither")
+                   else f"The requested polynomial proposer is unavailable: {reason}")
+        raise ToolFailure(Code.UNAVAILABLE, message)
     try:
-        import sympy
-        return "sympy", sympy
+        module = __import__(kind)
     except ImportError:
-        raise ToolFailure(Code.UNAVAILABLE, "Polynomial tools need python-flint or SymPy ([full] extra)") from None
+        raise ToolFailure(Code.UNAVAILABLE, f"{kind} failed to import") from None
+    return kind, module
 
 
 def _label(kind, module):

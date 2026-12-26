@@ -434,6 +434,67 @@ The hypothetical dense representation would have $10^{18}$ entries, but no such 
 
 The [observable study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) similarly reports a rank-four representation for a synthetic signed-cycle family of dimension 268,435,456. Changing one sign can require full dimension. The dimension ratio describes a family-specific invariant structure, not a measured runtime ratio. Factorized-input experiments also begin with supplied factors. Tests of discovering structure must charge any search or preprocessing needed to obtain those factors.
 
+## Sparse product checks
+
+Issue #52, U5. Each gap and block-quotient replay decides whether JS = 0. Both checkers now form only the products that occur.
+
+- **Python.** [`check_linear.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear.py) accumulates each row of JS in a map from the row index of S. It used to rebuild a dense column of S and apply J to it, once per column.
+- **Rust.** The arbitrary-precision profile builds each column of JS from a column index of J. Its logical budget is still J.nonzeros() + 1 per column of S, so refusals do not change. 400 random cases match the old loop's verdict and budget charge exactly.
+
+The product check alone, for J = [I I] and S = [I; −I], with the median of three on one host on 2026-12-26:
+
+| n | Python column loop (ms) | Python indexed (ms) | Rust dense loop (ms) | Rust indexed (ms) | Products formed | Rust logical charge |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 | 23.0 | 0.25 | 1.95 | 0.093 | 240 | 28,920 |
+| 240 | 90.3 | 0.44 | 7.62 | 0.237 | 480 | 115,440 |
+| 480 | 363.9 | 0.85 | 33.36 | 0.374 | 960 | 461,280 |
+
+Parsing, ranks and kernels dominate whole checks. The full Python check on the stored #52 odd-sums workloads, with each product routine in turn:
+
+| Workload | Column loop (ms) | Indexed (ms) |
+| --- | ---: | ---: |
+| Odd-sums gap | 90.3 | 49.2 |
+| Block quotient, full sector | 82.5 | 13.6 |
+| Block quotient, odd sector | 51.8 | 11.8 |
+
+```sh
+python3 -IB verification/test_zero_product.py --benchmark
+python3 -IB verification/test_zero_product.py --end-to-end
+cargo test --release --all-features --manifest-path profiles/arbitrary-precision/Cargo.toml \
+  --test linear -- --ignored --nocapture zero_product_timing
+```
+
+JS = 0 is one necessary condition. A gap or exactness claim still needs both rank certificates and the dimension check.
+
+## Request stages and batching
+
+Issue #52, U5. [`stage_benchmark.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/tests/stage_benchmark.py) times each stage of an MCP request separately. One run on 2026-12-26, with Python 3.13.18, NumPy 2.5.5, SciPy 1.18.1 and mcp 2.4.0 on Linux x86-64. Each value is a median. The same host gave about twice these worker times in an earlier run that day, so compare runs only on one host.
+
+| Stage | Median (ms) |
+| --- | ---: |
+| Cold service: import the server and build the catalogue (5 runs) | 309 |
+| Interpreter start, `python -I -c pass` (9 runs) | 21 |
+| Interpreter start with `import scipy.optimize` (5 runs) | 381 |
+| `psd_budget`, direct Python call (3 × 1,000 calls) | 0.010 |
+| `psd_budget`, one warm worker call (12 runs) | 134 |
+| `psd_budget_batch`, 128 items in one worker (7 runs) | 137, or 1.07 per item |
+| `native_analytic_batch`, the same 128 decisions (7 runs) | 140, or 1.09 per item |
+
+Worker start dominates small calls. One worker call costs about as much as 128 items in one batch. `native_analytic_batch` already gave the decisions. `psd_budget_batch` adds the exact margin and unbounded Fractions, which the 128-bit native batch cannot express. Both keep input order, and an invalid item leaves its siblings unchanged.
+
+`linear_program` on the identity problem, minimize Σx subject to x = 1, in process (5 runs) and through a worker, in milliseconds:
+
+| n | Proposal (HiGHS) | Exact certification | Independent replay | Proof admission | Delivery sizing | In-process total | Worker total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64 | 2.6 | 6.7 | 0.9 | 14.7 | 0.08 | 25 | 625 |
+| 178 | 2.8 | 87.8 | 2.4 | 119.0 | 0.16 | 210 | 604 |
+
+Stage times are exclusive, so a nested stage is not counted twice. Stage medians need not add up to the median total. The floating proposal is a few milliseconds. Exact certification and proof admission grow with n. A worker re-imports SciPy on every call, which is most of the gap between in-process and worker totals. One disposable worker per request is kept on purpose.
+
+```sh
+./.mcp-local/venv/bin/python -IB companions/mcp/tests/stage_benchmark.py
+```
+
 ## Search coverage and computational cost
 
 In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.

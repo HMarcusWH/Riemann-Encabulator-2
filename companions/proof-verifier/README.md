@@ -11,6 +11,7 @@ Check a portable proof against a goal you kept independently. The Rust library a
 | A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) in alpha.7 |
 | Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) in alpha.7 |
 | A closed linear certificate with more than 24 variables | [Authorize policy version 2](RULES.md#linear-policy-version-2), up to 1,024 variables, in alpha.7 |
+| An opt-in sparse linear proof | [Replay the source-build pilot](SPARSE.md) |
 | The same proof in a WASI runtime | [Replay through WebAssembly](#replay-through-webassembly) |
 
 The two filter conclusions require explicit policies. Keep the original problem and form the expected goal before reading the proof. A successful inspection alone does not establish that the proof matches that goal.
@@ -175,7 +176,10 @@ CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS='-C link-arg=--max-memory=67108864' \
 module="$target_dir/wasm32-wasip1/release/encabulator-proof-verifier.wasm"
 node companions/proof-verifier/wasm.mjs "$module" verify "$work/proof.json" "$work/goal.json" "$work/policy.json"
 node companions/proof-verifier/wasm.mjs "$module" inspect "$work/proof.json" "$work/policy.json"
+node companions/proof-verifier/wasm.mjs "$module" linear-policy
 ```
+
+`linear-policy` prints the same version 2 policy bytes as the native command; see [Linear policy version 2](RULES.md#linear-policy-version-2).
 
 For conditional spectral proofs, authorize the complete typed assumptions and pass the caller's sequent separately. Run the native example in the [conditional proof guide](CONDITIONAL.md) in this shell to create `conditional_work` and its `policy.json`. The same inputs replay in WASI.
 

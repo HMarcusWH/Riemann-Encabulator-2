@@ -161,8 +161,20 @@ class Algebra(unittest.TestCase):
             with self.subTest(name=name, args=args), self.assertRaises(ToolFailure) as caught:
                 call(name, **args)
             self.assertEqual(caught.exception.code, code)
-        with patch.dict(os.environ, ENCABULATOR_POLYNOMIAL_PROPOSER="maple"), self.assertRaises(ToolFailure):
+        with patch.dict(os.environ, ENCABULATOR_POLYNOMIAL_PROPOSER="maple"), self.assertRaises(ToolFailure) as caught:
             call("polynomial_factor", polynomial="x")
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        # U3: the worker receives the validated option, so a forced provider is honoured or refused.
+        from importlib.util import find_spec
+        for forced in ("sympy", "flint"):
+            with self.subTest(forced=forced), patch.dict(os.environ, ENCABULATOR_POLYNOMIAL_PROPOSER=forced):
+                if find_spec(forced) is None:
+                    with self.assertRaises(ToolFailure) as caught:
+                        call("polynomial_factor", polynomial="x^2-1")
+                    self.assertEqual(caught.exception.code, Code.UNAVAILABLE)
+                else:
+                    label = call("polynomial_factor", polynomial="x^2-1")["proposer"]
+                    self.assertTrue(label.startswith("python-flint" if forced == "flint" else "SymPy"), label)
 
     def test_examples_and_reply_budget(self):
         for name in algebra.EXAMPLES:

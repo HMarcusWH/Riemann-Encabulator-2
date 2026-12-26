@@ -15,6 +15,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  bounded-replay:
+    name: Complete lift scan, interrupted scan and relative image windows
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RE2_BS_FULL: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Replay B8 and B9 offline with the standard library
+        run: |
+          python -IB verification/test_bs10_11_coverage.py -v
+          python -IB verification/test_bs10_11_pencils.py -v Scan Resume
+          python -IB verification/test_research_case.py -v BeilinsonSoule
+
   installed:
     name: Installed MCP / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
@@ -79,6 +99,13 @@ jobs:
           cargo fmt --manifest-path "$manifest" --check
           cargo clippy --locked --manifest-path "$manifest" --all-targets --no-deps -- -D warnings
           cargo test --locked --manifest-path "$manifest"
+          cargo build --locked --manifest-path "$manifest" --bin encabulator-linear
+          export ENCABULATOR_LINEAR="$PWD/companions/mcp/native/target/debug/encabulator-linear"
+          python -IB verification/test_bs9.py -v BlockQuotient
+          python -IB -m unittest discover -s verification -p 'test_bs10_11*.py'
+          python -IB -m unittest discover -s verification -p 'test_linear_grammar.py' -v
+          python -IB -m unittest discover -s companions/mcp/tests -p 'test_linear_export.py' -v
+          python -IBO -m unittest discover -s companions/mcp/tests -p 'test_linear_export.py'
       - name: Install every engine in one command
         if: runner.os == 'Linux'
         shell: bash
@@ -95,8 +122,13 @@ jobs:
           import json, os
           from pathlib import Path
           config = Path(os.environ["RUNNER_TEMP"]) / "full engine/venv/encabulator.json"
+          settings = json.loads(config.read_bytes())
+          linear = Path(settings["ENCABULATOR_NATIVE"]).with_name("encabulator-linear")
+          if not linear.is_file() or not os.access(linear, os.X_OK):
+              raise SystemExit(f"missing installed linear CLI at {linear}")
+          settings["ENCABULATOR_LINEAR"] = str(linear)
           with open(os.environ["GITHUB_ENV"], "a") as out:
-              for key, value in json.loads(config.read_bytes()).items():
+              for key, value in settings.items():
                   if key.startswith("ENCABULATOR_"):
                       print(f"{key}={value}", file=out)
           PY
@@ -112,6 +144,109 @@ jobs:
           python -I install.py --bundle . --dest "$RUNNER_TEMP/from bundle"
           "$RUNNER_TEMP/from bundle/venv/bin/encabulator-mcp" --example core_replay
           python -IB "$GITHUB_WORKSPACE/companions/mcp/tests/full_client.py" --dest "$RUNNER_TEMP/from bundle"
+          # The reinstall from the bundle must match the original installation in everything but its kind
+          # (and the Python patch release, when uv and setup-python resolve different 3.12 releases).
+          set +e
+          python -I "$GITHUB_WORKSPACE/companions/mcp/install.py" doctor --diff "$RUNNER_TEMP/full engine" \
+            "$RUNNER_TEMP/from bundle" > "$RUNNER_TEMP/doctor.json"
+          set -e
+          python - "$RUNNER_TEMP/doctor.json" <<'PY'
+          import json, sys
+          result = json.load(open(sys.argv[1]))
+          print(json.dumps(result, indent=2))
+          diff = result["differences"]
+          assert set(diff) <= {"kind", "python"} and not result["drift"], result
+          if "python" in diff:
+              assert diff["python"]["a"].rsplit(".", 1)[0] == diff["python"]["b"].rsplit(".", 1)[0], result
+          PY
+      - name: Check the wheel with both pinned SciPy versions and the installed executables
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset ENCABULATOR_SOURCE PYTHONPATH
+          wheel=(dist/*.whl)
+          test "${#wheel[@]}" = 1
+          for version in 3.11 3.12; do
+            extras=stability
+            if [[ "$version" == 3.12 ]]; then extras=full; fi
+            envdir="$RUNNER_TEMP/linear-$version"
+            uv venv --python "$version" "$envdir"
+            py="$envdir/bin/python"
+            uv pip install --python "$py" --only-binary=:all: "${wheel[0]}[$extras,test]"
+            (cd "$RUNNER_TEMP" && "$py" -IB "$GITHUB_WORKSPACE/companions/mcp/tests/installed_linear.py")
+          done
+      - name: Check affine, finite relation and discovery adapters with the installed linear CLI
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the independent no-FLINT install intact for the SymPy-only lane.
+          py="$RUNNER_TEMP/linear-3.12/bin/python"
+          "$py" -Ic 'import flint'
+          for suite in affine_support finite_controls relation_maps support_trace cubical_lift prime_transfer recurrence_route operator_words; do
+            "$py" -IB -m unittest discover -s verification -p "test_$suite.py" -v
+            "$py" -IBOO -m unittest discover -s verification -p "test_$suite.py"
+          done
+      - name: Replay linear certificates and the elliptic pencil fillings with the standard library
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -IB verification/test_check_linear_support.py -v
+          python -IB -O verification/test_check_linear_support.py
+          python -IB verification/test_check_linear_reduce.py -v
+          python -IB -O verification/test_check_linear_reduce.py
+          python -IB qa/integration/beilinson-soule/reduction/test_fixtures.py -v
+          python -IB verification/test_bs9.py -v
+          python -IBO verification/test_bs9.py
+          python -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_bs10_11*.py'
+          python -IB -m unittest discover -s verification -p test_research_case.py -v
+          python -IBO -m unittest discover -s verification -p test_research_case.py
+          python -IB -m unittest discover -s verification -p 'test_linear_conflict.py' -v
+          python -IB -m unittest discover -s verification -p 'test_affine_matrix_bound.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_linear_conflict.py'
+          python -IBOO -m unittest discover -s verification -p 'test_affine_matrix_bound.py'
+          python -IB -m unittest discover -s verification -p 'test_law_support.py' -v
+          python -IB -m unittest discover -s verification -p 'test_distinguish_models.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_law_support.py'
+          python -IBOO -m unittest discover -s verification -p 'test_distinguish_models.py'
+          python -IB -m unittest discover -s verification -p 'test_laurent.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_laurent.py'
+          python -IB -m unittest discover -s verification -p 'test_cubical.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_cubical.py'
+          python -IB -m unittest discover -s verification -p 'test_integer_window.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_integer_window.py'
+          python -IB -m unittest discover -s verification -p 'test_graph_periods.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_graph_periods.py'
+          python -IB -m unittest discover -s verification -p 'test_descent.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_descent.py'
+          python -IB -m unittest discover -s verification -p 'test_linear_grammar.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_linear_grammar.py'
+          python -IB -m unittest discover -s verification -p 'test_zero_product.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_zero_product.py'
+          python -IB -m unittest discover -s verification -p 'test_support_exclusion.py' -v
+          python -IBOO -m unittest discover -s verification -p 'test_support_exclusion.py'
+          d=$(mktemp -d) && python -IB qa/integration/research-capabilities/conflicts/make.py --out "$d/c" \
+            && python -IB qa/integration/research-capabilities/affine/make.py --out "$d/a" \
+            && diff -r -x make.py "$d/c" qa/integration/research-capabilities/conflicts \
+            && diff -r -x make.py "$d/a" qa/integration/research-capabilities/affine \
+            && python -IB qa/integration/research-capabilities/laws/make.py --out "$d/l" \
+            && python -IB qa/integration/research-capabilities/observations/make.py --out "$d/o" \
+            && diff -r -x make.py "$d/l" qa/integration/research-capabilities/laws \
+            && diff -r -x make.py "$d/o" qa/integration/research-capabilities/observations \
+            && python -IB qa/integration/beilinson-soule/laurent/make.py --out "$d/la" \
+            && diff -r -x make.py -x README.md "$d/la" qa/integration/beilinson-soule/laurent \
+            && python -IB qa/integration/beilinson-soule/cubical/make.py --out "$d/cu" \
+            && diff -r -x make.py -x README.md "$d/cu" qa/integration/beilinson-soule/cubical \
+            && python -IB qa/integration/beilinson-soule/integer-window/make.py --out "$d/iw" \
+            && diff -r -x make.py -x README.md "$d/iw" qa/integration/beilinson-soule/integer-window \
+            && python -IB qa/integration/beilinson-soule/graph-periods/make.py --out "$d/gp" \
+            && diff -r -x make.py -x README.md "$d/gp" qa/integration/beilinson-soule/graph-periods \
+            && python -IB qa/integration/beilinson-soule/descent/make.py --out "$d/de" \
+            && diff -r -x make.py -x README.md "$d/de" qa/integration/beilinson-soule/descent \
+            && python -IB qa/integration/linear-grammar/make.py --out "$d/lg" \
+            && diff -r -x make.py -x README.md "$d/lg" qa/integration/linear-grammar
       - name: Test SDK clients, protocol requests, rejection paths and original math
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}

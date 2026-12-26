@@ -278,7 +278,64 @@ _TIE = {"format": "encabulator/discovery-strategy/1",
                                   "lower": [{"sign": "-1", "box": [[1, "1"]]},
                                             {"sign": "1", "box": [[0, "1"]]}]}}}
 
+Ident = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9_.:-]{1,64}$")]
+Exact = Annotated[StrictStr, Field(max_length=4200, pattern=r"^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$")]
+
+
+@tool
+def distinguish_models(prefix: Annotated[list[Exact], Field(max_length=4096)],
+                       candidates: Annotated[list[dict[str, Any]], Field(min_length=2, max_length=64)],
+                       menu: Annotated[list[dict[str, Any]], Field(min_length=1, max_length=128)],
+                       observations: Annotated[list[list[Any]], Field(max_length=4096)] | None = None,
+                       detail: bool = False) -> dict[str, Any]:
+    """Choose the next observation that separates candidates that fit the data so far.
+
+    Candidates are all monic laws {id, taps} (ascending, ending in 1, seeded by the prefix) or all
+    finite models {id, model: {matrix, output, initial}}. menu entries are {id, index, cost}.
+    Candidates are replayed on prefix and observations ([index, value]); the first mismatch
+    eliminates. Two survivors: the cheapest separating query. More: the query with the smallest
+    largest group. A law's predictions are conditional on that law. Agreement on the menu is not
+    equivalence, and no interpolating model is ever added.
+    """
+    problem = {"format": "encabulator/distinguish-models-problem-v1", "prefix": prefix,
+               "candidates": candidates, "menu": menu}
+    if observations is not None:
+        problem["observations"] = observations
+    checker = _engine_file("_encabulator_distinguish_check", "verification/check_distinguish_models.py")
+    proposer = _engine_file("_encabulator_distinguish", "companions/discovery/distinguish_models.py")
+    try:
+        checker.read_problem(problem)
+        evidence = proposer.propose(problem)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.LIMIT if "exceeds" in str(error) else Code.INVALID, str(error)) from None
+    try:
+        replay = checker.check(problem, evidence)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.REJECTED, f"The proposed evidence did not replay: {error}") from None
+    import hashlib
+    wire = checker.canonical(evidence)
+    result = {"status": evidence["status"], "verified": True, "replay": replay,
+              "problem_sha256": evidence["problem_sha256"], "evidence_sha256": hashlib.sha256(wire).hexdigest()}
+    if detail and len(wire) <= 384 * 1024:
+        result["evidence"] = evidence
+    return result
+
+
+def _engine_file(name, relative):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, f"{relative} is missing from this installation")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 EXAMPLES = {
+    "distinguish_models": {"prefix": ["0", "1"],
+                           "candidates": [{"id": "a", "taps": ["-1", "0", "1"]}, {"id": "b", "taps": ["-2", "0", "1"]}],
+                           "menu": [{"id": "q2", "index": 2, "cost": "1"}, {"id": "q3", "index": 3, "cost": "7"},
+                                    {"id": "q4", "index": 4, "cost": "0"}, {"id": "q5", "index": 5, "cost": "2"}]},
     "discover_recurrence": _FIB,
     "check_recurrence": {**_FIB, "coefficients": ["1", "1"]},
     "fit_recurrence": {"terms": ["0", "1", "1", "2", "3", "5", "8", "13"]},

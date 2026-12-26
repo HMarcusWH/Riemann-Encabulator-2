@@ -91,6 +91,8 @@ class WorkflowCoverage(unittest.TestCase):
         self.assert_filters("proof-wasi.yml", shared | {
             "verification/replay_zeta23.py", "verification/check_zeta23_wasi.mjs",
             "docs/ZETA23_CASE_STUDY.md", "verification/check_conditional_wasi.mjs",
+            "verification/check_sparse_linear.py", "verification/test_sparse_linear.py",
+            "companions/python-sdk/src/**", "qa/integration/beilinson-soule/obstruction-d5/**",
         }, "companions/python-sdk/README.md")
         inputs = {path + "/**" if (ROOT / path).is_dir() else path for path in CORE_ARCHIVE_INPUTS}
         inputs.update(shared)

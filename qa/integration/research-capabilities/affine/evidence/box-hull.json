@@ -1,0 +1,1 @@
+{"assumptions":[],"counterexample":{"direction":["2","1"],"point":{},"remainder":[["-2/3","-2/3"],["-2/3","-2/3"]],"value":"-1"},"format":"encabulator/affine-matrix-bound-v1","problem_sha256":"daca39118d81e10343b3c74168b8f2d9b3bec2e9092ca43bf62f132785cdae45","scope":"this finite matrix family","status":"negative"}

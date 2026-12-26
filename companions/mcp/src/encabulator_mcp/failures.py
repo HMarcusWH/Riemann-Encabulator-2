@@ -20,6 +20,10 @@ class ToolFailure(ValueError):
         super().__init__(message[:320] or "Tool failed")
         self.code = code
         self.stage = stage
+        # An alternative is an exact route from fallbacks.advise, never free advice: advice
+        # belongs in the message. A wrong shape fails here, at the raise site.
+        if not all(isinstance(route, dict) and isinstance(route.get("guidance"), str) for route in alternatives):
+            raise TypeError("each alternative is a route with guidance; put advice in the message")
         self.alternatives = list(alternatives)
         self.blocked = list(blocked)
 

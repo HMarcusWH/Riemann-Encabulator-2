@@ -1,0 +1,1 @@
+{"degree_cap":3,"domain":"Q","format":"encabulator/law-min-support-problem-v1","max_terms":3,"model":{"initial":["1","0"],"matrix":[["0","-1"],["1","0"]],"output":["1","-1"]},"scope":"given_initial_state"}

@@ -45,6 +45,8 @@ CHECKS = {
     "trace_rank": "Reconstruct signed outer products and the positive-index cap from the supplied factors.",
     "trace_rank_bound": "Retain the moment and positive-index assumptions. Round the exact lower bound upward.",
     "psd_budget": "Check 0 ≤ η < ε and the shifted core floor. A failed sufficient test is inconclusive.",
+    "psd_budget_batch": ("Give each item a unique id and check its own status: an invalid item leaves its "
+                         "siblings unchanged. A failed sufficient test is inconclusive, never a counterexample."),
     "signed_sum": "Carry every weight radius, bias and tail assumption. A finite sum alone omits the tail.",
     "gaussian_weights": "Keep knot order and decay intervals. Require enclosures for every cell.",
     "eigenvalue_bracket": "Check both the strict lower certificate and upper Rayleigh witness on the same enclosure.",
@@ -56,6 +58,15 @@ CHECKS = {
     "verify_native": "Bind the receipt to the exact proof, goal, policy and authorized assumptions. Require Rust for a native receipt.",
     "verify_proof": "Use the same closed proof, independent goal and policy. Require established status.",
     # Research kits
+    "affine_matrix_bound": ("Keep shared parameters as parameters; an entrywise box forgets them. Declare a degree-2 "
+                            "source with its interval rather than endpoint values, and keep arithmetic sources conditional."),
+    "case_adapters": "Check the adapter version, goal fields, file inventory and missing dependencies.",
+    "case_propose": "Retain the original goal, review assumptions and replay the evidence with case_replay.",
+    "case_replay": "Bind goals and allowed assumptions independently. Preserve unresolved parents and finite scope.",
+    "linear_exactness": "Keep all rows. Replay compact exactness with M and S, or a gap certificate with J=M and S.",
+    "verify_sparse_linear": "Retain the independent sparse goal and policy. A rejected packet cannot be used as evidence.",
+    "case_summary": ("Pass the manifest and an expected statement written independently of the evidence. "
+                     "Use case_replay for inline evidence or research_case.py check for a bundle."),
     "rule90_intersection": "Keep all times and the first reference row. Pairwise intersections cannot determine the joint intersection.",
     "rule90_spectrum": "Check residue minima and witness times for the same multiplier. A finite scan cannot establish completeness.",
     "stern_moments": "Recompute the transfer with the same order and weight from depth zero through the requested depth.",
@@ -137,7 +148,19 @@ CHECKS = {
     "linear_smith": "Check U A V = D, both inverses and the divisibility chain. Rational entries change the lattice.",
     "linear_lll": "Check |det U| = 1, B' = U B, size reduction and the Lovasz condition for the stated delta.",
     "linear_check": "Match every input digest before replay. A certificate proves nothing about other inputs.",
+    "linear_reduce": "Keep every row of S and T, exterior rows included. Check Y S = 0, Y U = I and T = S X + U C.",
+    "law_min_support": ("Raise degree_cap or max_terms only as far as the question needs; optimal needs every "
+                        "cheaper support excluded. Use domain Z for integer laws: a rational optimum is not one."),
+    "distinguish_models": ("Give every candidate enough seed values and a homogeneous kind. After measuring, add the "
+                           "value to observations and ask again; agreement on a finite menu is not equivalence."),
+    "linear_conflict": ("Keep the original row ids and protect rows that must not change. A conflict is "
+                        "inclusion-minimal only with a deletion point per row; a smallest claim needs smallest = true."),
+    "linear_affine_support": "Bind matrix, RHS and charged columns. Check the original solution and the support lower bound.",
+    "linear_block_quotient": ("Give every slot of J a block and a nonzero weight. Check J = W B on every column, "
+                              "B S = 0, J S = 0 and rank S = slots - blocks before trusting a minimum."),
     "linear_support": "Keep D, z and every smaller subset. Check D v = 0, z.v != 0 and each exclusion record.",
+    "linear_exclude": ("Keep D and z. A completed level excludes supports of that size only, and open keeps the "
+                       "last completed level. Recompute rows met once and check y D_T = z_T for each exception."),
     "linear_program": "Check A x = b, x >= 0, A^T y <= c and equal values, or A^T y >= 0 with b.y < 0.",
     "polynomial_factor": "Expand content times the factors exactly. Treat each unchecked irreducibility as open.",
     "polynomial_gcd": "Check gcd times each cofactor. Maximality holds only when certified by coprime cofactors.",

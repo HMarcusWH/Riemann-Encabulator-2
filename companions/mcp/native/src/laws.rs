@@ -4,7 +4,8 @@ use enc_accumulation::{convolve, filter, support, Memory};
 use enc_analytic::{minimum_rank, psd_budget, signed_comb_feasible, trace_rank, Rational};
 use enc_discovery::{discover, replay, samples, Error as DiscoveryError};
 use enc_theorems::{
-    conjecture, conjecture_on_support, screened_conjecture, verify, verify_minimal, Route,
+    classify, conjecture, conjecture_on_support, screened_conjecture, verify_minimal, Decision,
+    Route,
 };
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -109,13 +110,39 @@ impl Orbit {
         )?)
     }
 
-    fn decision(&self, p: &[i128]) -> Check<Value> {
-        let valid = verify(&self.matrix, &self.output, &self.initial, p)?;
-        let status = if valid { "verified" } else { "rejected" };
-        Ok(json!({
-            "status":status, "scope":"given_initial_state", "taps":wire(p),
-            "minimal":valid && self.minimal(p)?
-        }))
+    /// Validity and minimality are decided once each (issue #52, U4). With
+    /// `detail`, both verdicts are reported separately and an open minimum
+    /// keeps a proved validity. Without it the Boolean contract is unchanged:
+    /// an unknown verdict is still an overflow error, never `false`.
+    fn decision(&self, p: &[i128], detail: bool) -> Check<Value> {
+        let law = classify(&self.matrix, &self.output, &self.initial, p)?;
+        let status = match law.valid {
+            Decision::Holds => "verified",
+            Decision::Fails => "rejected",
+            Decision::Open | Decision::NotRun => "open",
+        };
+        // A rejected law is not minimal; an open verdict is never filled in.
+        let known = match (law.valid, law.minimal) {
+            (_, Decision::Holds) => Some(true),
+            (Decision::Fails, _) | (_, Decision::Fails) => Some(false),
+            _ => None,
+        };
+        let mut out = json!({"status":status, "scope":"given_initial_state", "taps":wire(p)});
+        if detail {
+            out["validity"] = json!(law.valid.name());
+            out["minimality"] = json!(law.minimal.name());
+            if let Some(minimal) = known {
+                out["minimal"] = json!(minimal);
+            }
+            return Ok(out);
+        }
+        match known {
+            Some(minimal) => {
+                out["minimal"] = json!(minimal);
+                Ok(out)
+            }
+            None => Err(enc_theorems::Error::Overflow.into()),
+        }
     }
 }
 
@@ -214,7 +241,7 @@ fn transfer(v: &Value) -> Check<Value> {
         _ => return Err("unknown transfer method".into()),
     };
     if let Some(taps) = candidate {
-        let mut result = target.decision(&taps)?;
+        let mut result = target.decision(&taps, false)?;
         for k in ["powers", "residual", "factor"] {
             if let Some(val) = out.get(k) {
                 result[k] = val.clone();
@@ -359,7 +386,9 @@ pub(super) fn run(op: &str, args: &Value) -> Result<Value, super::Failure> {
     let result: Check<Value> = match op {
         "observable" => observable(args),
         "orbit" => {
-            Orbit::parse(&args["model"]).and_then(|orbit| orbit.decision(&vector(&args["taps"])?))
+            let detail = args["detail"].as_bool().unwrap_or(false);
+            Orbit::parse(&args["model"])
+                .and_then(|orbit| orbit.decision(&vector(&args["taps"])?, detail))
         }
         "fit" => fit(args),
         "filter" => transform(args),

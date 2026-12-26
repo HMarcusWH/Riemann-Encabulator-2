@@ -1,0 +1,1 @@
+{"assumptions":[],"basis":"conditional_on_candidate_law","eliminated":[],"evaluated":["q4"],"format":"encabulator/distinguish-models-v1","predictions":[{"query":"q4","values":["0","0"]}],"problem_sha256":"549509ca8e46ea676b0569690f73db69f7887977ef5601191edaca080dda456a","scope":"finite candidate list and menu","status":"open","survivors":["a","b"]}

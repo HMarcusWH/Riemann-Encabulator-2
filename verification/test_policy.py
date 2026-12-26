@@ -1,5 +1,6 @@
 """Regression controls for research manifests and the finite core package."""
 import json
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -75,6 +76,27 @@ class SourceInventory(unittest.TestCase):
         files = {"Cargo.toml", "research/autonomous/core/Cargo.toml"}
         with patch.object(policy.documentation, "package_paths"), self.assertRaisesRegex(ValueError, "single manifest"):
             policy.check_source_inventory(policy.ROOT, files, None)
+
+    def test_standalone_cargo_must_match_the_pin(self):
+        def direct(tool, **kwargs):
+            return None if tool == "rustup" else "/tools/" + tool
+
+        with patch.object(policy.shutil, "which", side_effect=direct), \
+                patch.object(policy.subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], 0, stdout="cargo 1.85.0 (incorrect)")) as run:
+            with self.assertRaisesRegex(ValueError, "expected cargo 1.100.1"):
+                policy.command("cargo", "+1.100.1", "metadata")
+            self.assertEqual(run.call_args.args[0], ("/tools/cargo", "--version"))
+            self.assertEqual(run.call_count, 1)
+
+    def test_rustup_build_error_does_not_retry_unpinned(self):
+        with patch.object(policy.shutil, "which", return_value="/tools/rustup"), \
+                patch.object(policy.subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], 1, stderr="pinned build failed")) as run:
+            with self.assertRaisesRegex(ValueError, "pinned build failed"):
+                policy.command("cargo", "+1.100.1", "package")
+            self.assertEqual(run.call_args.args[0], ("cargo", "+1.100.1", "package"))
+            self.assertEqual(run.call_count, 1)
 
 
 if __name__ == "__main__":

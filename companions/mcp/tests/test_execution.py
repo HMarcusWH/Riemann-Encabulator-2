@@ -133,7 +133,8 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         started, release = asyncio.Event(), threading.Event()
         uri = "encabulator://catalog"
 
-        def probe(_):
+        def probe(_, profile="full"):
+            self.assertEqual(profile, "full")
             loop.call_soon_threadsafe(started.set)
             if not release.wait(5):
                 raise AssertionError("Catalogue blocked the event loop")
@@ -160,7 +161,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(first.cancelled())
             self.assertEqual(second.result()["contents"][0]["text"], "checked")
             self.assertEqual(third.result(), second.result())
-            inspect.assert_called_once_with(uri)
+            inspect.assert_called_once_with(uri, "full")
             # Share only the in-flight work. The next request must recheck
             # availability if a backend has changed since the last read.
             await read()

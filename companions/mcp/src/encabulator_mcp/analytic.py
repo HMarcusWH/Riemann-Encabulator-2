@@ -7,6 +7,8 @@ import re
 import sys
 from typing import Annotated, Any, Literal
 
+from typing_extensions import TypedDict
+
 from pydantic import Field, StrictBool, StrictInt, StrictStr
 
 from .failures import Code, ToolFailure
@@ -168,17 +170,31 @@ def trace_rank_bound(a: Rational, b: Rational, F: Rational, p: Cap, weight: Rati
     """
     a0, b0, energy, lam = map(_rational, (a, b, F, weight))
     if type(p) is not int or not 0 <= p <= 10**9 or min(a0, energy) < 0 or lam < 1:
-        raise ValueError("invalid trace, energy, positive cap or relative weight")
+        raise ToolFailure(Code.INVALID, "invalid trace, energy, positive cap or relative weight")
     if energy == 0:
         if a0 + b0:
-            raise ValueError("zero energy requires zero total trace")
+            raise ToolFailure(Code.INVALID, "zero energy requires zero total trace")
     elif b0 > 0 and (p * energy < b0**2 or (p * energy == b0**2 and a0)):
-        raise ValueError("inconsistent signed moments")
+        raise ToolFailure(Code.INVALID, "inconsistent signed moments")
     _api()
     import rankbound
     score = rankbound._bound(a0, b0, energy, p, lam)
     return {"status": "conditional", "rank_lower": max(0, ceil(score)), "score": str(score),
             "premise": "The caller must establish the matrix and moment assumptions."}
+
+
+_PSD_PREMISE = "Self-adjoint H, orthogonal P, norm((I-P)H) <= eta and shifted core >= gamma I."
+
+
+def _psd(epsilon, eta, gamma):
+    shift, norm, floor = map(_rational, (epsilon, eta, gamma))
+    if not 0 <= norm < shift or floor < 0:
+        raise ToolFailure(Code.INVALID, "require 0 <= eta < epsilon and gamma >= 0")
+    # Exact Python form of the analytic-core psd_budget criterion.
+    g = min(floor, 2 * shift)
+    margin = g * (shift - g / 4) - norm**2
+    return {"status": "conditional" if margin >= 0 else "inconclusive",
+            "sufficient": margin >= 0, "margin": str(margin)}
 
 
 @tool
@@ -187,15 +203,38 @@ def psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Document:
     Supply a positive shift, whole-complement norm bound 0 <= eta < epsilon and
     shifted core floor gamma >= 0. Failure of this scalar test is inconclusive.
     """
-    shift, norm, floor = map(_rational, (epsilon, eta, gamma))
-    if not 0 <= norm < shift or floor < 0:
-        raise ValueError("require 0 <= eta < epsilon and gamma >= 0")
-    # Exact Python form of the analytic-core psd_budget criterion.
-    g = min(floor, 2 * shift)
-    margin = g * (shift - g / 4) - norm**2
-    return {"status": "conditional" if margin >= 0 else "inconclusive",
-            "sufficient": margin >= 0, "margin": str(margin),
-            "premise": "Self-adjoint H, orthogonal P, norm((I-P)H) <= eta and shifted core >= gamma I."}
+    return {**_psd(epsilon, eta, gamma), "premise": _PSD_PREMISE}
+
+
+class PsdItem(TypedDict):
+    id: Annotated[StrictStr, Field(min_length=1, max_length=64)]
+    epsilon: Rational
+    eta: Rational
+    gamma: Rational
+
+
+@tool
+def psd_budget_batch(items: Annotated[list[PsdItem], Field(min_length=1, max_length=128)]) -> Document:
+    """psd_budget on up to 128 items in one worker, each with its exact margin.
+    Results keep input order and ids, which must be unique. An item with an invalid premise
+    reports status invalid_input and leaves its siblings unchanged. Use native_analytic_batch
+    for the decision alone in 128-bit arithmetic; this sweep uses exact Fractions.
+    """
+    ids = [item["id"] for item in items]
+    if len(set(ids)) != len(ids):
+        raise ToolFailure(Code.INVALID, "item ids must be unique")
+    results = []
+    for item in items:
+        try:
+            results.append({"id": item["id"], **_psd(item["epsilon"], item["eta"], item["gamma"])})
+        except ToolFailure as failure:
+            results.append({"id": item["id"], "status": "invalid_input", "error": str(failure)})
+        except ValueError as error:
+            results.append({"id": item["id"], "status": "invalid_input", "error": str(error)})
+    counts = {}
+    for result in results:
+        counts[result["status"]] = counts.get(result["status"], 0) + 1
+    return {"results": results, "counts": counts, "premise": _PSD_PREMISE}
 
 
 @tool
@@ -238,12 +277,69 @@ def eigenvalue_bracket(enclosure: Annotated[list[list[Interval]], Field(min_leng
     _api()
     import matrix_bounds
     if type(refine_steps) is not int or not 0 <= refine_steps <= 128:
-        raise ValueError("invalid step count")
+        raise ToolFailure(Code.INVALID, "invalid step count")
     if refine_steps:
         lower, upper = matrix_bounds.refine(enclosure, lower, upper, steps=refine_steps)
     certificate = matrix_bounds.prepare(enclosure, lower, upper)
     result = matrix_bounds.verify(enclosure, lower, upper, certificate)
     return {"status": "established", "certificate": certificate, **result}
+
+
+Square = Annotated[list[Annotated[list[Rational], Field(min_length=1, max_length=9)]], Field(min_length=1, max_length=9)]
+
+
+@tool
+def affine_matrix_bound(midpoint: Square, parameters: Annotated[list[Document], Field(max_length=8)],
+                        remainder_radius: Square, lower: Rational, source_claim: StrictStr | None = None,
+                        detail: StrictBool = False) -> Document:
+    """Prove H(t) + E - lower*I positive definite on a whole affine family, keeping shared parameters.
+
+    H(t) = midpoint + sum t_i B_i for parameters {id, lo, hi, matrix} (at most eight; a fixed
+    interval is one value), with |E_ij| <= remainder_radius_ij. Every vertex of the parameter box
+    is checked exactly (at most 256), by LDL, the weighted diagonal bound or sign corners. An
+    entrywise box would forget the sharing and can fail where the family holds. A negative answer
+    gives a legal point, a realizable remainder and a direction. A parameter may declare a source
+    t = p(s) of degree at most 2, whose range the declared interval must enclose; a nonlinear
+    source without one is refused. source_claim keeps an arithmetic application conditional.
+    """
+    goal = {"format": "encabulator/affine-matrix-goal-v1", "midpoint": midpoint, "parameters": parameters,
+            "remainder_radius": remainder_radius, "lower": lower}
+    if source_claim is not None:
+        goal["source_claim"] = source_claim
+    checker = _engine("_encabulator_affine_check", "verification/check_affine_matrix_bound.py")
+    proposer = _engine("_encabulator_affine", "companions/discovery/analysis/affine_family.py")
+    try:
+        checker.read_goal(goal)
+    except (checker.Rejected, ZeroDivisionError) as error:
+        raise ToolFailure(Code.INVALID, str(error)) from None
+    evidence = proposer.propose(goal)
+    try:
+        replay = checker.check(goal, evidence)
+    except checker.Rejected as error:
+        raise ToolFailure(Code.REJECTED, f"The proposed evidence did not replay: {error}") from None
+    wire = checker.canonical(evidence)
+    import hashlib
+    result = {"status": evidence["status"], "verified": True, "replay": replay,
+              "problem_sha256": evidence["problem_sha256"], "evidence_sha256": hashlib.sha256(wire).hexdigest(),
+              "evidence_bytes": len(wire), "assumptions": evidence["assumptions"]}
+    if detail and len(wire) <= 384 * 1024:
+        result["evidence"] = evidence
+    return result
+
+
+@lru_cache(maxsize=4)
+def _engine(name, relative):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, f"{relative} is missing from this installation")
+    module = importlib.util.module_from_spec(spec)
+    saved = sys.path[:]
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = saved
+    return module
 
 
 _SAMPLE = {"kind": "hidden-rank", "n": 4, "p": 1, "a": "3", "T": "12", "F": "84"}
@@ -260,9 +356,15 @@ EXAMPLES = {
                    ["0","0","1","0"]], "plus": [["0","0","0","3"]], "minus": []},
     "trace_rank_bound": {"a": "3", "b": "9", "F": "84", "p": 1, "weight": "9"},
     "psd_budget": {"epsilon": "5", "eta": "3", "gamma": "2"},
+    "psd_budget_batch": {"items": [{"id": "a", "epsilon": "5", "eta": "3", "gamma": "2"},
+                                   {"id": "b", "epsilon": "5", "eta": "3", "gamma": "1"},
+                                   {"id": "c", "epsilon": "1", "eta": "1", "gamma": "0"}]},
     "signed_sum": {"weights": ["1","-2"], "values": ["3","1"], "radii": ["0","1/4"]},
     "gaussian_weights": {"knots": [["-1","-1"], ["0","0"], ["1","1"]], "decay": ["1","1"]},
     "eigenvalue_bracket": {"enclosure": [[["2","2"], ["1","1"]], [["1","1"], ["2","2"]]],
                            "lower": "0", "upper": "2", "refine_steps": 24},
+    "affine_matrix_bound": {"midpoint": [["1", "0"], ["0", "1"]],
+                            "parameters": [{"id": "t", "lo": "-2/3", "hi": "2/3", "matrix": [["1", "1"], ["1", "-1"]]}],
+                            "remainder_radius": [["0", "0"], ["0", "0"]], "lower": "0"},
 }
 OPTIONAL = {}

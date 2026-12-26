@@ -12,6 +12,7 @@ if not ROOT.is_dir():
     ROOT = Path(__file__).resolve().parents[4]
 
 GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
+          "research_math", "research_linear", "case_proposals",
           "core_ops", "profiles", "linear", "algebra", "laws", "formal", "studies", "contracts", "domains")
 TOOLS = {}
 
@@ -57,6 +58,7 @@ def model(name):
 
 @lru_cache
 def catalogue():
+    from . import outputs
     modules()
     specs = {}
     for name, fn in sorted(TOOLS.items()):
@@ -68,11 +70,39 @@ def catalogue():
             "name": name,
             "description": desc + f" Example: encabulator://examples/{name}",
             "inputSchema": model(name).model_json_schema(),
-            "outputSchema": {"type": "object", "additionalProperties": True},
+            "outputSchema": outputs.schema_for(name),
             "annotations": {"readOnlyHint": True, "destructiveHint": False,
                             "idempotentHint": True, "openWorldHint": False},
         }
     return specs
+
+
+# Server-start profiles (issue #52, U7). Each names the groups it advertises; full is every
+# tool. Checkers and recovery stay inside their groups, so each profile keeps its own
+# replay route; engine_status is in every profile. The registry, the probes and the
+# self-test always cover the full inventory: a profile changes what is advertised only.
+PROFILES = {"full": None, "linear": ("linear", "algebra"), "laws": ("laws", "discovery", "studies"),
+            "analysis": ("analytic", "composition"), "formal": ("proofs", "formal")}
+SHARED = ("engine_status",)
+CASE_TOOLS = {"case_summary", "case_adapters", "case_replay", "case_propose"}
+PROFILE_EXTRAS = {
+    "linear": CASE_TOOLS | {"linear_exactness", "verify_sparse_linear"},
+    "laws": CASE_TOOLS,
+    "analysis": CASE_TOOLS | {"affine_matrix_bound"},
+    "formal": CASE_TOOLS | {"verify_sparse_linear"},
+}
+
+
+def advertised(profile="full"):
+    """The tool names a server started with this profile lists and accepts."""
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r}; choose one of {', '.join(PROFILES)}")
+    modules()
+    groups = PROFILES[profile]
+    if groups is None:
+        return sorted(TOOLS)
+    return sorted(name for name in TOOLS if group_for(name) in groups or name in SHARED
+                  or name in PROFILE_EXTRAS[profile])
 
 
 def example(name):

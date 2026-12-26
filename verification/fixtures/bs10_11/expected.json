@@ -1,0 +1,270 @@
+{
+ "format": "encabulator/bs10_11-expected-v1",
+ "source": "issue #52 comment 8084871501 (B6-B8 acceptance tables), independent of the proposer",
+ "target": {
+  "terms": 324,
+  "leading": 140,
+  "lower_faces": 280,
+  "F": 184
+ },
+ "projected": {
+  "radius": 4,
+  "w": 5,
+  "rows": 128,
+  "columns": 38,
+  "nonzeros": 798,
+  "rank": 24,
+  "nullity": 14,
+  "archived_solution": [
+   [
+    0,
+    "-2"
+   ],
+   [
+    1,
+    "1"
+   ],
+   [
+    4,
+    "-2"
+   ],
+   [
+    5,
+    "1"
+   ],
+   [
+    18,
+    "-1"
+   ]
+  ],
+  "four_pencils": {
+   "indices": [
+    22,
+    26,
+    34,
+    35
+   ],
+   "weights": [
+    "-1",
+    "-1",
+    "-1",
+    "-1"
+   ],
+   "pairs": [
+    [
+     [
+      -2,
+      0,
+      1
+     ],
+     [
+      -3,
+      -1,
+      3
+     ]
+    ],
+    [
+     [
+      -2,
+      0,
+      4
+     ],
+     [
+      -3,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      -1,
+      1,
+      2
+     ],
+     [
+      -2,
+      0,
+      4
+     ]
+    ],
+    [
+     [
+      -1,
+      1,
+      3
+     ],
+     [
+      -3,
+      2,
+      4
+     ]
+    ]
+   ],
+   "allowed_w": [
+    [
+     -5,
+     -4,
+     2,
+     4,
+     5
+    ],
+    [
+     -5,
+     -4,
+     -1,
+     1,
+     5
+    ],
+    [
+     -5,
+     -4,
+     -3,
+     3,
+     5
+    ],
+    [
+     -5,
+     -4,
+     -2,
+     0,
+     5
+    ]
+   ]
+  },
+  "minimum_support": 4,
+  "triples_checked": 8436
+ },
+ "lifts": {
+  "archive": {
+   "families": {
+    "P": 45,
+    "Q": 115,
+    "R": 15,
+    "T": 162,
+    "F": 220
+   },
+   "terms": 557,
+   "rows": 1796,
+   "nonzeros": 3751,
+   "rows_by_family": {
+    "P": [
+     90,
+     0
+    ],
+    "J": [
+     80,
+     0
+    ],
+    "R": [
+     60,
+     0
+    ],
+    "T": [
+     804,
+     140
+    ],
+    "F": [
+     762,
+     184
+    ]
+   },
+   "chain_sha256": "c66c46ee45ac27d44badad45dbe4600fe87f21e460ff22e7fbb50d0dec77c434"
+  },
+  "supplement": {
+   "marks": [
+    2,
+    -1,
+    3,
+    0
+   ],
+   "families": {
+    "P": 36,
+    "Q": 96,
+    "R": 12,
+    "T": 118,
+    "F": 136
+   },
+   "terms": 398,
+   "rows": 1342,
+   "nonzeros": 2728,
+   "chain_sha256": "d6109548300e603788b85df6814a32603858e471e7a4a50bf91d4c69ad48c9e8"
+  },
+  "winner": {
+   "marks": [
+    2,
+    -1,
+    -3,
+    0
+   ],
+   "terms": 398,
+   "rows": 1339,
+   "chain_sha256": "a6dde1236b6a5301bed8cd52ad4cc96c40610f5f1bc0b34607979f06ad88ddce"
+  }
+ },
+ "scan": {
+  "assignments": 625,
+  "rows": [
+   {
+    "marks": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "terms": 454,
+    "rows": 1509,
+    "meaning": "default four-column lift"
+   },
+   {
+    "marks": [
+     2,
+     -1,
+     -3,
+     0
+    ],
+    "terms": 398,
+    "rows": 1339,
+    "meaning": "winner under the stated tie-break"
+   },
+   {
+    "marks": [
+     2,
+     -1,
+     3,
+     0
+    ],
+    "terms": 398,
+    "rows": 1342,
+    "meaning": "PR 11 supplement"
+   },
+   {
+    "marks": [
+     4,
+     1,
+     -3,
+     0
+    ],
+    "terms": 398,
+    "rows": 1361,
+    "meaning": "third term-count tie"
+   },
+   {
+    "marks": [
+     -4,
+     -5,
+     -5,
+     5
+    ],
+    "terms": 476,
+    "rows": 1578,
+    "meaning": "maximum in this scan"
+   }
+  ],
+  "term_ties": 3,
+  "conclusions": [
+   "minimum four in the 38 projected columns",
+   "minimum 398 for this fixed solution and lift domain",
+   "398 as an upper bound for unrestricted full support"
+  ]
+ }
+}

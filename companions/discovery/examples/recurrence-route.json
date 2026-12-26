@@ -1,0 +1,11 @@
+{
+  "format": "encabulator/recurrence-route-problem-v1",
+  "scope": "given_initial_state",
+  "degree_cap": 2,
+  "model": {
+    "matrix": [["2", "0"], ["0", "3"]],
+    "output": ["1", "1"],
+    "initial": ["1", "0"]
+  },
+  "stored": [["-5", "1"]]
+}

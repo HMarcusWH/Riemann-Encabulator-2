@@ -85,16 +85,19 @@ export async function runWasiVerifier(args, streams = {}) {
 async function runLocal([module, command, ...sources], streams = {}) {
   const layouts = new Map([
     ['policy', []],
+    ['linear-policy', []],
+    ['sparse-policy', []],
     ['optimum-policy', []],
     ['bounds-policy', []],
     ['conditional-policy', []],
     ['inspect', ['proof', 'policy']],
     ['verify', ['proof', 'goal', 'policy']],
+    ['verify-sparse', ['proof', 'goal', 'policy']],
     ['verify-conditional', ['proof', 'goal', 'policy']],
   ]);
   const phases = layouts.get(command);
   if (!module || !phases || phases.length !== sources.length) {
-    throw new Error('usage: node wasm.mjs <verifier.wasm> policy | optimum-policy | bounds-policy | conditional-policy | inspect <proof.json> <policy.json> | verify <proof.json> <goal.json> <policy.json> | verify-conditional <proof.json> <sequent.json> <policy.json>');
+    throw new Error('usage: node wasm.mjs <verifier.wasm> policy | sparse-policy | linear-policy | optimum-policy | bounds-policy | conditional-policy | inspect <proof.json> <policy.json> | verify|verify-sparse <proof.json> <goal.json> <policy.json> | verify-conditional <proof.json> <sequent.json> <policy.json>');
   }
   const scratch = mkdtempSync(join(tmpdir(), 'encabulator-wasi-'));
   try {

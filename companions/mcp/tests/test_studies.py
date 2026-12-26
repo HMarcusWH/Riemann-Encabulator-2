@@ -48,7 +48,8 @@ class Boundaries(unittest.TestCase):
         with patch.dict(os.environ, {"ENCABULATOR_SOURCE": ""}):
             for name, args in studies.EXAMPLES.items():
                 with self.subTest(name=name):
-                    self.assertEqual(studies.OPTIONAL[name], "research")
+                    # U3: table reads need only the source tree; every replay needs the research runtime.
+                    self.assertEqual(studies.OPTIONAL[name], "study tables" if name == "study_records" else "research")
                     model(name).model_validate(args)
                     with self.assertRaises(ValueError):
                         model(name).model_validate(dict(args, path="/tmp"))

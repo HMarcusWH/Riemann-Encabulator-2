@@ -51,7 +51,9 @@ class DiscoveryTests(unittest.TestCase):
         for name, args in d.EXAMPLES.items():
             with self.subTest(name=name):
                 result = getattr(d, name)(**args)
-                self.assertIn(result["status"], ("accepted", "verified", "conditional", "proposed"))
+                # distinguish_models reports a replayed optimum over its stated menu.
+                self.assertIn(result["status"], ("accepted", "verified", "conditional", "proposed", "optimal"))
+                self.assertTrue(result.get("verified", True))
                 self.assertEqual(json.loads(json.dumps(result, allow_nan=False)), result)
 
     def test_hidden_mode_requires_a_fresh_check(self):

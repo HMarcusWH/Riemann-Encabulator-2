@@ -52,6 +52,49 @@ class Contracts(TestCase):
             for group in ("research", "source", "lean"):
                 self.assertFalse(available[group], group)
 
+    def test_table_reads_are_separate_from_replay(self):
+        """U3: a source tree with only the saved tables can read them but cannot replay."""
+        from encabulator_mcp import studies
+        name, relative = "obstructions", studies._TABLES["obstructions"]
+        root = Path(__file__).resolve().parents[3]
+        with TemporaryDirectory() as work, patch.dict(os.environ, {"ENCABULATOR_SOURCE": work}):
+            target = Path(work) / relative
+            target.parent.mkdir(parents=True)
+            target.write_bytes((root / relative).read_bytes())
+            report = runtime()
+            self.assertTrue(report["backends"]["study tables"])
+            self.assertFalse(report["backends"]["research"])
+            self.assertNotIn("study_records", report["unavailable"])
+            self.assertEqual(report["unavailable"]["replay_study"], "research")
+            self.assertEqual({k for k, v in report["study_collections"].items() if v}, {name})
+            self.assertEqual(studies.study_records(name, limit=1)["collection"], name)
+            with self.assertRaises(ValueError):
+                studies.study_records("judgments", limit=1)
+        with TemporaryDirectory() as work, patch.dict(os.environ, {"ENCABULATOR_SOURCE": work}):
+            self.assertEqual(runtime()["unavailable"]["study_records"], "study tables")
+        with patch.dict(os.environ, {"ENCABULATOR_SOURCE": ""}):
+            self.assertFalse(any(runtime()["study_collections"].values()))
+        if (root / relative).is_file():
+            with patch.dict(os.environ, {"ENCABULATOR_SOURCE": str(root)}):
+                self.assertTrue(all(runtime()["study_collections"].values()))
+
+    def test_polynomial_option_matches_readiness(self):
+        """U3: the forced provider decides both readiness and execution, and is never replaced."""
+        from importlib.util import find_spec
+        for value, expected in (("", "flint" if find_spec("flint") else "sympy" if find_spec("sympy") else None),
+                                ("sympy", "sympy" if find_spec("sympy") else None),
+                                ("flint", "flint" if find_spec("flint") else None),
+                                ("bogus", None)):
+            with self.subTest(value=value), patch.dict(os.environ, {"ENCABULATOR_POLYNOMIAL_PROPOSER": value}):
+                self.assertEqual(backends.polynomial_provider()[0], expected)
+                self.assertEqual(backends.available()["SymPy or python-flint"], expected is not None)
+                if value == "bogus":
+                    with self.assertRaises(ValueError):
+                        backends.option_values("algebra")
+                else:
+                    self.assertEqual(backends.option_values("algebra"), {"ENCABULATOR_POLYNOMIAL_PROPOSER": value})
+                    self.assertEqual(backends.option_values("exact"), {})
+
     def test_index(self):
         self.assertEqual(contracts.core_contracts()["total"], 202)
         matches = contracts.core_contracts("ctr:ERROR-TYPE")

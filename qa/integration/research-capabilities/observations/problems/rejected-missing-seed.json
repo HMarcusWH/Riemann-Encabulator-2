@@ -1,0 +1,1 @@
+{"candidates":[{"id":"sparse","taps":["-4","-2","0","-2","1"]},{"id":"dense","taps":["35","-3","27","-15","1"]}],"format":"encabulator/distinguish-models-problem-v1","menu":[{"cost":"1","id":"next","index":7},{"cost":"1","id":"later","index":8}],"prefix":["2","6","19"]}

@@ -1,0 +1,1 @@
+{"format":"encabulator/affine-matrix-goal-v1","lower":"0","midpoint":[["1","0"],["0","1"]],"parameters":[{"hi":"2/3","id":"t","lo":"-2/3","matrix":[["1","1"],["1","-1"]]}],"remainder_radius":[["1/24","0"],["0","1/24"]]}

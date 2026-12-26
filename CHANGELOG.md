@@ -4,11 +4,112 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased MCP server
 
-The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 134 tools have examples. The base install supports 43 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+The [MCP 0.5.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. All 149 tools have examples. The base install supports 56 without extra engines. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+
+- Connected the [research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) to MCP with 38 replay adapters and 16 evidence generators. Added compact exactness, independent sparse proof replay and a bounded exact LP fallback. Improved the relative image rank computation and checked both documentation inventories.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
 - Added client snippets and opt-in Codex registration, a tested Linux binary bundle and full stdio and HTTP example sweeps. The published Rust libraries are unchanged.
+
+### Issue 52 certified reductions and research checkers
+
+Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/52) for the Beilinson–Soulé programme.
+
+- Added [reproducible finite controls](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ISSUE-52.md) for enlargement, descending traces, compact exactness, signed maps, specializations, affine fillings, scoped law discovery, graph charts and the separate Lean induction example.
+- Added the [sparse proof pilot](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/SPARSE.md) and refreshed the nine filter receipts with fresh native, WASI and SDK runs. The archive input digest follows the new receipt. All earlier goals, proofs and delivery counts are unchanged.
+- Fixed batch translate admission. A dependence among several classes is insufficient. The comparison needs a residual dimension strictly below the number of translates. The new cases retain open premises during replay.
+
+- Fixed the minimum-support replay in [`check_linear.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear.py), which `linear_check` also uses. A `single` exclusion record must name, as a natural number, the row that its subset meets once. A missing row, `null`, a Boolean, a trailing record, an extra field or a Boolean count is rejected. Before the fix, `D = [[1, 1, 1]]`, `z = (1, 0, 0)` accepted a forged minimum of three; the true minimum is two. A rejected minimality proof whose vector checks now reports that size as a feasible upper bound only. An [exhaustive oracle and mutation corpus](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/test_check_linear_support.py) covers every matrix up to 2 × 3 with entries in {−1, 0, 1}.
+- Added certified block quotients (B1): `linear_block_quotient`, `encabulator-linear block-quotient` and `certify_block_quotient` and `check_block_quotient` in the arbitrary-precision profile. For a weighted partition of the columns of J into blocks, a certificate proves J = WB, BS = 0, JS = 0 and rank S = slots − blocks, so gap = blocks − rank W, and gives the minimum slot support of a class (with optional charged slots) and, at gap 1, of every nonzero class. `check_linear.py` replays it independently. On the odd nine-sum system: gap 1, minimum 20 of 87 slots; full sector 35 of 144. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/odd-sums)
+- Added elliptic pencil fillings (B6–B8) from [BS PRs 10 and 11](https://github.com/HMarcusWH/beilinson-soule-encabulator/pull/11):
+  - **Checker.** [`check_pencils.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_pencils.py) is independent and standard library only. It rebuilds the corrected 324-term cycle and the signed face table.
+  - **Fillings replayed.** The archived 557-term five-pencil chain on 1,796 rows, and two 398-term four-pencil chains on 1,342 and 1,339 rows.
+  - **Projected minimum.** No three of the 38 projected pencil columns reach the target.
+  - **Scan.** All 625 auxiliary-mark choices give a minimum of 398 for that fixed solution.
+  - **Proposer.** [`pencil_search.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/pencil_search.py).
+  - **Scope.** General cross-pencil cancellation and elliptic vanishing stay open.
+  - [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification/fixtures/bs10_11)
+- Made linear program statuses exact (U2). HiGHS only proposes. A retry divides each row by its largest entry, and every certificate is replayed on the original rationals. `unbounded` now needs a feasible point and an improving ray, replayed by [`check_linear.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear.py) and the proof-v1 goal `linearProgramUnbounded`. Without a certificate the status stays open. So 10⁻¹⁰x = 0 with cost −x is now optimal with value 0, not unbounded. A failed proof export or admission is reported beside the exact result, never instead of it.
+- Sized transports on the actual next message (U3):
+  - **Inline or offline.** A certificate is inline only when it and its replay call fit the limits. Otherwise a `delivery` record names `python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR`, which publishes a checked, movable bundle.
+  - **Proposer option.** `ENCABULATOR_POLYNOMIAL_PROPOSER` is validated and forwarded to polynomial workers. A forced proposer is never replaced by the other one.
+  - **Typed failures.** A violated `psd_budget` premise is `INVALID_INPUT`, and Node proof-runtime failures keep their own category.
+  - **Readiness.** `study_records` needs only the saved tables.
+- Stated exactly what replay enforced (U4):
+  - **Orbit laws.** `classify` in the theorems crate decides validity and minimality separately. `native_orbit` with `detail` reports both. An overflow in the minimality check no longer erases a proved validity, and an unknown minimum is never reported as `false`. A second witness prime, 2³² − 5, settles the F4 case: `diag(2, 3)`, `c = (k, k)`, `k = (2³¹ − 1)·2⁹⁵`.
+  - **Policy capabilities.** Node.js and Python declare what they enforce from a version 2 policy. They refuse a limit they cannot meter below its ceiling (`UNSUPPORTED_LIMIT`, `PolicyRefusal`) instead of ignoring it. Python now counts nodes and depth as Node.js does. [`check_linear_policy.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear_policy.py) compares all three runtimes at each limit's boundary and one unit on either side.
+  - **WASI.** The launcher has `linear-policy`. A compiled module emits the native bytes.
+  - **One grammar.** Python and Rust read modular residues, residue indices and solve bodies by one grammar, fixed by [39 shared cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/linear-grammar). Before this, they disagreed on 5 of them, and both accepted 4 malformed ones.
+- Added `linear_exclude` (U5): a bounded, reusable support exclusion. Each completed size is an `encabulator/support-exclusion-v1` record that lists only the subsets without a row met once, by ordinal. A stopped search reports `open` with the last completed size and never claims an exclusion it did not finish. The checker refuses, rather than rejects, a record over 2,000,000 subsets. `linear_support` is unchanged.
+- Added server-start profiles and typed outputs (U7). `--profile linear`, `laws`, `analysis` or `formal` advertises one family, and `full`, the default, is unchanged. A tool outside the profile is refused as implemented but not advertised. The `linear` listing is 47,631 bytes against 206,387 for `full`. `encabulator://capabilities` summarizes each advertised tool. `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` now advertise typed output schemas for success, partial success and failure, at a cost of 7,795 listing bytes.
+- Fixed a failure path. A `linear_support` search with no hit, and a refused `linear_check` replay, raised `TypeError` inside the server instead of returning their typed failure. Their advice was passed as plain-string alternatives, where an alternative must be an exact route. The advice is now in the message, and `ToolFailure` refuses the wrong shape where it is raised.
+- Measured requests by stage and added `psd_budget_batch` (U5). [`stage_benchmark.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/tests/stage_benchmark.py) separates cold start, worker start, proposal, exact certification, replay, admission and delivery. One worker call costs about as much as 128 batched items. `psd_budget_batch` keeps each exact margin, which the 128-bit `native_analytic_batch` cannot express. The server now has 149 tools, 50 of them Python-only. See [Request stages and batching](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#request-stages-and-batching).
+- Formed only the products that occur in JS = 0 checks (U5). Python and Rust decide JS = 0 from a row or column index. The Rust budget charge is unchanged, so no refusal moves. Whole Python checks on stored odd-sums workloads are 1.8 to 6 times faster. `product_work` reports the work done. See [Sparse product checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#sparse-product-checks).
+- Added portable research cases (U7):
+  - **Offline.** `research_case.py` packs, checks, compares and ranks cases offline, with fixed adapters for the Weil graph, linear programs, linear certificates and B6–B11.
+  - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
+  - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
+  - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
+- Added a stable resume cursor to the B8 lift-cost scan:
+  - **Cursor.** An interrupted scan records the next ordinal with digests of its input and scoring policy. `--resume` continues from it and refuses a changed input or rule.
+  - **Checker.** The checker recomputes both digests and reports an interrupted scan only as an upper bound.
+  - **Tests.** Resumed runs equal a clean run under changed budgets. A cut after 624 keeps the checked 398-term incumbent as an upper bound.
+- Added finite descent witnesses for the B10 trace library:
+  - **Checker.** [`check_descent.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_descent.py) replays `defect4_prepend` and the three parts of `defect3_local` from DESCENT §1–2. It uses the line calculus of DEFECT §1.
+  - **Prepend rules.** `defect4_prepend` and `evaluation_prepend` check every face of the prepended five-cube.
+  - **Reorientation.** `two_pair_reorientation` covers ramified residual roots.
+  - **Fixed pencil.** `fixed_pencil` checks separate cancellation, a filling on at most two fibres, the cone and the 2+2 / 3+1 split.
+  - **Refusals.** A reused mark, a point outside the zero divisor, touching fibres, a wrong filling or a stale cone point are refused.
+  - **Scope.** The geometric premises stay open obligations.
+  - **Integration.** U7 adapter `descent_witness`. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/descent)
+- Added finite graph periods and character projections (B4):
+  - **Checker.** [`check_graph_periods.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_graph_periods.py) verifies closed walks, a complete cycle basis, signed actions with their relators, odd and faithful projectors, equivariant periods, the kernel covered by supplied zero loops, and AF5 descent before any induced map.
+  - **Labels.** `--labels` reproduces the PARITY §7 separation for n = 1..32 and detects the three mutations.
+  - **Synthetic controls.** They give ranks 6/3/2, and 4/2/2 on the doubled graph. Coverage fails when one generator is omitted.
+  - **AF5.** The PR 8 small exact control and its mutations pass.
+  - **Scope.** The PARITY §8 quotient and the full primitive image stay Open.
+  - **Integration.** U7 adapter `graph_periods`. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/graph-periods)
+- Added gaps of complete integer sum windows (B5):
+  - **Checker.** [`check_integer_window.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_integer_window.py) gives the full and odd gaps by a constant-time hockey-stick formula, by the literal sum and by an independent matrix route.
+  - **Completeness gate.** Missing sums, torsion, truncated pairs and extra relations go to the matrix route.
+  - **Results.**
+    - The formula equals the literal sum on all 22,927 pairs and the matrix gap on all 96 windows.
+    - It reproduces (5,4) → (1,1), (5,5) → (3,2), (6,5) → (12,8), (8,6) → (80,50) and the two 24-digit values at L = R = 10⁶.
+  - **Status.** A formula value assumes the documented derivation. U7 adapter `integer_sum_window`. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/integer-window)
+- Added signed cubical traces for elliptic cubes of defect at most two (B3):
+  - **Checker.** [`check_cubical.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_cubical.py) computes the formal F and T faces of DEFECT §2, collects degree-three rows under relation (3) and replays the phases: root pairs, orbit blocks and the lower chain. It recomputes each remainder from the input, checks strict key decrease, replays the flattened chain and checks d4 d5 = 0. The Q_t faces of DEFECT (8) and J_t = J_(s−t) are premises: every result lists them under `conditional_on`.
+  - **Results.**
+    - The pilot (−3, 3), (−2, 2), (−1, 1) reduces with both differences and with coefficients ±1/2.
+    - A double root, a boundary with a 50-column lower chain, mixed sums with zero totals and a Z/13 case reduce.
+    - The nine-sum B0 witness stays a residual of 35 nonzero-total blocks, the same blocks as B1.
+  - **Synthetic controls.** Appending v to S gives gap 0. A new row blocks the target, and an independent cancellation restores it. These are linear tests only.
+  - **Open.** Mixed-sum fillings, the geometric premises and generic R3 are not done. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/cubical)
+- Added sparse Laurent certificates (B2):
+  - **Checker.** [`check_laurent.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_laurent.py) shifts each table by its minimum, multiplies with `check_polynomial.Ring` and always multiplies back, also for a supplied quotient. Boxes are reported but never taken as supports. A cyclic group of finite order is refused.
+  - **PR 9 rule.** D has 153 terms; F has 1,680, with T from −4 to 4 and labels in [−5, 5]. The product and determinant forms agree. Swaps, reflections, joint inversion and all eight zero substitutions hold, and F / D is the determinant. A translated seed scaled by 3/7 keeps the swaps and reflections but not joint inversion.
+  - **Blocks.** The 35 active B0 blocks re-expand to all 1,680 monomials of F, give J v = 0, and reproduce the B1 representative digest.
+  - **U7.** The adapter `laurent_product` version 1. [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/laurent)
+- Added fewest-term laws and next-observation choice (U6a, U6b):
+  - **Laws.** `law_min_support` and [`law_support.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/law_support.py) find the monic law of one integer orbit with fewest taps, then lowest degree. Every cheaper support is excluded by a replayable record in the `check_linear.py` exhaustion format. On the 1, −1, 0 orbit the caps 0 to 6 give no law, no law, 1 + t + t², t³ − 1 and t³ − 1. Q and Z optima are kept apart: [−1/2, 0, 0, 7/2, 1] over Q, [1, 2, 4, 1] over Z.
+  - **Observations.** `distinguish_models` and [`distinguish_models.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/distinguish_models.py) replay candidates, eliminate at the first mismatch, and choose the cheapest separating query or the minimax query. The seven-term pair predicts 1,860 and 2,091. Agreement on a menu is reported as such, never as equivalence.
+  - **Checkers.** [`check_law_support.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_law_support.py) and [`check_distinguish_models.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_distinguish_models.py), with committed rejection fixtures.
+  - **MCP.** 141 tools, 48 with Python alone.
+- Added linear conflicts and affine matrix family bounds (U9a, U9b):
+  - **Conflicts.** `linear_conflict` and [`linear_conflict.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/linear_conflict.py) explain an inconsistent exact system in its own row labels. A left witness and one deletion pass give an inclusion-minimal set; each deletion has a feasible point. `smallest = true` adds an exhaustive smallest-cardinality proof. Under `rhs_one` every unprotected row is excluded by a witness or repaired with a forced value. A row-span witness proves the value unique; two points prove it free. An interrupted pass reports `conflict_found`, never minimality.
+  - **Affine families.** `affine_matrix_bound` and [`affine_family.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/affine_family.py) certify H(t) + E − cI at every vertex of the parameter box. On H(t) = I + t[[1, 1], [1, −1]], |t| ≤ 2/3, a remainder of 1/24 leaves least determinant 17/576, and 1/12 fails with the direction (1, −3) and value −1/6. The entrywise hull of the same family fails. A degree-2 source must be enclosed on its interval; a higher degree is refused.
+  - **Checkers.** [`check_linear_conflict.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear_conflict.py) and [`check_affine_matrix_bound.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_affine_matrix_bound.py) are standard library only and search nothing.
+  - **MCP.** 139 tools, 46 with Python alone.
+- Added relative image coverage, joint cancellation and the translate pilot (B9–B11):
+  - **B9.** The windows n = 5 to 8 give missing 0, matching issue 52. The checker requires E A = 0, recomputes every rank exactly and replays native rank certificates.
+  - **B10.** Joint cancellation with replayed representatives, and the triangle and singleton formal checks on free labels.
+  - **B11.** Exact translate ranks with upper-bound witnesses. Conclusions about classes are conditional only, and chain pilots are refused.
+  - **Open.** DESCENT premises, the comparison hypotheses and general cross-pencil cancellation.
+- Made certificate exports transactional (B12):
+  - **Single files.** `encabulator-linear --out` writes a staged file, reads it back and renames it over the destination.
+  - **Bundles.** `encabulator_mcp.linear_export` publishes fresh bundles with read-back and replay. It writes the manifest last and publishes with a no-replace rename, so exactly one of two racing publishers wins.
+  - **Tests.** Faults and every Python optimization mode.
+- Added certified batch reduction (R1): `linear_reduce`, `encabulator-linear reduce` and `certify_reduction_shared`, `certify_reduction` and `check_reduction` in the arbitrary-precision profile. A `reduce` certificate gives g = rank [S T] − rank S with coefficients, coordinates and dual rows, replayed on every row by the Rust checker and by `check_linear.py`. On the C₂ × ℤ split window at radii 1/2 and 1/3 (244 × 912 and 881 × 4,952) both give a joint residual of 5. The shared route takes 0.09 s and 4.1 s there, against 1.1 s and 74 s for one solve per target. [Fixtures and reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/qa/integration/beilinson-soule/reduction)
 
 ### MCP 0.5.0 certified algebra at research scale
 

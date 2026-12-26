@@ -236,7 +236,47 @@ def replay_stability(rule: _Rule, width: _Width, mode: _Mode, scope: _Scope) -> 
     return _summary(rule, width, mode, scope, proof, "verified")
 
 
+_CASE_BYTES = 1_048_576
+
+
+@tool
+def case_summary(manifest: dict[str, Any], expected: dict[str, Any]) -> dict:
+    """Inventory of a portable research case from its in-memory manifest and an independent expected statement.
+
+    Checks the manifest structure, adapters, versions, dependency order and which nodes match
+    the expected goals. Nothing is replayed, and the result says so: run
+    `python3 -B companions/discovery/research_case.py check --case CASE --expect EXPECTED.json`
+    offline for a replay. Takes no paths, commands or modules from the case.
+    """
+    size = len(json.dumps([manifest, expected], separators=(",", ":"), ensure_ascii=False).encode())
+    if size > _CASE_BYTES:
+        raise ToolFailure(Code.LIMIT, "The manifest and expected statement exceed 1 MiB")
+    spec = importlib.util.spec_from_file_location("_encabulator_research_case",
+                                                  ROOT / "companions" / "discovery" / "research_case.py")
+    if not spec or not spec.loader:
+        raise ToolFailure(Code.UNAVAILABLE, "research_case.py is missing from this installation")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    try:
+        return module.summary(manifest, expected)
+    except (module.CaseError, KeyError, TypeError) as error:
+        raise ToolFailure(Code.INVALID, f"Invalid case: {error}") from None
+
+
+_CASE_EXAMPLE = {
+    "format": "encabulator/research-case-v1", "source_revision": "example", "producers": {"research_case": 1,
+                                                                                         "linear_program": 1},
+    "roots": ["lp"], "objects": {},
+    "nodes": [{"id": "lp", "adapter": "linear_program", "adapter_version": 1, "scope": "exact standard-form LP",
+               "goal_ref": {"sha256": "a" * 64, "bytes": 2, "format": "goal"},
+               "evidence_ref": {"sha256": "b" * 64, "bytes": 2, "format": "evidence"},
+               "policy_ref": {"sha256": "c" * 64, "bytes": 2, "format": "policy"},
+               "allowed_assumptions": [], "parents": [], "parameters": {}, "checker_sha256": "d" * 64}]}
+
 EXAMPLES = {
+    "case_summary": {"manifest": _CASE_EXAMPLE, "expected": {
+        "format": "encabulator/research-case-expected-v1", "requested": ["lp"],
+        "nodes": {"lp": {"adapter": "linear_program", "goal_sha256": "a" * 64, "allowed_assumptions": []}}}},
     "rule90_intersection": {"times": [15, 23, 27]},
     "rule90_spectrum": {"multiplier": 21},
     "stern_moments": {"order": 3, "depth": 4, "weight": 1},

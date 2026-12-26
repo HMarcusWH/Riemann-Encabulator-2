@@ -53,6 +53,7 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 | `conjecture_on_support` | New samples determine coefficients on a supplied set of allowed powers. The result can have higher order than a fit using other powers. |
 | `verify` | The law holds at every shift for the specified transition, output and initial state. Multiples of the shortest law also qualify. |
 | `verify_minimal` | The law holds and no nonzero lower-degree polynomial over the rationals gives a law for this orbit. |
+| `classify` | Validity and minimality as two separate verdicts, each `Holds`, `Fails`, `Open` or `NotRun`. An overflow in the minimality check leaves a proved validity standing. |
 
 For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 
@@ -64,7 +65,9 @@ For `1, −1, 0` repeating, the shortest law has taps `[1, 1, 1]`. Giving `conje
 
 For transition `A`, initial column `x` and output row `c`, the model specifies `y[k] = c A^k x`. For a polynomial `p` given by the taps, `verify` evaluates `v = p(A)x` by Horner's rule. It checks `c A^k v = 0` for the first `n` shifts, where `n` is the state dimension. Cayley–Hamilton propagates these equalities to all later shifts. Changing any part of the model requires a fresh proof.
 
-For order `r`, `verify_minimal` also checks that the leading `r × r` Hankel matrix has full rank. A lower-order law would give a kernel vector. Conversely a kernel vector gives `r` initial zero residuals and the verified recurrence propagates them. If integer rank elimination overflows, the checker attempts to prove the determinant nonzero modulo `2^31 - 1`. A nonzero residue proves the integer determinant is nonzero. A zero residue leaves the overflow unresolved.
+For order `r`, `verify_minimal` also checks that the leading `r × r` Hankel matrix has full rank. A lower-order law would give a kernel vector. Conversely a kernel vector gives `r` initial zero residuals and the verified recurrence propagates them. If integer rank elimination overflows, the checker attempts to prove the determinant nonzero modulo `2^31 - 1` and then `2^32 - 5`. A nonzero residue proves the integer determinant is nonzero. Zero residues alone cannot refute full rank, so they leave the overflow unresolved: `verify_minimal` returns the error and `classify` reports minimality as `Open`, never `Fails`.
+
+For example, take `A = diag(2, 3)`, `x = (1, 1)`, `c = (k, k)` with `k = (2^31 - 1)·2^95`, and taps `[6, -5, 1]`. The polynomial kills the state. The Hankel entry `5k` exceeds the signed 128-bit range, and `k` vanishes modulo `2^31 - 1`. The determinant `k²` is nonzero modulo `2^32 - 5`, so the law is proved valid and minimal.
 
 ## Interpret limits and failures
 

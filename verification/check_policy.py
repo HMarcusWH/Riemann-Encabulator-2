@@ -17,6 +17,9 @@ import tempfile
 import tomllib
 from urllib.parse import unquote, urlsplit
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import check_docs as documentation
 from production_scope import CORE_PACKAGE, LEGACY_PACKAGE, check_package_identity
 
@@ -30,6 +33,21 @@ def require(ok, message):
 
 
 def command(*args, cwd=ROOT, env=None):
+    if args[:2] == ("cargo", "+1.100.1"):
+        environment = os.environ if env is None else env
+        path = environment.get("PATH", os.defpath)
+        if not shutil.which("rustup", path=path):
+            # Direct binary distributions lack rustup's +toolchain syntax.
+            # Verify all three tools before omitting it. Never retry a failed build.
+            from production_qualification import HOSTS, validate_rustc
+            tools = {name: shutil.which(name, path=path) for name in ("cargo", "rustc", "rustdoc")}
+            require(all(tools.values()), "standalone Cargo requires cargo, rustc and rustdoc on PATH")
+            for name in ("cargo", "rustdoc"):
+                banner = command(tools[name], "--version", cwd=cwd, env=env)
+                require(banner.split()[:2] == [name, "1.100.1"], f"expected {name} 1.100.1")
+            validate_rustc(command(tools["rustc"], "-vV", cwd=cwd, env=env), HOSTS[sys.platform])
+            env = dict(environment, RUSTC=tools["rustc"], RUSTDOC=tools["rustdoc"])
+            args = (tools["cargo"], *args[2:])
     p = subprocess.run(args, cwd=cwd, env=env, check=False, capture_output=True, text=True, encoding="utf-8")
     if p.returncode:
         raise ValueError(f"{args[0]} {args[1]} failed: {p.stderr}")
@@ -245,12 +263,20 @@ def stage_package(dst, env=None, *, root=ROOT, version=LEGACY_VERSION, expected_
     return {"paths": sorted(expected), "archive_paths": sorted(seen), "sha256": digest, "size_bytes": size}
 
 
-def package():
-    source_policy()
-    documentation.validate()
+def package(current=None):
+    if current is None:
+        source_policy()
+        documentation.validate()
+        options = {}
+    else:
+        from run_production_preview import recipes
+        version, paths = current
+        source_policy(version=version, expected_paths=paths)
+        documentation.validate_successor(version, paths)
+        options = dict(version=version, expected_paths=paths, recipe_loader=recipes)
     with tempfile.TemporaryDirectory(prefix="encabulator-package-") as d:
         dst = Path(d)
-        record = stage_package(dst)
+        record = stage_package(dst, **options)
         env = dict(os.environ, CARGO_TARGET_DIR=str(dst / "target"), CARGO_NET_OFFLINE="true")
         command("cargo", "+1.100.1", "check", "--lib", "--offline", "--locked", cwd=dst, env=env)
         command("cargo", "+1.100.1", "check", "--all-targets", "--offline", "--locked", cwd=dst, env=env)
@@ -263,7 +289,21 @@ def main():
     parser.add_argument("command", choices=["source", "links", "package"])
     args = parser.parse_args()
     try:
-        {"source": source_policy, "links": links, "package": package}[args.command]()
+        current = documentation.successor_package()
+        if current is None:
+            {"source": source_policy, "links": links, "package": package}[args.command]()
+        elif args.command == "source":
+            source_policy(version=current[0], expected_paths=current[1])
+        elif args.command == "links":
+            import check_markdown_links as nav
+            links()
+            files = inventory()
+            counts, errors = nav.check(ROOT, files, nav.package_memberships(ROOT, files),
+                                       nav.PinnedTree(ROOT, nav.GUIDE_REVISION))
+            require(not errors, "\n".join(errors))
+            print(f"NAVIGATION_OK: {counts['documents']} documents including pinned guide destinations")
+        else:
+            package(current)
     except (ValueError, OSError, KeyError) as exc:
         print(f"POLICY_ERROR: {exc}", file=sys.stderr)
         return 1

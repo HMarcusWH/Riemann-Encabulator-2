@@ -15,6 +15,10 @@ on:
       - 'rust-toolchain.toml'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_conditional_wasi.mjs'
+      - 'verification/check_sparse_linear.py'
+      - 'verification/test_sparse_linear.py'
+      - 'companions/python-sdk/src/**'
+      - 'qa/integration/beilinson-soule/obstruction-d5/**'
       - 'verification/replay_zeta23.py'
       - 'verification/check_zeta23_wasi.mjs'
       - 'docs/ZETA23_CASE_STUDY.md'
@@ -36,6 +40,10 @@ on:
       - 'rust-toolchain.toml'
       - 'verification/check_rust_proof_verifier.mjs'
       - 'verification/check_conditional_wasi.mjs'
+      - 'verification/check_sparse_linear.py'
+      - 'verification/test_sparse_linear.py'
+      - 'companions/python-sdk/src/**'
+      - 'qa/integration/beilinson-soule/obstruction-d5/**'
       - 'verification/replay_zeta23.py'
       - 'verification/check_zeta23_wasi.mjs'
       - 'docs/ZETA23_CASE_STUDY.md'
@@ -70,6 +78,11 @@ jobs:
           ENCABULATOR_VERIFIER_EVIDENCE: ${{ runner.temp }}/wasi-proof-artifacts
       - name: Build the native verifier for receipt comparison
         run: cargo +1.100.1 build --release --locked --offline --manifest-path companions/proof-verifier/Cargo.toml
+      - name: Cross-check sparse goals and policies in Python, Node, native, WASI and both SDK modes
+        run: >-
+          python3 -IB verification/test_sparse_linear.py --cross
+          companions/proof-verifier/target/release/encabulator-proof-verifier
+          companions/proof-verifier/target/wasm32-wasip1/release/encabulator-proof-verifier.wasm
       - name: Compare conditional native and WASI receipts and rejection boundaries
         run: >-
           node verification/check_conditional_wasi.mjs

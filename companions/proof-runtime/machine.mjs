@@ -37,7 +37,7 @@ function classifyError(error, id, phase, family) {
   }
   const { code, message } = error;
   if (code === 'RESOURCE_LIMIT') return failure(id, 'resource_limit', code, phase, message);
-  if (code === 'UNSUPPORTED_GOAL') return failure(id, 'unsupported', code, phase, message);
+  if (code === 'UNSUPPORTED_GOAL' || code === 'UNSUPPORTED_LIMIT') return failure(id, 'unsupported', code, phase, message);
   if (phase === 'planning' && code === 'NO_CERTIFICATE') {
     return failure(id, 'open_obligation', code, phase, message, [{ kind: 'certificateRequired', family }]);
   }

@@ -109,7 +109,10 @@ export const half = value => divide(value, [2n, 1n]);
 
 export function dimension(value, label, min = 0) {
   requireThat(Array.isArray(value) && value.length >= min, `${label} has an invalid dimension`);
-  requireThat(value.length <= dimensionLimit, `${label} exceeds the dimension budget`, 'RESOURCE_LIMIT');
+  if (value.length > dimensionLimit) {
+    // The limit name lets a version 2 policy report which ceiling applied.
+    throw Object.assign(new ProofError('RESOURCE_LIMIT', `${label} exceeds the dimension budget`), { limit: 'dimension' });
+  }
   array(value, value.length, label);
   return value.length;
 }
