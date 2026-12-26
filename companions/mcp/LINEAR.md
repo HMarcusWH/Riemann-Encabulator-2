@@ -17,7 +17,7 @@ These 15 tools do exact algebra at research scale: matrices with hundreds of row
 | `linear_reduce` | Which combinations of the target columns T follow from the relation columns S over Q: g = rank [S T] − rank S, the representatives, the individually reducible targets | Coefficients X, coordinates C and dual rows Y with YS = 0, YU = I and T = SX + UC, checked on every row of S and T, exterior rows included. A combination a reduces exactly when Ca = 0, with witness Xa. |
 | `linear_block_quotient` | Block totals of cycles of J modulo moves S over Q: gap = blocks − rank W for the compressed boundary W = JE, the minimum slot support of a supplied class and, when gap = 1, of every nonzero class | J = WB on every column, BS = 0, JS = 0 and rank S = slots − blocks; an exact rank and complete kernel of W; representatives and dual functionals in original slots; each minimum attains its lower bound, one nonzero slot per active block. |
 | `linear_support` | Minimum support of v with Dv = 0 and z·v ≠ 0 | Each smaller subset that meets z, in enumeration order, carries either the row met by only one of its columns, named by its index, or y with yD<sub>S</sub> = z<sub>S</sub>. The found subset carries v. If v checks but an exclusion record fails, the replay rejects the minimum and reports the size of v only as a feasible upper bound. |
-| `linear_program` | Optimum or infeasibility of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS proposes a basis. Exact solves then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y, or a Farkas vector. The reply also includes a proof-v1 packet, replayed under policy version 2. |
+| `linear_program` | Optimum, infeasibility or unboundedness of min c·x subject to Ax = b, x ≥ 0, up to 1,024 columns | SciPy HiGHS only proposes. Exact solves on the original rationals then confirm Ax = b, x ≥ 0, Aᵀy ≤ c and c·x = b·y; or a Farkas vector; or a feasible point x and a ray d ≥ 0 with Ad = 0 and c·d < 0. Without such a certificate the status stays open and the call is refused. The reply also includes a proof-v1 packet, replayed under policy version 2. |
 | `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
 
 Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools, `linear_reduce` and `linear_block_quotient` run in the native Rust executable. `linear_support` needs only Python. `linear_program` needs NumPy and SciPy.
@@ -64,6 +64,29 @@ A certificate proves a statement about the matrices it names. Which problem thos
 - **Declined.** If a structural condition fails, for example a dependent move list, the reply is `not_applicable` with the first failed condition and, when JS = 0, an ordinary gap certificate replayed on its own. No slot minimum is claimed then.
 
 The certificate binds `J_sha256`, `S_sha256`, `blocks_sha256`, `charged_columns_sha256` (of `{"field": "Q", "length": n, "charged_columns": [...]}` with omitted charges expanded) and `representative_sha256` (null without a representative). `linear_check` and both checkers need the same blocks, representative and charges again. The scope is `original_slots_mod_supplied_moves`: a minimum is over the stated slots modulo the stated moves, not over a larger dictionary. [The odd-sums fixtures](../../qa/integration/beilinson-soule/odd-sums) certify gap 1 with minimum 20 of 87 slots (odd sector) and 35 of 144 (full).
+
+### Exact LP conclusions and transport limits
+
+A floating status is a proposal, never a conclusion (issue #52, U2). The proposer runs on the original problem and then once more with each row divided by its largest absolute entry or right side; a zero row keeps scale 1. Every certificate is replayed on the original rationals. So 10⁻¹⁰x = 0 with cost −x is optimal with value 0, at either scale, although HiGHS calls it unbounded. A solver error, overflow or non-finite float leaves the status open.
+
+| Status | Certificate | Replay |
+| --- | --- | --- |
+| `optimal` | `{"kind": "optimal", "primal", "dual", "value"}` | Ax = b, x ≥ 0, Aᵀy ≤ c, c·x = b·y |
+| `infeasible` | `{"kind": "infeasible", "farkas"}` | yA ≥ 0 and y·b < 0 |
+| `unbounded` | `{"kind": "unbounded", "primal", "ray"}` | Ax = b, x ≥ 0, d ≥ 0, Ad = 0, c·d < 0 |
+
+The exact result does not depend on the proof packet. If the dense proof-v1 export is too large, or admission under policy version 2 refuses it, `proof.established` is false and `proof.admission` gives the reason; the status, value and certificate digest stay. The identity system I<sub>180</sub>x = 0 with unit costs shows this: its optimum 0 is certified while the 1.49 MB proof exceeds the wire limit.
+
+Transport limits are computed on the actual next message (U3). A certificate is inline only when it is at most 384 KiB and the `linear_check` call that would replay it, with the caller's documents, fits the 256 KiB request limit. Otherwise the reply keeps `certificate_sha256` and `certificate_bytes` and adds `delivery` with `status: "offline"`, the reason, the byte count, the limit and the offline route. A whole response stays within 512 KiB by dropping optional artifacts in a fixed order, each with its own delivery record. Equality with a limit fits.
+
+The offline route recomputes the full result and publishes it as a checked bundle:
+
+```sh
+python -m encabulator_mcp.linear_export --request request.json --out NEW_DIR
+python -m encabulator_mcp.linear_export --verify NEW_DIR
+```
+
+`request.json` is `{"tool": "linear_support" | "linear_program", "arguments": {...}}` with the same arguments as the MCP call. The bundle holds the request, the problem files, `certificate.json`, `replay.json`, for an LP the proof-v1 `proof.json`, `goal.json` and `policy.json`, and `manifest.json` with the size and SHA-256 of every file, the revision and the regeneration command. `--verify` checks every digest and replays the certificate with [`verification/check_linear.py`](../../verification/check_linear.py), so a moved bundle still checks. A changed coefficient fails the manifest; a refreshed manifest with a changed goal fails the certificate's own digest. The 27 × 28 support case from the U0 reproduction, with 24,157 exclusions and a 318 KB certificate, takes this route.
 
 ### Checked exports
 
@@ -115,7 +138,7 @@ The scope is the formal cube model. General cross-pencil cancellation, the remai
 | `polynomial_resultant` | Res<sub>x</sub>(f, g), or the discriminant of f when g is omitted | The value is recomputed from the Sylvester matrix by fraction-free elimination. |
 | `parametric_solve` | Ax = b over Q(parameters): generic rank, x = N/d, a kernel basis and the pivots whose zero sets are the exceptional strata | AN = d·b and Ak = 0 are expanded, and the rank is certified by a nonzero minor. A generically inconsistent system returns y with yA = 0 and y·b ≠ 0. |
 
-Write polynomials with `+ - * / ^`, integers and variable names, for example `"(y+5)^2-(y^3+17)"`. Division is only by constants. A call accepts up to 12 variables and, for `parametric_solve`, a 24 × 24 matrix. python-flint 0.9.0 proposes when it is installed (the `full` extra). pip installs it from PyPI under its own licence, LGPL-3.0-or-later; the repository does not redistribute it. SymPy proposes otherwise. Set `ENCABULATOR_POLYNOMIAL_PROPOSER` to `flint` or `sympy` to choose. [`verification/check_polynomial.py`](../../verification/check_polynomial.py) imports neither library: it replays any reply, or every reply in [the stored python-flint replies](../../qa/integration/polynomial/replies.json).
+Write polynomials with `+ - * / ^`, integers and variable names, for example `"(y+5)^2-(y^3+17)"`. Division is only by constants. A call accepts up to 12 variables and, for `parametric_solve`, a 24 × 24 matrix. python-flint 0.9.0 proposes when it is installed (the `full` extra). pip installs it from PyPI under its own licence, LGPL-3.0-or-later; the repository does not redistribute it. SymPy proposes otherwise. Set `ENCABULATOR_POLYNOMIAL_PROPOSER` to `flint` or `sympy` to choose. The server validates the value and forwards it to the polynomial workers only, apart from the path settings. Readiness and execution use the same resolution. A forced proposer that is not installed is refused with `RUNTIME_UNAVAILABLE` and is never replaced by the other one; any other value is `INVALID_INPUT`. [`verification/check_polynomial.py`](../../verification/check_polynomial.py) imports neither library: it replays any reply, or every reply in [the stored python-flint replies](../../qa/integration/polynomial/replies.json).
 
 An `unchecked` factor may still be irreducible. For example, x⁴ + 1 is irreducible over Q but reducible modulo every prime, so neither certificate applies. Treat `complete: false` as an open question about that factor, not as a factorization.
 

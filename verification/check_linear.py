@@ -564,11 +564,23 @@ def reduction_combination(c, a):
 
 
 def check_lp(m, cost, b, c):
-    """Standard form: minimize cost.x subject to A x = b, x >= 0."""
+    """Standard form: minimize cost.x subject to A x = b, x >= 0.
+
+    Certificates: optimal (primal, dual, value), infeasible (Farkas dual) or unbounded (a
+    feasible point and an improving ray d >= 0 with A d = 0 and cost.d < 0).
+    """
     if c["kind"] == "infeasible":
         y = sparse(c["dual"], m.rows)
         require(all(v >= 0 for v in m.apply_left(y)) and dot(b, y) < 0, "the Farkas certificate fails")
         return {"status": "infeasible"}
+    if c["kind"] == "unbounded":
+        exact_keys(c, ("kind", "primal", "ray"), "an unboundedness certificate")
+        # A feasible base point and a nonnegative kernel ray along which the cost strictly falls.
+        x, d = sparse(c["primal"], m.columns), sparse(c["ray"], m.columns)
+        require(m.apply(x) == b and all(v >= 0 for v in x), "the base point is infeasible")
+        require(all(v >= 0 for v in d) and not any(m.apply(d)), "the ray leaves the feasible cone")
+        require(dot(cost, d) < 0, "the ray does not improve the objective")
+        return {"status": "unbounded"}
     require(c["kind"] == "optimal", "unknown LP certificate kind")
     x, y = sparse(c["primal"], m.columns), sparse(c["dual"], m.rows)
     require(m.apply(x) == b and all(v >= 0 for v in x), "the primal point is infeasible")

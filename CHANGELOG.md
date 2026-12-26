@@ -24,6 +24,12 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Proposer.** [`pencil_search.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/pencil_search.py).
   - **Scope.** General cross-pencil cancellation and elliptic vanishing stay open.
   - [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification/fixtures/bs10_11)
+- Made linear program statuses exact (U2). HiGHS only proposes. A retry divides each row by its largest entry, and every certificate is replayed on the original rationals. `unbounded` now needs a feasible point and an improving ray, replayed by [`check_linear.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/check_linear.py) and the proof-v1 goal `linearProgramUnbounded`. Without a certificate the status stays open. So 10⁻¹⁰x = 0 with cost −x is now optimal with value 0, not unbounded. A failed proof export or admission is reported beside the exact result, never instead of it.
+- Sized transports on the actual next message (U3):
+  - **Inline or offline.** A certificate is inline only when it and its replay call fit the limits. Otherwise a `delivery` record names `python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR`, which publishes a checked, movable bundle.
+  - **Proposer option.** `ENCABULATOR_POLYNOMIAL_PROPOSER` is validated and forwarded to polynomial workers. A forced proposer is never replaced by the other one.
+  - **Typed failures.** A violated `psd_budget` premise is `INVALID_INPUT`, and Node proof-runtime failures keep their own category.
+  - **Readiness.** `study_records` needs only the saved tables.
 - Added portable research cases (U7):
   - **Offline.** `research_case.py` packs, checks, compares and ranks cases offline, with fixed adapters for the Weil graph, linear programs, linear certificates and B6–B11.
   - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.

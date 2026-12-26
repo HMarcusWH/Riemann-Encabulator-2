@@ -43,7 +43,7 @@ The [archive checker](../../research/kits/archive/README.md) verifies input hash
 
 ### Find other evidence
 
-Use `study_records` with a `collection` from the table. The optional `query` is a literal case-insensitive substring of a row's JSON, up to 128 characters. Paging starts at `offset` 0. The default `limit` is 10 rows and the maximum is 25. Pass `next_offset` as the next offset until it is null. The response includes `matched`, the source filename and its SHA-256 digest. The status `lookup_only` identifies historical data. CSV columns preserve their text. Keyed JSON tables return `key` and `record` pairs.
+Use `study_records` with a `collection` from the table. It needs only the saved table in the source tree, not the replay runtime: the catalogue lists it under the `study tables` backend and reports each readable collection in `study_collections`. The replay tools need the full `research` backend. The optional `query` is a literal case-insensitive substring of a row's JSON, up to 128 characters. Paging starts at `offset` 0. The default `limit` is 10 rows and the maximum is 25. Pass `next_offset` as the next offset until it is null. The response includes `matched`, the source filename and its SHA-256 digest. The status `lookup_only` identifies historical data. CSV columns preserve their text. Keyed JSON tables return `key` and `record` pairs.
 
 | Collections | Contents |
 | --- | --- |

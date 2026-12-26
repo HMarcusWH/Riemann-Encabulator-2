@@ -374,3 +374,13 @@ EXAMPLES = {
     "screened_recurrence": {"matrix": [[1, 1], [1, 0]], "initial": [1, 0], "observation": [0, 1]},
 }
 OPTIONAL = dict.fromkeys(EXAMPLES, "research")
+# Reading saved tables needs only the source tree; replay needs the full research runtime.
+OPTIONAL["study_records"] = "study tables"
+
+
+def readable_collections():
+    """{collection: bool}: which saved tables a lookup can read in this installation."""
+    root = Path(os.environ.get("ENCABULATOR_SOURCE", ""))
+    if not root.is_absolute() or not root.is_dir():
+        return dict.fromkeys(_TABLES, False)
+    return {name: (root / relative).is_file() for name, relative in _TABLES.items()}

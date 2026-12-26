@@ -478,9 +478,58 @@ class Exact(unittest.TestCase):
                           detail=True)
         self.assertEqual(infeasible["status"], "infeasible")
         self.assertTrue(infeasible["proof"]["established"])
-        with self.assertRaises(ToolFailure) as caught:
-            call("linear_program", objective=[-1], rhs=[0], constraints={"rows": 1, "columns": 1, "entries": []})
-        self.assertEqual(caught.exception.code, Code.INVALID)
+        # U2: the third outcome. A zero column with negative cost is unbounded at once.
+        empty = call("linear_program", objective=[-1], rhs=[0], constraints={"rows": 1, "columns": 1, "entries": []})
+        self.assertEqual((empty["status"], empty["proof"]["established"]), ("unbounded", True))
+        self.assertIn("delivery", result["proof"])
+        self.assertEqual(result["proof"]["delivery"]["status"],
+                         "inline" if result["proof"]["delivery"].get("bytes", 0) <= 384 * 1024 else "offline")
+
+    @unittest.skipUnless(has_scipy(), "needs SciPy HiGHS")
+    def test_lp_statuses_are_exact(self):
+        """U2: a floating status is only a proposal; every conclusion carries an exact certificate."""
+        for scale in ("1/10000000000", "1/10000000000000000000000"):
+            tiny = call("linear_program", objective=[-1], rhs=[0],
+                        constraints={"rows": 1, "columns": 1, "entries": [[0, 0, scale]]})
+            self.assertEqual((tiny["status"], tiny["value"], tiny["verified"]), ("optimal", "0", True), scale)
+        ray = {"objective": [0, -1], "rhs": [1], "constraints": {"rows": 1, "columns": 2, "entries": [[0, 0, 1]]}}
+        found = call("linear_program", **ray, detail=True)
+        self.assertEqual(found["status"], "unbounded")
+        body = found["certificate"]["certificate"]
+        self.assertEqual(body, {"kind": "unbounded", "primal": [[0, "1"]], "ray": [[1, "1"]]})
+        self.assertEqual(found["proof"]["document"]["statement"]["type"], "linearProgramUnbounded")
+        self.assertTrue(found["proof"]["established"])
+        reversed_ray = call("linear_program", **dict(ray, objective=[0, 1]))
+        self.assertEqual((reversed_ray["status"], reversed_ray["value"]), ("optimal", "0"))
+        homogeneous = call("linear_program", objective=[0, -1], rhs=[1, 2],
+                           constraints={"rows": 2, "columns": 2, "entries": [[0, 0, 1], [1, 0, 1]]})
+        self.assertEqual(homogeneous["status"], "infeasible")
+        for name, change in (("ray leaves the cone", {"ray": [[0, "1"], [1, "1"]]}),
+                             ("negative ray", {"ray": [[1, "-1"]]}),
+                             ("flat ray", {"ray": []}),
+                             ("bad base", {"primal": [[0, "2"]]})):
+            forged = json.loads(json.dumps(found["certificate"]))
+            forged["certificate"].update(change)
+            with self.subTest(name), self.assertRaises(independent.Rejected):
+                independent.check(forged, matrix=ray["constraints"], rhs=ray["rhs"], objective=ray["objective"])
+        forged = json.loads(json.dumps(found["certificate"]))
+        forged["certificate"]["kind"] = "bounded"
+        with self.assertRaises(independent.Rejected):
+            independent.check(forged, matrix=ray["constraints"], rhs=ray["rhs"], objective=ray["objective"])
+
+    @unittest.skipUnless(has_scipy(), "needs SciPy HiGHS")
+    def test_exact_result_survives_a_failed_admission(self):
+        """U2/F3: the dense proof of I_180 exceeds the policy; the exact optimum is still returned."""
+        n = 180
+        big = call("linear_program", objective=[1] * n, rhs=[0] * n, detail=True,
+                   constraints={"rows": n, "columns": n, "entries": [[i, i, 1] for i in range(n)]})
+        self.assertEqual((big["status"], big["value"], big["verified"]), ("optimal", "0", True))
+        self.assertFalse(big["proof"]["established"])
+        self.assertEqual(big["proof"]["admission"]["status"], "rejected")
+        self.assertEqual(big["proof"]["delivery"]["status"], "offline")
+        small = call("linear_program", objective=[1] * 178, rhs=[0] * 178,
+                     constraints={"rows": 178, "columns": 178, "entries": [[i, i, 1] for i in range(178)]})
+        self.assertEqual((small["value"], small["proof"]["admission"]["status"]), ("0", "passed"))
 
 
 if __name__ == "__main__":

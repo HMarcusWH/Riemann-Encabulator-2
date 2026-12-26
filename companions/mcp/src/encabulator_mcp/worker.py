@@ -9,23 +9,18 @@ import tempfile
 
 from pydantic import ValidationError
 
-from .backends import KEYS
+from .backends import KEYS, option_values
 from .failures import Code, ToolFailure
 from .fallbacks import advise
 from .registry import TOOLS, group_for, load_group, model, modules
 
-REQUEST_LIMIT = 256 * 1024
-RESULT_LIMIT = 512 * 1024
+from .limits import REQUEST_LIMIT, RESULT_LIMIT, encode  # noqa: F401  (re-exported for callers)
 TIMEOUT = 25
 PARALLEL_WORKERS = 2
 # The path argument is derived exclusively from this installation. -I also
 # excludes the caller's working directory, PYTHONPATH and user site packages.
 _BOOT = ("import sys; sys.path.insert(0,sys.argv[1]); "
          "from encabulator_mcp.worker import run; run(sys.argv[2])")
-
-
-def encode(value):
-    return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
 def deadline(name):
@@ -121,6 +116,10 @@ async def execute(name, arguments):
     allowed = ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL", "LOCALAPPDATA")
     env = {k: os.environ[k] for k in allowed if k in os.environ}
     env.update({k: os.environ[k] for k in KEYS if k in os.environ})
+    try:
+        env.update(option_values(group_for(name)))
+    except ValueError as error:
+        raise ToolFailure(Code.INVALID, str(error)) from None
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     with tempfile.TemporaryDirectory(prefix="encabulator-") as cwd:
         env.update(TEMP=cwd, TMP=cwd, TMPDIR=cwd)

@@ -6,7 +6,13 @@ from typing import get_args
 import unittest
 
 from encabulator_mcp import analytic as m
-from encabulator_mcp import registry
+from encabulator_mcp import registry, worker
+from encabulator_mcp.failures import Code, ToolFailure
+
+
+def call(name, **arguments):
+    import asyncio
+    return asyncio.run(worker.execute(name, arguments))
 
 
 class AnalyticalTools(unittest.TestCase):
@@ -84,6 +90,13 @@ class AnalyticalTools(unittest.TestCase):
             self.assertFalse(m.signed_comb(spacing, boundary + 1)["results"][0]["feasible"])
             with self.assertRaises(ValueError):
                 m.signed_comb(spacing, spacing - 1)
+
+    def test_preconditions_are_invalid_input(self):
+        """U3: a violated premise is the caller's error; a failed sufficient test stays inconclusive."""
+        with self.assertRaises(ToolFailure) as caught:
+            call("psd_budget", epsilon="1", eta="1", gamma="1/2")
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        self.assertEqual(call("psd_budget", epsilon="1", eta="3/4", gamma="1/2")["status"], "inconclusive")
 
     def test_conditional_and_interval_tools(self):
         self.assertEqual(m.psd_budget("5", "3", "2")["margin"], "0")

@@ -12,12 +12,14 @@ from functools import lru_cache
 import importlib.util
 from itertools import combinations
 import json
+import math
 import sys
 from typing import Annotated, Any, Literal
 
 from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr, with_config
 from typing_extensions import NotRequired, TypedDict
 
+from . import limits
 from .bridge import native
 from .failures import Code, ToolFailure
 from .registry import ROOT, tool
@@ -245,14 +247,31 @@ def _vector_doc(v):
     return {"length": v["length"], "entries": [[i, x if isinstance(x, str) else str(x)] for i, x in v["entries"]]}
 
 
-def _envelope(c, kind, digests, body, detail):
+def _envelope(c, kind, digests, body, detail, replay=None):
+    """The certificate and its delivery fields.
+
+    With detail, the certificate is inline only when it fits the detail limit and the actual
+    replay call, linear_check with the certificate and the caller's documents in `replay`,
+    fits the worker request limit. Otherwise it is omitted with a delivery record and an
+    offline route; its digest and size are exact because the bytes were built.
+    """
     certificate = {"format": c.CERTIFICATE_FORMAT, "kind": kind, **digests, "certificate": body}
     size = len(c.canonical(certificate))
     out = {"certificate_sha256": c.sha256(certificate), "certificate_bytes": size}
-    if detail and size <= 384 * 1024:
+    if not detail:
+        return certificate, out
+    call = limits.call_bytes("linear_check", {"certificate": certificate, **(replay or {})})
+    if size > limits.DETAIL_LIMIT:
+        out["delivery"] = limits.offline("detail_limit", size, limits.DETAIL_LIMIT)
+    elif call > limits.REQUEST_LIMIT:
+        out["delivery"] = limits.offline("request_limit", call, limits.REQUEST_LIMIT)
+    else:
         out["certificate"] = certificate
-    elif detail:
-        out["certificate_omitted"] = "larger than 384 KiB; call the checker module directly"
+        out["delivery"] = {"status": "inline", "bytes": size, "replay_call_bytes": call,
+                           "limit": limits.REQUEST_LIMIT}
+        return certificate, out
+    out["certificate_omitted"] = (f"the replay would need {out['delivery']['bytes']} bytes, over the "
+                                  f"{out['delivery']['reason'].replace('_', ' ')}; export it offline")
     return certificate, out
 
 
@@ -318,8 +337,14 @@ def linear_support(matrix: SparseMatrix, target: Vector, max_size: Annotated[Str
     """Minimum support of v with D v = 0 and z.v != 0 among columns of D, with an exhaustion certificate.
     Subsets grow in size. Each smaller subset with z nonzero on it carries a row met by only one of
     its columns, or y with y D_S = z_S, so no smaller support exists. The found subset carries v.
-    The Fraction checker replays everything. detail=true adds the certificate if under 384 KiB.
+    The Fraction checker replays everything. detail=true adds the certificate when it and its
+    replay call fit the transport limits; otherwise a delivery record names the offline export.
     """
+    return _support_core(matrix, target, max_size, detail)[1]
+
+
+def _support_core(matrix, target, max_size, detail):
+    """The full certificate and the tool result, before any transport trimming."""
     c, m, (z,) = _read(matrix, (target, "columns"))
     columns = [dict() for _ in range(m.columns)]
     for i, j, v in m.entries:
@@ -357,10 +382,10 @@ def linear_support(matrix: SparseMatrix, target: Vector, max_size: Annotated[Str
     body = {"support": support, "weights": [[j, c.text(found[j])] for j in support],
             "exhaustion": records, "counts": counts}
     digests = {"matrix_sha256": m.digest(), "target_sha256": c.sha256(c.sparse_text(z))}
-    certificate, out = _envelope(c, "support", digests, body, detail)
+    certificate, out = _envelope(c, "support", digests, body, detail, {"matrix": matrix, "target": target})
     replay = c.check(certificate, matrix=_matrix_doc(matrix), target=_vector_doc(target))
-    return {"support": support, "weights": body["weights"], "size": len(support), "counts": counts,
-            "replay": replay, "checked": True, "verified": True, **digests, **out}
+    return certificate, {"support": support, "weights": body["weights"], "size": len(support), "counts": counts,
+                         "replay": replay, "checked": True, "verified": True, **digests, **out}
 
 
 def _exact_basis(m, candidates):
@@ -414,18 +439,109 @@ def _certify_optimal(m, cost, b, proposal):
 
 
 def _highs(m, cost, b):
+    """A floating proposal from SciPy HiGHS, or None when the data do not convert to finite floats."""
     try:
         import numpy as np
         from scipy.optimize import linprog
         from scipy.sparse import csr_matrix
     except ImportError:
         raise ToolFailure(Code.UNAVAILABLE, "linear_program proposes with SciPy HiGHS ([full] extra)") from None
-    A = csr_matrix(([float(v) for _, _, v in m.entries], ([i for i, _, _ in m.entries], [j for _, j, _ in m.entries])),
-                   shape=(m.rows, m.columns))
-    result = linprog(np.array([float(v) for v in cost]), A_eq=A, b_eq=np.array([float(v) for v in b]),
+    try:
+        values = [float(v) for _, _, v in m.entries]
+        c_float, b_float = [float(v) for v in cost], [float(v) for v in b]
+    except OverflowError:
+        return None
+    if not all(math.isfinite(v) for v in values + c_float + b_float):
+        return None
+    A = csr_matrix((values, ([i for i, _, _ in m.entries], [j for _, j, _ in m.entries])), shape=(m.rows, m.columns))
+    result = linprog(np.array(c_float), A_eq=A, b_eq=np.array(b_float),
                      bounds=(0, None), method="highs",
                      options={"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10})
     return result
+
+
+def _normalized(c, m, b):
+    """Divide each row and its right side exactly by the largest absolute entry (1 for a zero row).
+
+    Row scaling keeps the primal points and reduced costs, so a basis proposed for the scaled
+    program is certified again on the original rationals.
+    """
+    first = [None] * m.rows
+    for i, _, v in m.entries:
+        first[i] = abs(v) if first[i] is None else max(first[i], abs(v))
+    scale = [max(f or Fraction(0), abs(v)) or Fraction(1) for f, v in zip(first, b)]
+    entries = [[i, j, c.text(v / scale[i])] for i, j, v in m.entries]
+    return c.Matrix({"rows": m.rows, "columns": m.columns, "entries": sorted(entries)}), \
+        [v / s for v, s in zip(b, scale)]
+
+
+def _zero_cost_point(c, m, b):
+    """An exact x >= 0 with A x = b from a zero-cost proposal, or None."""
+    zero = [Fraction(0)] * m.columns
+    for mm, bb in ((m, b), _normalized(c, m, b)):
+        proposal = _highs(mm, zero, bb)
+        if proposal is not None and proposal.status == 0:
+            found = _certify_optimal(m, zero, b, proposal)
+            if found is not None:
+                return found[0]
+    return None
+
+
+def _unbounded(c, m, cost, b):
+    """("unbounded", base, ray), ("infeasible", farkas) or None when no exact witness is found.
+
+    The ray solves A d = 0, cost.d = -1, d >= 0: any strictly improving ray over Q scales to it.
+    A zero right side with a zero column of negative cost is decided at once.
+    """
+    if not any(b):
+        live = {j for _, j, _ in m.entries}
+        for j, q in enumerate(cost):
+            if q < 0 and j not in live:
+                ray = [Fraction(0)] * m.columns
+                ray[j] = Fraction(1)
+                return "unbounded", [Fraction(0)] * m.columns, ray
+    base = [Fraction(0)] * m.columns if not any(b) else _zero_cost_point(c, m, b)
+    if base is None:
+        y = _farkas(c, m, b)
+        return ("infeasible", y) if y is not None else None
+    entries = [[i, j, c.text(v)] for i, j, v in m.entries] + [[m.rows, j, c.text(q)] for j, q in enumerate(cost) if q]
+    stacked = c.Matrix({"rows": m.rows + 1, "columns": m.columns, "entries": sorted(entries)})
+    ray = _zero_cost_point(c, stacked, [Fraction(0)] * m.rows + [Fraction(-1)])
+    if ray is None:
+        return None
+    return "unbounded", base, ray
+
+
+def _decide(c, m, cost, b):
+    """Propose with HiGHS, retry once on exactly normalized rows, and certify on the original rationals.
+
+    Returns (body, report). body is None when no exact certificate was found; the program's
+    status then stays open, whatever the floating solver said.
+    """
+    report = []
+    for label in ("original", "normalized"):
+        mm, bb = (m, b) if label == "original" else _normalized(c, m, b)
+        proposal = _highs(mm, cost, bb)
+        status = None if proposal is None else int(proposal.status)
+        report.append({"attempt": label, "proposer_status": status})
+        if status == 0:
+            found = _certify_optimal(m, cost, b, proposal)
+            if found is not None:
+                x, y = found
+                return {"kind": "optimal", "primal": c.sparse_text(x), "dual": c.sparse_text(y),
+                        "value": c.text(c.dot(cost, x))}, report
+        elif status == 2:
+            y = _farkas(c, m, b)
+            if y is not None:
+                return {"kind": "infeasible", "dual": c.sparse_text(y)}, report
+        elif status == 3:
+            found = _unbounded(c, m, cost, b)
+            if found is not None and found[0] == "unbounded":
+                return {"kind": "unbounded", "primal": c.sparse_text(found[1]), "ray": c.sparse_text(found[2])}, report
+            if found is not None:
+                return {"kind": "infeasible", "dual": c.sparse_text(found[1])}, report
+        report[-1]["certified"] = False
+    return None, report
 
 
 def _program(m, cost, b):
@@ -447,51 +563,75 @@ def _dense(m):
 @tool
 def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, detail: StrictBool = False) -> dict:
     """Exact standard-form LP: minimize c.x subject to A x = b, x >= 0, with up to 1,024 columns.
-    SciPy HiGHS proposes a basis; exact rational solves give the primal and dual points and the
-    checker confirms A x = b, x >= 0, A^T y <= c and c.x = b.y, or a Farkas y with A^T y >= 0
-    and b.y < 0. The result is also a proof-v1 packet replayed under the version 2 linear policy.
+    SciPy HiGHS only proposes; one retry divides each row exactly by its largest entry. Exact
+    rational solves on the original data give an optimum (A x = b, x >= 0, A^T y <= c,
+    c.x = b.y), a Farkas y (A^T y >= 0, b.y < 0) or unboundedness (a feasible point and a ray
+    d >= 0 with A d = 0, c.d < 0). Without such a certificate the status stays open. The
+    certificate is then exported as a proof-v1 packet and replayed under the version 2 linear
+    policy; a failed export or admission is reported beside the exact result, never instead of it.
     """
+    return _program_core(objective, constraints, rhs, detail)[2]
+
+
+def _program_core(objective, constraints, rhs, detail):
+    """The full certificate, the exact data and body, and the tool result."""
     c, m, (cost, b) = _read(constraints, (objective, "columns"), (rhs, "rows"))
     if m.columns > 1024 or m.rows > 1024:
         raise ToolFailure(Code.LIMIT, "At most 1,024 rows and columns")
-    proposal = _highs(m, cost, b)
-    if proposal.status == 0:
-        found = _certify_optimal(m, cost, b, proposal)
-        if found is None:
-            raise ToolFailure(Code.REJECTED, "The proposed basis did not verify exactly")
-        x, y = found
-        body = {"kind": "optimal", "primal": c.sparse_text(x), "dual": c.sparse_text(y), "value": c.text(c.dot(cost, x))}
-    elif proposal.status == 2:
-        y = _farkas(c, m, b)
-        if y is None:
-            raise ToolFailure(Code.REJECTED, "The infeasibility proposal did not verify exactly")
-        body = {"kind": "infeasible", "dual": c.sparse_text(y)}
-    elif proposal.status == 3:
-        raise ToolFailure(Code.INVALID, "The program is unbounded; this tool certifies optima and infeasibility")
-    else:
-        raise ToolFailure(Code.LIMIT, f"HiGHS stopped without a basis: {proposal.message}")
+    body, attempts = _decide(c, m, cost, b)
+    if body is None:
+        raise ToolFailure(Code.REJECTED, "No exact certificate was found, so the program's status stays open "
+                          f"(proposer attempts: {json.dumps(attempts)})")
     digests = {"matrix_sha256": m.digest(), "objective_sha256": c.sha256(c.sparse_text(cost)),
                "rhs_sha256": c.sha256(c.sparse_text(b))}
-    certificate, out = _envelope(c, "lp", digests, body, detail)
+    certificate, out = _envelope(c, "lp", digests, body, detail,
+                                 {"matrix": constraints, "rhs": rhs, "objective": objective})
     replay = c.check(certificate, matrix=_matrix_doc(constraints), rhs=_vector_doc(rhs),
                      objective=_vector_doc(objective))
-    proof, statement = _proof(m, cost, b, body)
-    oracle = _load_oracle()
-    policy = {"format": oracle.LINEAR_POLICY, "allowedAssumptions": [], "allowedRules": list(oracle.LINEAR_RULES),
-              "limits": dict(oracle.LINEAR_LIMITS)}
-    oracle.replay(proof, statement, linear_policy=policy)
-    wire = (json.dumps(proof, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
-    goal = (json.dumps(statement, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
-    import hashlib
-    result = {"status": body["kind"], "replay": replay, "checked": True, "verified": True, **digests, **out,
-              "proof": {"policy": oracle.LINEAR_POLICY, "established": True,
-                        "proofSha256": hashlib.sha256(wire).hexdigest(), "goalSha256": hashlib.sha256(goal).hexdigest(),
-                        "bytes": len(wire)}}
+    result = {"status": body["kind"], "replay": replay, "checked": True, "verified": True, **digests, **out}
     if body["kind"] == "optimal":
         result["value"] = body["value"]
-    if detail and len(wire) + len(goal) <= 384 * 1024:
-        result["proof"]["document"], result["proof"]["goal"] = proof, statement
-    return result
+    result["proof"] = _proof_stage(m, cost, b, body, detail)
+    return certificate, (m, cost, b, body), limits.fit_result(result, [(("proof", "document"), ("proof", "delivery")),
+                                      (("proof", "goal"), ("proof", "delivery")),
+                                      (("certificate",), ("delivery",))])
+
+
+def _proof_stage(m, cost, b, body, detail):
+    """Export the proof-v1 packet and replay it under the v2 policy, reporting each stage separately."""
+    import hashlib
+    oracle = _load_oracle()
+    dense = (m.rows + 1) * (m.columns + 1)
+    digits = max((len(c_text(v)) for _, _, v in m.entries), default=1) + 3
+    estimate = dense * digits
+    limit = oracle.LINEAR_LIMITS.get("maxDimension")
+    del limit
+    if estimate > 64 * 1024 * 1024:
+        return {"policy": oracle.LINEAR_POLICY, "established": False,
+                "export": {"status": "omitted", "reason": "dense_size_preflight", "estimated_bytes": estimate,
+                           "limit": 64 * 1024 * 1024}}
+    proof, statement = _proof(m, cost, b, body)
+    wire = (json.dumps(proof, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+    goal = (json.dumps(statement, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+    out = {"policy": oracle.LINEAR_POLICY, "proofSha256": hashlib.sha256(wire).hexdigest(),
+           "goalSha256": hashlib.sha256(goal).hexdigest(), "bytes": len(wire), "goalBytes": len(goal)}
+    policy = {"format": oracle.LINEAR_POLICY, "allowedAssumptions": [], "allowedRules": list(oracle.LINEAR_RULES),
+              "limits": dict(oracle.LINEAR_LIMITS)}
+    try:
+        oracle.replay(proof, statement, linear_policy=policy)
+    except (oracle.ReplayError, OverflowError, MemoryError) as error:
+        # The exact certificate above stands; only admission under the policy failed.
+        out.update(established=False, admission={"status": "rejected", "reason": str(error)[:320]})
+    else:
+        out.update(established=True, admission={"status": "passed"})
+    if not detail:
+        out["delivery"] = {"status": "not_requested"}
+    elif len(wire) + len(goal) <= limits.DETAIL_LIMIT:
+        out["document"], out["goal"] = proof, statement
+        out["delivery"] = {"status": "inline", "bytes": len(wire) + len(goal), "limit": limits.DETAIL_LIMIT}
+    else:
+        out["delivery"] = limits.offline("detail_limit", len(wire) + len(goal), limits.DETAIL_LIMIT)
+    return out
 
 
 @with_config(ConfigDict(extra="forbid", strict=True))
@@ -543,7 +683,7 @@ def linear_conflict(rows: Annotated[list[LabelledRow], Field(min_length=1, max_l
         result["minimality"] = "unproved"
     if "smallest" in report:
         result["smallest"] = report["smallest"]  # why no smallest-cardinality proof was returned
-    if detail and len(wire) <= 384 * 1024:
+    if detail and len(wire) <= limits.DETAIL_LIMIT:
         result["evidence"] = evidence
     elif detail:
         result["evidence_omitted"] = "larger than 384 KiB; run companions/discovery/linear_conflict.py offline"
@@ -598,9 +738,15 @@ def _proof(m, cost, b, body):
         point = full(body["primal"], m.columns)
         witness = {"kind": "optimal", "primal": point, "dual": full(body["dual"], m.rows)}
         statement = {"type": "linearProgramOptimal", "problem": program, "point": point, "value": body["value"]}
-    else:
+    elif body["kind"] == "unbounded":
+        point = full(body["primal"], m.columns)
+        witness = {"kind": "unbounded", "primal": point, "ray": full(body["ray"], m.columns)}
+        statement = {"type": "linearProgramUnbounded", "problem": program}
+    elif body["kind"] == "infeasible":
         witness = {"kind": "infeasible", "dual": full(body["dual"], m.rows)}
         statement = {"type": "linearProgramInfeasible", "problem": program}
+    else:
+        raise ToolFailure(Code.FAILED, f"unknown LP certificate kind {body['kind']!r}")
     proof = {"format": "riemann-encabulator/proof-v1", "statement": statement, "conclusion": "certificate",
              "steps": [{"id": "problem", "rule": "linearProgramProblem", "premises": [], "witness": program},
                        {"id": "certificate", "rule": "linearProgramCertificate", "premises": ["problem"],

@@ -3,7 +3,7 @@ import asyncio
 import json
 import sys
 
-from . import __version__, fallbacks, recovery
+from . import __version__, fallbacks, recovery, studies
 from .backends import available
 from .failures import Code, ToolFailure
 from .registry import ROOT, TOOLS, backend_for, catalogue, example, group_for, modules
@@ -81,6 +81,7 @@ def runtime():
         "native_configured": status["ENCABULATOR_VERIFIER"],
         "stability_dependencies": status["NumPy and SciPy"],
         "backends": status, "groups": groups, "unavailable": missing,
+        "study_collections": studies.readable_collections(),
         "available_tools": sorted(set(TOOLS) - set(missing)), "ready": not missing,
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},

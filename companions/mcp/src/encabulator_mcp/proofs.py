@@ -123,6 +123,11 @@ def _node(*args: str, data: bytes = b"") -> bytes:
     return raw
 
 
+_NODE_FAILURES = {"invalid_input": (Code.INVALID, "INVALID_INPUT"),
+                  "unsupported": (Code.INVALID, "UNSUPPORTED"),
+                  "internal_fault": (Code.FAILED, "INTERNAL_FAULT")}
+
+
 def _machine(command: str, **fields) -> Document:
     version = _node("--version").strip().split(b".")[0]
     if not version.startswith(b"v") or not version[1:].isdigit() or int(version[1:]) < 22:
@@ -141,8 +146,12 @@ def _machine(command: str, **fields) -> Document:
     answer = json.loads(raw)
     if type(answer) is not dict or answer.pop("id", None) != "mcp":
         raise ValueError("Unexpected proof runtime response")
-    if answer.get("status") in ("internal_fault", "invalid_input", "unsupported"):
-        raise ValueError(answer.get("message", "Invalid proof request"))
+    status = answer.get("status")
+    if status in _NODE_FAILURES:
+        # Keep the runtime's own category, code and phase instead of one generic exception.
+        code, label = _NODE_FAILURES[status]
+        detail = f"{answer.get('code', label)} in {answer.get('phase', 'request')}: "
+        raise ToolFailure(code, detail + str(answer.get("message", "Invalid proof request")), stage=answer.get("phase"))
     for key in ("goal", "proof"):
         if key in answer:
             answer[key] = json.loads(answer[key])

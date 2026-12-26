@@ -262,6 +262,66 @@ class OptimizedPython(Base):
             self.assertFalse(os.path.lexists(self.dest))
 
 
+def _module_or_skip():
+    try:
+        from encabulator_mcp import linear_export as module  # needs the MCP package for the tool models
+    except ImportError as error:
+        raise unittest.SkipTest(f"the MCP package is not importable: {error}")
+    return module
+
+
+class OfflineRoute(Base):
+    """U3: the offline export recomputes an omitted certificate and replays it after a move."""
+
+    def case(self):
+        entries = sorted([[i, i, 1] for i in range(27)] + [[i, 27, 1] for i in range(4)])
+        return {"tool": "linear_support", "arguments": {
+            "matrix": {"rows": 27, "columns": 28, "entries": entries}, "target": [1] * 28, "max_size": 5}}
+
+    def test_support_bundle_moves_and_refuses_edits(self):
+        module = _module_or_skip()
+        published, manifest = module.export_request(self.case(), self.dest)
+        self.assertEqual(manifest["checks"][0]["replay"], {"size": 5, "subsets_checked": 24157,
+                                                          "support": [0, 1, 2, 3, 27]})
+        self.assertGreater(manifest["files"]["certificate.json"]["bytes"], 256 * 1024)
+        moved = self.tmp / "moved"
+        published.rename(moved)
+        self.assertEqual(module.verify_offline(moved)["replay"]["subsets_checked"], 24157)
+        # A flipped coefficient fails the manifest digest.
+        matrix = json.loads((moved / "matrix.json").read_bytes())
+        matrix["entries"][0][2] = 2
+        (moved / "matrix.json").write_bytes(lx.canonical_json(matrix))
+        with self.assertRaises(module.ExportFailed):
+            module.verify_offline(moved)
+        # A refreshed manifest with a changed target fails the certificate's own digest.
+        (moved / "matrix.json").write_bytes(lx.canonical_json(self.case()["arguments"]["matrix"]))
+        target = [1] * 27 + [0]
+        data = lx.canonical_json(target)
+        (moved / "target.json").write_bytes(data)
+        meta = json.loads((moved / "manifest.json").read_bytes())
+        meta["files"]["target.json"] = {"bytes": len(data), "sha256": lx.sha256(data)}
+        (moved / "manifest.json").write_bytes(lx.canonical_json(meta))
+        with self.assertRaisesRegex(module.ExportFailed, "digest mismatch"):
+            module.verify_offline(moved)
+
+    def test_program_bundle_carries_the_proof_packet(self):
+        module = _module_or_skip()
+        try:
+            import scipy  # noqa: F401
+        except ImportError:
+            self.skipTest("needs SciPy HiGHS")
+        request = {"tool": "linear_program", "arguments": {
+            "objective": [0, -1], "rhs": [1], "constraints": {"rows": 1, "columns": 2, "entries": [[0, 0, 1]]}}}
+        published, manifest = module.export_request(request, self.dest)
+        self.assertEqual({"certificate.json", "proof.json", "goal.json", "policy.json", "request.json"}
+                         - set(manifest["files"]), set())
+        self.assertEqual(json.loads((published / "goal.json").read_bytes())["type"], "linearProgramUnbounded")
+        self.assertEqual(manifest["checks"][1]["status"], "passed")
+        with self.assertRaises(module.ExportFailed):
+            module.export_request({"tool": "linear_rank", "arguments": {}}, self.tmp / "other")
+        self.assertFalse(os.path.lexists(self.tmp / "other"))
+
+
 @unittest.skipUnless(LINEAR, "ENCABULATOR_LINEAR names the encabulator-linear binary")
 class NativeExport(Base):
     def operands(self):

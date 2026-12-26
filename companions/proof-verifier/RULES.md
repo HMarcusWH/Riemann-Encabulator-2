@@ -153,8 +153,8 @@ The `linear-policy` command (`linear_policy()` in Rust and the Python SDK,
 `rationalLinearSystem`, `linearInconsistency`, `linearProgramProblem` and
 `linearProgramCertificate`, and adds one limit, `maxLinearDimension`, with a
 ceiling of 1,024. Those four rules and the goals `linearSystemInconsistent`,
-`linearProgramOptimal` and `linearProgramInfeasible` use it in place of
-`maxDimension`, so a closed linear certificate may have up to 1,024 variables
+`linearProgramOptimal`, `linearProgramInfeasible` and `linearProgramUnbounded`
+use it in place of `maxDimension`, so a closed linear certificate may have up to 1,024 variables
 and constraints. Every other limit, the exact arithmetic meter and the wire
 ceilings are unchanged. A version 2 policy must list only linear rules, and
 `maxLinearDimension` must lie between `maxDimension` and 1,024.

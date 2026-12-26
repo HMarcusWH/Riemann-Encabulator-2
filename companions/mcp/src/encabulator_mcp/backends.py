@@ -9,6 +9,39 @@ KEYS = tuple("ENCABULATOR_" + key for key in
              ("NATIVE", "VERIFIER", "ACCUMULATE", "SPARSE", "REFERENCE", "LEAN", "SOURCE"))
 
 
+# Validated non-path options. Unlike KEYS they never name a file; they are forwarded only to
+# the groups that read them.
+OPTIONS = {"ENCABULATOR_POLYNOMIAL_PROPOSER": ("algebra", ("", "sympy", "flint"))}
+
+
+def option_values(group):
+    """The validated options a worker of this group receives, or ValueError for a bad value."""
+    out = {}
+    for key, (owner, allowed) in OPTIONS.items():
+        if key in os.environ and owner == group:
+            if os.environ[key] not in allowed:
+                raise ValueError(f"{key} must be one of {', '.join(repr(a) for a in allowed)}")
+            out[key] = os.environ[key]
+    return out
+
+
+def polynomial_provider():
+    """(provider or None, reason): the same resolution for readiness and execution.
+
+    Unset or empty is automatic: python-flint, else SymPy. A forced provider is never
+    replaced by the other one.
+    """
+    forced = os.environ.get("ENCABULATOR_POLYNOMIAL_PROPOSER", "")
+    if forced not in ("", "flint", "sympy"):
+        return None, "invalid"
+    if forced:
+        return (forced, "forced") if find_spec(forced) is not None else (None, f"{forced} forced but not installed")
+    for name in ("flint", "sympy"):
+        if find_spec(name) is not None:
+            return name, "automatic"
+    return None, "neither python-flint nor SymPy is installed"
+
+
 def configure():
     # The installer owns this private venv. Never search the caller's working directory.
     path = Path(sys.prefix) / "encabulator.json"
@@ -26,7 +59,7 @@ def configure():
 
 
 def available():
-    from . import formal, studies
+    from . import formal, studies  # noqa: F811
     from .proofs import _node
     try:
         major = _node("--version").split(b".")[0]
@@ -48,7 +81,8 @@ def available():
     return {"base": True, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
             "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
             "NumPy and SciPy": stability, "source": receipts,
-            "SymPy or python-flint": find_spec("flint") is not None or find_spec("sympy") is not None,
+            "SymPy or python-flint": polynomial_provider()[0] is not None,
+            "study tables": any(studies.readable_collections().values()),
             "lean": source and binary("LEAN") and formal.ready(),
             "research": sys.platform.startswith("linux") and research and stability and node and binary("ACCUMULATE")
                         and binary("SPARSE") and find_spec("sympy") is not None}

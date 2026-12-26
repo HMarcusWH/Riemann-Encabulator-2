@@ -168,12 +168,12 @@ def trace_rank_bound(a: Rational, b: Rational, F: Rational, p: Cap, weight: Rati
     """
     a0, b0, energy, lam = map(_rational, (a, b, F, weight))
     if type(p) is not int or not 0 <= p <= 10**9 or min(a0, energy) < 0 or lam < 1:
-        raise ValueError("invalid trace, energy, positive cap or relative weight")
+        raise ToolFailure(Code.INVALID, "invalid trace, energy, positive cap or relative weight")
     if energy == 0:
         if a0 + b0:
-            raise ValueError("zero energy requires zero total trace")
+            raise ToolFailure(Code.INVALID, "zero energy requires zero total trace")
     elif b0 > 0 and (p * energy < b0**2 or (p * energy == b0**2 and a0)):
-        raise ValueError("inconsistent signed moments")
+        raise ToolFailure(Code.INVALID, "inconsistent signed moments")
     _api()
     import rankbound
     score = rankbound._bound(a0, b0, energy, p, lam)
@@ -189,7 +189,7 @@ def psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Document:
     """
     shift, norm, floor = map(_rational, (epsilon, eta, gamma))
     if not 0 <= norm < shift or floor < 0:
-        raise ValueError("require 0 <= eta < epsilon and gamma >= 0")
+        raise ToolFailure(Code.INVALID, "require 0 <= eta < epsilon and gamma >= 0")
     # Exact Python form of the analytic-core psd_budget criterion.
     g = min(floor, 2 * shift)
     margin = g * (shift - g / 4) - norm**2
@@ -238,7 +238,7 @@ def eigenvalue_bracket(enclosure: Annotated[list[list[Interval]], Field(min_leng
     _api()
     import matrix_bounds
     if type(refine_steps) is not int or not 0 <= refine_steps <= 128:
-        raise ValueError("invalid step count")
+        raise ToolFailure(Code.INVALID, "invalid step count")
     if refine_steps:
         lower, upper = matrix_bounds.refine(enclosure, lower, upper, steps=refine_steps)
     certificate = matrix_bounds.prepare(enclosure, lower, upper)

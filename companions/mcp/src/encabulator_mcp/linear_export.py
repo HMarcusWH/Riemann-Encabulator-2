@@ -359,3 +359,135 @@ def export_linear(command, operands, destination, linear, checker=None, options=
         bundle.write("manifest.json", canonical_json(manifest))
         bundle.verify_inventory()
         return bundle.publish(), manifest
+
+
+# --- offline export of support and LP results (issue #52, U3) ---------------------------------
+
+OFFLINE_FORMAT = "encabulator/linear-offline-export-v1"
+OFFLINE_TOOLS = ("linear_support", "linear_program")
+
+
+def _revision(root):
+    try:
+        out = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True,
+                             timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() or None
+
+
+def export_request(request, destination):
+    """Recompute a support or LP result without transport trimming and publish it checked.
+
+    The request is {"tool": "linear_support" | "linear_program", "arguments": {...}}. The bundle
+    holds the request, the problem documents, certificate.json, replay.json, for an LP the
+    proof-v1 packet with its goal and policy, and manifest.json with sizes and SHA-256 digests
+    of every file. The reopened files are replayed by verification/check_linear.py and, for
+    an LP, by verification/check_proof_v1.py under the version 2 policy.
+    """
+    from .linear import _proof, _load_oracle, _program_core, _support_core
+    from .registry import model
+    from . import linear  # noqa: F401  (registers the tool models)
+    if not isinstance(request, dict) or set(request) != {"tool", "arguments"} or request["tool"] not in OFFLINE_TOOLS:
+        _fail("prepare", "the request is {tool: linear_support | linear_program, arguments}")
+    params = model(request["tool"]).model_validate(request["arguments"], strict=True).model_dump()
+    params.pop("detail", None)
+    root = Path(__file__).resolve().parents[4]
+    checker = root / "verification" / "check_linear.py"
+    oracle_path = root / "verification" / "check_proof_v1.py"
+    with Bundle(destination, request) as bundle:
+        bundle.write("request.json", canonical_json(request))
+        if request["tool"] == "linear_support":
+            certificate, result = _support_core(params["matrix"], params["target"], params["max_size"], False)
+            problem = {"matrix.json": params["matrix"], "target.json": params["target"]}
+        else:
+            certificate, (m, cost, b, body), result = _program_core(params["objective"], params["constraints"],
+                                                                    params["rhs"], False)
+            problem = {"matrix.json": params["constraints"], "rhs.json": params["rhs"],
+                       "objective.json": params["objective"]}
+        for name, doc in problem.items():
+            bundle.write(name, canonical_json(doc))
+        bundle.write("certificate.json", canonical_json(certificate))
+        bundle.write("replay.json", canonical_json(result["replay"]))
+        checks = []
+        independent = json.loads(bundle.run([sys.executable, "-IB", str(checker), bundle.path("certificate.json"),
+                                             *[bundle.path(n) for n in problem]], 600, "independent"))
+        if independent.get("checked") is not True or independent.get("replay") != result["replay"]:
+            _fail("verify", "the independent replay of the reopened certificate differs")
+        checks.append({"checker": "verification/check_linear.py", "replay": independent["replay"]})
+        if request["tool"] == "linear_program":
+            oracle = _load_oracle()
+            proof, statement = _proof(m, cost, b, body)
+            policy = {"format": oracle.LINEAR_POLICY, "allowedAssumptions": [],
+                      "allowedRules": list(oracle.LINEAR_RULES), "limits": dict(oracle.LINEAR_LIMITS)}
+            # proof-v1 wire form: sorted keys, two-space indent, final LF (the oracle refuses others).
+            wire = lambda doc: (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()  # noqa: E731
+            for name, doc in (("proof.json", proof), ("goal.json", statement), ("policy.json", policy)):
+                bundle.write(name, wire(doc))
+            run = subprocess.run([sys.executable, "-IB", str(oracle_path), "--linear-policy", bundle.path("policy.json"),
+                                  bundle.path("proof.json"), bundle.path("goal.json")],
+                                 capture_output=True, text=True, timeout=600, check=False)
+            checks.append({"checker": "verification/check_proof_v1.py --linear-policy",
+                           "status": "passed" if run.returncode == 0 else "rejected",
+                           "output": (run.stdout or run.stderr).strip()[:320]})
+        manifest = {"format": OFFLINE_FORMAT, "request_sha256": sha256(canonical_json(request)),
+                    "revision": _revision(root),
+                    "regenerate": "python -m encabulator_mcp.linear_export --request request.json --out NEW_DIR",
+                    "files": {n: {"bytes": len(bundle.read(n)), "sha256": bundle.written[n]}
+                              for n in sorted(bundle.written)},
+                    "certificate_sha256": sha256(canonical_json(certificate)), "checks": checks}
+        bundle.write("manifest.json", canonical_json(manifest))
+        bundle.verify_inventory()
+        return bundle.publish(), manifest
+
+
+def verify_offline(directory):
+    """Replay a published offline export after it was moved: digests, then the independent checker."""
+    directory = Path(directory)
+    manifest = json.loads((directory / "manifest.json").read_bytes())
+    if manifest.get("format") != OFFLINE_FORMAT:
+        _fail("verify", "not an offline linear export")
+    for name, meta in manifest["files"].items():
+        data = directory.joinpath(*_relative(name)).read_bytes()
+        if len(data) != meta["bytes"] or sha256(data) != meta["sha256"]:
+            _fail("verify", "a file differs from its manifest digest", name)
+    request = json.loads((directory / "request.json").read_bytes())
+    problem = ["matrix.json", "target.json"] if request["tool"] == "linear_support" else \
+        ["matrix.json", "rhs.json", "objective.json"]
+    checker = Path(__file__).resolve().parents[4] / "verification" / "check_linear.py"
+    run = subprocess.run([sys.executable, "-IB", str(checker), str(directory / "certificate.json"),
+                          *[str(directory / n) for n in problem]], capture_output=True, text=True, timeout=600,
+                         check=False)
+    if run.returncode != 0:
+        _fail("verify", "the independent checker rejected the certificate: " + run.stdout.strip()[:200])
+    return json.loads(run.stdout)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="Export a linear_support or linear_program result offline, checked.")
+    ap.add_argument("--request", type=Path, help="{tool, arguments} JSON")
+    ap.add_argument("--out", type=Path, help="a new directory")
+    ap.add_argument("--verify", type=Path, help="replay a published export instead")
+    args = ap.parse_args(argv)
+    try:
+        if args.verify:
+            print(json.dumps(verify_offline(args.verify), sort_keys=True))
+            return 0
+        if not (args.request and args.out):
+            ap.error("--request and --out are required")
+        published, manifest = export_request(json.loads(args.request.read_bytes()), args.out)
+    except ExportFailed as error:
+        print(json.dumps({"error": str(error), "stage": error.stage}), file=sys.stderr)
+        return 1
+    except ValueError as error:  # ToolFailure and validation errors carry a typed code or message
+        print(json.dumps({"error": str(error)[:320], "code": str(getattr(error, "code", "INVALID_INPUT"))}),
+              file=sys.stderr)
+        return 1
+    print(json.dumps({"published": str(published), "files": len(manifest["files"]),
+                      "checks": [c["checker"] for c in manifest["checks"]]}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
