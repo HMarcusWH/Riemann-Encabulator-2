@@ -1,0 +1,119 @@
+# Portable research cases
+
+A research case records what was established, which assumptions still carry it, and what changed since an earlier run. It is a caller-owned directory. Every check replays the evidence with an existing checker, so nothing recorded in a case is trusted as a verdict. This is U7 of [issue #52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/52).
+
+```bash
+python3 -B companions/discovery/research_case.py pack --plan PLAN.json --out NEW_CASE [--cache DIR]
+python3 -B companions/discovery/research_case.py check --case CASE --expect EXPECTED.json --out NEW_REPORT.json
+python3 -B companions/discovery/research_case.py diff --old CASE_A --new CASE_B --expect-old EXPECTED_A.json --expect-new EXPECTED_B.json
+python3 -B companions/discovery/research_case.py next --case CASE --expect EXPECTED.json
+```
+
+`check` exits with 0 when every requested output replays, 1 when one is unresolved, and 2 for an invalid case. The MCP tool `case_summary` takes an in-memory manifest and expected statement. It returns an inventory and replays nothing.
+
+## Contents of a case
+
+- **Manifest.** `manifest.json` has format `encabulator/research-case-v1`, the source revision, the producer versions, the ordered nodes, the roots and an object table.
+- **Objects.** Every goal, evidence and policy is a content-addressed file in `objects/`, with its length and declared formats. A multi-file bundle is a file set whose members are objects too.
+- **Rejected on read.** Reading a case rejects any of the following:
+  - a path that is not `objects/<sha256>`;
+  - a changed, missing, extra or unreferenced object;
+  - an unlisted top-level entry;
+  - duplicate JSON keys and floats;
+  - repeated node ids, missing parents and cycles;
+  - unknown fields, adapters and mandatory versions.
+- **Moving a case.** The case holds no absolute paths and can be moved.
+- **Node.** Each node has an id, a registered adapter and its version, references to its goal, evidence and policy, a scope, allowed assumptions, ordered typed parents, parameters, and the fingerprint of the checker sources used when it was packed.
+- **Expected statement.** `EXPECTED.json` is written independently of the evidence. It names the requested outputs. For each node it gives the adapter, the goal digest and the allowed assumptions, and optionally parts of the conclusion and an overall `max_work` budget.
+  - A child that is reconstructed from its parent uses the goal digest `derived`.
+  - Such a child counts as established only when its adapter rebuilds the child statement from the replayed parent.
+
+## Adapters
+
+Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a module or a path.
+
+| Adapter | Replays with | Conclusion |
+|---|---|---|
+| `weil_source` | `proof_graph.verify` on the canonical source leaf | The canonical Weil source at the given aperture |
+| `weil_bracket` | `proof_graph.verify` on the source and the bracket | The finite spectrum bracket |
+| `weil_portable` | `check_proof_v1.replay`, then `export_portable` from the parent | The rational positiveDefinite child, with its bridge to the parent |
+| `linear_program` | `check_linear.check` on the `lp` certificate | The exact optimum or infeasibility |
+| `linear_program_portable` | The statement rebuilt from the parent, then `check_proof_v1.replay` with the version 2 linear policy | The portable optimum |
+| `linear_certificate` | `check_linear.check` on rank, solve, gap, reduce or block_quotient certificates | The replayed summary |
+| `generator_enlargement` (B6) | `check_pencils.check_projected_discovery` | The projected solution over `cubic_pencils_221_v1` |
+| `signed_full_lift` (B7) | `check_pencils.check_discovery` from the parent's files, or `check_bundle` for a direct witness | The signed filling with dY = z |
+| `lift_cost_search` (B8) | `check_pencils.check_minimum` and `check_scan` | The B8 statements, with the policy's `scan_limit` giving an upper bound only |
+| `relative_image_coverage` (B9) | `check_relative_image.check_window` with native rank certificates | Wanted, covered and missing for one window |
+| `joint_face_cancellation` (B10) | `check_relative_image.joint_cancellation` | The combinatorial status. With `reading: geometric`, the five open premises become assumptions |
+| `disjoint_translate_rank` (B11) | `check_translate_rank.check_case` | The exact r_n. A class conclusion carries `closure-comparison-hypotheses`. Chain pilots are `unavailable` |
+
+## Statuses
+
+- **check.** Each node is reported with one of the following statuses:
+  - `replayed`;
+  - `own_claim_only`, when a portable child replays but its parent does not;
+  - `blocked_parent`;
+  - `rejected`, with the phase and the first failure;
+  - `unavailable`, when a checker is missing or the work budget is spent.
+
+  Outstanding assumptions are carried from parents to children. A node rejects any assumption that it, or the expected statement, does not allow.
+- **diff.** The new case is always replayed. The old case is replayed too, unless `--old-report` gives a recorded check of it.
+  - **Statuses.** Each node is `unchanged_replayed`, `changed_replayed`, `needs_regeneration`, `blocked_parent`, `unavailable` or `rejected`.
+  - **Changes.** The diff lists the directly changed inputs and their dependents.
+  - **Theorem and delivery.** It reports a changed conclusion separately from a lost delivery route. A replaced checker counts as a change.
+- **next.** Lists unresolved nodes without an unresolved ancestor. They are ordered by the number of requested outputs they block, then by the adapter's work estimate, with unknown estimates last, then by id. It recommends; it approves nothing.
+
+**Cache.** `pack --cache DIR` stores proposed evidence. Each key binds:
+
+- the adapter and its version;
+- the goal, policy and parameters;
+- each parent's id, typed conclusion, transformation and replayed conclusion digest;
+- the checker fingerprint and the Python version.
+
+A hit skips the proposal only. The cached evidence is replayed under the current goal, and a failed replay proposes afresh. Within one process, identical graph replays run once.
+
+## The two bridges and the comparison test
+
+The fixtures are in [`qa/integration/research-capabilities/cases/`](../../qa/integration/research-capabilities/cases/manifest.json), regenerated by its [`make.py`](../../qa/integration/research-capabilities/cases/make.py). The tests are in [`verification/test_research_case.py`](../../verification/test_research_case.py). The quick lane takes about 16 s.
+
+| Change from the base case | Result |
+|---|---|
+| None, after moving the case | The bracket, the matrix, the LP and its proof are established. The translate case is conditional on `closure-comparison-hypotheses` |
+| Lower endpoint 277429/10^32 → 277427/10^32, evidence kept | The source is `unchanged_replayed`. The bracket is `needs_regeneration`. The matrix is `blocked_parent`, its own claim replaying. The LP branch is unchanged |
+| The same, regenerated | The source is reused. The bracket and the matrix are `changed_replayed`, with new bindings |
+| One source channel corrupted | The source is rejected (transcript mismatch) and the bracket is blocked. The shifted matrix survives only as its own claim, without its bridge. `next` ranks the source first |
+| Costs (1,2) → (2,1), old point with refreshed digests | The LP is rejected ("the primal and dual values differ"). Its proof is blocked. The Weil branch is unchanged |
+| The same, regenerated | The value stays 1. The optimum moves from (1,0) to (0,1) |
+| Policy tightened to one column | The LP is rejected by the policy. Its proof is blocked. The other answers remain |
+| Required assumption removed | The translate node is rejected. The others are unchanged |
+| Checker revision, and the proof-v1 runtime missing | The LP is `changed_replayed` with the same conclusion. Both portable children are `unavailable`: the route is lost, and the theorem is unchanged |
+
+The Beilinson–Soulé case `bs10-11` replays B6–B11 over the [pinned PR 10 and 11 fixtures](../../verification/fixtures/bs10_11/README.md). The quick variant takes 3.6 s. It replays the first 25 scan records and reports "427 as an upper bound only (search incomplete)". With `RE2_BS_FULL=1`, the complete case replays all 625 records in about 19 s. It then reports "minimum 398 for this fixed solution and lift domain" and "398 as an upper bound for unrestricted full support".
+
+## Scope
+
+A case reports only what its adapters replay. A replayed case proves no statement beyond each node's recorded scope. The B9 coverage holds for the stated finite windows only, and the B10 and B11 class readings remain conditional.
+
+## Comparing installations
+
+The installer writes `install-manifest.json` beside `self-test.json`. This identity is kept apart from any mathematical evidence, and it records:
+
+- the kind and revision;
+- the content digest of the installed package;
+- the Python and dependency versions;
+- the executables;
+- the rule and policy files;
+- the probe results.
+
+To compare two installations, run:
+
+```bash
+python3 -I companions/mcp/install.py doctor --diff INSTALL_A INSTALL_B
+```
+
+- **What it does.** The command recomputes each description and reports the differences. It also reports drift since each manifest was written. It exits with 0 only when the two installations are equivalent.
+- **What it ignores.** Moving an installation, its caches and `direct_url.json` count as no difference.
+- **What it never does.** It never changes or activates an installation.
+- **Tests.** [`test_install_manifest.py`](../mcp/tests/test_install_manifest.py) covers an equivalent reinstall and a changed dependency for source, bundle and wheel layouts.
+
+**Not done.** Graph nodes do not yet share one analytic batch session that would rebuild the canonical source once. Each process replays identical graph inputs once instead.

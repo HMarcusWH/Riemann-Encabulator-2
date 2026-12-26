@@ -5,6 +5,7 @@
   "arbitrary_arithmetic": {"value": "1267650600228229401496703205376/3"},
   "arbitrary_ratio": {"next": "720", "status": "candidate"},
   "build_goal": {"status": "constructed"},
+  "case_summary": {"kind": "inventory", "replayed": false, "nodes.0.goal_matches": true},
   "check_analysis_graph": {"rule": "hidden-rank", "status": "established"},
   "check_quotient": {"kind": "quotient", "status": "accepted"},
   "check_recurrence": {"coefficients": ["1", "1"], "minimal": true, "order": 2, "scope": "given_initial_state", "seed": ["0", "1"], "status": "verified"},

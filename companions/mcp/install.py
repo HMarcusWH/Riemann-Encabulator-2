@@ -23,6 +23,102 @@ def write_json(path, value):
 
 
 MAIN = "https://codeload.github.com/HMarcusWH/Riemann-Encabulator-2/zip/refs/heads/main"
+INSTALL_MANIFEST = "encabulator/install-manifest-v1"
+# Engine files whose bytes fix rule and policy behaviour, relative to encabulator_mcp/_engine.
+RULE_FILES = ("verification/check_proof_v1.py", "verification/check_linear.py", "verification/check_polynomial.py",
+              "verification/module_contracts.json", "verification/theorem_map.json",
+              "companions/discovery/analysis/checker_dependencies.json",
+              "companions/discovery/strategy/contract-registry.json")
+
+
+def _site_packages(env):
+    found = sorted(env.glob("lib/python*/site-packages")) + sorted(env.glob("Lib/site-packages"))
+    return found[0] if found else None
+
+
+def _tree_digest(root):
+    """Content of a package tree by relative path; caches and bytecode are not content."""
+    h = sha256()
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        rel = path.relative_to(root).as_posix()
+        if "__pycache__" in rel.split("/") or rel.endswith((".pyc", ".pyo")):
+            continue
+        h.update(rel.encode() + b"\0" + sha256(path.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def describe(dest):
+    """Read-only description of an installation, free of absolute paths."""
+    dest = Path(dest)
+    env = dest / "venv"
+    site = _site_packages(env)
+    package = site / "encabulator_mcp" if site else env / "missing"
+    dependencies = {}
+    for meta in sorted(site.glob("*.dist-info/METADATA")) if site else ():
+        fields = {}
+        for line in meta.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                break
+            key, _, value = line.partition(":")
+            fields.setdefault(key.strip(), value.strip())
+        if "Name" in fields:
+            dependencies[re.sub(r"[-_.]+", "-", fields["Name"]).lower()] = fields.get("Version")
+    config = {}
+    if (env / "pyvenv.cfg").is_file():
+        for line in (env / "pyvenv.cfg").read_text(encoding="utf-8").splitlines():
+            key, _, value = line.partition("=")
+            config[key.strip()] = value.strip()
+    engine = package / "_engine"
+    rules = {rel: sha256((engine / rel).read_bytes()).hexdigest() for rel in RULE_FILES if (engine / rel).is_file()}
+    executables = {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted((dest / "bin").glob("*"))
+                   if p.is_file()} if (dest / "bin").is_dir() else {}
+    probes = None
+    if (dest / "self-test.json").is_file():
+        report = json.loads((dest / "self-test.json").read_bytes())
+        probes = {"tools": report.get("tools"), "ready": report.get("ready"),
+                  "passed": sha256(json.dumps(sorted(report.get("passed", []))).encode()).hexdigest(),
+                  "passed_count": len(report.get("passed", [])), "unavailable": report.get("unavailable")}
+    return {"format": INSTALL_MANIFEST, "package": dependencies.get("riemann-encabulator-mcp"),
+            "content_sha256": _tree_digest(package) if package.is_dir() else None,
+            "python": config.get("version") or config.get("version_info"),
+            "dependencies": {k: v for k, v in dependencies.items() if k != "riemann-encabulator-mcp"},
+            "executables": executables, "rules": rules, "probes": probes}
+
+
+def write_install_manifest(dest, kind, revision):
+    """The installation's identity, kept apart from mathematical evidence."""
+    write_json(dest / "install-manifest.json", dict(describe(dest), kind=kind, revision=revision))
+
+
+def doctor_diff(first, second):
+    """Compare two installations without changing either. Relocation alone is no difference."""
+    out = {"read_only": True, "differences": {}, "drift": {}}
+    described = {}
+    for label, dest in (("a", Path(first)), ("b", Path(second))):
+        if not (dest / "venv").is_dir() or dest.is_symlink():
+            raise SystemExit(f"{dest} is not an installation directory")
+        now = describe(dest)
+        stored_path = dest / "install-manifest.json"
+        stored = json.loads(stored_path.read_bytes()) if stored_path.is_file() else {}
+        described[label] = dict(now, kind=stored.get("kind"), revision=stored.get("revision"))
+        changed = sorted(k for k in now if stored and stored.get(k) != now[k])
+        if changed:
+            out["drift"][label] = changed  # the installation changed after its manifest was written
+        if not stored:
+            out["drift"][label] = ["no install-manifest.json"]
+    a, b = described["a"], described["b"]
+    for key in ("kind", "revision", "package", "content_sha256", "python", "executables", "rules", "probes"):
+        if a.get(key) != b.get(key):
+            out["differences"][key] = {"a": a.get(key), "b": b.get(key)}
+    deps = {}
+    for name in sorted(set(a["dependencies"]) | set(b["dependencies"])):
+        if a["dependencies"].get(name) != b["dependencies"].get(name):
+            deps[name] = {"a": a["dependencies"].get(name), "b": b["dependencies"].get(name)}
+    if deps:
+        out["differences"]["dependencies"] = deps
+    out["equivalent"] = not out["differences"] and not out["drift"]
+    out["note"] = "No installation was changed or activated."
+    return out
 
 
 def extract(archive, root):
@@ -100,7 +196,23 @@ def snapshot(source, root, bundle, revision=None):
         shutil.copyfile(source / part, root / part)
 
 
+def _kind_and_revision(source, full, bundle, revision):
+    if bundle:
+        return "bundle", json.loads((bundle / "bundle.json").read_bytes()).get("revision")
+    if source is not None and Path(source).suffix == ".whl":
+        return "wheel", None
+    if source is None:
+        return "full-download", revision
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=source, capture_output=True, text=True,
+                              timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        head = ""
+    return ("full-source" if full else "source"), (head if re.fullmatch("[a-f0-9]{40}", head) else None)
+
+
 def prepare(source, dest, full, bundle, revision):
+    kind, ident = _kind_and_revision(source, full, bundle, revision)
     if full:
         root = dest / "source"
         snapshot(source, root, bundle, revision)
@@ -130,6 +242,7 @@ def prepare(source, dest, full, bundle, revision):
                  or not report.get("passed") or len(set(report["passed"])) != report.get("tools")):
         raise SystemExit("Full self-test did not confirm every backend and tool.")
     write_json(dest / "self-test.json", report)
+    write_install_manifest(dest, kind, ident)
     write_json(dest / "mcp.json", {"mcpServers": {"encabulator": entry}})
     stdio = {"type": "stdio", **entry}
     write_json(dest / "copilot.json", {"mcpServers": {"encabulator": stdio}})
@@ -159,7 +272,7 @@ def cleanup_failed(dest, fd):
     if fd is None:
         return False
     dirs = {"venv", "source", "lean", "bin"}
-    files = {"mcp.json", "copilot.json", "vscode.json", "codex.toml", "self-test.json"}
+    files = {"mcp.json", "copilot.json", "vscode.json", "codex.toml", "self-test.json", "install-manifest.json"}
     try:
         created = os.fstat(fd)
         entries = set(os.listdir(fd))
@@ -221,7 +334,18 @@ def install(source, dest, full=False, bundle=None, codex=False, revision=None):
     print("Keep this folder in place. No client settings have been changed.")
 
 
+def doctor(argv):
+    parser = argparse.ArgumentParser(prog="install.py doctor", description="Compare two installations, read-only.")
+    parser.add_argument("--diff", nargs=2, type=Path, metavar=("INSTALL_A", "INSTALL_B"), required=True)
+    args = parser.parse_args(argv)
+    result = doctor_diff(*(p.expanduser().absolute() for p in args.diff))
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["equivalent"] else 1
+
+
 def main():
+    if sys.argv[1:2] == ["doctor"]:
+        raise SystemExit(doctor(sys.argv[2:]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dest", type=Path, default=Path(".mcp-local"),
                         help="new directory for the environment and configuration snippets")

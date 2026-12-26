@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **136 tools listed. 136 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **137 tools listed. 137 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 43 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 44 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
@@ -168,6 +168,7 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 | Enclosures | `signed_sum`, `gaussian_weights`, `eigenvalue_bracket` | Finite weighted sums, interval weights and smallest-eigenvalue bounds. |
 | Portable proofs | `verify_proof`, `build_goal`, `show_goal`, `plan_proof`, `admit_proof`, `verify_native` | Python replay, optional Node construction and admission, optional Rust receipts. |
 | Six research kits | `rule90_intersection`, `rule90_spectrum`, `stern_moments`, `graph_stack`, `prefix_continuations`, `spectral_tail_rank`, `stability_certificate`, `replay_stability` | Exact queries, witnesses and checks. A stored constant is labelled `lookup_only` until replayed. |
+| Portable research cases | `case_summary` | An inventory of an in-memory case manifest against an independent expected statement. Nothing is replayed; [`research_case.py`](../discovery/research_case.py) packs, checks, compares and ranks cases offline. |
 
 These are bounded operations over the [discovery code](../discovery/README.md), [proof runtime](../proof-runtime/README.md), [verifier SDK](../python-sdk/README.md) and [research kits](../../research/kits/README.md). Portable arithmetic runs in Python. Use the [Rust libraries](../../docs/API.md) for lower-level operations and embedded targets. The server cannot execute arbitrary Rust, Lean, Python, shell commands or client-selected files. An open search, conditional bound or sampled recurrence carries only its stated scope.
 

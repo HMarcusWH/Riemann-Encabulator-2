@@ -18,6 +18,27 @@ class Research(unittest.TestCase):
                 result = getattr(api, name)(**args)
                 self.assertEqual(json.loads(json.dumps(result, allow_nan=False)), result)
 
+    def test_case_summary_is_inventory_only(self):
+        from encabulator_mcp.failures import ToolFailure
+        args = api.EXAMPLES["case_summary"]
+        result = api.case_summary(**args)
+        self.assertEqual((result["kind"], result["replayed"]), ("inventory", False))
+        self.assertEqual(result["nodes"][0]["goal_matches"], True)
+        other = json.loads(json.dumps(args["expected"]))
+        other["nodes"]["lp"]["goal_sha256"] = "e" * 64
+        self.assertFalse(api.case_summary(args["manifest"], other)["nodes"][0]["goal_matches"])
+        bad = json.loads(json.dumps(args["manifest"]))
+        bad["nodes"][0]["adapter"] = "shell"
+        with self.assertRaisesRegex(ToolFailure, "unknown adapter"):
+            api.case_summary(bad, args["expected"])
+        cyclic = json.loads(json.dumps(args["manifest"]))
+        cyclic["nodes"][0]["parents"] = [{"id": "lp", "conclusion": "lp", "transformation": "self"}]
+        with self.assertRaisesRegex(ToolFailure, "cycle"):
+            api.case_summary(cyclic, args["expected"])
+        huge = dict(args["manifest"], source_revision="x" * (1 << 20))
+        with self.assertRaisesRegex(ToolFailure, "1 MiB"):
+            api.case_summary(huge, args["expected"])
+
     def test_rule90(self):
         self.assertEqual(api.rule90_intersection([15, 23, 27]),
                          {"sites": [-11, -9, 9, 11], "count": 4, "fraction_of_first": "1/4"})

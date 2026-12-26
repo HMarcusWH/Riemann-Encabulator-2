@@ -430,8 +430,8 @@ def check_candidates(doc):
     return radius, w, [(tuple(X), tuple(Y)) for X, Y in given]
 
 
-def check_discovery(folder):
-    """candidates.json, projected/{matrix,target,solve}.json and the full bundle from that solve."""
+def check_projected_discovery(folder):
+    """candidates.json and projected/{matrix,target,solve}.json: the B6 half of a discovery."""
     folder = Path(folder)
     load = lambda name: json.loads((folder / name).read_bytes())  # noqa: E731
     radius, w, params = check_candidates(load("candidates.json"))
@@ -449,13 +449,21 @@ def check_discovery(folder):
     require(load("projected/target.json") == rhs, "the projected target differs from the block totals of z")
     _, weights = check_solve(load("projected/solve.json"), matrix, rhs, labels=list(range(len(columns))))
     selected = [(j, a) for j, a in sorted(weights.items()) if a]
-    chain = assemble(z, [((*params[j], w), a) for j, a in selected])
+    return {"candidates": len(params), "radius": radius, "w": w,
+            "projected": {"rows": len(rows), "columns": len(columns), "nonzeros": len(matrix["entries"])},
+            "selected": [[j, str(a)] for j, a in selected],
+            "lift": [((*params[j], w), a) for j, a in selected]}
+
+
+def check_discovery(folder):
+    """The projected half, then chain.json as the lift of that solve and its full bundle."""
+    folder = Path(folder)
+    result = check_projected_discovery(folder)
+    z, _ = target()
+    chain = assemble(z, result.pop("lift"))
     raw = (folder / "chain.json").read_bytes()
     require(raw == encode(chain), "chain.json is not the lift of the projected solution")
-    full = check_bundle(folder)
-    return {"candidates": len(params), "projected": {"rows": len(rows), "columns": len(columns),
-                                                     "nonzeros": len(matrix["entries"])},
-            "selected": [[j, str(a)] for j, a in selected], "full": full}
+    return dict(result, full=check_bundle(folder))
 
 
 def check_bundle(folder):

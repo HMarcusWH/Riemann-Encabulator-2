@@ -56,6 +56,8 @@ CHECKS = {
     "verify_native": "Bind the receipt to the exact proof, goal, policy and authorized assumptions. Require Rust for a native receipt.",
     "verify_proof": "Use the same closed proof, independent goal and policy. Require established status.",
     # Research kits
+    "case_summary": ("Pass the manifest and an expected statement written independently of the evidence. "
+                     "The summary is an inventory; replay the case offline with research_case.py check."),
     "rule90_intersection": "Keep all times and the first reference row. Pairwise intersections cannot determine the joint intersection.",
     "rule90_spectrum": "Check residue minima and witness times for the same multiplier. A finite scan cannot establish completeness.",
     "stern_moments": "Recompute the transfer with the same order and weight from depth zero through the requested depth.",

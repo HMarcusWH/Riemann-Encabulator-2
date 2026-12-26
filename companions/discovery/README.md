@@ -84,6 +84,10 @@ node spectral.mjs examples/spectral.json
 node --test spectral.test.mjs
 ~~~
 
+## Portable research cases
+
+[CASES.md](CASES.md) describes `research_case.py`. It records what a sequence of checked results established, which assumptions carry it, and what changed since an earlier run.
+
 ## Qualification and extension
 
 Read [source correspondence](RECONSTRUCTION.md), [literature](LITERATURE.md), [implementation priorities](FOLLOWUP-RESEARCH.md), [mathematical foundations](METHOD.md), [verification](VERIFICATION.md), and [qualification](QUALIFICATION.md). The optional [Lean audit](formal/README.md) fixes the theorem types and only imports Mathlib. The original source pins are in sources.json. The 202-row predecessor register is carried in contracts-alpha1.csv.

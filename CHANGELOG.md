@@ -24,6 +24,11 @@ Requested in [issue 52](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
   - **Proposer.** [`pencil_search.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/pencil_search.py).
   - **Scope.** General cross-pencil cancellation and elliptic vanishing stay open.
   - [Fixtures](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/verification/fixtures/bs10_11)
+- Added portable research cases (U7):
+  - **Offline.** `research_case.py` packs, checks, compares and ranks cases offline, with fixed adapters for the Weil graph, linear programs, linear certificates and B6–B11.
+  - **Bridges.** Both U7 bridges and the comparison test are fixtures with tests. A threshold change shows reusable source evidence, and a corrupted source channel leaves the shifted matrix as its own claim only. A refreshed stale LP point is rejected, and the new optimum keeps the value 1. Policy, assumption and checker changes are reported separately from changed conclusions.
+  - **MCP.** `case_summary` returns an inventory and replays nothing (137 tools, 44 with Python alone).
+  - **Installations.** The installer writes `install-manifest.json`. `install.py doctor --diff A B` compares two installations read-only and ignores relocation.
 - Added relative image coverage, joint cancellation and the translate pilot (B9–B11):
   - **B9.** The windows n = 5 to 8 give missing 0, matching issue 52. The checker requires E A = 0, recomputes every rank exactly and replays native rank certificates.
   - **B10.** Joint cancellation with replayed representatives, and the triangle and singleton formal checks on free labels.

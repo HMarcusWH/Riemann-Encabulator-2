@@ -118,6 +118,21 @@ jobs:
           python -I install.py --bundle . --dest "$RUNNER_TEMP/from bundle"
           "$RUNNER_TEMP/from bundle/venv/bin/encabulator-mcp" --example core_replay
           python -IB "$GITHUB_WORKSPACE/companions/mcp/tests/full_client.py" --dest "$RUNNER_TEMP/from bundle"
+          # The reinstall from the bundle must match the original installation in everything but its kind
+          # (and the Python patch release, when uv and setup-python resolve different 3.12 releases).
+          set +e
+          python -I "$GITHUB_WORKSPACE/companions/mcp/install.py" doctor --diff "$RUNNER_TEMP/full engine" \
+            "$RUNNER_TEMP/from bundle" > "$RUNNER_TEMP/doctor.json"
+          set -e
+          python - "$RUNNER_TEMP/doctor.json" <<'PY'
+          import json, sys
+          result = json.load(open(sys.argv[1]))
+          print(json.dumps(result, indent=2))
+          diff = result["differences"]
+          assert set(diff) <= {"kind", "python"} and not result["drift"], result
+          if "python" in diff:
+              assert diff["python"]["a"].rsplit(".", 1)[0] == diff["python"]["b"].rsplit(".", 1)[0], result
+          PY
       - name: Replay linear certificates and the elliptic pencil fillings with the standard library
         run: |
           python -IB verification/test_check_linear_support.py -v
@@ -129,6 +144,8 @@ jobs:
           python -IBO verification/test_bs9.py
           python -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
           python -IBOO -m unittest discover -s verification -p 'test_bs10_11*.py'
+          python -IB -m unittest discover -s verification -p test_research_case.py -v
+          python -IBO -m unittest discover -s verification -p test_research_case.py
       - name: Test SDK clients, protocol requests, rejection paths and original math
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}
