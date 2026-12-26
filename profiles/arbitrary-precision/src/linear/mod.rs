@@ -8,6 +8,9 @@
 //! * solutions of Ax = b, or a witness y with yᵀA = 0 and yᵀb ≠ 0;
 //! * the relative kernel gap of a pair J, S with JS = 0, with obstruction
 //!   functionals and an optional split into inherited and new directions;
+//! * batch reductions of target columns T by relation columns S: the
+//!   residual dimension rank [S T] − rank S, coefficients for every target
+//!   and dual rows that separate the residual directions;
 //! * rank and kernel over a prime field 𝔽ₚ;
 //! * the Smith normal form over ℤ with unimodular transforms and inverses;
 //! * LLL-reduced lattice bases with a unimodular transform.
@@ -48,6 +51,7 @@ mod gap;
 mod lll;
 pub mod matrix;
 mod rank;
+mod reduce;
 mod smith;
 
 pub use gap::{certify_gap, check_gap, GapCertificate, GapPart, GapSplit};
@@ -56,6 +60,10 @@ pub use matrix::{parse_rational, rational_text, SparseMatrix, SPARSE_MATRIX_FORM
 pub use rank::{
     certify_kernel, certify_rank, check_rank, check_rank_mod_prime, check_solve, rank_mod_prime,
     solve, KernelBasis, ModularRank, RankCertificate, SolveCertificate,
+};
+pub use reduce::{
+    certify_reduction, certify_reduction_shared, check_reduction, join_lower_terms,
+    split_coefficients, ReductionCertificate, ReductionReplay,
 };
 pub use smith::{check_smith, smith_form, SmithCertificate};
 

@@ -196,6 +196,19 @@ pub(crate) fn rational_echelon(
     budget: &mut Budget,
     accept: &mut dyn FnMut(&RationalEchelon, &mut Budget) -> Result<bool, LinearError>,
 ) -> Result<RationalEchelon, LinearError> {
+    rational_echelon_selected(rows, columns, &vec![true; columns], budget, accept)
+}
+
+/// As [`rational_echelon`], but reconstruct only the free columns marked in
+/// `wanted`. Pivots are still chosen over every column, so the pivot pattern
+/// is that of the whole matrix; `free_columns` lists only the wanted ones.
+pub(crate) fn rational_echelon_selected(
+    rows: &IntegerRows,
+    columns: usize,
+    wanted: &[bool],
+    budget: &mut Budget,
+    accept: &mut dyn FnMut(&RationalEchelon, &mut Budget) -> Result<bool, LinearError>,
+) -> Result<RationalEchelon, LinearError> {
     let mut best: Option<(Vec<usize>, Vec<usize>, Field)> = None;
     let mut residues: Vec<Vec<BigInt>> = Vec::new();
     let mut modulus = BigInt::one();
@@ -216,7 +229,9 @@ pub(crate) fn rational_echelon(
             for &c in &e.pivot_columns {
                 is_pivot[c] = true;
             }
-            free = (0..columns).filter(|&c| !is_pivot[c]).collect();
+            free = (0..columns)
+                .filter(|&c| !is_pivot[c] && wanted[c])
+                .collect();
             residues = e
                 .reduced
                 .iter()
