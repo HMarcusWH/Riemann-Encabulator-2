@@ -96,7 +96,7 @@ See [charged affine support](../companions/mcp/LINEAR.md#charged-affine-support)
 | B6 | [Pencil discovery](../verification/fixtures/bs10_11/README.md) finds a four-column solution among 38, with projected minimality only. |
 | B7 | [Signed full lifts](../verification/check_pencils.py) replay the archived 557-term chain and both 398-term lifts, including all zero-target faces. |
 | B8 | The full 625-assignment scan gives minimum 398 for the fixed solution and lift domain. **398 remains an upper bound for unrestricted support.** Interrupted scans report partial coverage. |
-| B9 | [Relative image](../verification/test_bs10_11_coverage.py) retains every exterior row. Equal ranks without inclusion fail. |
+| B9 | [Relative image](../verification/test_bs10_11_coverage.py) retains every exterior row. For n = 5, 6, 7, 8 the covered dimensions are 3, 16, 50, 120 with zero missing in each window. Equal ranks without inclusion fail. |
 | B10 | [Joint cancellation](../verification/check_relative_image.py) and [descent witnesses](../verification/check_descent.py) distinguish joint and separate cancellation. No general cross-pencil conclusion follows. |
 | B11 | [Translate rank](../verification/check_translate_rank.py) requires residual rank below the number of translates even for batches. [Graph products](../verification/check_graph_chain.py) and [single-prime transfer](../verification/check_prime_transfer.py) cover two translates at weights 3 and 4 over Q. Linear and quadratic transfer tests give rank 0 with the planted columns and 2 when withheld. The latter is inconclusive. Arbitrary charts, positive-characteristic transfer, localization and comparison remain outside these pilots. |
 | B12 | [Export tests](../companions/mcp/tests/test_linear_export.py) check staged publication, failure cleanup, moved bundles and independent operands. The reviewed research scripts require assertions enabled. RE2 replay is exercised under optimized Python. |
@@ -117,6 +117,8 @@ python3 -B "$r/check_track.py"
 python3 -IB companions/discovery/graph_chain.py
 python3 -IB companions/discovery/prime_transfer.py
 RE2_BS_FULL=1 python3 -IB verification/test_research_case.py BeilinsonSoule
+RE2_BS_FULL=1 python3 -IB verification/test_bs10_11_coverage.py -v
+RE2_BS_FULL=1 python3 -IB verification/test_bs10_11_pencils.py -v Scan Resume
 python3 -IB verification/replay_induction_kernel.py --lean "$(command -v lean)"
 ```
 
@@ -138,18 +140,41 @@ for crate in profiles/arbitrary-precision companions/mcp/native; do
   cargo clippy --locked --manifest-path "$crate/Cargo.toml" --all-targets --no-deps -- -D warnings
 done
 python3 -IB -m unittest discover -s verification -p 'test_*.py'
+RE2_BS_FULL=1 python3 -IB -m unittest discover -s verification -p 'test_*.py' -v
 python3 -B verification/replay_profile_packages.py --check-manifest
 python3 -B verification/check_markdown_links.py
 ENCABULATOR_SOURCE="$PWD" PYTHONPATH="$PWD/companions/mcp/src" python3 -B -m unittest discover -s companions/mcp/tests
 python3 -B companions/mcp/tests/listing_benchmark.py typed
 ```
 
-In fresh environments with the [MCP test dependencies](../.github/workflows/mcp.yml), use `python -m build` and install the wheel with the relevant SciPy version. Unset `PYTHONPATH` and `ENCABULATOR_SOURCE` to isolate the wheel. Run `encabulator-mcp --check` outside the checkout, then `python -IB -m unittest discover -s companions/mcp/tests -p 'test_linear*.py'` from the root. The separate `python -IB companions/mcp/tests/installed_client.py -v` checks installation, stdio and the resource inventory.
+The [MCP workflow](../.github/workflows/mcp.yml) exercises both wheel configurations. The [installed test](../companions/mcp/tests/installed_linear.py) requires all linear and affine tests to run, checks the installed adapter dependencies and replays both B11 pilots. Its Python 3.11 environment uses the stability extra without FLINT. Python 3.12 uses the full extra. Run these checks on Linux after setting the two native paths above.
+
+```bash
+set -eu
+python -m build
+root=$PWD
+wheel=(dist/*.whl)
+test "${#wheel[@]}" = 1
+for version in 3.11 3.12; do
+  extras=stability
+  if [[ "$version" == 3.12 ]]; then extras=full; fi
+  uv venv --python "$version" "$w/linear-$version"
+  py="$w/linear-$version/bin/python"
+  uv pip install --python "$py" --only-binary=:all: "${wheel[0]}[$extras,test]"
+  (unset PYTHONPATH ENCABULATOR_SOURCE
+   cd "$w"
+   "$py" -IB -m encabulator_mcp --check
+   "$py" -IB "$root/companions/mcp/tests/installed_linear.py")
+done
+```
+
+The separate `python -IB companions/mcp/tests/installed_client.py -v` checks installation, stdio and the resource inventory. Manual runs of the MCP workflow include the bounded B8 and B9 checks, including the interruption after 624 of 625 assignments.
 
 ### Local evidence and limits
 
-- Linux x86-64 on AMD EPYC 9V74, Rust 1.100.1, Node 24.24.0, MCP client 2.4.0. The main verification run discovered 684 tests with 7 skips. The MCP run discovered 298 with 9 skips. Additional focused runs exercised the FLINT checks, full 625-entry scan, mixed lift and single-prime cases. The optimized Python checks used `-IBOO`. These runs overlap.
-- Both Python 3.11 / SciPy 1.17.0 and Python 3.12 / SciPy 1.18.1 passed all 49 installed linear tests. Each wheel supplied 38 case adapters with the referenced checker files. The base self-test exercises four examples. The native, WASI and SDK filter delivery replay regenerated nine receipts. The only changes to the earlier receipt were verifier, launcher and dependent receipt hashes. The archive input digest was updated accordingly.
+- Linux x86-64 on AMD EPYC 9V74, Rust 1.100.1, Node 24.24.0, MCP client 2.4.0. The extended verification run started at [33d98cc](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33d98ccba2a5f49669673bfaf02884383e1922c3) and passed 692 of 695 tests with three optional FLINT skips. All three passed separately with python-flint 0.9.0. In the 3.12 environment above run `python -IB -m unittest discover -s verification -p test_finite_controls.py -v` and repeat for `test_relation_maps.py`. Focused runs after hardening covered the changed cases and the workflow paths. Optimized Python checks used `-IBOO`. The MCP run discovered 298 tests with nine skips. These runs overlap.
+- With the native reference harness, proof verifier and accumulation worker enabled, seven of the nine skipped MCP cases passed in focused runs. The remaining skips were `test_formal.Formal.test_real_kernel` and `test_studies.AllReplays.test_every_suite_in_isolated_workers`. For the focused checks, use the [installer's binary paths](../companions/mcp/full_setup.py) as `ENCABULATOR_REFERENCE`, `ENCABULATOR_VERIFIER` and `ENCABULATOR_ACCUMULATE`. Set `ENCABULATOR_SOURCE` to the checkout. Run `python -IB -m unittest discover -s companions/mcp/tests -p test_contracts.py -v` in the installed environment, then repeat with `test_proofs.py`, `test_laws.py -k HistoricalPolicyTests` and `test_studies.py -k screened_prediction` in place of `test_contracts.py`.
+- Both Python 3.11 / SciPy 1.17.0 and Python 3.12 / SciPy 1.18.1 passed all 51 installed tests, comprising 49 linear and two affine cases. Each wheel supplied 38 case adapters with the referenced checker files. The base self-test exercises four examples. The native, WASI and SDK filter delivery replay regenerated nine receipts. The only changes to the earlier receipt were verifier, launcher and dependent receipt hashes. The archive input digest was updated accordingly.
 - [The Rust build at 33d98cc](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33d98ccba2a5f49669673bfaf02884383e1922c3) passed all 12 extracted package replays with the debug consumer on Rust 1.85.0 and release consumer on Rust 1.100.1. From a clean checkout with both toolchains, the thumbv7em-none-eabi target and locked dependencies available, run `python3 -B verification/replay_profile_packages.py --out "$w/packages"`. The [Node proof runtime](../companions/proof-runtime/package.json) passed all 294 tests via `npm test --prefix companions/proof-runtime`.
 - Additional rejection tests exercise unrecognized field labels even when they cancel, exactness limits before row allocation, malformed assumption lists and Boolean or missing expected fields. An inconclusive chart rank retains every comparison obligation.
 - The separate toy theorem used Lean 4.33.0-rc2 at d8b18978322d. It confers no kernel status on other cases. The large Mathlib consumer and the full multi-platform installer remain separate release checks. No new release or production qualification is claimed. Stage-by-stage memory and repeated timing measurements are available only for the documented benchmark workloads.

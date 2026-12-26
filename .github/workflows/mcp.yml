@@ -15,6 +15,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  bounded-replay:
+    name: Complete lift scan, interrupted scan and relative image windows
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RE2_BS_FULL: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Replay B8 and B9 offline with the standard library
+        run: |
+          python -IB verification/test_bs10_11_coverage.py -v
+          python -IB verification/test_bs10_11_pencils.py -v Scan Resume
+          python -IB verification/test_research_case.py -v BeilinsonSoule
+
   installed:
     name: Installed MCP / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
@@ -139,21 +159,35 @@ jobs:
           if "python" in diff:
               assert diff["python"]["a"].rsplit(".", 1)[0] == diff["python"]["b"].rsplit(".", 1)[0], result
           PY
+      - name: Check the wheel with both pinned SciPy versions and the installed executables
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset ENCABULATOR_SOURCE PYTHONPATH
+          wheel=(dist/*.whl)
+          test "${#wheel[@]}" = 1
+          for version in 3.11 3.12; do
+            extras=stability
+            if [[ "$version" == 3.12 ]]; then extras=full; fi
+            envdir="$RUNNER_TEMP/linear-$version"
+            uv venv --python "$version" "$envdir"
+            py="$envdir/bin/python"
+            uv pip install --python "$py" --only-binary=:all: "${wheel[0]}[$extras,test]"
+            (cd "$RUNNER_TEMP" && "$py" -IB "$GITHUB_WORKSPACE/companions/mcp/tests/installed_linear.py")
+          done
       - name: Check affine, finite relation and discovery adapters with the installed linear CLI
         if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
           # Keep the independent no-FLINT install intact for the SymPy-only lane.
-          python -m venv "$RUNNER_TEMP/finite-checks"
-          py="$RUNNER_TEMP/finite-checks/bin/python"
-          "$py" -m pip install --only-binary=:all: python-flint==0.9.0
+          py="$RUNNER_TEMP/linear-3.12/bin/python"
           "$py" -Ic 'import flint'
           for suite in affine_support finite_controls relation_maps support_trace cubical_lift prime_transfer recurrence_route operator_words; do
             "$py" -IB -m unittest discover -s verification -p "test_$suite.py" -v
             "$py" -IBOO -m unittest discover -s verification -p "test_$suite.py"
           done
-          python -IB -m unittest discover -s companions/mcp/tests -p test_affine_support_mcp.py -v
       - name: Replay linear certificates and the elliptic pencil fillings with the standard library
         run: |
           python -IB verification/test_check_linear_support.py -v
