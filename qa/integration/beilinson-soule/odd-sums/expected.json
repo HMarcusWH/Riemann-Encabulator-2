@@ -1,0 +1,42 @@
+{
+ "format": "encabulator/research-expectations-v1",
+ "source": "https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/52#issuecomment-8083365419",
+ "note": "Typed from the issue tables, not computed by the fixture builder. Gaps are modulo the supplied fixed-sum moves only.",
+ "registry": {"id": "odd-sums", "expect": {"gap": 1}},
+ "raw_sha256": {
+  "J.json": "1cffa41bc360bb4923f16cd85c5a0b858bb1c660861c32f9edccc8037ddc818a",
+  "S.json": "b5fa00d9cb794bdd1b815328737bd13c7cebb69433eaa8b407e8adfba5ee597a",
+  "gap.json": "8e1a928adaab2b6fe9539d07e1fc2a618daab848d23ad23809022618cb706348"
+ },
+ "generator_sha256": "008d8acadcca51da0fbb24a6382ef1076a92c23159e18372f441aa16b8858d85",
+ "certificate_sha256": "0e49700426a5e0c1a1949546dfce93036c9b3c1f525a721dcb92c0c9a2bb1b08",
+ "table": [
+  {"case": "C6, all", "group": "cyclic", "modulus": 6, "points": [0, 5], "sums": [0, 5], "sector": "full", "rows": 20, "slots": 9, "rank_J": 3, "rank_S": 6, "gap": 0},
+  {"case": "C7, all", "group": "cyclic", "modulus": 7, "points": [0, 6], "sums": [0, 6], "sector": "full", "rows": 35, "slots": 21, "rank_J": 7, "rank_S": 14, "gap": 0},
+  {"case": "C8, all", "group": "cyclic", "modulus": 8, "points": [0, 7], "sums": [0, 7], "sector": "full", "rows": 56, "slots": 60, "rank_J": 18, "rank_S": 40, "gap": 2},
+  {"case": "C9, all", "group": "cyclic", "modulus": 9, "points": [0, 8], "sums": [0, 8], "sector": "full", "rows": 84, "slots": 108, "rank_J": 29, "rank_S": 72, "gap": 7},
+  {"case": "[-5,5], [-3,3]", "group": "integer", "modulus": null, "points": [-5, 5], "sums": [-3, 3], "sector": "full", "rows": 165, "slots": 138, "rank_J": 46, "rank_S": 92, "gap": 0},
+  {"case": "[-5,5], [-4,4]", "group": "integer", "modulus": null, "points": [-5, 5], "sums": [-4, 4], "sector": "full", "rows": 165, "slots": 144, "rank_J": 47, "rank_S": 96, "gap": 1},
+  {"case": "[-5,5], [-4,4], odd", "group": "integer", "modulus": null, "points": [-5, 5], "sums": [-4, 4], "sector": "odd", "rows": 165, "slots": 87, "rank_J": 28, "rank_S": 58, "gap": 1}
+ ],
+ "block_quotient": {
+  "full": {"W_rows": 165, "W_columns": 48, "rank_W": 47, "kernel_W": 1, "minimum_nonzero_support": 35, "slots": 144},
+  "odd": {"W_rows": 165, "W_columns": 29, "rank_W": 28, "kernel_W": 1, "minimum_nonzero_support": 20, "slots": 87}
+ },
+ "witness": {
+  "laurent_terms": 1680,
+  "active_blocks_by_sum": {"-4": 1, "-3": 4, "-2": 3, "-1": 7, "0": 5, "1": 7, "2": 3, "3": 4, "4": 1},
+  "odd_vector_over_stored_representative": 3,
+  "separator": [[0, "3"], [1, "3"], [2, "3"]],
+  "separator_value": 3
+ },
+ "deletions": {
+  "omitted_sums": [-4, -3, -2, -1, 0, 1, 2, 3, 4],
+  "remaining_blocks": [47, 44, 44, 38, 38, 38, 44, 44, 47],
+  "gap": 0
+ },
+ "windows": {"exact_matrix_checks": 96, "formula_pairs": 22927,
+  "values": [{"L": 5, "R": 4, "full": 1, "odd": 1}, {"L": 5, "R": 5, "full": 3, "odd": 2},
+             {"L": 6, "R": 5, "full": 12, "odd": 8}, {"L": 8, "R": 6, "full": 80, "odd": 50},
+             {"L": 1000000, "R": 1000000, "full": "156248250007124987500008", "odd": "78124208336145829250002"}]}
+}
