@@ -466,6 +466,35 @@ cargo test --release --all-features --manifest-path profiles/arbitrary-precision
 
 JS = 0 is one necessary condition. A gap or exactness claim still needs both rank certificates and the dimension check.
 
+## Request stages and batching
+
+Issue #52, U5. [`stage_benchmark.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/tests/stage_benchmark.py) times each stage of an MCP request separately. One run on 2026-12-26, with Python 3.13.18, NumPy 2.5.5, SciPy 1.18.1 and mcp 2.4.0 on Linux x86-64. Each value is a median. The same host gave about twice these worker times in an earlier run that day, so compare runs only on one host.
+
+| Stage | Median (ms) |
+| --- | ---: |
+| Cold service: import the server and build the catalogue (5 runs) | 309 |
+| Interpreter start, `python -I -c pass` (9 runs) | 21 |
+| Interpreter start with `import scipy.optimize` (5 runs) | 381 |
+| `psd_budget`, direct Python call (3 × 1,000 calls) | 0.010 |
+| `psd_budget`, one warm worker call (12 runs) | 134 |
+| `psd_budget_batch`, 128 items in one worker (7 runs) | 137, or 1.07 per item |
+| `native_analytic_batch`, the same 128 decisions (7 runs) | 140, or 1.09 per item |
+
+Worker start dominates small calls. One worker call costs about as much as 128 items in one batch. `native_analytic_batch` already gave the decisions. `psd_budget_batch` adds the exact margin and unbounded Fractions, which the 128-bit native batch cannot express. Both keep input order, and an invalid item leaves its siblings unchanged.
+
+`linear_program` on the identity problem, minimize Σx subject to x = 1, in process (5 runs) and through a worker, in milliseconds:
+
+| n | Proposal (HiGHS) | Exact certification | Independent replay | Proof admission | Delivery sizing | In-process total | Worker total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64 | 2.6 | 6.7 | 0.9 | 14.7 | 0.08 | 25 | 625 |
+| 178 | 2.8 | 87.8 | 2.4 | 119.0 | 0.16 | 210 | 604 |
+
+Stage times are exclusive, so a nested stage is not counted twice. Stage medians need not add up to the median total. The floating proposal is a few milliseconds. Exact certification and proof admission grow with n. A worker re-imports SciPy on every call, which is most of the gap between in-process and worker totals. One disposable worker per request is kept on purpose.
+
+```sh
+./.mcp-local/venv/bin/python -IB companions/mcp/tests/stage_benchmark.py
+```
+
 ## Search coverage and computational cost
 
 In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.

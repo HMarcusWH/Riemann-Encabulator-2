@@ -45,6 +45,8 @@ CHECKS = {
     "trace_rank": "Reconstruct signed outer products and the positive-index cap from the supplied factors.",
     "trace_rank_bound": "Retain the moment and positive-index assumptions. Round the exact lower bound upward.",
     "psd_budget": "Check 0 ≤ η < ε and the shifted core floor. A failed sufficient test is inconclusive.",
+    "psd_budget_batch": ("Give each item a unique id and check its own status: an invalid item leaves its "
+                         "siblings unchanged. A failed sufficient test is inconclusive, never a counterexample."),
     "signed_sum": "Carry every weight radius, bias and tail assumption. A finite sum alone omits the tail.",
     "gaussian_weights": "Keep knot order and decay intervals. Require enclosures for every cell.",
     "eigenvalue_bracket": "Check both the strict lower certificate and upper Rayleigh witness on the same enclosure.",

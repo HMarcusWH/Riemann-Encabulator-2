@@ -112,6 +112,7 @@
   "prefix_continuations": {"base": "1860", "step": "231", "target_possible": false},
   "prove_analysis": {"status": "established"},
   "psd_budget": {"status": "conditional", "sufficient": true},
+  "psd_budget_batch": {"counts.conditional": 1, "counts.inconclusive": 1, "counts.invalid_input": 1},
   "recheck_theorem": {"verdict": "falsified"},
   "replay_stability": {"rule": 43, "status": "verified"},
   "replay_strategy": {"result": {"type": "positiveRealFilterOptimum", "problemSha256": "47cd74f5023c28b8b23cc49a2b638c63d58c5cf6ba00239d5e3b49a5e3d76143", "value": "1"}, "status": "accepted"},

@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** Expect **142 tools listed. 142 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** Expect **143 tools listed. 143 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 49 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 50 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The Rust alpha.6 tag predates MCP.
 
 ## Connect a client
 
@@ -166,7 +166,7 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 | Simplest laws and next measurements | `law_min_support`, `distinguish_models` | The monic law with fewest taps, then lowest degree, with every cheaper support excluded; and the cheapest or most informative next observation between surviving candidates. See [LAWS-AND-OBSERVATIONS.md](../discovery/LAWS-AND-OBSERVATIONS.md). |
 | Strategy | `solve_strategy`, `check_strategy` | Inline models including quotient, observability, structured polynomials, block decomposition, ordered words and positive-real filters. A checked filter optimum can also supply a portable proof. |
 | Analytical receipts | `analytical_examples`, `prove_analysis`, `verify_analysis` | Twenty goal kinds. Use one supplied example or a batch, and replay the evidence against the retained goal. |
-| Rank and positivity | `hidden_rank`, `signed_comb`, `trace_rank`, `trace_rank_bound`, `psd_budget` | Finite certificates or conditional bounds. The billion-dimensional example returns a minimum rank of 999,900 using only five scalar inputs. |
+| Rank and positivity | `hidden_rank`, `signed_comb`, `trace_rank`, `trace_rank_bound`, `psd_budget`, `psd_budget_batch` | Finite certificates or conditional bounds. The billion-dimensional example returns a minimum rank of 999,900 using only five scalar inputs. |
 | Enclosures | `signed_sum`, `gaussian_weights`, `eigenvalue_bracket` | Finite weighted sums, interval weights and smallest-eigenvalue bounds. |
 | Affine matrix families | `affine_matrix_bound` | Positive definiteness of H(t) + E − cI over a whole parameter box, keeping shared parameters. Every vertex is certified by LDL, a weighted diagonal bound or sign corners; a failure returns a point, a remainder and a direction. See [AFFINE.md](../discovery/analysis/AFFINE.md). |
 | Portable proofs | `verify_proof`, `build_goal`, `show_goal`, `plan_proof`, `admit_proof`, `verify_native` | Python replay, optional Node construction and admission, optional Rust receipts. |
@@ -257,4 +257,4 @@ python -IB -m unittest discover -s companions/mcp/tests -v
 
 The installer test needs network access or a populated package mirror. It starts the generated configuration from another working directory and replays the walkthrough. The [workflow](../../.github/workflows/mcp.yml) checks the source distribution and installed wheel on Linux, macOS and Windows. Linux also checks both full installers, every tool through both transports, the research replays, and the project and Git launch commands. Optional integration tests skip when their backend is unavailable. The source distribution is a runtime extract. Use the checkout for the complete development tests.
 
-To measure call latency, run `./.mcp-local/venv/bin/python -IB companions/mcp/tests/benchmark.py` from the checkout root. It warms eight representative tools once each, then times five serial calls per tool and verifies each result. The median covers 40 samples including worker startup and serialization. Server startup and transport time are excluded. Compare runs on the same host and interpreter under similar load.
+To measure call latency, run `./.mcp-local/venv/bin/python -IB companions/mcp/tests/benchmark.py` from the checkout root. It warms eight representative tools once each, then times five serial calls per tool and verifies each result. The median covers 40 samples including worker startup and serialization. Server startup and transport time are excluded. Compare runs on the same host and interpreter under similar load. For a split by stage, run `./.mcp-local/venv/bin/python -IB companions/mcp/tests/stage_benchmark.py`. It times cold service start, interpreter start, single and batched `psd_budget` calls, and the stages of `linear_program`; see [Request stages and batching](../../docs/PERFORMANCE.md#request-stages-and-batching).

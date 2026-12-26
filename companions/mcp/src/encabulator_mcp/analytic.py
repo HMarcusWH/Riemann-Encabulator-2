@@ -7,6 +7,8 @@ import re
 import sys
 from typing import Annotated, Any, Literal
 
+from typing_extensions import TypedDict
+
 from pydantic import Field, StrictBool, StrictInt, StrictStr
 
 from .failures import Code, ToolFailure
@@ -181,12 +183,10 @@ def trace_rank_bound(a: Rational, b: Rational, F: Rational, p: Cap, weight: Rati
             "premise": "The caller must establish the matrix and moment assumptions."}
 
 
-@tool
-def psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Document:
-    """Test a sufficient condition for H + epsilon I to be positive semidefinite.
-    Supply a positive shift, whole-complement norm bound 0 <= eta < epsilon and
-    shifted core floor gamma >= 0. Failure of this scalar test is inconclusive.
-    """
+_PSD_PREMISE = "Self-adjoint H, orthogonal P, norm((I-P)H) <= eta and shifted core >= gamma I."
+
+
+def _psd(epsilon, eta, gamma):
     shift, norm, floor = map(_rational, (epsilon, eta, gamma))
     if not 0 <= norm < shift or floor < 0:
         raise ToolFailure(Code.INVALID, "require 0 <= eta < epsilon and gamma >= 0")
@@ -194,8 +194,47 @@ def psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Document:
     g = min(floor, 2 * shift)
     margin = g * (shift - g / 4) - norm**2
     return {"status": "conditional" if margin >= 0 else "inconclusive",
-            "sufficient": margin >= 0, "margin": str(margin),
-            "premise": "Self-adjoint H, orthogonal P, norm((I-P)H) <= eta and shifted core >= gamma I."}
+            "sufficient": margin >= 0, "margin": str(margin)}
+
+
+@tool
+def psd_budget(epsilon: Rational, eta: Rational, gamma: Rational) -> Document:
+    """Test a sufficient condition for H + epsilon I to be positive semidefinite.
+    Supply a positive shift, whole-complement norm bound 0 <= eta < epsilon and
+    shifted core floor gamma >= 0. Failure of this scalar test is inconclusive.
+    """
+    return {**_psd(epsilon, eta, gamma), "premise": _PSD_PREMISE}
+
+
+class PsdItem(TypedDict):
+    id: Annotated[StrictStr, Field(min_length=1, max_length=64)]
+    epsilon: Rational
+    eta: Rational
+    gamma: Rational
+
+
+@tool
+def psd_budget_batch(items: Annotated[list[PsdItem], Field(min_length=1, max_length=128)]) -> Document:
+    """psd_budget on up to 128 items in one worker, each with its exact margin.
+    Results keep input order and ids, which must be unique. An item with an invalid premise
+    reports status invalid_input and leaves its siblings unchanged. Use native_analytic_batch
+    for the decision alone in 128-bit arithmetic; this sweep uses exact Fractions.
+    """
+    ids = [item["id"] for item in items]
+    if len(set(ids)) != len(ids):
+        raise ToolFailure(Code.INVALID, "item ids must be unique")
+    results = []
+    for item in items:
+        try:
+            results.append({"id": item["id"], **_psd(item["epsilon"], item["eta"], item["gamma"])})
+        except ToolFailure as failure:
+            results.append({"id": item["id"], "status": "invalid_input", "error": str(failure)})
+        except ValueError as error:
+            results.append({"id": item["id"], "status": "invalid_input", "error": str(error)})
+    counts = {}
+    for result in results:
+        counts[result["status"]] = counts.get(result["status"], 0) + 1
+    return {"results": results, "counts": counts, "premise": _PSD_PREMISE}
 
 
 @tool
@@ -317,6 +356,9 @@ EXAMPLES = {
                    ["0","0","1","0"]], "plus": [["0","0","0","3"]], "minus": []},
     "trace_rank_bound": {"a": "3", "b": "9", "F": "84", "p": 1, "weight": "9"},
     "psd_budget": {"epsilon": "5", "eta": "3", "gamma": "2"},
+    "psd_budget_batch": {"items": [{"id": "a", "epsilon": "5", "eta": "3", "gamma": "2"},
+                                   {"id": "b", "epsilon": "5", "eta": "3", "gamma": "1"},
+                                   {"id": "c", "epsilon": "1", "eta": "1", "gamma": "0"}]},
     "signed_sum": {"weights": ["1","-2"], "values": ["3","1"], "radii": ["0","1/4"]},
     "gaussian_weights": {"knots": [["-1","-1"], ["0","0"], ["1","1"]], "decay": ["1","1"]},
     "eigenvalue_bracket": {"enclosure": [[["2","2"], ["1","1"]], [["1","1"], ["2","2"]]],
