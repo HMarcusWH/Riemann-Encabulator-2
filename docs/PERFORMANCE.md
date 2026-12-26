@@ -6,7 +6,7 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Rust benchmarks
 
-Alpha.6 is the first release in this line to add library code: nine factor-free modular contracts in the `integer-lattice` profile, measured in [factor-free modular algebra](#factor-free-modular-algebra) below. Every other measurement on this page keeps its original revision and the alpha.4 implementation it was taken against. Alpha.7 adds the arbitrary-precision `linear` module and proof policy version 2, which this page does not yet measure. [Install the alpha.7 crates](GETTING_STARTED.md#install-from-cratesio)
+Alpha.6 is the first release in this line to add library code: nine factor-free modular contracts in the `integer-lattice` profile, measured in [factor-free modular algebra](#factor-free-modular-algebra) below. Every other measurement on this page keeps its original revision and the alpha.4 implementation it was taken against. Alpha.7 added the arbitrary-precision `linear` module and proof policy version 2, which this page does not measure. Alpha.8 extends `linear`. [Sparse product checks](#sparse-product-checks) times one of its changes through the source checkout. [Install the alpha.8 crates](GETTING_STARTED.md#install-from-cratesio)
 
 ### Published source versus alpha.3
 
@@ -34,7 +34,7 @@ The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Enca
 
 These are correctness results. Dedicated timings for the four additions remain open.
 
-| [API](API.md#native-research-apis-in-alpha7) | Replayed evidence | Limit |
+| [API](API.md#native-research-apis-in-alpha8) | Replayed evidence | Limit |
 | --- | --- | --- |
 | Signed Möbius sums | [Signed cells and source reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/RESEARCH_METHODS.md#generate-and-check-a-filter-in-rust) supply nine archived filter cases. | The sums are inputs to optimization. |
 | Polynomial ratios | [107 fits and 5,136 correct predictions](#native-ratio-replay) | Finite forecasts on frozen data. |
