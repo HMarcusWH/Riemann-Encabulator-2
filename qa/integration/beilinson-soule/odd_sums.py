@@ -20,11 +20,14 @@ the three pairs, the cyclic rotation and the parity lift.
 
     python3 -IB qa/integration/beilinson-soule/odd_sums.py check [--research BS_ROOT]
     python3 -IB qa/integration/beilinson-soule/odd_sums.py build --research BS_ROOT
+    python3 -IB qa/integration/beilinson-soule/odd_sums.py operands --sector full --out DIR
 
 `check` rebuilds the odd system, compares it entry by entry with the stored J.json and
 S.json, and checks blocks.json and representative.json. `build` copies the three pinned
-research files after checking their SHA-256 and writes the derived files. Every check is an
-explicit test, so the module behaves identically under python -O.
+research files after checking their SHA-256 and writes the derived files. `operands` writes
+J, S, the block partition and the Laurent representative of either sector, the inputs of
+`encabulator-linear block-quotient` (B1). Every check is an explicit test, so the module
+behaves identically under python -O.
 """
 import argparse
 from collections import Counter
@@ -285,11 +288,32 @@ def build(research, folder=FOLDER):
     return source
 
 
+def operands(sector):
+    """J, S, the block partition and the Laurent representative of the -5..5, -4..4 window."""
+    sys_ = system(dict(ODD_GOAL, sector=sector))
+    j_doc, _, s_doc, _ = documents(sys_)
+    return {"J.json": j_doc, "S.json": s_doc, "blocks.json": sys_["partition"],
+            "representative.json": witness(sys_, laurent_determinant())}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=("check", "build"))
+    ap.add_argument("command", choices=("check", "build", "operands"))
     ap.add_argument("--research")
+    ap.add_argument("--sector", choices=("full", "odd"), default="odd")
+    ap.add_argument("--out", help="directory for the operands command")
     a = ap.parse_args(argv)
+    if a.command == "operands":
+        if not a.out:
+            ap.error("operands needs --out")
+        out = Path(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        docs = operands(a.sector)
+        for name, doc in docs.items():
+            (out / name).write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        print(json.dumps({"sector": a.sector, "slots": docs["J.json"]["columns"],
+                          "blocks": docs["blocks.json"]["count"], "moves": docs["S.json"]["columns"]}))
+        return 0
     if a.command == "build":
         if not a.research:
             ap.error("build needs --research")

@@ -5,11 +5,13 @@ the Python standard library and replays every identity with Fraction and
 integer arithmetic. Use it as a library or from the command line:
 
     python3 -I verification/check_linear.py CERTIFICATE INPUT... [--old-columns FILE]
+        [--representative FILE] [--charged-columns FILE]
 
 Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve),
 J S (gap), S T (reduce: relations, then targets), BASIS (lll), MATRIX TARGET
-(support) or MATRIX RHS OBJECTIVE (lp). It prints one JSON line and exits 0 on
-acceptance.
+(support), MATRIX RHS OBJECTIVE (lp) or J S BLOCKS (block_quotient, with an
+optional representative and charge list). It prints one JSON line and exits 0
+on acceptance.
 """
 from fractions import Fraction
 import hashlib
@@ -576,10 +578,200 @@ def check_lp(m, cost, b, c):
     return {"status": "optimal", "value": text(value)}
 
 
-def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None, target=None, objective=None):
+PARTITION_FORMAT = "encabulator/block-partition-v1"
+BLOCK_SCOPE = "original_slots_mod_supplied_moves"
+
+
+def exact_keys(doc, keys, what):
+    require(isinstance(doc, dict) and set(doc) == set(keys), f"{what} needs exactly the fields {', '.join(keys)}")
+    return doc
+
+
+class Partition:
+    """An encabulator/block-partition-v1 document over n slots, checked before allocation."""
+
+    def __init__(self, doc, n):
+        exact_keys(doc, ("format", "count", "block_of", "weights"), "a block partition")
+        require(doc["format"] == PARTITION_FORMAT, "unsupported block partition format")
+        self.count = index(doc["count"])
+        block_of, weights = doc["block_of"], doc["weights"]
+        require(isinstance(block_of, list) and isinstance(weights, list), "block_of and weights are lists")
+        require(len(block_of) == len(weights) == n, "the partition must cover every slot once")
+        require(self.count <= n, "every block needs a slot")
+        self.block_of = [index(k, self.count) for k in block_of]
+        require(all(isinstance(w, str) for w in weights), "weights are rational strings")
+        self.weights = [rational(w) for w in weights]
+        require(all(self.weights), "weights must be nonzero")
+        self.members = [[] for _ in range(self.count)]
+        for i, k in enumerate(self.block_of):
+            self.members[k].append(i)
+        require(all(self.members), "every block id below count needs a slot")
+        self.doc = {"format": PARTITION_FORMAT, "count": self.count, "block_of": self.block_of,
+                    "weights": [text(w) for w in self.weights]}
+
+    def totals(self, x):
+        out = [Fraction(0)] * self.count
+        for i, v in enumerate(x):
+            if v:
+                out[self.block_of[i]] += self.weights[i] * v
+        return out
+
+
+def charge_list(doc, n):
+    """AF1's charge list: None charges every slot; [] charges none."""
+    if doc is None:
+        return list(range(n))
+    require(isinstance(doc, list), "charged columns are a list of indices")
+    charged = [index(c, n) for c in doc]
+    require(all(a < b for a, b in zip(charged, charged[1:])), "charged columns must be strictly increasing")
+    return charged
+
+
+def check_class_minimum(P, charged, c, totals, totals_key, J):
+    """One optimal representative of the class with these block totals."""
+    n = len(P.block_of)
+    require(sparse(c[totals_key], P.count) == totals, "the block totals differ")
+    x = sparse(c["solution"], n)
+    require(P.totals(x) == totals, "the solution does not have the block totals of the class")
+    require(not any(J.apply(x)), "the solution is not a cycle")
+    active = [k for k in range(P.count) if totals[k]]
+    forced = [k for k in active if all(i in charged for i in P.members[k])]
+    require(naturals(c["active_blocks"], "active blocks") == active
+            and naturals(c["forced_charged_blocks"], "forced blocks") == forced,
+            "the active or forced charged blocks are wrong")
+    for key in ("support", "charged_support", "objective", "lower_bound"):
+        index(c[key])
+    support = sum(1 for v in x if v)
+    charged_support = sum(1 for i, v in enumerate(x) if v and i in charged)
+    require(c["support"] == support and c["charged_support"] == charged_support,
+            "the support counts differ from the solution")
+    require(c["objective"] == charged_support and c["lower_bound"] == len(forced),
+            "the objective or lower bound is miscounted")
+    require(c["objective"] == c["lower_bound"], "the objective does not attain the lower bound")
+    return x, support
+
+
+def check_block_quotient(J, S, P, v, charged, c):
+    """Replay a block quotient: J = W B, B S = 0, J S = 0, span S = ker B, rank W and the class minima."""
+    minimum_keys = ("active_blocks", "forced_charged_blocks", "solution", "support", "charged_support",
+                    "objective", "lower_bound")
+    exact_keys(c, ("version", "section_indices", "W_sha256", "span_proof", "W_rank_proof", "quotient",
+                   "fixed_class", "nonzero_class"), "a block-quotient certificate")
+    require(type(c["version"]) is int and c["version"] == 1, "unsupported block-quotient version")
+    n, b, charged = J.columns, P.count, set(charged)
+    require(S.rows == n, "S needs one row per column of J")
+    section = c["section_indices"]
+    require(len(naturals(section, "section indices")) == b
+            and all(P.block_of[index(i, n)] == k for k, i in enumerate(section)),
+            "each section index must be a slot of its block")
+    require(section == [members[0] for members in P.members], "the section must use the first slot of each block")
+    columns = by_column(J)
+    w_entries = sorted((r, k, x / P.weights[i]) for k, i in enumerate(section) for r, x in columns.get(i, []))
+    W = Matrix({"rows": J.rows, "columns": b, "entries": [[r, k, text(x)] for r, k, x in w_entries]})
+    require(c["W_sha256"] == W.digest(), "W_sha256 differs from W = J E")
+    w_columns = by_column(W)
+    for i in range(n):
+        k = P.block_of[i]
+        require(sorted(columns.get(i, [])) == sorted((r, x * P.weights[i]) for r, x in w_columns.get(k, [])),
+                f"column {i} of J is not its weight times column {k} of W")
+    for move, entries in by_column(S).items():
+        total = [Fraction(0)] * b
+        for i, x in entries:
+            total[P.block_of[i]] += P.weights[i] * x
+        require(not any(total), f"move {move} has a nonzero block total")
+        column = [Fraction(0)] * n
+        for i, x in entries:
+            column[i] = x
+        require(not any(J.apply(column)), "J S is not zero")
+    span = c["span_proof"]
+    require(isinstance(span, dict) and span.get("kind") in ("rank", "all_differences"),
+            "the span proof is rank or all_differences")
+    if span["kind"] == "rank":
+        exact_keys(span, ("kind", "rank"), "a rank span proof")
+        rank_s = check_rank(S, span["rank"])[0]
+    else:
+        exact_keys(span, ("kind", "coefficients"), "a difference span proof")
+        anchors = set(section)
+        others = [i for i in range(n) if i not in anchors]
+        require(isinstance(span["coefficients"], list) and len(span["coefficients"]) == len(others),
+                "one difference is needed for every non-section slot")
+        for z, i in zip(span["coefficients"], others):
+            want = [Fraction(0)] * n
+            sigma = section[P.block_of[i]]
+            want[i], want[sigma] = Fraction(1), -P.weights[i] / P.weights[sigma]
+            require(S.apply(sparse(z, S.columns)) == want, f"the moves do not give the difference at slot {i}")
+        rank_s = n - b
+    require(rank_s == n - b, f"the moves have rank {rank_s}, so they do not span the {n - b} block differences")
+    require(isinstance(c["W_rank_proof"], dict), "the rank proof of W is an object")
+    require(b == 0 or c["W_rank_proof"].get("kernel") is not None, "the rank of W needs its complete kernel basis")
+    rank_w, kernel = check_rank(W, c["W_rank_proof"])
+    gap = b - rank_w
+    quotient = exact_keys(c["quotient"], ("gap", "representatives", "functionals"), "the quotient")
+    require(index(quotient["gap"]) == gap == len(kernel or []) == len(quotient["representatives"]),
+            "the quotient needs one representative per kernel vector of W")
+    check_part(J, S, quotient)
+    fixed = c["fixed_class"]
+    if v is None:
+        require(fixed is None, "a fixed class was claimed without a representative")
+        fixed_summary = {"status": "not_requested"}
+    else:
+        require(fixed is not None, "the fixed class of the representative is missing")
+        require(not any(J.apply(v)), "the representative is not a cycle")
+        exact_keys(fixed, minimum_keys + ("totals", "move_coefficients", "is_zero_class"), "the fixed class")
+        totals = P.totals(v)
+        x, support = check_class_minimum(P, charged, fixed, totals, "totals", J)
+        zero = not any(totals)
+        require(fixed["is_zero_class"] is zero, "the zero-class flag is wrong")
+        require(not zero or not any(x), "a zero class needs the zero representative")
+        z = sparse(fixed["move_coefficients"], S.columns)
+        require(S.apply(z) == [a - y for a, y in zip(v, x)], "S z differs from v - x")
+        fixed_summary = {"status": "optimal", "objective": fixed["objective"], "support": support,
+                         "is_zero_class": zero}
+    nonzero = c["nonzero_class"]
+    require(isinstance(nonzero, dict), "the nonzero class is an object")
+    status = nonzero.get("status")
+    if status == "no_nonzero_class":
+        exact_keys(nonzero, ("status",), "the nonzero class")
+        require(gap == 0, "a nonzero class exists when the gap is positive")
+        nonzero_summary = {"status": status}
+    elif status == "open":
+        exact_keys(nonzero, ("status", "reason"), "the nonzero class")
+        require(gap >= 1 and isinstance(nonzero["reason"], str), "an open nonzero class needs a positive gap")
+        nonzero_summary = {"status": status}
+    else:
+        require(status == "optimal" and gap == 1, "the nonzero-class status does not match the quotient dimension")
+        exact_keys(nonzero, minimum_keys + ("status", "kernel_vector"), "the nonzero class")
+        u = sparse(nonzero["kernel_vector"], b)
+        require(any(u) and not any(W.apply(u)), "the nonzero class needs a nonzero kernel vector of W")
+        _, support = check_class_minimum(P, charged, nonzero, u, "kernel_vector", J)
+        nonzero_summary = {"status": status, "objective": nonzero["objective"], "support": support}
+    return {"field": "Q", "scope": BLOCK_SCOPE, "rank_J": rank_w, "rank_S": rank_s, "blocks": b,
+            "rank_W": rank_w, "gap": gap, "fixed_class": fixed_summary, "nonzero_class": nonzero_summary}
+
+
+def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None, target=None, objective=None,
+          blocks=None, representative=None, charged_columns=None):
     """Replay a certificate. Returns the replay summary or raises Rejected."""
     require(cert.get("format") == CERTIFICATE_FORMAT, "unsupported certificate format")
     kind, body = cert["kind"], cert["certificate"]
+    block_inputs = (blocks, representative, charged_columns)
+    require(kind == "block_quotient" or block_inputs == (None, None, None),
+            "blocks, representative and charged columns belong to block-quotient certificates")
+    if kind == "block_quotient":
+        require((rhs, old_columns, basis, target, objective) == (None,) * 5,
+                "a block quotient takes J, S, blocks, an optional representative and charged columns")
+        J, S = Matrix(matrix), Matrix(second)
+        P = Partition(blocks, J.columns)
+        charged = charge_list(charged_columns, J.columns)
+        v = None if representative is None else vector(representative, J.columns)
+        expected = {
+            "J_sha256": J.digest(), "S_sha256": S.digest(), "blocks_sha256": sha256(P.doc),
+            "charged_columns_sha256": sha256({"field": "Q", "length": J.columns, "charged_columns": charged}),
+            "representative_sha256": None if v is None else sha256(sparse_text(v)),
+        }
+        for key, value in expected.items():
+            require(key in cert and cert[key] == value, f"{key} does not match the supplied input")
+        return check_block_quotient(J, S, P, v, charged, body)
     if kind == "gap":
         J, S = Matrix(matrix), Matrix(second)
         require(cert.get("J_sha256") == J.digest() and cert.get("S_sha256") == S.digest(), "digest mismatch")
@@ -626,23 +818,29 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
 
 
 def main(argv):
-    args, old = list(argv), None
-    if "--old-columns" in args:
-        k = args.index("--old-columns")
-        old = json.loads(open(args[k + 1], "rb").read())
-        del args[k:k + 2]
+    args, options = list(argv), {}
+    load = lambda path: json.loads(open(path, "rb").read())  # noqa: E731
+    for flag, name in (("--old-columns", "old_columns"), ("--representative", "representative"),
+                       ("--charged-columns", "charged_columns")):
+        if flag in args:
+            k = args.index(flag)
+            if k + 1 >= len(args):
+                print(__doc__, file=sys.stderr)
+                return 2
+            options[name] = load(args[k + 1])
+            del args[k:k + 2]
     if not args:
         print(__doc__, file=sys.stderr)
         return 2
-    load = lambda path: json.loads(open(path, "rb").read())  # noqa: E731
     cert, inputs = load(args[0]), [load(p) for p in args[1:]]
     kind = cert.get("kind")
     named = {"gap": ("matrix", "second"), "reduce": ("matrix", "second"), "solve": ("matrix", "rhs"), "lll": ("basis",),
-             "support": ("matrix", "target"), "lp": ("matrix", "rhs", "objective")}.get(kind, ("matrix",))
+             "support": ("matrix", "target"), "lp": ("matrix", "rhs", "objective"),
+             "block_quotient": ("matrix", "second", "blocks")}.get(kind, ("matrix",))
     try:
         require(len(inputs) == len(named), f"{kind} takes {len(named)} input(s)")
-        result = check(cert, old_columns=old, **dict(zip(named, inputs)))
-    except (Rejected, KeyError, TypeError) as error:
+        result = check(cert, **options, **dict(zip(named, inputs)))
+    except (Rejected, KeyError, TypeError, AttributeError) as error:
         print(json.dumps({"error": f"certificate rejected: {error}", "kind": "certificate_rejected"}))
         return 1
     print(json.dumps({"kind": kind, "checked": True, "replay": result,

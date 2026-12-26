@@ -58,6 +58,7 @@ fn inputs(args: &Value) -> Result<Inputs, Problem> {
         rhs,
         old_columns,
         basis,
+        ..Inputs::default()
     })
 }
 
@@ -82,10 +83,61 @@ fn reduction_inputs(args: &Value) -> Result<Inputs, Problem> {
     Ok(Inputs {
         matrix: Some(s),
         second: Some(t),
-        rhs: None,
-        old_columns: None,
-        basis: None,
+        ..Inputs::default()
     })
+}
+
+/// A block quotient names J, S and blocks, with an optional representative sized
+/// by the columns of J and optional charged columns. Nothing else.
+pub fn block_inputs(args: &Value) -> Result<Inputs, Problem> {
+    for key in [
+        "matrix",
+        "T",
+        "rhs",
+        "old_columns",
+        "basis",
+        "modulus",
+        "delta",
+        "target",
+        "objective",
+    ] {
+        if args.get(key).is_some_and(|v| !v.is_null()) {
+            return Err(Problem::invalid(format!(
+                "a block quotient does not take {key}"
+            )));
+        }
+    }
+    let j = matrix(args, "J")?.ok_or_else(|| Problem::invalid("J is required"))?;
+    let s = matrix(args, "S")?.ok_or_else(|| Problem::invalid("S is required"))?;
+    let partition = match args.get("blocks") {
+        None | Some(Value::Null) => return Err(Problem::invalid("blocks are required")),
+        Some(b) => linear::parse_partition(b)?,
+    };
+    let representative = match args.get("representative") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(linear::parse_vector(v, j.columns())?),
+    };
+    let charged = match args.get("charged_columns") {
+        None | Some(Value::Null) => None,
+        Some(c) => Some(linear::parse_charges(c)?),
+    };
+    Ok(Inputs {
+        matrix: Some(j),
+        second: Some(s),
+        partition: Some(partition),
+        representative,
+        charged,
+        ..Inputs::default()
+    })
+}
+
+fn names_kind(op: &str, args: &Value, own: &str, kind: &str) -> bool {
+    op == own
+        || (op == "check"
+            && args
+                .get("certificate")
+                .and_then(|c| c.get("kind"))
+                .is_some_and(|k| k == kind))
 }
 
 fn is_reduction(op: &str, args: &Value) -> bool {
@@ -119,11 +171,21 @@ fn work(args: &Value) -> Result<u64, Problem> {
 }
 
 fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
+    let block = names_kind(op, args, "block_quotient", "block_quotient");
     let inputs = if is_reduction(op, args) {
         reduction_inputs(args)?
+    } else if block {
+        block_inputs(args)?
     } else {
         if args.get("T").is_some_and(|v| !v.is_null()) {
             return Err(Problem::invalid("T belongs to reduce certificates"));
+        }
+        for key in ["blocks", "representative", "charged_columns"] {
+            if args.get(key).is_some_and(|v| !v.is_null()) {
+                return Err(Problem::invalid(format!(
+                    "{key} belongs to block-quotient certificates"
+                )));
+            }
         }
         inputs(args)?
     };
@@ -144,24 +206,31 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
     };
     let outcome = linear::compute(op, &inputs, modulus(args)?, delta, None, budget)?;
     let mut reply = Value::Object(outcome.summary);
+    let mut delivery = "summary";
     if args.get("detail") == Some(&Value::Bool(true)) {
         let size = linear::canonical(&outcome.certificate).len();
-        if size <= DETAIL_LIMIT {
+        if outcome.certificate.is_null() {
+            delivery = "none";
+        } else if size <= DETAIL_LIMIT {
             reply["certificate"] = outcome.certificate;
+            delivery = "inline";
         } else {
             reply["certificate_omitted"] = json!(format!(
                 "{size} bytes; run encabulator-linear with --out for the full certificate"
             ));
+            delivery = "omitted";
         }
+    }
+    if block {
+        reply["delivery"] = delivery.into();
     }
     Ok(reply)
 }
 
 pub fn run(op: &str, args: &Value) -> Result<Value, Failure> {
     match op {
-        "rank" | "kernel" | "solve" | "gap" | "smith" | "lll" | "reduce" | "check" => {
-            run_inner(op, args).map_err(failure)
-        }
+        "rank" | "kernel" | "solve" | "gap" | "smith" | "lll" | "reduce" | "block_quotient"
+        | "check" => run_inner(op, args).map_err(failure),
         _ => Err("Unknown linear operation".into()),
     }
 }

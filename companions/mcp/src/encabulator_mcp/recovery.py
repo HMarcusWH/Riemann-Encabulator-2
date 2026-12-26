@@ -138,6 +138,8 @@ CHECKS = {
     "linear_lll": "Check |det U| = 1, B' = U B, size reduction and the Lovasz condition for the stated delta.",
     "linear_check": "Match every input digest before replay. A certificate proves nothing about other inputs.",
     "linear_reduce": "Keep every row of S and T, exterior rows included. Check Y S = 0, Y U = I and T = S X + U C.",
+    "linear_block_quotient": ("Give every slot of J a block and a nonzero weight. Check J = W B on every column, "
+                              "B S = 0, J S = 0 and rank S = slots - blocks before trusting a minimum."),
     "linear_support": "Keep D, z and every smaller subset. Check D v = 0, z.v != 0 and each exclusion record.",
     "linear_program": "Check A x = b, x >= 0, A^T y <= c and equal values, or A^T y >= 0 with b.y < 0.",
     "polynomial_factor": "Expand content times the factors exactly. Treat each unchecked irreducibility as open.",

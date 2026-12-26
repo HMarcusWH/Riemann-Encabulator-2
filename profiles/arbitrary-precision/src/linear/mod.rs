@@ -45,6 +45,7 @@
 //! assert_eq!(gap.total.functionals.len(), 1);
 //! ```
 
+mod block_quotient;
 mod echelon;
 pub mod field;
 mod gap;
@@ -54,6 +55,11 @@ mod rank;
 mod reduce;
 mod smith;
 
+pub use block_quotient::{
+    certify_block_quotient, check_block_quotient, compressed_boundary, BlockPartition,
+    BlockQuotientCertificate, BlockQuotientOutcome, BlockQuotientReplay, ClassMinimum, FixedClass,
+    NonzeroClass, SpanProof,
+};
 pub use gap::{certify_gap, check_gap, GapCertificate, GapPart, GapSplit};
 pub use lll::{check_lll, lll_reduce, LllCertificate};
 pub use matrix::{parse_rational, rational_text, SparseMatrix, SPARSE_MATRIX_FORMAT};

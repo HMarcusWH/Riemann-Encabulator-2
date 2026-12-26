@@ -19,12 +19,16 @@ const USAGE: &str = "usage:
   encabulator-linear smith MATRIX
   encabulator-linear lll BASIS [--delta 3/4]
   encabulator-linear reduce S T [--route shared|repeated]
+  encabulator-linear block-quotient J S BLOCKS [--representative V] [--charged-columns C]
   encabulator-linear check CERTIFICATE INPUT... [--old-columns COLUMNS]
+                     [--representative V] [--charged-columns C]
 options for every command: --out CERTIFICATE  --budget WORK
 MATRIX, J, S and T are encabulator/sparse-matrix-v1 JSON files. For reduce,
 the columns of S are relations and the columns of T are targets in the same
 row space; check takes S then T for a reduce certificate. The shared route
-eliminates [S T] once; repeated solves once per target. RHS is a JSON
+eliminates [S T] once; repeated solves once per target. BLOCKS is an
+encabulator/block-partition-v1 file; V is a vector over the columns of J and
+C a JSON list of charged slots, every slot when omitted. RHS is a JSON
 vector, dense or {\"length\":n,\"entries\":[[i,v],...]}. BASIS is a JSON list
 of integer rows. COLUMNS is a JSON list of column indices.";
 
@@ -50,6 +54,8 @@ struct Args {
     modulus: Option<u64>,
     delta: Option<String>,
     old_columns: Option<String>,
+    representative: Option<String>,
+    charged: Option<String>,
     out: Option<String>,
     route: Option<String>,
     budget: u64,
@@ -64,6 +70,8 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
         modulus: None,
         delta: None,
         old_columns: None,
+        representative: None,
+        charged: None,
         out: None,
         route: None,
         budget: DEFAULT_BUDGET,
@@ -82,6 +90,8 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
             "--old-columns" => a.old_columns = Some(value("--old-columns")?),
             "--out" => a.out = Some(value("--out")?),
             "--route" => a.route = Some(value("--route")?),
+            "--representative" => a.representative = Some(value("--representative")?),
+            "--charged-columns" => a.charged = Some(value("--charged-columns")?),
             "--budget" => {
                 a.budget = value("--budget")?
                     .parse()
@@ -95,7 +105,13 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
     Ok(a)
 }
 
-fn inputs_for(kind: &str, files: &[String], old: Option<&str>) -> Result<Inputs, Problem> {
+fn inputs_for(kind: &str, files: &[String], a: &Args) -> Result<Inputs, Problem> {
+    let old = a.old_columns.as_deref();
+    if kind != "block_quotient" && (a.representative.is_some() || a.charged.is_some()) {
+        return Err(Problem::invalid(
+            "--representative and --charged-columns belong to block-quotient",
+        ));
+    }
     let count = |n: usize| {
         if files.len() == n {
             Ok(())
@@ -103,13 +119,7 @@ fn inputs_for(kind: &str, files: &[String], old: Option<&str>) -> Result<Inputs,
             Err(Problem::invalid(format!("{kind} takes {n} input file(s)")))
         }
     };
-    let mut inputs = Inputs {
-        matrix: None,
-        second: None,
-        rhs: None,
-        old_columns: None,
-        basis: None,
-    };
+    let mut inputs = Inputs::default();
     match kind {
         "rank" | "kernel" | "smith" => {
             count(1)?;
@@ -149,6 +159,24 @@ fn inputs_for(kind: &str, files: &[String], old: Option<&str>) -> Result<Inputs,
             inputs.matrix = Some(linear::parse_matrix(&read_json(&files[0])?)?);
             inputs.second = Some(linear::parse_matrix(&read_json(&files[1])?)?);
         }
+        "block_quotient" => {
+            count(3)?;
+            if old.is_some() {
+                return Err(Problem::invalid(
+                    "block-quotient does not take --old-columns",
+                ));
+            }
+            let j = linear::parse_matrix(&read_json(&files[0])?)?;
+            inputs.second = Some(linear::parse_matrix(&read_json(&files[1])?)?);
+            inputs.partition = Some(linear::parse_partition(&read_json(&files[2])?)?);
+            if let Some(path) = &a.representative {
+                inputs.representative = Some(linear::parse_vector(&read_json(path)?, j.columns())?);
+            }
+            if let Some(path) = &a.charged {
+                inputs.charged = Some(linear::parse_charges(&read_json(path)?)?);
+            }
+            inputs.matrix = Some(j);
+        }
         _ => return Err(Problem::invalid(format!("unknown command {kind}"))),
     }
     Ok(inputs)
@@ -161,9 +189,19 @@ fn write(path: &str, value: &Value) -> Result<(), Problem> {
 }
 
 fn run(a: &Args) -> Result<Value, Problem> {
-    if a.command == "reduce" && (a.modulus.is_some() || a.delta.is_some()) {
+    let command = if a.command == "block-quotient" {
+        "block_quotient"
+    } else if a.command == "block_quotient" {
         return Err(Problem::invalid(
-            "reduce works over Q and takes neither --modulus nor --delta",
+            "unknown command block_quotient; use block-quotient",
+        ));
+    } else {
+        a.command.as_str()
+    };
+    if matches!(command, "reduce" | "block_quotient") && (a.modulus.is_some() || a.delta.is_some())
+    {
+        return Err(Problem::invalid(
+            "this command works over Q and takes neither --modulus nor --delta",
         ));
     }
     if a.command == "check" {
@@ -180,26 +218,28 @@ fn run(a: &Args) -> Result<Value, Problem> {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        if kind == "reduce" && (a.modulus.is_some() || a.delta.is_some()) {
+        if matches!(kind.as_str(), "reduce" | "block_quotient")
+            && (a.modulus.is_some() || a.delta.is_some())
+        {
             return Err(Problem::invalid(
-                "a reduce certificate takes neither --modulus nor --delta",
+                "this certificate takes neither --modulus nor --delta",
             ));
         }
-        let inputs = inputs_for(&kind, files, a.old_columns.as_deref())?;
+        let inputs = inputs_for(&kind, files, a)?;
         let replay = linear::check(&cert, &inputs, a.budget)?;
         return Ok(json!({
             "kind": kind, "checked": true, "replay": replay,
             "certificate_sha256": linear::sha256(linear::canonical(&cert).as_bytes()),
         }));
     }
-    let inputs = inputs_for(&a.command, &a.positional, a.old_columns.as_deref())?;
+    let inputs = inputs_for(command, &a.positional, a)?;
     let delta = a
         .delta
         .as_deref()
         .map(|d| linear::scalar(&Value::String(d.to_owned())))
         .transpose()?;
     let outcome = linear::compute(
-        &a.command,
+        command,
         &inputs,
         a.modulus,
         delta,
@@ -207,6 +247,12 @@ fn run(a: &Args) -> Result<Value, Problem> {
         a.budget,
     )?;
     if let Some(path) = &a.out {
+        if outcome.certificate.is_null() {
+            return Err(Problem::invalid(format!(
+                "no certificate to write: {}",
+                linear::canonical(&Value::Object(outcome.summary))
+            )));
+        }
         write(path, &outcome.certificate)?;
     }
     Ok(Value::Object(outcome.summary))

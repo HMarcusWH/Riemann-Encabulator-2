@@ -53,6 +53,16 @@ class SparseVector(TypedDict):
 
 
 Vector = Annotated[list[Value], Field(max_length=40000)] | SparseVector
+Weight = Annotated[StrictStr, Field(max_length=2050, pattern=r"^(-?[1-9][0-9]*)(/[1-9][0-9]*)?$")]
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class BlockPartition(TypedDict):
+    """encabulator/block-partition-v1: block_of[i] in [0, count) and a nonzero weight per slot."""
+    format: Literal["encabulator/block-partition-v1"]
+    count: Index
+    block_of: Annotated[list[Index], Field(max_length=40000)]
+    weights: Annotated[list[Weight], Field(max_length=40000)]
 Columns = Annotated[list[Index], Field(max_length=1 << 16)]
 Basis = Annotated[list[Annotated[list[Value], Field(min_length=1, max_length=256)]],
                   Field(min_length=1, max_length=256)]
@@ -135,24 +145,55 @@ def linear_reduce(S: SparseMatrix, T: SparseMatrix, detail: StrictBool = False) 
 
 
 @tool
+def linear_block_quotient(J: SparseMatrix, S: SparseMatrix, blocks: BlockPartition,
+                          representative: Vector | None = None, charged_columns: Columns | None = None,
+                          detail: StrictBool = False) -> dict:
+    """Block totals of cycles of J modulo the moves S over Q, and the sparsest slot representatives.
+    blocks assigns each column of J (a slot) to a block with a nonzero weight. When J is its
+    weight times one column per block, the moves keep block totals and span every difference
+    inside a block, ker J / im S is ker W for the compressed boundary W = J E, so
+    gap = blocks - rank W. A representative v (a cycle of J) fixes a class: its minimum
+    support is the number of nonzero block totals, and with charged_columns (default every
+    slot; [] charges none) the charged minimum counts active blocks with every slot charged.
+    With gap 1 the same minimum holds for every nonzero class; with gap 0 there is none; above
+    1 it stays open. Scope: original slots modulo the supplied moves. When a structural
+    condition fails the reply is not_applicable with the first failed condition and a checked
+    ordinary gap.
+    """
+    return _call("block_quotient", locals())
+
+
+@tool
 def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None,
                  J: SparseMatrix | None = None, S: SparseMatrix | None = None,
                  rhs: Vector | None = None, old_columns: Columns | None = None,
                  basis: Basis | None = None, target: Vector | None = None,
-                 objective: Vector | None = None, T: SparseMatrix | None = None) -> dict:
+                 objective: Vector | None = None, T: SparseMatrix | None = None,
+                 blocks: BlockPartition | None = None, representative: Vector | None = None,
+                 charged_columns: Columns | None = None) -> dict:
     """Replay an encabulator/linear-certificate-v1 document against the inputs it names.
     Supply matrix (rank, kernel, solve, smith), J and S (gap), rhs (solve) or basis (lll);
-    matrix and target (support); matrix, rhs and objective (lp); S and T (reduce).
+    matrix and target (support); matrix, rhs and objective (lp); S and T (reduce); J, S and
+    blocks with the original representative and charged_columns, if any (block_quotient).
     Input digests in the certificate must match the supplied inputs.
     """
     kind = certificate.get("kind")
     given = {"matrix": matrix, "J": J, "S": S, "rhs": rhs, "old_columns": old_columns, "basis": basis,
-             "target": target, "objective": objective, "T": T}
+             "target": target, "objective": objective, "T": T, "blocks": blocks,
+             "representative": representative, "charged_columns": charged_columns}
     supplied = {k for k, v in given.items() if v is not None}
     if kind == "reduce" and supplied != {"S", "T"}:
         raise ToolFailure(Code.INVALID, "a reduce certificate is replayed against exactly S and T")
     if kind != "reduce" and T is not None:
         raise ToolFailure(Code.INVALID, "T belongs to reduce certificates")
+    block_inputs = {"blocks", "representative", "charged_columns"}
+    if kind == "block_quotient":
+        if not {"J", "S", "blocks"} <= supplied or not supplied <= {"J", "S"} | block_inputs:
+            raise ToolFailure(Code.INVALID, "a block_quotient certificate is replayed against J, S and blocks, "
+                              "with the original representative and charged_columns when they were given")
+        return _call("check", dict(given, certificate=certificate))
+    if supplied & block_inputs:
+        raise ToolFailure(Code.INVALID, "blocks, representative and charged_columns belong to block_quotient")
     if kind in ("support", "lp"):
         c = _checker()
         try:
@@ -163,7 +204,7 @@ def linear_check(certificate: dict[str, Any], matrix: SparseMatrix | None = None
                 "certificate_sha256": c.sha256(certificate)}
     if target is not None or objective is not None:
         raise ToolFailure(Code.INVALID, "target and objective belong to support and lp certificates")
-    args = {k: v for k, v in given.items() if k not in ("target", "objective")}
+    args = {k: v for k, v in given.items() if k not in ("target", "objective") and k not in block_inputs}
     return _call("check", dict(args, certificate=certificate))
 
 
@@ -517,6 +558,12 @@ EXAMPLES = {
     "linear_lll": {"basis": [[1, 1, 1], [-1, 0, 2], [3, 5, 6]]},
     "linear_reduce": {"S": {"rows": 2, "columns": 1, "entries": [[0, 0, 1], [1, 0, 1]]},
                       "T": {"rows": 2, "columns": 2, "entries": [[0, 0, 1], [0, 1, 2], [1, 1, 2]]}},
+    "linear_block_quotient": {
+        "J": {"rows": 1, "columns": 4, "entries": [[0, 0, "1"], [0, 1, "1"], [0, 2, "-1"], [0, 3, "-1"]]},
+        "S": {"rows": 4, "columns": 2, "entries": [[0, 0, "1"], [1, 0, "-1"], [2, 1, "1"], [3, 1, "-1"]]},
+        "blocks": {"format": "encabulator/block-partition-v1", "count": 2, "block_of": [0, 0, 1, 1],
+                   "weights": ["1", "1", "1", "1"]},
+        "representative": [2, -1, 0, 1], "detail": True},
     "linear_support": {"matrix": {"rows": 2, "columns": 3, "entries": [[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 2, -1]]},
                        "target": [0, 1, 1]},
     "linear_program": {"objective": [1, 2, 0], "rhs": [1],

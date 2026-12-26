@@ -234,6 +234,129 @@ class Reduce(unittest.TestCase):
         self.assertEqual(caught.exception.code, Code.LIMIT)
 
 
+ODD_SUMS = FIXTURES / "odd-sums"
+
+
+@unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "needs the native executable")
+class BlockQuotient(unittest.TestCase):
+    """B1: the issue's first example, its controls and the odd nine-sum system."""
+
+    def example(self, **change):
+        args = dict(registry.example("linear_block_quotient"))
+        args.update(change)
+        return args
+
+    def both(self, reply, args):
+        """The native and the independent replay agree on a fresh certificate."""
+        certificate = reply["certificate"]
+        inputs = {k: args[k] for k in ("J", "S", "blocks", "representative", "charged_columns") if k in args}
+        native_replay = call("linear_check", certificate=certificate, **inputs)["replay"]
+        self.assertEqual(native_replay, independent.check(
+            certificate, matrix=args["J"], second=args["S"], blocks=args["blocks"],
+            representative=args.get("representative"), charged_columns=args.get("charged_columns")))
+        return certificate
+
+    def test_first_example_and_its_controls(self):
+        args = self.example()
+        reply = call("linear_block_quotient", **args)
+        self.assertEqual((reply["status"], reply["rank_W"], reply["gap"], reply["delivery"]), ("certified", 1, 1, "inline"))
+        self.assertEqual(reply["scope"], "original_slots_mod_supplied_moves")
+        self.assertEqual((reply["fixed_class"]["objective"], reply["nonzero_class"]["objective"]), (2, 2))
+        body = self.both(reply, args)["certificate"]
+        self.assertEqual(body["fixed_class"]["totals"], [[0, "1"], [1, "1"]])
+        self.assertEqual(body["fixed_class"]["solution"], [[0, "1"], [2, "1"]])
+        self.assertEqual(body["fixed_class"]["move_coefficients"], [[0, "1"], [1, "-1"]])
+        charged = self.example(charged_columns=[0, 1, 2])
+        reply = call("linear_block_quotient", **charged)
+        self.assertEqual((reply["fixed_class"]["objective"], reply["fixed_class"]["support"]), (1, 2))
+        self.assertEqual(self.both(reply, charged)["certificate"]["fixed_class"]["solution"], [[0, "1"], [3, "1"]])
+        free = self.example(charged_columns=[])
+        reply = call("linear_block_quotient", **free)
+        self.assertEqual((reply["fixed_class"]["objective"], reply["nonzero_class"]["objective"]), (0, 0))
+        self.both(reply, free)
+        zero = self.example(representative=[1, -1, 0, 0])
+        reply = call("linear_block_quotient", **zero)
+        self.assertEqual(reply["fixed_class"], {"status": "optimal", "objective": 0, "lower_bound": 0, "support": 0,
+                                                "charged_support": 0, "active_blocks": 0, "is_zero_class": True})
+        self.assertEqual(reply["nonzero_class"]["objective"], 2)
+        self.both(reply, zero)
+        structure = self.example(representative=None, detail=False)
+        reply = call("linear_block_quotient", **structure)
+        self.assertEqual((reply["fixed_class"], reply["delivery"]), ({"status": "not_requested"}, "summary"))
+        # The zero boundary: gap 2, the fixed class still optimal, every nonzero class open.
+        flat = self.example(J={"rows": 1, "columns": 4, "entries": []})
+        reply = call("linear_block_quotient", **flat)
+        self.assertEqual((reply["gap"], reply["fixed_class"]["objective"], reply["nonzero_class"]["status"]),
+                         (2, 2, "open"))
+        self.both(reply, flat)
+
+    def test_signed_weights(self):
+        args = self.example(
+            J={"rows": 1, "columns": 4, "entries": [[0, 0, "1"], [0, 1, "-2"], [0, 2, "-1"], [0, 3, "-1"]]},
+            S={"rows": 4, "columns": 2, "entries": [[0, 0, "2"], [1, 0, "1"], [2, 1, "1"], [3, 1, "-1"]]},
+            blocks={"format": "encabulator/block-partition-v1", "count": 2, "block_of": [0, 0, 1, 1],
+                    "weights": ["1", "-2", "1", "1"]},
+            representative=[3, 1, 1, 0])
+        reply = call("linear_block_quotient", **args)
+        self.assertEqual((reply["gap"], reply["fixed_class"]["objective"]), (1, 2))
+        self.assertEqual(self.both(reply, args)["certificate"]["fixed_class"]["totals"], [[0, "1"], [1, "1"]])
+
+    def test_declined_compressions_and_refusals(self):
+        for S in ({"rows": 4, "columns": 1, "entries": [[0, 0, "1"], [1, 0, "-1"]]},
+                  {"rows": 4, "columns": 2, "entries": [[0, 0, "1"], [0, 1, "1"], [1, 0, "-1"], [1, 1, "-1"]]}):
+            reply = call("linear_block_quotient", **self.example(S=S))
+            self.assertEqual((reply["status"], reply["gap"], reply["rank_W"]), ("not_applicable", 2, None))
+            self.assertEqual(reply["fixed_class"]["status"], "open")
+            self.assertEqual(reply["certificate"]["kind"], "gap")
+        noncycle = self.example(representative=[1, 0, 0, 0])
+        for bad in (noncycle, self.example(representative=[1, 0, 0]),
+                    self.example(charged_columns=[2, 1]), self.example(charged_columns=[4]),
+                    self.example(blocks={"format": "encabulator/block-partition-v1", "count": 3,
+                                         "block_of": [0, 0, 1, 1], "weights": ["1", "1", "1", "1"]})):
+            with self.assertRaises(ToolFailure) as caught:
+                call("linear_block_quotient", **bad)
+            self.assertEqual(caught.exception.code, Code.INVALID)
+        partition = self.example()["blocks"]
+        # The strict schema refuses these before any native call.
+        for bad in (self.example(blocks=dict(partition, weights=["1", "1", "0", "1"])),
+                    self.example(blocks=dict(partition, weights=[1, 1, 1, 1])),
+                    self.example(blocks=dict(partition, weights=["1", "1", "2/4", "1"])),
+                    self.example(blocks=dict(partition, block_of=[0, 0, True, 1])),
+                    self.example(blocks=dict(partition, note=1)),
+                    self.example(charged_columns=[True]),
+                    dict(self.example(), matrix=partition)):
+            with self.assertRaises(ValueError):
+                call("linear_block_quotient", **bad)
+        good = call("linear_block_quotient", **self.example())["certificate"]
+        args = self.example()
+        inputs = {k: args[k] for k in ("J", "S", "blocks", "representative")}
+        for extra in ({"matrix": args["J"]}, {"rhs": [1]}, {"T": args["S"]}, {"old_columns": [0]}):
+            with self.subTest(extra=list(extra)), self.assertRaises(ToolFailure) as caught:
+                call("linear_check", certificate=good, **inputs, **extra)
+            self.assertEqual(caught.exception.code, Code.INVALID)
+        for change in ({"representative": None}, {"charged_columns": [0, 1, 2]}, {"charged_columns": []}):
+            with self.subTest(change=change), self.assertRaises(ToolFailure) as caught:
+                call("linear_check", certificate=good, **{k: v for k, v in dict(inputs, **change).items()
+                                                          if v is not None})
+            self.assertEqual(caught.exception.code, Code.REJECTED)
+        with self.assertRaises(ToolFailure) as caught:
+            call("linear_check", **registry.example("linear_check"), blocks=args["blocks"])
+        self.assertEqual(caught.exception.code, Code.INVALID)
+        worker_reply = asyncio.run(worker.execute("linear_check", dict(inputs, certificate=good)))
+        self.assertEqual(worker_reply["replay"]["gap"], 1)
+
+    def test_odd_nine_sum_system(self):
+        args = {name: json.loads((ODD_SUMS / f"{name}.json").read_bytes()) for name in ("J", "S", "blocks", "representative")}
+        for m in (args["J"], args["S"]):
+            m.pop("format", None)
+        reply = call("linear_block_quotient", **args, detail=True)
+        self.assertEqual((reply["rank_W"], reply["gap"], reply["fixed_class"]["objective"],
+                          reply["nonzero_class"]["objective"]), (28, 1, 20, 20))
+        stored = json.loads((ODD_SUMS / "block-quotient-odd.json").read_bytes())
+        self.assertEqual(reply["certificate"], stored)
+        self.assertEqual(reply["certificate_sha256"], independent.sha256(stored))
+
+
 class Exact(unittest.TestCase):
     """The Python-side tools: minimum support and exact linear programs."""
 

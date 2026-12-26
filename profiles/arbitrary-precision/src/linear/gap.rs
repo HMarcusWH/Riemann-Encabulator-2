@@ -44,7 +44,7 @@ fn dot(u: &[BigRational], v: &[BigRational]) -> BigRational {
         .sum()
 }
 
-fn product_is_zero(
+pub(crate) fn product_is_zero(
     j: &SparseMatrix,
     s: &SparseMatrix,
     budget: &mut Budget,
@@ -351,7 +351,7 @@ fn split_representatives(
     Err(LinearError::WorkLimit)
 }
 
-fn check_part(
+pub(crate) fn check_part(
     j: &SparseMatrix,
     s: &SparseMatrix,
     part: &GapPart,

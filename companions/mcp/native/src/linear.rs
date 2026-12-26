@@ -5,11 +5,13 @@
 //! `encabulator/linear-certificate-v1`. Digests are SHA-256 of the canonical
 //! bytes: compact JSON with sorted keys, values as reduced decimal strings.
 use enc_arbitrary::linear::{
-    self, certify_gap, certify_rank, certify_reduction, certify_reduction_shared, check_gap,
-    check_lll, check_rank, check_rank_mod_prime, check_reduction, check_smith, check_solve,
-    lll_reduce, rank_mod_prime, smith_form, solve, Budget, GapCertificate, KernelBasis,
-    LinearError, LllCertificate, ModularRank, RankCertificate, ReductionCertificate,
-    SmithCertificate, SolveCertificate, SparseMatrix,
+    self, certify_block_quotient, certify_gap, certify_rank, certify_reduction,
+    certify_reduction_shared, check_block_quotient, check_gap, check_lll, check_rank,
+    check_rank_mod_prime, check_reduction, check_smith, check_solve, compressed_boundary,
+    lll_reduce, rank_mod_prime, smith_form, solve, BlockPartition, BlockQuotientCertificate,
+    BlockQuotientOutcome, Budget, ClassMinimum, FixedClass, GapCertificate, KernelBasis,
+    LinearError, LllCertificate, ModularRank, NonzeroClass, RankCertificate, ReductionCertificate,
+    SmithCertificate, SolveCertificate, SpanProof, SparseMatrix,
 };
 use num_bigint::BigInt;
 use num_rational::BigRational;
@@ -17,6 +19,9 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
 pub const CERTIFICATE_FORMAT: &str = "encabulator/linear-certificate-v1";
+pub const PARTITION_FORMAT: &str = "encabulator/block-partition-v1";
+/// The scope of every block-quotient answer.
+pub const BLOCK_SCOPE: &str = "original_slots_mod_supplied_moves";
 /// Bits allowed in any input numerator or denominator.
 pub const INPUT_BITS: u64 = 4096;
 
@@ -444,12 +449,350 @@ fn read_reduction(value: &Value) -> Result<ReductionCertificate> {
 }
 
 /// The inputs a certificate refers to.
+#[derive(Default)]
 pub struct Inputs {
     pub matrix: Option<SparseMatrix>,
     pub second: Option<SparseMatrix>,
     pub rhs: Option<Vec<BigRational>>,
     pub old_columns: Option<Vec<usize>>,
     pub basis: Option<Vec<Vec<BigInt>>>,
+    /// Block partition, representative cycle and charged slots of a block quotient.
+    pub partition: Option<BlockPartition>,
+    pub representative: Option<Vec<BigRational>>,
+    pub charged: Option<Vec<usize>>,
+}
+
+/// An object with exactly these keys.
+fn exact<'a>(value: &'a Value, keys: &[&str], what: &str) -> Result<&'a Map<String, Value>> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| Problem::invalid(format!("{what} must be an object")))?;
+    if object.len() != keys.len() || keys.iter().any(|k| !object.contains_key(*k)) {
+        return Err(Problem::invalid(format!(
+            "{what} needs exactly the fields {}",
+            keys.join(", ")
+        )));
+    }
+    Ok(object)
+}
+
+/// Parse `encabulator/block-partition-v1`: block ids in [0, count) with no
+/// empty block and canonical nonzero rational weight strings.
+pub fn parse_partition(value: &Value) -> Result<BlockPartition> {
+    let o = exact(
+        value,
+        &["format", "count", "block_of", "weights"],
+        "a block partition",
+    )?;
+    if o["format"] != PARTITION_FORMAT {
+        return Err(Problem::invalid("unsupported block partition format"));
+    }
+    let count = index(&o["count"], "count")?;
+    let block_of = o["block_of"]
+        .as_array()
+        .ok_or_else(|| Problem::invalid("block_of must be a list"))?;
+    let weights = o["weights"]
+        .as_array()
+        .ok_or_else(|| Problem::invalid("weights must be a list"))?;
+    if count > block_of.len() {
+        return Err(Problem::invalid("every block needs a slot"));
+    }
+    let block_of = block_of
+        .iter()
+        .map(|b| index(b, "block id"))
+        .collect::<Result<Vec<_>>>()?;
+    let weights = weights
+        .iter()
+        .map(|w| {
+            let text = w
+                .as_str()
+                .ok_or_else(|| Problem::invalid("weights are rational strings"))?;
+            let v = linear::parse_rational(text, INPUT_BITS)?;
+            if linear::rational_text(&v) != text {
+                return Err(Problem::invalid(
+                    "weights must be canonical reduced rationals",
+                ));
+            }
+            Ok(v)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(BlockPartition::new(count, block_of, weights)?)
+}
+
+pub fn partition_json(p: &BlockPartition) -> Value {
+    json!({
+        "format": PARTITION_FORMAT, "count": p.count(), "block_of": p.block_of(),
+        "weights": p.weights().iter().map(text).collect::<Vec<_>>(),
+    })
+}
+
+/// Strictly increasing slot indices below `n`; an omitted list charges every slot.
+pub fn parse_charges(value: &Value) -> Result<Vec<usize>> {
+    let list = value
+        .as_array()
+        .ok_or_else(|| Problem::invalid("charged columns are a list of indices"))?;
+    let c = list
+        .iter()
+        .map(|v| index(v, "charged column"))
+        .collect::<Result<Vec<_>>>()?;
+    if c.windows(2).any(|w| w[0] >= w[1]) {
+        return Err(Problem::invalid(
+            "charged columns must be strictly increasing",
+        ));
+    }
+    Ok(c)
+}
+
+/// The normalized objective of AF1: {"field","length","charged_columns"}.
+fn charged_digest(charged: &[usize], n: usize) -> String {
+    sha256(canonical(&json!({"field": "Q", "length": n, "charged_columns": charged})).as_bytes())
+}
+
+type BlockOperands<'a> = (
+    &'a SparseMatrix,
+    &'a SparseMatrix,
+    &'a BlockPartition,
+    Option<&'a [BigRational]>,
+    Vec<usize>,
+);
+
+/// J, S, the partition, the optional representative and the normalized charges.
+fn block_inputs(inputs: &Inputs) -> Result<BlockOperands<'_>> {
+    if inputs.rhs.is_some() || inputs.old_columns.is_some() || inputs.basis.is_some() {
+        return Err(Problem::invalid(
+            "a block quotient takes J, S, blocks, an optional representative and charged columns",
+        ));
+    }
+    let j = inputs
+        .matrix
+        .as_ref()
+        .ok_or_else(|| Problem::invalid("J is required"))?;
+    let s = inputs
+        .second
+        .as_ref()
+        .ok_or_else(|| Problem::invalid("S is required"))?;
+    let p = inputs
+        .partition
+        .as_ref()
+        .ok_or_else(|| Problem::invalid("blocks are required"))?;
+    let n = j.columns();
+    let charged = match &inputs.charged {
+        None => (0..n).collect(),
+        Some(c) => {
+            if c.last().is_some_and(|&x| x >= n) {
+                return Err(Problem::invalid("a charged column is outside the slots"));
+            }
+            c.clone()
+        }
+    };
+    if let Some(v) = &inputs.representative {
+        if v.len() != n {
+            return Err(Problem::invalid(
+                "the representative needs one entry per column of J",
+            ));
+        }
+    }
+    Ok((j, s, p, inputs.representative.as_deref(), charged))
+}
+
+fn minimum_json(m: &ClassMinimum, totals_key: &str) -> Map<String, Value> {
+    let mut o = Map::new();
+    o.insert(totals_key.into(), sparse(&m.totals));
+    o.insert("active_blocks".into(), json!(m.active_blocks));
+    o.insert(
+        "forced_charged_blocks".into(),
+        json!(m.forced_charged_blocks),
+    );
+    o.insert("solution".into(), sparse(&m.solution));
+    o.insert("support".into(), m.support.into());
+    o.insert("charged_support".into(), m.charged_support.into());
+    o.insert("objective".into(), m.objective.into());
+    o.insert("lower_bound".into(), m.lower_bound.into());
+    o
+}
+
+fn read_minimum(
+    o: &Map<String, Value>,
+    totals_key: &str,
+    b: usize,
+    n: usize,
+) -> Result<ClassMinimum> {
+    let count = |k: &str| index(&o[k], k);
+    Ok(ClassMinimum {
+        totals: read_sparse(&o[totals_key], b)?,
+        active_blocks: indices(&o["active_blocks"])?,
+        forced_charged_blocks: indices(&o["forced_charged_blocks"])?,
+        solution: read_sparse(&o["solution"], n)?,
+        support: count("support")?,
+        charged_support: count("charged_support")?,
+        objective: count("objective")?,
+        lower_bound: count("lower_bound")?,
+    })
+}
+
+const MINIMUM_KEYS: [&str; 7] = [
+    "active_blocks",
+    "forced_charged_blocks",
+    "solution",
+    "support",
+    "charged_support",
+    "objective",
+    "lower_bound",
+];
+
+fn block_json(c: &BlockQuotientCertificate, w_digest: String) -> Value {
+    let span = match &c.span_proof {
+        SpanProof::Rank(r) => json!({"kind": "rank", "rank": rank_json(r)}),
+        SpanProof::AllDifferences(z) => {
+            json!({"kind": "all_differences", "coefficients": vector_list(z)})
+        }
+    };
+    let fixed = c.fixed_class.as_ref().map(|f| {
+        let mut o = minimum_json(&f.minimum, "totals");
+        o.insert("move_coefficients".into(), sparse(&f.move_coefficients));
+        o.insert("is_zero_class".into(), f.is_zero_class.into());
+        Value::Object(o)
+    });
+    let nonzero = match &c.nonzero_class {
+        NonzeroClass::NoNonzeroClass => json!({"status": "no_nonzero_class"}),
+        NonzeroClass::Open(reason) => json!({"status": "open", "reason": reason}),
+        NonzeroClass::Optimal(m) => {
+            let mut o = minimum_json(m, "kernel_vector");
+            o.insert("status".into(), "optimal".into());
+            Value::Object(o)
+        }
+    };
+    json!({
+        "version": 1,
+        "section_indices": c.section_indices,
+        "W_sha256": w_digest,
+        "span_proof": span,
+        "W_rank_proof": rank_json(&c.w_rank),
+        "quotient": {
+            "gap": c.quotient.representatives.len(),
+            "representatives": vector_list(&c.quotient.representatives),
+            "functionals": vector_list(&c.quotient.functionals),
+        },
+        "fixed_class": fixed,
+        "nonzero_class": nonzero,
+    })
+}
+
+fn read_block(
+    value: &Value,
+    j: &SparseMatrix,
+    s: &SparseMatrix,
+    p: &BlockPartition,
+) -> Result<(BlockQuotientCertificate, String)> {
+    let reject = |why: &str| Problem {
+        message: format!("certificate rejected: {why}"),
+        kind: "certificate_rejected",
+    };
+    let o = exact(
+        value,
+        &[
+            "version",
+            "section_indices",
+            "W_sha256",
+            "span_proof",
+            "W_rank_proof",
+            "quotient",
+            "fixed_class",
+            "nonzero_class",
+        ],
+        "a block-quotient certificate",
+    )?;
+    if o["version"] != 1 {
+        return Err(Problem::invalid("unsupported block-quotient version"));
+    }
+    let (n, b) = (j.columns(), p.count());
+    let span = match o["span_proof"].get("kind").and_then(Value::as_str) {
+        Some("rank") => {
+            let sp = exact(&o["span_proof"], &["kind", "rank"], "a rank span proof")?;
+            SpanProof::Rank(read_rank(&sp["rank"], s.columns())?)
+        }
+        Some("all_differences") => {
+            let sp = exact(
+                &o["span_proof"],
+                &["kind", "coefficients"],
+                "a difference span proof",
+            )?;
+            SpanProof::AllDifferences(read_list(&sp["coefficients"], s.columns())?)
+        }
+        _ => return Err(reject("the span proof is rank or all_differences")),
+    };
+    let q = exact(
+        &o["quotient"],
+        &["gap", "representatives", "functionals"],
+        "the quotient",
+    )?;
+    let quotient = linear::GapPart {
+        representatives: read_list(&q["representatives"], n)?,
+        functionals: read_list(&q["functionals"], n)?,
+    };
+    if index(&q["gap"], "gap")? != quotient.representatives.len() {
+        return Err(reject("the gap differs from the number of representatives"));
+    }
+    let fixed_class = match &o["fixed_class"] {
+        Value::Null => None,
+        f => {
+            let mut keys = MINIMUM_KEYS.to_vec();
+            keys.extend(["totals", "move_coefficients", "is_zero_class"]);
+            let f = exact(f, &keys, "the fixed class")?;
+            Some(FixedClass {
+                minimum: read_minimum(f, "totals", b, n)?,
+                move_coefficients: read_sparse(&f["move_coefficients"], s.columns())?,
+                is_zero_class: f["is_zero_class"]
+                    .as_bool()
+                    .ok_or_else(|| Problem::invalid("is_zero_class is a Boolean"))?,
+            })
+        }
+    };
+    let nonzero_class = match o["nonzero_class"].get("status").and_then(Value::as_str) {
+        Some("no_nonzero_class") => {
+            exact(&o["nonzero_class"], &["status"], "the nonzero class")?;
+            NonzeroClass::NoNonzeroClass
+        }
+        Some("open") => {
+            let x = exact(
+                &o["nonzero_class"],
+                &["status", "reason"],
+                "the nonzero class",
+            )?;
+            NonzeroClass::Open(
+                x["reason"]
+                    .as_str()
+                    .ok_or_else(|| Problem::invalid("the reason is text"))?
+                    .to_owned(),
+            )
+        }
+        Some("optimal") => {
+            let mut keys = MINIMUM_KEYS.to_vec();
+            keys.extend(["status", "kernel_vector"]);
+            let x = exact(&o["nonzero_class"], &keys, "the nonzero class")?;
+            NonzeroClass::Optimal(read_minimum(x, "kernel_vector", b, n)?)
+        }
+        _ => {
+            return Err(reject(
+                "the nonzero class is no_nonzero_class, optimal or open",
+            ))
+        }
+    };
+    let w_digest = o["W_sha256"]
+        .as_str()
+        .ok_or_else(|| Problem::invalid("W_sha256 is text"))?
+        .to_owned();
+    Ok((
+        BlockQuotientCertificate {
+            section_indices: indices(&o["section_indices"])?,
+            span_proof: span,
+            w_rank: read_rank(&o["W_rank_proof"], b)?,
+            quotient,
+            fixed_class,
+            nonzero_class,
+        },
+        w_digest,
+    ))
 }
 
 fn envelope(kind: &str, digests: Map<String, Value>, body: Value) -> Value {
@@ -479,6 +822,25 @@ fn digests_for(kind: &str, inputs: &Inputs) -> Result<Map<String, Value>> {
         "reduce" => {
             m.insert("S_sha256".into(), need(&inputs.matrix, "S")?.into());
             m.insert("T_sha256".into(), need(&inputs.second, "T")?.into());
+        }
+        "block_quotient" => {
+            let (j, s, p, v, charged) = block_inputs(inputs)?;
+            m.insert("J_sha256".into(), matrix_digest(j).into());
+            m.insert("S_sha256".into(), matrix_digest(s).into());
+            m.insert(
+                "blocks_sha256".into(),
+                sha256(canonical(&partition_json(p)).as_bytes()).into(),
+            );
+            m.insert(
+                "charged_columns_sha256".into(),
+                charged_digest(&charged, j.columns()).into(),
+            );
+            m.insert(
+                "representative_sha256".into(),
+                v.map_or(Value::Null, |v| {
+                    sha256(canonical(&sparse(v)).as_bytes()).into()
+                }),
+            );
         }
         "lll" => {
             let basis = inputs
@@ -533,6 +895,9 @@ pub fn compute(
 ) -> Result<Outcome> {
     if route.is_some() && kind != "reduce" {
         return Err(Problem::invalid("only reduce takes a route"));
+    }
+    if kind == "block_quotient" {
+        return compute_block(inputs, budget);
     }
     let mut work = Budget::new(budget);
     let digests = digests_for(kind, inputs)?;
@@ -807,9 +1172,187 @@ pub fn check(certificate: &Value, inputs: &Inputs, budget: u64) -> Result<Value>
             check_lll(basis, &read_lll(body)?, &mut work)?;
             json!({"reduced": true})
         }
+        "block_quotient" => {
+            let (j, s, p, v, charged) = block_inputs(inputs)?;
+            let (c, w_digest) = read_block(body, j, s, p)?;
+            let w = compressed_boundary(j, p, &c.section_indices)
+                .map_err(|_| reject("each section index must be a slot of its block"))?;
+            if matrix_digest(&w) != w_digest {
+                return Err(reject("W_sha256 differs from W = J E"));
+            }
+            let r = check_block_quotient(j, s, p, v, &charged, &c, &mut work)?;
+            json!({
+                "field": "Q", "scope": BLOCK_SCOPE, "rank_J": r.rank_j, "rank_S": r.rank_s,
+                "blocks": r.blocks, "rank_W": r.rank_w, "gap": r.gap,
+                "fixed_class": match r.fixed {
+                    None => json!({"status": "not_requested"}),
+                    Some((objective, support, zero)) => json!({
+                        "status": "optimal", "objective": objective, "support": support,
+                        "is_zero_class": zero,
+                    }),
+                },
+                "nonzero_class": match r.nonzero {
+                    None => json!({"status": r.nonzero_status}),
+                    Some((objective, support)) => json!({
+                        "status": "optimal", "objective": objective, "support": support,
+                    }),
+                },
+            })
+        }
         _ => return Err(Problem::invalid("unknown certificate kind")),
     };
     Ok(result)
+}
+
+fn class_summary(m: &ClassMinimum) -> Value {
+    json!({
+        "status": "optimal", "objective": m.objective, "lower_bound": m.lower_bound,
+        "support": m.support, "charged_support": m.charged_support,
+        "active_blocks": m.active_blocks.len(),
+    })
+}
+
+const BLOCK_CHECKS: [&str; 7] = [
+    "J = W B on every column",
+    "B S = 0 on every move",
+    "J S = 0",
+    "rank S = slots - blocks",
+    "rank W with a complete kernel basis",
+    "quotient representatives and dual functionals",
+    "class minima attain their lower bounds",
+];
+
+/// A declined compression. The ordinary gap of J and S is kept only when its own
+/// certificate was produced and replayed; no slot minimum is claimed.
+fn not_applicable(
+    j: &SparseMatrix,
+    s: &SparseMatrix,
+    p: &BlockPartition,
+    fixed_requested: bool,
+    reason: String,
+    budget: u64,
+) -> Outcome {
+    let open = |why: &str| json!({"status": "open", "reason": why});
+    let gap_inputs = Inputs {
+        matrix: Some(j.clone()),
+        second: Some(s.clone()),
+        ..Inputs::default()
+    };
+    let mut summary = Map::new();
+    summary.insert("kind".into(), "block_quotient".into());
+    summary.insert("status".into(), "not_applicable".into());
+    summary.insert("reason".into(), reason.into());
+    summary.insert("scope".into(), BLOCK_SCOPE.into());
+    summary.insert("field".into(), "Q".into());
+    summary.insert("blocks".into(), p.count().into());
+    summary.insert("rank_W".into(), Value::Null);
+    summary.insert(
+        "fixed_class".into(),
+        if fixed_requested {
+            open("the block compression is not certified")
+        } else {
+            json!({"status": "not_requested"})
+        },
+    );
+    summary.insert(
+        "nonzero_class".into(),
+        open("the block compression is not certified"),
+    );
+    summary.insert("checked".into(), true.into());
+    let certificate = match compute("gap", &gap_inputs, None, None, None, budget) {
+        Ok(gap) => {
+            for key in ["rank_J", "rank_S", "gap"] {
+                summary.insert(key.into(), gap.summary[key].clone());
+            }
+            summary.insert(
+                "checks".into(),
+                json!(["ordinary gap: rank J, rank S and the dual pairing"]),
+            );
+            summary.insert("certificate_kind".into(), "gap".into());
+            summary.insert(
+                "certificate_sha256".into(),
+                gap.summary["certificate_sha256"].clone(),
+            );
+            gap.certificate
+        }
+        Err(problem) => {
+            for key in ["rank_J", "rank_S", "gap"] {
+                summary.insert(key.into(), Value::Null);
+            }
+            summary.insert("checks".into(), json!([]));
+            summary.insert(
+                "ordinary_gap".into(),
+                json!({"status": "unavailable", "reason": problem.message, "kind": problem.kind}),
+            );
+            summary.insert("certificate_kind".into(), Value::Null);
+            Value::Null
+        }
+    };
+    Outcome {
+        certificate,
+        summary,
+    }
+}
+
+/// Certify a block quotient, or decline it and keep an independently checked gap.
+fn compute_block(inputs: &Inputs, budget: u64) -> Result<Outcome> {
+    let digests = digests_for("block_quotient", inputs)?;
+    let (j, s, p, v, charged) = block_inputs(inputs)?;
+    let mut work = Budget::new(budget);
+    let c = match certify_block_quotient(j, s, p, v, &charged, &mut work)? {
+        BlockQuotientOutcome::Certified(c) => *c,
+        BlockQuotientOutcome::NotApplicable(reason) => {
+            return Ok(not_applicable(j, s, p, v.is_some(), reason, budget))
+        }
+    };
+    let w = compressed_boundary(j, p, &c.section_indices)?;
+    let used = work.used();
+    let certificate = envelope("block_quotient", digests, block_json(&c, matrix_digest(&w)));
+    let replay = check(&certificate, inputs, budget)?;
+    let fixed = match &c.fixed_class {
+        None => json!({"status": "not_requested"}),
+        Some(f) => {
+            let mut x = class_summary(&f.minimum);
+            x["is_zero_class"] = f.is_zero_class.into();
+            x
+        }
+    };
+    let nonzero = match &c.nonzero_class {
+        NonzeroClass::NoNonzeroClass => json!({"status": "no_nonzero_class"}),
+        NonzeroClass::Open(reason) => json!({"status": "open", "reason": reason}),
+        NonzeroClass::Optimal(m) => class_summary(m),
+    };
+    let rank_w = c.w_rank.rank;
+    let mut summary = Map::new();
+    summary.insert("kind".into(), "block_quotient".into());
+    summary.insert("status".into(), "certified".into());
+    summary.insert("scope".into(), BLOCK_SCOPE.into());
+    summary.insert("field".into(), "Q".into());
+    summary.insert("rank_J".into(), rank_w.into());
+    summary.insert("rank_S".into(), (j.columns() - p.count()).into());
+    summary.insert("slots".into(), j.columns().into());
+    summary.insert("blocks".into(), p.count().into());
+    summary.insert("rank_W".into(), rank_w.into());
+    summary.insert("gap".into(), (p.count() - rank_w).into());
+    summary.insert("fixed_class".into(), fixed);
+    summary.insert("nonzero_class".into(), nonzero);
+    summary.insert("checks".into(), json!(BLOCK_CHECKS));
+    summary.insert("work".into(), used.into());
+    summary.insert("checked".into(), true.into());
+    summary.insert("replay".into(), replay);
+    summary.insert(
+        "certificate_sha256".into(),
+        sha256(canonical(&certificate).as_bytes()).into(),
+    );
+    for (k, v) in certificate.as_object().expect("object") {
+        if k.ends_with("_sha256") {
+            summary.insert(k.clone(), v.clone());
+        }
+    }
+    Ok(Outcome {
+        certificate,
+        summary,
+    })
 }
 
 /// S (relations) and T (targets) of a reduction, in that order.
@@ -839,10 +1382,7 @@ mod tests {
     fn inputs(matrix: Value) -> Inputs {
         Inputs {
             matrix: Some(parse_matrix(&matrix).unwrap()),
-            second: None,
-            rhs: None,
-            old_columns: None,
-            basis: None,
+            ..Inputs::default()
         }
     }
 
@@ -870,9 +1410,7 @@ mod tests {
         Inputs {
             matrix: Some(parse_matrix(&s).unwrap()),
             second: Some(parse_matrix(&t).unwrap()),
-            rhs: None,
-            old_columns: None,
-            basis: None,
+            ..Inputs::default()
         }
     }
 
@@ -931,6 +1469,154 @@ mod tests {
             check(&bad_value, &i, 1 << 30).unwrap_err().kind,
             "invalid_input"
         );
+    }
+
+    fn block_case(charged: Option<Value>, v: Option<Value>) -> Inputs {
+        let j = json!({"rows": 1, "columns": 4, "entries": [[0, 0, "1"], [0, 1, "1"], [0, 2, "-1"], [0, 3, "-1"]]});
+        let s = json!({"rows": 4, "columns": 2, "entries": [[0, 0, "1"], [1, 0, "-1"], [2, 1, "1"], [3, 1, "-1"]]});
+        let blocks = json!({"format": PARTITION_FORMAT, "count": 2, "block_of": [0, 0, 1, 1], "weights": ["1", "1", "1", "1"]});
+        Inputs {
+            matrix: Some(parse_matrix(&j).unwrap()),
+            second: Some(parse_matrix(&s).unwrap()),
+            partition: Some(parse_partition(&blocks).unwrap()),
+            representative: v.map(|v| parse_vector(&v, 4).unwrap()),
+            charged: charged.map(|c| parse_charges(&c).unwrap()),
+            ..Inputs::default()
+        }
+    }
+
+    #[test]
+    fn block_quotient_round_trip_and_binding() {
+        let i = block_case(None, Some(json!([2, -1, 0, 1])));
+        let out = compute("block_quotient", &i, None, None, None, 1 << 30).unwrap();
+        assert_eq!(out.summary["gap"], 1);
+        assert_eq!(out.summary["rank_W"], 1);
+        assert_eq!(out.summary["fixed_class"]["objective"], 2);
+        assert_eq!(out.summary["nonzero_class"]["objective"], 2);
+        let body = &out.certificate["certificate"];
+        assert_eq!(body["fixed_class"]["totals"], json!([[0, "1"], [1, "1"]]));
+        assert_eq!(body["fixed_class"]["solution"], json!([[0, "1"], [2, "1"]]));
+        assert_eq!(
+            body["fixed_class"]["move_coefficients"],
+            json!([[0, "1"], [1, "-1"]])
+        );
+        assert!(check(&out.certificate, &i, 1 << 30).is_ok());
+        // Charges [0, 1, 2]: the free slot 3 serves block 1; x = [1, 0, 0, 1].
+        let ci = block_case(Some(json!([0, 1, 2])), Some(json!([2, -1, 0, 1])));
+        let c = compute("block_quotient", &ci, None, None, None, 1 << 30).unwrap();
+        assert_eq!(c.summary["fixed_class"]["objective"], 1);
+        assert_eq!(c.summary["fixed_class"]["support"], 2);
+        assert_eq!(
+            c.certificate["certificate"]["fixed_class"]["solution"],
+            json!([[0, "1"], [3, "1"]])
+        );
+        // Every recheck with different operands fails, even where the answer agrees.
+        let rejected = |cert: &Value, inputs: &Inputs| {
+            assert_eq!(
+                check(cert, inputs, 1 << 30).unwrap_err().kind,
+                "certificate_rejected"
+            );
+        };
+        rejected(&out.certificate, &ci);
+        // Omitted charges normalize to every slot, so the explicit full list is the same question.
+        assert!(check(
+            &out.certificate,
+            &block_case(Some(json!([0, 1, 2, 3])), Some(json!([2, -1, 0, 1]))),
+            1 << 30
+        )
+        .is_ok());
+        rejected(
+            &out.certificate,
+            &block_case(Some(json!([0, 1, 3])), Some(json!([2, -1, 0, 1]))),
+        );
+        rejected(&out.certificate, &block_case(None, None));
+        rejected(
+            &out.certificate,
+            &block_case(None, Some(json!([1, 0, 1, 0]))),
+        );
+        let mut stale = out.certificate.clone();
+        stale["W_sha256"] = json!("0");
+        stale["certificate"]["W_sha256"] = json!("0".repeat(64));
+        rejected(&stale, &i);
+        for (path, value) in [
+            ("/certificate/fixed_class/lower_bound", json!(1)),
+            ("/certificate/fixed_class/objective", json!(1)),
+            (
+                "/certificate/fixed_class/move_coefficients",
+                json!([[0, "1"]]),
+            ),
+            (
+                "/certificate/nonzero_class/kernel_vector",
+                json!([[0, "1"]]),
+            ),
+            ("/certificate/quotient/functionals", json!([[[0, "2"]]])),
+            ("/certificate/section_indices", json!([1, 2])),
+            ("/certificate/span_proof/rank/rank", json!(1)),
+        ] {
+            let mut bad = out.certificate.clone();
+            *bad.pointer_mut(path).unwrap() = value;
+            assert!(check(&bad, &i, 1 << 30).is_err(), "{path}");
+        }
+        let mut extra = out.certificate.clone();
+        extra["certificate"]["fixed_class"]["note"] = json!(1);
+        assert_eq!(
+            check(&extra, &i, 1 << 30).unwrap_err().kind,
+            "invalid_input"
+        );
+        let mut open = out.certificate.clone();
+        open["certificate"]["nonzero_class"] = json!({"status": "no_nonzero_class"});
+        rejected(&open, &i);
+    }
+
+    #[test]
+    fn block_partitions_and_charges_are_strict() {
+        for bad in [
+            json!({"format": PARTITION_FORMAT, "count": 2, "block_of": [0, 0, 0, 0], "weights": ["1", "1", "1", "1"]}),
+            json!({"format": PARTITION_FORMAT, "count": 1, "block_of": [0, true], "weights": ["1", "1"]}),
+            json!({"format": PARTITION_FORMAT, "count": 1, "block_of": [0, 0], "weights": ["1", 1]}),
+            json!({"format": PARTITION_FORMAT, "count": 1, "block_of": [0, 0], "weights": ["1", "0"]}),
+            json!({"format": PARTITION_FORMAT, "count": 1, "block_of": [0, 0], "weights": ["1", "2/4"]}),
+            json!({"format": PARTITION_FORMAT, "count": 1, "block_of": [0], "weights": ["1"], "extra": 1}),
+            json!({"format": PARTITION_FORMAT, "count": 99999999999u64, "block_of": [0], "weights": ["1"]}),
+            json!({"format": "other", "count": 1, "block_of": [0], "weights": ["1"]}),
+        ] {
+            assert_eq!(
+                parse_partition(&bad).unwrap_err().kind,
+                "invalid_input",
+                "{bad}"
+            );
+        }
+        for bad in [json!([1, 0]), json!([0, 0]), json!([true]), json!({"0": 1})] {
+            assert!(parse_charges(&bad).is_err(), "{bad}");
+        }
+        let i = block_case(Some(json!([4])), None);
+        let refused = compute("block_quotient", &i, None, None, None, 1 << 30);
+        assert!(matches!(
+            refused,
+            Err(Problem {
+                kind: "invalid_input",
+                ..
+            })
+        ));
+        // A dependent move list is declined with a checked ordinary gap.
+        let mut d = block_case(None, None);
+        d.second = Some(
+            parse_matrix(&json!({"rows": 4, "columns": 1, "entries": [[0, 0, 1], [1, 0, -1]]}))
+                .unwrap(),
+        );
+        let out = compute("block_quotient", &d, None, None, None, 1 << 30).unwrap();
+        assert_eq!(out.summary["status"], "not_applicable");
+        assert_eq!(out.summary["gap"], 2);
+        assert_eq!(out.certificate["kind"], "gap");
+        // J S != 0 leaves no ordinary gap at all.
+        let mut n = block_case(None, None);
+        n.second = Some(
+            parse_matrix(&json!({"rows": 4, "columns": 2, "entries": [[0, 0, 1], [1, 1, 1], [2, 0, -1], [3, 1, -1]]})).unwrap(),
+        );
+        let out = compute("block_quotient", &n, None, None, None, 1 << 30).unwrap();
+        assert_eq!(out.summary["status"], "not_applicable");
+        assert!(out.certificate.is_null());
+        assert_eq!(out.summary["gap"], Value::Null);
     }
 
     #[test]

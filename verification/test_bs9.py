@@ -12,6 +12,11 @@ qa/integration/beilinson-soule/odd_sums.py instead subtracts the signed image of
 inverted block and expands the determinant form. The tests require both to agree with each
 other, with the pinned research bytes and with the numbers typed into expected.json.
 
+The BlockQuotient tests (B1) replay the stored block-quotient certificates of both sectors
+with verification/check_linear.py, against operands rebuilt from labels. With
+ENCABULATOR_LINEAR naming the encabulator-linear command they also recertify natively and
+require the native and independent replays to agree.
+
 Scope: slot coordinates modulo the supplied fixed-sum moves of SUMS.md. Nothing here
 concerns arbitrary five-cubes, the remaining odd primitive image or elliptic vanishing.
 """
@@ -22,6 +27,7 @@ import importlib.util
 from itertools import combinations, product
 import json
 from math import comb, gcd
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -406,6 +412,137 @@ class BuilderControls(unittest.TestCase):
                                   "check"], capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(out.stdout),
                              {"checked": True, "rows": 165, "slots": 87, "blocks": 29, "moves": 58})
+
+
+class BlockQuotient(unittest.TestCase):
+    """B1 on both sectors: the issue's PR 9 acceptance table, replayed without native code."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.operands = {sector: odd_sums.operands(sector) for sector in ("full", "odd")}
+        cls.certificates = {sector: json.loads((FOLDER / f"block-quotient-{sector}.json").read_bytes())
+                            for sector in ("full", "odd")}
+
+    def replay(self, sector, cert=None, **change):
+        docs = self.operands[sector]
+        inputs = {"matrix": docs["J.json"], "second": docs["S.json"], "blocks": docs["blocks.json"],
+                  "representative": docs["representative.json"]}
+        inputs.update(change)
+        return check_linear.check(cert or self.certificates[sector], **inputs)
+
+    def test_operands_rebuilt_from_labels_match_the_pinned_odd_files(self):
+        docs = self.operands["odd"]
+        for name in ("J.json", "S.json"):
+            self.assertEqual(odd_sums.raw(docs[name]), (FOLDER / name).read_bytes(), name)
+        for name in ("blocks.json", "representative.json"):
+            self.assertEqual(docs[name], json.loads((FOLDER / name).read_bytes()), name)
+
+    def test_acceptance_table(self):
+        for sector in ("full", "odd"):
+            want = EXPECTED["block_quotient"][sector]
+            replay = self.replay(sector)
+            self.assertEqual(replay["scope"], "original_slots_mod_supplied_moves")
+            self.assertEqual((replay["rank_W"], replay["gap"], replay["blocks"]),
+                             (want["rank_W"], want["kernel_W"], want["W_columns"]), sector)
+            self.assertEqual(replay["rank_S"], want["slots"] - want["W_columns"])
+            minimum = want["minimum_nonzero_support"]
+            self.assertEqual(replay["fixed_class"],
+                             {"status": "optimal", "objective": minimum, "support": minimum, "is_zero_class": False})
+            self.assertEqual(replay["nonzero_class"], {"status": "optimal", "objective": minimum, "support": minimum})
+            body = self.certificates[sector]["certificate"]
+            self.assertEqual(body["span_proof"]["kind"], "rank")
+            self.assertEqual(len(body["W_rank_proof"]["kernel"]["vectors"]), 1)
+            # The Laurent class is the nonzero class: its totals are a multiple of the kernel vector.
+            totals = {i: Fraction(x) for i, x in body["fixed_class"]["totals"]}
+            u = {i: Fraction(x) for i, x in body["nonzero_class"]["kernel_vector"]}
+            self.assertEqual(set(totals), set(u))
+            self.assertEqual(len({totals[i] / u[i] for i in u}), 1)
+
+    def test_operands_and_charges_are_bound(self):
+        rejected = check_linear.Rejected
+        with self.assertRaises(rejected):
+            self.replay("odd", representative=None)
+        with self.assertRaises(rejected):
+            self.replay("odd", charged_columns=[])
+        with self.assertRaises(rejected):
+            self.replay("odd", cert=self.certificates["full"])
+        self.assertEqual(self.replay("odd", charged_columns=list(range(87)))["gap"], 1,
+                         "an explicit full charge list is the omitted one")
+        blocks = dict(self.operands["odd"]["blocks.json"], weights=["1"] * 86 + ["-1"])
+        with self.assertRaises(rejected):
+            self.replay("odd", blocks=blocks)
+
+    def test_mutated_certificates_are_rejected(self):
+        good = self.certificates["odd"]
+        mutations = [
+            ("fixed_class", "lower_bound", 19), ("fixed_class", "objective", 19),
+            ("fixed_class", "support", 21), ("nonzero_class", "objective", 19),
+            ("quotient", "gap", 2), ("W_sha256", None, "0" * 64), ("version", None, 2),
+        ]
+        for outer, inner, value in mutations:
+            cert = json.loads(json.dumps(good))
+            if inner is None:
+                cert["certificate"][outer] = value
+            else:
+                cert["certificate"][outer][inner] = value
+            with self.assertRaises((check_linear.Rejected, KeyError, TypeError), msg=(outer, inner)):
+                self.replay("odd", cert=cert)
+        cert = json.loads(json.dumps(good))
+        cert["certificate"]["section_indices"][0] = 1
+        with self.assertRaises(check_linear.Rejected):
+            self.replay("odd", cert=cert)
+        cert = json.loads(json.dumps(good))
+        self.assertEqual(cert["certificate"]["fixed_class"]["move_coefficients"], [],
+                         "the Laurent representative already has one slot per active block")
+        cert["certificate"]["fixed_class"]["move_coefficients"] = [[0, "3"]]
+        with self.assertRaises(check_linear.Rejected):
+            self.replay("odd", cert=cert)
+        cert = json.loads(json.dumps(good))
+        cert["certificate"]["nonzero_class"] = {"status": "no_nonzero_class"}
+        with self.assertRaises(check_linear.Rejected):
+            self.replay("odd", cert=cert)
+        cert = json.loads(json.dumps(good))
+        cert["certificate"]["fixed_class"]["note"] = 1
+        with self.assertRaises(check_linear.Rejected):
+            self.replay("odd", cert=cert)
+
+    def test_command_line_replay_under_optimized_python(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = self.operands["full"]
+            for name, doc in docs.items():
+                Path(tmp, name).write_text(json.dumps(doc))
+            for flags in ("-IB", "-IBO"):
+                out = subprocess.run(
+                    [sys.executable, flags, str(ROOT / "verification/check_linear.py"),
+                     str(FOLDER / "block-quotient-full.json"), *(str(Path(tmp, n)) for n in ("J.json", "S.json", "blocks.json")),
+                     "--representative", str(Path(tmp, "representative.json"))],
+                    capture_output=True, text=True)
+                self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+                self.assertEqual(json.loads(out.stdout)["replay"]["fixed_class"]["objective"], 35)
+                out = subprocess.run(
+                    [sys.executable, flags, str(ROOT / "verification/check_linear.py"),
+                     str(FOLDER / "block-quotient-full.json"), *(str(Path(tmp, n)) for n in ("J.json", "S.json", "blocks.json"))],
+                    capture_output=True, text=True)
+                self.assertEqual(out.returncode, 1, "the representative must be supplied again")
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_LINEAR"), "needs the native command")
+    def test_native_recertification_agrees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for sector in ("full", "odd"):
+                names = []
+                for name, doc in self.operands[sector].items():
+                    Path(tmp, name).write_text(json.dumps(doc))
+                    names.append(str(Path(tmp, name)))
+                proof = Path(tmp, f"{sector}.json")
+                out = subprocess.run([os.environ["ENCABULATOR_LINEAR"], "block-quotient", *names[:3],
+                                      "--representative", names[3], "--out", str(proof)],
+                                     capture_output=True, text=True, check=True)
+                summary = json.loads(out.stdout)
+                self.assertEqual(proof.read_bytes(), (FOLDER / f"block-quotient-{sector}.json").read_bytes(), sector)
+                self.assertEqual(summary["replay"], self.replay(sector))
+                out = subprocess.run([os.environ["ENCABULATOR_LINEAR"], "check", str(proof), *names[:3],
+                                      "--representative", names[3]], capture_output=True, text=True, check=True)
+                self.assertEqual(json.loads(out.stdout)["replay"], self.replay(sector))
 
 
 if __name__ == "__main__":
