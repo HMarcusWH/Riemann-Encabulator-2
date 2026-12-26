@@ -9,11 +9,21 @@ Use a full Git checkout with its history, Git, rustup, a host linker and Python 
 ```sh
 rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
 cargo +1.100.1 fmt --all -- --check
-cargo +1.100.1 clippy --offline --locked --all-targets -- -D warnings
+cargo +1.100.1 clippy --offline --locked --all-targets -- -D warnings \
+  -A clippy::manual_div_ceil -A clippy::needless_range_loop
 cargo +1.100.1 test --offline --locked --all-targets
 cargo +1.100.1 test --offline --locked --release --all-targets
 cargo +1.100.1 test --offline --locked --doc
 RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps
+```
+
+The two allowed lints match the [hosted preview](.github/workflows/production-preview.yml). They cover older loops whose reviewed source is kept unchanged.
+
+After editing public documentation comments in any package, build its Rustdoc from that package's manifest. This catches links that would be broken on docs.rs. The `integer-lattice` profile currently fails on two such links in [`folded_lift.rs`](profiles/integer-lattice/src/folded_lift.rs). Its bytes are pinned by the [B04 evidence record](verification/profile_evidence/b04-integer-lattice.json), so fix them together with that record.
+
+```sh
+RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps \
+  --manifest-path profiles/arbitrary-precision/Cargo.toml
 ```
 
 For the packaged consumer path, run the finite-core preview below on Linux, Windows or macOS. It reads the pinned predecessor from Git history, extracts the Cargo package, builds an external consumer, and checks the cookbook's programs and expected output in debug and release. A successful run writes `target/production-preview.json`. [Hosted preview](.github/workflows/production-preview.yml)

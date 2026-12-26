@@ -1,6 +1,6 @@
 # Arbitrary-precision integers and rationals
 
-[crates.io · 2.0.0-alpha.7](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.7) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.7](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.7/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
@@ -9,7 +9,7 @@ Use this profile when an exact calculation exceeds the finite core's integer ran
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.7"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.8"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -41,7 +41,7 @@ Use `Arithmetic::with_work_limit` for a session that also meters operations. Eve
 
 <a id="find-a-changing-ratio-in-alpha4"></a>
 
-## Find a changing ratio in alpha.7
+## Find a changing ratio in alpha.8
 
 Pass a slice of `BigInt` observations and a mutable work meter to `ratio::discover_ratio`. For `[1, 1, 2, 6, 24, 120]` the fit gives `P(n) = n + 1` and `Q(n) = 1`. Use `law.next(5, &terms[5], &mut meter)` to obtain 720. The module’s Rustdoc example runs with `cargo test --doc`.
 
@@ -65,6 +65,8 @@ The `linear` module answers linear algebra questions about large sparse rational
 | LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
 | Whether JS = 0, with the work done: index entries read, products formed, the largest live accumulator and the widest value | — | `product_work` |
 
+Batch reductions, block quotients and `product_work` are new in alpha.8. So are affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists their entry points.
+
 Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
 
 A rank certificate pairs a minor that is nonzero modulo a prime, which proves rank ≥ r, with a kernel basis that has an identity block on its free columns, which proves rank ≤ r. Elimination runs modulo 31-bit primes and is lifted by Chinese remaindering and rational reconstruction. The checks recompute over ℚ, so they do not rely on the modular stage.
@@ -77,7 +79,7 @@ The MCP server's `encabulator-linear` command and `linear_*` tools use this modu
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/111ad5a002b63536470a962024f8cc031a0b644d/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
 cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked

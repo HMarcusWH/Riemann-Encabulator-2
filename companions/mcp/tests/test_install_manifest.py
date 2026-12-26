@@ -23,11 +23,11 @@ def make(dest, kind, *, sympy="1.14.0", native=b"native-1", rule=b"rules-1", pas
     site = dest / "venv" / "lib" / "python3.12" / "site-packages"
     package = site / "encabulator_mcp"
     (package / "_engine" / "verification").mkdir(parents=True)
-    (package / "__init__.py").write_text("__version__ = '0.5.0'\n")
+    (package / "__init__.py").write_text("__version__ = '0.6.0'\n")
     (package / "__pycache__").mkdir()
     (package / "__pycache__" / "x.cpython-312.pyc").write_bytes(str(dest).encode())  # caches are not content
     (package / "_engine" / "verification" / "check_proof_v1.py").write_bytes(rule)
-    for name, version in (("riemann_encabulator_mcp", "0.5.0"), ("sympy", sympy), ("mpmath", "1.3.0")):
+    for name, version in (("riemann_encabulator_mcp", "0.6.0"), ("sympy", sympy), ("mpmath", "1.3.0")):
         info = site / f"{name}-{version}.dist-info"
         info.mkdir()
         (info / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n\nbody\n")
