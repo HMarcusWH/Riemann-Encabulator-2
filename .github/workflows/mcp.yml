@@ -102,8 +102,13 @@ jobs:
           import json, os
           from pathlib import Path
           config = Path(os.environ["RUNNER_TEMP"]) / "full engine/venv/encabulator.json"
+          settings = json.loads(config.read_bytes())
+          linear = Path(settings["ENCABULATOR_NATIVE"]).with_name("encabulator-linear")
+          if not linear.is_file() or not os.access(linear, os.X_OK):
+              raise SystemExit(f"missing installed linear CLI at {linear}")
+          settings["ENCABULATOR_LINEAR"] = str(linear)
           with open(os.environ["GITHUB_ENV"], "a") as out:
-              for key, value in json.loads(config.read_bytes()).items():
+              for key, value in settings.items():
                   if key.startswith("ENCABULATOR_"):
                       print(f"{key}={value}", file=out)
           PY
@@ -134,6 +139,21 @@ jobs:
           if "python" in diff:
               assert diff["python"]["a"].rsplit(".", 1)[0] == diff["python"]["b"].rsplit(".", 1)[0], result
           PY
+      - name: Check affine, finite relation and discovery adapters with the installed linear CLI
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the independent no-FLINT install intact for the SymPy-only lane.
+          python -m venv "$RUNNER_TEMP/finite-checks"
+          py="$RUNNER_TEMP/finite-checks/bin/python"
+          "$py" -m pip install --only-binary=:all: python-flint==0.9.0
+          "$py" -Ic 'import flint'
+          for suite in affine_support finite_controls relation_maps support_trace cubical_lift prime_transfer recurrence_route operator_words; do
+            "$py" -IB -m unittest discover -s verification -p "test_$suite.py" -v
+            "$py" -IBOO -m unittest discover -s verification -p "test_$suite.py"
+          done
+          python -IB -m unittest discover -s companions/mcp/tests -p test_affine_support_mcp.py -v
       - name: Replay linear certificates and the elliptic pencil fillings with the standard library
         run: |
           python -IB verification/test_check_linear_support.py -v
