@@ -16,6 +16,7 @@ closed result and derive a new conclusion under explicit caller-authorized hypot
 | `positiveByLdl`, `positiveByShiftedFactor` | Positive definiteness from unit lower-triangular congruence with positive diagonal, or a positive shift exceeding the full Frobenius residual. |
 | `affineFeasibility`, `kernelBasis` | A point satisfying the original equations and a complete independent constraint kernel. Original-coordinate rank and basis minors give the complementary rank bounds. |
 | `positiveOnKernel`, `stationaryOnKernel`, `uniqueGlobalMinimum` | Positive restricted Hessian and zero restricted gradient for the same problem, point and kernel. The exact quadratic difference is strictly positive in every nonzero feasible direction. |
+| `negativeGramCoordinate` | From a checked signed Gram block, reconstruct the first strictly negative diagonal, its unit vector and that exact quadratic value. The rule takes a null witness and fails if every diagonal is nonnegative. |
 | `signedGramBlock`, `explicitGramWitness`, `negativeQuadraticForm` | The exact signed rank-two block and its canonical witness. Replay verifies the positive Gram determinant and strictly negative full quadratic value. |
 | `orthogonalCore`, `wholeComplementLeakage`, `shiftedCorePsd`, `spectralCoreShift` | A lower bound for the full symmetric form. Require the exact projector and complete image, the Frobenius bound on the entire discarded part, and the shifted form on the core's physical metric. |
 | `linearProgramCertificate` | Optimality from feasible primal and dual data and equal exact values, infeasibility from `Aᵀy ≥ 0` and `bᵀy < 0`, or unboundedness from a feasible point and a strictly improving nonnegative kernel ray. |
@@ -159,7 +160,7 @@ and constraints. Every other limit, the exact arithmetic meter and the wire
 ceilings are unchanged. A version 2 policy must list only linear rules, and
 `maxLinearDimension` must lie between `maxDimension` and 1,024.
 
-Version 1 policies and their test vectors are unchanged: the default policy
+The version 1 linear limits still apply. The default policy
 still refuses a 25-variable system with `resource_limit`. A conditional policy
 cannot embed a version 2 closed policy. In Node.js use
 `verifyLinearProof(proof, goal, policy)`; in Python run

@@ -35,7 +35,9 @@ cargo +1.100.1 install --locked --version "=2.0.0-alpha.8" riemann-encabulator-2
 ./target/alpha8/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The first policy lists the 28 default rules. The second selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
+The alpha.8 binary lists 28 default rules. The source checkout adds `negativeGramCoordinate` for 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/parallel.json), the source verifier checked all three portable proofs in 37 work units each.
+
+The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
 For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.8"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
@@ -106,7 +108,7 @@ authorization. In alpha.8 use `optimum_policy()` in Rust or save the output of
 `["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
 problem bytes before search and independently form the goal from their SHA-256
 and the value to check. Use the existing `verify` command with this policy,
-a closed proof and that separate goal. The default 28-rule policy is unchanged.
+a closed proof and that separate goal. Both filter policies require explicit selection in alpha.8 and in this checkout.
 
 For a [certified interval](RULES.md#positive-real-filter-bounds), run
 `encabulator-proof-verifier bounds-policy` and save its output as the policy
@@ -117,6 +119,8 @@ establish the exact minimum. Unequal endpoints establish only the stated
 interval. The two policy choices share the problem rule. Neither permits the
 other's conclusion rule. All three filter rules are excluded from conditional
 replay.
+
+The [refined filter panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/filter-consumers.json) matched across native Rust, WASI and the installed SDK on all 63 cases. Use the optimum policy for 39 packets and the bounds policy for 24, including one with equal endpoints. A [separate denominator audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/companions/discovery/strategy/RESEARCH-METHODS.md#can-the-23-intervals-close-in-the-portable-format) shows why raising the work budget alone cannot close the 23 strict intervals. Any rational minimum there would require at least 257 denominator digits. Filter values and endpoints are subject to the 256-digit input cap.
 
 The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof or `1` for a conditional proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
 

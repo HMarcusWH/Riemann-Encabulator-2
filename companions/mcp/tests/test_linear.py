@@ -156,6 +156,10 @@ class Linear(unittest.TestCase):
         for name in sorted(set(linear.EXAMPLES) - {"linear_support", "linear_program"}):
             with self.subTest(name=name):
                 result = call(name, **registry.example(name))
+                if name == "linear_program_batch":
+                    self.assertEqual(len(result["results"]), len(registry.example(name)["items"]))
+                    self.assertTrue(all(row["verified"] for row in result["results"]))
+                    continue
                 self.assertTrue(result["verified"])
                 if not registry.example(name).get("detail"):
                     self.assertLess(len(json.dumps(result)), 2048)

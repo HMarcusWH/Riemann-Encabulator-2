@@ -35,6 +35,8 @@ The `examples/` directory includes input files and independently written expecte
 
 LP search first [groups positive multiples of nonzero columns](domains/linear-program.md) and keeps the lowest unit cost in each group. Every returned proof still includes the full input. Use `planLinearProgramProof(input, { systems: 256, reduceColumns: false })` for the original search order. Supplying a particular optimal point via `certifyLinearProgram` remains useful when there are ties.
 
+On the [96 repeated-column examples](domains/linear-program.md#reproduce-the-comparison), the current planner verified all 96 with two solves per input when reduction was enabled. Searching all columns at the same cap verified one. The [four-route comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/parallel.json) separately exercised six fixed targets. All four routes established the collinear Gram example and rejected both wrong targets.
+
 ## Research methods and optional filter replay
 
 The [finite research method index](domains/research.md) lists the available
@@ -68,7 +70,9 @@ When the witness is omitted, the linear constructor searches an exact basis of t
 
 **Standard-form linear program.** Replay binds the exact input $\min c^Tx$ subject to $Ax=b$ and $x\ge0$. For optimality it checks primal feasibility, $A^Ty\le c$, and equality of the primal and dual objectives. For infeasibility it checks a supplied Farkas multiplier with $A^Ty\ge0$ and $b^Ty<0$. For unboundedness below it checks a feasible base point and a nonnegative ray $r$ satisfying $Ar=0$ and $c^Tr<0$. The planner searches for primal-dual and improving-ray witnesses, then tries phase-I dual bases for a Farkas multiplier. Every attempted square solve uses the shared `systems` budget. `certifyLinearProgram` also accepts an independently supplied witness for any of the three outcomes.
 
-**Signed Gram block.** For the two inputs $u,v$ and $c>0$, the verifier reconstructs $B=c(uu^T-vv^T)$, the Gram determinant $\Delta=(u\cdot u)(v\cdot v)-(u\cdot v)^2>0$, and $w=(u\cdot u)v-(u\cdot v)u$. It checks the resulting value $w^TBw=-c\Delta^2<0$ by exact arithmetic. The claim is about this block, and replay checks that the matrix in the proposition is the matrix in the proof. [Lean source](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/ExceptionalZero/ProbeGramNegativity.lean)
+**Signed Gram block.** When the two vectors are collinear, a strictly negative diagonal entry gives a simpler witness. The planner and verifier choose the first such index $i$ and use the coordinate vector $e_i$. Its quadratic value is $B_{ii}$. With a zero determinant and no negative diagonal, search stops without a certificate. This requires the new `negativeGramCoordinate` rule. The existing determinant-based Lean adapter accepts only the independent-vector rule.
+
+For independent inputs $u,v$ and $c>0$, the verifier reconstructs $B=c(uu^T-vv^T)$, the Gram determinant $\Delta=(u\cdot u)(v\cdot v)-(u\cdot v)^2>0$, and $w=(u\cdot u)v-(u\cdot v)u$. It checks the resulting value $w^TBw=-c\Delta^2<0$ by exact arithmetic. The claim is about this block, and replay checks that the matrix in the proposition is the matrix in the proof. [Lean source](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/ExceptionalZero/ProbeGramNegativity.lean)
 
 **Positive definite.** The direct rule checks $A=LDL^T$ and the shape and signs of the factors. The shifted-factor rule checks $\tau>0$ and $\lVert A-\tau I-RR^T\rVert_F^2<\tau^2$. The strict bound controls the possible negative contribution of the residual in every nonzero direction. [Lean soundness theorem](https://github.com/HMarcusWH/zeta-23-lean/blob/a8f2c5930e79a26657fffeabb6833f68ba0d917b/Zeta23/OPICARound4/ArithmeticFrontier/FiniteCertificateSoundness.lean)
 

@@ -6,6 +6,8 @@ Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-curre
 
 The [end-to-end audit](../verification/end-to-end-audit.md) was merged in [PR 57](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/57). The [repeat measurements](../verification/measurements/2026-12-27/README.md) identify that merge and the later benchmark driver fix separately. Neither changes the published packages.
 
+The [follow-up to PR 58](PERFORMANCE.md#current-checkout) adds checked batching and a signed Gram witness. The source verifier has **29 default rules**, compared with 28 in alpha.8. Review the [policy and receipt changes](../verification/benchmark-closure.md#what-the-proof-checks-establish) when upgrading. The [local qualification](../verification/benchmark-closure.md#end-to-end-verification) covered 41 integration groups and 154 installed examples. Release qualification is separate.
+
 Record the commit for these experiments. The manifests still say `2.0.0-alpha.8`. To reproduce the published packages, use the tag and checksums below.
 
 <a id="alpha8-release-checks"></a>
@@ -75,7 +77,7 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 | Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.8` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
-| Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |
+| Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default policy rejects both. |
 | Linear certificates above 24 variables | Select [policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2) with `linear_policy()` or the `linear-policy` command. The default policy still refuses them. |
 | Python or Node | Pair the alpha.8 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
@@ -87,7 +89,7 @@ The [four native research APIs in alpha.8](API.md#native-research-apis-in-alpha8
 
 Alpha.8 extends the [`linear` module](API.md#added-in-alpha8), adds `theorems::classify` and adds an [opt-in sparse route](../companions/proof-verifier/SPARSE.md) to the verifier. No alpha.7 signature changes. Check any code that treats `Err(Overflow)` from `verify_minimal` as final, because some of those inputs now return `Ok(true)`. From alpha.6 or earlier, also expect `num-integer` 0.1.47 in your lockfile diff.
 
-When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The default policy retains its 28 rules. The two filter policies are separate opt-ins.
+When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The checkout adds `negativeGramCoordinate` for 29 default rules. Alpha.8 has 28. The two filter policies are separate opt-ins.
 
 ## Rust packages
 

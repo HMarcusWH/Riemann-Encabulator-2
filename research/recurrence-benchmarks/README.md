@@ -13,6 +13,13 @@ The [27 December rerun](../../verification/measurements/2026-12-27/research/READ
 | [Sparse laws and corruption](controls/README.md) | Can a longer law use fewer terms? Can a corrupted observation still fit exactly? | [Structural check](controls/sparse.json) and [model rejection](controls/corruption.json) |
 | [Learning across batches](learning/README.md) | 1,000 primary inputs and two follow-ups of 200 each. Which gains require the full solver? | [Measured outcomes](learning/results/summary.json), [known-law coverage](learning/coverage.json) and [replication](learning/replication.json) |
 
+## Follow-up experiments
+
+The following comparisons are separate from the six archived studies above.
+
+- [Screening and full exact recovery](FRESH_ROUTES.md) repeats the 1,000 primary cases and adds two new 200-model panels. Screening alone verified 1,171 of 1,400 laws. Direct Hankel and rational Berlekamp–Massey each verified all 1,400 and took less time than screening with fallback on each panel.
+- [Selection by scope](../../companions/discovery/LAWS-AND-OBSERVATIONS.md#matched-route-benchmark) compares automatic routing against individual methods on all states, a single orbit or a finite prefix. The [20-case controls](../../verification/measurements/2026-12-27-followup/route_selection20.json) count prefix fits and correct continuations separately.
+
 ## Check the records locally
 
 From the repository root on Linux, use Bash, Git, Python 3.12 with venv support, GNU coreutils, rustup and a host linker. The first run downloads the compiler and dependencies. The temporary directory keeps the checkout clean.

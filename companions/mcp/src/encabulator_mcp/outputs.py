@@ -11,7 +11,7 @@ from typing import get_args
 
 from .case_proposals import Adapter
 from .failures import Code
-from .recurrence_planner import OUTPUT_SCHEMA as PLAN_RECURRENCE
+from .recurrence_planner import BATCH_OUTPUT_SCHEMA, OUTPUT_SCHEMA as PLAN_RECURRENCE
 
 UNCONSTRAINED = {"type": "object", "additionalProperties": True}
 NATURAL = {"type": "integer", "minimum": 0}
@@ -134,6 +134,14 @@ _OPEN["oneOf"] = [
 _OPEN["properties"].update(evidence=False, evidence_sha256=False, delivery=False, conclusion=False, effort=_EFFORT)
 SCHEMAS.update({
     "native_plan_recurrence": PLAN_RECURRENCE,
+    "native_plan_recurrence_batch": BATCH_OUTPUT_SCHEMA,
+    "exact_arithmetic_batch": {
+        "type": "object", "required": ["values"],
+        "properties": {"values": {"type": "array", "minItems": 1, "maxItems": 128,
+                                  "items": {"type": "string"}}}},
+    "linear_program_batch": {
+        "type": "object", "required": ["results"],
+        "properties": {"results": {"type": "array", "minItems": 1, "maxItems": 8, "items": PROGRAM}}},
     "convert_convention": _object(convention={"type": "string"}, values={"type": "array"}, source={"type": "object"}),
     "linear_exactness": _success(["kind", "gap", "exact", "replay_operands", "certificate_sha256"],
         {"kind": {"enum": ["gap", "exactness"]}, "gap": NATURAL, "exact": {"type": "boolean"},

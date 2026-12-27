@@ -189,3 +189,25 @@ test('an oversized reduced point falls back to original columns without resettin
   assert.deepEqual(planLinearProgram(problem, { systems: 5 }), { status: 'unproved', reason: 'solve-budget' });
   assert.deepEqual(planLinearProgram(problem, { systems: 6 }), baseline);
 });
+
+test('a reduced signed point can shift along an improving ray without choosing another basis', () => {
+  const problem = { objective: ['1', '3', '-4'], constraints: [['1', '2', '-3']], rhs: ['-2'] };
+  const old = structuredClone(problem);
+  const { witness } = planLinearProgram(problem, { systems: 2 });
+  assert.equal(witness.kind, 'unbounded');
+  assert.deepEqual(witness.primal, ['0', '0', '2/3']);
+  assert(verifyLinearProgram(problem, witness));
+  assert.deepEqual(problem, old);
+  assert(!verifyLinearProgram({ ...problem, objective: ['1', '3', '-3'] }, witness));
+  assert.equal(planLinearProgram({ ...problem, objective: ['1', '3', '-3'] }).witness.kind, 'optimal');
+});
+
+test('an oversized separating dual keeps the cheap phase-I witness under the same cap', () => {
+  const a = '1/1' + '0'.repeat(255);
+  const problem = { objective: ['0', '0', '0'], constraints: [[a, '0', a], ['1', a, '1']], rhs: ['1', '-1'] };
+  for (const systems of [2, 3, 4]) {
+    const { witness } = planLinearProgram(problem, { systems });
+    assert.deepEqual(witness, { kind: 'infeasible', dual: ['-1', '1'] });
+    assert(verifyLinearProgram(problem, witness));
+  }
+});

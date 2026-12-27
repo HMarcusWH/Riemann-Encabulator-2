@@ -1,0 +1,878 @@
+{
+  "claims": {
+    "matched_80": 2,
+    "mismatch": 7
+  },
+  "held_out": 48,
+  "outcomes": {
+    "abstained": 1,
+    "matched_48": 39,
+    "mismatch": 6
+  },
+  "pins": {
+    "private": "3f68ecda40e88b96dcebb133c367e12ce6e0defbd58d51d58e0084dce5ee837c",
+    "public": "6b576f0b2666cc4694787f34e1363843f1a3e4f22e94396c77bbc97b900423d0",
+    "registry": "9b3bc57498f280ccaa5f581c5e81fae10abaa79b567cd756819829dd7c31778e"
+  },
+  "post_reveal": true,
+  "prefix": 32,
+  "rows": [
+    {
+      "archived_native": "proved",
+      "family": "Three-way return",
+      "id": "cd9f53d0e8c1956eb61cbad1",
+      "model": {
+        "law": {
+          "denominator": [
+            "1",
+            "2",
+            "1"
+          ],
+          "numerator": [
+            "6",
+            "27",
+            "27",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Dense integer action",
+      "id": "905c1bd217a34085e27411b0",
+      "model": {
+        "law": {
+          "taps": [
+            "72",
+            "-10",
+            "16",
+            "-7",
+            "-16",
+            "0",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Hyperbolic integer map",
+      "id": "5502a19418a58e058cfbc505",
+      "model": {
+        "law": {
+          "taps": [
+            "1",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Noise",
+      "id": "5018a35da01f62d973dd18f2",
+      "status": "abstained"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Dyck paths",
+      "id": "e4cab4d102c375d6e65aac98",
+      "model": {
+        "law": {
+          "denominator": [
+            "2",
+            "1"
+          ],
+          "numerator": [
+            "2",
+            "4",
+            "0",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Evaluation on polynomials",
+      "id": "3d7164118e605cf76a2108de",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "5",
+            "-10",
+            "10",
+            "-5",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Interacting spins",
+      "id": "2d738eb247b21cd01e961bc1",
+      "model": {
+        "law": {
+          "taps": [
+            "180",
+            "0",
+            "-28",
+            "0",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Cycle walks",
+      "id": "ef363f85143b16237b63ba2f",
+      "model": {
+        "law": {
+          "taps": [
+            "2",
+            "3",
+            "-4",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Staircase disruption",
+      "id": "adabf0c8cbb946d124fad98c",
+      "model": {
+        "base": 2,
+        "k": 9,
+        "method": "staircase",
+        "observed_jumps": 3,
+        "taps": [
+          -2,
+          3,
+          -1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          -3,
+          1
+        ]
+      },
+      "status": "matched_48",
+      "supplied_claim": {
+        "first_failure": 9,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Two-state transition",
+      "id": "666d7e6c8206c71dbfae252b",
+      "model": {
+        "law": {
+          "taps": [
+            "-2",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "falsified",
+      "family": "Delayed binomial",
+      "first_failure": 32,
+      "id": "84fd4e589c99567fc8a4b2d5",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "observed": "3524579",
+      "predicted": "3524578",
+      "status": "mismatch"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Perfect matching",
+      "id": "fc33dc8a24a91546312d0a6b",
+      "model": {
+        "law": {
+          "denominator": [
+            "1"
+          ],
+          "numerator": [
+            "1",
+            "2",
+            "0",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Dominant mode",
+      "id": "bdcc81520142823ca305b702",
+      "model": {
+        "law": {
+          "taps": [
+            "6",
+            "-5",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Vandermonde square",
+      "id": "fb928a29b9eef0e0c11d0d1d",
+      "model": {
+        "law": {
+          "denominator": [
+            "1",
+            "2",
+            "1"
+          ],
+          "numerator": [
+            "4",
+            "16",
+            "16",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Dominant mode",
+      "id": "cac0ef3e2dbb49bec58d013d",
+      "model": {
+        "law": {
+          "taps": [
+            "15",
+            "-8",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Permutations",
+      "id": "88797d97c76088d26a3cdda6",
+      "model": {
+        "law": {
+          "denominator": [
+            "1"
+          ],
+          "numerator": [
+            "1",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Digit parity",
+      "id": "f85d435bfc614325fc121d7d",
+      "model": {
+        "method": "digit_parity"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Cubes",
+      "id": "c7e1464c8e4609d1f0e48ff7",
+      "model": {
+        "law": {
+          "taps": [
+            "1",
+            "-4",
+            "6",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "falsified",
+      "family": "Delayed binomial",
+      "first_failure": 48,
+      "id": "6dfaf118f0e0930bbfee20f3",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "observed": "10749957123",
+      "predicted": "10749957122",
+      "status": "mismatch"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Integer partitions",
+      "id": "89e67f1b008205b6b28bbcc6",
+      "model": {
+        "method": "partitions"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Primes",
+      "id": "f8977d8b8c1861986a708690",
+      "model": {
+        "method": "primes"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Misidentified spectrum",
+      "id": "aeb33ca36fca82a5a3b522de",
+      "model": {
+        "law": {
+          "taps": [
+            "-2",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48",
+      "supplied_claim": {
+        "first_failure": 1,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "supported",
+      "family": "Staircase disruption",
+      "id": "f6099cb013fe44bc36d07e03",
+      "model": {
+        "base": 2,
+        "k": 5,
+        "method": "staircase",
+        "observed_jumps": 6,
+        "taps": [
+          -2,
+          3,
+          -1,
+          0,
+          0,
+          2,
+          -3,
+          1
+        ]
+      },
+      "status": "matched_48",
+      "supplied_claim": {
+        "first_failure": 5,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Path spectral moment",
+      "id": "1409d8ead5f9f9a8a1b5ec73",
+      "model": {
+        "law": {
+          "taps": [
+            "0",
+            "5",
+            "0",
+            "-20",
+            "0",
+            "21",
+            "0",
+            "-8",
+            "0",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Spin moment",
+      "id": "965c092887b26403f038ee9a",
+      "model": {
+        "law": {
+          "taps": [
+            "-5",
+            "0",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48",
+      "supplied_claim": {
+        "first_failure": null,
+        "status": "matched_80"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Jordan chain",
+      "id": "0c69f0f4f7340943f3324f7c",
+      "model": {
+        "law": {
+          "taps": [
+            "1",
+            "-4",
+            "6",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48",
+      "supplied_claim": {
+        "first_failure": null,
+        "status": "matched_80"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Two-colour monomers",
+      "id": "b3b86b1f3b2e0addb81a40db",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-2",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Coin return",
+      "id": "b2f8968af4d3a3aed1074828",
+      "model": {
+        "law": {
+          "denominator": [
+            "1",
+            "1"
+          ],
+          "numerator": [
+            "2",
+            "4",
+            "0",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Dense integer action",
+      "id": "f4d8b96ac640204cb62a42cd",
+      "model": {
+        "law": {
+          "taps": [
+            "4",
+            "-5",
+            "0",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "falsified",
+      "family": "Late false claim",
+      "first_failure": 71,
+      "id": "f76651328962658051718877",
+      "model": {
+        "law": {
+          "taps": [
+            "1",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "observed": "32001771759218593394053381620215962289042",
+      "predicted": "32001771759218593394053381620215962289041",
+      "status": "mismatch",
+      "supplied_claim": {
+        "first_failure": 71,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Quadratic units",
+      "id": "d33e132ef9da7483b9ac3ed9",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-2",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Domino tilings",
+      "id": "376527d8246f9161f5c5e290",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Dominant mode",
+      "id": "8b343ae4dd46d2886c0e3c0e",
+      "model": {
+        "law": {
+          "taps": [
+            "-3",
+            "1"
+          ]
+        },
+        "method": "fixed"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Chebyshev moments",
+      "id": "27defc1b44cfd4049cd541b2",
+      "model": {
+        "law": {
+          "taps": [
+            "1",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Two-spin chain",
+      "id": "4fda3c6deaced7c78a0410d3",
+      "model": {
+        "law": {
+          "taps": [
+            "8",
+            "-6",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Compact finite-rank operator",
+      "id": "e2f743f3d8dae6e8f9fd0ab2",
+      "model": {
+        "law": {
+          "taps": [
+            "6",
+            "-5",
+            "-2",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Hard-core ring",
+      "id": "969af3ac56d1fd53a44c4af0",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "falsified",
+      "family": "Delayed binomial",
+      "first_failure": 71,
+      "id": "00b18897df340644c02f8a94",
+      "model": {
+        "law": {
+          "taps": [
+            "1",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "observed": "32001771759218593394053381620215962289042",
+      "predicted": "32001771759218593394053381620215962289041",
+      "status": "mismatch"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Set partitions",
+      "id": "a40d2a0714fc9c90b85d27bb",
+      "model": {
+        "method": "bell"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "falsified",
+      "family": "Late false claim",
+      "first_failure": 32,
+      "id": "bc5633c51503f93552ed7a34",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "observed": "3524579",
+      "predicted": "3524578",
+      "status": "mismatch",
+      "supplied_claim": {
+        "first_failure": 32,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Triangle walks",
+      "id": "3969ec20b59ebfd0e7d11b71",
+      "model": {
+        "law": {
+          "taps": [
+            "-2",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Dense integer action",
+      "id": "f62cc90d8e7bd488a2b678d4",
+      "model": {
+        "law": {
+          "taps": [
+            "-90542",
+            "102456",
+            "-73176",
+            "64112",
+            "-21957",
+            "450",
+            "-363",
+            "-142",
+            "71",
+            "5",
+            "-7",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "proved",
+      "family": "Coin parity",
+      "id": "7377b1229c4a07b24c7bd79d",
+      "model": {
+        "law": {
+          "taps": [
+            "3",
+            "-4",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "status": "matched_48"
+    },
+    {
+      "archived_native": "unresolved",
+      "family": "Staircase disruption",
+      "id": "bed4237dea36919c276e34ed",
+      "model": {
+        "base": 2,
+        "k": 19,
+        "method": "staircase",
+        "observed_jumps": 1,
+        "taps": [
+          -2,
+          3,
+          -1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          -3,
+          1
+        ]
+      },
+      "status": "matched_48",
+      "supplied_claim": {
+        "first_failure": 19,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "falsified",
+      "family": "Late false claim",
+      "first_failure": 48,
+      "id": "ae2632e8c29e264a77ae3a7e",
+      "model": {
+        "law": {
+          "taps": [
+            "-1",
+            "-1",
+            "1"
+          ]
+        },
+        "method": "hankel"
+      },
+      "observed": "10749957123",
+      "predicted": "10749957122",
+      "status": "mismatch",
+      "supplied_claim": {
+        "first_failure": 48,
+        "status": "mismatch"
+      }
+    },
+    {
+      "archived_native": "proved",
+      "family": "Square factorial",
+      "id": "80c8802b5cbc5b391181d1c5",
+      "model": {
+        "law": {
+          "denominator": [
+            "1"
+          ],
+          "numerator": [
+            "1",
+            "2",
+            "1",
+            "0"
+          ]
+        },
+        "method": "ratio"
+      },
+      "status": "matched_48"
+    }
+  ],
+  "scope": "finite_holdout",
+  "tasks": 46,
+  "universal_claims": 0
+}

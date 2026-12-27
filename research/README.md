@@ -4,7 +4,9 @@
 
 Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence method, or [run a checked filter](../docs/RESEARCH_METHODS.md#first-result-in-three-commands) to see a proof constructed and checked. These experiments run from a source checkout. The [crate catalogue](../docs/API.md#rust-packages-and-entry-points) lists the separate Rust libraries.
 
-For the [27 December 2026 rerun](../verification/measurements/2026-12-27/README.md), we timed the disclosed inputs again and checked the results against the original records. The study directories retain their original evidence. Use the rerun for current machine timings and the original protocols for what the solver could see.
+Use the [post-58 results](../verification/measurements/2026-12-27-followup/README.md) for the latest paired measurements. Exact fallback verified 1,400/1,400 recurrence models. In a separate study, 39 of 46 [sequence forecasts](../verification/research/SEQUENCES.md) matched the next 48 terms, six failed later and one case received no prediction. These post-reveal results leave the original blinded scores unchanged.
+
+The [earlier 27 December rerun](../verification/measurements/2026-12-27/README.md) timed the disclosed inputs again and checked the results against the original records. Follow the original protocols to see what the solver could access.
 
 ## Extend an earlier experiment
 

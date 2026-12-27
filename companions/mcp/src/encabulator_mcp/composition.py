@@ -28,7 +28,7 @@ Total = Annotated[StrictInt, Field(ge=1, le=300_000_000)]
 StrategyWidth = Annotated[StrictInt, Field(ge=1, le=12_288)]
 Attempts = Annotated[StrictInt, Field(ge=1, le=256)]
 Policy = Literal["qualified", "cheap-first", "refine", "adaptive", "comparison",
-                 "quotient-auto", "quotient-ordered", "quotient-growth", "refine-scored", "research"]
+                 "quotient-auto", "quotient-ordered", "quotient-growth", "quotient-span", "refine-scored", "research"]
 Run = Annotated[list[StrictInt | StrictStr], Field(min_length=2, max_length=2)]
 Runs = Annotated[list[Run], Field(min_length=1)]
 
@@ -351,6 +351,8 @@ def search_strategy(problem: Document, mode: Mode = "auto", policy: Policy | Non
     attempts = [t for t in report["trace"] if t["phase"] == "strategy"]
     result = {"status": report["status"], "policy": policy, "metrics": metrics, "attempts": attempts}
     if report["status"] != "verified":
+        if "budget_estimate" in report:
+            result["budget_estimate"] = report["budget_estimate"]
         return {**result, "reason": report.get("reason", "no evidence admitted")}
     evidence = report["evidence"]
     _replay_size(problem=problem, weight_runs=weight_runs, evidence=evidence)

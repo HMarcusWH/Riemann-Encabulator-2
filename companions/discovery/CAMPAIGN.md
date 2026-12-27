@@ -2,7 +2,7 @@
 
 The primary comparison asks how many original observables a strategy can verify within a fixed construction budget. Some examples have two distinct exact solutions with the same observable. The generator deliberately constructs that property. Coordinate bit width has no interpretation as a security level.
 
-The default observable strategy remains `qualified`. Use `--policy quotient-auto` for the experimental route, `--policy quotient-ordered` for canonical equation ordering or `--policy quotient-growth` for the additional pivot experiment. The [strategy guide](strategy/GUIDE.md) covers cache identity and explicit controls. The original CLI, v2 evidence reader and published CSV remain separate.
+The default observable strategy remains `qualified`. Use `--policy quotient-auto` for the experimental route, `--policy quotient-ordered` for canonical equation ordering or `--policy quotient-growth` for the additional pivot experiment. The [strategy guide](strategy/GUIDE.md) covers cache identity and explicit controls. The [separate boundary comparison](#additional-boundary-comparison) evaluates `quotient-span` without changing the original six lanes.
 
 The [27 December rerun](../../verification/measurements/2026-12-27/proof/README.md) uses the same public partitions. Repeating the held-out split tests reproducibility. A new generalization claim would need fresh inputs. The [ablation study](ABLATION.md) isolates the direct arithmetic change on these partitions.
 
@@ -48,6 +48,27 @@ The held-out partition requires a complete development replay with no losses for
 Review `study.md` together with `attempts.csv` and `study.json`. The latter includes stage charges, family-level losses and throughput on the identical subset of completions. The 95% interval uses 10,000 paired resamples of whole seed blocks. A positive gain requires the lower bound above zero. Investigate every prior loss and every family with more than 5% worse p95 wall time or peak memory. A speed-only promotion needs at least 10% more verified results per CPU hour. Worker RSS is cumulative. Timings are local observations.
 
 For an offline archive made from an identical Git tree with different commit metadata, `study_report.py --mirrored-commit FULL_SHA` checks the measured tree and the coordinator bytes in that commit. It keeps the original measured identifiers and requires matching live verifier, generator, worker and engine digests. This option only applies to review. It cannot continue a run or unlock a new partition.
+
+## Additional boundary comparison
+
+Run the [paired study](study_span.py) from the repository root with a new output file.
+
+```sh
+python3 -B companions/discovery/study_span.py --out target/span.json
+```
+
+The two arms alternate on each input. Both must respect the same search and width caps. Every success undergoes independent replay against the original goal, including separate admission of any auxiliary quotient. Matched successes must have identical primary proofs. The report keeps search and aggregate work separate and lists any lost completions before failing the study.
+
+| Inputs | Search cap | `quotient-auto` verified | `quotient-span` verified | Prior completions lost |
+| --- | ---: | ---: | ---: | ---: |
+| Sentinel, within development | 600 | 4/12 | 4/12 | 0 |
+| Development | 600 | 519/1,152 | 591/1,152 | 0 |
+| Held out | 600 | 1,554/3,456 | 1,770/3,456 | 0 |
+| Development and held out | 100,000 | 4,608/4,608 | 4,608/4,608 | 0 |
+| Additional generated inputs, seed 5824427 | 50–2,300 | 295/600 | 384/600 | 0 |
+| Cancellation controls, dimensions 4–10 | 6–16 times dimension | 497/497 | 497/497 | 0 |
+
+The [extra probe](strategy/GUIDE.md#try-a-quotient-at-the-word-length-boundary) closed [216 more held-out goals](../../verification/measurements/2026-12-27-followup/span.json) at 600 units. Search work fell from 1,748,715 to 1,740,969 units. Including admission, total work rose from 3,827,439 to 4,129,221 units. The generator and partitions are public. The coverage result measures these inputs and gives no general latency or completion guarantee.
 
 ## Paired timing and optional arithmetic
 

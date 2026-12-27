@@ -18,6 +18,8 @@ Use the proof graph for source-to-spectrum, inertia-to-positivity and finite ene
 
 Qualification requires a new destination directory. It records the 35 sample replays and 216 independent rank comparisons in `samples.csv` and `rank.csv`. The six historical comparisons remain in `policies.csv`. The separate `policy-panel.csv` runs each late-coupling coefficient through all five general scheduling policies. It reports search work, cumulative admission work (`replay`), selected coefficients and stop reasons. Verified rows include canonical proof bytes and the work of a separate admission from serialized evidence (`fresh_admission`). These controls cover one fixture family and do not determine the default policy.
 
+The [follow-up qualification](../../../verification/measurements/2026-12-27-followup/qualification.json) recorded 33 established and two conditional sample results. All 216 rank cases were checked separately. For the canonical Weil matrix, see the [cost of rebuilding the source](WEIL-SOURCE.md).
+
 ## Supported requests
 
 | Input kind | Meaning of an accepted receipt | Implementation and scope |

@@ -1,0 +1,121 @@
+{
+  "03bcd55aef7e2a9281c391af": {
+    "packet": {
+      "goal_sha256": "c5458c5b8553d39d7d9e97404a3d7e76e6d079937181874d20a1b6cd5c1d76a1",
+      "proof": {
+        "rule": "same-sign-weights",
+        "weights": [
+          1,
+          1
+        ]
+      },
+      "version": "lie-polynomial-v2"
+    },
+    "status": "impossible_in_class"
+  },
+  "0ecfdeff7d876419a5894ad3": {
+    "packet": {
+      "goal_sha256": "f133b770f35517966bc6e7b37502c13bc51b7de3fd9dce19f793dafc1f363b5c",
+      "proof": {
+        "rule": "skew-trace"
+      },
+      "version": "lie-polynomial-v2"
+    },
+    "status": "impossible_in_class"
+  },
+  "65db187c63c439e4bc892978": {
+    "packet": {
+      "candidate": {
+        "den": "1",
+        "form": "poly",
+        "terms": [
+          [
+            "1",
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            "1",
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            "1",
+            [
+              0,
+              2
+            ]
+          ]
+        ]
+      },
+      "goal_sha256": "5b21aa765396e67bcc72682c05f326436200bc972482967029a254d4d1a12e7b",
+      "proof": {
+        "numerators": [
+          "0",
+          "24"
+        ],
+        "rule": "first-integral"
+      },
+      "version": "lie-polynomial-v2"
+    },
+    "status": "proved"
+  },
+  "65ff529fe789b4d8100100a3": {
+    "packet": {
+      "goal_sha256": "bfcf35dd5e10659356ef29ea772e7b3ae74a767b01cdff0ac42d9d1bdfe5f79f",
+      "proof": {
+        "rule": "same-sign-weights",
+        "weights": [
+          -1,
+          -3,
+          -5
+        ]
+      },
+      "version": "lie-polynomial-v2"
+    },
+    "status": "impossible_in_class"
+  },
+  "a64c46d055fbe7183f569e66": {
+    "packet": {
+      "goal_sha256": "467ddfb1681324dc323d113bb75db218edf296ff0fb77ec1cc8729fda7027e68",
+      "proof": {
+        "axis": 0,
+        "rate": 1,
+        "rule": "nondecaying-axis"
+      },
+      "version": "lie-polynomial-v2"
+    },
+    "status": "impossible_in_class"
+  },
+  "cd42340e6d0a528d0683d3e8": {
+    "packet": {
+      "candidate": {
+        "den": "1",
+        "form": "poly",
+        "terms": [
+          [
+            "1",
+            [
+              4,
+              1
+            ]
+          ]
+        ]
+      },
+      "goal_sha256": "ce52f249dce5d5d5bb0c657d965dfacc8986cef8992fb215d4044470509eb302",
+      "proof": {
+        "numerators": [
+          "0",
+          "-162"
+        ],
+        "rule": "first-integral"
+      },
+      "version": "lie-polynomial-v2"
+    },
+    "status": "proved"
+  }
+}

@@ -6,6 +6,8 @@ Use this profile when an exact calculation exceeds the finite core's integer ran
 
 In this checkout the [divided-power module](src/divided_power.rs) solves and replays $P'-kP=F$ over rational coefficients for nonzero $k$. The [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) covers this unreleased API and the linear solver changes.
 
+In the [source benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/README.md), checking sparse reductions sped up 2.52× to 34.15× for 16 to 512 unit directions. The dense control measured 1.01×. These figures apply to the unreleased checker and the specified inputs.
+
 ## Try a 129-bit integer
 
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.

@@ -1,0 +1,1580 @@
+{
+  "capacity_controls": [
+    "zero packed words",
+    "one lift",
+    "both limits"
+  ],
+  "cases": {
+    "confluent-hermite-10": {
+      "capacity_controls": [
+        "dixon",
+        "dixon",
+        "dixon"
+      ],
+      "fixture_sha256": "ce731006457e3c1ab76669671be7aa31c74861c64c054fdae19cddcc8bfe4108",
+      "iterations": 8,
+      "lanes": {
+        "dixon": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 83539,
+              "min": 58040,
+              "p50": 77567,
+              "p90": 81138
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 42006,
+              "min": 29539,
+              "p50": 37631,
+              "p90": 39142
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 633614,
+              "common_recheck_ns": 298870,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 620535,
+              "common_recheck_ns": 303988,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 668306,
+              "common_recheck_ns": 304598,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 649098,
+              "common_recheck_ns": 304861,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 630539,
+              "common_recheck_ns": 336046,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 638062,
+              "common_recheck_ns": 305209,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 622488,
+              "common_recheck_ns": 294937,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 565552,
+              "common_recheck_ns": 313131,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 594585,
+              "common_recheck_ns": 301045,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 469487,
+              "common_recheck_ns": 236306,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 470837,
+              "common_recheck_ns": 237208,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 464320,
+              "common_recheck_ns": 251879,
+              "iterations": 8
+            }
+          ]
+        },
+        "packed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 1082306,
+              "min": 743773,
+              "p50": 1054334,
+              "p90": 1077065
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 42301,
+              "min": 30531,
+              "p50": 37718,
+              "p90": 40986
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 8658447,
+              "common_recheck_ns": 301744,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 8563181,
+              "common_recheck_ns": 301955,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 8580148,
+              "common_recheck_ns": 306943,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 8591644,
+              "common_recheck_ns": 306352,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 8616514,
+              "common_recheck_ns": 295466,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 8541228,
+              "common_recheck_ns": 327883,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 8434668,
+              "common_recheck_ns": 326462,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 7932433,
+              "common_recheck_ns": 278361,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 7919973,
+              "common_recheck_ns": 300423,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 7804111,
+              "common_recheck_ns": 338401,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 5950183,
+              "common_recheck_ns": 244241,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 6006159,
+              "common_recheck_ns": 272391,
+              "iterations": 8
+            }
+          ]
+        },
+        "routed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 83210,
+              "min": 55220,
+              "p50": 73327,
+              "p90": 78788
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 40067,
+              "min": 29883,
+              "p50": 36949,
+              "p90": 39615
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 589077,
+              "common_recheck_ns": 311518,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 665673,
+              "common_recheck_ns": 304099,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 630299,
+              "common_recheck_ns": 307083,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 612903,
+              "common_recheck_ns": 305843,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 599323,
+              "common_recheck_ns": 295585,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 586615,
+              "common_recheck_ns": 320534,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 606634,
+              "common_recheck_ns": 283937,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 551992,
+              "common_recheck_ns": 316917,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 547847,
+              "common_recheck_ns": 265119,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 455186,
+              "common_recheck_ns": 239060,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 492091,
+              "common_recheck_ns": 252519,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 441757,
+              "common_recheck_ns": 253932,
+              "iterations": 8
+            }
+          ]
+        }
+      },
+      "parse_ns": 90156,
+      "selected": "dixon",
+      "shape": [
+        10,
+        10,
+        2
+      ],
+      "solution_sha256": "53debcf2944ed6829097b3ba8e4c99f9914e8d76f3c638e4faa1914ce3324a14"
+    },
+    "hilbert-13-solve": {
+      "capacity_controls": [
+        "dixon",
+        "packed",
+        "fixed"
+      ],
+      "fixture_sha256": "c652c6c3917fcdc9c5cc80f2d7bf81afeef07f18414aed5388f875cb193e63eb",
+      "iterations": 4,
+      "lanes": {
+        "dixon": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 118326,
+              "min": 98131,
+              "p50": 99808,
+              "p90": 105850
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 30228,
+              "min": 24708,
+              "p50": 24988,
+              "p90": 28110
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 399232,
+              "common_recheck_ns": 120912,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 409827,
+              "common_recheck_ns": 99750,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 393263,
+              "common_recheck_ns": 100239,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 407755,
+              "common_recheck_ns": 98829,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 408255,
+              "common_recheck_ns": 100253,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 395617,
+              "common_recheck_ns": 99950,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 423398,
+              "common_recheck_ns": 99709,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 392522,
+              "common_recheck_ns": 112440,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 394294,
+              "common_recheck_ns": 99360,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 408356,
+              "common_recheck_ns": 100551,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 473303,
+              "common_recheck_ns": 100573,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 396958,
+              "common_recheck_ns": 99140,
+              "iterations": 4
+            }
+          ]
+        },
+        "packed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 574022,
+              "min": 448564,
+              "p50": 465119,
+              "p90": 485497
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 117983,
+              "min": 24718,
+              "p50": 24903,
+              "p90": 25274
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 1931229,
+              "common_recheck_ns": 99720,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1837388,
+              "common_recheck_ns": 100152,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1823897,
+              "common_recheck_ns": 99611,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1794255,
+              "common_recheck_ns": 98869,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1837599,
+              "common_recheck_ns": 99139,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1941986,
+              "common_recheck_ns": 101093,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1922395,
+              "common_recheck_ns": 99221,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 2296088,
+              "common_recheck_ns": 471932,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1860473,
+              "common_recheck_ns": 100662,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1885260,
+              "common_recheck_ns": 99360,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1868745,
+              "common_recheck_ns": 98999,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 1840152,
+              "common_recheck_ns": 100401,
+              "iterations": 4
+            }
+          ]
+        },
+        "routed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 103016,
+              "min": 98298,
+              "p50": 98890,
+              "p90": 102742
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 29673,
+              "min": 24805,
+              "p50": 25028,
+              "p90": 25481
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 395054,
+              "common_recheck_ns": 99220,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 395905,
+              "common_recheck_ns": 118689,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 404960,
+              "common_recheck_ns": 101563,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 394455,
+              "common_recheck_ns": 100111,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 395557,
+              "common_recheck_ns": 100150,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 403889,
+              "common_recheck_ns": 100181,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 394895,
+              "common_recheck_ns": 99642,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 393192,
+              "common_recheck_ns": 99981,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 412061,
+              "common_recheck_ns": 100742,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 393634,
+              "common_recheck_ns": 99770,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 410968,
+              "common_recheck_ns": 101924,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 405091,
+              "common_recheck_ns": 99990,
+              "iterations": 4
+            }
+          ]
+        }
+      },
+      "parse_ns": 49896,
+      "selected": "dixon",
+      "shape": [
+        13,
+        13,
+        1
+      ],
+      "solution_sha256": "977daefbaf6827ef28256dd1f82b1fe44247fd9e772bdd7b8ef1cf2e40649c33"
+    },
+    "hilbert-32-solve": {
+      "capacity_controls": [
+        "dixon",
+        "packed",
+        "fixed"
+      ],
+      "fixture_sha256": "e951912fbda6a68de7cc509e69fb25311b86376169dc7e6fa1827a6f155549e2",
+      "iterations": 3,
+      "lanes": {
+        "dixon": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 1190380,
+              "min": 1051595,
+              "p50": 1092293,
+              "p90": 1134770
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 155204,
+              "min": 124204,
+              "p50": 129963,
+              "p90": 136924
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3154784,
+              "common_recheck_ns": 399532,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3392191,
+              "common_recheck_ns": 394784,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3373775,
+              "common_recheck_ns": 376147,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3178740,
+              "common_recheck_ns": 390119,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3162645,
+              "common_recheck_ns": 374494,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3252931,
+              "common_recheck_ns": 389888,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3314514,
+              "common_recheck_ns": 465611,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3339702,
+              "common_recheck_ns": 383057,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3181053,
+              "common_recheck_ns": 372611,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3404309,
+              "common_recheck_ns": 410770,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3276877,
+              "common_recheck_ns": 401405,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3571140,
+              "common_recheck_ns": 383748,
+              "iterations": 3
+            }
+          ]
+        },
+        "packed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 80927258,
+              "min": 64304494,
+              "p50": 68247962,
+              "p90": 79604852
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 189125,
+              "min": 126017,
+              "p50": 135808,
+              "p90": 151923
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 238814555,
+              "common_recheck_ns": 408967,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 198848097,
+              "common_recheck_ns": 378051,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 212865242,
+              "common_recheck_ns": 397187,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 217349263,
+              "common_recheck_ns": 567374,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 192913481,
+              "common_recheck_ns": 401104,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 242781774,
+              "common_recheck_ns": 455768,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 193177895,
+              "common_recheck_ns": 389837,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 196381732,
+              "common_recheck_ns": 407424,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 195676598,
+              "common_recheck_ns": 394805,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 204920327,
+              "common_recheck_ns": 410468,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 206115809,
+              "common_recheck_ns": 410600,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 204743885,
+              "common_recheck_ns": 415116,
+              "iterations": 3
+            }
+          ]
+        },
+        "routed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 5636490,
+              "min": 1132387,
+              "p50": 1179544,
+              "p90": 1332982
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 185907,
+              "min": 121173,
+              "p50": 126651,
+              "p90": 149292
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3718632,
+              "common_recheck_ns": 396196,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3449038,
+              "common_recheck_ns": 379952,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3730229,
+              "common_recheck_ns": 368945,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3397159,
+              "common_recheck_ns": 366052,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3428856,
+              "common_recheck_ns": 385821,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3487584,
+              "common_recheck_ns": 381925,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3502276,
+              "common_recheck_ns": 363519,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3542708,
+              "common_recheck_ns": 390899,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3538631,
+              "common_recheck_ns": 377068,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 16909468,
+              "common_recheck_ns": 447874,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3660195,
+              "common_recheck_ns": 379692,
+              "iterations": 3
+            },
+            {
+              "checked_solve_ns": 3998946,
+              "common_recheck_ns": 557721,
+              "iterations": 3
+            }
+          ]
+        }
+      },
+      "parse_ns": 581887,
+      "selected": "dixon",
+      "shape": [
+        32,
+        32,
+        1
+      ],
+      "solution_sha256": "17cd1cdb75bec5c964a8e9e46ac0581e949fb0fe01a901dfd6b7c22c554f2a24"
+    },
+    "rational-metric-pencil-two-rhs": {
+      "capacity_controls": [
+        "dixon",
+        "packed",
+        "dixon"
+      ],
+      "fixture_sha256": "4c7f4fb8f11014d5a6669611655efe757692005541ccfa6d5d12d44985ad5a03",
+      "iterations": 64,
+      "lanes": {
+        "dixon": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 16698,
+              "min": 12041,
+              "p50": 13383,
+              "p90": 14367
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 4152,
+              "min": 3551,
+              "p50": 3810,
+              "p90": 4102
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 770580,
+              "common_recheck_ns": 248537,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 793219,
+              "common_recheck_ns": 227259,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 854363,
+              "common_recheck_ns": 241835,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 880897,
+              "common_recheck_ns": 243812,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 859943,
+              "common_recheck_ns": 242937,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 856470,
+              "common_recheck_ns": 262500,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 838189,
+              "common_recheck_ns": 265691,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 773979,
+              "common_recheck_ns": 243780,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 864194,
+              "common_recheck_ns": 241007,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 919431,
+              "common_recheck_ns": 244080,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 1068617,
+              "common_recheck_ns": 244582,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 909958,
+              "common_recheck_ns": 243709,
+              "iterations": 64
+            }
+          ]
+        },
+        "packed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 11247,
+              "min": 10100,
+              "p50": 10471,
+              "p90": 10881
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 4094,
+              "min": 3473,
+              "p50": 3705,
+              "p90": 4064
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 652051,
+              "common_recheck_ns": 222223,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 687292,
+              "common_recheck_ns": 229167,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 665651,
+              "common_recheck_ns": 236561,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 719797,
+              "common_recheck_ns": 254231,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 672973,
+              "common_recheck_ns": 258377,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 696342,
+              "common_recheck_ns": 237076,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 666336,
+              "common_recheck_ns": 261970,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 689301,
+              "common_recheck_ns": 236119,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 646400,
+              "common_recheck_ns": 254794,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 669976,
+              "common_recheck_ns": 259039,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 670108,
+              "common_recheck_ns": 260094,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 691625,
+              "common_recheck_ns": 236898,
+              "iterations": 64
+            }
+          ]
+        },
+        "routed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 11908,
+              "min": 9243,
+              "p50": 10407,
+              "p90": 11041
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 4366,
+              "min": 3352,
+              "p50": 3802,
+              "p90": 4231
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 592455,
+              "common_recheck_ns": 279390,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 591506,
+              "common_recheck_ns": 214472,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 762070,
+              "common_recheck_ns": 243323,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 666588,
+              "common_recheck_ns": 243863,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 692814,
+              "common_recheck_ns": 244826,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 658161,
+              "common_recheck_ns": 241163,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 666003,
+              "common_recheck_ns": 270748,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 643028,
+              "common_recheck_ns": 242256,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 667807,
+              "common_recheck_ns": 249551,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 654831,
+              "common_recheck_ns": 238258,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 706587,
+              "common_recheck_ns": 240504,
+              "iterations": 64
+            },
+            {
+              "checked_solve_ns": 678643,
+              "common_recheck_ns": 245512,
+              "iterations": 64
+            }
+          ]
+        }
+      },
+      "parse_ns": 6991,
+      "selected": "packed",
+      "shape": [
+        2,
+        2,
+        2
+      ],
+      "solution_sha256": "69215b6da6658f4cae6b03838ab57247a1a8b83148ea31d5486fabf573b44e5a"
+    },
+    "seeded-banded-12": {
+      "capacity_controls": [
+        "dixon",
+        "dixon",
+        "dixon"
+      ],
+      "fixture_sha256": "0c3c462a0e77006f0b4b9a82baf231b9343177a41a79ba1462d6b56b5e73d8d0",
+      "iterations": 8,
+      "lanes": {
+        "dixon": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 87082,
+              "min": 64723,
+              "p50": 79837,
+              "p90": 82894
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 45429,
+              "min": 34301,
+              "p50": 41254,
+              "p90": 44448
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 536718,
+              "common_recheck_ns": 297889,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 604219,
+              "common_recheck_ns": 311148,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 648626,
+              "common_recheck_ns": 308004,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 638692,
+              "common_recheck_ns": 324779,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 605914,
+              "common_recheck_ns": 355584,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 696649,
+              "common_recheck_ns": 355163,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 643840,
+              "common_recheck_ns": 363429,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 600114,
+              "common_recheck_ns": 350758,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 654204,
+              "common_recheck_ns": 336368,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 663151,
+              "common_recheck_ns": 337620,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 639655,
+              "common_recheck_ns": 330027,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 517780,
+              "common_recheck_ns": 274403,
+              "iterations": 8
+            }
+          ]
+        },
+        "packed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 532453,
+              "min": 458766,
+              "p50": 509149,
+              "p90": 530703
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 54281,
+              "min": 38937,
+              "p50": 41198,
+              "p90": 44027
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 3670121,
+              "common_recheck_ns": 352209,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4245624,
+              "common_recheck_ns": 335076,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4058815,
+              "common_recheck_ns": 329579,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3775179,
+              "common_recheck_ns": 322136,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4151767,
+              "common_recheck_ns": 329888,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4162582,
+              "common_recheck_ns": 334693,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4259619,
+              "common_recheck_ns": 347684,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4073188,
+              "common_recheck_ns": 434245,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4154469,
+              "common_recheck_ns": 328658,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4156061,
+              "common_recheck_ns": 329043,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 4054291,
+              "common_recheck_ns": 328895,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 3882028,
+              "common_recheck_ns": 311490,
+              "iterations": 8
+            }
+          ]
+        },
+        "routed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 81081,
+              "min": 58605,
+              "p50": 75565,
+              "p90": 80845
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 45314,
+              "min": 36490,
+              "p50": 41412,
+              "p90": 44008
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 468837,
+              "common_recheck_ns": 291920,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 576329,
+              "common_recheck_ns": 352059,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 634756,
+              "common_recheck_ns": 335164,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 585333,
+              "common_recheck_ns": 362507,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 620093,
+              "common_recheck_ns": 337430,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 604520,
+              "common_recheck_ns": 321386,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 583619,
+              "common_recheck_ns": 323227,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 646755,
+              "common_recheck_ns": 331469,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 623440,
+              "common_recheck_ns": 331289,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 597562,
+              "common_recheck_ns": 330959,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 648646,
+              "common_recheck_ns": 324718,
+              "iterations": 8
+            },
+            {
+              "checked_solve_ns": 629398,
+              "common_recheck_ns": 336336,
+              "iterations": 8
+            }
+          ]
+        }
+      },
+      "parse_ns": 72939,
+      "selected": "dixon",
+      "shape": [
+        12,
+        12,
+        2
+      ],
+      "solution_sha256": "68984672eb9ac81852b7b1cfe7f3b35a27e88ba13e464be50eb4d3ba4c1a055b"
+    },
+    "seeded-dense-16": {
+      "capacity_controls": [
+        "dixon",
+        "dixon",
+        "dixon"
+      ],
+      "fixture_sha256": "c074d6f325bed7f3a10ec935625ccf4d8f8f8b915659c75305cb701b40a4ada4",
+      "iterations": 4,
+      "lanes": {
+        "dixon": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 150893,
+              "min": 105925,
+              "p50": 128011,
+              "p90": 140477
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 90249,
+              "min": 68847,
+              "p50": 75544,
+              "p90": 87339
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 508957,
+              "common_recheck_ns": 277528,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 423699,
+              "common_recheck_ns": 302176,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 603570,
+              "common_recheck_ns": 276847,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 514434,
+              "common_recheck_ns": 299482,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 525832,
+              "common_recheck_ns": 349356,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 437649,
+              "common_recheck_ns": 278060,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 512041,
+              "common_recheck_ns": 322635,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 457420,
+              "common_recheck_ns": 317098,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 561908,
+              "common_recheck_ns": 360995,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 437740,
+              "common_recheck_ns": 275386,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 549378,
+              "common_recheck_ns": 347644,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 541115,
+              "common_recheck_ns": 338251,
+              "iterations": 4
+            }
+          ]
+        },
+        "packed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 11555106,
+              "min": 8326999,
+              "p50": 9924897,
+              "p90": 11266714
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 84886,
+              "min": 68736,
+              "p50": 75214,
+              "p90": 83942
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 33551062,
+              "common_recheck_ns": 274943,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 37372289,
+              "common_recheck_ns": 298079,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 35948029,
+              "common_recheck_ns": 291880,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 39699587,
+              "common_recheck_ns": 302005,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 41001128,
+              "common_recheck_ns": 301394,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 45066854,
+              "common_recheck_ns": 339541,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 33307996,
+              "common_recheck_ns": 286502,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 41265405,
+              "common_recheck_ns": 292101,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 39284807,
+              "common_recheck_ns": 300854,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 43428965,
+              "common_recheck_ns": 314945,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 41956066,
+              "common_recheck_ns": 335085,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 46220422,
+              "common_recheck_ns": 335767,
+              "iterations": 4
+            }
+          ]
+        },
+        "routed": {
+          "latency_summary": {
+            "checked_solve_ns_per_iteration": {
+              "max": 172285,
+              "min": 100259,
+              "p50": 118061,
+              "p90": 134313
+            },
+            "common_recheck_ns_per_iteration": {
+              "max": 144250,
+              "min": 68428,
+              "p50": 78314,
+              "p90": 110504
+            }
+          },
+          "samples": [
+            {
+              "checked_solve_ns": 401034,
+              "common_recheck_ns": 273712,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 425981,
+              "common_recheck_ns": 275114,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 482315,
+              "common_recheck_ns": 419221,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 472242,
+              "common_recheck_ns": 297839,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 484710,
+              "common_recheck_ns": 577000,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 522416,
+              "common_recheck_ns": 320263,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 402396,
+              "common_recheck_ns": 313253,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 689139,
+              "common_recheck_ns": 385010,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 413692,
+              "common_recheck_ns": 298710,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 485271,
+              "common_recheck_ns": 323207,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 404611,
+              "common_recheck_ns": 442015,
+              "iterations": 4
+            },
+            {
+              "checked_solve_ns": 537250,
+              "common_recheck_ns": 308655,
+              "iterations": 4
+            }
+          ]
+        }
+      },
+      "parse_ns": 111068,
+      "selected": "dixon",
+      "shape": [
+        16,
+        16,
+        2
+      ],
+      "solution_sha256": "6b90d5d78f5fc79aa5a437d307d2440aa4fcfc2d03a4133496e2241d6d20ee0b"
+    }
+  },
+  "commit": "244dd7671c2c7bc583f351e7bd9464511475f0a6",
+  "compiler": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "dry_controls": [
+    "wrong_independent_solution",
+    "duplicate_fixture",
+    "wrong_solution_coordinate"
+  ],
+  "experiment": "D1 shape dispatch",
+  "host": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "worker_cpu": 0
+  },
+  "implementation_sha256": "89d25fdd27d329547f90cb3c7a55b813ea20022b96237c43b3d7b78692382fc4",
+  "lanes": [
+    "routed",
+    "packed",
+    "dixon"
+  ],
+  "measured": true,
+  "order": "rotate first lane by one every round",
+  "protocol_sha256": "4f0fd6f9af0551ccf9f395168fada057a8766d7a00ddb0888184c50e6e89ef7d",
+  "rule": "packed first when order < 10 and RHS columns > 1, otherwise Dixon first",
+  "source_sha256": {
+    "src/arithmetic/rational128.rs": "4691a33dafb4d3a44abe20dba90b6a81937021316d1b6fa5e55126f278209fd9",
+    "verification/d1/bareiss.rs": "00e27c6e02ee3d99e1c63d7fd8f2bc90caf12427e2c6fedbbf19e4667c7234f4",
+    "verification/d1/determinant.rs": "34988cff4c7b38bb7a1a09168ea48c2f352b75b9a799d95209035697d582c0b5",
+    "verification/d1/dixon.rs": "31246251419394509ec1f39031c995a35134bc58e2f98b03980e4258a66019b4",
+    "verification/d1/integer.rs": "f3d00b88e228951d907d26a68294c31ba98ecda8ff109e57ef7a1b5308b4e92d",
+    "verification/d1/main.rs": "3b6e86fe13aac1b13f42e8439ce74f63439e4501385d47ba6daf01816f330b73",
+    "verification/d1/routed.rs": "a7881a3388c89df55bb0df79da855809954392cb37ff69739375b9b28c6ab74e",
+    "verification/d1/scalar.rs": "c3a42de9dbded7bf46c9d621c5ae19cfa01f203f97c641fad28224f314fa9ada",
+    "verification/d1/small.rs": "ab46a5bb4fc8da84a8d524092600005c2d924061cd0b25d574c1ccf08d101b8a",
+    "verification/d1/storage.rs": "f38b3970ba17adc5d4326fe4a2e706951247ab63a9b359cec5921742637b2de5",
+    "verification/d1/timing.rs": "e343baf477eb21de9c1c150b2ca7aebc28e4c58bc440a422686a9f711e8eb06c",
+    "verification/d1_fixtures.py": "b3954741ca29fb5e45032124e334afa4611c77baba3b8faae2666de5a8c79724",
+    "verification/d1_preview.py": "9ad9c7065aba583394bf45171844233868a7dc6e9e7096e9a634a08d51e638f9",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f",
+    "verification/run_d1.py": "4daaf8bbcb6b1e80259cb3c82000cbd8cd3b3e74b6d1211dea3d1e4ae7abd6bc",
+    "verification/run_d1_routed.py": "56236283d6ddc1fafbf9fe2611c3ec03810cc02be845d47449409b72be696cf9",
+    "verification/run_d1_timing.py": "a175f5018e03955646b174047c2326b30c3ceecfb7f1629fd6f95133fd9cab7c"
+  },
+  "tree": "bb6ed0be53b01bd2dcdac2d75502caecaafcb1cc",
+  "trials": 12,
+  "warmups": 4
+}

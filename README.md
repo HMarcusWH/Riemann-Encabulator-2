@@ -78,7 +78,7 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 
 ### Mathematical domains
 
-The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **151 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
+The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **154 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
 
 <details>
 <summary>Explore the mathematics by field</summary>
@@ -236,19 +236,29 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ## Which benchmark answers your question?
 
-The [27 December benchmark report](docs/PERFORMANCE.md#current-checkout) covers the merged checkout. For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). For implementation speed, compare [timings on matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs).
+The [27 December follow-up](docs/PERFORMANCE.md#current-checkout) measures the source checkout after [PR 58](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/58). These changes are unreleased. The most useful comparison depends on the question you need answered.
+
+| Workload | Comparison | Result |
+| --- | --- | --- |
+| [Recover a recurrence](docs/PERFORMANCE.md#recurrence-search-and-replay) | Screening alone → screening with exact fallback | **1,171 → 1,400 of 1,400** models verified. Both direct methods also verified all 1,400 and took less time. |
+| [Search under a tight budget](docs/PERFORMANCE.md#search-coverage-and-computational-cost) | `quotient-auto` → opt-in `quotient-span` at 600 search units | **1,554 → 1,770 of 3,456** held-out goals. All previous successes survived. Total work including verification rose 7.9%. |
+| [Certify linear programs](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) | Duplicate columns, two solve slots | **26 → 96 of 96** checked certificates. |
+| [Check a sparse reduction](docs/PERFORMANCE.md#sparse-and-affine-replay) | 16, 128 and 512 sparse directions | **2.52×, 10.54× and 34.15×** faster replay. The dense control measured 1.01×. |
+| [Check an affine certificate](docs/PERFORMANCE.md#sparse-and-affine-replay) | Rank six, same certificate | **8.66×** faster in process and **4.81×** faster with fresh processes. |
+
+For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). The [measurement archive](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/README.md) includes the raw samples and commands.
 
 | Question | Experiment and result |
 | --- | --- |
 | Did the search benefit from learned methods? | On the [same 50 held-out systems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md), it verified **29 → 35 → 34** laws at generations 0, 1 and 10. Removing one control family left the final and static searches tied at 29/45. Full Hankel and rational Berlekamp–Massey each verified 50/50. |
-| Does transfer beat a direct fit? | On the [50 archived models](docs/PERFORMANCE.md#current-checkout), both routes verified all 50 minimal laws. Screening avoided 22 unsuccessful refits and two transfers succeeded. With independent replay, direct fitting took 1.84 s and the planner took 2.20 s. |
-| Can a reviewer rerun a whole case faster? | After [the audit merged](docs/PERFORMANCE.md#current-checkout), 32-goal replay was **8.14× faster** across eight pairs and **8.69× faster** across sixteen more. Each witness was still checked against its own goal. |
+| Does transfer beat a direct fit? | [All 50 models](docs/PERFORMANCE.md#recurrence-search-and-replay) verified in every arm. With external replay, batching reduced transfer-first time from 2.055 to 1.872 s. Direct fitting took 1.851 s. Two transfers succeeded. |
+| Can a reviewer rerun a whole case faster? | After [the audit merged](docs/PERFORMANCE.md#earlier-measurements-from-pr-57), 32-goal replay was **8.14× faster** across eight pairs and **8.69× faster** across sixteen more. Each witness was still checked against its own goal. |
 | Did RE2 improve its own solvers? | [A recurrence fitted to arithmetic work](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) led to a structured solve using 46 operations instead of 806 on a 16-row example. [Seven separate matrix benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) ran 1.23–3.44× faster with identical certificates in the repeat. |
 | Did supplying solver proposals improve AI performance? | [AI alone and AI with proposals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/data/outcomes.csv) tied on [eight selected tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/AI.md). Each produced six proofs, one falsified proposal and one unresolved case. The study did not control model budgets. |
 | How often did the search yield a proof? | On [71 blinded tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/README.md#findings), recursive Rust and the same strategy in SymPy each reached **50/71**. Single-pass Rust and the hybrid method each reached **51/71**. Each total includes two proofs of supplied claims. |
 | Can a checker detect a changed goal? | The [spectral replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) accepted all 88 certificates against the original goals and rejected all 88 when the goals changed. |
 | Which solver should I use? | Hankel and Berlekamp–Massey verified all [200 constant-coefficient cases](docs/PERFORMANCE.md#clean-constant-coefficient-laws) faster in aggregate than screened search with fallback. On [100 index-dependent cases](docs/PERFORMANCE.md#index-dependent-coefficients), every method fit the prefix. Only the Encabulator’s ratio search and direct rational interpolation predicted all 48 withheld terms correctly in every case. |
-| Can the same budget resolve more cases? | With column reduction and a 256-system limit, [inconsistent equality checks](docs/PERFORMANCE.md#current-checkout) completed 24/24 examples, up from 16/24. |
+| How much does batching help? | At 128 items per request, [exact arithmetic](docs/PERFORMANCE.md#request-stages-and-batching) took 0.94 ms per item compared with 136.62 ms for a single call. Batched linear programs took 19.94 ms per item at eight. |
 | How fast is an operation? | [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) time kernels and specific algorithms. [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) separate search, proof construction and checking. |
 
 <details>
@@ -262,7 +272,7 @@ The [extra proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/r
 
 [Study protocols](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/PROTOCOLS.md) · [Original experiments and controls](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/README.md#read-the-original-studies)
 
-[Solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RECURRENCE_SOLVERS.md) · [Matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Ratio replay](docs/PERFORMANCE.md#native-ratio-replay) · [Release comparison](docs/PERFORMANCE.md#published-source-versus-alpha3) · [Reproduce the comparisons](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/README.md)
+[Solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RECURRENCE_SOLVERS.md) · [Matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Ratio replay](docs/PERFORMANCE.md#native-ratio-replay) · [Release comparison](docs/PERFORMANCE.md#published-source-versus-alpha3) · [Reproduce the comparisons](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/README.md)
 
 <a id="try-the-engine"></a>
 
@@ -274,7 +284,7 @@ Use the current source checkout for the planner, research cases and full MCP cat
 python3 -I companions/mcp/install.py --full
 ```
 
-A successful full installation passes every listed tool’s example. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 57-tool Python base for Windows, macOS and Linux.
+A successful full installation passes every listed tool’s example. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 59-tool Python base for Windows, macOS and Linux.
 
 ### Give an agent a research problem
 
@@ -354,7 +364,7 @@ python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json -
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
 ```
 
-Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 40 exact optima and 23 strict intervals.
+Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
 
 </details>
 

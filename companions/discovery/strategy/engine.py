@@ -395,7 +395,9 @@ class Search:
             reserve = min(available, bareiss_estimate(n))
         elif mode == "auto" and any(choice.name in FALLBACKS for _, _, choice in options):
             reserve = min(available // 2, 4 * n ** 3 + 1024)
-        elif choices and choices[0].product_policy is not None:
+        elif (choices and choices[0].product_policy is not None
+              and self.attempts + 1 < self.max_attempts):
+            # A second polynomial strategy needs a reserve only if it can run.
             reserve = available // 4
         self.visiting.add(key)
         reservation_limited = False
@@ -601,6 +603,17 @@ def solve(problem, mode, max_work, max_bits, knowledge=None, max_attempts=120, p
                     mode, knowledge, max_attempts, policy, total, weights_file=weights_file)
 
     def report(status, **fields):
+        if status == "open" and policy == "quotient-span":
+            boundary = next((stage for stage in reversed(engine.stages)
+                             if stage["step"] == "reserve_direct" and "direct_bound" in stage), None)
+            if boundary is not None:
+                # Local bounds describe the decision at the boundary, not a
+                # sufficient budget for the entire search plus admission.
+                fields["budget_estimate"] = {
+                    "direct_actions_upper": boundary["direct_bound"],
+                    "first_span_lower": boundary["initial_span_work"],
+                    "search_remaining_at_decision": boundary["remaining"],
+                }
         return {"status": status, **fields, "trace": engine.trace,
                 "stages": engine.stages, "metrics": engine.metric(status)}
 

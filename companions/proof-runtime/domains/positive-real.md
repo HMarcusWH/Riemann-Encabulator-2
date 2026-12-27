@@ -56,6 +56,12 @@ For an independently specified `positiveRealFilterBoundsV1` goal, call `admitPos
 
 A packet with equal endpoints establishes an exact value while retaining the interval rule. The optimum-only policy refuses it. Strict intervals prove only inclusion. The local `boundPositiveRealFilter` operation permits partial lower information, so use the portable admission function when full sign coverage is required. See the [packet contracts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md) and [arithmetic reproduction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#try-both-signs).
 
+### How far can a strict interval narrow?
+
+On [63 arithmetic matrices](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/filter.json), optional active-set refinement preserved 39 optimum packets and one equal-endpoint packet byte for byte. It raised every lower bound and lowered every upper bound on the remaining 23. Their maximum relative gap, $(U-L)/L$, fell from about $9.97\times10^{-8}$ to $1.09\times10^{-15}$. Node and native replay agreed on all packets. Total verifier work rose from 2,333,581 to 2,364,067 units.
+
+Keep the interval policy for those 23 cases. A separate [exact denominator audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/companions/discovery/strategy/RESEARCH-METHODS.md#can-the-23-intervals-close-in-the-portable-format) excludes every rational value with at most 256 denominator digits. It leaves the precise minima and their rationality open. The audit data cannot be admitted as a proof-v1 packet.
+
 ## Generate signed-prefix inputs
 
 Use `signedPrefixTransform(source, levels, limits?)` on signed integer cells. For each column with `{first, stride, scale}`, row \(h\) is `scale` times the sum over inclusive indices from `first` to \(\lfloor h/\mathrm{stride}\rfloor\). Empty sums vanish. Cells and scales accept safe JSON integers or canonical integer strings. The function emits contiguous row-major tiles with offset, shape and a digest over each unhashed tile. It charges one unit per source and level, then two per output coordinate. Optional `maxDimension` and `maxWork` cap both tile dimensions and aggregate work.

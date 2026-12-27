@@ -19,4 +19,16 @@ Use `--obstructions` to list failed implications and conditions for reopening th
 
 The numerical field tests run in the delivery job, which can pass all fresh packets directly to installed consumers. For local reproduction in a virtual environment follow [Try both signs](../../docs/RESEARCH_METHODS.md#try-both-signs) and run `python -B qa/integration/filter/test_discover.py`. The remaining suites can run without NumPy or SciPy.
 
+## Follow-up checks on 27 December 2026
+
+The [local integration run](../../verification/benchmark-closure.md#end-to-end-verification) passed all 41 groups across the four shards. The following comparisons have separate denominators and add no acceptance groups.
+
+| Study | What the check established |
+|---|---|
+| [Refined filters](../../verification/measurements/2026-12-27-followup/filter.json) | All 1,000 two-column controls passed. Of 63 arithmetic matrices, 40 kept their exact packets and 23 gained tighter intervals. The [consumer receipts](../../verification/measurements/2026-12-27-followup/filter-consumers.json) bind proof and goal digests to work counts. |
+| [ODE follow-up](../../verification/measurements/2026-12-27-followup/lie.json) | Six previously unresolved problems yielded two separating polynomial first integrals and four impossibility certificates for the specified classes. |
+| [Sequence forecasts](../../verification/research/SEQUENCES.md) | Of 46 prefixes, 39 predictions matched all 48 subsequent terms, six failed and one prefix received no prediction. Finite agreement gives no universal sequence proof. |
+
+Use the [reproduction commands](../../verification/measurements/2026-12-27-followup/README.md#rerun) to repeat these studies. The theorem and sequence follow-ups used previously revealed inputs. The [original theorem score](../../research/theorems/README.md#findings) remains unchanged.
+
 All public fixtures are generated or authored for this repository under its [license](../../LICENSE). No external research drive or private archive is needed.

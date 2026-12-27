@@ -12,13 +12,31 @@ def support_policy(problem, budget):
     """Choose a coefficient search method using the validated monomial supports."""
     n = problem["dimension"]
     neighbours = [set() for _ in range(n)]
+    nonlinear_axes = set()
+    last_mixed = -1
     for i, terms in enumerate(problem["vector_field"]):
         for term in terms:
             budget.tick(n)
-            for j, power in enumerate(term["exp"]):
+            powers = term["exp"]
+            mixed = False
+            for j, power in enumerate(powers):
                 if power and i != j:
                     neighbours[i].add(j)
                     neighbours[j].add(i)
+                    mixed = True
+            if mixed:
+                # Differentiating a mixed term of f_i in another coordinate
+                # leaves x_i. Without x_i no such order estimate is available.
+                last_mixed = max(last_mixed, i if powers[i] else n)
+            elif powers[i] > 1:
+                nonlinear_axes.add(i)
+    # Lexicographic order puts powers of later axes first. With enough
+    # diagonal generators the bounded prefix may miss a late interaction
+    # even in a disconnected field. This only changes proposal order.
+    if 0 <= last_mixed <= n - MAX_MAPS and len(nonlinear_axes) >= MAX_MAPS:
+        budget.tick(len(nonlinear_axes))
+        if sum(i >= last_mixed for i in nonlinear_axes) >= MAX_MAPS:
+            return "refine"
     reached = {0}
     pending = [0]
     while pending and len(reached) < n:

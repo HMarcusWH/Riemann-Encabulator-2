@@ -17,16 +17,19 @@ The six fixtures do not set a speed or generalization threshold.
 | Route | What a successful check establishes |
 | --- | --- |
 | Direct | For a signed Gram matrix, expand the integer matrix and check the full quadratic energy at the target witness. For the affine example, check feasibility and minimize the original objective along the one-dimensional feasible line. |
-| Manual | Replay the independently authored six-step certificate. Its affine kernel direction and minor selection differ from the planner's choices. |
+| Manual | Replay the separately authored certificate for each input. Its affine kernel direction and minor selection differ from the planner's choices. |
 | Planner | Build one DAG using the deterministic Node constructor, then replay it in native Rust. |
 | Provider | Look up previously pinned manual evidence for the original input. The consumer checks the provider against the external goal before passing the proof to the same native verifier. |
 
-Both positive targets, both wrong-value substitutions, a true collinear Gram
-frontier case, and the one-unit verification budget appear in every route's
-denominator. In the frontier case the matrix has an explicit negative
-direction while the canonical independent-vector Gram rule has zero
-determinant. The direct evaluator establishes the supplied target. Both
-constructors and the frozen provider bank report it unresolved.
+The six inputs include two ordinary positive targets, two wrong-value
+substitutions, a collinear Gram case and a one-unit replay budget. The
+historical portable routes left the collinear case open. In this checkout
+the two constructors and the expanded provider bank use the new coordinate
+rule. They replay the first unit vector with quadratic value −9 against the
+same external goal. The direct evaluator agrees. The original determinant
+rule still requires strictly positive determinant. Each portable route now
+establishes three targets, rejects both altered targets and exhausts the
+one-unit budget. This is a new policy and provider inventory.
 
 Every attempt receives the same input and independently authored target for
 its case. Construction runs in a fresh Node process with one attempt and a
@@ -44,6 +47,14 @@ and loaded modules. Successful native receipts supply work usage, the
 verifier source identity, and the closed registry identity. The comparison
 uses the local pinned-provider interface. External OPICA search is a
 separate possible producer.
+
+## Source results on 27 December 2026
+
+The [follow-up run](measurements/2026-12-27-followup/parallel.json) matched all 24 expected outcomes. Across the four routes, 13 attempts established the requested claim, eight rejected a wrong target and three reached the intended native work limit. No wrong target was accepted.
+
+The collinear case accounts for the change in coverage. The [earlier run](measurements/2026-12-27/proof/construction.json) left it unresolved on all three portable routes. Each new proof has five steps, four premise edges and a native replay cost of 37 units. The manual and provider packets are identical at 1,156 bytes. The planner packet is 1,200 bytes. All three establish the same coordinate witness and energy. The [Lean check](measurements/2026-12-27-followup/lean.json) covers the rational coordinate identity and non-PSD implication. Its hypotheses include the matrix and negative entry. Parsing and coordinate selection remain outside that lemma.
+
+## Historical alpha.2 results
 
 On the alpha.2 source at `e4eb516`, all **24 attempts matched their expected verdicts**.
 Direct evaluation established four targets and rejected two. Each of the other

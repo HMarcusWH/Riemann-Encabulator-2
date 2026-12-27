@@ -54,6 +54,10 @@ within each group. This leaves $Ax$ unchanged and can only lower the cost. The r
 
 Search restores the full point and direction and leaves all dual coordinates in the original row order. The [existing verifier](certificates.mjs) checks each candidate against the entire original problem. The [proof planner](../planner.mjs) emits the same two-step proof format. A reduced problem on its own cannot establish the caller's full target. An alternative point on a tied optimal face can have a different proof target. Use `certifyLinearProgram(problem, witness)` to check a prescribed witness directly.
 
+## Short certificates after reduction
+
+When the retained columns are independent, a negative component of the unique signed solution gives a separating dual. Solve the transpose system against that coordinate vector and restore all original row positions. When there is one extra column, the planner can also detect an improving zero column or an opposite pair. In the latter case shifting along the ray can repair a negative basic component. The checker verifies the full point and direction. An accepted ray consumes a second budget slot.
+
 ## Conflicting dependent equations
 
 The planner checks omitted rows using the first basic solution of the independent equations, even if some coordinates are negative. Any discrepancy holds for every solution of the independent equations. If the omitted row is $a$ and the basis matrix is $B$, solve $B^T y=a_{B}^T$ to express that row as a combination of the independent rows. The coefficients $y$ and a multiplier of $-1$ on the omitted row annihilate the matrix. Choose the overall sign so the pairing with the original right-hand side is negative. The checker replays the resulting Farkas multiplier against every original column.
@@ -74,9 +78,11 @@ Run `node --test domains/linear-program*.test.mjs test/linear-program-proof.test
 
 | Solve limit | Full columns | With reduction |
 | ---: | ---: | ---: |
-| 2 | 1 / 96 | 26 / 96 |
-| 8 | 26 / 96 | 90 / 96 |
+| 2 | 1 / 96 | 96 / 96 |
+| 8 | 26 / 96 | 96 / 96 |
 | 32 | 51 / 96 | 96 / 96 |
 | 256 | 83 / 96 | 96 / 96 |
 
-These are completion counts on deliberately repetitive inputs. The same 96 instances recur at each limit. They provide no estimate of typical column duplication, elapsed time or general solver speed.
+The [earlier reduced planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27/proof/README.md#what-changed-in-coverage) verified 26 at two solves and 90 at eight. The [follow-up](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/benchmark-closure.md#implementation-plan-and-acceptance-results) gained 70 and six completions at those limits. At 32 and 256 solves both versions already covered the full panel. The same 96 deliberately repetitive inputs recur at every limit. These counts measure coverage and give no estimate of typical column duplication or elapsed time.
+
+If a request with a small cap stops at its budget, a caller can explicitly retry with a larger value such as `{ systems: 32 }`. The first call never raises its own cap.

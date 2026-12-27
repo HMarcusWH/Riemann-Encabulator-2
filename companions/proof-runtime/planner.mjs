@@ -116,15 +116,26 @@ export function planGram(input) {
   const c = readRational(coefficient, 'Gram coefficient');
   noCertificate(positive(c), 'explicit Gram construction requires a positive coefficient');
   const { determinant, vector } = explicitGram(x, y);
-  noCertificate(positive(determinant), 'explicit Gram construction requires independent vectors');
   const block = signedGram(x, y, c);
   const matrix = writeMatrix(block);
-  const witness = writeVector(vector);
-  return checkedProof('negative', [
+  const premises = [
     step('left', 'rationalVector', [], writeVector(x)),
     step('right', 'rationalVector', [], writeVector(y)),
     step('coefficient', 'rationalScalar', [], writeRational(c)),
     step('block', 'signedGramBlock', ['left', 'right', 'coefficient'], { matrix }),
+  ];
+  if (zero(determinant)) {
+    // Collinear vectors give a signed rank-one block. A negative diagonal
+    // entry supplies an exact coordinate witness, including when x is zero.
+    const index = block.findIndex((row, i) => positive(negate(row[i])));
+    noCertificate(index >= 0, 'collinear Gram block has no negative direction');
+    return checkedProof('negative', [...premises, step('negative', 'negativeGramCoordinate', ['block'])],
+      { type: 'notPositiveSemidefinite', matrix, witness: x.map((_, i) => i === index ? '1' : '0'),
+        quadraticValue: matrix[index][index] });
+  }
+  const witness = writeVector(vector);
+  return checkedProof('negative', [
+    ...premises,
     step('witness', 'explicitGramWitness', ['block'], { gramDeterminant: writeRational(determinant), vector: witness }),
     step('negative', 'negativeQuadraticForm', ['block', 'witness']),
   ], { type: 'notPositiveSemidefinite', matrix, witness, quadraticValue: writeRational(quadratic(block, vector)) });

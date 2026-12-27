@@ -35,6 +35,7 @@ PREMISES = {
     "rationalSymmetricMatrix": (),
     "signedGramBlock": ("rationalVector", "rationalVector", "rationalScalar"),
     "explicitGramWitness": ("signedGramBlock",),
+    "negativeGramCoordinate": ("signedGramBlock",),
     "negativeQuadraticForm": ("signedGramBlock", "explicitGramWitness"),
     "positiveByShiftedFactor": ("rationalSymmetricMatrix",),
     "positiveByLdl": ("rationalSymmetricMatrix",),
@@ -265,9 +266,8 @@ def proof_graph(proof):
 
 def replay_signed_gram(nodes, root):
     require(root.witness is None, "unexpected final signed Gram witness")
-    block_id, explicit_id = root.premises
-    block_step, explicit_step = nodes[block_id], nodes[explicit_id]
-    require(explicit_step.premises == (block_id,), "Gram witness is bound to another block")
+    block_id = root.premises[0]
+    block_step = nodes[block_id]
     left_id, right_id, coefficient_id = block_step.premises
     left = vector(nodes[left_id].witness)
     width = len(left)
@@ -281,6 +281,17 @@ def replay_signed_gram(nodes, root):
              for u, v in zip(left, right, strict=True)]
     require(block == exact, "signed Gram block differs from the declared inputs")
 
+    if root.rule == "negativeGramCoordinate":
+        index = next((i for i in range(width) if abs(left[i]) < abs(right[i])), None)
+        require(index is not None, "no negative coordinate")
+        energy = c * (left[index] ** 2 - right[index] ** 2)
+        require(energy < 0 and energy == block[index][index], "incorrect coordinate energy")
+        return {"type": "notPositiveSemidefinite", "matrix": wire_matrix(block),
+                "witness": [str(int(i == index)) for i in range(width)],
+                "quadraticValue": result_scalar(energy)}
+
+    explicit_step = nodes[root.premises[1]]
+    require(explicit_step.premises == (block_id,), "Gram witness is bound to another block")
     # The 2-by-2 minors give both the Gram determinant and its orthogonal vector.
     skew = [[u * vp - up * v for up, vp in zip(left, right, strict=True)]
             for u, v in zip(left, right, strict=True)]
@@ -905,6 +916,7 @@ CONCLUSIONS = {
     "positiveRealFilterBoundsV1": replay_positive_real,
     "uniqueGlobalMinimum": replay_affine_minimum,
     "negativeQuadraticForm": replay_signed_gram,
+    "negativeGramCoordinate": replay_signed_gram,
     "positiveByShiftedFactor": replay_shifted_factor,
     "positiveByLdl": replay_ldl,
     "spectralCoreShift": replay_spectral_shift,

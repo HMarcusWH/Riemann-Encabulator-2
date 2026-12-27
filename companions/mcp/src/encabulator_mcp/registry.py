@@ -47,7 +47,7 @@ def modules():
     return {key: load_group(key) for key in GROUPS}
 
 
-@lru_cache
+@lru_cache(maxsize=None)
 def model(name):
     fn = TOOLS[name]
     annotations = get_type_hints(fn, include_extras=True)
@@ -57,25 +57,27 @@ def model(name):
                         **fields)
 
 
+@lru_cache(maxsize=None)
+def specification(name):
+    """Build the schema once, only when this server advertises the tool."""
+    from . import outputs
+    backend = backend_for(name)
+    desc = inspect.getdoc(TOOLS[name]) or name
+    if backend != "base":
+        desc += f" Requires {backend}."
+    return {
+        "name": name,
+        "description": desc + f" Example: encabulator://examples/{name}",
+        "inputSchema": model(name).model_json_schema(),
+        "outputSchema": outputs.schema_for(name),
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+    }
+
+
 @lru_cache
 def catalogue():
-    from . import outputs
-    modules()
-    specs = {}
-    for name, fn in sorted(TOOLS.items()):
-        backend = backend_for(name)
-        desc = inspect.getdoc(fn) or name
-        if backend != "base":
-            desc += f" Requires {backend}."
-        specs[name] = {
-            "name": name,
-            "description": desc + f" Example: encabulator://examples/{name}",
-            "inputSchema": model(name).model_json_schema(),
-            "outputSchema": outputs.schema_for(name),
-            "annotations": {"readOnlyHint": True, "destructiveHint": False,
-                            "idempotentHint": True, "openWorldHint": False},
-        }
-    return specs
+    return {name: specification(name) for name in advertised()}
 
 
 # Server-start profiles (issue #52, U7). Each names the groups it advertises; full is every

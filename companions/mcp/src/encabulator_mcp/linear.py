@@ -880,6 +880,24 @@ def _decide(c, m, cost, b):
     if not any(b) and all(q >= 0 for q in cost):
         # The zero point and zero dual meet, even above the simplex fallback cap.
         return {"kind": "optimal", "primal": [], "dual": [], "value": "0"}, [{"attempt": "zero_pair"}]
+    # Small exact tableaux cost less than importing the optional numerical
+    # proposer in a fresh worker. The original certificate checks still run.
+    if m.rows <= 8 and m.columns <= 12:
+        try:
+            return _rational_lp(c, m, cost, b), [{"attempt": "rational_simplex"}]
+        except ToolFailure as failure:
+            if failure.code != Code.LIMIT:
+                raise
+            # Do not repeat an exhausted simplex search if HiGHS also misses.
+            try:
+                body, attempts = _proposal(c, m, cost, b)
+            except ToolFailure as fallback:
+                if fallback.code != Code.UNAVAILABLE:
+                    raise
+                raise failure from fallback
+            if body is None:
+                raise
+            return body, [{"attempt": "rational_simplex", "limited": True}, *attempts]
     try:
         body, attempts = _proposal(c, m, cost, b)
     except ToolFailure as failure:
@@ -913,7 +931,8 @@ def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, de
                    sparse: StrictBool = False, sparse_goal: dict[str, Any] | None = None,
                    sparse_policy: dict[str, Any] | None = None) -> dict:
     """Exact standard-form LP: minimize c.x subject to A x = b, x >= 0, with up to 1,024 columns.
-    SciPy HiGHS only proposes. A rational simplex fallback handles up to 16 rows and 24
+    An exact simplex runs first up to 8 rows and 12 columns. SciPy HiGHS only proposes.
+    A rational simplex fallback handles up to 16 rows and 24
     columns without SciPy or after inconclusive proposals, subject to a 512-pivot cap. Exact
     rational solves on the original data give an optimum (A x = b, x >= 0, A^T y <= c,
     c.x = b.y), a Farkas y (A^T y >= 0, b.y < 0) or unboundedness (a feasible point and a ray
@@ -934,6 +953,29 @@ def linear_program(objective: Vector, constraints: SparseMatrix, rhs: Vector, de
                                                 (("certificate",), ("delivery",)),
                                                 (("sparse_proof", "document"), ("sparse_proof", "delivery"))])
     return result
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class LinearProgram(TypedDict):
+    objective: Vector
+    constraints: SparseMatrix
+    rhs: Vector
+
+
+@tool
+def linear_program_batch(items: Annotated[list[LinearProgram], Field(min_length=1, max_length=8)],
+                         detail: StrictBool = False) -> dict:
+    """Solve 1–8 standard-form LPs in order. Each has its own exact check and proof admission.
+    Rows accept objective, constraints and rhs. A failed operation stops the batch. Split large replies.
+    """
+    if not 1 <= len(items) <= 8:
+        raise ToolFailure(Code.INVALID, "Expected 1 to 8 linear programs")
+    out = {"results": []}
+    for item in items:
+        out["results"].append(linear_program(**item, detail=detail))
+        if limits.result_bytes(out) > limits.RESULT_LIMIT:
+            raise ToolFailure(Code.LIMIT, "Combined LP results exceed 512 KiB. Split the batch.")
+    return out
 
 
 def _sparse_document(m, cost, b, body):
@@ -1237,7 +1279,10 @@ EXAMPLES["linear_conflict"] = {"rows": [{"id": "x", "coefficients": [[0, 1]], "r
                                          {"id": "sum", "coefficients": [[0, 1], [1, 1]], "rhs": 4},
                                          {"id": "z", "coefficients": [[2, 1]], "rhs": 8}],
                                 "columns": 3, "protected": ["x", "y"]}
+EXAMPLES["linear_program_batch"] = {"items": [EXAMPLES["linear_program"],
+    {"objective": [1], "rhs": [-1], "constraints": {"rows": 1, "columns": 1, "entries": [[0, 0, 1]]}}]}
 OPTIONAL = {name: "native" for name in EXAMPLES}
+OPTIONAL["linear_program_batch"] = "base"
 OPTIONAL["linear_support"] = "base"
 OPTIONAL["linear_exclude"] = "base"
 OPTIONAL["linear_conflict"] = "base"

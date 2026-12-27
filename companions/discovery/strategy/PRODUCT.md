@@ -35,6 +35,14 @@ From the companion directory run `python -B -m unittest strategy.test_product -v
 
 The compared stages include Jacobian extraction, rank selection, block finding, exact child construction, and independent verification. A useful dimension split does not automatically beat a conventional direct solution. The proof-producing composition is the demonstrated capability and any timing or broader discovery advantage needs held-out measurements.
 
+## Choosing an initial search
+
+The optional `adaptive` policy scans the monomial supports. A connected field favors refinement. Disconnected support normally favors the independent prefix. There is one exception when the prefix can fill up before it sees an interaction.
+
+Suppose each term of component $f_i$ involving another variable also contains $x_i$. Differentiating that term in the other variable leaves a factor of $x_i$. In lexicographic order, derivatives of pure powers on later axes can precede this interaction. If at least six axes at or beyond the last mixed component have nonlinear self powers, the scheduler tries refinement first. The support test predicts a useful order and supplies no evidence of separability.
+
+On the [late-coupling example](examples/late-coupling.json), this avoids a failed prefix attempt. Adaptive search used 2,200 units including 84 for support inspection, down from 2,874 with the earlier ordering. Explicit `refine` used 2,116. Reversing the coordinate order puts the interaction earlier and adaptive search keeps the cheaper prefix. The [regression test](test_refinement.py) compares primary evidence at three weights and checks the search limit one unit below completion.
+
 ## Ranking exact counterexamples
 
 The default `qualified` policy still takes an independent prefix. With `--policy refine`, the solver starts with the first Jacobian coefficient, checks a candidate chart, and adds the first discarded coefficient whose transformed matrix has a nonzero off-block entry. Each change of basis requires a fresh scan. Use `--policy refine-scored` on a `polynomial_blocks` goal to compare up to four exact failures per round. Both refinement policies retain the limit of six selected matrices.

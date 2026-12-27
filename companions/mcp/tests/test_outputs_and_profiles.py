@@ -56,7 +56,8 @@ class OutputSchemas(unittest.TestCase):
         self.assertEqual(set(outputs.SCHEMAS), {
             "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
             "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
-            "convert_convention", "native_plan_recurrence"})
+            "convert_convention", "native_plan_recurrence", "native_plan_recurrence_batch",
+            "exact_arithmetic_batch", "linear_program_batch"})
 
     def test_examples_and_actual_success(self):
         for name in outputs.SCHEMAS:

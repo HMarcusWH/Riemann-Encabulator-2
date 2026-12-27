@@ -96,6 +96,35 @@ export function planLinearProgram(problem, options = {}) {
   return search(problem, A, b, c, null, budget);
 }
 
+// With one extra column, a zero column or an opposite pair gives a
+// recession direction by inspection. Only a strictly improving ray helps.
+// Shift a signed basic solution along it to recover a feasible point.
+function simpleRay(vectors, columns, point, cost, lift) {
+  const j = vectors.findIndex((_, k) => !columns.includes(k));
+  const ray = Array(vectors.length).fill(ZERO);
+  ray[j] = ONE;
+  const row = vectors[j].findIndex(x => !zero(x));
+  if (row >= 0) {
+    for (const k of columns) {
+      if (zero(vectors[k][row])) continue;
+      const scale = divide(negate(vectors[j][row]), vectors[k][row]);
+      if (!positive(scale) || !vectors[k].every((v, i) => equal(multiply(v, scale), negate(vectors[j][i])))) continue;
+      ray[k] = scale;
+      break;
+    }
+    if (!columns.some(k => positive(ray[k]))) return null;
+  }
+  if (nonnegative(dot(cost, ray))) return null;
+  const primal = point.slice();
+  const negative = point.findIndex(x => !nonnegative(x));
+  if (negative >= 0) {
+    if (zero(ray[negative])) return null;
+    primal[j] = divide(negate(point[negative]), ray[negative]);
+    primal[negative] = ZERO;
+  }
+  return { kind: 'unbounded', primal: lift(primal), ray: lift(ray) };
+}
+
 function search(problem, A, b, c, retained, budget) {
   const height = A.length, width = c.length;
   const budgetStop = { status: 'unproved', reason: 'solve-budget' };
@@ -116,6 +145,7 @@ function search(problem, A, b, c, retained, budget) {
   });
   const reduced = independent.map(i => A[i]);
   const reducedRhs = independent.map(i => b[i]);
+  let skipIdentity = false;
   let checkOmittedRows = independent.length < height;
   const vectors = Array.from({ length: width }, (_, index) => reduced.map(row => row[index]));
   budget.scans ??= budget.remaining * problem.objective.length * Math.max(1, independent.length);
@@ -126,7 +156,7 @@ function search(problem, A, b, c, retained, budget) {
     if (!factor) continue;
     const basic = factor.solve(reducedRhs);
     const feasible = basic.every(nonnegative);
-    if (!feasible && !checkOmittedRows) continue;
+    if (!feasible && !checkOmittedRows && !retained) continue;
     const point = Array(width).fill(ZERO);
     columns.forEach((j, i) => { point[j] = basic[i]; });
 
@@ -150,6 +180,40 @@ function search(problem, A, b, c, retained, budget) {
         // A multiplier can exceed the wire limit. Search phase I with
         // the remaining budget instead of testing more infeasible bases.
         break;
+      }
+    }
+    if (retained && !feasible && width === columns.length) {
+      // The reduced point is unique. A negative coordinate i gives
+      // A^T y = e_i on the retained columns and b^T y = x_i < 0.
+      if (budget.remaining-- === 0) return budgetStop;
+      // Phase I first tests the signed identity. Try its known solution
+      // before constructing a potentially much larger coordinate dual.
+      const signed = { kind: 'infeasible', dual: b.map(x => nonnegative(x) ? '-1' : '1') };
+      if (verifyLinearProgram(problem, signed)) return { status: 'verified', witness: signed };
+      try {
+        const bad = basic.findIndex(x => !nonnegative(x));
+        const weights = factor.solveTranspose(columns.map((_, i) => i === bad ? ONE : ZERO));
+        const dual = Array(height).fill(ZERO);
+        independent.forEach((row, i) => { dual[row] = weights[i]; });
+        const witness = { kind: 'infeasible', dual: wireVector(dual) };
+        if (verifyLinearProgram(problem, witness)) return { status: 'verified', witness };
+      } catch (error) {
+        if (!(error instanceof ProofError) || error.code !== 'RESOURCE_LIMIT') throw error;
+      }
+      // Charge the transpose in place of the already tested identity.
+      skipIdentity = true;
+    }
+    if (retained && width === columns.length + 1 && budget.remaining > 0) {
+      // Reserve a second slot for the candidate, even without a square solve.
+      // All input columns and omitted rows still pass the original verifier.
+      try {
+        const witness = simpleRay(vectors, columns, point, c, lift);
+        if (witness && verifyLinearProgram(problem, witness)) {
+          budget.remaining--;
+          return { status: 'verified', witness };
+        }
+      } catch (error) {
+        if (!(error instanceof ProofError) || error.code !== 'RESOURCE_LIMIT') throw error;
       }
     }
     if (!feasible) continue;
@@ -185,6 +249,10 @@ function search(problem, A, b, c, retained, budget) {
     rhs.push(ZERO);
   }
   for (const selected of bases(equations.length, height)) {
+    if (skipIdentity) {
+      skipIdentity = false;
+      continue;
+    }
     if (budget.remaining-- === 0) return budgetStop;
     const dual = solveSquare(selected.map(i => equations[i]), selected.map(i => rhs[i]));
     if (!dual) continue;

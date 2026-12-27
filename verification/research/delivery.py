@@ -195,7 +195,7 @@ def run(cases, staging, work, consumer, panels=None):
     defaults = [subprocess.check_output([*cmd, "policy"], cwd=work) for cmd in commands]
     require(defaults[0] == defaults[1], "native and WASI default policies differ")
     base = json.loads(defaults[0])
-    require(len(base["allowedRules"]) == 28 and (set(RULES) | {panel_replay.BOUNDS}).isdisjoint(base["allowedRules"])
+    require(len(base["allowedRules"]) == 29 and "negativeGramCoordinate" in base["allowedRules"] and (set(RULES) | {panel_replay.BOUNDS}).isdisjoint(base["allowedRules"])
             and base["allowedAssumptions"] == [], "changed default admission policy")
     default = store(work / "default.json", defaults[0])
     selected = {**base, "allowedRules": RULES}

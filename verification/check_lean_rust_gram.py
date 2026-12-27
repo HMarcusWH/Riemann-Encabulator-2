@@ -154,11 +154,20 @@ def run(lean, out):
         except ValueError:
             continue
         raise ValueError("unrecognized Rust was accepted")
+    # Separate mathematical argument for a coordinate witness. This file
+    # does not translate the Rust search, vector indexing or proof parser.
+    coordinate = out / "GramCoordinate.lean"
+    shutil.copyfile(PROOF.with_name(coordinate.name), coordinate)
+    coordinate_axioms = kernel(coordinate)
+    require(coordinate_axioms == axioms.replace("Native.gramEnergy_accepts_iff", "GramCoordinate.not_psd"),
+            f"review coordinate axiom dependencies: {coordinate_axioms}")
+    print(coordinate_axioms)
     record = {
+        "coordinateLemma": {"axioms": coordinate_axioms, "scope": "rational quadratic form"},
         "format": "encabulator-native-gram-refinement-v1", "leanVersion": version, "trust": 0,
         "theorem": "Encabulator.Native.gramEnergy_accepts_iff", "axioms": axioms, "semanticControls": len(controls),
         "sha256": {p.name: sha(p) for p in [RUST, CRATE / "src/rules.rs", CRATE / "Cargo.lock",
-                                             Path(__file__), generated, proof, negative]},
+                                             Path(__file__), generated, proof, negative, coordinate]},
     }
     (out / "receipt.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(axioms)

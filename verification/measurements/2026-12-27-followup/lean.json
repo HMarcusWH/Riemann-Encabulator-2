@@ -1,0 +1,22 @@
+{
+  "coordinateLemma": {
+    "axioms": "'Encabulator.GramCoordinate.not_psd' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "scope": "rational quadratic form"
+  },
+  "format": "encabulator-native-gram-refinement-v1",
+  "leanVersion": "Lean (version 4.33.0-rc2, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+  "trust": 0,
+  "theorem": "Encabulator.Native.gramEnergy_accepts_iff",
+  "axioms": "'Encabulator.Native.gramEnergy_accepts_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "semanticControls": 4,
+  "sha256": {
+    "gram_energy.rs": "aad06451ab62a1ae0f8b3be587efa935d5afca72d79981fba1e12f5eefde8e47",
+    "rules.rs": "d048664af108ace6ab81cbd0960c4fc543350653242813580f8d9fae931076fb",
+    "Cargo.lock": "a6e6073014122ef09045f1b360214476c64ba84ae1f0c0bbdbd371befa229e9f",
+    "check_lean_rust_gram.py": "b9b1e450da917cd105412377bb37dca76874caa6780b534134090cc1bc55311b",
+    "GramEnergyTranslated.lean": "c55c7a0f8b760dca3e6312487ed81069cbedd7fa5f34b7e57330156799a99e0c",
+    "GramEnergyProof.lean": "c17eb7f27094bc284fe237071dad917dd1b4993c6ef07389e6d38ab3e7bd5900",
+    "GramEnergyControls.lean": "0f7f82aa82d6f9baa1abef564ebf940d0548e62c336a8c2ce76fd16edb7f6a8d",
+    "GramCoordinate.lean": "b85856616156247b4011012f985adc63fa08aafa50947e91cd9144906d58c117"
+  }
+}
