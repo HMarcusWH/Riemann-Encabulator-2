@@ -51,6 +51,14 @@ This fixture tests replay, so the three objectives are `unspecified` and `object
 - **Lifts.** At most 32 cells, eight options per cell and 32 scenarios. An interval option is a sum of at most eight weighted closed intervals inside a rational band. With at most 16 distinct cuts across all options, testing each cut and each intervening midpoint is exact, even for signed contributions and singletons. The search visits at most 20,000 stack entries. A negative answer is accepted only after independent enumeration of at most 4,096 assignments.
 - **Flags.** The [input contract and limits](beilinson-soule-investigation.md#how-to-run-the-test) distinguish a small optional solver from replay of a supplied certificate. The five-cube control needs all 120 simplices. Removing one produces a separator.
 
+### How much search is needed?
+
+**Gain.** Start at the first progression index with an available cap. Each forward difference at the next index equals its current value plus the next higher difference, taking zero above the degree. Once all differences are nonnegative, they stay nonnegative. This justifies doubling and bisection. The proposer keeps the successful endpoint, including its witness.
+
+**Lifts.** Subtract each single-option contribution from every relevant threshold before search. Reinsert its original index when returning a positive witness. The reduced tree has $N$ leaves for $N$ assignments and at least two children per internal node. Thus it has at most $2N-1$ nodes. Even the largest problem eligible for exhaustive negative replay needs at most 8,191 visits, below the 20,000-visit cap. Larger searches can still return open.
+
+The checker enumerates original assignments independently. It multiplies all rational entries by one positive common denominator, limited to 1,024 bits, before summing integers. This preserves strict failure at a scenario and equality at its threshold. See the [paired measurements](../verification/end-to-end-audit.md#paired-measurements) and [boundary tests](../verification/test_tensor_transfer.py).
+
 ## How the Encabulator found a shortcut in its own solver
 
 The [self-study](../qa/integration/tensor-transfer/self_study.py) feeds the exact arithmetic meter and the solution entries back into `recurrence_route` using its Hankel method. For $k=1,\ldots,12$, the last unit vector is the right side, the diagonal is $-k$ and the superdiagonal is 1. The first ten coefficients suggest $x_{i+1}=kx_i$. The remaining six confirm it. The equation itself gives the general backward step $x_i=(x_{i+1}-b_i)/k$ with a zero boundary.
