@@ -13,3 +13,11 @@ Use `python3 -B -I release-control/prepare_alpha9.py --repo /path/to/clean-candi
 [Release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d6bd63f748196c6728807f4a00d954a2ed86b5ff/docs/ALPHA9_RELEASE_CHECKLIST.md) · [Benchmark comparison and original runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d6bd63f748196c6728807f4a00d954a2ed86b5ff/verification/measurements/alpha9/README.md)
 
 [Technical authorization](release-control/SCOPE_AUTHORIZATION.md) was conditional on the PR tree landing unchanged. The merge satisfied this condition.
+
+## Reviewed workflow attempts
+
+The [local rehearsal](release-control/local-linux-audit.json) and [staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472476/attempts/1) match on all twelve archives, including lockfiles and registry pages. [Qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129957282/attempts/1) checked 5,271 reference cases, 264 controls and 65 recipes. [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52131586014/attempts/1) used these same archives. The [read-only replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52132187064/attempts/1) verified the provider attempts, all four qualification artifacts and the core package against staging.
+
+The [MCP 0.7.0 distribution](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) includes the wheel, source distribution, installer and full Linux bundle. Both installation paths passed in fresh environments. All 154 tool self-tests passed on the full installation. The PR's ARM64 macOS job timed out in the queue. The owner directed the merge with this exception. [Intel macOS](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52128642324/attempts/1) passed against the original PR commit.
+
+[Release notes and archive checksums](release-control/RELEASE_NOTES.md) · [MCP distribution](release-control/mcp-distribution.json) · [Artifact digests](release-control/artifact-digests.json) · [Production verification](release-control/production-verification.json) · [Publisher inputs](release-control/publisher-inputs.json)

@@ -1,0 +1,32 @@
+{
+  "commit": "d6bd63f748196c6728807f4a00d954a2ed86b5ff",
+  "version": "0.7.0",
+  "archives": {
+    "mcp": "08bc3a2bb694fefd702610dba6d940a6858939ac7e0dbd8da1e31b5a969cf701",
+    "full": "15c857219003e49edbe26705de25fbe344c37de4119491c78124587ab82b2a99"
+  },
+  "files": {
+    "riemann_encabulator_mcp-0.7.0-py3-none-any.whl": "894480deedfb20d5ef1a7dae4139aa6b9b72e0be74ca770cfad0eec0c15467ca",
+    "riemann_encabulator_mcp-0.7.0.tar.gz": "6b1bb3d9f383cb65d4787bb209141ad1dfb901cab46b9495a326198e9c33781f",
+    "install.py": "4e9b7497188ddef46c0d43c40d1c59a7f0f7933feae8d26cc55ebf9abb12fec4"
+  },
+  "wheel_files_hashed": 277,
+  "bundle": {
+    "bin/accumulate": "de0fddd348e4694f908971f4c4690e768f769e586bfe1d3c1f7367b113d8c451",
+    "bin/encabulator-linear": "38a0544dadee07a201361ac5321b3433652c3792129130cca7afb1a74c58a11f",
+    "bin/encabulator-mcp-native": "7db63fe1e96aebd43dcc6e9b1a64a63b35f92ef515b16c0c93465e0d8f6acc87",
+    "bin/encabulator-proof-verifier": "c07bbd396458e4d5ad9045aa99970785423ce14646b253d0783123265fade58e",
+    "bin/reference": "e448815d5010d87b659fe55728cc07edbf0ae15b94074c701790226ef95e79a9",
+    "bin/sparse": "59f034b00093bc49e229100eb03d4a97d455bac6fbeb6394176a2e0172d7500e",
+    "install.py": "4e9b7497188ddef46c0d43c40d1c59a7f0f7933feae8d26cc55ebf9abb12fec4",
+    "source.zip": "3bb0233799ad67eba175eead3cc21bdb3787c4fb769720fc74efb0015cc1dbbe"
+  },
+  "bundle_source_files": 3198,
+  "full_self_test": {
+    "tools": 154,
+    "passed": 154,
+    "unavailable": {}
+  },
+  "workflow_run": 52129472381,
+  "installer_checked": true
+}
