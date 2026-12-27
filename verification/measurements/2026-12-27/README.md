@@ -17,7 +17,7 @@ Use paired measurements within a panel. The Linux x86-64 host (AMD EPYC 9V74, CP
 
 ### What reproduced?
 
-The [discovery campaign](proof/README.md) ran **55,440 attempts** across its three public partitions in 506.1 seconds. Independent replay took 159.3 seconds. It agreed on **38,545 verified outcomes and 16,895 open outcomes** with zero replay failures. These are attempts across methods and budgets. Multiple attempts can address the same problem. On the 600-unit held-out comparison, quotient routing gained 321 verified goals and lost none, at the cost of 10.7% fewer verified goals per CPU hour.
+The [discovery campaign](proof/README.md) ran **55,440 attempts** across its three public partitions in 506.1 seconds. Independent replay took 159.3 seconds. It agreed on **38,545 verified outcomes and 16,895 open outcomes** with zero replay failures. These are attempts across methods and budgets. Multiple attempts can address the same problem. On the 600-unit held-out comparison, `quotient-auto` gained 321 verified goals over `qualified` and lost none, at the cost of 10.7% fewer verified goals per CPU hour. The ablation attributed 51 gains to free-column arithmetic and 270 to quotient routing.
 
 Across 19 core and 29 profile workloads, the median elapsed changes against the pre-audit checkout were −0.15% and +0.27%. The arithmetic was unchanged. Those small differences illustrate measurement noise. The larger differences against alpha.1 span several releases.
 
