@@ -1,8 +1,9 @@
 """The measurement parser rejects incomplete and contradictory results."""
 import unittest
+from unittest.mock import patch
 
 from benchmark_reference import expected
-from run_benchmarks import parse_rows
+from run_benchmarks import capacity_report, parse_rows
 from run_p24_capacity import OPERATIONS, parse_timings
 
 
@@ -28,6 +29,15 @@ class BenchmarkReportTests(unittest.TestCase):
 
 
 class CapacityReportTests(unittest.TestCase):
+    def test_combined_report_tracks_the_active_compiler(self):
+        for compiler in ("rustc 1.85.1", "rustc 1.100.1"):
+            result = {"rustc": compiler}
+            with self.subTest(compiler=compiler), patch("run_p24_capacity.measure", return_value=result) as probe:
+                self.assertEqual(capacity_report(compiler, 5), result)
+                probe.assert_called_once_with(None, "release", 5)
+                with self.assertRaisesRegex(ValueError, "different Rust compiler"):
+                    capacity_report(compiler + " altered", 5)
+
     def test_raw_timing_samples(self):
         payload = "".join(f"{case}\t9\t1\t3\n" for case in sorted(OPERATIONS)).encode()
         measured = parse_timings(payload, 3)

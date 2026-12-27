@@ -107,17 +107,19 @@ def parse_timings(stderr, trials):
 
 
 def measure(version, profile, trials):
-    toolchain = f"+{version}"
+    # A combined report uses the same checkout and active compiler as its core
+    # batches. The standalone command still accepts explicit historical pins.
+    toolchain = [] if version is None else [f"+{version}"]
     release = profile == "release"
     request, expected_hilbert = hilbert_32()
     with TemporaryDirectory(prefix="encabulator-p24-capacity-") as temporary:
         target = Path(os.environ.get("ENCABULATOR_PROBE_TARGET") or temporary).resolve()
-        subprocess.run(["cargo", toolchain, "build", "--offline", "--locked", "--lib",
+        subprocess.run(["cargo", *toolchain, "build", "--offline", "--locked", "--lib",
                         "--target-dir", str(target), *(["--release"] if release else [])],
                        cwd=ROOT, check=True)
         output = target / profile
         probe = Path(temporary) / "p24-capacity"
-        subprocess.run(["rustc", toolchain, "--edition=2021", "-Dwarnings",
+        subprocess.run(["rustc", *toolchain, "--edition=2021", "-Dwarnings",
                         "--extern", f"riemann_encabulator={output / 'libriemann_encabulator.rlib'}",
                         "-L", f"dependency={output / 'deps'}",
                         str(ROOT / "verification/p24_capacity.rs"), "-o", str(probe),
@@ -125,7 +127,7 @@ def measure(version, profile, trials):
         result = subprocess.run([probe, str(trials)], input=request, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr.decode("utf-8", errors="replace"))
-    compiler = subprocess.check_output(["rustc", toolchain, "-vV"], text=True).splitlines()
+    compiler = subprocess.check_output(["rustc", *toolchain, "-vV"], cwd=ROOT, text=True).splitlines()
     host = next(line for line in compiler if line.startswith("host: "))
     print(f"{compiler[0]}, {host}, {profile} profile, {trials} trials")
     verify_exact(result.stdout, expected_hilbert)
