@@ -32,6 +32,11 @@ test('version 2 lifts the linear ceiling while version 1 replay is unchanged', (
   assert.deepEqual(verifyLinearProof(prove(edge.system), edge.goal, linearPolicy()), edge.goal);
   const over = wide(MAX_LINEAR_DIMENSION + 1);
   assert.throws(() => verifyLinearProof(prove(over.system), over.goal, linearPolicy()), { code: 'RESOURCE_LIMIT' });
+  const narrow = linearPolicy();
+  narrow.limits.maxLinearDimension = MAX_DIMENSION;
+  const extra = wide(MAX_DIMENSION + 1);
+  assert.throws(() => verifyLinearProof(prove(extra.system), extra.goal, narrow),
+    { code: 'RESOURCE_LIMIT', limit: 'maxLinearDimension', phase: 'replay' });
   assert.equal(dimensionCeiling(), MAX_DIMENSION);
 });
 

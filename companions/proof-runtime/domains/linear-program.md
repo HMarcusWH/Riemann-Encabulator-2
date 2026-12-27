@@ -54,6 +54,14 @@ within each group. This leaves $Ax$ unchanged and can only lower the cost. The r
 
 Search restores the full point and direction and leaves all dual coordinates in the original row order. The [existing verifier](certificates.mjs) checks each candidate against the entire original problem. The [proof planner](../planner.mjs) emits the same two-step proof format. A reduced problem on its own cannot establish the caller's full target. An alternative point on a tied optimal face can have a different proof target. Use `certifyLinearProgram(problem, witness)` to check a prescribed witness directly.
 
+## Conflicting dependent equations
+
+The planner checks omitted rows using the first basic solution of the independent equations, even if some coordinates are negative. Any discrepancy holds for every solution of the independent equations. If the omitted row is $a$ and the basis matrix is $B$, solve $B^T y=a_{B}^T$ to express that row as a combination of the independent rows. The coefficients $y$ and a multiplier of $-1$ on the omitted row annihilate the matrix. Choose the overall sign so the pairing with the original right-hand side is negative. The checker replays the resulting Farkas multiplier against every original column.
+
+This reuses the factored basis and charges the transpose solve in place of a cost dual. If the multiplier is too wide, phase I can still search with the remaining budget.
+
+The [dependent-row regression](linear-program.test.mjs) sets $x_i+x_{i+n}=1$ for each of $n$ pairs and asks for a total of $n-1$ or $n+1$. For $n=1$ through $12$, the planner at [the audit baseline](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/71b0f1bd70a7ddf59f9c5dd745534842e53508bb) certified 0 of 24 cases with two solves and 16 of 24 with the default 256. The new route certifies all 24 with two solves, with or without column reduction. One solve still leaves these cases open. Restoring the total to $n$ invalidates each multiplier.
+
 ## Limits and fallback
 
 The original dimension bound is 24, with at least one variable. Each wire numerator or denominator is limited to 256 decimal digits. Normalization uses bounded exact rational arithmetic with the existing 16,384-bit intermediate limit. Internal ratios may exceed the wire limit. Only original coefficients and lifted witness components appear on the wire.

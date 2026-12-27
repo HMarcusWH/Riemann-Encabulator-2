@@ -5,6 +5,7 @@ import argparse
 import json
 import re
 import sys
+from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
 from fractions import Fraction
@@ -22,7 +23,7 @@ LINEAR_RULES = ("linearInconsistency", "linearProgramCertificate", "linearProgra
 LINEAR_LIMITS = {"maxComponentBits": 16384, "maxDepth": 12, "maxDimension": MAX_DIMENSION, "maxInputDigits": 256,
                  "maxLinearDimension": MAX_LINEAR_DIMENSION, "maxNodes": 131072, "maxSteps": MAX_STEPS,
                  "maxWireBytes": MAX_BYTES, "maxWork": 1000000}
-_ceiling = [MAX_DIMENSION]
+_linear_dimension = ContextVar("linear_dimension", default=None)
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,47}")
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]{0,255})(?:/[1-9][0-9]{0,255})?")
 PREMISES = {
@@ -103,8 +104,9 @@ def require(condition, reason):
 
 def within_ceiling(n, reason):
     """The dimension ceiling, reported as a resource refusal under a version 2 policy."""
-    if n > _ceiling[0]:
-        if _ceiling[0] == MAX_DIMENSION:
+    limit = _linear_dimension.get()
+    if n > (MAX_DIMENSION if limit is None else limit):
+        if limit is None:
             raise ReplayError(reason)
         raise PolicyRefusal(reason, category="resource_limit", limit="maxLinearDimension", phase="replay")
 
@@ -178,6 +180,24 @@ def rational(text):
     value = Fraction(text)
     require(str(value) == text, "noncanonical rational")
     return value
+
+
+def result_scalar(value):
+    """Render a computed result, independently of Python's integer string limit."""
+    def component(x):
+        require(x.bit_length() <= LINEAR_LIMITS["maxComponentBits"], "result exceeds the component bit ceiling")
+        # A 16,384-bit component can need 4,933 digits. Convert in chunks
+        # below even Python's minimum nonzero threshold of 640 digits.
+        if x.bit_length() <= 2048:
+            return str(x)
+        remaining, digits = abs(x), []
+        while remaining:
+            remaining, part = divmod(remaining, 10**600)
+            digits.append(str(part).zfill(600) if remaining else str(part))
+        return ("-" if x < 0 else "") + "".join(reversed(digits))
+
+    numerator = component(value.numerator)
+    return numerator if value.denominator == 1 else numerator + "/" + component(value.denominator)
 
 
 def vector(values, size=None):
@@ -279,7 +299,7 @@ def replay_signed_gram(nodes, root):
         "type": "notPositiveSemidefinite",
         "matrix": wire_matrix(block),
         "witness": [str(coordinate) for coordinate in witness],
-        "quadraticValue": str(energy),
+        "quadraticValue": result_scalar(energy),
     }
 
 
@@ -429,7 +449,7 @@ def replay_affine_minimum(nodes, root):
     require(all(not dot(direction, gradient) for direction in directions), "nonstationary point")
     value = dot(point, applied) / 2 + dot(linear, point)
     return {"type": "uniqueGlobalMinimum", "problem": problem,
-            "point": list(map(str, point)), "value": str(value)}
+            "point": list(map(str, point)), "value": result_scalar(value)}
 
 
 def replay_spectral_shift(nodes, root):
@@ -514,9 +534,9 @@ def replay_singular_schur(nodes, root):
     # The quadratic term on the predecessor vanishes by the checked kernel premise.
     energy = 2 * scale * coupling + a[-1][-1]
     require(energy < 0, "Schur witness is not strictly negative")
-    full = [str(scale * value) for value in kernel] + ["1"]
+    full = [result_scalar(scale * value) for value in kernel] + ["1"]
     return {"type": "notPositiveSemidefinite", "matrix": wire_matrix(a), "witness": full,
-            "quadraticValue": str(energy)}
+            "quadraticValue": result_scalar(energy)}
 
 
 def transpose_apply(rows, values, n):
@@ -567,7 +587,7 @@ def replay_lp(nodes, root):
     require(all(s >= 0 and s * x == 0 for s, x in zip(slacks, point, strict=True)),
             "dual feasibility or complementary slackness failed")
     return {"type": "linearProgramOptimal", "problem": problem, "point": list(map(str, point)),
-            "value": str(dot(cost, point))}
+            "value": result_scalar(dot(cost, point))}
 
 
 def replay_sos(nodes, root):
@@ -935,11 +955,11 @@ def replay(proof, goal, *, allow_filter=False, allow_bounds=False, linear_policy
         require(isinstance(steps, list) and all(isinstance(step, dict) and step.get("rule") in allowed
                                                 for step in steps),
                 "proof rule is disabled by the linear policy")
-        _ceiling[0] = limits["maxLinearDimension"]
+        token = _linear_dimension.set(limits["maxLinearDimension"])
         try:
             return replay(proof, goal, allow_filter=allow_filter, allow_bounds=allow_bounds)
         finally:
-            _ceiling[0] = MAX_DIMENSION
+            _linear_dimension.reset(token)
     nodes, root = proof_graph(proof)
     require(root.rule in CONCLUSIONS, "unsupported conclusion rule")
     if root.rule in ("positiveRealFilterOptimum", "positiveRealFilterBoundsV1"):

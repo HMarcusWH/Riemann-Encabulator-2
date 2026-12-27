@@ -10,8 +10,8 @@ from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
 
-from check_proof_v1 import (LINEAR_LIMITS, LINEAR_POLICY, LINEAR_RULES, ReplayError, check_restricted_hessian,
-                            determinant, read_wire, replay)
+from check_proof_v1 import (LINEAR_LIMITS, LINEAR_POLICY, LINEAR_RULES, PolicyRefusal, ReplayError,
+                            check_restricted_hessian, determinant, read_wire, replay, result_scalar)
 from check_proof_v1_batch import check_pair
 
 
@@ -403,6 +403,11 @@ class ProofV1OracleTests(unittest.TestCase):
             goal = {"type": "linearSystemInconsistent", "system": system}
             return certificate("rationalLinearSystem", system, "linearInconsistency", {"left": ["1", "-1"]}, goal), goal
 
+        narrow = {**policy, "limits": {**LINEAR_LIMITS, "maxLinearDimension": 24}}
+        with self.assertRaises(PolicyRefusal) as denied:
+            replay(*wide(25), linear_policy=narrow)
+        error = denied.exception
+        self.assertEqual((error.category, error.limit, error.phase), ("resource_limit", "maxLinearDimension", "replay"))
         packet, goal = wide(300)
         with self.assertRaises(ReplayError):
             replay(packet, goal)
@@ -426,6 +431,14 @@ class ProofV1OracleTests(unittest.TestCase):
         wrong["steps"][1]["witness"]["left"] = ["1", "1"]
         with self.assertRaises(ReplayError):
             replay(wrong, goal, linear_policy=policy)
+
+    def test_result_scalar_is_exact_to_the_verifier_ceiling(self):
+        large = 10**4500
+        self.assertEqual(result_scalar(Fraction(-large, large + 1)), "-1" + "0"*4500 + "/1" + "0"*4499 + "1")
+        self.assertEqual(len(result_scalar(2**16_384 - 1)), 4_933)
+        for value in (Fraction(1, 2**16_384), -(2**16_384)):
+            with self.assertRaisesRegex(ReplayError, "component bit ceiling"):
+                result_scalar(value)
 
     def test_sos_replays_complete_polynomial_and_trailing_factor_zero(self):
         poly = ["1", "-2", "2", "-2", "1"]

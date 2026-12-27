@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from decimal import Decimal
 from fractions import Fraction
 
 
@@ -9,12 +10,27 @@ MAX_WIRE_BYTES = 1_048_576
 _MAX_METADATA_INTEGER = 9_007_199_254_740_991
 _MAX_DEPTH = 12
 _MAX_NODES = 131_072
+_MAX_COMPONENT_BITS = 16_384
+
+
+def _component(value: int) -> str:
+    if value.bit_length() > _MAX_COMPONENT_BITS:
+        raise ValueError("rational component exceeds the verifier bit ceiling")
+    # A proof result can have 4,933 digits. Decimal(int) is exact regardless
+    # of context precision and leaves Python's global digit guard untouched.
+    # Up through 2,048 bits even the minimum active guard permits str(int).
+    return str(value) if value.bit_length() <= 2048 else str(Decimal(value))
 
 
 def rational(value: int | Fraction) -> str:
     """Return one reduced rational string from exact Python arithmetic."""
-    if type(value) is int or isinstance(value, Fraction):
-        return str(value)
+    if type(value) is int:
+        return _component(value)
+    if isinstance(value, Fraction):
+        numerator = _component(value.numerator)
+        if value.denominator == 1:
+            return numerator
+        return f"{numerator}/{_component(value.denominator)}"
     raise TypeError("expected int or Fraction for an exact rational")
 
 

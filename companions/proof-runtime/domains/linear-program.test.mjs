@@ -46,6 +46,46 @@ test('dependent rows preserve the original optimality and ray certificates', () 
   assert(verifyLinearProgram(free, unbounded.witness));
 });
 
+test('one basis and its transpose separate contradictory dependent rows', () => {
+  // x_i + x_{i+n} = 1 for every i, so the last equation must sum to n.
+  for (let n = 1; n <= 12; n++) for (const total of [n - 1, n + 1]) {
+    const constraints = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: 2 * n }, (_, j) => i === j % n ? '1' : '0'));
+    constraints.push(Array(2 * n).fill('1'));
+    const problem = { constraints, rhs: [...Array(n).fill('1'), String(total)], objective: Array(2 * n).fill('1') };
+    for (const reduceColumns of [true, false]) {
+      assert.deepEqual(planLinearProgram(problem, { systems: 1, reduceColumns }),
+        { status: 'unproved', reason: 'solve-budget' });
+      const { witness } = planLinearProgram(problem, { systems: 2, reduceColumns });
+      assert.equal(witness.kind, 'infeasible');
+      assert(verifyLinearProgram(problem, witness));
+      assert(!verifyLinearProgram({ ...problem, rhs: [...Array(n).fill('1'), String(n)] }, witness));
+    }
+  }
+});
+
+test('a signed first basis still detects inconsistency without spending a third solve', () => {
+  const problem = { constraints: [['1', '-1'], ['2', '-2']], rhs: ['-1', '-1'], objective: ['1', '1'] };
+  const { witness } = planLinearProgram(problem, { systems: 2 });
+  assert.equal(witness.kind, 'infeasible');
+  assert(verifyLinearProgram(problem, witness));
+  const consistent = { ...problem, rhs: ['-1', '-2'] };
+  assert(!verifyLinearProgram(consistent, witness));
+  const result = planLinearProgram(consistent, { systems: 3 });
+  assert.equal(result.witness.kind, 'optimal');
+  assert(verifyLinearProgram(consistent, result.witness));
+});
+
+test('an oversized row relation yields to phase I under the same solve cap', () => {
+  const n = '9'.repeat(256);
+  const problem = { objective: ['1'], constraints: [[`1/${n}`], [n]], rhs: [`1/${n}`, '-1'] };
+  // Normalizing the second multiplier to one would require n² in the first.
+  assert.throws(() => planLinearProgram(problem, { systems: 2 }), { code: 'RESOURCE_LIMIT' });
+  const { witness } = planLinearProgram(problem, { systems: 3 });
+  assert.deepEqual(witness, { kind: 'infeasible', dual: ['-1', '1'] });
+  assert(verifyLinearProgram(problem, witness));
+});
+
 test('all one-variable pairs of small equalities agree with direct classification', () => {
   const small = [-1, 0, 1];
   for (const a of small) for (const b of small) for (const d of small) for (const e of small) {
