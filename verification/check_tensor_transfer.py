@@ -130,7 +130,7 @@ def _band(goal):
     return (rational(goal["threshold"]),) * len(points), cells
 
 
-def lift_data(goal):
+def _lift_data(goal):
     require(type(goal) is dict, "expected lift goal")
     cells = goal.get("cells")
     require(type(cells) is list and 1 <= len(cells) <= 32, "cell count")
@@ -150,17 +150,30 @@ def lift_data(goal):
         for q in row:
             scale = lcm(scale, q.denominator)
             require(scale.bit_length() <= 1024, "lift denominator limit")
-    return thresholds, parsed
+    return thresholds, parsed, scale
+
+
+def lift_data(goal):
+    thresholds, cells, _ = _lift_data(goal)
+    return thresholds, cells
 
 
 def check_lifts(goal, evidence):
-    thresholds, cells = lift_data(goal)
+    thresholds, cells, scale = _lift_data(goal)
     fields(evidence, "goal_sha256", "choices")
     require(evidence["goal_sha256"] == digest(goal), "lift context mismatch")
     choices = evidence["choices"]
     if choices is None:
         count = prod(map(len, cells))
         require(count <= MAX_ENUM, "exhaustive negative replay limit")
+        # A common positive denominator preserves every strict comparison.
+        # Use the already bounded LCM so the inner loop does integer sums.
+        # Replay every original assignment independently of proposal pruning.
+        def scaled(row):
+            return tuple(q.numerator * (scale // q.denominator) for q in row)
+
+        thresholds = scaled(thresholds)
+        cells = [[scaled(row) for row in cell] for cell in cells]
         for selected in product(*cells):
             require(any(sum(column) < bound for column, bound in zip(zip(*selected), thresholds)),
                     "a simultaneous lift exists")
