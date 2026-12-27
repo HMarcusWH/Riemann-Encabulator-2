@@ -1,6 +1,8 @@
 # Reproduce the recurrence comparisons
 
-Start with [Which recurrence solver should I use?](../../docs/RECURRENCE_SOLVERS.md) for worked problems or [matched timings](../../docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) for the comparison tables. This directory contains the benchmark drivers, measured inputs or generators, per-case results and mathematical checks. The measured engine is [dc1c653](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Keep this directory from the current revision when reproducing that earlier engine.
+Start with [Which recurrence solver should I use?](../../docs/RECURRENCE_SOLVERS.md) for worked problems or [matched timings](../../docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs) for the comparison tables. This directory contains the benchmark drivers, measured inputs or generators, per-case results and mathematical checks. The original measurements used [dc1c653](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001). Keep the drivers from this directory when reproducing that earlier engine.
+
+The [27 December rerun](../../verification/measurements/2026-12-27/research/README.md) measured the same tasks after the audit. Most drivers accept a current engine checkout. The dense driver requires the original commit. Its accumulation source tree matched the merged tree byte for byte. Preserve that revision check and use a separate checkout for it.
 
 | Experiment | Inputs and question | Evidence |
 |---|---|---|

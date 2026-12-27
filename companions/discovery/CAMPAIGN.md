@@ -4,6 +4,8 @@ The primary comparison asks how many original observables a strategy can verify 
 
 The default observable strategy remains `qualified`. Use `--policy quotient-auto` for the experimental route, `--policy quotient-ordered` for canonical equation ordering or `--policy quotient-growth` for the additional pivot experiment. The [strategy guide](strategy/GUIDE.md) covers cache identity and explicit controls. The original CLI, v2 evidence reader and published CSV remain separate.
 
+The [27 December rerun](../../verification/measurements/2026-12-27/proof/README.md) uses the same public partitions. Repeating the held-out split tests reproducibility. A new generalization claim would need fresh inputs. The [ablation study](ABLATION.md) isolates the direct arithmetic change on these partitions.
+
 ## Protocol
 
 [The generator](campaign_cases.py) defines 32 blocks, ranks 2 and 3, dimension 6, two lifts, four word lengths (4, 12, 24 and 48), three coordinate widths (32, 128 and 512) and three equation orders. Each rank uses a rectangular basis with leading identity. The shift action generates every direction from the seed. Both lifted matrix families implement the same actions. The lower rows, observations, word prefixes and planted points come from domain-separated deterministic draws. Each order carries its own right-hand sides and its own goal digest.
@@ -54,6 +56,7 @@ Run these separately on a quiet host. The timing command rotates lane order, dis
 ```bash
 python3 -B companions/discovery/study_timing.py --out target/timing.json
 python3 -B companions/discovery/study_products.py --out target/products.json
+python3 -B companions/discovery/study_products.py --motifs --out target/motifs.json
 python3 -B companions/discovery/compare_discovery.py --out target/dots.json
 ```
 

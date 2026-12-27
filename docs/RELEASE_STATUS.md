@@ -4,6 +4,8 @@
 
 Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). The unreleased arbitrary-precision profile adds [divided powers](../profiles/arbitrary-precision/src/divided_power.rs) and [linear solver improvements](linear-performance-study.md). The finite core retains 202 contracts.
 
+The [end-to-end audit](../verification/end-to-end-audit.md) was merged in [PR 57](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/57). The [repeat measurements](../verification/measurements/2026-12-27/README.md) identify that merge and the later benchmark driver fix separately. Neither changes the published packages.
+
 Record the commit for these experiments. The manifests still say `2.0.0-alpha.8`. To reproduce the published packages, use the tag and checksums below.
 
 <a id="alpha8-release-checks"></a>
@@ -70,7 +72,7 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.8` in your application, resolve the new lockfile and review the diff. Run `cargo +1.85.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.8` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default 28-rule policy rejects both. |

@@ -2,6 +2,10 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
+## After alpha.8
+
+The [sixth-route study](sixth-route-investigation.md) and [Beilinson–Soulé investigation](beilinson-soule-investigation.md) led to new operations and a way to replay the reasoning between results. The [continuity work](research-continuity.md) made those cases portable. The [end-to-end audit](../verification/end-to-end-audit.md) tightened the checks and reduced repeated work. [Measurements after the merge](../verification/measurements/2026-12-27/README.md) retain the earlier baselines so that each change can be evaluated separately.
+
 ## Published 2.0 prereleases
 
 | Release | Rust packages | What changed | Reproduce |

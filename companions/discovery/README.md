@@ -108,7 +108,9 @@ For a new study, [set the objective before searching](CASES.md#decide-what-the-c
 
 ## Qualification and extension
 
-Read [source correspondence](RECONSTRUCTION.md), [literature](LITERATURE.md), [implementation priorities](FOLLOWUP-RESEARCH.md), [mathematical foundations](METHOD.md), [verification](VERIFICATION.md), and [qualification](QUALIFICATION.md). The optional [Lean audit](formal/README.md) fixes the theorem types and only imports Mathlib. The original source pins are in sources.json. The 202-row predecessor register is carried in contracts-alpha1.csv.
+Read the [mathematical foundations](METHOD.md) and [verification guide](VERIFICATION.md) for the original-coordinate checks. The [v3 campaign](CAMPAIGN.md) compares strategies under equal work limits. The [ablation study](ABLATION.md) measures how much of the coverage change comes from direct arithmetic and how much comes from routing through a quotient.
+
+The [source correspondence](RECONSTRUCTION.md), [literature](LITERATURE.md), [original priorities](FOLLOWUP-RESEARCH.md) and [alpha.2 qualification](QUALIFICATION.md) record the early experiments. The strategy companion now implements [polynomial lumping](strategy/POLY.md), [displacement discovery](strategy/DISPLACEMENT.md) and [common reducing blocks](strategy/BLOCKS.md) for the input classes described in those guides. The optional [Lean audit](formal/README.md) fixes the theorem types and only imports Mathlib. The original source pins are in sources.json. The 202-row predecessor register is carried in contracts-alpha1.csv.
 
 A future route should state its source and target predicates, its exact domain and resource envelope, a witness for every bridge, and the check that closes the original obligation. Heuristics may order proposals. They cannot change admissible evidence. The current controller constructs one common quotient, evaluates an observation word and tries a finite set of supported strategies. Its internals do not enumerate arbitrary mathematical conjectures, polynomial bases, symbolic cases, infinite-dimensional operators or noisy observations. Those are further research and planning tasks.
 

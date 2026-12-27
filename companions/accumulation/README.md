@@ -4,7 +4,7 @@
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-**What is stored?** A record contains an identifier and the coefficients of a monic integer law. The [screened search worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#screened-recurrence-search) is a separate checkout tool that selects candidate methods and can fall back to a full Hankel solve. The Rust library leaves search and model verification to your application.
+**What is stored?** A record contains an identifier and the coefficients of a monic integer law. The [screened search worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#screened-recurrence-search) is a separate checkout tool that selects candidate methods and can fall back to a full Hankel solve. The Rust library leaves search and model verification to your application.
 
 ## Add the library
 
@@ -14,7 +14,7 @@ Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library a
 riemann-encabulator-2-accumulation = "=2.0.0-alpha.8"
 ```
 
-The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [alpha.8 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Reuse a law on a second problem
 
@@ -59,6 +59,8 @@ To reuse just the pattern of nonzero powers, pass the result of `support` to `ri
 | `convolve` | The sum of the two orders must fit within 64. Both polynomial and filter arithmetic return `Error::Overflow` if an intermediate result exceeds `i128`. |
 
 Store `to_bytes()` in caller-managed storage. Limit reads to `MAX_SNAPSHOT_BYTES + 1` bytes so oversized data can be rejected. Treat identifiers as opaque catalog keys. Keep the original models separately. Successful replay establishes the validity of the loaded laws under your verifier. Your application must independently check for missing records or a stale snapshot.
+
+For a transfer between models, the [checkout recurrence planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) keeps the source model, transformation and fallback in a separate handoff. Replay the result against the new target and its initial state.
 
 ### Snapshot format
 

@@ -4,6 +4,8 @@
 
 Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence method, or [run a checked filter](../docs/RESEARCH_METHODS.md#first-result-in-three-commands) to see a proof constructed and checked. These experiments run from a source checkout. The [crate catalogue](../docs/API.md#rust-packages-and-entry-points) lists the separate Rust libraries.
 
+For the [27 December 2026 rerun](../verification/measurements/2026-12-27/README.md), we timed the disclosed inputs again and checked the results against the original records. The study directories retain their original evidence. Use the rerun for current machine timings and the original protocols for what the solver could see.
+
 ## Extend an earlier experiment
 
 [Six research kits](kits/README.md) connect the earlier studies to their follow-ups. Start with [ambiguous recurrences](kits/archive/README.md), [hidden rank](kits/spectral/README.md) or [finite stability](kits/finite/README.md). Then test [all critical ring lengths](kits/stability/README.md), [common live sites](kits/overlap/README.md) or [stacks of cycles](kits/graphs/README.md). Use the [checkout walkthrough](../docs/END_TO_END.md#replay-the-research-kits) for one command that checks all six.
@@ -42,7 +44,7 @@ OPENBLAS_NUM_THREADS=1 python3 -IB research/accumulation/reproduce.py --quick
 
 ### Replay the original structure study
 
-The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. The alpha.8 checkout has changed several of these files. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
+The structure launcher verifies the files listed in its [native manifest](autonomous/NATIVE.sha256) before it runs, even in quick mode. Several of those files have changed since alpha.2. Use the [alpha.2 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.2) to extract the study with its matching dependencies into a temporary directory. This keeps the current source tree intact.
 
 ```sh
 archived=$(mktemp -d)
@@ -52,7 +54,7 @@ git archive v2.0.0-alpha.2 Cargo.toml Cargo.lock LICENSE NOTICE \
 python3 -IB "$archived/research/autonomous/replay.py" --quick
 ```
 
-A successful run ends with `Replay finished successfully.` For the full study, follow the [reproduction instructions](autonomous/README.md#reproduction) in the extracted directory. The [December measurements](../verification/measurements/alpha4/README.md#comparisons-with-conventional-methods) describe the separate comparisons with newer components.
+A successful run ends with `Replay finished successfully.` For the full study, follow the [reproduction instructions](autonomous/README.md#reproduction) in the extracted directory. The [alpha.4 measurements](../verification/measurements/alpha4/README.md#comparisons-with-conventional-methods) describe the separate comparisons with newer components.
 
 ### Compare methods
 

@@ -11,6 +11,8 @@ The [manifest](manifest.json) maps 41 acceptance groups to 26 implementation uni
 
 The finite workflow also runs the [six recurrence comparisons](../../research/recurrence-benchmarks/README.md) alongside the screened-worker checks. These experiments retain their own case counts and measure distinct objectives. They leave the 41 acceptance groups unchanged. Wall times are reported for comparison and have no pass threshold.
 
+For the newer source studies, follow the [sixth-route transfer and flag checks](../../docs/tensor-transfer.md) and the [Beilinson–Soulé investigation](../../docs/beilinson-soule-investigation.md). Their fixtures live here alongside the manifest suites. The [inherited regression counts](../base/README.md) describe an earlier build. The [release record](../../docs/RELEASE_STATUS.md) identifies the published Rust packages.
+
 Run `python -B verification/replay_integration.py --list` from the root to inspect all groups. Use `--shard spectral` to run a single suite. The [guide](../../docs/RESEARCH_METHODS.md) includes setup, full replay and individual examples. The [filter pins](filter/receipts.json) identify independently regenerated public witnesses. Release evidence additionally binds the actual installed artifact hashes to a successful workflow attempt. Re-run the complete workflow after a change to an input, checker or policy.
 
 Use `--obstructions` to list failed implications and conditions for reopening them. A `review` record describes a missing argument or a counterexample awaiting executable formalization. It does not award a successful computation. The compact trace, Gram, normalization and exponent checks isolate only the indicated inference. Other IDs point to the named finite replay.

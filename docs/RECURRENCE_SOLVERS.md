@@ -4,7 +4,7 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 
 | What you have | Where to start | What you can check |
 |---|---|---|
-| Enough exact terms and a bound on the order | [Direct Hankel or rational BM](#clean-sequences) | Minimum constant-coefficient law under that bound |
+| Exact terms from a sequence known to obey a constant-coefficient law of bounded order | [Direct Hankel or rational BM](#clean-sequences) | Minimum constant-coefficient law under that bound |
 | A ratio that varies with the index, such as a factorial | [Sequence search or direct rational interpolation](#when-the-ratio-changes) | A first-order polynomial relation, with an identity check against a supplied generating rule |
 | A transition matrix and output row, with the same law required for every starting state | [Direct discovery and replay](#every-starting-state) | Minimum law for the output across all initial states |
 | Few terms, plausible nonzero coefficient positions and a model | [Refit those positions](#seven-numbers-two-next-values), then check the candidate | Minimum law for the supplied starting state |
@@ -25,7 +25,7 @@ In the Rust theorem companion, `conjecture` searches for a monic integer law wit
 
 **Why did memory miss the dense laws?** In a [200-case experiment](../research/recurrence-benchmarks/dense/README.md), 120 laws had every coefficient nonzero. The learned methods supplied none of those 120. Direct bounded search found all 60 of degrees 9–12 and stopped at 12. All 60 laws of degrees 13–16 were irreducible over the rationals. None matched any of the 113 stored sets of positions or 128 filters. Trying more entries from that snapshot would still leave those 60 cases open.
 
-The full native Hankel pass recovered every miss. Calling it directly was **2.23× as fast** as screening, bounded search and fallback on the full batch of 120 dense laws and 80 binomials, including the same proof checks. When enough clean terms are already in hand, try the direct solver first.
+The full native Hankel pass recovered every miss. In the original 200-case experiment, direct Hankel was **2.23× as fast** as screening, bounded search and fallback, including the same proof checks. On the [27 December rerun](../verification/measurements/2026-12-27/research/README.md), the corresponding median batch times were 1.42 s and 3.63 s. Both routes verified all 200 models. When enough clean terms are already in hand, try the direct solver first.
 
 ## When the ratio changes
 
@@ -52,7 +52,7 @@ The first pair of traces agree forever. Their shortest laws valid for every star
 
 Use `discover(A, c)` and `replay(A, c, taps)` in the [Rust discovery companion](../companions/discovery/rust/src/lib.rs). Discovery finds the first row dependence. Replay checks the identity and independence of the preceding rows.
 
-On [100 pairs of systems](../research/recurrence-benchmarks/universal/README.md), scalar Hankel found the correct minimum law for all 200 observed runs. Only 100 of those laws passed the stronger all-state check. Given the same matrix and output row, direct discovery and a Hankel solver that generated a revealing trace both verified **200/200**. Direct discovery was about **2.2× as fast** by the ratio of aggregate times in both runs. The test deliberately chose systems where one revealing starting state sufficed.
+On [100 pairs of systems](../research/recurrence-benchmarks/universal/README.md), scalar Hankel found the correct minimum law for all 200 observed runs. Only 100 of those laws passed the stronger all-state check. Given the same matrix and output row, direct discovery and a Hankel solver that generated a revealing trace both verified **200/200**. The original two runs gave a ratio of about **2.2×** in favor of direct discovery by aggregate time. In the December rerun direct discovery again had the lower median time on every model in both passes. The test deliberately chose systems where one revealing starting state sufficed.
 
 ## Seven numbers, two next values
 

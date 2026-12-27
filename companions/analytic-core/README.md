@@ -90,4 +90,11 @@ At $F=0$ the certified floor is zero. The Python profile computes the source mom
 
 ## Reference checks
 
-Run **python -B cross_check.py PATH_TO_EXECUTABLE PATH_TO_ANALYSIS_DIRECTORY**. The second path identifies the folder containing rankbound.py. The script compares all 30 Fourier decisions, 90 hidden-rank decisions, 48 deterministic rational matrix goals, 48 scalar threshold decisions, 27 wide comparisons and typed refusal paths. Add `--compare-individual` to compare all 216 primary responses with separate invocations. The squared threshold reference is independent of the Rust budget expression. The Python and Rust versions share the mathematical rules. These checks are regression tests and provide no general executable refinement proof.
+From `companions/analytic-core`, build the executable and compare its output with the Python references in the checkout. On Windows append `.exe` to the executable path.
+
+```sh
+cargo +1.100.1 build --release --locked --offline --target-dir target
+python -B cross_check.py target/release/analytic-core ../discovery/analysis --compare-individual
+```
+
+The script checks 30 Fourier decisions, 90 hidden-rank decisions, 48 deterministic rational matrix goals, 48 scalar threshold decisions, 27 wide comparisons and typed refusal paths. With `--compare-individual` it also compares the 216 primary responses with separate invocations. The squared threshold reference is independent of the Rust budget expression. The Python and Rust versions share the mathematical rules. These checks are regression tests and provide no general executable refinement proof.
