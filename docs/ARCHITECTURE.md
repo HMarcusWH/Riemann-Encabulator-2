@@ -55,6 +55,8 @@ The [case format](../companions/discovery/CASES.md) connects the two cycles. A r
 
 A hint can guide search and a scheduling dependency can order work. Only a [checked inference](../companions/discovery/CASES.md#check-the-relationship-between-results) establishes the requested mathematical relationship. For example, specializing an all-state law to one initial state preserves validity. A mode may vanish on that orbit, so a minimality request triggers a new check. The [handoff experiment](research-continuity.md#reproduce-the-handoff) exercises that distinction.
 
+The [signed lift example](RESEARCH_METHODS.md#does-the-evidence-answer-the-question) separates three decisions. The manifest identifies the stored files. The checker rebuilds the signed chain from its projected parent and tests the full equations. The reviewer then compares that result with the independently specified objective. A valid reconstruction can leave a request for a direct witness unmet. Programs that need a particular result should supply the expectation and set `--require-objectives`.
+
 ## Choose an execution path
 
 For a calculation in a Rust application, start with the [core or a profile](API.md#rust-packages-and-entry-points). For a claim you need to check in another process, keep an independent copy of the problem or goal and choose the checker for the evidence format below. [Build and replay an exact proof](END_TO_END.md)

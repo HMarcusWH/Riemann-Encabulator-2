@@ -2,7 +2,7 @@
 
 Start from an empty directory for the walkthrough. The first example checks a fraction. The next one changes the goal under an otherwise identical proof so you can see exactly what the verifier accepts. Keep the same shell open for steps 2 and 3.
 
-For a Rust application, start with the [alpha.8 registry examples](GETTING_STARTED.md#install-from-cratesio). The walkthrough below builds the [matching release source](#select-the-twelve-package-revision) so you can also run the planner, verifier and SDK. The [recurrence example](#reuse-a-recurrence-in-another-problem) needs neither Node nor the Python SDK.
+For a Rust application, start with the [alpha.8 registry examples](GETTING_STARTED.md#install-from-cratesio). The numbered walkthrough builds the [matching release source](#select-the-twelve-package-revision) for the proof tools and SDK. Use a separate current checkout for the [recurrence planner and case handoff](#move-and-replay-a-recurrence-case). The [recurrence example](#reuse-a-recurrence-in-another-problem) needs neither Node nor the Python SDK.
 
 | What you want to check | Expected result |
 | --- | --- |

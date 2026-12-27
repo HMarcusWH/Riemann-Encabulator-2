@@ -1,6 +1,14 @@
-# Riemann Encabulator 2 · Build and test alpha.8
+# Riemann Encabulator 2 · Build and test
 
-Start with the [alpha.8 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. For a build from source, follow the [release checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+## Current checkout
+
+To work on cumulative discovery, record `git rev-parse HEAD 'HEAD^{tree}'` in the checkout you intend to test. Start by [replaying a case](docs/GETTING_STARTED.md#replay-a-case-from-current-source) with standard Python. Then [change the requested outcome](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) and verify that the same evidence leaves it unmet. For the installed server, [test a handoff](docs/END_TO_END.md#move-and-replay-a-recurrence-case) with a changed model. Keep the case, the independent request and any open premises together with the revision.
+
+Use the [post-merge results](verification/measurements/2026-12-27/README.md) to repeat the matched benchmarks. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
+
+## Published alpha.8 build
+
+Start with the [alpha.8 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
 
 [Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha8-release-checks)
 

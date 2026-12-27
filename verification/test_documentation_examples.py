@@ -61,6 +61,36 @@ class DocumentationExamples(unittest.TestCase):
             self.assertIn("F07", {item["id"] for item in replay(obstructions)})
             self.assertEqual(replay(rejection, 2)["status"], "rejected")
 
+    def test_signed_lift_objectives(self):
+        guide = docs.ROOT / "docs/RESEARCH_METHODS.md"
+        heading = "### Does the evidence answer the question?"
+        (_, setup), (_, control) = docs.examples(guide, "sh", heading)
+        python, flag, _, source, _ = shlex.split(setup.split("<<", 1)[0].splitlines()[-1])
+        self.assertEqual((python, flag), ("python3", "-IB"))
+        directory = docs.ROOT / setup.splitlines()[0].removeprefix("d=")
+        tool = docs.ROOT / setup.splitlines()[1].removeprefix("t=")
+        with tempfile.TemporaryDirectory() as out:
+            def run(args, code, body=None):
+                command = [sys.executable, "-IB", *[a.replace("$d/", str(directory) + "/")
+                           .replace("$out/", out + "/").replace("$t", str(tool)) for a in args]]
+                result = subprocess.run(command, input=body, capture_output=True, text=True, cwd=out)
+                self.assertEqual(result.returncode, code, result.stderr)
+                return result.stdout
+
+            # Execute only the Python example and the three documented CLI calls.
+            body, commands = setup.split("<<'PY'\n", 1)[1].split("\nPY\n")
+            run(["-", source, out], 0, body)
+            pack, check = commands.splitlines()
+            for line, code in ((pack, 0), (check, 0), (control, 1)):
+                args = shlex.split(line)
+                self.assertEqual(args[:3], ["python3", "-IB", "$t"])
+                output = run(args[2:], code)
+                if line != pack:
+                    report = json.loads(output)
+                    self.assertEqual(report["established"], ["lift"])
+                    self.assertEqual(report["objectives"]["complete"], code == 0)
+                    self.assertEqual(report["objectives"]["unmet"], ["lift"] if code else [])
+
     def test_delivery_prerequisites(self):
         # CI supplies cached dependencies and a staged wheel. Readers must obtain both first.
         for section, prerequisite, operation in (

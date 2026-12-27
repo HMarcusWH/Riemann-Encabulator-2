@@ -2,7 +2,9 @@
 
 [Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha8-release-checks) · [Contract index](../docs/adr/README.md)
 
-[End-to-end audit plan and results](end-to-end-audit.md) covers the path from an independent question to installed replay, transfer and performance measurement.
+The [end-to-end audit](end-to-end-audit.md) covers the path from an independent question to installed replay, transfer and performance measurement.
+
+The [27 December rerun](measurements/2026-12-27/README.md) links the matched source revisions, raw timings and correctness controls. Recalculate the summary with `python3 -IB verification/test_measured_main.py`. The [documentation review](documentation-review.md) records how to check the guides against the code, release packages and historical evidence.
 
 ## Choose a check
 

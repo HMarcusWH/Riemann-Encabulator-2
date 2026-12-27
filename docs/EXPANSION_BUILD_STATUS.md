@@ -12,6 +12,8 @@ packaging commands for consumers and the handoff to independent reviewers.
 
 The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) includes twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
 
+For current source, [review a case](RESEARCH_METHODS.md#does-the-evidence-answer-the-question), [transfer a law](../companions/mcp/PLANNER.md), or [recover interrupted work](../companions/discovery/CASES.md#recover-incomplete-work). The [audit](../verification/end-to-end-audit.md) tests these workflows across the source tree and installed tools. The [release record](RELEASE_STATUS.md) identifies which code users receive through Cargo.
+
 ## Release and proof composition
 
 | Build card | Implemented scope and replay route |

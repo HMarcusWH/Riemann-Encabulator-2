@@ -2,6 +2,8 @@
 
 The transferable step is to compare **the same witness, with the same prices and side conditions, on the same scales**. The order of the choices matters. A second result came from asking the Encabulator to fit recurrences to its own work. The original solver spent 806 metered arithmetic operations on a 16-row system that now takes 46.
 
+The [merged-source repeat](../verification/measurements/2026-12-27/README.md#does-the-structured-solver-still-save-work) reproduced the work counts, outputs and negative controls. Sixteen pairs gave a median 2.85× wall-time speedup against the original solver. The measurements below describe the first study.
+
 ## Where the work fits
 
 [RE2](../README.md) exposes finite exact calculations through a dependency-free Rust core, six numeric profiles and companion tools. Discovery proposes witnesses. Replay starts from the original question and verifies the witness independently. A portable case records the question, the permitted assumptions and which conclusions survived replay. The general theorems and their assumptions have a separate Lean check.
