@@ -11,3 +11,5 @@ The [alpha.8 approval](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5
 Use `python3 -B -I release-control/prepare_alpha9.py --repo /path/to/clean-candidate --source-repo HMarcusWH/zeta-23-lean=/path/to/zeta-23-lean --output /path/to/new-results` to reconstruct the review inputs. The helper checks file hashes and exact Git revisions. It grants no authorization.
 
 [Release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d6bd63f748196c6728807f4a00d954a2ed86b5ff/docs/ALPHA9_RELEASE_CHECKLIST.md) · [Benchmark comparison and original runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d6bd63f748196c6728807f4a00d954a2ed86b5ff/verification/measurements/alpha9/README.md)
+
+[Technical authorization](release-control/SCOPE_AUTHORIZATION.md) was conditional on the PR tree landing unchanged. The merge satisfied this condition.
