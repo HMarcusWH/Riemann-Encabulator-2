@@ -85,7 +85,7 @@ Supply 1–64 targets with at most 16,384 matrix entries in total. Keep the work
 
 An open row may include `retry` with concrete `degree_cap`, `count` and `fit_budget` arguments for the **same goal**. These allow a complete direct scan through d, subject to arithmetic limits. After overflow the suggested prefix can be shorter to avoid unnecessary large terms. `retry_wider` raises the degree cap to the dimension. That changes the question. Use it only when the wider goal is acceptable and retain the new goal independently. No retry happens automatically. For a batch, retry only the open rows and group them by the desired limits.
 
-The [seeded audit](tests/audit_recurrence.py) checks 240 small models against independent rational elimination. The restricted limits solved 75. On the 165 open rows, retrying at the original degree cap solved 78 more. The other 87 solved at the wider cap. The audit also tests all eight combinations of relaxing the three limits. These are finite controls on dimensions 1–5.
+The [seeded audit](tests/audit_recurrence.py) checks 240 small models against independent rational elimination. The [eight combinations of limits](../../verification/measurements/2026-12-27-followup/planner_limits.json) illustrate why one change can be insufficient. The restricted run solved 75. Raising the sample count alone solved 117 in total, raising the fit budget alone solved 95 and raising both solved 153. The suggested retries recovered the same 78 additional models at the original degree cap. The remaining 87 solved at the wider cap. These are finite controls on dimensions 1–5.
 
 ```sh
 python -IB companions/mcp/tests/audit_recurrence.py --limits
@@ -117,7 +117,7 @@ The [benchmark](tests/recurrence_benchmark.py) fixes generation 08 source `9cdee
 
 Both arms solved every target. The degree bound excluded 26 targets. On the other 24, the screen detected 16 independent supports and six lower-degree laws. Both remaining transfers succeeded. Before screening, the same planner attempted all 24 transfers and requested 2,944 terms across fitting attempts. Screening itself inspected 768 terms and the planner still paid for source checks. This known panel demonstrates recovery and makes the extra cost visible. It provides no evidence of a general speed advantage. The short-prefix control above isolates a case where reuse actually changes the answer available under the fitting rules.
 
-The [27 December measurements](../../verification/measurements/2026-12-27/research/README.md) separate two questions. On this fixed panel, the planner took 2.20 s with support and 1.84 s without it, including independent case replay. The audit’s revision comparison times both routes together and stops before case replay. It measures the cost of the planner implementation across versions. It cannot tell you whether supplying a method helps.
+The [pre-batching measurements](../../verification/measurements/2026-12-27/research/README.md) separate two questions. On this fixed panel, the planner took 2.20 s with support and 1.84 s without it, including independent case replay. The audit’s revision comparison times both routes together and stops before case replay. It measures the cost of the planner implementation across versions. It cannot tell you whether supplying a method helps.
 
 The [batch comparison](tests/benchmark_recurrence_batch.py) runs the same panel in four rotating orders after a warmup. It requires the standalone and batched `transfer_first` reports to agree after moving source accounting and the handoff to the batch. All four arms verified and independently replayed 50/50 targets. The batch reduced source admissions from 50 to 1. Automatic routing ran zero support screens and used the same 30 direct fits and 20 recoveries as the control.
 
@@ -128,4 +128,6 @@ The [batch comparison](tests/benchmark_recurrence_batch.py) runs the same panel 
 | Batched auto | 319 ms | 1.898 s |
 | Standalone direct | 346 ms | 1.851 s |
 
-These local timings exclude MCP transport. The small differences between batch and direct can vary across runs.
+The [four runs](../../verification/measurements/2026-12-27-followup/planner_pairs.json) exclude MCP transport. Batching saved 137 ms of median transfer search and checks. Separate replay still took about 1.5 s, and direct search had the lowest median including replay. Small differences can vary across runs.
+
+The [worker checks](../../verification/measurements/2026-12-27-followup/workers.json) also fit all 50 targets and the direct comparison in one request per routing mode. The larger reply was 194,984 bytes. Check the size of your own models and proofs before choosing a batch size.

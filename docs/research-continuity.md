@@ -36,13 +36,15 @@ On an installation without every backend, use `--check-available` to enumerate a
 
 ## Qualification record
 
+For the [post-58 source](../verification/benchmark-closure.md#end-to-end-verification), the full installation exercised both stdio and HTTP. Use the [batch comparison](../companions/mcp/tests/benchmark_recurrence_batch.py) for the four-method timing below.
+
 | Test | Result on Linux, Python 3.12 |
 | --- | --- |
-| Clean installation | 63 of 63 available examples passed with Python and Node. |
-| Full installation | 151 of 151 examples passed with the native executables, research checkout and Lean 4.37.1. |
+| Python and Node installation | 65 of 65 available examples passed. The Python-only profile lists 59 tools. |
+| Full installation | 154 of 154 examples passed with the native executables, research checkout and Lean 4.37.1. |
 | Changed initial state | The independent reviewer replayed the moved case. Reuse produced a nonminimal candidate. Direct recovery returned the minimal law, and the next attempt used the recorded miss. |
 | Open proposal and interrupt | The complete case remained absent. A moved run retained the independent siblings. Resume discarded a corrupt candidate and produced the same manifest as a fresh build. |
 | Mathematical controls | A prefix failed an all-state objective. Changed dynamics, an absent expected edge, an unknown inference and a changed gain budget did not establish the requested argument. A checked negative lift satisfied a refutation objective. |
-| Performance | The two arms each verified all 50 final archived laws. Rank screening excluded 22 futile fits and retained the two successful transfers. Direct fitting still took less total time on this panel. |
+| [Shared-source comparison](../verification/measurements/2026-12-27-followup/planner_pairs.json) | All four methods verified 50/50 laws. With replay, transfer first took 2.055 s in separate calls and 1.872 s in one batch. Direct fitting took 1.851 s. Two transfers succeeded. |
 
 The archive is a known control. The added [fresh models](../companions/mcp/tests/test_recurrence_planner.py) vary eigenvalues and initial states, including cancellation and an insufficient prefix. These tests cover the supported operations. They make no claim of general acceleration or of solving an external theorem. A new inference still needs a mathematical argument and a registered checker. Work estimates are left unknown wherever the implementation has no defensible unit.

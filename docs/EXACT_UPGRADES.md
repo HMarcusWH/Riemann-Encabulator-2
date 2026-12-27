@@ -32,9 +32,22 @@ python3 -B "$d/strategy_check.py" "$goal" "$out/proof.json"
 
 The construction cap covers search. Budget separately for checking. Inspect `status` even if the command exits successfully, because the search CLI also returns exit code zero for an open problem.
 
+## Coverage in the current checkout
+
+At the same 600-unit search cap, [`quotient-span`](../companions/discovery/strategy/GUIDE.md#try-a-quotient-at-the-word-length-boundary) adds a probe for dense words with low constraint rank. Choose it explicitly with `--policy quotient-span`. The [paired records](../verification/measurements/2026-12-27-followup/span.json) count verified goals and include the work of independent admission.
+
+| Panel | `quotient-auto` | `quotient-span` | Lost successes |
+| --- | ---: | ---: | ---: |
+| Development, 600 units | 519/1,152 | 591/1,152 | 0 |
+| Held out, 600 units | 1,554/3,456 | 1,770/3,456 | 0 |
+| Additional budgets | 295/600 | 384/600 | 0 |
+| Cancellation controls | 497/497 | 497/497 | 0 |
+
+The 216 extra held-out successes raised coverage by 6.25 percentage points. Total charged work across that panel rose 7.9%, from 3,827,439 to 4,129,221. At 100,000 units both policies completed all 4,608 development and held-out goals. The default remains `qualified`. The original measurements below retain their own policies and clocks.
+
 ## Decision
 
-Keep `qualified` as the default strategy for observables. On the synthetic held-out set, `quotient-auto` verified **321 more ordered goals** at 600 construction units and retained every baseline completion. It used more CPU time overall. Choose it explicitly with `--policy quotient-auto` when coverage under that cap matters most. At 100,000 units every policy completed every case.
+The original campaign retained `qualified` as the default strategy for observables. On the synthetic held-out set, `quotient-auto` verified **321 more ordered goals** at 600 construction units and retained every baseline completion. It used more CPU time overall. Choose it explicitly with `--policy quotient-auto` when coverage under that cap matters most. At 100,000 units every policy completed every case.
 
 These are **two policies in the same alpha.2 checkout**. For a comparison of the two Rust versions, see [measured performance](PERFORMANCE.md#alpha1-and-alpha2-on-the-same-inputs).
 

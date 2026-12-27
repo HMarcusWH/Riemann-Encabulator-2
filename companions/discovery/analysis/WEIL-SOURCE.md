@@ -17,6 +17,13 @@ recomputes them from the independently supplied aperture before deriving an
 source rebuild is cached. The caller supplies neither interval constants nor
 an event list. The code accepts this one aperture, one order and one normalization.
 
+In [six paired replays](../../../verification/measurements/2026-12-27-followup/analytic_replay.json)
+the median was 4.789 s after clearing the source cache and 4.72 ms on the
+next replay in the same process. All 36 changed requests were rejected.
+Separate source rebuilds against the earlier implementation gave identical
+certificates and a median time ratio of 1.06 with substantial variation.
+A fresh CLI process still pays the rebuild cost.
+
 The source code adapts the supplied **Encabulator Architecture Pilots** and
 uses the pinned Lean declarations above for normalization and source identity.
 The current runtime replay verifies exact arithmetic under the derivations

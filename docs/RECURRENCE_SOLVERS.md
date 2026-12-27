@@ -17,6 +17,12 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 
 [Measured results and timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the experiments](../research/recurrence-benchmarks/README.md)
 
+## Current results on known models
+
+The [latest controlled comparison](../research/recurrence-benchmarks/FRESH_ROUTES.md) used 1,000 archived models and two new 200-model panels. Screening alone verified 1,171 of 1,400. Exact fallback recovered all 229 misses. Full Hankel and rational BM each verified all 1,400 and took less time than screening with fallback on each panel. Use a direct method first when the model and observations permit it.
+
+For [20 problems per scope](PERFORMANCE.md#recurrence-search-and-replay), automatic selection reduced median batch time from 86.38 to 27.96 ms for one initial state and from 70.33 to 24.05 ms for every initial state. Integer elimination reduced the sample-fit batch from 105.38 to 34.66 ms. The latter preserved the evidence and charged work exactly. A sample fit still needs a separate model argument before reuse as a law.
+
 ## Clean sequences
 
 Suppose an exact rational sequence satisfies a homogeneous constant-coefficient law of order at most $d$ from the start. The first $2d$ terms suffice to identify the minimum law under that assumption. [Algorithm 7.14 in Stein](https://wstein.org/books/modform/stein-modform.pdf#page=130) gives the order condition. A good fit alone cannot tell you whether the assumption holds.
@@ -74,6 +80,8 @@ Each of the [250 compatible examples](../research/recurrence-benchmarks/short/RE
 In the [three-term example](../companions/mcp/PLANNER.md), subtract twice the preceding term from each of $5,13$ in the prefix $2,5,13$. The residuals $1,3$ suggest tripling. Combining the two factors gives taps `[6,-5,1]`. Only checking the supplied model establishes validity and minimality for this starting state. Direct fitting under the same prefix rules stays open.
 
 Use `native_plan_recurrence` with `compare=true` to run the direct control on a separate equal budget. Inspect `comparison` and `work`. In the [50-model comparison](../companions/mcp/PLANNER.md#paired-check-on-archived-targets) both routes solved every case. Only two used the transferred support successfully, and source checks cost extra. The [handoff demonstration](END_TO_END.md#move-and-replay-a-recurrence-case) shows how the planner handles a valid law that ceases to be minimal.
+
+For several targets sharing a source, [batch the planner](../companions/mcp/PLANNER.md). On the 50-model panel, source admission fell from 50 checks to one and all 50 final target checks remained. Including independent replay, transfer-first time fell from 2.055 to 1.872 s. Direct fitting took 1.851 s.
 
 ## Other objectives and limits
 

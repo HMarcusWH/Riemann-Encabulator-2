@@ -17,7 +17,7 @@ Every screening miss in the three panels was eligible for fallback. The full pas
 
 ## Measured outcomes
 
-The table gives median elapsed seconds across four rotated passes on a shared Linux host. Each pass reproduced the same 5,600 arm outcomes. The full methods and screening with fallback all reached 100% verified coverage. The primary screened policy spent a median 0.168 seconds on updates, included in its total.
+The table gives median elapsed seconds across [four rotated passes](../../verification/measurements/2026-12-27-followup/recurrence.json) on a shared Linux host. Each pass reproduced the same 5,600 arm outcomes. The full methods and screening with fallback all reached 100% verified coverage. The primary screened policy spent a median 0.168 seconds on updates, included in its total.
 
 | Panel | Screened | Fallback recoveries | Screening alone | Screening with fallback | Full Hankel | Rational BM |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

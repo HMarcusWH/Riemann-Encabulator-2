@@ -83,4 +83,6 @@ Run `node --test domains/linear-program*.test.mjs test/linear-program-proof.test
 | 32 | 51 / 96 | 96 / 96 |
 | 256 | 83 / 96 | 96 / 96 |
 
-The earlier reduced solver completed 26 and 90 at the two smallest caps. For a budget stop on similar inputs, a caller can explicitly retry with `{ systems: 32 }`. The first call never raises its own cap. These are completion counts on deliberately repetitive inputs. The same 96 instances recur at each limit. They provide no estimate of typical column duplication, elapsed time or general solver speed.
+The [earlier reduced planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27/proof/README.md#what-changed-in-coverage) verified 26 at two solves and 90 at eight. The [follow-up](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/benchmark-closure.md#implementation-plan-and-acceptance-results) gained 70 and six completions at those limits. At 32 and 256 solves both versions already covered the full panel. The same 96 deliberately repetitive inputs recur at every limit. These counts measure coverage and give no estimate of typical column duplication or elapsed time.
+
+If a request with a small cap stops at its budget, a caller can explicitly retry with a larger value such as `{ systems: 32 }`. The first call never raises its own cap.

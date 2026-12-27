@@ -4,6 +4,10 @@ In the original run the largest split window fell from **3.62 s to 1.37 s** in t
 
 A [repeat against the merged checkout](../verification/measurements/2026-12-27/README.md#seven-exact-linear-problems) reproduced all seven answers. With the larger shared host load, the same window took 9.86 s on the old code and 3.26 s on the new. Compare within each pair of builds. The table below retains the original measurements.
 
+## Certificate replay after PR 58
+
+Two [later checks](PERFORMANCE.md#sparse-and-affine-replay) isolate replay from the end-to-end native timings in this study. For 16, 128 and 512 sparse directions, Rust verification improved 2.52×, 10.54× and 34.15× over 32 paired measurements per shape. The dense 16-direction control measured 1.01×. For the independent Python affine checker at rank six, the median paired speedup was 8.66× in process and 4.81× with fresh processes. Both runs rejected all 35 altered checks. These are separate workloads. The seven matrix timings below still describe their original native commands.
+
 ## What changed
 
 The [batch reducer](../profiles/arbitrary-precision/src/linear/reduce.rs) requests just the target columns from an elimination of the augmented matrix. Previously it also cleared the other columns above every pivot. [Elimination](../profiles/arbitrary-precision/src/linear/echelon.rs) now uses the following rule when fewer than `floor(columns / 4)` columns are requested.

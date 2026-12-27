@@ -197,6 +197,16 @@ These are bounded operations over the [discovery code](../discovery/README.md), 
 
 The worker enforces a single deadline and the ordinary request and reply size limits across the batch. Split an oversized batch. A malformed arithmetic or LP request fails the entire call. An open mathematical result remains open. Run `python -IB companions/mcp/tests/benchmark_checked_batches.py` from the repository root with the installed wheel to compare single calls and batches.
 
+The [checked worker measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/2026-12-27-followup/checked_batches.json) compare five alternating sweeps of the same examples. Each request starts one isolated worker. Every batch reply must match the single-call reference.
+
+| Example | Median single call | Batch size | Median time per item in batch |
+| --- | ---: | ---: | ---: |
+| Exact arithmetic | 136.62 ms | 128 | 0.94 ms |
+| Linear program | 128.98 ms | 8 | 19.94 ms |
+| PSD budget | 140.14 ms | 128 | 0.94 ms |
+
+Use batches to spread worker startup across independent inputs. The client waits for the entire reply. For example, the eight LPs took a median 159.50 ms together, longer than the single LP. These timings exclude MCP transport.
+
 ### Optional runtimes
 
 The full installer records only server-owned paths in `venv/encabulator.json`. The ordinary command and both transports load those paths automatically. The base wheel has no bundled native executables or Lean distribution. A locally available Node.js 22+ enables proof planning and domain calls. The `stability` extra supplies NumPy and SciPy for certificate replay, including on systems without the Unix `resource` module. An operator can set `ENCABULATOR_VERIFIER` to an absolute path for the independent Rust verifier. Use `--check` for four base examples. Use `--check-full` to require every backend and exercise every example.

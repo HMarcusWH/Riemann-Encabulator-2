@@ -101,7 +101,7 @@ Run `python3 -IB research/recurrence-benchmarks/route_selection.py --count 6`. T
 | One orbit | 6 | 0 | 6 | 2 | — | 6 | — |
 | Samples | 6 | 0 | 1 | 0 | 6 | 1 | — |
 
-Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports inapplicable arms separately within refusals. With `--count 20`, automatic routing checked all 20 cases in each scope. In each model scope it used 18 direct scans and two support refits. All 20 sample fits used ratios and matched all 48 held-out terms. The explicit Hankel and support arms each fit seven prefixes, and each missed the continuation on all seven. `continuations_48` records these forecast checks separately from the prefix verdict.
+Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports inapplicable arms separately within refusals. With [`--count 20`](../../verification/measurements/2026-12-27-followup/route_selection20.json), automatic routing checked all 20 cases in each scope. In each model scope it used 18 direct scans and two support refits. All 20 sample fits used ratios and matched all 48 held-out terms. The explicit Hankel and support arms each fit seven prefixes, and each missed the continuation on all seven. `continuations_48` records these forecast checks separately from the prefix verdict.
 
 Here are the six-case automatic route measurements on Python 3.12.16 with tracemalloc active, including proposal, checking and proof encoding. Proof bytes are totals, peak bytes are the largest traced allocation peaks and the 95th percentile is the slowest of six cases.
 
@@ -110,6 +110,14 @@ Here are the six-case automatic route measurements on Python 3.12.16 with tracem
 | All states | 6.18 | 10.05 | 25,256 | 1,327 |
 | One orbit | 4.27 | 13.42 | 20,492 | 1,368 |
 | Samples | 14.87 | 22.39 | 32,248 | 1,408 |
+
+The [paired run](../../verification/measurements/2026-12-27-followup/paired_route.json) and [repeat](../../verification/measurements/2026-12-27-followup/routes-repeat.json) compare automatic routing against commit `244dd76`. Each cell below gives the median time for **20 proposals together** over six alternating pairs. A separate control and independent replay ran after each timed batch. Neither run used allocation tracing.
+
+| Scope | Baseline | Follow-up | Baseline repeat | Follow-up repeat |
+| --- | ---: | ---: | ---: | ---: |
+| All states | 70.33 ms | 24.05 ms | 69.38 ms | 25.03 ms |
+| One orbit | 86.38 ms | 27.96 ms | 84.64 ms | 27.64 ms |
+| Samples | 105.38 ms | 34.66 ms | 103.92 ms | 37.06 ms |
 
 For a separate comparison of full exact fits and screening on 1,000 archived models and two new 200-model panels, see [Screening and full exact recovery](../../research/recurrence-benchmarks/FRESH_ROUTES.md). Those trials require a verified minimum law for one initial state.
 

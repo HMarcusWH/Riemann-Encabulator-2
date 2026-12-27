@@ -68,7 +68,7 @@ The two arms alternate on each input. Both must respect the same search and widt
 | Additional generated inputs, seed 5824427 | 50–2,300 | 295/600 | 384/600 | 0 |
 | Cancellation controls, dimensions 4–10 | 6–16 times dimension | 497/497 | 497/497 | 0 |
 
-The [extra probe](strategy/GUIDE.md#try-a-quotient-at-the-word-length-boundary) closed 216 more held-out goals at 600 units. Search work fell from 1,748,715 to 1,740,969 units. Including admission, total work rose from 3,827,439 to 4,129,221 units. The generator and partitions are public. The coverage result measures these inputs and gives no general latency or completion guarantee.
+The [extra probe](strategy/GUIDE.md#try-a-quotient-at-the-word-length-boundary) closed [216 more held-out goals](../../verification/measurements/2026-12-27-followup/span.json) at 600 units. Search work fell from 1,748,715 to 1,740,969 units. Including admission, total work rose from 3,827,439 to 4,129,221 units. The generator and partitions are public. The coverage result measures these inputs and gives no general latency or completion guarantee.
 
 ## Paired timing and optional arithmetic
 

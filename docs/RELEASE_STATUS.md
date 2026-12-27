@@ -6,6 +6,8 @@ Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-curre
 
 The [end-to-end audit](../verification/end-to-end-audit.md) was merged in [PR 57](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/57). The [repeat measurements](../verification/measurements/2026-12-27/README.md) identify that merge and the later benchmark driver fix separately. Neither changes the published packages.
 
+The [follow-up to PR 58](PERFORMANCE.md#current-checkout) adds checked batching and a signed Gram witness. The source verifier has **29 default rules**, compared with 28 in alpha.8. Review the [policy and receipt changes](../verification/benchmark-closure.md#what-the-proof-checks-establish) when upgrading. The [local qualification](../verification/benchmark-closure.md#end-to-end-verification) covered 41 integration groups and 154 installed examples. Release qualification is separate.
+
 Record the commit for these experiments. The manifests still say `2.0.0-alpha.8`. To reproduce the published packages, use the tag and checksums below.
 
 <a id="alpha8-release-checks"></a>

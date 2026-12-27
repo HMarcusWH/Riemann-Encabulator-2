@@ -191,7 +191,7 @@ The [panels](../verification/research/filter_panels.py) compare 1,000 seeded two
 | 1 | Equal rational endpoints at `6/5` and height 128 establish the exact value `1505746/12959`. The packet retains its interval type. |
 | 23 | Strict intervals with positive lower bound and relative gap `(upper - lower) / lower < 1e-7`. The exact minima remain open. |
 
-The [optional refinement and denominator audit](../companions/discovery/strategy/RESEARCH-METHODS.md#tighten-a-strict-filter-interval) tightened both endpoints on all 23. The largest relative gap fell to approximately `1.09e-15`. An independent rational enclosure for each case excludes every fraction with a denominator of at most 256 digits. Exact values remain open. A narrower interval alone cannot establish irrationality.
+The [optional refinement and denominator audit](../companions/discovery/strategy/RESEARCH-METHODS.md#tighten-a-strict-filter-interval) tightened both endpoints on all 23. The [largest relative gap](../verification/measurements/2026-12-27-followup/filter.json) fell from `9.97e-8` to `1.09e-15`. Total work rose from 2,333,581 to 2,364,067 units. An independent rational enclosure for each case excludes every fraction with a denominator of at most 256 digits. Exact values remain open. A narrower interval alone cannot establish irrationality.
 
 For the seven ratios, the generator builds a single Möbius table. Each open interval uses the difference of two prefix sums. The generator stores those sums only at distinct endpoints. Empty intervals contribute zero. The independent Python checker retains at most 4,096 parsed rational literals within one proof. A cache hit still incurs the full input charge.
 
@@ -310,7 +310,7 @@ python -B verification/replay_integration.py --full --out local-results.json --s
 
 The [case inventory](../qa/integration/README.md) explains the four shards. The six paired benchmarks alternate direct and selected order after warm-up over sixteen pairs. The same host runs 19 paired core workloads from clean checkouts of alpha.3 and the current commit. The sample file keeps both panels and raw order. Compare only matching outcomes, including the native width refusal. No timing result silently changes a default policy.
 
-The [performance guide](PERFORMANCE.md) separates comparisons against alpha.3 from improvements within alpha.4. The [December rerun](../verification/measurements/alpha4/README.md) includes raw paired measurements, the held-out policy comparison and fresh runs of the structure, theorem and recurrence studies.
+The [alpha.4 archive](../verification/measurements/alpha4/README.md) records the release comparisons. The [27 December rerun](../verification/measurements/2026-12-27/README.md) records the PR 57 audit and benchmark-driver correction. For the changes after PR 58, use the [current performance guide](PERFORMANCE.md#current-checkout) and [raw follow-up records](../verification/measurements/2026-12-27-followup/README.md).
 
 For the original 88 LPs, the canonical goal and proof digests remain fixed. The expanded run counts those once, plus 342 and 683 additional compact programs. Ten more LPs cover 240 raw windows. A separate width test still records 164 passes and 76 strict failures. An alternative statistic cannot reverse those failures.
 

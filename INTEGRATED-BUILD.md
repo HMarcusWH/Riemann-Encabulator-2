@@ -4,7 +4,7 @@
 
 To work on cumulative discovery, record `git rev-parse HEAD 'HEAD^{tree}'` in the checkout you intend to test. Start by [replaying a case](docs/GETTING_STARTED.md#replay-a-case-from-current-source) with standard Python. Then [change the requested outcome](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) and verify that the same evidence leaves it unmet. For the installed server, [test a handoff](docs/END_TO_END.md#move-and-replay-a-recurrence-case) with a changed model. Keep the case, the independent request and any open premises together with the revision.
 
-Use the [post-merge results](verification/measurements/2026-12-27/README.md) to repeat the matched benchmarks. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
+The [current results](docs/PERFORMANCE.md#current-checkout) cover 154 installed MCP examples, 41 local integration groups and [paired benchmarks](verification/measurements/2026-12-27-followup/README.md). The [earlier audit measurements](verification/measurements/2026-12-27/README.md) retain their original baselines. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
 
 ## Published alpha.8 build
 
