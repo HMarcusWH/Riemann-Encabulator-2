@@ -111,9 +111,17 @@ def load_module(name, path):
     path = Path(path)
     if not path.is_file():
         raise Unavailable(f"checker {path.relative_to(ROOT)} is missing")
+    # Keep code local to a single pack, check or diff, with distinct identities
+    # for producers and reviewers. Every witness still runs through its checker.
+    state = _GRAPH_SCOPE.get()
+    key = (name, path)
+    if state is not None and key in state:
+        return state[key]
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    if state is not None:
+        state[key] = module
     return module
 
 
@@ -310,6 +318,7 @@ class LinearProgram:
 
     def check(self, goal, evidence, parents, params, policy):
         exact(goal, ("constraints", "rhs", "objective"), what="LP goal")
+        need(evidence.get("kind") == "lp", "linear_program needs LP evidence", Rejected)
         linear = _linear()
         try:
             replay = linear.check(evidence, matrix=goal["constraints"], rhs=goal["rhs"], objective=goal["objective"])
@@ -352,6 +361,7 @@ class LinearProgramPortable:
                               "point": self._full(conclusion["primal"], columns), "value": conclusion["value"]}}
 
     def propose(self, goal, parents, params):
+        need(len(parents) == 1, "the portable LP child has one parent")
         parent = next(iter(parents.values()))
         statement = goal["statement"]
         dual = self._full(parent["evidence"]["certificate"]["dual"], len(statement["problem"]["rhs"]))
@@ -504,21 +514,35 @@ class JointCancellation:
 
     def check(self, goal, evidence, parents, params, policy):
         exact(goal, ("H", "G", "x"), optional=("D",), what="joint goal")
+        exact(params, (), optional=("reading",), what="joint cancellation parameters")
+        reading = params.get("reading", "combinatorial")
+        need(reading in ("combinatorial", "geometric"), "unknown joint cancellation reading")
+        need(evidence == {}, "joint cancellation uses empty evidence")
+        # A missing entry in a known sparse column is zero. A missing column
+        # is a different domain, so it cannot make a cycle cancel.
+        changes = goal.get("D", [])
+        need(isinstance(changes, list), "D must be a list of changes")
+        for vector in (*goal["H"].values(), *goal["G"].values(), goal["x"], *changes):
+            need(isinstance(vector, dict) and all(type(v) in (str, int) for v in vector.values()),
+                 "joint cancellation expects sparse integer or rational vectors")
+        for vector in (goal["x"], *changes):
+            need(vector.keys() <= goal["H"].keys(),
+                 "joint cancellation names an undeclared relative cell")
         cr = load_module("_case_relative", ROOT / "verification" / "check_relative_image.py")
         key = lambda s: tuple(s.split(":"))  # noqa: E731
         H = {c: {key(r): v for r, v in col.items()} for c, col in goal["H"].items()}
         G = {key(r): col for r, col in goal["G"].items()}
         try:
             result = cr.joint_cancellation(H, G, goal["x"], goal.get("D"))
-        except cr.Rejected as error:
+        except (ValueError, ArithmeticError) as error:
             raise Rejected(str(error)) from None
         conclusion = {"type": "joint-cancellation", "status": result["status"],
-                      "extra_directions": result["extra_directions"]}
+                      "reading": reading, "extra_directions": result["extra_directions"]}
         if "representative" in result:
             conclusion["representative"] = result["representative"]
         # The combinatorial statement is exact. Reading it as a statement about classes needs the
         # open geometric premises, which then stay visible as assumptions.
-        assumptions = [o["rule"] for o in cr.OPEN_OBLIGATIONS] if params.get("reading") == "geometric" else []
+        assumptions = [o["rule"] for o in cr.OPEN_OBLIGATIONS] if reading == "geometric" else []
         return conclusion, assumptions, len(H)
 
 
@@ -873,7 +897,7 @@ def _atomic_json(path, value):
 class Progress:
     """Scratch directory with a portable plan and untrusted proposal candidates."""
 
-    def __init__(self, out, raw, plan, base):
+    def __init__(self, out, raw, plan, base, *, frozen=False):
         self.path = Path(tempfile.mkdtemp(prefix=Path(out).name + ".incomplete-", dir=Path(out).parent))
         self.rows = {}
         self.plan_hash = sha256(raw)
@@ -884,6 +908,8 @@ class Progress:
         def snapshot(relative):
             data = _read_bounded(base / relative)
             name = "inputs/" + sha256(data)
+            if frozen:
+                need(relative == name, "frozen input differs from its recorded digest")
             if not (self.path / name).exists():
                 (self.path / name).write_bytes(data)
             return name
@@ -897,6 +923,7 @@ class Progress:
                         ref["file"] = snapshot(ref["file"])
                     elif isinstance(ref, dict) and set(ref) == {"files"}:
                         ref["files"] = {k: snapshot(v) for k, v in ref["files"].items()}
+            self.frozen_hash = sha256(canonical(plan))
             _atomic_json(self.path / "plan.json", plan)
             self.save()
         except BaseException:
@@ -906,6 +933,7 @@ class Progress:
     def save(self):
         _atomic_json(self.path / "progress.json", {
             "format": "encabulator/incomplete-run-v1", "plan_sha256": self.plan_hash,
+            "frozen_plan_sha256": self.frozen_hash,
             "nodes": self.rows, "published": False,
             "next": [nid for nid, row in self.rows.items() if row["status"] in ("open", "interrupted", "running")],
             "action": "resume --run RUN --out NEW_CASE. Supply --plan NEW_PLAN to revise open goals."})
@@ -940,11 +968,16 @@ def pack(plan_path, out, cache=None, resume=None):
     need(not os.path.lexists(out), "case destination already exists")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     prior = None
+    frozen = False
     if resume is not None:
         progress = strict_json(_read_bounded(Path(resume) / "progress.json"), "run")
         need(progress.get("format") == "encabulator/incomplete-run-v1", "unknown run format")
         prior = Path(resume) / "candidates"
-    run = Progress(out, raw, plan, plan_path.parent)
+        frozen = plan_path.resolve() == (Path(resume) / "plan.json").resolve()
+        if frozen and "frozen_plan_sha256" in progress:
+            need(sha256(raw) == progress["frozen_plan_sha256"],
+                 "frozen plan changed, use --plan with a separate revised plan")
+    run = Progress(out, raw, plan, plan_path.parent, frozen=frozen)
     base = run.path
     objects, records, retained, stats = {}, [], {}, {"proposed": 0, "cache_replayed": 0}
 
@@ -1044,7 +1077,7 @@ def pack(plan_path, out, cache=None, resume=None):
 
     for node in order:
         nid = node["id"]
-        blocked = [p["id"] for p in node["parents"] if p["id"] not in retained]
+        blocked = [p["id"] for p in node["parents"] if p.get("role") != "hint" and p["id"] not in retained]
         if blocked:
             run.rows[nid] = dict(status="blocked", parents=blocked, action="resume after the named parents")
             run.save()
@@ -1113,7 +1146,9 @@ def read_case(folder):
     manifest = strict_json(_read_bounded(folder / "manifest.json"), "manifest")
     exact(manifest, ("format", "source_revision", "producers", "nodes", "roots", "objects"), what="manifest")
     need(manifest["format"] == CASE, "unknown case format")
-    need(manifest["producers"].get("research_case") == 1, "unknown mandatory research_case version")
+    need(isinstance(manifest["producers"], dict)
+         and all(type(v) is int for v in manifest["producers"].values())
+         and manifest["producers"].get("research_case") == 1, "unknown mandatory research_case version")
     need(isinstance(manifest["nodes"], list) and 0 < len(manifest["nodes"]) <= MAX_NODES, "1 to 256 nodes")
     objects = {}
     for digest, entry in manifest["objects"].items():
@@ -1136,25 +1171,28 @@ def read_case(folder):
     order = topological(manifest["nodes"])
     referenced = {}
 
-    def value(ref, what):
+    def value(ref, what, kind):
         r = exact(ref, ("sha256", "bytes", "format"), what=what)
+        need(r["format"] == kind or (kind == "evidence" and r["format"] == "files"),
+             f"wrong object format for {what}")
         need(r["sha256"] in objects and r["format"] in manifest["objects"][r["sha256"]]["formats"]
              and manifest["objects"][r["sha256"]]["bytes"] == r["bytes"], f"{what} is missing")
         referenced.setdefault(r["sha256"], set()).add(r["format"])
         doc = strict_json(objects[r["sha256"]], what)
         if r["format"] == "files":
             exact(doc, ("format", "files"), what="file set")
+            need(doc["format"] == "encabulator/research-case-files-v1" and isinstance(doc["files"], dict),
+                 "unknown file set format")
             for member in doc["files"].values():
                 need(member in objects and "bytes" in manifest["objects"][member]["formats"], "a bundle file is missing")
                 referenced.setdefault(member, set()).add("bytes")
             return {"files": {name: objects[d] for name, d in doc["files"].items()}}
         return doc
-    loaded = {n["id"]: {k: value(n[f"{k}_ref"], f"{n['id']} {k}") for k in ("goal", "evidence", "policy")}
+    loaded = {n["id"]: {k: value(n[f"{k}_ref"], f"{n['id']} {k}", k) for k in ("goal", "evidence", "policy")}
               for n in order}
     for node in order:
         if "method_ref" in node:
-            method = value(node["method_ref"], "method")
-            need(node["method_ref"]["format"] == "method", "not a method reference")
+            method = value(node["method_ref"], "method", "method")
             loaded[node["id"]]["method"] = _method_hint(method)
     need(set(referenced) == set(objects), "the case has unreferenced objects")
     need(all(sorted(referenced[d]) == manifest["objects"][d]["formats"] for d in objects),
@@ -1170,6 +1208,7 @@ def read_expected(path_or_doc):
     need(type(doc.get("max_work", 1)) is int and doc.get("max_work", 1) > 0, "max_work is a positive integer")
     need(isinstance(doc["nodes"], dict) and isinstance(doc["requested"], list)
          and all(isinstance(n, str) for n in doc["requested"]), "invalid expected nodes or request")
+    need(len(doc["requested"]) == len(set(doc["requested"])), "requested outputs repeat")
     for nid, entry in doc["nodes"].items():
         exact(entry, ("adapter", "goal_sha256", "allowed_assumptions"), optional=("conclusion", "objective", "parents", "scope"),
               what=f"expected {nid}")
@@ -1207,8 +1246,29 @@ class _Budget(Exception):
 
 def check_case(folder, expected):
     """Replay every node in order. Nothing recorded as a verdict is read."""
+    return _case_view(folder, read_expected(expected))[1]
+
+
+def _case_view(folder, expected, report=None):
+    """Keep the node order and decisions together from a single read of the case."""
     manifest, order, loaded = read_case(folder)
-    return _check_loaded(manifest, order, loaded, read_expected(expected))
+    pins = dict(manifest_sha256=sha256(canonical(manifest)), expected_sha256=sha256(canonical(expected)))
+    if report is None:
+        report = _check_loaded(manifest, order, loaded, expected)
+        report.update(pins)
+    else:
+        # A recorded check can have the same object digests but different edges,
+        # premise permissions, or objectives. Historical reports predate the pins.
+        for key, digest in pins.items():
+            need(key not in report or report[key] == digest, "old report differs in " + key)
+        old = {r["id"]: r for r in report["nodes"]}
+        need(report.get("format") == REPORT and old.keys() == loaded.keys()
+             and report["case_source_revision"] == manifest["source_revision"]
+             and report["requested"] == expected["requested"]
+             and all(old[node["id"]][k + "_sha256"] == node[k + "_ref"]["sha256"]
+                     for node in order for k in ("goal", "policy", "evidence")),
+             "old report does not describe this case")
+    return order, report
 
 
 @_with_graph_session
@@ -1278,6 +1338,11 @@ def _check_loaded(manifest, order, loaded, expected):
                           conclusion_sha256=sha256(canonical(conclusion)))
             record["effort"] = effort(node["adapter"], conclusion)
             record["verified_scope"] = contract.verified_scope(node["adapter"], loaded[nid]["goal"])
+            unclassified = {pid for p in parents for pid in results[p].get("unclassified_edges_at", [])}
+            if any("role" not in p for p in node["parents"]):
+                unclassified.add(nid)
+            if unclassified:
+                record["unclassified_edges_at"] = sorted(unclassified)
             try:
                 if failed_bridge is not None:
                     raise ValueError(failed_bridge)
@@ -1292,7 +1357,7 @@ def _check_loaded(manifest, order, loaded, expected):
                               note="the node's own statement replays; nothing about its parents is established")
             retained[nid] = {"goal": loaded[nid]["goal"], "evidence": loaded[nid]["evidence"], "conclusion": conclusion,
                              "conclusion_sha256": record["conclusion_sha256"],
-                             "parents": {p["id"]: retained.get(p["id"]) for p in node["parents"]}}
+                             "parents": parents}
         except _Blocked as error:
             record.update(status="blocked_parent", phase="parents", blocked_parents=error.args[0], outstanding=[])
         except _Budget as error:
@@ -1329,7 +1394,7 @@ def _check_loaded(manifest, order, loaded, expected):
 def descendants(order, changed):
     out = set(changed)
     for node in order:
-        if any(p["id"] in out for p in node["parents"]):
+        if any(p.get("role") != "hint" and p["id"] in out for p in node["parents"]):
             out.add(node["id"])
     return out
 
@@ -1337,17 +1402,11 @@ def descendants(order, changed):
 @_with_graph_session
 def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
     """Compare two cases. The new one is always replayed; the old one is replayed unless a report is given."""
-    if old_report is None:
-        old_report = check_case(old_folder, expect_old)
-    new_report = check_case(new_folder, expect_new)
-    _, old_order, _ = read_case(old_folder)
-    _, new_order, _ = read_case(new_folder)
+    expect_old, expect_new = read_expected(expect_old), read_expected(expect_new)
+    old_order, old_report = _case_view(old_folder, expect_old, old_report)
+    new_order, new_report = _case_view(new_folder, expect_new)
     old = {n["id"]: n for n in old_order}
     old_res = {r["id"]: r for r in old_report["nodes"]}
-    need(old_report.get("format") == REPORT and old_res.keys() == old.keys()
-         and all(old_res[nid][key + "_sha256"] == node[key + "_ref"]["sha256"]
-                 for nid, node in old.items() for key in ("goal", "policy", "evidence")),
-         "old report does not describe this case")
     new_res = {r["id"]: r for r in new_report["nodes"]}
     inputs = {}
     for node in new_order:
@@ -1365,7 +1424,7 @@ def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
                 fields.append("checker")
             want_old, want_new = expect_old["nodes"].get(nid) or {}, expect_new["nodes"].get(nid) or {}
             for key in ("adapter", "goal_sha256", "conclusion", "allowed_assumptions", "scope", "parents", "objective"):
-                if want_old.get(key) != want_new.get(key):
+                if canonical(want_old.get(key)) != canonical(want_new.get(key)):
                     fields.append(f"expected {key}")
         inputs[nid] = fields
     changed = [nid for nid, fields in inputs.items() if fields]
@@ -1413,30 +1472,31 @@ def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
 
 def next_steps(folder, expected, report=None):
     """Unresolved nodes with no unresolved ancestor, ranked; a recommendation, never an approval."""
-    report = report or check_case(folder, expected)
-    _, order, _ = read_case(folder)
+    expected = read_expected(expected)
+    order, report = _case_view(folder, expected, report)
     status = {r["id"]: r for r in report["nodes"]}
     unresolved = {nid for nid, r in status.items() if r["status"] != "replayed" or r["outstanding"]
                   or r.get("objective", {}).get("status") == "unmet"}
-    parents = {n["id"]: [p["id"] for p in n["parents"] if p.get("role") != "hint"] for n in order}
-
-    def ancestors(nid):
-        seen, stack = set(), list(parents.get(nid, []))
-        while stack:
-            p = stack.pop()
-            if p not in seen:
-                seen.add(p)
-                stack.extend(parents[p])
-        return seen
+    # Topological order lets us compute each closure once, even for a
+    # dense graph with many requested outputs and several open premises.
+    ancestors = {}
+    for node in order:
+        seen = ancestors[node["id"]] = set()
+        for p in node["parents"]:
+            if p.get("role") != "hint":
+                seen.add(p["id"])
+                seen.update(ancestors[p["id"]])
+    failed = {nid for nid, row in status.items() if row["status"] != "replayed"}
+    pending = [q for q in expected["requested"] if q in unresolved]
     out = [dict(id=nid, blocks_requested=1, requested_blocked=[nid], cost=None, effort=None,
                 reason="requested output is absent from the case", missing=["missing_requested"],
                 route="add the expected node to the plan and pack a new case")
            for nid in report["missing_requested"]]
     for nid in sorted(unresolved):
         r = status[nid]
-        if ancestors(nid) & {u for u in unresolved if status[u]["status"] != "replayed"}:
+        if ancestors[nid] & failed:
             continue
-        blocked = [q for q in expected["requested"] if q == nid or nid in ancestors(q)]
+        blocked = [q for q in pending if q == nid or nid in ancestors[q]]
         if r["status"] == "replayed" and r.get("objective", {}).get("status") == "unmet":
             missing = r["objective"]["reasons"]
             reason = ", ".join(missing)

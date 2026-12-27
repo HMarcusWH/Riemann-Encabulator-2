@@ -121,8 +121,9 @@ def objective(record, node, goal, request, canonical, recurrence_checker):
     if record["status"] != "replayed":
         return {"status": "unmet", "reasons": [record.get("first_failure", record["status"])]}
     reasons = []
-    if any("role" not in p for p in node["parents"]):
-        reasons.append("declare each dependency as schedule, hint or inference")
+    if record.get("unclassified_edges_at"):
+        reasons.append("declare each dependency as schedule, hint or inference at "
+                       + ", ".join(record["unclassified_edges_at"]))
     if record["verified_scope"] != request["scope"]:
         reasons.append("required scope " + request["scope"] + ", checked " + record["verified_scope"])
     denied = sorted(set(record["outstanding"]) - set(request["allowed_assumptions"]))
