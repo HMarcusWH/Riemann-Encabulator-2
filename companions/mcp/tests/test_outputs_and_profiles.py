@@ -7,13 +7,17 @@ validation. Profiles are checked through Service.dispatch, which both transports
 import asyncio
 import copy
 import json
+import os
+from pathlib import Path
+import re
 import unittest
+from unittest.mock import patch
 
 from encabulator_mcp import outputs
 from encabulator_mcp.backends import available, configure
 from encabulator_mcp.failures import Code, ToolFailure
 from encabulator_mcp.registry import backend_for, PROFILES, TOOLS, advertised, catalogue, example
-from encabulator_mcp.service import RPCError, Service
+from encabulator_mcp.service import PROMPTS, RPCError, Service, prompts
 from encabulator_mcp.worker import execute
 
 try:
@@ -51,7 +55,8 @@ class OutputSchemas(unittest.TestCase):
             self.assertEqual(spec["outputSchema"]["type"], "object", name)
         self.assertEqual(set(outputs.SCHEMAS), {
             "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
-            "case_propose", "case_replay", "case_adapters", "verify_sparse_linear"})
+            "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
+            "convert_convention", "native_plan_recurrence"})
 
     def test_examples_and_actual_success(self):
         for name in outputs.SCHEMAS:
@@ -68,6 +73,52 @@ class OutputSchemas(unittest.TestCase):
         hit = run("linear_exclude", {"matrix": example("linear_support")["matrix"], "target": [0, 1, 1], "through_size": 6})
         self.assertEqual(hit["status"], "hit")
         self.valid("linear_exclude", hit)
+
+    def test_case_proposal_outcomes_through_service(self):
+        checkout = Path(__file__).resolve().parents[3]
+        examples = checkout / "companions/discovery/examples"
+        service = Service("analysis")
+        cases = {
+            "gain_exclusion": (examples / "gain-exclusion.json", {"final_price": ["0"]}),
+            "simultaneous_lifts": (examples / "simultaneous-lifts.json", {
+                "thresholds": ["14", "1"], "cells": [[["1", "0"], ["0", "1"]]] * 13}),
+            "flag_descent": (checkout / "qa/integration/beilinson-soule/flag-descent/joint.goal.json", {
+                "columns": [], "target": [["A", str(i), 1] for i in range(1025)]}),
+            "recurrence_route": (examples / "recurrence-route.json", {
+                "scope": "samples", "samples": ["1", "0", "3", "0", "2", "2", "5", "7"]}),
+        }
+        for adapter, (path, changes) in cases.items():
+            goal = json.loads(path.read_bytes())
+            altered = {**goal, **changes}
+            if adapter == "recurrence_route":
+                del altered["model"], altered["stored"]
+            for problem, status in ((goal, "checked"), (altered, "open")):
+                with self.subTest(adapter=adapter, status=status):
+                    response = dispatch(service, "tools/call", {
+                        "name": "case_propose", "arguments": {"adapter": adapter, "goal": problem}})
+                    self.assertFalse(response["isError"], response)
+                    value = response["structuredContent"]
+                    self.assertEqual(value["status"], status)
+                    self.valid("case_propose", value)
+                    self.invalid("case_propose", dict(value, checked=not value["checked"]))
+                    if status == "open":
+                        for bad in ({"route": {}}, {"adapter": "graph_periods"}, {"evidence": {}}):
+                            self.invalid("case_propose", dict(value, **bad))
+
+    def test_offline_proposal_and_objective_status(self):
+        from encabulator_mcp import case_proposals
+        with patch.object(case_proposals.limits, "DETAIL_LIMIT", 0):
+            proposal = case_proposals.case_propose(**example("case_propose"))
+        self.assertEqual(proposal["delivery"]["status"], "offline")
+        self.valid("case_propose", proposal)
+        self.invalid("case_propose", dict(proposal, evidence={}))
+        del proposal["delivery"]["request_sha256"]
+        self.invalid("case_propose", proposal)
+        replay = run("case_replay", example("case_replay"))
+        self.valid("case_replay", replay)
+        self.assertFalse(replay["objectives"]["complete"])
+        del replay["objectives"]["complete"]
+        self.invalid("case_replay", replay)
 
     def test_partial_success_and_open_obligations(self):
         from encabulator_mcp.linear import _exclude_core
@@ -140,6 +191,21 @@ class Profiles(unittest.TestCase):
         listed = dispatch(Service(), "tools/list", {})["tools"]
         self.assertEqual([t["name"] for t in listed], sorted(TOOLS))
 
+    def test_current_guides_match_advertised_inventory(self):
+        checkout = Path(__file__).resolve().parents[3]
+        guide = (checkout / "companions/mcp/README.md").read_text(encoding="utf-8")
+        root = (checkout / "README.md").read_text(encoding="utf-8")
+        for profile in PROFILES:
+            names = advertised(profile)
+            base = sum(backend_for(name) == "base" for name in names)
+            prompt_list = ", ".join(f"`{key}`" for key in sorted(prompts(profile, names)))
+            self.assertIn(f"| `{profile}` | {len(names)} | {base} | {prompt_list} |", guide)
+            if profile == "full":
+                self.assertIn(f"{len(names)} tools listed. {len(names)} self-tests passed.", guide)
+                self.assertIn(f"{base} tools with Python alone", guide)
+                self.assertIn(f"**{len(names)} tools**", root)
+                self.assertIn(f"{base}-tool Python base", root)
+
     def test_profiles_filter_tools_resources_and_calls_consistently(self):
         for profile in PROFILES:
             service = Service(profile)
@@ -153,9 +219,19 @@ class Profiles(unittest.TestCase):
             catalog = json.loads(dispatch(service, "resources/read", {"uri": "encabulator://catalog"})["contents"][0]["text"])
             self.assertEqual(catalog["profile"]["advertised"], len(names))
             self.assertEqual(catalog["profile"]["implemented"], len(TOOLS))
+            self.assertEqual(catalog["native_configured"], catalog["backends"]["native"])
+            self.assertEqual(catalog["verifier_configured"], catalog["backends"]["ENCABULATOR_VERIFIER"])
+            self.assertEqual(catalog["profile"]["base"], sum(backend_for(n) == "base" for n in names))
+            self.assertEqual(catalog["profile"]["available"], len(catalog["available_tools"]))
+            self.assertEqual(catalog["profile"]["prompts"], sorted(service.prompts))
             listed = {entry["name"] for group in catalog["groups"].values() for entry in group}
             self.assertEqual(listed, set(names))
-            self.assertTrue(all(route["source"] in names for route in catalog["fallback_routes"]))
+            self.assertTrue(all(route["source"] in names and route["tool"] in names
+                                for route in catalog["fallback_routes"]))
+            status = dispatch(service, "tools/call", {"name": "engine_status", "arguments": {}})
+            self.assertFalse(status["isError"], status)
+            for key in ("profile", "available_tools", "unavailable", "ready", "groups", "fallback_routes"):
+                self.assertEqual(status["structuredContent"][key], catalog[key], (profile, key))
             summary = json.loads(dispatch(service, "resources/read", {"uri": "encabulator://capabilities"})["contents"][0]["text"])
             self.assertEqual(sorted(summary["tools"]), names)
             for name in names:
@@ -167,6 +243,49 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(caught.exception.error["data"]["implemented"], True)
                 with self.assertRaises(RPCError):
                     dispatch(service, "resources/read", {"uri": f"encabulator://examples/{name}"})
+
+    def test_profile_is_server_owned_and_probes_forced_provider(self):
+        service = Service("linear")
+        with patch.dict(os.environ, ENCABULATOR_WORKER_PROFILE="full", ENCABULATOR_POLYNOMIAL_PROPOSER="invalid"):
+            result = dispatch(service, "tools/call", {"name": "engine_status"})
+            self.assertFalse(result["isError"], result)
+            status = result["structuredContent"]
+            self.assertEqual(status["profile"]["name"], "linear")
+            self.assertFalse(status["backends"]["SymPy or python-flint"])
+            refused = dispatch(service, "tools/call", {"name": "engine_status", "arguments": {"profile": "full"}})
+            self.assertTrue(refused["isError"])
+            self.assertEqual(refused["structuredContent"]["code"], Code.INVALID)
+
+    def test_prompt_calls_are_advertised_and_have_runnable_examples(self):
+        for profile in PROFILES:
+            service = Service(profile)
+            listed = dispatch(service, "prompts/list", {})["prompts"]
+            names = {prompt["name"] for prompt in listed}
+            self.assertIn("first_calculation", names)
+            for name in set(PROMPTS) - names:
+                with self.assertRaises(RPCError):
+                    dispatch(service, "prompts/get", {"name": name})
+            calls = set()
+            for name in names:
+                prompt = dispatch(service, "prompts/get", {"name": name})
+                message = prompt["messages"][0]["content"]["text"]
+                tools = set(re.findall(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b", message))
+                self.assertTrue(tools, (profile, message))
+                self.assertLessEqual(tools, set(service.names), (profile, message))
+                if profile == "full":
+                    self.assertEqual(tools, PROMPTS[name][0])
+                calls.update(tools)
+            status = available()
+            for tool in sorted(calls):
+                with self.subTest(profile=profile, tool=tool):
+                    arguments = json.loads(dispatch(service, "resources/read", {
+                        "uri": f"encabulator://examples/{tool}"})["contents"][0]["text"])
+                    result = dispatch(service, "tools/call", {"name": tool, "arguments": arguments})
+                    if not status[backend_for(tool)]:
+                        self.assertTrue(result["isError"], result)
+                        self.assertEqual(result["structuredContent"]["code"], Code.UNAVAILABLE)
+                    else:
+                        self.assertFalse(result["isError"], result)
 
     def test_each_profile_keeps_its_checker(self):
         checkers = {"linear": "linear_check", "laws": "check_recurrence", "analysis": "verify_analysis",

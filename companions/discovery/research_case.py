@@ -30,7 +30,7 @@ replayed conclusion.
 diff reports unchanged_replayed, changed_replayed, needs_regeneration, blocked_parent,
 unavailable or rejected, with the directly changed inputs and their dependents, and it
 separates a changed conclusion from a changed delivery. next ranks unresolved nodes
-without unresolved ancestors by blocked requested outputs, then cost, then id. It
+without unresolved ancestors by blocked requested outputs, then id. It
 recommends; it approves nothing.
 """
 import argparse
@@ -94,7 +94,9 @@ def strict_json(data, what):
     def no_float(text):
         raise CaseError(f"{what}: floats are not allowed")
     try:
-        return json.loads(data, object_pairs_hook=pairs, parse_float=no_float)
+        # Legacy reports have a floating-point seconds field. It is never a proof operand.
+        return json.loads(data, object_pairs_hook=pairs, parse_float=str if what == "old report" else no_float,
+                          parse_constant=no_float)
     except json.JSONDecodeError as error:
         raise CaseError(f"{what}: not JSON ({error.msg})") from None
 
@@ -268,7 +270,8 @@ class WeilPortable:
     def _export(self, parents, params):
         need(len(parents) == 1, "the portable child has one bracket parent")
         parent = next(iter(parents.values()))
-        plan, proof = WeilBracket().combined(parent["goal"], parent["evidence"], parent["parents"]["source"])
+        bracket = WeilBracket()
+        plan, proof = bracket.combined(parent["goal"], parent["evidence"], bracket._parent(parent["parents"]))
         try:
             return _analysis()._export_portable(plan, proof, params["slack"], _graph_session())
         except (ValueError, ArithmeticError, TypeError, KeyError) as error:
@@ -692,8 +695,10 @@ class TransferCase(FiniteReplay):
         if checker == "check_tensor_transfer":
             self.checkers = self.checkers[:1]
 
-    def try_propose(self, goal):
+    def try_propose(self, goal, meter=None):
         module = load_module("_propose_" + self.kind, ROOT / self.producer)
+        if self.kind in ("gain_exclusion", "simultaneous_lifts"):
+            return getattr(module, self.proposal)(goal, meter=meter)
         return getattr(module, self.proposal)(goal)
 
     def propose(self, goal, parents, params):
@@ -704,6 +709,19 @@ class TransferCase(FiniteReplay):
             raise CaseError(f"{self.kind}: {exc}") from None
         need(evidence is not None, f"{self.kind}: bounded search open", Unavailable)
         return evidence
+
+
+def effort(name, conclusion, meter=None):
+    """Report observed units. Unknown work stays unknown, including on an open search."""
+    verified = None
+    if conclusion and name == "simultaneous_lifts":
+        verified = {"unit": "assignments_checked", "count": conclusion.get("assignments", 1)}
+    elif conclusion and name == "gain_exclusion":
+        verified = {"unit": "polynomial_obligations", "count": 2 + conclusion["admissibility_checks"]}
+    elif conclusion and name == "flag_descent":
+        verified = {"unit": "matrix_rows", "count": conclusion["upper_rows"] + conclusion["lower_rows"]}
+    return {"search": meter or None, "verification": verified, "remaining_estimate": None,
+            "budget_unit": "adapter_work"}
 
 
 ADAPTERS = {
@@ -757,8 +775,26 @@ RECORD_KEYS = ("id", "adapter", "adapter_version", "goal_ref", "evidence_ref", "
                "allowed_assumptions", "parents", "parameters", "checker_sha256")
 
 
+def _parent_shape(parent):
+    exact(parent, ("id", "conclusion", "transformation"), ("role", "rule"), what="parent")
+    need(all(isinstance(v, str) and v for v in parent.values()), "parent fields must be nonempty strings")
+    need(parent.get("role", "schedule") in ("schedule", "hint", "inference"), "unknown relationship")
+    need(("rule" in parent) == (parent.get("role") == "inference"), "only an inference needs a rule")
+
+
+def _method_hint(method):
+    """Check integrity only. The planner verifies the source when it reuses this hint."""
+    need(isinstance(method, dict) and method.get("format") == "encabulator/orbit-method-v1",
+         "unknown method hint")
+    body = {k: v for k, v in method.items() if k != "sha256"}
+    # Orbit methods use the law bank encoding without a final newline.
+    need(sha256(canonical(body)[:-1]) == method.get("sha256"), "method hint digest mismatch")
+    return method
+
+
 def _node_shape(node, keys):
-    exact(node, keys, what=f"node {node.get('id') if isinstance(node, dict) else node!r}")
+    optional = ("proposal", "method") if keys == NODE_KEYS else ("method_ref",)
+    exact(node, keys, optional=optional, what=f"node {node.get('id') if isinstance(node, dict) else node!r}")
     need(isinstance(node["id"], str) and ID.match(node["id"]), f"bad node id {node['id']!r}")
     need(node["adapter"] in ADAPTERS, f"unknown adapter {node['adapter']}")
     need(type(node["adapter_version"]) is int and node["adapter_version"] == ADAPTERS[node["adapter"]].version,
@@ -766,9 +802,17 @@ def _node_shape(node, keys):
     need(isinstance(node["scope"], str), "a scope is a string")
     need(isinstance(node["allowed_assumptions"], list) and all(isinstance(a, str) for a in node["allowed_assumptions"])
          and isinstance(node["parameters"], dict) and isinstance(node["parents"], list), "bad node fields")
+    if "method" in node or "method_ref" in node:
+        need(node["adapter"] == "recurrence_route", "orbit method requires a recurrence")
+        if "method" in node:
+            _method_hint(node["method"])
+    if "proposal" in node:
+        need(node["evidence"] == "propose" and node["adapter"] == "reduction_obligations",
+             "proposal options apply only to reduction_obligations generation")
+        exact(node["proposal"], ("seeds", "source_revision"), what="proposal options")
     names = []
     for parent in node["parents"]:
-        exact(parent, ("id", "conclusion", "transformation"), what="parent")
+        _parent_shape(parent)
         names.append(parent["id"])
     need(len(names) == len(set(names)), f"{node['id']} repeats a parent")
 
@@ -806,17 +850,83 @@ def _plan_value(value, base, what):
 def cache_key(node, goal, policy, parents):
     return sha256(canonical({"adapter": node["adapter"], "version": node["adapter_version"], "goal": goal,
                              "policy": policy, "parameters": node["parameters"],
-                             "parents": [[p["id"], p["conclusion"], p["transformation"],
-                                          parents[p["id"]]["conclusion_sha256"]] for p in node["parents"]],
+                             "proposal": node.get("proposal", {}), "edges": node["parents"],
+                             "parents": {k: v["conclusion_sha256"] for k, v in parents.items()},
                              "checker": fingerprint(ADAPTERS[node["adapter"]].checkers),
                              "python": list(sys.version_info[:3])}))
 
 
+class Incomplete(Unavailable):
+    """The run has an independent recovery directory. No case was published."""
+
+    def __init__(self, path, rows):
+        self.path, self.rows = path, rows
+        super().__init__("unfinished proposals, see progress.json")
+
+
+def _atomic_json(path, value):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(canonical(value))
+    os.replace(tmp.name, path)
+
+
+class Progress:
+    """Scratch directory with a portable plan and untrusted proposal candidates."""
+
+    def __init__(self, out, raw, plan, base):
+        self.path = Path(tempfile.mkdtemp(prefix=Path(out).name + ".incomplete-", dir=Path(out).parent))
+        self.rows = {}
+        self.plan_hash = sha256(raw)
+        self.cache = self.path / "candidates"
+        self.cache.mkdir()
+        (self.path / "inputs").mkdir()
+
+        def snapshot(relative):
+            data = _read_bounded(base / relative)
+            name = "inputs/" + sha256(data)
+            if not (self.path / name).exists():
+                (self.path / name).write_bytes(data)
+            return name
+
+        # Freeze the exact bytes that pack will read, including local bundles.
+        try:
+            for node in plan["nodes"]:
+                for key in ("goal", "evidence", "policy"):
+                    ref = node[key]
+                    if isinstance(ref, dict) and set(ref) == {"file"}:
+                        ref["file"] = snapshot(ref["file"])
+                    elif isinstance(ref, dict) and set(ref) == {"files"}:
+                        ref["files"] = {k: snapshot(v) for k, v in ref["files"].items()}
+            _atomic_json(self.path / "plan.json", plan)
+            self.save()
+        except BaseException:
+            shutil.rmtree(self.path)
+            raise
+
+    def save(self):
+        _atomic_json(self.path / "progress.json", {
+            "format": "encabulator/incomplete-run-v1", "plan_sha256": self.plan_hash,
+            "nodes": self.rows, "published": False,
+            "next": [nid for nid, row in self.rows.items() if row["status"] in ("open", "interrupted", "running")],
+            "action": "resume --run RUN --out NEW_CASE. Supply --plan NEW_PLAN to revise open goals."})
+
+
+def _propose(node, adapter, goal, parents, meter):
+    if isinstance(adapter, TransferCase):
+        return adapter.try_propose(goal, meter)
+    if hasattr(adapter, "propose"):
+        return adapter.propose(goal, parents, node["parameters"])
+    producers = load_module("_case_producers", ROOT / "companions/discovery/case_producers.py")
+    need(node["adapter"] in producers.DIRECT, f"{node['adapter']} has no proposer")
+    try:
+        return producers.propose(node["adapter"], goal, node.get("proposal", {}), meter=meter)
+    except RuntimeError as error:
+        raise Unavailable(str(error)) from None
+
+
 @_with_graph_session
-def pack(plan_path, out, cache=None):
+def pack(plan_path, out, cache=None, resume=None):
     """Build a case directory from a plan. Proposals run here and are checked; check replays again."""
-    sys.path.insert(0, str(ROOT / "companions" / "mcp" / "src"))
-    from encabulator_mcp.linear_export import Bundle
     plan_path = Path(plan_path)
     raw = plan_path.read_bytes()
     plan = strict_json(raw, "plan")
@@ -827,7 +937,15 @@ def pack(plan_path, out, cache=None):
         _node_shape(node, NODE_KEYS)
     order = topological(plan["nodes"])
     need(set(plan["roots"]) <= {n["id"] for n in order}, "a root is not a node")
-    base = plan_path.parent
+    need(not os.path.lexists(out), "case destination already exists")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    prior = None
+    if resume is not None:
+        progress = strict_json(_read_bounded(Path(resume) / "progress.json"), "run")
+        need(progress.get("format") == "encabulator/incomplete-run-v1", "unknown run format")
+        prior = Path(resume) / "candidates"
+    run = Progress(out, raw, plan, plan_path.parent)
+    base = run.path
     objects, records, retained, stats = {}, [], {}, {"proposed": 0, "cache_replayed": 0}
 
     def store(kind, value, fmt):
@@ -857,9 +975,10 @@ def pack(plan_path, out, cache=None):
             item["conclusion_sha256"] = sha256(canonical(item["conclusion"]))
         return item
 
-    for node in order:
+    def process(node, row, meter):
         adapter = ADAPTERS[node["adapter"]]
-        parents = {p["id"]: retained[p["id"]] for p in node["parents"]}
+        parents = {p["id"]: retained[p["id"]] for p in node["parents"]
+                   if p.get("role", "inference") == "inference"}
         _, policy = _plan_value(node["policy"], base, f"{node['id']} policy")
         if node["goal"] == "derive" or node["evidence"] == "propose":
             for parent in parents:
@@ -870,33 +989,46 @@ def pack(plan_path, out, cache=None):
         else:
             kind, goal = _plan_value(node["goal"], base, f"{node['id']} goal")
             need(kind == "json", "a goal is one JSON value")
+        row["goal_sha256"] = sha256(canonical(goal))
         conclusion = False
         if node["evidence"] == "propose":
-            need(hasattr(adapter, "propose"), f"{node['adapter']} has no proposer")
-            ekind, evidence, key = "json", None, None
-            if cache is not None:
-                key = cache_key(node, goal, policy, parents)
-                hit = Path(cache) / f"{key}.json"
+            ekind, evidence = "json", None
+            key = cache_key(node, goal, policy, parents)
+            for directory in (prior, cache):
+                if directory is None:
+                    continue
+                hit = Path(directory) / f"{key}.json"
                 if hit.is_file():
-                    try:  # a hit skips the proposal only; the evidence is replayed under the current goal
-                        candidate = strict_json(hit.read_bytes(), "cached evidence")
-                        conclusion = adapter.check(goal, candidate, parents, node["parameters"], policy)[0]
-                        evidence = candidate
-                        stats["cache_replayed"] += 1
-                    except (Rejected, CaseError, KeyError, TypeError):
-                        conclusion = False
+                    try:
+                        candidate = strict_json(_read_bounded(hit), "cached evidence")
+                        if node["adapter"] == "reduction_obligations":
+                            # The same theorem accepts many seed sets. Bind the requested provenance too.
+                            pinned = dict(seeds=candidate["seeds"], source_revision=candidate["source"])
+                            if canonical(pinned) != canonical(node.get("proposal")):
+                                continue
+                        conclusion, _, cost = adapter.check(goal, candidate, parents, node["parameters"], policy)
+                    except (ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError, RecursionError):
+                        continue
+                    evidence = candidate
+                    stats["cache_replayed"] += 1
+                    row["from_cache"] = True
+                    break
             if evidence is None:
-                evidence = adapter.propose(goal, parents, node["parameters"])
+                evidence = _propose(node, adapter, goal, parents, meter)
+                if evidence is None:
+                    raise Unavailable(f"{node['adapter']}: bounded search open")
                 stats["proposed"] += 1
-                conclusion = adapter.check(goal, evidence, parents, node["parameters"], policy)[0]
-                if key is not None:
+                conclusion, _, cost = adapter.check(goal, evidence, parents, node["parameters"], policy)
+                if cache is not None:
                     Path(cache).mkdir(parents=True, exist_ok=True)
-                    temp = Path(cache) / f".{key}.{os.getpid()}.tmp"
-                    temp.write_bytes(canonical(evidence))
-                    os.replace(temp, Path(cache) / f"{key}.json")
+                    _atomic_json(Path(cache) / f"{key}.json", evidence)
+            _atomic_json(run.cache / f"{key}.json", evidence)
+            row.update(status="proposal_checked", candidate=f"candidates/{key}.json", work=cost,
+                       effort=effort(node["adapter"], conclusion, meter))
         else:  # supplied evidence is packed as given; check reports any failure
             ekind, evidence = _plan_value(node["evidence"], base, f"{node['id']} evidence")
             evidence = evidence if ekind == "json" else {"files": evidence}
+            row.update(status="supplied", action="replay against independent expectations")
         retained[node["id"]] = {"goal": goal, "evidence": evidence, "parents": parents, "policy": policy}
         if conclusion is not False:
             retained[node["id"]].update(conclusion=conclusion, conclusion_sha256=sha256(canonical(conclusion)))
@@ -907,6 +1039,35 @@ def pack(plan_path, out, cache=None):
                         "policy_ref": store("json", policy, "policy"), "scope": node["scope"],
                         "allowed_assumptions": node["allowed_assumptions"], "parents": node["parents"],
                         "parameters": node["parameters"], "checker_sha256": fingerprint(adapter.checkers)})
+        if "method" in node:
+            records[-1]["method_ref"] = store("json", node["method"], "method")
+
+    for node in order:
+        nid = node["id"]
+        blocked = [p["id"] for p in node["parents"] if p["id"] not in retained]
+        if blocked:
+            run.rows[nid] = dict(status="blocked", parents=blocked, action="resume after the named parents")
+            run.save()
+            continue
+        row = run.rows[nid] = dict(status="running", adapter=node["adapter"])
+        meter = {}
+        run.save()
+        try:
+            process(node, row, meter)
+        except (Unavailable, KeyboardInterrupt) as error:
+            row.update(status="open" if isinstance(error, Unavailable) else "interrupted",
+                       reason=str(error) or "interrupted", effort=effort(node["adapter"], None, meter),
+                       action="retry with the required backend or revise this goal and its expectation")
+            if isinstance(error, KeyboardInterrupt):
+                run.save()
+                raise Incomplete(run.path, run.rows) from None
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError, OSError) as exc:
+            row.update(status="invalid", reason=str(exc))
+            run.save()
+            raise CaseError(f"{nid}: {exc}. Progress saved in {run.path}") from None
+        run.save()
+    if len(records) != len(order):
+        raise Incomplete(run.path, run.rows)
     manifest = {"format": CASE, "source_revision": plan["source_revision"],
                 "producers": {"research_case": 1,
                               **{n: ADAPTERS[n].version for n in sorted({r["adapter"] for r in records})}},
@@ -914,13 +1075,17 @@ def pack(plan_path, out, cache=None):
                 "objects": {d: {"path": f"objects/{d}", "bytes": len(data), "formats": sorted(fmts)}
                             for d, (data, fmts) in sorted(objects.items())}}
     write_case(out, manifest, {d: data for d, (data, _) in objects.items()}, sha256(raw))
+    stats["effort"] = {nid: r["effort"] for nid, r in run.rows.items() if "effort" in r}
+    shutil.rmtree(run.path, ignore_errors=True)
     stats["analytic_session"] = _graph_stats()
     return manifest, stats
 
 
 def write_case(out, manifest, objects, request):
     """Publish a case directory with one no-replace rename, after reading it back."""
-    sys.path.insert(0, str(ROOT / "companions" / "mcp" / "src"))
+    src = ROOT / "companions" / "mcp" / "src"
+    if src.is_dir() and str(src) not in sys.path:
+        sys.path.insert(0, str(src))
     from encabulator_mcp.linear_export import Bundle
     with Bundle(out, {"plan_sha256": request}) as bundle:
         for digest, data in sorted(objects.items()):
@@ -954,7 +1119,7 @@ def read_case(folder):
     for digest, entry in manifest["objects"].items():
         exact(entry, ("path", "bytes", "formats"), what="object entry")
         need(isinstance(entry["formats"], list) and entry["formats"] == sorted(set(entry["formats"]))
-             and set(entry["formats"]) <= {"goal", "evidence", "policy", "files", "bytes"}, "unknown object format")
+             and set(entry["formats"]) <= {"goal", "evidence", "policy", "files", "bytes", "method"}, "unknown object format")
         need(SHA.match(digest) and entry["path"] == f"objects/{digest}", "objects are content-addressed")
         path = folder / "objects" / digest
         need(path.is_file() and not path.is_symlink(), f"object {digest[:12]} is missing")
@@ -986,6 +1151,11 @@ def read_case(folder):
         return doc
     loaded = {n["id"]: {k: value(n[f"{k}_ref"], f"{n['id']} {k}") for k in ("goal", "evidence", "policy")}
               for n in order}
+    for node in order:
+        if "method_ref" in node:
+            method = value(node["method_ref"], "method")
+            need(node["method_ref"]["format"] == "method", "not a method reference")
+            loaded[node["id"]]["method"] = _method_hint(method)
     need(set(referenced) == set(objects), "the case has unreferenced objects")
     need(all(sorted(referenced[d]) == manifest["objects"][d]["formats"] for d in objects),
          "an object declares a format no record uses")
@@ -1001,7 +1171,7 @@ def read_expected(path_or_doc):
     need(isinstance(doc["nodes"], dict) and isinstance(doc["requested"], list)
          and all(isinstance(n, str) for n in doc["requested"]), "invalid expected nodes or request")
     for nid, entry in doc["nodes"].items():
-        exact(entry, ("adapter", "goal_sha256", "allowed_assumptions"), optional=("conclusion",),
+        exact(entry, ("adapter", "goal_sha256", "allowed_assumptions"), optional=("conclusion", "objective", "parents", "scope"),
               what=f"expected {nid}")
         need(isinstance(entry["goal_sha256"], str)
              and (entry["goal_sha256"] == "derived" or SHA.fullmatch(entry["goal_sha256"])),
@@ -1010,6 +1180,19 @@ def read_expected(path_or_doc):
              and all(isinstance(a, str) for a in entry["allowed_assumptions"]),
              "expected allowed_assumptions must be a list of strings")
         need(isinstance(entry.get("conclusion", {}), dict), "expected conclusion must be an object")
+        if "scope" in entry:
+            need(isinstance(entry["scope"], str), "expected scope must be a string")
+        if "parents" in entry:
+            need(isinstance(entry["parents"], list), "expected parents must be a list")
+            for edge in entry["parents"]:
+                _parent_shape(edge)
+        if "objective" in entry:
+            obj = exact(entry["objective"], ("scope", "conclusion", "allowed_assumptions"), what="objective")
+            need(isinstance(obj["scope"], str) and obj["scope"]
+                 and isinstance(obj["conclusion"], dict) and obj["conclusion"]
+                 and isinstance(obj["allowed_assumptions"], list)
+                 and all(isinstance(a, str) for a in obj["allowed_assumptions"]),
+                 "an objective needs a scope, nonempty conclusion and explicit premise list")
     need(all(r in doc["nodes"] for r in doc["requested"]), "a requested output has no expectation")
     return doc
 
@@ -1031,6 +1214,7 @@ def check_case(folder, expected):
 @_with_graph_session
 def _check_loaded(manifest, order, loaded, expected):
     """Common replay after file validation or independently bound in-memory inputs."""
+    contract = load_module("_case_contract", ROOT / "verification/check_case_contract.py")
     results, retained, spent = {}, {}, 0
     budget = expected.get("max_work")
     for node in order:
@@ -1042,8 +1226,12 @@ def _check_loaded(manifest, order, loaded, expected):
                   "delivery": {"location": "offline", "objects": [node["goal_ref"]["sha256"], node["evidence_ref"]["sha256"]],
                                "bytes": node["goal_ref"]["bytes"] + node["evidence_ref"]["bytes"],
                                "route": f"{node['adapter']} v{node['adapter_version']}"}}
+        if "method_ref" in node:
+            record["method_hint_sha256"] = node["method_ref"]["sha256"]
         want = expected["nodes"].get(nid)
-        blocked = [p["id"] for p in node["parents"] if results[p["id"]]["status"] != "replayed"]
+        blocked = [p["id"] for p in node["parents"]
+                   if p.get("role") != "hint" and results[p["id"]]["status"] != "replayed"]
+        record["relationships"] = [dict(p, role=p.get("role", "legacy")) for p in node["parents"]]
         start = time.perf_counter()
         try:
             if budget is not None and spent >= budget:
@@ -1053,16 +1241,29 @@ def _check_loaded(manifest, order, loaded, expected):
             derived = want["goal_sha256"] == "derived"
             need(derived or want["goal_sha256"] == node["goal_ref"]["sha256"], "the goal is not the expected question",
                  Rejected)
-            if blocked and not getattr(adapter, "own_claim", False):
+            need("scope" not in want or node["scope"] == want["scope"], "scope label changed", Rejected)
+            if blocked and not (getattr(adapter, "own_claim", False) or isinstance(adapter, FiniteReplay)):
                 raise _Blocked(blocked)
             for parent in node["parents"]:
-                if parent["id"] not in blocked:
+                if results[parent["id"]]["status"] == "replayed" and parent.get("role") != "hint":
                     got = results[parent["id"]]["conclusion"]["type"]
                     need(got == parent["conclusion"], f"parent {parent['id']} concludes {got}, not {parent['conclusion']}",
                          Rejected)
-            parents = {p["id"]: retained[p["id"]] for p in node["parents"] if p["id"] not in blocked}
-            conclusion, assumptions, cost = adapter.check(loaded[nid]["goal"], loaded[nid]["evidence"], parents,
-                                                          node["parameters"], loaded[nid]["policy"])
+            parents = {p["id"]: retained[p["id"]] for p in node["parents"]
+                       if p["id"] not in blocked and p.get("role", "inference") == "inference"}
+            def check_with(premises):
+                return adapter.check(loaded[nid]["goal"], loaded[nid]["evidence"], premises,
+                                     node["parameters"], loaded[nid]["policy"])
+
+            failed_bridge = None
+            try:
+                conclusion, assumptions, cost = check_with(parents)
+            except (Rejected, CaseError, KeyError) as error:
+                if not parents or not getattr(adapter, "own_claim", False):
+                    raise
+                # A stale export can still be a valid standalone proof.
+                failed_bridge = str(error)
+                conclusion, assumptions, cost = check_with({})
             outstanding = sorted({a for p in parents for a in results[p]["outstanding"]} | set(assumptions))
             disallowed = [a for a in outstanding if a not in want["allowed_assumptions"]
                           or a not in node["allowed_assumptions"]]
@@ -1075,6 +1276,17 @@ def _check_loaded(manifest, order, loaded, expected):
             spent += cost
             record.update(status="replayed", conclusion=conclusion, outstanding=outstanding, cost=cost,
                           conclusion_sha256=sha256(canonical(conclusion)))
+            record["effort"] = effort(node["adapter"], conclusion)
+            record["verified_scope"] = contract.verified_scope(node["adapter"], loaded[nid]["goal"])
+            try:
+                if failed_bridge is not None:
+                    raise ValueError(failed_bridge)
+                contract.bridges(node, want, parents, loaded[nid]["goal"], conclusion)
+                if any(p.get("role") == "inference" for p in node["parents"]):
+                    record["inference"] = "checked"
+            except ValueError as exc:
+                record.update(status="own_claim_only", phase="inference", inference="unproved",
+                              first_failure=str(exc), blocked_parents=blocked)
             if blocked or (derived and not conclusion.get("bridge")):
                 record.update(status="own_claim_only", blocked_parents=blocked,
                               note="the node's own statement replays; nothing about its parents is established")
@@ -1089,13 +1301,22 @@ def _check_loaded(manifest, order, loaded, expected):
             record.update(status="rejected", phase="replay", first_failure=str(error), outstanding=[])
         except Unavailable as error:
             record.update(status="unavailable", phase="checker", first_failure=str(error), outstanding=[])
-        except CaseError as error:
+        except (CaseError, KeyError, TypeError, IndexError, AttributeError) as error:
             record.update(status="rejected", phase="input", first_failure=str(error), outstanding=[])
+        record["objective"] = contract.objective(
+            record, node, loaded[nid]["goal"], (want or {}).get("objective"), canonical,
+            lambda: load_module("_objective_recurrence", ROOT / "verification/check_recurrence_route.py"))
         record["seconds"] = round(time.perf_counter() - start, 3)
         results[nid] = record
     requested = expected["requested"]
     good = lambda r: results.get(r, {}).get("status") == "replayed"  # noqa: E731
-    return {"format": REPORT, "analytic_session": _graph_stats(), "case_source_revision": manifest["source_revision"], "requested": requested,
+    decisions = {key: [] for key in ("met", "unmet", "unspecified")}
+    for nid in requested:
+        decisions[results[nid]["objective"]["status"] if nid in results else "unmet"].append(nid)
+    decisions["complete"] = bool(requested) and len(decisions["met"]) == len(requested)
+    return {"format": REPORT, "objectives": decisions,
+            "contract_sha256": fingerprint(["verification/check_case_contract.py"]),
+            "analytic_session": _graph_stats(), "case_source_revision": manifest["source_revision"], "requested": requested,
             "missing_requested": [r for r in requested if r not in results],
             "nodes": [results[n["id"]] for n in order],
             "established": [r for r in requested if good(r) and not results[r]["outstanding"]],
@@ -1123,6 +1344,10 @@ def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
     _, new_order, _ = read_case(new_folder)
     old = {n["id"]: n for n in old_order}
     old_res = {r["id"]: r for r in old_report["nodes"]}
+    need(old_report.get("format") == REPORT and old_res.keys() == old.keys()
+         and all(old_res[nid][key + "_sha256"] == node[key + "_ref"]["sha256"]
+                 for nid, node in old.items() for key in ("goal", "policy", "evidence")),
+         "old report does not describe this case")
     new_res = {r["id"]: r for r in new_report["nodes"]}
     inputs = {}
     for node in new_order:
@@ -1139,7 +1364,7 @@ def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
             if old_res[nid]["checker_sha256"] != new_res[nid]["checker_sha256"]:
                 fields.append("checker")
             want_old, want_new = expect_old["nodes"].get(nid) or {}, expect_new["nodes"].get(nid) or {}
-            for key in ("adapter", "goal_sha256", "conclusion", "allowed_assumptions"):
+            for key in ("adapter", "goal_sha256", "conclusion", "allowed_assumptions", "scope", "parents", "objective"):
                 if want_old.get(key) != want_new.get(key):
                     fields.append(f"expected {key}")
         inputs[nid] = fields
@@ -1175,6 +1400,12 @@ def diff_cases(old_folder, new_folder, expect_old, expect_new, old_report=None):
     for nid in sorted(set(old) - set(new_res)):
         rows.append({"id": nid, "status": "removed", "old_status": old_res[nid]["status"]})
     return {"format": "encabulator/research-case-diff-v1", "analytic_session": _graph_stats(),
+            "provenance": {"old": old_report["case_source_revision"], "new": new_report["case_source_revision"],
+                           "changed": old_report["case_source_revision"] != new_report["case_source_revision"],
+                           "method_changes": sorted(nid for nid in old.keys() & new_res.keys()
+                               if old_res[nid].get("method_hint_sha256") != new_res[nid].get("method_hint_sha256")),
+                           "contract_changed": old_report.get("contract_sha256") != new_report["contract_sha256"]},
+            "objectives": {"old": old_report.get("objectives"), "new": new_report["objectives"]},
             "directly_changed": changed,
             "dependents": sorted(affected - set(changed)), "nodes": rows,
             "unaffected_replayed": [r["id"] for r in rows if r["status"] == "unchanged_replayed"]}
@@ -1185,34 +1416,43 @@ def next_steps(folder, expected, report=None):
     report = report or check_case(folder, expected)
     _, order, _ = read_case(folder)
     status = {r["id"]: r for r in report["nodes"]}
-    unresolved = {nid for nid, r in status.items() if r["status"] != "replayed" or r["outstanding"]}
-    parents = {n["id"]: [p["id"] for p in n["parents"]] for n in order}
+    unresolved = {nid for nid, r in status.items() if r["status"] != "replayed" or r["outstanding"]
+                  or r.get("objective", {}).get("status") == "unmet"}
+    parents = {n["id"]: [p["id"] for p in n["parents"] if p.get("role") != "hint"] for n in order}
 
     def ancestors(nid):
-        seen, stack = set(), list(parents[nid])
+        seen, stack = set(), list(parents.get(nid, []))
         while stack:
             p = stack.pop()
             if p not in seen:
                 seen.add(p)
                 stack.extend(parents[p])
         return seen
-    out = []
+    out = [dict(id=nid, blocks_requested=1, requested_blocked=[nid], cost=None, effort=None,
+                reason="requested output is absent from the case", missing=["missing_requested"],
+                route="add the expected node to the plan and pack a new case")
+           for nid in report["missing_requested"]]
     for nid in sorted(unresolved):
         r = status[nid]
         if ancestors(nid) & {u for u in unresolved if status[u]["status"] != "replayed"}:
             continue
         blocked = [q for q in expected["requested"] if q == nid or nid in ancestors(q)]
-        if r["status"] == "replayed":
+        if r["status"] == "replayed" and r.get("objective", {}).get("status") == "unmet":
+            missing = r["objective"]["reasons"]
+            reason = ", ".join(missing)
+        elif r["status"] == "replayed":
             reason, missing = f"conditional on {r['outstanding']}", r["outstanding"]
         else:
             reason, missing = r.get("first_failure") or r["status"], [r["status"]]
         out.append({"id": nid, "blocks_requested": len(blocked), "requested_blocked": blocked,
-                    "cost": r.get("cost"), "reason": reason, "missing": missing,
+                    "cost": r.get("cost"), "effort": r.get("effort"), "reason": reason, "missing": missing,
                     "route": r["delivery"]["route"]})
-    out.sort(key=lambda c: (-c["blocks_requested"], c["cost"] is None, c["cost"] or 0, c["id"]))
+    # Adapter work and remaining search effort are different quantities.
+    out.sort(key=lambda c: (-c["blocks_requested"], c["id"]))
     return {"format": "encabulator/research-case-next-v1", "recommendation_only": True, "next": out,
+            "ranking": ["blocked requested outputs descending", "node id ascending"],
             "independent_successes": [r["id"] for r in report["nodes"] if r["status"] == "replayed"
-                                      and not r["outstanding"]]}
+                                      and r["id"] not in unresolved]}
 
 
 def summary(manifest, expected):
@@ -1240,6 +1480,56 @@ def write_new(path, value):
         stream.write(canonical(value))
 
 
+def handoff(request_path, expected_path, out, revision):
+    """Import an inline case_replay request without trusting any result or caller path within it."""
+    req = strict_json(_read_bounded(request_path), "request")
+    method = None
+    if isinstance(req, dict) and "node" in req:
+        # The planner's status and search history have no authority over replay.
+        method = req.get("handoff")
+        req = {"nodes": [req["node"]]}
+    exact(req, ("nodes",), ("requested", "max_work"), what="inline request")
+    need(isinstance(req["nodes"], list) and 1 <= len(req["nodes"]) <= MAX_NODES, "expected 1 to 256 nodes")
+    expected = read_expected(expected_path)
+    nodes = []
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        for i, raw in enumerate(req["nodes"]):
+            exact(raw, ("id", "adapter", "goal", "evidence"),
+                  ("adapter_version", "parameters", "scope", "allowed_assumptions", "parents", "policy",
+                   "expected_conclusion", "expected_parents", "expected_goal_sha256", "objective"), "inline node")
+            node = dict(adapter_version=1, parents=[], parameters={}, allowed_assumptions=[],
+                        scope="finite input", policy={})
+            node.update({k: v for k, v in raw.items() if k in NODE_KEYS})
+            if method is not None:
+                node["method"] = method
+            _node_shape(node, NODE_KEYS)
+            for key in ("goal", "evidence", "policy"):
+                value = node[key]
+                need(isinstance(value, dict) and "file" not in value, "inline documents only")
+                if "files" in value:
+                    need(key == "evidence" and set(value) == {"files"} and isinstance(value["files"], dict),
+                         "expected inline evidence bundle")
+                    members = {}
+                    for j, (name, data) in enumerate(value["files"].items()):
+                        # The adapter validates bundle names. Never use a member name as a path.
+                        member = f"member-{i}-{j}"
+                        (base / member).write_bytes(canonical(data))
+                        members[name] = member
+                    node[key] = {"files": members}
+            nodes.append(node)
+        ids = [node["id"] for node in nodes]
+        roots = ids if req.get("requested") is None else req["requested"]
+        need(roots == expected["requested"] and set(ids) == set(expected["nodes"]),
+             "handoff and independent expectation disagree on requested outputs or nodes")
+        plan = dict(format=PLAN, nodes=nodes, roots=roots, source_revision=revision)
+        path = base / "plan.json"
+        path.write_bytes(canonical(plan))
+        pack(path, out)
+    # A conditional, refuted or rejected result is still worth preserving.
+    return check_case(out, expected)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="command", required=True)
@@ -1247,10 +1537,25 @@ def main(argv=None):
     p.add_argument("--plan", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cache", type=Path)
+    resume = sub.add_parser("resume", help="retry unfinished work and independently replay prior candidates")
+    resume.add_argument("--run", type=Path, required=True)
+    resume.add_argument("--plan", type=Path, help="override the frozen plan to revise open goals")
+    resume.add_argument("--out", type=Path, required=True)
+    resume.add_argument("--cache", type=Path)
+    method = sub.add_parser("method", help="extract an untrusted method hint for rechecking by the planner")
+    method.add_argument("--case", type=Path, required=True)
+    method.add_argument("--id", required=True)
+    method.add_argument("--out", type=Path, required=True)
+    h = sub.add_parser("handoff", help="move inline nodes into an independently checked portable case")
+    h.add_argument("--request", type=Path, required=True)
+    h.add_argument("--expect", type=Path, required=True)
+    h.add_argument("--out", type=Path, required=True)
+    h.add_argument("--source-revision", required=True)
     c = sub.add_parser("check")
     c.add_argument("--case", type=Path, required=True)
     c.add_argument("--expect", type=Path, required=True)
     c.add_argument("--out", type=Path)
+    c.add_argument("--require-objectives", action="store_true", help="fail if any requested objective is missing or unmet")
     d = sub.add_parser("diff")
     for flag in ("--old", "--new", "--expect-old", "--expect-new"):
         d.add_argument(flag, type=Path, required=True)
@@ -1261,24 +1566,41 @@ def main(argv=None):
     a = ap.parse_args(argv)
     code = 0
     try:
-        if a.command == "pack":
-            manifest, stats = pack(a.plan, a.out, a.cache)
+        if a.command in ("pack", "resume"):
+            run = getattr(a, "run", None)
+            manifest, stats = pack(a.plan or run / "plan.json", a.out, a.cache, resume=run)
             result = {"packed": str(a.out), "nodes": len(manifest["nodes"]), "objects": len(manifest["objects"]), **stats}
-        elif a.command == "check":
-            result = check_case(a.case, read_expected(a.expect))
-            if a.out:
-                write_new(a.out, result)
+        elif a.command == "method":
+            _, _, loaded = read_case(a.case)
+            hint = loaded.get(a.id, {}).get("method")
+            need(hint is not None, "no method hint for this node")
+            write_new(a.out, hint)
+            result = {"method": str(a.out), "verified": False, "next": "recheck via native_plan_recurrence"}
+        elif a.command in ("check", "handoff"):
+            if a.command == "handoff":
+                result = handoff(a.request, a.expect, a.out, a.source_revision)
+                a.require_objectives = True
+            else:
+                result = check_case(a.case, read_expected(a.expect))
+                if a.out:
+                    write_new(a.out, result)
             code = 1 if result["unresolved"] or result["missing_requested"] else 0
-            result = {k: result[k] for k in ("established", "conditional", "unresolved", "missing_requested")}
+            if a.require_objectives and not result["objectives"]["complete"]:
+                code = 1
+            result = {k: result[k] for k in ("objectives", "established", "conditional", "unresolved", "missing_requested")}
         elif a.command == "diff":
             old_report = strict_json(a.old_report.read_bytes(), "old report") if a.old_report else None
             result = diff_cases(a.old, a.new, read_expected(a.expect_old), read_expected(a.expect_new), old_report)
         else:
             result = next_steps(a.case, read_expected(a.expect))
+    except Incomplete as error:
+        print(json.dumps({"kind": "incomplete", "run": str(error.path), "nodes": error.rows,
+                          "resume": ["resume", "--run", str(error.path), "--out", str(a.out)]}))
+        return 1
     except Unavailable as error:
         print(json.dumps({"error": str(error), "kind": "unavailable"}))
         return 1
-    except (CaseError, OSError) as error:
+    except (ValueError, KeyError, TypeError, OSError) as error:
         print(json.dumps({"error": str(error), "kind": "invalid_case"}))
         return 2
     print(json.dumps(result, sort_keys=True))

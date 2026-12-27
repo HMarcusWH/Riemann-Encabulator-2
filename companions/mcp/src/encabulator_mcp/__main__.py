@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .backends import configure
-from .registry import PROFILES, catalogue, example
+from .registry import PROFILES, advertised, catalogue, example
 from .service import runtime
 from .transports import http_app, stdio
 
@@ -29,22 +29,29 @@ def check_result(name, result):
             raise ValueError(f"Unexpected result for {field}")
 
 
-async def check(full=False):
+async def check(full=False, *, available_profile=None):
     from .worker import PARALLEL_WORKERS, execute
     checks = ("exact_arithmetic", "rule90_intersection", "discover_recurrence", "verify_proof")
     if set(PROBES) != set(catalogue()) or not all(PROBES.values()):
         raise SystemExit("Tool inventory and self-test expectations differ")
-    report = runtime()
+    report = runtime() if available_profile is None else runtime(available_profile)
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
     # Exercise the same concurrency limit as the service. Keep the report
     # ordered even when one backend takes longer than its neighbors.
-    passed = list(catalogue() if full else checks)
+    passed = (report["available_tools"] if available_profile is not None
+              else list(catalogue() if full else checks))
     slots = asyncio.Semaphore(PARALLEL_WORKERS)
 
     async def probe(name):
         async with slots:
             try:
+                if name == "engine_status" and available_profile is not None:
+                    result = await execute(name, example(name), profile=available_profile)
+                    for key in ("profile", "ready", "available_tools", "unavailable"):
+                        if result.get(key) != report[key]:
+                            raise ValueError(f"Worker reports different {key}")
+                    return
                 result = await execute(name, example(name))
                 if name == "engine_status" and result.get("unavailable"):
                     missing = ", ".join(sorted(set(result["unavailable"].values())))
@@ -59,7 +66,8 @@ async def check(full=False):
                 group.create_task(probe(name))
     except* ValueError as errors:
         raise SystemExit("\n".join(map(str, errors.exceptions))) from None
-    print(json.dumps({**report, "tools": len(catalogue()), "passed": passed}, indent=2))
+    count = len(catalogue()) if available_profile is None else report["profile"]["advertised"]
+    print(json.dumps({**report, "tools": count, "passed": passed}, indent=2))
 
 
 def main():
@@ -69,22 +77,26 @@ def main():
                         help="stdio (default) or loopback Streamable HTTP at /mcp")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port (default 8765)")
     parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
-                        help="advertise every tool (full, the default) or one family; the self-test is always full")
+                        help="advertise every tool (full, the default) or one family")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="run a local self-test and exit")
     action.add_argument("--example", metavar="TOOL", help="execute a built-in tool example and exit")
+    action.add_argument("--check-available", action="store_true",
+                        help="run every available example in the selected profile, reporting any missing backends")
     action.add_argument("--check-full", action="store_true", help="require every backend and run every example")
     args = parser.parse_args()
     configure()
     if args.check or args.check_full:
         asyncio.run(check(args.check_full))
+    elif args.check_available:
+        asyncio.run(check(available_profile=args.profile))
     elif args.example:
         from .worker import execute
-        if args.example not in catalogue():
-            parser.error("choose a tool from --check")
+        if args.example not in advertised(args.profile):
+            parser.error(f"choose a tool advertised by the {args.profile} profile")
         inputs = example(args.example)
         try:
-            result = asyncio.run(execute(args.example, inputs))
+            result = asyncio.run(execute(args.example, inputs, profile=args.profile))
         except ValueError as exc:
             parser.error(str(exc))
         print(json.dumps({"name": args.example, "arguments": inputs, "result": result}, indent=2))

@@ -104,7 +104,7 @@ def stop(proc):
         pass
 
 
-async def execute(name, arguments):
+async def execute(name, arguments, *, profile="full"):
     """Apply the same allowlist, environment and deadline on both transports."""
     import asyncio
     modules()
@@ -120,6 +120,14 @@ async def execute(name, arguments):
         env.update(option_values(group_for(name)))
     except ValueError as error:
         raise ToolFailure(Code.INVALID, str(error)) from None
+    if name == "engine_status":
+        # Set only by the server, never inherited or read from client arguments.
+        env["ENCABULATOR_WORKER_PROFILE"] = profile
+        # Probe the same provider as the active server, including invalid overrides.
+        try:
+            env.update(option_values("algebra"))
+        except ValueError:
+            env["ENCABULATOR_POLYNOMIAL_PROPOSER"] = "invalid"
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     with tempfile.TemporaryDirectory(prefix="encabulator-") as cwd:
         env.update(TEMP=cwd, TMP=cwd, TMPDIR=cwd)

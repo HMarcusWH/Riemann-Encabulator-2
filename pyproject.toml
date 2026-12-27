@@ -40,6 +40,8 @@ encabulator_mcp = ["*.mjs", "*.json"]
   "research/accumulation/bank/data/*.json", "research/accumulation/bank/admission.py",
   "companions/discovery/analysis/checker_dependencies.json",
   "verification/check_recurrence_route.py", "companions/discovery/recurrence_route.py",
+  "verification/check_case_contract.py", "companions/discovery/case_producers.py",
+  "companions/discovery/examples/gain-exclusion.json",
   "verification/check_tensor_transfer.py", "companions/discovery/tensor_transfer.py", "verification/check_flag_descent.py",
   "verification/check_cubical_lift.py", "companions/discovery/cubical_lift.py",
   "verification/check_prime_transfer.py", "companions/discovery/prime_transfer.py",

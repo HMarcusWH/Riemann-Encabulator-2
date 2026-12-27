@@ -62,7 +62,8 @@ CHECKS = {
                             "source with its interval rather than endpoint values, and keep arithmetic sources conditional."),
     "case_adapters": "Check the adapter version, goal fields, file inventory and missing dependencies.",
     "case_propose": "Retain the original goal, review assumptions and replay the evidence with case_replay.",
-    "case_replay": "Bind goals and allowed assumptions independently. Preserve unresolved parents and finite scope.",
+    "case_replay": ("Bind goals and allowed assumptions independently. Preserve unresolved parents and "
+                    "finite scope. Check objectives.complete before claiming the requested conclusion."),
     "linear_exactness": "Keep all rows. Replay compact exactness with M and S, or a gap certificate with J=M and S.",
     "verify_sparse_linear": "Retain the independent sparse goal and policy. A rejected packet cannot be used as evidence.",
     "case_summary": ("Pass the manifest and an expected statement written independently of the evidence. "
@@ -172,6 +173,9 @@ CHECKS = {
     "native_conjecture": "Keep the order and support restrictions. Check all observed windows and label any fit as sample-only.",
     "native_filter": "Use ascending monic taps and complete windows only. Check a product by exact convolution.",
     "native_transfer": "Retain the target orbit and transfer method. Check any proposed law on the full target model.",
+    "native_plan_recurrence": ("Recheck the source and retained target. Verify the proposed taps on the original "
+                               "initial state, including minimality. An open search leaves the goal unresolved."),
+    "convert_convention": "Retain the source convention and values. Convert back and check the same operation.",
     "native_law_bank": "Preserve source IDs and models. Replay every law and the complete snapshot with matching identifiers.",
     "native_recurrence_study": "Check the generation digest and source selection. Require minimality and rejection of altered laws.",
     "historical_capability": "Preserve the archived generation, policy arm and input type. A new search cannot reproduce a frozen run.",

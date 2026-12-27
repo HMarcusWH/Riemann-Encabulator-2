@@ -133,6 +133,7 @@ jobs:
                       print(f"{key}={value}", file=out)
           PY
           python -IB companions/mcp/tests/full_client.py --dest "$RUNNER_TEMP/full engine"
+          "$RUNNER_TEMP/full engine/venv/bin/python" -IB companions/mcp/tests/continuity_demo.py
           "$RUNNER_TEMP/full engine/venv/bin/python" -IB companions/mcp/tests/benchmark.py
           python -IB companions/mcp/tests/bundle.py "$RUNNER_TEMP/full engine" "$RUNNER_TEMP/bundle"
       - name: Test full binary bundle, independent of the checkout
@@ -202,6 +203,8 @@ jobs:
           python -IBO verification/test_bs9.py
           python -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
           python -IBOO -m unittest discover -s verification -p 'test_bs10_11*.py'
+          python -IB verification/test_case_continuity.py -v
+          python -IBO verification/test_case_continuity.py
           python -IB -m unittest discover -s verification -p test_research_case.py -v
           python -IBO -m unittest discover -s verification -p test_research_case.py
           python -IB -m unittest discover -s verification -p 'test_linear_conflict.py' -v

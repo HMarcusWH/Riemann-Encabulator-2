@@ -9,14 +9,19 @@ judge = module_from_spec(_spec)
 _spec.loader.exec_module(judge)
 
 
-def propose_gain(goal):
+def propose_gain(goal, meter=None):
     cap, eps, polys = judge.progression(goal)
     size = max(map(len, polys))
     lanes, initial, final, charge, *slacks = [list(p) + [0]*(size-len(p)) for p in polys]
     gap = [j - h - c - (cap + eps)*n for n, h, j, c in zip(lanes, initial, final, charge)]
     lanes[0] -= 1
 
+    if meter is not None:
+        meter.update(unit="tail_trials", count=0)
+
     def trial(index):
+        if meter is not None:
+            meter["count"] += 1
         first = goal["origin"] + goal["stride"] * index
         if first < goal["cap_from"]:
             return None
@@ -54,13 +59,15 @@ def propose_gain(goal):
     return trial(hi)
 
 
-def propose_lifts(goal):
+def propose_lifts(goal, meter=None):
     targets, cells = judge.lift_data(goal)
     # Row-wise maxima bound unmade choices. They can disprove a partial
     # assignment but cannot certify one common choice across scenarios.
     suffix = [[0] * len(targets)]
     for cell in reversed(cells):
         suffix.append([a + max(col) for a, col in zip(suffix[-1], zip(*cell))])
+    if meter is not None:
+        meter.update(unit="partial_assignments_visited", count=0)
     stack = [((), targets)]
     for _ in range(20_000):
         if not stack:
@@ -68,6 +75,8 @@ def propose_lifts(goal):
                 return dict(goal_sha256=judge.digest(goal), choices=None)
             return None
         choices, remaining = stack.pop()
+        if meter is not None:
+            meter["count"] += 1
         k = len(choices)
         if any(x > bound for x, bound in zip(remaining, suffix[len(cells)-k])):
             continue

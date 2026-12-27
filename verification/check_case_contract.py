@@ -1,0 +1,142 @@
+"""Research-case inferences and independent objectives over replayed claims."""
+from fractions import Fraction
+from math import gcd
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def specialize(parent, goal, conclusion):
+    source, law = parent["goal"], parent["conclusion"]
+    require(law["scope"] == "all_states" and conclusion["scope"] == "given_initial_state",
+            "specialization needs an all-state law and a specified initial state")
+    require(all(source["model"][key] == goal["model"][key] for key in ("matrix", "output")),
+            "specialization changed the dynamics or observable")
+    require(law["law"] == conclusion["law"], "specialization changed the law")
+
+
+def gain_tail(parent, goal, conclusion):
+    # A stronger separation implies a smaller positive separation at the
+    # same cap and prices on a sub-tail. This never proves the cap premise.
+    source = parent["goal"]
+    for key in source:
+        if key != "epsilon":
+            require(source[key] == goal[key], "gain comparison changed " + key)
+    require(Fraction(source["epsilon"]) >= Fraction(goal["epsilon"]),
+            "parent separation is weaker than requested")
+    require(parent["conclusion"]["first_scale"] <= conclusion["first_scale"],
+            "parent starts after the requested tail")
+
+
+def bracket(parent, goal, conclusion):
+    # WeilBracket.check ran the combined proof graph with this source.
+    require(parent["conclusion"]["subject_sha256"] and conclusion["claim_sha256"],
+            "missing graph commitment")
+
+
+def portable(parent, goal, conclusion):
+    # The independent adapter reconstructs the exact statement from this parent.
+    require(conclusion.get("bridge"), "portable statement was not reconstructed")
+
+
+RULES = {
+    "specialize_law": ("recurrence_route", "recurrence_route", specialize),
+    "gain_tail": ("gain_exclusion", "gain_exclusion", gain_tail),
+    "weil_bracket": ("canonical-weil-source", "weil_bracket", bracket),
+    "weil_export": ("weil-spectrum-bracket", "weil_portable", portable),
+    "lp_export": ("lp", "linear_program_portable", portable),
+}
+
+
+def bridges(node, expected, parents, goal, conclusion):
+    incoming = node["parents"]
+    if "parents" in expected:
+        require(expected["parents"] == incoming, "parent relationships differ from the independent expectation")
+    for edge in incoming:
+        if edge.get("role") != "inference":
+            continue
+        require("parents" in expected, "inference needs independently expected parents")
+        rule = edge["rule"]
+        require(rule in RULES, "unregistered inference rule " + rule)
+        kind, adapter, verify = RULES[rule]
+        require(edge["id"] in parents, "missing replayed premise " + edge["id"])
+        parent = parents[edge["id"]]
+        require((parent["conclusion"]["type"], node["adapter"]) == (kind, adapter),
+                "incompatible conclusion types for " + rule)
+        verify(parent, goal, conclusion)
+
+
+def verified_scope(adapter, goal):
+    # Descriptive manifest labels confer no scope.
+    if adapter in ("recurrence_route", "law_min_support"):
+        return goal["scope"]
+    if adapter == "gain_exclusion":
+        return "integer_progression"
+    if adapter == "simultaneous_lifts":
+        return "closed_band" if "band" in goal else "finite_scenarios"
+    if adapter == "flag_descent":
+        return "finite_dictionary"
+    return "exact_goal"
+
+
+def minimal(checker, goal, conclusion):
+    """For a checked monic relation of degree d, the first d columns must
+    be independent. Given a state use n-shift columns, otherwise use c A^i.
+    A first dependent column gives a lower-degree monic law over Q.
+    """
+    source, n, _ = checker.inputs(goal)
+    require(n and "taps" in conclusion["law"], "minimality needs a checked model recurrence")
+    degree = len(conclusion["law"]["taps"]) - 1
+    if degree > n:
+        return False
+    data = checker.data(goal, source, n)
+    columns = (checker.law.column(data, n, i) for i in range(degree))
+    return first_dependence(columns, checker.law.MAX_BITS) is None
+
+
+def first_dependence(columns, bit_limit):
+    """First dependent column, zero based, by exact integer elimination."""
+    pivots = []
+    for i, col in enumerate(columns):
+        for k, basis in pivots:
+            if col[k]:
+                col = [basis[k]*a - col[k]*b for a, b in zip(col, basis)]
+                scale = gcd(*col) or 1
+                col = [a // scale for a in col]
+                require(all(x.bit_length() <= bit_limit for x in col),
+                        "column elimination exceeds the integer bit limit")
+        pivot = next((k for k, x in enumerate(col) if x), None)
+        if pivot is None:
+            return i
+        pivots.append((pivot, col))
+    return None
+
+
+def objective(record, node, goal, request, canonical, recurrence_checker):
+    """Only fields reproduced by checking can satisfy a user objective."""
+    if request is None:
+        return {"status": "unspecified"}
+    if record["status"] != "replayed":
+        return {"status": "unmet", "reasons": [record.get("first_failure", record["status"])]}
+    reasons = []
+    if any("role" not in p for p in node["parents"]):
+        reasons.append("declare each dependency as schedule, hint or inference")
+    if record["verified_scope"] != request["scope"]:
+        reasons.append("required scope " + request["scope"] + ", checked " + record["verified_scope"])
+    denied = sorted(set(record["outstanding"]) - set(request["allowed_assumptions"]))
+    if denied:
+        reasons.append("still requires " + ", ".join(denied))
+    actual = dict(record["conclusion"])
+    details = {}
+    if "minimal" in request["conclusion"] and node["adapter"] == "recurrence_route":
+        try:
+            details["minimal"] = minimal(recurrence_checker(), goal, actual)
+            actual.update(details)
+        except ValueError as exc:
+            reasons.append(str(exc))
+    for k, v in request["conclusion"].items():
+        if k not in actual or canonical(actual[k]) != canonical(v):
+            reasons.append("unmet conclusion field " + k)
+    return dict(status="unmet" if reasons else "met", reasons=reasons, **details)

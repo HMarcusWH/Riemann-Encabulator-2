@@ -22,6 +22,80 @@ Inline replay shares the offline checker. The limits include 100,000 work units,
 
 The [transfer walkthrough](../../docs/tensor-transfer.md#run-the-three-cases) exercises the three new adapters in a single offline case and explains the allowed assumptions.
 
+## Decide what the calculation must establish
+
+Keep the question under the reviewer's control. A successful replay of a six-sample fit establishes a fact about those six samples. It can leave the question of an all-state law open. The field `objectives.complete` is true exactly when the request is nonempty and every requested objective has been met. A caller who leaves out an objective gets `unspecified`. Existing callers can still use the original replay statuses. Use `check --require-objectives` to make an unmet or missing objective fail the command.
+
+For the [three-observation transfer example](../mcp/PLANNER.md), save this as `expected.json` before searching.
+
+```json
+{
+  "format": "encabulator/research-case-expected-v1",
+  "requested": ["orbit"],
+  "nodes": {
+    "orbit": {
+      "adapter": "recurrence_route",
+      "goal_sha256": "fe40d54d95370aaac2f6b82928c1bd4d69d13fead0c2f7ddb9f1024eb8a7c6e9",
+      "parents": [],
+      "allowed_assumptions": [],
+      "objective": {
+        "scope": "given_initial_state",
+        "conclusion": {"status": "verified", "minimal": true},
+        "allowed_assumptions": []
+      }
+    }
+  }
+}
+```
+
+The digest binds the original goal including the model, degree cap, format and scope. Compute it from the caller's goal with `rc.sha256(rc.canonical(goal))` in the research case module. This case encoding includes a final newline. The recurrence evidence uses its own format and digest. Keep the two separate.
+
+- `scope` on an expectation can pin the human label. The objective uses `verified_scope` from the checked mathematics. Recurrences distinguish `samples`, `given_initial_state` and `all_states`. Lifts distinguish `finite_scenarios` from `closed_band`. Gain uses `integer_progression`, flags use `finite_dictionary` and other adapters use `exact_goal` with the independently supplied goal digest.
+- `conclusion` in the objective specifies exact fields to match. For example, `{"status":"no_common_lift"}` can satisfy a refutation request. For a model recurrence, `minimal` invokes an independent check of the first d shifted columns in the claimed scope. For an optimality question specify the adapter's checked optimal status or bound. A missing field cannot satisfy an objective.
+- The outer `allowed_assumptions` admits a conditional replay. The objective's list separately limits which premises can remain at completion. Use an empty list for an unconditional result. Neither list supplies a missing mathematical premise.
+- For MCP, the corresponding node fields are `expected_goal_sha256`, `expected_parents`, `expected_conclusion` and `objective`. Supply expectations from the original question. An inline replay otherwise binds the goal provided with the request.
+
+### Check the relationship between results
+
+A parent has an id, a conclusion type, a descriptive transformation and an optional role. Use `hint` for search guidance, `schedule` for ordering with a required successful predecessor, and `inference` with a registered rule for a mathematical premise. Hints and schedules transfer no assumptions. A legacy edge keeps its prior replay semantics and cannot satisfy an explicit objective until classified.
+
+For an inference, independently specify the same ordered list under `parents` in the external expectation, or `expected_parents` on the MCP node. A missing or altered edge prevents promotion. Explanatory text alone cannot register a theorem. The [inference checker](../../verification/check_case_contract.py) supports the following rules.
+
+| Rule | What the checker requires |
+| --- | --- |
+| `specialize_law` | Same matrix, output and law, moving from all initial states to a specified one. Minimality is checked again on request. |
+| `gain_tail` | Same family, progression, cap, lanes, charge, prices and admissibility. The parent starts no later and proves at least the requested separation. The external cap implication remains a premise. |
+| `weil_bracket`, `weil_export`, `lp_export` | The existing independent graph or portable proof adapter reconstructs the relationship from the indicated parent. |
+
+Inspect `inference_rules` in `case_adapters` for accepted parent conclusion types. A finite lift cannot supply a cap on an infinite progression. If the child holds on its own but the claimed inference fails, the reviewer can inspect `own_claim_only` and the missing relationship.
+
+### Hand off a case and the next experiment
+
+Save either the verified planner reply or the arguments to `case_replay` as `request.json`. Use the separate expected statement above for the planner example. For a general case supply matching node ids and independently written expectations. In an installed wheel replace the script path below with `-m encabulator_mcp._engine.companions.discovery.research_case`.
+
+```bash
+python3 -IB companions/discovery/research_case.py handoff --request request.json --expect expected.json --out first --source-revision demo-v1
+python3 -IB companions/discovery/research_case.py check --case first --expect expected.json --require-objectives
+python3 -IB companions/discovery/research_case.py method --case first --id orbit --out saved-method.json
+```
+
+The first command packs the supplied evidence even when its replay fails. Its exit status requires all requested objectives. The external expectation governs the check, including the work budget. The case may travel to another directory or machine. Only a planner reply containing a method has a hint to extract. The method is a separate content-addressed object, with its own integrity check. Supply it to the planner as `handoff`. The planner rechecks the source and recomputes the target. An altered hint cannot establish a claim. Use the [installed walkthrough](../mcp/tests/continuity_demo.py) to exercise all three steps.
+
+### Recover incomplete work
+
+All 19 direct proposals have an [offline generation and recovery route](CASE-PROPOSALS.md). A pack run keeps a private sibling directory named `OUT.incomplete-*`. It freezes file inputs and journals progress as each node finishes. Successful publication removes this temporary directory. If a bounded proposal stays open, independent proposals continue and the CLI returns exit 1 with a run directory. The final destination remains absent.
+
+```bash
+python3 -IB companions/discovery/research_case.py resume --run RUN --out NEW_CASE
+python3 -IB companions/discovery/research_case.py resume --run RUN --plan REVISED.json --out REVISED_CASE
+```
+
+The run can move. Its `progress.json` lists checked proposal candidates, supplied evidence still needing replay, missing parents, work and next actions. Resume rechecks cached proposals and regenerates corrupt or incompatible candidates. A changed input needs a new independent expectation. The prior run is left intact. A journal describes activity and never serves as a proof.
+
+### Carry mathematical conventions explicitly
+
+Use `convert_convention` with `{"convention":"observable_word","values":[0,1]}` to obtain chronological slots `[[1],[0]]`. The matrix product acts on a column from right to left. A slot with multiple alternatives cannot be represented by one word. For `monic_taps` the example `["6","-5","1"]` becomes oldest-first `recurrence_coefficients` equal to `["-6","5"]`. Retain the output convention with the values. Both conversions work in reverse.
+
 ## Contents of a case
 
 - **Manifest.** `manifest.json` has format `encabulator/research-case-v1`, the source revision, the producer versions, the ordered nodes, the roots and an object table.
@@ -79,23 +153,23 @@ The finite adapters accept an independent goal and evidence with empty parameter
 
 - **check.** Each node is reported with one of the following statuses:
   - `replayed`;
-  - `own_claim_only`, when a portable child replays but its parent does not;
+  - `own_claim_only`, when a child replays in isolation but its bridge or prerequisite fails;
   - `blocked_parent`;
   - `rejected`, with the phase and the first failure;
   - `unavailable`, when a checker is missing or the work budget is spent.
 
-  Outstanding assumptions are carried from parents to children. A node rejects any assumption that it, or the expected statement, does not allow.
+  Outstanding assumptions follow mathematical premises and legacy edges. A node rejects any assumption that it, or the expected statement, does not allow.
 - **diff.** The new case is always replayed. The old case is replayed too, unless `--old-report` gives a recorded check of it.
   - **Statuses.** Each node is `unchanged_replayed`, `changed_replayed`, `needs_regeneration`, `blocked_parent`, `unavailable` or `rejected`.
-  - **Changes.** The diff lists the directly changed inputs and their dependents.
+  - **Changes.** The diff lists changed inputs and their dependents. It reports source revision, method and contract changes separately in `provenance`.
   - **Theorem and delivery.** It reports a changed conclusion separately from a lost delivery route. A replaced checker counts as a change.
-- **next.** Lists unresolved nodes without an unresolved ancestor. They are ordered by the number of requested outputs they block, then by the adapter's work estimate, with unknown estimates last, then by id. It recommends; it approves nothing.
+- **next.** Lists unresolved nodes without an unresolved ancestor. They are ordered by the number of requested outputs they block, then by id. Missing requested nodes and unmet objectives have their own reasons. Adapter budget units remain backward compatible. Search and verification counters in `effort` carry separate units. Unknown work or remaining effort is null. The recommendation never compares unlike costs.
 
 **Cache.** `pack --cache DIR` stores proposed evidence. Each key binds:
 
 - the adapter and its version;
 - the goal, policy and parameters;
-- each parent's id, typed conclusion, transformation and replayed conclusion digest;
+- parent records, the mathematical parent conclusion digests and proposal options, including induction seeds and source revision;
 - the checker fingerprint and the Python version.
 
 A hit skips the proposal only. The cached evidence is replayed under the current goal, and a failed replay proposes afresh. Each pack, check or diff receives a fresh analytical graph session. The source, bracket and portable matrix adapters share one rebuilt canonical source within the operation. Every supplied transcript is still compared with it. A diff checks both cases in one session, even when only one source transcript is valid. The report records the source rebuild and shared proposal counts in `analytic_session`.

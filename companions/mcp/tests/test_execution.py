@@ -107,6 +107,31 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(completed[-1], "first")
         self.assertEqual(json.loads(out.getvalue())["passed"], names)
 
+    async def test_available_check_runs_only_ready_tools_in_the_profile(self):
+        report = {"profile": {"advertised": 3, "name": "formal"}, "ready": False,
+                  "available_tools": ["engine_status", "verify_proof"],
+                  "unavailable": {"plan_proof": "Node.js 22+"}}
+        calls = []
+
+        async def execute(name, _, *, profile="full"):
+            calls.append(name)
+            if name == "engine_status":
+                self.assertEqual(profile, "formal")
+                return report
+            return {"status": "verified"}
+
+        out = StringIO()
+        probes = {"engine_status": {"ready": True}, "verify_proof": {"status": "verified"},
+                  "plan_proof": {"status": "established"}, "unlisted": {"done": True}}
+        with patch.object(cli, "PROBES", probes), patch.object(cli, "catalogue", return_value=probes), \
+                patch.object(cli, "example", return_value={}), \
+                patch.object(cli, "runtime", return_value=report) as runtime, \
+                patch.object(worker, "execute", execute), redirect_stdout(out):
+            await cli.check(available_profile="formal")
+        runtime.assert_called_once_with("formal")
+        self.assertCountEqual(calls, report["available_tools"])
+        self.assertEqual(json.loads(out.getvalue()), {**report, "tools": 3, "passed": report["available_tools"]})
+
     async def test_failed_probe_awaits_sibling_cleanup_and_emits_no_report(self):
         started, cleaned = asyncio.Event(), asyncio.Event()
 

@@ -41,7 +41,7 @@ python3 -IB verification/test_flag_descent.py
 cargo test --locked --manifest-path profiles/arbitrary-precision/Cargo.toml --test divided_power
 ```
 
-Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. This brings the source catalogue to 41 adapters, 19 with generators, within the existing 149 tools.
+Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. This brings the source catalogue to 41 adapters, 19 with direct generators.
 
 ### Model limits
 

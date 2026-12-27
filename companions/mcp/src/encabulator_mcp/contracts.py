@@ -78,7 +78,7 @@ def core_replay(contract_id: Annotated[str, Field(max_length=100)]) -> dict:
 def engine_status() -> dict:
     """Report installed backends, tool requirements and run limits without revealing host paths."""
     from .service import runtime
-    return runtime()
+    return runtime(os.environ.get("ENCABULATOR_WORKER_PROFILE", "full"))
 
 
 EXAMPLES = {"core_contracts": {"query": "Schur", "limit": 1},

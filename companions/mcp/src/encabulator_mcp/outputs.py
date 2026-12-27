@@ -7,7 +7,11 @@ or a failed proof admission beside an exact LP result, and the failure shape is
 the structured error that every transport returns with isError. Fields not named
 stay allowed, so an addition is not a breaking change; named fields are typed.
 """
+from typing import get_args
+
+from .case_proposals import Adapter
 from .failures import Code
+from .recurrence_planner import OUTPUT_SCHEMA as PLAN_RECURRENCE
 
 UNCONSTRAINED = {"type": "object", "additionalProperties": True}
 NATURAL = {"type": "integer", "minimum": 0}
@@ -101,16 +105,36 @@ def _object(**fields):
 
 
 _IDS = {"type": "array", "items": {"type": "string"}}
-_CHECKED = _object(status={"const": "checked"}, adapter={"type": "string"}, checked={"const": True},
+_MEASURE = {"anyOf": [{"type": "null"}, _object(unit={"type": "string"}, count=NATURAL)]}
+_EFFORT = _object(search=_MEASURE, verification=_MEASURE, budget_unit={"const": "adapter_work"},
+                  remaining_estimate=_MEASURE)
+_CHECKED = _object(status={"const": "checked"}, adapter={"enum": list(get_args(Adapter))}, checked={"const": True},
                    conclusion={"type": "object"}, assumptions=_IDS, work=NATURAL,
                    delivery={"type": "object", "required": ["status", "replay_bytes"],
                              "properties": {"status": {"enum": ["inline", "offline"]}, "replay_bytes": NATURAL}})
+_CHECKED["properties"]["effort"] = _EFFORT
 _CHECKED["oneOf"] = [
-    {"required": ["evidence"], "properties": {"evidence": {"type": "object"},
+    {"required": ["evidence"], "properties": {"evidence": {"type": "object"}, "evidence_sha256": False,
      "delivery": {"properties": {"status": {"const": "inline"}}}}},
-    {"required": ["evidence_sha256"], "properties": {"evidence_sha256": HEX,
-     "delivery": {"properties": {"status": {"const": "offline"}}}}}]
+    {"required": ["evidence_sha256"], "properties": {"evidence_sha256": HEX, "evidence": False,
+     "delivery": _object(status={"const": "offline"}, request_sha256=HEX, route={"type": "string"})}}]
+# Only these generators can currently stop without producing evidence. Keep
+# the route tied to the generator so a checked result cannot masquerade as open.
+_OPEN = _object(status={"const": "open"}, checked={"const": False},
+                adapter={"type": "string"}, route=_object(reason={"type": "string", "minLength": 1}))
+_OPEN["oneOf"] = [
+    {"properties": {"adapter": {"const": "recurrence_route"},
+                    "route": _object(status={"const": "open"}, checked={"const": False},
+                                     attempts={"type": "array"}, remaining=NATURAL, work_limit=NATURAL,
+                                     scope={"enum": ["samples", "given_initial_state", "all_states"]},
+                                     strategy={"type": "string"})}},
+    {"properties": {"adapter": {"enum": ["gain_exclusion", "simultaneous_lifts", "flag_descent"]},
+                    "route": _object(reason={"const": "bounded search open"})}},
+]
+_OPEN["properties"].update(evidence=False, evidence_sha256=False, delivery=False, conclusion=False, effort=_EFFORT)
 SCHEMAS.update({
+    "native_plan_recurrence": PLAN_RECURRENCE,
+    "convert_convention": _object(convention={"type": "string"}, values={"type": "array"}, source={"type": "object"}),
     "linear_exactness": _success(["kind", "gap", "exact", "replay_operands", "certificate_sha256"],
         {"kind": {"enum": ["gap", "exactness"]}, "gap": NATURAL, "exact": {"type": "boolean"},
          "replay_operands": {"enum": [["M", "S"], ["J", "S"]]}},
@@ -122,9 +146,9 @@ SCHEMAS.update({
     "case_adapters": _object(kind={"const": "adapter_catalogue"}, count=NATURAL,
         adapters={"type": "array", "items": {"type": "object", "required": ["adapter", "adapter_version", "missing"]}}),
     "case_replay": _object(kind={"const": "replay"}, replayed={"type": "boolean"}, established=_IDS,
-        conditional=_IDS, unresolved=_IDS, nodes={"type": "array", "items": {"type": "object"}}),
-    "case_propose": {"oneOf": [_CHECKED, _object(status={"const": "open"}, checked={"const": False},
-                                                 adapter={"const": "recurrence_route"}, route={"type": "object"})]},
+        conditional=_IDS, unresolved=_IDS, nodes={"type": "array", "items": {"type": "object"}},
+        objectives=_object(met=_IDS, unmet=_IDS, unspecified=_IDS, complete={"type": "boolean"})),
+    "case_propose": {"oneOf": [_CHECKED, _OPEN]},
 })
 
 
