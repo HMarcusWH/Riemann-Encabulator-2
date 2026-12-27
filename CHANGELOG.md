@@ -4,6 +4,9 @@ The [published 2.0.0-alpha.1](https://github.com/HMarcusWH/Riemann-Encabulator-2
 
 ## Unreleased research and arbitrary precision
 
+- Added [independent objectives, checked inference rules and resumable research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/bafe91a443ef0e69ce2871836dfccc3325273f4d/docs/research-continuity.md). All 19 direct MCP proposers support offline recovery. The catalogue has 151 tools including 57 Python base tools.
+- Added a recurrence planner with a direct control, exact support screening, wide arithmetic recovery and portable method history. Added explicit conversion of matrix product order and recurrence conventions. Corrected open-result schemas, active profile prompts and missing-output recommendations.
+
 - Added [gain exclusion, simultaneous lifts and two-rank flag descent](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md), bringing the research interface to 41 replay adapters and 19 proposal routes. Added signed orbit controls and five Lean theorems about comparison and substitution.
 - Added metered `divided_power::primitive` and `check_primitive` in the arbitrary-precision profile. Accelerated one-sided structured solves, sparse pivot updates and recovery of selected columns. Kept the original finite core and certificate formats.
 

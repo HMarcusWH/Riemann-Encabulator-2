@@ -24,6 +24,8 @@ The [transfer walkthrough](../../docs/tensor-transfer.md#run-the-three-cases) ex
 
 ## Decide what the calculation must establish
 
+The [implementation plan and qualification record](../../docs/research-continuity.md) describe the acceptance tests for the full workflow.
+
 Keep the question under the reviewer's control. A successful replay of a six-sample fit establishes a fact about those six samples. It can leave the question of an all-state law open. The field `objectives.complete` is true exactly when the request is nonempty and every requested objective has been met. A caller who leaves out an objective gets `unspecified`. Existing callers can still use the original replay statuses. Use `check --require-objectives` to make an unmet or missing objective fail the command.
 
 For the [three-observation transfer example](../mcp/PLANNER.md), save this as `expected.json` before searching.

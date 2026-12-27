@@ -1,6 +1,6 @@
 # Getting started
 
-For a local AI client, [install the MCP server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) from current source. Use `python3 -I companions/mcp/install.py --full` on Linux or WSL2 for 144 tested tools, or use the base setup for 50 Python tools. Both generate client configuration. The Rust prerequisites below apply to the library and command examples.
+For a local AI client, [install the MCP server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) from current source. Use `python3 -I companions/mcp/install.py --full` on Linux or WSL2 for the complete installation, or choose the Python base setup. Both generate client configuration. See the [tool counts by profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/bafe91a443ef0e69ce2871836dfccc3325273f4d/companions/mcp/README.md#protocol-and-limits). Run `encabulator-mcp --check-available` with the installed command to exercise the tools on this machine. Its report separates the advertised count, Python base count and available count under `profile`. The Rust prerequisites below apply to the library and command examples.
 
 The first Rust program prints `5/6`. Use the [alpha.8 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) for that calculation. The research examples below start from a separate checkout.
 
