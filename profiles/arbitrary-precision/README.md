@@ -1,6 +1,6 @@
 # Arbitrary-precision integers and rationals
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
@@ -13,7 +13,7 @@ In the [source benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blo
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.8"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.9"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

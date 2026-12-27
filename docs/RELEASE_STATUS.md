@@ -2,19 +2,23 @@
 
 ## Current source checkout
 
+**Rust 2.0.0-alpha.9 and MCP 0.7.0 are candidates.** Alpha.8 is the last confirmed crates.io release. Use the [twelve-package manifest](../verification/release-packages-alpha9.json) to check candidate versions and [build from source](../INTEGRATED-BUILD.md). Registry and tag examples for alpha.9 apply after publication. The MCP server is delivered separately through the [installed package workflow](../.github/workflows/mcp.yml).
+
+The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP adds three batch tools and supports 154 example calls.
+
 Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). The unreleased arbitrary-precision profile adds [divided powers](../profiles/arbitrary-precision/src/divided_power.rs) and [linear solver improvements](linear-performance-study.md). The finite core retains 202 contracts.
 
 The [end-to-end audit](../verification/end-to-end-audit.md) was merged in [PR 57](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/57). The [repeat measurements](../verification/measurements/2026-12-27/README.md) identify that merge and the later benchmark driver fix separately. Neither changes the published packages.
 
 The [follow-up to PR 58](PERFORMANCE.md#current-checkout) adds checked batching and a signed Gram witness. The source verifier has **29 default rules**, compared with 28 in alpha.8. Review the [policy and receipt changes](../verification/benchmark-closure.md#what-the-proof-checks-establish) when upgrading. The [local qualification](../verification/benchmark-closure.md#end-to-end-verification) covered 41 integration groups and 154 installed examples. Release qualification is separate.
 
-Record the commit for these experiments. The manifests still say `2.0.0-alpha.8`. To reproduce the published packages, use the tag and checksums below.
+For a repeatable comparison, record the checkout commit. The previous release has its own tag and verification records below.
 
 <a id="alpha8-release-checks"></a>
 
 ## Alpha.8 release evidence
 
-**[2.0.0-alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) shipped on 26 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) uploaded the [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) and the other eleven [Rust packages](#rust-packages) from [`d15cdbb`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4). Three packages gain library code.
+**[2.0.0-alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) shipped on 26 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) uploaded the twelve Rust packages from [`d15cdbb`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4). Three packages gained library code.
 
 | Package | Library change since [alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) |
 | --- | --- |
@@ -97,18 +101,18 @@ The [alpha.8 manifest](../verification/release-packages-alpha8.json) uses the sa
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
-| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) |
-| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.8) |
-| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8) |
-| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.8) |
-| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.8) |
-| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.8) |
-| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.8) |
-| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.8) |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.8) |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.8) |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.8) |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.8) |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.9) |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9) |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.9) |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.9) |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.9) |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9) |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.9) |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.9) |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.9) |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.9) |
 
 The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
@@ -119,7 +123,7 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.8 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). |
+| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.8 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9). |
 
 ## What has been tested
 

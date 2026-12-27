@@ -1,6 +1,6 @@
 # Rust crate preparation
 
-Prepare all twelve Rust packages at `2.0.0-alpha.8` together. Each uses `CRATE.md` for the registry and `README.md` for the repository. See the [package table](RELEASE_STATUS.md#rust-packages) and [release checklist](ALPHA8_RELEASE_CHECKLIST.md).
+Prepare all twelve Rust packages at `2.0.0-alpha.9` together. Each uses `CRATE.md` for the registry and `README.md` for the repository. See the [package table](RELEASE_STATUS.md#rust-packages) and [release checklist](ALPHA8_RELEASE_CHECKLIST.md).
 
 | What you want to test | Procedure | Evidence |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ A repository link can work on GitHub and break in a downloaded crate. The [core 
 
 ## Package order and dependencies
 
-The [alpha.8 release manifest](../verification/release-packages-alpha8.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
+The [alpha.8 release manifest](../verification/release-packages-alpha9.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
 
 | Package | Direct dependencies within this release |
 | --- | --- |
@@ -44,7 +44,7 @@ The [alpha.8 release manifest](../verification/release-packages-alpha8.json) sta
 | [theorems](../companions/theorems/Cargo.toml) | None |
 | [accumulation](../companions/accumulation/Cargo.toml) | None |
 
-Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.8`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
+Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.9`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
 
 ## Prepare and verify
 

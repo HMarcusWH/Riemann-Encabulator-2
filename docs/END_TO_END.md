@@ -85,11 +85,11 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-Use the [alpha.8 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) for the published sources. To rehearse a later candidate, stay on its exact commit and skip the next two commands.
+Use the [alpha.8 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) for the published sources. To rehearse a later candidate, stay on its exact commit and skip the next two commands.
 
 ```sh
-git fetch origin tag v2.0.0-alpha.8
-git checkout --detach v2.0.0-alpha.8
+git fetch origin tag v2.0.0-alpha.9
+git checkout --detach v2.0.0-alpha.9
 ```
 
 Record the selected commit and tree, validate all twelve manifests and repeat the example at that revision.
@@ -100,7 +100,7 @@ python3 -B verification/replay_profile_packages.py --check-manifest
 cargo +1.100.1 run --offline --locked --example rational_arithmetic
 ```
 
-Expect `Validated 12 release manifests and locks at 2.0.0-alpha.8` and the same fraction. Keep this checkout for the remaining steps.
+Expect `Validated 12 release manifests and locks at 2.0.0-alpha.9` and the same fraction. Keep this checkout for the remaining steps.
 
 **Historical measurements.** The [recurrence comparisons](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001) used `dc1c653`. The [earlier package measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992) used `78742b2`. Use each report's full commit in a separate checkout for reproduction.
 
@@ -109,7 +109,7 @@ Expect `Validated 12 release manifests and locks at 2.0.0-alpha.8` and the same 
 For a separate Rust application in a sibling directory, add this line to its existing `[dependencies]` table. The Rust import is `riemann_encabulator`. [Build the application and generate its lockfile](GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.8" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.9" }
 ```
 
 ## 2. Construct and independently replay a proof

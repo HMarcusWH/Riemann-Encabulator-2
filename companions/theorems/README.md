@@ -1,6 +1,6 @@
 # Riemann Encabulator 2.0 · Recurrence conjectures and proofs
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.8/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.9/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md)
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
@@ -19,7 +19,7 @@ The first qualified match returns `Route::Stored(i)` with the zero-based iterato
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_theorems`.
 
 ```toml
-riemann-encabulator-2-theorems = "=2.0.0-alpha.8"
+riemann-encabulator-2-theorems = "=2.0.0-alpha.9"
 ```
 
 The [alpha.8 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.

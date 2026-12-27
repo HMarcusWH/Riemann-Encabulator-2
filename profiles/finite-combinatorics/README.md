@@ -1,6 +1,6 @@
 # Finite determinants, sphere counts and signed Möbius sums
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.8/riemann_encabulator_finite_combinatorics/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.9/riemann_encabulator_finite_combinatorics/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
 
 Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The library also computes signed Möbius sums.
 
@@ -9,7 +9,7 @@ Evaluate a threshold determinant from two sorted lists, or count and enumerate i
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_finite_combinatorics`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.8"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.9"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

@@ -1,6 +1,6 @@
 # Encabulator Rust proof verifier
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.8/encabulator_proof_verifier/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9/encabulator_proof_verifier/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
 
 Check a portable proof against a goal you kept independently. The Rust library and offline command replay each step of the `riemann-encabulator/proof-v1` certificate with exact rational arithmetic. The caller chooses which rules and resource limits to accept.
 
@@ -27,19 +27,19 @@ cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target
 
 ### Reproduce the published verifier
 
-The alpha.8 binary uses `serde_json` version `1.0.157`. Install it separately to compare policies without replacing another executable on your path.
+The alpha.9 binary uses `serde_json` version `1.0.157`. Install it separately to compare policies without replacing another executable on your path.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.8" riemann-encabulator-2-proof-verifier --root ./target/alpha8
-./target/alpha8/bin/encabulator-proof-verifier policy
-./target/alpha8/bin/encabulator-proof-verifier optimum-policy
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-proof-verifier --root ./target/alpha9
+./target/alpha9/bin/encabulator-proof-verifier policy
+./target/alpha9/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The alpha.8 binary lists 28 default rules. The source checkout adds `negativeGramCoordinate` for 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/parallel.json), the source verifier checked all three portable proofs in 37 work units each.
+The alpha.8 binary lists 28 default rules. Alpha.9 adds `negativeGramCoordinate` for 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/parallel.json), the source verifier checked all three portable proofs in 37 work units each.
 
 The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
-For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.8"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
+For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.9"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
 ## Build from source and replay the example
 

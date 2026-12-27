@@ -1,6 +1,6 @@
 # Riemann Encabulator documentation
 
-[2.0.0-alpha.8 registry page](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) · [Install a profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) · [Install a command](GETTING_STARTED.md#install-a-command)
+[2.0.0-alpha.9 registry page](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [Install a profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) · [Install a command](GETTING_STARTED.md#install-a-command)
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
@@ -18,13 +18,13 @@
 | Compare performance | [Current results](PERFORMANCE.md#current-checkout) · [Raw samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/README.md) · [Rust](PERFORMANCE.md#rust-benchmarks) · [Repository](PERFORMANCE.md#research-benchmarks) | Identify the baseline, timed operation, tested revision and refusals. |
 | Check a mathematical claim | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) · [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) | Compare the hypotheses and proof status with the [limits](LIMITATIONS.md) of each computation. |
 
-The core Cargo archive includes this index and the finite mathematics guides. Links to GitHub open the other crates and the broader research repository. For reproducible experiments, use the [release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.8) or the precise revision named by the study.
+The core Cargo archive includes this index and the finite mathematics guides. Links to GitHub open the other crates and the broader research repository. For reproducible experiments, use the [release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9) or the precise revision named by the study.
 
 The [latest comparison](PERFORMANCE.md#current-checkout) separates coverage, time and the kind of answer checked. On the recurrence panel, direct solving and screening with fallback both verified all 1,400 models. On the discovery panel, [extra search](PERFORMANCE.md#search-coverage-and-computational-cost) found 216 more answers at higher total cost. For repeated small requests, use the [batch timings](PERFORMANCE.md#request-stages-and-batching).
 
 ## Install or explore
 
-Use a [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source) for the research planner and portable cases. Use the [alpha.8 tag](GETTING_STARTED.md#install-from-a-local-checkout) to reproduce the released examples. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) lists supported inputs, outputs and limits.
+Use a [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source) for the research planner and portable cases. Use the [alpha.9 tag](GETTING_STARTED.md#install-from-a-local-checkout) to reproduce the released examples. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) lists supported inputs, outputs and limits.
 
 | Component | Next step |
 | --- | --- |
