@@ -196,7 +196,7 @@ def read_resource(uri, profile="full"):
 class Service:
     def __init__(self, profile="full"):
         self.slots = asyncio.Semaphore(PARALLEL_WORKERS)
-        self.catalogue_probe = None
+        self.resource_probes = {}
         self.profile = profile
         self.names = advertised(profile)
         self.prompts = prompts(profile, self.names)
@@ -229,14 +229,14 @@ class Service:
             if not isinstance(params.get("uri"), str):
                 raise RPCError(-32602, "Expected resource URI")
             uri = params["uri"]
-            # The catalogue probes external runtimes. A slow Node installation
-            # must not stall unrelated calls or cancellation on the event loop.
-            if uri == "encabulator://catalog":
-                # Share just the active probe. Cancelling one caller must
-                # neither abandon the thread nor cancel other readers.
-                if self.catalogue_probe is None or self.catalogue_probe.done():
-                    self.catalogue_probe = asyncio.create_task(asyncio.to_thread(read_resource, uri, self.profile))
-                return {"contents": [await asyncio.shield(self.catalogue_probe)]}
+            # Both resources probe external runtimes. Coalesce only active reads
+            # of the same view. A cancelled client must not cancel other readers.
+            if uri in {"encabulator://catalog", "encabulator://capabilities"}:
+                probe = self.resource_probes.get(uri)
+                if probe is None or probe.done():
+                    probe = asyncio.create_task(asyncio.to_thread(read_resource, uri, self.profile))
+                    self.resource_probes[uri] = probe
+                return {"contents": [await asyncio.shield(probe)]}
             return {"contents": [read_resource(uri, self.profile)]}
         if method == "prompts/list":
             return {"prompts": [{"name": name, "description": desc, "arguments": []}
