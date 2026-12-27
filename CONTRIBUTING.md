@@ -19,7 +19,7 @@ RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps
 
 The two allowed lints match the [hosted preview](.github/workflows/production-preview.yml). They cover older loops whose reviewed source is kept unchanged.
 
-After editing public documentation comments in any package, build its Rustdoc from that package's manifest. This catches links that would be broken on docs.rs. The staged profile workflow checks public Rustdoc for every manifest on Linux. Use code spans for private helpers mentioned in public documentation. The [profile source verifier](verification/profile_reference_source.py) reads historical snapshots at their recorded commits. Preserve those snapshots when correcting documentation alone.
+After editing public documentation comments in any package, build its Rustdoc from that package's manifest. This catches links that would be broken on docs.rs. The staged profile workflow checks public Rustdoc for every manifest on Linux. Use code spans for private helpers mentioned in public documentation. The [profile source verifier](verification/profile_reference_source.py) reads historical snapshots at their recorded commits. The [evidence tests](verification/test_evidence.py) also compare selected source files with HEAD. When those bytes change, even for Rustdoc, commit the source first. Refresh the applicable code snapshot in a follow-up commit, preserving its contracts and fixtures. Retain the source commit in the merge history.
 
 ```sh
 RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps \
