@@ -51,6 +51,12 @@ for suite, size in (("core", 19), ("profiles", 29)):
 
 In [results.json](results.json), `current` and `p24` give the ordinary median batch duration divided by 1,000 in ns per call. `p24_median_ns` gives the median per capacity probe. D1 stores the sixth smallest of twelve checked solve times after rounding each per-iteration value up to whole ns. Scalar D1 stores the ordinary median of twelve per-iteration times in ns. The D1 raw files retain the solve and residual batches with iteration counts, plus the independent recheck batches for solves.
 
+### Fixed integer-lattice examples
+
+The [fixed profile report](fixed-modular.json) contains the checked outputs and per-batch durations for the existing 24 regression fixtures. Each compiler ran the smoke test once, then five release repetitions of three batches per case on CPU 6. Every repetition returned the expected 63,000 accepted decisions and 9,000 premise refusals. The two toolchains produced the same decisions. For each case, take the median duration of its three batches in each run, take the median of those five values and divide by 1,000 for nanoseconds per call. No new inputs or search methods were introduced.
+
+To reproduce the results from the measured checkout, use the [profile commands](../../../../docs/PERFORMANCE.md#factor-free-modular-algebra) with Rust 1.85.1 and 1.100.1 in turn. Use a release build for both modes and fresh processes for all five repetitions. The compiler runs were sequential and do not give a paired speed comparison.
+
 ## Repeat from a full clone
 
 Start at the repository root with Git history, Python 3.12, Rust 1.85.1 and 1.100.1, and the locked profile dependencies cached. Use the same CPU for both sides of each pairing. The commands below run the comparisons sequentially. The original host used CPU 1 for every core comparison and for the pre-audit profile comparison. CPU 0 handled all three release profile comparisons and D1. On Linux, prefix a command with `taskset -c CPU_NUMBER` to select an available logical CPU.

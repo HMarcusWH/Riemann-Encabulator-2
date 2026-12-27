@@ -2,7 +2,7 @@
 
 We measured [main at a598844](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a598844914bbc272e6ca3da66e9015ff86b64d77) after merging [the end-to-end audit](../../end-to-end-audit.md). The measured tree is `9bc7f9fe179a43a17bc4931429a83abaa8337a6c`. Both its parent [71b0f1b](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/71b0f1bd70a7ddf59f9c5dd745534842e53508bb) and the earlier solver baseline [d5c6fc4](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d5c6fc410671c50657682a88e606fdebc527e5db) matter. Comparing those revisions answers different questions.
 
-Use paired measurements within a panel. The Linux x86-64 host (AMD EPYC 9V74, CPython 3.12.16) ran several studies on different logical CPUs concurrently. Contention varied. Absolute wall times differ from earlier sessions even for byte-identical code. Work counts, independent replay and changed-input controls are the stronger checks of what the algorithm accomplished. The historical release reports retain their original samples. The standalone modular study remains historical and is outside this rerun.
+Use paired measurements within a panel. The Linux x86-64 host (AMD EPYC 9V74, CPython 3.12.16) ran several studies on different logical CPUs concurrently. Contention varied. Absolute wall times differ from earlier sessions even for byte-identical code. Work counts, independent replay and changed-input controls are the stronger checks of what the algorithm accomplished. The historical release reports retain their original samples. The separate [24-case fixed regression](rust/README.md#fixed-integer-lattice-examples) also ran five times on each of two toolchains.
 
 ## Which result matters for my work?
 

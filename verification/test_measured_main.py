@@ -57,6 +57,20 @@ class MeasuredMain(unittest.TestCase):
                 self.assertEqual(median(changes), report["median_paired_change_pct"])
                 self.assertEqual(median(changes), results["comparisons"][version][suite])
 
+    def test_fixed_profile_runs(self):
+        data = read(PANEL / "rust/fixed-modular.json")
+        self.assertEqual(data["candidate"], read(PANEL / "rust/results.json")["candidate"])
+        self.assertEqual(set(data["runs"]), {"1.85.1", "1.100.1"})
+        self.assertEqual(len(data["cases"]), 24)
+        self.assertEqual(sum(r["accepted"] for r in data["cases"].values()), 21)
+        for version, run in data["runs"].items():
+            self.assertTrue(run["compiler"].startswith("rustc " + version + " "))
+            self.assertEqual(run["elapsed_ns"].keys(), data["cases"].keys())
+            for name, times in run["elapsed_ns"].items():
+                self.assertEqual(len(times), 5)
+                self.assertTrue(all(len(batch) == 3 and min(batch) > 0 for batch in times))
+                self.assertEqual(median(map(median, times)) / 1000, run["median_ns_per_call"][name])
+
     def test_discovery_coverage(self):
         campaign = read(PANEL / "proof/observable.json")
         checked = verified = unresolved = 0
