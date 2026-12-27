@@ -13,7 +13,7 @@ This registry covers mathematics extracted from the research programme and resul
 | Can a proof help solve the next problem? | [Transfer and its limits](#reusing-a-learned-method) · [Rust replay](#replay-in-rust) |
 | Which extracted operations can I check? | [Source-to-operation map](docs/RESEARCH_EXTRACTION_MAP.md) · [Earlier proof registries](#earlier-proof-registries) · [Current capabilities](CAPABILITIES.md) |
 
-The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). The [alpha.8 API reference](docs/API.md#native-research-apis-in-alpha8) covers the four Rust libraries used for these methods. The experiments and formal proofs remain in the checkout. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
+The [original studies](research/README.md) and their Rust replay were integrated through [PR #25](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/25). The [alpha.9 API reference](docs/API.md#native-research-apis-in-alpha8) covers the four Rust libraries used for these methods. The experiments and formal proofs remain in the checkout. Follow each record for its hypotheses, provenance and replay procedure. When citing a result, keep the commit from `git rev-parse HEAD` with the evidence.
 
 **Evidence levels.** A Lean check covers the named declaration under its explicit hypotheses. A written proof presents the argument for mathematical review. An exact computation checks its specified inputs or certificate. Experiments measure a method on a particular set of tasks. Passing any of these checks leaves historical priority and external peer review separate questions.
 
@@ -159,7 +159,7 @@ For each of 24 specified integer systems $x(t+1)=Ax(t)$, the generated proof est
 | Sharp truncation error | The normalized chain of $L$ four-cycles with common link weight $\delta\ne0$ has rank $\min(H+1,4L)$ through horizon $H$. Keeping $K$ blocks gives a sharp worst-case error equal to the omitted absolute binomial tail for inputs in $[-1,1]^{4L}$. | [Derivation and 616 checks](research/autonomous/boundary/README.md) |
 | Zeta-23 coefficient recurrence | A separate symbolic search recovered a classical two-lag identity for powers of the supplied quadratic. It reproduced 14 successive comparisons from the supplied intervals. | [Differentiation proof and finite replay](research/autonomous/spectral/README.md). The unbounded descent remains open. |
 
-**Replay.** Use the [original structure study replay](research/README.md#replay-the-original-structure-study) to extract the matching alpha.2 dependencies. The quick check skips the large signed cycles and native rebuild. Running the historical launcher directly against the changed alpha.8 dependencies fails the pinned hash check.
+**Replay.** Use the [original structure study replay](research/README.md#replay-the-original-structure-study) to extract the matching alpha.2 dependencies. The quick check skips the large signed cycles and native rebuild. Running the historical launcher directly against the changed alpha.9 dependencies fails the pinned hash check.
 
 ## Reusing a learned method
 

@@ -1,5 +1,7 @@
 # Riemann Encabulator documentation
 
+[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the current and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
+
 [2.0.0-alpha.9 registry page](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [Install a profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/OPTIONAL_PROFILE_PACKAGES.md#install-one-profile-from-cratesio) · [Install a command](GETTING_STARTED.md#install-a-command)
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
@@ -9,7 +11,7 @@
 | What are you trying to do? | Start here | Check the result |
 | --- | --- | --- |
 | Use a Model Context Protocol client | [Install the server and connect a client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) | [Check a recurrence or reject an altered proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#try-a-mathematical-workflow) |
-| Integrate a Rust library | [Install alpha.8](GETTING_STARTED.md#install-from-cratesio) · [Pick a package](API.md#rust-packages-and-entry-points) | [Add two fractions](../README.md#your-first-exact-calculation) and compare the result with `5/6`. |
+| Integrate a Rust library | [Install alpha.9](GETTING_STARTED.md#install-from-cratesio) · [Pick a package](API.md#rust-packages-and-entry-points) | [Add two fractions](../README.md#your-first-exact-calculation) and compare the result with `5/6`. |
 | Run a solver from the terminal | [Install a command](GETTING_STARTED.md#install-a-command) | Check a [minimum rank of 999,900](../README.md#minimum-rank-in-a-billion-dimensions). |
 | Find and check a recurrence | [Choose a solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/RECURRENCE_SOLVERS.md) · [Build a Rust app](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) | Distinguish a prefix fit, a law on one orbit and a law for [every starting state](API.md#working-with-recurrences). |
 | Review a case without an AI client | [Python-only replay](GETTING_STARTED.md#replay-a-case-from-current-source) · [Set an objective](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#decide-what-the-calculation-must-establish) | Check what was established, which premises remain and whether the result meets the original request. |
@@ -24,7 +26,7 @@ The [latest comparison](PERFORMANCE.md#current-checkout) separates coverage, tim
 
 ## Install or explore
 
-Use a [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source) for the research planner and portable cases. Use the [alpha.9 tag](GETTING_STARTED.md#install-from-a-local-checkout) to reproduce the released examples. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) lists supported inputs, outputs and limits.
+Use a [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source) for the research planner and portable cases. After publication use the [alpha.9 tag](GETTING_STARTED.md#install-from-a-local-checkout) to reproduce the released examples. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) lists supported inputs, outputs and limits.
 
 | Component | Next step |
 | --- | --- |
@@ -114,7 +116,7 @@ For the core alone, run `cargo +1.100.1 doc --lib --offline --locked --no-deps` 
 
 ## Release and qualification
 
-[Published versions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [Alpha.8 checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha8-release-checks) · [Upgrade a Rust application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/RELEASE_STATUS.md#upgrading-a-rust-application) · [Roadmap](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/ROADMAP.md)
+[Published versions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [Alpha.9 checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha8-release-checks) · [Upgrade a Rust application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/RELEASE_STATUS.md#upgrading-a-rust-application) · [Roadmap](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/ROADMAP.md)
 
 The [integrated build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/INTEGRATED-BUILD.md) walks through the repository replay. The [2.0 release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/RELEASE_STATUS.md) tracks the bounded-core selection and its qualification. The [expansion build status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/EXPANSION_BUILD_STATUS.md) lists the optional mathematics and proof packages. The [Lean evidence registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) links the checked propositions and their pinned kernel receipts.
 

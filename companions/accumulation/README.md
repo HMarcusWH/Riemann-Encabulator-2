@@ -14,7 +14,7 @@ Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library a
 riemann-encabulator-2-accumulation = "=2.0.0-alpha.9"
 ```
 
-The [alpha.8 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [alpha.9 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Reuse a law on a second problem
 

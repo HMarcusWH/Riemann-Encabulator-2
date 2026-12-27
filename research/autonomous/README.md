@@ -1,5 +1,7 @@
 # Autonomous mathematical structure discovery
 
+[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the current and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
+
 This is a research extension of the Riemann Encabulator alpha.2. Its central question is whether the solver can identify a smaller representation when the operator and requested observation are given but the reduction is hidden.
 
 **Answer for the tested systems.** Yes for a bounded set of mathematical languages. The unchanged companion already discovers a minimal common invariant row space on small matrices. The Rust extension removes several implementation limits, but its mathematical reductions coincide with standard methods. The largest experiments require new adapters that know the input language. No evidence supports unrestricted autonomous discovery, mathematical priority or a general timing advantage over the best conventional alternative.

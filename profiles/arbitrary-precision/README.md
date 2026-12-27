@@ -4,9 +4,9 @@
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
-In this checkout the [divided-power module](src/divided_power.rs) solves and replays $P'-kP=F$ over rational coefficients for nonzero $k$. The [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) covers this unreleased API and the linear solver changes.
+In this checkout the [divided-power module](src/divided_power.rs) solves and replays $P'-kP=F$ over rational coefficients for nonzero $k$. The [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) covers this alpha.9 API and the linear solver changes.
 
-In the [source benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/README.md), checking sparse reductions sped up 2.52× to 34.15× for 16 to 512 unit directions. The dense control measured 1.01×. These figures apply to the unreleased checker and the specified inputs.
+The [alpha.9 comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#sparse-replay-against-pr-58) records two runs of 32 pairs per shape. The speedup for 512 sparse directions ranged from 62.26× to 70.60× against PR 58. The dense control measured 1.02–1.06×.
 
 ## Try a 129-bit integer
 
@@ -69,7 +69,7 @@ The `linear` module answers linear algebra questions about large sparse rational
 | LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
 | Whether JS = 0, with the work done: index entries read, products formed, the largest live accumulator and the widest value | — | `product_work` |
 
-Batch reductions, block quotients and `product_work` are new in alpha.8. So are affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists their entry points.
+Batch reductions, block quotients and `product_work` first shipped in alpha.8. That release also added affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists their entry points.
 
 Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
 

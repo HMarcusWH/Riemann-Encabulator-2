@@ -85,7 +85,7 @@ Supply 1–64 targets with at most 16,384 matrix entries in total. Keep the work
 
 An open row may include `retry` with concrete `degree_cap`, `count` and `fit_budget` arguments for the **same goal**. These allow a complete direct scan through d, subject to arithmetic limits. After overflow the suggested prefix can be shorter to avoid unnecessary large terms. `retry_wider` raises the degree cap to the dimension. That changes the question. Use it only when the wider goal is acceptable and retain the new goal independently. No retry happens automatically. For a batch, retry only the open rows and group them by the desired limits.
 
-The [seeded audit](tests/audit_recurrence.py) checks 240 small models against independent rational elimination. The [eight combinations of limits](../../verification/measurements/2026-12-27-followup/planner_limits.json) illustrate why one change can be insufficient. The restricted run solved 75. Raising the sample count alone solved 117 in total, raising the fit budget alone solved 95 and raising both solved 153. The suggested retries recovered the same 78 additional models at the original degree cap. The remaining 87 solved at the wider cap. These are finite controls on dimensions 1–5.
+The [seeded audit](tests/audit_recurrence.py) checks 240 small models against independent rational elimination. The [eight combinations of limits](../../verification/measurements/alpha9/samples/mcp.json) illustrate why one change can be insufficient. The restricted run solved 75. Raising the sample count alone solved 117 in total, raising the fit budget alone solved 95 and raising both solved 153. The suggested retries recovered the same 78 additional models at the original degree cap. The remaining 87 solved at the wider cap. These are finite controls on dimensions 1–5.
 
 ```sh
 python -IB companions/mcp/tests/audit_recurrence.py --limits
@@ -123,11 +123,11 @@ The [batch comparison](tests/benchmark_recurrence_batch.py) runs the same panel 
 
 | Python 3.12.16, median of four 50-target runs | Search and checks | Including separate replay |
 | --- | ---: | ---: |
-| Standalone transfer | 474 ms | 2.055 s |
-| Batched transfer | 336 ms | 1.872 s |
-| Batched auto | 319 ms | 1.898 s |
-| Standalone direct | 346 ms | 1.851 s |
+| Standalone transfer | 1,760 ms | 2.998 s |
+| Batched transfer | 1,359 ms | 2.650 s |
+| Batched auto | 1,428 ms | 2.438 s |
+| Standalone direct | 1,467 ms | 2.634 s |
 
-The [four runs](../../verification/measurements/2026-12-27-followup/planner_pairs.json) exclude MCP transport. Batching saved 137 ms of median transfer search and checks. Separate replay still took about 1.5 s, and direct search had the lowest median including replay. Small differences can vary across runs.
+The [four alpha.9 runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) exclude MCP transport. Batching saved about 401 ms of median transfer search and checks. Batched automatic routing had the lowest median including external replay on this host.
 
-The [worker checks](../../verification/measurements/2026-12-27-followup/workers.json) also fit all 50 targets and the direct comparison in one request per routing mode. The larger reply was 194,984 bytes. Check the size of your own models and proofs before choosing a batch size.
+The [worker checks](../../verification/measurements/alpha9/samples/mcp.json) also fit all 50 targets and the direct comparison in one request per routing mode. The larger reply was 194,984 bytes. Check the size of your own models and proofs before choosing a batch size.

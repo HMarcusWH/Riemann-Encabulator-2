@@ -8,9 +8,9 @@ Check a portable proof against a goal you kept independently. The Rust library a
 | --- | --- |
 | A closed proof against an exact goal | [Construct and replay the example](#build-from-source-and-replay-the-example) |
 | A result that depends on stated assumptions | [Supply a sequent and check the assumptions used](CONDITIONAL.md) |
-| A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) in alpha.8 |
-| Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) in alpha.8 |
-| A closed linear certificate with more than 24 variables | [Authorize policy version 2](RULES.md#linear-policy-version-2), up to 1,024 variables, in alpha.8 |
+| A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) in alpha.9 |
+| Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) in alpha.9 |
+| A closed linear certificate with more than 24 variables | [Authorize policy version 2](RULES.md#linear-policy-version-2), up to 1,024 variables, in alpha.9 |
 | An opt-in sparse linear proof | [Replay the source-build pilot](SPARSE.md) |
 | The same proof in a WASI runtime | [Replay through WebAssembly](#replay-through-webassembly) |
 
@@ -103,12 +103,12 @@ proof, exact goal, policy, rule table and verifier sources with their lockfile.
 Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
 
 The [positive-real optimum](RULES.md#positive-real-filter-optimum) requires explicit
-authorization. In alpha.8 use `optimum_policy()` in Rust or save the output of
+authorization. In alpha.9 use `optimum_policy()` in Rust or save the output of
 `encabulator-proof-verifier optimum-policy` with the native or WASI CLI. This sets `allowedRules` to
 `["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
 problem bytes before search and independently form the goal from their SHA-256
 and the value to check. Use the existing `verify` command with this policy,
-a closed proof and that separate goal. Both filter policies require explicit selection in alpha.8 and in this checkout.
+a closed proof and that separate goal. Both filter policies require explicit selection in alpha.9 and in this checkout.
 
 For a [certified interval](RULES.md#positive-real-filter-bounds), run
 `encabulator-proof-verifier bounds-policy` and save its output as the policy

@@ -6,7 +6,7 @@ A [repeat against the merged checkout](../verification/measurements/2026-12-27/R
 
 ## Certificate replay after PR 58
 
-Two [later checks](PERFORMANCE.md#sparse-and-affine-replay) isolate replay from the end-to-end native timings in this study. For 16, 128 and 512 sparse directions, Rust verification improved 2.52×, 10.54× and 34.15× over 32 paired measurements per shape. The dense 16-direction control measured 1.01×. For the independent Python affine checker at rank six, the median paired speedup was 8.66× in process and 4.81× with fresh processes. Both runs rejected all 35 altered checks. These are separate workloads. The seven matrix timings below still describe their original native commands.
+The [alpha.9 replays](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#sparse-replay-against-pr-58) isolate checking from this end-to-end study. Across two runs of 32 pairs, verification sped up 2.46–2.61× for 16 sparse directions, 10.45–11.08× for 128 and 62.26–70.60× for 512. The dense control measured 1.02–1.06×. Rank-six affine checking sped up 8.66–8.78× in process and 4.17–4.51× with a fresh process.
 
 ## What changed
 

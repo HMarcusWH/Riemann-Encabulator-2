@@ -8,7 +8,7 @@ Fit an integer recurrence to a finite sequence, then check whether the law holds
 
 <a id="screen-stored-laws-in-alpha4"></a>
 
-## Screen stored laws in alpha.8
+## Screen stored laws in alpha.9
 
 Call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
 
@@ -22,7 +22,7 @@ Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library a
 riemann-encabulator-2-theorems = "=2.0.0-alpha.9"
 ```
 
-The [alpha.8 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [alpha.9 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Prove the shortest law for a given orbit
 

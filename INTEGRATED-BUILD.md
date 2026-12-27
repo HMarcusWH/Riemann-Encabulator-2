@@ -1,5 +1,7 @@
 # Riemann Encabulator 2 · Build and test
 
+[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the current and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
+
 ## Current checkout
 
 To work on cumulative discovery, record `git rev-parse HEAD 'HEAD^{tree}'` in the checkout you intend to test. Start by [replaying a case](docs/GETTING_STARTED.md#replay-a-case-from-current-source) with standard Python. Then [change the requested outcome](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) and verify that the same evidence leaves it unmet. For the installed server, [test a handoff](docs/END_TO_END.md#move-and-replay-a-recurrence-case) with a changed model. Keep the case, the independent request and any open premises together with the revision.
@@ -202,9 +204,15 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 <a id="what-is-new-in-this-candidate"></a>
 
+## What changes in alpha.9
+
+The [release manifest](verification/release-packages-alpha9.json) covers all twelve crates. Rebuild the [verifier](companions/proof-verifier/README.md) before comparing receipts. Its default policy now includes a signed Gram witness. The [arbitrary-precision profile](profiles/arbitrary-precision/README.md) adds divided powers and reduces work in sparse replay. The other ten crates keep the same executable library code.
+
+Install [MCP 0.7.0](companions/mcp/README.md) from the matching checkout or tested wheel. Its three batch tools bring the full catalog to 154. Use the [alpha.9 comparison](verification/measurements/alpha9/README.md) for the measured effects and the [checklist](docs/ALPHA9_RELEASE_CHECKLIST.md) to qualify a release.
+
 ## What changes in alpha.8
 
-The [twelve-package manifest](verification/release-packages-alpha9.json) covers library changes in three packages.
+The [twelve-package manifest](verification/release-packages-alpha8.json) covers library changes in three packages.
 
 - **Arbitrary precision.** The [`linear` module](profiles/arbitrary-precision/README.md#certify-linear-algebra) adds batch reductions, block quotients, affine minimum support, compact exactness and growing windows.
 - **Theorems.** `classify` reports validity and minimality separately. `verify_minimal` settles more cases by trying a second prime.
@@ -403,4 +411,4 @@ The original test-discovery invocation for the Python strategy suite lost packag
 
 The build also uses the preceding local Strategy source archive with SHA-256 4908f6ea01784c6ae17971deaf8c7cfa150a12f0a84a9ec27fec78bd3d5474b9. The 202 upstream contract rows and package versions describe the original alpha.1 release. Analytical rules have their own explicit dispatch and documentation. The original proof runtime and verifier retain their registered theorem inventory. Existing earlier studies and dormant research branches provide context only.
 
-The alpha.9 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha4-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA8_RELEASE_CHECKLIST.md).
+The alpha.9 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha4-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA9_RELEASE_CHECKLIST.md).

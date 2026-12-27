@@ -7,7 +7,7 @@ The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 <a id="unreleased-research-and-arbitrary-precision"></a>
 
 - Added [checked batch execution, discovery and replay improvements](docs/PERFORMANCE.md#current-checkout) and fresh coverage controls. On 1,400 models, exact fallback recovered all 229 screening misses. The opt-in discovery policy added 216 held-out successes at 600 search units.
-- Accelerated [sparse certificate replay](docs/PERFORMANCE.md#sparse-and-affine-replay) by 2.52× to 34.15× across three sizes. The rank-six affine check improved 8.66× in process and 4.81× cold.
+- Accelerated [sparse certificate replay](docs/PERFORMANCE.md#sparse-and-affine-replay). On the 512-direction workload, two alpha.9 runs measured 62.26× and 70.60× over PR 58. Rank-six affine checking sped up 8.66–8.78× in process.
 - Added the closed `negativeGramCoordinate` rule and refreshed source, registry and filter receipt identities. Review verifier pins before upgrading. Existing explicit allowlists remain restrictive.
 - Added opt-in filter refinement, an exact denominator audit and separate post-reveal checks for polynomial ODEs and sequence forecasts.
 - Fixed the combined Rust benchmark so the core and capacity probe use the same compiler. Added [measurements after the audit](docs/PERFORMANCE.md#earlier-measurements-from-pr-57) and a [worked review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) showing how an established result can leave an objective unmet.
