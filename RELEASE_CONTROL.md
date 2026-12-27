@@ -1,5 +1,9 @@
 # Riemann Encabulator 2.0.0-alpha.9 release control
 
+**[Published on 27 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9).** The [protected publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52132798950/attempts/1) verified registry consumers, both installed commands and the hosted documentation. All twelve registry downloads, index checksums and release hashes match the approved archives. The [MCP upload](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52133208310/attempts/1) attached the wheel, sdist and two distribution ZIPs. All four public downloads matched the tested bytes.
+
+[Owner decision](release-control/PUBLICATION_AUTHORIZATION.md) · [Verified downloads](release-control/published-downloads.json) · [Tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9)
+
 This branch holds evidence for [PR #60](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/60) as merged at [`d6bd63f7`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d6bd63f748196c6728807f4a00d954a2ed86b5ff). Keep it separate from main. A new candidate requires new evidence.
 
 ## Technical review
