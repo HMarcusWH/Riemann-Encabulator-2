@@ -496,3 +496,15 @@ Download the HTML files from GitHub to use them offline.
 [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Cite the [exact revision and result](CITATION.cff). [Provenance and the six Zeta-23 routes](docs/PROVENANCE.md#current-research-reading-list) · [Apache-2.0](LICENSE) · [Notice](NOTICE)
+
+## Acknowledgements and Third-Party Contributions
+
+Special thanks to **Julien Menet**, creator of [nilplie](https://github.com/rrtrytcg/nilplie), for architectural ideas and mathematical foundations that informed the development of the Encabulator.
+
+Selected architectural primitives inspired by nilplie have been adapted and extended within our own research and computational framework.
+
+Credit for the original contributions remains with their respective author.
+
+The nilplie project is distributed under the MIT License.
+
+Copyright © 2026 Julien Menet.
