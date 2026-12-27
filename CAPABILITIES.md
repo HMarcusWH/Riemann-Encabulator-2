@@ -4,7 +4,8 @@ Choose the result you need first. The tables below describe the inputs, the impl
 
 | I want to… | Start here |
 | --- | --- |
-| Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [149 tools and their execution requirements](companions/mcp/README.md#tool-reference) |
+| Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [Tools and their execution requirements](companions/mcp/README.md#tool-reference) |
+| Review a result, recover work or reuse a method | [Research cases](#portable-research-cases) · [Worked handoff](README.md#continue-a-research-campaign) |
 | Calculate with exact data or verify a portable proof | [Core, profiles and proof tools](#exact-libraries-and-portable-proofs) |
 | Decide a finite Fourier gap or bound a hidden rank | [Native analytical decisions](#native-analytical-decisions) |
 | Find a recurrence, prove it or reuse it | [Discovery and memory](#discovery-recurrence-proofs-and-memory) · [Which recurrence solver should I use?](docs/RECURRENCE_SOLVERS.md) |
@@ -93,12 +94,28 @@ The [Rust API guide](docs/API.md#native-research-apis-in-alpha8) gives the input
 | Reuse and fallback | [Theorems](companions/theorems/README.md) | A checked prefix fit and its route. Call `verify_minimal` for the supplied model |
 | Exact optimum replay | [Proof verifier](companions/proof-verifier/README.md) | A two-rule opt-in policy for an independently supplied filter goal and proof |
 
+## Portable research cases
+
+The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **41 replay adapters**. Of these, **19** can also generate evidence directly through MCP and [offline](companions/discovery/CASE-PROPOSALS.md). Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
+
+| Task | Entry point | What to keep |
+| --- | --- | --- |
+| Test a specific claim | [`case_replay` or `check --require-objectives`](companions/discovery/CASES.md#decide-what-the-calculation-must-establish) | The independently specified goal, requested scope, conclusion, permitted assumptions and replay report. |
+| Use one result in another | [Inference rules](companions/discovery/CASES.md#check-the-relationship-between-results) | The expected parent and rule. Search hints and execution order supply no proof. |
+| Recover or compare work | [`pack`, `resume`, `diff` and `next`](companions/discovery/CASES.md) | A completed case or a movable run directory with missing inputs and checked progress. |
+| Try a learned method | [`native_plan_recurrence`](companions/mcp/PLANNER.md) | The reusable method, attempts, direct comparison and independent check on the new model. |
+| Translate conventions | [`convert_convention`](companions/discovery/CASES.md#carry-mathematical-conventions-explicitly) | Labelled chronological slots or matrix words, monic taps or oldest-first coefficients. |
+
 ## Research methods in this checkout
 
 Start with the [three-command filter example](docs/RESEARCH_METHODS.md#first-result-in-three-commands). A checker needs the original problem independently of the proposed witness.
 
 | Task | Entry point | What success establishes |
 | --- | --- | --- |
+| Compare polynomial bounds on a progression | [Gain exclusion](docs/sixth-route-investigation.md) | Separation on a tail for the same model and costs. Excluding excess needs the cap implication. |
+| Choose lifts for all scenarios at once | [Simultaneous lifts](docs/tensor-transfer.md#model-limits) | A common choice or a checked exhaustive refutation within the supplied options. |
+| Enforce two ranks of flag constraints | [Flag descent](docs/beilinson-soule-investigation.md) | A filling or a dual separator in the given dictionary, conditional on its interpretation. |
+| Integrate an exponential times a polynomial | [Divided powers](profiles/arbitrary-precision/src/divided_power.rs) | Rational coefficients solving $P'-kP=F$ for nonzero $k$, checked coefficient by coefficient. |
 | Screen stored recurrence laws and retry a miss | [Screened worker](docs/RESEARCH_METHODS.md#screened-recurrence-search) | A sample-only request makes a proposal. A verified model request certifies a minimum positive-order law for the supplied orbit. The worker takes 32 observations and supports models of dimension 1 through 16. |
 | Fit a first-order polynomial-coefficient law | [Ratio benchmark](research/recurrence-benchmarks/poly/README.md) | The worker tries polynomial ratios through degree three. A separate checker compares the proposed relation with a supplied rule. The experiment measures prediction on withheld terms separately. |
 | Find a positive-real filter | [Tied constraints and both signs](docs/RESEARCH_METHODS.md#try-both-signs) · [Interval replay](docs/RESEARCH_METHODS.md#replay-intervals-independently) | An exact optimum or a rational enclosure for the given matrix and allowed signs. A strict interval leaves the exact optimum open. |

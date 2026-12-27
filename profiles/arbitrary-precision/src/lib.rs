@@ -10,6 +10,7 @@ use num_integer::Integer;
 use num_rational::BigRational;
 use num_traits::Zero;
 
+pub mod divided_power;
 pub mod linear;
 mod metered;
 pub mod ratio;

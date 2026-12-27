@@ -16,7 +16,7 @@
 //! target and normalizes each inconsistency witness before appending it.
 
 use super::echelon::{rational_echelon_selected, RationalEchelon};
-use super::matrix::{dense_vector, SparseMatrix};
+use super::matrix::{add_product, dense_vector, SparseMatrix};
 use super::rank::{check_solve, solve, SolveCertificate};
 use super::{Budget, LinearError};
 use num_rational::BigRational;
@@ -168,12 +168,12 @@ pub fn check_reduction(
         for (_, i, w) in row(y, r) {
             for (_, k, v) in row(s, *i) {
                 budget.charge(cost(w, v))?;
-                *ys.entry(*k).or_insert_with(BigRational::zero) += w * v;
+                add_product(ys.entry(*k).or_insert_with(BigRational::zero), w, v);
             }
             for (_, j, v) in row(t, *i) {
                 if let Some(&l) = seen.get(j) {
                     budget.charge(cost(w, v))?;
-                    *yu.entry(l).or_insert_with(BigRational::zero) += w * v;
+                    add_product(yu.entry(l).or_insert_with(BigRational::zero), w, v);
                 }
             }
         }
@@ -204,14 +204,14 @@ pub fn check_reduction(
         for (_, k, a) in x_columns.column(j) {
             for (_, i, v) in s_columns.column(*k) {
                 budget.charge(cost(a, v))?;
-                *rest.entry(*i).or_insert_with(BigRational::zero) += *a * *v;
+                add_product(rest.entry(*i).or_insert_with(BigRational::zero), a, v);
             }
         }
         let coordinates = c_columns.column(j);
         for (_, l, a) in coordinates {
             for (_, i, v) in t_columns.column(c.selected[*l]) {
                 budget.charge(cost(a, v))?;
-                *rest.entry(*i).or_insert_with(BigRational::zero) += *a * *v;
+                add_product(rest.entry(*i).or_insert_with(BigRational::zero), a, v);
             }
         }
         for (_, i, v) in t_columns.column(j) {
@@ -344,13 +344,13 @@ fn spans_targets(
         for (_, k, a) in x_columns.column(j) {
             for (_, i, v) in s_columns.column(*k) {
                 budget.charge(cost(a, v))?;
-                *rest.entry(*i).or_insert_with(BigRational::zero) += *a * *v;
+                add_product(rest.entry(*i).or_insert_with(BigRational::zero), a, v);
             }
         }
         for (_, l, a) in c_columns.column(j) {
             for (_, i, v) in t_columns.column(selected[*l]) {
                 budget.charge(cost(a, v))?;
-                *rest.entry(*i).or_insert_with(BigRational::zero) += *a * *v;
+                add_product(rest.entry(*i).or_insert_with(BigRational::zero), a, v);
             }
         }
         for (_, i, v) in t_columns.column(j) {

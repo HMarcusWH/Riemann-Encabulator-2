@@ -32,6 +32,9 @@ def fixtures():
     campaign = read(BS / "trace/campaign22.json")
     joint = next(node for node in read(CASES / "cases/plans/bs10-11.json")["nodes"] if node["id"] == "joint")
     goals = {
+        "gain_exclusion": read(DISCOVERY / "gain-exclusion.json"),
+        "simultaneous_lifts": read(DISCOVERY / "simultaneous-lifts.json"),
+        "flag_descent": read(BS / "flag-descent/joint.goal.json"),
         "recurrence_route": read(DISCOVERY / "recurrence-route.json"),
         "operator_words": read(DISCOVERY / "operator-words.json"),
         "law_min_support": read(CASES / "laws/problems/pilot-cap3.json"),
@@ -63,6 +66,9 @@ def call(name, **args):
 # Pin actual conclusions independently of the proposal. Each value names a required
 # subset of fields in the replayed result. The expected premises are tested separately.
 EXPECTED = {
+    "gain_exclusion": {"status": "gain_separated", "first_scale": 7, "gain_at_least": "6"},
+    "simultaneous_lifts": {"status": "common_lift", "choices": [1, 1]},
+    "flag_descent": {"status": "filled", "upper_rows": 1, "support": 2},
     "recurrence_route": {"status": "verified", "law": {"taps": ["-2", "1"]}},
     "operator_words": {"chosen": "forward", "score": ["1/2", [0, 1], "forward"]},
     "law_min_support": {"status": "optimal", "subsets_checked": 7},
@@ -81,6 +87,7 @@ EXPECTED = {
     "reduction_obligations": {"finite_checked": [0, 1, 2, 3], "kernel_general_closed": False},
 }
 PREMISES = {
+    "gain_exclusion": 1, "flag_descent": 1,
     "graph_chain_translate": 4, "prime_transfer": 4, "disjoint_translate_rank": 1,
     "integer_sum_window": 1, "signed_cubical_trace": 2, "descent_witness": 3, "cubical_lift": 2,
     "reduction_obligations": 9,
@@ -149,6 +156,28 @@ class Proposals(unittest.TestCase):
         self.assertEqual((report["status"], report["checked"]), ("open", False))
         self.assertNotIn("evidence", report)
         self.assertNotIn("conclusion", report)
+
+    def test_search_limit_and_negative_lift_are_distinct(self):
+        goal = dict(format="encabulator/simultaneous-lifts-v1", thresholds=["1", "1"],
+                    cells=[[["0", "1"], ["1", "0"]]])
+        negative = call("case_propose", adapter="simultaneous_lifts", goal=goal)
+        self.assertEqual(negative["conclusion"]["status"], "no_common_lift")
+        goal.update(cells=goal["cells"] * 13, thresholds=["14", "1"])
+        report = call("case_propose", adapter="simultaneous_lifts", goal=goal)
+        self.assertEqual(report["status"], "open")
+        self.assertNotIn("evidence", report)
+        untied = dict(self.inputs["gain_exclusion"]["goal"], final_price=["0", "6"])
+        self.assertEqual(call("case_propose", adapter="gain_exclusion", goal=untied)["status"], "open")
+        intervals = read(DISCOVERY / "interval-lifts.json")
+        band = call("case_propose", adapter="simultaneous_lifts", goal=intervals)
+        self.assertEqual(band["conclusion"]["coverage"], "closed_band")
+
+    def test_large_valid_flag_problem_stays_open(self):
+        goal = dict(self.inputs["flag_descent"]["goal"], columns=[],
+                    target=[["A", str(i), 1] for i in range(1025)])
+        report = call("case_propose", adapter="flag_descent", goal=goal)
+        self.assertEqual((report["status"], report["checked"]), ("open", False))
+        self.assertNotIn("evidence", report)
 
     def test_incomplete_translate_dictionary_remains_inconclusive(self):
         args = deepcopy(self.inputs["graph_chain_translate"])

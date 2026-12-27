@@ -133,6 +133,7 @@ jobs:
                       print(f"{key}={value}", file=out)
           PY
           python -IB companions/mcp/tests/full_client.py --dest "$RUNNER_TEMP/full engine"
+          "$RUNNER_TEMP/full engine/venv/bin/python" -IB companions/mcp/tests/continuity_demo.py
           "$RUNNER_TEMP/full engine/venv/bin/python" -IB companions/mcp/tests/benchmark.py
           python -IB companions/mcp/tests/bundle.py "$RUNNER_TEMP/full engine" "$RUNNER_TEMP/bundle"
       - name: Test full binary bundle, independent of the checkout
@@ -184,7 +185,7 @@ jobs:
           # Keep the independent no-FLINT install intact for the SymPy-only lane.
           py="$RUNNER_TEMP/linear-3.12/bin/python"
           "$py" -Ic 'import flint'
-          for suite in affine_support finite_controls relation_maps support_trace cubical_lift prime_transfer recurrence_route operator_words; do
+          for suite in affine_support finite_controls relation_maps support_trace cubical_lift prime_transfer recurrence_route operator_words tensor_transfer flag_descent; do
             "$py" -IB -m unittest discover -s verification -p "test_$suite.py" -v
             "$py" -IBOO -m unittest discover -s verification -p "test_$suite.py"
           done
@@ -197,10 +198,13 @@ jobs:
           python -IB verification/test_check_linear_reduce.py -v
           python -IB -O verification/test_check_linear_reduce.py
           python -IB qa/integration/beilinson-soule/reduction/test_fixtures.py -v
+          python -IBOO qa/integration/beilinson-soule/matrix-box/test_signed_box.py
           python -IB verification/test_bs9.py -v
           python -IBO verification/test_bs9.py
           python -IB -m unittest discover -s verification -p 'test_bs10_11*.py' -v
           python -IBOO -m unittest discover -s verification -p 'test_bs10_11*.py'
+          python -IB verification/test_case_continuity.py -v
+          python -IBO verification/test_case_continuity.py
           python -IB -m unittest discover -s verification -p test_research_case.py -v
           python -IBO -m unittest discover -s verification -p test_research_case.py
           python -IB -m unittest discover -s verification -p 'test_linear_conflict.py' -v

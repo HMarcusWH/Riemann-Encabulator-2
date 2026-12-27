@@ -100,6 +100,10 @@ inputs to apply $A_0$ first and $A_1$ second.
 For example, the observable word `[0,1]` means $h A_0 A_1 x$.
 Both `discover_quotient` and `search_strategy` follow this convention.
 The [JavaScript word operations](DOMAINS.md) use the chronological masks.
+Call `convert_convention` with `{"convention":"observable_word","values":[0,1]}`
+to obtain `chronological_slots` with values `[[1],[0]]`. Pass the returned
+`convention` and `values` back to reverse the conversion. A slot with several
+alternatives represents a sum and cannot be converted to one word.
 
 ## Search and replay a strategy
 

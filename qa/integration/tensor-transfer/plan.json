@@ -1,0 +1,57 @@
+{
+  "format": "encabulator/research-case-plan-v1",
+  "source_revision": "tensor-transfer-v1",
+  "roots": [
+    "lifts",
+    "gain",
+    "flags"
+  ],
+  "nodes": [
+    {
+      "id": "lifts",
+      "adapter": "simultaneous_lifts",
+      "adapter_version": 1,
+      "goal": {
+        "file": "../../../companions/discovery/examples/simultaneous-lifts.json"
+      },
+      "evidence": "propose",
+      "policy": {},
+      "scope": "finite scenarios",
+      "allowed_assumptions": [],
+      "parents": [],
+      "parameters": {}
+    },
+    {
+      "id": "gain",
+      "adapter": "gain_exclusion",
+      "adapter_version": 1,
+      "goal": {
+        "file": "../../../companions/discovery/examples/gain-exclusion.json"
+      },
+      "evidence": "propose",
+      "policy": {},
+      "scope": "polynomial model on odd scales",
+      "allowed_assumptions": [
+        "excess-implies-cap-for-model-d4d6100452fc0ada349e0ede1beac257735db887c675379abf053f52ce78df78"
+      ],
+      "parents": [],
+      "parameters": {}
+    },
+    {
+      "id": "flags",
+      "adapter": "flag_descent",
+      "adapter_version": 1,
+      "goal": {
+        "file": "../beilinson-soule/flag-descent/joint.goal.json"
+      },
+      "evidence": "propose",
+      "policy": {},
+      "scope": "finite chamber dictionary",
+      "allowed_assumptions": [
+        "flag-decompositions-and-orbit-labels-as-supplied"
+      ],
+      "parents": [],
+      "parameters": {}
+    }
+  ]
+}

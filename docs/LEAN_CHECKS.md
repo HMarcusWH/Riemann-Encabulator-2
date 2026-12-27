@@ -52,6 +52,12 @@ The merged research studies have a separate [mathematical results and proof regi
 
 The general single-period sampling results C2 and C3 are written proofs. The Lean declaration `one_length` proves a different quantitative Rule 14 estimate. Finite exact certificates, written arguments and kernel-checked declarations retain their individual evidence levels in the theorem registry.
 
+## Comparison and substitution from the sixth route
+
+The [five checkout theorems](../companions/discovery/gain-lean/Targets.lean) form a separate group. `commonTail`, `eventualNoExcess` and `excludeFrequent` combine eventual bounds under shared parameters. `substitutionSolves` and `substitutionUnique` lift row identities to a triangular solve. [Five controls](../companions/discovery/gain-lean/Controls.txt) include examples with incompatible prices and disjoint sets of scales.
+
+Run `python3 -B companions/discovery/gain-lean/replay.py audit` from the repository root to inspect the stored receipt. To compile and recheck the module, follow the [Lean 4.33.0-rc2 replay](../companions/discovery/gain-lean/README.md#reproduce-the-checks). The [upstream endpoint](sixth-route-investigation.md) and the [local case checks](RESEARCH_METHODS.md#check-a-transfer-in-the-current-checkout) supply separate evidence. Applying the comparison requires separate proofs of the upper and lower estimates.
+
 ## Maintain the registry
 
 For a new contract, add any relevant declaration anchors through the existing

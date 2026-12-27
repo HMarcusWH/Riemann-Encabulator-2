@@ -74,6 +74,39 @@ class DisplacementTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "identity"):
                     verify(p, bad)
 
+    def test_one_sided_signed_and_reversed_systems(self):
+        rng = Random(343)
+        for n in (3, 5, 9, 16, 24):
+            x = [Fraction(rng.randrange(-17, 18), i+2) for i in range(n)]
+            for edge in (-1, 0, 1):
+                d = [Fraction(0)] * (2*n - 1)
+                d[n-1] = Fraction(-3, 2)
+                if edge:
+                    d[n-1+edge] = Fraction(2, 5)
+                a = toeplitz(n, d)
+                for rows, family in ((a, "toeplitz"), ([r[::-1] for r in a], "hankel")):
+                    p = system(rows, x)
+                    cert = propose(p, Budget(), family)
+                    self.assert_solution(p, cert, x)
+                    cost = verify(p, cert)["work"]
+                    tracked = []
+                    with self.assertRaises(VerificationCapacity):
+                        verify(p, cert, max_work=cost-1, track=tracked.append)
+                    self.assertEqual(tracked[0]()[0], cost-1)
+                    cert["solution"][0] = str(x[0]+1)
+                    with self.assertRaisesRegex(ValueError, "original equations"):
+                        verify(p, cert)
+
+    def test_narrow_bit_limit_keeps_levinson_fallback(self):
+        a = toeplitz(6, [0, 0, 0, 0, 1, -2, 0, 0, 0, 0, 0])
+        x = [Fraction(-1, 2**k) for k in range(6, 0, -1)]
+        p = system(a, x)
+        fast, narrow = Budget(), Budget(max_bits=8)
+        cert = propose(p, fast, "toeplitz")
+        self.assertEqual(cert, propose(p, narrow, "toeplitz"))
+        self.assertLess(fast.work, narrow.work)
+        self.assert_solution(p, cert, x)
+
     def test_hidden_rows_and_columns_recovered_without_order(self):
         n = 7
         pristine = toeplitz(n, [-19, -17, -13, -11, 7, 3, 70, 5, -4, 15, 20, 6, 8])

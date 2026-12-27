@@ -2,7 +2,7 @@
 
 use super::echelon::{echelon, ModMatrix};
 use super::field::Primes;
-use super::matrix::{bit_length, SparseMatrix};
+use super::matrix::{add_product, bit_length, SparseMatrix};
 use super::rank::{certify_kernel, certify_rank, check_rank, KernelBasis, RankCertificate};
 use super::{Budget, LinearError};
 use num_rational::BigRational;
@@ -103,7 +103,7 @@ pub fn product_work(
             for (i, a) in &j_columns[*k] {
                 work.touched += 1;
                 let value = acc.entry(*i).or_insert_with(BigRational::zero);
-                *value += *a * *b;
+                add_product(value, a, b);
                 work.bits = work.bits.max(bit_length(value));
             }
             work.live = work.live.max(acc.len() as u64);
@@ -265,13 +265,6 @@ fn extend(kernel: &KernelBasis, old: &[usize], n: usize) -> Vec<Vec<BigRational>
         .collect()
 }
 
-fn kernel_vectors(c: &RankCertificate) -> Vec<Vec<BigRational>> {
-    c.kernel
-        .as_ref()
-        .map(|k| k.vectors.clone())
-        .unwrap_or_default()
-}
-
 /// Compute the gap of the pair (J, S) with a full certificate. With
 /// `old_columns`, also split it into directions inherited from the kernel of
 /// J restricted to those columns and new directions that need the others.
@@ -294,19 +287,19 @@ pub fn certify_gap(
     }
     let j_rank = certify_rank(j, true, budget)?;
     let s_rank = certify_rank(s, false, budget)?;
-    let z = kernel_vectors(&j_rank);
+    let z = j_rank.kernel_vectors();
     let gap = z
         .len()
         .checked_sub(s_rank.rank)
         .ok_or(LinearError::InvalidMatrix("rank S exceeds dim ker J"))?;
     let left = certify_kernel(&s.transpose(), budget)?;
-    let phi = kernel_vectors(&left);
-    let total_reps: Vec<_> = independent_candidates(s, &z, gap, budget)?
+    let phi = left.kernel_vectors();
+    let total_reps: Vec<_> = independent_candidates(s, z, gap, budget)?
         .into_iter()
         .map(|k| z[k].clone())
         .collect();
     let total = GapPart {
-        functionals: dual_functionals(&phi, &total_reps, budget)?,
+        functionals: dual_functionals(phi, &total_reps, budget)?,
         representatives: total_reps,
     };
     let split = match old_columns {
@@ -330,14 +323,14 @@ pub fn certify_gap(
             // Find inherited representatives among the old kernel, then new
             // ones among the full kernel modulo span S and the old kernel.
             let (inherited_reps, new_reps) =
-                split_representatives(s, &with_old, &z_old, &z, gap, budget)?;
-            let psi_basis = kernel_vectors(&certify_kernel(&with_old.transpose(), budget)?);
+                split_representatives(s, &with_old, &z_old, z, gap, budget)?;
+            let psi_rank = certify_kernel(&with_old.transpose(), budget)?;
             let inherited = GapPart {
-                functionals: dual_functionals(&phi, &inherited_reps, budget)?,
+                functionals: dual_functionals(phi, &inherited_reps, budget)?,
                 representatives: inherited_reps,
             };
             let new = GapPart {
-                functionals: dual_functionals(&psi_basis, &new_reps, budget)?,
+                functionals: dual_functionals(psi_rank.kernel_vectors(), &new_reps, budget)?,
                 representatives: new_reps,
             };
             Some(GapSplit {

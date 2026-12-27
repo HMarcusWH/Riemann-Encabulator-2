@@ -217,8 +217,7 @@ class PsdItem(TypedDict):
 def psd_budget_batch(items: Annotated[list[PsdItem], Field(min_length=1, max_length=128)]) -> Document:
     """psd_budget on up to 128 items in one worker, each with its exact margin.
     Results keep input order and ids, which must be unique. An item with an invalid premise
-    reports status invalid_input and leaves its siblings unchanged. Use native_analytic_batch
-    for the decision alone in 128-bit arithmetic; this sweep uses exact Fractions.
+    reports status invalid_input and leaves its siblings unchanged. This sweep uses exact Fractions.
     """
     ids = [item["id"] for item in items]
     if len(set(ids)) != len(ids):

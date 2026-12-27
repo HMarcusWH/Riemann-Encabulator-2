@@ -1,17 +1,37 @@
 # Getting started
 
-For a local AI client, [install the MCP server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) from current source. Use `python3 -I companions/mcp/install.py --full` on Linux or WSL2 for 144 tested tools, or use the base setup for 50 Python tools. Both generate client configuration. The Rust prerequisites below apply to the library and command examples.
-
-The first Rust program prints `5/6`. Use the [alpha.8 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) for that calculation. The research examples below start from a separate checkout.
+Use a **current checkout** to replay a research case with Python or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source). For the published **alpha.8 Rust crates**, use the registry or the [release tag](#install-from-a-local-checkout). The Rust prerequisites below apply to the library and command examples.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
+| Inspect a case without building Rust | [Replay three claims](#replay-a-case-from-current-source) | One established and two conditional |
+| Transfer a method to another researcher | [Run the installed demo](../README.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
 | Calculate with fractions using the published core | [Install from crates.io](#install-from-cratesio) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
 | Build the exact alpha.8 release | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
 | Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |
 | Try a new sequence with a supplied model | [Run the screened worker](#try-a-new-model) | `verified` is true for the doubling law |
 | Pin a Rust application to the release commit | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
+
+## Replay a case from current source
+
+Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. Save the commit from `git rev-parse` with your results.
+
+```sh
+git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+cd Riemann-Encabulator-2
+git rev-parse HEAD
+d=qa/integration/tensor-transfer
+case_dir=$(mktemp -d)/case
+python3 -IB companions/discovery/research_case.py pack --plan "$d/plan.json" --out "$case_dir"
+python3 -IB companions/discovery/research_case.py check --case "$case_dir" --expect "$d/expected.json"
+```
+
+Read the second report alongside the [three problems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md#run-the-three-cases). `lifts` establishes a common choice. `gain` depends on an upper bound and `flags` depends on the given geometric identifications. The report lists both under `conditional`.
+
+The [expected file](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/tensor-transfer/expected.json) fixes the goals and allowed assumptions. It asks for replay only, so all three objectives are `unspecified`. To require a particular outcome, [write an objective](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#decide-what-the-calculation-must-establish) before searching and use `check --require-objectives`. The [installed example](../README.md#continue-a-research-campaign) does this for minimality.
+
+For a local client, choose a [server installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) and use `encabulator-mcp --check-available` to test the tools on this machine. Its `profile` report separates advertised, Python base and available counts. The remaining examples start in a fresh parent directory.
 
 ## Prerequisites
 

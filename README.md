@@ -2,6 +2,11 @@
 
 **An open-source engine for cumulative, AI-assisted mathematical discovery.**
 
+RE2 helps researchers and AI agents find a pattern, check what it proves and reuse the method on a new problem. You keep the question, the evidence and any assumptions the next researcher will need.
+
+- **From source** · [Run a research case with Python](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#replay-a-case-from-current-source) or [connect an agent](#run-as-an-mcp-server). The current checkout includes the recurrence planner and resumable cases.
+- **From crates.io** · [Start with Rust](#quick-start) or [choose among twelve alpha.8 packages](#what-the-rust-crates-do). The research server and case tools run separately.
+
 [Why](#why-build-the-encabulator) · [How](#how-discovery-accumulates) · [What it can do](#what-the-encabulator-can-do) · [Examples](#mathematics-in-action) · [Research results](#research-applications) · [Benchmark guide](#which-benchmark-answers-your-question) · [AI agents](#run-as-an-mcp-server) · [Rust](#quick-start) · [Documentation](#documentation)
 
 ## Why build the Encabulator?
@@ -11,8 +16,6 @@
 A proof can tell you which variables matter, which assumptions you can weaken or which cases you never need to enumerate. To use that insight elsewhere, you need to know why it worked and which parts of the argument survive a change of problem.
 
 The Encabulator grew out of [research on the Riemann Hypothesis](docs/PROVENANCE.md). A rank inequality from that work became a [tool for finding the smallest possible rank of a hidden signal](#minimum-rank-in-a-billion-dimensions). Give it a few bounds on a billion-dimensional system and it can return an exact answer without building the matrix.
-
-The aim is to leave the next researcher with a method they can run, explicit assumptions and a way to check the result.
 
 [Interactive mathematics](https://allfatherbi.com/research/riemann-encabulator/mathematics.html) · [From research papers to code](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_EXTRACTION_MAP.md) · [Results and proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md)
 
@@ -44,6 +47,19 @@ The project supports three kinds of reuse.
 
 **A saved method changes what the engine tries. Every new target still needs its own evidence.**
 
+### What changes when you reuse a method?
+
+Take a system with two coordinates. One doubles at each step and the other triples. Start both at 1 and observe their sum. Give the [recurrence planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) just three terms for fitting, `2, 5, 13`, and keep the system itself for verification.
+
+| Experiment | What happens |
+| --- | --- |
+| Fit directly | Three terms are insufficient for the direct solver to determine a second-order law. |
+| Reuse doubling | Subtract twice each term from the next. The residual `1, 3` suggests tripling. The model check proves $y_{n+2}=5y_{n+1}-6y_n$ and establishes minimality for this starting state. |
+| Start the first coordinate at zero | The old law still holds. With eight terms the planner rejects it as nonminimal and verifies the shorter $y_{n+1}=3y_n$. |
+| Repeat the changed problem | The saved history tells the planner to try the direct fit first. The new answer still has to pass verification. |
+
+[Run the demonstration](#continue-a-research-campaign) to move the case to a reviewer, recover the method and repeat the experiment. The three observations alone cannot establish the infinite law.
+
 ## What the Encabulator can do
 
 | Research question | What the engine can return |
@@ -55,11 +71,12 @@ The project supports three kinds of reuse.
 | Does a pattern continue? | A [candidate law from samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/src/encabulator_mcp/discovery.py), a proof for one trajectory or a minimal recurrence for every starting state of a supplied linear model. |
 | How sharp is a bound? | [Optimization certificates](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-runtime/domains/linear-program.mjs) for an optimum, infeasibility or unboundedness, and [checked intervals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#replay-intervals-independently) when a filter optimum remains unresolved. |
 | Can I combine several results into one argument? | A [graph of analytical claims](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/GRAPH.md) with dependencies and outstanding premises, or a [portable proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-runtime/README.md) checked against a separately supplied goal. |
+| Can another researcher pick up where I stopped? | A [portable case](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) separates verified results, unmet objectives and open premises. An [interrupted run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#recover-incomplete-work) can resume after rechecking saved evidence. |
 | What if a calculation exceeds capacity? | For supported cases, the [recovery logic](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/src/encabulator_mcp/fallbacks.py) checks whether an alternative exact calculation applies and tells the caller what it can establish. |
 
 ### Mathematical domains
 
-The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) exposes **149 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
+The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **151 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
 
 <details>
 <summary>Explore the mathematics by field</summary>
@@ -175,7 +192,11 @@ These projects combine the Encabulator with mathematical reasoning and project-s
 | [Norrell stabilizer rank](https://github.com/HMarcusWH/norrell-stabilizer-rank#what-changed-in-each-round) | For 12 copies of the qutrit Norrell state, the best construction in the catalogue went from **252 to 231 to 230 terms**. | [Exact witnesses](https://github.com/HMarcusWH/norrell-stabilizer-rank#try-the-benchmark) establish finite upper bounds. The bound on the asymptotic exponent did not change. |
 | [Sealed graph Lie algebra challenge](https://github.com/HMarcusWH/encabulator-menet-round-1#unsealed-results-and-independent-audit) | The submission matched all four targets, H1–H4. The H3 and H4 proofs extend beyond the supplied graphs. | Julien Menet rebuilt the H1 decomposition in Lean and accepted the H3 and H4 arguments as audited prose proofs. The formal audit remains incomplete. |
 | [Graph Lie algebras and Ramsey theory](https://github.com/HMarcusWH/encabulator-menet-benchmark) | The earlier public study reproduced and extended results from two papers. | Its 4,922 tool calls and 686 compiled Lean exports belong to that reproduction study, separate from the sealed challenge. |
-| [Zeta-23](https://github.com/HMarcusWH/zeta-23-lean) | The research reduced a spectral estimate to 2,048 rational inequalities and two finite Fourier estimates. | [Replay of 88 portable certificates](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) checks those finite claims and rejects altered goals. The unbounded estimate remains open. |
+| [Zeta-23](https://github.com/HMarcusWH/zeta-23-lean) | The research reduced a spectral estimate to 2,048 rational inequalities and two finite Fourier estimates. | [Replay of 88 portable certificates](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) checks those finite claims and rejects altered goals. The unbounded estimate for this spectral route remains open. |
+| [Zeta-23, sixth route](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/sixth-route-investigation.md) | A comparison works when the bounds apply to the same witness, prices and scales. | RE2 checks the abstract argument and polynomial examples. Applying it to exclude excess still requires the upper bound for that model. |
+| [Beilinson–Soulé](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/beilinson-soule-investigation.md) | Two ranks of flags can be checked in one rational system. | A filling or a separating witness answers the question for the supplied dictionary. The geometric identifications remain assumptions. |
+
+[Replay three examples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md#run-the-three-cases) to see a single choice that works across several scenarios and two results that depend on explicit assumptions.
 
 <a id="two-research-cycles"></a>
 <a id="how-one-saved-term-becomes-four"></a>
@@ -218,6 +239,8 @@ For a mathematical claim, start with the [proof or witness](#research-applicatio
 | Question | Experiment and result |
 | --- | --- |
 | Did the search benefit from learned methods? | On the [same 50 held-out systems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md), it verified **29 → 35 → 34** laws at generations 0, 1 and 10. Removing one control family left the final and static searches tied at 29/45. Full Hankel and rational Berlekamp–Massey each verified 50/50. |
+| Does transfer beat a direct fit? | With equal limits and recovery, [the current planner and its direct control](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md#paired-check-on-archived-targets) each verified 50/50 minimal laws. Screening avoided 22 unsuccessful fits. Direct fitting still took less time overall. |
+| Did RE2 improve its own solvers? | [A recurrence fitted to arithmetic work](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) led to a structured solve using 46 operations instead of 806 on a 16-row example. [Seven separate matrix benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) ran 1.65–3.52× faster with identical certificates. |
 | Did supplying solver proposals improve AI performance? | [AI alone and AI with proposals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/data/outcomes.csv) tied on [eight selected tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/AI.md). Each produced six proofs, one falsified proposal and one unresolved case. The study did not control model budgets. |
 | How often did the search yield a proof? | On [71 blinded tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/README.md#findings), recursive Rust and the same strategy in SymPy each reached **50/71**. Single-pass Rust and the hybrid method each reached **51/71**. Each total includes two proofs of supplied claims. |
 | Can a checker detect a changed goal? | The [spectral replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) accepted all 88 certificates against the original goals and rejected all 88 when the goals changed. |
@@ -241,13 +264,13 @@ The [extra proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/r
 
 ## Run as an MCP server
 
-Use a current [checkout of main](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main) for MCP 0.6.0, with 149 tools, and the research kits. The alpha.7 tag has MCP 0.5.0 with 134 tools. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
+Use the current source checkout for the planner, research cases and full MCP catalogue. For the full installation, use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
 
 ```sh
 python3 -I companions/mcp/install.py --full
 ```
 
-A successful full installation lists **149 tools** and passes **149 self-tests**. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 56-tool Python base for Windows, macOS and Linux.
+A successful full installation passes every listed tool’s example. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 57-tool Python base for Windows, macOS and Linux.
 
 ### Give an agent a research problem
 
@@ -292,10 +315,18 @@ The target is $y_n=2^n+3^n$. It begins `2, 5, 13, 35, …`. Subtracting twice ea
 
 ### Continue a research campaign
 
-1. **Keep the original goal.** Record the model, assumptions, source revision and work budget before searching.
-2. **Choose the evidence you need.** Use `search_strategy` for supported problem types and `replay_strategy` on its evidence. For an analytical argument, use `compose_analysis` followed by `check_analysis_graph` with `scope=true`.
-3. **Challenge the result.** Change one assumption, test a competing explanation or search for a counterexample. Record any open premises alongside the conclusion.
-4. **Carry useful work forward.** Save the inputs, certificates and any returned `knowledge` record. On the next problem, check whether the previous method applies and verify the new result independently.
+After the [full installation](#run-as-an-mcp-server), run the [doubling and tripling experiment](#what-changes-when-you-reuse-a-method) from the repository root. No AI client is needed.
+
+```sh
+./.mcp-local/venv/bin/python -IB companions/mcp/tests/continuity_demo.py
+```
+
+Look for `planner_only`, a complete replay of the moved case, `nonminimal` on the changed target and `prior_miss_on_same_input` on the repeat. To test a separate reviewer installation, append `--reviewer /path/to/base/bin/python`. The [handoff guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/research-continuity.md) explains the checks.
+
+1. **Keep the original goal.** Set the [scope, conclusion and allowed premises](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#decide-what-the-calculation-must-establish) before searching.
+2. **Generate and check evidence.** Discover the available routes with `case_adapters`. Use `case_propose` where supported and `case_replay` with your goal. Inspect `objectives.complete` and the remaining assumptions. A conditional result can meet a conditional objective.
+3. **Check the argument.** Distinguish a [checked inference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#check-the-relationship-between-results) from a search hint. Change a premise and see which conclusions survive.
+4. **Preserve the case.** [Move or resume it offline](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#hand-off-a-case-and-the-next-experiment), compare revisions with `diff` and use `next` to identify outstanding work. Save the method separately to try it on another model.
 
 <a id="check-a-calculation-from-a-research-paper"></a>
 
@@ -405,6 +436,7 @@ Initial setup requires network access. Next, try a [matrix certificate](docs/COO
 | Write a Rust program | [Getting started](docs/GETTING_STARTED.md) · [All twelve crates](#what-the-rust-crates-do) | [45 topic guides](docs/README.md#learn-by-task) · [65 runnable programs](docs/COOKBOOK.md) · [API](docs/API.md) |
 | Check mathematical assumptions | [Foundations](docs/MATHEMATICAL_FOUNDATIONS.md) · [Specification](docs/SPEC.md) | [Numerics](docs/NUMERICS.md) · [Limits](docs/LIMITATIONS.md) · [Deferred operations](docs/DEFERRED_OPERATIONS.md) |
 | Start a research project | [Six kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) · [Research methods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md) | [Discovery tools](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/README.md) · [Strategy guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/strategy/GUIDE.md) · [Research arithmetic](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_ARITHMETIC.md) |
+| Continue a research case | [Walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/research-continuity.md) · [Portable cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) | [Offline proposals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASE-PROPOSALS.md) · [Recurrence planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) · [Transfer studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) |
 | Trace a result to its proof | [Theorem registry](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md) · [Lean checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) | [From paper to code](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_EXTRACTION_MAP.md) · [Prior work](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/NOVELTY.md) · [Provenance](docs/PROVENANCE.md) |
 | Build and check a certificate | [End-to-end replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) · [Proof domains](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-runtime/domains/README.md) | [Node planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-runtime/README.md) · [Python SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/python-sdk/README.md) · [Rust and WASI verifier](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/README.md) |
 | Compare methods | [Experiments](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/README.md) · [Protocols](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/PROTOCOLS.md) | [Solver selection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RECURRENCE_SOLVERS.md) · [Reproduction scripts](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/recurrence-benchmarks/README.md) · [Performance](docs/PERFORMANCE.md) |

@@ -203,6 +203,10 @@ The producer eliminates uncharged columns by batch reduction. It solves the resi
 
 The offline continuation `encabulator_mcp.linear.bounded_affine_support` accepts the matrix, RHS, a feasible incumbent certificate and a charged cutoff of 0 through 5. For free columns supply `charged_columns` and the checked `reduction` body for those free columns against the charged columns followed by the RHS. It applies the bounded exclusion engine to the system augmented by the negative RHS. The returned evidence replays via `verification/check_linear.py` function `check_affine_window`. The last coordinate counts in the exclusion size. Its nonzero value normalizes a hit back to an ordinary solution. The returned lower and upper bounds are exact for the stated finite window.
 
+### Check a flag filling
+
+For a chamber dictionary, call `case_adapters` with `{"adapter":"flag_descent"}`. Send the [joint goal](../../qa/integration/beilinson-soule/flag-descent/joint.goal.json) as the `goal` object to `case_propose` with that adapter. Keep the exterior rows so that a filling must also cancel outside the target. [Replay the evidence](../discovery/CASES.md#replay-through-mcp) against the original goal. If you accept `flag-decompositions-and-orbit-labels-as-supplied`, list it in `allowed_assumptions`. Expect a conditional filling of support 2. The [offline example](../discovery/README.md#portable-research-cases) shows how to inspect that premise.
+
 ### Finite research controls
 
 Run these commands from the repository root. Set `ENCABULATOR_LINEAR` to the absolute installed executable for the native comparison tests.

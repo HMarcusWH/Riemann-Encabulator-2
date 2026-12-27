@@ -167,6 +167,50 @@ def _verify_quotient(verify, problem, evidence):
     return receipt
 
 
+Convention = Literal["observable_word", "chronological_slots", "monic_taps", "recurrence_coefficients"]
+
+
+@tool
+def convert_convention(convention: Convention, values: Annotated[list[StrictInt | StrictStr | list[StrictInt]],
+                                                              Field(max_length=1024)]) -> Document:
+    """Convert one operator word or one exact recurrence without changing its meaning.
+    Observable words are matrix products. Slots act on column states in chronological
+    order. Only singleton slots denote a single word. Coefficients are oldest first.
+    Pass the returned convention and values together to reverse the conversion.
+    """
+    from fractions import Fraction
+    import re
+
+    target = {"observable_word": "chronological_slots", "chronological_slots": "observable_word",
+              "monic_taps": "recurrence_coefficients", "recurrence_coefficients": "monic_taps"}
+    if convention in ("observable_word", "chronological_slots"):
+        if convention == "chronological_slots":
+            if any(type(slot) is not list or len(slot) != 1 for slot in values):
+                raise ValueError("A sum of alternatives cannot be represented by one operator word")
+            converted = [slot[0] for slot in reversed(values)]
+        else:
+            converted = [[i] for i in reversed(values)]
+        indices = converted if convention == "chronological_slots" else values
+        if any(type(i) is not int or i < 0 for i in indices):
+            raise ValueError("Expected nonnegative operator indices")
+    else:
+        taps = convention == "monic_taps"
+        if taps and (not values or values[-1] != "1"):
+            raise ValueError("A monic law needs a final unit coefficient")
+        if not taps and len(values) >= 1024:
+            raise ValueError("At most 1023 recurrence coefficients")
+        converted = []
+        for v in (values[:-1] if taps else values):
+            if (type(v) is not str or len(v) > 512 or not re.fullmatch(r"-?[0-9]+(/[1-9][0-9]*)?", v)
+                    or str(Fraction(v)) != v or len(str(-Fraction(v))) > 512):
+                raise ValueError("Use reduced rational strings")
+            converted.append(str(-Fraction(v)))
+        if not taps:
+            converted.append("1")
+    return {"convention": target[convention], "values": converted,
+            "source": {"convention": convention, "values": values}}
+
+
 @tool
 def discover_quotient(problem: Document, route: Route = "auto", reuse: Document | None = None,
                       pivot: Pivot = "first", free_columns: StrictBool = False,
@@ -355,6 +399,7 @@ _OBSERVABLE = {"kind": "observable", "dimension": 2, "operators": _OPERATORS, "r
 _WORDS = {"kind": "orderedWordSumV1", "dimension": 1, "operators": [[["2"]], [["3"]]],
           "initial": ["1"], "masks": [[0, 1], [0, 1]]}
 EXAMPLES = {
+    "convert_convention": {"convention": "observable_word", "values": [0, 1]},
     "compose_analysis": {"graph": _GRAPH},
     "check_analysis_graph": {"graph": _LEAF, "scope": True, "evidence": {
         "format": "encabulator/analysis-graph-proof/1",

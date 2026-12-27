@@ -6,6 +6,12 @@ The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) includes all twel
 
 The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.8 procedure](ALPHA8_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
+## Available in the checkout
+
+The [research continuity plan](research-continuity.md) now has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three additional case types and a metered Rust primitive. These changes remain outside the published alpha.8 archives.
+
+The [planner comparison](../companions/mcp/PLANNER.md#paired-check-on-archived-targets) answers one narrow routing question. Screening avoided 22 unsuccessful transfers while preserving both successful ones on the known panel. Both arms reached 50/50 with recovery. Testing a selection policy on fresh models still requires measuring the full cost of screening, source checks, fallback and replay.
+
 ## Questions raised by the recurrence benchmarks
 
 The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.8.

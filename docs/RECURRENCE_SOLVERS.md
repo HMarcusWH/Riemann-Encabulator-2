@@ -8,11 +8,12 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 | A ratio that varies with the index, such as a factorial | [Sequence search or direct rational interpolation](#when-the-ratio-changes) | A first-order polynomial relation, with an identity check against a supplied generating rule |
 | A transition matrix and output row, with the same law required for every starting state | [Direct discovery and replay](#every-starting-state) | Minimum law for the output across all initial states |
 | Few terms, plausible nonzero coefficient positions and a model | [Refit those positions](#seven-numbers-two-next-values), then check the candidate | Minimum law for the supplied starting state |
+| A saved method and a new integer orbit | [Compare transfer with direct fitting](#does-a-saved-law-help) | Whether transfer helps under the chosen limits and whether the result is minimal on this orbit |
 | A proposed sparse law or possible data error | [Structural checks](#other-objectives-and-limits) | Whether a specific claim holds for the supplied model |
 
 **Which benchmark applies?** The [Rust measurements](PERFORMANCE.md#rust-benchmarks) time the native routes. The [research comparisons](PERFORMANCE.md#research-benchmarks) include other implementations and, in some cases, communication with a worker. For a complete application, [save and recheck a law](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
 
-**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.8 [native APIs](API.md#native-research-apis-in-alpha8) include `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The comparisons use explicit benchmark drivers. Choosing a method here is a decision for the caller.
+**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.8 [native APIs](API.md#native-research-apis-in-alpha8) include `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The current MCP companion also offers a planner that tries a supplied method with a direct fallback.
 
 [Measured results and timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the experiments](../research/recurrence-benchmarks/README.md)
 
@@ -68,8 +69,14 @@ Call `conjecture_on_support` with the observed prefix and those powers, then `ve
 
 Each of the [250 compatible examples](../research/recurrence-benchmarks/short/README.md) had two distinct continuations. A conventional three-equation solver given the same positions matched the Encabulator’s 250 verified answers. On the full 500-case set, transferred positions alone solved only half. Extending the trace from the model on a miss recovered the rest.
 
+## Does a saved law help?
+
+In the [three-term example](../companions/mcp/PLANNER.md), subtract twice the preceding term from each of $5,13$ in the prefix $2,5,13$. The residuals $1,3$ suggest tripling. Combining the two factors gives taps `[6,-5,1]`. Only checking the supplied model establishes validity and minimality for this starting state. Direct fitting under the same prefix rules stays open.
+
+Use `native_plan_recurrence` with `compare=true` to run the direct control on a separate equal budget. Inspect `comparison` and `work`. In the [50-model comparison](../companions/mcp/PLANNER.md#paired-check-on-archived-targets) both routes solved every case. Only two used the transferred support successfully, and source checks cost extra. The [handoff demonstration](END_TO_END.md#move-and-replay-a-recurrence-case) shows how the planner handles a valid law that ceases to be minimal.
+
 ## Other objectives and limits
 
-- **Fewest nonzero coefficients.** For $1,-1,0$ repeating, the shortest law has taps `[1, 1, 1]`. The longer law `[-1, 0, 0, 1]` has only two terms. Given powers 0 and 3, the support fitter finds it. Both pass `verify`. Only the shorter one passes `verify_minimal`. A global sparsity search remains a separate problem.
+- **Fewest nonzero coefficients.** For $1,-1,0$ repeating, the shortest law has taps `[1, 1, 1]`. The longer law `[-1, 0, 0, 1]` has only two terms. Given powers 0 and 3, the support fitter finds it. Both pass `verify`. Only the shorter one passes `verify_minimal`. For a bounded search by term count, use [`law_min_support`](../companions/discovery/LAWS-AND-OBSERVATIONS.md).
 - **Corrupted observations.** Change the first of 32 ones to a two. An exact law still fits. The original model rejects it and a different model accepts it. The [two controls](../research/recurrence-benchmarks/controls/README.md) demonstrate validation against given data and models. They provide no automatic error location or repair.
 - **Multiple indices or noisy signals.** The [multivariate profile](../profiles/multivariate/README.md) performs polynomial operations. General multivariate recurrence discovery is outside this comparison. Specialized [multi-Hankel algorithms](https://arxiv.org/abs/2107.02582) and [structured recovery for noisy or corrupted spectrally sparse data](https://arxiv.org/abs/1304.8126) have different assumptions. Neither was benchmarked here.

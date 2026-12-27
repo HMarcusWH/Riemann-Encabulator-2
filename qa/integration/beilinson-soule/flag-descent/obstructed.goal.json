@@ -1,0 +1,15 @@
+{
+  "format": "encabulator/flag-descent-goal-v1",
+  "rank": 6,
+  "columns": [
+    ["free", "left", [
+      ["panel", "P"],
+      ["line", 1, "free", 0, "target"],
+      ["line", 2, "other", 0, "exterior"],
+      ["split", [2, 2, 2]],
+      ["line", 0, "free", 0, null],
+      ["line", 5, "free", 0, "wrap"]
+    ]]
+  ],
+  "target": [["free", "target", "1/2"]]
+}

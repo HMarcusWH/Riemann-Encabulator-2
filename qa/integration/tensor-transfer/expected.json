@@ -1,0 +1,45 @@
+{
+  "format": "encabulator/research-case-expected-v1",
+  "requested": [
+    "lifts",
+    "gain",
+    "flags"
+  ],
+  "nodes": {
+    "lifts": {
+      "adapter": "simultaneous_lifts",
+      "goal_sha256": "621726ebaccef33e305a5b356396aff6f99bf9bdc9a91485ef3f48535042a843",
+      "allowed_assumptions": [],
+      "conclusion": {
+        "status": "common_lift",
+        "choices": [
+          1,
+          1
+        ]
+      }
+    },
+    "gain": {
+      "adapter": "gain_exclusion",
+      "goal_sha256": "d4d6100452fc0ada349e0ede1beac257735db887c675379abf053f52ce78df78",
+      "allowed_assumptions": [
+        "excess-implies-cap-for-model-d4d6100452fc0ada349e0ede1beac257735db887c675379abf053f52ce78df78"
+      ],
+      "conclusion": {
+        "status": "gain_separated",
+        "first_scale": 7,
+        "gain_at_least": "6"
+      }
+    },
+    "flags": {
+      "adapter": "flag_descent",
+      "goal_sha256": "2166659921e7487c1ea1953d5c980be4681708328bbd679f762dffa2f41a3e3f",
+      "allowed_assumptions": [
+        "flag-decompositions-and-orbit-labels-as-supplied"
+      ],
+      "conclusion": {
+        "status": "filled",
+        "support": 2
+      }
+    }
+  }
+}

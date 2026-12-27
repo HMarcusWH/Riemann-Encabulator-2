@@ -40,6 +40,12 @@ class LeanSelection(unittest.TestCase):
         self.assertEqual(impact({root / "Proofs.txt", root.parent / "formal/Proofs.txt"}),
                          (False, selection("strategy,coefficients,slot-sum")))
 
+    def test_gain_uses_init_only(self):
+        group = selection("gain")
+        self.assertEqual(group, (("gain", "gain-lean/replay.py", False),))
+        self.assertEqual(list(mathlib_imports(group)), [])
+        self.assertEqual(impact({Path("companions/discovery/gain-lean/Proofs.txt")}), (False, group))
+
     def test_wide_instance_inputs_are_portable(self):
         self.assertEqual(impact({Path("qa/integration/beilinson-soule/obstruction-d5/proof.json")}), (True, GROUPS))
         self.assertEqual(impact({Path("qa/integration/beilinson-soule/campaign22-D.json"),

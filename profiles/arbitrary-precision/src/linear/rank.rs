@@ -30,6 +30,15 @@ pub struct RankCertificate {
     pub kernel: Option<KernelBasis>,
 }
 
+impl RankCertificate {
+    pub(super) fn kernel_vectors(&self) -> &[Vec<BigRational>] {
+        self.kernel
+            .as_ref()
+            .map(|k| k.vectors.as_slice())
+            .unwrap_or_default()
+    }
+}
+
 /// An exact solution of Ax = b, or y with yᵀA = 0 and yᵀb = 1.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum SolveCertificate {
@@ -103,6 +112,7 @@ pub fn certify_rank(
             }),
         });
     }
+    let mut checked_kernel = None;
     let mut accept = |e: &RationalEchelon, budget: &mut Budget| -> Result<bool, LinearError> {
         let kernel = kernel_from(e, n);
         for v in &kernel.vectors {
@@ -110,15 +120,16 @@ pub fn certify_rank(
                 return Ok(false);
             }
         }
+        checked_kernel = Some(kernel);
         Ok(true)
     };
     let e = rational_echelon(&rows, n, budget, &mut accept)?;
     Ok(RankCertificate {
         rank: e.pivot_columns.len(),
         prime: e.field.modulus(),
-        minor_rows: e.pivot_rows.clone(),
-        minor_columns: e.pivot_columns.clone(),
-        kernel: Some(kernel_from(&e, n)),
+        minor_rows: e.pivot_rows,
+        minor_columns: e.pivot_columns,
+        kernel: checked_kernel,
     })
 }
 
@@ -384,7 +395,7 @@ pub fn rank_mod_prime(
             let mut v = vec![0; n];
             v[f] = 1;
             for (i, &c) in e.pivot_columns.iter().enumerate() {
-                v[c] = field.neg(e.reduced[i][f]);
+                v[c] = field.neg(e.reduced.row(i)[f]);
             }
             v
         })

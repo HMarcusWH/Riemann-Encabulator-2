@@ -41,6 +41,16 @@ The [three-library replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/bl
 
 See the [matched solver comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) for the controls and measurements. The screened worker and ratio experiments require a source checkout.
 
+## What a successful case check means
+
+A [case](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) can replay successfully and still leave a mathematical question open. Read the report in this order.
+
+1. **Replay.** Check the independently held goal and the lists of established, conditional and unresolved results. A search limit gives no counterexample. A checked exhaustive refutation can answer a negative question.
+2. **Relationship.** A hint or scheduling edge supplies no mathematical implication. `own_claim_only` preserves a standalone result when the claimed inference fails.
+3. **Objective.** Supply the requested scope, conclusion and premise allowance. Use `check --require-objectives` or inspect `objectives.complete`. An unspecified objective cannot pass that test. A permitted assumption can still remain in a completed conditional result.
+
+The [three-case example](GETTING_STARTED.md#replay-a-case-from-current-source) tests these boundaries. A lift that works for all supplied scenarios gives no bound on an infinite progression. A [gain comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/sixth-route-investigation.md) requires the cap for the same model, witness and prices. A [flag filling or separator](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/beilinson-soule-investigation.md) refers to the supplied dictionary and its geometric labels. None of these checks independently verifies an external project's full theorem.
+
 ## Filter and ordered-sum evidence
 
 A checked filter optimum concerns the specified rows, normalization and sign choices. A narrow interval with different endpoints still leaves the exact optimum unresolved. Increasing the height changes the finite problem. The [filter guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/RESEARCH_METHODS.md#try-both-signs) explains how to replay both endpoints.

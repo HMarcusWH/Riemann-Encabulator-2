@@ -42,6 +42,19 @@ This cycle currently involves mathematical research and human/AI-assisted engine
 
 The current search spaces and proof rules remain explicit. A retained discovery method changes which supported calculation is tried. The checker still decides whether the result holds. Reuse histories explain how a candidate was found, while the new model and witness justify its mathematics. The [accumulation study](../research/accumulation/README.md) reports both a successful transfer chain and the conventional baselines that solved more of its final bank.
 
+## What travels with a research case
+
+The [case format](../companions/discovery/CASES.md) connects the two cycles. A researcher can publish a bounded calculation, transfer the method and test it on a new question. The receiving researcher controls the expectation and the new target.
+
+| Record | Owner | What the reviewer checks |
+| --- | --- | --- |
+| Expected statement | Reviewer | Goal digest, requested nodes, allowed premises and, when specified, scope, conclusion and inference edges. |
+| Case | Producer | Reconstruct the claim from the original inputs and evidence. Check each declared inference against its rule and expected parents. |
+| Progress directory | Search process | Recheck completed proposals before resuming. Keep independent work when another proposal remains open. Publish the final directory atomically. |
+| Method and history | Calling application | Recheck the source law. Use the record to order searches, then verify every new candidate against its target. |
+
+A hint can guide search and a scheduling dependency can order work. Only a [checked inference](../companions/discovery/CASES.md#check-the-relationship-between-results) establishes the requested mathematical relationship. For example, specializing an all-state law to one initial state preserves validity. A mode may vanish on that orbit, so a minimality request triggers a new check. The [handoff experiment](research-continuity.md#reproduce-the-handoff) exercises that distinction.
+
 ## Choose an execution path
 
 For a calculation in a Rust application, start with the [core or a profile](API.md#rust-packages-and-entry-points). For a claim you need to check in another process, keep an independent copy of the problem or goal and choose the checker for the evidence format below. [Build and replay an exact proof](END_TO_END.md)
@@ -85,6 +98,8 @@ A filter can help a search on a second problem. Its original proof still applies
 The [theorem library](../companions/theorems/README.md) consumes borrowed coefficient slices, including those from `Memory::iter`. It checks every window and the leading block rank, then continues with the existing Hankel solver on a miss. The recurrence libraries keep their existing dependency boundaries. The application still owns model verification and admission. The [arbitrary-precision profile](../profiles/arbitrary-precision/README.md) handles changing ratios separately, charging the supplied arithmetic meter.
 
 ### Source checkout recurrence search
+
+The [MCP planner](../companions/mcp/PLANNER.md) reserves the affordable direct search before attempting a transferred factor or pattern of powers. The caller can request a direct control with equal limits. On a native arithmetic limit a bounded rational fit can recover an integral law, subject to the same target and degree checks. This is the route used in the [current handoff](../README.md#continue-a-research-campaign).
 
 The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) uses a separate research implementation. Python reads a frozen snapshot and sends candidate searches to a Rust process. The Rust `accumulation` crate above exposes storage and transfer operations. Installing it alone supplies neither the worker nor the snapshot.
 

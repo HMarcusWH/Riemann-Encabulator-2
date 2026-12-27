@@ -4,6 +4,8 @@
 
 ## Rust packages and entry points
 
+**Checkout only.** The [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/src/divided_power.rs) adds `divided_power::primitive` and `check_primitive` for $P'-kP=F$ over rational coefficients in ascending divided powers. An empty input or zero rate gives `Ok(None)` from the solver. Replay rejects those inputs. Arithmetic limits return an error. See the [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) for the derivation and tests.
+
 Use the [alpha.8 installation guide](GETTING_STARTED.md#install-from-cratesio) for all twelve packages. Put the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use`. A dependency alias changes the import. Each manifest builds independently.
 
 The core and five profiles support `no_std`. Arbitrary precision and all five companions use the host standard library. The links open the versioned API on docs.rs and the corresponding example in this repository.

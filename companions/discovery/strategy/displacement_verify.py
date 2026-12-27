@@ -9,6 +9,7 @@ MAX_BITS = 16384
 MAX_REPLAY_WORK = 2_000_000
 MAX_INPUT_DIGITS = 256
 MAX_PROOF_DIGITS = 4096
+ZERO, ONE = Fraction(0), Fraction(1)
 RATIONAL = re.compile(r"(?:0|-?[1-9][0-9]*)(?:/[1-9][0-9]*)?\Z")
 
 
@@ -26,6 +27,12 @@ def fields(obj, *expected):
 
 
 def number(text, digits, *, meter=None):
+    if type(text) is str and digits >= 1 and text in ("0", "1"):
+        q = ONE if text == "1" else ZERO
+        if meter is not None:
+            meter.tick()
+            meter.observe(q)
+        return q
     need(type(text) is str and len(text) <= 2 * digits + 2 and
          RATIONAL.fullmatch(text) is not None, "expected a bounded rational string")
     need(all(len(part.lstrip("-")) <= digits for part in text.split("/")),
@@ -84,24 +91,30 @@ class Replay:
 
     def add(self, a, b):
         self.tick()
-        return self.observe(a + b)
+        return self.observe(a + b if a and b else a or b)
 
     def sub(self, a, b):
         self.tick()
-        return self.observe(a - b)
+        return self.observe(a - b if b else a)
 
     def mul(self, a, b):
         self.tick()
-        return self.observe(a * b)
+        return self.observe(a * b if a and b else ZERO)
 
     def div(self, a, b):
         self.tick()
         return self.observe(a / b)
 
     def dot(self, row, values):
-        total = Fraction(0)
+        total = ZERO
         for a, b in zip(row, values, strict=True):
-            total = self.add(total, self.mul(a, b))
+            if a and b:
+                total = self.add(total, self.mul(a, b))
+            else:
+                # Both factors have already passed the vector width check.
+                # The product is zero and the partial sum is unchanged.
+                self.tick()
+                self.tick()
         return total
 
 
@@ -218,7 +231,7 @@ def check_shift(a, cert, meter):
     for i in range(n):
         for j in range(n):
             need(t[i][j] == diagonals[i - j + n - 1], "reordered matrix is not Toeplitz")
-            shift_product = meter.sub(t[i - 1][j] if i else Fraction(0),
+            shift_product = meter.sub(t[i - 1][j] if i else ZERO,
                                       t[i][(j + 1) % n])
             product = meter.add(meter.mul(u[0][i], v[0][j]), meter.mul(u[1][i], v[1][j]))
             need(product == shift_product, "shift displacement identity fails")

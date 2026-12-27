@@ -3,7 +3,7 @@ import importlib.util
 import os
 from pathlib import Path
 import re
-from typing import Annotated, Any, get_args
+from typing import Annotated, Any, Literal, get_args
 
 from pydantic import ConfigDict, Field, TypeAdapter, ValidationError, with_config
 from typing_extensions import NotRequired, TypedDict
@@ -18,6 +18,15 @@ class Parent(TypedDict):
     id: str
     conclusion: str
     transformation: str
+    role: NotRequired[Literal["schedule", "hint", "inference"]]
+    rule: NotRequired[str]
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class Objective(TypedDict):
+    scope: str
+    conclusion: dict[str, Any]
+    allowed_assumptions: list[str]
 
 
 @with_config(ConfigDict(extra="forbid", strict=True))
@@ -32,12 +41,17 @@ class Node(TypedDict):
     parents: NotRequired[list[Parent]]
     parameters: NotRequired[dict[str, Any]]
     policy: NotRequired[dict[str, Any]]
+    expected_goal_sha256: NotRequired[Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]]
     expected_conclusion: NotRequired[dict[str, Any]]
+    expected_parents: NotRequired[list[Parent]]
+    objective: NotRequired[Objective]
 
 
 Nodes = Annotated[list[Node], Field(min_length=1, max_length=16)]
 Work = Annotated[int, Field(ge=1, le=100_000)]
-_OFFLINE = "python3 -B companions/discovery/research_case.py check --case CASE --expect EXPECTED.json"
+_CLI = ("-m encabulator_mcp._engine.companions.discovery.research_case" if ROOT.name == "_engine"
+        else "companions/discovery/research_case.py")
+_OFFLINE = f"python3 -IB {_CLI} check --case CASE --expect EXPECTED.json"
 # These are the literal, trusted bundle names the four file-based checkers use.
 _FILES = {
     "generator_enlargement": ("candidates.json", "projected/matrix.json", "projected/target.json", "projected/solve.json"),
@@ -46,6 +60,9 @@ _FILES = {
     "relative_image_coverage": ("W.json", "A.json", "A_out.json"),
 }
 _GOALS = {
+    "gain_exclusion": "format family origin stride cap_from cap epsilon lanes initial_price final_price charge admissibility",
+    "simultaneous_lifts": "format thresholds cells, or format band threshold cells for closed intervals",
+    "flag_descent": "format rank columns target",
     "recurrence_route": "format scope degree_cap and samples or model",
     "operator_words": "format candidates observations menu",
     "law_min_support": "format model degree_cap max_terms domain scope",
@@ -92,6 +109,9 @@ _PARAMETERS = {"weil_portable": "slack", "joint_face_cancellation": "reading"}
 # Additional discovery modules imported by the proposer. Their absence must
 # never prevent a client from replaying independently constructed evidence.
 _PROPOSERS = {
+    "gain_exclusion": ("tensor_transfer",),
+    "simultaneous_lifts": ("tensor_transfer",),
+    "flag_descent": ("linear_conflict",),
     "recurrence_route": ("recurrence_route", "law_support"),
     "operator_words": ("operator_words",),
     "law_min_support": ("law_support",),
@@ -139,7 +159,7 @@ def _entry(rc, name):
 
 
 def _generation(rc, entry):
-    from .case_proposals import Adapter
+    from .case_proposals import Adapter, OFFLINE
 
     name = entry["adapter"]
     entry["generator"] = None
@@ -147,6 +167,9 @@ def _generation(rc, entry):
     requires = []
     if name in get_args(Adapter):
         entry["generator"] = "case_propose"
+        entry["offline_proposal"] = OFFLINE
+        if not (ROOT / "companions/discovery/case_producers.py").is_file():
+            missing.append("companions/discovery/case_producers.py")
         for module in _PROPOSERS.get(name, ()):
             path = f"companions/discovery/{module}.py"
             if not (ROOT / path).is_file():
@@ -188,6 +211,10 @@ def case_adapters(adapter: str | None = None) -> dict:
     entries = [_entry(rc, name) for name in ([adapter] if adapter is not None else sorted(rc.ADAPTERS))]
     for entry in entries:
         _generation(rc, entry)
+    contract = rc.load_module("_case_contract", ROOT / "verification/check_case_contract.py")
+    for entry in entries:
+        entry["inference_rules"] = {key: rule[0] for key, rule in contract.RULES.items()
+                                    if rule[1] == entry["adapter"]}
     return {"kind": "adapter_catalogue", "count": len(entries), "adapters": entries, "offline": _OFFLINE,
             "limits": {"nodes": 16, "work": 100_000, "request_bytes": REQUEST_LIMIT,
                        "result_bytes": RESULT_LIMIT, "max_window_n": 6, "max_pencil_radius": 5, "max_scan": 50}}
@@ -282,9 +309,13 @@ def _replay(rc, nodes, requested, max_work):
             record[key + "_ref"] = {"sha256": rc.sha256(data), "bytes": len(data), "format": key}
         rc._node_shape(record, rc.RECORD_KEYS)
         records.append(record)
-        expected[nid] = {"adapter": name, "goal_sha256": record["goal_ref"]["sha256"],
+        expected[nid] = {"adapter": name, "goal_sha256": node.get("expected_goal_sha256", record["goal_ref"]["sha256"]),
                          "allowed_assumptions": record["allowed_assumptions"],
                          "conclusion": node.get("expected_conclusion", {})}
+        if "expected_parents" in node:
+            expected[nid]["parents"] = node["expected_parents"]
+        if "objective" in node:
+            expected[nid]["objective"] = node["objective"]
     order = rc.topological(records)
     roots = list(loaded) if requested is None else requested
     rc.need(roots and len(set(roots)) == len(roots) and set(roots) <= set(loaded), "invalid requested node IDs")
@@ -305,6 +336,8 @@ def case_replay(nodes: Nodes, requested: list[str] | None = None, max_work: Work
 
     Supply id, adapter, goal and evidence per node. A parent needs id, conclusion and transformation.
     Use allowed_assumptions to admit stated premises and expected_conclusion to enforce specific fields.
+    For an objective supply scope, conclusion and allowed_assumptions. Inspect objectives.complete.
+    For inference parents specify role, rule and separately supply expected_parents.
     The report separates unconditional, conditional and unresolved outputs. Replay validates the
     reported status, including negative findings. It never authorizes a stronger conclusion.
     """

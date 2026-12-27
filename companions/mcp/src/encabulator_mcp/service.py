@@ -30,10 +30,12 @@ KITS = {
 }
 PROMPTS = {
     "first_calculation": (
+        {"exact_arithmetic", "rule90_intersection"},
         "Run an exact sum and check a known intersection.",
         "Use exact_arithmetic to add 1/2 and 1/3. Then use rule90_intersection at times "
         "15, 23 and 27. Report the exact sum and shared sites with the seed assumptions."),
     "audit_proof": (
+        {"plan_proof", "verify_proof"},
         "Construct and independently check a finite proof.",
         "Read encabulator://examples/plan_proof. Retain the goal before making the call. "
         "For an established result, send the proof and retained goal to verify_proof. "
@@ -41,16 +43,39 @@ PROMPTS = {
         "of this proof leaves the changed mathematical question open. If Node is unavailable "
         "start with the proof and independent goal from encabulator://examples/verify_proof."),
     "discover_law": (
+        {"fit_recurrence", "discover_recurrence", "check_recurrence", "forecast_recurrence"},
         "Compare a proposed sequence law with a checked model recurrence.",
         "Use the examples for fit_recurrence and discover_recurrence, then check_recurrence "
         "against the original model and forecast_recurrence with the resulting seed. "
         "Say exactly what comes from samples and what is established for the model."),
     "challenge_pairwise": (
+        {"rule90_intersection", "graph_stack"},
         "Contrast joint Rule 90 intersections with a graph obstruction.",
         "Check each pair and the triple 15,23,27 with rule90_intersection. With graph_stack "
         "test all pairs and then the triple of masks 5,199,341 at width 11. "
         "Report the witness, then read the overlap and graphs resources for proof scope."),
 }
+
+
+STARTERS = {
+    "linear": ("linear_conflict", "Identify the conflicting rows and explain the minimality claim."),
+    "analysis": ("prove_analysis", "Explain the resulting bound and any assumptions still required."),
+    "laws": ("discover_recurrence", "Describe the law, its initial state scope and minimality."),
+    "formal": ("verify_proof", "State the independent goal and the result of the replay."),
+}
+
+
+def prompts(profile, names):
+    """Offer only workflows whose calls are advertised in this session."""
+    names = set(names)
+    active = {name: (title, text) for name, (calls, title, text) in PROMPTS.items() if calls <= names}
+    if profile in STARTERS:
+        tool, task = STARTERS[profile]
+        if tool in names:
+            active["first_calculation"] = (
+                f"Run a checked example with {tool}.",
+                f"Call {tool} with the arguments from encabulator://examples/{tool}. {task}")
+    return active
 
 
 class RPCError(Exception):
@@ -66,12 +91,16 @@ def runtime(profile="full"):
     status = available()
     implementations = modules()
     names = advertised(profile)
-    groups = {key: [] for key in implementations if any(group_for(name) == key for name in names)}
+    active = {group_for(name) for name in names}
+    groups = {key: [] for key in implementations if key in active}
     missing = {}
+    base = 0
     for name in names:
         group = group_for(name)
         backend = backend_for(name)
         ready = status[backend]
+        if backend == "base":
+            base += 1
         groups[group].append({"name": name, "requires": backend, "available": ready,
                               "seconds": deadline(name), "recovery_check": recovery.CHECKS[name]})
         if not ready:
@@ -79,17 +108,20 @@ def runtime(profile="full"):
     return {
         "server": INFO, "python": sys.version.split()[0],
         "node_on_path": status["Node.js 22+"],
-        "native_configured": status["ENCABULATOR_VERIFIER"],
+        "native_configured": status["native"],
+        "verifier_configured": status["ENCABULATOR_VERIFIER"],
         "stability_dependencies": status["NumPy and SciPy"],
         "backends": status, "groups": groups, "unavailable": missing,
         "study_collections": studies.readable_collections(),
         "available_tools": sorted(set(names) - set(missing)), "ready": not missing,
         "profile": {"name": profile, "advertised": len(names), "implemented": len(TOOLS),
+                    "base": base, "available": len(names) - len(missing),
+                    "prompts": sorted(prompts(profile, names)),
                     "note": "a tool outside the profile is implemented but not advertised or accepted"},
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
         "instructions": INSTRUCTIONS,
-        # The full profile reproduces the unfiltered routes; a narrower one marks unlisted targets.
+        # Narrow profiles include the portable target of every advertised fallback.
         "fallback_routes": fallbacks.catalogue() if profile == "full" else
         [dict(route, advertised=route["tool"] in names) for route in fallbacks.catalogue() if route["source"] in names],
         "recovery_actions": {code: {"action": action, "instruction": instruction}
@@ -100,13 +132,14 @@ def runtime(profile="full"):
 def capabilities(profile="full"):
     """A compact summary per advertised tool: backend, scope, limits, its check and offline route."""
     from . import outputs
+    from .case_proposals import OFFLINE
     from .linear_export import OFFLINE_TOOLS
     from .research_math import _OFFLINE
     offline = dict.fromkeys(OFFLINE_TOOLS,
                             "python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR")
     offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
     offline.update(
-        case_propose="python3 -B companions/discovery/research_case.py pack --plan PLAN.json --out NEW_DIR",
+        case_propose=OFFLINE,
         linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
@@ -166,6 +199,7 @@ class Service:
         self.catalogue_probe = None
         self.profile = profile
         self.names = advertised(profile)
+        self.prompts = prompts(profile, self.names)
         self.listed = [catalogue()[name] for name in self.names]
 
     async def dispatch(self, method, params):
@@ -206,12 +240,12 @@ class Service:
             return {"contents": [read_resource(uri, self.profile)]}
         if method == "prompts/list":
             return {"prompts": [{"name": name, "description": desc, "arguments": []}
-                                for name, (desc, _) in PROMPTS.items()]}
+                                for name, (desc, _) in self.prompts.items()]}
         name = params.get("name")
         if method == "prompts/get":
-            if not isinstance(name, str) or name not in PROMPTS or params.get("arguments", {}) != {}:
+            if not isinstance(name, str) or name not in self.prompts or params.get("arguments", {}) != {}:
                 raise RPCError(-32602, "Expected a listed prompt with no arguments")
-            desc, message = PROMPTS[name]
+            desc, message = self.prompts[name]
             return {"description": desc, "messages": [
                 {"role": "user", "content": {"type": "text", "text": message}}]}
         if method == "tools/call":
@@ -228,7 +262,10 @@ class Service:
                 return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name, args)
             try:
                 async with self.slots:
-                    result = await execute(name, args)
+                    if name == "engine_status":
+                        result = await execute(name, args, profile=self.profile)
+                    else:
+                        result = await execute(name, args)
             except ToolFailure as exc:
                 return exc.result(name, args)
             except ValueError as exc:

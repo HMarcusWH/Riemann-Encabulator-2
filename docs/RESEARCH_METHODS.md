@@ -2,6 +2,8 @@
 
 Use the [Rust packages](API.md#native-research-apis-in-alpha8) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
 
+For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use a checkout containing the post-alpha.8 work. The table covers the released methods.
+
 | Task | Required setup | Expected evidence |
 | --- | --- | --- |
 | [Extend an older experiment](../research/kits/README.md) | Alpha.7 or later, Python 3.12, Linux with NumPy and SciPy for all six | [Witnesses and a replay receipt](END_TO_END.md#replay-the-research-kits) |
@@ -72,6 +74,27 @@ for goal, expected in goals:
 ```
 
 Expect `established` followed by `rejected`. The first check establishes the exact optimum of 1 for this matrix. The second shows that the same proof cannot certify a target of 2. See the [SDK examples](../companions/python-sdk/README.md#replay-a-positive-real-filter-certificate) to build the packet by hand or the [filter format](../companions/proof-runtime/domains/positive-real.md) to implement another producer.
+
+## Check a transfer in the current checkout
+
+Can a verified calculation settle a new problem? Start with [three independent goals](../qa/integration/tensor-transfer/plan.json). The [expected statement](../qa/integration/tensor-transfer/expected.json) records which goals you asked for and the premises you agreed to accept. Keep it separate from the proposed answers.
+
+From the repository root, use Python 3.12 and a fresh output directory.
+
+```sh
+tool=companions/discovery/research_case.py
+study=qa/integration/tensor-transfer
+out=$(mktemp -d)/case
+python3 -IB "$tool" pack --plan "$study/plan.json" --out "$out"
+python3 -IB "$tool" check --case "$out" --expect "$study/expected.json"
+python3 -IB "$tool" next --case "$out" --expect "$study/expected.json"
+```
+
+All three checks pass. Only `lifts` is established unconditionally. The last command identifies the missing cap implication for `gain` and the supplied face decompositions and orbit labels for `flags`. This example leaves the desired outcomes unspecified. For a decision such as “find a filling”, [set objectives before search](../companions/discovery/CASES.md#decide-what-the-calculation-must-establish) and check with `--require-objectives`. A valid separator can answer a feasibility question while leaving a request for a filling unmet.
+
+To see why the cap matters, work through the [gain model](../companions/discovery/examples/gain-exclusion.json). On odd scales $s$ the gain per lane is $(s^2-s/2-s/2)/s=s-1$. At $s=5$ this is only 4. At $s=7+2k$ it is $6+2k$, above the cap of 5 for every integer $k \ge 0$. The checker uses exact Newton coefficients to verify the whole tail. To exclude excess, you still need to show that excess in this family would force gain at most 5.
+
+The `gain_tail` rule can reuse this bound on a later tail with the same model and no larger required margin. A different price changes the model. The [extraction map](RESEARCH_EXTRACTION_MAP.md#post-alpha8-transfers) lists the controls for each transfer.
 
 ## Choose a method
 
