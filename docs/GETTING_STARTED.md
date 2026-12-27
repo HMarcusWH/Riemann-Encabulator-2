@@ -1,6 +1,6 @@
 # Getting started
 
-The commands below target alpha.9. Check [release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) before using its tag or registry entries. To try the candidate before publication, build the checkout directly.
+Use [Rust 2.0.0-alpha.9](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) for the commands below. The [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) links the package checksums, verification runs and MCP 0.7.0 downloads.
 
 Use a **current checkout** to replay a research case with Python or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source). For the **alpha.9 Rust crates**, use the registry or the [release tag](#install-from-a-local-checkout). The Rust prerequisites below apply to the library and command examples.
 
@@ -8,7 +8,7 @@ Use a **current checkout** to replay a research case with Python or [connect an 
 | --- | --- | --- |
 | Inspect a case without building Rust | [Replay three claims](#replay-a-case-from-current-source) | One established and two conditional |
 | Transfer a method to another researcher | [Run the installed demo](../README.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
-| Calculate with fractions using the candidate core | [Install from crates.io](#install-from-cratesio) | `5/6` |
+| Calculate with fractions using the alpha.9 core | [Install from crates.io](#install-from-cratesio) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
 | Build the exact alpha.9 release | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
 | Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |

@@ -386,4 +386,4 @@ The historical commit `cce95268` has tree `48066b67a929c4d65e5eb6e30c0682e1dd90f
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
-From the application directory, generate the lockfile with `cargo +1.100.1 generate-lockfile --offline`, then build with `cargo +1.100.1 build --offline --locked`. The published alpha.1 package and current candidate both use the [successor name](GETTING_STARTED.md).
+From the application directory, generate the lockfile with `cargo +1.100.1 generate-lockfile --offline`, then build with `cargo +1.100.1 build --offline --locked`. The alpha.1 and alpha.9 packages both use the [successor name](GETTING_STARTED.md).

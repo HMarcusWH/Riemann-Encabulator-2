@@ -35,7 +35,7 @@ The `examples/` directory includes input files and independently written expecte
 
 LP search first [groups positive multiples of nonzero columns](domains/linear-program.md) and keeps the lowest unit cost in each group. Every returned proof still includes the full input. Use `planLinearProgramProof(input, { systems: 256, reduceColumns: false })` for the original search order. Supplying a particular optimal point via `certifyLinearProgram` remains useful when there are ties.
 
-On the [96 repeated-column examples](domains/linear-program.md#reproduce-the-comparison), the current planner verified all 96 with two solves per input when reduction was enabled. Searching all columns at the same cap verified one. The [four-route comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/parallel.json) separately exercised six fixed targets. All four routes established the collinear Gram example and rejected both wrong targets.
+On the [96 repeated-column examples](domains/linear-program.md#reproduce-the-comparison), the current planner verified all 96 with two solves per input when reduction was enabled. Searching all columns at the same cap verified one. The [four-route comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json) separately exercised six fixed targets. All four routes established the collinear Gram example and rejected both wrong targets.
 
 ## Research methods and optional filter replay
 

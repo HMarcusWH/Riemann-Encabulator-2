@@ -50,7 +50,7 @@ separate possible producer.
 
 ## Source results on 27 December 2026
 
-The [follow-up run](measurements/2026-12-27-followup/parallel.json) matched all 24 expected outcomes. Across the four routes, 13 attempts established the requested claim, eight rejected a wrong target and three reached the intended native work limit. No wrong target was accepted.
+The [alpha.9 replay](measurements/alpha9/samples/proof.json) reproduced the [PR 58 follow-up](measurements/2026-12-27-followup/parallel.json) and matched all 24 expected outcomes. Across the four routes, 13 attempts established the requested claim, eight rejected a wrong target and three reached the intended native work limit. No wrong target was accepted.
 
 The collinear case accounts for the change in coverage. The [earlier run](measurements/2026-12-27/proof/construction.json) left it unresolved on all three portable routes. Each new proof has five steps, four premise edges and a native replay cost of 37 units. The manual and provider packets are identical at 1,156 bytes. The planner packet is 1,200 bytes. All three establish the same coordinate witness and energy. The [Lean check](measurements/2026-12-27-followup/lean.json) covers the rational coordinate identity and non-PSD implication. Its hypotheses include the matrix and negative entry. Parsing and coordinate selection remain outside that lemma.
 

@@ -84,17 +84,17 @@ The first two studies used [`dc1c653`](https://github.com/HMarcusWH/Riemann-Enca
 
 ### What the four new APIs establish
 
-The [isolated measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/native.json) used Rust 1.100.1 in release mode. Divide the median trial time over six trials by its call count. These are native operations with their inputs prepared outside the timer.
+The [alpha.9 native measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#capacity-and-native-api-probes) and [earlier run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/native.json) used Rust 1.100.1 in release mode. Divide the median trial time over six trials by its call count. These are native operations with their inputs prepared outside the timer.
 
-| Operation | Measured input | Median trial cost per call |
-| --- | --- | ---: |
-| Signed Möbius fill | Height 4,096, ratio 9/8 | 182.67 ms |
-| Filter policy replay | Independent proof and goal at height 4,096 | 93.19 ms |
-| Polynomial ratio fit | 107 fits | 399.94 µs |
-| Predict one further term | 5,136 predictions | 11.19 µs |
-| Stored-law screening | 729 ternary prefixes | 552 ns screened, 465 ns direct |
+| Operation | Measured input | Alpha.9 per call | Repeat |
+| --- | --- | ---: | ---: |
+| Signed Möbius fill | Height 4,096, ratio 9/8 | 1,122.42 ms | 1,199.26 ms |
+| Filter policy replay | Independent proof and goal at height 4,096 | 297.85 ms | 353.78 ms |
+| Polynomial ratio fit | 107 fits | 1,215.92 µs | 1,383.05 µs |
+| Predict one further term | 5,136 predictions | 39.12 µs | 46.32 µs |
+| Stored-law screening | 729 ternary prefixes | 892 ns screened, 720 ns direct | 901 ns screened, 654 ns direct |
 
-The direct route was faster on the short prefixes. The [benchmark driver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/run_native_api_benchmarks.py) checks results separately. The table below describes the claims supported by each API.
+The direct route was faster on the short prefixes in both passes. The earlier run used a separate host session. Use the paired Rust comparison for changes between versions. The [benchmark driver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/run_native_api_benchmarks.py) checks results separately. The table below describes the claims supported by each API.
 
 | [API](API.md#native-research-apis-in-alpha8) | Replayed evidence | Limit |
 | --- | --- | --- |
@@ -534,15 +534,15 @@ JS = 0 is one necessary condition. A gap or exactness claim still needs both ran
 
 ## Request stages and batching
 
-The [current worker comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/checked_batches.json) timed five alternating sweeps. Each request started one isolated worker and included serialization. The last column divides the median batch duration by item count. It measures throughput when the caller already has a batch ready.
+The [MCP 0.7.0 worker comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) timed five alternating sweeps. Each request started one isolated worker and included serialization. The last column divides the median batch duration by item count. It measures throughput when the caller already has a batch ready.
 
 | Tool | Single request | Items per batch | Per item in batch |
 | --- | ---: | ---: | ---: |
-| Exact arithmetic | 136.62 ms | 128 | 0.94 ms |
-| Linear program | 128.98 ms | 8 | 19.94 ms |
-| Positive semidefinite budget | 140.14 ms | 128 | 0.94 ms |
+| Exact arithmetic | 319.75 ms | 128 | 1.74 ms |
+| Linear program | 576.09 ms | 8 | 83.49 ms |
+| Positive semidefinite budget | 598.64 ms | 128 | 4.43 ms |
 
-Each item matched the corresponding single-call result. Peak child memory was 32,220 KiB. See [batch request formats](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#batch-independent-requests) and [recurrence batches](#recurrence-search-and-replay).
+Each item matched the corresponding single-call result. The worker reported 32,376 KiB of peak child memory. The [earlier measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/checked_batches.json) retain the original timings. See [batch request formats](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#batch-independent-requests) and [recurrence batches](#recurrence-search-and-replay).
 
 ### Earlier stage measurements
 
@@ -577,9 +577,9 @@ Stage times are exclusive, so a nested stage is not counted twice. Stage medians
 
 ## Search coverage and computational cost
 
-At 600 search units, the [new opt-in policy](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/span.json) verified 1,770 of 3,456 held-out goals (51.22%), up from 1,554 (44.97%) for `quotient-auto`. The **216 additional successes** cost 301,782 more units across all attempts including auxiliary work and fresh admission. The total rose from 3,827,439 to 4,129,221. No prior success was lost in this comparison. Both policies verified all 497 cancellation controls and all 4,608 development and held-out goals at 100,000 units. The default remains `qualified`.
+At 600 search units, the [alpha.9 span policy](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/discovery.json) verified 1,770 of 3,456 held-out goals (51.22%), up from 1,554 (44.97%) for `quotient-auto`. The **216 additional successes** cost 301,782 more units across all attempts including auxiliary work and fresh admission. The total rose from 3,827,439 to 4,129,221. No prior success was lost in this comparison. Both policies verified all 497 cancellation controls and all 4,608 development and held-out goals at 100,000 units. The default remains `qualified`.
 
-The [PR 57 rerun](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6f9e2a643fd423461c786e8d039dd166e53f34dd/verification/measurements/2026-12-27/proof/README.md) reproduced the gain of 321 at the same cap. The 95th percentile rose from 23.35 ms to 32.89 ms. The original measurements follow.
+The [original span comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/span.json) gives the same counts. The [PR 57 rerun](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6f9e2a643fd423461c786e8d039dd166e53f34dd/verification/measurements/2026-12-27/proof/README.md) reproduced the gain of 321 at the same cap. The 95th percentile rose from 23.35 ms to 32.89 ms. The original measurements follow.
 
 In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.
 

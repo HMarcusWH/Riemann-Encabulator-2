@@ -19,6 +19,10 @@ Use `--obstructions` to list failed implications and conditions for reopening th
 
 The numerical field tests run in the delivery job, which can pass all fresh packets directly to installed consumers. For local reproduction in a virtual environment follow [Try both signs](../../docs/RESEARCH_METHODS.md#try-both-signs) and run `python -B qa/integration/filter/test_discover.py`. The remaining suites can run without NumPy or SciPy.
 
+## Release replay on alpha.9
+
+The [six release lanes](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52131586014/attempts/1) checked all 41 groups against the twelve staged packages. The quick lane ran on three hosts. Use the [alpha.9 results](../../verification/measurements/alpha9/README.md#research-outcomes) and [sample files](../../verification/measurements/alpha9/samples) to compare the original studies below with the current replay.
+
 ## Follow-up checks on 27 December 2026
 
 The [local integration run](../../verification/benchmark-closure.md#end-to-end-verification) passed all 41 groups across the four shards. The following comparisons have separate denominators and add no acceptance groups.

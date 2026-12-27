@@ -2,11 +2,24 @@
 
 ## Current source checkout
 
-**Rust 2.0.0-alpha.9 and MCP 0.7.0 are candidates.** Alpha.8 is the last confirmed crates.io release. Use the [twelve-package manifest](../verification/release-packages-alpha9.json) to check candidate versions and [build from source](../INTEGRATED-BUILD.md). Registry and tag examples for alpha.9 apply after publication. The MCP server is delivered separately through the [installed package workflow](../.github/workflows/mcp.yml).
+**[Rust 2.0.0-alpha.9 and MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) shipped on 27 December 2026.** [Install a crate](GETTING_STARTED.md#install-from-cratesio), [build from the tag](GETTING_STARTED.md#install-from-a-local-checkout) or [connect an MCP client](../companions/mcp/README.md#install-from-source). The [release manifest](../verification/release-packages-alpha9.json) lists all twelve Rust packages.
 
 The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP adds three batch tools and supports 154 example calls.
 
-Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.9 checklist](ALPHA9_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [fresh measurements](../verification/measurements/alpha9/README.md) cover the candidate. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
+Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.9 checklist](ALPHA9_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [alpha.9 comparison](../verification/measurements/alpha9/README.md) links each new measurement to the original replay instructions. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
+
+## Alpha.9 release evidence
+
+The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52132798950/attempts/1) uploaded all twelve Rust packages from [`d6bd63f7`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d6bd63f748196c6728807f4a00d954a2ed86b5ff). Compare the [registry checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) with the [local rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/local-linux-audit.json). The [published downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json) match all twelve index checksums. The bounded-core qualification covers 202 contracts, 5,271 reference cases, 264 negative controls and 65 recipes. The other packages have separate checks. Independent E6 review remains pending.
+
+| Check | Reproduce or inspect |
+| --- | --- |
+| Linux, Windows and Intel macOS | [Compare package archives](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472476/attempts/1) |
+| Production qualification | [Review the three hosts](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129957282/attempts/1) · [Scope authorization](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/SCOPE_AUTHORIZATION.md) |
+| Research integration | [Replay the staged archives](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52131586014/attempts/1) |
+| MCP installation | [Wheel, source archive and Linux bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) · [SHA-256 values](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json) |
+
+Download [the wheel and installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) or [the full Linux x86-64 bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-full-linux-x86_64-0.7.0.zip) directly from the prerelease. The [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9) includes the matching native helpers. Run `python -IB -m encabulator_mcp --check-full` in the full installation to check all 154 tools.
 
 <a id="alpha8-release-checks"></a>
 
@@ -120,6 +133,10 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.9 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9). |
 
 ## What has been tested
+
+### Alpha.9 measurements and checks
+
+The [replay guide](../verification/measurements/alpha9/README.md) pairs every benchmark family with its original instructions. See the [complete tables](../verification/measurements/alpha9/RESULTS.md) for all 48 Rust calls, the two native passes, discovery budgets, proof outcomes and MCP costs. The [release integration run](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52131586014/attempts/1) checked 41 distinct groups across six lanes. The [local verification suite](../verification/README.md) ran 775 tests including the four opt-in Beilinson–Soulé cases.
 
 ### Alpha.4 research measurements
 
