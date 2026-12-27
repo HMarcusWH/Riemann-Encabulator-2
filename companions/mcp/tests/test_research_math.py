@@ -90,11 +90,42 @@ class Inline(unittest.TestCase):
 
     def test_coverage_and_signed_reconstruction(self):
         nodes = fixture("bs10-11", "discovery", "lift", "winner", "coverage-5")
-        result = api.case_replay(nodes)
+        want = load(CASES / "expected/bs10-11.json")["nodes"]["lift"]
+        nodes[1].update(expected_parents=want["parents"], expected_goal_sha256=want["goal_sha256"],
+                        objective=want["objective"])
+        rules = api.case_adapters("signed_full_lift")["adapters"][0]["inference_rules"]
+        self.assertEqual(rules["signed_lift"], "projected-solution")
+        result = asyncio.run(worker.execute("case_replay", {"nodes": nodes}))
         self.assertTrue(result["replayed"], result["unresolved"])
+        self.assertEqual(result["objectives"]["met"], ["lift"])
+        self.assertEqual(result["nodes"][1]["inference"], "checked")
         discovery, lift, winner, coverage = [r["conclusion"] for r in result["nodes"]]
         self.assertEqual((discovery["candidates"], lift["terms"], winner["terms"]), (38, 557, 398))
         self.assertEqual((coverage["covered"], coverage["missing"]), (3, 0))
+
+    def test_signed_lift_requires_the_reconstruction_and_independent_edge(self):
+        source, lift, winner = fixture("bs10-11-quick", "discovery", "lift", "winner")
+        want = load(CASES / "expected/bs10-11.json")["nodes"]["lift"]
+        lift["objective"] = want["objective"]
+
+        def replay(child):
+            report = api.case_replay([source, child], requested=[child["id"]])
+            self.assertFalse(report["objectives"]["complete"])
+            return report["nodes"][-1]
+
+        self.assertEqual(replay(lift)["status"], "own_claim_only")
+        legacy = deepcopy(lift)
+        for key in ("role", "rule"):
+            del legacy["parents"][0][key]
+        self.assertEqual(replay(legacy)["status"], "replayed")
+        self.assertEqual(replay(dict(lift, expected_parents=want["parents"],
+                                     evidence=winner["evidence"]))["status"], "rejected")
+        # The winner is a valid direct filling, but cannot claim this derivation.
+        winner.update(parents=lift["parents"], expected_parents=want["parents"],
+                      objective=dict(want["objective"], conclusion={"terms": 398}))
+        row = replay(winner)
+        self.assertEqual(row["status"], "own_claim_only")
+        self.assertIn("direct signed witness", row["first_failure"])
 
     def test_truncated_lift_cost_is_only_a_bound(self):
         nodes = fixture("bs10-11", "cost")

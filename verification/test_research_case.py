@@ -376,7 +376,11 @@ class BeilinsonSoule(unittest.TestCase):
     """The B6-B11 adapters over the pinned PR 10 and 11 fixtures."""
 
     def test_quick_case(self):
-        report = rc.check_case(Cases.get("bs10-11-quick"), expected("bs10-11"))
+        case, want = Cases.get("bs10-11-quick"), expected("bs10-11")
+        # A multi-file case with shared objects can be inventoried without reading any evidence.
+        inventory = rc.summary(json.loads((case / "manifest.json").read_bytes()), want)
+        self.assertTrue(all(node["goal_matches"] for node in inventory["nodes"]))
+        report = rc.check_case(case, want)
         self.assertEqual(report["established"], ["discovery", "lift", "winner", "cost", "coverage-5", "coverage-6"])
         self.assertEqual(report["conditional"], ["joint", "translate"])
         rows = by_id(report["nodes"])
@@ -385,6 +389,8 @@ class BeilinsonSoule(unittest.TestCase):
         self.assertIn("upper bound only", rows["cost"]["conclusion"]["conclusions"][1])
         self.assertEqual(len(rows["joint"]["outstanding"]), 5)
         self.assertEqual(rows["lift"]["conclusion"]["chain_sha256"][:8], "c66c46ee")
+        self.assertEqual(rows["lift"]["inference"], "checked")
+        self.assertEqual(report["objectives"]["met"], ["lift"])
 
     def test_mutated_scan_record(self):
         case = Cases.copy("bs10-11-quick")

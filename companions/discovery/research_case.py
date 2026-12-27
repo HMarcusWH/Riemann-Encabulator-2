@@ -1140,22 +1140,49 @@ def _read_bounded(path):
     return data
 
 
-def read_case(folder):
-    """The manifest and every object, with exact inventory, digests and node shape checks."""
-    folder = Path(folder)
-    manifest = strict_json(_read_bounded(folder / "manifest.json"), "manifest")
+def _manifest_order(manifest):
+    """Validate metadata shared by in-memory inventory and offline replay."""
     exact(manifest, ("format", "source_revision", "producers", "nodes", "roots", "objects"), what="manifest")
     need(manifest["format"] == CASE, "unknown case format")
     need(isinstance(manifest["producers"], dict)
          and all(type(v) is int for v in manifest["producers"].values())
          and manifest["producers"].get("research_case") == 1, "unknown mandatory research_case version")
     need(isinstance(manifest["nodes"], list) and 0 < len(manifest["nodes"]) <= MAX_NODES, "1 to 256 nodes")
-    objects = {}
+    need(isinstance(manifest["objects"], dict), "the object table must be a mapping")
     for digest, entry in manifest["objects"].items():
         exact(entry, ("path", "bytes", "formats"), what="object entry")
-        need(isinstance(entry["formats"], list) and entry["formats"] == sorted(set(entry["formats"]))
+        need(isinstance(entry["formats"], list) and entry["formats"]
+             and all(isinstance(fmt, str) for fmt in entry["formats"])
+             and entry["formats"] == sorted(set(entry["formats"]))
              and set(entry["formats"]) <= {"goal", "evidence", "policy", "files", "bytes", "method"}, "unknown object format")
-        need(SHA.match(digest) and entry["path"] == f"objects/{digest}", "objects are content-addressed")
+        need(SHA.fullmatch(digest) and entry["path"] == f"objects/{digest}", "objects are content-addressed")
+        need(type(entry["bytes"]) is int and 0 <= entry["bytes"] <= MAX_OBJECT, "invalid object length")
+    for record in manifest["nodes"]:
+        _node_shape(record, RECORD_KEYS)
+        need(manifest["producers"].get(record["adapter"]) == record["adapter_version"], "producer versions differ")
+        for kind in ("goal", "evidence", "policy", "method"):
+            if kind == "method" and "method_ref" not in record:
+                continue
+            what = f"{record['id']} {kind}"
+            ref = exact(record[kind + "_ref"], ("sha256", "bytes", "format"), what=what)
+            need(ref["format"] == kind or (kind == "evidence" and ref["format"] == "files"),
+                 f"wrong object format for {what}")
+            entry = manifest["objects"].get(ref["sha256"])
+            need(entry is not None and ref["format"] in entry["formats"]
+                 and type(ref["bytes"]) is int and ref["bytes"] == entry["bytes"], f"{what} is missing or inconsistent")
+    order = topological(manifest["nodes"])
+    need(isinstance(manifest["roots"], list) and set(manifest["roots"]) <= {n["id"] for n in order},
+         "a root is not a node")
+    return order
+
+
+def read_case(folder):
+    """The manifest and every object, with exact inventory, digests and node shape checks."""
+    folder = Path(folder)
+    manifest = strict_json(_read_bounded(folder / "manifest.json"), "manifest")
+    order = _manifest_order(manifest)
+    objects = {}
+    for digest, entry in manifest["objects"].items():
         path = folder / "objects" / digest
         need(path.is_file() and not path.is_symlink(), f"object {digest[:12]} is missing")
         data = _read_bounded(path)
@@ -1165,18 +1192,9 @@ def read_case(folder):
     need(present == sorted(manifest["objects"]), "the objects directory has missing or extra files")
     extra = sorted(p.name for p in folder.iterdir() if p.name not in ("manifest.json", "objects"))
     need(not extra, f"the case has unlisted entries {extra}")
-    for record in manifest["nodes"]:
-        _node_shape(record, RECORD_KEYS)
-        need(manifest["producers"].get(record["adapter"]) == record["adapter_version"], "producer versions differ")
-    order = topological(manifest["nodes"])
     referenced = {}
 
-    def value(ref, what, kind):
-        r = exact(ref, ("sha256", "bytes", "format"), what=what)
-        need(r["format"] == kind or (kind == "evidence" and r["format"] == "files"),
-             f"wrong object format for {what}")
-        need(r["sha256"] in objects and r["format"] in manifest["objects"][r["sha256"]]["formats"]
-             and manifest["objects"][r["sha256"]]["bytes"] == r["bytes"], f"{what} is missing")
+    def value(r, what):
         referenced.setdefault(r["sha256"], set()).add(r["format"])
         doc = strict_json(objects[r["sha256"]], what)
         if r["format"] == "files":
@@ -1188,16 +1206,15 @@ def read_case(folder):
                 referenced.setdefault(member, set()).add("bytes")
             return {"files": {name: objects[d] for name, d in doc["files"].items()}}
         return doc
-    loaded = {n["id"]: {k: value(n[f"{k}_ref"], f"{n['id']} {k}", k) for k in ("goal", "evidence", "policy")}
+    loaded = {n["id"]: {k: value(n[f"{k}_ref"], f"{n['id']} {k}") for k in ("goal", "evidence", "policy")}
               for n in order}
     for node in order:
         if "method_ref" in node:
-            method = value(node["method_ref"], "method", "method")
+            method = value(node["method_ref"], "method")
             loaded[node["id"]]["method"] = _method_hint(method)
     need(set(referenced) == set(objects), "the case has unreferenced objects")
     need(all(sorted(referenced[d]) == manifest["objects"][d]["formats"] for d in objects),
          "an object declares a format no record uses")
-    need(isinstance(manifest["roots"], list) and set(manifest["roots"]) <= set(loaded), "a root is not a node")
     return manifest, order, loaded
 
 
@@ -1517,18 +1534,15 @@ def next_steps(folder, expected, report=None):
 
 def summary(manifest, expected):
     """In-memory inventory for MCP: structure and expectations only, never a replay."""
-    exact(manifest, ("format", "source_revision", "producers", "nodes", "roots", "objects"), what="manifest")
-    need(manifest["format"] == CASE, "unknown case format")
+    order = _manifest_order(manifest)
     expected = read_expected(expected)
-    for record in manifest["nodes"]:
-        _node_shape(record, RECORD_KEYS)
-    order = topological(manifest["nodes"])
     rows = []
     for node in order:
         want = expected["nodes"].get(node["id"])
         rows.append({"id": node["id"], "adapter": node["adapter"], "parents": [p["id"] for p in node["parents"]],
                      "expected": want is not None,
-                     "goal_matches": want is not None and want["goal_sha256"] in ("derived", node["goal_ref"]["sha256"]),
+                     "goal_matches": want is not None and want["adapter"] == node["adapter"]
+                     and want["goal_sha256"] in ("derived", node["goal_ref"]["sha256"]),
                      "bytes": sum(node[f"{k}_ref"]["bytes"] for k in ("goal", "evidence", "policy"))})
     return {"kind": "inventory", "replayed": False,
             "note": "inventory only: run research_case.py check to replay", "nodes": rows,

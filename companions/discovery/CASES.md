@@ -9,7 +9,7 @@ python3 -B companions/discovery/research_case.py diff --old CASE_A --new CASE_B 
 python3 -B companions/discovery/research_case.py next --case CASE --expect EXPECTED.json
 ```
 
-`check` exits with 0 when every requested output replays, 1 when one is unresolved, and 2 for an invalid case. The MCP tool `case_summary` takes an in-memory manifest and expected statement. It returns an inventory and replays nothing.
+`check` exits with 0 when every requested output replays, 1 when one is unresolved, and 2 for an invalid case. The MCP tool `case_summary` takes the complete in-memory manifest, including its object table, and an expected statement. It checks producer versions, dependency order, roots, reference formats and byte lengths against the table. It returns an inventory and replays nothing. Only offline `check` reads the object files, verifies their digests and checks the contents of multi-file bundles.
 
 ## Replay through MCP
 
@@ -70,6 +70,7 @@ For an inference, independently specify the same ordered list under `parents` in
 | `specialize_law` | Same matrix, output and law, moving from all initial states to a specified one. Minimality is checked again on request. |
 | `gain_tail` | Same family, progression, cap, lanes, charge, prices and admissibility. The parent starts no later and proves at least the requested separation. The external cap implication remains a premise. |
 | `weil_bracket`, `weil_export`, `lp_export` | The existing independent graph or portable proof adapter reconstructs the relationship from the indicated parent. |
+| `signed_lift` | A `signed_full_lift` with `claim: "reconstruction"` must reproduce the exact signed chain from one `projected-solution` parent for the same cycle. A `direct_witness` can establish a filling independently. |
 
 Inspect `inference_rules` in `case_adapters` for accepted parent conclusion types. A finite lift cannot supply a cap on an infinite progression. If the child holds on its own but the claimed inference fails, the reviewer can inspect `own_claim_only` and the missing relationship.
 
@@ -198,6 +199,8 @@ The fixtures are in [`qa/integration/research-capabilities/cases/`](../../qa/int
 | Checker revision, and the proof-v1 runtime missing | The LP is `changed_replayed` with the same conclusion. Both portable children are `unavailable`: the route is lost, and the theorem is unchanged |
 
 The Beilinson–Soulé case `bs10-11` replays B6–B11 over the [pinned PR 10 and 11 fixtures](../../verification/fixtures/bs10_11/README.md). The quick variant takes 3.6 s. It replays the first 25 scan records and reports "427 as an upper bound only (search incomplete)". With `RE2_BS_FULL=1`, the complete case replays all 625 records in about 19 s. It then reports "minimum 398 for this fixed solution and lift domain" and "398 as an upper bound for unrestricted full support".
+
+Both plans use `signed_lift` for the B6 to B7 reconstruction. The [external expectation](../../qa/integration/research-capabilities/cases/expected/bs10-11.json) pins the edge and the original 557-term chain digest. Its `lift` objective can be checked on its own by setting `requested` to `["lift"]` in a copy. For MCP, include both `discovery` and `lift`, and pass the expected `parents` array as `expected_parents` on `lift`. The 398-term `winner` is a separate direct witness and cannot satisfy this reconstruction.
 
 ## Scope
 

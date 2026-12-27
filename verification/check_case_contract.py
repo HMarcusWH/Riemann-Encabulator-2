@@ -41,12 +41,21 @@ def portable(parent, goal, conclusion):
     require(conclusion.get("bridge"), "portable statement was not reconstructed")
 
 
+def signed_lift(parent, goal, conclusion):
+    # Only the reconstruction branch of SignedFullLift.check rebuilds the
+    # chain from the parent's projected solve before checking the full system.
+    require(goal["claim"] == conclusion["claim"] == "reconstruction",
+            "a direct signed witness does not reconstruct the projected solve")
+    require(parent["goal"]["target"] == goal["source_cycle"], "signed lift changed the target cycle")
+
+
 RULES = {
     "specialize_law": ("recurrence_route", "recurrence_route", specialize),
     "gain_tail": ("gain_exclusion", "gain_exclusion", gain_tail),
     "weil_bracket": ("canonical-weil-source", "weil_bracket", bracket),
     "weil_export": ("weil-spectrum-bracket", "weil_portable", portable),
     "lp_export": ("lp", "linear_program_portable", portable),
+    "signed_lift": ("projected-solution", "signed_full_lift", signed_lift),
 }
 
 

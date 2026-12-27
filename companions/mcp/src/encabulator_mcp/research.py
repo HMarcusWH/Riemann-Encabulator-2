@@ -266,7 +266,9 @@ def case_summary(manifest: dict[str, Any], expected: dict[str, Any]) -> dict:
 _CASE_EXAMPLE = {
     "format": "encabulator/research-case-v1", "source_revision": "example", "producers": {"research_case": 1,
                                                                                          "linear_program": 1},
-    "roots": ["lp"], "objects": {},
+    "roots": ["lp"],
+    "objects": {key * 64: {"path": "objects/" + key * 64, "bytes": 2, "formats": [kind]}
+                for key, kind in (("a", "goal"), ("b", "evidence"), ("c", "policy"))},
     "nodes": [{"id": "lp", "adapter": "linear_program", "adapter_version": 1, "scope": "exact standard-form LP",
                "goal_ref": {"sha256": "a" * 64, "bytes": 2, "format": "goal"},
                "evidence_ref": {"sha256": "b" * 64, "bytes": 2, "format": "evidence"},
