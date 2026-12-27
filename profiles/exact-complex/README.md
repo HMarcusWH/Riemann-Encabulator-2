@@ -1,6 +1,6 @@
 # Exact complex arithmetic and Hermitian forms
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.9/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.9/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
@@ -109,7 +109,7 @@ The C22a profile and its sources still require separate admission under build sp
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked

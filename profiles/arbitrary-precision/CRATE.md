@@ -1,6 +1,6 @@
 # Arbitrary-precision rational arithmetic
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Choose a bit budget for heap-backed integers and reduced rationals. Use polynomial ratios to forecast sequences whose successive terms depend on the index. Use the `linear` module to certify the rank, kernel, solutions and relative kernel gaps of large sparse rational matrices, their Smith normal form and LLL-reduced bases. Available since alpha.8, `certify_block_quotient` reduces a system to weighted blocks and bounds the smallest support of a class. `certify_reduction_shared` finds which target columns follow from a set of relations. A separate check replays each certificate against the original matrix.
 
@@ -35,4 +35,4 @@ The first budget rejects 2¹²⁸. A wider budget admits the number and checks i
 
 Budget for intermediate results as well as the final value. A capacity error leaves the calculation unresolved.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/f6a27f1cb8118846e259dc783a14ce66d54363f3/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)
