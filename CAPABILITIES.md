@@ -5,6 +5,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 | I want to… | Start here |
 | --- | --- |
 | Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [Tools and their execution requirements](companions/mcp/README.md#tool-reference) |
+| Check whether a verified calculation meets my objective | [Reconstruct a signed chain and change the request](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) |
 | Review a result, recover work or reuse a method | [Research cases](#portable-research-cases) · [Worked handoff](README.md#continue-a-research-campaign) |
 | Calculate with exact data or verify a portable proof | [Core, profiles and proof tools](#exact-libraries-and-portable-proofs) |
 | Decide a finite Fourier gap or bound a hidden rank | [Native analytical decisions](#native-analytical-decisions) |
@@ -15,7 +16,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 
 **Rust crates.** Install [2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) and choose the [smallest set of packages](docs/API.md#rust-packages-and-entry-points) your application needs. [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) separate direct library calls from mixed workloads.
 
-**Repository.** The [checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) adds search policies, independent oracles, [research benchmarks](docs/PERFORMANCE.md#research-benchmarks), data and Lean proofs. Follow a [worked filter problem](docs/RESEARCH_METHODS.md#first-result-in-three-commands) from search to rejection of a changed goal.
+**Repository.** The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) adds search policies, independent oracles, [research benchmarks](docs/PERFORMANCE.md#research-benchmarks), data and Lean proofs. Follow a [worked filter problem](docs/RESEARCH_METHODS.md#first-result-in-three-commands) from search to rejection of a changed goal.
 
 ## Exact libraries and portable proofs
 

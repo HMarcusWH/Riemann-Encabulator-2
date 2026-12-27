@@ -49,6 +49,13 @@ def parse_rows(stdout, expected, batches, iterations):
     return [rows[k] for k in sorted(rows)]
 
 
+def capacity_report(rustc, trials):
+    from run_p24_capacity import measure
+    report = measure(None, "release", trials)
+    require(report["rustc"] == rustc, "P24 used a different Rust compiler")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true", help="one checked invocation per case")
@@ -83,9 +90,7 @@ def main():
               "iterations_per_batch": iterations, "rows": rows,
               "authority": "Observed host timings of fixed ordinary mathematical examples; includes result-check overhead. No comparative or release claim."}
     if args.p24_trials:
-        from run_p24_capacity import measure
-        report["p24"] = measure("1.85.1", "release", args.p24_trials)
-        require(report["p24"]["rustc"] == report["rustc"], "P24 used a different Rust compiler")
+        report["p24"] = capacity_report(report["rustc"], args.p24_trials)
     require(command("git", "rev-parse", "HEAD") == commit and
             command("git", "status", "--porcelain=v1", "--untracked-files=all") == "", "checkout changed during measurement")
     out = ROOT / "target/benchmarks"

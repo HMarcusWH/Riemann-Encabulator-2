@@ -47,6 +47,8 @@ The project supports three kinds of reuse.
 
 **A saved method changes what the engine tries. Every new target still needs its own evidence.**
 
+**A successful check can still leave the question open.** In the [signed reconstruction walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question), a reviewer verifies a 557-term chain against 1,796 rows. Change the request to require a direct witness and the same evidence leaves that objective unmet. A research campaign can record both facts and continue from the missing step.
+
 ### What changes when you reuse a method?
 
 Take a system with two coordinates. One doubles at each step and the other triples. Start both at 1 and observe their sum. Give the [recurrence planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) just three terms for fitting, `2, 5, 13`, and keep the system itself for verification.
@@ -234,18 +236,19 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ## Which benchmark answers your question?
 
-For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). For implementation speed, compare [timings on matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs).
+The [27 December benchmark report](docs/PERFORMANCE.md#current-checkout) covers the merged checkout. For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). For implementation speed, compare [timings on matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs).
 
 | Question | Experiment and result |
 | --- | --- |
 | Did the search benefit from learned methods? | On the [same 50 held-out systems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md), it verified **29 → 35 → 34** laws at generations 0, 1 and 10. Removing one control family left the final and static searches tied at 29/45. Full Hankel and rational Berlekamp–Massey each verified 50/50. |
-| Does transfer beat a direct fit? | With equal limits and recovery, [the current planner and its direct control](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md#paired-check-on-archived-targets) each verified 50/50 minimal laws. Screening avoided 22 unsuccessful fits. Direct fitting still took less time overall. |
-| Can a reviewer rerun a whole case faster? | In the [end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements), replaying 32 independent goals in one case was 6.60× faster across eight alternating pairs. Each witness was still checked against its own goal. |
-| Did RE2 improve its own solvers? | [A recurrence fitted to arithmetic work](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) led to a structured solve using 46 operations instead of 806 on a 16-row example. [Seven separate matrix benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) ran 1.65–3.52× faster with identical certificates. |
+| Does transfer beat a direct fit? | On the [50 archived models](docs/PERFORMANCE.md#current-checkout), both routes verified all 50 minimal laws. Screening avoided 22 unsuccessful refits and two transfers succeeded. With independent replay, direct fitting took 1.84 s and the planner took 2.20 s. |
+| Can a reviewer rerun a whole case faster? | After [the audit merged](docs/PERFORMANCE.md#current-checkout), 32-goal replay was **8.14× faster** across eight pairs and **8.69× faster** across sixteen more. Each witness was still checked against its own goal. |
+| Did RE2 improve its own solvers? | [A recurrence fitted to arithmetic work](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) led to a structured solve using 46 operations instead of 806 on a 16-row example. [Seven separate matrix benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) ran 1.23–3.44× faster with identical certificates in the repeat. |
 | Did supplying solver proposals improve AI performance? | [AI alone and AI with proposals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/data/outcomes.csv) tied on [eight selected tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/AI.md). Each produced six proofs, one falsified proposal and one unresolved case. The study did not control model budgets. |
 | How often did the search yield a proof? | On [71 blinded tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/README.md#findings), recursive Rust and the same strategy in SymPy each reached **50/71**. Single-pass Rust and the hybrid method each reached **51/71**. Each total includes two proofs of supplied claims. |
 | Can a checker detect a changed goal? | The [spectral replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) accepted all 88 certificates against the original goals and rejected all 88 when the goals changed. |
 | Which solver should I use? | Hankel and Berlekamp–Massey verified all [200 constant-coefficient cases](docs/PERFORMANCE.md#clean-constant-coefficient-laws) faster in aggregate than screened search with fallback. On [100 index-dependent cases](docs/PERFORMANCE.md#index-dependent-coefficients), every method fit the prefix. Only the Encabulator’s ratio search and direct rational interpolation predicted all 48 withheld terms correctly in every case. |
+| Can the same budget resolve more cases? | With column reduction and a 256-system limit, [inconsistent equality checks](docs/PERFORMANCE.md#current-checkout) completed 24/24 examples, up from 16/24. |
 | How fast is an operation? | [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) time kernels and specific algorithms. [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) separate search, proof construction and checking. |
 
 <details>
@@ -488,4 +491,4 @@ Download the HTML files from GitHub to use them offline.
 
 [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-Cite the [exact revision and result](CITATION.cff). [Provenance](docs/PROVENANCE.md#five-earlier-proof-compositions-in-zeta-23) · [Apache-2.0](LICENSE) · [Notice](NOTICE)
+Cite the [exact revision and result](CITATION.cff). [Provenance and the six Zeta-23 routes](docs/PROVENANCE.md#current-research-reading-list) · [Apache-2.0](LICENSE) · [Notice](NOTICE)

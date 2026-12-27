@@ -1,0 +1,99 @@
+{
+  "candidate": "a598844914bbc272e6ca3da66e9015ff86b64d77",
+  "candidate_tree": "9bc7f9fe179a43a17bc4931429a83abaa8337a6c",
+  "worker_cpu": 0,
+  "profile": "release",
+  "cases": {
+    "block_assemble": {"dimensions": "four 1x1 blocks","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 64,"exact_expected_result": "1/1,2/1,3/1,4/1"},
+    "block_extract": {"dimensions": "2x1 from 2x2","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 32,"exact_expected_result": "2/1,4/1"},
+    "certificate": {"dimensions": "2x2 factor","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 0,"exact_expected_result": "Certified"},
+    "finite_tree_value": {"dimensions": "3 static nodes","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 72,"exact_expected_result": "2/1"},
+    "matrix_product": {"dimensions": "2x2","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 64,"exact_expected_result": "4/1,6/1,10/1,12/1"},
+    "matrix_quadratic": {"dimensions": "2x2","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 0,"exact_expected_result": "0/1"},
+    "polynomial_evaluate": {"dimensions": "degree 2","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 0,"exact_expected_result": "9/1"},
+    "polynomial_interpolate": {"dimensions": "3 distinct nodes","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 96,"exact_expected_result": "1/1,-2/1,3/1"},
+    "rational_add": {"dimensions": "2 scalars","accepted": 1000,"rejected": 0,"caller_workspace_bytes": 0,"exact_expected_result": "5/6"},
+    "rational_reject": {"dimensions": "2 scalars","accepted": 0,"rejected": 1000,"caller_workspace_bytes": 0,"exact_expected_result": "InvalidDomain"}
+  },
+  "reports": {
+    "p24": {
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7",
+      "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+      "batches": 3,
+      "iterations_per_batch": 1000,
+      "elapsed_ns": {
+        "block_assemble": [39008,39710,39810],
+        "block_extract": [21802,21733,21703],
+        "certificate": [320062,331429,319542],
+        "finite_tree_value": [24698,23846,23856],
+        "matrix_product": [232541,195665,195695],
+        "matrix_quadratic": [112619,112529,112099],
+        "polynomial_evaluate": [57216,57156,72529],
+        "polynomial_interpolate": [169546,170066,167843],
+        "rational_add": [19169,18978,18989],
+        "rational_reject": [5468,5688,5438]
+      },
+      "setup_ns": {
+        "block_assemble": 80,
+        "block_extract": 20,
+        "certificate": 200,
+        "finite_tree_value": 20,
+        "matrix_product": 501,
+        "matrix_quadratic": 20,
+        "polynomial_evaluate": 20,
+        "polynomial_interpolate": 131,
+        "rational_add": 962,
+        "rational_reject": 30
+      },
+      "p24_elapsed_ns": {
+        "cauchy-binet": [185419,181884,181664,198118,181673],
+        "dense-sylvester-checker": [21362,20541,20461,20431,20431],
+        "dense-sylvester-producer": [47712,44487,44117,44066,44006],
+        "hilbert-32-native": [109575,48082,48723,48543,48403],
+        "hilbert-32-wide": [9282445,12057205,11677162,7897229,23586926]
+      },
+      "p24_exact": {
+        "cauchy-binet": ["10","5","252","25","30","5","81431559705600","81431559705600","1320"],
+        "dense-sylvester": ["16","256","16","256","32","256","272","16","16","0","212625","21248","16384"],
+        "hilbert-32": [
+          "1056",
+          "16896",
+          "287232",
+          "EliminationProduct",
+          "1/3423009377187363418753164806945787841604785325707448430222643774118180162856497383483966404258383231111176431770838575278276276421624540790363149391173439489387650276374486251367769429081436663844014829697166121277156684389942674837249246526267123532975018955221253356628757271358868395656787942359708437922987111302598136409090699353808023856084601016357189208945183452186767000583426895387929067112911767034725732791540516268984917654473757454636544696668840459248858012619416258814034046230919546185393229029514072344286649792394690560000000000000000000000000000000000000000000000000000000"
+        ],
+        "layout": ["8","32","16","272"]
+      }
+    },
+    "current": {
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "batches": 3,
+      "iterations_per_batch": 1000,
+      "elapsed_ns": {
+        "block_assemble": [33270,32949,33130],
+        "block_extract": [26280,26330,26369],
+        "certificate": [303557,303507,390198],
+        "finite_tree_value": [23926,23866,23846],
+        "matrix_product": [179100,178509,181143],
+        "matrix_quadratic": [113631,220973,293032],
+        "polynomial_evaluate": [59099,58067,58008],
+        "polynomial_interpolate": [181423,169946,316046],
+        "rational_add": [36996,19479,19449],
+        "rational_reject": [5197,5157,5168]
+      },
+      "setup_ns": {
+        "block_assemble": 30,
+        "block_extract": 30,
+        "certificate": 20,
+        "finite_tree_value": 20,
+        "matrix_product": 30,
+        "matrix_quadratic": 20,
+        "polynomial_evaluate": 30,
+        "polynomial_interpolate": 30,
+        "rational_add": 922,
+        "rational_reject": 30
+      }
+    }
+  }
+}

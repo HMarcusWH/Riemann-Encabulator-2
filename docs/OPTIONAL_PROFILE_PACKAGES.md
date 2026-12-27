@@ -64,7 +64,7 @@ Cargo follows the local paths to the core for `exact-complex`, `finite-combinato
 
 ## Reproduce the package check
 
-The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.100.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.85.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
+The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.100.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.100.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
 From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. For the full mathematical replay and comparison with Git source bytes, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 

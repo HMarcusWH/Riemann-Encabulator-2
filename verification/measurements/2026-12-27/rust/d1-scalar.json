@@ -1,0 +1,74 @@
+{
+  "candidate": "a598844914bbc272e6ca3da66e9015ff86b64d77",
+  "candidate_tree": "9bc7f9fe179a43a17bc4931429a83abaa8337a6c",
+  "worker_cpu": 0,
+  "protocol_sha256": "52e70f0171d8bd99d1c24740e85d05fccac5c88b7fd956c4cae8951dc9113880",
+  "implementation_sha256": "e8aa7a2a9f4088435bd1a976251549eb571518e85c18dbf54e1cab5b5df5b12c",
+  "compiler": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "lanes": ["checked-i128","fixed-limbs"],
+  "warmups": 4,
+  "trials": 12,
+  "source_sha256": {
+    "src/arithmetic/rational128.rs": "4691a33dafb4d3a44abe20dba90b6a81937021316d1b6fa5e55126f278209fd9",
+    "verification/d1/integer.rs": "f3d00b88e228951d907d26a68294c31ba98ecda8ff109e57ef7a1b5308b4e92d",
+    "verification/d1/scalar.rs": "c3a42de9dbded7bf46c9d621c5ae19cfa01f203f97c641fad28224f314fa9ada",
+    "verification/d1/scalar_timing_main.rs": "499f6ded609860df0692b9f1bd2f43a148a4b0eeb4c01ac855e900291ee916ef",
+    "verification/d1/small.rs": "ab46a5bb4fc8da84a8d524092600005c2d924061cd0b25d574c1ccf08d101b8a",
+    "verification/d1_preview.py": "9ad9c7065aba583394bf45171844233868a7dc6e9e7096e9a634a08d51e638f9",
+    "verification/d1_scalar_timing_protocol.json": "52e70f0171d8bd99d1c24740e85d05fccac5c88b7fd956c4cae8951dc9113880",
+    "verification/run_d1_scalar_timing.py": "c8f54165d77b1579cbf4a5e8d5171f3b506d6fedda8ecf44319c46c52b78cbab"
+  },
+  "dry_controls": ["wrong_exact_residual","duplicate_fixture"],
+  "workloads": {
+    "h13-residual-shift-1": {
+      "iterations_per_trial": 16,
+      "samples": {
+        "checked-i128": {"residual_ns": [289057,314593,273252,297048,307244,294305,272810,344319,308957,280854,272842,383999]},
+        "fixed-limbs": {"residual_ns": [10569699,9847348,5806432,17024826,6085108,9919938,14395464,10068903,6628181,10397030,29960489,10091448]}
+      },
+      "fixture": {
+        "expected_squared_residual": "328609057767561326101/27565160480217360000",
+        "id": "h13-residual-shift-1",
+        "iterations_per_trial": 16,
+        "retained_bits": 69,
+        "shift_denominator": 1
+      }
+    },
+    "h13-residual-shift-1-13": {
+      "iterations_per_trial": 16,
+      "samples": {
+        "checked-i128": {"residual_ns": [276097,297198,282036,305702,276086,448425,383407,280813,613946,278750,292532,322006]},
+        "fixed-limbs": {"residual_ns": [6091211,17541312,6475829,8012323,7784710,6860599,8692169,6804233,5976948,6059973,9312412,12765154]}
+      },
+      "fixture": {
+        "expected_squared_residual": "1138984775449920048913/358347086242825680000",
+        "id": "h13-residual-shift-1-13",
+        "iterations_per_trial": 16,
+        "retained_bits": 70,
+        "shift_denominator": 13
+      }
+    },
+    "h13-residual-shift-1-2": {
+      "iterations_per_trial": 16,
+      "samples": {
+        "checked-i128": {"residual_ns": [275035,279100,274995,315156,296046,280424,274875,322956,275195,303018,275313,280912]},
+        "fixed-limbs": {"residual_ns": [6197919,5919522,6292651,6175667,6224720,14133048,6206662,7372690,7106050,10761377,7257518,6082344]}
+      },
+      "fixture": {
+        "expected_squared_residual": "9405076343585733577/2120396960016720000",
+        "id": "h13-residual-shift-1-2",
+        "iterations_per_trial": 16,
+        "retained_bits": 67,
+        "shift_denominator": 2
+      }
+    }
+  }
+}

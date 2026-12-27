@@ -49,7 +49,9 @@ cargo build --locked --manifest-path companions/proof-verifier/Cargo.toml --targ
 python3 -IB verification/test_sparse_linear.py --measure --cross "$out/debug/encabulator-proof-verifier" "$out/wasm32-wasip1/debug/encabulator-proof-verifier.wasm"
 ```
 
-The degree-five proof shrank from 860,228 to 70,730 bytes. The sample below uses the 199-byte policy. Request bytes include all three strings inside a simulated compact JSON worker request. Peak bytes are local Python allocations measured with tracemalloc during decode and replay. The offline pilot makes no guarantee of inline MCP delivery.
+The degree-five proof shrank from 860,228 to 70,730 bytes. The original six examples below use the 199-byte policy. The [27 December source measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/proof/README.md) include all eight positive cases, adding unbounded and infeasible LPs. Run `python3 -IB verification/test_sparse_linear.py --measure` to repeat the size measurements with Python alone.
+
+Request bytes include all three strings inside a simulated compact JSON worker request. Peak bytes are local Python allocations measured with tracemalloc during decode and replay. The offline pilot makes no guarantee of inline MCP delivery.
 
 | Case | Proof bytes | Goal bytes | Request bytes | Peak bytes | Work |
 | --- | ---: | ---: | ---: | ---: | ---: |

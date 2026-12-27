@@ -81,7 +81,7 @@ python3 -B verification/rehearse_alpha2.py --local --artifacts "$work/archives" 
 printf 'Archive audit for %s saved in %s/audit.json\n' "$commit" "$work"
 ~~~
 
-The `rehearse_alpha2.py` entry point retains its historical filename. This checkout targets alpha.8 and emits alpha.8-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.85.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
+The `rehearse_alpha2.py` entry point retains its historical filename. This checkout targets alpha.8 and emits alpha.8-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.100.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
 
 The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha8-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
 

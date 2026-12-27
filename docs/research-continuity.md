@@ -1,8 +1,10 @@
-# RE2 research continuity implementation plan
+# RE2 research continuity implementation plan and results
 
 **Acceptance question** — Can a second researcher start from the original question, check a result, tell exactly what it depends on, adapt the method to a changed problem and leave recoverable work?
 
 The baseline is `3d689a7` on top of the published alpha.8 core. The work belongs in RE2's discovery, verification and distribution layers. Keep the Rust contracts, the external research projects, the published packages and the frozen accumulation study unchanged. Preserve existing replay decisions for legacy inputs. Keep the expected statement in the caller's custody.
+
+The stages below are implemented in the source checkout. Start with the [handoff](#reproduce-the-handoff) to try them. The [subsequent audit](../verification/end-to-end-audit.md) added a checked reconstruction from a projected parent and tightened how goals, budgets and premises are compared. The [post-merge measurements](../verification/measurements/2026-12-27/README.md) separate replay cost from the cost of choosing a method.
 
 ## Sequence and acceptance criteria
 

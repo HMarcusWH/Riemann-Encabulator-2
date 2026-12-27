@@ -12,6 +12,8 @@ The [research continuity plan](research-continuity.md) now has runnable acceptan
 
 The [planner comparison](../companions/mcp/PLANNER.md#paired-check-on-archived-targets) answers one narrow routing question. Screening avoided 22 unsuccessful transfers while preserving both successful ones on the known panel. Both arms reached 50/50 with recovery. Testing a selection policy on fresh models still requires measuring the full cost of screening, source checks, fallback and replay.
 
+The [post-merge repeats](../verification/measurements/2026-12-27/README.md) confirm that the same cases can cost less to replay. To test whether experience improves the next discovery, freeze a new target set before training. Compare direct search, the saved policy and a control without history under the same budget. Count verified objectives, conditional results and open requests separately. Charge model checks and failed attempts to the route that needed them.
+
 ## Questions raised by the recurrence benchmarks
 
 The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.8.

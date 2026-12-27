@@ -1,8 +1,8 @@
-# Research methods in alpha.8
+# Research methods in the current checkout and alpha.8
 
 Use the [Rust packages](API.md#native-research-apis-in-alpha8) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
 
-For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use a checkout containing the post-alpha.8 work. The table covers the released methods.
+For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use a checkout containing the post-alpha.8 work. For an example with a specific review criterion, [check the signed reconstruction](#does-the-evidence-answer-the-question). The table below covers the release checkout.
 
 | Task | Required setup | Expected evidence |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-curr
 
 ## First result in three commands
 
-From the repository root with Python 3.12, start with unused filenames. If you already ran the front-page example, reuse its `tie.proof.json` and start at the second command.
+From the repository root with Python 3.12, start with unused filenames. If you already generated `tie.proof.json` from the same problem and policy, start at the second command.
 
 ```sh
 python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
@@ -95,6 +95,40 @@ All three checks pass. Only `lifts` is established unconditionally. The last com
 To see why the cap matters, work through the [gain model](../companions/discovery/examples/gain-exclusion.json). On odd scales $s$ the gain per lane is $(s^2-s/2-s/2)/s=s-1$. At $s=5$ this is only 4. At $s=7+2k$ it is $6+2k$, above the cap of 5 for every integer $k \ge 0$. The checker uses exact Newton coefficients to verify the whole tail. To exclude excess, you still need to show that excess in this family would force gain at most 5.
 
 The `gain_tail` rule can reuse this bound on a later tail with the same model and no larger required margin. A different price changes the model. The [extraction map](RESEARCH_EXTRACTION_MAP.md#post-alpha8-transfers) lists the controls for each transfer.
+
+### Does the evidence answer the question?
+
+A researcher wants to check **how** a full solution follows from a smaller one. In the [Beilinson–Soulé example](beilinson-soule-investigation.md), a projection discards coordinates. The reviewer asks for the reconstruction of a particular signed chain. Finding some solution to the larger system would answer a different question.
+
+Use Python 3.12 and a POSIX shell from the current repository root. Start from the [reviewer's expectations](../qa/integration/research-capabilities/cases/expected/bs10-11.json). Select just `lift` for the report. Leave the parent relationship and the expected chain digest intact. Prepare a second request for a direct witness as a control.
+
+```sh
+d=qa/integration/research-capabilities/cases
+t=companions/discovery/research_case.py
+out=$(mktemp -d)
+python3 -IB - "$d/expected/bs10-11.json" "$out" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+source, dest = map(Path, sys.argv[1:])
+request = json.loads(source.read_bytes())
+request["requested"] = ["lift"]
+(dest / "expected.json").write_text(json.dumps(request), encoding="utf-8")
+request["nodes"]["lift"]["objective"]["conclusion"]["claim"] = "direct_witness"
+(dest / "wrong.json").write_text(json.dumps(request), encoding="utf-8")
+PY
+python3 -IB "$t" pack --plan "$d/plans/bs10-11-quick.json" --out "$out/case"
+python3 -IB "$t" check --case "$out/case" --expect "$out/expected.json" --require-objectives
+```
+
+The checker reconstructs 557 terms and checks 1,796 rows. It reports `established: ["lift"]` and `objectives.complete` is true. Now keep the case unchanged and run the control separately.
+
+```sh
+python3 -IB "$t" check --case "$out/case" --expect "$out/wrong.json" --require-objectives
+```
+
+Expect exit code 1. The finite lift remains established. The new objective is unmet, so `objectives.complete` is false. Use the objective result when deciding whether to stop a campaign. Use the evidence and its premises when deciding which facts can support another claim. This check covers the supplied finite system. A general vanishing theorem would need further arguments.
 
 ## Choose a method
 

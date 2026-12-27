@@ -40,6 +40,8 @@ The source registry indexes the first two evidence types. A source receipt can b
 used for review of a contract's bridge under the existing qualification process.
 Release admission requires its own records.
 
+For a live check through the server, use the [MCP formal tools](../companions/mcp/FORMAL.md). Their eight groups include the gain and substitution results. A fresh run uses Lean 4.37.1. The archive sections below retain their original compiler versions. Checking a declaration, auditing a recorded receipt and verifying a Rust implementation answer different questions.
+
 ## Research proofs on main
 
 The merged research studies have a separate [mathematical results and proof registry](../THEOREMS.md). Their Lean files prove the named mathematical statements under the recorded hypotheses. They are separate from the core contract-source registry and the Rust implementation refinements above.

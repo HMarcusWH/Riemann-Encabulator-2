@@ -1,0 +1,341 @@
+{
+  "commit": "a598844914bbc272e6ca3da66e9015ff86b64d77",
+  "construction": {
+    "verifierSourceSha256": "beae01468f68ed58f8147881241e7430c8e5ff605d43d209e879100c9f530648",
+    "byRoute": {
+      "direct": {
+        "attempted": 6,
+        "established": 4,
+        "rejected": 2,
+        "unresolved": 0,
+        "resourceLimited": 0,
+        "wrongAccepts": 0,
+        "unexpectedFailures": 0
+      },
+      "manual": {
+        "attempted": 6,
+        "established": 2,
+        "rejected": 2,
+        "unresolved": 1,
+        "resourceLimited": 1,
+        "wrongAccepts": 0,
+        "unexpectedFailures": 0
+      },
+      "planner": {
+        "attempted": 6,
+        "established": 2,
+        "rejected": 2,
+        "unresolved": 1,
+        "resourceLimited": 1,
+        "wrongAccepts": 0,
+        "unexpectedFailures": 0
+      },
+      "provider": {
+        "attempted": 6,
+        "established": 2,
+        "rejected": 2,
+        "unresolved": 1,
+        "resourceLimited": 1,
+        "wrongAccepts": 0,
+        "unexpectedFailures": 0
+      }
+    },
+    "rows": [
+      {
+        "case": "independent-gram",
+        "route": "direct",
+        "expected": "established",
+        "status": "established",
+        "phase": "direct-check",
+        "constructionMs": 0.501145
+      },
+      {
+        "case": "independent-gram",
+        "route": "manual",
+        "expected": "established",
+        "status": "established",
+        "phase": "native-replay",
+        "constructionMs": 0.299921,
+        "verificationMs": 4.258404,
+        "proofBytes": 1412,
+        "verifierWork": 76,
+        "proofSha256": "8cf6aef8dd643ea35032cf5b3645a6b768df445d4772c42ad796b8ef09daa7c8"
+      },
+      {
+        "case": "independent-gram",
+        "route": "planner",
+        "expected": "established",
+        "status": "established",
+        "phase": "native-replay",
+        "constructionMs": 1.968465,
+        "verificationMs": 2.663521,
+        "proofBytes": 1451,
+        "verifierWork": 76,
+        "proofSha256": "fc00e8b9439c310a0aecf77d042a1d91d126894480bb786aac99171f32dbe230"
+      },
+      {
+        "case": "independent-gram",
+        "route": "provider",
+        "expected": "established",
+        "status": "established",
+        "phase": "native-replay",
+        "constructionMs": 7.950696,
+        "verificationMs": 9.039726,
+        "proofBytes": 1412,
+        "verifierWork": 76,
+        "proofSha256": "8cf6aef8dd643ea35032cf5b3645a6b768df445d4772c42ad796b8ef09daa7c8"
+      },
+      {
+        "case": "redundant-affine",
+        "route": "direct",
+        "expected": "established",
+        "status": "established",
+        "phase": "direct-check",
+        "constructionMs": 0.442898
+      },
+      {
+        "case": "redundant-affine",
+        "route": "manual",
+        "expected": "established",
+        "status": "established",
+        "phase": "native-replay",
+        "constructionMs": 0.371389,
+        "verificationMs": 2.935432,
+        "proofBytes": 2294,
+        "verifierWork": 102,
+        "proofSha256": "97d3fd938724256c7859c7e0c047f1668c07137193a284b8a8a77954a2700f6f"
+      },
+      {
+        "case": "redundant-affine",
+        "route": "planner",
+        "expected": "established",
+        "status": "established",
+        "phase": "native-replay",
+        "constructionMs": 3.34597,
+        "verificationMs": 3.572892,
+        "proofBytes": 2314,
+        "verifierWork": 102,
+        "proofSha256": "817d547667e0a6276ab771cc3c7cd70719d792adaf48c6397f845fdbf6e5d655"
+      },
+      {
+        "case": "redundant-affine",
+        "route": "provider",
+        "expected": "established",
+        "status": "established",
+        "phase": "native-replay",
+        "constructionMs": 9.832971,
+        "verificationMs": 9.224183,
+        "proofBytes": 2294,
+        "verifierWork": 102,
+        "proofSha256": "97d3fd938724256c7859c7e0c047f1668c07137193a284b8a8a77954a2700f6f"
+      },
+      {
+        "case": "wrong-gram-value",
+        "route": "direct",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "direct-check",
+        "constructionMs": 0.758002
+      },
+      {
+        "case": "wrong-gram-value",
+        "route": "manual",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "native-replay",
+        "constructionMs": 0.404239,
+        "verificationMs": 2.910584,
+        "proofBytes": 1412,
+        "proofSha256": "8cf6aef8dd643ea35032cf5b3645a6b768df445d4772c42ad796b8ef09daa7c8"
+      },
+      {
+        "case": "wrong-gram-value",
+        "route": "planner",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "native-replay",
+        "constructionMs": 1.450505,
+        "verificationMs": 17.929504,
+        "proofBytes": 1451,
+        "proofSha256": "fc00e8b9439c310a0aecf77d042a1d91d126894480bb786aac99171f32dbe230"
+      },
+      {
+        "case": "wrong-gram-value",
+        "route": "provider",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "construction",
+        "constructionMs": 1.169781
+      },
+      {
+        "case": "wrong-affine-value",
+        "route": "direct",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "direct-check",
+        "constructionMs": 0.393243
+      },
+      {
+        "case": "wrong-affine-value",
+        "route": "manual",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "native-replay",
+        "constructionMs": 0.197638,
+        "verificationMs": 2.056197,
+        "proofBytes": 2294,
+        "proofSha256": "97d3fd938724256c7859c7e0c047f1668c07137193a284b8a8a77954a2700f6f"
+      },
+      {
+        "case": "wrong-affine-value",
+        "route": "planner",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "native-replay",
+        "constructionMs": 2.720838,
+        "verificationMs": 2.054835,
+        "proofBytes": 2314,
+        "proofSha256": "817d547667e0a6276ab771cc3c7cd70719d792adaf48c6397f845fdbf6e5d655"
+      },
+      {
+        "case": "wrong-affine-value",
+        "route": "provider",
+        "expected": "rejected",
+        "status": "rejected",
+        "phase": "construction",
+        "constructionMs": 1.26754
+      },
+      {
+        "case": "parallel-gram-frontier",
+        "route": "direct",
+        "expected": "established",
+        "status": "established",
+        "phase": "direct-check",
+        "constructionMs": 0.519182
+      },
+      {
+        "case": "parallel-gram-frontier",
+        "route": "manual",
+        "expected": "unresolved",
+        "status": "unresolved",
+        "phase": "construction",
+        "constructionMs": 0.308214
+      },
+      {
+        "case": "parallel-gram-frontier",
+        "route": "planner",
+        "expected": "unresolved",
+        "status": "unresolved",
+        "phase": "construction",
+        "constructionMs": 1.159216
+      },
+      {
+        "case": "parallel-gram-frontier",
+        "route": "provider",
+        "expected": "unresolved",
+        "status": "unresolved",
+        "phase": "construction",
+        "constructionMs": 0.28549
+      },
+      {
+        "case": "one-unit-replay-budget",
+        "route": "direct",
+        "expected": "established",
+        "status": "established",
+        "phase": "direct-check",
+        "constructionMs": 0.693634
+      },
+      {
+        "case": "one-unit-replay-budget",
+        "route": "manual",
+        "expected": "resource_limit",
+        "status": "resource_limit",
+        "phase": "native-replay",
+        "constructionMs": 0.310167,
+        "verificationMs": 1.952641,
+        "proofBytes": 2294,
+        "proofSha256": "97d3fd938724256c7859c7e0c047f1668c07137193a284b8a8a77954a2700f6f"
+      },
+      {
+        "case": "one-unit-replay-budget",
+        "route": "planner",
+        "expected": "resource_limit",
+        "status": "resource_limit",
+        "phase": "native-replay",
+        "constructionMs": 2.622279,
+        "verificationMs": 1.89186,
+        "proofBytes": 2314,
+        "proofSha256": "817d547667e0a6276ab771cc3c7cd70719d792adaf48c6397f845fdbf6e5d655"
+      },
+      {
+        "case": "one-unit-replay-budget",
+        "route": "provider",
+        "expected": "resource_limit",
+        "status": "resource_limit",
+        "phase": "native-replay",
+        "constructionMs": 4.396903,
+        "verificationMs": 2.195407,
+        "proofBytes": 2294,
+        "proofSha256": "97d3fd938724256c7859c7e0c047f1668c07137193a284b8a8a77954a2700f6f"
+      }
+    ]
+  },
+  "duplicate_lp": {
+    "cases": 96,
+    "verified": [
+      {"systems": 2, "direct": 1, "reduced": 26},
+      {"systems": 8, "direct": 26, "reduced": 90},
+      {"systems": 32, "direct": 51, "reduced": 96},
+      {"systems": 256, "direct": 83, "reduced": 96}
+    ]
+  },
+  "dependent_lp": {
+    "baseline": "71b0f1bd70a7ddf59f9c5dd745534842e53508bb",
+    "cases": 24,
+    "warmups": 2,
+    "pairs": 7,
+    "order": ["baseline", "candidate"],
+    "results": [
+      {
+        "systems": 2,
+        "reduceColumns": true,
+        "completed": [0, 24],
+        "median_ms": [6.737981, 12.078076],
+        "samples_ms": [
+          [13.795415, 9.680523, 7.672509, 5.086333, 5.327266, 6.240621, 6.737981],
+          [12.078076, 13.866691, 15.855957, 21.736047, 5.936404, 8.056156, 7.572618]
+        ]
+      },
+      {
+        "systems": 2,
+        "reduceColumns": false,
+        "completed": [0, 24],
+        "median_ms": [4.789275, 6.229174],
+        "samples_ms": [
+          [5.010468, 4.265977, 4.33411, 9.851051, 9.974427, 4.789275, 4.140639],
+          [5.886448, 22.929094, 6.048211, 11.336339, 7.317985, 6.229174, 5.846438]
+        ]
+      },
+      {
+        "systems": 256,
+        "reduceColumns": true,
+        "completed": [16, 24],
+        "median_ms": [115.10018, 9.629006],
+        "samples_ms": [
+          [193.960783, 165.668499, 84.73628, 75.398892, 130.00835, 82.132187, 115.10018],
+          [23.673435, 11.557231, 9.022462, 5.928291, 13.40818, 9.629006, 6.32593]
+        ]
+      },
+      {
+        "systems": 256,
+        "reduceColumns": false,
+        "completed": [8, 24],
+        "median_ms": [214.467506, 27.408889],
+        "samples_ms": [
+          [223.416719, 170.560408, 170.064552, 253.441033, 318.540919, 173.612866, 214.467506],
+          [34.611574, 43.843723, 15.765541, 36.268881, 27.408889, 21.820296, 21.816029]
+        ]
+      }
+    ]
+  }
+}

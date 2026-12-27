@@ -1,6 +1,8 @@
 # Exact linear algebra on seven Beilinson–Soulé inputs
 
-The largest split window fell from **3.62 s to 1.37 s** in the native command. Both builds returned the same 42,586-byte certificate. All 15 targets remain individually obstructed over the supplied relations. Their joint residual dimension is five, with representatives 0, 1, 2, 4 and 12. The larger matrix has 881 rows, 4,952 relation columns and 78,216 stored relation entries.
+In the original run the largest split window fell from **3.62 s to 1.37 s** in the native command. Both builds returned the same 42,586-byte certificate. All 15 targets remain individually obstructed over the supplied relations. Their joint residual dimension is five, with representatives 0, 1, 2, 4 and 12. The larger matrix has 881 rows, 4,952 relation columns and 78,216 stored relation entries.
+
+A [repeat against the merged checkout](../verification/measurements/2026-12-27/README.md#seven-exact-linear-problems) reproduced all seven answers. With the larger shared host load, the same window took 9.86 s on the old code and 3.26 s on the new. Compare within each pair of builds. The table below retains the original measurements.
 
 ## What changed
 

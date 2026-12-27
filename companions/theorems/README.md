@@ -22,7 +22,7 @@ Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library a
 riemann-encabulator-2-theorems = "=2.0.0-alpha.8"
 ```
 
-The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/dc1c65393cf2e6f25d27aaace2162cd1d4782001/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [alpha.8 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Prove the shortest law for a given orbit
 

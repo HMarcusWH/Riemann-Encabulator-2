@@ -1,6 +1,6 @@
 # Run the strategy companion
 
-[Discovery](../README.md) · [Common blocks](BLOCKS.md) · [Polynomial systems](POLY.md) · [Qualification](QUALIFICATION.md) · [Historical notes](RELEASE-NOTES.md)
+[Discovery](../README.md) · [Common blocks](BLOCKS.md) · [Polynomial systems](POLY.md) · [Observable experiments](../CAMPAIGN.md) · [Historical alpha.2 qualification](QUALIFICATION.md) · [Historical notes](RELEASE-NOTES.md)
 
 From companions/discovery use Python 3.11 or later. The new proposal and admission paths use the Python standard library. The [architecture guide](../../../docs/ARCHITECTURE.md) shows where the Rust core, Node planner and verifier fit. No network is needed for the strategy examples.
 

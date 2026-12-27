@@ -1,0 +1,493 @@
+{
+  "authority": "Observed host timings of fixed ordinary mathematical examples; includes result-check overhead. No comparative or release claim.",
+  "batches": 3,
+  "build_ns": 278679908,
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "commit": "f06c98d7b2813cbad73c7bd9422d1fc2ac329d91",
+  "host": {
+    "machine": "x86_64",
+    "processor": "",
+    "release": "6.18.64",
+    "system": "Linux",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026"
+  },
+  "iterations_per_batch": 1000,
+  "logical_cpu_count": 9,
+  "mode": "--measure",
+  "p24": {
+    "exact": {
+      "cauchy-binet": [
+        "10",
+        "5",
+        "252",
+        "25",
+        "30",
+        "5",
+        "81431559705600",
+        "81431559705600",
+        "1320"
+      ],
+      "dense-sylvester": [
+        "16",
+        "256",
+        "16",
+        "256",
+        "32",
+        "256",
+        "272",
+        "16",
+        "16",
+        "0",
+        "212625",
+        "21248",
+        "16384"
+      ],
+      "hilbert-32": [
+        "1056",
+        "16896",
+        "287232",
+        "EliminationProduct",
+        "1/3423009377187363418753164806945787841604785325707448430222643774118180162856497383483966404258383231111176431770838575278276276421624540790363149391173439489387650276374486251367769429081436663844014829697166121277156684389942674837249246526267123532975018955221253356628757271358868395656787942359708437922987111302598136409090699353808023856084601016357189208945183452186767000583426895387929067112911767034725732791540516268984917654473757454636544696668840459248858012619416258814034046230919546185393229029514072344286649792394690560000000000000000000000000000000000000000000000000000000"
+      ],
+      "layout": [
+        "8",
+        "32",
+        "16",
+        "272"
+      ]
+    },
+    "operations": {
+      "cauchy-binet": {
+        "maximum_ns": 170426,
+        "middle_ns": 146360,
+        "minimum_ns": 145249,
+        "samples_ns": [
+          147052,
+          170426,
+          146360,
+          145249,
+          145309
+        ]
+      },
+      "dense-sylvester-checker": {
+        "maximum_ns": 21382,
+        "middle_ns": 20091,
+        "minimum_ns": 20000,
+        "samples_ns": [
+          21382,
+          20471,
+          20000,
+          20060,
+          20091
+        ]
+      },
+      "dense-sylvester-producer": {
+        "maximum_ns": 145880,
+        "middle_ns": 40000,
+        "minimum_ns": 39780,
+        "samples_ns": [
+          144788,
+          145880,
+          40000,
+          39780,
+          39780
+        ]
+      },
+      "hilbert-32-native": {
+        "maximum_ns": 57166,
+        "middle_ns": 45027,
+        "minimum_ns": 43706,
+        "samples_ns": [
+          57166,
+          45027,
+          43706,
+          43816,
+          46500
+        ]
+      },
+      "hilbert-32-wide": {
+        "maximum_ns": 28177807,
+        "middle_ns": 12117118,
+        "minimum_ns": 8452656,
+        "samples_ns": [
+          28177807,
+          8452656,
+          12379784,
+          12117118,
+          10148752
+        ]
+      }
+    },
+    "profile": "release",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "trials": 5
+  },
+  "profile": "release",
+  "rows": [
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 64,
+      "case": "block_assemble",
+      "dimensions": "four 1x1 blocks",
+      "elapsed_ns": 90316,
+      "exact_expected_result": "1/1,2/1,3/1,4/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 64,
+      "case": "block_assemble",
+      "dimensions": "four 1x1 blocks",
+      "elapsed_ns": 34001,
+      "exact_expected_result": "1/1,2/1,3/1,4/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 64,
+      "case": "block_assemble",
+      "dimensions": "four 1x1 blocks",
+      "elapsed_ns": 34022,
+      "exact_expected_result": "1/1,2/1,3/1,4/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 32,
+      "case": "block_extract",
+      "dimensions": "2x1 from 2x2",
+      "elapsed_ns": 26399,
+      "exact_expected_result": "2/1,4/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 32,
+      "case": "block_extract",
+      "dimensions": "2x1 from 2x2",
+      "elapsed_ns": 26280,
+      "exact_expected_result": "2/1,4/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 32,
+      "case": "block_extract",
+      "dimensions": "2x1 from 2x2",
+      "elapsed_ns": 26369,
+      "exact_expected_result": "2/1,4/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 0,
+      "case": "certificate",
+      "dimensions": "2x2 factor",
+      "elapsed_ns": 326902,
+      "exact_expected_result": "Certified",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 0,
+      "case": "certificate",
+      "dimensions": "2x2 factor",
+      "elapsed_ns": 303497,
+      "exact_expected_result": "Certified",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 0,
+      "case": "certificate",
+      "dimensions": "2x2 factor",
+      "elapsed_ns": 303467,
+      "exact_expected_result": "Certified",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 72,
+      "case": "finite_tree_value",
+      "dimensions": "3 static nodes",
+      "elapsed_ns": 23916,
+      "exact_expected_result": "2/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 72,
+      "case": "finite_tree_value",
+      "dimensions": "3 static nodes",
+      "elapsed_ns": 23846,
+      "exact_expected_result": "2/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 72,
+      "case": "finite_tree_value",
+      "dimensions": "3 static nodes",
+      "elapsed_ns": 41062,
+      "exact_expected_result": "2/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 64,
+      "case": "matrix_product",
+      "dimensions": "2x2",
+      "elapsed_ns": 194443,
+      "exact_expected_result": "4/1,6/1,10/1,12/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 64,
+      "case": "matrix_product",
+      "dimensions": "2x2",
+      "elapsed_ns": 265059,
+      "exact_expected_result": "4/1,6/1,10/1,12/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 64,
+      "case": "matrix_product",
+      "dimensions": "2x2",
+      "elapsed_ns": 180832,
+      "exact_expected_result": "4/1,6/1,10/1,12/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 0,
+      "case": "matrix_quadratic",
+      "dimensions": "2x2",
+      "elapsed_ns": 115234,
+      "exact_expected_result": "0/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 0,
+      "case": "matrix_quadratic",
+      "dimensions": "2x2",
+      "elapsed_ns": 115083,
+      "exact_expected_result": "0/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 0,
+      "case": "matrix_quadratic",
+      "dimensions": "2x2",
+      "elapsed_ns": 115103,
+      "exact_expected_result": "0/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 0,
+      "case": "polynomial_evaluate",
+      "dimensions": "degree 2",
+      "elapsed_ns": 58669,
+      "exact_expected_result": "9/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 0,
+      "case": "polynomial_evaluate",
+      "dimensions": "degree 2",
+      "elapsed_ns": 83736,
+      "exact_expected_result": "9/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 0,
+      "case": "polynomial_evaluate",
+      "dimensions": "degree 2",
+      "elapsed_ns": 58518,
+      "exact_expected_result": "9/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 96,
+      "case": "polynomial_interpolate",
+      "dimensions": "3 distinct nodes",
+      "elapsed_ns": 173782,
+      "exact_expected_result": "1/1,-2/1,3/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 96,
+      "case": "polynomial_interpolate",
+      "dimensions": "3 distinct nodes",
+      "elapsed_ns": 217748,
+      "exact_expected_result": "1/1,-2/1,3/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 96,
+      "case": "polynomial_interpolate",
+      "dimensions": "3 distinct nodes",
+      "elapsed_ns": 221083,
+      "exact_expected_result": "1/1,-2/1,3/1",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 20
+    },
+    {
+      "accepted": 1000,
+      "batch": 0,
+      "caller_workspace_bytes": 0,
+      "case": "rational_add",
+      "dimensions": "2 scalars",
+      "elapsed_ns": 18648,
+      "exact_expected_result": "5/6",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 631
+    },
+    {
+      "accepted": 1000,
+      "batch": 1,
+      "caller_workspace_bytes": 0,
+      "case": "rational_add",
+      "dimensions": "2 scalars",
+      "elapsed_ns": 21503,
+      "exact_expected_result": "5/6",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 631
+    },
+    {
+      "accepted": 1000,
+      "batch": 2,
+      "caller_workspace_bytes": 0,
+      "case": "rational_add",
+      "dimensions": "2 scalars",
+      "elapsed_ns": 19500,
+      "exact_expected_result": "5/6",
+      "iterations": 1000,
+      "rejected": 0,
+      "setup_ns": 631
+    },
+    {
+      "accepted": 0,
+      "batch": 0,
+      "caller_workspace_bytes": 0,
+      "case": "rational_reject",
+      "dimensions": "2 scalars",
+      "elapsed_ns": 4928,
+      "exact_expected_result": "InvalidDomain",
+      "iterations": 1000,
+      "rejected": 1000,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 0,
+      "batch": 1,
+      "caller_workspace_bytes": 0,
+      "case": "rational_reject",
+      "dimensions": "2 scalars",
+      "elapsed_ns": 4898,
+      "exact_expected_result": "InvalidDomain",
+      "iterations": 1000,
+      "rejected": 1000,
+      "setup_ns": 30
+    },
+    {
+      "accepted": 0,
+      "batch": 2,
+      "caller_workspace_bytes": 0,
+      "case": "rational_reject",
+      "dimensions": "2 scalars",
+      "elapsed_ns": 4897,
+      "exact_expected_result": "InvalidDomain",
+      "iterations": 1000,
+      "rejected": 1000,
+      "setup_ns": 30
+    }
+  ],
+  "run_attempt": null,
+  "run_id": null,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+  "schema_version": 1,
+  "tree": "659861a990a573807d38a7e20b26d0c4ece70bad"
+}

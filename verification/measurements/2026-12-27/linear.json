@@ -1,0 +1,493 @@
+{
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "binary_sha256": [
+    "10fb349cf03ae46e38988109e0c3e0129a0e46eee3cb38923cfc2d20ac69adc0",
+    "a6a5f4d1da2705191f8b24592cd779df12bd797978df84404a26a118de971c0b"
+  ],
+  "results": [
+    {
+      "case": "local-c6",
+      "baseline_ms": [
+        66.42166,
+        47.715831,
+        56.522509,
+        26.701615,
+        42.406714,
+        51.97156
+      ],
+      "candidate_ms": [
+        28.064658,
+        28.23136,
+        27.579387,
+        24.645696,
+        25.231238,
+        23.941805
+      ],
+      "median_ratio": 1.8876389173580124,
+      "baseline_cpu_ms": [
+        22.143,
+        17.249,
+        16.134,
+        14.063,
+        16.398,
+        16.081
+      ],
+      "candidate_cpu_ms": [
+        14.625,
+        9.601,
+        10.245,
+        10.815,
+        10.585,
+        10.079
+      ],
+      "summary": {
+        "S_sha256": "7325487ccb2af8980969eca644681678c225f3ebfd4c92872fe2f85e37ece4da",
+        "T_sha256": "b92af391e1b42bf8e0d74fdcfb826c182b97e062aa92381a121cdd2d4687dcc6",
+        "certificate_sha256": "9221c1fd3ec90e2491c7579679e3ce2b93097e4b1387490951cf86eca6d8d4e1",
+        "checked": true,
+        "factorizations": 1,
+        "field": "Q",
+        "individually_obstructed": 0,
+        "kind": "reduce",
+        "reducible_targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "relations": 360,
+        "replay": {
+          "field": "Q",
+          "reducible_targets": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "representatives": [],
+          "residual_dimension": 0
+        },
+        "representatives": [],
+        "residual_dimension": 0,
+        "route": "shared",
+        "rows": 54,
+        "targets": 26,
+        "work": 527223
+      }
+    },
+    {
+      "case": "split-r12",
+      "baseline_ms": [
+        237.99588,
+        319.065152,
+        323.768473,
+        176.487383,
+        187.911304,
+        191.375323
+      ],
+      "candidate_ms": [
+        148.1832,
+        123.826023,
+        88.148453,
+        91.61851,
+        87.860119,
+        87.88779
+      ],
+      "median_ratio": 2.388487827988728,
+      "baseline_cpu_ms": [
+        104.974,
+        98.435,
+        100.464,
+        79.197,
+        79.949,
+        79.231
+      ],
+      "candidate_cpu_ms": [
+        51.234,
+        55.969,
+        37.825,
+        37.899,
+        38.438,
+        37.274
+      ],
+      "summary": {
+        "S_sha256": "acea228a14d547cb7e29872196745d064507343f7e81f54db5fa21c1edf23a73",
+        "T_sha256": "8732fbcdb889c11d2462a8cddfb66448d7c5903bec36e5fd31667999669edf54",
+        "certificate_sha256": "75d56d8d16caa01eae2dcfa9d7edda1a39df53f1db15da8a66b0bd628cc65d96",
+        "checked": true,
+        "factorizations": 2,
+        "field": "Q",
+        "individually_obstructed": 15,
+        "kind": "reduce",
+        "reducible_targets": [],
+        "relations": 912,
+        "replay": {
+          "field": "Q",
+          "reducible_targets": [],
+          "representatives": [
+            0,
+            1,
+            2,
+            4,
+            12
+          ],
+          "residual_dimension": 5
+        },
+        "representatives": [
+          0,
+          1,
+          2,
+          4,
+          12
+        ],
+        "residual_dimension": 5,
+        "route": "shared",
+        "rows": 244,
+        "targets": 15,
+        "work": 47190189
+      }
+    },
+    {
+      "case": "literal-r12",
+      "baseline_ms": [
+        284.526232,
+        263.393844,
+        264.894215,
+        303.694243,
+        272.034294,
+        288.066875
+      ],
+      "candidate_ms": [
+        143.09873,
+        151.881021,
+        148.4094,
+        151.591174,
+        158.673458,
+        137.271191
+      ],
+      "median_ratio": 1.85519820372077,
+      "baseline_cpu_ms": [
+        122.321,
+        120.46,
+        118.03,
+        130.971,
+        118.912,
+        124.65
+      ],
+      "candidate_cpu_ms": [
+        65.359,
+        62.513,
+        59.635,
+        63.125,
+        67.193,
+        59.674
+      ],
+      "summary": {
+        "S_sha256": "af9df1197f9963d48de11a8c0da026b2d43aca8c2423a7544e81c11651b65fe0",
+        "T_sha256": "9660ba362f5c8adfa87dfe2d7821df152291f89535d5861adbf2bbf745e67034",
+        "certificate_sha256": "da9052eedd4d5b023e0833e928855a5d97c2422047d398ad18a243d224c4c94c",
+        "checked": true,
+        "factorizations": 2,
+        "field": "Q",
+        "individually_obstructed": 15,
+        "kind": "reduce",
+        "reducible_targets": [],
+        "relations": 1041,
+        "replay": {
+          "field": "Q",
+          "reducible_targets": [],
+          "representatives": [
+            0,
+            2,
+            3,
+            5,
+            6
+          ],
+          "residual_dimension": 5
+        },
+        "representatives": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ],
+        "residual_dimension": 5,
+        "route": "shared",
+        "rows": 387,
+        "targets": 15,
+        "work": 130769061
+      }
+    },
+    {
+      "case": "odd-sums",
+      "baseline_ms": [
+        18.322766,
+        17.816263,
+        25.395873,
+        23.650092,
+        17.871447,
+        22.458247
+      ],
+      "candidate_ms": [
+        16.345656,
+        9.635978,
+        18.208414,
+        16.691789,
+        20.586316,
+        11.022207
+      ],
+      "median_ratio": 1.234387616839014,
+      "baseline_cpu_ms": [
+        9.705,
+        9.639,
+        9.214,
+        9.359,
+        9.463,
+        9.367
+      ],
+      "candidate_cpu_ms": [
+        5.456,
+        5.446,
+        8.778,
+        8.066,
+        5.519,
+        5.386
+      ],
+      "summary": {
+        "J_sha256": "d06b3184a6cddd150f28be1cee8ecaa43f2e8428d2e38175e1b3664f21f42f70",
+        "S_sha256": "8a58e453ee481a50433919695d61b184a7e14a57da543ae4c91082767e512eaf",
+        "certificate_sha256": "0e49700426a5e0c1a1949546dfce93036c9b3c1f525a721dcb92c0c9a2bb1b08",
+        "checked": true,
+        "gap": 1,
+        "kernel_J": 59,
+        "kind": "gap",
+        "rank_J": 28,
+        "rank_S": 58,
+        "replay": {
+          "gap": 1
+        },
+        "work": 1234956
+      }
+    },
+    {
+      "case": "rank-six",
+      "baseline_ms": [
+        1020.262683,
+        1059.071435,
+        969.799647,
+        862.394574,
+        834.109743,
+        736.465785
+      ],
+      "candidate_ms": [
+        212.020364,
+        303.060376,
+        275.530808,
+        271.330564,
+        238.201139,
+        260.822795
+      ],
+      "median_ratio": 3.44298159546147,
+      "baseline_cpu_ms": [
+        440.206,
+        306.627,
+        266.047,
+        247.705,
+        239.29,
+        215.495
+      ],
+      "candidate_cpu_ms": [
+        72.066,
+        80.746,
+        77.913,
+        78.768,
+        71.984,
+        72.637
+      ],
+      "summary": {
+        "J_sha256": "26d4caa0cc10ac99415213d5257a5fdd5de90c66b4d689032b62b120487c879a",
+        "S_sha256": "c212436130c555bd5080ead206f16770e86aabdb66790a17d5620b62b49e2a86",
+        "certificate_sha256": "ab7646cca78af629ddf020c8a65b099e570c2b8113019f6b9e2a28fa67b7d31d",
+        "checked": true,
+        "gap": 0,
+        "kernel_J": 1,
+        "kind": "gap",
+        "rank_J": 719,
+        "rank_S": 1,
+        "replay": {
+          "gap": 0
+        },
+        "work": 872476314
+      }
+    },
+    {
+      "case": "elliptic-d5",
+      "baseline_ms": [
+        244.502491,
+        242.207533,
+        322.919186,
+        164.440227,
+        185.26494,
+        172.253122
+      ],
+      "candidate_ms": [
+        143.232809,
+        98.815224,
+        97.775047,
+        136.136759,
+        74.747506,
+        91.637763
+      ],
+      "median_ratio": 2.1744335099878875,
+      "baseline_cpu_ms": [
+        62.128,
+        68.658,
+        92.545,
+        48.992,
+        51.892,
+        53.078
+      ],
+      "candidate_cpu_ms": [
+        40.821,
+        28.309,
+        29.053,
+        41.208,
+        25.77,
+        25.679
+      ],
+      "summary": {
+        "J_sha256": "44ecee2d1c54340ee601da34c46f56e2428029138567df0cbdc828721fafbfc3",
+        "S_sha256": "cbe9609990f50ec2c803a87a5376a4a3cb335fc9de4367104e4834946564eaf3",
+        "certificate_sha256": "ea803fe45cef66d59ab1542a2487b2108850fe93918635aea6ccefbc92cf7bc0",
+        "checked": true,
+        "gap": 1,
+        "kernel_J": 105,
+        "kind": "gap",
+        "rank_J": 60,
+        "rank_S": 104,
+        "replay": {
+          "gap": 1
+        },
+        "work": 16571986
+      }
+    },
+    {
+      "case": "split-r13",
+      "baseline_ms": [
+        10788.905513,
+        9551.570699,
+        10167.856067,
+        6789.168673,
+        10600.285125,
+        8745.894271
+      ],
+      "candidate_ms": [
+        5136.880835,
+        3744.039339,
+        3707.785645,
+        1948.08799,
+        2813.5811,
+        2233.893515
+      ],
+      "median_ratio": 3.023818094745107,
+      "baseline_cpu_ms": [
+        2915.592,
+        2822.29,
+        2954.862,
+        3000.643,
+        3043.357,
+        2872.784
+      ],
+      "candidate_cpu_ms": [
+        1250.59,
+        1105.297,
+        1075.208,
+        859.14,
+        1012.285,
+        913.382
+      ],
+      "summary": {
+        "S_sha256": "81b73ca6204a513f5136f40067ada9c84dc48822e47ccc415a1819bd96a38248",
+        "T_sha256": "d11bd31ca5f1266a522a8e1359a82f17b2edb8b274b2ae04ab0385c67867079a",
+        "certificate_sha256": "e591d66426108e23af799797acbc50c8fca01a35e57b2760a1e8aab7b3b7d608",
+        "checked": true,
+        "factorizations": 2,
+        "field": "Q",
+        "individually_obstructed": 15,
+        "kind": "reduce",
+        "reducible_targets": [],
+        "relations": 4952,
+        "replay": {
+          "field": "Q",
+          "reducible_targets": [],
+          "representatives": [
+            0,
+            1,
+            2,
+            4,
+            12
+          ],
+          "residual_dimension": 5
+        },
+        "representatives": [
+          0,
+          1,
+          2,
+          4,
+          12
+        ],
+        "residual_dimension": 5,
+        "route": "shared",
+        "rows": 881,
+        "targets": 15,
+        "work": 4009216810
+      }
+    }
+  ]
+}
