@@ -6,6 +6,8 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
+The [end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements) compares two source revisions on the same research workloads. Across eight alternating pairs, packing a case with 32 independent goals was 4.74× faster and checking it was 6.60× faster. Exhaustive replay of 4,096 assignments was 10.29× faster with two competing thresholds and 28.64× faster with a failure at the last of twelve scenarios. The timed boundaries exclude MCP transport.
+
 The three studies below measure different costs. The two solver comparisons use [`d5c6fc4`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d5c6fc410671c50657682a88e606fdebc527e5db) as the baseline. The planner comparison removes the saved method while keeping the same recovery budget.
 
 | Question | Measurement | How to interpret it |
