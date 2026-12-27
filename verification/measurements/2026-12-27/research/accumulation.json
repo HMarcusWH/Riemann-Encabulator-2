@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-27",
+  "held_out": {
+    "BM": {
+      "elapsed_ns": 303209672,
+      "verified": 50
+    },
+    "f00-C": {
+      "elapsed_ns": 459563103,
+      "verified": 29
+    },
+    "f01-C": {
+      "elapsed_ns": 497571739,
+      "verified": 35
+    },
+    "f02-C": {
+      "elapsed_ns": 650667601,
+      "verified": 35
+    },
+    "f03-C": {
+      "elapsed_ns": 509385859,
+      "verified": 35
+    },
+    "f04-C": {
+      "elapsed_ns": 558318968,
+      "verified": 35
+    },
+    "f05-C": {
+      "elapsed_ns": 479477903,
+      "verified": 35
+    },
+    "f06-C": {
+      "elapsed_ns": 563398017,
+      "verified": 34
+    },
+    "f07-C": {
+      "elapsed_ns": 505491317,
+      "verified": 34
+    },
+    "f08-C": {
+      "elapsed_ns": 428471072,
+      "verified": 35
+    },
+    "f09-C": {
+      "elapsed_ns": 500109253,
+      "verified": 34
+    },
+    "f10-A": {
+      "elapsed_ns": 490259875,
+      "verified": 29
+    },
+    "f10-B": {
+      "elapsed_ns": 403706927,
+      "verified": 27
+    },
+    "f10-C": {
+      "elapsed_ns": 523618023,
+      "verified": 34
+    },
+    "f10-D": {
+      "elapsed_ns": 383874158,
+      "verified": 47
+    },
+    "mirror": {
+      "elapsed_ns": 218765094,
+      "verified": 34
+    },
+    "wide": {
+      "elapsed_ns": 284030584,
+      "verified": 50
+    }
+  },
+  "host": "Linux x86_64, shared AMD EPYC 9V74",
+  "lean": "4.37.1",
+  "python": "3.12.16",
+  "revision": "a598844914bbc272e6ca3da66e9015ff86b64d77",
+  "rust": "1.85.1"
+}

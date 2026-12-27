@@ -1,0 +1,215 @@
+{
+  "automated": {
+    "hybrid": {
+      "median_endpoint_ns": 535447,
+      "status": {
+        "falsified": 6,
+        "proved": 51,
+        "supported": 1,
+        "unresolved": 13
+      },
+      "sum_elapsed_by_pass_ns": [
+        1686270991,
+        1642212276,
+        1349718334
+      ]
+    },
+    "native": {
+      "median_endpoint_ns": 788588,
+      "status": {
+        "falsified": 6,
+        "proved": 50,
+        "supported": 1,
+        "unresolved": 14
+      },
+      "sum_elapsed_by_pass_ns": [
+        309427793,
+        221921380,
+        203595209
+      ]
+    },
+    "plain": {
+      "median_endpoint_ns": 1798840,
+      "status": {
+        "falsified": 6,
+        "proved": 50,
+        "supported": 1,
+        "unresolved": 14
+      },
+      "sum_elapsed_by_pass_ns": [
+        883665218,
+        152463262,
+        277785078
+      ]
+    },
+    "single": {
+      "median_endpoint_ns": 565632,
+      "status": {
+        "falsified": 6,
+        "proved": 51,
+        "supported": 2,
+        "unresolved": 12
+      },
+      "sum_elapsed_by_pass_ns": [
+        190140315,
+        240621502,
+        195678307
+      ]
+    },
+    "sympy": {
+      "median_endpoint_ns": 8467947,
+      "status": {
+        "falsified": 6,
+        "proved": 50,
+        "supported": 1,
+        "unresolved": 14
+      },
+      "sum_elapsed_by_pass_ns": [
+        1854203905,
+        945202634,
+        950520028
+      ]
+    }
+  },
+  "checked_registry": 384,
+  "date": "2026-12-27",
+  "host": "Linux x86_64, shared AMD EPYC 9V74",
+  "lean": "4.37.1",
+  "ode_check_totals_ns": {
+    "sparse": [
+      6220951,
+      1849997,
+      1423820,
+      5563890,
+      5694383
+    ],
+    "sympy": [
+      351847287,
+      99367207,
+      138135223,
+      48092802,
+      92296302
+    ]
+  },
+  "python": "3.12.16",
+  "rational_bm": {
+    "median_search_ns": 208143.5,
+    "outcomes": {
+      "falsified": 19,
+      "proved": 25,
+      "supported": 2
+    }
+  },
+  "registry_other": {
+    "assisted": {
+      "falsified": 1,
+      "proved": 6,
+      "unresolved": 1
+    },
+    "claim": {
+      "falsified": 7,
+      "proved": 2
+    },
+    "cold": {
+      "falsified": 1,
+      "proved": 6,
+      "unresolved": 1
+    },
+    "transfer": {
+      "proved": 4
+    }
+  },
+  "revision": "a598844914bbc272e6ca3da66e9015ff86b64d77",
+  "rust": "1.85.1",
+  "scale_frozen_sha256": "dc19781f7310b671cde131faf4c749cee8f3ed9cef743ebbf02af1331151ccfb",
+  "scale_totals_ns": {
+    "explicit": {
+      "direct": [
+        10804490095,
+        10551298933
+      ],
+      "generate": [
+        1205020551,
+        1133438429
+      ],
+      "reverse": [
+        2000971972,
+        1633208882
+      ],
+      "scan": [
+        2274739535,
+        2406263673
+      ]
+    },
+    "implicit": {
+      "reuse": [
+        70350527,
+        91122880
+      ],
+      "sequential": [
+        6423592463,
+        6182340040
+      ]
+    },
+    "search": {
+      "finite": [
+        52321938,
+        51507868
+      ],
+      "local": [
+        368723,
+        428527
+      ],
+      "prefix": [
+        249117,
+        240477
+      ]
+    }
+  },
+  "transfer": [
+    {
+      "attempts": 4,
+      "id": "666d7e6c8206c71dbfae252b",
+      "library": 20,
+      "ns": [
+        60051,
+        34341,
+        32198
+      ],
+      "source": "3969ec20b59ebfd0e7d11b71/native"
+    },
+    {
+      "attempts": 2,
+      "id": "5502a19418a58e058cfbc505",
+      "library": 20,
+      "ns": [
+        31777,
+        25598,
+        23545
+      ],
+      "source": "27defc1b44cfd4049cd541b2/native"
+    },
+    {
+      "attempts": 15,
+      "id": "b3b86b1f3b2e0addb81a40db",
+      "library": 20,
+      "ns": [
+        93821,
+        79640,
+        75984
+      ],
+      "source": "d33e132ef9da7483b9ac3ed9/native"
+    },
+    {
+      "attempts": 3,
+      "id": "969af3ac56d1fd53a44c4af0",
+      "library": 20,
+      "ns": [
+        49625,
+        27221,
+        24858
+      ],
+      "source": "376527d8246f9161f5c5e290/native"
+    }
+  ]
+}
