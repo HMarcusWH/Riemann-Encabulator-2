@@ -1,0 +1,52 @@
+{
+  "candidate": "a598844914bbc272e6ca3da66e9015ff86b64d77",
+  "candidate_tree": "9bc7f9fe179a43a17bc4931429a83abaa8337a6c",
+  "host": {"os": "Linux","arch": "x86_64","model": "AMD EPYC 9V74 80-Core Processor","python": "3.12.16"},
+  "comparisons": {
+    "audit": {"core": -0.15,"profiles": 0.27},
+    "alpha8": {"core": 0.12,"profiles": -0.73},
+    "alpha3": {"core": -0.15,"profiles": -0.01},
+    "alpha1": {"core": -0.87,"profiles": -57.43}
+  },
+  "layout_changes_pct": {"product-scratch": -89.51,"sphere-15x8-packed": -4.5,"sphere-1x128-packed": -14.23,"sphere-2x64-packed": 0.54,"sphere-6x16-packed": -4.64},
+  "p24": {
+    "block_assemble": 39.71,
+    "block_extract": 21.733,
+    "certificate": 320.062,
+    "finite_tree_value": 23.856,
+    "matrix_product": 195.695,
+    "matrix_quadratic": 112.529,
+    "polynomial_evaluate": 57.216,
+    "polynomial_interpolate": 169.546,
+    "rational_add": 18.989,
+    "rational_reject": 5.468
+  },
+  "p24_median_ns": {"cauchy-binet": 181884,"dense-sylvester-checker": 20461,"dense-sylvester-producer": 44117,"hilbert-32-native": 48543,"hilbert-32-wide": 11677162},
+  "current": {
+    "block_assemble": 33.13,
+    "block_extract": 26.33,
+    "certificate": 303.557,
+    "finite_tree_value": 23.866,
+    "matrix_product": 179.1,
+    "matrix_quadratic": 220.973,
+    "polynomial_evaluate": 58.067,
+    "polynomial_interpolate": 181.423,
+    "rational_add": 19.479,
+    "rational_reject": 5.168
+  },
+  "d1": {
+    "confluent-hermite-10": {"fixed": 1651113,"strided": 1399057,"packed": 1971604,"dixon": 71129},
+    "hilbert-13-solve": {"fixed": 551592,"strided": 576987,"packed": 582941,"dixon": 121266},
+    "hilbert-32-solve": {"fixed": 141221186,"strided": 160662995,"packed": 163483554,"dixon": 1188348},
+    "rational-metric-pencil-two-rhs": {"fixed": 9433,"strided": 9855,"packed": 9419,"dixon": 12462},
+    "seeded-banded-12": {"fixed": 627829,"strided": 792313,"packed": 663563,"dixon": 67495},
+    "seeded-dense-16": {"fixed": 14820322,"strided": 16223084,"packed": 12132215,"dixon": 115642}
+  },
+  "d1_scalar": {
+    "h13-residual-shift-1": {"checked-i128": 18479.78125,"fixed-limbs": 630010.96875},
+    "h13-residual-shift-1-13": {"checked-i128": 18429.0625,"fixed-limbs": 457665.90625},
+    "h13-residual-shift-1-2": {"checked-i128": 17485.125,"fixed-limbs": 391167.84375}
+  },
+  "pivot_checks": 21246,
+  "rank_2000": {"rank": 1998,"constructed": "19.213038008s","with_check": "24.149303243s","rustc": "1.100.1","worker_cpu": 1,"trials": 1}
+}
