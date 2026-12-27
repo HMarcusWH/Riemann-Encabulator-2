@@ -1,6 +1,8 @@
 # Riemann Encabulator 2 over MCP
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.6.0 is a separate companion to Rust 2.0.0-alpha.8.
+**MCP 0.7.0 · Rust alpha.9** · [Replay the benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Check distribution status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The full catalog includes 154 tools. Use `engine_status` to check which backends are available locally.
+
+The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.7.0 is a separate companion to Rust 2.0.0-alpha.9.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -197,15 +199,15 @@ These are bounded operations over the [discovery code](../discovery/README.md), 
 
 The worker enforces a single deadline and the ordinary request and reply size limits across the batch. Split an oversized batch. A malformed arithmetic or LP request fails the entire call. An open mathematical result remains open. Run `python -IB companions/mcp/tests/benchmark_checked_batches.py` from the repository root with the installed wheel to compare single calls and batches.
 
-The [checked worker measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/2026-12-27-followup/checked_batches.json) compare five alternating sweeps of the same examples. Each request starts one isolated worker. Every batch reply must match the single-call reference.
+The [MCP 0.7.0 worker measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) compare five alternating sweeps of the same examples. Each request starts one isolated worker. Every batch reply must match the single-call reference.
 
 | Example | Median single call | Batch size | Median time per item in batch |
 | --- | ---: | ---: | ---: |
-| Exact arithmetic | 136.62 ms | 128 | 0.94 ms |
-| Linear program | 128.98 ms | 8 | 19.94 ms |
-| PSD budget | 140.14 ms | 128 | 0.94 ms |
+| Exact arithmetic | 319.75 ms | 128 | 1.74 ms |
+| Linear program | 576.09 ms | 8 | 83.49 ms |
+| PSD budget | 598.64 ms | 128 | 4.43 ms |
 
-Use batches to spread worker startup across independent inputs. The client waits for the entire reply. For example, the eight LPs took a median 159.50 ms together, longer than the single LP. These timings exclude MCP transport.
+Use batches to spread worker startup across independent inputs. The client waits for the entire reply. For example, the eight LPs took a median 667.93 ms together, longer than the single LP. These timings exclude MCP transport.
 
 ### Optional runtimes
 
@@ -240,16 +242,16 @@ Sign in to GitHub and open a successful **main** run in the [MCP workflow](https
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.6.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.6.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.7.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.7.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.6.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.6.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.7.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.7.0-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.6.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.7.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -299,7 +301,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.6.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.7.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

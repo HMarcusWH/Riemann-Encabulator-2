@@ -28,7 +28,7 @@ The review combined a repository-wide scan of commands, numerical and version cl
 
 ## Repeat the checks
 
-Use a full Git checkout with tags and the [build prerequisites](../CONTRIBUTING.md). Stage new files before auditing navigation. For packaged examples use a clean commit. These checks cover source and package consistency. Release qualification requires the [separate release procedure](../docs/ALPHA8_RELEASE_CHECKLIST.md).
+Use a full Git checkout with tags and the [build prerequisites](../CONTRIBUTING.md). Stage new files before auditing navigation. For packaged examples use a clean commit. These checks cover source and package consistency. Release qualification requires the [separate release procedure](../docs/ALPHA9_RELEASE_CHECKLIST.md).
 
 ```sh
 git diff --check

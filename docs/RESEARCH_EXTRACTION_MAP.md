@@ -1,6 +1,6 @@
 # Research extraction map
 
-The [post-alpha.8 study](tensor-transfer.md) traces the sixth Zeta-23 proof route, the latest Beilinson–Soulé reductions and a recurrence found in RE2's own solver. It lists the new case adapters, Lean theorems, Rust primitive and paired measurements.
+The [alpha.9 transfer study](tensor-transfer.md) traces the sixth Zeta-23 proof route, the latest Beilinson–Soulé reductions and a recurrence found in RE2's own solver. It lists the new case adapters, Lean theorems, Rust primitive and paired measurements.
 
 For machine access use the [MCP research case workflow](../companions/discovery/CASES.md#replay-through-mcp). Its adapter catalogue separates generation from replay. The [linear bridge](../companions/mcp/LINEAR.md) also handles exactness, affine search continuations and the sparse proof policy.
 

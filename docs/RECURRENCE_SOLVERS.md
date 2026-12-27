@@ -1,5 +1,7 @@
 # Which recurrence solver should I use?
 
+[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the current and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
+
 For a clean sequence with a constant-coefficient recurrence, start with **Hankel or Berlekamp–Massey (BM)**. The Encabulator includes both. Use the other methods below when you have additional structure or need a stronger conclusion.
 
 | What you have | Where to start | What you can check |
@@ -13,7 +15,7 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 
 **Which benchmark applies?** The [Rust measurements](PERFORMANCE.md#rust-benchmarks) time the native routes. The [research comparisons](PERFORMANCE.md#research-benchmarks) include other implementations and, in some cases, communication with a worker. For a complete application, [save and recheck a law](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
 
-**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.8 [native APIs](API.md#native-research-apis-in-alpha8) include `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The current MCP companion also offers a planner that tries a supplied method with a direct fallback.
+**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.9 [native APIs](API.md#native-research-apis-in-alpha8) include `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The current MCP companion also offers a planner that tries a supplied method with a direct fallback.
 
 [Measured results and timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the experiments](../research/recurrence-benchmarks/README.md)
 
@@ -21,7 +23,7 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 
 The [latest controlled comparison](../research/recurrence-benchmarks/FRESH_ROUTES.md) used 1,000 archived models and two new 200-model panels. Screening alone verified 1,171 of 1,400. Exact fallback recovered all 229 misses. Full Hankel and rational BM each verified all 1,400 and took less time than screening with fallback on each panel. Use a direct method first when the model and observations permit it.
 
-For [20 problems per scope](PERFORMANCE.md#recurrence-search-and-replay), automatic selection reduced median batch time from 86.38 to 27.96 ms for one initial state and from 70.33 to 24.05 ms for every initial state. Integer elimination reduced the sample-fit batch from 105.38 to 34.66 ms. The latter preserved the evidence and charged work exactly. A sample fit still needs a separate model argument before reuse as a law.
+For [20 problems per scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#workflow-comparisons), automatic selection reduced median batch time from 301.72 to 77.22 ms for one initial state and from 358.00 to 138.97 ms for every initial state. Integer elimination reduced the sample-fit batch from 170.57 to 51.46 ms. A sample fit needs a separate model argument before reuse as a law. The linked table includes the second run.
 
 ## Clean sequences
 
@@ -81,7 +83,7 @@ In the [three-term example](../companions/mcp/PLANNER.md), subtract twice the pr
 
 Use `native_plan_recurrence` with `compare=true` to run the direct control on a separate equal budget. Inspect `comparison` and `work`. In the [50-model comparison](../companions/mcp/PLANNER.md#paired-check-on-archived-targets) both routes solved every case. Only two used the transferred support successfully, and source checks cost extra. The [handoff demonstration](END_TO_END.md#move-and-replay-a-recurrence-case) shows how the planner handles a valid law that ceases to be minimal.
 
-For several targets sharing a source, [batch the planner](../companions/mcp/PLANNER.md). On the 50-model panel, source admission fell from 50 checks to one and all 50 final target checks remained. Including independent replay, transfer-first time fell from 2.055 to 1.872 s. Direct fitting took 1.851 s.
+For several targets sharing a source, [batch the planner](../companions/mcp/PLANNER.md). On the 50-model panel, source admission fell from 50 checks to one and all 50 final target checks remained. Including independent replay, transfer-first time fell from 2.998 to 2.650 s. Direct fitting took 2.634 s.
 
 ## Other objectives and limits
 

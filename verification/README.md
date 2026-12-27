@@ -1,5 +1,7 @@
 # Verification and evidence
 
+[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the current and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
+
 [Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha8-release-checks) · [Contract index](../docs/adr/README.md)
 
 The [end-to-end audit](end-to-end-audit.md) covers the path from an independent question to installed replay, transfer and performance measurement.
@@ -16,11 +18,11 @@ Run commands from the repository root in the matching checkout. Begin with [tool
 | --- | --- | --- |
 | Can I reproduce the follow-up research? | [Six-kit replay](../research/kits/README.md) · [Study controls](../research/PROTOCOLS.md#follow-up-research-kits) | Input digests, example witnesses, independent checks and failed mutations |
 | Can a user follow the instructions? | [Documentation checks](../CONTRIBUTING.md) · [Example runner](replay_documentation_examples.py) | Path and registry installs, expected output, changed goals and package boundaries |
-| Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha8.json) | Archive identities, imports, host tools and embedded builds |
+| Do the Rust packages work together? | [Package rehearsal](../docs/RUST_CRATE_PREPARATION.md) · [Manifest](release-packages-alpha9.json) | Archive identities, imports, host tools and embedded builds |
 | Does the method hold on the tested inputs? | [Research groups](../qa/integration/README.md) · [Study protocols](../research/PROTOCOLS.md) | Original inputs, positive cases, expected refusals and open cases |
 | Where do the timings come from? | [Current samples](measurements/2026-12-27-followup/README.md) · [Alpha.4](measurements/alpha4/README.md) · [Benchmark guide](../docs/PERFORMANCE.md) | Revision, implementation, timed boundary and controls |
 | How much is formalized? | [Lean checks](../docs/LEAN_CHECKS.md) · [Checker refinements](formal/README.md) | Theorem statements, implementation links and remaining hypotheses |
-| What qualified for a release? | [Qualification epochs](epochs/README.md) · [Alpha.8 procedure](../docs/ALPHA8_RELEASE_CHECKLIST.md) | Selection, source tree, three attempts and published checksums |
+| What qualified for a release? | [Qualification epochs](epochs/README.md) · [Alpha.9 procedure](../docs/ALPHA9_RELEASE_CHECKLIST.md) | Selection, source tree, three attempts and published checksums |
 
 ## From a contract to a source check
 

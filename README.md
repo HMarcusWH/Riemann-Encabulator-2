@@ -2,10 +2,12 @@
 
 **An open-source engine for cumulative, AI-assisted mathematical discovery.**
 
+**Rust 2.0.0-alpha.9 · MCP 0.7.0.** [Candidate and release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Install from source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) · [Published alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). Registry and tag examples for alpha.9 apply once publication is complete.
+
 RE2 helps researchers and AI agents find a pattern, check what it proves and reuse the method on a new problem. You keep the question, the evidence and any assumptions the next researcher will need.
 
 - **From source** · [Run a research case with Python](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#replay-a-case-from-current-source) or [connect an agent](#run-as-an-mcp-server). The current checkout includes the recurrence planner and resumable cases.
-- **From crates.io** · [Start with Rust](#quick-start) or [choose among twelve alpha.8 packages](#what-the-rust-crates-do). The research server and case tools run separately.
+- **Rust packages** · [Start with Rust](#quick-start) or [choose among twelve alpha.9 packages](#what-the-rust-crates-do). The research server and case tools run separately.
 
 [Why](#why-build-the-encabulator) · [How](#how-discovery-accumulates) · [What it can do](#what-the-encabulator-can-do) · [Examples](#mathematics-in-action) · [Research results](#research-applications) · [Benchmark guide](#which-benchmark-answers-your-question) · [AI agents](#run-as-an-mcp-server) · [Rust](#quick-start) · [Documentation](#documentation)
 
@@ -151,7 +153,7 @@ Allow the positive eigenvalues of $B$ beyond the largest 100 to sum to at most o
 With [Rust 1.100.1](docs/GETTING_STARTED.md#prerequisites) installed, reproduce the original case. The command prints `999900`.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.8" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -236,30 +238,22 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ## Which benchmark answers your question?
 
-The [27 December follow-up](docs/PERFORMANCE.md#current-checkout) measures the source checkout after [PR 58](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/58). These changes are unreleased. The most useful comparison depends on the question you need answered.
+[Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 
-| Workload | Comparison | Result |
+The [alpha.9 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) runs the earlier workloads against Rust `2.0.0-alpha.9` and MCP `0.7.0`. The [tables](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) give the timings, denominators and controls. The [replay guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran) pairs each original study with the current run. All times come from a shared Linux host.
+
+| Question | Alpha.9 result | Comparison |
 | --- | --- | --- |
-| [Recover a recurrence](docs/PERFORMANCE.md#recurrence-search-and-replay) | Screening alone → screening with exact fallback | **1,171 → 1,400 of 1,400** models verified. Both direct methods also verified all 1,400 and took less time. |
-| [Search under a tight budget](docs/PERFORMANCE.md#search-coverage-and-computational-cost) | `quotient-auto` → opt-in `quotient-span` at 600 search units | **1,554 → 1,770 of 3,456** held-out goals. All previous successes survived. Total work including verification rose 7.9%. |
-| [Certify linear programs](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) | Duplicate columns, two solve slots | **26 → 96 of 96** checked certificates. |
-| [Check a sparse reduction](docs/PERFORMANCE.md#sparse-and-affine-replay) | 16, 128 and 512 sparse directions | **2.52×, 10.54× and 34.15×** faster replay. The dense control measured 1.01×. |
-| [Check an affine certificate](docs/PERFORMANCE.md#sparse-and-affine-replay) | Rank six, same certificate | **8.66×** faster in process and **4.81×** faster with fresh processes. |
+| [Can RE2 recover a minimum recurrence?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#recurrence-and-request-timing) | **1,400/1,400** with exact fallback | Screening alone verified 1,171. Direct Hankel and Berlekamp–Massey each verified all 1,400. |
+| [Does more search help?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#coverage-and-proof-outcomes) | **1,770/3,456** held-out goals at 600 units | The default found 1,554. Opt-in span search kept every hit and spent 7.9% more aggregate work. Both found 3,456 at 100,000 units. |
+| [Do duplicate LP columns matter?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#coverage-and-proof-outcomes) | **96/96** certificates with two solves | PR 58 certified 26/96 with reduction. Full columns certified 1/96 in both runs. |
+| [Can the planner prove the collinear Gram case?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json) | **4/4** routes established the claim | Each route rejected both wrong goals. Three routes still stopped at the single-unit budget. |
+| [How much faster is sparse replay?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#sparse-replay-against-pr-58) | **62.26–70.60×** for 512 sparse directions in two runs | At 16 directions the range was 2.46–2.61×. The dense control measured 1.02–1.06×. |
+| [What does a fresh process cost?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#workflow-comparisons) | Rank-six replay sped up **8.66–8.78×** in process | With a fresh process per certificate the speedup was 4.17–4.51×. |
+| [How does Rust compare with alpha.8?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#rust-calls) | Median paired change of **−0.73%** across 19 core calls and **−0.51%** across 29 profile calls | Use the individual workload rows. These small shifts do not establish an overall speedup. |
+| [Should I batch requests?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#recurrence-and-request-timing) | Transfer-first search over 50 targets took **2.650 s** with replay in a batch and **2.998 s** separately | All four methods verified all 50. Batched automatic selection took 2.438 s and direct fitting took 2.634 s. |
 
-For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). The [measurement archive](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/README.md) includes the raw samples and commands.
-
-| Question | Experiment and result |
-| --- | --- |
-| Did the search benefit from learned methods? | On the [same 50 held-out systems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md), it verified **29 → 35 → 34** laws at generations 0, 1 and 10. Removing one control family left the final and static searches tied at 29/45. Full Hankel and rational Berlekamp–Massey each verified 50/50. |
-| Does transfer beat a direct fit? | [All 50 models](docs/PERFORMANCE.md#recurrence-search-and-replay) verified in every arm. With external replay, batching reduced transfer-first time from 2.055 to 1.872 s. Direct fitting took 1.851 s. Two transfers succeeded. |
-| Can a reviewer rerun a whole case faster? | After [the audit merged](docs/PERFORMANCE.md#earlier-measurements-from-pr-57), 32-goal replay was **8.14× faster** across eight pairs and **8.69× faster** across sixteen more. Each witness was still checked against its own goal. |
-| Did RE2 improve its own solvers? | [A recurrence fitted to arithmetic work](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) led to a structured solve using 46 operations instead of 806 on a 16-row example. [Seven separate matrix benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) ran 1.23–3.44× faster with identical certificates in the repeat. |
-| Did supplying solver proposals improve AI performance? | [AI alone and AI with proposals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/data/outcomes.csv) tied on [eight selected tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/AI.md). Each produced six proofs, one falsified proposal and one unresolved case. The study did not control model budgets. |
-| How often did the search yield a proof? | On [71 blinded tasks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/theorems/README.md#findings), recursive Rust and the same strategy in SymPy each reached **50/71**. Single-pass Rust and the hybrid method each reached **51/71**. Each total includes two proofs of supplied claims. |
-| Can a checker detect a changed goal? | The [spectral replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23_CASE_STUDY.md) accepted all 88 certificates against the original goals and rejected all 88 when the goals changed. |
-| Which solver should I use? | Hankel and Berlekamp–Massey verified all [200 constant-coefficient cases](docs/PERFORMANCE.md#clean-constant-coefficient-laws) faster in aggregate than screened search with fallback. On [100 index-dependent cases](docs/PERFORMANCE.md#index-dependent-coefficients), every method fit the prefix. Only the Encabulator’s ratio search and direct rational interpolation predicted all 48 withheld terms correctly in every case. |
-| How much does batching help? | At 128 items per request, [exact arithmetic](docs/PERFORMANCE.md#request-stages-and-batching) took 0.94 ms per item compared with 136.62 ms for a single call. Batched linear programs took 19.94 ms per item at eight. |
-| How fast is an operation? | [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) time kernels and specific algorithms. [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks) separate search, proof construction and checking. |
+For a mathematical claim, start with the [proof or witness](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md). The [research studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/README.md) distinguish reruns of disclosed tasks from original blind evaluations. The [campaign records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#research-outcomes) preserve the cases where a route missed, stopped or abstained.
 
 <details>
 <summary>Why the theorem study reports both 50/71 and 51/71</summary>
@@ -353,18 +347,18 @@ The [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ma
 **Replay the research.** From the root of a current checkout with Python 3.12, run `python3 -IB research/kits/replay.py --stdlib` for four studies. The [full replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) adds both stability studies on Linux with NumPy and SciPy. [Browse all six kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) and their [proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits).
 
 <details>
-<summary>Check a filter optimum in the alpha.8 checkout</summary>
+<summary>Check a filter optimum in the alpha.9 checkout</summary>
 
 Use Git and Python 3.12 in a fresh directory.
 
 ```sh
-git clone --branch v2.0.0-alpha.8 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git clone --branch v2.0.0-alpha.9 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
 python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
 ```
 
-Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
+Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
 
 </details>
 
@@ -393,7 +387,7 @@ cd encabulator-demo
 Add this line to the existing `[dependencies]` table in `Cargo.toml`. In Rust, import the library as `riemann_encabulator`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.8"
+riemann-encabulator-2 = "=2.0.0-alpha.9"
 ```
 
 ### Your first exact calculation
@@ -476,7 +470,7 @@ Download the HTML files from GitHub to use them offline.
 <details>
 <summary>Release procedures, source audits and archives</summary>
 
-- **Current qualification** · [Alpha.8 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA8_RELEASE_CHECKLIST.md) · [Production checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md) · [Expansion status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md)
+- **Current qualification** · [Alpha.9 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA9_RELEASE_CHECKLIST.md) · [Production checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md) · [Expansion status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md)
 - **Historical evidence** · [Development archive](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [P18a Lean source audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/p18a/source.md) · [1.x review template](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INDEPENDENT_REVIEW.md) · [1.0 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_CHECKLIST.md)
 
 </details>
@@ -485,10 +479,10 @@ Download the HTML files from GitHub to use them offline.
 
 | Install | Use it for |
 | --- | --- |
-| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) | The [core library](CRATE.md) handles exact fractions, matrices, polynomials, finite trees and certificates. It supports `no_std`, uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
-| [Six arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md) | [Integer lattices](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md), [Gaussian rationals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/exact-complex/README.md), [combinatorics](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/finite-combinatorics/README.md), [multivariate polynomials](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/multivariate/README.md) and [validated real intervals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/validated-real/README.md) support `no_std`. [Arbitrary precision](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/README.md) uses heap storage and explicit budgets, and certifies rank, kernels and solutions of large sparse rational matrices. |
+| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) | The [core library](CRATE.md) handles exact fractions, matrices, polynomials, finite trees and certificates. It supports `no_std`, uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
+| [Six arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/OPTIONAL_PROFILE_PACKAGES.md) | [Integer lattices](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md), [Gaussian rationals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/exact-complex/README.md), [combinatorics](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/finite-combinatorics/README.md), [multivariate polynomials](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/multivariate/README.md) and [validated real intervals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/validated-real/README.md) support `no_std`. [Arbitrary precision](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/README.md) uses heap storage and explicit budgets, and certifies rank, kernels and solutions of large sparse rational matrices. |
 | [Two libraries with commands](docs/GETTING_STARTED.md#install-a-command) | [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/analytic-core/README.md) checks Fourier and rank constraints. [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/README.md) checks a supplied proof against your goal and policy. |
-| [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md) | [Discover a law](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md) from a model, [verify minimality](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md), then [save and reuse it](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/accumulation/README.md) on another model. |
+| [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md) | [Discover a law](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md) from a model, [verify minimality](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md), then [save and reuse it](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/accumulation/README.md) on another model. |
 
 [Four native APIs in alpha.8](docs/API.md#native-research-apis-in-alpha8) bring signed Möbius sums, polynomial-ratio forecasts, stored-law screening and an opt-in filter policy to existing crates. All four run directly in Rust.
 
@@ -499,6 +493,6 @@ Download the HTML files from GitHub to use them offline.
 
 ### Release status and evidence
 
-[Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Cite the [exact revision and result](CITATION.cff). [Provenance and the six Zeta-23 routes](docs/PROVENANCE.md#current-research-reading-list) · [Apache-2.0](LICENSE) · [Notice](NOTICE)

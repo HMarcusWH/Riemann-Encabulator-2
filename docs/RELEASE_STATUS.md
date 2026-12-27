@@ -2,19 +2,17 @@
 
 ## Current source checkout
 
-Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). The unreleased arbitrary-precision profile adds [divided powers](../profiles/arbitrary-precision/src/divided_power.rs) and [linear solver improvements](linear-performance-study.md). The finite core retains 202 contracts.
+**Rust 2.0.0-alpha.9 and MCP 0.7.0 are candidates.** Alpha.8 is the last confirmed crates.io release. Use the [twelve-package manifest](../verification/release-packages-alpha9.json) to check candidate versions and [build from source](../INTEGRATED-BUILD.md). Registry and tag examples for alpha.9 apply after publication. The MCP server is delivered separately through the [installed package workflow](../.github/workflows/mcp.yml).
 
-The [end-to-end audit](../verification/end-to-end-audit.md) was merged in [PR 57](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/57). The [repeat measurements](../verification/measurements/2026-12-27/README.md) identify that merge and the later benchmark driver fix separately. Neither changes the published packages.
+The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP adds three batch tools and supports 154 example calls.
 
-The [follow-up to PR 58](PERFORMANCE.md#current-checkout) adds checked batching and a signed Gram witness. The source verifier has **29 default rules**, compared with 28 in alpha.8. Review the [policy and receipt changes](../verification/benchmark-closure.md#what-the-proof-checks-establish) when upgrading. The [local qualification](../verification/benchmark-closure.md#end-to-end-verification) covered 41 integration groups and 154 installed examples. Release qualification is separate.
-
-Record the commit for these experiments. The manifests still say `2.0.0-alpha.8`. To reproduce the published packages, use the tag and checksums below.
+Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.9 checklist](ALPHA9_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [fresh measurements](../verification/measurements/alpha9/README.md) cover the candidate. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
 
 <a id="alpha8-release-checks"></a>
 
 ## Alpha.8 release evidence
 
-**[2.0.0-alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) shipped on 26 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) uploaded the [core package](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) and the other eleven [Rust packages](#rust-packages) from [`d15cdbb`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4). Three packages gain library code.
+**[2.0.0-alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) shipped on 26 December 2026.** The [publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) uploaded the twelve Rust packages from [`d15cdbb`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4). Three packages gained library code.
 
 | Package | Library change since [alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) |
 | --- | --- |
@@ -70,45 +68,45 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 <a id="trying-alpha4-alongside-alpha3"></a>
 
-## Moving to alpha.8
+## Moving to alpha.9
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.8` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.9` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. The three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) are available on crates.io. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default policy rejects both. |
 | Linear certificates above 24 variables | Select [policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2) with `linear_policy()` or the `linear-policy` command. The default policy still refuses them. |
-| Python or Node | Pair the alpha.8 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Python or Node | Pair the alpha.9 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
-For alpha.8, set every direct Encabulator requirement to `=2.0.0-alpha.8` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
+For alpha.9, set every direct Encabulator requirement to `=2.0.0-alpha.9` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
-The [four native research APIs in alpha.8](API.md#native-research-apis-in-alpha8) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+The [four native research APIs](API.md#native-research-apis-in-alpha8) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core retains its 202 contracts and has no new dependency. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
 
-Alpha.8 extends the [`linear` module](API.md#added-in-alpha8), adds `theorems::classify` and adds an [opt-in sparse route](../companions/proof-verifier/SPARSE.md) to the verifier. No alpha.7 signature changes. Check any code that treats `Err(Overflow)` from `verify_minimal` as final, because some of those inputs now return `Ok(true)`. From alpha.6 or earlier, also expect `num-integer` 0.1.47 in your lockfile diff.
+For applications coming from alpha.7, alpha.8 extended the [`linear` module](API.md#added-in-alpha8), added `theorems::classify` and added an [opt-in sparse route](../companions/proof-verifier/SPARSE.md) to the verifier. No alpha.7 signature changes. Check any code that treats `Err(Overflow)` from `verify_minimal` as final, because some of those inputs now return `Ok(true)`. From alpha.6 or earlier, also expect `num-integer` 0.1.47 in your lockfile diff.
 
-When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The checkout adds `negativeGramCoordinate` for 29 default rules. Alpha.8 has 28. The two filter policies are separate opt-ins.
+When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [new receipts](../qa/integration/filter/receipts.json) before changing any pins. The alpha.9 default policy has 29 rules, including `negativeGramCoordinate`. The alpha.8 policy had 28. The two filter policies are separate opt-ins.
 
 ## Rust packages
 
-The [alpha.8 manifest](../verification/release-packages-alpha8.json) uses the same package names and imports as [alpha.7](../verification/release-packages-alpha7.json). Each registry link below selects the exact alpha.8 version.
+The [alpha.9 manifest](../verification/release-packages-alpha9.json) uses the same package names and imports as [alpha.8](../verification/release-packages-alpha8.json). Each registry link below selects the exact alpha.9 version.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
-| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) |
-| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.8) |
-| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8) |
-| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.8) |
-| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.8) |
-| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.8) |
-| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.8) |
-| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.8) |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.8) |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.8) |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.8) |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.8) |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.9) |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9) |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.9) |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.9) |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.9) |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9) |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.9) |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.9) |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.9) |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.9) |
 
 The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 
@@ -119,7 +117,7 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.8 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). |
+| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and compare the downloads with the [alpha.9 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9). |
 
 ## What has been tested
 

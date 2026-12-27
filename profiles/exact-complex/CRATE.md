@@ -1,6 +1,6 @@
 # Exact complex arithmetic
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.8) · [API](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.8/riemann_encabulator_exact_complex/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/profiles/exact-complex/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) · [API](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.9/riemann_encabulator_exact_complex/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/profiles/exact-complex/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Compute with Gaussian rationals, solve finite systems and verify Hermitian certificates. Each component uses the core’s bounded `Rational128`.
 
@@ -9,7 +9,7 @@ Compute with Gaussian rationals, solve finite systems and verify Hermitian certi
 Add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.8"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.9"
 ```
 
 ## Check a unit complex number
@@ -30,4 +30,4 @@ The squared norm and the product with the conjugate both equal one.
 
 The certificate applies to the supplied finite matrix. Keep its exact entries available for replay.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)

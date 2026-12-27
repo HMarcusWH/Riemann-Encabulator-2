@@ -1,6 +1,6 @@
 # Sparse rational and residue-ring polynomials
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.8/riemann_encabulator_multivariate/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.9/riemann_encabulator_multivariate/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use `sparse` for exact polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer. This `no_std` profile uses the core's `Rational128` and the integer-lattice unit test. The operations check finite polynomial identities. General discovery of recurrences indexed by several variables is outside this profile.
 
@@ -9,7 +9,7 @@ Use `sparse` for exact polynomials in a fixed list of variables and `residue` fo
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_multivariate`.
 
 ```toml
-riemann-encabulator-2-multivariate = "=2.0.0-alpha.8"
+riemann-encabulator-2-multivariate = "=2.0.0-alpha.9"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -99,7 +99,7 @@ qualification use the exact candidate's profile and contract review.
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
 cargo +1.100.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked

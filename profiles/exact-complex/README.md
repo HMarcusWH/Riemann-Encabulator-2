@@ -1,6 +1,6 @@
 # Exact complex arithmetic and Hermitian forms
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.8/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.9/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
@@ -9,7 +9,7 @@ Work with Gaussian rationals, solve finite linear systems and check Hermitian ma
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_exact_complex`.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.8"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.9"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -109,7 +109,7 @@ The C22a profile and its sources still require separate admission under build sp
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked

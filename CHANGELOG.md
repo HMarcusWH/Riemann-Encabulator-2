@@ -2,10 +2,12 @@
 
 The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) includes twelve Rust packages. Changes above its entry are available in source. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## Unreleased research and arbitrary precision
+## 2.0.0-alpha.9 candidate · Checked discovery and replay
+
+<a id="unreleased-research-and-arbitrary-precision"></a>
 
 - Added [checked batch execution, discovery and replay improvements](docs/PERFORMANCE.md#current-checkout) and fresh coverage controls. On 1,400 models, exact fallback recovered all 229 screening misses. The opt-in discovery policy added 216 held-out successes at 600 search units.
-- Accelerated [sparse certificate replay](docs/PERFORMANCE.md#sparse-and-affine-replay) by 2.52× to 34.15× across three sizes. The rank-six affine check improved 8.66× in process and 4.81× cold.
+- Accelerated [sparse certificate replay](docs/PERFORMANCE.md#sparse-and-affine-replay). On the 512-direction workload, two alpha.9 runs measured 62.26× and 70.60× over PR 58. Rank-six affine checking sped up 8.66–8.78× in process.
 - Added the closed `negativeGramCoordinate` rule and refreshed source, registry and filter receipt identities. Review verifier pins before upgrading. Existing explicit allowlists remain restrictive.
 - Added opt-in filter refinement, an exact denominator audit and separate post-reveal checks for polynomial ODEs and sequence forecasts.
 - Fixed the combined Rust benchmark so the core and capacity probe use the same compiler. Added [measurements after the audit](docs/PERFORMANCE.md#earlier-measurements-from-pr-57) and a [worked review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) showing how an established result can leave an objective unmet.
@@ -27,9 +29,11 @@ The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 - **Proof verifier.** Added `sparse_policy` and `verify_sparse`, an opt-in pilot for sparse linear statements. The verifier source digest changes, so rebuild consumers that pin `verifierSourceSha256`.
 - **Multivariate.** Added the `laurent_check` example.
 
-## Unreleased MCP server
+<a id="unreleased-mcp-server"></a>
 
-The [MCP 0.6.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. The checkout includes examples for all 154 tools. Python alone supports 59. Adding Node brings the tested count to 65. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
+## MCP 0.7.0 · Checked batches
+
+The [MCP 0.7.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. The checkout includes examples for all 154 tools. Python alone supports 59. Adding Node brings the tested count to 65. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 
 - Added native calculations across the Rust core and all six profiles, compiled replay of 65 recipes and mapped tests for all 202 public contracts.
 - Added domain calls, compositional proof checks, reusable law banks, named Lean kernel checks and access to the research archive. Stored evidence and new calculations carry separate statuses.
@@ -37,7 +41,7 @@ The [MCP 0.6.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blo
 
 ### MCP 0.6.0 research cases, block quotients and exclusions
 
-At the issue 52 milestone the server grew from 134 to 149 tools. The [subsequent additions](#unreleased-research-and-arbitrary-precision) bring the checkout to 154. The [issue 52 notes](#issue-52-certified-reductions-and-research-checkers) list each addition and fix.
+At the issue 52 milestone the server grew from 134 to 149 tools. The 0.6.0 line reached 151 before the three batch additions in 0.7.0. The [issue 52 notes](#issue-52-certified-reductions-and-research-checkers) list each addition and fix.
 
 - Connected the [research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md) to MCP with an initial 38 replay adapters and 16 evidence generators. Added compact exactness, independent sparse proof replay and a bounded exact LP fallback. Improved the relative image rank computation and checked both documentation inventories.
 

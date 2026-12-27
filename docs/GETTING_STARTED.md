@@ -1,14 +1,16 @@
 # Getting started
 
-Use a **current checkout** to replay a research case with Python or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source). For the published **alpha.8 Rust crates**, use the registry or the [release tag](#install-from-a-local-checkout). The Rust prerequisites below apply to the library and command examples.
+The commands below target alpha.9. Check [release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) before using its tag or registry entries. To try the candidate before publication, build the checkout directly.
+
+Use a **current checkout** to replay a research case with Python or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source). For the **alpha.9 Rust crates**, use the registry or the [release tag](#install-from-a-local-checkout). The Rust prerequisites below apply to the library and command examples.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
 | Inspect a case without building Rust | [Replay three claims](#replay-a-case-from-current-source) | One established and two conditional |
 | Transfer a method to another researcher | [Run the installed demo](../README.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
-| Calculate with fractions using the published core | [Install from crates.io](#install-from-cratesio) | `5/6` |
+| Calculate with fractions using the candidate core | [Install from crates.io](#install-from-cratesio) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
-| Build the exact alpha.8 release | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
+| Build the exact alpha.9 release | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
 | Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |
 | Try a new sequence with a supplied model | [Run the screened worker](#try-a-new-model) | `verified` is true for the doubling law |
 | Pin a Rust application to the release commit | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
@@ -37,37 +39,37 @@ For a local client, choose a [server installation](https://github.com/HMarcusWH/
 
 - Install [rustup](https://rustup.rs/) and a host linker. For the Windows MSVC target, install the Visual Studio C++ build tools. On macOS, install the Xcode Command Line Tools. On Linux, install the distribution's C toolchain. The core supports Rust 1.85 and the examples use the pinned Rust 1.100.1 toolchain.
 - Install Git for a source dependency. Use Bash or PowerShell. The initial toolchain and source downloads need network access.
-- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/END_TO_END.md).
+- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/END_TO_END.md).
 
 ## Install from crates.io
 
-The examples target [`2.0.0-alpha.8`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) links its evidence. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
+The examples target [`2.0.0-alpha.9`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) links its evidence. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.8"
+riemann-encabulator-2 = "=2.0.0-alpha.9"
 ```
 
 The Rust import uses `riemann_encabulator`. The [package map](API.md#rust-packages-and-entry-points) gives the other eleven package names, imports, environments and examples. A dependency on the core pulls in none of the other packages.
 
-For an application on an earlier alpha, keep a copy of the old lockfile. Change direct pins together, resolve the new lockfile and check `cargo +1.100.1 tree --locked -d`. Rebuild any pinned verifier and compare its identity before accepting new receipts. [Upgrade notes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+For an application on an earlier alpha, keep a copy of the old lockfile. Change direct pins together, resolve the new lockfile and check `cargo +1.100.1 tree --locked -d`. Rebuild any pinned verifier and compare its identity before accepting new receipts. [Upgrade notes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 ## Install a command
 
-The [alpha.8 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.8) and [alpha.8 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.8) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
+The [alpha.9 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.9) and [alpha.9 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.8" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
 Expect `999900`. The solver receives aggregate constraints. See the [rank example](../README.md#minimum-rank-in-a-billion-dimensions) for the assumptions.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.8" riemann-encabulator-2-proof-verifier
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-proof-verifier
 encabulator-proof-verifier optimum-policy
 ```
 
-This prints the rules `positiveRealFilterProblem` and `positiveRealFilterOptimum` as a policy. `encabulator-proof-verifier linear-policy` prints [policy version 2](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2), which accepts closed linear certificates with up to 1,024 variables. To check a result, also supply a proof and an independently retained goal. [Walk through a proof and a rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof)
+This prints the rules `positiveRealFilterProblem` and `positiveRealFilterOptimum` as a policy. `encabulator-proof-verifier linear-policy` prints [policy version 2](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2), which accepts closed linear certificates with up to 1,024 variables. To check a result, also supply a proof and an independently retained goal. [Walk through a proof and a rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof)
 
 ## Your first program
 
@@ -75,20 +77,20 @@ The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)
 
 ## Install from a local checkout
 
-Start in an empty parent directory. These commands select the [alpha.8 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.8) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. These commands select the [alpha.9 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9) and print its commit and tree. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.100.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
-git -C Riemann-Encabulator-2 fetch origin tag v2.0.0-alpha.8
-git -C Riemann-Encabulator-2 checkout --detach v2.0.0-alpha.8
+git -C Riemann-Encabulator-2 fetch origin tag v2.0.0-alpha.9
+git -C Riemann-Encabulator-2 checkout --detach v2.0.0-alpha.9
 git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-Compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.8`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+Compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.9`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
-To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.8` in the fetch command and `v2.0.0-alpha.8` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
+To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.9` in the fetch command and `v2.0.0-alpha.9` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
 ```sh
 cargo +1.100.1 test --locked --manifest-path Riemann-Encabulator-2/profiles/finite-combinatorics/Cargo.toml
@@ -109,7 +111,7 @@ cd encabulator-path-demo
 Keep the commit and tree printed by Git with your application's lockfile. Cargo reads a path dependency directly from disk, including uncommitted changes. To reproduce a result, use a clean checkout at the recorded commit. Add this line to the existing `[dependencies]` table in `encabulator-path-demo/Cargo.toml`.
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.8" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.9" }
 ```
 
 Replace `src/main.rs` with the [first-calculation example](../README.md#your-first-exact-calculation). Run these commands from the application directory.
@@ -119,7 +121,7 @@ cargo +1.100.1 generate-lockfile --offline
 cargo +1.100.1 run --offline --locked
 ```
 
-Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
+Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
 
 ## Run the recurrence demonstration
 
@@ -130,11 +132,11 @@ cd Riemann-Encabulator-2
 python3 -B verification/replay_mathematical_companions.py
 ```
 
-Look for `Debug and release passed` on the final line. To build the [standalone application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) yourself, return to the parent directory. That application writes `laws.bin` in your chosen directory and prints `Verified [6, -5, 1]`. The automatic replay uses a temporary directory instead.
+Look for `Debug and release passed` on the final line. To build the [standalone application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) yourself, return to the parent directory. That application writes `laws.bin` in your chosen directory and prints `Verified [6, -5, 1]`. The automatic replay uses a temporary directory instead.
 
 ## Try a new model
 
-The [screened search example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/RESEARCH_METHODS.md#run-a-checked-model) uses the source worker with Python, SymPy and Rust. It supplies 32 terms, an integer transition matrix, an initial state and an output row. The worker proposes a recurrence and the checker tests it against the model. For the powers of two, expect `[-2, 1]` and a successful verification.
+The [screened search example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RESEARCH_METHODS.md#run-a-checked-model) uses the source worker with Python, SymPy and Rust. It supplies 32 terms, an integer transition matrix, an initial state and an output row. The worker proposes a recurrence and the checker tests it against the model. For the powers of two, expect `[-2, 1]` and a successful verification.
 
 The Rust accumulation crate stores laws under a verifier you supply. The search policy lives separately in the checkout. If your coefficients vary with the index or your claim must hold across every starting state, [compare solvers](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) before choosing an API.
 
@@ -164,10 +166,10 @@ Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The
 
 ## Install from a pinned Git dependency
 
-To use the core at the [release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.8), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
+To use the core at the [release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
 
 ```toml
-riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", tag = "v2.0.0-alpha.8", version = "=2.0.0-alpha.8" }
+riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", tag = "v2.0.0-alpha.9", version = "=2.0.0-alpha.9" }
 ```
 
 ```sh
@@ -180,22 +182,24 @@ Keep the consumer lockfile. A Git dependency selects the core library. For the r
 
 ## Working with earlier releases
 
-To reproduce the [alpha.7 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7), pin the packages to `=2.0.0-alpha.7` and use the matching verifier from [its source revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/d82dd20609d5e47e27e48c5f14e6cf6b3fd72994). It lacks the [alpha.8 additions](API.md#added-in-alpha8).
+For the [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8), use `=2.0.0-alpha.8` and [its installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4/docs/GETTING_STARTED.md). Its default verifier has 28 rules. The alpha.9 verifier adds `negativeGramCoordinate`.
+
+To reproduce the [alpha.7 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7), pin the packages to `=2.0.0-alpha.7` and use the matching verifier from [its source revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/d82dd20609d5e47e27e48c5f14e6cf6b3fd72994). It lacks the [alpha.9 additions](API.md#added-in-alpha8).
 
 To reproduce the [alpha.5 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5), pin the packages to `=2.0.0-alpha.5` and use the matching verifier from [its source revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/0887421903128b3a03965522a1a6e8b303800f9d).
 
-To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a), use `rev = "b2b979a2404fc66a3c281906887bddf491bec16a"` with `version = "=2.0.0-alpha.4"` instead of the alpha.8 tag and version.
+To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a), use `rev = "b2b979a2404fc66a3c281906887bddf491bec16a"` with `version = "=2.0.0-alpha.4"` instead of the alpha.9 tag and version.
 
 To reproduce [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3), pin the relevant packages to `=2.0.0-alpha.3` and use the matching lockfile. Its verifier predates both filter policies. Keep the executable and its source digest with historical receipts.
 
-For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), use `rev = "488b503371d1d573824d6c4b9493afd468dec7fa"` and `version = "=2.0.0-alpha.1"` together in the Git dependency. The [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) used an older package name.
+For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), use `rev = "488b503371d1d573824d6c4b9493afd468dec7fa"` and `version = "=2.0.0-alpha.1"` together in the Git dependency. The [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) used an older package name.
 
 To import the predecessor and the successor together, assign each package its own dependency key. Cargo exposes those keys as Rust crate names.
 
 ```toml
 [dependencies]
 encabulator_v1 = { package = "riemann-encabulator", version = "=1.0.0-rc.1" }
-encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.8" }
+encabulator_v2 = { package = "riemann-encabulator-2", version = "=2.0.0-alpha.9" }
 ```
 
 For example, use `encabulator_v1::rational::Rational` and `encabulator_v2::rational::Rational` to distinguish the two types in the same source file.

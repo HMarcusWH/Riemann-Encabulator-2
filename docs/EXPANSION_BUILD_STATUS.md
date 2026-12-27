@@ -10,7 +10,7 @@ packaging commands for consumers and the handoff to independent reviewers.
 
 ## Current release boundary
 
-The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) includes twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
+The [alpha.9 candidate](RELEASE_STATUS.md#current-source-checkout) includes twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
 
 For current source, [review a case](RESEARCH_METHODS.md#does-the-evidence-answer-the-question), [transfer a law](../companions/mcp/PLANNER.md), or [recover interrupted work](../companions/discovery/CASES.md#recover-incomplete-work). The [audit](../verification/end-to-end-audit.md) tests these workflows across the source tree and installed tools. The [release record](RELEASE_STATUS.md) identifies which code users receive through Cargo.
 
@@ -52,7 +52,7 @@ and their bounds are documented alongside the [Node proof runtime](../companions
 | Verify analytical evidence | [19 supported request types](../companions/discovery/analysis/README.md#supported-requests) | The profile checker replays the submitted evidence against its input. See the [finite Fourier example](END_TO_END.md#check-an-analytical-result) for an established impossibility. |
 | Inspect a composition | [Analytical graph](../companions/discovery/analysis/GRAPH.md#inspect-a-checked-claim) | The scope report identifies the claim at each node, its dependencies and any remaining assumptions. |
 
-The [integrated build](../INTEGRATED-BUILD.md) exercises the Python companion, the Rust analytical checker and the three mathematical libraries. These four Rust crates expanded the eight alpha.1 packages to the twelve published at alpha.2. The [alpha.8 manifest](../verification/release-packages-alpha8.json) retains that inventory. Python orchestration, Lean developments and research data remain separate repository components. See the [runtime architecture](ARCHITECTURE.md) for the supported evidence formats.
+The [integrated build](../INTEGRATED-BUILD.md) exercises the Python companion, the Rust analytical checker and the three mathematical libraries. These four Rust crates expanded the eight alpha.1 packages to the twelve published at alpha.2. The [alpha.9 manifest](../verification/release-packages-alpha9.json) retains that inventory. Python orchestration, Lean developments and research data remain separate repository components. See the [runtime architecture](ARCHITECTURE.md) for the supported evidence formats.
 
 ## Consumer routes
 

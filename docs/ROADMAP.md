@@ -1,16 +1,16 @@
 # Roadmap
 
-The [alpha.8 release](RELEASE_STATUS.md#alpha8-release-checks) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.9 candidate](RELEASE_STATUS.md#current-source-checkout) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
-The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.8 procedure](ALPHA8_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.9 procedure](ALPHA9_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Available in the checkout
 
-The [research continuity plan](research-continuity.md) now has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three additional case types and a metered Rust primitive. These changes remain outside the published alpha.8 archives.
+The [research continuity plan](research-continuity.md) now has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three additional case types and a metered Rust primitive. These changes remain outside the Rust archives.
 
-The [current comparison](PERFORMANCE.md#recurrence-search-and-replay) verified all 1,400 models with direct methods and with fallback. On the separate 50-target planner panel, batching cut transfer-first time including replay from 2.055 to 1.872 s. Direct fitting took 1.851 s. A new policy for choosing transfer still needs an independent mixed workload with source checks, fallback and replay included.
+The [current comparison](PERFORMANCE.md#recurrence-search-and-replay) verified all 1,400 models with direct methods and with fallback. On the separate 50-target planner panel, batching cut transfer-first time including replay from 2.998 to 2.650 s. Direct fitting took 2.634 s. A new policy for choosing transfer still needs an independent mixed workload with source checks, fallback and replay included.
 
 The [coverage-first discovery option](EXACT_UPGRADES.md#coverage-in-the-current-checkout) verified 216 additional held-out goals at 600 search units. Check its cost on new families before considering a default change. The [23 remaining filter intervals](PERFORMANCE.md#proof-construction-and-filter-bounds) exclude rational endpoints within the current denominator limit as exact answers. Resolving their optima requires a different exact representation or argument.
 
@@ -18,7 +18,7 @@ The [post-merge repeats](../verification/measurements/2026-12-27/README.md) conf
 
 ## Questions raised by the recurrence benchmarks
 
-The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.8.
+The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.9.
 
 | Question | Evidence a future change should provide |
 | --- | --- |

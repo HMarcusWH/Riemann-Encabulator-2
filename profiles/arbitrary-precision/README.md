@@ -1,19 +1,19 @@
 # Arbitrary-precision integers and rationals
 
-[crates.io · 2.0.0-alpha.8](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.8](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.8/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.9/riemann_encabulator_arbitrary_precision/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
-In this checkout the [divided-power module](src/divided_power.rs) solves and replays $P'-kP=F$ over rational coefficients for nonzero $k$. The [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) covers this unreleased API and the linear solver changes.
+In this checkout the [divided-power module](src/divided_power.rs) solves and replays $P'-kP=F$ over rational coefficients for nonzero $k$. The [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) covers this alpha.9 API and the linear solver changes.
 
-In the [source benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/README.md), checking sparse reductions sped up 2.52× to 34.15× for 16 to 512 unit directions. The dense control measured 1.01×. These figures apply to the unreleased checker and the specified inputs.
+The [alpha.9 comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#sparse-replay-against-pr-58) records two runs of 32 pairs per shape. The speedup for 512 sparse directions ranged from 62.26× to 70.60× against PR 58. The dense control measured 1.02–1.06×.
 
 ## Try a 129-bit integer
 
 Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.8"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.9"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -69,7 +69,7 @@ The `linear` module answers linear algebra questions about large sparse rational
 | LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
 | Whether JS = 0, with the work done: index entries read, products formed, the largest live accumulator and the widest value | — | `product_work` |
 
-Batch reductions, block quotients and `product_work` are new in alpha.8. So are affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists their entry points.
+Batch reductions, block quotients and `product_work` first shipped in alpha.8. That release also added affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists their entry points.
 
 Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
 
@@ -83,7 +83,7 @@ The MCP server's `encabulator-linear` command and `linear_*` tools use this modu
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/69bff374e8445c23e8cabaaaf443174fc0c16b26/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
 cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked

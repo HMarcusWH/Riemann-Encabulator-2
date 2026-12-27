@@ -1,6 +1,6 @@
 # Sparse linear replay pilot
 
-This opt-in route ships with the verifier from alpha.8. The walkthrough below also needs the source checkout for its converter and fixtures. Keep the goal and policy independently before inspecting the candidate proof. The goal contains the complete claim, including the point and value for an optimum. Matching a problem digest alone cannot establish that claim.
+This opt-in route has been available since alpha.8. The walkthrough below also needs the source checkout for its converter and fixtures. Keep the goal and policy independently before inspecting the candidate proof. The goal contains the complete claim, including the point and value for an optimum. Matching a problem digest alone cannot establish that claim.
 
 ## Try a retained goal
 
