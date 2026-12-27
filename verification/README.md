@@ -2,6 +2,8 @@
 
 [Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Release checks](../docs/RELEASE_STATUS.md#alpha8-release-checks) · [Contract index](../docs/adr/README.md)
 
+[End-to-end audit plan and results](end-to-end-audit.md) covers the path from an independent question to installed replay, transfer and performance measurement.
+
 ## Choose a check
 
 Run commands from the repository root in the matching checkout. Begin with [toolchain setup](../docs/GETTING_STARTED.md#prerequisites). A recorded result applies to its source, inputs and conditions.
