@@ -35,7 +35,9 @@ The installer copies the engine and research inputs, provisions Python packages,
 
 ### Use the tested Linux bundle
 
-To skip compilation, download `encabulator-full-linux-x86_64-<commit>` from a successful **main** run of the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Use a compatible x86-64 Linux system. Extract the artifact and open the directory containing `bundle.json`. Compare its revision and checksums with the workflow log. Keep `source.zip` compressed. Run the following command.
+Download the [MCP 0.7.0 Linux x86-64 bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-full-linux-x86_64-0.7.0.zip). Compare its SHA-256 with the [distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json) and extract the ZIP before running the command below.
+
+For a more recent build, download `encabulator-full-linux-x86_64-<commit>` from a successful **main** run of the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Use a compatible x86-64 Linux system. Extract the artifact and open the directory containing `bundle.json`. Compare its revision and checksums with the workflow log. Keep `source.zip` compressed. Run the following command.
 
 ```sh
 python3 -I install.py --bundle .
@@ -238,7 +240,7 @@ uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.
 
 ### Install the wheel
 
-Sign in to GitHub and open a successful **main** run in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Under **Artifacts**, download `encabulator-mcp-<commit>` for the revision you trust. Extract the archive and open its folder. Compare the wheel and installer hashes with the SHA-256 values in the Linux job log. Use the included `install.py` with the wheel from the same run.
+Download the [0.7.0 wheel and installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). For newer builds, sign in to GitHub and open a successful **main** run in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Under **Artifacts**, download `encabulator-mcp-<commit>` for the revision you trust. Extract the archive and open its folder. Compare the files with [the 0.7.0 hashes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json) or with the Linux job log for the selected build. Use the included `install.py` with the wheel from the same run.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256

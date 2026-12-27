@@ -1,8 +1,10 @@
 # Changelog
 
-The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) includes twelve Rust packages. Changes above its entry are available in source. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
+The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) includes twelve Rust packages. [MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) is distributed separately. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.9 candidate · Checked discovery and replay
+## 2.0.0-alpha.9 · Checked discovery and replay
+
+[Published on 27 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Replay the current and historical benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md)
 
 <a id="unreleased-research-and-arbitrary-precision"></a>
 
@@ -13,7 +15,7 @@ The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 - Fixed the combined Rust benchmark so the core and capacity probe use the same compiler. Added [measurements after the audit](docs/PERFORMANCE.md#earlier-measurements-from-pr-57) and a [worked review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) showing how an established result can leave an objective unmet.
 - The [end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md) added checked reconstruction from a projected solution, stricter scope and resume checks, and fresh gain replay through MCP. Fixed large exact rational results and linear policy limits across runtimes.
 - Folded forced lift choices, accelerated exhaustive replay, reused recurrence prefixes and checked conflicting linear equations with two solves. Added [paired measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements) and an independent 240-model recurrence comparison.
-- Added [independent objectives, checked inference rules and resumable research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/bafe91a443ef0e69ce2871836dfccc3325273f4d/docs/research-continuity.md). All 19 direct MCP proposers support offline recovery. The catalogue has 151 tools including 57 Python base tools.
+- Added [independent objectives, checked inference rules and resumable research cases](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/bafe91a443ef0e69ce2871836dfccc3325273f4d/docs/research-continuity.md). All 19 direct MCP proposers support offline recovery. This stage of development reached 151 tools, including 57 Python base tools.
 - Added a recurrence planner with a direct control, exact support screening, wide arithmetic recovery and portable method history. Added explicit conversion of matrix product order and recurrence conventions. Corrected open-result schemas, active profile prompts and missing-output recommendations.
 - Added [gain exclusion, simultaneous lifts and two-rank flag descent](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md), bringing the research interface to 41 replay adapters and 19 proposal routes. Added signed orbit controls and five Lean theorems about comparison and substitution.
 - Added metered `divided_power::primitive` and `check_primitive` in the arbitrary-precision profile. Accelerated one-sided structured solves, sparse pivot updates and recovery of selected columns. Kept the original finite core and certificate formats.
@@ -32,6 +34,8 @@ The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 <a id="unreleased-mcp-server"></a>
 
 ## MCP 0.7.0 · Checked batches
+
+[Released on 27 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1). The three new tools are `exact_arithmetic_batch`, `linear_program_batch` and `native_plan_recurrence_batch`.
 
 The [MCP 0.7.0 installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) provisions a full private Linux runtime. The checkout includes examples for all 154 tools. Python alone supports 59. Adding Node brings the tested count to 65. Use `--check-full` for the complete self-test, and `engine_status` for runtime availability.
 

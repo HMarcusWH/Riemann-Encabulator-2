@@ -1,6 +1,6 @@
 # Roadmap
 
-The [alpha.9 candidate](RELEASE_STATUS.md#current-source-checkout) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.9 release](RELEASE_STATUS.md#current-source-checkout) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 

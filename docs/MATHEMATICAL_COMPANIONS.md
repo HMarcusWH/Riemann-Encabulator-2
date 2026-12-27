@@ -168,7 +168,7 @@ The common workflow supports up to 64 state coordinates, 4,096 observations and 
 
 ## Reuse a method on a changed model
 
-The post-alpha.9 checkout adds [`native_plan_recurrence`](../companions/mcp/PLANNER.md). Its saved handoff carries the verified source, the filter and recent failures. Supply the target model again on every call. Try the [installed demonstration](../companions/mcp/tests/continuity_demo.py) with the native bridge and compare these two targets.
+MCP 0.7.0 includes [`native_plan_recurrence`](../companions/mcp/PLANNER.md). Its saved handoff carries the verified source, the filter and recent failures. Supply the target model again on every call. Try the [installed demonstration](../companions/mcp/tests/continuity_demo.py) with the native bridge and compare these two targets.
 
 | Initial state for the diagonal model | What the doubling filter suggests | Verified minimal taps |
 | --- | --- | --- |

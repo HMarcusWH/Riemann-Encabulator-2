@@ -2,7 +2,7 @@
 
 **An open-source engine for cumulative, AI-assisted mathematical discovery.**
 
-**Rust 2.0.0-alpha.9 · MCP 0.7.0.** [Candidate and release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) · [Install from source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) · [Published alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8). Registry and tag examples for alpha.9 apply once publication is complete.
+**Rust 2.0.0-alpha.9 · MCP 0.7.0.** [Install from crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [Get MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Verification records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
 
 RE2 helps researchers and AI agents find a pattern, check what it proves and reuse the method on a new problem. You keep the question, the evidence and any assumptions the next researcher will need.
 

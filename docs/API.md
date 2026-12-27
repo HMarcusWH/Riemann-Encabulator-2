@@ -35,7 +35,7 @@ The proof verifier and analytical checker provide the [`encabulator-proof-verifi
 
 ## Native research APIs in alpha.8
 
-[Isolated Rust timings](PERFORMANCE.md#what-the-four-new-apis-establish) now cover all four APIs on the later source checkout. At height 4,096, the signed-cell fill took 182.67 ms and replay of an independently supplied filter packet took 93.19 ms. The benchmark times these operations separately.
+[Isolated Rust timings](PERFORMANCE.md#what-the-four-new-apis-establish) cover all four APIs in two alpha.9 passes. At height 4,096, signed-cell fill took 1,122.42 and 1,199.26 ms. Replay of an independently supplied filter packet took 297.85 and 353.78 ms. The benchmark times these operations separately.
 
 Install the relevant package at `=2.0.0-alpha.9`. Each operation runs directly in Rust without Python or Node. The core stays allocation-free and dependency-free.
 

@@ -17,13 +17,13 @@ Every screening miss in the three panels was eligible for fallback. The full pas
 
 ## Measured outcomes
 
-The table gives median elapsed seconds across [four rotated passes](../../verification/measurements/2026-12-27-followup/recurrence.json) on a shared Linux host. Each pass reproduced the same 5,600 arm outcomes. The full methods and screening with fallback all reached 100% verified coverage. The primary screened policy spent a median 0.168 seconds on updates, included in its total.
+The table gives median elapsed seconds across [four alpha.9 rotations](../../verification/measurements/alpha9/samples/recurrence.json) on a shared Linux host. Each pass reproduced the same 5,600 arm outcomes. The full methods and screening with fallback all reached 100% verified coverage. The primary screened policy spent a median 0.480 seconds on updates, included in its total. The [earlier rotations](../../verification/measurements/2026-12-27-followup/recurrence.json) retain the original timings.
 
 | Panel | Screened | Fallback recoveries | Screening alone | Screening with fallback | Full Hankel | Rational BM |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Primary | 909/1,000 | 91 | 3.185 | 3.790 | 2.358 | 2.285 |
-| A | 140/200 | 60 | 1.834 | 2.205 | 0.672 | 0.637 |
-| B | 122/200 | 78 | 1.650 | 2.260 | 0.717 | 0.651 |
+| Primary | 909/1,000 | 91 | 10.174 | 12.800 | 8.118 | 7.955 |
+| A | 140/200 | 60 | 6.067 | 6.885 | 2.431 | 1.917 |
+| B | 122/200 | 78 | 5.062 | 6.573 | 2.863 | 2.465 |
 
 Both direct methods cost less than screening with recovery on all three panels. Their relative order can depend on the machine and implementations. Compare methods within this run. The older learning experiment used a different mix of arms and host conditions.
 

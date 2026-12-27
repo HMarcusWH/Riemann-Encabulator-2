@@ -2,7 +2,9 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
-## After alpha.8
+<a id="after-alpha8"></a>
+
+## From alpha.8 to alpha.9
 
 The [sixth-route study](sixth-route-investigation.md) and [Beilinson–Soulé investigation](beilinson-soule-investigation.md) led to new operations and a way to replay the reasoning between results. The [continuity work](research-continuity.md) made those cases portable. The [end-to-end audit](../verification/end-to-end-audit.md) tightened the checks and reduced repeated work. [Measurements after the merge](../verification/measurements/2026-12-27/README.md) retain the earlier baselines so that each change can be evaluated separately.
 
@@ -10,6 +12,7 @@ The [sixth-route study](sixth-route-investigation.md) and [Beilinson–Soulé in
 
 | Release | Rust packages | What changed | Reproduce |
 | --- | ---: | --- | --- |
+| [alpha.9](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) | 12 | Added divided powers, checked sparse reductions and `negativeGramCoordinate`. MCP 0.7.0 adds three batch tools. | [Replay the benchmarks](../verification/measurements/alpha9/README.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52132798950/attempts/1) |
 | [alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) | 12 | Added block quotients and batch reductions to the arbitrary-precision profile, `classify` to the theorems crate and a sparse linear route to the verifier. | [Archive checks](ALPHA8_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) |
 | [alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) | 12 | Added certified linear algebra to the arbitrary-precision profile and proof policy version 2 to the verifier. | [Archive checks](ALPHA7_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) |
 | [alpha.6](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.6) | 12 | Added factor-free modular algebra to the integer-lattice profile. | [Archive checks](ALPHA6_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/50154865640) |

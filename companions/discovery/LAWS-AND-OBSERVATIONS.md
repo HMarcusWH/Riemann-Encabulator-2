@@ -89,7 +89,7 @@ For samples, `auto` screens stored laws, tries the fixed order and then ratios b
 
 The input, proof and argument limits are 256 KiB per document, 257 characters per rational string, 4,096 aggregate denominator bits per vector and 16,384 arithmetic bits. The two-million-unit work ceiling includes input generation, transfer screening, conservative elimination estimates, proof construction and a fresh replay allowance. Attempts, failures and unused work appear only in diagnostics. An unresolved search emits `open` and creates no proof file. The checker verifies only the stated law, scope and problem binding.
 
-For integer samples, the fitter eliminates entries with integer row operations, cancels common factors and uses rational back substitution. The free coordinates remain zero. Rational samples continue through the general solver. The [paired comparison](../../verification/measurements/2026-12-27-followup/README.md) checks identical sample reports, including the finite scope and charged work.
+For integer samples, the fitter eliminates entries with integer row operations, cancels common factors and uses rational back substitution. The free coordinates remain zero. Rational samples continue through the general solver. The [alpha.9 comparison](../../verification/measurements/alpha9/samples/workflow.json) checks identical sample reports, including the finite scope and charged work.
 
 ### Matched route benchmark
 
@@ -101,7 +101,7 @@ Run `python3 -IB research/recurrence-benchmarks/route_selection.py --count 6`. T
 | One orbit | 6 | 0 | 6 | 2 | — | 6 | — |
 | Samples | 6 | 0 | 1 | 0 | 6 | 1 | — |
 
-Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports inapplicable arms separately within refusals. With [`--count 20`](../../verification/measurements/2026-12-27-followup/route_selection20.json), automatic routing checked all 20 cases in each scope. In each model scope it used 18 direct scans and two support refits. All 20 sample fits used ratios and matched all 48 held-out terms. The explicit Hankel and support arms each fit seven prefixes, and each missed the continuation on all seven. `continuations_48` records these forecast checks separately from the prefix verdict.
+Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports inapplicable arms separately within refusals. With [`--count 20` on alpha.9](../../verification/measurements/alpha9/samples/recurrence.json), automatic routing checked all 20 cases in each scope. In each model scope it used 18 direct scans and two support refits. All 20 sample fits used ratios and matched all 48 held-out terms. The explicit Hankel and support arms each fit seven prefixes, and each missed the continuation on all seven. `continuations_48` records these forecast checks separately from the prefix verdict.
 
 Here are the six-case automatic route measurements on Python 3.12.16 with tracemalloc active, including proposal, checking and proof encoding. Proof bytes are totals, peak bytes are the largest traced allocation peaks and the 95th percentile is the slowest of six cases.
 

@@ -6,13 +6,13 @@
 
 To work on cumulative discovery, record `git rev-parse HEAD 'HEAD^{tree}'` in the checkout you intend to test. Start by [replaying a case](docs/GETTING_STARTED.md#replay-a-case-from-current-source) with standard Python. Then [change the requested outcome](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) and verify that the same evidence leaves it unmet. For the installed server, [test a handoff](docs/END_TO_END.md#move-and-replay-a-recurrence-case) with a changed model. Keep the case, the independent request and any open premises together with the revision.
 
-The [current results](docs/PERFORMANCE.md#current-checkout) cover 154 installed MCP examples, 41 local integration groups and [paired benchmarks](verification/measurements/2026-12-27-followup/README.md). The [earlier audit measurements](verification/measurements/2026-12-27/README.md) retain their original baselines. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
+The [current results](docs/PERFORMANCE.md#current-checkout) cover 154 installed MCP examples, 41 local integration groups and [paired benchmarks](verification/measurements/alpha9/README.md). The [earlier audit measurements](verification/measurements/2026-12-27/README.md) retain their original baselines. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
 
 ## Alpha.9 build
 
 Start with the [alpha.9 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
 
-[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha8-release-checks)
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha9-release-evidence)
 
 | Goal | Start here |
 | --- | --- |
@@ -411,4 +411,4 @@ The original test-discovery invocation for the Python strategy suite lost packag
 
 The build also uses the preceding local Strategy source archive with SHA-256 4908f6ea01784c6ae17971deaf8c7cfa150a12f0a84a9ec27fec78bd3d5474b9. The 202 upstream contract rows and package versions describe the original alpha.1 release. Analytical rules have their own explicit dispatch and documentation. The original proof runtime and verifier retain their registered theorem inventory. Existing earlier studies and dormant research branches provide context only.
 
-The alpha.9 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha4-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA9_RELEASE_CHECKLIST.md).
+The alpha.9 verifier keeps its `serde_json` pin at `1.0.157`. The [publication record](docs/RELEASE_STATUS.md#alpha9-release-evidence) links the staging, qualification, research integration and registry checks for the released commit. For a new version, follow the [archive preparation guide](docs/RUST_CRATE_PREPARATION.md) and [release checklist](docs/ALPHA9_RELEASE_CHECKLIST.md).

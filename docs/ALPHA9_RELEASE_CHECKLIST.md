@@ -2,6 +2,8 @@
 
 [Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](RELEASE_STATUS.md#rust-packages) · [Manifest](../verification/release-packages-alpha9.json)
 
+**[Alpha.9 shipped on 27 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9)** from [`d6bd63f7`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d6bd63f748196c6728807f4a00d954a2ed86b5ff). The [release record](RELEASE_STATUS.md#alpha9-release-evidence) links the three reviewed attempts and the [download checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). Use this checklist to reproduce the release. A subsequent upload requires a new version.
+
 Use the [previous release](ALPHA8_RELEASE_CHECKLIST.md) for historical evidence. The release has two deliverables. The [manual publisher](../.github/workflows/publish-crates.yml) uploads twelve Rust packages. The [MCP workflow](../.github/workflows/mcp.yml) builds MCP 0.7.0 from its source archive, exercises the wheel and supplies a separate installer. The Python proof SDK and private Node runtime have their own versions.
 
 Two crates change executable Rust code. Arbitrary precision gains [divided powers](../profiles/arbitrary-precision/src/divided_power.rs) and faster sparse checks. The verifier adds `negativeGramCoordinate`. Review the default policy, rule registry and verifier source hash separately. The [benchmark replay](../verification/measurements/alpha9/README.md) records the source used for measurements. Release evidence must bind to the final main commit.
