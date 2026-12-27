@@ -8,8 +8,10 @@ Choose the tool by the mathematical object you have and the result you need.
 | --- | --- | --- |
 | One integer matrix and one output row | [Rust discovery library](rust/README.md) | The smallest linear summary for that output across all initial states |
 | Samples and a specified linear model | [Recurrence proof and memory guide](../../docs/MATHEMATICAL_COMPANIONS.md) | A law checked for one trajectory, with an example of saving and reusing it |
+| A checked source law and a new integer orbit | [Recurrence planner](../mcp/PLANNER.md) | Compare transfer with direct fitting and check minimality on the new orbit |
 | A sequence whose next term depends on the index | [Factorial example](../../docs/RESEARCH_METHODS.md#try-a-factorial-prefix) | A first-order polynomial ratio from the separate research worker, checked against a supplied law |
 | Several rational operators, a word or incomplete observations | [Python commands below](#run-a-raw-problem) | A proposed quotient or a specific answer with evidence for a separate checker |
+| Linked claims, assumptions or a result to hand to a reviewer | [Portable research cases](#portable-research-cases) | Replay each claim against the retained goal and identify missing premises |
 | Interval matrices, partial rank information or a finite spectral problem | [Analytical companion](analysis/README.md) | Certificates for the supported analytical operations |
 
 The [recurrence solver guide](../../docs/RECURRENCE_SOLVERS.md) compares ordinary scalar Hankel search, discovery across all starting states and fitting on known coefficient positions. It includes cases where a short prefix admits two different next values.
@@ -86,7 +88,17 @@ node --test spectral.test.mjs
 
 ## Portable research cases
 
-[CASES.md](CASES.md) describes `research_case.py`. It records what a sequence of checked results established, which assumptions carry it, and what changed since an earlier run.
+From this directory, try the [three transfer problems](../../docs/tensor-transfer.md#run-the-three-cases). Use a new directory name for `--out`. Keep the [expected claims](../../qa/integration/tensor-transfer/expected.json) separate from the generated evidence.
+
+~~~sh
+python3 -IB research_case.py pack --plan ../../qa/integration/tensor-transfer/plan.json --out transfer-case
+python3 -IB research_case.py check --case transfer-case --expect ../../qa/integration/tensor-transfer/expected.json
+python3 -IB research_case.py next --case transfer-case --expect ../../qa/integration/tensor-transfer/expected.json
+~~~
+
+Expect `lifts` under `established`. The gain bound depends on the cap implication and the flag filling depends on the supplied geometric identifications. `next` lists both missing premises. This fixture checks replay and leaves all three objectives `unspecified`.
+
+For a new study, [set the objective before searching](CASES.md#decide-what-the-calculation-must-establish) and use `check --require-objectives`. The same guide covers [MCP replay](CASES.md#replay-through-mcp), [moving a case](CASES.md#hand-off-a-case-and-the-next-experiment) and [resuming interrupted work](CASES.md#recover-incomplete-work).
 
 ## Laws, observations, conflicts and affine families
 

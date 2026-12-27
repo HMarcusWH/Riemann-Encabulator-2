@@ -81,6 +81,14 @@ The verifier uses a positive Taylor partial sum to check `exp(logCap) > testCoun
 
 There are at most 128 tests and 24 choices per law. The optional limits `maxCells`, `maxIncidences` and `maxNodes` default to 8,192, 65,536 and 2,048 respectively. Tree depth is at most 24.
 
+### One choice for every scenario
+
+A different question arises when you must exhibit one deterministic assignment for all scenarios. Suppose a cell offers score vectors $(1,0)$ and $(0,1)$, with thresholds $(1,1)$. Each scenario can reach its threshold separately. Neither choice satisfies both.
+
+In the post-alpha.8 checkout, [`simultaneous_lifts`](../companions/discovery/examples/simultaneous-lifts.json) asks for one option per cell. The [case replay](RESEARCH_METHODS.md#check-a-transfer-in-the-current-checkout) selects the second option in each cell, recorded as `[1, 1]` with zero-based indices. Their sum $(0,1,1/2)+(1,1/2,0)=(1,3/2,1/2)$ meets all three thresholds exactly.
+
+For a [closed band of rational step functions](../companions/discovery/examples/interval-lifts.json), check every breakpoint and one midpoint between each consecutive pair. The functions are constant on the open pieces. A value at a breakpoint can differ from both neighbours, so sampling only the open pieces can miss a violation.
+
 ## Prime roles and height ledgers
 
 ```js

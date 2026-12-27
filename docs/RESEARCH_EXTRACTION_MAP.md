@@ -22,6 +22,16 @@ The [four Rust APIs](API.md#native-research-apis-in-alpha8) run directly in appl
 | Scalar recurrence, rational ratio or observable law | [Solver guide](RECURRENCE_SOLVERS.md) | State the data available to the solver and whether the conclusion covers one orbit or every starting state. |
 | Failed constructions | [Research inventory](../qa/integration/README.md) | Reproduce an adverse case before generalizing the proposed method. |
 
+## Post-alpha.8 transfers
+
+The [three-case replay](RESEARCH_METHODS.md#check-a-transfer-in-the-current-checkout) separates the following questions. Each row has its own goal and checker. Passing one supplies no premise to another.
+
+| Source question | Local input and conclusion | What to vary when testing a transfer |
+| --- | --- | --- |
+| [Sixth Zeta-23 route](sixth-route-investigation.md#trace-the-comparison) · Do the two bounds meet? | [Polynomial gain](../companions/discovery/examples/gain-exclusion.json) verifies a margin on every sufficiently large odd scale. The [Lean comparison](../companions/discovery/gain-lean/README.md) explains how a cap for the same witnesses excludes excess. | Try disjoint sets of scales or change the price. Each estimate may survive separately while the comparison fails. |
+| [Choice of lifts](sixth-route-investigation.md#try-the-two-transfer-cases) · Can one selection meet every demand? | [Finite scores](../companions/discovery/examples/simultaneous-lifts.json) or [step functions](../companions/discovery/examples/interval-lifts.json) define the allowed choices. The checker verifies a single assignment or exhaustive rejection. | Allow different choices at each demand and compare with the [joint test](RESEARCH_ARITHMETIC.md#one-choice-for-every-scenario). |
+| [Beilinson–Soulé](beilinson-soule-investigation.md) · Can the same combination meet both ranks of equations? | The [two-column dictionary](../qa/integration/beilinson-soule/flag-descent/joint.goal.json) admits a filling under the supplied geometric identifications. | Remove one column and [replay the separator](../qa/integration/beilinson-soule/flag-descent/obstructed.evidence.json). It rules out a filling in the restricted dictionary only. |
+
 ## Finite relation and descent checks
 
 [Issue 52](ISSUE-52.md) maps each research operation to its finite input, checker, adverse control, resource limits and outstanding mathematical premises. Start with the two-row obstruction and its enlargement. For the [affine controls](../companions/mcp/LINEAR.md#charged-affine-support), preserve the charged set. For the [sparse wire pilot](../companions/proof-verifier/SPARSE.md), keep the goal and policy independent.

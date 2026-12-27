@@ -166,6 +166,17 @@ The alpha.8 theorem crate can screen `Memory` directly. A verified fit to the or
 
 The common workflow supports up to 64 state coordinates, 4,096 observations and positive orders through 64. Discovery alone accepts dimensions through 128. A zero output may have order zero, which memory rejects as a reusable filter. [Operation limits and failure modes](API.md#working-with-recurrences)
 
+## Reuse a method on a changed model
+
+The post-alpha.8 checkout adds [`native_plan_recurrence`](../companions/mcp/PLANNER.md). Its saved handoff carries the verified source, the filter and recent failures. Supply the target model again on every call. Try the [installed demonstration](../companions/mcp/tests/continuity_demo.py) with the native bridge and compare these two targets.
+
+| Initial state for the diagonal model | What the doubling filter suggests | Verified minimal taps |
+| --- | --- | --- |
+| `[1, 1]` | From `2, 5, 13` obtain `1, 3`. Recombine the two factors. | `[6, -5, 1]` |
+| `[0, 1]` | The product still annihilates the sequence, but the doubling component has vanished. | `[-3, 1]` by direct search |
+
+Use `count=3` and `fit_budget=4` for the first row. Direct fitting alone leaves that question open. For the second row, use `count=8` and `fit_budget=5`. Save the second handoff and repeat the altered question. The planner tries direct search first. A recorded miss changes the order of the search. Every accepted law still needs a minimality check on the supplied initial state. Use `compare` to measure the direct control on the same target.
+
 ## Replay the research result
 
 The [external Rust consumer](../verification/mathematical_consumer.rs) follows one documented chain in the [ten-generation study](../research/accumulation/README.md). Each row uses a different system. The replay compares the recovered law with the archived answer and checks minimality against the supplied matrix, output and initial state.

@@ -4,6 +4,8 @@ Zeta-23 needed to bound the cost of translating a function by the logarithms of 
 
 The largest row ratio was about **22.351105771735**. Rounding **up** to six decimals gives the bound **22.351106** used in the paper. Anyone can check the rational calculation without trusting the optimizer or installing Zeta-23.
 
+For the later sixth route, [follow the comparison](#follow-the-sixth-route). The 88 certificates here belong to the earlier spectral estimate.
+
 ## Reproduce the result
 
 Run the following command at the root of the alpha.2 checkout with Python 3.12 and Node.js 22. It needs no network access, third-party Python packages or npm install. Omit `--out` to use a temporary directory. If you keep the evidence, choose a new or empty directory for each run.
@@ -117,3 +119,9 @@ The [four research programs and their commands](https://github.com/HMarcusWH/zet
 - **Products.** The study compares 349 pairs and 297 perturbations. The runtime verifies 401 lifted certificates, rejects 401 damaged dual multipliers and solves 50 smaller programs directly.
 
 The 54 earlier research programs belong to the [Zeta-23 research inventory](https://github.com/HMarcusWH/zeta-23-lean/tree/fbd709b59a68254afde03470072449ed5ec35063/research/step4-local-20261212). They are outside this regression test. See the [original evidence bundle](https://drive.google.com/file/d/1CR9p3MK0Vzo_i6cJ_5gjWZlnWppWmP2l/view) and [research folder](https://drive.google.com/drive/folders/1sF66eM15qDermQzDx2ShGodTjz24G0E5) for the associated records.
+
+## Follow the sixth route
+
+The [sixth terminal composition](PROVENANCE.md#sixth-terminal-composition-in-zeta-23) uses OpenAI tensor arithmetic. To understand what transfers, [trace the argument backwards](sixth-route-investigation.md#trace-the-comparison) from the exclusion of frequent excess. Fix the price and the admissibility budget, obtain a cap for every allowed witness, then ask for a witness with greater gain. Both estimates must apply on the same scale. Even and odd scales can each occur arbitrarily late without ever meeting.
+
+[Run the local examples](RESEARCH_METHODS.md#check-a-transfer-in-the-current-checkout) to test a common choice of lifts and an explicit gain bound. The [Lean proofs and controls](../companions/discovery/gain-lean/README.md) isolate the comparison and triangular substitution. The arithmetic estimates needed for the original endpoint remain upstream.

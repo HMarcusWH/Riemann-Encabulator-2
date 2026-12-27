@@ -43,6 +43,8 @@ cargo test --locked --manifest-path profiles/arbitrary-precision/Cargo.toml --te
 
 Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. This brings the source catalogue to 41 adapters, 19 with direct generators.
 
+This fixture tests replay, so the three objectives are `unspecified` and `objectives.complete` is false. To require a particular scope and conclusion, follow the [reviewer example](../companions/discovery/CASES.md#decide-what-the-calculation-must-establish). The [installed demonstration](research-continuity.md#reproduce-the-handoff) carries a separate objective through transfer and a change of initial state.
+
 ### Model limits
 
 - **Gain.** Use ascending polynomials of degree at most eight, integral lane coefficients and one to eight admissibility slacks. Use reduced rational strings such as `"-1/2"`. On $s=o+hi$ with positive stride, prove $n-1\ge0$, $J-H-\mathrm{charge}-(B+\epsilon)n\ge0$ and all slacks nonnegative, with $\epsilon>0$. The proposer searches starting indices through $10^{12}$. The checker reconstructs each polynomial from $d+1$ points on this progression. A successful certificate covers all subsequent integer indices.

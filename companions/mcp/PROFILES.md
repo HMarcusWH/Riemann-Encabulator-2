@@ -1,6 +1,6 @@
 # Native mathematical profiles over MCP
 
-The [full installer and client guide](README.md) covers setup. The native executable links all six Rust profiles. These 26 tools take mathematical data directly. They accept no file paths, source code or commands.
+The [full installer and client guide](README.md) covers setup. The native executable links all six Rust profiles. Start the server with the default `--profile full` to advertise their tools. The narrower [MCP profiles](README.md#protocol-and-limits) select other tool families. These 26 tools take mathematical data directly. They accept no file paths, source code or commands.
 
 ## Check the connection
 

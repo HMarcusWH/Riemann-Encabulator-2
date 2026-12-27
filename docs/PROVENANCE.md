@@ -54,6 +54,10 @@ The [mathematical foundations index](MATHEMATICAL_FOUNDATIONS.md) records all th
 
 The [six-endpoint catalogue](https://github.com/HMarcusWH/zeta-23-lean/blob/c60de92bdcee566dcf9436fc26fecb2dc8ed09ad/PROOFS.md) adds an OpenAI tensor arithmetic route to the five earlier compositions. The [extraction and replay study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) separates the stored Lean evidence for this sixth endpoint from fresh local checks of the general comparison, finite witnesses and substitution rule. The earlier records below retain their original scope.
 
+## Simultaneous constraints in flag descent
+
+The Beilinson–Soulé [additive flags argument](https://github.com/HMarcusWH/beilinson-soule-encabulator/blob/222d12022a27f716b5cfa8b3d488f16bb63ef71a/roadmap/ADDITIVE-FLAGS.md) motivates keeping two ranks of equations in one rational system. A combination that fills the target may leave unwanted faces at the other rank. The [RE2 transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d2d9061253a91fec5657ce86ba4591519d451817/docs/beilinson-soule-investigation.md) replays a filling and a separator after restricting the chamber dictionary. Both results depend on the supplied face decompositions and orbit labels. Geometric realization, completeness of the dictionary and the general vanishing question remain outside the finite check.
+
 ## Earlier research proof records
 
 The following record is retained from the README, with its original dates, source pins, qualification links and external-replay limitations. It concerns the separate research project.

@@ -7,6 +7,7 @@ For a Rust application, start with the [alpha.8 registry examples](GETTING_START
 | What you want to check | Expected result |
 | --- | --- |
 | [Connect to the MCP server](#check-the-mcp-installation) | Run the installed self-test, call a solver over stdio or HTTP and reject an altered goal. |
+| [Move and replay a recurrence case](#move-and-replay-a-recurrence-case) | Recover a shorter law after the starting state changes. |
 | [Replay the research kits](#replay-the-research-kits) | In a current source checkout, check four studies with standard Python or six with numerical dependencies. |
 | [1. Build the Rust core](#1-check-out-the-release-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
 | [2. Prove a constrained minimum](#2-construct-and-independently-replay-a-proof) | The same proof passes for `-9/2` and fails for `-4`. |
@@ -23,12 +24,22 @@ The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an
 Use a fresh current checkout, separate from the alpha.8 clone in step 1. [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
 
 1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect all listed examples to pass, including native replay, Lean and research. The optional base install checks four examples. Use `--check-available` to test every locally available tool.
-2. Run `first_calculation` through the client. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
+2. Run `first_calculation` through the client with the default `full` profile. Other profiles use different starter examples. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
 3. [Discover and check the recurrence](../companions/mcp/README.md#try-a-mathematical-workflow). Expect rejection after changing a coefficient.
 4. Keep the proof fixed and change its goal from matrix `[["1"]]` to `[["2"]]`. Expect `rejected`. The two matrices are both positive definite. The checker detects that the supplied proof belongs to the first one.
 5. Follow the [full engine checks](../companions/mcp/README.md#exercise-the-full-installation) to test contract coverage, a proof domain, a fresh Lean proof and the six-kit replay.
 
 The [base client test](../companions/mcp/tests/installed_client.py) replays the first calculations and changed goal. For the full installation, run `python3 -IB companions/mcp/tests/full_client.py --dest .mcp-local` from the checkout root. It checks the generated configurations, compares the order-3 and order-4 laws for two observations of the same matrix, verifies them in Rust and Lean, and checks rejection of an invalid transfer. [Reproduce the installation tests](../companions/mcp/README.md#reproduce-the-installation-tests) to check both transports and optional runtimes. Continue in a separate directory for the Rust walkthrough.
+
+## Move and replay a recurrence case
+
+From the same current checkout with the full installation, run the [handoff demonstration](../companions/mcp/tests/continuity_demo.py). To replay in a separate base installation, append `--reviewer /path/to/venv/bin/python`.
+
+```sh
+./.mcp-local/venv/bin/python -IB companions/mcp/tests/continuity_demo.py
+```
+
+The script fixes the goal before searching. A saved doubling rule helps where the direct fit stays open (`planner_only`). The reviewer checks the moved case after the original response is removed. Look for `moved_case.complete` equal to `true`. With the new starting state the old product law is `nonminimal`. The direct fit recovers `["-3","1"]` and a repeat reports `prior_miss_on_same_input`. To try your own model, follow the [planner example](../companions/mcp/PLANNER.md) and [case handoff](../companions/discovery/CASES.md#hand-off-a-case-and-the-next-experiment).
 
 ## Replay the research kits
 

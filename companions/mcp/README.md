@@ -104,6 +104,14 @@ For a sample without a model, `fit_recurrence` uses exact rational Berlekamp–M
 
 For a proof, preserve the original goal independently. Read `encabulator://examples/verify_proof` and call `verify_proof` with that object. The first example establishes positive definiteness of the matrix `[["1"]]`. Keep the proof fixed and replace the goal matrix with `[["2"]]`. The checker rejects that proof even though the changed matrix is also positive definite.
 
+### Test whether a saved law helps
+
+With the native engine in the `laws` or `full` profile, try this request in a connected client.
+
+> Read encabulator://examples/native_plan_recurrence. Keep a copy of the target and degree cap. Set count to 3, fit_budget to 4 and compare to true. Call native_plan_recurrence. Compare its goal with the saved question. If verified, pass its node as the sole entry in the nodes array of case_replay. Report the two search results, the scope and whether replay met the objective.
+
+Expect `comparison.outcome` to be `planner_only`. The saved doubling law helps recover taps `["6","-5","1"]` from three observations. Replay should report `objectives.complete` for a minimal law on the given initial state. The [planner walkthrough](PLANNER.md) changes that state to expose a failed transfer. For independent review, [save the expected goal and objective before the search](../discovery/CASES.md#decide-what-the-calculation-must-establish).
+
 ### Exercise the full installation
 
 1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 105 distinct mapped regression tests for all 202 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.

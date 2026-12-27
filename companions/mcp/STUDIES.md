@@ -32,6 +32,8 @@ fails its independent check is `rejected`. Only `verified` certifies the
 source. For rational samples or a shorter prefix, use the
 [rational recurrence tools](LAWS.md#rational-recurrences).
 
+To test your own source law on a new model, use the [recurrence planner](PLANNER.md). Its `compare` option runs a direct control with the same limits. The [paired archive benchmark](PLANNER.md#paired-check-on-archived-targets) measures this choice separately from the frozen generation policies.
+
 ## Trace a failed conjecture
 
 1. Call `study_records` with `{"collection":"judgments","query":"00b18897df340644c02f8a94/assisted"}`.

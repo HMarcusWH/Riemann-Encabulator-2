@@ -1,5 +1,11 @@
 # Riemann Encabulator 2.0 release status
 
+## Current source checkout
+
+Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). The unreleased arbitrary-precision profile adds [divided powers](../profiles/arbitrary-precision/src/divided_power.rs) and [linear solver improvements](linear-performance-study.md). The finite core retains 202 contracts.
+
+Record the commit for these experiments. The manifests still say `2.0.0-alpha.8`. To reproduce the published packages, use the tag and checksums below.
+
 <a id="alpha8-release-checks"></a>
 
 ## Alpha.8 release evidence

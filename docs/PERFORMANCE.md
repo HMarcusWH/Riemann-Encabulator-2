@@ -1,10 +1,20 @@
 # Mathematical evaluation and performance
 
-[Rust benchmarks](#rust-benchmarks) · [Research benchmarks](#research-benchmarks) · [Solver comparisons](#recurrence-solvers-on-matched-inputs) · [Reproduce](#reproduce) · [Capacity](#p24-capacity-checks)
+[Current checkout](#current-checkout) · [Rust benchmarks](#rust-benchmarks) · [Research benchmarks](#research-benchmarks) · [Solver comparisons](#recurrence-solvers-on-matched-inputs) · [Reproduce](#reproduce) · [Capacity](#p24-capacity-checks)
 
 Read each timing with its **input, claim and clock**. A Rust timer inside a benchmark can measure a library call even when Python prepares the data. A clock around the worker includes communication. CPU seconds, elapsed milliseconds and checker work units answer different questions.
 
-The [post-alpha.8 measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/78cf05fa6844d5350324fe3dfbb47ea617769d7b/docs/tensor-transfer.md) compare the twelve Zeta-23 systems and seven Beilinson–Soulé reductions against the alpha.8 checkout, with raw samples, replay checks and commands.
+## Current checkout
+
+The three studies below measure different costs. The two solver comparisons use [`d5c6fc4`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d5c6fc410671c50657682a88e606fdebc527e5db) as the baseline. The planner comparison removes the saved method while keeping the same recovery budget.
+
+| Question | Measurement | How to interpret it |
+| --- | --- | --- |
+| Can RE2 find unnecessary work in its own solver? | [One-sided substitution](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md#how-the-encabulator-found-a-shortcut-in-its-own-solver) reduced 806 metered operations to 46 at dimension 16. The median paired speedup over 16 batches was 2.90×. | Each timed batch includes twelve systems and independent checks. Dense input handling remains quadratic. |
+| Does recovering only the requested columns help? | On [seven Beilinson–Soulé inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) the ratio of median native command times ranged from 1.65× to 3.52×. The largest split window went from 3.62 s to 1.37 s. | The certificate bytes and logical charges matched. The clock includes native replay and excludes independent Python replay. |
+| Does a transferred pattern pay for itself? | The [paired planner benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md#paired-check-on-archived-targets) verified all 50 final models in both arms. Screening avoided 22 unsuccessful refits. Two transfers succeeded. | The planner still paid for screening and source verification. Direct search was faster overall. Both arms needed 20 recoveries with wider arithmetic. |
+
+Choose a direct fit first when the model and prefix are sufficient and there is no reason to favor a particular factor. For a short prefix with a plausible factor, [compare both routes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) and check minimality on the target. The original [accumulation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md) measured a different search policy and budget. Its 34/50 result belongs to that experiment.
 
 ## Rust benchmarks
 

@@ -1,6 +1,6 @@
 # Recurrence discovery, transfer and analytic checks over MCP
 
-Start with the [MCP installer and client guide](README.md). The eight `native_*` tools on this page use the native backend. `historical_capability` uses the research backend. Each has a runnable example at `encabulator://examples/{name}`. Send the JSON blocks below as the named tool's arguments. Read the mathematical status in the structured result, even when the MCP call succeeds.
+Start with the [MCP installer and client guide](README.md). Use the `laws` or `full` server profile. The `native_*` tools on this page use the native backend. `historical_capability` uses the research backend. Each has a runnable example at `encabulator://examples/{name}`. Send the JSON blocks below as the named tool's arguments. Read the mathematical status in the structured result, even when the MCP call succeeds.
 
 ## Prove a law on one orbit or on every starting state
 
@@ -12,7 +12,7 @@ For a square transition matrix $A$, output row $c$ and initial column $x$, the o
    {"terms":["2","5","13","35","97","275"],"bounded_order":1}
    ```
 
-   The result is `proposed`, with route `fallback` and taps `["6","-5","1"]`. No first-order law sufficed. These taps give $y_{k+2}=5y_{k+1}-6y_k$. The rational tools `fit_recurrence` and `check_recurrence` express the same law as `coefficients=["-6","5"]`. Drop the last tap and negate the others to convert.
+   The result is `proposed`, with route `fallback` and taps `["6","-5","1"]`. No first-order law sufficed. These taps give $y_{k+2}=5y_{k+1}-6y_k$. The rational tools `fit_recurrence` and `check_recurrence` express the same law as `coefficients=["-6","5"]`. Call `convert_convention` with `{"convention":"monic_taps","values":["6","-5","1"]}` to obtain these oldest-first coefficients.
 
 2. Call `native_orbit` to check the proposal for every nonnegative shift. Add `"detail": true` to see validity and minimality as separate verdicts, each `holds`, `fails`, `open` or `not_run`. Without it the Boolean `minimal` field is unchanged, and an undecided minimum is still an `ARITHMETIC_CAPACITY_EXCEEDED` refusal, never `false`. With it, an overflow in the minimality check keeps `status: "verified"` and omits `minimal`.
 
@@ -68,6 +68,8 @@ The residual is `["1","3","9"]`. The product with the supplied factor is `["6","
 ```
 
 This generates fresh target observations and searches the residual through order 1. Expect factor `["-3","1"]`, `verified` and `minimal=true`. With `method="support"`, the tool instead takes the source's nonzero powers and fits new coefficients to the target. In both modes it independently checks the candidate on the target orbit. A short prefix can yield `open` or produce a candidate that gets `rejected`.
+
+To compare against direct fitting, use [`native_plan_recurrence`](PLANNER.md) with the same target and a checked source model. The planner reserves work for direct fitting and tests minimality on the target. Save `handoff` to reuse the method. Send the verified `node` to [`case_replay`](../discovery/CASES.md#replay-through-mcp) to check the conclusion. An `open` answer has no certified node.
 
 ## Reproduce the archived transfer
 
@@ -156,6 +158,6 @@ The ordered `results` array keeps `invalid-input` and `arithmetic-limit` separat
 
 ## Limits
 
-- Recurrence arithmetic uses checked signed 128-bit integers. Even a small result can require wider intermediates. Ten archived prefixes contain observations beyond this range. Their IDs appear in `wide_sources`. Their original terms remain available as strings in `terms` for tools such as `fit_recurrence`.
+- Native recurrence arithmetic uses checked signed 128-bit integers. The [planner](PLANNER.md#selection-and-cost) can retry a limited direct fit with wider rational arithmetic. Even a small result can require wider intermediates. Ten archived prefixes contain observations beyond this range. Their IDs appear in `wide_sources`. Their original terms remain available as strings in `terms` for tools such as `fit_recurrence`.
 - `native_observable` accepts dimension 1–128. Other model checks accept 1–64. Use square matrices and matching vectors. The maximum prefix length is 4,096. Model-specific laws and filters have maximum order 64, including a product after convolution. The all-zero sequence permits the degree-zero law `["1"]` for conjectures and model checks. Filters and bank entries require positive order.
 - Use up to 1,024 saved laws or bank entries. Source IDs use 1–128 ASCII letters, digits or `._-/` and act as opaque keys. Split large banks so the models and snapshot fit a 256 KiB request. The worker caps a result at 512 KiB. Arithmetic or resource errors leave the mathematical question undecided.

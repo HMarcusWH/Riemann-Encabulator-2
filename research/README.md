@@ -12,6 +12,8 @@ Use the [solver guide](../docs/RECURRENCE_SOLVERS.md) to choose a recurrence met
 
 | Question | Entry point | Evidence to keep |
 | --- | --- | --- |
+| Which premises survive a transfer from Zeta-23 or Beilinson–Soulé? | [Replay the three cases](../docs/RESEARCH_METHODS.md#check-a-transfer-in-the-current-checkout) · [Test the assumptions](../docs/RESEARCH_EXTRACTION_MAP.md#post-alpha8-transfers) | Keep the expected goals separate from the witnesses. Record the cap implication and geometric labels still needed. |
+| Does reusing a filter save work on my model? | [Change the initial state](../docs/MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model) · [Planner](../companions/mcp/PLANNER.md) | Compare with direct search on the same target. Keep the verified taps, handoff and work counts for both routes. |
 | Which method works on my sequence? | [Matched recurrence benchmarks](recurrence-benchmarks/README.md) | Inputs or generators, per-case outcomes, timing definitions and controls. Compare solvers with the same model assumptions and verification target. |
 | Can a learned law help on a new orbit? | [Screened worker](../docs/RESEARCH_METHODS.md#screened-recurrence-search) · [Rust transfer example](../docs/MATHEMATICAL_COMPANIONS.md) | The original model and its identifier, the coefficients, the minimum-degree certificate and the search record. A sample-only answer is a proposal. |
 | Does a ratio law explain the next terms? | [Factorial example](../docs/RESEARCH_METHODS.md#try-a-factorial-prefix) · [Prediction and identity checks](recurrence-benchmarks/poly/README.md) | Withheld terms measure prediction. A supplied generating rule lets the checker establish a polynomial identity. |
