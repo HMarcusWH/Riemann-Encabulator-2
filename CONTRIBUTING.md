@@ -19,7 +19,7 @@ RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps
 
 The two allowed lints match the [hosted preview](.github/workflows/production-preview.yml). They cover older loops whose reviewed source is kept unchanged.
 
-After editing public documentation comments in any package, build its Rustdoc from that package's manifest. This catches links that would be broken on docs.rs. The `integer-lattice` profile currently fails on two such links in [`folded_lift.rs`](profiles/integer-lattice/src/folded_lift.rs). Its bytes are pinned by the [B04 evidence record](verification/profile_evidence/b04-integer-lattice.json), so fix them together with that record.
+After editing public documentation comments in any package, build its Rustdoc from that package's manifest. This catches links that would be broken on docs.rs. The staged profile workflow checks public Rustdoc for every manifest on Linux. Use code spans for private helpers mentioned in public documentation. The [profile source verifier](verification/profile_reference_source.py) reads historical snapshots at their recorded commits. Preserve those snapshots when correcting documentation alone.
 
 ```sh
 RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps \

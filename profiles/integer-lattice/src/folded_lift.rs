@@ -72,7 +72,7 @@ pub fn folded_lift_workspace_size(rows: usize, cols: usize) -> Result<usize, Lat
 /// two multiplications that rebuild the entry and the one that advances the
 /// reference power. The count is exact for a check that runs to completion: the
 /// stride of row `r` is `θ^r`, so the exponent is the row index itself and
-/// [`stride_cost`] reads the real cost of [`power_mod`] off it. A check that
+/// `stride_cost` reads the real cost of `power_mod` off it. A check that
 /// refuses stops at the first position that disagrees and performs fewer.
 ///
 /// A shape with no rows or no columns is charged nothing, because it has no
