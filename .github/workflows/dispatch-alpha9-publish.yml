@@ -1,0 +1,37 @@
+name: Request owner-authorized alpha.9 publication
+on:
+  push:
+    branches: ['release-control/alpha9-qualify-d6bd63f7']
+    paths: ['.github/workflows/dispatch-alpha9-publish.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  publish:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm main and all three verified attempts, then request the protected publisher
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: 'd6bd63f748196c6728807f4a00d954a2ed86b5ff'
+          STAGING: '52129472476'
+          QUALIFICATION: '52129957282'
+          INTEGRATION: '52131586014'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          check() {
+            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" --jq '[.head_sha, .head_branch, .run_attempt, .status, .conclusion, .path] | join(" ")')" = "$CANDIDATE main 1 completed success .github/workflows/$2"
+          }
+          check "$STAGING" profile-packages.yml
+          check "$QUALIFICATION" production-qualification.yml
+          check "$INTEGRATION" research-integration.yml
+          gh workflow run publish-crates.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate="$CANDIDATE" \
+            -f staging_run="$STAGING" -f staging_attempt=1 \
+            -f qualification_run="$QUALIFICATION" -f qualification_attempt=1 \
+            -f integration_run="$INTEGRATION" -f integration_attempt=1 \
+            -f release_approved=true
