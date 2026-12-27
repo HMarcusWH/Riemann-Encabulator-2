@@ -6,25 +6,28 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
-The [end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements) compares two source revisions on the same research workloads. Across eight alternating pairs, packing a case with 32 independent goals was 4.74× faster and checking it was 6.60× faster. Exhaustive replay of 4,096 assignments was 10.29× faster with two competing thresholds and 28.64× faster with a failure at the last of twelve scenarios. The timed boundaries exclude MCP transport.
-
-The three studies below measure different costs. The two solver comparisons use [`d5c6fc4`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d5c6fc410671c50657682a88e606fdebc527e5db) as the baseline. The planner comparison removes the saved method while keeping the same recovery budget.
+The [27 December 2026 report](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/README.md) measures [merged source at a598844](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a598844914bbc272e6ca3da66e9015ff86b64d77). The host ran concurrent studies on separate logical CPUs. Compare within each paired experiment. The [pre-merge audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements) and release tables keep their original samples.
 
 | Question | Measurement | How to interpret it |
 | --- | --- | --- |
-| Can RE2 find unnecessary work in its own solver? | [One-sided substitution](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md#how-the-encabulator-found-a-shortcut-in-its-own-solver) reduced 806 metered operations to 46 at dimension 16. The median paired speedup over 16 batches was 2.90×. | Each timed batch includes twelve systems and independent checks. Dense input handling remains quadratic. |
-| Does recovering only the requested columns help? | On [seven Beilinson–Soulé inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md) the ratio of median native command times ranged from 1.65× to 3.52×. The largest split window went from 3.62 s to 1.37 s. | The certificate bytes and logical charges matched. The clock includes native replay and excludes independent Python replay. |
-| Does a transferred pattern pay for itself? | The [paired planner benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md#paired-check-on-archived-targets) verified all 50 final models in both arms. Screening avoided 22 unsuccessful refits. Two transfers succeeded. | The planner still paid for screening and source verification. Direct search was faster overall. Both arms needed 20 recoveries with wider arithmetic. |
+| How much did the audit change? | Against `71b0f1b`, packing 32 goals was 6.57× and 5.88× faster. Replay was 8.14× and 8.69× faster. The two exhaustive checks over 4,096 assignments improved by 10.47× and 27.69× in the first run, 14.23× and 32.99× in the repeat. | Medians of eight and sixteen alternating paired ratios, respectively. All 24 pairs favored the new code on each of these four workloads. Transport was outside the clock. |
+| Did the search settle more questions? | On 24 inconsistent systems with column reduction, completed cases rose from 16 to 24 under the 256-system limit and from zero to 24 under the two-system limit. | A previously open request can now receive a checked answer. A fast refusal and a proof are different outcomes. |
+| Can RE2 find unnecessary work in its own solver? | [One-sided substitution](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md#how-the-encabulator-found-a-shortcut-in-its-own-solver) reduced 806 metered operations to 46 at dimension 16. The median paired speedup over 16 batches was 2.85×. | Against `d5c6fc4`. Each timed batch includes twelve systems and independent checks. Dense input handling remains quadratic. |
+| Does recovering only the requested columns help? | On [seven Beilinson–Soulé inputs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/linear-performance-study.md), native wall-time medians improved by factors of 1.23–3.44. The largest split window went from 9.86 s to 3.26 s. | Against `d5c6fc4`. Certificate bytes and logical charges matched. The clock includes native replay and excludes independent Python replay. |
+| Does a transferred pattern pay for itself? | The [planner comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md#paired-check-on-archived-targets) verified all 50 final models in both arms. With case replay, direct fitting took 1.84 s and the planner took 2.20 s. | Screening avoided 22 unsuccessful refits. Two transfers succeeded. Both arms needed 20 recoveries with wider arithmetic. |
+| Did both routes together get faster? | Running both on all 50 models was 2.09× and 1.91× faster than on `71b0f1b`. | This compares revisions and excludes case replay. It cannot tell you which route to choose. |
+
+[Paired Rust workloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/rust/README.md) · [Proof and discovery runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/proof/README.md) · [Recurrence, study and MCP results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/research/README.md)
 
 Choose a direct fit first when the model and prefix are sufficient and there is no reason to favor a particular factor. For a short prefix with a plausible factor, [compare both routes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) and check minimality on the target. The original [accumulation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md) measured a different search policy and budget. Its 34/50 result belongs to that experiment.
 
 ## Rust benchmarks
 
-Alpha.6 is the first release in this line to add library code: nine factor-free modular contracts in the `integer-lattice` profile, measured in [factor-free modular algebra](#factor-free-modular-algebra) below. Every other measurement on this page keeps its original revision and the alpha.4 implementation it was taken against. Alpha.7 added the arbitrary-precision `linear` module and proof policy version 2, which this page does not measure. Alpha.8 extends `linear`. [Sparse product checks](#sparse-product-checks) times one of its changes through the source checkout. [Install the alpha.8 crates](GETTING_STARTED.md#install-from-cratesio)
+In the [new Rust comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/rust/README.md), 19 core and 29 profile workloads changed by −0.15% and +0.27% against the pre-audit source. The arithmetic was unchanged, so treat differences this small as noise. The historical tables below keep their own revisions and clocks. The alpha.3 and alpha.4 comparison covers their shared operations. Alpha.6 added nine [factor-free modular contracts](#factor-free-modular-algebra) to the integer-lattice profile. Alpha.7 added the arbitrary-precision `linear` module and proof policy version 2. Alpha.8 extended `linear`. The [sparse product comparison](#sparse-product-checks) measures one of those changes. [Install the alpha.8 crates](GETTING_STARTED.md#install-from-cratesio)
 
 ### Published source versus alpha.3
 
-The last paired run used [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/c30854aaafbf9f6f29304fc752734cf9ab77c053) and [PR #32 at `ee5697a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/ee5697a31f7c092d1f74b5f285c9b5ca94e1f4b2). The latter has the same Git tree as the [published alpha.4 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). These are local Linux x86-64 source builds using Rust 1.85.1. Timings cover existing workloads shared by both versions.
+The original alpha.4 paired run used [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/c30854aaafbf9f6f29304fc752734cf9ab77c053) and [PR #32 at `ee5697a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/ee5697a31f7c092d1f74b5f285c9b5ca94e1f4b2). The latter has the same Git tree as the [published alpha.4 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b2b979a2404fc66a3c281906887bddf491bec16a). These are local Linux x86-64 source builds using Rust 1.85.1. Timings cover existing workloads shared by both versions.
 
 | Rust suite | Workloads | Pairs per workload | Median change in elapsed time | Raw samples |
 | --- | ---: | ---: | ---: | --- |
@@ -482,15 +485,17 @@ JS = 0 is one necessary condition. A gap or exactness claim still needs both ran
 
 ## Request stages and batching
 
+The [repeat measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/research/README.md#mcp-and-transfer) measured a median of 1,087.32 ms to start Python, configure backends and build the catalogue. This probe does not launch a server. With the caller warmed up, 40 isolated calls across eight tools had a median of 518.54 ms, including a fresh worker and serialization for each call.
+
 Issue #52, U5. [`stage_benchmark.py`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/tests/stage_benchmark.py) times each stage of an MCP request separately. One run on 2026-12-26, with Python 3.13.18, NumPy 2.5.5, SciPy 1.18.1 and mcp 2.4.0 on Linux x86-64. Each value is a median. The same host gave about twice these worker times in an earlier run that day, so compare runs only on one host.
 
 | Stage | Median (ms) |
 | --- | ---: |
-| Cold service: import the server and build the catalogue (5 runs) | 309 |
+| Start Python, configure backends and build the catalogue (5 runs) | 309 |
 | Interpreter start, `python -I -c pass` (9 runs) | 21 |
 | Interpreter start with `import scipy.optimize` (5 runs) | 381 |
 | `psd_budget`, direct Python call (3 × 1,000 calls) | 0.010 |
-| `psd_budget`, one warm worker call (12 runs) | 134 |
+| `psd_budget`, one fresh worker per call (12 runs) | 134 |
 | `psd_budget_batch`, 128 items in one worker (7 runs) | 137, or 1.07 per item |
 | `native_analytic_batch`, the same 128 decisions (7 runs) | 140, or 1.09 per item |
 
@@ -510,6 +515,8 @@ Stage times are exclusive, so a nested stage is not counted twice. Stage medians
 ```
 
 ## Search coverage and computational cost
+
+The [post-merge rerun](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4ced5b3e8b5ed950219c603c49264be64124bd7c/verification/measurements/2026-12-27/proof/README.md) reproduced the gain of 321 at the same cap. The 95th percentile rose from 23.35 ms to 32.89 ms. The original measurements follow.
 
 In the [held-out campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXACT_UPGRADES.md#decision), `quotient-auto` completed 1,554 of 3,456 ordered goals at 600 construction units; `qualified` completed 1,233. The 321 extra successes comprise **51** from checking only free residual columns and **270** from quotient routing. The paired coverage gain was **9.29 percentage points**, with a recorded 95% bootstrap interval of **8.07–10.68 points**.
 
@@ -626,7 +633,7 @@ Only `rational_reject` should fail. It divides by zero and must return `InvalidD
 
 ### Record a report from a Git checkout
 
-The reporting scripts require the [development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2). Start at its root with Python 3.12 or later and the pinned Rust 1.85.1 toolchain. The runner checks for a clean tree, including untracked files, before and after measurement. The first command should print nothing.
+The reporting scripts require the [development repository](https://github.com/HMarcusWH/Riemann-Encabulator-2). Start at its root with Python 3.12 or later and the pinned Rust 1.100.1 toolchain. Both parts of a combined report use the active compiler and the runner checks that their compiler identities agree. The runner checks for a clean tree, including untracked files, before and after measurement. The first command should print nothing.
 
 ```sh
 git status --porcelain=v1 --untracked-files=all
