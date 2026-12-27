@@ -1,5 +1,6 @@
 """Research adapter tests against the bundled engine and records."""
 
+from copy import deepcopy
 from importlib.util import find_spec
 import json
 import sys
@@ -38,6 +39,26 @@ class Research(unittest.TestCase):
         huge = dict(args["manifest"], source_revision="x" * (1 << 20))
         with self.assertRaisesRegex(ToolFailure, "1 MiB"):
             api.case_summary(huge, args["expected"])
+
+    def test_case_summary_checks_manifest_metadata(self):
+        from encabulator_mcp.failures import Code, ToolFailure
+        args = api.EXAMPLES["case_summary"]
+        for edit in (lambda m: m["producers"].update(research_case=True),
+                     lambda m: m["producers"].update(research_case=77),
+                     lambda m: m["producers"].update(linear_program=2),
+                     lambda m: m["nodes"][0]["goal_ref"].update(format="evidence"),
+                     lambda m: m["nodes"][0]["evidence_ref"].update(bytes=3),
+                     lambda m: m["objects"].pop("c" * 64),
+                     lambda m: m.update(roots=["absent"])):
+            manifest = deepcopy(args["manifest"])
+            edit(manifest)
+            with self.subTest(manifest=manifest):
+                with self.assertRaises(ToolFailure) as error:
+                    api.case_summary(manifest, args["expected"])
+                self.assertEqual(error.exception.code, Code.INVALID)
+        wrong = deepcopy(args["expected"])
+        wrong["nodes"]["lp"]["adapter"] = "linear_certificate"
+        self.assertFalse(api.case_summary(args["manifest"], wrong)["nodes"][0]["goal_matches"])
 
     def test_rule90(self):
         self.assertEqual(api.rule90_intersection([15, 23, 27]),

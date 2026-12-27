@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import sys
 import sysconfig
+import tempfile
+from fractions import Fraction
 from threading import Event
 import unittest
 from unittest.mock import patch
@@ -94,6 +96,7 @@ def check_native(binary, source):
     require(verifier_source_digest(source, change_filter=True) != expected, "filter source missing from identity")
     verifier = ProofVerifier(binary, expected_verifier_source_sha256=expected)
     check_filter(binary, expected)
+    check_linear_results(verifier)
     policy = verifier.policy()
     require(canonical_bytes(exact_json(policy)) == policy, "invalid default native policy")
     valid = verifier.verify(proof, goal=goal, policy=policy)
@@ -128,6 +131,48 @@ def check_native(binary, source):
                              expected_registry_sha256=CONDITIONAL_REGISTRY)
     conditional = check_conditional(sequents, source, proof, goal_value)
     check_batch(verifier, (proof, goal, policy, canonical_bytes(bad_policy)), conditional)
+
+
+def check_linear_results(verifier):
+    """Keep both expected claims outside the planner, including the wide exact optimum."""
+    planner = """
+import { readFileSync } from 'node:fs';
+import { planLinearProgramProof } from './companions/proof-runtime/planner.mjs';
+import { encodeProof } from './companions/proof-runtime/verify.mjs';
+const problem = JSON.parse(readFileSync(0, 'utf8'));
+process.stdout.write(encodeProof(planLinearProgramProof(problem, { systems: 2 })));
+"""
+    # The identity constraints fix every coordinate to one. Each input fits
+    # in 256 digits but the reduced sum has two components over 4,300 digits.
+    n = 18
+    costs = [Fraction(1, 10**255 + i + 1) for i in range(n)]
+    fixed = {"objective": costs, "rhs": ["1"] * n,
+             "constraints": [[str(int(i == j)) for j in range(n)] for i in range(n)]}
+    optimum = {"type": "linearProgramOptimal", "problem": fixed, "point": fixed["rhs"], "value": sum(costs)}
+    # Twelve pairs sum to one each. Imposing a total of thirteen is inconsistent.
+    pairs = [[str(int(i == j % 12)) for j in range(24)] for i in range(12)]
+    conflict = {"constraints": pairs + [["1"] * 24], "rhs": ["1"] * 12 + ["13"], "objective": ["1"] * 24}
+    impossible = {"type": "linearProgramInfeasible", "problem": conflict}
+    compatible = {**conflict, "rhs": ["1"] * 12 + ["12"]}
+    policies = [verifier.policy(), verifier.linear_policy()]
+    with tempfile.TemporaryDirectory() as work:
+        packet, expected = (Path(work) / name for name in ("proof", "goal"))
+        for claim, changed in ((optimum, {"value": "0"}), (impossible, {"problem": compatible})):
+            goal = canonical_bytes(claim)
+            wrong = canonical_bytes({**claim, **changed})
+            proof = subprocess.check_output(["node", "--input-type=module", "-e", planner], cwd=ROOT,
+                                            input=canonical_bytes(claim["problem"]), timeout=30)
+            packet.write_bytes(proof)
+            expected.write_bytes(goal)
+            oracle = subprocess.check_output([sys.executable, "-IB", ROOT / "verification/check_proof_v1.py",
+                                              packet, expected], timeout=30)
+            require(oracle == goal, "independent Fraction replay did not establish the supplied LP goal")
+            for policy in policies:
+                require(verifier.verify(proof, goal=goal, policy=policy).status is VerificationStatus.ESTABLISHED,
+                        "Rust rejected the independent LP goal")
+                require(verifier.verify(proof, goal=wrong, policy=policy).status is VerificationStatus.REJECTED,
+                        "Rust accepted a changed LP goal")
+    print("Node, Fraction replay and Rust checked the wide LP optimum and dependent-row obstruction.")
 
 
 def check_filter(binary, source_sha):

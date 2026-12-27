@@ -153,10 +153,14 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out.getvalue(), "")
 
     async def test_catalogue_probe_is_shared_without_blocking_ping(self):
+        for uri in ("encabulator://catalog", "encabulator://capabilities"):
+            with self.subTest(uri=uri):
+                await self.shared_probe(uri)
+
+    async def shared_probe(self, uri):
         server = service.Service()
         loop = asyncio.get_running_loop()
         started, release = asyncio.Event(), threading.Event()
-        uri = "encabulator://catalog"
 
         def probe(_, profile="full"):
             self.assertEqual(profile, "full")

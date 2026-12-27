@@ -124,7 +124,7 @@ class Formal(unittest.TestCase):
                 formal._axioms(log, {"X"})
 
     def test_repository_inputs(self):
-        expected = {"local": 4, "ring": 3, "spectral": 2, "rule14": 13, "composition": 4, "slot-sum": 9}
+        expected = {"local": 4, "ring": 3, "spectral": 2, "rule14": 13, "composition": 4, "slot-sum": 9, "gain": 10}
         for group, count in expected.items():
             files, required = formal._group(group, 0)
             self.assertEqual(len(required), count)
@@ -175,12 +175,15 @@ class Formal(unittest.TestCase):
         with TemporaryDirectory() as folder, patch.object(setup, "_download") as download:
             setup.provision(Path(folder))
             download.assert_not_called()
-        for group in ("local", "ring", "spectral", "rule14", "composition", "slot-sum", "orbit"):
+        for group in ("local", "ring", "spectral", "rule14", "composition", "slot-sum", "gain", "orbit"):
             with self.subTest(group=group):
                 result = formal.lean_replay(group)
                 self.assertTrue(result["kernel_checked"])
                 self.assertTrue(result["axioms"])
                 self.assertEqual(result["trust"], 0)
+                if group == "gain":
+                    self.assertEqual(len(result["axioms"]), 10)
+                    self.assertFalse(any(result["axioms"].values()))
         for case in (formal.EXAMPLES["lean_recurrence"],
                      {"matrix": [["-3"]], "output": ["2"], "coefficients": ["-3"]},
                      {"matrix": [["0"]], "output": ["1"], "coefficients": ["0", "0"]},

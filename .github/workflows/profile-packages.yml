@@ -183,6 +183,19 @@ jobs:
         run: |
           cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
           cargo +1.100.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --locked
+      - name: Check public Rustdoc for all release packages
+        if: runner.os == 'Linux'
+        env:
+          RUSTDOCFLAGS: -D warnings
+          CARGO_TARGET_DIR: ${{ runner.temp }}/release-docs
+        run: |
+          python3 -B - <<'PYTHON'
+          import json, pathlib, subprocess
+          manifest = pathlib.Path("verification/release-packages-alpha8.json")
+          for package in json.loads(manifest.read_bytes())["packages"]:
+              subprocess.run(["cargo", "+1.100.1", "doc", "--locked", "--offline",
+                              "--no-deps", "--manifest-path", package["manifest"]], check=True)
+          PYTHON
       - name: Build archives and replay the isolated consumer offline
         env:
           PROFILE_PACKAGE_OUTPUT: ${{ runner.temp }}/profile-package-evidence

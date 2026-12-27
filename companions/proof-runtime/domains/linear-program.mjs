@@ -1,5 +1,5 @@
 import {
-  ONE, ZERO, ProofError, dimension, divide, multiply, negate, positive, readMatrix, readVector,
+  ONE, ZERO, ProofError, dimension, divide, dot, equal, multiply, negate, positive, readMatrix, readVector,
   requireThat, subtract, writeRational, writeWireRational, zero,
 } from '../exact.mjs';
 import { factorSquare, solveSquare } from './internal/solve-square.mjs';
@@ -116,6 +116,7 @@ function search(problem, A, b, c, retained, budget) {
   });
   const reduced = independent.map(i => A[i]);
   const reducedRhs = independent.map(i => b[i]);
+  let checkOmittedRows = independent.length < height;
   const vectors = Array.from({ length: width }, (_, index) => reduced.map(row => row[index]));
   budget.scans ??= budget.remaining * problem.objective.length * Math.max(1, independent.length);
   for (const columns of independentBases(vectors, independent.length, () => budget.scans-- > 0)) {
@@ -124,10 +125,34 @@ function search(problem, A, b, c, retained, budget) {
     const factor = factorSquare(basis);
     if (!factor) continue;
     const basic = factor.solve(reducedRhs);
-    if (!basic.every(nonnegative)) continue;
+    const feasible = basic.every(nonnegative);
+    if (!feasible && !checkOmittedRows) continue;
     const point = Array(width).fill(ZERO);
     columns.forEach((j, i) => { point[j] = basic[i]; });
 
+    // Even a signed solution fixes the residual on every omitted row.
+    // Charge a transpose solve only for a conflict or a cost dual.
+    if (checkOmittedRows) {
+      checkOmittedRows = false;
+      const conflict = A.findIndex((row, i) => !independent.includes(i) && !equal(dot(row, point), b[i]));
+      if (conflict >= 0) {
+        if (budget.remaining-- === 0) return budgetStop;
+        try {
+          const weights = factor.solveTranspose(columns.map(j => A[conflict][j]));
+          const dual = Array(height).fill(ZERO);
+          independent.forEach((row, i) => { dual[row] = weights[i]; });
+          dual[conflict] = negate(ONE);
+          const witness = { kind: 'infeasible', dual: wireVector(positive(dot(b, dual)) ? dual.map(negate) : dual) };
+          if (verifyLinearProgram(problem, witness)) return { status: 'verified', witness };
+        } catch (error) {
+          if (!(error instanceof ProofError) || error.code !== 'RESOURCE_LIMIT' || budget.remaining <= 0) throw error;
+        }
+        // A multiplier can exceed the wire limit. Search phase I with
+        // the remaining budget instead of testing more infeasible bases.
+        break;
+      }
+    }
+    if (!feasible) continue;
     if (budget.remaining-- === 0) return budgetStop;
     const basicDual = factor.solveTranspose(columns.map(j => c[j]));
     const dual = Array(height).fill(ZERO);

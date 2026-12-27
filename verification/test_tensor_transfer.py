@@ -66,10 +66,59 @@ class Gain(unittest.TestCase):
                  charge=["0"], admissibility=[["-3", "1"]])
         self.assertEqual(judge.check_gain(g, propose_gain(g))["first_scale"], 3)
         delayed = dict(g, cap_from=10**12, stride=5)
-        self.assertEqual(judge.check_gain(delayed, propose_gain(delayed))["first_scale"], 10**12+3)
+        work = {}
+        self.assertEqual(judge.check_gain(delayed, propose_gain(delayed, work))["first_scale"], 10**12+3)
+        self.assertEqual(work, {"unit": "tail_trials", "count": 1})
+        later = dict(g, cap_from=8, admissibility=[["-17", "1"]])
+        self.assertEqual(judge.check_gain(later, propose_gain(later))["first_scale"], 17)
 
 
 class Lifts(unittest.TestCase):
+    def test_forced_rows_do_not_consume_the_search_budget(self):
+        # The first 11 choices always leave the last pair incompatible.
+        # Re-visiting 20 singleton rows on every branch used to exhaust 20,000
+        # visits despite being inside the independent 4,096-assignment limit.
+        g = dict(format=judge.LIFTS, thresholds=["1/2", "1"],
+                 cells=[[["0", "0"], ["-1/24", "0"]]]*11
+                       + [[["0", "0"]]]*20 + [[["1", "0"], ["0", "1"]]])
+        work = {}
+        result = judge.check_lifts(g, propose_lifts(g, work))
+        self.assertEqual(result, {"status": "no_common_lift", "assignments": 4096})
+        self.assertEqual(work["count"], 8191)
+
+    def test_forced_offsets_preserve_order_and_signed_margins(self):
+        g = dict(format=judge.LIFTS, thresholds=["1/6", "-1/9"],
+                 cells=[[["-1/3", "0"]], [["0", "0"], ["1/2", "1/9"]], [["0", "-2/9"]]])
+        self.assertEqual(propose_lifts(g)["choices"], [0, 1, 0])
+        g["cells"][1].pop(0)
+        result = judge.check_lifts(g, propose_lifts(g))
+        self.assertEqual(result["choices"], [0, 0, 0])
+        self.assertEqual(result["margins"], ["0", "0"])
+        with self.assertRaisesRegex(ValueError, "exists"):
+            judge.check_lifts(g, dict(goal_sha256=judge.digest(g), choices=None))
+
+    def test_scaled_negative_decisions_against_fraction_enumeration(self):
+        rng = Random(299)
+        outcomes = set()
+        for _ in range(120):
+            def vector():
+                return [Fraction(rng.randint(-6, 6), rng.choice([3, 5, 6, 11, 13])) for _ in range(3)]
+            cells = [[vector() for _ in range(rng.randint(1, 3))] for _ in range(5)]
+            target = vector()
+            g = dict(format=judge.LIFTS, thresholds=list(map(str, target)),
+                     cells=[[list(map(str, row)) for row in cell] for cell in cells])
+            expected = next((list(ids) for ids in product(*(range(len(c)) for c in cells))
+                             if all(sum(c[i][j] for c, i in zip(cells, ids)) >= t
+                                    for j, t in enumerate(target))), None)
+            outcomes.add(expected is not None)
+            proposal = propose_lifts(g)
+            self.assertEqual(proposal["choices"], expected)
+            judge.check_lifts(g, proposal)
+            if expected is not None:
+                with self.assertRaisesRegex(ValueError, "exists"):
+                    judge.check_lifts(g, dict(proposal, choices=None))
+        self.assertEqual(outcomes, {True, False})
+
     def test_closed_band_needs_endpoints_and_open_cells(self):
         g = example("interval-lifts")
         e = propose_lifts(g)

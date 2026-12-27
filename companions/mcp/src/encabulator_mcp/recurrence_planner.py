@@ -1,5 +1,6 @@
 """Recheck a portable method, try it within budget, and protect the direct solve."""
 
+from functools import lru_cache
 from typing import Annotated, Literal
 
 from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr, with_config
@@ -10,6 +11,7 @@ from .failures import Code, ToolFailure
 from .registry import tool
 
 _SCOPE = "given_initial_state"
+_HANDOFF_LIMIT = 180 * 1024
 _COUNT = Annotated[StrictInt, Field(ge=2, le=128)]
 _ROUTE = {"enum": ["filter", "support", "hankel", "rational"]}
 _VERIFIED = {
@@ -71,6 +73,18 @@ class Handoff(TypedDict):
     capacity_recovery: Literal["fit_recurrence"]
     misses: Annotated[list[Miss], Field(max_length=8)]
     sha256: Annotated[StrictStr, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+# Load the two fixed checker modules once per worker. No inputs, proofs,
+# verdicts or method history persist between searches.
+@lru_cache(maxsize=1)
+def _checker():
+    return laws._engine("_plan_checker", "verification/check_recurrence_route.py")
+
+
+@lru_cache(maxsize=1)
+def _contract():
+    return laws._engine("_plan_contract", "verification/check_case_contract.py")
 
 
 def _bound_model(model):
@@ -179,8 +193,7 @@ def _support_screen(judge, parsed, taps, count):
     screen = dict(rows=rows, powers=powers)
     try:
         samples = judge.law.moments(*parsed, count)
-        contract = laws._engine("_support_columns", "verification/check_case_contract.py")
-        first = contract.first_dependence((samples[i:i+rows] for i in powers), judge.law.MAX_BITS)
+        first = _contract().first_dependence((samples[i:i+rows] for i in powers), judge.law.MAX_BITS)
     except ValueError:
         return dict(screen, status="inconclusive"), samples
     if first is None:
@@ -190,14 +203,12 @@ def _support_screen(judge, parsed, taps, count):
     return dict(screen, status="candidate"), samples
 
 
-def _attempt(judge, parsed, target, recipe, count, route, bound, samples=None):
+def _attempt(target, recipe, count, route, bound, samples):
     """Count candidate systems using the search order in companions/theorems."""
     row = dict(route=route, systems=bound, target_checks=0, counts_exact=True)
     try:
         if route == "hankel":
-            if samples is None:
-                samples = judge.law.moments(*parsed, count)
-            if any(not -(1 << 127) <= x < (1 << 127) for x in samples):
+            if samples is None or any(not -(1 << 127) <= x < (1 << 127) for x in samples):
                 row.update(outcome="capacity", systems=0)
                 return row
             fit = laws.native_conjecture(list(map(str, samples)), max_order=bound - 1)
@@ -217,8 +228,6 @@ def _attempt(judge, parsed, target, recipe, count, route, bound, samples=None):
         # The bridge cannot say which system overflowed. Debit the upper
         # bound and label it so it is never reported as an exact measurement.
         return dict(row, outcome="capacity", counts_exact=False, target_checks=1)
-    except judge.law.Rejected:
-        return dict(row, outcome="capacity", systems=0)
     if "taps" in result:
         row["candidate"] = result["taps"]
     if route == "hankel" and "open" in (result.get("validity"), result.get("minimality")):
@@ -230,17 +239,10 @@ def _attempt(judge, parsed, target, recipe, count, route, bound, samples=None):
     return dict(row, outcome="verified")
 
 
-def _recover(judge, parsed, target, count, reserve, samples=None):
+def _recover(target, reserve, samples):
     """One bounded portable fit on the same prefix after native arithmetic capacity."""
     row = dict(route="rational", systems=0, target_checks=0, counts_exact=True, portable_fits=0)
-    if len(parsed[0]) > 24:
-        return dict(row, outcome="capacity")
-    try:
-        if samples is None:
-            samples = judge.law.moments(*parsed, count)
-    except judge.law.Rejected:
-        return dict(row, outcome="capacity")
-    if any(abs(x) >= 10**256 for x in samples):
+    if samples is None or len(target["matrix"]) > 24 or any(abs(x) >= 10**256 for x in samples):
         return dict(row, outcome="capacity")
     row["portable_fits"] = 1
     fit = discovery.fit_recurrence(list(map(str, samples)))
@@ -263,8 +265,7 @@ def _node(judge, goal, taps):
                     scope=_SCOPE, assumptions=[], law={"taps": taps})
     try:
         conclusion = judge.check(goal, evidence)
-        contract = laws._engine("_plan_contract", "verification/check_case_contract.py")
-        if not contract.minimal(judge, goal, conclusion):
+        if not _contract().minimal(judge, goal, conclusion):
             raise ToolFailure(Code.REJECTED, "Target replay disagreed on minimality")
     except judge.law.Rejected as error:
         raise ToolFailure(Code.REJECTED, f"Independent target replay failed: {error}") from None
@@ -287,7 +288,7 @@ def native_plan_recurrence(target: laws.Orbit, degree_cap: laws.Order, count: _C
     separate direct control under an equal additional budget.
     """
     _bound_model(target)
-    judge = laws._engine("_plan_checker", "verification/check_recurrence_route.py")
+    judge = _checker()
     goal = dict(format=judge.PROBLEM, scope=_SCOPE, model=target, degree_cap=degree_cap)
     parsed, dimension, _ = judge.inputs(goal)
     recipe = _admit(judge, source, handoff)
@@ -304,10 +305,17 @@ def native_plan_recurrence(target: laws.Orbit, degree_cap: laws.Order, count: _C
     if screen:
         report["support_screen"] = screen
     for route, bound in routes:
-        row = _attempt(judge, parsed, target, recipe, count, route, bound, samples)
+        # The screen, native fit and wider recovery need the same prefix.
+        # The independent model and minimality checks still recompute it.
+        if route == "hankel" and screen is None:
+            try:
+                samples = judge.law.moments(*parsed, count)
+            except judge.law.Rejected:
+                samples = None
+        row = _attempt(target, recipe, count, route, bound, samples)
         attempts.append(row)
         if route == "hankel" and row["outcome"] == "capacity":
-            row = _recover(judge, parsed, target, count, reserve, samples)
+            row = _recover(target, reserve, samples)
             attempts.append(row)
         if row["outcome"] == "verified":
             taps = row["candidate"]
@@ -327,7 +335,9 @@ def native_plan_recurrence(target: laws.Orbit, degree_cap: laws.Order, count: _C
         else:
             report["next"] = "Review the degree cap and model, then try case_propose with adapter recurrence_route."
     if recipe:
-        while recipe["misses"] and len(limits.encode(recipe)) > 180 * 1024:
+        # The digest is part of the serialized handoff. Size the final
+        # envelope before signing it, including the field name and quotes.
+        while recipe["misses"] and len(limits.encode(dict(recipe, sha256="0" * 64))) > _HANDOFF_LIMIT:
             recipe["misses"].pop(0)
         report["handoff"] = dict(recipe, sha256=judge.law.digest(recipe))
     systems = sum(a["systems"] for a in attempts)

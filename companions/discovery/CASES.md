@@ -9,7 +9,7 @@ python3 -B companions/discovery/research_case.py diff --old CASE_A --new CASE_B 
 python3 -B companions/discovery/research_case.py next --case CASE --expect EXPECTED.json
 ```
 
-`check` exits with 0 when every requested output replays, 1 when one is unresolved, and 2 for an invalid case. The MCP tool `case_summary` takes an in-memory manifest and expected statement. It returns an inventory and replays nothing.
+`check` exits with 0 when every requested output replays, 1 when one is unresolved, and 2 for an invalid case. The MCP tool `case_summary` takes the complete in-memory manifest, including its object table, and an expected statement. It checks producer versions, dependency order, roots, reference formats and byte lengths against the table. It returns an inventory and replays nothing. Only offline `check` reads the object files, verifies their digests and checks the contents of multi-file bundles.
 
 ## Replay through MCP
 
@@ -61,6 +61,8 @@ The digest binds the original goal including the model, degree cap, format and s
 
 A parent has an id, a conclusion type, a descriptive transformation and an optional role. Use `hint` for search guidance, `schedule` for ordering with a required successful predecessor, and `inference` with a registered rule for a mathematical premise. Hints and schedules transfer no assumptions. A legacy edge keeps its prior replay semantics and cannot satisfy an explicit objective until classified.
 
+If an inference depends on an earlier unclassified edge, `unclassified_edges_at` names the nodes that still need roles. Classify those edges before claiming completion. A failed hint leaves independent proposals runnable, including during recovery. A schedule can delay a calculation but does not enter the mathematical inputs of a later export.
+
 For an inference, independently specify the same ordered list under `parents` in the external expectation, or `expected_parents` on the MCP node. A missing or altered edge prevents promotion. Explanatory text alone cannot register a theorem. The [inference checker](../../verification/check_case_contract.py) supports the following rules.
 
 | Rule | What the checker requires |
@@ -68,6 +70,7 @@ For an inference, independently specify the same ordered list under `parents` in
 | `specialize_law` | Same matrix, output and law, moving from all initial states to a specified one. Minimality is checked again on request. |
 | `gain_tail` | Same family, progression, cap, lanes, charge, prices and admissibility. The parent starts no later and proves at least the requested separation. The external cap implication remains a premise. |
 | `weil_bracket`, `weil_export`, `lp_export` | The existing independent graph or portable proof adapter reconstructs the relationship from the indicated parent. |
+| `signed_lift` | A `signed_full_lift` with `claim: "reconstruction"` must reproduce the exact signed chain from one `projected-solution` parent for the same cycle. A `direct_witness` can establish a filling independently. |
 
 Inspect `inference_rules` in `case_adapters` for accepted parent conclusion types. A finite lift cannot supply a cap on an infinite progression. If the child holds on its own but the claimed inference fails, the reviewer can inspect `own_claim_only` and the missing relationship.
 
@@ -93,6 +96,8 @@ python3 -IB companions/discovery/research_case.py resume --run RUN --plan REVISE
 ```
 
 The run can move. Its `progress.json` lists checked proposal candidates, supplied evidence still needing replay, missing parents, work and next actions. Resume rechecks cached proposals and regenerates corrupt or incompatible candidates. A changed input needs a new independent expectation. The prior run is left intact. A journal describes activity and never serves as a proof.
+
+Resume checks the frozen plan against `frozen_plan_sha256` when present and verifies each copied input against its content-addressed name. A changed snapshot stops recovery. Restore the original bytes or provide a separate revised plan with `--plan`. Older journals lack the frozen plan digest.
 
 ### Carry mathematical conventions explicitly
 
@@ -139,7 +144,7 @@ Every adapter is a fixed entry in `ADAPTERS`. A case cannot name a command, a mo
 | `signed_full_lift` (B7) | `check_pencils.check_discovery` from the parent's files, or `check_bundle` for a direct witness | The signed filling with dY = z |
 | `lift_cost_search` (B8) | `check_pencils.check_minimum` and `check_scan` | The B8 statements, with the policy's `scan_limit` giving an upper bound only |
 | `relative_image_coverage` (B9) | `check_relative_image.check_window` with native rank certificates | Wanted, covered and missing for one window |
-| `joint_face_cancellation` (B10) | `check_relative_image.joint_cancellation` | The combinatorial status. With `reading: geometric`, the five open premises become assumptions |
+| `joint_face_cancellation` (B10) | `check_relative_image.joint_cancellation` | Require every relative cell in `x` and the changes `D` to have a column in `H`. Pin `reading` in the expected conclusion to distinguish the default `combinatorial` result from `geometric`, which retains five assumptions. |
 | `disjoint_translate_rank` (B11) | `check_translate_rank.check_case` | The exact r_n. A class conclusion carries `closure-comparison-hypotheses`. Unspecified chain charts remain unavailable |
 | `support_enlargement`, `pivot_trace`, `w3_trace` | `check_enlargement`, `check_pivot_trace`, `check_w3_trace` | Checked stages with dual pairings or a replay of the flattened trace |
 | `pullback`, `symmetry`, `characters`, `substitution`, `lp_conflict` | `check_relation_maps` | The finite map, ledger or conflict for the supplied operands |
@@ -162,6 +167,7 @@ The finite adapters accept an independent goal and evidence with empty parameter
 
   Outstanding assumptions follow mathematical premises and legacy edges. A node rejects any assumption that it, or the expected statement, does not allow.
 - **diff.** The new case is always replayed. The old case is replayed too, unless `--old-report` gives a recorded check of it.
+  - Current reports bind both the manifest and the independent expectations by digest. Older reports have only partial bindings. Omit `--old-report` to recompute the comparison from both cases.
   - **Statuses.** Each node is `unchanged_replayed`, `changed_replayed`, `needs_regeneration`, `blocked_parent`, `unavailable` or `rejected`.
   - **Changes.** The diff lists changed inputs and their dependents. It reports source revision, method and contract changes separately in `provenance`.
   - **Theorem and delivery.** It reports a changed conclusion separately from a lost delivery route. A replaced checker counts as a change.
@@ -174,7 +180,7 @@ The finite adapters accept an independent goal and evidence with empty parameter
 - parent records, the mathematical parent conclusion digests and proposal options, including induction seeds and source revision;
 - the checker fingerprint and the Python version.
 
-A hit skips the proposal only. The cached evidence is replayed under the current goal, and a failed replay proposes afresh. Each pack, check or diff receives a fresh analytical graph session. The source, bracket and portable matrix adapters share one rebuilt canonical source within the operation. Every supplied transcript is still compared with it. A diff checks both cases in one session, even when only one source transcript is valid. The report records the source rebuild and shared proposal counts in `analytic_session`.
+A hit skips the proposal only. The cached evidence is replayed under the current goal, and a failed replay proposes afresh. Each pack, check or diff receives a fresh analytical graph session. Within one operation repeated nodes can reuse the loaded checker module. Each witness gets a separate check. The source, bracket and portable matrix adapters share one rebuilt canonical source within the operation. Every supplied transcript is still compared with it. A diff checks both cases in one session, even when only one source transcript is valid. The report records the source rebuild and shared proposal counts in `analytic_session`.
 
 ## The two bridges and the comparison test
 
@@ -193,6 +199,8 @@ The fixtures are in [`qa/integration/research-capabilities/cases/`](../../qa/int
 | Checker revision, and the proof-v1 runtime missing | The LP is `changed_replayed` with the same conclusion. Both portable children are `unavailable`: the route is lost, and the theorem is unchanged |
 
 The Beilinson–Soulé case `bs10-11` replays B6–B11 over the [pinned PR 10 and 11 fixtures](../../verification/fixtures/bs10_11/README.md). The quick variant takes 3.6 s. It replays the first 25 scan records and reports "427 as an upper bound only (search incomplete)". With `RE2_BS_FULL=1`, the complete case replays all 625 records in about 19 s. It then reports "minimum 398 for this fixed solution and lift domain" and "398 as an upper bound for unrestricted full support".
+
+Both plans use `signed_lift` for the B6 to B7 reconstruction. The [external expectation](../../qa/integration/research-capabilities/cases/expected/bs10-11.json) pins the edge and the original 557-term chain digest. Its `lift` objective can be checked on its own by setting `requested` to `["lift"]` in a copy. For MCP, include both `discovery` and `lift`, and pass the expected `parents` array as `expected_parents` on `lift`. The 398-term `winner` is a separate direct witness and cannot satisfy this reconstruction.
 
 ## Scope
 

@@ -171,11 +171,14 @@ def main():
     }
 
     def bs_plan(variant, cost_policy, coverage_policy):
+        lift = node("lift", "signed_full_lift", bs_goals["lift"], files_of("discovery/", full),
+                    scope="one signed chain with dY = z")
+        lift["parents"] = [{"id": "discovery", "conclusion": "projected-solution", "transformation": "signed-lift",
+                            "role": "inference", "rule": "signed_lift"}]
         nodes = [
             node("discovery", "generator_enlargement", bs_goals["discovery"], files_of("discovery/", projected),
                  scope="38 pencils at radius 4, w = 5; projected system only"),
-            node("lift", "signed_full_lift", bs_goals["lift"], files_of("discovery/", full),
-                 [("discovery", "projected-solution", "signed-lift")], scope="one signed chain with dY = z"),
+            lift,
             node("winner", "signed_full_lift", bs_goals["winner"], files_of("winner/", full),
                  scope="one signed chain with dY = z"),
             node("cost", "lift_cost_search", bs_goals["cost"],
@@ -234,6 +237,12 @@ def main():
     nodes = {nid: {"adapter": adapters[nid], "goal_sha256": hashlib.sha256(canonical(bs_goals[nid])).hexdigest(),
                    "allowed_assumptions": obligations if nid == "joint" else [], "conclusion": conclusions[nid]}
              for nid in adapters}
+    # Bind the original reconstruction independently of the plan and the direct winner.
+    nodes["lift"]["parents"] = [{"id": "discovery", "conclusion": "projected-solution", "transformation": "signed-lift",
+                                 "role": "inference", "rule": "signed_lift"}]
+    nodes["lift"]["objective"] = {"scope": "exact_goal", "allowed_assumptions": [],
+                                  "conclusion": {"claim": "reconstruction",
+                                                 "chain_sha256": bs_expected["lifts"]["archive"]["chain_sha256"]}}
     nodes["translate"] = {"adapter": "disjoint_translate_rank", "allowed_assumptions": ["closure-comparison-hypotheses"],
                           "goal_sha256": digest_of("inputs/translate.goal.json")}
     put("expected/bs10-11.json", {"format": "encabulator/research-case-expected-v1",

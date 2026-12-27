@@ -76,7 +76,8 @@ theorem substitutionUnique {V : Type u} (row step : V → V → V) : Unique row 
   induction values generalizing a with
   | nil => rfl
   | cons x rest ih =>
-    rw [evaluate, substitute, cancel, ← ih]
+    rw [evaluate, substitute, cancel]
+    exact congrArg (List.cons x) (ih x)
 
 #print axioms commonTail
 #print axioms eventualNoExcess

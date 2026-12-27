@@ -73,6 +73,11 @@ exact integer or `Fraction`. JSON integers are reserved for bounded metadata
 such as indices and dimensions. The canonical encoder rejects floats and
 booleans.
 
+Computed objective values can exceed Python's default 4,300-digit integer
+conversion limit. The encoder handles exact results up to the verifier's
+16,384-bit ceiling per component without changing the interpreter settings.
+Ordinary proof input literals still have a 256-digit limit per component.
+
 An established receipt contains the exact statement, canonical response bytes,
 work count and the three independently matched input digests. The SDK checks
 the rule-registry and Rust-source digest syntax. Supply

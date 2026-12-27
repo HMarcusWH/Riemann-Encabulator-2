@@ -22,6 +22,8 @@ Write the rows in dependency order, reversing them for an upper bidiagonal matri
 
 ## Reproduce the checks
 
+For a fresh check with the [MCP compiler](../../mcp/FORMAL.md#replay-the-repository-proofs), call `lean_replay` with `{"group":"gain"}`. Lean 4.37.1 should report ten declarations, all with empty axiom lists. The standalone procedure below adds a second replay with the pinned distribution’s `leanchecker`. Both procedures use the same targets, proof bodies and controls.
+
 Use the [pinned Lean 4.33.0-rc2 distribution](dependencies.json) and its sibling `leanchecker`. From this directory, choose a fresh output directory and set `LEAN` to the actual compiler executable.
 
 ```sh

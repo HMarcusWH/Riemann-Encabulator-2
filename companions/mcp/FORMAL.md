@@ -61,12 +61,13 @@ selects one matrix trajectory theorem. Only `orbit` takes a nonzero index.
 | `orbit` | [One matrix proof](../../research/theorems/formal/Orbits.lean) per call, index 0 through 23 | 1 |
 | `composition` | [Composition and conditional assumptions](../discovery/analysis/composition-lean/) | 4 |
 | `slot-sum` | [Slot-sum theorems and controls](../discovery/strategy/slot-sum-lean/) | 9 |
+| `gain` | [Common scales, gain exclusion, triangular substitution and five controls](../discovery/gain-lean/README.md) | 10 |
 
 The server checks source hashes, uses a fresh temporary directory and runs
 the pinned Lean 4.37.1 compiler with `--trust=0`. It rejects warnings, incomplete
 axiom reports and dependencies outside `propext`, `Classical.choice` and
 `Quot.sound`. An empty list means the declaration has no axiom dependencies.
-The two discovery groups are fresh checks under this compiler. Their historical
+The three discovery groups are fresh checks under this compiler. Their historical
 audit records use a different toolchain.
 
 ## Export and compare portable evidence

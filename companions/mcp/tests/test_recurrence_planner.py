@@ -10,10 +10,11 @@ import hashlib
 import json
 import os
 import unittest
+from unittest.mock import patch
 
 from pydantic import ValidationError
 
-from encabulator_mcp import laws, recurrence_planner as planner, registry, research_math
+from encabulator_mcp import laws, limits, recurrence_planner as planner, registry, research_math
 from encabulator_mcp.failures import Code, ToolFailure
 from encabulator_mcp.service import Service
 
@@ -123,6 +124,30 @@ class PlannedTransfer(unittest.TestCase):
         self.assertEqual([a["route"] for a in recovered["attempts"]], ["hankel", "filter"])
         self.assertEqual(recovered["status"], "verified")
 
+    def test_exact_handoff_limit_includes_the_digest(self):
+        saved = run()["handoff"]
+        for count in range(4, 10):
+            target = dict(matrix=[["1000"] * 64 for _ in range(64)], output=["0"] * 64, initial=["0"] * 64)
+            saved["misses"].append(dict(target=target, outcome="nonminimal", degree_cap=2, count=count))
+        # Fill the history to the documented byte boundary with bounded integers.
+        limit = 180 * 1024
+        spare = limit - len(limits.encode(saved))
+        for miss in saved["misses"]:
+            for row in miss["target"]["matrix"]:
+                extra = min(spare, 32)
+                row[0] += "0" * extra
+                spare -= extra
+        rehash(saved)
+        self.assertEqual(len(limits.encode(saved)), limit)
+        self.assertEqual(run(source=None, handoff=saved)["handoff"], saved)
+        saved["misses"][0]["target"]["matrix"][0][1] += "0"
+        rehash(saved)
+        self.assertEqual(len(limits.encode(saved)), limit + 1)
+        trimmed = run(source=None, handoff=saved)["handoff"]
+        self.assertEqual(trimmed["misses"], saved["misses"][1:])
+        self.assertLessEqual(len(limits.encode(trimmed)), limit)
+        self.assertEqual(run(source=None, handoff=trimmed)["handoff"], trimmed)
+
     def test_forged_method_or_changed_source_never_admitted(self):
         saved = run()["handoff"]
         with self.assertRaises(ToolFailure):
@@ -156,6 +181,33 @@ class PlannedTransfer(unittest.TestCase):
         self.assertEqual(run(target=wide, source=None, degree_cap=0)["status"], "open")
         self.assertEqual(run(target=wide, source=None, fit_budget=1)["status"], "open")
         self.assertEqual(run(target=wide, source=None, count=128)["status"], "open")
+
+    def test_overflow_reuses_only_the_search_prefix(self):
+        wide = dict(matrix=[["10000000000"]], output=["1"], initial=["1"])
+        law = planner._checker().law
+        with patch.object(law, "moments", wraps=law.moments) as moments:
+            answer = run(target=wide, source=None, count=8, compare=True)
+        self.assertEqual(answer["comparison"]["outcome"], "both")
+        # One prefix per arm despite the capacity exit. The two independent
+        # model replays still compute their own dimension + cap windows.
+        counts = [call.args[-1] for call in moments.call_args_list]
+        self.assertEqual(counts.count(8), 2)
+        self.assertGreaterEqual(counts.count(3), 2)
+        self.assertEqual(answer["work"]["samples_requested"], 16)
+
+    def test_two_state_orbits_against_trace_and_determinant(self):
+        # For a two-state orbit with first sample 1, the leading 2x2
+        # determinant distinguishes degree one from the full characteristic law.
+        for a in range(-2, 3):
+            for d in range(-2, 3):
+                model = dict(matrix=[[str(a), "1"], ["1", str(d)]], initial=["1", "1"], output=["1", "0"])
+                u1, u2 = a + 1, a * (a + 1) + 1 + d
+                taps = [str(-u1), "1"] if u2 == u1*u1 else [str(a*d - 1), str(-a-d), "1"]
+                result = run(target=model, count=4, compare=True)
+                with self.subTest(a=a, d=d):
+                    self.assertEqual(result["comparison"]["outcome"], "both")
+                    self.assertEqual(result["taps"], taps)
+                    self.assertEqual(result["comparison"]["direct"]["taps"], taps)
 
     def test_support_screen_on_fresh_targets(self):
         # The source records only the even powers. Test different spectra,

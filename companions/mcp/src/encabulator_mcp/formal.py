@@ -15,7 +15,7 @@ from .discovery import check_recurrence
 from .failures import Code, ToolFailure
 from .registry import ROOT, tool
 
-Group = Literal["local", "ring", "spectral", "rule14", "orbit", "composition", "slot-sum"]
+Group = Literal["local", "ring", "spectral", "rule14", "orbit", "composition", "slot-sum", "gain"]
 Index = Annotated[StrictInt, Field(ge=0, le=23)]
 Integer = Annotated[StrictStr, Field(pattern=r"^(0|-?[1-9][0-9]{0,5})$")]
 Vector = Annotated[list[Integer], Field(max_length=8)]
@@ -30,6 +30,9 @@ _RESEARCH = {
     "spectral": ("spectral/Gap", "DifferenceGram", "overlap_gap two_site"),
 }
 _DISCOVERY = {
+    "gain": ("gain-lean", "EncabulatorGain",
+             "commonTail eventualNoExcess excludeFrequent substitutionSolves substitutionUnique "
+             "Trials.smallExcess Trials.disjointScales Trials.differentPrices Trials.movingBudget Trials.signedPrimitive"),
     "composition": ("analysis/composition-lean", "EncabulatorComposition",
                     "noCycles inheritsTransitiveAssumptions conditionalSound closedSound"),
     "slot-sum": ("strategy/slot-sum-lean", "EncabulatorSlotSum",
@@ -39,6 +42,7 @@ _DISCOVERY = {
 # SHA-256 of LF-normalized input bytes, joined by NUL in compilation order.
 # Only these shipped programs and the integer-only generator may feed Lean.
 _DIGESTS = {
+    "gain": "02a2e4ea661876a0141547a4f43d82e3e4f7a883f08e1085a5f36449f9ae686f",
     "local": "5988fa13e33d77768296f1bf60c2ee8d6741476da11b92091b683e219d56148e",
     "ring": "bcbf7bcce4e731d1998e14821fb98af92c5c41346514b9a6916d3cecc7685d9b",
     "spectral": "d5ece35f336aa12574ddf6ef21ed1b94b6d5c43760349586bda465328522ba19",
@@ -134,7 +138,7 @@ def _group(group, index):
         files = dict(zip(modules, parts, strict=True))
     elif group in _DISCOVERY:
         path, namespace, names = _DISCOVERY[group]
-        modules = ["Targets.lean", "Proofs.txt"] + (["Controls.txt"] if group == "slot-sum" else [])
+        modules = ["Targets.lean", "Proofs.txt"] + (["Controls.txt"] if group in {"slot-sum", "gain"} else [])
         parts = _inputs(group, *(f"companions/discovery/{path}/{name}" for name in modules))
         files = {"Proof.lean": "\n\n".join(part.rstrip() for part in parts) + "\n"}
     else:

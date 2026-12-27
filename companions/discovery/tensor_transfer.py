@@ -45,22 +45,36 @@ def propose_gain(goal, meter=None):
 
     # A shift by one replaces each forward difference by itself plus the
     # next one. Once all are nonnegative, every later index also works.
-    lo, hi = -1, 0
-    while trial(hi) is None:
+    # Start on the first scale on which the cap is available. Retain the
+    # successful endpoint so bisection need not build its witness twice.
+    stride = goal["stride"]
+    hi = max(0, (goal["cap_from"] - goal["origin"] + stride - 1) // stride)
+    lo = hi - 1
+    while (best := trial(hi)) is None:
         if hi == judge.MAX_INDEX:
             return None
         lo, hi = hi, min(judge.MAX_INDEX, 2 * hi + 1)
     while hi - lo > 1:
         mid = (lo + hi) // 2
-        if trial(mid) is None:
+        candidate = trial(mid)
+        if candidate is None:
             lo = mid
         else:
-            hi = mid
-    return trial(hi)
+            hi, best = mid, candidate
+    return best
 
 
 def propose_lifts(goal, meter=None):
     targets, cells = judge.lift_data(goal)
+    # Pay each forced contribution once. This keeps the original ordering
+    # among real choices and makes every internal search node branch at
+    # least twice. With N assignments the full tree now has <= 2*N-1 nodes.
+    width = len(cells)
+    positions = [i for i, cell in enumerate(cells) if len(cell) > 1]
+    if len(positions) != width:
+        fixed = [cell[0] for cell in cells if len(cell) == 1]
+        cells = [cells[i] for i in positions]
+        targets = [t - sum(col) for t, col in zip(targets, zip(*fixed))]
     # Row-wise maxima bound unmade choices. They can disprove a partial
     # assignment but cannot certify one common choice across scenarios.
     suffix = [[0] * len(targets)]
@@ -81,7 +95,10 @@ def propose_lifts(goal, meter=None):
         if any(x > bound for x, bound in zip(remaining, suffix[len(cells)-k])):
             continue
         if k == len(cells):
-            return dict(goal_sha256=judge.digest(goal), choices=list(choices))
+            full = [0] * width
+            for i, selected in zip(positions, choices, strict=True):
+                full[i] = selected
+            return dict(goal_sha256=judge.digest(goal), choices=full)
         for i in reversed(range(len(cells[k]))):
             stack.append((choices + (i,), [a-b for a, b in zip(remaining, cells[k][i])]))
     return None

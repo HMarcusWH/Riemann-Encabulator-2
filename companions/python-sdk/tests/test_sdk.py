@@ -2,6 +2,7 @@ import hashlib
 import subprocess
 import sys
 import unittest
+from decimal import localcontext
 from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
@@ -105,6 +106,18 @@ class WireTests(unittest.TestCase):
         self.assertEqual(canonical_bytes(value), expected)
         self.assertEqual(rational(10**99), "1" + "0" * 99)
         self.assertEqual(rational(Fraction(0, -3)), "0")
+
+    def test_exact_results_above_python_decimal_digit_guard(self):
+        n = 10**4500
+        expected = "-1" + "0" * 4500 + "/1" + "0" * 4499 + "1"
+        with localcontext() as context:
+            context.prec = 2
+            self.assertEqual(rational(-n), "-1" + "0" * 4500)
+            self.assertEqual(canonical_bytes(Fraction(-n, n + 1)), canonical_bytes(expected))
+        self.assertEqual(len(rational(2**16_384 - 1)), 4_933)
+        for value in (2**16_384, Fraction(1, 2**16_384)):
+            with self.assertRaisesRegex(ValueError, "bit ceiling"):
+                rational(value)
 
     def test_rejects_nonexact_or_unbounded_wire_metadata(self):
         for value in (0.5, True, float("nan"), {1: "not a string key"}):
