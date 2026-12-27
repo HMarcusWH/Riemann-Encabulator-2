@@ -17,7 +17,7 @@ const statementFormat = 'riemann-encabulator/proof-v1';
 const limits = { maxWireBytes: 16_384, maxDepth: 12, maxNodes: 1_024, maxSteps: 8,
   maxDimension: 2, maxInputDigits: 4, maxComponentBits: 128, maxWork: 10_000 };
 const allowedRules = ['affineFeasibility', 'explicitGramWitness', 'kernelBasis',
-  'negativeQuadraticForm', 'positiveOnKernel', 'quadraticProblem', 'rationalScalar',
+  'negativeGramCoordinate', 'negativeQuadraticForm', 'positiveOnKernel', 'quadraticProblem', 'rationalScalar',
   'rationalVector', 'signedGramBlock', 'stationaryOnKernel', 'uniqueGlobalMinimum'];
 const policy = { format: 'riemann-encabulator/rust-proof-policy-v1', allowedAssumptions: [],
   allowedRules, limits };
@@ -45,7 +45,7 @@ const corpus = [
   { id: 'wrong-affine-value', kind: 'affine-quadratic', input: affine,
     goal: { ...affineGoal, value: '3' }, expected: common('rejected') },
   { id: 'parallel-gram-frontier', kind: 'signed-gram', input: parallel, goal: parallelGoal,
-    expected: { ...common('unresolved'), direct: 'established' } },
+    expected: common('established') },
   { id: 'one-unit-replay-budget', kind: 'affine-quadratic', input: affine, goal: affineGoal, maxWork: 1,
     expected: { ...common('resource_limit'), direct: 'established' } },
 ];
@@ -85,6 +85,14 @@ function manualProof(input) {
       step('root', 'negativeQuadraticForm', null, 'form', 'orthogonal'),
     ];
     statement = { type: 'notPositiveSemidefinite', matrix, witness, quadraticValue: '-48' };
+  } else if (isDeepStrictEqual(input, parallel)) {
+    const matrix = [['-9', '-9'], ['-9', '-9']];
+    steps = [
+      step('u', 'rationalVector', ['1', '1']), step('v', 'rationalVector', ['2', '2']),
+      step('c', 'rationalScalar', '3'), step('form', 'signedGramBlock', { matrix }, 'u', 'v', 'c'),
+      step('root', 'negativeGramCoordinate', null, 'form'),
+    ];
+    statement = { type: 'notPositiveSemidefinite', matrix, witness: ['1', '0'], quadraticValue: '-9' };
   } else if (isDeepStrictEqual(input, affine)) {
     const point = ['-1', '4'];
     steps = [
@@ -104,7 +112,7 @@ function manualProof(input) {
 
 // Pre-existing producer artifacts are indexed by their original input. The
 // consumer must replay them against the external target, including wrong targets.
-const bank = new Map([gram, affine].map(input => {
+const bank = new Map([gram, affine, parallel].map(input => {
   const proof = manualProof(input);
   const proofBytes = wire(proof), goalBytes = wire(proof.statement);
   const id = 'cached';

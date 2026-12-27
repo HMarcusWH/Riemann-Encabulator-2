@@ -38,7 +38,7 @@ Modes direct and classical select direct exact controls or the CLUE-style coeffi
 
 The default policy screens ordinary shifts when the remaining linear-search budget is tight. It reserves work for an exact conventional route when that route's estimated work fits. Set `--policy comparison` to use the previous route ordering and reserve. The `cheap-first` policy tries coordinate support and displacement before dense commutant work. Use compose mode to request a dense hidden-block search directly.
 
-For polynomial products, --policy adaptive inspects support, meters its work, and chooses a fixed or counterexample-guided coefficient policy. It preserves work for the alternate policy if its first search leaves the target open. The product checker still verifies the full original equations. The 12 calibration fields measured a modest decrease in search work and an increase in replay work. The selection heuristic has no general performance guarantee.
+For polynomial products, `--policy adaptive` inspects monomial support and chooses the fixed prefix or [counterexample-guided refinement](PRODUCT.md#choosing-an-initial-search). It charges the inspection and reserves work for the other strategy when another attempt is available. The product checker still verifies the full original equations.
 
 A separately invoked checker receives the original plus the saved evidence. The proof envelope binds the exact canonical original, not the invocation's diagnostic log. For subsequent reuse the input record should contain problem and evidence exactly as emitted by --write-knowledge. A rejected retained chart may be followed by a fresh search on the current original.
 
@@ -54,11 +54,12 @@ python -B strategy_cli.py examples/observable-word.json --policy quotient-ordere
 python -B strategy_study.py --output strategy-orders.json --timings strategy-times.json
 ~~~
 
-All three experimental policies eliminate the caller's equations before word evaluation. A contradiction returns a left witness immediately. For consistent data the final residual calculation visits only free columns in increasing order. In automatic mode a nonempty word longer than the dimension times the operator count may trigger a quotient attempt. A supplied cache entry also triggers a review. Failed attempts consume the same construction budget. The direct reserve is an estimate based on possible nonzero products and terminal elimination work. A width limit can still stop the reduced calculation or the original verification.
+All four experimental policies eliminate the caller's equations before word evaluation. A contradiction returns a left witness immediately. For consistent data the final residual calculation visits only free columns in increasing order. In automatic mode a nonempty word longer than the dimension times the operator count may trigger a quotient attempt. A supplied cache entry also triggers a review. Failed attempts consume the same construction budget. The direct reserve is an estimate based on possible nonzero products and terminal elimination work. A width limit can still stop the reduced calculation or the original verification.
 
 | Policy | Pivot selection | Ordering charge |
 |---|---|---|
 | `quotient-auto` | First nonzero in current row order | Same elimination accounting as qualified |
+| `quotient-span` | Same as `quotient-auto`, with an extra test at the word-length boundary | Same first-pivot accounting |
 | `quotient-ordered` | Order exact augmented rows by canonical numerator and denominator pairs, then use first nonzero | One unit per key component, comparison and placement |
 | `quotient-growth` | Prefer one, then smaller pivot width, maximum row width, total width and augmented row key | One unit per candidate position and per scored key component |
 
@@ -66,7 +67,28 @@ Row swaps are reversed when building both estimators and contradiction witnesses
 
 A verified reduced run exposes its independently admitted quotient envelope in `auxiliary`. The main certificate is always replayed on the supplied original goal. Only a run with `auxiliary` writes an observable reuse entry via `--write-knowledge`. For in-process experiments, construct a quotient with `engine.solve(discover.quotient_goal(goal), "auto", cap, bits)`, package its proof with `engine.quotient_knowledge(goal, result["evidence"])` and pass that entry as `knowledge` for another automatic observable solve. The key binds the ordered operators, dimension, seed row and versioned schema. Every use independently checks the proof and widths. The entry may be shared across words and observation systems. The search and admission meters start fresh on each solve.
 
-`strategy_study.py` authenticates and replays the archived v2 cases before running its controls. The deterministic report includes the 600-unit sentinel, 756 discovery route and order combinations, 512 word prefixes and all 252 equation orders for each strategy policy. Work and width are probed separately at each original order's measured caps. The gate requires every prior completion and all six dense long cases. It reports the worst cost alongside the spread. The optional timing file keeps host-dependent measurements separate from the reproducible report.
+`strategy_study.py` authenticates and replays the archived v2 cases before running its controls. The deterministic report includes the 600-unit sentinel, 756 discovery route and order combinations, 512 word prefixes and all 252 equation orders for each of the four original policies. Work and width are probed separately at each original order's measured caps. The gate requires every prior completion and all six dense long cases. It reports the worst cost alongside the spread. The optional timing file keeps host-dependent measurements separate from the reproducible report.
+
+### Try a quotient at the word-length boundary
+
+When the word length equals the dimension times the number of operators, `quotient-auto` ordinarily evaluates the original word directly. In automatic mode without retained evidence, `quotient-span` can instead try a quotient for a nonzero target if all three conditions hold.
+
+1. The observation rank is less than half the dimension.
+2. The direct action bound exceeds the remaining search budget and three quarters of the dense bound. The estimate counts two operations per nonzero matrix entry for each operator occurrence.
+3. There is enough work to normalize the initial row and form its first image under every operator. Normalization costs the dimension plus one. Each pair of nonzero factors costs a multiply and an add, even when the terms cancel.
+
+The `reserve_direct` stage records the estimates when this test runs. An open result at this boundary also includes `budget_estimate` in the CLI and MCP response. It bounds direct actions from above and initial span work from below. Neither figure includes the terminal test or independent replay. Scanning support incurs elapsed time. Only actual rational operations count against the arithmetic meter. Cancellation can make direct evaluation cheaper than its upper bound, and the first images alone cannot guarantee an affordable quotient. Use `--max-total-work` to cap search and admission together.
+
+Run the following from `companions/discovery` to generate a six-dimensional example and check the original target independently.
+
+```sh
+out=$(mktemp -d)
+python3 -B -c 'from campaign_cases import generate, wire; print(wire(generate((0,2,True,12,32,"original"))[0]).decode())' > "$out/goal.json"
+python3 -B strategy_cli.py "$out/goal.json" --policy quotient-span --max-work 600 --write-evidence "$out/proof.json"
+python3 -B strategy_check.py "$out/goal.json" "$out/proof.json"
+```
+
+In Python call `engine.solve(goal, "auto", 600, 4096, policy="quotient-span")` after `from strategy import engine`. The [paired controls](../CAMPAIGN.md#additional-boundary-comparison) also replay the auxiliary proof and compare charged work.
 
 ### Observed v2 controls
 

@@ -122,7 +122,7 @@ The [sequence experiment](../research/recurrence-benchmarks/poly/README.md) asks
 
 ### Research proof formats
 
-[Filter search](RESEARCH_METHODS.md#how-the-parts-fit) first produces strategy evidence. The checker can export the accepted claim as proof-v1 bytes. Choose the **optimum** or **bounds** policy explicitly and retain the independent goal, including the permitted signs and original matrix. The default 28-rule policy is unchanged. For bounds, unequal endpoints delimit an interval. Equal endpoints establish the exact value.
+[Filter search](RESEARCH_METHODS.md#how-the-parts-fit) first produces strategy evidence. The checker can export the accepted claim as proof-v1 bytes. Choose the **optimum** or **bounds** policy explicitly and retain the independent goal, including the permitted signs and original matrix. The 29 default rules in this checkout exclude both filter conclusions. For bounds, unequal endpoints delimit an interval. Equal endpoints establish the exact value.
 
 [Ordered operator sums](RESEARCH_METHODS.md#use-correlated-or-dense-weights) use strategy evidence. Independent slot weights, finite-state transitions and a dense stream have different replay requirements. For the stream, retain the original weight file alongside the goal and proof. Its digest binds the contents, and replay reads every entry.
 

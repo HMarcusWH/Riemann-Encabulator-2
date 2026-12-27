@@ -1,6 +1,7 @@
 """Optional two-orientation candidate recovery for finite positive-real filters.
 
 Use recover(matrix, allow_bounds=True) to include versioned interval certificates.
+Add refine=True to try a narrower independently checked interval.
 The input matrix is independent of the numerical optimizer. For a strict square-cell problem use
 interval_matrix(height, numerator, denominator). Only discovery loads SciPy.
 """
@@ -32,9 +33,15 @@ def _solver():
     return positive_real_lp
 
 
-def recover(matrix, *, allow_bounds=False):
+def recover(matrix, *, allow_bounds=False, refine=False):
     """Report a verified optimum, an opt-in interval, or an open result."""
-    return _solver().recover(matrix, allow_bounds=allow_bounds)
+    if type(refine) is not bool or (refine and not allow_bounds):
+        raise ValueError("refinement requires explicit bounds opt-in")
+    result = _solver().recover(matrix, allow_bounds=allow_bounds)
+    if refine and result["status"] == "bounded":
+        from positive_real_refinement import tighten
+        return tighten(_reference().problem(matrix), result)
+    return result
 
 
 def propose(matrix):
@@ -51,7 +58,10 @@ def main():
     parser.add_argument("--height", type=int, help="one power of two, 4 through 4096")
     parser.add_argument("--ratio", help="open right endpoint p/q, 1 < p/q <= 5/4 (default 9/8)")
     parser.add_argument("--bounds", action="store_true", help="allow a checked interval for a single height")
+    parser.add_argument("--refine", action="store_true", help="try a tighter active-set interval with --bounds")
     args = parser.parse_args()
+    if args.refine and not args.bounds:
+        parser.error("--refine requires --bounds")
     if args.output.exists():
         parser.error("output already exists")
     ref = _reference()
@@ -77,7 +87,8 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         matrix = interval_matrix(args.height, ratio.numerator, ratio.denominator)
-        payload = dict(recover(matrix, allow_bounds=args.bounds), height=args.height, ratio=str(ratio))
+        payload = dict(recover(matrix, allow_bounds=args.bounds, refine=args.refine),
+                       height=args.height, ratio=str(ratio))
         print(args.height, ratio, payload["status"], flush=True)
     with args.output.open("xb") as f:
         f.write(ref.wire(payload))

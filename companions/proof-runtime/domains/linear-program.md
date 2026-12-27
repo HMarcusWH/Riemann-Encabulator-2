@@ -54,6 +54,10 @@ within each group. This leaves $Ax$ unchanged and can only lower the cost. The r
 
 Search restores the full point and direction and leaves all dual coordinates in the original row order. The [existing verifier](certificates.mjs) checks each candidate against the entire original problem. The [proof planner](../planner.mjs) emits the same two-step proof format. A reduced problem on its own cannot establish the caller's full target. An alternative point on a tied optimal face can have a different proof target. Use `certifyLinearProgram(problem, witness)` to check a prescribed witness directly.
 
+## Short certificates after reduction
+
+When the retained columns are independent, a negative component of the unique signed solution gives a separating dual. Solve the transpose system against that coordinate vector and restore all original row positions. When there is one extra column, the planner can also detect an improving zero column or an opposite pair. In the latter case shifting along the ray can repair a negative basic component. The checker verifies the full point and direction. An accepted ray consumes a second budget slot.
+
 ## Conflicting dependent equations
 
 The planner checks omitted rows using the first basic solution of the independent equations, even if some coordinates are negative. Any discrepancy holds for every solution of the independent equations. If the omitted row is $a$ and the basis matrix is $B$, solve $B^T y=a_{B}^T$ to express that row as a combination of the independent rows. The coefficients $y$ and a multiplier of $-1$ on the omitted row annihilate the matrix. Choose the overall sign so the pairing with the original right-hand side is negative. The checker replays the resulting Farkas multiplier against every original column.
@@ -74,9 +78,9 @@ Run `node --test domains/linear-program*.test.mjs test/linear-program-proof.test
 
 | Solve limit | Full columns | With reduction |
 | ---: | ---: | ---: |
-| 2 | 1 / 96 | 26 / 96 |
-| 8 | 26 / 96 | 90 / 96 |
+| 2 | 1 / 96 | 96 / 96 |
+| 8 | 26 / 96 | 96 / 96 |
 | 32 | 51 / 96 | 96 / 96 |
 | 256 | 83 / 96 | 96 / 96 |
 
-These are completion counts on deliberately repetitive inputs. The same 96 instances recur at each limit. They provide no estimate of typical column duplication, elapsed time or general solver speed.
+The earlier reduced solver completed 26 and 90 at the two smallest caps. For a budget stop on similar inputs, a caller can explicitly retry with `{ systems: 32 }`. The first call never raises its own cap. These are completion counts on deliberately repetitive inputs. The same 96 instances recur at each limit. They provide no estimate of typical column duplication, elapsed time or general solver speed.

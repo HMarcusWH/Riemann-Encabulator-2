@@ -180,14 +180,17 @@ pub fn check_reduction(
         if let Some((k, _)) = ys.iter().find(|(_, v)| !v.is_zero()) {
             return reject(format!("Y S is nonzero at dual row {r}, relation {k}"));
         }
-        for (l, selected) in c.selected.iter().enumerate() {
-            let value = yu.get(&l).cloned().unwrap_or_else(BigRational::zero);
-            let expected = if l == r {
-                BigRational::one()
+        // A missing off-diagonal entry is already zero. Include the diagonal
+        // even if untouched, so the ordered scan still reports the first error.
+        yu.entry(r).or_insert_with(BigRational::zero);
+        for (l, value) in yu {
+            let valid = if l == r {
+                value.is_one()
             } else {
-                BigRational::zero()
+                value.is_zero()
             };
-            if value != expected {
+            if !valid {
+                let selected = c.selected[l];
                 return reject(format!(
                     "Y U differs from the identity at dual row {r}, selected target {selected}"
                 ));
@@ -665,6 +668,48 @@ mod tests {
         let w = c.combination(&[q(-1), q(1)]).unwrap().unwrap();
         assert_eq!(w, vec![q(1)]);
         assert_eq!(c.combination(&[q(1), q(0)]).unwrap(), None);
+    }
+
+    #[test]
+    fn sparse_dual_identity_preserves_work_and_first_bad_selected_target() {
+        let s = columns(3, &[]);
+        let t = columns(3, &[&[0, 1, 0], &[0, 0, 1], &[1, 0, 0]]);
+        let mut c = ReductionCertificate {
+            selected: vec![2, 0, 1],
+            coefficients: SparseMatrix::new(0, 3, vec![]).unwrap(),
+            coordinates: t.clone(),
+            duals: columns(3, &[&[1, 0, 0], &[0, 1, 0], &[0, 0, 1]]),
+        };
+        let mut budget = Budget::new(18);
+        assert_eq!(
+            check_reduction(&s, &t, &c, &mut budget)
+                .unwrap()
+                .residual_dimension,
+            3
+        );
+        assert_eq!(budget.used(), 18);
+        let mut tight = Budget::new(17);
+        assert_eq!(
+            check_reduction(&s, &t, &c, &mut tight),
+            Err(LinearError::WorkLimit)
+        );
+        assert_eq!(tight.used(), 0);
+
+        for ([a, b, d], target) in [
+            ([0, 0, 0], 0), // missing diagonal
+            ([0, 2, 0], 0), // nonunit diagonal
+            ([1, 0, 1], 2), // earlier off-diagonal takes precedence
+            ([0, 0, 1], 0), // missing diagonal precedes later entry
+            ([0, 1, 1], 1),
+        ] {
+            c.duals = columns(3, &[&[1, a, 0], &[0, b, 0], &[0, d, 1]]);
+            assert_eq!(
+                check_reduction(&s, &t, &c, &mut Budget::new(100)),
+                Err(LinearError::Rejected(format!(
+                    "Y U differs from the identity at dual row 1, selected target {target}"
+                )))
+            );
+        }
     }
 
     #[test]

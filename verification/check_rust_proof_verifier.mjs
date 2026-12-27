@@ -252,6 +252,17 @@ try {
     assert.equal(result.value.phase, phase);
   }
 
+  const coordinate = planProof('signed-gram', { left: ['0', '1'], right: ['0', '-2'], coefficient: '3' });
+  const retained = { type: 'notPositiveSemidefinite', matrix: [['0', '0'], ['0', '-9']],
+    witness: ['0', '1'], quadraticValue: '-9' };
+  established(coordinate, retained);
+  reject(encodeProof(coordinate), encodeProof({ ...retained, witness: ['1', '0'] }), fullPolicy, 'rejected');
+  const disabled = { ...policy, allowedRules: policy.allowedRules.filter(r => r !== 'negativeGramCoordinate') };
+  assert.equal(verify(encodeProof(coordinate), encodeProof(retained), encodeProof(disabled)).value.status, 'rejected');
+  const zeroEnergy = structuredClone(coordinate);
+  zeroEnergy.steps.find(x => x.id === 'right').witness = ['0', '1'];
+  zeroEnergy.steps.find(x => x.id === 'block').witness.matrix[1][1] = '0';
+  reject(encodeProof(zeroEnergy), encodeProof(retained), fullPolicy, 'rejected');
   const tampered = structuredClone(signed);
   tampered.steps.find(step => step.rule === 'explicitGramWitness').witness.gramDeterminant = '0';
   assert.equal(inspect(encodeProof(tampered)).value.status, 'inspected');
@@ -286,7 +297,7 @@ try {
   // budgets are distinct from a mathematically false proof in the Fraction oracle.
   const allowedRules = ['positiveRealFilterOptimum', 'positiveRealFilterProblem'];
   const filterPolicy = encodeProof({ ...policy, allowedRules });
-  assert.equal(policy.allowedRules.length, 28);
+  assert.equal(policy.allowedRules.length, 29);
   assert(!policy.allowedRules.some(rule => allowedRules.includes(rule)));
   const withLimit = limits => encodeProof({ ...policy, allowedRules, limits: { ...policy.limits, ...limits } });
   function filterCase(problem, value, witness) {
@@ -325,7 +336,7 @@ try {
   const tieSource = encodeProof(tie.proposed), tieGoal = encodeProof(tie.expected);
   assert.equal(tie.expected.problemSha256, '47cd74f5023c28b8b23cc49a2b638c63d58c5cf6ba00239d5e3b49a5e3d76143');
   const filterReceipt = established(tie.proposed, tie.expected, filterPolicy);
-  assert.equal(filterReceipt.registrySha256, '306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08');
+  assert.equal(filterReceipt.registrySha256, '99552a12358002287934ab1f3f1abfcaf88c82997f639ee4251e4adda40c3856');
   assert.equal(filterReceipt.work, 47);
   assert.equal(inspect(tieSource, filterPolicy).value.status, 'inspected');
   reject(tieSource, tieGoal, fullPolicy, 'rejected', false);

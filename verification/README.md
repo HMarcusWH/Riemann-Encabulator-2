@@ -6,6 +6,8 @@ The [end-to-end audit](end-to-end-audit.md) covers the path from an independent 
 
 The [27 December rerun](measurements/2026-12-27/README.md) links the matched source revisions, raw timings and correctness controls. Recalculate the summary with `python3 -IB verification/test_measured_main.py`. The [documentation review](documentation-review.md) records how to check the guides against the code, release packages and historical evidence.
 
+The [implementation plan and results](benchmark-closure.md) describe the work after PR 58 and the [follow-up measurements](measurements/2026-12-27-followup/README.md).
+
 ## Choose a check
 
 Run commands from the repository root in the matching checkout. Begin with [toolchain setup](../docs/GETTING_STARTED.md#prerequisites). A recorded result applies to its source, inputs and conditions.

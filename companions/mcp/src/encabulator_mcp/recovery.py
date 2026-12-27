@@ -23,6 +23,9 @@ ACTIONS = {
 # there is no independent engine for it. No client data goes in this table.
 CHECKS = {
     # Portable mathematics
+    "linear_program_batch": "Compare each certificate with its own original LP in request order. Inspect proof admission separately.",
+    "exact_arithmetic_batch": "Check the ordered results against each original operation. Split a refused batch before resubmitting.",
+    "native_plan_recurrence_batch": "Replay the source once and each target separately in order. Never infer a missing or open law.",
     "exact_arithmetic": "Keep the operand order and reduced fractions. Check divisors and exponent domains.",
     "exact_interval": "Preserve closed endpoints. Exclude zero from divisors and distinguish an empty intersection.",
     "exact_matrix": "Check dimensions and the original equations. For inertia require symmetry and count null directions.",

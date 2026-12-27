@@ -1,0 +1,202 @@
+{
+  "additional": {
+    "cases": 600,
+    "gains": 89,
+    "inputs": "9f9c78fc45f13621e73376e239251b73b26d7dbc6b0f656c77c62fd2fe244585",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 793540,
+        "auxiliary_work": 0,
+        "fresh_admission_work": 331158,
+        "quotients": 0,
+        "verified": 295,
+        "work": 462382
+      },
+      "quotient-span": {
+        "aggregate_work": 1050096,
+        "auxiliary_work": 84488,
+        "fresh_admission_work": 564670,
+        "quotients": 89,
+        "verified": 384,
+        "work": 400938
+      }
+    }
+  },
+  "cancellation": {
+    "cases": 497,
+    "gains": 0,
+    "inputs": "7911f48ce918611cbf6374db7477762123d9daad0824986018cdb3a5acfa0cf9",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 1052919,
+        "auxiliary_work": 0,
+        "fresh_admission_work": 1037386,
+        "quotients": 0,
+        "verified": 497,
+        "work": 15533
+      },
+      "quotient-span": {
+        "aggregate_work": 1163491,
+        "auxiliary_work": 97496,
+        "fresh_admission_work": 1037386,
+        "quotients": 336,
+        "verified": 497,
+        "work": 28609
+      }
+    }
+  },
+  "development/100000": {
+    "cases": 1152,
+    "gains": 0,
+    "inputs": "3b81aa64257edd6351e1d3ca17dac2d1ee4a0897985d91c514368617c34314f7",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 3139152,
+        "auxiliary_work": 388800,
+        "fresh_admission_work": 1929600,
+        "quotients": 576,
+        "verified": 1152,
+        "work": 820752
+      },
+      "quotient-span": {
+        "aggregate_work": 3139152,
+        "auxiliary_work": 388800,
+        "fresh_admission_work": 1929600,
+        "quotients": 576,
+        "verified": 1152,
+        "work": 820752
+      }
+    }
+  },
+  "development/600": {
+    "cases": 1152,
+    "gains": 72,
+    "inputs": "d0160efa9ef0ed6e20f57d6efa42b611d9ecef649b5a2d644b0f32434c3d703c",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 1287600,
+        "auxiliary_work": 265104,
+        "fresh_admission_work": 439926,
+        "quotients": 93,
+        "verified": 519,
+        "work": 582570
+      },
+      "quotient-span": {
+        "aggregate_work": 1388184,
+        "auxiliary_work": 300456,
+        "fresh_admission_work": 507750,
+        "quotients": 165,
+        "verified": 591,
+        "work": 579978
+      }
+    }
+  },
+  "heldout/100000": {
+    "cases": 3456,
+    "gains": 0,
+    "inputs": "9d621e7161363afa081ddd4dd81374147d4266ae9cd6eadee4231ab6bb550b63",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 9407508,
+        "auxiliary_work": 1166400,
+        "fresh_admission_work": 5788800,
+        "quotients": 1728,
+        "verified": 3456,
+        "work": 2452308
+      },
+      "quotient-span": {
+        "aggregate_work": 9407508,
+        "auxiliary_work": 1166400,
+        "fresh_admission_work": 5788800,
+        "quotients": 1728,
+        "verified": 3456,
+        "work": 2452308
+      }
+    }
+  },
+  "heldout/600": {
+    "cases": 3456,
+    "gains": 216,
+    "inputs": "7c385db4ec674d81035b59dbbbab07aebfed37fb0dcf5dc039d188ccf47aa9e7",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 3827439,
+        "auxiliary_work": 795312,
+        "fresh_admission_work": 1283412,
+        "quotients": 270,
+        "verified": 1554,
+        "work": 1748715
+      },
+      "quotient-span": {
+        "aggregate_work": 4129221,
+        "auxiliary_work": 901368,
+        "fresh_admission_work": 1486884,
+        "quotients": 486,
+        "verified": 1770,
+        "work": 1740969
+      }
+    }
+  },
+  "sentinel/100000": {
+    "cases": 12,
+    "gains": 0,
+    "inputs": "13cf627d94d797e5522a9e7f914e53faf8230c6ef3c9fee901d30845de323aa6",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 44826,
+        "auxiliary_work": 5400,
+        "fresh_admission_work": 29892,
+        "quotients": 8,
+        "verified": 12,
+        "work": 9534
+      },
+      "quotient-span": {
+        "aggregate_work": 44826,
+        "auxiliary_work": 5400,
+        "fresh_admission_work": 29892,
+        "quotients": 8,
+        "verified": 12,
+        "work": 9534
+      }
+    }
+  },
+  "sentinel/600": {
+    "cases": 12,
+    "gains": 0,
+    "inputs": "ba46b0b6e57dd4b150845d864c1885dde4ba61b564debfd9ef55f42a754dcced",
+    "losses": 0,
+    "lost": [],
+    "totals": {
+      "quotient-auto": {
+        "aggregate_work": 11188,
+        "auxiliary_work": 3682,
+        "fresh_admission_work": 1516,
+        "quotients": 0,
+        "verified": 4,
+        "work": 5990
+      },
+      "quotient-span": {
+        "aggregate_work": 11188,
+        "auxiliary_work": 3682,
+        "fresh_admission_work": 1516,
+        "quotients": 0,
+        "verified": 4,
+        "work": 5990
+      }
+    }
+  }
+}

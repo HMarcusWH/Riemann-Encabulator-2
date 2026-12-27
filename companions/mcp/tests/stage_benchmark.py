@@ -8,7 +8,7 @@ the host, interpreter and backend versions, so two runs compare only on the same
 
 - **service_cold**: a fresh interpreter importing the server and building the catalogue.
 - **interpreter_start**: `python -I -c pass`, the floor under every worker, and the
-  same with `import scipy.optimize`, the floor under every linear_program worker.
+  same with `import scipy.optimize`, the import cost when the numerical proposer runs.
 - **psd_budget**: a direct Python call, a warm worker call, one worker call for 128
   items with psd_budget_batch, and native_analytic_batch with the same 128 decisions.
 - **linear_program**: one in-process call split into proposal (HiGHS), exact

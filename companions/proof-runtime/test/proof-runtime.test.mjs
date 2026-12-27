@@ -109,7 +109,31 @@ test('Gram proof checks determinant, signed block and the exact negative directi
   const wrongDeterminant = planGram(signed);
   find(wrongDeterminant, 'witness').witness.gramDeterminant = '2';
   assert.throws(() => verifyProof(wrongDeterminant), /Gram determinant is incorrect/);
-  assert.throws(() => planGram({ ...signed, right: ['2', '0'] }), rejected('NO_CERTIFICATE'));
+  assert.throws(() => planGram({ ...signed, right: ['-1', '0'] }), rejected('NO_CERTIFICATE'));
+});
+
+test('collinear signed Gram uses the first strictly negative diagonal, including a zero left input', () => {
+  for (const [left, right, witness, quadraticValue] of [
+    [['1', '1'], ['2', '2'], ['1', '0'], '-6'],
+    [['0', '1'], ['0', '-3/2'], ['0', '1'], '-5/2'],
+    [['0'], ['2'], ['1'], '-8'],
+  ]) {
+    const proof = planGram({ left, right, coefficient: '2' });
+    const statement = verifyProof(decodeProof(encodeProof(proof)));
+    assert.deepEqual(statement.witness, witness);
+    assert.equal(statement.quadraticValue, quadraticValue);
+    assert.equal(find(proof, 'negative').rule, 'negativeGramCoordinate');
+    assert.throws(() => verifyProof(proof, { ...statement, quadraticValue: '0' }));
+    find(proof, 'negative').witness = {};
+    assert.throws(() => verifyProof(proof), /no separate witness/);
+  }
+  const masked = planGram({ left: ['1'], right: ['2'], coefficient: '1' });
+  find(masked, 'right').witness = ['1'];
+  find(masked, 'block').witness.matrix = [['0']];
+  assert.throws(() => verifyProof(masked), /no negative diagonal/);
+  for (const right of [['0'], ['1'], ['-1/2']]) {
+    assert.throws(() => planGram({ left: ['1'], right, coefficient: '2' }), rejected('NO_CERTIFICATE'));
+  }
 });
 
 test('arithmetic is exact beyond machine-sized integers', () => {

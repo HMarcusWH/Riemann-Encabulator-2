@@ -15,7 +15,8 @@ from strategy.common import Budget, MAX_WORK, digest, require, wire
 
 ARCHIVE = Path(__file__).resolve().parents[2] / "qa/analysis/synthetic-width-v2.evidence.json"
 CORPUS = "69882d7acd2c90f5bae031a5a1713760f6ec846ed5f93dd92b4c663ef49d77de"
-POLICIES = ("qualified", *engine.OBSERVABLE_POLICIES)
+# Keep the original v2 panel stable as new opt-in policies become available.
+POLICIES = ("qualified", "quotient-auto", "quotient-ordered", "quotient-growth")
 ROUTES = ("direct", "quotient", "auto")
 CAP = 600
 
@@ -130,7 +131,7 @@ def gate(sentinel):
     require(len(control_set) == 12, "qualified control changed")
     required = control_set | {row["case"] for row in sentinel if row["family"] == "dense_long"}
     require(len(required) == 18, "unexpected sentinel families")
-    for policy in engine.OBSERVABLE_POLICIES:
+    for policy in POLICIES[1:]:
         require(required <= accepted[policy], f"{policy} lost a completion or missed a dense long case")
     return {p: len(ids) for p, ids in accepted.items()}
 

@@ -55,7 +55,7 @@ function check(problem, options, expected) {
 }
 
 test('96 duplicate-rich LPs preserve checked coverage across four shared solve budgets', t => {
-  for (const [systems, minimum] of [[2, 26], [8, 90], [32, 96], [256, 96]]) {
+  for (const [systems, minimum] of [[2, 96], [8, 96], [32, 96], [256, 96]]) {
     let before = 0, after = 0;
     for (const rank of [2, 3]) for (let seed = 1; seed <= 12; seed++) {
       for (const kind of ['optimal', 'infeasible', 'opposite', 'zero']) {

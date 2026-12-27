@@ -6,7 +6,7 @@ import sys
 from . import __version__, fallbacks, recovery, studies
 from .backends import available
 from .failures import Code, ToolFailure
-from .registry import ROOT, TOOLS, advertised, backend_for, catalogue, example, group_for, modules
+from .registry import ROOT, TOOLS, advertised, backend_for, example, group_for, modules, specification
 from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
@@ -180,7 +180,8 @@ def read_resource(uri, profile="full"):
         data = capabilities(profile)
     elif uri.startswith("encabulator://examples/"):
         name = uri.removeprefix("encabulator://examples/")
-        if name not in catalogue():
+        modules()
+        if name not in TOOLS:
             raise RPCError(-32602, "Unknown example")
         if name not in advertised(profile):
             raise not_advertised(name, profile)
@@ -200,7 +201,7 @@ class Service:
         self.profile = profile
         self.names = advertised(profile)
         self.prompts = prompts(profile, self.names)
-        self.listed = [catalogue()[name] for name in self.names]
+        self.listed = [specification(name) for name in self.names]
 
     async def dispatch(self, method, params):
         if method == "ping":
@@ -249,7 +250,7 @@ class Service:
             return {"description": desc, "messages": [
                 {"role": "user", "content": {"type": "text", "text": message}}]}
         if method == "tools/call":
-            if not isinstance(name, str) or name not in catalogue():
+            if not isinstance(name, str) or name not in TOOLS:
                 raise RPCError(-32602, "Unknown tool")
             if name not in self.names:
                 raise not_advertised(name, self.profile)

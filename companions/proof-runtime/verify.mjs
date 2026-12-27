@@ -195,6 +195,17 @@ const rules = new Map([
       return { left: left.vector, right: right.vector, coefficient: coefficient.scalar, matrix: block };
     },
   }],
+  ['negativeGramCoordinate', {
+    inputs: ['signedGramBlock'],
+    check: ([block], witness) => {
+      requireThat(witness === null, 'coordinate proof has no separate witness');
+      const index = block.matrix.findIndex((row, i) => positive(negate(row[i])));
+      requireThat(index >= 0, 'Gram block has no negative diagonal');
+      return { statement: { type: 'notPositiveSemidefinite', matrix: writeMatrix(block.matrix),
+        witness: block.matrix.map((_, i) => i === index ? '1' : '0'),
+        quadraticValue: writeRational(block.matrix[index][index]) } };
+    },
+  }],
   ['explicitGramWitness', {
     inputs: ['signedGramBlock'],
     check: ([block], witness) => {

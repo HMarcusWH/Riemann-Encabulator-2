@@ -24,7 +24,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** For this checkout expect **151 tools listed. 151 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** For this checkout expect **154 tools listed. 154 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -43,7 +43,7 @@ The same runtime checks apply. The bundle contains the tested native binaries an
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 57 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 59 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
 
 ## Connect a client
 
@@ -186,6 +186,17 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 
 These are bounded operations over the [discovery code](../discovery/README.md), [proof runtime](../proof-runtime/README.md), [verifier SDK](../python-sdk/README.md) and [research kits](../../research/kits/README.md). Portable arithmetic runs in Python. Use the [Rust libraries](../../docs/API.md) for lower-level operations and embedded targets. The server cannot execute arbitrary Rust, Lean, Python, shell commands or client-selected files. An open search, conditional bound or sampled recurrence carries only its stated scope.
 
+### Batch independent requests
+
+| Tool | Limits per request | Interpretation |
+| --- | --- | --- |
+| `exact_arithmetic_batch` | 1–128 `items` with `operation` and `operands` | `values` follows input order. |
+| [`linear_program_batch`](LINEAR.md#exact-lp-conclusions-and-transport-limits) | 1–8 LPs | Each row has its own certificate and admission result. |
+| [`native_plan_recurrence_batch`](PLANNER.md) | 1–64 targets | A shared source is admitted once. Every target requires a separate check. |
+| `psd_budget_batch` | 1–128 unique IDs | An invalid premise is local to that item. |
+
+The worker enforces a single deadline and the ordinary request and reply size limits across the batch. Split an oversized batch. A malformed arithmetic or LP request fails the entire call. An open mathematical result remains open. Run `python -IB companions/mcp/tests/benchmark_checked_batches.py` from the repository root with the installed wheel to compare single calls and batches.
+
 ### Optional runtimes
 
 The full installer records only server-owned paths in `venv/encabulator.json`. The ordinary command and both transports load those paths automatically. The base wheel has no bundled native executables or Lean distribution. A locally available Node.js 22+ enables proof planning and domain calls. The `stability` extra supplies NumPy and SciPy for certificate replay, including on systems without the Unix `resource` module. An operator can set `ENCABULATOR_VERIFIER` to an absolute path for the independent Rust verifier. Use `--check` for four base examples. Use `--check-full` to require every backend and exercise every example.
@@ -257,9 +268,9 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
   | Profile | Advertised tools | Python base | Prompts |
   | --- | ---: | ---: | --- |
-  | `full` | 151 | 57 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation` |
-  | `linear` | 26 | 12 | `first_calculation` |
-  | `laws` | 29 | 15 | `discover_law`, `first_calculation` |
+  | `full` | 154 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation` |
+  | `linear` | 27 | 13 | `first_calculation` |
+  | `laws` | 30 | 15 | `discover_law`, `first_calculation` |
   | `analysis` | 27 | 27 | `first_calculation` |
   | `formal` | 18 | 9 | `audit_proof`, `first_calculation` |
 

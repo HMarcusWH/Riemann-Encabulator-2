@@ -28,8 +28,8 @@ from encabulator_proof import (
 
 # Independent hashes of the frozen rule tables. Conditional identity includes
 # the closed registry even though conditional admission excludes the new rules.
-CLOSED_REGISTRY = "306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08"
-CONDITIONAL_REGISTRY = "42f0c55c1e9b52041c16eb5f8563ae287e35e9065e49959388773c2bd87936af"
+CLOSED_REGISTRY = "99552a12358002287934ab1f3f1abfcaf88c82997f639ee4251e4adda40c3856"
+CONDITIONAL_REGISTRY = "5acef7c3d1f2256527534afcb58c21f0f46df33c11f68ff97f524eebafa0e9ca"
 ALPHA3_REGISTRY = "f245be618078d8551d98988005e0e6f0766d822b7c985bdd2f0de13d116ffcac"
 ALPHA3_SOURCE = "a1c52791c71e129d6adf63b98ce85678ff0d2c6118598289f5e11dd04e0a18f4"
 

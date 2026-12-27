@@ -213,13 +213,47 @@ def check_kernel(m, kernel, rank):
     return vectors
 
 
+def _unit_incidence_minor(m, rows, columns):
+    """Prove determinant ±1 by singleton cofactor expansion on a checked square minor.
+
+    A singleton starts a component. Once its column is removed, each incident
+    two-entry row becomes a singleton for its other column. Every newly reached
+    column thus has a distinct pivot row and a unit pivot. Failure to reach all
+    columns says nothing about the determinant, so keep the general fallback.
+    """
+    remaining = set(columns)
+    edges = {}
+    pending = []
+    for i in rows:
+        row = m.by_row[i]
+        # Check the whole row. Even an unselected fraction can affect row scaling.
+        if len(row) > 2 or any(v.denominator != 1 or abs(v.numerator) != 1 for _, v in row):
+            return False
+        inside = [j for j, _ in row if j in remaining]
+        if not inside:
+            return False
+        if len(inside) == 1:
+            pending.append(inside[0])
+        else:
+            a, b = inside
+            edges.setdefault(a, []).append(b)
+            edges.setdefault(b, []).append(a)
+    while pending:
+        j = pending.pop()
+        if j in remaining:
+            remaining.remove(j)
+            pending.extend(edges.get(j, ()))
+    return not remaining
+
+
 def check_rank(m, c):
     r, minor = c["rank"], c["minor"]
     require(type(r) is int and len(minor["rows"]) == len(minor["columns"]) == r, "the minor must be rank by rank")
     require(distinct(minor["rows"], m.rows) and distinct(minor["columns"], m.columns), "minor indices invalid")
     require(isinstance(c["prime"], int) and c["prime"] < 1 << 63 and is_prime(c["prime"]), "the modulus is not prime")
-    require(determinant_mod(integer_rows(m), minor["rows"], minor["columns"], c["prime"]) != 0,
-            "the minor is singular")
+    if not _unit_incidence_minor(m, minor["rows"], minor["columns"]):
+        require(determinant_mod(integer_rows(m), minor["rows"], minor["columns"], c["prime"]) != 0,
+                "the minor is singular")
     kernel = c.get("kernel")
     if kernel is None:
         require(r == min(m.rows, m.columns), "a kernel basis is required below full rank")

@@ -20,6 +20,7 @@ else:
     import regenerate
 
 import positive_real_lp
+import positive_real_refinement as refinement
 
 HERE = Path(__file__).resolve().parent
 
@@ -46,6 +47,114 @@ def direct(height, u, v):
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_denominator_audit_against_known_irrational_optimum(self):
+        with patch.object(sys, "path", [str(HERE.parents[2]), *sys.path]):
+            from verification.research import filter_resolution as audit
+
+        # With positive sign the objective is 4+a1. The constraint at
+        # x=1/sqrt(2) forces a1 >= -sqrt(2). Equality is attained by
+        # P=(x-1/sqrt(2))^2. The opposite sign has cost 6.
+        matrix = [[4, 1, 0], [-6, 0, 0]]
+        problem = regenerate.problem(matrix)
+        result = discover.recover(matrix, allow_bounds=True)
+        witness = result["witness"]
+        row = audit.diagnose(problem, witness)
+        lo, hi = audit.enclosure(matrix, witness, [], matrix[0], row["dyadics"])
+        self.assertLess(hi, 4)
+        self.assertLess((4-hi)**2, 2)
+        self.assertGreater((4-lo)**2, 2)
+        left, right = map(Q, row["neighbours"])
+        self.assertLess(left, lo)
+        self.assertLess(hi, right)
+        self.assertGreaterEqual(left.denominator + right.denominator, 10**256)
+        self.assertEqual((right-left)*right.denominator*left.denominator, 1)
+        with patch.object(audit, "propose", side_effect=AssertionError("unexpected proposal")):
+            self.assertEqual(audit.diagnose(problem, witness, row), row)
+        for field, value in (("a", "0"), ("nodes", str(2*audit.SCALE)), ("masses", "-1")):
+            broken = deepcopy(row)
+            broken["dyadics"][field][0] = value
+            with self.assertRaises(ValueError):
+                audit.diagnose(problem, witness, broken)
+        # A narrow interval alone never excludes portable equality.
+        for point in (Q(1), Q(7, 11), Q(1, 10**256 - 1)):
+            with self.assertRaises(ValueError):
+                audit.separation(point, point + Q(1, 10**540))
+
+    def test_refine_requires_bounds_and_preserves_known_exact_answers(self):
+        matrix = [[2, 1], [-2, 1]]
+        for options in (dict(refine=True), dict(allow_bounds=True, refine=1)):
+            with self.assertRaises(ValueError):
+                discover.recover(matrix, **options)
+        endpoint = discover.interval_matrix(128, 6, 5)
+        for goal in (matrix, endpoint):
+            ordinary = discover.recover(goal, allow_bounds=True)
+            self.assertEqual(discover.recover(goal, allow_bounds=True, refine=True), ordinary)
+
+    def test_clustered_contacts_tighten_both_orientations(self):
+        oracle = regenerate.positive_real
+        # A nearby contact pair, a pair with a separate minimum and a fixed endpoint.
+        for u, v, h in ((33, 32, 64), (13, 12, 64), (13, 12, 128)):
+            with self.subTest(ratio=(u, v), height=h):
+                matrix = discover.interval_matrix(h, u, v)
+                problem = regenerate.problem(matrix)
+                baseline = discover.recover(matrix, allow_bounds=True)
+                original = deepcopy(baseline)
+                result = refinement.tighten(problem, baseline)
+                self.assertEqual(original, baseline)
+                claim = result["goal"]
+                self.assertEqual(result["status"], "bounded")
+                self.assertEqual(result["attempts"][-1]["method"], "active-set")
+                self.assertEqual(claim, oracle.verify_bounds(problem, result["witness"]))
+                self.assertEqual(claim["type"], oracle.BOUNDS)
+                lo, hi = Q(claim["lower"]), Q(claim["upper"])
+                self.assertLess(Q(original["goal"]["lower"]), lo)
+                self.assertLess(lo, hi)
+                self.assertLess(hi, Q(original["goal"]["upper"]))
+                self.assertLess((hi-lo)*10**13, lo)
+                self.assertLessEqual(len(oracle.encode_filter(problem, result["witness"], claim)), 1048576)
+
+    def test_refine_fails_closed_on_foreign_report_or_bad_candidates(self):
+        matrix = discover.interval_matrix(64, 33, 32)
+        problem = regenerate.problem(matrix)
+        baseline = discover.recover(matrix, allow_bounds=True)
+        with self.assertRaises(ValueError):
+            refinement.tighten(problem, dict(baseline, goal=dict(baseline["goal"], upper="0")))
+        with self.assertRaises(ValueError):
+            refinement.tighten(regenerate.problem(matrix[::-1]), baseline)
+        with patch.object(refinement, "_locations", side_effect=ArithmeticError("singular")):
+            self.assertEqual(refinement.tighten(problem, baseline), baseline)
+        lower = refinement._lower
+
+        def incorrect_mass(*args):
+            result = lower(*args)
+            result["contacts"][0][1] = "-1"
+            return result
+
+        with patch.object(refinement, "_lower", side_effect=incorrect_mass):
+            self.assertEqual(refinement.tighten(problem, baseline), baseline)
+        with patch.object(regenerate.positive_real, "encode_filter",
+                          side_effect=regenerate.positive_real.Capacity("wire limit")):
+            self.assertEqual(refinement.tighten(problem, baseline), baseline)
+
+    def test_refinement_cli_and_rational_brackets(self):
+        for x in (Q(-887, 1087), Q(0), Q(5, 6), Q(406, 411)):
+            left, right = refinement._bracket(x, 32)
+            self.assertLess(left, x)
+            self.assertLess(x, right)
+        with tempfile.TemporaryDirectory() as output:
+            path = Path(output) / "refined.json"
+            cmd = [sys.executable, "-B", HERE / "discover.py", path, "--height", "64",
+                   "--ratio", "33/32", "--refine"]
+            rejected = subprocess.run(cmd, capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertFalse(path.exists())
+            subprocess.check_output([*cmd, "--bounds"])
+            result = json.loads(path.read_bytes())
+            self.assertEqual(result["attempts"][-1]["method"], "active-set")
+            matrix = discover.interval_matrix(64, 33, 32)
+            claim = regenerate.positive_real.verify_bounds(regenerate.problem(matrix), result["witness"])
+            self.assertEqual(claim, result["goal"])
+
     def test_import_needs_no_solver(self):
         analysis = HERE.parents[2] / "companions/discovery/analysis"
         script = """

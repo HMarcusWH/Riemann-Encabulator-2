@@ -5,7 +5,8 @@ from functools import lru_cache
 import sys
 from typing import Annotated, Literal
 
-from pydantic import Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictInt, StrictStr, with_config
+from typing_extensions import TypedDict
 
 from .failures import Code, ToolFailure
 from .registry import ROOT, tool
@@ -57,9 +58,28 @@ def _budget():
     return _engine().Budget(max_bits=4096, max_work=500_000)
 
 
+ArithmeticOperation = Literal["add", "subtract", "multiply", "divide", "min", "max", "compare", "power"]
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class Calculation(TypedDict):
+    operation: ArithmeticOperation
+    operands: Operands
+
+
+@tool
+def exact_arithmetic_batch(items: Annotated[list[Calculation], Field(min_length=1, max_length=128)]) -> dict:
+    """Evaluate up to 128 independent exact arithmetic requests in one worker, in order.
+    Use the same operation and operands as exact_arithmetic. A refused row fails the batch.
+    """
+    if not 1 <= len(items) <= 128:
+        raise ToolFailure(Code.INVALID, "Expected 1 to 128 calculations")
+    return {"values": [exact_arithmetic(**item)["value"] for item in items]}
+
+
 @tool
 def exact_arithmetic(
-    operation: Literal["add", "subtract", "multiply", "divide", "min", "max", "compare", "power"],
+    operation: ArithmeticOperation,
     operands: Operands,
 ) -> dict:
     """Calculate with 1–256 rational operands. Use safe integers or reduced strings like '-3/5'.
@@ -366,6 +386,8 @@ def signed_mobius_sums(
 
 
 EXAMPLES = {
+    "exact_arithmetic_batch": {"items": [{"operation": "add", "operands": ["1/2", "1/3"]},
+                                          {"operation": "divide", "operands": [-3, 2]}]},
     "exact_arithmetic": {"operation": "add", "operands": ["1/2", "1/3"]},
     "exact_interval": {"operation": "multiply", "left": [-1, 2], "right": ["1/2", 3]},
     "exact_polynomial": {"operation": "divmod", "coefficients": [-1, 0, 1], "other": [-1, 1]},

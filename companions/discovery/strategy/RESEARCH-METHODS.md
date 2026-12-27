@@ -42,6 +42,40 @@ Read the reported attempts in the first output. Failed discovery supplies no evi
 
 For a nonflat candidate, the optional search also tries rational contacts. To allow certified intervals after exact recovery fails, add `--filter-bounds` to **both** analysis commands. Verification checks the full boundary subdivision and all allowed signs before export. An interval keeps its own claim type even if its endpoints coincide. The portable [replay guide](../../../docs/RESEARCH_METHODS.md#replay-intervals-independently) describes the separate consumer policies.
 
+### Tighten a strict filter interval
+
+The [optional refinement](../analysis/positive_real_refinement.py) works from a checked interval and the original problem. Run a single arithmetic example or regenerate the paired control and refined packets from the repository root with NumPy and SciPy installed.
+
+~~~sh
+python3 -B qa/integration/filter/discover.py result.json --height 64 --ratio 33/32 --bounds --refine
+python3 -B verification/research/filter_panels.py --out-dir control > control.json
+python3 -B verification/research/filter_panels.py --refine --out-dir refined > refined.json
+python3 -B -S verification/check_proof_v1.py refined/33-32-64/proof.json refined/33-32-64/goal.json --allow-bounds
+~~~
+
+For arbitrary matrices, call `tighten(problem, report)` from `analysis.positive_real_refinement` on a `bounded` report from `analysis.positive_real_lp.recover(matrix, allow_bounds=True)`. The original matrix, ordered rows and allowed signs must match. A strict improvement adds `previousLower` and `previousUpper` to the final attempt. An unsupported active set, singular solve or failed certificate leaves the checked interval intact.
+
+Partial box weights identify tied hinges. A nonnegative polynomial vanishing at an interior contact also has zero derivative there. Six numerical Newton steps use these equations and the moment identities to propose better contact locations. Nearby interior mesh points may represent the same minimum. The proposer splits its mass between two rational neighbours and solves the moments exactly. It reconstructs a separate polynomial with a small positive margin. The original rational checker validates every sign, the exact hinge sum and the Bernstein subdivision before a nested interval can replace its predecessor.
+
+The [paired panel](../../../verification/research/filter_panels.py) replays both intervals and requires a relative gap below `1e-13` on the refined arm. On all 63 arithmetic matrices the original 39 optimum packets and one equal-endpoint packet stayed byte-identical. Both endpoints improved on all 23 strict intervals. Their largest relative gap fell from about `9.97e-8` to `1.09e-15`. These 23 optima remain open. Node and native replay agreed on all packets, with total work across 63 cases rising from 2,333,581 to 2,364,067 units.
+
+### Can the 23 intervals close in the portable format?
+
+No rational number allowed by the [256-digit input limit](../../proof-runtime/domains/positive-real.md#evidence-and-bounds) equals any of those 23 minima. The [denominator audit](../../../verification/research/filter_resolution.py) establishes this for the original matrices using tighter auxiliary enclosures. The exact values may be irrational or rational with larger denominators. The diagnostic has a separate format and grants no portable theorem.
+
+Run these commands after generating `refined` above. Proposal uses NumPy and high-precision decimals. Replay uses only the standard library. It authenticates the matrix inventory, rechecks all original packets and evaluates the supplied dyadic data with exact fractions.
+
+~~~sh
+python3 -B verification/research/filter_resolution.py refined --out resolution.json
+python3 -B -S verification/research/filter_resolution.py refined --verify resolution.json
+~~~
+
+For the winning sign, subtract nonnegative contact masses times their Chebyshev rows from the signed box moments to get a residual $r$. Every feasible polynomial $P(\cos\theta)$ has mean one and nonnegative values. Its nonconstant coefficients satisfy $|a_j|=|2\operatorname{mean}(P\cos(j\theta))|\le 2$. The box therefore gives a lower bound $r_0-2\sum_{j>0}|r_j|$. Take the minimum with the checked lower bound for the other sign.
+
+For the upper bound, divide a proposed polynomial by a product of nonnegative endpoint and square factors. Exact Bernstein subdivision checks the quotient is nonnegative. Adding the sum of absolute power coefficients of the remainder makes the whole polynomial nonnegative. Renormalize to mean one and recompute the original hinge sum.
+
+The resulting closed interval lies strictly between fractions $a/b<c/d$ with $bc-ad=1$ and $b+d\ge 10^{256}$. Any rational $p/q$ between them has $q=d(bp-aq)+b(cq-dp)\ge b+d$. This exact integer test rules out equality under the current limit. A small numerical gap alone cannot do so.
+
 ## Weighted ordered words
 
 A column vector is multiplied from the left by the selected operators in slot order. Save the goal below as `words.json`. From the repository root, run the strategy programs with a fresh evidence path.

@@ -48,6 +48,7 @@ pub(crate) const RULES: &[(&str, &[&str])] = &[
     ),
     (GRAM, &[VECTOR, VECTOR, SCALAR]),
     (GRAM_WITNESS, &[GRAM]),
+    ("negativeGramCoordinate", &[GRAM]),
     ("negativeQuadraticForm", &[GRAM, GRAM_WITNESS]),
     (CORE, &[MATRIX]),
     (LEAK, &[CORE, SCALAR]),
@@ -549,6 +550,21 @@ fn evaluate<'a>(
                 right: p[1],
                 coefficient: p[2],
             }
+        }
+        ("negativeGramCoordinate", [Fact::Gram { matrix, .. }]) => {
+            null(w)?;
+            // The signed block was recomputed from all three premises.
+            // For a unit vector e_i, the full energy is exactly M[i,i].
+            let i = (0..matrix.len())
+                .find(|&j| matrix[j][j].is_negative())
+                .ok_or_else(|| {
+                    VerificationError::new(Status::Rejected, "no negative Gram diagonal")
+                })?;
+            let mut witness = vec!["0"; matrix.len()];
+            witness[i] = "1";
+            Fact::Statement(json!({"type": "notPositiveSemidefinite",
+                "matrix": write_matrix(matrix), "witness": witness,
+                "quadraticValue": matrix[i][i].to_string()}))
         }
         (GRAM_WITNESS, [Fact::Gram { left, right, .. }]) => {
             let (Fact::Vector(left), Fact::Vector(right)) =

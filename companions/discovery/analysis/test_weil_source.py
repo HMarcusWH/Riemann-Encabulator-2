@@ -156,7 +156,7 @@ class CanonicalSourceTests(unittest.TestCase):
                         expected = (scale + (-product.hi) // divisor,
                                     scale - product.lo // divisor)
                         actual = weil_source._trig_horner_step(
-                            coefficient_lo, coefficient_hi, square, scale * divisor)
+                            coefficient_lo, coefficient_hi, square, divisor)
                         self.assertEqual(actual, expected)
 
 

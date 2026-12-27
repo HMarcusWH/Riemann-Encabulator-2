@@ -165,7 +165,7 @@ def _sqrt(n):
 COS_TAIL = Q(7**90, factorial(90))
 SIN_TAIL = Q(7**91, factorial(91))
 TRIG_DIVISORS = tuple(
-    (SCALE * 2*j*(2*j-1), SCALE * 2*j*(2*j+1)) for j in range(44, 0, -1)
+    (2*j*(2*j-1), 2*j*(2*j+1)) for j in range(44, 0, -1)
 )
 
 
@@ -175,7 +175,10 @@ def _trig_horner_step(lo, hi, square, divisor):
     # a single floor (or ceiling) by their product.
     bottom = lo * (square.hi if lo < 0 else square.lo)
     top = hi * (square.lo if hi < 0 else square.hi)
-    return SCALE + (-top) // divisor, SCALE - bottom // divisor
+    # Strip the dyadic scale before division. Python right shifts round
+    # toward minus infinity even for negative endpoints.
+    return (SCALE + (-top >> _SCALE_BITS) // divisor,
+            SCALE - (bottom >> _SCALE_BITS) // divisor)
 
 
 def _trig(theta):

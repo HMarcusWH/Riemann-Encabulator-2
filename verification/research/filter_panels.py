@@ -65,7 +65,7 @@ def small():
     return dict(seed=20261215, verified=1000, orderedProofDigestsSha256=proofs.hexdigest())
 
 
-def scales(out_dir=None):
+def scales(out_dir=None, *, refine=False):
     pinned = json.loads((ROOT / "qa/integration/filter/expected.json").read_bytes())
     check(set(pinned) == set(map(str, range(4, 13))), "historical cases")
     records = []
@@ -78,6 +78,15 @@ def scales(out_dir=None):
             matrix = regenerate.coefficients(table, exponent)
             problem = regenerate.problem(matrix)
             answer = recover(matrix, allow_bounds=True)
+            if refine and answer["status"] == "bounded":
+                from analysis.positive_real_refinement import tighten
+                original = answer["goal"]
+                packet = encode_filter(problem, answer["witness"], original)
+                check(replay(json.loads(packet), original, allow_bounds=True) == original, (u, v, h))
+                answer = tighten(problem, answer)
+                candidate = answer["goal"]
+                check(Q(original["lower"]) <= Q(candidate["lower"]) <= Q(candidate["upper"])
+                      <= Q(original["upper"]), (u, v, h))
             case = dict(height=h, ratio=f"{u}/{v}", status=answer["status"], attempts=answer["attempts"])
             required = pinned[str(exponent)]["goal"]["value"] if (u, v) == (9, 8) else expected.get(h)
             check(answer["status"] in ("verified", "bounded"), case)
@@ -98,7 +107,8 @@ def scales(out_dir=None):
                 check(replay(json.loads(packet), goal, allow_bounds=True) == goal, case)
                 lo, hi = Q(goal["lower"]), Q(goal["upper"])
                 case.update(lower=goal["lower"], upper=goal["upper"])
-            check(0 <= lo <= hi and (lo == hi or (hi-lo)*10**7 < lo), case)
+            precision = 10**13 if refine else 10**7
+            check(0 <= lo <= hi and (lo == hi or (hi-lo)*precision < lo), case)
             if (u, v, h) == (6, 5, 128):
                 check(lo == hi == Q(1505746, 12959), case)
             case.update(exact=lo == hi, proofSha256=hashlib.sha256(packet).hexdigest())
@@ -129,12 +139,19 @@ def compare_packets(records):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out-dir", type=Path, help="new directory for all arithmetic goals and portable packets")
-    target = cli.parse_args().out_dir
+    cli.add_argument("--refine", action="store_true",
+                     help="also replay the original intervals and require a relative gap below 1e-13")
+    args = cli.parse_args()
+    target = args.out_dir
     if target is not None:
         target.mkdir(parents=True)
     seeded = small()
-    records = scales(target)
+    records = scales(target, refine=args.refine)
     report = dict(small=seeded, scales=records, lpReference=compare_packets(records))
+    if args.refine:
+        report["refinement"] = dict(tightened=sum(
+            any(step.get("method") == "active-set" for step in row["attempts"]) for row in records),
+            relativeGapBelow="1e-13")
     if target is not None:
         (target / "filter-panels.json").write_bytes(regenerate.wire(report))
     print(json.dumps(report, indent=2, sort_keys=True))

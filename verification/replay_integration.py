@@ -252,6 +252,9 @@ def run_shard(shard, work, staging=None, samples=None):
         obstructions()
         passed('OBSTRUCTIONS')
         execute(*PY, V / 'test_integration.py')
+        for check in ('test_measured_main', 'test_checked_performance', 'test_sequence_followup',
+                      'test_recurrence_route'):
+            execute(*PY, V / (check + '.py'))
         execute(*PY, V / 'formal/test_filters.py')
         passed('SHARDS')
         for script in ('test_publish_crates', 'test_rehearse_alpha2'):

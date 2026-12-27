@@ -78,7 +78,7 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 
 ### Mathematical domains
 
-The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **151 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
+The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **154 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
 
 <details>
 <summary>Explore the mathematics by field</summary>
@@ -236,7 +236,7 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ## Which benchmark answers your question?
 
-The [27 December benchmark report](docs/PERFORMANCE.md#current-checkout) covers the merged checkout. For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). For implementation speed, compare [timings on matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs).
+The [checked performance follow-up](docs/PERFORMANCE.md#current-checkout) adds exact recurrence fallback, three batch tools and a coverage-first discovery option. On the 96 duplicate-column LP fixtures, two solve slots now suffice for **96/96** certificates, up from 26. The [27 December benchmark report](docs/PERFORMANCE.md#baseline-after-pr-58) records the preceding baseline. For a mathematical claim, start with the [proof or witness](#research-applications). For evidence that reuse changed a result, see the [intervention experiment](#can-a-law-from-one-field-help-solve-a-problem-in-another). For implementation speed, compare [timings on matched inputs](docs/PERFORMANCE.md#recurrence-solvers-on-matched-inputs).
 
 | Question | Experiment and result |
 | --- | --- |
@@ -274,7 +274,7 @@ Use the current source checkout for the planner, research cases and full MCP cat
 python3 -I companions/mcp/install.py --full
 ```
 
-A successful full installation passes every listed tool’s example. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 57-tool Python base for Windows, macOS and Linux.
+A successful full installation passes every listed tool’s example. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 59-tool Python base for Windows, macOS and Linux.
 
 ### Give an agent a research problem
 

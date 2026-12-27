@@ -168,6 +168,8 @@ class FixtureReplay(unittest.TestCase):
         j, s, gap = source("rank-six")
         self.assertEqual(linear.check(gap, matrix=j, second=s)["gap"], 0)
         self.assertEqual(gap["certificate"]["J"]["rank"], 719)
+        minor = gap["certificate"]["J"]["minor"]
+        self.assertTrue(linear._unit_incidence_minor(linear.Matrix(j), minor["rows"], minor["columns"]))
         a, eps = panels(6)
         self.assertEqual(a["entries"], j["entries"])
         self.assertEqual(doc([[sign] for sign in eps])["entries"], s["entries"])
@@ -180,6 +182,28 @@ class FixtureReplay(unittest.TestCase):
                 ),
                 want,
             )
+
+    def test_unit_incidence_minors(self):
+        # Check every accepted ternary two-entry minor against an exact
+        # determinant. Include arbitrary signs and multiple components.
+        rows = [r for r in product((-1, 0, 1), repeat=3) if 0 in r]
+        for matrix in product(rows, repeat=3):
+            m = linear.Matrix(doc(matrix))
+            if linear._unit_incidence_minor(m, [2, 0, 1], [1, 2, 0]):
+                self.assertEqual(abs(linear.determinant(matrix)), 1)
+
+        # An unselected fraction changes the scaling of the whole row.
+        scaled = linear.Matrix(doc([[1, Q(1, 2)]]))
+        self.assertFalse(linear._unit_incidence_minor(scaled, [0], [0]))
+        for a in ([[2]], [[1, 1], [1, -1]], [[1, 1], [1, 1]]):
+            indices = list(range(len(a)))
+            self.assertFalse(linear._unit_incidence_minor(linear.Matrix(doc(a)), indices, indices))
+
+    def test_unreached_component_gets_full_rank_check(self):
+        cert = {"rank": 2, "prime": 2147483647, "minor": {"rows": [0, 1], "columns": [0, 1]}}
+        self.assertEqual(linear.check_rank(linear.Matrix(doc([[1, 1], [1, -1]])), cert), (2, None))
+        with self.assertRaisesRegex(linear.Rejected, "minor is singular"):
+            linear.check_rank(linear.Matrix(doc([[1, 1], [1, 1]])), cert)
 
     def test_compiled(self):
         table = cube.compile_rule()

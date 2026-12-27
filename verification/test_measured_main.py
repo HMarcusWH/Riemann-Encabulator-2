@@ -57,6 +57,101 @@ class MeasuredMain(unittest.TestCase):
                 self.assertEqual(median(changes), report["median_paired_change_pct"])
                 self.assertEqual(median(changes), results["comparisons"][version][suite])
 
+    def test_candidate_layout_controls(self):
+        data = read(PANEL / "rust/paired-profiles.json")
+        report = data["reports"]["alpha1"]
+        counts = report["additional_calls_per_batch"]
+        controls = report["additional_controls"]
+        self.assertEqual(len(controls), 5)
+        self.assertEqual(controls.keys(), counts.keys())
+        self.assertEqual(controls.keys(), report["additional_B_ns"].keys())
+        changes = {}
+        for variant, ordinary in controls.items():
+            self.assertEqual(counts[variant], data["calls_per_batch"][ordinary])
+            # Both layouts ran on B. A is a different executable on another revision.
+            a, b = report["B_ns"][ordinary], report["additional_B_ns"][variant]
+            self.assertEqual((len(a), len(b)), (16, 16))
+            self.assertTrue(all(len(row) == 1 and row[0] > 0 for row in a + b))
+            ratios = [y[0] / x[0] for x, y in zip(a, b)]
+            changes[variant] = round(100 * (median(ratios) - 1), 2)
+        self.assertEqual(changes, report["within_candidate_paired_change_pct"])
+        self.assertEqual(changes, read(PANEL / "rust/results.json")["layout_changes_pct"])
+
+    def test_fixed_rust_samples(self):
+        data = read(PANEL / "rust/fixed.json")
+        results = read(PANEL / "rust/results.json")
+        self.assertEqual(data["candidate"], results["candidate"])
+        cases = data["cases"]
+        self.assertEqual(len(cases), 10)
+        for case, meta in cases.items():
+            counts = (0, 1000) if case == "rational_reject" else (1000, 0)
+            self.assertEqual((meta["accepted"], meta["rejected"]), counts)
+        for label, version in (("current", "1.100.1"), ("p24", "1.85.1")):
+            run = data["reports"][label]
+            self.assertTrue(run["rustc"].startswith(f"rustc {version} "))
+            self.assertEqual((run["batches"], run["iterations_per_batch"]), (3, 1000))
+            self.assertEqual(run["elapsed_ns"].keys(), cases.keys())
+            times = {}
+            for case, samples in run["elapsed_ns"].items():
+                self.assertEqual(len(samples), 3)
+                self.assertGreater(min(samples), 0)
+                times[case] = median(samples) / run["iterations_per_batch"]
+            self.assertEqual(times, results[label])
+        capacity = data["reports"]["p24"]
+        self.assertEqual(capacity["p24_exact"], read(PANEL / "combined.json")["p24"]["exact"])
+        raw = capacity["p24_elapsed_ns"]
+        self.assertEqual(len(raw), 5)
+        self.assertTrue(all(len(row) == 5 and min(row) > 0 for row in raw.values()))
+        self.assertEqual({k: median(v) for k, v in raw.items()}, results["p24_median_ns"])
+
+    def test_d1_checked_solves_and_residuals(self):
+        results = read(PANEL / "rust/results.json")
+        for name, count, lanes in (
+            ("d1", 6, ["fixed", "strided", "packed", "dixon"]),
+            ("d1-scalar", 3, ["checked-i128", "fixed-limbs"]),
+        ):
+            run = read(PANEL / f"rust/{name}.json")
+            self.assertEqual(run["candidate"], results["candidate"])
+            self.assertEqual((run["warmups"], run["trials"]), (4, 12))
+            self.assertEqual(run["lanes"], lanes)
+            self.assertEqual(len(run["workloads"]), count)
+            table = {}
+            for case, record in run["workloads"].items():
+                table[case] = {}
+                n = record["iterations_per_trial"]
+                self.assertGreater(n, 0)
+                self.assertEqual(set(record["samples"]), set(lanes))
+                for lane, samples in record["samples"].items():
+                    self.assertTrue(all(len(v) == 12 and min(v) > 0 for v in samples.values()))
+                    if name == "d1":
+                        self.assertEqual(set(samples), {"checked_solve_ns", "common_recheck_ns"})
+                        # Nearest-rank P50 after rounding each per-solve cost up to ns.
+                        averages = sorted((t + n - 1) // n for t in samples["checked_solve_ns"])
+                        table[case][lane] = averages[5]
+                    else:
+                        self.assertEqual(n, 16)
+                        table[case][lane] = median(samples["residual_ns"]) / n
+            self.assertEqual(table, results[name.replace("-", "_")])
+
+    def test_pivot_capacity_accounting(self):
+        data = read(PANEL / "rust/pivot.json")
+        results = read(PANEL / "rust/results.json")
+        self.assertEqual(data["candidate"], results["candidate"])
+        self.assertEqual(data["rust_first_row_checks"], results["pivot_checks"])
+        for label, count in (("small", 21246), ("stress", 133)):
+            panel = data[label]
+            self.assertEqual(set(panel), {"first", "width", "fill"})
+            for row in panel.values():
+                self.assertEqual(row["cases"], count)
+                self.assertGreater(row["elapsed_ns"], 0)
+                for width in ("i128", "magnitude2048"):
+                    outcomes = row["capacity"][width]
+                    self.assertEqual(sum(outcomes.values()), count)
+                    original = panel["first"]["capacity"][width]["completed"]
+                    self.assertEqual(outcomes["completed"],
+                                     original + row[width + "_rescued"] - row[width + "_lost"])
+        self.assertEqual(data["rust_first_row_checks"], data["small"]["first"]["cases"])
+
     def test_fixed_profile_runs(self):
         data = read(PANEL / "rust/fixed-modular.json")
         self.assertEqual(data["candidate"], read(PANEL / "rust/results.json")["candidate"])

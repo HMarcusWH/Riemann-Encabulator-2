@@ -35,7 +35,7 @@ cargo +1.100.1 install --locked --version "=2.0.0-alpha.8" riemann-encabulator-2
 ./target/alpha8/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The first policy lists the 28 default rules. The second selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
+The alpha.8 binary lists 28 default rules. The source checkout adds `negativeGramCoordinate` for 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. The second selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
 For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.8"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
@@ -106,7 +106,7 @@ authorization. In alpha.8 use `optimum_policy()` in Rust or save the output of
 `["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
 problem bytes before search and independently form the goal from their SHA-256
 and the value to check. Use the existing `verify` command with this policy,
-a closed proof and that separate goal. The default 28-rule policy is unchanged.
+a closed proof and that separate goal. Both filter policies require explicit selection in alpha.8 and in this checkout.
 
 For a [certified interval](RULES.md#positive-real-filter-bounds), run
 `encabulator-proof-verifier bounds-policy` and save its output as the policy

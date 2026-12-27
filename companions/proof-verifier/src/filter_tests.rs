@@ -39,8 +39,8 @@ fn bind(p: &mut Value, g: &mut Value) {
 fn positive_real_policy_and_budget() {
     let (mut p, g, mut settings) = packet();
     let default = default_policy();
-    assert_eq!(rules::RULES.len(), 32);
-    assert_eq!(default["allowedRules"].as_array().unwrap().len(), 28);
+    assert_eq!(rules::RULES.len(), 33);
+    assert_eq!(default["allowedRules"].as_array().unwrap().len(), 29);
     assert_eq!(run(&p, &g, &default).unwrap_err().status, Status::Rejected);
     for rule in [filter::PROBLEM, filter::OPTIMUM] {
         let mut partial = default.clone();
@@ -52,7 +52,7 @@ fn positive_real_policy_and_budget() {
     assert_eq!(receipt["work"], 47);
     assert_eq!(
         receipt["registrySha256"],
-        "306ce6fc4e14c96e5cf1ca138809e75905e1977d1078d94d1e080d3c6ece2b08"
+        "99552a12358002287934ab1f3f1abfcaf88c82997f639ee4251e4adda40c3856"
     );
     settings["limits"]["maxWork"] = json!(47);
     run(&p, &g, &settings).unwrap();

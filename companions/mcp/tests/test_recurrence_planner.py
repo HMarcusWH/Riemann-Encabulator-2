@@ -19,6 +19,7 @@ from encabulator_mcp.failures import Code, ToolFailure
 from encabulator_mcp.service import Service
 
 TOOL = "native_plan_recurrence"
+BATCH = "native_plan_recurrence_batch"
 ARGS = planner.EXAMPLES[TOOL]
 MODEL = ARGS["target"]
 SOURCE = ARGS["source"]
@@ -27,6 +28,11 @@ SOURCE = ARGS["source"]
 def run(**kwargs):
     args = registry.model(TOOL).model_validate(dict(ARGS, **kwargs), strict=True).model_dump()
     return planner.native_plan_recurrence(**args)
+
+
+def batch(**kwargs):
+    args = registry.model(BATCH).model_validate(dict(planner.EXAMPLES[BATCH], **kwargs), strict=True).model_dump()
+    return planner.native_plan_recurrence_batch(**args)
 
 
 def rehash(handoff):
@@ -42,6 +48,19 @@ class Schema(unittest.TestCase):
             with self.subTest(override=override), self.assertRaises(ValidationError):
                 run(**override)
 
+    def test_batch_is_bounded_and_one_scope_only(self):
+        for override in ({"scope": "all_states"}, {"targets": []}, {"targets": [MODEL]*65},
+                         {"targets": [dict(MODEL, initial=None)]}, {"routing": "unknown"}, {"fit_budget": True}):
+            with self.subTest(override=override), self.assertRaises(ValidationError):
+                batch(**override)
+        large = dict(matrix=[["0"]*64 for _ in range(64)], initial=["1"]*64, output=["0"]*64)
+        with self.assertRaises(ToolFailure) as failure:
+            batch(targets=[large]*5)
+        self.assertEqual(failure.exception.code, Code.LIMIT)
+        with patch.object(planner, "_admit") as admission, self.assertRaises(ToolFailure):
+            batch(targets=[MODEL, dict(MODEL, output=["0"])])
+        admission.assert_not_called()
+
     def test_triangular_necessary_condition(self):
         self.assertTrue(planner._possible_factor([[2, 1], [0, 3]], ["6", "-5", "1"]))
         self.assertFalse(planner._possible_factor([[2, 0], [1, 3]], ["4", "-4", "1"]))
@@ -51,6 +70,105 @@ class Schema(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "native executable required")
 class PlannedTransfer(unittest.TestCase):
+    def test_auto_reserves_direct_and_keeps_short_prefix_transfers(self):
+        self.assertEqual(run()["route"], "filter")
+        direct = run(routing="auto")
+        self.assertEqual((direct["selection"], direct["route"]), ("full_direct_scan", "hankel"))
+        self.assertEqual(direct["attempts"], run(source=None)["attempts"])
+        support = run(source=dict(SOURCE, transform="support"), routing="auto")
+        self.assertEqual(support["work"]["support_screens"], 0)
+        short = run(count=3, fit_budget=4, compare=True, routing="auto")
+        self.assertEqual((short["route"], short["comparison"]["outcome"]), ("filter", "planner_only"))
+        with patch.object(laws, "native_conjecture", return_value={"status": "open"}):
+            fallback = run(routing="auto")
+        self.assertEqual([a["route"] for a in fallback["attempts"]], ["hankel", "filter"])
+        self.assertEqual(fallback["taps"], direct["taps"])
+
+    def test_same_goal_retry_and_explicit_change_of_degree_cap(self):
+        short = run(count=2, fit_budget=1, degree_cap=2, routing="auto")
+        self.assertEqual(short["retry"], dict(degree_cap=2, count=4, fit_budget=3))
+        self.assertNotIn("retry_wider", short)
+        self.assertTrue(run(**short["retry"])["checked"])
+        smaller = run(count=2, fit_budget=1, degree_cap=1)
+        self.assertEqual(smaller["goal"]["degree_cap"], 1)
+        self.assertEqual(smaller["retry"], dict(degree_cap=1, count=2, fit_budget=2))
+        self.assertFalse(run(**smaller["retry"])["checked"])
+        self.assertEqual(smaller["retry_wider"], short["retry"])
+        self.assertIn("different goal", smaller["next"])
+        self.assertTrue(run(**smaller["retry_wider"])["checked"])
+        wide = dict(matrix=[["10000000000"]], output=["1"], initial=["1"])
+        overflow = run(target=wide, source=None, count=128)
+        self.assertIn("case_propose", overflow["next"])
+        self.assertEqual(overflow["retry"]["count"], 2)
+        self.assertTrue(run(target=wide, source=None, **overflow["retry"])["checked"])
+
+    def test_batch_admits_once_replays_every_target_and_counts_controls(self):
+        single = dict(MODEL, initial=["0", "1"])
+        with patch.object(laws, "native_law_bank", wraps=laws.native_law_bank) as bank, \
+                patch.object(planner, "_node", wraps=planner._node) as replay:
+            answer = batch(targets=[MODEL, single, MODEL])
+            bank.assert_called_once()
+            self.assertEqual(replay.call_count, 4)  # three planner answers and one direct solution
+            other = batch(targets=[MODEL], handoff=answer["handoff"], source=None)
+            self.assertEqual(bank.call_count, 2)
+        self.assertEqual(other["work"]["source_checks"], 1)
+        self.assertEqual((answer["target_count"], answer["verified_count"]), (3, 3))
+        self.assertEqual(answer["work"]["source_checks"], 1)
+        self.assertEqual(answer["work"]["portable_checks"], 3)
+        self.assertEqual(answer["comparison_work"]["source_checks"], 0)
+        self.assertEqual(answer["comparison_work"]["portable_checks"], 1)
+        self.assertEqual(answer["work"]["fit_budget"], answer["comparison_work"]["fit_budget"])
+        for target, row in zip([MODEL, single, MODEL], answer["results"], strict=True):
+            self.assertEqual(row["goal"]["model"], target)
+            self.assertNotIn("handoff", row)
+            self.assertEqual(row["work"]["source_checks"], 0)
+            self.assertTrue(research_math.case_replay([row["node"]])["objectives"]["complete"])
+        self.assertEqual(answer["results"][0], answer["results"][2])
+        self.assertEqual(answer["results"][1]["taps"], ["-3", "1"])
+        self.assertEqual(answer["handoff"]["misses"][0]["target"], single)
+        self.assertTrue(other["results"][0]["checked"])
+
+    def test_batch_misses_do_not_influence_siblings_and_oldest_are_trimmed(self):
+        targets = [dict(MODEL, initial=["0", str(i)]) for i in range(1, 11)]
+        targets.append(targets[-1])
+        answer = batch(targets=targets, routing="transfer_first", compare=False)
+        self.assertEqual(answer["results"][-1], answer["results"][-2])
+        self.assertEqual([row["target"] for row in answer["handoff"]["misses"]], targets[2:-1])
+        self.assertNotIn("comparison_work", answer)
+        replay = batch(targets=targets[-1:], source=None, handoff=answer["handoff"])
+        self.assertEqual(replay["results"][0]["selection"], "prior_miss_on_same_input")
+
+    def test_batch_rejects_bad_source_snapshot_and_candidate_even_in_auto(self):
+        handoff = run()["handoff"]
+        forged = dict(handoff, snapshot="00")
+        rehash(forged)
+        for override in ({"source": None, "handoff": forged}, {"handoff": handoff},
+                         {"source": dict(SOURCE, taps=["-3", "1"])},
+                         {"source": None, "handoff": dict(handoff, sha256="0"*64)}):
+            with self.subTest(override=override), patch.object(planner, "_solve") as solve:
+                with self.assertRaises(ToolFailure):
+                    batch(count=8, **override)
+                solve.assert_not_called()
+        bad = dict(taps=["-2", "1"], minimal=True, status="verified")
+        with patch.object(laws, "native_transfer", return_value=bad), self.assertRaises(ToolFailure) as error:
+            batch()
+        self.assertEqual(error.exception.code, Code.REJECTED)
+
+    def test_batch_open_and_upper_bound_counts(self):
+        with patch.object(laws, "native_conjecture", side_effect=ToolFailure(Code.CAPACITY, "capacity")):
+            answer = batch(count=3, source=None, compare=False)
+        self.assertFalse(answer["work"]["counts_exact"])
+        self.assertEqual(answer["work"]["portable_fits"], 2)
+        self.assertEqual(answer["work"]["source_checks"], 0)
+        self.assertEqual(answer["verified_count"], 1)
+        self.assertNotIn("handoff", answer)
+        self.assertNotIn("node", answer["results"][0])
+        self.assertEqual(answer["results"][1]["route"], "rational")
+        self.assertEqual(answer["work"]["systems"] + answer["work"]["remaining"], 8)
+        with patch.object(limits, "RESULT_LIMIT", 1), self.assertRaises(ToolFailure) as failure:
+            batch()
+        self.assertEqual(failure.exception.code, Code.LIMIT)
+
     def test_short_prefix_changes_the_next_solve_and_replays(self):
         planned, direct = run(count=3, fit_budget=4), run(count=3, fit_budget=4, source=None)
         self.assertEqual((direct["status"], planned["route"]), ("open", "filter"))
@@ -296,6 +414,8 @@ class PlannedTransfer(unittest.TestCase):
             self.assertFalse(reply["isError"], reply)
             return reply["structuredContent"]
 
+        paired = call(BATCH, planner.EXAMPLES[BATCH])
+        self.assertEqual(paired["verified_count"], 2)
         verified = call(TOOL, ARGS)
         self.assertTrue(call("case_replay", {"nodes": [verified["node"]]})["objectives"]["complete"])
         opened = call(TOOL, dict(ARGS, source=None, handoff=verified["handoff"], count=2))
@@ -304,6 +424,10 @@ class PlannedTransfer(unittest.TestCase):
             from jsonschema import Draft202012Validator
         except ImportError:
             return
+        batch_validator = Draft202012Validator(registry.catalogue()[BATCH]["outputSchema"])
+        batch_validator.validate(paired)
+        self.assertFalse(batch_validator.is_valid(dict(paired, results=[])))
+        self.assertFalse(batch_validator.is_valid(dict(paired, results=[dict(verified, checked=False)])))
         validator = Draft202012Validator(registry.catalogue()[TOOL]["outputSchema"])
         validator.validate(opened)
         validator.validate(verified)

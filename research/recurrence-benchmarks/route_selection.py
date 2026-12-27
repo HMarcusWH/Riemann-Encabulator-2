@@ -1,6 +1,7 @@
 """Matched offline routes on frozen learning holdouts and polynomial prefixes."""
 
 import argparse
+from collections import Counter
 from fractions import Fraction
 import gzip
 import importlib.util
@@ -39,7 +40,7 @@ def cases(count):
 
 
 def control(p, outcome):
-    if p["scope"] != outcome["scope"] or outcome["status"] != (
+    if not outcome["checked"] or p["scope"] != outcome["scope"] or outcome["status"] != (
             "sample_fit" if p["scope"] == "samples" else "verified"):
         return False
     candidate = outcome["law"]
@@ -48,16 +49,18 @@ def control(p, outcome):
         if "taps" not in candidate:
             def at(key, i):
                 return sum(Fraction(x)*i**j for j, x in enumerate(candidate[key]))
-            return all(at("denominator", i) and at("numerator", i)*a == at("denominator", i)*b
-                       for i, (a, b) in enumerate(zip(values, values[1:])))
+            return (candidate["denominator"][-1] == "1" and p["degree_cap"] >= 1
+                    and all(at("denominator", i) and at("numerator", i)*a == at("denominator", i)*b
+                            for i, (a, b) in enumerate(zip(values, values[1:]))))
         streams = [values]
     else:
         model = p["model"]
         A = [list(map(int, row)) for row in model["matrix"]]
         c = list(map(int, model["output"]))
-        starts = [list(map(int, model["initial"]))]
         if p["scope"] == "all_states":
             starts = [[int(i == j) for j in range(len(A))] for i in range(len(A))]
+        else:
+            starts = [list(map(int, model["initial"]))]
         streams = []
         for x in starts:
             trace = []
@@ -66,6 +69,8 @@ def control(p, outcome):
                 x = [sum(a*b for a, b in zip(row, x)) for row in A]
             streams.append(trace)
     taps = list(map(Fraction, candidate["taps"]))
+    if not taps or taps[-1] != 1 or len(taps) > min(p["degree_cap"] + 1, len(streams[0])):
+        return False
     return all(sum(a*b for a, b in zip(taps, stream[i:])) == 0
                for stream in streams for i in range(len(stream)-len(taps)+1))
 
@@ -73,11 +78,20 @@ def control(p, outcome):
 def run(count):
     by_arm = {}
     batch = list(cases(count))
+    # The proposer only receives the observed prefix. A separate continuation
+    # check can fail without invalidating the narrower sample_fit verdict.
+    unseen = iter(archive("poly/results/inputs")[:count])
     for p in batch:
+        if p["scope"] == "samples":
+            values = list(map(str, next(unseen)["terms"]))
+            if values[:32] != p["samples"] or len(values) != 80:
+                raise ValueError("unexpected polynomial holdout")
+            full = dict(p, samples=values)
         for arm in solver.STRATEGIES:
             key = p["scope"] + "/" + arm
             stats = by_arm.setdefault(key, dict(times=[], checked=0, refused=0, proof_bytes=0, peak_bytes=0,
-                                                false_promotions=0))
+                                                false_promotions=0, inapplicable=0, selected=Counter(),
+                                                work_charged=0))
             tracemalloc.start()
             t0 = perf_counter_ns()
             outcome = solver.propose(p, strategy=arm)
@@ -88,8 +102,17 @@ def run(count):
             stats["proof_bytes"] += len(packet)
             stats["checked"] += int(outcome["checked"])
             stats["refused"] += int(not outcome["checked"])
-            if outcome["checked"] and not control(p, outcome):
-                stats["false_promotions"] += 1
+            stats["work_charged"] += outcome["work_limit"] - outcome["remaining"]
+            stats["inapplicable"] += int(outcome.get("reason") == "no_admitted_route")
+            if p["scope"] == "samples":
+                stats.setdefault("continuations_48", {"matched": 0, "missed": 0})
+            if outcome["checked"]:
+                stats["selected"][outcome["route"]] += 1
+                if not control(p, outcome):
+                    stats["false_promotions"] += 1
+                elif p["scope"] == "samples":
+                    result = "matched" if control(full, outcome) else "missed"
+                    stats["continuations_48"][result] += 1
     for stats in by_arm.values():
         times = sorted(stats.pop("times"))
         for k in (50, 95):

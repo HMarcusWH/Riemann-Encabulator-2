@@ -17,16 +17,19 @@ The six fixtures do not set a speed or generalization threshold.
 | Route | What a successful check establishes |
 | --- | --- |
 | Direct | For a signed Gram matrix, expand the integer matrix and check the full quadratic energy at the target witness. For the affine example, check feasibility and minimize the original objective along the one-dimensional feasible line. |
-| Manual | Replay the independently authored six-step certificate. Its affine kernel direction and minor selection differ from the planner's choices. |
+| Manual | Replay the separately authored certificate for each input. Its affine kernel direction and minor selection differ from the planner's choices. |
 | Planner | Build one DAG using the deterministic Node constructor, then replay it in native Rust. |
 | Provider | Look up previously pinned manual evidence for the original input. The consumer checks the provider against the external goal before passing the proof to the same native verifier. |
 
-Both positive targets, both wrong-value substitutions, a true collinear Gram
-frontier case, and the one-unit verification budget appear in every route's
-denominator. In the frontier case the matrix has an explicit negative
-direction while the canonical independent-vector Gram rule has zero
-determinant. The direct evaluator establishes the supplied target. Both
-constructors and the frozen provider bank report it unresolved.
+The six inputs include two ordinary positive targets, two wrong-value
+substitutions, a collinear Gram case and a one-unit replay budget. The
+historical portable routes left the collinear case open. In this checkout
+the two constructors and the expanded provider bank use the new coordinate
+rule. They replay the first unit vector with quadratic value −9 against the
+same external goal. The direct evaluator agrees. The original determinant
+rule still requires strictly positive determinant. Each portable route now
+establishes three targets, rejects both altered targets and exhausts the
+one-unit budget. This is a new policy and provider inventory.
 
 Every attempt receives the same input and independently authored target for
 its case. Construction runs in a fresh Node process with one attempt and a

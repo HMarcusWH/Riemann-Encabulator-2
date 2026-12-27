@@ -81,9 +81,15 @@ A problem has format `encabulator/recurrence-route-problem-v1`, a scope and a de
 | `given_initial_state` | Same model with initial state required | Check n consecutive windows of c Aᵏ x. The direct route uses a Hankel matrix. |
 | `samples` | 2–256 reduced rational strings in `samples` | Check every complete observed window. The status `sample_fit` says nothing about unseen terms. |
 
-Optional `stored` holds up to 32 lists of ascending monic taps. A missing bank disables transfer. Automatic selection screens stored laws in ascending degree and then bank order. With a model it next refits coefficients on the stored supports. Every success requires [independent replay](../../verification/check_recurrence_route.py) on the current target. The `fixed` route solves at `fixed_order`, which defaults to one within the cap. On samples, the selector tries the fixed order and then ratios before support refitting. A ratio satisfies Q(i) u[i+1] = P(i) u[i] with both degrees at most three and Q nonzero at every observed transition. The final direct scan uses observable rows or Hankel windows.
+Optional `stored` holds up to 32 lists of ascending monic taps. A missing bank disables transfer. Every success requires [independent replay](../../verification/check_recurrence_route.py) on the current target. The `fixed` route solves at `fixed_order`, which defaults to one within the cap.
+
+For a model, `auto` reserves one complete direct scan whenever its conservative arithmetic and work estimates fit. It carries the column coordinates through integer elimination to recover the first dependence. The scan uses observable rows for all states or Hankel windows for one orbit. `scan_through` reports the reserved degree bound and a successful attempt records the actual degree. When refitting a small bank costs less than the scan and there is room for all hints plus that reserve, `auto` first screens stored laws in ascending degree and bank order, then refits on their supports. When a full scan is unaffordable, it tries stored laws, support refits, the fixed order and individual direct degrees within the remaining limits. Select a named strategy to run just that method.
+
+For samples, `auto` screens stored laws, tries the fixed order and then ratios before support refitting and a direct Hankel scan. A ratio satisfies Q(i) u[i+1] = P(i) u[i] with both degrees at most three and Q nonzero at every observed transition. The sample checker makes no claim about later terms.
 
 The input, proof and argument limits are 256 KiB per document, 257 characters per rational string, 4,096 aggregate denominator bits per vector and 16,384 arithmetic bits. The two-million-unit work ceiling includes input generation, transfer screening, conservative elimination estimates, proof construction and a fresh replay allowance. Attempts, failures and unused work appear only in diagnostics. An unresolved search emits `open` and creates no proof file. The checker verifies only the stated law, scope and problem binding.
+
+For integer samples, the fitter eliminates entries with integer row operations, cancels common factors and uses rational back substitution. The free coordinates remain zero. Rational samples continue through the general solver. The [paired comparison](../../verification/measurements/2026-12-27-followup/README.md) checks identical sample reports, including the finite scope and charged work.
 
 ### Matched route benchmark
 
@@ -95,13 +101,17 @@ Run `python3 -IB research/recurrence-benchmarks/route_selection.py --count 6`. T
 | One orbit | 6 | 0 | 6 | 2 | — | 6 | — |
 | Samples | 6 | 0 | 1 | 0 | 6 | 1 | — |
 
-Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports all arms including refusals. Here are the automatic route measurements on Python 3.12.16 with tracemalloc active, including proposal, checking and proof encoding. Proof bytes are totals, peak bytes are the largest traced allocation peaks and the 95th percentile is the slowest of six cases.
+Entries count checked answers out of six. Dashes mark ineligible routes. No false promotions appeared in this small run. The script reports inapplicable arms separately within refusals. With `--count 20`, automatic routing checked all 20 cases in each scope. In each model scope it used 18 direct scans and two support refits. All 20 sample fits used ratios and matched all 48 held-out terms. The explicit Hankel and support arms each fit seven prefixes, and each missed the continuation on all seven. `continuations_48` records these forecast checks separately from the prefix verdict.
+
+Here are the six-case automatic route measurements on Python 3.12.16 with tracemalloc active, including proposal, checking and proof encoding. Proof bytes are totals, peak bytes are the largest traced allocation peaks and the 95th percentile is the slowest of six cases.
 
 | Scope | p50 ms | p95 ms | Peak bytes | Proof bytes |
 | --- | ---: | ---: | ---: | ---: |
-| All states | 14.07 | 107.20 | 39,472 | 1,432 |
-| One orbit | 14.97 | 99.54 | 39,888 | 1,447 |
-| Samples | 61.26 | 90.09 | 61,212 | 1,408 |
+| All states | 6.18 | 10.05 | 25,256 | 1,327 |
+| One orbit | 4.27 | 13.42 | 20,492 | 1,368 |
+| Samples | 14.87 | 22.39 | 32,248 | 1,408 |
+
+For a separate comparison of full exact fits and screening on 1,000 archived models and two new 200-model panels, see [Screening and full exact recovery](../../research/recurrence-benchmarks/FRESH_ROUTES.md). Those trials require a verified minimum law for one initial state.
 
 ## Next measurement (U6b)
 

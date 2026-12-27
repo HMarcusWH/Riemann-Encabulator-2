@@ -6,6 +6,10 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
+The [implementation and measured follow-up](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/benchmark-closure.md) compares the new code with the 27 December baseline. It covers shared-source batches, sparse and affine replay, candidate selection under a budget, finite forecasts, collinear Gram blocks and filter resolution. Use the [raw records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/2026-12-27-followup/README.md) to compare clocks and replay the checks.
+
+## Baseline after PR 58
+
 The [27 December 2026 report](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6f9e2a643fd423461c786e8d039dd166e53f34dd/verification/measurements/2026-12-27/README.md) measures [merged source at a598844](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/a598844914bbc272e6ca3da66e9015ff86b64d77). The host ran concurrent studies on separate logical CPUs. Compare within each paired experiment. The [pre-merge audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements) and release tables keep their original samples.
 
 | Question | Measurement | How to interpret it |

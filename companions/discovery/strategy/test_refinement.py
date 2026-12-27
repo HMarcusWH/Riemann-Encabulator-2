@@ -9,9 +9,31 @@ from .common import MAX_BITS, BudgetStop, read
 from .engine import solve
 from .product import propose
 from .test_product import independent_hidden_example, wire
+from .test_scored_refinement import permute
 
 
 class Refinement(unittest.TestCase):
+    def test_adaptive_predicts_late_interactions_within_one_attempt(self):
+        template = read(Path(__file__).parent / "examples" / "late-coupling.json")
+        for weight in ("1", "-2", "7/3"):
+            template["vector_field"][0][-1]["coef"] = weight
+            for order, preferred in ((range(6), "refine"), (reversed(range(6)), "qualified")):
+                goal = permute(template, tuple(order))
+                with self.subTest(weight=weight, preferred=preferred):
+                    reference = solve(goal, "auto", 500_000, MAX_BITS, policy=preferred)
+                    result = solve(goal, "auto", 2_200, MAX_BITS, max_attempts=1, policy="adaptive")
+                    self.assertEqual(result["status"], "verified", result)
+                    self.assertEqual(result["metrics"]["attempts"], 1)
+                    self.assertEqual(result["evidence"], reference["evidence"])
+                    self.assertEqual(admit(goal, result["evidence"])["result"], result["result"])
+                    support, = [s for s in result["stages"] if s["step"] == "polynomial_support"]
+                    self.assertEqual(result["metrics"]["work"],
+                                     reference["metrics"]["work"] + support["operations"])
+                    stopped = solve(goal, "auto", result["metrics"]["work"] - 1, MAX_BITS,
+                                    max_attempts=1, policy="adaptive")
+                    self.assertEqual(stopped["status"], "open")
+                    self.assertNotIn("evidence", stopped)
+
     def test_late_coefficient(self):
         goal = read(Path(__file__).parent / "examples" / "late-coupling.json")
         for weight in ("1", "-2", "7/3"):

@@ -4,6 +4,10 @@ The [alpha.8 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 
 ## Unreleased research and arbitrary precision
 
+- Added [checked batch execution, discovery and replay improvements](docs/PERFORMANCE.md#current-checkout) and fresh coverage controls. The MCP catalogue now exposes 154 tools.
+- Added the closed `negativeGramCoordinate` rule and refreshed source, registry and filter receipt identities. Review verifier pins before upgrading. Existing explicit allowlists remain restrictive.
+- Added opt-in filter refinement, an exact denominator audit and separate post-reveal checks for polynomial ODEs and sequence forecasts.
+
 - Fixed the combined Rust benchmark so the core and capacity probe use the same compiler. Added [measurements after the audit](docs/PERFORMANCE.md#current-checkout) and a [worked review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) showing how an established result can leave an objective unmet.
 - The [end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md) added checked reconstruction from a projected solution, stricter scope and resume checks, and fresh gain replay through MCP. Fixed large exact rational results and linear policy limits across runtimes.
 - Folded forced lift choices, accelerated exhaustive replay, reused recurrence prefixes and checked conflicting linear equations with two solves. Added [paired measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/6cee0d3800b54c7b2240f2be6916f7259e2d91d9/verification/end-to-end-audit.md#paired-measurements) and an independent 240-model recurrence comparison.
