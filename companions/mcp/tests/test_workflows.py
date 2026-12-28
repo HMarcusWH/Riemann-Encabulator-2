@@ -1,4 +1,5 @@
 """Every route must resolve against the installed contracts, including base installs."""
+import asyncio
 import json
 import unittest
 from unittest.mock import patch
@@ -7,6 +8,44 @@ from encabulator_mcp import domains, guidance, registry, research_math, service,
 from encabulator_mcp.failures import ToolFailure
 from encabulator_mcp.registry import ROOT
 from encabulator_mcp.solver_composition import REGISTRY
+
+
+class ResourceLifetime(unittest.IsolatedAsyncioTestCase):
+    async def test_completed_and_unknown_workflows_release_their_probes(self):
+        server = service.Service("solver")
+        for key in ["W17", "J01", "missing", "unknown", "bad/uri"]:
+            read = server.dispatch("resources/read", {"uri":"encabulator://workflows/" + key})
+            if key in ("W17", "J01"):
+                self.assertEqual(json.loads((await read)["contents"][0]["text"])["id"], key)
+            else:
+                with self.assertRaises(service.RPCError):
+                    await read
+            self.assertEqual(server.resource_probes, {})
+
+    async def test_cancelled_reader_leaves_other_readers_and_no_stale_result(self):
+        server = service.Service("solver")
+        started = asyncio.Event()
+        finish = asyncio.Event()
+        uri = "encabulator://workflows/W17"
+
+        async def probe(*args):
+            started.set()
+            await finish.wait()
+            return {"uri": uri}
+
+        with patch.object(service.asyncio, "to_thread", side_effect=probe) as invoke:
+            reads = [asyncio.create_task(server.dispatch("resources/read", {"uri":uri})) for _ in range(2)]
+            await asyncio.wait_for(started.wait(), 2)
+            reads[0].cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await reads[0]
+            finish.set()
+            self.assertEqual(await reads[1], {"contents":[{"uri":uri}]})
+            self.assertEqual(invoke.call_count, 1)
+            self.assertFalse(server.resource_probes)
+            await server.dispatch("resources/read", {"uri":uri})
+            self.assertEqual(invoke.call_count, 2)
+            self.assertFalse(server.resource_probes)
 
 
 class Workflows(unittest.TestCase):

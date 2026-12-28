@@ -87,8 +87,10 @@ Set `cli` to the release solver, `base` to the absolute path of a base-only virt
 
 ```sh
 w=verification/measurements/workflows
+export ENCABULATOR_NATIVE="$(dirname "$cli")/encabulator-mcp-native"
+test -x "$ENCABULATOR_NATIVE" || exit 1
 python -IBS "$legacy/verification/measurements/pr64/closure.py"
-python -IB "$w/stdio.py" "$legacy"
+"$base/bin/python" -IB "$w/stdio.py" "$legacy"
 python -IB "$w/stdio.py" . --server "$base/bin/encabulator-mcp"
 "$base/bin/python" -IB verification/measurements/pr64/closure.py --mcp
 python -IB "$w/inventory.py" "$legacy" > original-inventory.json

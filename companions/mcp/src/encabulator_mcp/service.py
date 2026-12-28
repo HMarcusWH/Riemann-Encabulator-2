@@ -345,13 +345,23 @@ class Service:
             if not isinstance(params.get("uri"), str):
                 raise RPCError(-32602, "Expected resource URI")
             uri = params["uri"]
-            # Both resources probe external runtimes. Coalesce only active reads
+            # These resources probe external runtimes. Coalesce only active reads
             # of the same view. A cancelled client must not cancel other readers.
             if uri in {"encabulator://catalog", "encabulator://capabilities"} or uri.startswith("encabulator://workflows/"):
                 probe = self.resource_probes.get(uri)
                 if probe is None or probe.done():
                     probe = asyncio.create_task(asyncio.to_thread(read_resource, uri, self.profile))
                     self.resource_probes[uri] = probe
+
+                    def discard(done):
+                        # A later read can replace a finished probe before its callback runs.
+                        if self.resource_probes.get(uri) is done:
+                            del self.resource_probes[uri]
+                        if not done.cancelled():
+                            # The last waiting client may already have disconnected.
+                            done.exception()
+
+                    probe.add_done_callback(discard)
                 return {"contents": [await asyncio.shield(probe)]}
             return {"contents": [read_resource(uri, self.profile)]}
         if method == "prompts/list":
