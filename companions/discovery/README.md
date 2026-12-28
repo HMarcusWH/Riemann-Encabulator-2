@@ -90,6 +90,8 @@ node --test spectral.test.mjs
 
 For a [single solver objective](../../docs/SOLVER.md) keep the original question, independent expectations and case directory together for review. For a [joint proof](../../docs/SOLVER_COMPOSITION.md) use [composition.py](composition.py) with the original request and the full proof. The latter checker reconstructs the inference and all shared bindings. Follow the [MCP guide](../../docs/END_TO_END.md#check-a-solver-connection) for the corresponding client calls.
 
+The [three integral controls](../../docs/SOLVER_COMPOSITION.md#compare-three-integral-questions) show how changing just the objective, coefficient group or assembly can change the conclusion. For [interacting periods](../../docs/CAUSAL-COMPRESSION.md) a checked result can certify compression and still leave convergence unknown. Compare the conclusion to the requested objective before reusing the proof.
+
 From this directory, try the [three transfer problems](../../docs/tensor-transfer.md#run-the-three-cases). Use a new directory name for `--out`. Keep the [expected claims](../../qa/integration/tensor-transfer/expected.json) separate from the generated evidence.
 
 ~~~sh

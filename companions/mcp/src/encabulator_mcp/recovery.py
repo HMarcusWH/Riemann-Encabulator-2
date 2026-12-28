@@ -221,7 +221,7 @@ def procedure(name, code, arguments=None):
         from .case_proposals import OFFLINE
         result["offline_route"] = OFFLINE
     if name in ("composition_plan", "composition_solve"):
-        from .solver_composition import OFFLINE_PLAN, OFFLINE_CHECK, OFFLINE_SOLVE
+        from .solver_composition import OFFLINE_PLAN, OFFLINE_CHECK, OFFLINE_SOLVE, supports_formal
         check = name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check"
         if check:
             result["requires"] = "composition checker"
@@ -229,6 +229,11 @@ def procedure(name, code, arguments=None):
         req = arguments.get("request") if isinstance(arguments, dict) else None
         objective = req.get("objective") if isinstance(req, dict) else None
         if name == "composition_solve" and isinstance(objective, dict) and objective.get("formal") is True:
+            if not supports_formal(req):
+                result.update(action="review_formal_scope", offline_route=OFFLINE_PLAN,
+                              instruction="Check composition_plan for formal_instance. "
+                                          "A computational receipt cannot satisfy a formal objective.")
+                return result
             route += " --lean /installed/lean"
             if code == Code.UNAVAILABLE:
                 result.update(action="use_offline_checker" if check else "use_offline_solver",

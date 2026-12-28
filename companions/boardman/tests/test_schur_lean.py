@@ -3,6 +3,7 @@
 python3 -IB companions/boardman/tests/test_schur_lean.py /absolute/path/to/lean
 """
 
+from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import sys
@@ -21,6 +22,7 @@ CONTROLS = """
 import IntegralSchur
 import QuotientLayers
 import ObstructionTransport
+import CausalSupport
 
 namespace RE2.SchurControls
 open RE2.Boardman RE2.Compression RE2.IntegralSchur
@@ -77,6 +79,38 @@ example {X Y : Type} [Group X] [Group Y] (C D : Couple X Y)
   fail_if_success exact ⟨f.whole_zero w, Retract.cycles_zero _s re⟩
   fail_if_success exact ⟨f.whole_zero w, f.cycles_zero w⟩
   exact ⟨f.whole_zero w, f.cycles_zero re⟩
+
+open RE2.Compression.CausalSchur RE2.Compression.CausalSchur.ShiftExample
+open RE2.Compression.CausalTarget
+
+-- A product inverse can send a finite impulse outside the direct sum.
+theorem causal_support :
+    pivot.a.f (pivot.u.f impulse) = impulse ∧
+      ¬ (CausalSupport.finite Int).mem (pivot.u.f impulse) :=
+  ⟨pivot.right _,fun h => no_sum_inverse.2 ⟨_,h.1,pivot.right _⟩⟩
+
+-- A valid contraction need not have a single-delay residual.
+theorem causal_not_monomial (m : Coeff Int Int) (k : Nat) :
+    ¬ Delayed (Blocks.schur pivot (word [one]) (word [one]) (Op.nil _ _)) m k := by
+  intro h
+  have e := h.tail impulse 1
+  rw [infinite_schur,show impulse 1 = 0 by rfl,m.linear.1] at e
+  exact (by decide : (-1:Int) ≠ 0) e
+
+-- A finite unrestricted head does not obstruct completeness.
+theorem causal_sum_identity (k : Nat) : Couple.Complete (CausalSupport.F one k) := by
+  apply CausalSupport.complete_iff.mpr
+  refine ⟨fun x => Layer.Rep.ext x.ok,?_⟩
+  intro y
+  refine Quotient.inductionOn y ?_
+  exact fun a => ((imageM one).cls_zero a).mpr ⟨a,rfl⟩
+
+-- The same residual 2z has different product and direct-sum conclusions.
+theorem causal_torsion :
+    Benchmark.source.couple.Strong
+      ((colimit Benchmark.delayed Benchmark.projection).F (twoTerm Benchmark.residual).couple) ∧
+      ¬ Couple.Complete (CausalSupport.F Benchmark.two 1) :=
+  ⟨Benchmark.strong_integral,CausalSupport.torsion_failure⟩
 end RE2.SchurControls
 """
 
@@ -84,6 +118,14 @@ end RE2.SchurControls
 SPEC = spec_from_file_location("integral", ROOT / "verification/check_composition_schur.py")
 integral = module_from_spec(SPEC)
 SPEC.loader.exec_module(integral)
+causal = integral.module("check_composition_causal")
+
+# Per-instance replay only imports CausalSchur. Audit the target and support
+# proofs independently so their conclusions stay separate from the receipt.
+TARGET_PINS = {
+    "CausalTarget": "c0f749f56e4fa69bbbc7865a6e8ba6a365e8c8a4f0473e456c086f831b06e565",
+    "CausalSupport": "56e08b97742c162ccd9430c7bfd2903ea73ef7a0f853ef7a09ac131d2dcdff2d",
+}
 
 
 def audit(compiler, work, name, source):
@@ -95,8 +137,14 @@ def qualify(lean):
     compiler = formal._compiler(lean)
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
-        for mod in dict.fromkeys(MODULES + integral.MODULES):
-            audit(compiler, work, mod, (LEAN / (mod + ".lean")).read_text(encoding="utf-8"))
+        pins = {**causal.PINS, **TARGET_PINS}
+        if set(causal.MODULES) != set(causal.PINS):
+            raise ValueError("causal replay modules do not match the pinned sources")
+        for mod in dict.fromkeys(MODULES + causal.MODULES + tuple(TARGET_PINS)):
+            raw = (LEAN / (mod + ".lean")).read_bytes()
+            if mod in pins and sha256(raw).hexdigest() != pins[mod]:
+                raise ValueError(f"unqualified theorem source {mod}")
+            audit(compiler, work, mod, raw.decode("utf-8"))
         audit(compiler, work, "SchurControls", CONTROLS)
 
 

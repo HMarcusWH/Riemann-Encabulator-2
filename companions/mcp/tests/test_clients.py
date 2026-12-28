@@ -47,13 +47,16 @@ async def http_server(directory, profile="full", *, reviewer=False):
     url = f"http://127.0.0.1:{port}/mcp"
     try:
         async with httpx2.AsyncClient(trust_env=False, timeout=40) as client:
-            for _ in range(150):
+            # A Windows loopback connect may time out while the child imports
+            # the wheel. Retry only connection setup, within a single deadline.
+            deadline = asyncio.get_running_loop().time() + TIMEOUT
+            while asyncio.get_running_loop().time() < deadline:
                 if process.returncode is not None:
                     raise RuntimeError(f"MCP listener exited with {process.returncode}")
                 try:
                     await client.get(url, timeout=1)
                     break
-                except httpx2.ConnectError:
+                except (httpx2.ConnectError, httpx2.ConnectTimeout):
                     await asyncio.sleep(.1)
             else:
                 raise TimeoutError("MCP listener failed to start")

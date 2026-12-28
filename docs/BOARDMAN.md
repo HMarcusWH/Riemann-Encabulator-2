@@ -2,7 +2,9 @@
 
 For automatic selection of 6.1, 7.1 or 8.2, see [composition](SOLVER_COMPOSITION.md). The [nonuniform example](COMPOSITION-LEAN.md) works through degreewise assembly and two alternative proofs of vanishing of the whole-plane obstruction. The formal application targets the graded colimit.
 
-[General integral compression](INTEGRAL-COMPRESSION.md) constructs filtered maps, transport on both target directions and isomorphisms of the obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md#checked-transfers-in-re2) includes an integral contraction, a nonsplit parity transition and vanishing transport under retractions of exact couples.
+[Integral compression](INTEGRAL-COMPRESSION.md) constructs filtered maps, transport on both target directions and isomorphisms of the obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md#checked-transfers-in-re2) includes an integral contraction, a nonsplit parity transition and vanishing transport under retractions of exact couples.
+
+For interactions between periods use [causal compression](CAUSAL-COMPRESSION.md). The [delayed product theorem](BOARDMAN-LEAN.md#causal-contractions-and-targets) constructs the target under additional hypotheses. The [cyclic tower example](BOARDMAN-TOWERS.md#a-cyclic-tower-through-the-composition-planner) explains what a standalone derived-limit calculation can establish.
 
 The goal is to take a mathematical presentation, determine which convergence criteria apply, return the actual proof obligations, and let another process reproduce the result with construction disabled. The reference is J. Michael Boardman, [*Conditionally Convergent Spectral Sequences*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/boardman-SS.pdf). The [rule registry](../companions/boardman/data/boardman-claims.json) binds the orientation and the hypotheses of each supported route.
 

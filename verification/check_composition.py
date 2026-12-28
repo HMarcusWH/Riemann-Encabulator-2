@@ -18,7 +18,8 @@ REGISTRY = json.loads((DATA / "composition.json").read_bytes())
 CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
-NATIVE = {"integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
+IC = {"causal_complex":"check_ic", "integral_tower":"check_ic", "presented_map":"check_ic_presented"}
+NATIVE = set(IC) | {"integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
 
 
 @lru_cache(maxsize=20)
@@ -116,7 +117,15 @@ def validate(req):
          "unapproved rule policy")
     need(names(p["allowed_operations"]) <= {k for r in rules for k in r["requires"]} and
          names(p.get("preferred_strategies",[])) <= {r["strategy"] for r in rules}, "unknown operation or hint")
-    if kind == "integral_schur":
+    if kind in IC:
+        api = load(IC[kind])
+        if kind == "causal_complex":
+            api.read_causal(s)
+        elif kind == "integral_tower":
+            api.read_tower(s)
+        else:
+            api.validate(s)
+    elif kind == "integral_schur":
         load("check_integral_schur").validate(s)
     elif kind == "rational_panels":
         load("check_solver").compile_rows(panels(s), limits["max_bits"])
@@ -147,7 +156,9 @@ def options(req,s):
         if o["required_rule"] not in (None,r["rule"]):
             missing.append("required_rule")
         missing.extend(x for x in r["requires"] if x not in p["allowed_operations"])
-        if o.get("formal") and s["kind"] not in ("filtered_family","integral_schur"):
+        causal = (s["kind"] == "causal_complex" and s["assembly"] != "direct_sum"
+                  and s["objective"] == "compression" and any(c[0] for c in s["cells"]))
+        if o.get("formal") and not causal and s["kind"] not in ("filtered_family","integral_schur"):
             missing.append("formal_instance")
         slots, depths = [], {}
         for name,method,parents in r["slots"]:
@@ -177,6 +188,8 @@ def options(req,s):
             goals = questions(req,s,choice)
             size = sum(len(raw(g)) for g in goals.values())
             reserve = sum(4096+4*(len(raw(g["data"]))-1) if "data" in g else 1 for g in goals.values())
+        if s["kind"] in IC:
+            reserve = 32768
         choice["estimate"] = dict(min_attempts=len(slots),goal_bytes=size,min_replay_work=reserve)
         result.append(choice)
     hints = p.get("preferred_strategies",[])
@@ -191,7 +204,13 @@ def checker_identity(kind):
     """Pin checker sources and the data they interpret, excluding producers."""
     paths = [HERE/"check_composition.py", DATA/"composition.json", DATA/"catalogue.json",
              HERE/"check_case_contract.py", HERE/"check_solver.py", HERE/"check_linear.py"]
-    if kind == "integral_schur":
+    if kind in IC:
+        paths.append(HERE / (IC[kind]+".py"))
+        if kind == "causal_complex":
+            paths.extend(HERE/name for name in ("check_composition_causal.py", "check_composition_schur.py",
+                                                 "check_composition_formal.py"))
+            paths.extend((ROOT/"companions/boardman/lean"/(n+".lean")) for n in load("check_composition_causal").MODULES)
+    elif kind == "integral_schur":
         paths.extend([HERE / name for name in ("check_integral_schur.py","check_composition_schur.py",
                                                "check_composition_formal.py")])
         paths.extend((ROOT/"companions/boardman/lean"/(n+".lean")) for n in load("check_composition_schur").MODULES)
@@ -228,7 +247,7 @@ def questions(req,s,choice):
     # Project onto detached objects so exported goals cannot edit either
     # the caller's question or the installed filtered-family presentation.
     s = deepcopy(s)
-    if s["kind"] == "integral_schur":
+    if s["kind"] in IC or s["kind"] == "integral_schur":
         return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"]) for slot in choice["slots"]}
     if choice["engine"] == "python":
         q = load("check_composition_pilots").goals(s)
@@ -296,6 +315,25 @@ def native_check(req,s,choice,goals,proofs,structural):
     return claim,True
 
 
+def bound_evidence(req, s, choice, candidate):
+    """Check every slot and incoming edge before using any proposed evidence."""
+    strict(candidate)
+    fields(candidate, "nodes rule strategy")
+    need(candidate["rule"] == choice["rule"] and candidate["strategy"] == choice["strategy"], "wrong plan")
+    nodes = candidate["nodes"]
+    need(type(nodes) is list and len(nodes)==choice["nodes"],"missing or surplus nodes")
+    goals = questions(req,s,choice)
+    pins,proofs = {},{}
+    for slot,n in zip(choice["slots"], nodes, strict=True):
+        fields(n,"id method goal_sha256 parents evidence")
+        key = slot["id"]
+        need(n["id"]==key and n["method"]==slot["method"] and n["goal_sha256"]==digest(goals[key])
+             and raw(n["parents"])==raw(expected_parents(slot,pins)), "node or witness binding")
+        proofs[key] = n["evidence"]
+        pins[key] = digest(n)
+    return goals, proofs
+
+
 def verify(req,proof,lean):
     s = validate(req)
     strict(proof)
@@ -310,21 +348,23 @@ def verify(req,proof,lean):
     l = req["limits"]
     if len(raw(proof)) > l["max_result_bytes"]:
         raise OverflowError("proof byte limit")
-    nodes = candidate["nodes"]
-    need(type(nodes) is list and len(nodes)==choice["nodes"],"missing or surplus nodes")
-    structural = len(nodes)+len(raw(proof))//64
+    goals, proofs = bound_evidence(req, s, choice, candidate)
+    structural = choice["nodes"]+len(raw(proof))//64
     if structural + choice["estimate"]["min_replay_work"] > l["replay_work"]:
         raise OverflowError("insufficient structural or provider work")
-    goals = questions(req,s,choice)
-    pins,proofs = {},{}
-    for slot,n in zip(choice["slots"], nodes, strict=True):
-        fields(n,"id method goal_sha256 parents evidence")
-        key = slot["id"]
-        need(n["id"]==key and n["method"]==slot["method"] and n["goal_sha256"]==digest(goals[key])
-             and raw(n["parents"])==raw(expected_parents(slot,pins)), "node or witness binding")
-        proofs[key] = n["evidence"]
-        pins[key] = digest(n)
-    if s["kind"]=="integral_schur":
+    if s["kind"] in IC:
+        kind = s["kind"]
+        if l["max_bits"] < (65536 if kind == "presented_map" else 4096):
+            raise OverflowError("integral arithmetic allocation")
+        local, reduced = proofs["local"], proofs["residual"]
+        allowed = {"causal_complex":{"selected","det","adj"},
+                   "integral_tower":{"product","image_divisors"},
+                   "presented_map":{"source","target","augmented","descent","response"}}[kind]
+        need(type(local) is dict and type(reduced) is dict and set(local) <= allowed
+             and not allowed.intersection(reduced), "integral evidence at wrong stage")
+        claim = load(IC[kind]).check(s, dict(witness={**local, **reduced}, conclusion=proofs["root"]))
+        met = claim["status"] == "certified"
+    elif s["kind"]=="integral_schur":
         claim,met = load("check_integral_schur").check(s,proofs,l["max_bits"],l["replay_work"]-structural)
     elif choice["engine"]=="python":
         if l["max_bits"] < 4096:
@@ -339,6 +379,10 @@ def verify(req,proof,lean):
         need(lean is not None, "formal checker unavailable")
         receipt = load("check_composition_schur").certify(s,candidate,lean)
         need(raw(receipt) == raw(proof["formal_receipt"]), "changed integral formal receipt")
+    elif formal and s["kind"] == "causal_complex":
+        need(lean is not None and met, "formal contraction unavailable")
+        receipt = load("check_composition_causal").certify(s, candidate, lean)
+        need(raw(receipt) == raw(proof["formal_receipt"]), "changed causal formal receipt")
     elif formal:
         need(s["kind"]=="filtered_family" and lean is not None, "formal checker unavailable")
         load("check_composition_formal").check(s["source"],REGISTRY["couple"],s["target"],"8.2",

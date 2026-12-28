@@ -66,6 +66,27 @@
         "all_integer_indices",
         "all_filtration_levels"
       ]
+    },
+    "presented_map": {
+      "predicate": "presented_map_objective",
+      "scope": "presented_abelian_groups",
+      "quantifiers": [
+        "all_relations"
+      ]
+    },
+    "causal_complex": {
+      "predicate": "causal_complex_objective",
+      "scope": "causal_integral_cochains",
+      "quantifiers": [
+        "all_nonnegative_prefixes"
+      ]
+    },
+    "integral_tower": {
+      "predicate": "integral_tower_objective",
+      "scope": "periodic_cyclic_tower",
+      "quantifiers": [
+        "all_nonnegative_levels"
+      ]
     }
   },
   "rules": [
@@ -752,6 +773,144 @@
         "contraction": "filtered_homotopy"
       },
       "checker": "check_integral_schur",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "presented_map",
+      "rule": "presented_map_v1",
+      "strategy": "presented_smith",
+      "requires": [
+        "descend_map_v1",
+        "quotient_image_v1",
+        "integral_section_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "descend_map_v1",
+          []
+        ],
+        [
+          "residual",
+          "quotient_image_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "integral_section_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "presented_map_objective",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "descend_map_v1",
+        "residual": "quotient_image_v1"
+      },
+      "checker": "check_ic_presented",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "causal_complex",
+      "rule": "causal_complex_v1",
+      "strategy": "prefix_inverse",
+      "requires": [
+        "causal_pivot_v1",
+        "limiting_schur_v1",
+        "residual_target_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "causal_pivot_v1",
+          []
+        ],
+        [
+          "residual",
+          "limiting_schur_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "residual_target_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "causal_complex_objective",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "causal_pivot_v1",
+        "residual": "limiting_schur_v1"
+      },
+      "checker": "check_ic",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "integral_tower",
+      "rule": "integral_tower_v1",
+      "strategy": "periodic_image",
+      "requires": [
+        "cofinal_product_v1",
+        "image_chain_v1",
+        "derived_limit_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "cofinal_product_v1",
+          []
+        ],
+        [
+          "residual",
+          "image_chain_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "derived_limit_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "integral_tower_objective",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "cofinal_product_v1",
+        "residual": "image_chain_v1"
+      },
+      "checker": "check_ic",
       "cost_model": "shared_work"
     }
   ],

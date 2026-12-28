@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 pub mod elliptic;
 pub mod homological;
+pub mod ic;
+pub mod ic_causal;
+pub mod ic_presented;
 pub mod schur;
 pub mod zeta;
 #[derive(Clone, Debug)]

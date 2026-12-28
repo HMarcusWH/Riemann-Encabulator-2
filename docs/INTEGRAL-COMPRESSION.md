@@ -1,5 +1,7 @@
 # Integral compression of filtered cochains
 
+This guide covers `integral_schur`, which acts within each block of a complex. If the differential couples different periods, use [causal compression](CAUSAL-COMPRESSION.md). To work with relations or a periodic cyclic tower, see the [composition examples](SOLVER_COMPOSITION.md#compare-three-integral-questions).
+
 A cancellation should remove a contractible pair without losing a class at any filtration level. For example, take the integral differential
 
 $$
@@ -112,7 +114,9 @@ $$
 
 All maps preserve the filtration. Applying the same maps to the subgroups $F^s$ makes the squares for all inclusion maps commute. The quotient proof takes cycles modulo actual boundaries, including the shift of the connecting map. It then transports page differentials, sequences modulo product differences and the outer transitions of the whole-plane obstruction. The formal instance checks the original integer map, both inverse pairs for the full Smith transformation, its diagonalization, any requested response, and the total filtered contraction. Both arithmetic checkers separately verify the ordered pivot choice and Smith divisibility.
 
-The indexed solver uses independent blocks with fixed integer matrices. Each output block reads exactly one input block. This preserves finite support and defines maps on products without an infinite correction series. In the completed sum every quotient by a fixed filtration level has finite support. The [completion theorem](../companions/boardman/lean/Completion.lean) identifies that model with the inverse limit of the direct-sum quotients. The filtration on each block is eventually zero, with no uniform bound required. A differential coupling infinitely many different indices would need its own reconstruction proof.
+The `integral_schur` solver uses independent blocks with fixed integer matrices. Each output block reads exactly one input block. This preserves finite support and defines maps on products without an infinite correction series. In the completed sum every quotient by a fixed filtration level has finite support. The [completion theorem](../companions/boardman/lean/Completion.lean) identifies that model with the inverse limit of the direct-sum quotients. The filtration on each block is eventually zero, with no uniform bound required.
+
+The [causal family](CAUSAL-COMPRESSION.md) instead uses the prefix filtration over nonnegative periods. Even a single lag in the input can require an inverse with arbitrarily long memory. Its proof reconstructs each prefix and verifies the limiting map. Changing between these two input models requires justifying the indexing, filtration and support conditions.
 
 ## Implementation and qualification
 

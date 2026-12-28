@@ -21,6 +21,8 @@ For a question with several premises, use the [automatic composition planner](ht
 
 The [integral compression workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) finds cancellable pairs in filtered integer cochains and retains torsion. For a finite complex or an indexed family, the offline verifier can rebuild the submitted maps in Lean and check the induced isomorphisms on spectral pages and both Boardman obstruction groups.
 
+For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), try `engine_status` with `{"guide":"composition:causal_complex"}`. The example reduces an infinite differential to twice the right shift. Its inverse step works on a completed product but sends a single impulse outside the direct sum. The solver distinguishes a failed pivot, an incomplete target and an undecided convergence question. It can also [check maps of presented groups](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/presented_map.json) and [compute periodic tower obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/integral_tower.json).
+
 ## Why build the Encabulator?
 
 **Can solving one mathematical problem change how we solve the next?**

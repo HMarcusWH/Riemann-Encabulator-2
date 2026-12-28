@@ -24,6 +24,9 @@ if not __debug__:
 def rejects(func, *args):
     try:
         func(*args)
+    except OverflowError as exc:
+        assert "budget" in str(exc)
+        return
     except (ValueError, RuntimeError) as exc:
         # A crash is not a successful refusal.
         assert str(exc) and "panicked" not in str(exc), exc
@@ -298,6 +301,16 @@ def complexes(native):
     )
 
 
+def budget_refused(native, q, proof):
+    rejects(v.check, q, proof)
+    try:
+        native("composition", "check", dict(request=q, candidate=proof["candidate"]))
+    except OverflowError as exc:
+        assert "budget" in str(exc)
+    else:
+        raise AssertionError("native replay missed the bit limit")
+
+
 def bit_limits(native):
     # All submitted factors fit in two bits but the residual has a -5.
     q = request(
@@ -310,7 +323,7 @@ def bit_limits(native):
     assert root["reduced"]["differentials"][0][0][1] == "-5"
     q["limits"]["max_bits"] = 2
     reseal(q, proof)
-    refused(native, q, proof)
+    budget_refused(native, q, proof)
     # A pure Smith replay may use an internal U D containing 4 although
     # every witness, pivot operation and result fits in two bits.
     q = request(weights=[[0, 0], [0, 0]], index=None, rhs=None, differentials=[[["1", "0"], ["2", "2"]]])
@@ -335,7 +348,7 @@ def bit_limits(native):
     assert replay(native, q, proof)["conclusion"] == root
     q["limits"]["max_bits"] = 2
     reseal(q, proof)
-    refused(native, q, proof)
+    budget_refused(native, q, proof)
     print("PASS bit limits for residuals, Smith scratch arithmetic and pivot coordinates", flush=True)
 
 

@@ -1,6 +1,7 @@
 //! Closed, versioned composition. A plan authorizes no conclusion. The
 //! verifier re-instantiates the selected recipe from the original question.
 mod check;
+mod indexed;
 mod integral;
 mod search;
 mod types;

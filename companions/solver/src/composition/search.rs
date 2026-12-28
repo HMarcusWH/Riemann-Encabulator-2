@@ -92,7 +92,7 @@ impl<'a> Search<'a> {
         Ok((e, claim))
     }
     fn attempt(&mut self, a: &Choice) -> Res<Result<V, String>> {
-        if self.req.kind == "integral_schur" {
+        if self.req.kind == "integral_schur" || crate::ic::KINDS.contains(&self.req.kind) {
             // The three witnesses are one transaction. Interrupting before
             // construction has spent no attempts and may be resumed.
             need(
@@ -101,6 +101,11 @@ impl<'a> Search<'a> {
             )?;
             for _ in &a.slots {
                 self.reserve()?;
+            }
+            if crate::ic::KINDS.contains(&self.req.kind) {
+                let candidate = indexed::build(&self.req, a, &mut self.build)?;
+                indexed::verify(&self.req, a, &candidate, &mut self.replay)?;
+                return Ok(Ok(candidate));
             }
             let candidate = integral::build(&self.req, a, &mut self.build)?;
             integral::verify(&self.req, a, &candidate, &mut self.replay)?;

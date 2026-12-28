@@ -1,0 +1,8 @@
+{
+  "kind": "presented_map",
+  "source_relations": [["0","0"], ["3","0"], ["0","6"]],
+  "target_relations": [["0"], ["6"]],
+  "map": [["1","0","0"], ["1","2","4"]],
+  "rhs": ["1","3"],
+  "objective": "member"
+}

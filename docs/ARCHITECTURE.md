@@ -83,6 +83,8 @@ In the [integer example](INTEGRAL-COMPRESSION.md), Rust produces the Smith data,
 
 The [MCP interface](END_TO_END.md#check-a-solver-connection) exposes the same request and evidence formats over stdio and local HTTP. The active profile determines which calls appear. The configured backends determine which actions can run. Check the replay action separately from the constructor.
 
+For [coupled periods](CAUSAL-COMPRESSION.md), Rust computes polynomial data for the proposed inverse and Schur operator. The [reviewer](../verification/check_ic.py) uses a degree bound and exact determinant evaluations to verify these identities across all lags. A second calculation identifies a delayed residual and tests its target. A prefix is useful for inspecting the maps, while the polynomial identity controls the full tail.
+
 ## Runtime library
 
 The [bounded core](../src/lib.rs) has no dependencies, forbids unsafe code and uses `no_std` without heap allocation. It borrows matrix data and uses caller-owned output and scratch buffers. The caller chooses the arithmetic representation. A capacity error can occur before cancellation even when the final answer would fit. [Numerical contracts](NUMERICS.md) · [Errors and workspace](guide/08-errors-and-resources.md)

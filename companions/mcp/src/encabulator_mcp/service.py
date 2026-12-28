@@ -77,6 +77,13 @@ def prompts(profile, names):
                 f"Run a checked example with {tool}.",
                 f"Call {tool} with the arguments from encabulator://examples/{tool}. {task}")
     if "composition_plan" in names and "composition_solve" in names:
+        active["compare_assemblies"] = (
+            "Test one interacting complex on a completion and on a direct sum.",
+            "Use engine_status to find the causal complex in the integral composition guide. "
+            "Save the supplied strong convergence question. Use composition_plan then composition_solve "
+            "and replay with its check action. Compare with a separately retained direct sum request. "
+            "Distinguish a pivot obstruction from a convergence obstruction. If no applicable proof exists "
+            "leave that objective open.")
         active["compress_integral"] = (
             "Cancel integral pairs and check for torsion.",
             "Read the integral Schur example in encabulator://composition/v1. Wrap it in the request field. "

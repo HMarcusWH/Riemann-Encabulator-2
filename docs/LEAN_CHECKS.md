@@ -44,15 +44,19 @@ For a live check through the server, use the [MCP formal tools](../companions/mc
 
 ## Filtered complexes and convergence
 
-The current checkout has three related Lean checks. They use Lean 4.37.1 and the local [Boardman sources](../companions/boardman/lean). Use the actual compiler binary for the offline commands.
+These checks use Lean 4.37.1 and the local [Boardman sources](../companions/boardman/lean). Use the actual compiler binary for the offline commands.
 
 | What the reviewer needs | What Lean checks | How to run it |
 | --- | --- | --- |
 | A convergence theorem under stated hypotheses | Theorems for unrolled exact couples, including both target directions and the whole-plane obstruction | [Boardman audit](BOARDMAN-LEAN.md#offline-check) |
 | Strong convergence of the specified rational family | Four bars, graded assembly, a concrete colimit and a direct or crossing proof for Theorem 8.2 | [Source translation](COMPOSITION-LEAN.md) · [Formal replay](SOLVER_COMPOSITION.md#review-a-formal-instance) |
 | Integral reduction that preserves filtration and torsion | A contraction of the supplied cochains, quotient layers, spectral pages and isomorphisms of the derived-limit and whole-plane obstruction groups | [Build and replay an instance](INTEGRAL-COMPRESSION.md#run-and-replay) · [Audit and negative controls](INTEGRAL-COMPRESSION.md#implementation-and-qualification) |
+| Reduction of a causal product or prefix completion | A contraction from the chosen pivot, compatibility with all prefixes and induced transport | [Causal compression](CAUSAL-COMPRESSION.md) · [Instance translator](../verification/check_composition_causal.py) |
+| Convergence of a product with one uniform delay | Given a residual $z^k M$ and a projection onto the kernel of $M$, construct the target and prove strong convergence | [Generic theorem and integer example](BOARDMAN-LEAN.md#causal-contractions-and-targets) |
 
-For the last two rows the [composition checker](../verification/check_composition.py) rebuilds the instance from the retained request and checked data. Set `objective.formal=true` before solving and supply `--lean` to the offline solve and check commands. The server can plan these requests. A computational result with `formal=false` leaves the kernel check outstanding when you need formal evidence.
+The [composition checker](../verification/check_composition.py) rebuilds an instance for supported `filtered_family`, `integral_schur` and `causal_complex` inputs. Set `objective.formal=true` before solving and supply `--lean` to the offline solve and check commands. The server can plan these requests.
+
+For `causal_complex` the instance requires `objects.subject.objective="compression"`, an explicit invertible pivot and a product or completion. In that receipt `formal=true` covers the contraction, prefix compatibility and transport. Any accompanying `conclusion.convergence` fields come from the arithmetic checker. To claim formal strong convergence, check the separate theorem and its hypotheses for the exact target. Presented maps and cyclic towers use independent arithmetic replay.
 
 The [Zeta-23 transfer inventory](ZETA23-TRANSFER.md) identifies which upstream arguments were adapted. The [executable limits](BOARDMAN-LIMITATIONS.md) still apply. The generic theorems do not verify the JSON parser or the host programs.
 

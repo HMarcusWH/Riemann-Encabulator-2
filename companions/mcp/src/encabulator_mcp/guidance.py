@@ -71,6 +71,10 @@ def start(profile):
         data["composition"] = {
             "lookup": "Use guide='composition:<kind>', for example composition:integral_schur.",
             "kinds": sorted(json.loads(REGISTRY.read_bytes())["contracts"]),
+            "integral": {"integral_schur": "Independent weighted cochain blocks",
+                         "causal_complex": "Interacting periods with finite lag",
+                         "presented_map": "Relations, torsion, lifting and splitting",
+                         "integral_tower": "Stabilization and derived limits of cyclic towers"},
             "review": "actions.check may work when actions.solve is unavailable. Formal replay is offline."}
     else:
         data["other_profile"] = "For linked proofs and integral compression reconnect with --profile solver-composition."
@@ -106,6 +110,11 @@ def lookup(profile, guide):
         name, args = "composition_plan", {"request": book["examples"][key]}
         detail.update(contract=book["contracts"][key],
                       rules=[r["rule"] for r in book["rules"] if r["kind"] == key])
+        if key in book["integral_families"]:
+            detail.update(subject_guide=book["integral_families"][key],
+                          interpretation="The verification concerns the original request. Read conclusion.status. "
+                                         "Only certified establishes the positive objective. Preserve the obstruction "
+                                         "scope, and leave an unknown result open.")
         if key == "integral_schur":
             detail.update(integral_schur=book[key],
                           interpretation="Read verification.conclusion. Cancellation and original image membership "
@@ -136,5 +145,6 @@ def lookup(profile, guide):
                       "the retained request and full proof. Check verification.status and objective_met independently.",
             offline_solve=caps["composition_solve"]["offline_route"],
             offline_check=caps["composition_solve"]["offline_check"],
-            formal_delivery="For a formal request append --lean /installed/lean to both offline commands.")
+            formal_delivery="Only use formal=true for supported subjects. Check the plan for formal_instance "
+                                "before appending --lean /installed/lean to both offline commands.")
     return {"profile": profile, "tool": name, "arguments": args, "capability": caps[name], **detail}

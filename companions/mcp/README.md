@@ -46,6 +46,20 @@ Read `encabulator://composition/v1` for the installed subject contracts, permitt
 
 Use the `compress_integral` prompt for a guided example. For [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) use `examples.integral_schur` from `encabulator://composition/v1`. The sample reduces a two-by-two integer matrix to multiplication by two. The solve response has `objective_met=true` and `verification.conclusion.image_member=false`. The independent check returns `conclusion.image_member=false` directly. Use `action="check"` for the separate computational review. To request a Lean certificate, set `objective.formal` before solving and run the offline commands in the guide. The native capability probe requires the installed registry digest to match the server.
 
+### Interacting periods, quotient maps and towers
+
+For each of these `engine_status` guides, use the returned `arguments` verbatim for `composition_plan`, then for `composition_solve`. The `compare_assemblies` prompt walks through changing the assembly and keeping the proofs separate.
+
+| Guide | What to check |
+| --- | --- |
+| `composition:causal_complex` | Read `compression` first. A failed pivot cannot refute strong convergence. Inspect `convergence` for the separate target calculation. |
+| `composition:presented_map` | A lift of the given element need not extend to a section. Check `member`, `surjective` and `section_status` separately. |
+| `composition:integral_tower` | Report the stabilization time in whole periods. A nonzero derived-limit witness belongs to this tower. |
+
+The [worked examples](../../docs/CAUSAL-COMPRESSION.md) include a completed product, a direct sum and a nonsplit extension. Even when replay succeeds, respect `verification.conclusion.status`. Only `certified` meets the objective. Preserve the precise failure for `obstructed` and leave `unknown` open. If the plan lists `formal_instance` as missing, an offline retry cannot supply that translator. Keep the requested evidence level.
+
+### Inline limits and offline replay
+
 The inline limits are 16 nodes, depth 16, 32 attempts, 10 million construction units, 100,000 replay units and 65,536 bits. The request and the next proof replay each need to fit 256 KiB with their envelopes. The result can use up to 512 KiB. Smaller declared limits apply. Keep distant indices intact and use offline verification for large probes, a delivery receipt with `status: offline`, or a formal request. The receipt alone cannot establish the result.
 
 Run the profile checks and the equivalent file workflow in a matching checkout. Replace the solver path with the installed executable. Keep `REQUEST.json` independent of the output directory.
@@ -339,7 +353,7 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
   | --- | ---: | ---: | --- |
   | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `review_solver` |
   | `solver` | 8 | 6 | `first_calculation`, `review_solver` |
-  | `solver-composition` | 10 | 6 | `compress_integral`, `first_calculation`, `review_solver` |
+  | `solver-composition` | 10 | 6 | `compare_assemblies`, `compress_integral`, `first_calculation`, `review_solver` |
   | `linear` | 27 | 13 | `first_calculation` |
   | `laws` | 30 | 15 | `discover_law`, `first_calculation` |
   | `analysis` | 27 | 27 | `first_calculation` |

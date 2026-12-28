@@ -2,7 +2,7 @@
 
 Start here when the question fixes a mathematical object and several results must fit together. A [composition request](../companions/solver/examples/composition.json) fixes the object, the quantifiers in order, the allowed operations, any required rule, and the budget. The planner selects a proof within the [installed rules](../companions/solver/data/composition.json). The reviewer uses the original question and the full proof. The two parties can work on different machines.
 
-The [integral workflow](INTEGRAL-COMPRESSION.md) starts from integer cochains. It checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof.
+For independent integer cochains, the [integral workflow](INTEGRAL-COMPRESSION.md) checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof. For interacting periods, presented abelian groups or cyclic towers, start with the [three integral examples](#compare-three-integral-questions) and the [causal compression guide](CAUSAL-COMPRESSION.md).
 
 This is a development feature. Use a matching checkout and wheel. The default development MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
@@ -38,7 +38,7 @@ The [Rust API](../companions/solver/src/composition/mod.rs) exposes `Composer::p
 
 ### Review a formal instance
 
-The following commands target the rational `filtered_family` example. For a `Z`-linear cochain complex, use the [integral proof workflow](INTEGRAL-COMPRESSION.md#run-and-replay). The first checks convergence for a specific family. The second checks preservation under an integral reduction.
+The following commands target the rational `filtered_family` example. For cochains over the integers choose [independent blocks](INTEGRAL-COMPRESSION.md#run-and-replay) or a [causal product or completion](CAUSAL-COMPRESSION.md). Each integral receipt checks a contraction and its induced transport. The causal receipt requires a successful explicit pivot and the subject objective `compression`. A strong convergence question requires different evidence.
 
 ```sh
 family=companions/solver/examples/composition/filtered_family.json
@@ -55,11 +55,14 @@ Without `--lean`, the formal request reports `formal_checker`. A separately requ
 
 ## Registered questions
 
-There are nine subject kinds and fourteen rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
+The registry lists 12 subject kinds and 17 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
 
 | Subject and example | Authorized conclusion and evidence | A reason to stop |
 |---|---|---|
 | [Integral compression](../companions/solver/examples/composition/integral_schur.json) | `integral_schur_v1` checks the original Smith form, contraction, both filtration rays and induced isomorphisms. Formal mode generates the corresponding Lean instance. | A nonunit or a unit that changes weight cannot be discarded by itself. |
+| [Presented map](../companions/solver/examples/composition/presented_map.json) | `presented_map_v1` checks descent through the relations, the image, the kernel, the cokernel and the requested membership, primitivity or section test. | A surjective map can lack an integral section. |
+| [Cyclic tower](../companions/solver/examples/composition/integral_tower.json) | `integral_tower_v1` computes the period product, checks the image chain and decides vanishing of the first derived inverse limit. | The ordinary limit can vanish while the derived limit is nonzero. |
+| [Causal complex](../companions/solver/examples/composition/causal_complex.json) | `causal_complex_v1` checks a pivot, its Schur reduction and the target when the residual is a single delayed matrix. | An inverse with infinite support can leave the direct sum. A more general residual can leave convergence unknown. |
 | [Rational panels](../companions/solver/examples/composition.json) | `same_coefficients_v1` requires an identical vector on the original ordered union. `q_sparse` decides the full system directly. | A different valid local vector breaks the join. |
 | [Indexed couple](../companions/solver/examples/composition/indexed_couple.json) | `boardman_6_1_v1` uses exiting support and the target. `boardman_7_1_v1` uses entering support, the target and cycles. `boardman_8_2_v1` checks exactness, target, cycles and the obstruction. | An unrelated tower, opposite target or failed support cannot supply a premise. |
 | [Filtered family](../companions/solver/examples/composition/filtered_family.json) | 8.2 on the typed four bars. Formal mode also requires the source translation. | Different levels, basis, differential or target invalidate the instance. |
@@ -70,6 +73,28 @@ There are nine subject kinds and fourteen rule and strategy entries. Each reques
 | [Dual action](../companions/solver/examples/composition/dual_action.json) | `page_product_v1` compares the bounded action and the product on the same representatives. | Changed signs or a different page prevent transfer. |
 
 See the [pilot input restrictions and additional examples](COMPOSITION-PILOTS.md) and [Boardman conditions](BOARDMAN-THEOREMS.md). For 8.2 the operations `whole_w_crossing_v1` and `whole_w_direct_v1` control the two obstruction proofs independently. Remove either to force the other. Remove both to retain the missing obligation. A missing proof of vanishing does not establish a nonzero obstruction.
+
+## Compare three integral questions
+
+Use the `solver`, `tool` and `work` variables from [Run it offline](#run-it-offline). The three requests use the same planner, but the mathematical questions are different. Each run must use a fresh output directory.
+
+```sh
+for kind in presented_map integral_tower causal_complex; do
+  req="companions/solver/examples/composition/$kind.json"
+  python3 -IB "$tool" solve --request "$req" --solver "$solver" --out "$work/$kind"
+  python3 -IB "$tool" check --request "$req" --proof "$work/$kind/proof.json"
+done
+```
+
+For each control below, copy the original request, change the indicated field in `objects.subject` and solve the new question from scratch. Preserve both originals for independent review.
+
+| Subject | Original result | Change and expected control |
+| --- | --- | --- |
+| `presented_map` | The supplied vector lifts, even though the image has index two. | Change `objective` to `"primitive"`. The order-two cokernel obstructs primitivity. |
+| `integral_tower` | On the cyclic group of order 12 the image stabilizes after two periods. The limit has order three and the derived limit vanishes. | Set `modulus` to `"0"` for the integers. The same period gives a nonzero derived-limit class. |
+| `causal_complex` | The completion reduces to twice the right shift. The delayed target has a free initial coordinate and order-two torsion at each later position. | Set `assembly` to `"direct_sum"`. The selected inverse has infinite support. This leaves the requested strong convergence claim unknown. |
+
+Read `conclusion.status` on the check result or `verification.conclusion.status` on a checked inline solve. For these three subjects `certified` meets the objective. Both `obstructed` and `unknown` leave `objective_met=false`. The first provides evidence against the requested property. The second leaves it undecided. A checked unknown carries evidence of what could be determined. A top-level `open` search has no complete proof.
 
 ## What gets checked
 
@@ -106,7 +131,9 @@ The [opt-in MCP profile](../companions/mcp/README.md#compose-several-checked-ste
 | Arithmetic bits | 65,536 | 131,072 |
 | Request and result | 256 KiB and 512 KiB, including transport envelopes | 64 MiB per object and 64 MiB total for an exported directory |
 
-Provider bounds still apply, including a 4,096-bit arithmetic ceiling for integral compression, 131,072 compact bytes per Boardman data object, 64 rational rows and 512 variables. The native search shares construction and replay ledgers across alternatives. Python checks have a separate replay allocation, including structural cost. Fixed providers use conservative reservations and report measured leaf replay where available. These units do not measure every arithmetic instruction or operating-system allocation. A missing checker, a malformed proof, an open obligation and a checked negative result have different meanings. Inspect `status`, `objective_met`, `missing` and the checked scope before using a result.
+Provider bounds still apply, including a 4,096-bit arithmetic ceiling for `integral_schur`, 131,072 compact bytes per Boardman data object, 64 rational rows and 512 variables. For `presented_map` allocate at least 65,536 bits in `limits.max_bits`. For `integral_tower` and `causal_complex` allocate at least 4,096. Input coefficients have their own smaller bounds.
+
+The native search shares construction and replay ledgers across alternatives. Python checks have a separate replay allocation, including structural cost. Fixed providers use conservative reservations and report measured leaf replay where available. These units do not measure every arithmetic instruction or operating-system allocation. A missing checker, a malformed proof, an open obligation and a checked negative result have different meanings. Inspect `status`, `objective_met`, `missing` and the checked scope before using a result.
 
 ## Reproducible comparisons
 

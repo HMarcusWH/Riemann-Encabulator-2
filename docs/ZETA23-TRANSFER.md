@@ -117,3 +117,9 @@ See [integral compression](INTEGRAL-COMPRESSION.md) for the example, accepted gr
 | [IntegralCoordinates](../companions/boardman/lean/IntegralCoordinates.lean) | Supplies finite free coordinate groups and checks level comparisons on both integer rays for the generated source instance. |
 
 The [existing matrix tower provider](../companions/boardman/src/towers/matrix.rs) also has its own periodic block section and two-step reconstruction. Those solve the specified product-difference equations. They provide no automatic filtered homotopy or convergence transfer for another input.
+
+### Beyond independent blocks
+
+The [three additional integral checks](SOLVER_COMPOSITION.md#compare-three-integral-questions) draw on the distinction between ambient and quotient data. For a presented map the solver tests whether a column lies in the span of the others **modulo the target relations**. Its [independent verifier](../verification/check_ic_presented.py) checks the retained generators and descent through the source relations. This works over the integers using Smith identities and integral lifts, without assuming the valuation hypotheses of the upstream selection lemmas.
+
+For [causal compression](CAUSAL-COMPRESSION.md) the [new Lean argument](BOARDMAN-LEAN.md#causal-contractions-and-targets) reconstructs the inverse on every prefix. The convergence theorem has additional conditions on the residual. These constructions and the [cyclic tower calculation](BOARDMAN-TOWERS.md#a-cyclic-tower-through-the-composition-planner) are implemented in RE2. The upstream source counts above are unchanged.

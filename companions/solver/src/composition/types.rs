@@ -290,6 +290,7 @@ impl<'a> CompositionRequest<'a> {
             "integral_schur" => {
                 integral::normalize(s)?;
             }
+            k if crate::ic::KINDS.contains(&k) => crate::ic::validate(s)?,
             _ => pilot_shape(k, s)?,
         }
         Ok(q)
@@ -309,7 +310,7 @@ impl<'a> CompositionRequest<'a> {
     }
 
     pub(super) fn goal(&self, a: &Choice, slot: &Slot) -> Res<V> {
-        if self.kind == "integral_schur" {
+        if self.kind == "integral_schur" || crate::ic::KINDS.contains(&self.kind) {
             return Ok(json!({"method":slot.method,"source":self.subject,"rule":a.rule}));
         }
         if self.kind == "rational_panels" {
@@ -367,7 +368,14 @@ impl<'a> CompositionRequest<'a> {
                     missing.push(label(x)?.to_owned());
                 }
             }
-            if o["formal"] == true && !matches!(self.kind, "filtered_family" | "integral_schur") {
+            let causal = self.kind == "causal_complex"
+                && self.subject["assembly"] != "direct_sum"
+                && self.subject["objective"] == "compression"
+                && array(&self.subject["cells"])?.iter().any(|c| c[0] != 0);
+            if o["formal"] == true
+                && !causal
+                && !matches!(self.kind, "filtered_family" | "integral_schur")
+            {
                 missing.push("formal_instance".to_owned());
             }
             for s in array(&r["slots"])? {
@@ -437,10 +445,15 @@ impl<'a> CompositionRequest<'a> {
                 for slot in &choice.slots {
                     let goal = self.goal(&choice, slot)?;
                     bytes += size(&goal)?;
-                    if !matches!(self.kind, "rational_panels" | "integral_schur") {
+                    if !crate::ic::KINDS.contains(&self.kind)
+                        && !matches!(self.kind, "rational_panels" | "integral_schur")
+                    {
                         reserve += 4095 + 4 * (size(&goal["data"])? - 1);
                     }
                 }
+            }
+            if crate::ic::KINDS.contains(&self.kind) {
+                reserve = indexed::reserve();
             }
             choice.estimate =
                 json!({"min_attempts":n,"goal_bytes":bytes,"min_replay_work":reserve});

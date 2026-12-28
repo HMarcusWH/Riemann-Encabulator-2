@@ -9,6 +9,7 @@ Use a **current checkout** to replay a research case with Python or [connect an 
 | Inspect a case without building Rust | [Replay three claims](#replay-a-case-from-current-source) | One established and two conditional |
 | Find one witness for several equations | [Check a composed answer](#check-a-composed-answer) | The same vector works in both panels |
 | Compress a filtered complex over the integers | [Run the integral example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay) | One pair cancels and the order-two obstruction survives |
+| Reduce interacting periods | [Compare a completion with a direct sum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md#compare-three-integral-questions) | The same inverse works on the completion and fails to preserve finite support |
 | Transfer a method to another researcher | [Run the installed demo](../README.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
 | Calculate with fractions using the alpha.9 core | [Install from crates.io](#install-from-cratesio) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |

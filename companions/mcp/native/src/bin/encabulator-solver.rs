@@ -10,6 +10,7 @@ use std::{
 };
 const MAX: usize = 64 << 20;
 const HELP: &str = concat!(
+    "encabulator-solver (integral-solve|integral-prefix) --request DOCUMENT.json | ",
     "encabulator-solver (compose-plan|compose-solve|compose-continue|compose-check) --request DOCUMENT.json | ",
     "encabulator-solver catalogue | (plan|expect|solve) --request REQUEST.json [--out NEW] | ",
     "check --case DIR --expect ORIGINAL_REQUEST.json | ",
@@ -165,6 +166,17 @@ fn execute(a: &[String]) -> Result<Value, String> {
     if !(a.len() == 3 || a.len() == 5 && a[0] == "solve" && a[3] == "--out") || a[1] != "--request"
     {
         return Err(HELP.into());
+    }
+    if a[0] == "integral-solve" {
+        return enc_solver::ic::solve(&read(Path::new(&a[2]))?);
+    }
+    if a[0] == "integral-prefix" {
+        let q = read(Path::new(&a[2]))?;
+        if q.as_object().map(|m| m.len()) != Some(2) {
+            return Err(HELP.into());
+        }
+        let levels = q["levels"].as_u64().filter(|k| *k <= 64).ok_or("levels")?;
+        return enc_solver::ic::truncation(&q["subject"], levels as usize);
     }
     if let Some(op) = a[0].strip_prefix("compose-") {
         return enc_solver::composition::run(op, &read(Path::new(&a[2]))?);

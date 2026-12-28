@@ -4,7 +4,7 @@ This development checkout implements the bounded workflows from [issue #63](http
 
 For inverse systems, unrolled couples and recurrence-based obstructions see the [Boardman specification](BOARDMAN.md). The executable presentations are finite descriptions of potentially infinite objects.
 
-For filtered integer cochains see [integral compression](INTEGRAL-COMPRESSION.md). This operation runs through the composition interface. The original catalogue of 52 individual methods stays available.
+For filtered integer cochains choose [independent blocks](INTEGRAL-COMPRESSION.md) or [interacting periods](CAUSAL-COMPRESSION.md). Both use the composition interface, as do the [presented map and cyclic tower examples](SOLVER_COMPOSITION.md#compare-three-integral-questions). The original catalogue of 52 individual methods stays available.
 
 For a goal that depends on several answers, start with [composition](SOLVER_COMPOSITION.md). Its request fixes one shared subject, the order of quantifiers and any required route. An independent checker reconstructs the obligations and checks the chosen witnesses. The two composition calls are opt-in. The eight-tool solver profile and individual goal formats are unchanged.
 

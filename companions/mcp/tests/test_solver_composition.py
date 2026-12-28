@@ -136,6 +136,14 @@ class Contracts(unittest.TestCase):
             with self.assertRaises(ToolFailure) as formal:
                 cp.composition_solve(request)
             self.assertEqual(formal.exception.code, Code.UNAVAILABLE)
+            self.assertIn("formal_instance", str(formal.exception))
+            packet = formal.exception.result(SOLVE, {"request": request})["structuredContent"]
+            self.assertEqual(packet["recovery"]["action"], "review_formal_scope")
+            self.assertEqual(packet["recovery"]["offline_route"], cp.OFFLINE_PLAN)
+            request = cp.describe()["examples"]["integral_schur"]
+            request["objective"]["formal"] = True
+            with self.assertRaises(ToolFailure) as formal:
+                cp.composition_solve(request)
             self.assertIn("--lean", str(formal.exception))
             packet = formal.exception.result(SOLVE, {"request": request})["structuredContent"]
             self.assertEqual(packet["recovery"]["action"], "use_offline_solver")

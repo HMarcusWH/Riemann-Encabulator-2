@@ -60,6 +60,16 @@ For countable towers the code uses the product-difference description in §1. Va
 | `Couple.nested_strip_cap` and `Couple.recurrence_nested_bound` | The two strip widths give a cap equal to their maximum. A recurrent zero rectangle certifies the required strips when the differential bridge holds. |
 | `Couple.recurrence_gain_strong` | Compose the cap, gain exclusion, conditional target and independently verified cycle hypothesis to infer strong convergence. |
 
+## Causal contractions and targets
+
+[CausalSchur.lean](../companions/boardman/lean/CausalSchur.lean) treats the differential as a matrix of integral operators on streams. The pivot at lag zero supplies an inverse on the current coordinate. Later coefficients use only earlier coordinates. This gives compatible truncations and a filtered contraction on the product. For an explicit admissible pivot the [instance translator](../verification/check_composition_causal.py) reconstructs the coefficient maps and verifies compatibility at every prefix length.
+
+The [product theorem](../companions/boardman/lean/CausalTarget.lean) starts with additional data. The residual must be a matrix $M$ shifted by a single delay $k$. The theorem `strong_product` uses a projection onto the kernel of $M$ to construct the colimit and prove convergence. The theorem `strong_source` transfers the result through a filtered contraction. The benchmark `strong_integral` takes $M=2$ and $k=1$. The first target coordinate is free and the remaining coordinates retain order-two torsion.
+
+[CausalSupport.lean](../companions/boardman/lean/CausalSupport.lean) checks a different target, the direct sum with a finite initial segment. Its `complete_iff` says that both the kernel and cokernel of the repeated coefficient map must vanish for this target to be complete. This test assumes the target model. A proposed change of coordinates still has to preserve finite support.
+
+The [causal composition request](CAUSAL-COMPRESSION.md) distinguishes `compression` from `strong`. A generated Lean receipt covers the former. The generic theorems and their benchmarks are separate from the computational convergence result on a caller's input. The [Schur audit](../companions/boardman/tests/test_schur_lean.py) checks the generic sources and support controls.
+
 ## Boundary of formal verification
 
 The theorem uses ungraded groups. In particular crossing and half-plane cutoffs are common to the supplied groups. Applying them to a graded model with degree-dependent cutoffs requires the appropriate degreewise decomposition and connecting-map shifts. The Lean interval construction allows arbitrary endpoint functions, including nonuniform lengths, with unsigned maps. The [executable presentations](BOARDMAN-COUPLES.md) also handle signs, different coefficient groups, degree formulas and additional models. The [graded composition instance](COMPOSITION-LEAN.md) now translates one rational source family and its four bars into a checked application. The [integral translator](INTEGRAL-COMPRESSION.md) separately checks filtered equivalence on supported integer inputs. General presentations and arbitrary solver receipts remain outside those translations.

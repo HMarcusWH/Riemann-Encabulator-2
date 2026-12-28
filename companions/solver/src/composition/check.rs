@@ -51,8 +51,12 @@ pub(super) fn check(input: &V, candidate: &V) -> Res<V> {
         "candidate extent",
     )?;
     let mut meter = Meter::new(req.replay, req.bits);
-    if req.kind == "integral_schur" {
-        let root = integral::verify(&req, choice, candidate, &mut meter)?;
+    if req.kind == "integral_schur" || crate::ic::KINDS.contains(&req.kind) {
+        let root = if req.kind == "integral_schur" {
+            integral::verify(&req, choice, candidate, &mut meter)?
+        } else {
+            indexed::verify(&req, choice, candidate, &mut meter)?
+        };
         return Ok(
             json!({"status":"checked","request_sha256":digest(input),"candidate_sha256":digest(candidate),
            "conclusion":root,"rule":choice.rule,"strategy":choice.strategy,"replay_work":req.replay-meter.remaining(),

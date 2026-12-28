@@ -117,10 +117,23 @@ def run(request, native, lean, prior=None):
     receipt = None
     if request["objective"].get("formal") and kind == "integral_schur":
         # Validate every matrix and dimension before translating a native proposal.
-        proofs = {n["id"]: n["evidence"] for n in candidate["nodes"]}
+        _, proofs = v.bound_evidence(request, subject, choice, candidate)
         v.load("check_integral_schur").check(subject,proofs,request["limits"]["max_bits"],
                                            request["limits"]["replay_work"])
         receipt = v.load("check_composition_schur").certify(subject,candidate,lean)
+    elif request["objective"].get("formal") and kind == "causal_complex":
+        # Review the polynomial identity and all bindings before code generation.
+        _, proofs = v.bound_evidence(request, subject, choice, candidate)
+        allowed = {"selected", "det", "adj"}
+        v.need(type(proofs["local"]) is dict and type(proofs["residual"]) is dict and
+               set(proofs["local"]) <= allowed and not allowed.intersection(proofs["residual"]),
+               "causal obligations")
+        claim = v.load("check_ic").check(subject, dict(
+            witness={**proofs["local"], **proofs["residual"]}, conclusion=proofs["root"]))
+        if not claim["compression"]:
+            result["missing"] = ["invertible_pivot"]
+            return result, None
+        receipt = v.load("check_composition_causal").certify(subject, candidate, lean)
     elif request["objective"].get("formal"):
         receipt = v.load("check_composition_formal").certify(
             subject["source"], v.REGISTRY["couple"], subject["target"], "8.2", choice["strategy"], lean=lean)
@@ -173,6 +186,8 @@ def backend(binary):
             path.write_bytes(v.raw(arg))
             proc = subprocess.run([binary, command, "--request", path], timeout=120, capture_output=True)
             if proc.returncode:
+                if proc.stderr.strip() == b'{"error":"budget"}':
+                    raise OverflowError("native composition budget exhausted")
                 raise RuntimeError(proc.stderr.decode("utf-8", "replace")[:512])
             return decode(proc.stdout)
     return call

@@ -14,6 +14,12 @@ For example, the following input to `enc_boardman::towers::certify` has inverse 
 
 Changing the ring to `Q` makes the transition invertible. Changing it to `F:2` makes the transition zero. Both changes make the derived limit vanish. Changing the direction to `direct` over `Z` instead gives $\mathbb Z[1/2]$. Setting `family` to `{"kind":"unknown","prefix":[2,2,2]}` permits all three continuations over the integers, with a zero, unit or doubling tail.
 
+## A cyclic tower through the composition planner
+
+The [integral tower request](../companions/solver/examples/composition/integral_tower.json) uses the separate `integral_tower` composition format. Its period `["2","1"]` acts on $\mathbb Z/12$. At period boundaries the image divisors are $1,2,4,4,\ldots$, so the stable image has order three. The first derived inverse limit vanishes. Change the modulus to `"0"` to recover the free doubling example after passage to period boundaries.
+
+Use the [paired checks](SOLVER_COMPOSITION.md#compare-three-integral-questions) to reproduce both results. Read `derived_zero` and `mittag_leffler` on the composition conclusion. The standalone library below uses `lim1_zero` and `ml`. Applying a tower result to a filtered complex still needs an identification of that tower with the system in the convergence criterion.
+
 ## Reading the result
 
 An inverse result reports `limit_zero`, `lim1_zero` and `ml`. A direct result reports `colimit_zero`. A predicate is `null` when it is inapplicable or the provider cannot decide it. In particular, `false` for `lim1_zero` is a positive obstruction. The `method` and `proof` fields record the argument and its parameters. The parent certificate binds the complete input, including a discarded finite prefix.

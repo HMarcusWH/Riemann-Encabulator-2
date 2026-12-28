@@ -190,6 +190,30 @@ def describe():
     return {"registry_sha256": _digest(registry), "contracts": registry["contracts"],
             "rules": registry["rules"], "examples": requests,
             "leaf_adapters": {r["id"]: r["adapter"] for r in providers if r["id"] in methods},
+            "integral_families": {
+                "presented_map": {
+                    "goal": "Test membership, a section, or primitivity in a finitely presented abelian group.",
+                    "layout": "Columns generate relations. Map rows are target coordinates. Use decimal strings.",
+                    "objectives": ["member","section","primitive"],
+                    "interpret": "Surjective maps need not split. A redundant column is tested modulo target relations."},
+                "causal_complex": {
+                    "goal": "Compress a periodic integral two-term differential on nonnegative periods.",
+                    "layout": "cells=[pivot,remaining source,remaining target] per phase. Pivot coordinates come first. "
+                              "bands[j] acts on inputs j periods earlier, zero before the origin.",
+                    "auto": "Set every pivot rank to zero to look for one eligible coordinate unit.",
+                    "objectives": ["compression","strong"],
+                    "assembly": ["completion","product","direct_sum"],
+                    "interpret": "Read compression and convergence separately. A failed pivot cannot refute convergence. "
+                                 "Strong refers to the induced filtration on ordinary cohomology. "
+                                 "Use the residual calculation only when convergence is present.",
+                    "formal": "Offline contraction and transport for an explicit invertible product or completion pivot "
+                              "with objective compression. No per-request formal strong certificate."},
+                "integral_tower": {
+                    "goal": "Check derived-limit vanishing for a repeated word of multiplication maps.",
+                    "layout": "modulus is 0 for Z or >=2 for a cyclic group. period lists signed integer strings.",
+                    "objectives": ["derived_zero"],
+                    "interpret": "limit_order='0' is infinite cyclic. A nonzero class belongs to the cofinal tower "
+                                 "of periods. This is not a whole-plane or strong convergence verdict."}},
             "integral_schur": {
                 "matrix_layout": "target rows, source columns, signed decimal strings",
                 "degree": "zero-based cochain source degree",
@@ -208,6 +232,21 @@ def _validate(schema, value, code):
     except ValidationError as exc:
         error = exc.errors(include_input=False, include_context=False)[0]
         raise ToolFailure(code, f"Invalid composition {error['loc']}: {error['msg']}") from exc
+
+
+def supports_formal(request):
+    """Is there a per-request translator for this type of question?"""
+    objects = request.get("objects")
+    name = request.get("subject")
+    subject = objects.get(name) if isinstance(objects, dict) and isinstance(name, str) else None
+    if not isinstance(subject, dict):
+        return False
+    if subject.get("kind") in ("integral_schur", "filtered_family"):
+        return True
+    cells = subject.get("cells")
+    return (subject.get("kind") == "causal_complex" and subject.get("objective") == "compression" and
+            subject.get("assembly") in ("product", "completion") and isinstance(cells, list) and
+            any(isinstance(c, list) and c and type(c[0]) is int and c[0] > 0 for c in cells))
 
 
 def _precheck(args, action):
@@ -232,6 +271,9 @@ def _precheck(args, action):
         if len(data) > 131072:
             raise ToolFailure(Code.LIMIT, "Boardman data exceeds 131,072 compact bytes")
     if action != "plan" and request["objective"].get("formal"):
+        if not supports_formal(request):
+            raise ToolFailure(Code.UNAVAILABLE, "No per-request Lean translator for this objective. "
+                              "Inspect formal_instance in composition_plan. Keep the requested evidence level.")
         raise ToolFailure(Code.UNAVAILABLE, "Formal replay requires the offline CLI. " + route + " --lean /installed/lean")
     return request
 
@@ -352,7 +394,9 @@ def composition_plan(request: Request) -> dict:
     """List policy-authorized alternatives and missing inputs for a fixed composition request.
 
     Read encabulator://composition/v1 for installed contracts. A plan has no mathematical verdict.
-    For filtered integer cochains start from examples.integral_schur. Keep the original request for replay.
+    Use engine_status with guide='composition:causal_complex' for interacting integral periods,
+    'composition:presented_map' for torsion or 'composition:integral_tower' for derived limits.
+    For independent blocks start from examples.integral_schur. Keep the original request for replay.
     """
     return _execute("plan", request)
 
@@ -362,6 +406,8 @@ def composition_solve(request: Request, action: Literal["solve", "check"] = "sol
     """Compose and replay a bounded proof or independently check it against the retained request.
 
     Use action check with proof for Python-only verification, even when the solve backend is unavailable.
-    Inspect objective_met separately. A delivery receipt requires the full proof for replay.
+    Inspect objective_met separately. For integral families read verification.conclusion.status:
+    certified meets the objective, obstructed includes a scoped witness, unknown leaves it open.
+    A delivery receipt requires the full proof for replay.
     """
     return _execute(action, request, proof)

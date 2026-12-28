@@ -1,0 +1,8 @@
+{
+  "kind": "presented_map",
+  "source_relations": [["4"]],
+  "target_relations": [["2"]],
+  "map": [["1"]],
+  "rhs": ["1"],
+  "objective": "section"
+}
