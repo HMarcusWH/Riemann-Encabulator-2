@@ -19,7 +19,7 @@ on:
         type: string
         required: false
       predecessor_commit:
-        description: Exact scope predecessor (defaults to the imported 2.0 baseline)
+        description: Exact scope predecessor (defaults to the reviewed pre-solver main snapshot)
         type: string
         required: false
 concurrency:
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 30
     env:
       CANDIDATE_COMMIT: ${{ inputs.candidate_commit || github.sha }}
-      PREDECESSOR_COMMIT: ${{ inputs.predecessor_commit || 'f9c3d7afac9c94215509c7768f016b300a28c037' }}
+      PREDECESSOR_COMMIT: ${{ inputs.predecessor_commit || 'd8aec001050055fcd77eca3ce668f6d3580a2c91' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:

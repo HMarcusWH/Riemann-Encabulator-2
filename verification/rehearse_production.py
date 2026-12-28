@@ -77,9 +77,13 @@ def main():
         runner.require(not output.exists() and not output.is_symlink() and not output.parent.resolve().is_relative_to(repo),
                        "use a new rehearsal output outside the checkout")
         verifier = runner.verifier_identity(args.candidate_commit, env)
-        tree = runner.candidate_identity(repo, args.candidate_commit, runner.INHERITED_COMMIT, env)
+        # The inherited replay stays pinned. Scope transitions use the selected
+        # immediate predecessor, checked for ancestry and regenerated below.
+        selection = scope.canonical_json(scope.Tree(repo, verifier["tree"]).read(scope.SELECTION), scope.SELECTION)
+        base = selection.get("base", {}).get("commit")
+        tree = runner.candidate_identity(repo, args.candidate_commit, base, env)
         runner.require(tree == verifier["tree"], "rehearsal checkout differs from the candidate")
-        selected = scope.proposal(repo, tree, runner.INHERITED_COMMIT)
+        selected = scope.proposal(repo, tree, base)
         ctx = context(args.candidate_commit, tree, selected, args.run_id, args.attempt)
         if args.command == "host":
             result = collect(repo, args.candidate_commit, tree, selected, ctx, env)

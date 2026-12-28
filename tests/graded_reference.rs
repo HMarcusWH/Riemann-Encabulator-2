@@ -55,6 +55,7 @@ fn graded_basis_reference() {
         ),
         expected
     );
+    println!("RUST_REFERENCE_CASE REF-SOLVER-GRADED: PASS");
 }
 
 #[test]
@@ -73,6 +74,7 @@ fn signed_action_reference() {
         ),
         expected
     );
+    println!("RUST_REFERENCE_CASE REF-SOLVER-SIGNED-ACTION: PASS");
 }
 
 #[test]
@@ -94,6 +96,7 @@ fn chain_map_reference() {
         ),
         expected
     );
+    println!("RUST_REFERENCE_CASE REF-SOLVER-CHAIN-MAP: PASS");
 }
 
 #[test]
@@ -104,6 +107,7 @@ fn filtered_map_reference() {
     let page = parse::<i32>(a[3]);
     let [(p, q), (u, v)] = neighbors(page[0], page[1], page[2].try_into().unwrap()).unwrap();
     assert_eq!(format!("{ok},{p},{q},{u},{v}"), expected);
+    println!("RUST_REFERENCE_CASE REF-SOLVER-FILTERED-MAP: PASS");
 }
 
 #[test]
