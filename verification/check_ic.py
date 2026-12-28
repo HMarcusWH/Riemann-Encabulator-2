@@ -81,12 +81,24 @@ def read_causal(s):
     cells = s["cells"]
     need(type(cells) is list and 1 <= len(cells) <= 8 and
          all(type(t) is list and len(t) == 3 and
-             all(type(n) is int and 0 <= n <= 16 for n in t) and any(t) for t in cells), "cell ranks")
+             all(type(n) is int and 0 <= n <= 42 for n in t) and any(t) for t in cells), "cell ranks")
     p, x, y = map(sum, zip(*cells))
-    need(1 <= p <= 16 and max(x, y) <= 6 if p else 1 <= min(x, y) <= max(x, y) <= 7,
+    need(1 <= p <= 42 and max(x, y) <= 6 if p else 1 <= min(x, y) <= max(x, y) <= 7,
          "aggregate ranks")
     need(type(s["bands"]) is list and 1 <= len(s["bands"]) <= 7, "band count")
-    return p, x, y, [matrix(b, p+y, p+x, 64) for b in s["bands"]]
+    layers=len(s["bands"])
+    need(p**4*layers**2<=3211264, "causal block work")
+    bands=[matrix(b, p+y, p+x, 64) for b in s["bands"]]
+    bits=max(z.bit_length() for b in bands for row in b for z in row)
+    need((p+1)*(bits+((p+1)*layers).bit_length())<=2048, "causal witness bits")
+    return p,x,y,bands
+
+
+def reserve(s):
+    if s["kind"]!="causal_complex":
+        return 32768
+    p=sum(cell[0] for cell in s["cells"])
+    return 32768+((p**4*len(s["bands"])**2+63)//64 if p>6 else 0)
 
 
 def determinant(m):

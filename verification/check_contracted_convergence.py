@@ -91,7 +91,7 @@ def check(req,s,choice,proofs,load,digest,raw,structural=0):
                 root.update(reason="nonzero_cohomology")
             context.update(forms=forms,acyclic=strong)
     else:
-        if bits<4096 or work<32768+len(proofs):
+        if bits<4096 or work<load("check_ic").reserve(source)+len(proofs):
             raise OverflowError("causal replay budget")
         c=load("check_ic").check(source,cert,chosen=True)
         need(("projection" in cert["witness"])==projected,"wrong projection rule")
@@ -104,8 +104,18 @@ def check(req,s,choice,proofs,load,digest,raw,structural=0):
             t=c["convergence"]
             target=dict(colimit=t,limit="zero_threads") if inverse else t
             need(c["compression"] and t and raw(target)==raw(proofs["target"]),"missing target")
-            need(raw(proofs["couples"])==raw(dict(assembly=source["assembly"],delay=t["delay"],
-                 connecting_degree=1,pivot=cert["witness"].get("selected"))),"changed causal couple")
+            w=cert["witness"]
+            couple=dict(assembly=source["assembly"],delay=t["delay"],connecting_degree=1,pivot=w.get("selected"))
+            if "shears" not in w:
+                m=w["numerator"][t["delay"]]
+                cols=len(t["smith"])+t["kernel_free"]
+                if len(m)!=1 or cols!=1:
+                    api=load("check_integral_schur")
+                    a=api.Arithmetic(bits,work-load("check_ic").reserve(source)-len(proofs))
+                    x=dict(weights=[[0]*cols,[0]*len(m)],differentials=[m])
+                    couple["kernel"]=proofs["couples"].get("kernel")
+                    context["kernel"]=sections(api,x,couple["kernel"],a)[0]
+            need(raw(proofs["couples"])==raw(couple),"changed causal couple")
         strong=(not any(t[k] for k in ("head_free","kernel_free","cokernel_free","torsion"))
                 if inverse else t["strong"])
         expected=dict(criterion="zero_colimit" if inverse else "delayed" if strong else "incomplete_target",support=source["assembly"])

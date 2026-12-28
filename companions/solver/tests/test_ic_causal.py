@@ -247,7 +247,7 @@ def run(cli, folder):
     # I + u 1^T with sum(u)=0, every u_i a nonzero multiple of 3.
     # All proper principal minors have det=1+sum(u_S) != +/-1.
     # Nonprincipal minors vanish or equal a signed entry of u.
-    for n in (7, 16):
+    for n in (7, 16, 20):
         block=[[int(i==j)+(3 if i<n-1 else -3*(n-1)) for j in range(n)] for i in range(n)]
         for sign in (1, -1):
             d=[block[0],*block[1:]]

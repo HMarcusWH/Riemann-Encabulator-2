@@ -10,6 +10,8 @@ fn package(req: &CompositionRequest, choice: &Choice, cert: &V) -> Res<V> {
     let mut local = json!({});
     let keys: &[&str] = match req.kind {
         "causal_complex" => &["selected", "det", "adj"],
+        "k_calculation" => &["route", "scope"],
+        "graded_adapter" => &["radius", "source_pin"],
         "integral_tower" => &["product", "image_divisors"],
         "presented_map" => &["source", "target", "augmented", "descent", "response"],
         _ => return Err("unknown IC method".into()),
@@ -34,8 +36,25 @@ fn package(req: &CompositionRequest, choice: &Choice, cert: &V) -> Res<V> {
     Ok(json!({"rule":choice.rule,"strategy":choice.strategy,"nodes":nodes}))
 }
 
-pub(super) fn reserve() -> usize {
+pub(super) fn reserve(s: &V) -> usize {
+    if s["kind"] != "causal_complex" {
+        return UNITS;
+    }
+    // Small blocks retain their historical reserve. Larger supplied blocks
+    // are charged for the full iteration even when many products are zero.
+    let p: usize = s["cells"]
+        .as_array()
+        .expect("validated cells")
+        .iter()
+        .map(|r| r[0].as_u64().unwrap() as usize)
+        .sum();
+    let bands = s["bands"].as_array().unwrap().len();
     UNITS
+        + if p > 6 {
+            (p.pow(4) * bands.pow(2)).div_ceil(64)
+        } else {
+            0
+        }
 }
 
 pub(super) fn build(req: &mut CompositionRequest, choice: &Choice, meter: &mut Meter) -> Res<V> {
@@ -45,7 +64,7 @@ pub(super) fn build(req: &mut CompositionRequest, choice: &Choice, meter: &mut M
         4096
     };
     need(meter.max_bits >= bits, "budget")?;
-    meter.charge(UNITS)?;
+    meter.charge(reserve(req.subject))?;
     // Validation normalizes the source once. Consume that input and its
     // remaining arithmetic budget. A second phase prepares its own copy.
     let cert = match req.integral.take() {

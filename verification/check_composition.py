@@ -18,7 +18,7 @@ REGISTRY = json.loads((DATA / "composition.json").read_bytes())
 CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
-IC = {"causal_complex":"check_ic", "integral_tower":"check_ic", "presented_map":"check_ic_presented"}
+IC = {"k_calculation":"check_ic_coordinates","graded_adapter":"check_ic_external","causal_complex":"check_ic", "integral_tower":"check_ic", "presented_map":"check_ic_presented"}
 LINEAR = {"joint_tensor_lift","tower_section","k0_comparison","product_difference","variable_lag","countable_sweep","finite_field_prediction","strict_augmentation"}
 NATIVE = set(IC) | LINEAR | {"contracted_convergence", "parametric", "integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
 
@@ -230,7 +230,7 @@ def options(req,s):
         causal = (s["kind"] == "causal_complex" and s["assembly"] != "direct_sum"
                   and s["objective"] == "compression" and any(c[0] for c in s["cells"]))
         translated = s["kind"] == "parametric" and s["law"]["type"] in ("shift", "shear", "differential")
-        if o.get("formal") and not (s["kind"] in LINEAR or derived or causal or translated or s["kind"] in ("filtered_family","integral_schur")):
+        if o.get("formal") and not (s["kind"] in LINEAR or derived or causal or translated or s["kind"] in ("k_calculation","graded_adapter","filtered_family","integral_schur")):
             missing.append("formal_instance")
         slots, depths = [], {}
         for name,method,parents in r["slots"]:
@@ -261,9 +261,9 @@ def options(req,s):
             size = sum(len(raw(g)) for g in goals.values())
             reserve = sum(4096+4*(len(raw(g["data"]))-1) if "data" in g else 1 for g in goals.values())
         if s["kind"] in IC:
-            reserve = 32768
+            reserve = load("check_ic").reserve(s)
         if derived and s["source"]["kind"]=="causal_complex":
-            reserve += 32768
+            reserve += load("check_ic").reserve(s["source"])
         choice["estimate"] = dict(min_attempts=len(slots),goal_bytes=size,min_replay_work=reserve)
         result.append(choice)
     hints = p.get("preferred_strategies",[])
@@ -290,7 +290,13 @@ def checker_identity(kind):
             "check_composition_causal.py"))
         paths.extend(ROOT/"companions/boardman/lean"/(n+".lean") for n in load("check_composition_contracted").PINS)
     elif kind in IC:
-        paths.append(HERE / (IC[kind]+".py"))
+        paths.extend([HERE / (IC[kind]+".py"), HERE/"check_ic.py"])
+        if kind=="k_calculation":
+            paths.extend([HERE/"check_solver_homological.py", HERE/"check_composition_schur.py",
+                          HERE/"check_composition_formal.py", ROOT/"companions/solver/lean/KCoordinates.lean"])
+        if kind=="graded_adapter":
+            paths.extend([HERE/"check_composition_schur.py",HERE/"check_composition_formal.py"])
+            paths.extend(ROOT/"companions/boardman/lean"/(n+".lean") for n in load(IC[kind]).PINS)
         if kind == "causal_complex":
             paths.extend(HERE/name for name in ("check_composition_causal.py", "check_composition_schur.py",
                                                  "check_composition_formal.py"))
@@ -474,7 +480,7 @@ def _verify(req, proof, lean, derive):
         if l["max_bits"] < (65536 if kind == "presented_map" else 4096):
             raise OverflowError("integral arithmetic allocation")
         local, reduced = proofs["local"], proofs["residual"]
-        allowed = {"causal_complex":{"selected","det","adj"},
+        allowed = {"k_calculation":{"scope","route"},"graded_adapter":{"radius","source_pin"},"causal_complex":{"selected","det","adj"},
                    "integral_tower":{"product","image_divisors"},
                    "presented_map":{"source","target","augmented","descent","response"}}[kind]
         need(type(local) is dict and type(reduced) is dict and set(local) <= allowed
@@ -511,6 +517,10 @@ def _verify(req, proof, lean, derive):
         need(lean is not None, "formal checker unavailable")
         receipt = load("check_composition_schur").certify(s,candidate,lean)
         need(raw(receipt) == raw(proof["formal_receipt"]), "changed integral formal receipt")
+    elif formal and s["kind"] in ("graded_adapter","k_calculation"):
+        need(lean is not None and met, "formal adapter unavailable")
+        receipt=load(IC[s["kind"]]).certify(s,candidate,lean,load,digest)
+        need(raw(receipt)==raw(proof["formal_receipt"]),"changed adapter receipt")
     elif formal and s["kind"] == "causal_complex":
         need(lean is not None and met, "formal contraction unavailable")
         receipt = load("check_composition_causal").certify(s, candidate, lean)

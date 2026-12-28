@@ -33,6 +33,8 @@ The installed `solver-composition` profile exposes all rows for planning, constr
 | `product_difference` · `surjective_difference` | `product_difference_v1` · difference | rust | integer tower | all right sides | recursion or identity | alternating sequence | constant rank-one transition |
 | `finite_field_prediction` · `predicted_order` | `finite_field_prediction_v1` · field_order | rust | prime power | conditional order | order equality | order mismatch | comparison remains external |
 | `strict_augmentation` · `all_arity_action` | `strict_augmentation_v1` · commutative | rust | filtered degree-zero line | positive arities | scalar composition | inconsistent powers | normalized augmentation only |
+| `graded_adapter` · `strong_convergence` | `graded_adapter_v1` · symmetric_bars | rust | direct sum | limit | registered symmetric bars | diagonal W nonzero | integral exponential or diagonal radius |
+| `k_calculation` · `verify_coordinates` | `k_calculation_v1` · finite_k | rust | bounded integral and rational | coordinate calculation | Smith, split, elementary, symbol and flag identities | tame residue | higher comparison excluded |
 
 Check available actions with `engine_status` and guide `composition:<subject>`. Use `review:<subject>` for a portable computational example. The example alone does not qualify an instance theorem. See [the source proof examples](ALPHA11.md) and [handoff semantics](COMPOSITION-HANDOFF.md).
 

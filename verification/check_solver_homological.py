@@ -39,7 +39,7 @@ def degree(k):
 
 # Independent source pins. See the fresh kernel replay under solver/tests.
 LEAN_SOURCES = {
-    "KCoordinates": "a806091b22d849d1d01d1a72e55b9151e37c44f8db2a731f81da693fb5fe03c4",
+    "KCoordinates": "6eb08112b9c61967885bada9554d500b8dad4ce0137755738f31637f62df7bc5",
     "FilteredTowers": "55e2413a16e164c9d1195e5ddca95a8178c21a7ebd00fa177d58a9ba314d7847",
 }
 

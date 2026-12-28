@@ -137,7 +137,7 @@ def render(req,candidate,ctx):
     cert=candidate["nodes"][0]["evidence"]
     if x["kind"]=="integral_schur":
         return inverse_proof(x,cert,ctx) if "acyclic" in ctx else finite(x,cert,ctx)
-    return causal_source(x,cert,req["objects"][req["subject"]]["target"]=="limit")
+    return causal_source(x,cert,ctx,req["objects"][req["subject"]]["target"]=="limit")
 
 
 @functools.lru_cache(maxsize=2)
@@ -175,7 +175,7 @@ def certify(req,candidate,ctx,lean,expected=None):
 ASSEMBLY=causal.MODULES+("FiniteFilteredTarget","CausalTarget","CausalSupport","CausalAssembly")
 
 
-def causal_source(x,cert,inverse=False):
+def causal_source(x,cert,ctx,inverse=False):
     """Use the verified causal block decoder. The instance must prove the
     delayed law on streams. Evidence from a finite prefix is never imported.
     """
@@ -213,12 +213,14 @@ theorem originalCoordinates :
 """
             x=dict(x,bands=[[[str(i) for i in row] for row in b] for b in moved])
         w,h=w-p,h-p
-    if w!=1 or h!=1 or "shears" in data:
+    multi=w!=1 or h!=1
+    if "shears" in data or (multi and (inverse or x["assembly"]=="direct_sum" or not h or not w)):
         raise NotImplementedError("residual presentation")
     projected="projection" in data
     t=cert["conclusion"]["projected_target" if projected else "convergence"]
     k=t["delay"]
     val=int(data["projection"]["residual"][k][0][0]) if projected else int(data["numerator"][k][0][0])*int(data["det"][0])
+    rows=[[int(t)*int(data["det"][0]) for t in r] for r in data["numerator"][k]] if multi else []
     bands=x["bands"]
     ns="RE2.Compression.CausalInstance"
     raw=causal.render(dict(x,cells=[[p,w,h]],assembly="product",objective="compression"),
@@ -232,9 +234,15 @@ open RE2.Compression.FiniteTarget
     if x["assembly"]=="direct_sum":
         text=text.split("def reduction :=")[0]+"open CausalAssembly CausalSupport FiniteTarget\n"
         return direct_sum(text,ns,p,bands,val,k,projected,defs)
-    if k>=len(bands) or not all(
-        all(row[j]=="0" for j in range(p)) for b in bands for row in b[p:]
-    ) and not (p==1 and all(b[0][0]==b[1][0] for b in bands)):
+    # For C = L A at every band, use the inverse identity at the
+    # requested index. This witness applies to the whole polynomial.
+    inv=[[int(i)*int(data["det"][0]) for i in r] for r in data["adj"][0]]
+    def product(a,b):
+        return [[sum(int(i)*int(j) for i,j in zip(r,c,strict=True))
+                 for c in zip(*b,strict=True)] for r in a]
+    left=product([r[:p] for r in bands[0][p:]],inv)
+    if k>=len(bands) or any(product(left,[r[:p] for r in b[:p]])!=
+                             [list(map(int,r[:p])) for r in b[p:]] for b in bands):
         raise NotImplementedError("causal division")
     simp=f"inputs,outputs,direct,tailA,pivot,word_step,word_head,CausalAssembly.single,plus,{defs},X,Y,Z,pairEq,a_zero,b_zero"
     def proof(head):
@@ -244,8 +252,8 @@ open RE2.Compression.FiniteTarget
         index="n" if head or k==0 else f"(n+{k})"
         equation=f"""have e : (word (pivot.a :: tailA)).f y {index} = (word inputs).f x {index} :=
       congrFun ((invert pivot tailA).right ((word inputs).f x)) {index}"""
-        result="0" if head else f"{sc.num(val)} * x n"
-        tactic=f"simp only [{simp}] at e ⊢ <;> (first | rfl | omega | simp only [Nat.add_assoc,Nat.reduceAdd,Nat.zero_add,Nat.add_zero] at e ⊢ <;> omega)"
+        result="0" if head else ("matrixM (x n)" if multi else f"{sc.num(val)} * x n")
+        tactic=f"simp only [{simp}] at e ⊢ <;> (repeat' apply And.intro) <;> (first | rfl | omega | simp only [Nat.add_assoc,Nat.reduceAdd,Nat.zero_add,Nat.add_zero] at e ⊢ <;> omega)"
         base+=f"""
     let y := (invert pivot tailA).u.f ((word inputs).f x)
     {equation}
@@ -257,16 +265,33 @@ open RE2.Compression.FiniteTarget
             return ("cases n with\n"+indent+"| zero => "+tactic+"\n"+indent+
                     "| succ n => "+split(count-1,indent+"  "))
         return base+split(k if head else len(bands)-1-k,"    ")
+    if multi:
+        simp+=",a_sub,b_sub,matrixM"
+        text+=sc.values("matrixM",rows,"Y","Z",w)
+        text+=sc.values("projectK",ctx["kernel"],"Y","Y",w)
+        linear=sc.equation(["Z","matrixM"],h)
+        coeff=f"def coeff : Coeff Y Z := ⟨matrixM,⟨rfl,fun x y => {linear}⟩⟩"
+    else:
+        coeff=f"def coeff : Coeff Int Int := ⟨fun x => {sc.num(val)}*x,⟨rfl,by intro x y; dsimp; omega⟩⟩"
     text+=f"""
 def source := Blocks.source (invert pivot tailA) (word inputs) (word outputs) (word direct)
 def residual := Blocks.schur (invert pivot tailA) (word inputs) (word outputs) (word direct)
-def coeff : Coeff Int Int := ⟨fun x => {sc.num(val)}*x,⟨rfl,by intro x y; dsimp; omega⟩⟩
+{coeff}
 theorem delayed : Delayed residual coeff {k} := by
   constructor
   · {proof(True)}
   · {proof(False)}
 """
-    if val:
+    if multi:
+        text+=f"""
+def projection : KernelProjection coeff where
+  p := ⟨projectK, ⟨rfl,fun x y => {sc.equation(["projectK"],w)}⟩⟩
+  maps x := {sc.equation(["Z","coeff","matrixM","projectK"],h)}
+  fixes x h := by
+    simp only [coeff,matrixM,projectK,Y,Z,pairEq,a_zero,b_zero] at h ⊢
+    <;> (repeat' apply And.intro) <;> (first | rfl | trivial | omega)
+"""
+    elif val:
         text+=f"""
 def projection : KernelProjection coeff where
   p := ⟨fun _ => 0,⟨rfl,fun _ _ => rfl⟩⟩

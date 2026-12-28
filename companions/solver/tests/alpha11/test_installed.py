@@ -15,14 +15,14 @@ def cases():
     root=HERE.parents[1]/"examples"
     for name in ("joint_tensor_lift","tower_section","k0_comparison","variable_lag",
                  "countable_sweep","product_difference","finite_field_prediction","strict_augmentation",
-                 "differential"):
+                 "differential","graded_adapter","k_calculation"):
         sub="conditions" if name=="differential" else "composition"
         q=json.loads((root/sub/f"{name}.json").read_bytes())
         q["objective"]["formal"]=True
         yield name, q, True
         bad=deepcopy(q)
         s=bad["objects"][bad["subject"]]
-        if name=="differential":
+        if name in ("differential","graded_adapter","k_calculation"):
             continue
         if name=="joint_tensor_lift":
             s["panels"][1]["rhs"]="0"
@@ -42,6 +42,38 @@ def cases():
     q=h["request"]("CM3")
     q["objects"]["problem"]["target"]="limit"
     yield "infinite-limit",q,False
+
+
+def signed_comparison(args):
+    record=json.loads((args.out/"joint_tensor_lift.json").read_bytes())
+    proof=record["result"]["proof"]
+    q=record["request"]
+    r=json.loads((args.out/"k0_comparison.json").read_bytes())["request"]
+    t=int(record["independent"]["conclusion"]["decision"]["numerators"][0])
+    need(t==3,"graded sign")
+    b=r["objects"][r["subject"]]
+    b.update(left=[str(2*t),"0"],right=["0",str(t)])
+    question=dict(format="encabulator/linked-question-v2",journey="J05",requested_link="tensor_to_split",
+                  goals=dict(tensor=q,relation=r),max_evidence_bytes=1048576)
+    with tempfile.TemporaryDirectory() as work:
+        with Server(args.producer.absolute(),work,args.lean.absolute(),args.native.absolute()) as server:
+            relation=server.call(r)["proof"]
+        with Server(args.reviewer.absolute(),work,args.lean.absolute()) as server:
+            ev=dict(tensor=proof)
+            prefix=server.tool("linked_review",question=question,proof=ev)
+            need(prefix["pending"]==["relation"],prefix)
+            ev["relation"]=relation
+            full=server.tool("linked_review",question=question,proof=ev,prefix=prefix)
+            need(full["finite_comparison"] and full["status"]=="stopped" and
+                 full["obligations"]==["quotient_comparison","overlap","global_vanishing"],full)
+            changed=deepcopy(question)
+            changed["goals"]["relation"]["objects"][r["subject"]].update(left=["2","0"],right=["0","1"])
+            # This relation is true in its own right, but uses t=1.
+            other=json.loads((args.out/"k0_comparison.json").read_bytes())["result"]["proof"]
+            server.tool("linked_review",question=changed,proof=dict(tensor=proof,relation=other),
+                        error="CERTIFICATE_REJECTED")
+            (args.out/"tensor-to-split.json").write_bytes(wire(dict(question=question,evidence=ev,prefix=prefix,full=full)))
+            print("J05 signed tensor -> split class OK",flush=True)
 
 
 def run(args):
@@ -79,6 +111,7 @@ def run(args):
             (args.out/(name+".json")).write_bytes(wire(dict(request=q,plan=plan,result=out,
                 independent=reviewed,stop=stopped,restarted=final)))
             print(name,"OK",flush=True)
+    signed_comparison(args)
 
 
 if __name__=="__main__":

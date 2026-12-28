@@ -167,6 +167,22 @@
         "every_positive_arity",
         "all_normalized_degrees"
       ]
+    },
+    "graded_adapter": {
+      "predicate": "strong_convergence",
+      "scope": "qualified_integral_exact_couple",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ]
+    },
+    "k_calculation": {
+      "predicate": "verify_coordinates",
+      "scope": "submitted_coordinate_calculation",
+      "quantifiers": [
+        "specified_comparison",
+        "all_submitted_relations"
+      ]
     }
   },
   "rules": [
@@ -1560,6 +1576,98 @@
         "response": "common_solution_or_separator"
       },
       "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "graded_adapter",
+      "rule": "graded_adapter_v1",
+      "strategy": "symmetric_bars",
+      "requires": [
+        "decode_symmetric_bars_v1",
+        "construct_limit_v1",
+        "graded_limit_proof_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "decode_symmetric_bars_v1",
+          []
+        ],
+        [
+          "residual",
+          "construct_limit_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "graded_limit_proof_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "graded_bars",
+        "residual": "threads_and_cycles"
+      },
+      "checker": "check_ic_external",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "k_calculation",
+      "rule": "k_calculation_v1",
+      "strategy": "finite_k",
+      "requires": [
+        "decode_coordinate_claim_v1",
+        "algebra_witness_v1",
+        "check_coordinates_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "decode_coordinate_claim_v1",
+          []
+        ],
+        [
+          "residual",
+          "algebra_witness_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "check_coordinates_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "verify_coordinates",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "scope_and_route",
+        "residual": "arithmetic"
+      },
+      "checker": "check_ic_coordinates",
       "cost_model": "shared_work"
     }
   ],

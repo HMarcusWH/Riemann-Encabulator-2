@@ -219,7 +219,7 @@ def describe():
                     "objectives": ["compression","strong"],
                     "assembly": ["completion","product","direct_sum"],
                     "workflow": "Keep the original request through plan, solve and action=check. For explicit pivots "
-                                "use p=1–16 and x,y=0–6. On direct_sum the pivot needs constant determinant ±1. "
+                                "use x,y=0–6. Supplied p is at most 42 with p^4 times bands^2 at most 3211264, plus coefficient and wire limits. On direct_sum the pivot needs constant determinant ±1. "
                                 "Product and completion need only a unit at zero.",
                     "shears": "A residual may reach a single delayed matrix by at most 16 reversible operations "
                               "[row or column,target,source,lag,signed factor]. Prefix maps stay in the original "
@@ -280,7 +280,7 @@ def supports_formal(request):
     subject = objects.get(name) if isinstance(objects, dict) and isinstance(name, str) else None
     if not isinstance(subject, dict):
         return False
-    if subject.get("kind") in ("integral_schur", "filtered_family", "contracted_convergence","joint_tensor_lift","tower_section","k0_comparison","product_difference","variable_lag","countable_sweep","finite_field_prediction","strict_augmentation"):
+    if subject.get("kind") in ("integral_schur", "filtered_family", "contracted_convergence","joint_tensor_lift","tower_section","k0_comparison","product_difference","variable_lag","countable_sweep","k_calculation","graded_adapter","finite_field_prediction","strict_augmentation"):
         return True
     if subject.get("kind") == "parametric":
         law = subject.get("law")
@@ -510,11 +510,13 @@ def composition_solve(request: Request, action: Literal["solve", "check", "resum
 
 @tool
 def linked_review(question: Object, proof: Object, prefix: Object | None = None) -> dict:
-    """Replay J06 or J07 v2 against the retained question without running a producer.
+    """Replay J05, J06 or J07 v2 against the retained question without running a producer.
 
     Supply the exact composition proof or {"reduction": first_node} for a stopped prefix.
     Retain the prefix receipt to compare during full review. Full review requires pinned Lean.
     A verified refutation has verification.objective_met=false.
+    For J05 tensor_to_split submit tensor and relation proofs. The integral coordinate
+    scales one split triple. The three global research obligations remain open.
     For J07 provide lp, export and ordered labels. A primal establishes feasibility.
     Include exclusion for smaller supports. Report conclusion.minimum_proved separately.
     """
@@ -526,7 +528,7 @@ def linked_review(question: Object, proof: Object, prefix: Object | None = None)
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ToolFailure(Code.INVALID, str(exc)) from exc
     lean = None
-    if proof.get("format") == "encabulator/composition-proof-v1":
+    if question["journey"]=="J05" or proof.get("format") == "encabulator/composition-proof-v1":
         lean = lean_runtime()
         if not lean:
             raise ToolFailure(Code.UNAVAILABLE, "Full linked review requires pinned Lean.")

@@ -51,7 +51,7 @@ pub(super) fn reduction(s: &V, prior: Option<&V>, m: &mut Meter) -> Res<V> {
         Ok(json!({"response":response,"contraction":c,"root":root}))
     } else {
         need(m.max_bits >= 4096, "budget")?;
-        m.charge(indexed::reserve())?;
+        m.charge(indexed::reserve(s))?;
         if let Some(cert) = prior {
             return crate::ic_causal::replay_choice(s, &cert["witness"]["selected"]);
         }
@@ -165,7 +165,26 @@ pub(super) fn derive(
             return Err("invalid projected refutation".into());
         }
         if !projection {
-            facts.push(json!({"assembly":s["assembly"],"delay":t["delay"],"connecting_degree":1,"pivot":cert["witness"]["selected"]}));
+            let mut coupled = json!({"assembly":s["assembly"],"delay":t["delay"],"connecting_degree":1,"pivot":cert["witness"]["selected"]});
+            // At the first nonzero band the numerator differs from the
+            // delayed map by the unit det(A(0)), with precisely the same kernel.
+            if cert["witness"].get("shears").is_none() {
+                let k = t["delay"].as_u64().ok_or("missing delay")? as usize;
+                let matrix = &cert["witness"]["numerator"][k];
+                let rows = array(matrix)?.len();
+                let cols = array(&t["smith"])?.len()
+                    + t["kernel_free"].as_u64().ok_or("missing rank")? as usize;
+                if rows != 1 || cols != 1 {
+                    let one =
+                        json!({"weights":[vec![0;cols],vec![0;rows]],"differentials":[matrix]});
+                    coupled["kernel"] = schur::sections(
+                        &one,
+                        prior.map(|p| &p["nodes"][1]["evidence"]["kernel"]),
+                        meter,
+                    )?;
+                }
+            }
+            facts.push(coupled);
         }
         let inverse = req.subject["target"] == "limit";
         let strong = if inverse {

@@ -166,6 +166,11 @@ def run(request, native, lean, prior=None):
         except NotImplementedError:
             result["missing"]=["formal_instance"]
             return result,None
+    elif request["objective"].get("formal") and kind in ("graded_adapter","k_calculation"):
+        _,proofs=v.bound_evidence(request,subject,choice,candidate)
+        adapter=v.load(v.IC[kind])
+        adapter.check(subject,dict(witness={**proofs["local"],**proofs["residual"]},conclusion=proofs["root"]))
+        receipt=adapter.certify(subject,candidate,lean,v.load,v.digest)
     elif request["objective"].get("formal") and kind == "parametric":
         _, proofs = v.bound_evidence(request, subject, choice, candidate)
         conditions = v.load("check_composition_conditions")

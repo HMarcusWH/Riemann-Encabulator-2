@@ -52,11 +52,63 @@ LINKS = dict(repair=("original", "hint", None), lift=("projection", "inference",
 UNSUPPORTED = {"J06":"contraction_to_couple", "J07":"lp_to_support"}
 
 
+def tensor_question(question):
+    """The generator in the named tensor coordinate scales a named split
+    triple. The caller retains both original questions and the basis order.
+    """
+    v.need(question.get("requested_link")=="tensor_to_split","unknown signed comparison")
+    v.fields(question["goals"],"tensor relation")
+    q,r=(question["goals"][k] for k in ("tensor","relation"))
+    a,b=v.validate(q),v.validate(r)
+    v.need(a["kind"]=="joint_tensor_lift" and b["kind"]=="k0_comparison" and
+           a["ring"]==b["ring"]=="Z" and b["comparison"]=="presentation" and
+           b["category"]=="split_Q" and b["degree"]==0 and
+           all(p["objective"].get("formal") is True for p in (q,r)),"wrong coefficient, question or scope")
+    v.need(len(a["left"])==len(a["right"])==len(b["triples"])==1 and
+           a["left"][0]["order"]==a["right"][0]["order"]=="0" and
+           {p["order"] for p in a["panels"]}=={"LR","RL"},"expected one free signed coordinate")
+    limit=question["max_evidence_bytes"]
+    v.need(type(limit) is int and 0<limit<=MAX_BYTES and len(v.raw(question))<=MAX_BYTES,"journey limits")
+    return ("tensor","relation")
+
+
+def review_tensor(question,evidence,lean,prefix):
+    v.need(type(evidence) is dict and set(evidence) in ({"tensor"},{"tensor","relation"})
+           and len(v.raw(evidence))<=question["max_evidence_bytes"],"wrong signed comparison prefix")
+    q,r=(question["goals"][k] for k in ("tensor","relation"))
+    check=v.check(q,evidence["tensor"],lean=lean)
+    v.need(check["objective_met"] and check["formal"],"missing formal signed lift")
+    d=check["conclusion"]["decision"]
+    v.need(d["denominator"]=="1" and len(d["numerators"])==1,"missing integral coefficient")
+    t=int(d["numerators"][0])
+    b=r["objects"][r["subject"]]
+    x,y,z=b["triples"][0]
+    ids=[u["id"] for u in b["objects"]]
+    v.need(b["left"]==[str(t*((i==x)+(i==z))) for i in ids] and
+           b["right"]==[str(t*(i==y)) for i in ids],"split comparison does not use this signed coefficient")
+    receipt=dict(format="encabulator/linked-review-v2",journey="J05",request_sha256=v.digest(question),
+                 status="stopped",pending=["relation"],coefficient=str(t),
+                 records=[dict(id="tensor",receipt_sha256=v.digest(check),proof_sha256=v.digest(evidence["tensor"]))],
+                 obligations=["quotient_comparison","overlap","global_vanishing"])
+    if prefix is not None:
+        v.need(v.raw(prefix)==v.raw(receipt),"invalid tensor prefix")
+    if "relation" in evidence:
+        check=v.check(r,evidence["relation"],lean=lean)
+        v.need(check["objective_met"] and check["formal"],"missing class equality")
+        receipt["records"].append(dict(id="relation",receipt_sha256=v.digest(check),
+            proof_sha256=v.digest(evidence["relation"]),parents=[dict(role="inference",id="tensor",
+            receipt_sha256=receipt["records"][0]["receipt_sha256"])]))
+        receipt.update(pending=[],finite_comparison=True)
+    return receipt
+
+
 def manifest(question):
     v.strict(question)
     v.fields(question, "format journey goals max_evidence_bytes", ["requested_link"])
     journey = question["journey"]
     if question["format"]=="encabulator/linked-question-v2":
+        if journey=="J05":
+            return tensor_question(question)
         if journey=="J07":
             v.need(question.get("requested_link")=="lp_to_support","unsupported LP link")
             v.fields(question["goals"],"support")
@@ -323,6 +375,8 @@ def review(question, evidence, *, lean=None, prefix=None):
     slots = manifest(question)
     v.strict(evidence)
     if question["format"]=="encabulator/linked-question-v2":
+        if question["journey"]=="J05":
+            return review_tensor(question,evidence,lean,prefix)
         if question["journey"]=="J07":
             return review_support(question,evidence,prefix)
         return review_source(question,evidence,slots,lean,prefix)

@@ -57,7 +57,7 @@ Without `--lean`, the formal request reports `formal_checker`. A separately requ
 
 ## Registered questions
 
-The registry lists 22 subject kinds and 29 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
+The registry lists 24 subject kinds and 31 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
 
 | Subject and example | Authorized conclusion and evidence | A reason to stop |
 |---|---|---|

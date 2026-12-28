@@ -4,6 +4,7 @@ from pathlib import Path
 from math import gcd
 import re
 import tempfile
+from functools import lru_cache
 
 
 def need(test, why):
@@ -260,6 +261,12 @@ def render(s,proofs):
             "\nend RE2.Simultaneous\n"),goal
 
 
+@lru_cache(maxsize=8)
+def audited(audit, compiler, compiler_digest, text):
+    with tempfile.TemporaryDirectory() as work:
+        return audit(compiler,Path(work),"Submitted",text)
+
+
 def certify(s,proofs,lean,load,digest,expected=None):
     sc=load("check_composition_schur")
     text,goal=render(s,proofs)
@@ -267,8 +274,7 @@ def certify(s,proofs,lean,load,digest,expected=None):
     if expected is not None:
         need(expected.get("declaration")==declaration and expected.get("statement")==goal,"changed statement")
     compiler=sc.formal._compiler(lean)
-    with tempfile.TemporaryDirectory() as work:
-        n,t,a=sc.audit(compiler,Path(work),"Submitted",text)
+    n,t,a=audited(sc.audit,compiler,sha256(Path(compiler).read_bytes()).digest(),text)
     return dict(format="encabulator/simultaneous-lean-v1",source_sha256=digest(s),system_sha256=digest(proofs["system"]),
                 compiler=dict(version=sc.formal.VERSION,commit=sc.formal.COMMIT),
                 generator_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),

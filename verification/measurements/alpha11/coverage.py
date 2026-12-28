@@ -8,6 +8,8 @@ REG=json.loads((ROOT/"companions/solver/data/composition.json").read_bytes())
 # Assembly, target, Lean-positive scope, Lean-negative scope, remaining obligation.
 ROWS={
     "rational_panels":("finite","joint vector","—","—","rational image or separator"),
+    "k_calculation":("bounded integral and rational","coordinate calculation","Smith, split, elementary, symbol and flag identities","tame residue","higher comparison excluded"),
+    "graded_adapter":("direct sum","limit","registered symmetric bars","diagonal W nonzero","integral exponential or diagonal radius"),
     "indexed_couple":("bars, folds","both","—","—","symbolic towers and outer maps"),
     "filtered_family":("registered family","colimit","registered comparison","—","exact family only"),
     "filtered_pages":("finite pages","page target","—","—","tuple replay"),

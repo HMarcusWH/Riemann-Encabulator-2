@@ -384,7 +384,7 @@ impl Input {
             for (width, field) in dimensions.iter_mut().zip(shape) {
                 let v = field
                     .as_u64()
-                    .filter(|k| *k <= 16)
+                    .filter(|k| *k <= 42)
                     .ok_or("invalid cell width")? as usize;
                 *width += v;
                 total += v;
@@ -396,7 +396,7 @@ impl Input {
             if p == 0 && allow_automatic {
                 (1..=7).contains(&x) && (1..=7).contains(&y)
             } else {
-                p > 0 && p <= 16 && x <= 6 && y <= 6
+                p > 0 && p <= 42 && x <= 6 && y <= 6
             },
             "invalid aggregate widths",
         )?;
@@ -410,6 +410,9 @@ impl Input {
             p.pow(4) * bands.len().pow(2) <= 3_211_264,
             "causal block work",
         )?;
+        // Each bordered minor is a sum of at most ((p+1)*bands)^(p+1)
+        // products. Bound witness bits before the determinant iteration.
+        let mut max_bits = 0;
         let mut d = Matrix::zero(p + y, p + x);
         for (lag, band) in bands.iter().enumerate() {
             let rows = array(band)?;
@@ -418,10 +421,17 @@ impl Input {
                 let entries = array(src)?;
                 require(entries.len() == p + x, "wrong number of columns")?;
                 for (coeff, v) in row.iter_mut().zip(entries) {
-                    coeff.set(lag, integer(v)?);
+                    let z = integer(v)?;
+                    max_bits = max_bits.max(z.bits() as usize);
+                    coeff.set(lag, z);
                 }
             }
         }
+        let choices = ((p + 1) * bands.len()).ilog2() as usize + 1;
+        require(
+            (p + 1) * (max_bits + choices) <= 2048,
+            "causal witness bits",
+        )?;
         Ok(Self {
             d,
             p,

@@ -62,6 +62,8 @@ jobs:
           "$reviewer" -m pip install "$RUNNER_TEMP"/wheel/*.whl
           python -IBS companions/solver/tests/alpha11/test_search.py "$cli"
           python -IBS companions/solver/tests/alpha11/test_streams.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/test_external.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/test_coordinates.py "$cli" "$lean"
           python -IBS companions/solver/tests/alpha11/test_extensions.py "$cli" "$lean"
           python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$lean"
           python -IBS companions/solver/tests/alpha11/stdio_gate.py \

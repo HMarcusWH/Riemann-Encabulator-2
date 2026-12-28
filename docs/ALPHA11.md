@@ -2,7 +2,7 @@
 
 Alpha.10 and MCP 0.8.0 remain the released artifacts. Build the solver, native worker and wheel together from the same commit to use these additions. A request digest binds the policy, evidence level and resource limits.
 
-The [coverage table](ALPHA11-COVERAGE.md) maps 22 subjects to 29 strategies. Select the mathematical objective before selecting a proof route. In particular, changing the requested target changes the theorem.
+The [coverage table](ALPHA11-COVERAGE.md) maps 24 subjects to 31 strategies. Select the mathematical objective before selecting a proof route. In particular, changing the requested target changes the theorem.
 
 ## Start with one complex
 

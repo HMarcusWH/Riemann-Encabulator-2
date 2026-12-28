@@ -439,7 +439,10 @@ impl<'a> CompositionRequest<'a> {
                 && !translated
                 && !causal
                 && !crate::lifts::KINDS.contains(&self.kind)
-                && !matches!(self.kind, "filtered_family" | "integral_schur")
+                && !matches!(
+                    self.kind,
+                    "k_calculation" | "graded_adapter" | "filtered_family" | "integral_schur"
+                )
             {
                 missing.push("formal_instance".to_owned());
             }
@@ -523,9 +526,9 @@ impl<'a> CompositionRequest<'a> {
                 }
             }
             if crate::ic::KINDS.contains(&self.kind) {
-                reserve = indexed::reserve();
+                reserve = indexed::reserve(self.subject);
             } else if derived && self.subject["source"]["kind"] == "causal_complex" {
-                reserve = indexed::reserve() + n;
+                reserve = indexed::reserve(&self.subject["source"]) + n;
             }
             choice.estimate =
                 json!({"min_attempts":n,"goal_bytes":bytes,"min_replay_work":reserve});

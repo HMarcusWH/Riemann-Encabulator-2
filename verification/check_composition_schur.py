@@ -437,16 +437,24 @@ PINS = {
 }
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=40)
 def _dependencies(compiler, compiler_sha256, sources):
-    """Reuse only objects built in this process from the exact pinned sources."""
-    built = []
+    """Reuse exact audited prefixes within one checker process.
+
+    Every entry binds the compiler bytes and all preceding source bytes.
+    A prefix miss rebuilds its last module from the locally checked imports.
+    Client-provided objects and external caches are never loaded.
+    """
+    if not sources:
+        return ()
+    built = _dependencies(compiler, compiler_sha256, sources[:-1])
+    name, raw = sources[-1]
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
-        for name, raw in sources:
-            report = audit(compiler, work, name, raw.decode("utf-8"))
-            built.append((name, (work / (name + ".olean")).read_bytes(), report))
-    return tuple(built)
+        for key,data,_ in built:
+            (work / (key+".olean")).write_bytes(data)
+        report = audit(compiler, work, name, raw.decode("utf-8"))
+        return built+((name, (work/(name+".olean")).read_bytes(), report),)
 
 
 def certify(subject, candidate, lean):

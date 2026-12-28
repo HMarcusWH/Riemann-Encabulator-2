@@ -30,7 +30,20 @@ def finite():
         yield q,acyclic
 
 
+def matrix_cases():
+    for assembly,m in (("product",[[2,4],[1,2]]),("completion",[[4,6,2],[2,3,1]]),
+                       ("product",[[2],[3]]),("product",[[2,3]]),
+                       ("completion",[[0,0],[0,0]])):
+        q=question("P2")
+        w,h=len(m[0]),len(m)
+        a=[["1"]+["2"]*w]+[["0"]*(1+w) for _ in m]
+        b=[["-1"]+["0"]*w]+[["0"]+list(map(str,r)) for r in m]
+        q["objects"]["problem"]["source"].update(assembly=assembly,cells=[[1,w,h]],bands=[a,b])
+        yield q, True
+
+
 def questions():
+    yield from matrix_cases()
     yield from finite()
     for k in (0,1,3,6):
         q=question("CM3")
@@ -88,7 +101,7 @@ def qualify(solver,lean):
         reject(lambda:v.check(changed,proof,lean=lean))
         count+=1
         print(count,q["subject"],positive,flush=True)
-    assert count==31
+    assert count==36
 
 
 if __name__=="__main__":
