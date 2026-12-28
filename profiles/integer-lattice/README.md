@@ -1,6 +1,6 @@
 # Integer lattices and exact linear systems
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10/riemann_encabulator_integer_lattice/).
 
@@ -586,7 +586,7 @@ separate contract.
 
 ## Verification
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked

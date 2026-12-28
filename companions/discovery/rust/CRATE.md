@@ -1,6 +1,6 @@
 # Discover observable recurrences
 
-[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.10/riemann_encabulator_discovery/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/companions/discovery/rust/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.10/riemann_encabulator_discovery/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/companions/discovery/rust/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
 Find a smaller linear state that preserves one output of an integer matrix for every initial state. Replay the result against the original transition matrix and output row.
 
@@ -43,4 +43,4 @@ The reduction has rank two and reproduces `0, 1, 1, 2, 3, 5, 8`.
 
 A single trace can hide modes of the original model. Use the full transition matrix when the law must hold for every starting state.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points)

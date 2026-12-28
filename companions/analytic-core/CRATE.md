@@ -1,6 +1,6 @@
 # Finite analytical decisions
 
-[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.10/analytic_core/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/companions/analytic-core/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.10/analytic_core/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/companions/analytic-core/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
 Check Fourier constraints and rank bounds without constructing the full matrix. Use the Rust library or install the `analytic-core` command.
 
@@ -41,4 +41,4 @@ analytic-core hidden-rank 1000000000 100 100 100 1/100
 
 The command prints `999900`, the minimum rank under these constraints.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points)
